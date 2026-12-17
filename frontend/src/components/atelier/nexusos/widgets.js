@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
+import { RefIcon } from "@/components/atelier/groups";
+import { isOeuvre, oeuvreFmt, imgSrc } from "@/lib/atelier";
+import { listCreations, posterUrl } from "@/lib/api";
+import { meteoDe, meteoOf } from "@/lib/meteo";
+import { arcadeApi } from "@/lib/arcade";
+import { useAlexCatalog } from "@/lib/alexLive";
+import { mergeCovers } from "@/data/alexandrie/covers";
+import { vhsCover } from "@/components/atelier/VhsShelf";
+import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
+import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
+
+// ============ Les widgets de Nexus OS ============
+// Chacun lit les vraies données de l'Atelier (tes œuvres, tes tâches, tes manuscrits, ta radio…) et ouvre son appli d'un toucher.
+// Tailles : S (2×2), M (4×2), L (4×4), XL (8×4). « app » : l'appli qu'il ouvre (le widget n'apparaît que si elle est installée).
+export const SZ = { s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
+export const SZN = { s: "S", m: "M", l: "L", xl: "XL" };
+const pad = (n) => String(n).padStart(2, "0");
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MOTS = [["Le cinéma, c'est l'écriture moderne dont l'encre est la lumière.", "Jean Cocteau"], ["On ne voit bien qu'avec le cœur.", "Antoine de Saint-Exupéry"], ["Tout ce qui vaut la peine d'être fait vaut la peine d'être mal fait d'abord.", "G. K. Chesterton"],
+  ["L'inspiration existe, mais elle doit te trouver au travail.", "Pablo Picasso"], ["Le secret pour avancer, c'est de commencer.", "Mark Twain"], ["Écris ce qui te fait peur.", "Anaïs Nin"], ["La créativité, c'est l'intelligence qui s'amuse.", "Albert Einstein"], ["Fais de ton art un monde.", "Station Nexus"]];
+const ago = (iso) => { if (!iso) return ""; const s = (Date.now() - new Date(iso).getTime()) / 1000; if (s < 3600) return `il y a ${Math.max(1, Math.round(s / 60))} min`; if (s < 86400) return `il y a ${Math.round(s / 3600)} h`; const j = Math.round(s / 86400); return j === 1 ? "hier" : `il y a ${j} jours`; };
+const Wt = ({ ic, children }) => <div className="wt"><RefIcon r={ic} size={13} fallback="home" />{children}</div>;
+const useHeure = (ms = 1000) => { const [t, setT] = useState(new Date()); useEffect(() => { const i = setInterval(() => setT(new Date()), ms); return () => clearInterval(i); }, [ms]); return t; };
+const useCreations = () => useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations(), staleTime: 60000 }).data || [];
+
+function Horloge({ s }) {
+  const d = useHeure(1000);
+  return (<div className="wi" style={{ justifyContent: "center", alignItems: s === "s" ? "center" : "flex-start" }}>
+    <div className="nxo-dot" style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})` }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
+    {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
+    {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "var(--ink)", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
+  </div>);
+}
+function Meteo({ s, D }) {
+  const m = D.at.config?.meteo; const [d, setD] = useState(null);
+  useEffect(() => { if (m?.lat) meteoDe(m).then(setD).catch(() => {}); }, [m?.lat]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!m?.lat) return <div className="wi"><Wt ic="ic:meteo">MÉTÉO</Wt><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings" })}>Choisir ta ville</button></div>;
+  if (!d) return <div className="wi"><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
+  const w = meteoOf(d.code, d.jour); const I = w.Icon;
+  return (<div className="wi w-meteo"><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>
+    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)" }}>{Math.round(d.t)}°</div><span className="ic"><I /></span></div>
+    <p className="muted">{w.label}{s !== "s" && d.min != null ? ` · ${Math.round(d.min)}° / ${Math.round(d.max)}°` : ""}</p></div>);
+}
+function Mot({ s, D }) {
+  const m = MOTS[(D.S.mot || 0) % MOTS.length];
+  return (<div className="wi" data-stop onClick={() => { D.S.mot = (D.S.mot || 0) + 1; D.save(); }} style={{ cursor: "pointer" }}><Wt ic="ic:citation">LE MOT DU JOUR</Wt>
+    <p style={{ marginTop: "auto", font: `500 ${s === "l" ? "20px" : "15px"}/1.35 var(--fu)` }}>« {m[0]} »</p><p className="muted" style={{ marginTop: 6 }}>{m[1]}</p></div>);
+}
+function Notes({ D }) {
+  const [v, setV] = useState(D.S.notes || "");
+  return (<div className="wi"><Wt ic="ic:note">NOTES</Wt><textarea value={v} onChange={(e) => { setV(e.target.value); D.S.notes = e.target.value; clearTimeout(Notes.t); Notes.t = setTimeout(D.save, 500); }} aria-label="Notes" placeholder="Un mot à garder sous la main"
+    style={{ flex: 1, marginTop: 8, border: 0, background: "none", color: "inherit", resize: "none", font: "500 14px/1.5 var(--fu)", outline: 0 }} /></div>);
+}
+// note rapide : une idée capturée en deux secondes, rangée dans l'Inbox (comme sur le Pont)
+function Note({ s, D }) {
+  const [v, setV] = useState(""); const [ok, setOk] = useState(false);
+  const inbox = (D.at.items || []).filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision);
+  const go = async (e) => { e.preventDefault(); const t = v.trim(); if (!t) return; setV(""); try { await D.at.createItem({ kind: "note", title: t.slice(0, 120), content: t.length > 120 ? t : "" }); setOk(true); setTimeout(() => setOk(false), 1800); } catch (_) { /* rien */ } };
+  return (<div className={"wi wdn " + s}><Wt ic="ic:at-inbox">NOTE RAPIDE</Wt>
+    <form onSubmit={go} data-stop><input value={v} onChange={(e) => setV(e.target.value)} placeholder={ok ? "Noté dans l'Inbox ✓" : s === "s" ? "Idée…" : "Une idée, un titre, une scène…"} aria-label="Nouvelle idée" autoComplete="off" enterKeyHint="done" /><button aria-label="Noter dans l'Inbox"><IoAdd /></button></form>
+    <button className="bas" data-stop onClick={() => D.ouvrirApp("inbox")}><span className="k">箱</span><span className="t">Inbox · <b>{inbox.length}</b>{s === "m" && inbox[0] ? ` — ${inbox[0].title || "Sans titre"}` : ""}</span></button></div>);
+}
+// à la une : tes œuvres épinglées (ou tes créations publiées), qui défilent
+function Une({ s, D }) {
+  const cr = useCreations();
+  const L = useMemo(() => { const oe = (D.at.items || []).filter(isOeuvre); const pin = oe.filter((o) => o.pinned);
+    const deO = (o) => ({ id: "o:" + o.id, t: o.title || "Sans titre", ty: oeuvreFmt(o).label, img: o.image ? imgSrc(o.image) : "", go: () => D.ouvrirVue({ name: "oeuvre", id: o.id }) });
+    const deC = (c) => ({ id: "c:" + c.id, t: c.title, ty: c.kind || c.category || "Création", img: c.has_poster || c.poster ? posterUrl(c.id, c.updated_at, 900) : "", go: () => D.ouvrirVue({ name: "creations", fiche: c.id }) });
+    const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); }, [D.at.items, cr]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [i, setI] = useState(0);
+  useEffect(() => { if (L.length < 2) return undefined; const t = setInterval(() => setI((x) => (x + 1) % L.length), 6500); return () => clearInterval(t); }, [L.length]);
+  if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>Épingle une œuvre : elle passe ici.</p></div>;
+  return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={{ backgroundImage: x.img ? `url(${JSON.stringify(x.img)})` : undefined, backgroundPosition: "50% 30%" }} data-stop onClick={x.go}>
+    <div className="tx"><span className="lb">À LA UNE · {String(x.ty).toUpperCase()}</span><b>{x.t}</b></div></div>)}
+    {L.length > 1 && <span className="pts">{L.map((x, j) => <i key={x.id} className={j === i % L.length ? "on" : ""} />)}</span>}</div>);
+}
+// prochaine sortie : le compte à rebours de ta prochaine publication programmée
+function Sortie({ s, D }) {
+  const cr = useCreations(); const d = useHeure(60000);
+  const n = useMemo(() => cr.map((c) => ({ c, r: c.next_release })).filter((x) => x.r && (x.r.at || x.r.date)).map((x) => ({ ...x, t: new Date(x.r.at || x.r.date) })).filter((x) => x.t > d).sort((a, b) => a.t - b.t)[0], [cr, d]);
+  if (!n) return <div className="wi"><Wt ic="ic:planning">PROCHAINE SORTIE</Wt><p className="muted" style={{ marginTop: "auto" }}>Rien de programmé. Programme une sortie dans Publication.</p></div>;
+  const j = Math.ceil((n.t - d) / 864e5); const big = j > 1 ? `${j}J` : `${Math.max(1, Math.ceil((n.t - d) / 36e5))}H`;
+  return (<div className="wi" data-stop onClick={() => D.ouvrirVue({ name: "creations", fiche: n.c.id })} style={{ cursor: "pointer" }}><Wt ic="ic:planning">PROCHAINE SORTIE</Wt>
+    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 12 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.46)" }}>{big}</div>{s !== "s" && <p style={{ paddingBottom: 4 }}><b>{n.r.title || n.r.label || "Nouveau chapitre"}</b><br /><span className="muted">{n.c.title} · {n.t.toLocaleDateString("fr-FR", { weekday: "long" })} {pad(n.t.getHours())} h</span></p>}</div></div>);
+}
+// reprendre : le manuscrit et les fiches touchés récemment
+function Reprendre({ s, D }) {
+  const L = useMemo(() => [...(D.at.items || [])].filter((i) => !i.fields?.folder && !i.fields?.template && !i.fields?.vision && (i.title || i.image) && i.kind !== "scene")
+    .sort((a, b) => (b.fields?.manuscrit ? 1 : 0) - (a.fields?.manuscrit ? 1 : 0) || String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, s === "l" ? 6 : 3), [D.at.items, s]);
+  return (<div className="wi"><Wt ic="at-manuscrit">REPRENDRE</Wt>
+    {L.length ? <div className="w-list">{L.map((i) => <button key={i.id} data-stop onClick={() => (i.fields?.manuscrit ? D.ouvrirVue({ name: "manuscrit", id: i.id }) : D.ouvrirVue({ name: "universes", edit: i.id }))}>
+      <span className="th" style={i.image ? { backgroundImage: `url(${JSON.stringify(imgSrc(i.image))})` } : undefined}>{!i.image && (i.title || "?")[0]}</span><span className="tx"><b>{i.title || "Sans titre"}</b><small>{i.fields?.manuscrit ? "Manuscrit" : "Fiche"} · {ago(i.updated_at || i.created_at)}</small></span></button>)}</div>
+      : <p className="w-vide">Rien à reprendre pour l'instant.</p>}</div>);
+}
+// ta semaine d'écriture : le registre des immersions du Manuscrit
+function Semaine({ D }) {
+  const W = useMemo(() => { const now = new Date(), lun = new Date(now); lun.setHours(0, 0, 0, 0); lun.setDate(lun.getDate() - ((now.getDay() + 6) % 7)); const min = Array(7).fill(0); let mots = 0;
+    (D.at.items || []).forEach((i) => (i.fields?.manuscrit?.immersions || []).forEach((r) => { const k = Math.floor((new Date(r.d) - lun) / 864e5); if (k >= 0 && k < 7) { min[k] += (r.s || 0) / 60; mots += r.m || 0; } }));
+    return { min: min.map(Math.round), tot: Math.round(min.reduce((a, b) => a + b, 0)), mots, auj: (now.getDay() + 6) % 7 }; }, [D.at.items]);
+  const mx = Math.max(...W.min, 1);
+  return (<div className="wi"><Wt ic="at-stats">TA SEMAINE D'ÉCRITURE</Wt>
+    <div className="w-bars">{W.min.map((v, i) => <span key={i} className={i === W.auj ? "on" : ""}><i style={{ height: `${i <= W.auj ? Math.max(3, (v / mx) * 100) : 3}%` }} />{"LMMJVSD"[i]}</span>)}</div>
+    <p className="muted" style={{ marginTop: 6 }}>{W.tot ? `${W.tot < 60 ? W.tot + " min" : Math.floor(W.tot / 60) + " h " + pad(W.tot % 60)}${W.mots ? ` · ${W.mots.toLocaleString("fr-FR")} mots` : ""} en immersion` : "Lance une immersion dans le Manuscrit"}</p></div>);
+}
+// à venir : les tâches datées du Cockpit
+function Avenir({ s, D }) {
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const L = (D.at.tasks || []).filter((x) => !x.done && x.due && new Date(x.due) >= t0).sort((a, b) => String(a.due).localeCompare(String(b.due))).slice(0, s === "l" ? 6 : 3);
+  return (<div className="wi"><Wt ic="at-cockpit">À VENIR</Wt>
+    {L.length ? <div className="w-list">{L.map((x) => { const d = new Date(x.due); const j = Math.round((d - t0) / 864e5); return <button key={x.id} data-stop onClick={() => D.ouvrirApp("tasks")}><span className="th">{d.getDate()}</span><span className="tx"><b>{x.title}</b><small>{j === 0 ? "aujourd'hui" : j === 1 ? "demain" : `dans ${j} jours`}</small></span></button>; })}</div>
+      : <p className="w-vide">Rien de daté. Donne une échéance à une tâche du Cockpit.</p>}</div>);
+}
+// les tâches du jour : on les coche d'ici
+function Taches({ s, D }) {
+  const L = (D.at.tasks || []).filter((x) => !x.done).slice(0, s === "l" ? 7 : s === "m" ? 3 : 2);
+  const cocher = (t) => D.at.saveTask?.({ ...t, done: true });
+  return (<div className="wi"><Wt ic="at-cockpit">TÂCHES · {(D.at.tasks || []).filter((x) => !x.done).length}</Wt>
+    {L.length ? <div className="w-list">{L.map((t) => <button key={t.id} data-stop onClick={() => cocher(t)} title="Cocher"><span className="th"><IoCheckmark /></span><span className="tx"><b>{t.title}</b>{s !== "s" && t.due && <small>{new Date(t.due).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small>}</span></button>)}</div>
+      : <p className="w-vide">Tout est fait.</p>}</div>);
+}
+// accès rapide : les fiches du Drive touchées récemment
+function Acces({ s, D }) {
+  const L = useMemo(() => [...(D.at.items || [])].filter((i) => !i.fields?.template && !i.fields?.vision && i.kind !== "scene" && (i.title || i.image)).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, s === "l" ? 6 : 4), [D.at.items, s]);
+  const U = D.at.universes || [];
+  return (<div className={"wi wda " + s}><div className="hd"><Wt ic="at-drive">ACCÈS RAPIDE</Wt></div>
+    <div className="ls">{L.length ? L.map((i) => { const u = U.find((x) => x.id === i.universe_id); return <button key={i.id} className="it" data-stop onClick={() => (i.fields?.manuscrit ? D.ouvrirVue({ name: "manuscrit", id: i.id }) : u ? D.ouvrirVue({ name: "universe", id: u.id }) : D.ouvrirApp("universes"))} style={{ "--fc": u?.color || "var(--acc)" }}>
+      <span className={"th" + (i.image ? "" : " kj")} style={i.image ? { backgroundImage: `url(${JSON.stringify(imgSrc(i.image))})` } : undefined}>{!i.image && <em>{u?.kanji || (i.title || "?")[0]}</em>}</span>
+      {s !== "s" && <span className="tt"><b>{i.title || "Sans titre"}</b>{s === "l" && <small>{u ? u.name + " · " : ""}{ago(i.updated_at)}</small>}</span>}</button>; }) : <p className="muted">Ton Drive est vide.</p>}</div></div>);
+}
+// la radio : le disque en cours, lecture et morceau suivant
+function Radio({ s, D }) {
+  const r = D.radio; const p = r?.pl || r?.list?.[0]; const art = p ? p.cover || p.thumb || "" : "";
+  const titre = r?.pl ? r.info?.title || r.pl.title : p ? p.title : "Pas encore de station";
+  return (<div className={"wi wr " + s + (r?.playing ? " joue" : "")}>
+    {s !== "s" && <Wt ic="at-radio">RADIO</Wt>}
+    <div className="wr-in"><span className="wr-d" style={{ "--dc": "var(--acc)" }}><i style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span><div className="wr-x"><b>{titre}</b><small>{r?.pl ? (r.playing ? "En onde" : "En pause") : p ? "Ta radio" : "Ajoute une playlist"}</small></div></div>
+    <div className="wr-c" data-stop style={{ display: "flex", gap: 6, marginTop: "auto" }}>
+      {r?.pl ? <>{s !== "s" && <button className="w-prev" onClick={r.prev} aria-label="Titre d'avant"><IoPlaySkipBack /></button>}<button className="w-play" onClick={r.toggle} aria-label={r.playing ? "Pause" : "Lecture"}>{r.playing ? <IoPause /> : <IoPlay />}</button>{s !== "s" && <button className="w-next" onClick={r.next} aria-label="Titre suivant"><IoPlaySkipForward /></button>}</>
+        : p ? <button className="w-play" onClick={() => r.play(p)} aria-label="Lancer la radio"><IoPlay /></button> : <button className="w-go" onClick={() => D.ouvrirApp("radio")}>Ouvrir la Radio</button>}</div></div>);
+}
+// raccourcis : tes raccourcis de la Station (sinon tes applis préférées)
+function Raccourcis({ s, D }) {
+  const sc = (D.at.config?.shortcuts || []).slice(0, s === "s" ? 4 : 8);
+  const L = sc.length ? sc.map((x) => ({ k: "sc", x, inf: scInfo(x, D.at) })) : ["manuscrit", "carnet", "universes", "radio", "alexandrie", "creations", "settings", "@shop"].filter((k) => D.apps.includes(k)).slice(0, s === "s" ? 4 : 8).map((k) => ({ k }));
+  return (<div className="wi w-rac" style={{ gridTemplateColumns: `repeat(${s === "s" ? 2 : 4},1fr)` }}>{L.map((o, i) => o.k === "sc"
+    ? <button key={i} data-stop title={o.inf?.label || ""} aria-label={o.inf?.label || "Raccourci"} onClick={() => runShortcut(o.x, { at: D.at, go: D.ouvrirVue, open: () => {}, launch: () => {}, action: (v) => (v === "search" ? D.onSearch?.() : null) })}>{o.inf?.icon || <b>{(o.inf?.label || "?")[0]}</b>}</button>
+    : <button key={o.k} data-stop aria-label={o.k} onClick={() => D.ouvrirApp(o.k)}><RefIcon r={o.k} size={22} fallback="home" /></button>)}</div>);
+}
+// Alexandrie : reprendre une lecture (ou en commencer une)
+function Lecture({ s, D }) {
+  const { books: BOOKS } = useAlexCatalog();
+  const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+  const prog = rd("nx-alex-progress", {}); const covers = mergeCovers(rd("nx-alex-covers", {}), D.at.config?.alexandrie?.covers, {});
+  const L = (BOOKS || []).filter((b) => prog[b.id]?.page > 0).sort((a, b) => (prog[b.id].at || 0) - (prog[a.id].at || 0));
+  const b = L[0] || (BOOKS || [])[0]; if (!b) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
+  const p = prog[b.id];
+  return (<div className="wi" data-stop style={{ flexDirection: "row", gap: 12, cursor: "pointer" }} onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}>
+    <span style={{ flex: "none", width: "38%", maxWidth: 110, aspectRatio: "2/3", alignSelf: "center", background: `hsl(${b.color ?? 30} 40% 22%) center/cover`, backgroundImage: covers[b.id] ? `url(${JSON.stringify(covers[b.id])})` : undefined, display: "grid", placeItems: "center", color: "#f1ebe0", font: "600 26px var(--ft)", clipPath: "polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)" }}>{!covers[b.id] && (b.emblem || "書")}</span>
+    <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-alexandrie">{p?.page > 0 ? "REPRENDRE" : "À LIRE"}</Wt><b style={{ marginTop: "auto", font: "600 16px/1.2 var(--ft)" }}>{b.title}</b>{s !== "s" && <small className="muted">{p?.page > 0 ? `Page ${p.page + 1} / ${p.pages}` : b.sub}</small>}</span></div>);
+}
+// l'Arcade : la dernière partie, prête à reprendre
+function Arcade({ s, D }) {
+  const { data: L = [] } = useQuery({ queryKey: ["arcade", "games"], queryFn: () => arcadeApi.list(), staleTime: 60000 });
+  const j = [...L].filter((g) => g.last_played || g.played_at).sort((a, b) => String(b.last_played || b.played_at).localeCompare(String(a.last_played || a.played_at)))[0] || L[0];
+  if (!j) return <div className="wi"><Wt ic="at-arcade">ARCADE</Wt><p className="w-vide">Ta ludothèque attend ses jeux.</p></div>;
+  const cov = j.cover || j.boxart || "";
+  return (<div className="wi" data-stop style={{ flexDirection: "row", gap: 12, cursor: "pointer" }} onClick={() => D.ouvrirVue({ name: "arcade", play: j.id, resume: true })}>
+    <span style={{ flex: "none", width: "40%", maxWidth: 120, aspectRatio: "3/4", alignSelf: "center", background: "#111 center/cover", backgroundImage: cov ? `url(${JSON.stringify(imgSrc(cov))})` : undefined }} />
+    <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-arcade">{s === "s" ? "" : "REPRENDRE"}</Wt><b style={{ marginTop: "auto", font: "600 15px/1.2 var(--ft)" }}>{j.title}</b>{s !== "s" && <small className="muted">{ago(j.last_played || j.played_at)}</small>}</span></div>);
+}
+// le Cinéma : la séance du soir
+function Cinema({ s, D }) {
+  const L = (D.at.records || []).filter((r) => r.rk === "vhs");
+  const v = L.find((x) => x.status === "watching" || x.prog) || L.find((x) => x.fav) || L[0];
+  if (!v) return <div className="wi"><Wt ic="at-cinema">CINÉMA</Wt><p className="w-vide">La salle est vide.</p></div>;
+  let cov = ""; try { cov = vhsCover(v) || ""; } catch (_) { /* rien */ }
+  return (<div className="wi" data-stop style={{ flexDirection: "row", gap: 12, cursor: "pointer" }} onClick={() => D.ouvrirVue({ name: "cinema", rec: v.id })}>
+    <span style={{ flex: "none", width: "36%", maxWidth: 120, aspectRatio: "2/3", alignSelf: "center", background: "#111 center/cover", backgroundImage: cov ? `url(${JSON.stringify(cov)})` : undefined }} />
+    <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-cinema">LA SÉANCE DU SOIR</Wt><b style={{ marginTop: "auto", font: "600 16px/1.2 var(--ft)" }}>{v.title}</b>{s !== "s" && <small className="muted">{v.kind === "serie" ? "Série" : "Film"}</small>}</span></div>);
+}
+// Focus : une session de création minutée, d'un toucher
+function Focus({ D }) {
+  return (<div className="wi"><Wt ic="at-focus">FOCUS</Wt><p className="muted" style={{ marginTop: "auto" }}>Une session, ton texte, rien d'autre.</p><button className="w-go" data-stop onClick={() => D.ouvrirApp("@focus")}>Lancer une session</button></div>);
+}
+// une cartouche : une appli à ouvrir d'un geste
+function Cart({ w, D }) {
+  return <div className="wi wcart" style={{ alignItems: "center", justifyContent: "center" }}><Cartouche k={w?.k || "manuscrit"} S={D.S} pret={D.pret} /></div>;
+}
+function Dossier({ s, w, D }) {
+  const d = w?.apps ? w : { nom: "Détente", apps: ["cinema", "arcade", "radio"] };
+  return <div className={"wi wdos " + s}><Eventail apps={d.apps} S={D.S} pret={D.pret} n={s === "s" ? 3 : 5} /><span className="wdos-t"><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></span></div>;
+}
+
+export const WIDGETS = {
+  horloge: { n: "Horloge", d: "L'heure, en points", z: ["s", "m", "l"], C: Horloge },
+  meteo: { n: "Météo", d: "Le temps qu'il fait chez toi", z: ["s", "m"], C: Meteo },
+  une: { n: "À la une", d: "Tes œuvres épinglées et tes créations, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une },
+  sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
+  reprendre: { n: "Reprendre", d: "Ton manuscrit et tes fiches touchés récemment", z: ["m", "l"], app: "manuscrit", C: Reprendre },
+  semaine: { n: "Ta semaine d'écriture", d: "Le temps passé en immersion, jour par jour", z: ["m", "l"], app: "manuscrit", C: Semaine },
+  note: { n: "Note rapide", d: "Capturer une idée en deux secondes, rangée dans l'Inbox", z: ["s", "m"], app: "inbox", C: Note },
+  acces: { n: "Accès rapide", d: "Tes documents récents du Drive", z: ["s", "m", "l"], app: "universes", C: Acces },
+  avenir: { n: "À venir", d: "Tes tâches datées, les plus proches d'abord", z: ["m", "l"], app: "tasks", C: Avenir },
+  taches: { n: "Tâches", d: "Tes tâches à faire, à cocher d'ici", z: ["s", "m", "l"], app: "tasks", C: Taches },
+  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant", z: ["s", "m"], app: "radio", C: Radio },
+  lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m"], app: "alexandrie", C: Lecture },
+  arcade: { n: "Arcade", d: "Ta dernière partie, prête à reprendre", z: ["s", "m"], app: "arcade", C: Arcade },
+  cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: Cinema },
+  focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
+  mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
+  notes: { n: "Notes", d: "Un mot à garder sous la main", z: ["s", "m", "l"], C: Notes },
+  raccourcis: { n: "Raccourcis", d: "Tes raccourcis, à portée de doigt", z: ["s", "m"], C: Raccourcis },
+  cart: { n: "Cartouche", d: "Une appli à ouvrir d'un geste", z: ["s"], C: Cart, choix: 1 },
+  dossier: { n: "Dossier de cartouches", d: "Plusieurs cartouches rangées sous un titre, en éventail", z: ["s", "m"], C: Dossier, choix: 1 },
+};

@@ -1,6 +1,5 @@
 import { chercherVille } from "@/lib/meteo";
-import { ReglagesMenus, railIcons, railStyle, railCle, teinte, lireTexture, choisirTexture, PageIco, lireVerre, reglerVerre, APP_SKINS, lireSkin, choisirSkin } from "@/components/atelier/navs/Navs";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { NxIcon, useAtelierIconPack, setAtelierIconPack } from "@/lib/icons";
@@ -11,7 +10,7 @@ import { atelierApi } from "@/lib/atelier";
 import { useThemeList } from "@/lib/themeStore";
 import { useAtThemePref, setAtThemePref } from "@/lib/atTheme";
 import { useApp } from "@/context/AppContext";
-import { navModeDe } from "@/components/atelier/Coques";
+import { NexusOSReglages } from "@/components/atelier/nexusos/reglages";
 import ShortcutsManager from "@/components/atelier/ShortcutsManager";
 import ThemeStudio from "@/components/ThemeStudio";
 import Demarrage from "@/components/settings/Demarrage";
@@ -66,11 +65,10 @@ function PortalAmbience({ at, onUpload }) {
   return <Choix tid="portal-amb" value={cur} onPick={pick} items={opts.map((o) => ({ k: o.key, l: o.label, d: o.hint, vue: <span className="as-onde">{o.key === "silence" ? "—" : "▶"}</span> }))} />;
 }
 
-const TABS = [["apparence", "Apparence"], ["son", "Son"], ["demarrage", "Démarrage"], ["navigation", "Navigation"], ["menu", "Menu"], ["pont", "Le Pont"], ["securite", "Sécurité"], ["rei", "Rei"]];
-const IC_DEMO = ["creations", "manuscrit", "radio", "tasks"];
+const TABS = [["nexusos", "Nexus OS"], ["apparence", "Apparence"], ["son", "Son"], ["demarrage", "Démarrage"], ["pont", "Le Pont"], ["securite", "Sécurité"], ["rei", "Rei"]];
 const PACKS = [["", "Comme le thème"], ["orig", "D'origine"], ["trait", "Trait (Nexus)"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"]];
 
-export default function AtelierSettings({ at, go, openBrains }) {
+export default function AtelierSettings({ at, go, openBrains, sec }) {
   const atPack = useAtelierIconPack();
   const THEMES = useThemeList();
   const { data: site } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -80,7 +78,7 @@ export default function AtelierSettings({ at, go, openBrains }) {
   const [code, setCode] = useState(at.config.code || "");
   const [busy, setBusy] = useState(false);
   const file = useRef(null);
-  const [tab, setTabRaw] = useState(() => { try { return sessionStorage.getItem("nx_at_set_tab") || "apparence"; } catch (_) { return "apparence"; } });
+  const [tab, setTabRaw] = useState(() => { if (sec && TABS.some((t) => t[0] === sec)) return sec; try { const t = sessionStorage.getItem("nx_at_set_tab"); return TABS.some((x) => x[0] === t) ? t : "nexusos"; } catch (_) { return "nexusos"; } });
   const setTab = (t) => { setTabRaw(t); sfx("nav"); try { sessionStorage.setItem("nx_at_set_tab", t); } catch (_) { /* rien */ } };
   const [mode, setMode] = useState(() => ficheMode());
   const ti = Math.max(0, TABS.findIndex(([k]) => k === tab));
@@ -170,21 +168,11 @@ export default function AtelierSettings({ at, go, openBrains }) {
 
           {tab === "demarrage" && <>{realAdmin && <Section title="Écran de démarrage" extra="— le splash de Station Nexus, avec Bunny"><Demarrage part="nexus" /></Section>}<Section title="Entrées et lancement" extra="— l'entrée de ta Station, de ton Atelier, le lancement"><Demarrage part="atelier" /></Section></>}
 
-          {tab === "navigation" && <>
-            <Section title="Navigation" extra="— comment tu te déplaces dans l'Atelier, sur PC comme sur téléphone"><NavModeSetting sfx={sfx} /></Section>
-            <Section title="Raccourcis" extra="— la barre du bas du Hub"><div data-testid="atelier-settings-shortcuts"><ShortcutsManager at={at} /></div></Section>
+          {tab === "nexusos" && <>
+            <Section title="Nexus OS" extra="— ton bureau, son fond, sa plaque, son dock"><NexusOSReglages /></Section>
+            <Section title="Raccourcis" extra="— le widget Raccourcis de ton bureau"><div data-testid="atelier-settings-shortcuts"><ShortcutsManager at={at} /></div></Section>
             <Section title="Rei sur téléphone" extra="— où elle se place sur cet appareil"><BunnyMobileSetting /></Section>
           </>}
-
-          {tab === "menu" && <Section title="Tes menus" extra="— ce qu'ils contiennent, dans quel ordre">
-            <ReglagesMenus at={at} />
-          </Section>}
-          {tab === "menu" && <Section title="Le menu classique" extra="— ses espaces et ses onglets (navigation classique)">
-            <div className="as-carte" data-testid="atelier-settings-menu">
-              <p>Dans la navigation classique, les pages se rangent en espaces : une page seule, ou plusieurs en onglets. Sépare, regroupe, masque, crée tes espaces.</p>
-              <button type="button" className="as-btn go" onClick={() => window.dispatchEvent(new CustomEvent("nx-menu-edit", { detail: {} }))} data-testid="atelier-settings-menu-open"><IoPencil size={15} /> Organiser le menu</button>
-            </div>
-          </Section>}
 
           {tab === "pont" && <>
             <MeteoPanel at={at} />
@@ -211,50 +199,6 @@ export default function AtelierSettings({ at, go, openBrains }) {
         </section>
       </main>
     </div>, document.body);
-}
-
-function NavModeSetting({ sfx }) {
-  const [mode, setMode] = useState(() => navModeDe(localStorage.getItem("nexus-nav-mode")));
-  const [skin, setSkin] = useState(() => localStorage.getItem("nexus-hub-skin") || "glossy");
-  const pickMode = (x) => { sfx("select"); localStorage.setItem("nexus-nav-mode", x); setMode(x); window.dispatchEvent(new Event("nexus-nav-mode")); };
-  const pickSkin = (x) => { sfx("select"); localStorage.setItem("nexus-hub-skin", x); setSkin(x); window.dispatchEvent(new Event("nexus-hub-skin")); };
-  const classique = mode === "classic" || mode === "hub";
-  const [rail, setRail] = useState(railStyle);
-  useEffect(() => { setRail(railStyle()); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [ric, setRic] = useState(railIcons); const pickRic = (x) => { sfx("select"); try { localStorage.setItem("nx-rail-icons", x); } catch (_) { /* rien */ } setRic(x); window.dispatchEvent(new Event("nx-rail-icons")); };
-  const [tex, setTex] = useState(lireTexture); const [skn, setSkn] = useState(lireSkin);
-  const [vr, setVr] = useState(lireVerre); const majVr = (k, v) => { reglerVerre(k, v); setVr((o) => ({ ...o, [k]: v })); }; const pickTex = (x) => { sfx("select"); choisirTexture(x); setTex(x); };
-  const pickRail = (x) => { sfx("select"); try { localStorage.setItem(railCle(), x); } catch (_) { /* rien */ } setRail(x); window.dispatchEvent(new Event("nx-rail-style")); };
-  const MODES = [["classic", "Classique", "Le menu de l'Atelier"], ["hall", "Le Hall", "Un hall de verre : ton œuvre à la une, ce que tu continues"], ["lanceur", "Le Lanceur", "Tes œuvres en grandes cartes, comme une bibliothèque de jeux"], ["antre", "L'Antre", "Tes widgets sur ton fond : l'heure, ta radio, ce qui t'attend"]];
-  const SKINS = [["glossy", "Brillant"], ["glass", "Verre"], ["neon", "Néon"], ["aurore", "Aurore"], ["encre", "Encre"], ["prisme", "Prisme"]];
-  return (
-    <div data-testid="nav-mode-setting">
-      <Choix tid="nav-mode" value={classique ? "classic" : mode} onPick={(k) => pickMode(k === "classic" && mode === "hub" ? "hub" : k)} items={MODES.map(([k, l, d]) => ({ k, l, d, vue: <span className="as-nav-img" role="img" aria-label={`Aperçu : ${l}`} style={{ backgroundImage: `url(${process.env.PUBLIC_URL || ""}/navigation/apercus.webp)`, backgroundPosition: `${["classic", "hall", "lanceur", "antre"].indexOf(k) * 33.333}% 0` }} /> }))} />
-      {mode !== "hub" && <><h3 className="as-sous">Le menu de gauche (PC)</h3>
-        <Choix tid="rail-style" cols="trois" value={rail} onPick={pickRail} items={[["icones", "Icônes seules", "Les noms apparaissent au survol"], ["noms", "Icônes et noms", "Toujours ouvert, avec le nom de chaque appli"], ["classique", "Menu classique", "Le menu de l'Atelier, avec ses groupes"]].map(([k, l, d]) => ({ k, l, d, vue: <span className="as-nav-img as-regl" role="img" aria-label={`Aperçu : ${l}`} style={{ backgroundImage: `url(${process.env.PUBLIC_URL || ""}/navigation/reglages.webp)`, backgroundPosition: `${(3 + ["icones", "noms", "classique"].indexOf(k)) * 20}% 0` }} /> }))} />
-        {rail !== "classique" && <div className="as-gere"><p className="at-sub">Ce que contient ton menu de gauche, et dans quel ordre : ajoute, range ou retire tes applis.</p><button type="button" className="as-gere-b" onClick={() => window.dispatchEvent(new Event("nx-gerer-menu"))} data-testid="reglages-gerer-menu">Modifier le menu de gauche</button></div>}
-        {rail === "classique" && <p className="at-sub">Le menu classique s'organise dans l'onglet « Menu » de ces réglages.</p>}
-        {rail !== "classique" && <><h3 className="as-sous">Les icônes du menu</h3>
-        <Choix tid="rail-icons" cols="trois" value={ric} onPick={pickRic} items={[["", "Comme l'Atelier", "Le pack choisi dans Apparence"], ["lanceur", "Lanceur", "Le dessin du lanceur, comme sur téléphone"], ["orig", "D'origine", "Les icônes de base"], ...PACKS.filter(([k]) => k && k !== "orig").map(([k, l]) => [k, l, "Pack d'icônes"])].map(([k, l, d]) => ({ k, l, d, vue: <span className="rs-ics" aria-hidden="true">{IC_DEMO.map((p) => <PageIco key={p} p={p} st={k} />)}</span> }))} /></>}
-        {rail !== "classique" && <><h3 className="as-sous">Le style des icônes</h3>
-        <Choix tid="icon-skin" cols="trois" value={skn} onPick={(k) => { sfx("select"); choisirSkin(k); setSkn(k); }} items={APP_SKINS.map(([k, l]) => ({ k, l, d: k ? "Comme sur le téléphone" : "Le style de l'Atelier", vue: <span className="rs-skin" data-skin={k || undefined} aria-hidden="true">{IC_DEMO.map((p, i) => <i key={p} className="skt cut" style={{ "--c2": teinte(p) }}><PageIco p={p} st={ric} /></i>)}</span> }))} /></>}
-        {!classique && <><h3 className="as-sous">La texture</h3>
-        <Choix tid="nav-texture" cols="trois" value={tex} onPick={pickTex} items={[["auto", "Selon le thème", "Verre sombre, ou crème sur un thème clair"], ["verre", "Verre Apple", "Très transparent et flouté, un reflet clair"], ["sombre", "Sombre", "Le verre noir, même sur un thème clair"]].map(([k, l, d]) => ({ k, l, d, vue: <span className="as-nav-img as-regl" role="img" aria-label={`Aperçu : ${l}`} style={{ backgroundImage: `url(${process.env.PUBLIC_URL || ""}/navigation/reglages.webp)`, backgroundPosition: `${["auto", "verre", "sombre"].indexOf(k) * 20}% 0` }} /> }))} />
-        <div className="as-verre" data-testid="nav-verre">
-          <label><span>Opacité du verre <b>{vr.op === null ? "auto" : vr.op + " %"}</b></span><input type="range" min="10" max="96" step="2" value={vr.op ?? (tex === "verre" ? 48 : tex === "sombre" ? 86 : 72)} onChange={(e) => majVr("op", +e.target.value)} data-testid="nav-verre-op" /><small>Moins opaque : ton image de fond se voit davantage</small></label>
-          <label><span>Flou derrière le verre <b>{vr.flou === null ? "auto" : vr.flou + " px"}</b></span><input type="range" min="0" max="48" step="2" value={vr.flou ?? 22} onChange={(e) => majVr("flou", +e.target.value)} data-testid="nav-verre-flou" /><small>Plus de flou : le texte reste lisible même sur une image chargée</small></label>
-          <div className={"as-verre-live t-" + tex} style={{ backgroundImage: `url(${process.env.PUBLIC_URL || ""}/navigation/reglages.webp)` }} data-testid="nav-verre-live" aria-label="Aperçu en direct du verre">
-            <div className="vl-card"><span className="k">// APERÇU EN DIRECT</span><b>Tes mondes</b><p>Le verre se règle ici : bouge les curseurs, le panneau change tout de suite.</p><span className="vl-row"><i /><span><b>Concept &amp; règles</b><small>Lore · à l'instant</small></span></span></div>
-            <div className="vl-rail">{IC_DEMO.map((p) => <PageIco key={p} p={p} st={ric} size={18} />)}</div>
-          </div>
-          {(vr.op !== null || vr.flou !== null) && <button type="button" className="as-verre-raz" onClick={() => { reglerVerre("op", null); reglerVerre("flou", null); setVr({ op: null, flou: null }); }}>Revenir au réglage de la texture</button>}
-        </div></>}</>}
-      {classique && <><h3 className="as-sous">Sur téléphone</h3>
-        <Choix tid="nav-tel" cols="trois" value={mode} onPick={pickMode} items={[["classic", "Le menu en bas", "La barre de l'Atelier"], ["hub", "La grille (Hub)", "Tes espaces en grille, glisse du bas"]].map(([k, l, d]) => ({ k, l, d }))} /></>}
-      {mode === "hub" && <><h3 className="as-sous">Style des boutons du hub</h3>
-        <Choix tid="hub-skin" cols="petit" value={skin} onPick={pickSkin} items={SKINS.map(([k, l], i) => ({ k, l, vue: <span className="as-nav-img as-tel" role="img" aria-label={`Aperçu : ${l}`} style={{ backgroundImage: `url(${process.env.PUBLIC_URL || ""}/navigation/hub.webp)`, backgroundSize: "900% 100%", backgroundPosition: `${i * 12.5}% 0` }} /> }))} /></>}
-    </div>
-  );
 }
 
 function BunnyMobileSetting() {

@@ -56,3 +56,5 @@
 .dm-vid{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-primary);font-size:28px;opacity:.7}
 .dm-labo.at-root{position:fixed;inset:0;z-index:9800;background:var(--bg-primary,#0a0a0a)}
 .dm-mth{flex:0 0 auto;width:72px;aspect-ratio:16/10;background-color:#0a0a0a;background-repeat:no-repeat}
+
+.dm-nxos{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(16px,2.6vw,26px) "Doto","JetBrains Mono",monospace;letter-spacing:.08em;color:#f1ebe0;text-shadow:0 0 14px rgba(241,235,224,.45)}

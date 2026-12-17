@@ -10,6 +10,8 @@ import { jouerDemarrage, LANCE_MOMENTS, sonUnivers } from "@/lib/demarrage";
 import { jouerEntree } from "@/lib/entree";
 import { SPLASHS, ATELIERS, SHOP_SONS, UNIVERS, LANCEMENT_SONS, vignette } from "@/data/demarrage";
 import "@/components/settings/demarrage.css";
+import { NexusSplash } from "@/components/atelier/nexusos/Splash";
+import "@/components/atelier/nexusos/nexusos.css";
 const AtelierLoader = lazy(() => import("@/components/atelier/AtelierLoader"));
 const AtelierHangar = lazy(() => import("@/components/atelier/AtelierHangar"));
 
@@ -36,7 +38,7 @@ export default function Demarrage({ part = "atelier" }) {
   const { theme, muted, uiVolume } = useApp();
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const qc = useQueryClient(); const file = useRef(null); const fileR = useRef(Promise.resolve());
-  const [labo, setLabo] = useState(false); const [off, setOff] = useState(() => { try { return localStorage.getItem("sx_intro_off") === "1"; } catch (_) { return false; } });
+  const [labo, setLabo] = useState(false); const [osAp, setOsAp] = useState(false); const [off, setOff] = useState(() => { try { return localStorage.getItem("sx_intro_off") === "1"; } catch (_) { return false; } });
 
   const [sel, setSel] = useState({});
   if (!settings) return <p className="dm-wait">Chargement…</p>;
@@ -44,7 +46,7 @@ export default function Demarrage({ part = "atelier" }) {
   const save = (fn, msg, extra = {}) => { fileR.current = fileR.current.then(async () => { const cur = qc.getQueryData(["settings"]) || settings; const next = fn({ dm: { ...(cur.demarrage || {}) }, br: { ...(cur.branchements || {}) }, ls: cur.launch_sounds || {} });
       try { await updateSettings({ ...cur, ...extra, demarrage: next.dm, branchements: next.br, launch_sounds: next.ls }); await refetch(); if (msg) toast.success(msg); } catch (_) { toast.error("Le réglage n'a pas pu être enregistré"); } }); return fileR.current; };
   const ecouter = (id) => { if (!muted && uiVolume > 0) playSon(id, { gain: Math.min(1, uiVolume / 0.7) }); };
-  const apercu = (tile, son) => (tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
+  const apercu = (tile, son) => (tile === "nexusos" ? setOsAp(true) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
   const video = settings.intro_type === "video" && !!settings.intro_has_video;
 
   // une ligne de scènes (splash ou Atelier), en mode « toujours la même » ou « au hasard »
@@ -64,14 +66,14 @@ export default function Demarrage({ part = "atelier" }) {
           <button role="radio" aria-checked={hasard} className={hasard ? "on" : ""} onClick={() => !hasard && mode(true)} data-testid={`dm-${quoi}-hasard`}><b>Au hasard</b><small>{hasard ? `${nb} scène${nb > 1 ? "s" : ""} dans le tirage` : "Parmi celles que tu coches"}</small></button>
         </div>
         <div className="dm-grid">
-          {list.map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "labo") || (quoi === "splash" && x.id === "velours"))));
+          {list.map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "nexusos") || (quoi === "splash" && x.id === "velours"))));
             return (
               <article key={x.id} className={"dm-tile" + (on ? " on" : "")} data-testid={`dm-tile-${x.id}`}>
-                <button className="dm-th" style={vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
-                  <span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">{hasard ? "DANS LE TIRAGE" : "CHOISI"}</i>}{x.g && <i className="dm-g">{x.g}</i>}
+                <button className="dm-th" style={x.id === "nexusos" ? { background: "radial-gradient(60% 60% at 50% 50%,#1a1a1a,#050505)" } : vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
+                  {x.id === "nexusos" && <span className="dm-nxos" aria-hidden="true">NEXUS OS</span>}<span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">{hasard ? "DANS LE TIRAGE" : "CHOISI"}</i>}{x.g && <i className="dm-g">{x.g}</i>}
                 </button>
                 <div className="dm-body"><b>{x.n}</b><small>{x.d}</small>
-                  {x.sons.length > 1 ? <label className="dm-sel"><span>Son</span><select value={s} onChange={(e) => changeSon(x, e.target.value)}>{x.sons.map((id) => <option key={id} value={id}>{court(id, x.n)}</option>)}</select></label> : <span className="dm-one"><span>Son</span>{court(x.sons[0], x.n)}</span>}
+                  {!x.sons.length ? <span className="dm-one"><span>Son</span>Accord de Nexus OS</span> : x.sons.length > 1 ? <label className="dm-sel"><span>Son</span><select value={s} onChange={(e) => changeSon(x, e.target.value)}>{x.sons.map((id) => <option key={id} value={id}>{court(id, x.n)}</option>)}</select></label> : <span className="dm-one"><span>Son</span>{court(x.sons[0], x.n)}</span>}
                   <button className={"dm-act" + (on ? " ok" : "")} onClick={() => (hasard ? tirage(x) : !on && choisir(x))} data-testid={`dm-act-${x.id}`}>{hasard ? (on ? "✓ Dans le tirage" : "Ajouter au tirage") : on ? "✓ Choisi" : "Choisir"}</button>
                 </div>
               </article>); })}
@@ -91,6 +93,7 @@ export default function Demarrage({ part = "atelier" }) {
   const shop = dm.shop_son || SHOP_SONS[0], lance = dm.lancement || br.lancer_livre || "", entree = settings.materialize || "futur";
   return (
     <div className="dm" data-testid="demarrage">
+      {osAp && createPortal(<div className="at-root"><NexusSplash onFin={() => setOsAp(false)} /></div>, document.body)}
       {labo && <LaboApercu hangar={labo.tile === "hangar"} son={labo.son} onClose={() => setLabo(false)} />}
       {part === "nexus" && <section className="dm-grp" data-testid="dm-reglages">
         <p className="dm-k">// À l'ouverture</p>

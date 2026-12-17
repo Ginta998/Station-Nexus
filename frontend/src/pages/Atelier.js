@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { atelierApi, imgSrc, bootstrapAvecAttente } from "@/lib/atelier";
 import { mediaUrl } from "@/lib/api";
 import AtelierLoader from "@/components/atelier/AtelierLoader";
+import NexusLoader from "@/components/atelier/nexusos/Splash";
 import AtelierHangar from "@/components/atelier/AtelierHangar";
 import { urlDemarrage, jouerSonDem } from "@/lib/demarrage";
 import { tirer } from "@/data/demarrage";
@@ -26,7 +27,7 @@ const MIN_TRAVEL = 5200;
 export default function Atelier() {
   const { isAdmin, enterMediaMode, exitMediaMode, musicVolume, muted, uiVolume, theme } = useApp();
   // le splash de l'Atelier choisi dans Paramètres › Apparence › Démarrage (sinon le Laboratoire)
-  const [dem, setDem] = useState(null); const [reel, setReel] = useState("labo"); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
+  const [dem, setDem] = useState(null); const [reel, setReel] = useState("nexusos"); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
   const [demDone, setDemDone] = useState(false); const demR = useRef(null);
   const { ready } = useAuth();
   const nav = useNavigate();
@@ -55,8 +56,9 @@ export default function Atelier() {
     const SYN = PORTAL_AMBIENCES.map((a) => a.key);
     const pref = localStorage.getItem("nx-portal-amb");
     let ambKind = SYN.includes(pref) ? pref : pref ? null : "archives";
-    const dmA = (qc.getQueryData(["settings"]) || {}).demarrage || {}; const tir = direct ? null : tirer(dmA, "atelier"), choisi = tir && !["labo", "hangar"].includes(tir.tile) ? tir : null;
-    if (choisi) { setDem(choisi); ambKind = null; } else if (tir && tir.tile === "hangar") setReel("hangar");
+    const dmA = (qc.getQueryData(["settings"]) || {}).demarrage || {}; const tir = direct ? null : tirer(dmA, "atelier"), choisi = tir && !["labo", "hangar", "nexusos"].includes(tir.tile) ? tir : null;
+    // Nexus OS est l'entrée par défaut de l'Atelier ; le Laboratoire et le Seuil restent au choix (Réglages › Démarrage)
+    if (choisi) { setDem(choisi); ambKind = null; } else if (tir && ["labo", "hangar"].includes(tir.tile)) setReel(tir.tile); else { setReel("nexusos"); ambKind = null; }
     if (!direct && ambKind) amb.current = startPortalAmbience(ambKind);
     finishRef.current = () => {
       if (!alive) return; alive = false;
@@ -151,7 +153,7 @@ export default function Atelier() {
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
       {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="atelier-dem" />}
-      {phase !== "ready" && !dem && (() => { const Splash = reel === "hangar" ? AtelierHangar : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
+      {phase !== "ready" && !dem && (() => { const Splash = reel === "hangar" ? AtelierHangar : reel === "nexusos" && phase !== "error" ? NexusLoader : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>
   );
 }
