@@ -97,3 +97,32 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
   - stockage dans IndexedDB ;
   - au Cinéma, tant que le mur est vide, les jaquettes des films l'habillent.
 - **Alexandrie** : le livre au centre du rayon est toujours retourné, couverture visible. Un toucher ouvre sa fiche. La couverture ne disparaît plus.
+
+## Version 5 (17 déc., 12h10) : les salles prennent le thème, la colonne holographique, les widgets réparés
+**Ce que Brichel a dit** : l'Arcade restait « moche, toute vieille », loin de la Switch, et ni l'Arcade ni le Cinéma ne prenaient le thème comme les autres salles. Des widgets avaient disparu. Il voulait les affiches dans une colonne holographique où elles se dématérialisent et se matérialisent, pour prendre moins de place, et il a envoyé des images pour les deux salles.
+
+**Ce qui est fait**
+- **Le thème partout** : les deux salles prennent maintenant le fond, l'encre, la police, l'accent et les arrondis du thème (`--fen`, `--ink`, `--fu`, `--ft`, `--acc`, `--r`), comme la Radio et le Drive. Le noir fixe, la police Anton et le grain VHS ne s'appliquent plus à l'interface. Les objets de la Station (boîtes, cassettes, cartouches) restent.
+- **L'accueil de l'Arcade, épuré façon Switch** :
+  - en haut, l'avatar, l'ambiance et l'heure ;
+  - le titre du jeu choisi en couleur d'accent, avec ses actions ;
+  - une rangée de vignettes carrées : le jeu choisi s'entoure de la couleur d'accent et sa cartouche dépasse de la vignette ;
+  - la barre d'icônes Shop, Consoles, Ludothèque, Album, Ajouter ;
+  - plus bas, le hall (l'écran et la colonne).
+- **La vignette d'un jeu** : ton image si tu en as mis une ; sinon une affiche générée aux couleurs de la console (motif, sigle, kanji, titre dans la police du thème). Les autocollants et l'usure n'apparaissent plus dans le Shop.
+- **Une ludothèque d'exemple, la première fois** : Nexus Run (jouable) et 8 classiques « sans fichier ». Street Fighter II Turbo a pour image une des illustrations envoyées.
+- **Le Shop dans le thème** : trois bannières illustrées avec les images envoyées (Nexus Run ; « Les combattantes » qui ouvre le genre Combat ; « Au bout du monde » qui ouvre le genre Action), vignettes carrées, fiche avec boîte neuve et cartouche.
+- **Le hall (Cinéma et Arcade)** :
+  - l'écran des bandes-annonces et, à côté, la **colonne holographique** : un projecteur au sol, un cône de lumière, l'affiche qui flotte ;
+  - toutes les 5 s, l'affiche se dématérialise (déchirures, décalage de couleurs, elle se replie vers le projecteur), un balayage passe, puis la suivante se matérialise ;
+  - le survol met en pause, un toucher agrandit l'affiche, et le clic droit propose ajouter, mettre sur l'écran ou dans la colonne, mettre en premier, retirer ;
+  - les images larges vont sur l'écran, les verticales dans la colonne ;
+  - le mur d'affiches est supprimé ;
+  - sur téléphone, la colonne passe sous l'écran, en format affiche.
+- **Les images envoyées** : 13 pour le Cinéma, 7 pour l'Arcade. Elles servent d'exemple, uniquement dans l'aperçu privé (`nexus-os/hall/*.webp`), **jamais dans le dépôt public**.
+- **Le Cinéma** : les onglets passent en haut, puis le hall, puis la scène des cassettes, désormais aux couleurs du thème.
+- **Les widgets** : la grille déplaçait définitivement vers les pages suivantes tout widget qui ne tenait plus (fenêtre réduite, rotation, autre écran), et rien ne revenait. Désormais :
+  - le rangement est calculé ;
+  - un widget repoussé revient dès qu'il y a de la place ;
+  - un bureau déjà éparpillé se regroupe à l'ouverture ;
+  - un widget en erreur n'empêche plus les autres de s'afficher.
