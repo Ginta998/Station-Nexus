@@ -36,3 +36,18 @@
 - Rapprocher l'Arcade de `ArcadeView.js` et `lib/arcade.js` (PLATFORMS, homebrews de test), et le Cinéma de `VhsShelf.js` et `StationCinema.js`.
 - Héberger EmulatorJS et ses cœurs nous-mêmes. Le crédit GPL est dans `LICENSE.txt`.
 - Les ROMs et les vidéos ne vont jamais sur GitHub.
+
+## Corrections après l'autocritique (02h40)
+- **Les bornes sont devenues des hologrammes en volume.** Chacune a une vraie silhouette : fronton qui avance, écran encastré, panneau incliné, porte à pièces et face latérale. Elles sont dessinées en lumière à la couleur de leur console et posées sur un émetteur, sous un cône lumineux.
+- **Les bornes vides passent en démo** : champ d'étoiles, balle et kanji de la console. Seule la borne choisie s'anime, avec un léger glitch holographique. On ne répète plus « INSERT COIN · 0 cartouche » partout.
+- **L'allée est devenue un lieu.** Lignes de lumière au plafond, sol en grille, et un projecteur au sol qui prend la couleur de la borne choisie. La zone est moins haute, sans grand vide noir.
+- **Un travelling à l'arrivée** : les bornes avancent depuis le fond, et l'entrée fait un zoom avant.
+- **Le Cinéma passe en 4046.**
+  - Les cassettes deviennent des cristaux VHS·Q, en verre avec un ruban de lumière.
+  - Au comptoir, la jaquette flotte en hologramme au-dessus d'un socle émetteur.
+  - Le billet devient un pass lumineux avec un code généré.
+  - Le lecteur holo NX-4046 a un berceau : la cassette y descend et un faisceau monte vers l'écran.
+- **Les jaquettes générées sont de vraies affiches.** Quatre compositions (soleil rayé, lame, colonnes et silhouette, anneaux), du grain, un titre en Anton dont la taille s'ajuste au mot le plus long (aucun mot coupé), et un bloc de crédits « UN FILM DE BRICHEL ».
+- **La vidéothèque a des rayons courts, côte à côte.** La première cassette de chaque rayon est présentée de face, une place « Ranger une cassette » attend au bout, et une lumière tombe sur chaque rayon.
+- **Texte coupé corrigé** : le titre sur la tranche et dans la salle ne se casse plus, et l'étiquette « À RENDRE » ne couvre plus le titre.
+- **Sur téléphone**, les notifications s'affichent en haut pour ne plus couvrir les fiches.
