@@ -71,7 +71,7 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
   useEffect(() => {
     const c = cv.current; if (!c) return undefined; const cx = c.getContext("2d"); let raf = 0; let alive = true; let AC = null;
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; cx.scale(dpr, dpr);
-    const fs = Math.min(W * 0.085, 84); const X = W / 2, Y = H / 2; const fonte = `500 ${fs}px "Space Grotesk",sans-serif`; const mono = `500 10px "JetBrains Mono",ui-monospace,monospace`;
+    const fs = Math.min(W * 0.085, 84); const X = W / 2, Y = H / 2; const fonte = `500 ${fs}px "Space Grotesk",sans-serif`;
     const reduit = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const mot = "NEXUS OS"; cx.font = fonte; const larg = [...mot].map((ch) => cx.measureText(ch).width); const total = larg.reduce((a, b) => a + b, 0);
     // le nom, lettre par lettre : chaque lettre arrive à son instant, l'ensemble se resserre
@@ -80,8 +80,6 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
       [...mot].forEach((ch, i) => { const k = sortie((t - debut - i * pas) / 0.55); if (k > 0) { cx.globalAlpha = k; cx.fillStyle = col; cx.fillText(ch, x0, y + (1 - k) * 7); } x0 += larg[i] + ks * serre * fs * 0.4; });
       cx.globalAlpha = 1;
     };
-    const legende = (y, col, t, debut, txt) => { const k = sortie((t - debut) / 0.8); if (k <= 0) return; cx.font = mono; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = col; cx.globalAlpha = k * 0.55;
-      try { cx.letterSpacing = `${3 + (1 - k) * 6}px`; } catch (_) { /* rien */ } cx.fillText(txt, X, y); try { cx.letterSpacing = "0px"; } catch (_) { /* rien */ } cx.globalAlpha = 1; };
     const pts = Array.from({ length: 72 }, (_, i) => ({ a: i * 2.39996, q: Math.floor(((i * 2.39996) % 6.2832) / 1.5708), r0: Math.max(W, H) * (0.35 + (i % 7) * 0.05) }));
     let t0 = 0;
     const draw = (now) => {
@@ -95,7 +93,6 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
         if (kd > 0) { const Rc = R * 1.32; cx.globalAlpha = 0.5; cx.strokeStyle = th.tx; cx.lineWidth = 1; cx.beginPath(); cx.arc(X, cy, Rc, -Math.PI / 2, -Math.PI / 2 + kd * 6.2832); cx.stroke();
           for (let i = 0; i < 60 * kd; i++) { const a = -Math.PI / 2 + (i / 60) * 6.2832; const l = i % 5 ? 3 : 7; cx.globalAlpha = i % 5 ? 0.25 : 0.55; cx.beginPath(); cx.moveTo(X + Math.cos(a) * (Rc + 4), cy + Math.sin(a) * (Rc + 4)); cx.lineTo(X + Math.cos(a) * (Rc + 4 + l), cy + Math.sin(a) * (Rc + 4 + l)); cx.stroke(); } }
         ecrire(cy + R * 1.32 + fs * 1.05, th.tx, t, B * 5, 0.045);
-        legende(cy + R * 1.32 + fs * 1.85, th.acc, t, B * 6.5, "NEXUS OS · STATION NEXUS · 4026");
       } else if (mode === "goutte") {
         const cy = Y - fs * 0.1; const R0 = Math.min(W, H) * 0.032; const tg = B * 2.5;
         if (t < tg + 0.3) { // la goutte, de face, qui se forme puis se contracte
@@ -112,7 +109,6 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
         const kl = sortie((t - B * 5) / (B * 2)); // une fine échelle sous le nom
         if (kl > 0) { cx.strokeStyle = "rgba(200,226,255,.35)"; cx.lineWidth = 1; const L = total * 0.62 * kl; cx.beginPath(); cx.moveTo(X - L, cy + fs * 0.85); cx.lineTo(X + L, cy + fs * 0.85); cx.stroke();
           for (let i = -6; i <= 6; i++) { const x = X + (i / 6) * L; cx.globalAlpha = kl * (i % 3 ? 0.3 : 0.7); cx.beginPath(); cx.moveTo(x, cy + fs * 0.85); cx.lineTo(x, cy + fs * 0.85 + (i % 3 ? 3 : 6)); cx.stroke(); } cx.globalAlpha = 1; }
-        legende(cy + fs * 1.45, "#cfe3ff", t, B * 6, "ONDE 01 · NEXUS OS");
       } else {
         const cy = Y + fs * 0.62; const kt = sortie(t / (B * 3)); const L = Math.min(W * 0.34, 360) * kt;
         cx.fillStyle = "rgba(241,235,224,.6)"; cx.fillRect(X - L, cy, L * 2, 1); // le trait, ses deux étincelles, ses graduations
@@ -122,7 +118,6 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
         cx.globalAlpha = 1;
         ecrire(cy - fs * 0.62, "#f1ebe0", t, B * 3, B * 0.28, 0.5);
         if (t > B * 6.2) { const k = sortie((t - B * 6.2) / 0.35); const s = 7 * (1 + (1 - k) * 0.8); cx.globalAlpha = k; cx.save(); cx.fillStyle = "#e2453a"; cx.shadowColor = "#e2453a"; cx.shadowBlur = 14 * (1 - k * 0.6); cx.fillRect(X - s / 2, cy + 16, s, s); cx.restore(); cx.globalAlpha = 1; }
-        legende(cy + 46, "#f1ebe0", t, B * 7, "SYS.NX · 4026 · EN LIGNE");
       }
       cx.globalAlpha = 1;
       if (t < 3.8 || att.current) raf = requestAnimationFrame(draw); else finir.current();
