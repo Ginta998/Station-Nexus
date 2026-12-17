@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
 import { RefIcon } from "@/components/atelier/groups";
-import { isOeuvre, oeuvreFmt, imgSrc } from "@/lib/atelier";
+import { isOeuvre, oeuvreFmt, imgSrc, stripHtml } from "@/lib/atelier";
 import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
 import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
@@ -253,6 +253,26 @@ function Univers({ s, D }) {
     <span className="wun-k">{u.kanji || "界"}</span><b className="wun-n">{u.name}</b></div>);
 }
 
+// le tableau de bord d'une œuvre : avancement, mots, éléments, échéance ; et « son bureau » en un geste
+function Oeuvre({ s, w, D }) {
+  const O = (D.at.items || []).filter(isOeuvre).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
+  const [i, setI] = useState(() => Math.max(0, O.findIndex((x) => x.id === w.oid)));
+  const o = O[i % Math.max(1, O.length)];
+  const enf = useMemo(() => (o ? (D.at.items || []).filter((x) => x.fields?.oeuvre_id === o.id) : []), [o, D.at.items]);
+  const mots = useMemo(() => enf.reduce((n, x) => n + (stripHtml(x.content || "").match(/\S+/g) || []).length, 0), [enf]);
+  if (!o) return <div className="wi"><Wt ic="ic:planning">ŒUVRE</Wt><p className="w-vide">Crée ta première œuvre pour suivre son avancement ici.</p></div>;
+  const obj = +o.fields?.objectif_mots || 0; const pct = obj ? Math.min(100, Math.round((mots / obj) * 100)) : null;
+  const ech = o.fields?.echeance || o.date; const j = ech ? Math.ceil((new Date(ech) - new Date()) / 864e5) : null;
+  const suivant = () => { const n = (i + 1) % O.length; setI(n); w.oid = O[n].id; D.save(); };
+  return (<div className="wi woe" data-stop style={{ "--c": o.fields?.color || "var(--acc)" }}>
+    <Wt ic="ic:planning">ŒUVRE{O.length > 1 && s !== "s" ? <button className="woe-ch" onClick={suivant} aria-label="Œuvre suivante">›</button> : null}</Wt>
+    <b className="woe-t" onClick={() => D.ouvrirVue({ name: "creations", fiche: o.id })}>{o.title || "Sans titre"}</b>
+    <div className="woe-n"><span><em className="nxo-dot">{mots >= 1000 ? (mots / 1000).toFixed(mots >= 10000 ? 0 : 1) + "K" : mots}</em><small>MOTS</small></span>{s !== "s" && <span><em className="nxo-dot">{enf.length}</em><small>ÉLÉMENTS</small></span>}{j != null && s !== "s" && <span><em className="nxo-dot">{j >= 0 ? j + "J" : "!"}</em><small>{j >= 0 ? "ÉCHÉANCE" : "EN RETARD"}</small></span>}</div>
+    {pct != null && <div className="woe-bar"><i style={{ width: pct + "%" }} /><small>{pct} % de {obj.toLocaleString("fr-FR")} mots</small></div>}
+    {s === "l" && <div className="woe-a"><button className="w-go" onClick={() => window.dispatchEvent(new CustomEvent("nx-os-bureau-oeuvre", { detail: o.id }))}>Son bureau</button><button className="w-go" onClick={() => D.ouvrirApp("@focus")}>Une séance</button></div>}
+  </div>);
+}
+
 export const WIDGETS = {
   horloge: { n: "Horloge", d: "L'heure, en points", z: ["s", "m", "l"], C: Horloge },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi", z: ["s", "m"], C: Meteo },
@@ -272,6 +292,7 @@ export const WIDGETS = {
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
   chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
   publication: { n: "Publication", d: "Ce qui est en ligne, et ta prochaine sortie", z: ["s", "m"], app: "publish", C: Publication },
+  oeuvre: { n: "Œuvre", d: "Le tableau de bord d'une œuvre : mots, éléments, échéance, objectif", z: ["s", "m", "l"], app: "creations", C: Oeuvre },
   youtube: { n: "YouTube", d: "La vidéo à la une de ton salon", z: ["s", "m", "l"], app: "salon", C: YouTube },
   carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },
   univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },

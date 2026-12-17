@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { reagir } from "@/components/atelier/nexusos/systeme";
 import { IoClose, IoPlay, IoPause, IoStop, IoExpand, IoVideocamOutline, IoVolumeHigh, IoVolumeMute, IoMusicalNotes, IoChevronDown, IoChevronUp, IoAdd, IoTrashOutline, IoPlayBack, IoPlayForward, IoDesktopOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
@@ -116,7 +117,7 @@ export default function FocusView({ at, onClose }) {
   const finish = (natural) => {
     const secs = dur > 0 ? dur * 60 - left : elapsed;
     setRunning(false);
-    if (secs > 20) { record(secs); try { sfx(natural ? "chirp" : "select"); } catch (_) {} if (mode === "repos") toast.success("Belle pause. Reviens quand tu veux."); else setBilan({ secs, cible: target?.name || "", fait: "" }); }
+    if (secs > 20) { record(secs); try { sfx(natural ? "chirp" : "select"); } catch (_) {} if (mode === "repos") toast.success("Belle pause. Reviens quand tu veux."); else { if (natural) reagir("focus", { titre: `Séance de ${Math.round(secs / 60)} minutes`, silence: true }); } if (mode !== "repos") setBilan({ secs, cible: target?.name || "", fait: "" }); }
     setLeft(dur * 60); setElapsed(0);
     // enchaîner : après une séance de focus terminée d'elle-même, 5 minutes de repos, puis on revient
     if (natural && enchainer && mode === "focus") { setMode("repos"); setTimeout(() => setMode("focus"), 5 * 60 * 1000); }

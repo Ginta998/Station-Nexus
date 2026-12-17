@@ -1,5 +1,8 @@
 import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
 import "@/components/atelier/codex.css";
+import { jouerAmbiance, arreterAmbiance } from "@/components/atelier/alexAmbiance";
+// la page qui suit l'heure : claire le jour, sépia au crépuscule, nuit le soir
+const bgHeure = () => { const h = new Date().getHours(); return h >= 21 || h < 6 ? "nuit" : h >= 18 ? "sepia" : "clair"; };
 import "@/components/atelier/formats.css";
 /*
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
@@ -799,6 +802,10 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const [fs, setFs] = useState(() => { const v = Number(read("nx-alex-fs", 1)); return v >= 0.8 && v <= 1.6 ? v : 1; });
   // le confort de lecture (gardé pour la prochaine fois) : interligne, police, couleur de page, marges
   const [cf, setCf] = useState(() => ({ lh: "m", ...(read("nx-alex-cf", {}) || {}) }));
+  // l'ambiance de lecture, choisie livre par livre (la salle du livre, ou une autre) ; jamais pendant la Radio
+  const [ambL, setAmbL] = useState(() => { try { return localStorage.getItem("nx-alex-amb:" + book?.id) || ""; } catch (_) { return ""; } });
+  const choisirAmb = (k) => { setAmbL(k); try { localStorage.setItem("nx-alex-amb:" + book?.id, k); } catch (_) { /* rien */ } };
+  useEffect(() => { if (!ambL) return undefined; if (jouerAmbiance(ambL === "auto" ? book?.room || "atelier" : ambL) === "media") toast("Une musique joue déjà : l'ambiance attendra."); return () => arreterAmbiance(); }, [ambL]); // eslint-disable-line react-hooks/exhaustive-deps
   const setCfK = (k, v) => setCf((o) => ({ ...o, [k]: v }));
   const cfFirst = useRef(true);
   useEffect(() => {
@@ -1298,7 +1305,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const lbLabel = !lbInfo ? "" : lbInfo.cover ? "COUVERTURE" : lbInfo.back ? "DOS" : lbVis.length ? `${lbVis.length > 1 ? `PAGES ${lbVis[0] + 1}–${lbVis[1] + 1}` : `PAGE ${lbVis[0] + 1}`} / ${pages}` : "INTÉRIEUR";
   const AMBS = [["station", "Station"], ["nuit", "Fond éteint"], ["lampe", "Petite lampe"]];
   return createPortal(
-    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
+    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + (cf.bg === "heure" ? bgHeure() : cf.bg) : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
       <header className="ax-rbar">
         <button className="ax-rb" onClick={onClose} title={backLabel} aria-label={backLabel} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
         {musicMini}
@@ -1339,8 +1346,9 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
                 <button onClick={() => setFs((v) => Math.min(1.6, Math.round((v + 0.1) * 10) / 10))} disabled={fs >= 1.6} aria-label="Texte plus grand" data-testid="alex-aa-plus">A+</button></span>
               <span className="ax-cf-row"><small className="mono">INTERLIGNE</small>{[["s", "Serré"], ["m", "Normal"], ["l", "Aéré"]].map(([k, t]) => <button key={k} className={cf.lh === k ? "on" : ""} onClick={() => setCfK("lh", k)}>{t}</button>)}</span>
               <span className="ax-cf-row"><small className="mono">POLICE</small>{[["", "Livre"], ["sans", "Moderne"], ["lisible", "Très lisible"]].map(([k, t]) => <button key={k} className={(cf.ff || "") === k ? "on" : ""} onClick={() => setCfK("ff", k)} data-testid={`alex-ff-${k || "book"}`}>{t}</button>)}</span>
-              <span className="ax-cf-row"><small className="mono">PAGE</small>{[["", "Du livre"], ["clair", "Claire"], ["sepia", "Sépia"], ["nuit", "Nuit"]].map(([k, t]) => <button key={k} className={"sw-" + (k || "book") + ((cf.bg || "") === k ? " on" : "")} onClick={() => setCfK("bg", k)} data-testid={`alex-bg-${k || "book"}`}><i />{t}</button>)}</span>
+              <span className="ax-cf-row"><small className="mono">PAGE</small>{[["", "Du livre"], ["clair", "Claire"], ["sepia", "Sépia"], ["nuit", "Nuit"], ["heure", "Selon l'heure"]].map(([k, t]) => <button key={k} className={"sw-" + (k || "book") + ((cf.bg || "") === k ? " on" : "")} onClick={() => setCfK("bg", k)} data-testid={`alex-bg-${k || "book"}`}><i />{t}</button>)}</span>
               <span className="ax-cf-row"><small className="mono">MARGES</small>{[["s", "Étroites"], ["m", "Normales"], ["l", "Larges"]].map(([k, t]) => <button key={k} className={(cf.mg || "m") === k ? "on" : ""} onClick={() => setCfK("mg", k)}>{t}</button>)}</span>
+              <span className="ax-cf-row"><small className="mono">AMBIANCE</small>{[["", "Aucune"], ["auto", "Celle de la salle"], ["lettres", "Feu"], ["japon", "Eau"], ["lore", "Vent"], ["musique", "Vinyle"]].map(([k, t]) => <button key={k} className={ambL === k ? "on" : ""} onClick={() => choisirAmb(k)} data-testid={`alex-amb-${k || "non"}`}>{t}</button>)}</span>
               {(fs !== 1 || cf.lh !== "m" || cf.ff || cf.bg || (cf.mg && cf.mg !== "m")) && <button className="rst" onClick={() => { setFs(1); setCf({ lh: "m" }); }}>Tout remettre comme le livre</button>}
             </span>
           </>, document.body)}

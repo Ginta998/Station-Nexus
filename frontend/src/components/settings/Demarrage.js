@@ -11,6 +11,7 @@ import { jouerEntree } from "@/lib/entree";
 import { SPLASHS, ATELIERS, SHOP_SONS, UNIVERS, LANCEMENT_SONS, vignette } from "@/data/demarrage";
 import "@/components/settings/demarrage.css";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
+import { NexusSplashVariante, VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
 import "@/components/atelier/nexusos/nexusos.css";
 const AtelierLoader = lazy(() => import("@/components/atelier/AtelierLoader"));
 const AtelierHangar = lazy(() => import("@/components/atelier/AtelierHangar"));
@@ -46,7 +47,7 @@ export default function Demarrage({ part = "atelier" }) {
   const save = (fn, msg, extra = {}) => { fileR.current = fileR.current.then(async () => { const cur = qc.getQueryData(["settings"]) || settings; const next = fn({ dm: { ...(cur.demarrage || {}) }, br: { ...(cur.branchements || {}) }, ls: cur.launch_sounds || {} });
       try { await updateSettings({ ...cur, ...extra, demarrage: next.dm, branchements: next.br, launch_sounds: next.ls }); await refetch(); if (msg) toast.success(msg); } catch (_) { toast.error("Le réglage n'a pas pu être enregistré"); } }); return fileR.current; };
   const ecouter = (id) => { if (!muted && uiVolume > 0) playSon(id, { gain: Math.min(1, uiVolume / 0.7) }); };
-  const apercu = (tile, son) => (tile === "nexusos" ? setOsAp(true) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
+  const apercu = (tile, son) => (tile === "nexusos" || VARIANTES.includes(tile) ? setOsAp(tile) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
   const video = settings.intro_type === "video" && !!settings.intro_has_video;
 
   // une ligne de scènes (splash ou Atelier), en mode « toujours la même » ou « au hasard »
@@ -69,8 +70,8 @@ export default function Demarrage({ part = "atelier" }) {
           {list.map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "nexusos") || (quoi === "splash" && x.id === "velours"))));
             return (
               <article key={x.id} className={"dm-tile" + (on ? " on" : "")} data-testid={`dm-tile-${x.id}`}>
-                <button className="dm-th" style={x.id === "nexusos" ? { background: "radial-gradient(60% 60% at 50% 50%,#1a1a1a,#050505)" } : vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
-                  {x.id === "nexusos" && <span className="dm-nxos" aria-hidden="true">NEXUS OS</span>}<span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">{hasard ? "DANS LE TIRAGE" : "CHOISI"}</i>}{x.g && <i className="dm-g">{x.g}</i>}
+                <button className="dm-th" style={x.id === "nexusos" || VARIANTES.includes(x.id) ? { background: { accord: "radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--brand) 40%,var(--bg-primary)),var(--bg-primary))", goutte: "radial-gradient(70% 50% at 50% 55%,#16263a,#04070b)", trait: "#0a0a0a" }[x.id] || "radial-gradient(60% 60% at 50% 50%,#1a1a1a,#050505)" } : vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
+                  {(x.id === "nexusos" || VARIANTES.includes(x.id)) && <span className={"dm-nxos v-" + x.id} aria-hidden="true">NEXUS OS</span>}<span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">{hasard ? "DANS LE TIRAGE" : "CHOISI"}</i>}{x.g && <i className="dm-g">{x.g}</i>}
                 </button>
                 <div className="dm-body"><b>{x.n}</b><small>{x.d}</small>
                   {!x.sons.length ? <span className="dm-one"><span>Son</span>Accord de Nexus OS</span> : x.sons.length > 1 ? <label className="dm-sel"><span>Son</span><select value={s} onChange={(e) => changeSon(x, e.target.value)}>{x.sons.map((id) => <option key={id} value={id}>{court(id, x.n)}</option>)}</select></label> : <span className="dm-one"><span>Son</span>{court(x.sons[0], x.n)}</span>}
@@ -93,7 +94,7 @@ export default function Demarrage({ part = "atelier" }) {
   const shop = dm.shop_son || SHOP_SONS[0], lance = dm.lancement || br.lancer_livre || "", entree = settings.materialize || "futur";
   return (
     <div className="dm" data-testid="demarrage">
-      {osAp && createPortal(<div className="at-root"><NexusSplash onFin={() => setOsAp(false)} /></div>, document.body)}
+      {osAp && createPortal(<div className="at-root">{VARIANTES.includes(osAp) ? <NexusSplashVariante mode={osAp} onFin={() => setOsAp(false)} /> : <NexusSplash onFin={() => setOsAp(false)} />}</div>, document.body)}
       {labo && <LaboApercu hangar={labo.tile === "hangar"} son={labo.son} onClose={() => setLabo(false)} />}
       {part === "nexus" && <section className="dm-grp" data-testid="dm-reglages">
         <p className="dm-k">// À l'ouverture</p>

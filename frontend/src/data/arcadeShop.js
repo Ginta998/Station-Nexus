@@ -4,7 +4,7 @@
 // - SOURCE : des jeux gratuits que leurs créateurs distribuent eux-mêmes (on va les prendre chez eux, puis « Mes fichiers »).
 // - BOUTIQUES : là où l'on achète des jeux rétro neufs AVEC leur fichier (ROM vendue par le créateur ou son éditeur).
 // Les liens « chez le créateur » passent par la recherche d'itch.io : jamais d'adresse inventée.
-export const PEPITES = ["Tobu Tobu Girl", "Tobu Tobu Girl Deluxe", "Deadeus", "Libbet and the Magic Floor", "Porklike", "µCity", "Shock Lobster", "Gelatinous: Humanity Lost", "Dangan GB", "Black Castle", "Varooom 3D", "Blastah", "Feline", "Spacegulls", "Böbl"];
+export const PEPITES = ["Tobu Tobu Girl", "Tobu Tobu Girl Deluxe", "Deadeus", "Libbet and the Magic Floor", "Porklike", "µCity", "Shock Lobster", "Gelatinous: Humanity Lost", "Dangan GB", "Black Castle", "Varooom 3D", "Blastah", "Feline", "Spacegulls", "Böbl", "Super JetPak DX", "Geometrix", "Adjustris", "Into the Blue", "Tuff", "Quartet", "Pocket Pom", "Cavern", "Infinity", "Kudzu", "Rocket Man", "Sushi Nights", "Yars Revenge", "Galactic Wars", "Mona and the Witch's Hat", "Dino's Offline Adventure", "Gravity Hook"];
 
 const itch = (q) => `https://itch.io/search?q=${encodeURIComponent(q)}`;
 export const SOURCE = [

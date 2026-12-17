@@ -1,4 +1,5 @@
 import AlexCarrousel from "@/components/atelier/AlexCarrousel";
+import { reagir } from "@/components/atelier/nexusos/systeme";
 import { Rotonde, Entree, CarteLecteur, Commandes } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -70,7 +71,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   const setStatus = (k, id, on) => { const has = shelf[k].includes(id); const want = on ?? !has; if (want === has) return;
     const sh = { ...shelf, [k]: want ? [id, ...shelf[k]] : shelf[k].filter((x) => x !== id) };
     if (want && k === "read") sh.want = sh.want.filter((x) => x !== id); if (want && k === "want") sh.read = sh.read.filter((x) => x !== id);
-    saveShelf(sh); sfx?.("select"); };
+    saveShelf(sh); sfx?.("select"); if (want && k === "read") reagir("livre", { titre: "Livre terminé", app: "alexandrie" }); };
   const favs = shelf.fav; const toggleFav = (id) => setStatus("fav", id);
   const stOf = (id) => ({ read: shelf.read.includes(id), want: shelf.want.includes(id), fav: shelf.fav.includes(id) });
   const [stf, setStf] = useState("all"); const [mineTab, setMineTab] = useState(null);

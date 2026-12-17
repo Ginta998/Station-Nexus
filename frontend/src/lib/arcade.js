@@ -207,11 +207,11 @@ export const TEST_GAMES = [
 // s'il n'est pas encore à jour, on tente l'API directement.
 const HH = "https://hh3.gbdev.io/api";
 export const hhFile = (slug, f) => `${HH}/entry/${encodeURIComponent(slug)}/${encodeURIComponent(f)}`;
-export async function catalogSearch({ title = "", platform = "", page = 1 } = {}) {
+export async function catalogSearch({ title = "", platform = "", page = 1, tags = "", n = 24 } = {}) {
   let d;
-  try { d = (await api.get("/arcade/catalog", { params: { title, platform, page } })).data; }
+  try { d = (await api.get("/arcade/catalog", { params: { title, platform, page, tags, n } })).data; }
   catch (e) {
-    const q = new URLSearchParams({ page: String(page), page_elements: "24" }); if (title) q.set("title", title); if (platform) q.set("platform", platform);
+    const q = new URLSearchParams({ page: String(page), page_elements: String(n) }); if (title) q.set("title", title); if (platform) q.set("platform", platform); if (tags) q.set("tags", tags);
     const r = await fetch(`${HH}/search?${q}`); if (!r.ok) throw e; d = await r.json();
   }
   const list = d.entries || d.results || d.data || (Array.isArray(d) ? d : []);
@@ -221,7 +221,9 @@ export async function catalogSearch({ title = "", platform = "", page = 1 } = {}
       const f = (x.files || []).find((y) => y.default) || (x.files || []).find((y) => y.playable) || (x.files || [])[0];
       const plat = { GB: "gb", GBC: "gbc", GBA: "gba", NES: "nes" }[String(x.platform || "").toUpperCase()] || "gba";
       return { slug: x.slug, title: x.title || x.slug, dev: x.developer || "", license: x.license || "", tags: x.tags || [], platform: plat,
-        shot: x.screenshots?.length ? hhFile(x.slug, x.screenshots[0]) : "", file: f?.filename || "", url: f ? hhFile(x.slug, f.filename) : "", repo: x.repository || "" };
+        shot: x.screenshots?.length ? hhFile(x.slug, x.screenshots[0]) : "", shots: (x.screenshots || []).slice(0, 8).map((sc) => hhFile(x.slug, sc)),
+        file: f?.filename || "", url: f ? hhFile(x.slug, f.filename) : "", repo: x.repository || "", desc: x.description || "", type: x.typetag || "game",
+        date: x.date || "", website: x.website || "", size: f?.size || 0 };
     }),
   };
 }

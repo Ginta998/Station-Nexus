@@ -6,12 +6,9 @@ import { useAtelier } from "@/lib/atelier";
 import ProfileDialog from "@/components/ProfileDialog";
 import { useAtelierTheme } from "@/lib/atTheme";
 import QuartierView from "@/components/atelier/QuartierView";
-import ManuscritView from "@/components/atelier/Manuscrit";
-import SecuriteView from "@/components/atelier/SecuriteView";
 import UniverseView from "@/components/atelier/UniverseView";
 import UniversesHub from "@/components/atelier/UniversesHub";
 import ItemsGrid from "@/components/atelier/ItemsGrid";
-import CockpitView from "@/components/atelier/CockpitView";
 import AtelierSettings from "@/components/atelier/AtelierSettings";
 import ItemEditor from "@/components/atelier/ItemEditor";
 import UniverseForm from "@/components/atelier/UniverseForm";
@@ -47,7 +44,6 @@ function DevDemenage() {
 }
 import { useLabFx } from "@/components/atelier/labFx";
 import { LabDialogHost } from "@/components/atelier/LabDialog";
-import CarnetView from "@/components/atelier/CarnetView";
 import ModuleArrival from "@/components/atelier/ModuleArrival";
 import ModuleFrame, { MODULE_PAGES, ArtefactEnPause, useEtatArtefacts } from "@/components/atelier/ModuleFrame";
 import NexusOS from "@/components/atelier/nexusos/NexusOS";
@@ -55,6 +51,10 @@ import { ESSAI_PAGES } from "@/lib/essai/boot";
 import { PublishHost, oeuvreOfCreation, oeuvreFromCreation, goStation } from "@/components/atelier/StationLink";
 import { getCreation } from "@/lib/api";
 // les grandes applis se chargent quand on les ouvre : Nexus OS arrive plus vite
+const ManuscritView = lazy(() => import("@/components/atelier/Manuscrit"));
+const SecuriteView = lazy(() => import("@/components/atelier/SecuriteView"));
+const CockpitView = lazy(() => import("@/components/atelier/CockpitView"));
+const CarnetView = lazy(() => import("@/components/atelier/CarnetView"));
 const TemplatesPage = lazy(() => import("@/components/atelier/TemplatesPage"));
 const CinemaView = lazy(() => import("@/components/atelier/CinemaView"));
 const Alexandrie = lazy(() => import("@/components/atelier/Alexandrie"));

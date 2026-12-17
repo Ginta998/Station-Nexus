@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { reagir } from "@/components/atelier/nexusos/systeme";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoPlay, IoPlayForward, IoImageOutline, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoSaveOutline, IoClose, IoColorPaletteOutline, IoTimeOutline, IoReloadOutline, IoSearch, IoBookOutline, IoEllipsisHorizontal, IoInformationCircleOutline, IoCloudUploadOutline, IoLinkOutline, IoSwapHorizontal, IoCheckmarkDoneOutline } from "react-icons/io5";
@@ -92,7 +93,7 @@ export default function ArcadeView({ start = null, at = null }) {
   };
   const fromUrl = async (body, label) => {
     const key = "url-" + body.url; job(key, { title: label || body.title || "Jeu depuis un lien", pct: null });
-    try { const { cover, ...b } = body; const id = await importFromUrl(b, (p) => job(key, { pct: p })); if (cover && id) await arcadeApi.patch(id, { cover }).catch(() => {}); job(key, null); await reload(); toast.success(`${label || body.title || "Le jeu"} est installé`); }
+    try { const { cover, ...b } = body; const id = await importFromUrl(b, (p) => job(key, { pct: p })); if (cover && id) await arcadeApi.patch(id, { cover }).catch(() => {}); job(key, null); await reload(); toast.success(`${label || body.title || "Le jeu"} est installé`); reagir("jeu", { titre: `${label || body.title || "Le jeu"} est installé`, app: "arcade" }); }
     catch (e) { job(key, { err: e?.response?.data?.detail || e.message || "lien refusé" }); }
   };
   const addWish = async ({ title, platform, cover, year, publisher }) => {

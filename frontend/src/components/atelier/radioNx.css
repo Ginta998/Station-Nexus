@@ -281,3 +281,6 @@
 .rd-sous .rd-face{flex:1 1 320px;max-width:560px}
 .rx-hote{--fm:"JetBrains Mono",ui-monospace,monospace}
 .rx-hote .rx-pc-im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+/* le clip dans l'hologramme : le lecteur de la Radio se pose sur l'écran, visible */
+body.rd-clip .rd-engine{left:var(--rdx);top:var(--rdy);bottom:auto;width:max(200px,var(--rdw));height:max(200px,var(--rdh));opacity:1;pointer-events:auto;z-index:70;box-shadow:0 0 0 1px color-mix(in srgb,var(--acc,#7b5cff) 60%,transparent),0 0 40px color-mix(in srgb,var(--acc,#7b5cff) 35%,transparent)}
+.rx-crt{min-height:200px}

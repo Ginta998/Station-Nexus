@@ -1835,6 +1835,13 @@ async def site_manifest():
         "start_url": "/", "display": "standalone", "orientation": "any",
         # « Partager vers Station Nexus » depuis l'appli YouTube (ou n'importe quelle appli) : la vidéo arrive dans le Salon
         "share_target": {"action": "/partage", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
+        # un appui long sur l'icône de l'appli : aller droit à l'essentiel
+        "shortcuts": [
+            {"name": "Nexus OS", "short_name": "Atelier", "url": "/atelier"},
+            {"name": "Une idée, vite", "short_name": "Capture", "url": "/atelier?capture=1"},
+            {"name": "Focus", "short_name": "Focus", "url": "/atelier?app=@focus"},
+            {"name": "Manuscrit", "short_name": "Manuscrit", "url": "/atelier?app=manuscrit"},
+        ],
         "background_color": "#04060d", "theme_color": "#04060d",
         "icons": [
             {"src": f"/api/site/icon?size=192&v={v}", "sizes": "192x192", "type": "image/png", "purpose": "any"},

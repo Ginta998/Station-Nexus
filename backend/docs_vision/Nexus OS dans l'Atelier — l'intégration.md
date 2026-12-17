@@ -92,6 +92,25 @@
 - **Cohérence des pages :** dans les fenêtres, plus de cadres sur les boutons et les cartes, coins coupés, pas de bloc d'aide ; même règle dans les artefacts (le pont retire les cadres des boutons).
 - **Cinéma :** le choix de la salle existait déjà dans le lecteur (cinéma, ambiance, écran, lumière).
 
+## 1.46.0 (17 décembre, nuit) — les 21 améliorations, le Shop, trois démarrages
+- **Notifications :** un tiroir (toucher l'heure), « Ne pas déranger », bannières courtes. Toute la Station peut prévenir (`notifier()` dans `nexusos/systeme.js`).
+- **Reprise :** fenêtres (place, taille), appli plein écran sur téléphone, page du bureau, défilement de chaque fenêtre. Réglable (« Reprendre où j'en étais »).
+- **Mise en page selon l'heure** (matin, après-midi, soir, nuit).
+- **Recherche :** l'index des archives cherche aussi dans les livres d'Alexandrie (chargés à la demande) ; aperçu à droite sur grand écran.
+- **Raccourcis :** feuille « ? », Ctrl Maj Espace (capture), Ctrl Alt 1–9 (dock), Ctrl Alt W / M / N / D.
+- **Glisser vers le dock :** Inbox range, Radio joue un lien YouTube, les autres ouvrent l'élément.
+- **Téléphone :** bord gauche pour revenir, bas vers le haut pour le bureau. Installer comme une appli ; raccourcis d'icône (Capture, Focus, Manuscrit) dans le manifest. Les widgets sur l'écran d'accueil du téléphone ne sont pas possibles pour un site : les raccourcis d'icône les remplacent.
+- **Capture express :** texte, dictée (si le navigateur la permet), photo, lien → Inbox.
+- **Œuvre :** widget tableau de bord et « Son bureau ».
+- **Manuscrit :** l'historique (toutes les 5 minutes, restaurable) et les versions existaient déjà.
+- **Équipe :** Rei propose (3 jours sans écrire, Inbox qui déborde ; au plus une fois toutes les 3 heures) ; réactions à une publication, un jeu installé, une séance, un livre lu.
+- **Radio :** « CLIP » pose le lecteur YouTube sur l'écran holographique, visible, jamais sous 200 × 200.
+- **Arcade :** succès calculés sur les vraies parties ; envies avec alerte quand le jeu arrive au catalogue.
+- **Shop :** tout le catalogue libre (Homebrew Hub) console par console, rayons par thème, Nouveautés, Démos, « Tout voir », page par jeu (captures, description, infos, même genre, même console, fichier sur l'appareil). Pépites étendues. Toujours seulement des jeux gratuits et légaux.
+- **Alexandrie :** ambiance par livre, page « Selon l'heure ».
+- **Finition :** fenêtres qui naissent du point touché ; accessibilité (texte, contraste, mouvement réduit, voix haute) ; pages chargées à la demande ; images de moins de 2 Ko seulement intégrées au code.
+- **Démarrages :** Accord (couleurs du thème), Goutte, Trait — dans Réglages de l'Atelier › Démarrage (entrée de l'Atelier).
+
 ## Ce qui reste de l'essai, à reprendre
 - **Drive :** la recherche « index des archives ».
 - **Radio :** le clip dans l'hologramme. La vidéo passe par « Clip · plein écran », pour respecter la règle de YouTube : vidéo visible, jamais cachée.

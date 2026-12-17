@@ -23,6 +23,16 @@ export default function RadioNx({ r, artOf, coverOf, onFull, menuFor, onAdd }) {
   const favs = r.list.filter((x) => x.fav).slice(0, 10); const f = favs[Math.min(rot, Math.max(0, favs.length - 1))];
   const n = favs.length; const st = 360 / Math.max(1, n); const rad = n < 3 ? 110 : Math.round(95 / Math.tan(Math.PI / n)) + 50;
   const col = (x) => x?.color || "#7b5cff";
+  // le clip dans l'hologramme : le lecteur YouTube de la Radio vient se poser sur l'écran holographique, visible (jamais moins de 200 × 200)
+  const [clip, setClip] = useState(false); const crt = useRef(null);
+  useEffect(() => {
+    const doc = document.documentElement; const off = () => { document.body.classList.remove("rd-clip"); };
+    if (!(holo && clip && cur)) { off(); return undefined; }
+    let raf = 0; const suivre = () => { const el = crt.current; if (el) { const b = el.getBoundingClientRect(); const ok = b.width >= 200 && b.height >= 200 && b.top >= 0 && b.bottom <= window.innerHeight;
+      document.body.classList.toggle("rd-clip", ok); if (ok) { doc.style.setProperty("--rdx", b.left + "px"); doc.style.setProperty("--rdy", b.top + "px"); doc.style.setProperty("--rdw", b.width + "px"); doc.style.setProperty("--rdh", b.height + "px"); } }
+      raf = requestAnimationFrame(suivre); };
+    suivre(); return () => { cancelAnimationFrame(raf); off(); };
+  }, [holo, clip, cur]);
   return (
     <div className="rx-hote" data-testid="radio-nx">
       <div className={"rx" + (r.playing ? " joue tourne" : "") + (fondAlb && art ? " fa" : "") + (holo ? " holo" : "")}>
@@ -40,9 +50,9 @@ export default function RadioNx({ r, artOf, coverOf, onFull, menuFor, onAdd }) {
               <div className="rx-leds" ref={leds} onPointerDown={glisse} role="slider" aria-label="Position dans le son" tabIndex={0} aria-valuenow={Math.round(p * 100)}
                 onKeyDown={(e) => { if (e.key === "ArrowRight") r.seek((i.t || 0) + 5); if (e.key === "ArrowLeft") r.seek(Math.max(0, (i.t || 0) - 5)); }}>{Array.from({ length: 24 }, (_, k) => <i key={k} className={k < nOn ? "on" : ""} />)}</div></div>
             <div className="rx-holo" aria-hidden={!holo}>
-              <div className="rx-crt"><div className="vue">{art ? <div className="poch" style={{ backgroundImage: `url("${art}")` }} /> : <div className="info">PAS DE POCHETTE</div>}</div></div>
+              <div className="rx-crt" ref={crt}><div className="vue">{art ? <div className="poch" style={{ backgroundImage: `url("${art}")` }} /> : <div className="info">PAS DE POCHETTE</div>}</div></div>
               <div className="bd"><div><b>{cur ? i.title || cur.title : "—"}</b><small>{cur ? `${cur.title}${i.author ? " · " + i.author : ""}` : ""}</small><div className="ch"><span>{cur?.forme === "cd" ? "CD" : "VINYLE"}</span>{cur && <span className="yt">YOUTUBE</span>}{i.n ? <span>PISTE {(i.i || 0) + 1}/{i.n}</span> : null}</div></div><div className="r"><b>-{mmss((i.d || 0) - (i.t || 0))}</b><span>{mmss(i.t)}</span></div></div>
-              <div className="vues"><button className="on">POCHETTE</button><button className="pl" onClick={onFull} disabled={!cur} aria-label="Plein écran : le clip"><IoExpandOutline size={14} />CLIP · PLEIN ÉCRAN</button><button className="fermer" onClick={(e) => { e.stopPropagation(); setHolo(false); }} aria-label="Fermer l'écran">✕ FERMER</button></div>
+              <div className="vues"><button className={clip ? "" : "on"} onClick={() => setClip(false)}>POCHETTE</button><button className={clip ? "on" : ""} onClick={() => setClip(true)} disabled={!cur} data-testid="rx-clip">CLIP</button><button className="pl" onClick={onFull} disabled={!cur} aria-label="Plein écran : le clip"><IoExpandOutline size={14} />CLIP · PLEIN ÉCRAN</button><button className="fermer" onClick={(e) => { e.stopPropagation(); setHolo(false); }} aria-label="Fermer l'écran">✕ FERMER</button></div>
             </div>
           </div>
           <div className="rx-pad">

@@ -1,6 +1,37 @@
 {
-  "version": "1.45.0",
+  "version": "1.46.0",
   "patches": [
+    {
+      "v": "1.46.0",
+      "date": "17 décembre 2026",
+      "title": "Nexus OS grandit : notifications, reprise, capture, un vrai Shop et trois démarrages",
+      "groups": {
+        "Nouveau": [
+          "Le tiroir des notifications : un toucher sur l'heure, tout ce que la Station a à te dire au même endroit, et « Ne pas déranger » (une lune s'affiche près de l'heure).",
+          "Nexus OS reprend exactement où tu étais : les fenêtres, leur place et leur taille, l'appli ouverte sur téléphone, la page du bureau, et la position dans chaque fenêtre.",
+          "La mise en page selon l'heure (matin, après-midi, soir, nuit), dans Réglages › Nexus OS.",
+          "La capture express : Ctrl Maj Espace, ou un appui long sur « Créer ». Écris, dicte, prends une photo ou colle un lien : l'idée part dans l'Inbox.",
+          "La feuille des raccourcis (touche « ? ») et de nouveaux raccourcis : Ctrl Alt 1 à 9 pour le dock, Ctrl Alt W, M, N, D.",
+          "L'index des archives cherche aussi dans les livres d'Alexandrie, avec un aperçu à droite sur ordinateur.",
+          "Glisser un élément sur le dock : sur l'Inbox il s'y range, sur la Radio un lien YouTube se joue, sur les autres applis il s'ouvre.",
+          "Sur téléphone : glisser depuis le bord gauche pour revenir, et vers le haut depuis le bas pour retrouver le bureau.",
+          "Installer la Station comme une appli (menu NEXUS OS ou Réglages), et des raccourcis sur son icône : Capture, Focus, Manuscrit.",
+          "Le widget Œuvre : mots, éléments, échéance, objectif, et « Son bureau », une page à elle avec le Focus, des notes et Reprendre.",
+          "Rei propose au bon moment (une séance après trois jours sans écrire, ranger l'Inbox quand elle déborde) et l'Équipe réagit : une sortie publiée, un jeu installé, une séance finie, un livre lu.",
+          "Le clip dans l'hologramme de la Radio : « CLIP » pose le lecteur YouTube sur l'écran, visible.",
+          "Le Shop de l'Arcade devient un vrai shop : tout le catalogue libre chargé console par console, des rayons par thème (Plateformes, Action et tir, Énigmes, Aventure et RPG, Arcade, Course, Frissons, Musique), Nouveautés, Démos, « Tout voir », et une page par jeu : captures en grand, description, infos, « Du même genre », « Sur la même console », et le fichier sur ton appareil.",
+          "Les succès de ta ludothèque et tes envies : « Prévenir-moi s'il arrive », Inès te prévient quand le jeu arrive au catalogue.",
+          "Alexandrie : une ambiance de lecture choisie livre par livre, et une page « Selon l'heure » (claire le jour, sépia au crépuscule, nuit le soir).",
+          "Trois nouveaux démarrages de l'Atelier : Accord (aux couleurs de ton thème), Goutte (l'onde révèle le nom) et Trait (un trait fin, le nom qui se pose, le point rouge)."
+        ],
+        "Amélioré": [
+          "Les fenêtres naissent depuis l'endroit où tu as touché.",
+          "Accessibilité dans Réglages › Nexus OS : la taille du texte, le contraste renforcé, le mouvement réduit, la lecture à voix haute (aussi dans le menu de chaque fenêtre).",
+          "Vitesse : le Manuscrit, les Carnets, le Pont et la Sécurité se chargent à la demande, et les petites images ne sont plus recopiées dans le code.",
+          "L'historique du Manuscrit existait déjà (une copie de chaque scène toutes les 5 minutes, restaurable), comme ses versions V1, V2…"
+        ]
+      }
+    },
     {
       "v": "1.45.0",
       "date": "17 décembre 2026",

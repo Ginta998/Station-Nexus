@@ -1,6 +1,8 @@
 // craco.config.js
 const path = require("path");
 require("dotenv").config();
+// les petites images restent des fichiers (au lieu d'être recopiées dans le code) : le code de l'appli s'allège et s'ouvre plus vite
+if (!process.env.IMAGE_INLINE_SIZE_LIMIT) process.env.IMAGE_INLINE_SIZE_LIMIT = "2048";
 
 // Check if we're in development/preview mode (not production build)
 // Craco sets NODE_ENV=development for start, NODE_ENV=production for build
