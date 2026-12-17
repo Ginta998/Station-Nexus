@@ -163,3 +163,8 @@
 @media (prefers-reduced-motion:reduce){.sw-zone .sw-tile.bx,.sw-zone .sw-ico,.sw-cur>*,.sw-hero>i{animation:none!important}}
 .sw-hero>i.faible{opacity:.42;transform:scale(1.2);filter:blur(22px) saturate(1.25)}
 .sw-ico span svg{width:24px;height:24px}
+/* la fiche du jeu en plein écran : l'image de fond du jeu derrière la carte de collection */
+.ar-fiche-pl.a-fond{background:linear-gradient(180deg,rgba(6,6,10,.55),rgba(6,6,10,.88)),var(--fond) center 30%/cover!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ar-fiche-pl.a-fond .ar-card{animation:arFiche .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arFiche{from{opacity:0;transform:translateY(30px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.ar-fiche-pl.a-fond .ar-card{animation:none}}

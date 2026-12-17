@@ -38,3 +38,16 @@
 .dv-t-tx{font:600 13.5px/1.25 var(--font-body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @keyframes dvIn{from{opacity:0;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.dv-une-im{animation:none}}
+/* ===== les dossiers du Drive (Nexus OS) : une vraie forme de dossier, sa couleur, sa couverture, un reflet holographique qui suit le doigt ===== */
+.nx-dos{position:relative;display:block!important;aspect-ratio:4/3;padding:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible;text-align:left;--mx:30%;--my:20%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.nx-dos:hover{transform:translateY(-4px)}
+.nx-dos .onglet{position:absolute;left:0;top:0;width:42%;height:14px;background:var(--fc);clip-path:polygon(0 0,82% 0,100% 100%,0 100%)}
+.nx-dos .cov{position:absolute!important;left:0;right:0;top:12px;bottom:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(80% 80% at 70% 20%,color-mix(in srgb,var(--fc) 55%,transparent),#101014)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);border-radius:0!important;aspect-ratio:auto!important}
+.nx-dos .cov img{width:100%;height:100%;object-fit:cover}
+.nx-dos .cov .k{font:900 clamp(46px,6vw,70px)/1 "Shippori Mincho",serif;color:rgba(255,255,255,.85)}
+.nx-dos .holo{position:absolute;left:0;right:0;top:12px;bottom:0;pointer-events:none;background:radial-gradient(40% 50% at var(--mx) var(--my),color-mix(in srgb,var(--fc) 40%,rgba(255,255,255,.35)),transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .3s}
+.nx-dos:hover .holo{opacity:1}
+.nx-dos .t{position:absolute!important;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:rgba(10,10,14,.86)!important;color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.nx-dos .t b{font:700 15px/1.2 var(--font-display);color:#fff;overflow-wrap:anywhere}
+.nx-dos .t small{font:600 10px var(--font-mono,monospace);letter-spacing:.14em;color:rgba(255,255,255,.65)}
+.nx-dos .filet{display:block;height:2px;margin-top:6px;background:linear-gradient(90deg,var(--fc),color-mix(in srgb,var(--fc) 30%,#7fe8ff),transparent)}

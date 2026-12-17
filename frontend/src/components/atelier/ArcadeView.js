@@ -307,7 +307,7 @@ function GameCard({ g, num, onClose, onPlay, onSaves, onCover, onFile, onLink, o
   const p = pf(g.platform); const [stamp, tone] = stampOf(g);
   const [desc, setDesc] = useState(g.description || "");
   return createPortal(
-    <div className="ar-dlg-wrap" onClick={onClose}>
+    <div className={"ar-dlg-wrap ar-fiche-pl" + (g.prefs?.hero || g.cover ? " a-fond" : "")} onClick={onClose} style={g.prefs?.hero || g.cover ? { "--fond": `url("${g.prefs?.hero || g.cover}")` } : undefined}>
       <div className="ar-card" style={{ "--pc": p.color }} onClick={(e) => e.stopPropagation()} data-testid="arcade-card">
         <button className="ar-card-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>
         <div className="ar-card-frame">

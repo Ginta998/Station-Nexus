@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
 import { RefIcon } from "@/components/atelier/groups";
 import { isOeuvre, oeuvreFmt, imgSrc } from "@/lib/atelier";
-import { listCreations, posterUrl, listJournal } from "@/lib/api";
+import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
 import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
 import { arcadeApi } from "@/lib/arcade";
@@ -32,6 +32,8 @@ function Horloge({ s }) {
   return (<div className="wi" style={{ justifyContent: "center", alignItems: s === "s" ? "center" : "flex-start" }}>
     <div className="nxo-dot" style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})` }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
+    {s !== "s" && <span className="whk" aria-hidden="true">{"日月火水木金土"[d.getDay()]}<small>曜日</small></span>}
+    {s !== "s" && <span className="whn mono" aria-hidden="true">N° {String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, "0")} · AN {d.getFullYear() + 2000}</span>}
     {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "var(--ink)", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
   </div>);
 }
@@ -195,6 +197,25 @@ function Dossier({ s, w, D }) {
   return <div className={"wi wdos " + s}><Eventail apps={d.apps} S={D.S} pret={D.pret} n={s === "s" ? 3 : 5} /><span className="wdos-t"><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></span></div>;
 }
 
+// tes chiffres : les visites et les lecteurs des 7 derniers jours
+function Chiffres({ s, D }) {
+  const d = useQuery({ queryKey: ["stats", 7], queryFn: () => getStats(7), staleTime: 300000 }).data;
+  const W = d?.works || []; const lect = W.reduce((a, w) => a + (w.readers || 0), 0); const min = W.reduce((a, w) => a + (w.minutes || 0), 0); const vis = d?.visitors ?? null;
+  const top = [...W].sort((a, b) => (b.readers || 0) - (a.readers || 0))[0];
+  return (<div className="wi" data-stop style={{ cursor: "pointer" }} onClick={() => D.ouvrirApp("stats")}><Wt ic="at-stats">TES CHIFFRES · 7 JOURS</Wt>
+    <div style={{ display: "flex", gap: 16, marginTop: "auto", flexWrap: "wrap" }}>
+      {[["VISITEURS", vis ?? "—"], ["LECTEURS", lect], ...(s !== "s" ? [["MINUTES LUES", Math.round(min)]] : [])].map(([l, v]) => <span key={l} style={{ display: "flex", flexDirection: "column" }}><b className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.32)" }}>{typeof v === "number" ? v.toLocaleString("fr-FR") : v}</b><small className="muted" style={{ fontSize: 9.5, letterSpacing: ".14em" }}>{l}</small></span>)}</div>
+    {s === "l" && top && <p className="muted" style={{ marginTop: 10 }}>En tête : <b style={{ color: "var(--ink)" }}>{top.title}</b></p>}</div>);
+}
+// la publication : ce qui est en ligne, et la prochaine sortie
+function Publication({ s, D }) {
+  const C = useCreations(); const enLigne = C.filter((c) => c.status === "published" || c.published || c.visible).length;
+  const pro = C.filter((c) => c.next_release).sort((a, b) => String(a.next_release).localeCompare(String(b.next_release)))[0];
+  const j = pro ? Math.max(0, Math.ceil((new Date(pro.next_release) - Date.now()) / 86400000)) : null;
+  return (<div className="wi" data-stop style={{ cursor: "pointer" }} onClick={() => D.ouvrirApp("publish")}><Wt ic="at-publish">PUBLICATION</Wt>
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: "auto" }}><b className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)" }}>{enLigne}</b><small className="muted" style={{ paddingBottom: 6 }}>en ligne sur ta Station</small></div>
+    {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{pro ? <>Prochaine sortie : <b style={{ color: "var(--ink)" }}>{pro.title}</b>{j !== null ? ` · J-${j}` : ""}</> : "Aucune sortie programmée"}</p>}</div>);
+}
 // la Watchlist du Cinéma : les affiches de ta première liste
 function Watchlist({ s, D }) {
   const W = D.at.config?.cinema_wl; const ids = (W?.listes || []).flatMap((l) => l.ids).filter((v, i, a) => a.indexOf(v) === i).slice(0, s === "l" ? 6 : s === "m" ? 4 : 1);
@@ -236,6 +257,8 @@ export const WIDGETS = {
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: Cinema },
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
+  chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
+  publication: { n: "Publication", d: "Ce qui est en ligne, et ta prochaine sortie", z: ["s", "m"], app: "publish", C: Publication },
   univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },
   focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },

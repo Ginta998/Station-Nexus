@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IoSearch, IoAdd, IoClose } from "react-icons/io5";
 import { KINDS, stripHtml, isOeuvre } from "@/lib/atelier";
+import { PAGES, pageOn } from "@/components/atelier/groups";
 import { useApp } from "@/context/AppContext";
 import { archiveCodes, pad } from "@/lib/archive";
 import "@/components/atelier/labo.css";
@@ -22,7 +23,10 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
   const texts = useMemo(() => Object.fromEntries(at.items.map((i) => [i.id, `${i.title} ${(i.tags || []).join(" ")} ${stripHtml(i.content)}`.toLowerCase()])), [at.items]);
   // Codes d'archive stables : ordre de création
   const codes = useMemo(() => archiveCodes(at.items), [at.items]);
-  const needle = q.trim().toLowerCase();
+  // « + » pour créer, « > » pour aller quelque part (une appli de l'Atelier)
+  const mode = q.trimStart().startsWith("+") ? "plus" : q.trimStart().startsWith(">") ? "aller" : "";
+  const reste = mode ? q.trimStart().slice(1).trim() : q.trim();
+  const needle = mode ? "" : q.trim().toLowerCase();
 
   const results = useMemo(() => {
     const uname = (id) => at.universes.find((u) => u.id === id)?.name;
@@ -38,13 +42,22 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
       if (i.fields?.alexandrie) Object.assign(r, { sub: "LIVRE", type: "Livre", where: "Alexandrie", run: () => go({ name: "alexandrie", book: i.fields.alexandrie.of || "item:" + i.id }) });
       return r;
     });
+    if (mode === "plus") return [];
+    if (mode === "aller") { const n = reste.toLowerCase(); return Object.entries(PAGES).filter(([k, P]) => !k.startsWith("@") && pageOn(k, at.config?.modules || []) && (!n || `${P.label} ${P.sub || ""}`.toLowerCase().includes(n))).slice(0, 20)
+      .map(([k, P]) => ({ key: "p" + k, cat: "p", code: "→", kj: P.kj || "門", title: P.label, sub: (P.sub || "").toUpperCase(), type: "Appli", where: "Atelier", date: "", run: () => { close(); go({ name: k }); } })); }
     return [...unis, ...items].filter((r) => tab === "all" || r.cat === tab);
-  }, [needle, at, texts, codes, go, open, tab]);
+  }, [needle, at, texts, codes, go, open, tab, mode, reste]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const actions = useMemo(() => [
+  const actions = useMemo(() => mode === "aller" ? [] : mode === "plus" ? [
+    { key: "c-note", title: reste ? `Une idée dans l'Inbox : « ${reste} »` : "Une idée dans l'Inbox", run: async () => { const it = await at.createItem({ kind: "note", title: reste || "Idée" }); close(); open(it.id); } },
+    { key: "c-doc", title: reste ? `Un document : « ${reste} »` : "Un document", run: async () => { const it = await at.createItem({ kind: "document", title: reste || "Sans titre", content: "" }); close(); open(it.id); } },
+    { key: "c-ms", title: "Un manuscrit", run: () => { close(); go({ name: "manuscrit" }); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: "livre" })), 420); } },
+    { key: "c-sc", title: "Un scénario", run: () => { close(); go({ name: "manuscrit" }); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: "scenario" })), 420); } },
+    { key: "c-uni", title: "Un univers", run: newUniverse },
+  ] : [
     { key: "a-note", title: needle ? `Créer la note « ${q.trim()} »` : "Nouvelle note dans l'Inbox", run: async () => { const it = await at.createItem({ kind: "note", title: q.trim() }); open(it.id); } },
     { key: "a-uni", title: "Nouvel univers", run: newUniverse },
-  ], [needle, q, at, open, newUniverse]);
+  ], [needle, q, at, open, newUniverse, mode, reste]); // eslint-disable-line react-hooks/exhaustive-deps
   const all = [...results, ...actions];
 
   useEffect(() => setSel(0), [needle, tab]);
@@ -64,7 +77,7 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
         <h2 id="ai-t" className="ai-title">INDEX DES ARCHIVES</h2>
         <label className="ai-in">
           <IoSearch size={17} aria-hidden="true" />
-          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); }} onKeyDown={onKey} placeholder="Code, titre, mot dans un texte, univers…" aria-label="Rechercher dans les archives" data-testid="atelier-palette-input" />
+          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); }} onKeyDown={onKey} placeholder="Chercher · « + » pour créer · « > » pour aller dans une appli" aria-label="Rechercher dans les archives" data-testid="atelier-palette-input" />
           <kbd>ÉCHAP</kbd>
         </label>
         <div className="ai-tabs" role="tablist" aria-label="Filtrer">

@@ -1,5 +1,5 @@
 import { setModules } from "@/lib/modulesEtat";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useAtelierIconPack } from "@/lib/icons";
 import { useApp } from "@/context/AppContext";
 import { useAtelier } from "@/lib/atelier";
@@ -10,7 +10,6 @@ import ManuscritView from "@/components/atelier/Manuscrit";
 import SecuriteView from "@/components/atelier/SecuriteView";
 import UniverseView from "@/components/atelier/UniverseView";
 import UniversesHub from "@/components/atelier/UniversesHub";
-import TemplatesPage from "@/components/atelier/TemplatesPage";
 import ItemsGrid from "@/components/atelier/ItemsGrid";
 import CockpitView from "@/components/atelier/CockpitView";
 import AtelierSettings from "@/components/atelier/AtelierSettings";
@@ -21,7 +20,6 @@ import DropDialog from "@/components/atelier/DropDialog";
 import { Player } from "@/components/atelier/AppScreens";
 import "@/components/atelier/mobile.css";
 import { BureauView, SalonView } from "@/components/atelier/BureauSalon";
-import CinemaView from "@/components/atelier/CinemaView";
 import { useAtelierMenu, PAGES, pageLabel } from "@/components/atelier/groups";
 import MenuEditor from "@/components/atelier/MenuEditor";
 import EquipeAtelier from "@/components/equipe/EquipeAtelier";
@@ -48,20 +46,23 @@ function DevDemenage() {
 }
 import { useLabFx } from "@/components/atelier/labFx";
 import { LabDialogHost } from "@/components/atelier/LabDialog";
-import Alexandrie from "@/components/atelier/Alexandrie";
-import ArcadeView from "@/components/atelier/ArcadeView";
-import JournalView from "@/components/atelier/JournalView";
 import CarnetView from "@/components/atelier/CarnetView";
 import ModuleArrival from "@/components/atelier/ModuleArrival";
 import ModuleFrame, { MODULE_PAGES, ArtefactEnPause, useEtatArtefacts } from "@/components/atelier/ModuleFrame";
 import NexusOS from "@/components/atelier/nexusos/NexusOS";
 import { ESSAI_PAGES } from "@/lib/essai/boot";
-import NewsletterView from "@/components/atelier/NewsletterView";
-import StatsView from "@/components/atelier/StatsView";
-import PublishView from "@/components/atelier/PublishView";
-import NetworkView from "@/components/atelier/NetworkView";
 import { PublishHost, oeuvreOfCreation, oeuvreFromCreation, goStation } from "@/components/atelier/StationLink";
 import { getCreation } from "@/lib/api";
+// les grandes applis se chargent quand on les ouvre : Nexus OS arrive plus vite
+const TemplatesPage = lazy(() => import("@/components/atelier/TemplatesPage"));
+const CinemaView = lazy(() => import("@/components/atelier/CinemaView"));
+const Alexandrie = lazy(() => import("@/components/atelier/Alexandrie"));
+const ArcadeView = lazy(() => import("@/components/atelier/ArcadeView"));
+const JournalView = lazy(() => import("@/components/atelier/JournalView"));
+const NewsletterView = lazy(() => import("@/components/atelier/NewsletterView"));
+const StatsView = lazy(() => import("@/components/atelier/StatsView"));
+const PublishView = lazy(() => import("@/components/atelier/PublishView"));
+const NetworkView = lazy(() => import("@/components/atelier/NetworkView"));
 
 // le volet de côté : l'Atelier se charge dans une petite fenêtre (?cote=page), qui se comporte comme un écran étroit
 const COTE = (() => { try { return new URLSearchParams(window.location.search).get("cote") || ""; } catch (_) { return ""; } })();
@@ -168,7 +169,7 @@ export default function AtelierApp({ onLeave }) {
   useLabFx(view.name + (view.id || ""), sfx);
 
   useEffect(() => { const f = (e) => { const d = e.detail; const p = typeof d === "string" ? d : d?.p; if (p && osApi.current) osApi.current.ouvrirApp(p); }; window.addEventListener("nx-cote", f); return () => window.removeEventListener("nx-cote", f); }, []);
-  const pageDe = (view, vn, ctx) => { const cur = view.name === "universe" ? at.universes.find((u) => u.id === view.id) : null; return (<>
+  const pageDe = (view, vn, ctx) => { const cur = view.name === "universe" ? at.universes.find((u) => u.id === view.id) : null; return (<Suspense fallback={<div className="at-view nx-charge" aria-busy="true" />}>
           {vn === "universes" && <UniversesHub {...ctx} />}
           {vn === "templates" && <TemplatesPage {...ctx} />}
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
@@ -201,7 +202,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "devlog" && <DevDemenage />}
           {vn === "securite" && <SecuriteView at={at} />}
           {MODULE_PAGES[vn] && (at.config?.modules || []).includes(MODULE_PAGES[vn].mod) && <ModuleFrame page={vn} />}
-  </>); };
+  </Suspense>); };
   // une page de l'Atelier dans une fenêtre de Nexus OS : la même page, ses fonctions, son « go » (qui ouvre la bonne fenêtre)
   const pageOS = (v, k, goW) => { const c = { ...ctx, go: goW || go, inline: true };
     if (v.name === "@pause") { const P = PAGES[k]; return <ArtefactEnPause nom={pageLabel(k)} etat={etatsArt[P?.module]} />; }

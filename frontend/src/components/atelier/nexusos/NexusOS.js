@@ -67,6 +67,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- les fenêtres ---------- */
   const [fens, setFens] = useState([]); // { k, view, etat, x, y, w, h, z, min }
   const fensR = useRef(fens); fensR.current = fens;
+  const [recents, setRecents] = useState([]); // téléphone : les applis ouvertes récemment, pour passer de l'une à l'autre
+  const bandeDown = useRef(null);
   const zMax = useRef(20);
   const [plein, setPlein] = useState(null); // téléphone : l'appli en plein écran
   const root = useRef(null);
@@ -82,6 +84,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const v = view || { name: k };
     appOuvre?.(k);
     if (!pc()) {
+      setRecents((R) => [k, ...R.filter((x) => x !== k)].slice(0, 6));
       setPlein((p) => { if (!p) { try { window.history.pushState({ ...window.history.state, nxApp: k }, ""); } catch (_) { /* rien */ } } return { k, view: v }; });
       return;
     }
@@ -372,7 +375,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       </div>
 
       {estPc && <div className="nx-fenetres">{fens.map((f) => <Fenetre key={f.k} f={f} df={df} espace={espace} patchF={patchF} devant={devant} fermer={fermer} cote={cote} fenMenu={fenMenu} son={son} titre={appLabel(f.k)}>{pause(f.k) ? renderPage({ name: "@pause", k: f.k }, f.k) : corps(f.k, f.view)}</Fenetre>)}</div>}
-      {!estPc && plein && <div className="nxo-plein on" data-testid="nxos-plein"><div className="nxo-titre"><button className="nxo-retour" onClick={fermerPlein} data-testid="nxos-retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Bureau</button><b>{appLabel(plein.k)}</b><span style={{ width: 70 }} /></div><div className="nxo-corps at-main">{pause(plein.k) ? renderPage({ name: "@pause", k: plein.k }, plein.k) : corps(plein.k, plein.view)}</div></div>}
+      {!estPc && plein && <div className="nxo-plein on" data-testid="nxos-plein"><div className="nxo-titre"><button className="nxo-retour" onClick={fermerPlein} data-testid="nxos-retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Bureau</button><b>{appLabel(plein.k)}</b><span style={{ width: 70 }} /></div><div className="nxo-corps at-main">{pause(plein.k) ? renderPage({ name: "@pause", k: plein.k }, plein.k) : corps(plein.k, plein.view)}</div>
+        {recents.length > 1 && <nav className="nxo-bande" aria-label="Applis ouvertes" data-testid="nxos-bande"
+          onPointerDown={(e) => { bandeDown.current = e.clientX; }} onPointerUp={(e) => { const d = e.clientX - (bandeDown.current ?? e.clientX); bandeDown.current = null; if (Math.abs(d) < 50) return; const i = recents.indexOf(plein.k); const n = recents[(i + (d < 0 ? 1 : -1) + recents.length) % recents.length]; if (n && n !== plein.k) { son("ouvre"); setPlein({ k: n, view: { name: n } }); } }}>
+          {recents.map((k) => <button key={k} className={k === plein.k ? "on" : ""} onClick={() => { if (k !== plein.k) { son("ouvre"); setPlein({ k, view: { name: k } }); } }} aria-label={appLabel(k)}>{iconeDe(k, 18)}</button>)}
+        </nav>}</div>}
 
       <div ref={toutEl} className={"nxo-tout" + (tout ? " on" : "")} aria-hidden={!tout} onClick={(e) => { if (!e.target.closest(".tout-p")) setTout(false); }} data-testid="nxos-tout">
         <div className="tout-p">
