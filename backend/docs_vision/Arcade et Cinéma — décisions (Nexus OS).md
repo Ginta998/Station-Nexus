@@ -173,3 +173,49 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
   - Les jeux sans fichier ne sont plus grisés : une petite étiquette « SANS FICHIER » suffit.
   - **Les animations** : à l'ouverture et à chaque changement de page, les vignettes arrivent l'une après l'autre, puis les icônes, puis les étagères. Les boîtes se posent sur l'étagère en basculant. Le carrousel fait un fondu avec un zoom lent.
   - Tout respecte le réglage « animations réduites ».
+
+## Version 7 (17 déc., 13h) : de vraies boîtes, le meuble, le dock, les dossiers, le Manuscrit
+**Ce que Brichel a demandé**
+- Dans l'Arcade, le « carré » d'où sortait une petite cartouche ne ressemblait pas à une boîte de jeu : « on dirait que le truc tire la langue ».
+- Une vue Meuble optionnelle pour la ludothèque, comme Alexandrie : plusieurs rangées par console, la lumière de la console au-dessus, les boîtes qu'on tire du doigt pour les sortir.
+- Un dock personnalisable, avec Toutes les applis au centre, isolé, en 4 carrés.
+- Des cartouches et des dossiers de cartouches en éventail sur le bureau et dans Toutes les applis.
+- Le Nexus Shop accessible partout, en reprenant **exactement celui de la Station** (Élise, la matérialisation, les cartouches qui tournent). Brichel aime la une illustrée.
+- Le Manuscrit avec la touche Nexus, ses 3 modes, et un clic droit pour insérer musique, image ou vidéo YouTube.
+
+**Ce qui est fait**
+- **Arcade : de vraies boîtes**
+  - La rangée de l'accueil, le Shop et la fiche montrent maintenant les boîtes de la Station (proportions de chaque console, bandeau, jaquette), neuves et sans autocollant.
+  - La boîte choisie se soulève, avec un trait d'accent dessous. Plus de cartouche qui dépasse d'un carré.
+  - « ✓ Ludothèque » est écrit sous la boîte du Shop, et non plus sur une pastille qui flotte.
+- **Le meuble**, à côté de la vue Étagères (choix gardé) :
+  - une armoire par console, avec une barre de lumière de la couleur de la console qui respire ;
+  - des rangées de 14 tranches sur des planches, chaque tranche avec le bandeau de sa console et le titre à la verticale ;
+  - les boîtes arrivent l'une après l'autre ;
+  - tirer une tranche vers le haut la sort, et un geste plus long ouvre la fiche. Un toucher sort la boîte devant l'armoire (elle pivote), avec Jouer, Fiche et Ranger.
+- **Le dock**
+  - Toutes les applis est au centre, sur un carré plein avec 4 carrés, séparé des autres applis par deux traits. Les autres applis se répartissent à gauche et à droite.
+  - Le clic droit ou l'appui long sur le dock permet : déplacer à gauche ou à droite, retirer, ajouter une appli, « Modifier le dock… ».
+  - Le panneau « Le dock » sert à ajouter, retirer et ranger les applis. On le trouve aussi dans Réglages › Le dock.
+  - Au départ : Créations, Manuscrit, Carnets, Alexandrie, Drive à gauche ; Arcade, Cinéma, Nexus Shop, Ma Station, Réglages à droite. La Radio n'y est plus par défaut, mais s'ajoute en un geste.
+  - Le téléphone a son propre dock.
+  - **Ma Station** est une nouvelle cartouche qui mène à la Station publique.
+- **Les dossiers de cartouches**
+  - Dans Toutes les applis, le clic droit sur une cartouche permet : ajouter au dock, mettre sur le bureau, ranger dans un dossier, nouveau dossier.
+  - Un dossier s'affiche en éventail avec son titre. Au toucher, il s'ouvre et les cartouches en sortent l'une après l'autre.
+  - Sur le bureau, la cartouche et le dossier sont deux nouveaux widgets (aussi dans la galerie « + Widget »). Ils se posent sur la première page qui a de la place.
+- **Le Nexus Shop** : la version refaite est supprimée. Le bouton (dock, Toutes les applis) mène au vrai Shop de la Station (`/shop` dans la Station ; dans l'essai, il s'ouvre dans un onglet).
+  - Idée retenue : une une illustrée en plus des cartouches qui tournent. Elle reste à ajouter **dans le Shop de la Station**.
+- **Le Manuscrit**
+  - **Le chemin** : l'étagère de tes manuscrits (couvertures avec image d'ambiance), puis le type (Livre, Feuilleton, Scénario), puis le titre, puis le chapitre 1.
+  - **L'éditeur** : la colonne des chapitres (ajouter ; monter, descendre ou supprimer au clic droit), le titre modifiable sur la page, le kanji du chapitre, le compteur de mots, l'enregistrement automatique.
+  - **Les 3 modes** :
+    - Flux : une page continue ;
+    - Livre : deux pages qui se tournent (flèches, clavier, balayage d'ombre), une seule page sur téléphone ;
+    - Immersion : toute la fenêtre, l'image d'ambiance qui respire, et le paragraphe en cours en pleine lumière.
+  - **Clic droit partout dans le texte** (appui long sur téléphone) : Musique, Image, Vidéo YouTube, Séparateur de scène. Un scénario ajoute Séquence, Action et Personnage.
+    - Image : importer, coller un lien ou choisir parmi tes images. La recherche sur internet se fera sur la Station.
+    - YouTube : coller le lien (la recherche se fera sur la Station). Une carte vidéo s'insère.
+    - Musique : importer ton fichier ou coller un lien YouTube. Une barre de lecture s'intègre au texte : lecture, onde animée, progression. Une seule musique à la fois : la Radio se met en pause.
+  - Le scénario est en Courier Prime aux normes ; le livre, en Literata avec une lettrine.
+  - **Ce qui reste à reprendre de la Station** : les jaquettes et les modèles d'objet, l'impression et l'export, les versions, les fiches en marge, le panneau Texte.
