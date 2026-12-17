@@ -219,3 +219,35 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
     - Musique : importer ton fichier ou coller un lien YouTube. Une barre de lecture s'intègre au texte : lecture, onde animée, progression. Une seule musique à la fois : la Radio se met en pause.
   - Le scénario est en Courier Prime aux normes ; le livre, en Literata avec une lettrine.
   - **Ce qui reste à reprendre de la Station** : les jaquettes et les modèles d'objet, l'impression et l'export, les versions, les fiches en marge, le panneau Texte.
+
+## Version 8 (17 déc., 13h20) : corrections après l'autocritique
+**Règle redite par Brichel pour l'intégration finale** : ne rien appauvrir. Toutes les fonctions déjà travaillées sur la Station (Manuscrit, Arcade, Cinéma…) doivent être gardées.
+
+**Arcade**
+- L'icône Shop n'est plus allumée en permanence : on croyait être sur le Shop.
+- **Les boîtes sont redessinées** : finis le « soleil » et la grosse bande.
+  - Une jaquette dessinée, propre à chaque jeu : dégradé à deux teintes, halo de lumière, un motif parmi quatre, une bande lumineuse en biais, le grand kanji de la console, le titre en bas à gauche dans la police du thème.
+  - « SANS FICHIER » devient une petite étiquette dans le coin.
+  - Nexus Run a une vraie jaquette, tirée de son image de fond.
+- **Le meuble**
+  - Les tranches sont celles des vraies boîtes de la Station (bandeau de la console, titre vertical, code-barres), aux couleurs du jeu.
+  - Un serre-livres ferme chaque rangée.
+  - Les armoires se rangent en grille et prennent la taille de leur contenu, au lieu d'une armoire vide en pleine largeur.
+
+**Manuscrit** (fonctions reprises de la Station)
+- **Aa · Le texte** :
+  - la police (Littéraire, Classique, Moderne, Machine à écrire), la taille (4), l'interligne (3) ;
+  - paragraphes espacés ou avec alinéa ;
+  - le son des touches (machine à écrire).
+- **En marge** : la note du chapitre, et les fiches (personnages, lieux, objets) avec « 3× ici » quand le nom apparaît dans le chapitre.
+- **Les versions** : garder une version (12 au plus par chapitre) et y revenir. Avant chaque retour, l'état actuel est gardé à son tour (« Avant le retour »).
+- **L'objet** : la couleur de la couverture (8), l'image d'ambiance (choisie ou importée) ou aucune, avec l'aperçu de l'objet.
+- **Le mode Livre est fiabilisé** : la page suit le curseur pendant qu'on écrit. Vérifié en tapant 14 paragraphes : la page passe seule à 3 / 3.
+- **Restent à reprendre de la Station** : les modèles d'objet et de reliure, l'impression et ses formats, l'export (EPUB, Word), la comparaison mot à mot des versions, les Templates (fiche personnage, 3 actes…), les registres d'immersion, la publication.
+  - Dans l'essai, les téléchargements sont bloqués par le navigateur de l'artefact.
+
+**Bureau**
+- Les applis se rangent en les glissant dans le dock.
+- Le widget cartouche est plus petit.
+
+**Nettoyage** : du code et du CSS morts sont retirés (l'ancienne vitrine, l'ancienne page de la ludothèque, d'anciennes règles du Shop et du hall).
