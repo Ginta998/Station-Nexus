@@ -1,53 +1,35 @@
 # Arcade et Cinéma — décisions (Nexus OS)
 
-17 décembre 2026, 02h30. Deux nouvelles salles dans le prototype Nexus OS, avec la même direction artistique que la Station. Le cadre : Néo-Tokyo en 4046, la dernière salle d'arcade et le dernier vidéoclub.
+17 décembre 2026, 03h20. Version 2 : les deux salles reprennent l'Arcade et le Cinéma de la Station (`ArcadeView`, `ArcadeCart`, `ArcadePlayer`, `CinemaView`, `VhsShelf`, `Cinema`) au lieu de les réinventer.
 
-## Le principe
-- **Technologie avant l'analogie.** Il n'y a jamais de rideau de fer. À l'entrée de l'arcade, l'enseigne se matérialise en hologramme (ゲーセン / NEXUS ARCADE), entourée d'une grille néon au sol et au plafond, de piliers de lumière et d'une ligne de scan.
-- L'objectif : immersion maximale, beaucoup d'air, rien d'illisible.
+## Ce que Brichel a tranché
+- Le plus important, ce sont les cartouches et le fait de reprendre sa partie. Les bornes sont jolies mais secondaires.
+- Plus de style années 80 multicolore : tout passe en noir et papier avec l'accent rouge Nexus, et la couleur vient des jaquettes.
+- Pas d'autocollant « Prêté à Max ». La série « mots perso » (Noël 98, À finir…) est retirée.
+- Technologie avant l'analogie, et jamais de rideau de fer (règle déjà posée).
 
-## L'Arcade
-- **L'allée des bornes.** Une borne holographique par console : NES, SNES, Game Boy, Game Boy Color, GBA et Mega Drive. Chaque borne a son fronton, son écran cathodique « INSERT COIN », son panneau et sa fente à pièces. On les parcourt au doigt, à la souris ou au clavier.
-- **Une console, à la manière de la PC Engine mini.** Une bande de miniatures en haut, les boîtes en carrousel encadrées par des crochets lumineux, un bandeau avec le titre, et les commandes ◀ ▶ / Fiche / RUN ▶ Jouer.
-- **Les boîtes** sont générées pour chaque jeu : diagonale à la couleur de la console, kanji, titre et bande de la console. L'usure augmente avec le temps de jeu. Un jeu jamais lancé reste sous blister. Il existe aussi une édition collector, avec liseré holographique et sceau.
-- **La fiche** se présente comme une affiche technique : référence NX-xxxx, grille de données, code-barres, radar. Elle propose Jouer, Statut, Jaquette, Collector et Retirer.
-- **La partie.** La cartouche entre dans la machine, puis l'écran cathodique s'allume. Un chrono tourne, avec Plein écran et Quitter. Le temps de jeu, le nombre de parties et la date de la dernière partie sont comptés.
-- **Le hall** affiche aussi les Dernières parties et le Palmarès (top 5 du temps de jeu).
-- On peut ajouter un jeu par le bouton ＋ Jeu ou en glissant le fichier sur la salle. Les jeux sont gardés sur l'appareil (IndexedDB), jusqu'à 64 Mo chacun.
-- **Moteur : EmulatorJS 4.2.3**, sous licence GPL-3.0, avec les cœurs fceumm, snes9x, gambatte, mgba et genesis_plus_gx. Il est embarqué en local, sans aucun appel externe : la vérification de mise à jour et le CDN de secours sont coupés. Il fonctionne en local, mais **il n'est pas dans l'artefact**, parce qu'on ne publie pas de binaires qu'on ne peut pas relire. Dans l'artefact, la salle affiche « Moteur hors ligne ». Il sera branché à l'intégration dans la Station.
-- **Aucune ROM commerciale.** On ne joue qu'aux fichiers de Brichel ou aux homebrews libres qu'il fournit.
+## L'Arcade, ta ludothèque
+- **Hero « Ta ludothèque »** avec un compteur de jeux et de consoles, et « ＋ Ajouter des jeux » : tes fichiers, ou un jeu que tu possèdes rangé sans fichier.
+- **Une barre compacte** pour la recherche, le filtre (Tout, Favoris, En cours, Terminés, Sans fichier) et le tri (A→Z, joués récemment, temps de jeu, derniers ajoutés). Les consoles sont des onglets texte, sans pastilles.
+- **Reprendre** : les dernières parties, avec la capture de l'écran au moment où on a quitté et ▶▶ pour reprendre là où on en était.
+- **Une étagère par console**, en carrousel (doigt, souris, flèches, Entrée). Le jeu au centre s'avance et sa barre apparaît : ⋯, Jouer (ou Ajouter mon fichier), ▶▶ Reprendre, Sauvegardes, Fiche.
+- **La boîte en volume** (face, tranche, dessus), selon la console : carton portable, grand carton de salon, boîtier plastique. Elle s'use avec le temps de jeu, reste sous blister tant que le jeu n'a pas été lancé, et peut avoir un coin plié et un autocollant (prix, Occasion, Version française, Club Nexus).
+- **La fiche en carte de collection** : #NX-0001, tampon (Nouveau, En cours, Terminé, En pause, À faire, Culte, Sans fichier), temps de jeu, parties, dernière partie, fichier, statut, notes.
+- **Les sauvegardes** : la sauvegarde du jeu (SRAM) et les états Auto, 1, 2 et 3, chacun avec sa capture et sa date.
+- **La partie** : la cartouche entre dans la console dessinée pour sa famille (portable horizontale, portable verticale, salon avec sa télé), puis le jeu démarre, avec Sauver, Charger, Redémarrer, Plein écran, et Quitter qui sauvegarde tout seul. La SRAM est relevée toutes les 15 s si elle a changé, l'état Auto toutes les 3 min et en quittant.
+- **Clic droit / appui long** : lancer, reprendre, sauvegardes, fiche, artwork, renommer, favori, statut, console, retirer.
+- **Stockage dans l'essai** : IndexedDB sur l'appareil (jeux, SRAM, états). Sur la Station, ce sera le serveur, ce qui permet de reprendre sur n'importe quel appareil.
+- **Moteur** : EmulatorJS 4.2.3 (GPL-3.0), embarqué en local. Il ne figure pas dans l'artefact, où la console affiche que le moteur n'est pas dans l'aperçu. Aucune ROM commerciale n'est fournie.
 
 ## Le Cinéma
-- **La façade.** Une marquise lumineuse « CE SOIR » annonce le film du jour (séance 21:00), sans texte qui défile tout seul, à côté d'une affiche holographique.
-- **Le billet.** « Prendre un billet » imprime un billet avec salle, rang, place, date et code-barres, puis on clique « Entrer en salle ».
-- **La vidéothèque.** Des rayons par type (films, séries, documentaires, courts métrages, clips). Chaque tranche de VHS porte NX VIDEO, le titre, le type, une pastille holographique et une étiquette « À RENDRE ». La mention VIERGE apparaît quand la cassette n'a ni lien ni fichier.
-- **Le comptoir.** La boîte se retourne pour montrer le dos : résumé, « UN FILM DE Brichel » et « SOYEZ SYMPA, REMBOBINEZ ». Les actions sont Insérer, Le dos, Modifier, Jaquette et Retirer.
-- **Pré-remplies :** S.A.M, Katana Kid, Liberty's Chroma et Blue Flower.
-- **La salle.** Le noir se fait, la cassette entre dans le magnétoscope NX-4046 (compteur, PLAY, rembobinage, avance, stop, plein écran, éjecter), avec OSD et lignes de tracking.
-- **Les sources vidéo :**
-  - un fichier vidéo, gardé sur l'appareil, jusqu'à 1,5 Go ;
-  - un lien https, qui s'ouvre hors de l'artefact (« Regarder sur YouTube »). On ne lit jamais YouTube avec un lecteur caché.
+- **À la une**, une grande affiche floutée : « Reprendre la séance », Coup de cœur ou À l'affiche, avec Regarder ou Reprendre, La fiche, À voir.
+- **Les onglets** À l'affiche, Films, Séries, À voir et Mes notes, avec la recherche et ＋ Ajouter.
+- **Les rangées** Reprendre (en large, avec le temps restant ou l'épisode), À voir (待), Coups de cœur (愛), Films (映) et Séries (連). Chaque œuvre est une cassette en volume avec ses repères (♥, vu, notes) et sa progression.
+- **La fiche** : la cassette, le résumé, Regarder ou « Reprendre l'épisode N », À voir, Vu, Coup de cœur, Modifier, les épisodes avec leur progression, ma note sur 5, « Ce qui m'inspire », et en dessous **la galerie d'affiches**. Un clic ouvre une affiche en grand, un clic droit la met sur la cassette ou en affiche du Cinéma, ou la retire.
+- **L'ajout d'une œuvre** : un film (lien ou fichier vidéo), ou une série épisode par épisode (on colle plusieurs liens d'un coup, puis on monte, descend ou retire) ou par playlist. S'y ajoutent la jaquette (générée ou ton image), le genre, l'affiche, l'année, la réalisation, la durée et le résumé.
+- **La séance** : la cassette glisse dans le lecteur (« ▶ PLAY », touche pour passer), puis la salle s'ouvre : salle de cinéma avec rideaux et fauteuils, ambiance, ou écran seul, et lumière allumée, tamisée ou noire. Un fichier vidéo se lit sur place, avec la reprise là où on s'était arrêté. Un lien YouTube s'ouvre à côté, parce que l'artefact ne peut pas afficher ce lecteur.
+- **Pré-remplies** : S.A.M, Katana Kid, Liberty's Chroma et Blue Flower, avec Brichel comme réalisateur.
 
 ## Les widgets
-- **Arcade** (S/M) : le dernier jeu lancé.
-- **La séance du soir** (M/L) : une mini marquise, avec l'affiche en taille L.
-
-## À l'intégration dans la Station
-- Rapprocher l'Arcade de `ArcadeView.js` et `lib/arcade.js` (PLATFORMS, homebrews de test), et le Cinéma de `VhsShelf.js` et `StationCinema.js`.
-- Héberger EmulatorJS et ses cœurs nous-mêmes. Le crédit GPL est dans `LICENSE.txt`.
-- Les ROMs et les vidéos ne vont jamais sur GitHub.
-
-## Corrections après l'autocritique (02h40)
-- **Les bornes sont devenues des hologrammes en volume.** Chacune a une vraie silhouette : fronton qui avance, écran encastré, panneau incliné, porte à pièces et face latérale. Elles sont dessinées en lumière à la couleur de leur console et posées sur un émetteur, sous un cône lumineux.
-- **Les bornes vides passent en démo** : champ d'étoiles, balle et kanji de la console. Seule la borne choisie s'anime, avec un léger glitch holographique. On ne répète plus « INSERT COIN · 0 cartouche » partout.
-- **L'allée est devenue un lieu.** Lignes de lumière au plafond, sol en grille, et un projecteur au sol qui prend la couleur de la borne choisie. La zone est moins haute, sans grand vide noir.
-- **Un travelling à l'arrivée** : les bornes avancent depuis le fond, et l'entrée fait un zoom avant.
-- **Le Cinéma passe en 4046.**
-  - Les cassettes deviennent des cristaux VHS·Q, en verre avec un ruban de lumière.
-  - Au comptoir, la jaquette flotte en hologramme au-dessus d'un socle émetteur.
-  - Le billet devient un pass lumineux avec un code généré.
-  - Le lecteur holo NX-4046 a un berceau : la cassette y descend et un faisceau monte vers l'écran.
-- **Les jaquettes générées sont de vraies affiches.** Quatre compositions (soleil rayé, lame, colonnes et silhouette, anneaux), du grain, un titre en Anton dont la taille s'ajuste au mot le plus long (aucun mot coupé), et un bloc de crédits « UN FILM DE BRICHEL ».
-- **La vidéothèque a des rayons courts, côte à côte.** La première cassette de chaque rayon est présentée de face, une place « Ranger une cassette » attend au bout, et une lumière tombe sur chaque rayon.
-- **Texte coupé corrigé** : le titre sur la tranche et dans la salle ne se casse plus, et l'étiquette « À RENDRE » ne couvre plus le titre.
-- **Sur téléphone**, les notifications s'affichent en haut pour ne plus couvrir les fiches.
+- **Arcade** : la dernière partie (capture ou boîte) et Reprendre.
+- **Cinéma** : la séance à reprendre ou l'œuvre à l'affiche.
