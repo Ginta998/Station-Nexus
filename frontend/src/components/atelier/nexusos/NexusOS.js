@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
 import { IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline } from "react-icons/io5";
 import { PAGES, pageOn, pageOf, RefIcon } from "@/components/atelier/groups";
 import { showMenu } from "@/components/atelier/ContextMenu";
@@ -13,6 +13,7 @@ import { ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { playMoment } from "@/lib/sound";
 import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli } from "@/components/atelier/nexusos/systeme";
 import "@/components/atelier/nexusos/nexusos.css";
+const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 // ============ Nexus OS : l'Atelier, pensé comme un système ============
 // Un bureau (des pages de widgets posées sur une plaque de verre), un dock, « Toutes les applis » (les cartouches du Nexus Shop)
@@ -76,7 +77,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [plein, setPlein] = useState(null); // téléphone : l'appli en plein écran
   const root = useRef(null);
   const espace = () => { const r = root.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight }; const dh = parseFloat(getComputedStyle(root.current || document.body).getPropertyValue("--dockh")) || 96; return { x: 14, y: 42, w: r.width - 28, h: r.height - 42 - dh - 6 }; };
-  const ouvrirApp = useCallback((k, view, depuis) => {
+  const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
     if (k === "@shop") return onShop?.();
     if (k === "@focus") return onFocus?.();
     if (k === "@bunny") return onRei?.();
@@ -119,7 +120,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     ouvrirApp(k, v, depuis);
   }, [ouvrirApp]);
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
-  useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
+  useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps, bureauAjout }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
   // la vue de chaque fenêtre ne bouge que par elle-même
   const naissent = fens.some((f) => f.nait); // une fenêtre qui vient de naître apparaît (même si « Tout fermer » vient d'en retirer une autre)
   useEffect(() => { if (!naissent) return undefined; const t = setTimeout(() => setFens((L) => (L.some((f) => f.nait) ? L.map((f) => ({ ...f, nait: false })) : L)), 30); return () => clearTimeout(t); }, [naissent, fens.length]);
@@ -188,7 +189,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: "Déplacer vers la page " + (i + 1), onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); wg.ps = 0; S.pages[i].push(wg); save(); } })).filter(Boolean),
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
   const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
-    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, "-",
+    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, "-",
       { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
 
   /* ---------- les dossiers de cartouches ---------- */
@@ -343,11 +344,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- la plaque : la fenêtre devant donne son nom à la barre du haut ---------- */
   const df = estPc ? [...fens].filter((f) => !f.min).sort((a, b) => b.z - a.z)[0] : null;
   const fenMenu = (k, el) => { const r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 6, [{ label: "Côte à côte · à gauche", onClick: () => cote(k, "gauche") }, { label: "Côte à côte · à droite", onClick: () => cote(k, "droite") }, { label: "Plein écran", onClick: () => patchF(k, { etat: "max" }) }, { label: "Taille normale", onClick: () => patchF(k, { etat: "normal" }) }, "-", { label: "Réduire", onClick: () => patchF(k, { min: true }) }, { label: "Lire à voix haute", onClick: () => lireAVoixHaute(document.querySelector(`[data-testid="nxos-fen-${k}"] .nxo-corps`)) }, { label: "Fermer", danger: true, onClick: () => fermer(k) }], appLabel(k)); };
-  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => onShop?.() }, "-", { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => onLeave?.() }], "Nexus OS"); };
+  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, { label: "Réglages des Ateliers", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => onShop?.() }, "-", { label: "Écran de veille", onClick: () => setVeille(true) }, { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => onLeave?.() }], "Nexus OS"); };
 
   /* ---------- le démarrage ---------- */
   const [boot, setBoot] = useState(splash ? 1 : 0);
   const [persoWg, setPersoWg] = useState(null);
+  const [eqOuv, setEqOuv] = useState(false); const [veille, setVeille] = useState(false);
+  useEffect(() => { if (!eqOuv) return undefined; const f = (e) => { if (!e.target.closest(".nxo-eq,.eq-b")) setEqOuv(false); }; window.addEventListener("pointerdown", f); return () => window.removeEventListener("pointerdown", f); }, [eqOuv]);
   const [heure, setHeure] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setHeure(new Date()), 1000); return () => clearInterval(i); }, []);
   const [fs, setFs] = useState(typeof document !== "undefined" && !!document.fullscreenElement);
@@ -363,18 +366,19 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
   const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret };
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
+  const EQ_NOMS = { rei: "Rei", sayuri: "Sayuri", elise: "Élise", ines: "Inès", mina: "Mina" };
   const iconeDe = (k, size) => (k === "station" ? <RefIcon r="ic:at-quitter" fallback="home" size={size} /> : <RefIcon r={k} size={size} fallback="home" />);
   const corps = (k, view) => renderPage(view, k, (v) => ouvrirVue(v, k));
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
-    <div ref={root} className={"nxos on mise-" + mise + (S.plq ? " plq" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={S.img ? "image" : "station"} style={{ "--dockh": dockh + "px", ...(S.img && S.acc ? { "--acc": S.acc } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
+    <div ref={root} className={"nxos on mise-" + mise + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={S.img ? "image" : "station"} style={{ "--dockh": dockh + "px", ...(S.img && S.acc ? { "--acc": S.acc } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
       <div className="nxo-fond" style={S.img ? { backgroundImage: `url(${S.img})` } : undefined} />
       <header className="nxo-haut">
         <button className="nxo-marque" onClick={(e) => marqueMenu(e.currentTarget)} aria-haspopup="menu" data-testid="nxos-marque"><i />NEXUS OS</button>
         <button className="appnom" onClick={(e) => df && fenMenu(df.k, e.currentTarget)}>{df ? appLabel(df.k) : "Bureau"}</button>
         <span className="nxo-esp" />
         <button className="h-creer" onClick={(e) => { if (window.__nxLong) { window.__nxLong = false; return; } creerMenu(e.currentTarget); }} onPointerDown={() => { clearTimeout(window.__nxLongT); window.__nxLongT = setTimeout(() => { window.__nxLong = true; setCapture(true); }, 550); }} onPointerUp={() => clearTimeout(window.__nxLongT)} onPointerLeave={() => clearTimeout(window.__nxLongT)} aria-haspopup="menu" data-testid="nxos-creer"><IoAdd size={16} /><span>Créer</span></button>
-        <button className="h-rech" onClick={onSearch} data-testid="nxos-recherche"><IoSearch size={15} /><span>Rechercher</span><kbd>Ctrl K</kbd></button>
+        <button className="h-rech" onClick={onSearch} data-testid="nxos-recherche"><IoSearch size={15} /><span>Rechercher</span></button>
         {edit && <button onClick={() => { son("clic"); setGalerie(true); }} data-testid="nxos-ajout-widget">+ Widget</button>}
         <button className={"h-mod" + (edit ? " on" : "")} onClick={() => modifier(!edit)} data-testid="nxos-modifier">{edit ? "Terminé" : "Modifier"}</button>
         <span className="h-date">{heure.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span>
@@ -385,7 +389,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           <span className="h-theme"><ThemeBtn /></span>
           <span className="h-opt"><TextSizeButton className="h-ic" /></span>
           <button className="h-ic h-opt" onClick={plein_} title={fs ? "Quitter le plein écran" : "Plein écran"} aria-label="Plein écran">{fs ? <IoContractOutline /> : <IoExpandOutline />}</button>
-          <button className="h-ic h-rei" onClick={onRei} title="Rei, l'ingénieure de bord" aria-label="Rei"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /></button>
           <button className="h-ic" onClick={onLeave} title="Retour à ta Station" aria-label="Retour à ta Station" data-testid="nxos-station"><IoExitOutline /></button>
         </span>
       </header>
@@ -446,8 +449,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {L.slice(0, m).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         <span className="nxo-sep" /><button className="nxo-dk tout-b" data-k="tout" onClick={(e) => dockClic("tout", e.currentTarget)} aria-label="Toutes les applis" data-testid="nxos-dock-tout"><span className="ico"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" /></svg></span><span className="nxo-bulle">Toutes les applis</span></button><span className="nxo-sep" />
         {L.slice(m).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
-      </nav></div>
+        <span className="nxo-sep" /><button className={"nxo-dk eq-b" + (eqOuv ? " on" : "")} onClick={() => { son("clic"); setEqOuv((x) => !x); }} aria-label="L'Équipe" aria-expanded={eqOuv} data-testid="nxos-dock-equipe"><span className="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><circle cx="16.5" cy="9" r="2.6" /><path d="M3.5 19c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2M14.2 14.3c.7-.4 1.5-.6 2.3-.6 2.2 0 3.8 1.5 4.3 4.3" /></svg></span><span className="nxo-bulle">L'Équipe</span></button>
+      </nav>
+      {eqOuv && <div className="nxo-eq" role="menu" aria-label="Parler à l'Équipe" data-testid="nxos-equipe">{["rei", "sayuri", "elise", "ines", "mina"].map((w) => (
+        <button key={w} role="menuitem" onClick={() => { setEqOuv(false); son("ouvre"); try { window.dispatchEvent(new CustomEvent("nx-parler", { detail: w })); } catch (_) { /* rien */ } }}><img src={faceUrl(w, "neutre")} alt="" draggable="false" /><b>{EQ_NOMS[w]}</b><small>{w === "rei" ? "Ici" : "Oreillette"}</small></button>))}</div>}
+      </div>
 
+      {veille && <Suspense fallback={null}><Veille onClose={() => setVeille(false)} pseudo={pseudo} /></Suspense>}
       {persoWg && WIDGETS[persoWg.t]?.perso && (() => { const P = WIDGETS[persoWg.t].perso; return <P w={persoWg} save={save} onClose={() => setPersoWg(null)} />; })()}
       {galerie && <Galerie D={D} onClose={() => setGalerie(false)} ajouter={(t, s, extra) => { const i = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); S.pages[i] = S.pages[i] || []; S.pages[i].push({ id: uid(), t, s, ...(extra || {}) }); save(); setGalerie(false); son("pose"); }} apps={apps} />}
       {dockEd && <DockEditeur apps={apps} L={L} save={save} onClose={() => setDockEd(false)} iconeDe={iconeDe} />}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
+import "@/components/atelier/navs/navs.css";
 
 // L'écran de veille de l'Atelier : cinq cadrans aux couleurs du thème. Les flèches (ou glisser) changent de cadran,
 // toucher ailleurs ou Échap ramène. Le cadran choisi est retenu.

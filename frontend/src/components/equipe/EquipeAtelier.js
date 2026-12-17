@@ -26,6 +26,8 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
   const [autre, setAutre] = useState(null);
   useEffect(() => { const f = (e) => { const w = e.detail; if (!w) return; if (w === "rei") { setAutre(null); setOpen(true); } else { setOpen(false); setAutre(w); } }; window.addEventListener("nx-parler", f); return () => window.removeEventListener("nx-parler", f); }, [setOpen]);
   useEffect(() => { if (open) setAutre(null); }, [open]);
+  // une appli s'ouvre dans Nexus OS : la bulle se range, elle ne recouvre jamais ce qu'on vient d'ouvrir
+  useEffect(() => { const f = () => { setAutre(null); setOpen(false); }; window.addEventListener("nx-bulle-ranger", f); return () => window.removeEventListener("nx-bulle-ranger", f); }, [setOpen]);
   const nomC = "Capitaine"; // l'Atelier, c'est toujours toi
   return (
     <div className={"eqh eqa" + (docked && !open && !autre ? " docked" : "")} data-testid="equipe-atelier" style={{ "--eq": m.couleur }}>

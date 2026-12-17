@@ -46,3 +46,45 @@
 .fx-root .fx-dial{width:min(70vw,300px,31vh)}
 .fx-root .fx-tab{border:0;border-radius:0;background:rgba(255,255,255,.08);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%);margin-top:6px}
 @media (max-width:600px){.fx-root .fx-top{flex-wrap:wrap}.fx-root .fx-modes{order:3;width:100%;justify-content:center}.fx-root .fx-select{max-width:calc(100vw - 110px)}.fx-root .fx-center{padding-top:4px}}
+/* ===== 17 déc. : un Focus de cinéma ===== */
+/* la vidéo arrive du noir, lentement */
+.fx-root .fx-video{animation:fxDuNoir 2.2s ease both}
+@keyframes fxDuNoir{from{opacity:0;filter:brightness(.3)}}
+/* le calme : tout s'efface quand rien ne bouge, sauf l'essentiel ; un geste ramène tout */
+.fx-root :is(.fx-top,.fx-bottom,.fx-tab,.fx-controls,.fx-durs,.fx-intent,.fx-eyebrow){transition:opacity .9s ease,transform .9s ease}
+.fx-root.fx-calme :is(.fx-top,.fx-bottom,.fx-tab,.fx-controls,.fx-durs,.fx-intent,.fx-eyebrow){opacity:0;pointer-events:none}
+.fx-root.fx-calme .fx-bottom{transform:translateY(14px)}
+.fx-root.fx-calme{cursor:none}
+.fx-root.fx-calme.fx-avid .fx-dial{opacity:.55;transform:scale(.82);transition:opacity 1.2s,transform 1.2s}
+.fx-root.fx-avid .fx-veil{background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.55))!important}
+/* les bandes cinéma (2,39:1) */
+.fx-root .fx-bande{position:absolute;left:0;right:0;z-index:2;height:calc((100vh - 100vw / 2.39) / 2);min-height:0;background:#000;pointer-events:none;animation:fxBande 1.2s cubic-bezier(.2,.8,.2,1) both}
+.fx-root .fx-bande.h{top:0}.fx-root .fx-bande.b{bottom:0}
+@keyframes fxBande{from{height:0}}
+@media (max-aspect-ratio:16/10){.fx-root .fx-bande{height:9vh}}
+.fx-root .fx-icon.on{background:var(--text-primary)!important;color:var(--bg-primary)!important}
+/* tes vidéos : de grandes vignettes, comme une salle de cinéma */
+.fx-root .fx-films{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;flex-basis:100%}
+.fx-root .fx-films::-webkit-scrollbar{display:none}
+.fx-root .fx-film{position:relative;flex:none;width:clamp(150px,18vw,230px)}
+.fx-root .fx-film>button,.fx-root button.fx-film{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:0;border:0;background:none;color:var(--text-primary);text-align:left;cursor:pointer}
+.fx-root .fx-film img,.fx-root .fx-film-v{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:color-mix(in srgb,var(--bg-primary) 70%,#000);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;filter:brightness(.82) saturate(.9)}
+.fx-root .fx-film-v{display:grid;place-items:center}
+.fx-root .fx-film:hover img{transform:scale(1.03);filter:none}
+.fx-root .fx-film.on img{filter:none}.fx-root .fx-film.on b{color:var(--u)}
+.fx-root .fx-film b{font:600 13px var(--font-body);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.fx-root .fx-film small{font-size:10px;letter-spacing:.16em;color:var(--u)}
+.fx-root .fx-film i{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff;opacity:0;cursor:pointer;transition:opacity .2s}
+.fx-root .fx-film:hover i{opacity:1}
+@media (hover:none){.fx-root .fx-film i{opacity:.8}}
+.fx-root .fx-film-plus{width:clamp(180px,22vw,260px)!important;align-items:center!important;justify-content:center;aspect-ratio:16/9;padding:12px!important;background:color-mix(in srgb,var(--bg-primary) 55%,transparent)!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.fx-root .fx-film-plus small{color:var(--text-secondary);letter-spacing:0;font-size:12px;text-align:center}
+/* les panneaux Vidéos et Ambiance flottent au-dessus de la barre : ils ne poussent plus le cadran */
+.fx-root .fx-bottom{position:relative;z-index:7}
+.fx-root .fx-sheet{position:absolute;left:clamp(16px,4vw,40px);right:clamp(16px,4vw,40px);bottom:calc(100% + 8px);z-index:8;display:flex;flex-wrap:wrap;gap:12px;max-height:min(56vh,460px);overflow:auto;padding:16px;background:rgba(8,9,12,.9);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);animation:fxSheet .3s cubic-bezier(.2,.9,.2,1)}
+@media (min-width:900px){.fx-root .fx-sheet{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(8,9,12,.78)}}
+@keyframes fxSheet{from{opacity:0;transform:translateY(10px)}}
+.fx-root .fx-sheet .fx-vidrow{flex-wrap:wrap}
+.fx-root .fx-ambrow{position:static}
+/* la languette pour replier : à droite, plus au milieu du bouton Démarrer */
+.fx-root .fx-tab{position:absolute!important;right:clamp(16px,4vw,40px);bottom:calc(100% + 4px);margin:0!important;align-self:auto}

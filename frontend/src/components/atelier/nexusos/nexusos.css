@@ -764,3 +764,107 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
   .nxos .nxo-haut button{white-space:nowrap}
 }
 body:has(.hp-ov) .eqh{display:none}
+/* ===== Réglages › Ateliers (refait le 17 déc.) ===== */
+.aq{--aq-ink:var(--rl-ink,var(--text-primary));--aq-mute:var(--rl-mute,var(--text-secondary));--aq-card:var(--rl-card,color-mix(in srgb,var(--text-primary) 6%,transparent));--aq-acc:var(--rl-acc,var(--brand));display:grid;gap:34px;color:var(--aq-ink)}
+.aq-som{position:sticky;top:0;z-index:3;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px 0;background:var(--rl-bg,var(--bg-primary))}
+.aq-som::-webkit-scrollbar{display:none}
+.aq-som button{flex:none;height:38px;padding:0 14px;border:0;background:none;color:var(--aq-mute);font:600 13px var(--rl-head,var(--font-body));cursor:pointer;white-space:nowrap}
+.aq-som button:hover{color:var(--aq-ink);background:var(--aq-card)}
+.aq-g{display:grid;gap:12px;scroll-margin-top:56px}
+.aq-g h3{margin:0;font:700 20px var(--rl-head,var(--font-display));letter-spacing:-.01em}
+.aq-l{margin:8px 0 0;font:600 10.5px var(--rl-mono,ui-monospace,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--aq-mute)}
+.aq-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aq-tuiles.q3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aq-tuiles.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.aq-tuiles.q4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.aq-tuiles>button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 10px 12px;border:0;background:var(--aq-card);color:var(--aq-ink);text-align:left;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:background .2s}
+.aq-tuiles>button:hover{background:color-mix(in srgb,var(--aq-ink) 10%,transparent)}
+.aq-tuiles>button.on{box-shadow:inset 0 -3px 0 var(--aq-acc);background:color-mix(in srgb,var(--aq-acc) 12%,var(--aq-card))}
+.aq-tuiles>button.on::after{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;background:var(--aq-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
+.aq-tuiles b{font:600 14px var(--rl-head,var(--font-body))}
+.aq-tuiles small{font-size:12px;color:var(--aq-mute)}
+.aq-tuiles.txt>button{align-items:center}
+.aq-tuiles.txt span{height:34px;display:grid;place-items:center;font-weight:600}
+/* la maquette du bureau */
+.aq-mq{position:relative;display:block;width:100%;aspect-ratio:16/10;margin-bottom:6px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--aq-acc) 55%,#1b2230),#0e1218 80%) center/cover}
+.aq-mq i{position:absolute;display:block}
+.aq-pl{inset:9% 7% 24%;background:rgba(255,255,255,.18);opacity:0}
+.aq-mq.plq .aq-pl{opacity:1}
+.aq-w{background:rgba(255,255,255,.82)}
+.aq-w.a{left:12%;top:14%;width:44%;height:26%}.aq-w.b{left:60%;top:14%;width:28%;height:26%}.aq-w.c{left:12%;top:45%;width:76%;height:22%}
+.aq-dk{left:30%;right:30%;bottom:6%;height:9%;background:rgba(255,255,255,.7)}
+.aq-mq.d-p .aq-dk{left:36%;right:36%;height:7%}.aq-mq.d-g .aq-dk{left:22%;right:22%;height:13%}
+.aq-mq.m-epure .aq-w{display:none}.aq-mq.m-epure .aq-pl{opacity:0}.aq-mq.m-epure::after{content:"22:15";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 clamp(14px,3vw,22px) var(--rl-head,sans-serif)}
+.aq-mq.m-grille .aq-w,.aq-mq.m-grille .aq-pl{display:none}.aq-mq.m-grille::before{content:"";position:absolute;inset:12% 12% 24%;background:radial-gradient(circle,rgba(255,255,255,.85) 32%,transparent 34%) 0 0/20% 33%}
+.aq-mq.m-studio .aq-dk{left:4%;right:auto;top:20%;bottom:20%;width:7%;height:auto}.aq-mq.m-studio .aq-w.a,.aq-mq.m-studio .aq-w.c{left:16%}.aq-mq.m-studio .aq-pl{left:14%}
+/* interrupteurs */
+.aq-sw{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;padding:10px 14px;border:0;background:var(--aq-card);color:var(--aq-ink);text-align:left;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.aq-sw span{display:grid;gap:2px}.aq-sw b{font:600 14px var(--rl-head,var(--font-body))}.aq-sw small{font-size:12px;color:var(--aq-mute)}
+.aq-sw i{flex:none;position:relative;width:44px;height:24px;background:color-mix(in srgb,var(--aq-ink) 22%,transparent);transition:background .2s;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.aq-sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;transition:transform .2s}
+.aq-sw.on i{background:var(--aq-acc)}.aq-sw.on i::after{transform:translateX(20px)}
+.aq-moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.aq-moments{grid-template-columns:1fr}}
+.aq-moments label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;background:var(--aq-card);font:600 13px var(--rl-head,var(--font-body))}
+.aq-moments select{height:38px;border:0;padding:0 8px;background:color-mix(in srgb,var(--aq-ink) 8%,transparent);color:var(--aq-ink);font:500 13px var(--rl-head,var(--font-body))}
+.aq-act{justify-self:start;min-height:44px;padding:0 16px;border:0;background:var(--aq-card);color:var(--aq-ink);font:600 13px var(--rl-head,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.aq-act.danger{color:#c8372c}
+.aq-raz{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--aq-mute)}
+.aq-raz span{flex-basis:100%}
+/* l'Équipe, depuis le dock : cinq visages ; Rei répond ici, les autres à l'oreillette */
+.nxos .nxo-eq{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;gap:4px;padding:8px;background:var(--fen,var(--bg-primary));color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:nxEqIn .22s cubic-bezier(.2,.9,.2,1)}
+@keyframes nxEqIn{from{opacity:0;transform:translate(-50%,8px)}}
+.nxos .nxo-eq button{display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;padding:6px 2px 8px;border:0;background:none;color:inherit;cursor:pointer}
+.nxos .nxo-eq button:hover{background:var(--w2)}
+.nxos .nxo-eq img{width:46px;height:46px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nxos .nxo-eq b{font:600 12.5px var(--fu)}
+.nxos .nxo-eq small{font:500 9.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.nxos .nxo-dockz{flex-direction:column;align-items:center}
+.nxos .nxo-dockz>.nxo-dock{position:relative}
+.nxos .eq-b .ico svg{fill:none;stroke:currentColor;stroke-width:1.7}
+@media (max-width:420px){.nxos .nxo-eq button{width:58px}.nxos .nxo-eq img{width:40px;height:40px}}
+/* Météo et Radio habillées comme l'horloge */
+.nxos .wg:is([data-t="meteo"],[data-t="radio"]) .wi>:is(.whf,.whfx)~*:not(.wme0-k){position:relative;z-index:2}
+.nxos .wg:is([data-t="meteo"],[data-t="radio"]) .wi>.wme0-k{z-index:1}
+.nxos .wg:is([data-t="meteo"],[data-t="radio"]) .wi{overflow:hidden}
+.nxos .wi.w-img .wt,.nxos .wi.w-img .wr-x small{color:rgba(255,255,255,.85)}
+/* ===== widget Hologramme ===== */
+.nxos .wg[data-t="holo"]{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nxos .wg[data-t="holo"]::after{opacity:.25}
+.nxos .wh{align-items:center;justify-content:center;padding:6px;cursor:pointer}
+.nxos .wh-scene{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.nxos .wh-ecran{position:relative;display:block;overflow:hidden}
+.nxos .wh-ecran img,.nxos .wh-ecran video{display:block;width:100%;height:100%;object-fit:contain}
+.nxos .wh-lignes{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(150,220,255,.13) 0 1px,transparent 1px 3px);mix-blend-mode:screen;animation:whBalaye 6s linear infinite}
+@keyframes whBalaye{to{background-position:0 60px}}
+/* projeté : l'image flotte au-dessus d'un socle, teintée de lumière, légère respiration */
+.nxos .wh-proj{position:relative;display:flex;flex-direction:column;align-items:center;width:86%;height:92%}
+.nxos .wh-proj .wh-ecran{flex:1;width:100%;filter:drop-shadow(0 0 10px rgba(120,210,255,.45)) saturate(.9);opacity:.92;animation:whFlotte 4.5s ease-in-out infinite;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+.nxos .wh-socle{flex:none;width:62%;height:8px;margin-top:2px;background:radial-gradient(50% 100% at 50% 0,rgba(140,220,255,.85),transparent 70%);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.nxos .wh-socle::before{content:"";position:absolute;left:50%;bottom:8px;width:62%;height:70%;transform:translateX(-50%);background:linear-gradient(0deg,rgba(140,220,255,.18),transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);pointer-events:none}
+@keyframes whFlotte{50%{transform:translateY(-4px)}}
+/* pins : un cercle, un liseré métal, l'écran holographique dedans */
+.nxos .wh-pins{position:relative;display:block;height:92%;aspect-ratio:1;max-width:92%;border-radius:50%;padding:5%;background:conic-gradient(from 210deg,#d9dde3,#8b9199,#f4f6f8,#7c828a,#d9dde3);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.nxos .wh-pins .wh-ecran{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#16324a,#060b12 75%)}
+.nxos .wh-pins .wh-ecran img,.nxos .wh-pins .wh-ecran video{object-fit:cover}
+.nxos .wh-pins .wh-ecran::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 40%,transparent 60%,rgba(140,220,255,.18));pointer-events:none}
+.nxos .wh.vid:not(.joue) .wh-ecran video{filter:saturate(.7) brightness(.9)}
+.nxos .wh-vide{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px}
+@media (prefers-reduced-motion:reduce){.nxos .wh-lignes,.nxos .wh-proj .wh-ecran{animation:none}}
+/* panneau : la jauge de poids */
+.hp-fic{display:flex;align-items:center;justify-content:center;height:46px;background:var(--acc,var(--brand));color:#fff;font:600 14px var(--fu,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-jauge{height:6px;margin-top:10px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.hp-jauge i{display:block;height:100%;background:var(--acc,var(--brand));transition:width .3s}
+.hp-poids{margin:6px 0 0;font-size:12px;opacity:.7}
+.hp-err{margin:6px 0 0;font-size:13px;color:#c8372c}
+.hp-ret{margin-top:10px;height:40px;padding:0 14px;border:0;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;cursor:pointer}
+.nxos .wh-scene{position:absolute;inset:6px;width:auto;height:auto}
+.nxos .wh-pins{height:100%;max-height:100%;max-width:100%}
+.nxos .wh-proj{height:100%;width:90%}
+.nxos .wh-proj .wh-ecran{min-height:0}
+.aq-sw span{justify-items:start;text-align:left}
+@media (max-width:420px){.nxos .nxo-eq small{display:none}.nxos .nxo-eq button{width:56px}}
+.nxos .nxo-eq small{white-space:nowrap}
+/* le fond d'écran seul : ni plaque, ni widgets, ni points */
+.nxos.nu .nxo-plaque,.nxos.nu .nxo-points,.nxos.nu .nxo-epure,.nxos.nu .nxo-grilleapps{display:none!important}
+.aq-mq.m-nu .aq-w,.aq-mq.m-nu .aq-pl{display:none}

@@ -1146,3 +1146,6 @@ html.nx-en-cote .pr{display:none!important}
 .nxl .lx-k-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nxl .lx-modif{min-height:36px;padding:0 14px;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);font:600 13px var(--font-body,"Lexend"),sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
 .nxl .lx-modif:hover,.nxl .lx-modif:focus-visible{background:var(--acc,var(--brand));color:var(--nx-acc-ink,#0a0a0a)}
+/* 17 déc. : les grands chiffres tiennent dans l'écran (ils débordaient en 1280×800) */
+.nxv-veille .vc-g{font-size:min(24vw,40vh);line-height:1}
+.nxv-veille .vc-simple-in b{font-size:clamp(70px,min(16vw,30vh),220px)}

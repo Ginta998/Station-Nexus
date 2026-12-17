@@ -17,7 +17,12 @@
           "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
           "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de la Station ? », puis « Et Nexus OS, c'est quoi ? ».",
           "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
-          "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura."
+          "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+          "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+          "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+          "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+          "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+          "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -26,7 +31,12 @@
           "Rei se tient en bas à droite, au-dessus du dock, et sa bulle s'ouvre en entier au-dessus. Dans une appli ouverte, elle se range dans la barre de titre.",
           "Réglages de l'Atelier plus lisibles : plus aucune ombre portée sous les textes, plus de quadrillage derrière les cartes, et les boutons « Choisir » des thèmes ont les coins coupés au lieu d'une forme de pilule.",
           "Les 7 nouveaux thèmes (la gamme Hiver, Terres, Brumes, Néo) sont rangés en tête des thèmes, dans « Nouveaux ».",
-          "Splashs Accord, Goutte et Trait refaits : plus sobres, avec un anneau, une onde et un trait, et joués avec les sons enregistrés de la Station (à choisir dans Réglages › Démarrage) au lieu de sons fabriqués par le code."
+          "Splashs Accord, Goutte et Trait refaits : plus sobres, avec un anneau, une onde et un trait, et joués avec les sons enregistrés de la Station (à choisir dans Réglages › Démarrage) au lieu de sons fabriqués par le code.",
+          "Rei n'est plus dans la barre du haut : elle se tient seulement en bas à droite. Sa bulle se range dès qu'on ouvre une appli.",
+          "Réglages : l'onglet Nexus OS devient « Ateliers », refait avec des maquettes qui montrent chaque choix, un sommaire et des interrupteurs. « Le Pont » devient « Widgets », et la météo y mène directement.",
+          "Thèmes Licinio : 5 décors par thème au lieu de 12.",
+          "Focus réparé en 1280 × 800 (le cadran passait sous la barre) ; les panneaux Vidéos et Ambiance flottent au-dessus de la barre. La veille tient dans l'écran.",
+          "La barre de recherche n'affiche plus « Ctrl K » (les raccourcis ont été retirés)."
         ]
       }
     },

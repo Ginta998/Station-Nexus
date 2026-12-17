@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
 import { RefIcon } from "@/components/atelier/groups";
-import { isOeuvre, oeuvreFmt, imgSrc, stripHtml } from "@/lib/atelier";
+import { isOeuvre, oeuvreFmt, imgSrc, stripHtml, atelierApi } from "@/lib/atelier";
 import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
 import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
@@ -43,16 +43,20 @@ function FondTheme() {
 export function FondHorloge({ w }) {
   if (!w?.fond) return null;
   return (<div className="whf" aria-hidden="true">{w.fond === "theme" ? <FondTheme /> : <SceneCompose layers={{ decor: w.fond, grain: 0, vignette: 0 }} />}
-    {w.effet && <div className={"whfx " + w.effet}>{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${7 + ((i * 7) % 8)}s`, "--t": `${-((i * 13) % 15)}s`, "--s": `${0.5 + ((i * 11) % 10) / 12}` }} />)}</div>}
+    {w.effet && <Flocons effet={w.effet} />}
   </div>);
 }
+// l'habillage commun (horloge, météo, radio) : le fond et l'effet, derrière le contenu
+const Flocons = ({ effet }) => <div className={"whfx " + effet} aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${7 + ((i * 7) % 8)}s`, "--t": `${-((i * 13) % 15)}s`, "--s": `${0.5 + ((i * 11) % 10) / 12}` }} />)}</div>;
+const Habillage = ({ w }) => <>{w?.fond && <FondHorloge w={{ ...w, effet: "" }} />}{w?.effet && <Flocons effet={w.effet} />}</>;
+const policeDe = (w) => POLICES_H.find((x) => x[0] === w?.police) || null;
+const stylePolice = (w) => { const P = policeDe(w); return P ? { fontFamily: P[2], fontWeight: P[3] } : undefined; };
 function Horloge({ s, w }) {
   const d = useHeure(1000);
   const P = POLICES_H.find((x) => x[0] === w?.police) || POLICES_H[0];
   const img = !!w?.fond;
   return (<div className={"wi" + (img ? " w-img" : "") + (w?.effet && !img ? " w-fx" : "")} style={{ justifyContent: "center", alignItems: s === "s" ? "center" : "flex-start" }}>
-    {img && <FondHorloge w={w} />}
-    {!img && w?.effet && <div className={"whfx " + w.effet} aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${7 + ((i * 7) % 8)}s`, "--t": `${-((i * 13) % 15)}s`, "--s": `${0.5 + ((i * 11) % 10) / 12}` }} />)}</div>}
+    <Habillage w={w} />
     <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
     {s !== "s" && <span className="whk" aria-hidden="true">{"日月火水木金土"[d.getDay()]}<small>曜日</small></span>}
@@ -60,14 +64,59 @@ function Horloge({ s, w }) {
     {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "currentColor", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
   </div>);
 }
+
+// ============ Hologramme : une image, un GIF ou une petite vidéo en boucle, projetée ou dans un pins rond ============
+// La vidéo ne joue qu'au survol (souris) ou au toucher ; sinon elle reste sur sa première image. Limite claire : 2 Mo.
+export const HOLO_MAX = 2 * 1024 * 1024;
+const moKo = (n) => (n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1).replace(".", ",") + " Mo" : Math.round(n / 1024) + " Ko");
+function Holo({ s, w }) {
+  const [joue, setJoue] = useState(false); const vid = w?.mt === "video";
+  const ref = (v) => { if (!v) return; if (joue) v.play().catch(() => {}); else { v.pause(); try { v.currentTime = 0; } catch (_) { /* rien */ } } };
+  const media = !w?.src ? null : vid ? <video ref={ref} src={w.src} muted loop playsInline preload="metadata" /> : <img src={w.src} alt="" draggable="false" />;
+  return (<div className={"wi wh " + (w?.forme === "pins" ? "pins" : "holo") + (joue ? " joue" : "") + (vid ? " vid" : "")} data-stop
+    onPointerEnter={(e) => { if (e.pointerType === "mouse") setJoue(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setJoue(false); }}
+    onClick={() => { if (vid) setJoue((x) => !x); }}>
+    <div className="wh-scene">{w?.forme === "pins" ? <span className="wh-pins"><span className="wh-ecran">{media}<i className="wh-lignes" /></span></span>
+      : <span className="wh-proj"><span className="wh-ecran">{media}<i className="wh-lignes" /></span><i className="wh-socle" /></span>}</div>
+    {!w?.src && <p className="muted wh-vide">Le crayon, pour choisir ton image</p>}
+  </div>);
+}
+export function HoloPerso({ w, save, onClose }) {
+  const [, maj] = useState(0); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
+  const choisir = async (f) => {
+    setErr(""); if (!f) return;
+    const mt = f.type.startsWith("video/") ? "video" : f.type.startsWith("image/") ? "image" : "";
+    if (!mt) return setErr("Une image (PNG, WebP, GIF) ou une vidéo MP4.");
+    if (f.size > HOLO_MAX) return setErr(`Trop lourd : ${moKo(f.size)}. La limite est de 2 Mo.`);
+    setBusy(true);
+    const up = await atelierApi.upload(f).catch(() => null);
+    if (up?.url) { set({ src: up.url, mt, poids: f.size, nom: f.name }); setBusy(false); return; }
+    const r = new FileReader(); r.onload = () => { set({ src: r.result, mt, poids: f.size, nom: f.name }); setBusy(false); }; r.onerror = () => { setErr("Lecture impossible."); setBusy(false); }; r.readAsDataURL(f);
+  };
+  const pc = Math.min(100, ((w.poids || 0) / HOLO_MAX) * 100);
+  return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
+    <div className="hp-p" role="dialog" aria-label="Personnaliser l'hologramme" data-testid="holo-perso">
+      <header><b>L'hologramme</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
+      <small className="hp-h">FORME</small>
+      <div className="hp-eff">{[["holo", "Hologramme"], ["pins", "Pins"]].map(([k, l]) => <button key={k} className={(w.forme || "holo") === k ? "on" : ""} onClick={() => set({ forme: k })}>{l}</button>)}</div>
+      <small className="hp-h">IMAGE, GIF OU VIDÉO</small>
+      <label className="hp-fic"><input type="file" accept="image/png,image/webp,image/gif,image/jpeg,video/mp4,video/webm" onChange={(e) => { choisir(e.target.files[0]); e.target.value = ""; }} hidden />{busy ? "Envoi…" : w.src ? "Changer de fichier" : "Choisir un fichier"}</label>
+      <div className="hp-jauge" aria-label="Poids du fichier"><i style={{ width: pc + "%" }} /></div>
+      <p className="hp-poids">{w.poids ? `${w.nom || "Fichier"} · ${moKo(w.poids)} sur 2 Mo` : "2 Mo au plus · PNG ou WebP transparents conseillés"}</p>
+      {err && <p className="hp-err" role="alert">{err}</p>}
+      {w.src && <button className="hp-ret" onClick={() => set({ src: "", mt: "", poids: 0, nom: "" })}>Retirer le fichier</button>}
+    </div>
+  </div>);
+}
 // le panneau du crayon : choisir d'un toucher, l'horloge change derrière, en direct
-export function HorlogePerso({ w, save, onClose }) {
+export function HorlogePerso({ w, save, onClose, titre = "L'horloge" }) {
   const [, maj] = useState(0); const [fam, setFam] = useState(w.fond && w.fond !== "theme" ? (DECORS.find((x) => x.id === w.fond)?.fam || "anime") : "anime");
   const set = (k, v) => { w[k] = v; save(); maj((n) => n + 1); };
   const list = DECORS.filter((x) => x.fam === fam);
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
-    <div className="hp-p" role="dialog" aria-label="Personnaliser l'horloge" data-testid="horloge-perso">
-      <header><b>L'horloge</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
+    <div className="hp-p" role="dialog" aria-label={"Personnaliser : " + titre} data-testid="horloge-perso">
+      <header><b>{titre}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
       <small className="hp-h">POLICE</small>
       <div className="hp-pol">{POLICES_H.map(([k, l, f, wt]) => <button key={k} className={(w.police || "points") === k ? "on" : ""} onClick={() => set("police", k)} style={{ fontFamily: f, fontWeight: wt }}>12:34<small>{l}</small></button>)}</div>
       <small className="hp-h">FOND</small>
@@ -82,15 +131,15 @@ export function HorlogePerso({ w, save, onClose }) {
     </div>
   </div>);
 }
-function Meteo({ s, D }) {
-  const m = D.at.config?.meteo; const [d, setD] = useState(null);
+function Meteo({ s, D, w }) {
+  const m = D.at.config?.meteo; const [d, setD] = useState(null); const hab = w?.fond ? " w-img" : "";
   useEffect(() => { if (m?.lat) meteoDe(m).then(setD).catch(() => {}); }, [m?.lat]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!m?.lat) return <div className="wi wme0"><Wt ic="ic:meteo">MÉTÉO</Wt><span className="wme0-k" aria-hidden="true">天</span><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings" })}>Choisir ta ville</button></div>;
-  if (!d) return <div className="wi"><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
-  const w = meteoOf(d.code, d.jour); const I = w.Icon;
-  return (<div className="wi w-meteo"><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>
-    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)" }}>{Math.round(d.t)}°</div><span className="ic"><I /></span></div>
-    <p className="muted">{w.label}{s !== "s" && d.min != null ? ` · ${Math.round(d.min)}° / ${Math.round(d.max)}°` : ""}</p></div>);
+  if (!m?.lat) return <div className={"wi wme0" + hab}><Habillage w={w} /><Wt ic="ic:meteo">MÉTÉO</Wt><span className="wme0-k" aria-hidden="true">天</span><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings", sec: "pont" })}>Choisir ta ville</button></div>;
+  if (!d) return <div className={"wi" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
+  const mw = meteoOf(d.code, d.jour); const I = mw.Icon;
+  return (<div className={"wi w-meteo" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>
+    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)", ...stylePolice(w) }}>{Math.round(d.t)}°</div><span className="ic"><I /></span></div>
+    <p className="muted">{mw.label}{s !== "s" && d.min != null ? ` · ${Math.round(d.min)}° / ${Math.round(d.max)}°` : ""}</p></div>);
 }
 function Mot({ s, D }) {
   const m = MOTS[(D.S.mot || 0) % MOTS.length];
@@ -179,12 +228,13 @@ function Acces({ s, D }) {
       {s !== "s" && <span className="tt"><b>{i.title || "Sans titre"}</b>{s === "l" && <small>{u ? u.name + " · " : ""}{ago(i.updated_at)}</small>}</span>}</button>; }) : <p className="muted">Ton Drive est vide.</p>}</div></div>);
 }
 // la radio : le disque en cours, lecture et morceau suivant
-function Radio({ s, D }) {
+function Radio({ s, D, w }) {
   const r = D.radio; const p = r?.pl || r?.list?.[0]; const art = p ? p.cover || p.thumb || "" : "";
   const titre = r?.pl ? r.info?.title || r.pl.title : p ? p.title : "Pas encore de station";
-  return (<div className={"wi wr " + s + (r?.playing ? " joue" : "")}>
+  return (<div className={"wi wr " + s + (r?.playing ? " joue" : "") + (w?.fond ? " w-img" : "")}>
+    <Habillage w={w} />
     {s !== "s" && <Wt ic="at-radio">RADIO</Wt>}
-    <div className="wr-in"><span className="wr-d" style={{ "--dc": "var(--acc)" }}><i style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span><div className="wr-x"><b>{titre}</b><small>{r?.pl ? (r.playing ? "En onde" : "En pause") : p ? "Ta radio" : "Ajoute une playlist"}</small></div></div>
+    <div className="wr-in"><span className="wr-d" style={{ "--dc": "var(--acc)" }}><i style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span><div className="wr-x"><b style={stylePolice(w)}>{titre}</b><small>{r?.pl ? (r.playing ? "En onde" : "En pause") : p ? "Ta radio" : "Ajoute une playlist"}</small></div></div>
     <div className="wr-c" data-stop style={{ display: "flex", gap: 6, marginTop: "auto" }}>
       {r?.pl ? <>{s !== "s" && <button className="w-prev" onClick={r.prev} aria-label="Titre d'avant"><IoPlaySkipBack /></button>}<button className="w-play" onClick={r.toggle} aria-label={r.playing ? "Pause" : "Lecture"}>{r.playing ? <IoPause /> : <IoPlay />}</button>{s !== "s" && <button className="w-next" onClick={r.next} aria-label="Titre suivant"><IoPlaySkipForward /></button>}</>
         : p ? <button className="w-play" onClick={() => r.play(p)} aria-label="Lancer la radio"><IoPlay /></button> : <button className="w-go" onClick={() => D.ouvrirApp("radio")}>Ouvrir la Radio</button>}</div></div>);
@@ -320,7 +370,7 @@ function Oeuvre({ s, w, D }) {
 
 export const WIDGETS = {
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau), neige ou sakura", z: ["s", "m", "l"], C: Horloge, perso: HorlogePerso },
-  meteo: { n: "Météo", d: "Le temps qu'il fait chez toi", z: ["s", "m"], C: Meteo },
+  meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },
   une: { n: "À la une", d: "Tes œuvres épinglées et tes créations, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
   reprendre: { n: "Reprendre", d: "Ton manuscrit et tes fiches touchés récemment", z: ["m", "l"], app: "manuscrit", C: Reprendre },
@@ -329,7 +379,7 @@ export const WIDGETS = {
   acces: { n: "Accès rapide", d: "Tes documents récents du Drive", z: ["s", "m", "l"], app: "universes", C: Acces },
   avenir: { n: "À venir", d: "Tes tâches datées, les plus proches d'abord", z: ["m", "l"], app: "tasks", C: Avenir },
   taches: { n: "Tâches", d: "Tes tâches à faire, à cocher d'ici", z: ["s", "m", "l"], app: "tasks", C: Taches },
-  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant", z: ["s", "m"], app: "radio", C: Radio },
+  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant, avec ta police et ton fond", z: ["s", "m"], app: "radio", C: Radio, perso: (p) => <HorlogePerso {...p} titre="La radio" /> },
   lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m"], app: "alexandrie", C: Lecture },
   arcade: { n: "Arcade", d: "Ta dernière partie, prête à reprendre", z: ["s", "m"], app: "arcade", C: Arcade },
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: Cinema },
@@ -342,6 +392,7 @@ export const WIDGETS = {
   carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },
   univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },
   focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
+  holo: { n: "Hologramme", d: "Une image, un GIF ou une petite vidéo (2 Mo au plus), projetée ou dans un pins ; la vidéo joue au survol ou au toucher", z: ["s", "m", "l"], C: Holo, perso: HoloPerso },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
   notes: { n: "Notes", d: "Un mot à garder sous la main", z: ["s", "m", "l"], C: Notes },
   raccourcis: { n: "Raccourcis", d: "Tes raccourcis, à portée de doigt", z: ["s", "m"], C: Raccourcis },

@@ -65,7 +65,7 @@ function PortalAmbience({ at, onUpload }) {
   return <Choix tid="portal-amb" value={cur} onPick={pick} items={opts.map((o) => ({ k: o.key, l: o.label, d: o.hint, vue: <span className="as-onde">{o.key === "silence" ? "—" : "▶"}</span> }))} />;
 }
 
-const TABS = [["nexusos", "Nexus OS"], ["apparence", "Apparence"], ["son", "Son"], ["demarrage", "Démarrage"], ["pont", "Le Pont"], ["securite", "Sécurité"], ["rei", "Rei"]];
+const TABS = [["nexusos", "Ateliers"], ["apparence", "Apparence"], ["son", "Son"], ["demarrage", "Démarrage"], ["pont", "Widgets"], ["securite", "Sécurité"], ["rei", "Rei"]];
 const PACKS = [["", "Comme le thème"], ["orig", "D'origine"], ["trait", "Trait (Nexus)"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"]];
 
 export default function AtelierSettings({ at, go, openBrains, sec, inline = false }) { // inline : dans une fenêtre de Nexus OS (sans recouvrir le bureau)
@@ -170,7 +170,7 @@ export default function AtelierSettings({ at, go, openBrains, sec, inline = fals
           {tab === "demarrage" && <>{realAdmin && <Section title="Écran de démarrage" extra="— le splash de Station Nexus, avec Bunny"><Demarrage part="nexus" /></Section>}<Section title="Entrées et lancement" extra="— l'entrée de ta Station, de ton Atelier, le lancement"><Demarrage part="atelier" /></Section></>}
 
           {tab === "nexusos" && <>
-            <Section title="Nexus OS" extra="— ton bureau, son fond, sa plaque, son dock"><NexusOSReglages /></Section>
+            <NexusOSReglages />
             <Section title="Raccourcis" extra="— le widget Raccourcis de ton bureau"><div data-testid="atelier-settings-shortcuts"><ShortcutsManager at={at} /></div></Section>
             <Section title="Rei sur téléphone" extra="— où elle se place sur cet appareil"><BunnyMobileSetting /></Section>
           </>}
