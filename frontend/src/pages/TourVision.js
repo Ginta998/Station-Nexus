@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAtelier } from "@/lib/atelier";
-import { BOUSSOLE } from "@/data/vision";
+import { BOUSSOLE, MISSION_STATION } from "@/data/vision";
 import VisionView from "@/components/atelier/VisionView";
 import { md, titreDe, DocNexus, BoutonPDF, Sommaire, PlancheDA } from "@/components/tour/DocNexus";
 import data from "@/data/changelog.json";
@@ -57,6 +57,13 @@ function Boussole() {
         <div className="tvi-test"><b>Le test</b> {B.test}</div>
         <div className="tvi-pas">{B.pas.map((x) => <span key={x}>✕ {x}</span>)}</div>
       </header>
+      <section className="tvi-mission" data-testid="vision-mission">
+        <small>// LA MISSION · CE QUE CHAQUE FILLE DE L'ÉQUIPE SAIT DIRE</small>
+        <h3>{MISSION_STATION.titre}</h3>
+        <p className="tvi-phrase">{MISSION_STATION.phrase}</p>
+        <div className="tvi-piliers">{MISSION_STATION.points.map(([t, x]) => <div key={t}><b>{t}</b><span>{x}</span></div>)}</div>
+        <div className="tvi-test"><b>Nexus OS</b> {MISSION_STATION.nexusOS.replace(/^Nexus OS, /, "")}</div>
+      </section>
       <h3 className="tc-h">Ce qu'on a découvert en construisant</h3>
       <div className="tvi-dec">
         {DECOUVERTES.map(([t, x, s], n) => (

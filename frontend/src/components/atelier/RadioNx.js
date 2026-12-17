@@ -10,6 +10,9 @@ const mmss = (x) => { x = Math.max(0, Math.floor(x || 0)); return `${String(Math
 export default function RadioNx({ r, artOf, coverOf, onFull, menuFor, onAdd }) {
   const cur = r.pl; const i = r.info || {}; const [holo, setHolo] = useState(false); const [vue, setVue] = useState("tout"); const [rot, setRot] = useState(0);
   const [fondAlb, setFondAlb] = useState(() => { try { return localStorage.getItem("nx-rx-fond") !== "theme"; } catch (_) { return true; } });
+  // les touches : tactiles (verre sombre, d'origine) ou « Relief » (modelées par la lumière, d'après un kit « soft UI ») ; l'appareil ne change pas
+  const [touches, setTouches] = useState(() => { try { return localStorage.getItem("nx-rx-touches") || "tactile"; } catch (_) { return "tactile"; } });
+  useEffect(() => { try { localStorage.setItem("nx-rx-touches", touches); } catch (_) { /* rien */ } }, [touches]);
   useEffect(() => { try { localStorage.setItem("nx-rx-fond", fondAlb ? "album" : "theme"); } catch (_) { /* rien */ } }, [fondAlb]);
   const d = cur || r.list[0]; const art = cur ? artOf(cur, i.vid) : d ? coverOf(d) : "";
   const etat = !cur ? "stop" : r.playing ? "lecture" : "pause";
@@ -35,7 +38,7 @@ export default function RadioNx({ r, artOf, coverOf, onFull, menuFor, onAdd }) {
   }, [holo, clip, cur]);
   return (
     <div className="rx-hote" data-testid="radio-nx">
-      <div className={"rx" + (r.playing ? " joue tourne" : "") + (fondAlb && art ? " fa" : "") + (holo ? " holo" : "")}>
+      <div className={"rx t-" + touches + (r.playing ? " joue tourne" : "") + (fondAlb && art ? " fa" : "") + (holo ? " holo" : "")}>
         {fondAlb && art && <div className="rx-fond"><i key={art} className="nv" style={{ backgroundImage: `url("${art}")` }} /></div>}
         <section className="rx-dev"><div className="rx-mod"><i className="rx-vis a" /><i className="rx-vis b" />
           <div className="rx-hd"><b className="rx-brand">NX<i>·</i>RADIO</b><span className="rx-grav">MOD.R/02 · DISC {String((r.list.findIndex((x) => x.id === d?.id) + 1) || 1).padStart(2, "0")}</span><span className={"rx-led " + etat}>{{ lecture: "LECTURE", pause: "PAUSE", stop: "STOP" }[etat]}</span></div>
@@ -65,6 +68,7 @@ export default function RadioNx({ r, artOf, coverOf, onFull, menuFor, onAdd }) {
               <button className={"rx-t" + (r.station ? " on" : "")} onClick={() => r.setStation(!r.station)} aria-label="Mode Station : enchaîne tes disques"><IoInfinite size={16} /><small>STATION</small></button>
               <button className={"rx-t" + (cur?.fav ? " on" : "")} disabled={!cur} onClick={() => cur && r.save(r.list.map((x) => (x.id === cur.id ? { ...x, fav: !x.fav } : x)))} aria-label="Disque favori"><IoHeart size={16} /><small>FAVORI</small></button>
               <button className={"rx-t" + (holo ? " on" : "")} onClick={() => setHolo(!holo)} aria-label="Afficher l'écran"><IoTvOutline size={16} /><small>ÉCRAN</small></button>
+              <button className="rx-peau" onClick={() => setTouches(touches === "relief" ? "tactile" : "relief")} aria-label="Style des touches : tactiles ou en relief" data-testid="rx-touches">{touches === "relief" ? "TACTILE" : "RELIEF"}</button>
               <div className="rx-volb" role="slider" tabIndex={0} aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} onPointerDown={volb}
                 onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const v = Math.max(0, Math.min(100, vol + (e.key === "ArrowRight" ? 5 : -5))); setVol(v); r.setVol(v); } }}>
                 <IoVolumeMedium size={16} /><span>{Array.from({ length: 14 }, (_, k) => <i key={k} className={k < Math.round(vol / 100 * 14) ? "on" : ""} style={{ height: `${30 + k * 5}%` }} />)}</span><b>{vol}</b></div></div>

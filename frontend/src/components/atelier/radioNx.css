@@ -284,3 +284,11 @@
 /* le clip dans l'hologramme : le lecteur de la Radio se pose sur l'écran, visible */
 body.rd-clip .rd-engine{left:var(--rdx);top:var(--rdy);bottom:auto;width:max(200px,var(--rdw));height:max(200px,var(--rdh));opacity:1;pointer-events:auto;z-index:70;box-shadow:0 0 0 1px color-mix(in srgb,var(--acc,#7b5cff) 60%,transparent),0 0 40px color-mix(in srgb,var(--acc,#7b5cff) 35%,transparent)}
 .rx-crt{min-height:200px}
+/* ===== Les touches « Relief » : les mêmes touches, modelées par la lumière comme un kit « soft UI » (sans lueur, l'appareil ne change pas) ===== */
+.rx-peau{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:inherit;font:700 10px var(--fm,monospace);letter-spacing:.14em;padding:5px 8px;cursor:pointer}
+.rx.t-relief .rx-pad .rx-t{border-radius:50%;flex:0 0 auto;width:44px;height:44px;min-width:0;background:linear-gradient(145deg,#1c1f24,#0d0f12);box-shadow:-3px -3px 7px rgba(255,255,255,.055),4px 5px 10px rgba(0,0,0,.6);transition:box-shadow .15s,transform .15s}
+.rx.t-relief .rx-pad .rx-t small{display:none}
+.rx.t-relief .rx-pad .rx-t:hover{transform:translateY(-1px)}
+.rx.t-relief .rx-pad .rx-t:active,.rx.t-relief .rx-pad .rx-t.on{transform:none;box-shadow:inset -2px -2px 6px rgba(255,255,255,.05),inset 3px 4px 8px rgba(0,0,0,.65);color:#fff}
+.rx.t-relief .rx-pad .rx-t.lec{width:54px;height:54px;color:#fff}
+.rx.t-relief .rx-pad .rg{justify-content:space-around;flex-wrap:wrap;gap:8px}

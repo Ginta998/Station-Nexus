@@ -101,3 +101,11 @@
 .vi-bous-ed textarea{min-height:52vh;font-size:15px;line-height:1.65}
 .vi-bous-aide{margin:0;font-size:12px;color:var(--text-secondary)}
 .vi-bous-bloc{display:grid;gap:6px}
+/* la mission, en tête de la Vision */
+.vi-mission{margin:18px 0 8px;padding:clamp(16px,2.4vw,26px);background:color-mix(in srgb,var(--vi-acc,var(--brand)) 9%,transparent);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);display:flex;flex-direction:column;gap:8px}
+.vi-mi-t{font:700 clamp(22px,3vw,34px)/1.1 var(--font-display);text-wrap:balance}
+.vi-mi-p{margin:0;font-size:15px;line-height:1.55;max-width:70ch}
+.vi-mi-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:6px}
+.vi-mi-g div{display:flex;flex-direction:column;gap:3px;padding:10px 12px;background:color-mix(in srgb,var(--text-primary) 5%,transparent)}
+.vi-mi-g b{font:700 13.5px var(--font-body)}.vi-mi-g span{font-size:13px;line-height:1.45;color:var(--text-secondary)}
+.vi-mi-os{margin:4px 0 0;font-size:13.5px;color:var(--text-secondary)}.vi-mi-os b{color:var(--text-primary)}
