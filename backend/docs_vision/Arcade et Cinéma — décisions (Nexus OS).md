@@ -265,3 +265,24 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
 - **Mémoire pleine** : un message prévient quand la mémoire de l'appareil est pleine et que les changements ne sont plus gardés. Les versions sont limitées à 8 par chapitre.
 - **Nettoyage du CSS** : 12 Ko de règles mortes sont retirés, vérifiés par captures avant/après sur 13 écrans, sur téléphone et sur PC (seule l'horloge diffère).
   - Une première tentative trop large (100 Ko) cassait les classes construites dynamiquement. Elle a été annulée.
+
+## Version 10 (17 déc., 14h40) : le Manuscrit retrouve les objets de la Station
+**Le reproche de Brichel** : « Manuscrit n'a rien à voir avec la version de la Station, il n'y a même pas les objets ! »
+
+**Ce qui est fait**
+- **L'étagère est celle de la Station** :
+  - « // MANUSCRIT · N LIVRES · N SCÉNARIOS », « Tes manuscrits », « Nouveau manuscrit » ;
+  - le rayon « EN COURS D'ÉCRITURE », avec les vraies tranches et couvertures d'Alexandrie (livre relié ou codex) : le manuscrit choisi sort en couverture, un second toucher ouvre l'écriture ;
+  - la rangée SCÉNARIOS, avec la page de titre (feuille 8,5 × 11, Courier, attaches laiton) ;
+  - la notice : type, chapitres, mots, puis Écrire, « Relier : livre et papier » et Supprimer.
+- **L'objet** (« Relier », ou le bouton L'objet dans l'éditeur) :
+  - l'aperçu de l'objet, qui pivote doucement ;
+  - Livre relié ou Codex ;
+  - les 9 reliures d'Alexandrie (Grimoire, Toile, Gaufré, Doré, Cuir de nuit, Cathédrale, Astral, Art déco, Japonais), ou les 7 matières du codex, chacune avec son petit aperçu ;
+  - la teinte (8), l'emblème (10 kanji), l'image de couverture et d'ambiance.
+- **La page d'écriture** prend le papier et l'encre de l'objet choisi, comme dans le lecteur d'Alexandrie, et la couleur de la teinte pour la lettrine et le numéro de chapitre.
+- **Les exemples** : Born X Burn en cuir de nuit (emblème 火), USF en codex holo, S.A.M en scénario.
+- Technique : les fonctions d'objet d'Alexandrie acceptent maintenant des réglages imposés (format, reliure, matière, image), sans rien changer pour les livres d'Alexandrie.
+
+**Reste différent de la Station** : l'atelier complet de l'objet (modèles rapides, papier et textures, âge, réglure), le studio d'impression, l'éditeur (bulle de mise en forme, plan, musiques par repères, publication).
+- **À l'intégration finale, on prend le vrai Manuscrit de la Station, pas cette copie** (règle de Brichel : ne rien appauvrir).
