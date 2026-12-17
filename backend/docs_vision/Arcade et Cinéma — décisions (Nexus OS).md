@@ -33,3 +33,16 @@
 ## Les widgets
 - **Arcade** : la dernière partie (capture ou boîte) et Reprendre.
 - **Cinéma** : la séance à reprendre ou l'œuvre à l'affiche.
+
+## Corrections après l'autocritique (03h50)
+- **Icônes** : celles de Nexus OS partout (ajout, ambiance, sauver, charger, fiche, jouer, reprendre, redémarrer, plein écran, fermer, à voir, vu, coup de cœur, modifier, salle, étoile, épisode suivant, retirer, recherche), au lieu des symboles en texte.
+- **Phrases d'aide retirées** (galerie, épisodes, jaquette, salle vide, sauvegardes) : c'est Rei qui explique.
+- **Jaquettes de jeu générées** : quatre compositions (horizon, mosaïque, tunnel, diagonale rouge). **Affiches de film** : six compositions, réparties selon la place sur l'étagère, pour que deux œuvres voisines ne se ressemblent pas.
+- **La boîte du jeu au centre** est tournée pour montrer sa tranche, sur une étagère de verre.
+- **Étagères adaptatives** : les consoles à un ou deux jeux partagent une rangée. Le titre est plus discret sur téléphone.
+- **Consoles du lancement redessinées** : portables horizontale et verticale avec vitre et grille de haut-parleur. La console de salon projette son écran en hologramme (plus de télévision). La cartouche est bien visible avec son étiquette.
+- **Salle de cinéma** : les rideaux deviennent des colonnes de lumière, avec une grille au sol.
+- **Fond de l'affiche à la une** sans image : l'affiche générée, inclinée, en fondu (plus de tache floue).
+- **Accueil du Cinéma** : quand il y a peu d'œuvres, celle à la une n'est pas répétée dans les rangées.
+- **Console de démonstration** (« Nexus Run », flèches ou doigt) quand le moteur n'est pas là (l'aperçu). Elle répond aux mêmes commandes : sauver dans un emplacement avec capture, charger, sauvegarde du jeu (le meilleur score), reprendre depuis l'accueil. Cela permet de tester toute la boucle de reprise dans l'artefact.
+- **Pas fait** : la recherche d'artworks. L'artefact bloque les images venues d'autres sites et n'a pas accès au serveur. Elle arrive à l'intégration (ArtSearch de la Station).
