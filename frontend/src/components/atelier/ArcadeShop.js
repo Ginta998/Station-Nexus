@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IoArrowBack, IoCheckmark, IoChevronBack, IoChevronForward, IoClose, IoDownloadOutline, IoSearch, IoOpenOutline } from "react-icons/io5";
+import { IoArrowBack, IoCheckmark, IoLinkOutline, IoCloudUploadOutline, IoChevronBack, IoChevronForward, IoClose, IoDownloadOutline, IoSearch, IoOpenOutline } from "react-icons/io5";
 import { catalogSearch, pf, TEST_GAMES } from "@/lib/arcade";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 
@@ -17,7 +17,7 @@ function Rayon({ titre, items, T }) {
     <div className="es-rang" ref={r}>{items.map((it) => T(it))}</div></section>);
 }
 
-export default function ArcadeShop({ all, onBack, onInstall, onCatalog }) {
+export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, onFiles }) {
   const [rayons, setRayons] = useState({}); const [err, setErr] = useState(false);
   const [q, setQ] = useState(""); const [res, setRes] = useState(null);
   const [fiche, setFiche] = useState(null); const [done, setDone] = useState({}); const [ban, setBan] = useState(0);
@@ -50,6 +50,7 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog }) {
   return (
     <div className="es" data-testid="arcade-shop">
       <nav className="es-top"><button className="es-ret" onClick={onBack}><IoArrowBack size={17} /> Accueil</button><b className="es-logo">SHOP</b>
+        <span className="es-aj"><button onClick={onLink} data-testid="arcade-shop-lien"><IoLinkOutline size={15} /> Depuis un lien</button><button onClick={onFiles}><IoCloudUploadOutline size={15} /> Mes fichiers</button></span>
         <label className="es-q"><IoSearch size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher un jeu" data-testid="arcade-shop-q" /></label></nav>
       {res ? <section className="es-ray"><header><h3>{res.length ? `Résultats pour « ${q} »` : `Aucun jeu ne porte ce titre`}</h3></header><div className="es-grille">{res.map((it) => <Tuile key={it.slug} it={it} />)}</div></section> : <>
         {b ? <div className="es-ban" style={{ "--pc": pf(b.platform).color }} onClick={() => setFiche(b)}>

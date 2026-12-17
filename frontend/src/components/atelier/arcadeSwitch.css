@@ -230,3 +230,7 @@
 .es-shot u{position:absolute;left:12px;top:10px;text-decoration:none;font:700 10px var(--font-mono,monospace);letter-spacing:.18em;color:rgba(255,255,255,.75)}
 .es-ban-img.dessin{display:flex;align-items:center;justify-content:flex-end;padding-right:6%}
 .es-ban-img.dessin i{font:900 clamp(60px,11vw,150px)/.9 var(--font-display);color:rgba(255,255,255,.12);font-style:normal;text-align:right;max-width:60%;text-transform:uppercase}
+.es-aj{display:flex;gap:6px;margin-left:auto}
+.es-aj button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;background:var(--bg-secondary);color:var(--text-primary);font:600 13px var(--font-body);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.es-aj+.es-q{margin-left:0}
+@media (max-width:700px){.es-aj{margin-left:0;width:100%}.es-aj button{flex:1;justify-content:center}}

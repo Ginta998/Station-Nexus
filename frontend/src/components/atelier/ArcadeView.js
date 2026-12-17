@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoPlay, IoPlayForward, IoImageOutline, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoSaveOutline, IoClose, IoColorPaletteOutline, IoTimeOutline, IoReloadOutline, IoSearch, IoBookOutline, IoEllipsisHorizontal, IoInformationCircleOutline, IoCloudUploadOutline, IoLinkOutline, IoSwapHorizontal, IoCheckmarkDoneOutline } from "react-icons/io5";
-import { arcadeApi, uploadGame, uploadInto, importFromUrl, cacheDrop, cleanTitle, playTime, ago, PLATFORMS, pf, ACCEPT } from "@/lib/arcade";
+import { arcadeApi, uploadGame, uploadInto, importFromUrl, cacheDrop, cleanTitle, playTime, ago, PLATFORMS, pf, ACCEPT, loadRom } from "@/lib/arcade";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { CoverDialog } from "@/components/atelier/AlexCore";
@@ -123,6 +123,12 @@ export default function ArcadeView({ start = null, at = null }) {
     try { await arcadeApi.remove(g.id); cacheDrop(g.id); setGames((l) => l.filter((x) => x.id !== g.id)); toast.success("Jeu retiré"); } catch (_) { toast.error("Suppression impossible."); }
   };
   const moveTo = (g) => ({ label: "Console", icon: <IoSwapHorizontal size={14} />, sub: PLATFORMS.map((p) => ({ label: p.label, on: pf(g.platform).k === p.k, onClick: () => patch(g, { platform: p.k }) })) });
+  // le fichier du jeu, sur ton appareil (le même que celui que lit la console, gardé dans ta Station)
+  const telecharger = async (g) => {
+    const t = toast.loading(`Préparation de « ${g.title} »…`);
+    try { const b = await loadRom(g); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = g.file_name || `${g.title}.${g.file_format || "rom"}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast.success("Téléchargé", { id: t }); }
+    catch (_) { toast.error("Le fichier n'a pas pu être récupéré.", { id: t }); }
+  };
   const menuFor = (g) => () => ({ title: g.title, entries: [
     ...(isWish(g) ? [
       { label: "Ajouter mon fichier…", icon: <IoCloudUploadOutline size={14} />, onClick: () => pickFileFor(g) },
@@ -131,6 +137,7 @@ export default function ArcadeView({ start = null, at = null }) {
       { label: "Lancer", icon: <IoPlay size={14} />, onClick: () => launch(g) },
       ...(g.prefs?.shots?.auto ? [{ label: "Reprendre là où j'en étais", icon: <IoPlayForward size={14} />, onClick: () => launch(g, "auto") }] : []),
       { label: "Sauvegardes…", icon: <IoSaveOutline size={14} />, onClick: () => setDlg({ saves: g }) },
+      { label: "Télécharger le fichier", icon: <IoSaveOutline size={14} />, onClick: () => telecharger(g) },
     ]),
     { label: "Fiche du jeu", icon: <IoInformationCircleOutline size={14} />, onClick: () => setDlg({ card: g }) },
     "-",
@@ -152,7 +159,7 @@ export default function ArcadeView({ start = null, at = null }) {
     <section className={"at-view ar-view" + (over ? " ar-over" : "")} data-testid="atelier-arcade"
       onDragOver={(e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={onDrop}>
       {page === "consoles" && <ArcadeConsoles all={all} onBack={() => setPage("accueil")} onCons={(k) => { setCons(k); setPage("accueil"); setTimeout(() => libRef.current?.scrollIntoView({ behavior: "smooth" }), 80); }} />}
-      {page === "shop" && <ArcadeShop all={all} onBack={() => setPage("accueil")} onCatalog={() => setDlg({ add: "catalog" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
+      {page === "shop" && <ArcadeShop all={all} onBack={() => setPage("accueil")} onCatalog={() => setDlg({ add: "catalog" })} onLink={() => setDlg({ add: "link" })} onFiles={() => setDlg({ add: "files" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
       {page === "album" && <ArcadeAlbum all={all} onBack={() => setPage("accueil")} onPlay={launch} />}
       {page === "accueil" && games !== null && <ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
         onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />}
