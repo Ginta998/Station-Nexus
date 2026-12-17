@@ -13,6 +13,7 @@ export function NexusOSReglages() {
     <div className="nxos-reg" data-testid="nxos-reglages">
       <div className="row"><span>Le fond</span>{S.img ? <i className="img" style={{ backgroundImage: `url(${S.img})` }} /> : null}<button className={!S.img ? "on" : ""} onClick={() => set({ img: "", acc: "" })}>Le thème de la Station</button><button onClick={() => window.dispatchEvent(new Event("nx-os-image"))}>{S.img ? "Changer d'image" : "Ton image"}</button></div>
       <div className="row"><span>La plaque de verre</span><Ch k="plq" v>Visible</Ch><Ch k="plq" v={false}>Sans plaque</Ch></div>
+      <div className="row"><span>La mise en page</span><Ch k="mise" v="bureau">Bureau</Ch><Ch k="mise" v="epure">Épurée</Ch><Ch k="mise" v="grille">Grille d'applis</Ch><Ch k="mise" v="studio">Studio</Ch></div>
       <div className="row"><span>La taille du dock</span><Ch k="dock" v="p">Petit</Ch><Ch k="dock" v="n">Normal</Ch><Ch k="dock" v="g">Grand</Ch></div>
       <div className="row"><span>La loupe du dock</span><Ch k="loupe" v>Oui</Ch><Ch k="loupe" v={false}>Non</Ch></div>
       <div className="row"><span>Les sons de Nexus OS</span><Ch k="sons" v>Oui</Ch><Ch k="sons" v={false}>Non</Ch></div>
@@ -20,4 +21,4 @@ export function NexusOSReglages() {
     </div>
   );
 }
-const DEFS = { plq: true, dock: "n", loupe: true, sons: true };
+const DEFS = { mise: "bureau", plq: true, dock: "n", loupe: true, sons: true };

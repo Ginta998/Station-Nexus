@@ -40,7 +40,13 @@ export default function UniversesHub({ at, go, open, editUniverse }) {
 
   return (
     <section className="at-view" data-testid="atelier-universes">
-      <DriveAccueil at={at} go={go} open={open || ((id) => window.dispatchEvent(new CustomEvent("nx-open-item", { detail: id })))} onNew={() => editUniverse({})} onImport={() => setImp(true)} uMenu={uMenu} />
+      <DriveAccueil at={at} go={go} open={open || ((id) => window.dispatchEvent(new CustomEvent("nx-open-item", { detail: id })))} onNew={() => editUniverse({})} onImport={() => setImp(true)} uMenu={uMenu}
+        itemMenu={(it) => () => ({ title: it.title || "Sans titre", entries: [
+          { label: "Ouvrir", onClick: () => (open ? open(it.id) : null) },
+          { label: it.pinned ? "Retirer des favoris" : "Ajouter aux favoris", onClick: () => at.saveItem({ ...it, pinned: !it.pinned }) },
+          ...(it.universe_id ? [{ label: "Aller à son univers", onClick: () => go({ name: "universe", id: it.universe_id }) }] : []),
+          { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "item", id: it.id }) },
+        ] })} />
       {imp && <ImportBase at={at} go={go} onClose={() => setImp(false)} />}
       <div className="at-hub-bar">
         <label className="at-hub-q"><IoSearch size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer les univers…" data-testid="atelier-hub-search" /></label>

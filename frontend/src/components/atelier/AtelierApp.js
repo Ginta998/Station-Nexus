@@ -212,7 +212,8 @@ export default function AtelierApp({ onLeave }) {
     <div className={"at-app nxos-on cov-" + (at.config.cover_ratio || "std") + " bnm-" + bnMode + (radio.pl && !radioMini ? " has-radio" : "")} data-testid="atelier-app">
       <NexusOS at={at} apiRef={osApi} renderPage={pageOS} etats={etatsArt} pseudo={String(profile?.name || "").trim().split(/\s+/)[0] || "toi"} radio={radio} focusMode={focusMode}
         splash={false} radioMini={radioMini ? <RadioMini radio={radio} onOpen={() => go({ name: "radio" })} onExpand={() => setRadioSmall(false)} /> : null}
-        onLeave={() => { sfx("back"); onLeave(); }} onSearch={() => { sfx("nav"); setPalette(true); }} onRei={() => { sfx("select"); setBunny((b) => !b); }} onFocus={() => ouvrir("@focus")} onShop={() => ouvrir("@shop")} />
+        onLeave={() => { sfx("back"); onLeave(); }} onSearch={() => { sfx("nav"); setPalette(true); }} onRei={() => { sfx("select"); setBunny((b) => !b); }} onFocus={() => ouvrir("@focus")} onShop={() => ouvrir("@shop")}
+        nouvelUnivers={() => setUForm({})} nouvelleOeuvre={() => setOForm({})} ouvrirItem={open} />
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       <input ref={pick} type="file" multiple hidden onChange={(e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) setDrop({ files, text: "", defaults: pickDefaults.current }); }} data-testid="atelier-import-input" />
       {dragging && <div className="at-dropzone" data-testid="atelier-dropzone"><div><b>工</b><p>Dépose ici — tu choisiras où le ranger</p><small className="mono">PDF · WORD · EXCEL · IMAGES · MUSIQUES · VIDÉOS · LIENS · TOUT FICHIER</small></div></div>}

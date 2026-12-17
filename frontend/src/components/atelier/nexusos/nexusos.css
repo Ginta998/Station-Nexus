@@ -551,3 +551,62 @@
 .nxos .evt-c .nx-wrap>b{display:none}
 .nxos .evt-c .nx-wrap{width:100%;padding:0}
 .nxos .nxo-apercu .wg{animation:none!important;margin:0!important}
+
+/* ===================== Étape 4 · le design de Nexus OS dans la Station ===================== */
+/* la radio en S : le disque garde sa place, le titre reste lisible */
+.nxos .wr.s .wr-in{flex-direction:column;align-items:flex-start;gap:8px}
+.nxos .wr.s .wr-d{height:auto;width:58%;max-width:150px}
+.nxos .wr.s .wr-x b{font-size:14px}
+/* les commandes de fenêtre : trois touches de verre à coins coupés, monochromes ; la croix s'allume en rouge Nexus */
+.nxos .nxo-feux{gap:4px}
+.nxos .nxo-feux button{width:26px;height:22px;border-radius:0;background:color-mix(in srgb,var(--ink) 9%,transparent);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);transition:background .18s,color .18s}
+.nxos .nxo-feux svg{width:9px;height:9px;stroke:var(--ink);opacity:.75}
+.nxos .nxo-feux button:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.nxos .nxo-feux .f-r:hover{background:#e2453a}.nxos .nxo-feux .f-r:hover svg{stroke:#fff;opacity:1}
+.nxos .f-r,.nxos .f-j,.nxos .f-v{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* dans les fenêtres : pas de cadres ni de pilules sur les objets de la Station, des coins coupés */
+.nxos :is(.nxo-fen,.nxo-plein) :is(.ax-top,.at-head){border:0!important;box-shadow:none!important;border-radius:0!important}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.cn-btn,.rd-btn,.ax-ghost,.msx-pri,.ar-b,.at-btn,.ar-chips button,.cn-search,.ax-in){border-radius:0!important;border-color:transparent!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.ax-ghost,.msx-pri,.ar-b.ghost,.at-btn.ghost,.rd-btn.ghost,.cn-btn:not(.main)){background:color-mix(in srgb,var(--text-primary) 8%,transparent)!important}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.ax-ghost,.msx-pri,.ar-b.ghost,.at-btn.ghost,.rd-btn.ghost,.cn-btn:not(.main)):hover{background:color-mix(in srgb,var(--text-primary) 14%,transparent)!important}
+.nxos :is(.nxo-fen,.nxo-plein) .msx-empty{border:0!important;background:color-mix(in srgb,var(--text-primary) 5%,transparent)!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.nxos :is(.nxo-fen,.nxo-plein) .cn-btn.ic{width:44px;padding:0;justify-content:center}
+/* la météo sans ville : le kanji du ciel, en grand, et le bouton */
+.nxos .wme0{position:relative;overflow:hidden}
+.nxos .wme0-k{position:absolute;right:-4%;bottom:-18%;font:900 calc(var(--cell)*1.5)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--ink) 8%,transparent);pointer-events:none}
+.nxos .wme0 .w-go{margin-top:auto;position:relative}
+/* thème clair sur fond chargé : la fenêtre est déjà le verre ; les blocs de la page n'ont pas de cadre en plus */
+html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,header,ul,nav,aside):not(.at-hero):not(.at-frame):not(.at-coord):not(.nx-noglass):not(:empty):not([class*="modal"]):not([class*="overlay"]){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important}
+.nxos .wr.s .wr-d{flex:none;height:auto!important;max-height:none;width:52%;aspect-ratio:1/1}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.cn-hero,.ar-hero,.at-hero){border-radius:0!important;border:0!important;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+/* Toutes les applis : les artefacts à installer, en attente sous la grille */
+.nxos .tout-sep{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:18px 0 2px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.nxos .tout-sep b{font:700 16px var(--ft)}
+.nxos .tout-sep small{font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+.nxos .nx-wrap.a-inst .nx{filter:grayscale(1) contrast(.9);opacity:.5;transition:opacity .25s,filter .25s}
+.nxos .nx-wrap.a-inst:hover .nx{opacity:.85;filter:grayscale(.4)}
+.nxos .nx-wrap.a-inst::after{content:"+";position:absolute;right:10%;top:6%;width:26px;height:26px;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 18px/1 var(--fu);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.nxos .nx-wrap.a-inst{position:relative}
+/* Créer, dans la barre du haut */
+.nxos .nxo-haut .h-creer{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:0;background:var(--acc);color:#fff;font:600 13px var(--fu);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+@media (max-width:760px){.nxos .nxo-haut .h-creer span{display:none}.nxos .nxo-haut .h-creer{width:30px;padding:0;justify-content:center}}
+/* ===== les mises en page de Nexus OS ===== */
+/* Épurée : l'heure en points, la date, Créer ; rien d'autre */
+.nxos .nxo-epure{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);text-shadow:0 2px 30px color-mix(in srgb,var(--bg-primary) 80%,transparent)}
+.nxos .nxo-epure .nxo-dot{font-size:clamp(70px,13vw,180px);line-height:1}
+.nxos .nxo-epure small{font:500 15px var(--fu);letter-spacing:.06em;color:var(--ink2);text-transform:capitalize}
+.nxos .nxo-epure-c{display:inline-flex;align-items:center;gap:8px;height:40px;margin-top:14px;padding:0 18px;border:0;background:var(--ink);color:var(--bg-primary);font:600 14px var(--fu);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+/* Grille d'applis : toutes les cartouches sur le bureau, comme un écran d'accueil */
+.nxos .nxo-grilleapps{position:absolute;inset:12px clamp(12px,4vw,60px) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(86px,9vw,124px),1fr));align-content:start;gap:clamp(14px,2vw,26px) clamp(10px,1.6vw,20px);overflow-y:auto;padding:8px 4px 30px;scrollbar-width:none}
+.nxos .nxo-grilleapps::-webkit-scrollbar{display:none}
+.nxos .nxo-grilleapps .nx-wrap{width:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
+.nxos .nxo-grilleapps .nx{--w:100cqw!important;width:100%}
+.nxos .nxo-grilleapps .nx-wrap>b{font:600 12px var(--fu);text-shadow:0 1px 10px color-mix(in srgb,var(--bg-primary) 90%,transparent)}
+/* Studio : le dock passe à gauche, en colonne ; les fenêtres gardent toute la largeur */
+@media (min-width:900px){
+  .nxos.mise-studio .nxo-dockz{left:10px;right:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+  .nxos.mise-studio .nxo-dock{flex-direction:column;height:auto;padding:10px 8px}
+  .nxos.mise-studio .nxo-dock .nxo-sep{width:60%;height:1px;margin:4px auto}
+  .nxos.mise-studio .nxo-zone{left:calc(var(--ic,48px) + 40px);bottom:16px}
+}
+.nxos .nxo-points[hidden],.nxos .nxo-plaque[hidden]{display:none!important}

@@ -161,3 +161,5 @@
 .ar-vue-bar .sp{flex:1}
 .ar-vue-bar .wl-seg{flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){.sw-zone .sw-tile.bx,.sw-zone .sw-ico,.sw-cur>*,.sw-hero>i{animation:none!important}}
+.sw-hero>i.faible{opacity:.42;transform:scale(1.2);filter:blur(22px) saturate(1.25)}
+.sw-ico span svg{width:24px;height:24px}

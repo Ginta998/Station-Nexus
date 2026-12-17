@@ -450,7 +450,8 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
               <button className="ax-ghost ax-ico" onClick={exportMine} title="Exporter mes livres (un fichier texte à recoller)" aria-label="Exporter mes livres" data-testid="alex-export"><IoDownloadOutline size={15} /></button></div>
           </header>
           <AlexCarrousel list={[...current, ...all.filter((x) => !current.includes(x) && covers[x.id]), ...all.filter((x) => !current.includes(x) && !covers[x.id])].filter((x) => !x.upcoming).slice(0, 24)} covers={covers} prog={prog}
-            onOpen={openBook} onNotice={(b) => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); }} />
+            onOpen={openBook} onNotice={(b) => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); }}
+            menu={(b) => () => ({ title: b.title, entries: [{ label: prog[b.id]?.page > 0 ? "Reprendre" : "Lire", onClick: () => openBook(b) }, { label: "La notice, dans sa salle", onClick: () => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }] })} />
           {current.length > 0 && (
             <div className="ax-current">
               <p className="mono">LECTURES EN COURS</p>

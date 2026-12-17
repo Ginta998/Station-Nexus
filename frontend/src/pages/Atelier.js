@@ -59,6 +59,7 @@ export default function Atelier() {
     const dmA = (qc.getQueryData(["settings"]) || {}).demarrage || {}; const tir = direct ? null : tirer(dmA, "atelier"), choisi = tir && !["labo", "hangar", "nexusos"].includes(tir.tile) ? tir : null;
     // Nexus OS est l'entrée par défaut de l'Atelier ; le Laboratoire et le Seuil restent au choix (Réglages › Démarrage)
     if (choisi) { setDem(choisi); ambKind = null; } else if (tir && ["labo", "hangar"].includes(tir.tile)) setReel(tir.tile); else { setReel("nexusos"); ambKind = null; }
+    const osVite = !choisi && !(tir && ["labo", "hangar"].includes(tir.tile)); // Nexus OS : on entre vite (le chargement réel décide, pas un voyage minimum)
     if (!direct && ambKind) amb.current = startPortalAmbience(ambKind);
     finishRef.current = () => {
       if (!alive) return; alive = false;
@@ -74,7 +75,7 @@ export default function Atelier() {
           let shown = 0;
           const tick = () => {
             if (!alive) return resolve();
-            const travel = Math.min(1, (Date.now() - t0) / (cached ? 2400 : MIN_TRAVEL));
+            const travel = Math.min(1, (Date.now() - t0) / (cached ? (osVite ? 700 : 2400) : (osVite ? 1500 : MIN_TRAVEL)));
             const target = Math.min(real.current, real.current === 100 && travel >= 1 ? 100 : travel * 99);
             shown += (target - shown) * 0.09;
             if (target - shown < 0.4) shown = target;
@@ -122,8 +123,8 @@ export default function Atelier() {
           setPhase("arrive");
           amb.current?.stop(2200);
           if (audio.current) fadeOut(audio.current, 2600, release); else release();
-          setTimeout(() => alive && setPhase("ready"), 1000);
-        }, 1300);
+          setTimeout(() => alive && setPhase("ready"), osVite ? 450 : 1000);
+        }, osVite ? 300 : 1300);
       } catch {
         amb.current?.stop(600);
         if (alive) setPhase("error");

@@ -38,7 +38,7 @@ function Horloge({ s }) {
 function Meteo({ s, D }) {
   const m = D.at.config?.meteo; const [d, setD] = useState(null);
   useEffect(() => { if (m?.lat) meteoDe(m).then(setD).catch(() => {}); }, [m?.lat]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!m?.lat) return <div className="wi"><Wt ic="ic:meteo">MÉTÉO</Wt><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings" })}>Choisir ta ville</button></div>;
+  if (!m?.lat) return <div className="wi wme0"><Wt ic="ic:meteo">MÉTÉO</Wt><span className="wme0-k" aria-hidden="true">天</span><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings" })}>Choisir ta ville</button></div>;
   if (!d) return <div className="wi"><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
   const w = meteoOf(d.code, d.jour); const I = w.Icon;
   return (<div className="wi w-meteo"><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>

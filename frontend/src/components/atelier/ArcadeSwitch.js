@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { IoPlay, IoPlayForward, IoSaveOutline, IoInformationCircleOutline, IoEllipsisHorizontal, IoCloudUploadOutline, IoStorefrontOutline, IoGameControllerOutline, IoImagesOutline, IoAdd, IoLibraryOutline, IoChevronBack, IoClose } from "react-icons/io5";
 import { pf, playTime, ago, PLATFORMS } from "@/lib/arcade";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
-import { NxIcon } from "@/lib/icons";
 import GameBox, { Cartridge, KJ } from "@/components/atelier/ArcadeCart";
 import "./arcadeSwitch.css";
 
@@ -12,7 +11,6 @@ const isWish = (g) => !g.ready && g.kind === "wish";
 const hueOf = (s = "") => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const shotOf = (g) => g.prefs?.shots?.auto;
 export const heroOf = (g) => g?.prefs?.hero || "";
-const Ic = ({ n, children }) => <NxIcon name={n} size={18}>{children}</NxIcon>;
 const SLOT = (k) => (k === "auto" ? "AUTO (EN QUITTANT)" : `EMPLACEMENT ${k}`);
 const plus = (menu) => (e) => { const b = menu(); showMenu(e.clientX, e.clientY, b.entries, b.title); };
 
@@ -65,7 +63,7 @@ export function ArcadeAccueil({ all, onPlay, onCard, onSaves, onFile, menuFor, o
         </section>
       </> : <section className="sw-vide"><b>Ta console attend ses premiers jeux</b><span className="sw-acts"><button className="sw-b main" onClick={() => onPage("shop")}><IoStorefrontOutline size={18} />Ouvrir le catalogue</button><button className="sw-b" onClick={onAdd}><IoAdd size={18} />Mes fichiers</button></span></section>}
       <nav className="sw-icons">{ico.map(([k, l, I, n], m) => (
-        <button key={k} className={"sw-ico" + (k === "shop" ? " shop" : "")} style={{ "--i": m }} onClick={() => (k === "ajout" ? onAdd() : onPage(k))} data-testid={`sw-ico-${k}`}><span><Ic n={n}>{I}</Ic></span><small>{l}</small></button>))}
+        <button key={k} className={"sw-ico" + (k === "shop" ? " shop" : "")} style={{ "--i": m }} onClick={() => (k === "ajout" ? onAdd() : onPage(k))} data-testid={`sw-ico-${k}`}><span>{I}</span><small>{l}</small></button>))}
       </nav>
     </div>
   );
