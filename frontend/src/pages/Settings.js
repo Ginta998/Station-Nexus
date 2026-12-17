@@ -108,8 +108,9 @@ function themeLook(t) {
 }
 // Quatre familles au plus : la nature en pixel, la ville et les néons, les tableaux, et les thèmes à toi
 // Quatre familles au plus. L'admin range chaque thème où il veut (réglage commun à tous les visiteurs) ; sinon un rangement par défaut.
-const THEME_FAMS = [["nature", "Ciel & nature"], ["ville", "Ville & néons"], ["espace", "Espace"], ["tableaux", "Tableaux"]];
-const FAM_OF = { "os-stx-creme": "ville", "os-stx-bleu": "ville", "os-stx-anthracite": "ville", "os-seance": "ville", "os-tokyo": "ville", "os-labo": "ville", "os-holo": "ville", "os-retro": "ville", "os-cosmos": "espace", "os-orbite": "espace", "os-royaume": "nature" };
+const THEME_FAMS = [["nouveaux", "Nouveaux"], ["nature", "Ciel & nature"], ["ville", "Ville & néons"], ["espace", "Espace"], ["tableaux", "Tableaux"]];
+const NOUVEAUX = ["os-hiver-neige", "os-hiver-crepuscule", "os-hiver-lune", "os-hiver-villes", "os-terres", "os-brumes", "os-neo"];
+const FAM_OF = { ...Object.fromEntries(NOUVEAUX.map((k) => [k, "nouveaux"])), "os-stx-creme": "ville", "os-stx-bleu": "ville", "os-stx-anthracite": "ville", "os-seance": "ville", "os-tokyo": "ville", "os-labo": "ville", "os-holo": "ville", "os-retro": "ville", "os-cosmos": "espace", "os-orbite": "espace", "os-royaume": "nature" };
 function themeFam(k, over = {}) {
   if (over[k] && THEME_FAMS.some(([f]) => f === over[k])) return over[k];
   if (FAM_OF[k]) return FAM_OF[k];

@@ -3572,14 +3572,14 @@ img:is([src*="portraits/aventure/"],[src*="portraits/bestiaire/"],[src*="portrai
 .tha.h .tha-p.op .tha-kj{right:16px;transform:none;font-size:32px}
 .tha-in{position:absolute;inset:auto 16px 14px 16px;display:flex;flex-direction:column;gap:3px;color:#fff;opacity:0;transform:translateY(10px);transition:opacity .35s .1s,transform .45s .1s;pointer-events:none}
 .tha-p.op .tha-in{opacity:1;transform:none;pointer-events:auto}
-.tha-in b{font-size:clamp(22px,2.4vw,28px);line-height:1.05;font-weight:600;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.tha-in small{font-size:12.5px;color:rgba(255,255,255,.86);text-shadow:0 1px 3px rgba(0,0,0,.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tha-in b{font-size:clamp(22px,2.4vw,28px);line-height:1.05;font-weight:600}
+.tha-in small{font-size:12.5px;color:rgba(255,255,255,.9);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tha-ui{margin-bottom:6px}
 .tha-panel{display:flex;flex-direction:column;gap:4px;width:84px;padding:8px 9px;border:1px solid;border-radius:7px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .tha-panel i{display:block;height:4px;border-radius:2px;width:80%}.tha-panel i+i{width:55%;opacity:.7}
 .tha-act{display:flex;align-items:center;gap:10px;margin-top:8px}
-.tha-go{border:0;padding:8px 18px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
-.tha-on{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tha-go{border:0;padding:8px 18px;border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.tha-on{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tha-def{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
 .tha-chips{position:absolute;top:10px;left:12px;display:flex;gap:6px;z-index:2;opacity:0;transition:opacity .3s}
 .tha-p.op .tha-chips,.tha-chips:has(.on){opacity:1}
@@ -3642,7 +3642,7 @@ html[data-menu-pos="dock"] body .sx-theme-menu{top:auto!important;bottom:calc(en
 /* Fond chargé dans l'Atelier : pas de planches découpées. Un voile uniforme, d'un bord à l'autre, calme le décor (une ombre légère, 25 % comme le voile des modèles, sombre même sur un thème clair) ;
    les cartes gardent leur propre surface (celle du thème) et les textes posés à même le fond reçoivent un halo. */
 html[data-bg-busy] .at-app::before{background:rgba(0,0,0,.25)!important}
-html[data-bg-busy] .at-main :is(h1,h2,h3,h4,p,label,small,em,.mono,.at-eyebrow){text-shadow:0 1px 2px color-mix(in srgb,var(--bg-primary) 90%,transparent),0 0 16px color-mix(in srgb,var(--bg-primary) 85%,transparent)}
+/* (retiré le 17 déc. : plus d'ombre portée sous les textes, les pages ont leur surface) */
 html[data-bg-busy] .at-main :is(input,textarea,select,button) {text-shadow:none}
 /* Le pied de page légal : posé sur une surface quand le fond est chargé */
 html[data-bg-busy] .lg-foot{background:color-mix(in srgb,var(--bg-primary) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--radius-base,14px);margin:24px 12px calc(24px + env(safe-area-inset-bottom));padding:18px 14px!important;border-top:0}

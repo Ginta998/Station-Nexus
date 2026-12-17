@@ -17,9 +17,9 @@ export const SPLASHS = [
 ];
 export const ATELIERS = [
   { id: "nexusos", n: "Nexus OS", d: "« NEXUS OS » se compose en points lumineux, un accord doux, puis ton bureau", sons: [] },
-  { id: "accord", n: "Accord", d: "Aux couleurs de ton thème : des points gravitent, se referment en anneau qui respire, puis ton bureau", sons: [] },
-  { id: "goutte", n: "Goutte", d: "Une goutte se forme sur l'écran, une petite impulsion, et l'onde fait apparaître le nom", sons: [] },
-  { id: "trait", n: "Trait", d: "Un trait fin se trace, le nom se pose en resserrant ses lettres, le point rouge s'allume", sons: [] },
+  { id: "accord", n: "Accord", d: "Aux couleurs de ton thème : un anneau fin se trace, douze points s'y posent, le nom apparaît", sons: ["s003", "s001", "s004"] },
+  { id: "goutte", n: "Goutte", d: "Un point de lumière, une impulsion, et l'onde fait apparaître le nom", sons: ["s028", "s031", "s069"] },
+  { id: "trait", n: "Trait", d: "Un trait fin se trace, les lettres se posent une à une, un point rouge conclut", sons: ["s116", "s082", "s126"] },
   { id: "labo", n: "Laboratoire", d: "Le splash d'origine : anneaux lents, vérification des accès, vrai chargement", sons: ["labo", "c12", "c09"] },
   { id: "hangar", n: "Seuil", d: "Le vrai chargement façon NieR et Marathon : les étapes qui s’allument, l’étiquette de session et sa partition, puis l’écran se referme", sons: ["c11", "c09", "c12"] },
   { id: "sas", n: "Sas", d: "Deux portes lourdes s'ouvrent sur l'espace de création", sons: ["c11", "c09", "c12"] },

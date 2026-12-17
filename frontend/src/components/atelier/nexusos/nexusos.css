@@ -612,13 +612,6 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
 .nxos .nxo-points[hidden],.nxos .nxo-plaque[hidden]{display:none!important}
 .nxos .nxo-marque{white-space:nowrap}
 @media (max-width:420px){.nxos .nxo-marque{letter-spacing:.08em;font-size:12px}.nxos .nxo-haut{gap:6px}}
-/* Rei sur téléphone, dans Nexus OS : son visage se range en haut à droite, petit, sous la barre ; il ne recouvre plus le contenu ni le dock */
-@media (max-width:760px){
-  .nxos-on .eqh.eqa{top:calc(3px + env(safe-area-inset-top,0px));bottom:auto;right:42px;z-index:80;flex-direction:column-reverse}
-  .nxos-on .eqh.eqa .eqh-btn{width:32px;height:32px}
-  .nxos-on .eqh.eqa .eq-visage{width:30px;height:30px}
-  .nxos-on .nxos .h-rei{visibility:hidden}
-}
 /* sur ordinateur : il se pose à côté du dock, jamais sur une fenêtre agrandie */
 @media (min-width:761px){.nxos-on .eqh.eqa{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 /* téléphone : la bande des applis ouvertes, en bas ; glisser le doigt dessus passe à la suivante */
@@ -638,7 +631,7 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
 .nxos .wg:hover::after{opacity:1}
 .nxos .wg[data-t="une"]::before,.nxos .wg[data-t="univers"]::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* l'horloge en couverture : le kanji du jour en grand, le numéro du jour comme un numéro de magazine */
-.nxos .wg[data-t="horloge"] .wi{position:relative;overflow:hidden}
+.nxos .wg[data-t="horloge"] .wi{overflow:hidden}
 .nxos .whk{position:absolute;right:clamp(10px,4%,24px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;font:900 calc(var(--cell)*1.05)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--acc) 85%,var(--ink));opacity:.9;pointer-events:none}
 .nxos .whk small{writing-mode:vertical-rl;font-size:calc(var(--cell)*.14);letter-spacing:.3em;margin-top:8px;color:var(--ink2)}
 .nxos .whn{position:absolute;left:clamp(14px,5%,22px);top:12px;font-size:9.5px;letter-spacing:.22em;color:var(--ink2)}
@@ -697,3 +690,77 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
 .nxos-reg .row .sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .nxos-reg .row .sub small{min-width:90px;font-size:12px;color:var(--text-secondary)}
 .nxos-reg .hint{font-size:12px;color:var(--text-secondary)}
+/* 17 déc. : la barre du haut sur téléphone, plus haute, des boutons qu'on touche du doigt (40 px) ; Modifier passe dans le menu NEXUS OS (Terminé reste visible en mode Modifier) */
+@media (max-width:899px){
+  .nxos .nxo-haut{height:52px;gap:2px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .nxos .nxo-zone{top:58px}
+  .nxos .nxo-haut button,.nxos .nxo-haut .h-tools button{height:40px!important;min-width:40px}
+  .nxos .nxo-haut .h-ic,.nxos .nxo-haut .h-rech{width:40px}
+  .nxos .nxo-haut .h-ic svg,.nxos .nxo-haut .h-rech svg,.nxos .nxo-haut .h-tools svg{width:20px!important;height:20px!important}
+  .nxos .nxo-haut .h-creer{width:40px;height:40px}
+  .nxos .nxo-haut .h-creer svg{width:22px;height:22px}
+  .nxos .nxo-haut .h-rech{color:var(--ink)}
+  .nxos .nxo-haut .h-mod:not(.on),.nxos .nxo-haut .h-rei{display:none}
+  .nxos .nxo-haut .h-heure{font-size:14px;padding:0 4px}
+  .nxos .nxo-marque{padding:0 6px!important}
+  .nxos .nxo-haut .rd-mini .rd-mini-txt,.nxos .nxo-haut .rd-mini .rd-mini-nx,.nxos .nxo-haut .rd-mini [data-testid=radio-mini-expand]{display:none}
+}
+@media (max-width:370px){.nxos .nxo-marque{font-size:0!important;letter-spacing:0}.nxos .nxo-marque i{margin:0}}
+/* Rei sur téléphone : en bas à droite, à hauteur des points de page, au-dessus du dock ; sa bulle s'ouvre au-dessus, en entier.
+   Dans une appli ouverte, elle se range dans la barre de titre (la place vide à droite). */
+@media (max-width:760px){
+  .nxos-on .eqh.eqa{top:auto;bottom:calc(var(--nx-dockh,96px) + env(safe-area-inset-bottom,0px));right:12px;z-index:80;flex-direction:column}
+  .nxos-on .eqh.eqa .eqh-btn{width:40px;height:40px}
+  .nxos-on .eqh.eqa .eq-visage{width:38px;height:38px}
+  .nxos-on .eqh.eqa .eq-bulle{width:calc(100vw - 24px);max-height:48vh;overflow:auto}
+  .nxos-on:has(.nxo-plein.on) .eqh.eqa{top:calc(6px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:column-reverse}
+  .nxos-on:has(.nxo-plein.on) .eqh.eqa .eqh-btn{width:34px;height:34px}
+}
+/* ===== l'horloge personnalisée : un fond (thème, décor animé, tableau), un voile pour la lecture, neige ou sakura ===== */
+.nxos .wg[data-t="horloge"] .wi>*:not(.whf):not(.whfx):not(.whk):not(.whn){position:relative;z-index:2}
+.nxos .wg[data-t="horloge"] .wi>:is(.whk,.whn){z-index:2}
+.nxos .whf{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.nxos .whf .scx{position:absolute!important;inset:0}
+.nxos .whf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.55))}
+.nxos .whf-t{position:absolute;inset:0;background:var(--acc)}
+.nxos .wi.w-img{color:#fff}
+.nxos .wi.w-img .muted,.nxos .wi.w-img .whn,.nxos .wi.w-img .whk small{color:rgba(255,255,255,.82)}
+.nxos .wi.w-img .whk{color:#fff;opacity:.92}
+.nxos .whfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.nxos .whfx i{position:absolute;top:-8%;left:var(--x);width:calc(6px*var(--s));height:calc(6px*var(--s));animation:whTombe var(--d) linear var(--t) infinite}
+.nxos .whfx.neige i{background:#fff;border-radius:50%;opacity:.85}
+.nxos .wi:not(.w-img) .whfx.neige i{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.nxos .whfx.sakura i{width:calc(9px*var(--s));height:calc(6px*var(--s));background:#f6b9c9;border-radius:80% 0 80% 0;opacity:.9;animation-name:whPetale}
+@keyframes whTombe{to{transform:translate3d(18px,calc(var(--cell)*6),0)}}
+@keyframes whPetale{50%{transform:translate3d(-14px,calc(var(--cell)*3),0) rotate(160deg)}to{transform:translate3d(22px,calc(var(--cell)*6),0) rotate(340deg)}}
+@media (prefers-reduced-motion:reduce){.nxos .whfx{display:none}}
+/* le panneau du crayon */
+.hp-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.22)}
+@media (min-width:900px){.hp-ov{align-items:center;justify-content:flex-end;padding:20px;background:none}}
+.hp-p{width:min(100%,420px);max-height:min(78vh,640px);overflow:auto;background:var(--fen,var(--bg-primary));color:var(--ink,var(--text-primary));padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.35);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.hp-p header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hp-p header b{font:700 18px var(--ft,var(--font-display))}
+.hp-x{width:40px;height:40px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;cursor:pointer}
+.hp-h{display:block;margin:14px 0 8px;font:600 10px var(--fm,monospace);letter-spacing:.2em;opacity:.6}
+.hp-pol{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.hp-pol button,.hp-eff button,.hp-fond>button{border:0;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-pol button{padding:10px 4px 8px;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hp-pol small{font:500 11px var(--fu,var(--font-body));opacity:.7}
+.hp-p button.on{background:var(--acc,var(--brand));color:#fff}
+.hp-fond{display:flex;gap:6px;align-items:stretch}
+.hp-fond>button{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;font:500 13px var(--fu,var(--font-body))}
+.hp-vide,.hp-th{position:relative;display:block;width:34px;height:34px;overflow:hidden;background:color-mix(in srgb,currentColor 10%,transparent)}
+.hp-th .scx{position:absolute!important;inset:0}
+.hp-fond select{flex:1;min-width:0;height:46px;border:0;padding:0 10px;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;font:500 13px var(--fu,var(--font-body))}
+.hp-dec{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px}
+.hp-dec button{aspect-ratio:16/10;border:0;padding:0;background:#111;cursor:pointer;overflow:hidden;opacity:.85}
+.hp-dec button{position:relative}.hp-dec button.on{opacity:1}.hp-dec button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acc,var(--brand))}.hp-dec button:not(.on) img{filter:saturate(.75)}
+.hp-dec img{width:100%;height:100%;object-fit:cover;display:block}
+.hp-eff{display:flex;gap:6px}
+.hp-eff button{flex:1;height:42px;font:500 13px var(--fu,var(--font-body))}
+/* téléphone, mode Modifier : la barre garde l'essentiel (+ Widget, Terminé) */
+@media (max-width:760px){
+  .nxos.edit .nxo-haut :is(.h-creer,.h-rech,.h-heure,.h-son,.h-theme){display:none}
+  .nxos .nxo-haut button{white-space:nowrap}
+}
+body:has(.hp-ov) .eqh{display:none}

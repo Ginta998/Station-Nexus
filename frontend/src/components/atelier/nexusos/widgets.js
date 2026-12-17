@@ -12,6 +12,11 @@ import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover } from "@/components/atelier/VhsShelf";
 import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
 import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
+import SceneCompose from "@/components/SceneCompose";
+import { DECORS, FAMILLES } from "@/lib/decors";
+import { useApp } from "@/context/AppContext";
+import { themeDef, useThemeState } from "@/lib/themeStore";
+import { useDecorCourant } from "@/lib/lumiere";
 
 // ============ Les widgets de Nexus OS ============
 // Chacun lit les vraies données de l'Atelier (tes œuvres, tes tâches, tes manuscrits, ta radio…) et ouvre son appli d'un toucher.
@@ -27,14 +32,54 @@ const Wt = ({ ic, children }) => <div className="wt"><RefIcon r={ic} size={13} f
 const useHeure = (ms = 1000) => { const [t, setT] = useState(new Date()); useEffect(() => { const i = setInterval(() => setT(new Date()), ms); return () => clearInterval(i); }, [ms]); return t; };
 const useCreations = () => useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations(), staleTime: 60000 }).data || [];
 
-function Horloge({ s }) {
+// L'horloge se personnalise (crayon) : la police, un fond (le thème, un décor fixe ou animé, un tableau) et un effet (neige, sakura)
+export const POLICES_H = [["points", "Points", "var(--fd)", 900], ["fine", "Fine", "var(--fu)", 200], ["affiche", "Affiche", "var(--font-display,var(--ft))", 700], ["serif", "Classique", "\"Playfair Display\",Georgia,serif", 600], ["mono", "Machine", "var(--fm)", 500]];
+export const EFFETS_H = [["", "Aucun"], ["neige", "Neige"], ["sakura", "Sakura"]];
+function FondTheme() {
+  const { theme } = useApp(); const st = useThemeState(); const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
+  const cur = useDecorCourant(theme, L);
+  return L ? <SceneCompose layers={{ ...L, decor: cur || L.decor }} /> : <div className="whf-t" />;
+}
+export function FondHorloge({ w }) {
+  if (!w?.fond) return null;
+  return (<div className="whf" aria-hidden="true">{w.fond === "theme" ? <FondTheme /> : <SceneCompose layers={{ decor: w.fond, grain: 0, vignette: 0 }} />}
+    {w.effet && <div className={"whfx " + w.effet}>{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${7 + ((i * 7) % 8)}s`, "--t": `${-((i * 13) % 15)}s`, "--s": `${0.5 + ((i * 11) % 10) / 12}` }} />)}</div>}
+  </div>);
+}
+function Horloge({ s, w }) {
   const d = useHeure(1000);
-  return (<div className="wi" style={{ justifyContent: "center", alignItems: s === "s" ? "center" : "flex-start" }}>
-    <div className="nxo-dot" style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})` }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
+  const P = POLICES_H.find((x) => x[0] === w?.police) || POLICES_H[0];
+  const img = !!w?.fond;
+  return (<div className={"wi" + (img ? " w-img" : "") + (w?.effet && !img ? " w-fx" : "")} style={{ justifyContent: "center", alignItems: s === "s" ? "center" : "flex-start" }}>
+    {img && <FondHorloge w={w} />}
+    {!img && w?.effet && <div className={"whfx " + w.effet} aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${7 + ((i * 7) % 8)}s`, "--t": `${-((i * 13) % 15)}s`, "--s": `${0.5 + ((i * 11) % 10) / 12}` }} />)}</div>}
+    <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
     {s !== "s" && <span className="whk" aria-hidden="true">{"日月火水木金土"[d.getDay()]}<small>曜日</small></span>}
     {s !== "s" && <span className="whn mono" aria-hidden="true">N° {String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, "0")} · AN {d.getFullYear() + 2000}</span>}
-    {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "var(--ink)", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
+    {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "currentColor", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
+  </div>);
+}
+// le panneau du crayon : choisir d'un toucher, l'horloge change derrière, en direct
+export function HorlogePerso({ w, save, onClose }) {
+  const [, maj] = useState(0); const [fam, setFam] = useState(w.fond && w.fond !== "theme" ? (DECORS.find((x) => x.id === w.fond)?.fam || "anime") : "anime");
+  const set = (k, v) => { w[k] = v; save(); maj((n) => n + 1); };
+  const list = DECORS.filter((x) => x.fam === fam);
+  return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
+    <div className="hp-p" role="dialog" aria-label="Personnaliser l'horloge" data-testid="horloge-perso">
+      <header><b>L'horloge</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
+      <small className="hp-h">POLICE</small>
+      <div className="hp-pol">{POLICES_H.map(([k, l, f, wt]) => <button key={k} className={(w.police || "points") === k ? "on" : ""} onClick={() => set("police", k)} style={{ fontFamily: f, fontWeight: wt }}>12:34<small>{l}</small></button>)}</div>
+      <small className="hp-h">FOND</small>
+      <div className="hp-fond">
+        <button className={!w.fond ? "on" : ""} onClick={() => set("fond", "")}><span className="hp-vide" />Aucun</button>
+        <button className={w.fond === "theme" ? "on" : ""} onClick={() => set("fond", "theme")}><span className="hp-th"><FondTheme /></span>Le thème</button>
+        <select value={fam} onChange={(e) => setFam(e.target.value)} aria-label="Famille de décors">{FAMILLES.filter(([k]) => DECORS.some((x) => x.fam === k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      </div>
+      <div className="hp-dec">{list.map((x) => <button key={x.id} className={w.fond === x.id ? "on" : ""} onClick={() => set("fond", x.id)} title={x.label} aria-label={x.label}><img src={x.thumb} alt="" loading="lazy" /></button>)}</div>
+      <small className="hp-h">EFFET</small>
+      <div className="hp-eff">{EFFETS_H.map(([k, l]) => <button key={k} className={(w.effet || "") === k ? "on" : ""} onClick={() => set("effet", k)}>{l}</button>)}</div>
+    </div>
   </div>);
 }
 function Meteo({ s, D }) {
@@ -274,7 +319,7 @@ function Oeuvre({ s, w, D }) {
 }
 
 export const WIDGETS = {
-  horloge: { n: "Horloge", d: "L'heure, en points", z: ["s", "m", "l"], C: Horloge },
+  horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau), neige ou sakura", z: ["s", "m", "l"], C: Horloge, perso: HorlogePerso },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi", z: ["s", "m"], C: Meteo },
   une: { n: "À la une", d: "Tes œuvres épinglées et tes créations, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },

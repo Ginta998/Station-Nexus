@@ -47,7 +47,7 @@ export default function Demarrage({ part = "atelier" }) {
   const save = (fn, msg, extra = {}) => { fileR.current = fileR.current.then(async () => { const cur = qc.getQueryData(["settings"]) || settings; const next = fn({ dm: { ...(cur.demarrage || {}) }, br: { ...(cur.branchements || {}) }, ls: cur.launch_sounds || {} });
       try { await updateSettings({ ...cur, ...extra, demarrage: next.dm, branchements: next.br, launch_sounds: next.ls }); await refetch(); if (msg) toast.success(msg); } catch (_) { toast.error("Le réglage n'a pas pu être enregistré"); } }); return fileR.current; };
   const ecouter = (id) => { if (!muted && uiVolume > 0) playSon(id, { gain: Math.min(1, uiVolume / 0.7) }); };
-  const apercu = (tile, son) => (tile === "nexusos" || VARIANTES.includes(tile) ? setOsAp(tile) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
+  const apercu = (tile, son) => (tile === "nexusos" || VARIANTES.includes(tile) ? setOsAp(VARIANTES.includes(tile) ? { tile, son } : tile) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
   const video = settings.intro_type === "video" && !!settings.intro_has_video;
 
   // une ligne de scènes (splash ou Atelier), en mode « toujours la même » ou « au hasard »
@@ -94,7 +94,7 @@ export default function Demarrage({ part = "atelier" }) {
   const shop = dm.shop_son || SHOP_SONS[0], lance = dm.lancement || br.lancer_livre || "", entree = settings.materialize || "futur";
   return (
     <div className="dm" data-testid="demarrage">
-      {osAp && createPortal(<div className="at-root">{VARIANTES.includes(osAp) ? <NexusSplashVariante mode={osAp} onFin={() => setOsAp(false)} /> : <NexusSplash onFin={() => setOsAp(false)} />}</div>, document.body)}
+      {osAp && createPortal(<div className="at-root">{osAp.tile ? <NexusSplashVariante mode={osAp.tile} son={osAp.son} onFin={() => setOsAp(false)} /> : <NexusSplash onFin={() => setOsAp(false)} />}</div>, document.body)}
       {labo && <LaboApercu hangar={labo.tile === "hangar"} son={labo.son} onClose={() => setLabo(false)} />}
       {part === "nexus" && <section className="dm-grp" data-testid="dm-reglages">
         <p className="dm-k">// À l'ouverture</p>
