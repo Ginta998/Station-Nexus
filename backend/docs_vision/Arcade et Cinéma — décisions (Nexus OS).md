@@ -286,3 +286,10 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
 
 **Reste différent de la Station** : l'atelier complet de l'objet (modèles rapides, papier et textures, âge, réglure), le studio d'impression, l'éditeur (bulle de mise en forme, plan, musiques par repères, publication).
 - **À l'intégration finale, on prend le vrai Manuscrit de la Station, pas cette copie** (règle de Brichel : ne rien appauvrir).
+
+## v11 — Le Manuscrit : la copie de celui de la Station (17 décembre)
+- Moteur des pages de la Station copié tel quel (lib/ecriture.js, impression.js, scenario.js, manuscrit.js) dans `MSX`.
+- CSS de la Station copié tel quel (manuscrit.css, manuscritFocus.css, et la part d'Alexandrie et du Codex qu'il utilise), limité à `.msx`. Variables `--lab-*` prises au thème de la fenêtre. Pas de cadres autour des boutons ni des champs.
+- Étagère (Shelf), bureau (Writer : entête, onglets des chapitres, bords, rail Plan/Papier/Texte/Musique/Fiches/Retours/Médias/Publier, barre de mise en forme), ModeChip avec le registre des immersions, VersionChip (V1, V2… et les copies du chapitre), session Immersion, atelier du livre (BookAtelier) : même balisage, mêmes classes.
+- Ce qu'on garde de l'essai : les post-its (accrochés à un paragraphe), le clic droit (et l'appui long) pour insérer, les musiques et images de l'appareil.
+- Bug trouvé dans la Station (à corriger là-bas aussi) : revenir au chapitre précédent appelle `setPg(1e6)` sans borne, et la page reste blanche. Corrigé dans l'essai.
