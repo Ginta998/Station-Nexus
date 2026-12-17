@@ -335,13 +335,16 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- le clavier ---------- */
   useEffect(() => { const k = (e) => { const d = devantF();
       if (e.altKey && d && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); cote(d.k, e.key === "ArrowLeft" ? "gauche" : "droite"); }
-      const champ = e.target.closest?.("input,textarea,[contenteditable=true]");
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === "Space") { e.preventDefault(); setCapture(true); return; }
-      if ((e.ctrlKey || e.metaKey) && e.altKey) { const c = e.code; const dk = dockL();
+      // les raccourcis de Nexus OS ne prennent jamais la main sur ceux de l'ordinateur : jamais dans un champ de texte,
+      // jamais avec AltGr (sur un clavier français, Ctrl Alt = AltGr, qui tape @ # { [ | ~), et on peut tous les couper dans les Réglages
+      const champ = e.target.closest?.("input,textarea,select,[contenteditable=true],[contenteditable=''],iframe");
+      const altgr = e.getModifierState?.("AltGraph"); const actifs = S.raccourcis !== false;
+      if (actifs && !altgr && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === "Space") { e.preventDefault(); setCapture(true); return; }
+      if (actifs && !champ && !altgr && (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey) { const c = e.code; const dk = dockL();
         if (/^Digit[1-9]$/.test(c)) { e.preventDefault(); const k2 = dk[+c.slice(5) - 1]; if (k2) ouvrirApp(k2); return; }
         if (c === "KeyW" && d) { e.preventDefault(); fermer(d.k); return; } if (c === "KeyM" && d) { e.preventDefault(); patchF(d.k, { min: true }); return; }
         if (c === "KeyN") { e.preventDefault(); setTiroir((x) => !x); return; } if (c === "KeyD") { e.preventDefault(); setDnd(!dnd()); return; } }
-      if (e.key === "?" && !champ) { setFeuille(true); return; }
+      if (actifs && e.key === "?" && !champ && !e.ctrlKey && !e.metaKey && !e.altKey) { setFeuille(true); return; }
       if (e.key === "Escape") { if (dossier) setDossier(null); else if (tout) setTout(false); else if (galerie) setGalerie(false); else if (dockEd) setDockEd(false); else if (edit) modifier(false); }
       if (!d && !plein && !edit && !e.target.closest?.("input,textarea,[contenteditable=true]") && !document.querySelector(".at-ctx-wrap,.lab-dlg")) { const cur = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); if (e.key === "ArrowRight") allerPage(cur + 1); if (e.key === "ArrowLeft") allerPage(cur - 1); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });

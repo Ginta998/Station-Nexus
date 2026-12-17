@@ -4,7 +4,7 @@ import "./splashVariantes.css";
 // Trois démarrages de plus pour Nexus OS, dans le même esprit que « points lumineux » : courts, sobres, un son doux,
 // et ils attendent le vrai chargement quand ils servent d'entrée à l'Atelier.
 //  - accord : prend les couleurs du thème (fond, accent, texte) ; des points gravitent puis se referment en anneau qui respire ;
-//  - goutte : une goutte tombe, l'onde s'élargit et révèle le nom ;
+//  - goutte : à plat sur l'écran, une goutte se forme, une petite impulsion, l'onde en cercles révèle le nom ;
 //  - trait  : un trait fin se trace, le nom se pose en resserrant ses lettres, le point rouge s'allume.
 const muet = () => { try { return localStorage.getItem("nexus-muted") === "1"; } catch (_) { return false; } };
 const lireTheme = () => {
@@ -18,7 +18,7 @@ function sons(mode) {
     const AC = new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + 0.05; const N = (m) => 440 * Math.pow(2, (m - 69) / 12);
     const note = (f, s, d, v, ty = "sine", a = 0.01, f2) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.setValueAtTime(f, s); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + a + d * 0.3); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(v, s + a); g.gain.exponentialRampToValueAtTime(0.0001, s + a + d); o.connect(g).connect(AC.destination); o.start(s); o.stop(s + a + d + 0.05); };
     if (mode === "accord") { [60, 67, 71, 74].forEach((m, i) => note(N(m), t + i * 0.22, 2.4, 0.05, "sine", 0.12)); note(N(48), t, 3, 0.04, "triangle", 0.8); }
-    if (mode === "goutte") { note(1400, t + 0.55, 0.22, 0.09, "sine", 0.004, 420); [76, 83, 88].forEach((m, i) => note(N(m), t + 0.62 + i * 0.09, 2.2, 0.025, "sine", 0.02)); note(N(52), t + 0.6, 2.6, 0.03, "sine", 0.3); }
+    if (mode === "goutte") { note(900, t + 0.55, 0.16, 0.08, "sine", 0.004, 1500); note(1200, t + 0.9, 0.2, 0.07, "sine", 0.004, 380); [76, 83, 88].forEach((m, i) => note(N(m), t + 0.95 + i * 0.09, 2.2, 0.025, "sine", 0.02)); note(N(52), t + 0.92, 2.6, 0.03, "sine", 0.3); }
     if (mode === "trait") { note(N(81), t + 0.1, 1.6, 0.03, "sine", 0.02); note(N(69), t + 1.0, 2.6, 0.04, "sine", 0.2); note(N(76), t + 1.05, 2.4, 0.02, "sine", 0.2); }
     return AC;
   } catch (_) { return null; }
@@ -38,7 +38,7 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
     const pts = Array.from({ length: 64 }, (_, i) => ({ a: (i / 64) * Math.PI * 2, r0: 80 + Math.random() * Math.max(W, H) * 0.45, sp: 0.4 + Math.random() * 0.8, dl: Math.random() * 0.6 }));
     let t0 = 0;
     const draw = (now) => {
-      if (!alive) return; const t = reduit ? 3 : (now - t0) / 1000; cx.clearRect(0, 0, W, H);
+      if (!alive) return; const t = reduit ? 3 : Math.max(0, (now - t0) / 1000); cx.clearRect(0, 0, W, H);
       if (mode === "accord") {
         const R = Math.min(W, H) * 0.16; cx.fillStyle = th.acc;
         for (const p of pts) { const k = Math.min(1, Math.max(0, (t - p.dl) / 1.3)), e = 1 - Math.pow(1 - k, 3); const a = p.a + (1 - e) * p.sp * 3 + t * 0.15;
@@ -46,14 +46,22 @@ export function NexusSplashVariante({ mode = "trait", onFin, attendre = false, s
         const k2 = Math.min(1, Math.max(0, (t - 1.5) / 0.8)); cx.globalAlpha = k2; cx.fillStyle = th.tx; cx.font = fonte; cx.textAlign = "center"; cx.textBaseline = "middle";
         cx.fillText("NEXUS OS", cxm, cym - fs * 0.6 + Math.min(W, H) * 0.16 + fs * 1.05);
       } else if (mode === "goutte") {
-        const tc = 0.55; // la goutte touche l'eau
-        if (t < tc) { const y = -40 + (cym + 40) * Math.pow(t / tc, 2); cx.fillStyle = "#cfe6ff"; cx.globalAlpha = 0.95; cx.beginPath(); cx.ellipse(cxm, y, 5, 9 + 10 * (t / tc), 0, 0, 6.29); cx.fill(); }
-        else {
-          const tt = t - tc;
-          for (let i = 0; i < 5; i++) { const ti = tt - i * 0.22; if (ti <= 0) continue; const r = ti * Math.min(W, H) * 0.32; const a = Math.max(0, 0.55 - ti * 0.16); cx.strokeStyle = `rgba(190,220,255,${a})`; cx.lineWidth = 1.4; cx.beginPath(); cx.ellipse(cxm, cym, r, r * 0.34, 0, 0, 6.29); cx.stroke(); }
-          if (tt < 0.5) { cx.fillStyle = "#e6f2ff"; cx.globalAlpha = 1 - tt * 2; cx.beginPath(); cx.arc(cxm, cym - tt * 60, 3, 0, 6.29); cx.fill(); }
-          const rv = tt * Math.min(W, H) * 0.32; cx.save(); cx.beginPath(); cx.ellipse(cxm, cym - fs * 0.1, rv * 1.2, rv * 0.9, 0, 0, 6.29); cx.clip();
-          cx.globalAlpha = Math.min(1, Math.max(0, (tt - 0.2) / 0.6)); cx.fillStyle = "#eef6ff"; cx.font = fonte; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("NEXUS OS", cxm, cym - fs * 0.95); cx.restore();
+        // à plat, sur l'écran : une goutte se forme, une petite impulsion, et l'onde (des cercles) révèle le nom
+        const R0 = Math.min(W, H) * 0.035; const tg = 0.9; // la goutte se forme puis se contracte
+        if (t < tg + 0.25) {
+          const k = Math.min(1, t / 0.55); const e = 1 - Math.pow(1 - k, 3); const pouls = t > 0.55 ? 1 - Math.sin(Math.min(1, (t - 0.55) / 0.35) * Math.PI) * 0.22 : 1;
+          const fade = t > tg ? 1 - (t - tg) / 0.25 : 1; const r = R0 * e * pouls;
+          cx.globalAlpha = Math.max(0, fade); cx.fillStyle = "#dcebff"; cx.beginPath(); // une goutte vue de face : un rond surmonté d'une pointe
+          cx.moveTo(cxm, cym - fs * 0.15 - r * 2.1); cx.bezierCurveTo(cxm + r * 0.45, cym - fs * 0.15 - r * 1.2, cxm + r, cym - fs * 0.15 - r * 0.6, cxm + r, cym - fs * 0.15);
+          cx.arc(cxm, cym - fs * 0.15, r, 0, Math.PI); cx.bezierCurveTo(cxm - r, cym - fs * 0.15 - r * 0.6, cxm - r * 0.45, cym - fs * 0.15 - r * 1.2, cxm, cym - fs * 0.15 - r * 2.1); cx.fill();
+          cx.globalAlpha = Math.max(0, fade) * 0.7; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(cxm - r * 0.35, cym - fs * 0.15 - r * 0.2, r * 0.22, 0, 6.29); cx.fill();
+        }
+        const tt = t - tg;
+        if (tt > 0) {
+          const Rm = Math.hypot(W, H) * 0.5;
+          for (let i = 0; i < 3; i++) { const ti = tt - i * 0.18; if (ti <= 0) continue; const r = Math.pow(ti / 1.6, 0.7) * Rm; const a = Math.max(0, 0.6 * (1 - ti / 1.6)); if (a <= 0) continue; cx.strokeStyle = `rgba(200,225,255,${a})`; cx.lineWidth = 2 - i * 0.5; cx.beginPath(); cx.arc(cxm, cym - fs * 0.15, r, 0, 6.29); cx.stroke(); }
+          const rv = Math.pow(Math.min(1, tt / 1.6), 0.7) * Rm; cx.save(); cx.beginPath(); cx.arc(cxm, cym - fs * 0.15, rv, 0, 6.29); cx.clip();
+          cx.globalAlpha = Math.min(1, tt / 0.5); cx.fillStyle = "#eef6ff"; cx.font = fonte; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("NEXUS OS", cxm, cym - fs * 0.15); cx.restore();
         }
       } else {
         const lg = Math.min(1, t / 0.9); const e = 1 - Math.pow(1 - lg, 3); const L = Math.min(W * 0.36, 360) * e; cx.globalAlpha = 1; cx.fillStyle = "rgba(241,235,224,.55)"; cx.fillRect(cxm - L, cym + fs * 0.5, L * 2, 1);

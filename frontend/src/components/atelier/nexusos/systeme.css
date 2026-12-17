@@ -53,3 +53,4 @@ html.nx-calme *,html.nx-calme *::before,html.nx-calme *::after{animation-duratio
 .nxos .nxo-fen.nait{transform-origin:var(--ox,50%) var(--oy,100%)}
 .nxos .nxo-fen.nait{opacity:0;transform:scale(.3)}
 @media (prefers-reduced-motion:reduce){.nxos .nxo-fen.nait{transform:none}}
+.nxk-n{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-secondary)}

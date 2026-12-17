@@ -2,7 +2,7 @@
 .nxs2.fin{opacity:0;pointer-events:none}
 .nxs2 canvas{position:absolute;inset:0;width:100%;height:100%}
 .nxs2.m-accord{background:var(--s-bg,#0b0d12);color:var(--s-tx,#f1ebe0)}
-.nxs2.m-goutte{background:radial-gradient(120% 80% at 50% 50%,#0d1622,#04070b 70%)}
+.nxs2.m-goutte{background:#06090d}
 .nxs2.m-trait{background:#0a0a0a}
 .nxs2-sous{position:absolute;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom));text-align:center;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.42em;padding-left:.42em;opacity:0;animation:nxs2In .8s ease 1.8s forwards;color:inherit}
 .nxs2.m-accord .nxs2-sous{color:var(--s-acc)}

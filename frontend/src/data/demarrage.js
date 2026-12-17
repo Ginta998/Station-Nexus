@@ -18,7 +18,7 @@ export const SPLASHS = [
 export const ATELIERS = [
   { id: "nexusos", n: "Nexus OS", d: "« NEXUS OS » se compose en points lumineux, un accord doux, puis ton bureau", sons: [] },
   { id: "accord", n: "Accord", d: "Aux couleurs de ton thème : des points gravitent, se referment en anneau qui respire, puis ton bureau", sons: [] },
-  { id: "goutte", n: "Goutte", d: "Une goutte tombe, l'onde s'élargit sur l'eau sombre et révèle le nom", sons: [] },
+  { id: "goutte", n: "Goutte", d: "Une goutte se forme sur l'écran, une petite impulsion, et l'onde fait apparaître le nom", sons: [] },
   { id: "trait", n: "Trait", d: "Un trait fin se trace, le nom se pose en resserrant ses lettres, le point rouge s'allume", sons: [] },
   { id: "labo", n: "Laboratoire", d: "Le splash d'origine : anneaux lents, vérification des accès, vrai chargement", sons: ["labo", "c12", "c09"] },
   { id: "hangar", n: "Seuil", d: "Le vrai chargement façon NieR et Marathon : les étapes qui s’allument, l’étiquette de session et sa partition, puis l’écran se referme", sons: ["c11", "c09", "c12"] },
