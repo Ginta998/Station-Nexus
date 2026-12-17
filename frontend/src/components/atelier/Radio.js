@@ -1,5 +1,6 @@
+import RadioNx from "@/components/atelier/RadioNx";
 import { useEffect, useRef, useState } from "react";
-import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoRadioOutline, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline } from "react-icons/io5";
+import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { uploadJournalImage } from "@/lib/api";
 import { imgSrc, useMediaClaim, atelierApi } from "@/lib/atelier";
@@ -229,30 +230,18 @@ export default function RadioView({ radio: r, at }) {
   const tri = (l) => [...l.filter((p) => p.fav), ...l.filter((p) => !p.fav)];
   return (
     <section className="at-view rd-view" style={{ "--rc": cur?.color || r.list[0]?.color || "var(--brand)" }} data-testid="radio-view">
-      <div className="rd-hero" style={{ "--art": hero ? `url(${hero})` : "none" }}>
-        <div className="rd-hero-bg" />
-        <div className="rd-hero-in">
-          <span className={"rd-hero-art rd-disc" + (r.playing ? " spin" : "")}>
-            {hero ? <span className={"rd-disc-art" + (/ytimg\.com/.test(hero) ? " yt" : "")} style={{ backgroundImage: `url(${hero})` }} /> : <IoRadioOutline size={64} />}
-            <span className="rd-disc-grooves" aria-hidden="true" /><span className="rd-disc-gloss" aria-hidden="true" /><span className="rd-disc-hole" aria-hidden="true" />
-          </span>
-          <div className="rd-hero-txt">
-            <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {cur ? (r.playing ? "EN ONDE" : "EN PAUSE") : "RADIO NEXUS"}{r.station ? " · MODE STATION" : ""}</p>
-            <h1 data-testid="radio-now-title">{cur ? i.title || cur.title : "Ta radio personnelle"}</h1>
-            <p className="rd-sub">{cur ? `${i.author ? i.author + " · " : ""}${cur.title}${i.n ? ` · ${(i.i || 0) + 1}/${i.n}` : ""}` : `${r.list.length} playlist${r.list.length > 1 ? "s" : ""} sur tes étagères · lance-en une ou laisse la Station choisir.`}</p>
-            {cur ? <><Controls r={r} /><Progress r={r} /><div className="rd-hero-x">
-              <button className="rd-btn sm ghost" onClick={() => setFull(true)} data-testid="radio-full"><IoExpandOutline size={15} /> Plein écran</button>
-              {!r.kept() && <button className="rd-btn sm ghost" onClick={r.keep} data-testid="radio-hero-keep"><IoAdd size={15} /> Ajouter à ma radio</button>}
-            </div></> : (
-              <div className="rd-hero-cta">
-                <button className="rd-btn" disabled={!r.list.length} onClick={() => r.play(r.list[0])} data-testid="radio-start"><IoPlay size={18} /> Écouter</button>
-                <button className="rd-btn ghost" disabled={!r.list.length} onClick={() => { r.setStation(true); r.setShuffle(true); r.play(r.list[Math.floor(Math.random() * r.list.length)]); }} data-testid="radio-start-station"><IoInfinite size={18} /> Mode Station</button>
-              </div>
-            )}
-          </div>
-          {cur && i.ids?.length > 1 && <aside className="rd-face" aria-label="La face en cours"><p className="rd-face-h mono"><span>{cur.forme === "cd" ? "LE CD" : "FACE A"}</span><span>{i.ids.length} TITRES</span></p><Queue r={r} compact /></aside>}
-        </div>
-      </div>
+      <RadioNx r={r} artOf={artOf} coverOf={coverOf} onFull={() => setFull(true)} onAdd={() => { setAdding(true); setTimeout(() => document.querySelector(".rd-add, .rd-view form")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80); }}
+        menuFor={(p) => () => ({ title: p.title, entries: [
+          { label: cur?.id === p.id ? "Dans le lecteur" : "Mettre dans le lecteur", onClick: () => r.play(p) },
+          { label: p.fav ? "Retirer du chargeur" : "Ajouter au chargeur", onClick: () => r.save(r.list.map((x) => (x.id === p.id ? { ...x, fav: !x.fav } : x))) },
+          { label: "Modifier (pochette, nom, catégorie…)", onClick: () => setEdit(p) },
+          "-",
+          { label: "Retirer", danger: true, onClick: async () => { if (await labConfirm(`Retirer « ${p.title} » ?`)) { if (cur?.id === p.id) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); } } },
+        ] })} />
+      {cur && (i.ids?.length > 1 || !r.kept()) && <div className="rd-sous">
+        {!r.kept() && <button className="rd-btn sm ghost" onClick={r.keep} data-testid="radio-hero-keep"><IoAdd size={15} /> Ajouter à ma radio</button>}
+        {i.ids?.length > 1 && <aside className="rd-face" aria-label="La face en cours"><p className="rd-face-h mono"><span>{cur.forme === "cd" ? "LE CD" : "FACE A"}</span><span>{i.ids.length} TITRES</span></p><Queue r={r} compact /></aside>}
+      </div>}
 
       <RadioYt r={r} q={q} setQ={setQ} />
       <div className="rd-sec-h"><h2>Tes étagères</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className="rd-btn sm ghost" onClick={() => setOrga(true)} data-testid="radio-orga"><IoListOutline size={15} /> Organiser</button><button className="rd-btn sm" onClick={() => setAdding((v) => !v)} data-testid="radio-add"><IoAdd size={15} /> Ajouter une playlist</button></div></div>

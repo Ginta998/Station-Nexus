@@ -56,7 +56,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   // les applis : les pages de l'Atelier installées (artefacts du Nexus Shop compris), le Shop et ta Station
   const mods = at.config?.modules || [];
-  const apps = useMemo(() => [...Object.keys(PAGES).filter((k) => !HORS_APPS.has(k) && pageOn(k, mods) && k !== "devlog" && k !== "vision"), "station"], [mods.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const apps = useMemo(() => [...Object.keys(PAGES).filter((k) => !HORS_APPS.has(k) && pageOn(k, mods) && k !== "devlog"), "station"], [mods.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   const dockL = () => { const k = pc() ? "dockP" : "dockT"; if (!Array.isArray(S[k])) S[k] = (pc() ? DOCK_DEF : DOCK_TEL_DEF).filter((x) => apps.includes(x)); S[k] = S[k].filter((x) => apps.includes(x)); return S[k]; };
   const pret = useCartouches();
   const [w, setW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
@@ -75,6 +75,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (k === "@focus") return onFocus?.();
     if (k === "@bunny") return onRei?.();
     if (k === "station") return onLeave?.();
+    if (k === "vision") { try { sessionStorage.setItem("nx-tour-onglet", "vision"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); return undefined; } // la Vision vit dans la tour de contrôle
     if (!PAGES[k]) return;
     setTout(false);
     const v = view || { name: k };
@@ -110,6 +111,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     ouvrirApp(k, v, depuis);
   }, [ouvrirApp]);
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
+  useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
   // la vue de chaque fenêtre ne bouge que par elle-même
   useEffect(() => { const t = setTimeout(() => setFens((L) => (L.some((f) => f.nait) ? L.map((f) => ({ ...f, nait: false })) : L)), 30); return () => clearTimeout(t); }, [fens.length]);
 

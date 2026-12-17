@@ -535,3 +535,13 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 /* le son d'allumage de la console, au bout de l'en-tête */
 .ar-son{margin-left:auto;padding:6px 10px;border:1px solid color-mix(in srgb,var(--pc,#888) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--pc,#888) 12%,transparent);color:inherit;font-size:10px;letter-spacing:.12em;cursor:pointer;white-space:nowrap}
 .ar-son:hover{background:color-mix(in srgb,var(--pc,#888) 25%,transparent)}
+/* ===== la jaquette dessinée (Nexus OS) : deux teintes, un halo, un motif, une bande de lumière, le kanji de la console, le titre en bas ===== */
+.ar-box-art.drawn{display:block;overflow:hidden;background:radial-gradient(70% 55% at 78% 18%,hsl(calc(var(--ar-h) + 30) 85% 70% / .55),transparent 70%),linear-gradient(165deg,hsl(var(--ar-h) 58% 40%),hsl(calc(var(--ar-h) + 48) 60% 14%))}
+.ar-box-art.drawn::before{content:"";position:absolute;inset:0;opacity:.22;pointer-events:none}
+.ar-box-art.drawn.m0::before{background:repeating-linear-gradient(135deg,rgba(255,255,255,.6) 0 1.5px,transparent 1.5px 11px)}
+.ar-box-art.drawn.m1::before{background:radial-gradient(rgba(255,255,255,.75) 1px,transparent 1.6px) 0 0/9px 9px}
+.ar-box-art.drawn.m2::before{background:repeating-radial-gradient(circle at 80% 20%,rgba(255,255,255,.5) 0 1px,transparent 1px 10px)}
+.ar-box-art.drawn.m3::before{background:linear-gradient(90deg,rgba(255,255,255,.45) 1px,transparent 1px) 0 0/14px 100%,linear-gradient(0deg,rgba(255,255,255,.45) 1px,transparent 1px) 0 0/100% 14px}
+.ar-ka-l{position:absolute;left:-30%;right:-30%;top:46%;height:16%;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28) 40%,rgba(255,255,255,.08) 70%,transparent);pointer-events:none}
+.ar-ka-k{position:absolute;right:-8%;top:-6%;font:900 calc(78px * var(--bs,1))/1 "Shippori Mincho","Noto Serif JP",serif;font-style:normal;color:rgba(255,255,255,.16);pointer-events:none}
+.ar-box-art.drawn b{position:absolute;left:calc(9px * var(--bs,1));right:calc(9px * var(--bs,1));bottom:calc(10px * var(--bs,1));padding:0;text-align:left;text-transform:none;font:800 calc(13px * var(--bs,1))/1.05 var(--font-display,system-ui);letter-spacing:0;-webkit-line-clamp:3}

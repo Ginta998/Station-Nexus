@@ -1,0 +1,40 @@
+/* L'accueil du Nexus Drive (Nexus OS) : de grandes images, beaucoup d'air, presque pas de mots */
+.dv{--ink:var(--text-primary);--ink2:var(--text-secondary);--acc:var(--brand);--fen:var(--bg-primary);--srf:color-mix(in srgb,var(--text-primary) 7%,transparent);container-type:inline-size;margin-bottom:30px}
+.dv-une{position:relative;height:clamp(260px,42vh,460px);overflow:hidden;color:#fff;background:#0b0b10;touch-action:pan-y;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.dv-une-im{position:absolute;inset:0;background:center 30%/cover no-repeat,radial-gradient(70% 90% at 70% 20%,color-mix(in srgb,var(--c,var(--acc)) 60%,transparent),#0b0b10 75%);animation:dvIn .9s cubic-bezier(.2,.7,.2,1) both}
+.dv-une::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.78));pointer-events:none}
+.dv-grain{position:absolute;inset:0;z-index:1;opacity:.18;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.dv-coin{position:absolute;z-index:2;width:26px;height:26px;border:2px solid rgba(255,255,255,.85);pointer-events:none}
+.dv-coin.a{left:16px;top:16px;border-right:0;border-bottom:0}.dv-coin.b{right:16px;bottom:16px;border-left:0;border-top:0}
+.dv-kj{position:absolute;z-index:2;right:clamp(18px,4cqw,44px);top:clamp(18px,4cqw,40px);writing-mode:vertical-rl;font:900 clamp(40px,7cqw,86px)/1 "Shippori Mincho",serif;color:rgba(255,255,255,.88);text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.dv-une-tx{position:absolute;z-index:3;left:clamp(18px,4cqw,44px);right:clamp(80px,14cqw,160px);bottom:clamp(54px,8cqw,70px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.dv-une-tx small{font-size:10.5px;letter-spacing:.22em;color:rgba(255,255,255,.86);border-left:3px solid var(--acc);padding-left:8px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.dv-une-tx h1{margin:0;font:700 clamp(26px,4.6cqw,52px)/1.02 var(--font-display);color:#fff;text-wrap:balance;overflow-wrap:anywhere}
+.dv-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dv-b{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px var(--font-body);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.dv-b:hover{background:rgba(255,255,255,.24)}
+.dv-b.main{background:#fff;color:#111}
+.dv-nav{position:absolute;z-index:3;left:clamp(18px,4cqw,44px);right:clamp(18px,4cqw,44px);bottom:14px;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.16em}
+.dv-dots{display:flex;gap:6px;flex:1}
+.dv-dots button{width:18px;height:3px;padding:0;border:0;background:rgba(255,255,255,.35);cursor:pointer}
+.dv-dots button.on{background:var(--acc);width:30px}
+.dv-ar{display:grid;place-items:center;width:32px;height:32px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.dv-sec{margin-top:clamp(26px,4cqw,40px)}
+.dv-sec h2{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font:700 clamp(18px,2.4cqw,24px)/1 var(--font-display);color:var(--ink)}
+.dv-sec h2 b{font:900 1.2em/1 "Shippori Mincho",serif;color:var(--acc)}
+.dv-affs{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(130px,18cqw,190px),1fr));gap:16px}
+.dv-aff{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.dv-aff-im{position:relative;display:grid;place-items:center;aspect-ratio:2/3;overflow:hidden;background:center/cover no-repeat,radial-gradient(80% 70% at 70% 20%,color-mix(in srgb,var(--c) 70%,#fff 0%),#101014);transition:transform .35s cubic-bezier(.2,.8,.2,1);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.dv-aff-im b{font:900 clamp(46px,7cqw,74px)/1 "Shippori Mincho",serif;color:rgba(255,255,255,.85)}
+.dv-aff:hover .dv-aff-im{transform:translateY(-4px)}
+.dv-aff-tx{font:600 14px var(--font-body);overflow-wrap:anywhere}
+.dv-tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,20cqw,220px),1fr));gap:14px}
+.dv-t{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.dv-t-im{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;background:center/cover no-repeat;background-color:color-mix(in srgb,var(--c,var(--acc)) 55%,#111);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:transform .3s}
+.dv-t-im::before{content:"";position:absolute;inset:-20px;background:var(--fond) center/cover;filter:blur(10px) brightness(.55);opacity:.9}
+.dv-t-im b{position:relative;font:900 44px/1 "Shippori Mincho",serif;color:#fff}
+.dv-t:hover .dv-t-im{transform:translateY(-3px)}
+.dv-fav{position:absolute;right:8px;top:8px;color:#f6c344}
+.dv-t-tx{font:600 13.5px/1.25 var(--font-body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@keyframes dvIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.dv-une-im{animation:none}}
