@@ -16,6 +16,7 @@ import { useSpineFont, CoverDialog } from "@/components/atelier/AlexCore";
 import "@/components/atelier/cinemaPage.css";
 import CinemaWatchlist from "@/components/atelier/CinemaWatchlist";
 import Hall from "@/components/atelier/Hall";
+import CinemaScene from "@/components/atelier/CinemaScene";
 
 // ============ Le Cinéma : films et séries de l'Atelier, en affiches ============
 // Les mêmes cassettes que la Vidéothèque (records « vhs »), avec ce qu'un vrai cinéma ajoute :
@@ -131,6 +132,7 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
         <div className="cn-void"><b>La salle est vide</b><p>Ajoute un film ou une série : un lien YouTube, une playlist, ou un fichier vidéo. Une affiche, un résumé, et la séance peut commencer.</p><button type="button" className="cn-btn main" onClick={() => setEdit({ kind: "film", title: "", url: "", eps: [] })}><IoAdd /> Premier film</button></div>
       ) : tab === "accueil" && !q ? (<>
         <Hall at={at} ctx="cin" gen={all.map(posterOf)} />
+        <CinemaScene list={[...resume, ...favs.filter((r) => !resume.includes(r)), ...list.filter((r) => !resume.includes(r) && !favs.includes(r))].slice(0, 14)} Tape={(r) => P(r)} onPlay={play} onOpen={setFiche} pause={!!fiche || !!edit} />
         <Row t="Reprendre" kj="続" items={resume} wide id="cinema-row-resume" P={P} />
         <Row t="À voir" kj="待" items={watch} id="cinema-row-watch" P={P} />
         <Row t="Coups de cœur" kj="愛" items={favs} id="cinema-row-fav" P={P} />

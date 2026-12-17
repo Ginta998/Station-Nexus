@@ -60,21 +60,39 @@
   - les quatre mises en page.
 - `tools/securite/attaque.py` : 361 / 361.
 
+## 1.44.0 (17 décembre, soir)
+- **Simulateur :**
+  - on enregistre ses simulations, avec un nom et des notes, puis on les rouvre, les renomme, les duplique, les met à jour ou les supprime (avec confirmation) ;
+  - on exporte un calcul ou tout d'un coup : PDF (impression), CSV pour tableur, Markdown, texte ou JSON (réimportable) ;
+  - le tout est gardé dans la Station.
+- **Focus :**
+  - le style de Nexus OS (coins coupés, l'heure en points Doto, une couronne de 60 repères), toujours sombre pour rester lisible ;
+  - l'intention de séance, « Enchaîner », le bilan de fin (gardé dans l'Inbox ou l'univers de la cible), les 7 derniers jours ;
+  - les raccourcis (Espace, Échap, F, H) et les œuvres comme cibles.
+- **Alexandrie :**
+  - la rotonde (lumière selon l'heure, portes des salles, avec en image la couverture d'un livre de la salle) ;
+  - l'entrée de chaque salle (nom dans sa police, enseigne, faisceau et poussière, sol en perspective, salle précédente et suivante) ;
+  - la carte de lecteur et les Commandes (Demandée, En cours, Livrée).
+- **Cinéma :** la scène « À l'affiche » (défilé toutes les 6,5 s, en pause au survol). **Arcade :** la fiche sur l'image de fond.
+- **Drive :** des dossiers en forme de dossier, avec couleur (8), couverture et reflet qui suit le doigt.
+- **Téléphone :** la bande des applis ouvertes, et Rei rangée dans la barre du haut.
+- **Recherche :** « + » pour créer, « > » pour aller dans une appli.
+- **Bureau :**
+  - deux widgets, Tes chiffres et Publication ;
+  - des repères d'angle, et l'horloge en couverture (kanji du jour, numéro du jour) ;
+  - une fenêtre au premier plan porte un trait d'accent.
+- **Vitesse :** neuf grandes applis se chargent à la demande.
+
 ## Ce qui reste de l'essai, à reprendre
 Ces pièces ne sont pas encore sur la Station.
 
-- **Arcade :**
-  - le Shop façon eShop (bannières, rayons, fiche plein écran). Pour l'instant, l'icône Shop ouvre le catalogue libre de la Station ;
-  - la fiche du jeu en plein écran.
-- **Cinéma :** la scène « À l'affiche » où les cassettes défilent, et le choix de la salle (rideaux, lumière).
+- **Arcade :** le Shop façon eShop (bannières, rayons). Pour l'instant, l'icône Shop ouvre le catalogue libre de la Station.
+- **Cinéma :** le choix de la salle (rideaux, lumière).
 - **Alexandrie :**
-  - la rotonde et les entrées de salle ;
-  - les présentations propres à chaque salle ;
-  - les Commandes ;
-  - la carte de lecteur ;
+  - les présentations propres à chaque salle (le bac, la projection, l'éventail…) ;
   - les ambiances sonores.
 - **Drive :**
-  - les dossiers à couverture et à couleur ;
   - les gestes (soulever, glisser vers l'Inbox ou la corbeille) ;
   - la recherche « index des archives ».
+- **Widgets :** Carnets et YouTube.
 - **Radio :** le clip dans l'hologramme. La vidéo passe par « Clip · plein écran », pour respecter la règle de YouTube : vidéo visible, jamais cachée.

@@ -70,3 +70,14 @@
 .wl-po{border-radius:0}
 .cn .cn-tabs::before,.cn .cn-tabs button,.wl-seg button{border-radius:0}
 .cn-wl-salle{margin-bottom:26px}
+/* la scène « À l'affiche » : les cassettes en volume défilent */
+.cn-sc{position:relative;margin:4px 0 30px;outline:0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.cn-sc-scene{position:relative;height:clamp(240px,30cqw,300px);perspective:1100px;overflow:hidden}
+.cn-sc-it{position:absolute;left:50%;bottom:16px;transform:translateX(calc(-50% + var(--d)*clamp(120px,16cqw,180px))) translateZ(calc(var(--ad)*-110px)) rotateY(calc(var(--d)*-30deg));opacity:calc(1 - var(--ad)*.22);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s;filter:brightness(calc(1 - var(--ad)*.15))}
+.cn-sc-it.on{filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+.cn-sc-tx{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:cnPg .5s cubic-bezier(.2,.8,.2,1) both}
+.cn-sc-tx small{font-size:10.5px;letter-spacing:.2em;color:var(--acc)}
+.cn-sc-tx b{font:700 clamp(22px,3.2cqw,34px)/1.1 var(--ft);color:var(--ink);text-wrap:balance}
+.cn-sc-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.cn-sc-p{display:flex;gap:5px;margin-top:8px}.cn-sc-p i{width:16px;height:3px;background:var(--srf2)}.cn-sc-p i.on{width:28px;background:var(--acc);transition:width .4s}
+@media (prefers-reduced-motion:reduce){.cn-sc-it{transition:none}.cn-sc-tx{animation:none}}

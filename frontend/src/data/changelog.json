@@ -1,6 +1,26 @@
 {
-  "version": "1.43.0",
+  "version": "1.44.0",
   "patches": [
+    {
+      "v": "1.44.0",
+      "date": "17 décembre 2026",
+      "title": "Alexandrie la légendaire, le Focus et le Simulateur",
+      "groups": {
+        "Nouveau": [
+          "Le Simulateur garde tes simulations : un nom, tes notes, et tu les rouvres quand tu veux. Elles s'exportent en PDF (impression), en tableur (CSV), en Markdown, en texte ou en JSON, et un export JSON se réimporte.",
+          "Le Focus prend le style de Nexus OS : l'heure en points, une couronne de repères qui s'allume, ton intention pour la séance, « Enchaîner » (5 minutes de repos entre deux séances), le bilan de fin de séance gardé dans l'Inbox ou l'univers de ta cible, tes 7 derniers jours, des raccourcis clavier, et les œuvres comme cibles.",
+          "Alexandrie s'ouvre sur la rotonde : le dôme, la lumière qui suit l'heure réelle, les salles en portes tout autour. Chaque salle a son entrée, avec son nom immense dans sa police, l'enseigne et la poussière dans la lumière. La carte de lecteur et les Commandes arrivent.",
+          "Le Cinéma fait défiler ses cassettes « À l'affiche ». La fiche d'un jeu de l'Arcade s'ouvre sur son image de fond.",
+          "Les dossiers du Drive prennent une couleur (huit au choix), une couverture, et un reflet qui suit le doigt.",
+          "Sur téléphone, une bande en bas de l'appli passe d'une appli ouverte à l'autre, d'un toucher ou d'un glissé. Le visage de Rei se range dans la barre du haut.",
+          "La recherche (Ctrl K) : « + » pour créer, « > » pour aller dans une appli.",
+          "Deux widgets : Tes chiffres et Publication. Le bureau prend des repères d'angle et l'horloge s'habille comme une couverture."
+        ],
+        "Amélioré": [
+          "Les grandes applis de l'Atelier se chargent quand tu les ouvres : Nexus OS arrive plus vite."
+        ]
+      }
+    },
     {
       "v": "1.43.0",
       "date": "17 décembre 2026",
