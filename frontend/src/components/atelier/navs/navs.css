@@ -1163,3 +1163,11 @@ html.nx-en-cote .pr{display:none!important}
 @keyframes vlHeure{from{opacity:0;transform:translateY(8px)}}
 @keyframes vlLent{to{transform:scale(1.06) translate(-1%,-1%)}}
 @media (prefers-reduced-motion:reduce){.nxv-veille .vl-decor .scx{animation:none}}
+/* les pensées qui défilent sous l'horloge */
+.nx-murmure{max-width:min(86vw,620px);margin:0 auto;text-align:center;font:400 clamp(15px,1.6vw,19px)/1.55 var(--font-body,Georgia),serif;letter-spacing:.01em;color:rgba(241,235,224,.86);opacity:0;transform:translateY(6px);transition:opacity 1.4s ease,transform 1.4s ease}
+.nx-murmure.vu{opacity:1;transform:none}
+.nx-murmure small{display:block;margin-top:8px;font:500 11px var(--font-mono,ui-monospace,monospace);letter-spacing:.2em;text-transform:uppercase;color:rgba(241,235,224,.55)}
+.nxv-veille .vl-murmure{position:absolute!important;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:0 20px;z-index:2}
+.fx-root .fx-murmure{margin-top:26px;color:var(--text-secondary)}
+@media (prefers-reduced-motion:reduce){.nx-murmure{transition:none}}
+.nxv-veille .vl-ombre{background:radial-gradient(90% 80% at 50% 45%,rgba(0,0,0,.2),rgba(0,0,0,.55)),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}

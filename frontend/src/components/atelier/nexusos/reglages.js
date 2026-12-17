@@ -24,6 +24,7 @@ const Inter = ({ on, onChange, label, sous }) => (
 
 export function NexusOSReglages() {
   const [S, setS] = useState(lireOs); const [raz, setRaz] = useState(false);
+  const [murm, setMurm] = useState(() => { try { return localStorage.getItem("nx-murmures") !== "0"; } catch (_) { return true; } });
   const [fondV, setFondV] = useState(() => { try { return localStorage.getItem("nx-veille-fond") || "theme"; } catch (_) { return "theme"; } });
   const [cad, setCad] = useState(() => { try { return +localStorage.getItem("nx-veille-c") || 0; } catch (_) { return 0; } });
   useEffect(() => { const t = setInterval(() => setS(lireOs()), 800); return () => clearInterval(t); }, []);
@@ -67,6 +68,7 @@ export function NexusOSReglages() {
         <div className="aq-tuiles">{[["theme", "Le décor du thème", "L'écran s'efface, ton décor apparaît"], ["noir", "Fond noir", "Pour la nuit"]].map(([k, l, d]) => <button key={k} className={fondV === k ? "on" : ""} onClick={() => { setFondV(k); try { localStorage.setItem("nx-veille-fond", k); } catch (_) { /* rien */ } }}><b>{l}</b><small>{d}</small></button>)}</div>
         <p className="aq-l">L'horloge</p>
         <div className="aq-tuiles q3 aq-cad">{CADRANS_V.map(([k, l], i) => <button key={k} className={cad === i ? "on" : ""} onClick={() => { setCad(i); try { localStorage.setItem("nx-veille-c", i); } catch (_) { /* rien */ } }} data-testid={`aq-cadran-${k}`}><span className={"aq-cv c-" + k}>{APERCU_V[k]}</span><b>{l}</b></button>)}</div>
+        <Inter on={murm} onChange={(x) => { setMurm(x); try { localStorage.setItem("nx-murmures", x ? "1" : "0"); } catch (_) { /* rien */ } }} label="Les pensées qui défilent" sous="Citations sur l'art, conseils pour prendre soin de toi" />
         <button className="aq-act" onClick={() => window.dispatchEvent(new Event("nx-veille"))}>Essayer maintenant</button>
       </section>
 

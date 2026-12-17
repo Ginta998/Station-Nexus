@@ -12,6 +12,7 @@ import { SoundBtn } from "@/components/StationMenu";
 import { urlIci } from "@/lib/station";
 import { isOeuvre } from "@/lib/atelier";
 import "@/components/atelier/focusNx.css";
+import { Murmures } from "@/data/murmures";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 const DURS = [["25", 25], ["50", 50], ["90", 90], ["Libre", 0]];
@@ -217,6 +218,7 @@ export default function FocusView({ at, onClose }) {
               <div className="fx-breathe"><span /></div>
               <h2>Respire.</h2>
               <p>Rien à produire ici. Suis le cercle — il grandit, tu inspires ; il se referme, tu expires.</p>
+              <Murmures className="fx-murmure" />
             </div>
           )}
         </div>

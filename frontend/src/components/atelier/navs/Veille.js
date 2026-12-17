@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
 import "@/components/atelier/navs/navs.css";
 import SceneCompose from "@/components/SceneCompose";
+import { Murmures, murmuresOn } from "@/data/murmures";
 import { useApp } from "@/context/AppContext";
 import { themeDef, useThemeState } from "@/lib/themeStore";
 import { useDecorCourant } from "@/lib/lumiere";
@@ -47,6 +48,7 @@ export default function Veille({ onClose, pseudo = "" }) {
         <g transform={`rotate(${sf * 360} 100 100)`}><rect className="ss" x="99.4" y="18" width="1.2" height="104" /><rect className="ss" x="97.5" y="18" width="5" height="12" /></g>
         <rect className="c" x="96" y="96" width="8" height="8" /></svg><p className="vc-aig-d">{date}</p></div>}
       {c === 4 && <div className="vc-pal-in"><div className="vc-pal"><Palette v={p2(h)[0]} /><Palette v={p2(h)[1]} /><i className="vc-pal-sep">:</i><Palette v={p2(m)[0]} /><Palette v={p2(m)[1]} /></div><div className="vc-pal-s"><Palette v={p2(s)[0]} /><Palette v={p2(s)[1]} /></div><p className="vc-date">{date}</p></div>}
+      {murmuresOn() && <Murmures className="vl-murmure" />}
       <div className="vc-bas"><button type="button" onClick={() => pose(c - 1)} aria-label="Cadran d'avant"><IoChevronBack /></button><span className="mono">{CADRANS[c][1]}</span><button type="button" onClick={() => pose(c + 1)} aria-label="Cadran suivant"><IoChevronForward /></button><button type="button" onClick={onClose} aria-label="Fermer la veille"><IoClose /></button></div>
     </div>
   );

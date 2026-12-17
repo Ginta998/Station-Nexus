@@ -88,3 +88,7 @@
 .fx-root .fx-ambrow{position:static}
 /* la languette pour replier : à droite, plus au milieu du bouton Démarrer */
 .fx-root .fx-tab{position:absolute!important;right:clamp(16px,4vw,40px);bottom:calc(100% + 4px);margin:0!important;align-self:auto}
+/* les pensées qui défilent, en mode Repos */
+.fx-root .nx-murmure{max-width:min(86vw,560px);margin:26px auto 0;text-align:center;font:400 clamp(15px,1.6vw,18px)/1.55 var(--font-body,Georgia),serif;color:var(--text-secondary);opacity:0;transform:translateY(6px);transition:opacity 1.4s ease,transform 1.4s ease}
+.fx-root .nx-murmure.vu{opacity:1;transform:none}
+.fx-root .nx-murmure small{display:block;margin-top:8px;font:500 11px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
