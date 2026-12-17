@@ -68,7 +68,7 @@ function PortalAmbience({ at, onUpload }) {
 const TABS = [["nexusos", "Nexus OS"], ["apparence", "Apparence"], ["son", "Son"], ["demarrage", "Démarrage"], ["pont", "Le Pont"], ["securite", "Sécurité"], ["rei", "Rei"]];
 const PACKS = [["", "Comme le thème"], ["orig", "D'origine"], ["trait", "Trait (Nexus)"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"]];
 
-export default function AtelierSettings({ at, go, openBrains, sec }) {
+export default function AtelierSettings({ at, go, openBrains, sec, inline = false }) { // inline : dans une fenêtre de Nexus OS (sans recouvrir le bureau)
   const atPack = useAtelierIconPack();
   const THEMES = useThemeList();
   const { data: site } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -106,8 +106,9 @@ export default function AtelierSettings({ at, go, openBrains, sec }) {
   const commeStation = () => { sfx("select"); setAtThemePref(""); at.saveConfig({ at_theme: "" }).catch(() => {}); };
   const ratio = at.config.cover_ratio || "std";
 
-  return createPortal(
-    <div className={"rl rl-set rl-at" + (mode === "noir" ? " rl-dark" : " rl-" + mode)} style={{ "--rl-acc": "var(--brand)" }} data-testid="atelier-settings">
+  const porte = (x) => (inline ? x : createPortal(x, document.body));
+  return porte(
+    <div className={"rl rl-set rl-at" + (inline ? " rl-inline" : "") + (mode === "noir" ? " rl-dark" : " rl-" + mode)} style={{ "--rl-acc": "var(--brand)" }} data-testid="atelier-settings">
       {studio && <ThemeStudio onClose={() => setStudio(false)} />}
       <header className="rl-top">
         <button type="button" className="rl-ico" onClick={() => { sfx("back"); go({ name: "home" }); }} aria-label="Revenir à l'Atelier" data-testid="atelier-settings-back"><IoArrowBack size={18} /></button>
@@ -198,7 +199,7 @@ export default function AtelierSettings({ at, go, openBrains, sec }) {
           </Section>}
         </section>
       </main>
-    </div>, document.body);
+    </div>);
 }
 
 function BunnyMobileSetting() {

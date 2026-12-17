@@ -184,7 +184,7 @@ export default function AtelierApp({ onLeave }) {
           )}
           {vn === "tasks" && <CockpitView {...ctx} />}
           {vn === "vision" && <VisionDemenage />}
-          {vn === "settings" && <AtelierSettings {...ctx} sec={view.sec} />}
+          {vn === "settings" && <AtelierSettings {...ctx} sec={view.sec} inline={!!ctx.inline} />}
           {vn === "bureau" && <BureauView {...ctx} launch={launch} />}
           {vn === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
           {vn === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
@@ -203,7 +203,7 @@ export default function AtelierApp({ onLeave }) {
           {MODULE_PAGES[vn] && (at.config?.modules || []).includes(MODULE_PAGES[vn].mod) && <ModuleFrame page={vn} />}
   </>); };
   // une page de l'Atelier dans une fenêtre de Nexus OS : la même page, ses fonctions, son « go » (qui ouvre la bonne fenêtre)
-  const pageOS = (v, k, goW) => { const c = { ...ctx, go: goW || go };
+  const pageOS = (v, k, goW) => { const c = { ...ctx, go: goW || go, inline: true };
     if (v.name === "@pause") { const P = PAGES[k]; return <ArtefactEnPause nom={pageLabel(k)} etat={etatsArt[P?.module]} />; }
     if (v.name === "home") return <QuartierView {...c} />;
     return pageDe(v, v.name, c); };

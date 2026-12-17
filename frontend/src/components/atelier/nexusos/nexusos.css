@@ -541,3 +541,13 @@
 .nxos .wun::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.7));pointer-events:none}
 .nxos .wun-k{position:absolute;right:10px;top:6px;writing-mode:vertical-rl;font:900 clamp(26px,calc(var(--cell)*.7),60px)/1 "Shippori Mincho",serif;color:rgba(255,255,255,.9);z-index:1}
 .nxos .wun-n{position:relative;z-index:1;font:700 16px/1.1 var(--ft)}
+/* les réglages de l'Atelier dans leur fenêtre */
+.nxos .nxo-corps:has(.rl-inline){position:relative;padding:0!important;overflow:hidden}
+.nxos .rl.rl-inline{position:absolute;inset:0;z-index:1;animation:none}
+.nxos :is(.nxo-fen,.nxo-plein) select{max-width:100%}
+/* l'éventail d'un dossier : les cartouches du Shop prennent la largeur de leur place */
+.nxos .evt-c{container-type:inline-size}
+.nxos .evt-c .nx{--w:100cqw!important;width:100%}
+.nxos .evt-c .nx-wrap>b{display:none}
+.nxos .evt-c .nx-wrap{width:100%;padding:0}
+.nxos .nxo-apercu .wg{animation:none!important;margin:0!important}

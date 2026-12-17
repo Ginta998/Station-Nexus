@@ -101,7 +101,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const devantF = () => [...fensR.current].filter((f) => !f.min).sort((a, b) => b.z - a.z)[0];
   const cote = (k, c) => setFens((L) => { const f = L.find((x) => x.k === k); if (!f) return L; const autre = L.filter((x) => x.k !== k && !x.min).sort((a, b) => b.z - a.z)[0];
     son("pose"); return L.map((x) => (x.k === k ? { ...x, etat: c, z: ++zMax.current } : autre && x.k === autre.k && ["normal", "max", c].includes(autre.etat) ? { ...x, etat: c === "gauche" ? "droite" : "gauche" } : x)); });
-  const toutFermer = () => { setFens([]); setPlein(null); setTout(false); };
+  const toutFermer = () => { fensR.current = []; setFens([]); setPlein(null); setTout(false); };
   // une page demandée depuis une page (go) : sa fenêtre s'ouvre (ou passe devant) ; « home » depuis une fenêtre la ferme (retour au bureau)
   const ouvrirVue = useCallback((v, depuis) => {
     if (!v) return; const n = v.name;
@@ -113,7 +113,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
   useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
   // la vue de chaque fenêtre ne bouge que par elle-même
-  useEffect(() => { const t = setTimeout(() => setFens((L) => (L.some((f) => f.nait) ? L.map((f) => ({ ...f, nait: false })) : L)), 30); return () => clearTimeout(t); }, [fens.length]);
+  const naissent = fens.some((f) => f.nait); // une fenêtre qui vient de naître apparaît (même si « Tout fermer » vient d'en retirer une autre)
+  useEffect(() => { if (!naissent) return undefined; const t = setTimeout(() => setFens((L) => (L.some((f) => f.nait) ? L.map((f) => ({ ...f, nait: false })) : L)), 30); return () => clearTimeout(t); }, [naissent, fens.length]);
 
   /* ---------- les sons (doux, synthétisés) ---------- */
   const son = (k) => { if (S.sons === false) return; try { window.dispatchEvent(new CustomEvent("nx-os-son", { detail: k })); } catch (_) { /* rien */ } };
@@ -177,7 +178,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...z.map((x) => ({ label: "Taille " + SZN[x], on: x === wg.s, onClick: () => { wg.s = x; save(); } })), "-",
       ...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: "Déplacer vers la page " + (i + 1), onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); wg.ps = 0; S.pages[i].push(wg); save(); } })).filter(Boolean),
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
-  const bureauMenu = (e) => { if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
+  const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
     showMenu(e.clientX, e.clientY, [{ label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, "-",
       { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
 

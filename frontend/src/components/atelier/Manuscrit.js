@@ -722,13 +722,14 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
       posts.forEach((q) => { const el = K[Math.min(q.p || 0, K.length - 1)]; const rc = el ? (el.getClientRects()[0] || el.getBoundingClientRect()) : { left: ir.left, top: ir.top }; o[q.id] = [rc.left - ir.left + (q.dx || 0) * pw(), rc.top - ir.top + (q.dy || 0)]; });
       setPostPos((v) => (JSON.stringify(v) === JSON.stringify(o) ? v : o)); };
     place(); const t = setInterval(place, 700); window.addEventListener("resize", place); return () => { clearInterval(t); window.removeEventListener("resize", place); }; }, [chId, posts.length, read, hidden, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!posts.length || document.getElementById("ms-wf-caveat")) return; const l = document.createElement("link"); l.id = "ms-wf-caveat"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap"; document.head.append(l); }, [posts.length]);
   const ajoutPost = (x, y) => { const q = { id: "pp" + uid(), t: "", col: 0, ...ancre(x, y) }; savePosts([...posts, q]); setTimeout(() => document.querySelector(`[data-mspost="${q.id}"] .ms-post-t`)?.focus(), 60); };
   const postDown = (e, q) => { if (e.target.closest("button") || e.button) return; e.preventDefault(); const el = e.currentTarget.parentElement; const x0 = e.clientX; const y0 = e.clientY; const l0 = parseFloat(el.style.left); const t0 = parseFloat(el.style.top); postDrag.current = q.id; el.classList.add("tient");
     const mv = (ev) => { el.style.left = l0 + ev.clientX - x0 + "px"; el.style.top = t0 + ev.clientY - y0 + "px"; };
     const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); el.classList.remove("tient"); const r = el.getBoundingClientRect(); postDrag.current = null; savePosts(posts.map((v) => (v.id === q.id ? { ...v, ...ancre(r.left + 2, r.top + 2) } : v))); };
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); };
   // le clic droit (ou l'appui long) dans le texte : post-it, musique, image, vidéo, pause, éléments du scénario
-  const menuTexte = (e) => { if (read) return; e.preventDefault(); const x = e.clientX; const y = e.clientY;
+  const menuTexte = (e) => { if (read) return; e.preventDefault(); e.stopPropagation(); const x = e.clientX; const y = e.clientY;
     try { const rg = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null; if (rg && R.flow.current.contains(rg.startContainer)) { const sel = window.getSelection(); if (sel.isCollapsed) { sel.removeAllRanges(); sel.addRange(rg); } lastRange.current = rg.cloneRange(); } } catch (_) { /* rien */ }
     showMenu(Math.min(x, window.innerWidth - 260), y, [
       { label: "Post-it ici", onClick: () => ajoutPost(x, y) }, "-",
