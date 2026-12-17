@@ -282,3 +282,20 @@
 .es-s b{font:700 16px var(--font-display)}.es-s small{color:var(--text-secondary);font-size:13px}
 .es-env{display:flex;flex-wrap:wrap;gap:6px}
 .es-env button{display:inline-flex;gap:6px;align-items:center;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:var(--text-primary);font:600 13px var(--font-body);padding:8px 12px;cursor:pointer}
+/* ===== Effets « Steam Deck » repris : reflets, art hero, couleur du jeu ===== */
+/* les jaquettes et les tuiles se reflètent sur le sol, plus nettement quand on les survole */
+.sw-row .sw-tile,.es-rang .es-shot,.ar-shelf .bx{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,rgba(255,255,255,.16))}
+.sw-row .sw-tile.on,.es-t:hover .es-shot,.es-t:focus-visible .es-shot{-webkit-box-reflect:below 6px linear-gradient(transparent 52%,rgba(255,255,255,.28))}
+.es-rang{padding-bottom:calc(6px + 18%)}
+/* l'accueil de la console prend la couleur du jeu choisi */
+.sw-zone{position:relative;isolation:isolate}
+.sw-zone::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(120% 90% at 30% 100%,color-mix(in srgb,var(--gc) 38%,transparent),transparent 65%);transition:background .9s ease}
+/* la page d'un jeu : l'art en grand derrière l'en-tête, fondu dans la couleur du jeu */
+.es-page{position:relative}
+.es-ph{position:relative;padding:clamp(18px,4vw,48px);margin:0 calc(-1 * clamp(0px,2vw,24px));isolation:isolate;overflow:hidden}
+.es-ph::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--im,none) center/cover;image-rendering:pixelated;transform:scale(1.15);opacity:.55}
+.es-ph::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 30%,rgba(8,8,12,.55)) 0%,var(--bg-primary) 96%)}
+.es-ph .es-ph-t{color:var(--text-primary)}
+.es-ph-art{-webkit-box-reflect:below 8px linear-gradient(transparent 75%,rgba(255,255,255,.14))}
+.es-env button small{opacity:.6;font-weight:500;margin-left:4px}
+@media (prefers-reduced-motion:reduce){.sw-zone::before{transition:none}}

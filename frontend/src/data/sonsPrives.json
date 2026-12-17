@@ -1,0 +1,1125 @@
+{
+ "note": "Sons privés de la Station (fichiers hors du dépôt, importés dans Paramètres › Son › Albums)",
+ "packs": [
+  {
+   "key": "ffxiv",
+   "label": "Final Fantasy XIV",
+   "by": "jsosnicki",
+   "genre": "ui",
+   "files": [
+    "sfx-ffxiv/achievement-toast.mp3",
+    "sfx-ffxiv/bumper-end-02.mp3",
+    "sfx-ffxiv/default-activation.mp3",
+    "sfx-ffxiv/hide-modal.mp3",
+    "sfx-ffxiv/into-game-detail.mp3",
+    "sfx-ffxiv/launch-game.mp3",
+    "sfx-ffxiv/misc-10.mp3",
+    "sfx-ffxiv/navigation.mp3",
+    "sfx-ffxiv/out-of-game-detail.mp3",
+    "sfx-ffxiv/show-modal.mp3",
+    "sfx-ffxiv/side-menu-fly-in.mp3",
+    "sfx-ffxiv/side-menu-fly-out.mp3",
+    "sfx-ffxiv/slider-down.mp3",
+    "sfx-ffxiv/slider-up.mp3",
+    "sfx-ffxiv/steam-at-mention.mp3",
+    "sfx-ffxiv/steam-chatroom-notification.mp3",
+    "sfx-ffxiv/switch-toggle-off.mp3",
+    "sfx-ffxiv/switch-toggle-on.mp3",
+    "sfx-ffxiv/tab-transition-01.mp3",
+    "sfx-ffxiv/toast.mp3",
+    "sfx-ffxiv/ui-steam-message-old-smooth.mp3",
+    "sfx-ffxiv/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-ffxiv/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-ffxiv/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-ffxiv/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-ffxiv/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-ffxiv/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-ffxiv/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-ffxiv/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-ffxiv/toast.mp3"
+    ],
+    "erreur": [
+     "sfx-ffxiv/bumper-end-02.mp3"
+    ],
+    "message": [
+     "sfx-ffxiv/toast.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-ffxiv/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-ffxiv/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-ffxiv/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-ffxiv/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-ffxiv/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-ffxiv/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "ff13",
+   "label": "Final Fantasy XIII",
+   "by": "Tanis Nikana",
+   "genre": "ui",
+   "files": [
+    "sfx-ff13/achievement-toast.mp3",
+    "sfx-ff13/bumper-end-02.mp3",
+    "sfx-ff13/default-activation.mp3",
+    "sfx-ff13/hide-modal.mp3",
+    "sfx-ff13/into-game-detail.mp3",
+    "sfx-ff13/launch-game.mp3",
+    "sfx-ff13/misc-10.mp3",
+    "sfx-ff13/navigation.mp3",
+    "sfx-ff13/out-of-game-detail.mp3",
+    "sfx-ff13/show-modal.mp3",
+    "sfx-ff13/side-menu-fly-in.mp3",
+    "sfx-ff13/side-menu-fly-out.mp3",
+    "sfx-ff13/switch-toggle-off.mp3",
+    "sfx-ff13/switch-toggle-on.mp3",
+    "sfx-ff13/tab-transition-01.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-ff13/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-ff13/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-ff13/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-ff13/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-ff13/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-ff13/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-ff13/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-ff13/achievement-toast.mp3"
+    ],
+    "erreur": [
+     "sfx-ff13/bumper-end-02.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-ff13/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-ff13/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-ff13/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-ff13/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-ff13/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-ff13/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "nier",
+   "label": "NieR · YoRHa OS",
+   "by": "Who!",
+   "genre": "ui",
+   "files": [
+    "sfx-nier/achievement-toast.mp3",
+    "sfx-nier/bumper-end-02.mp3",
+    "sfx-nier/default-activation.mp3",
+    "sfx-nier/hide-modal.mp3",
+    "sfx-nier/into-game-detail.mp3",
+    "sfx-nier/launch-game.mp3",
+    "sfx-nier/misc-10.mp3",
+    "sfx-nier/navigation.mp3",
+    "sfx-nier/out-of-game-detail.mp3",
+    "sfx-nier/show-modal.mp3",
+    "sfx-nier/side-menu-fly-in.mp3",
+    "sfx-nier/side-menu-fly-out.mp3",
+    "sfx-nier/slider-down.mp3",
+    "sfx-nier/slider-up.mp3",
+    "sfx-nier/tab-transition-01.mp3",
+    "sfx-nier/typing.mp3",
+    "sfx-nier/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-nier/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-nier/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-nier/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-nier/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-nier/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-nier/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-nier/default-activation.mp3"
+    ],
+    "enregistrer": [
+     "sfx-nier/achievement-toast.mp3"
+    ],
+    "erreur": [
+     "sfx-nier/bumper-end-02.mp3"
+    ],
+    "clavier": [
+     "sfx-nier/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-nier/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-nier/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-nier/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-nier/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-nier/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-nier/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "cyberpunk",
+   "label": "Cyberpunk 2077",
+   "by": "MasterXCortez",
+   "genre": "ui",
+   "files": [
+    "sfx-cyberpunk/achievement-toast.mp3",
+    "sfx-cyberpunk/bumper-end-02.mp3",
+    "sfx-cyberpunk/default-activation.mp3",
+    "sfx-cyberpunk/hide-modal.mp3",
+    "sfx-cyberpunk/into-game-detail.mp3",
+    "sfx-cyberpunk/launch-game.mp3",
+    "sfx-cyberpunk/misc-10.mp3",
+    "sfx-cyberpunk/navigation.mp3",
+    "sfx-cyberpunk/out-of-game-detail.mp3",
+    "sfx-cyberpunk/show-modal.mp3",
+    "sfx-cyberpunk/side-menu-fly-in.mp3",
+    "sfx-cyberpunk/side-menu-fly-out.mp3",
+    "sfx-cyberpunk/slider-down.mp3",
+    "sfx-cyberpunk/slider-up.mp3",
+    "sfx-cyberpunk/switch-toggle-off.mp3",
+    "sfx-cyberpunk/switch-toggle-on.mp3",
+    "sfx-cyberpunk/tab-transition-01.mp3",
+    "sfx-cyberpunk/toast.mp3",
+    "sfx-cyberpunk/typing.mp3",
+    "sfx-cyberpunk/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-cyberpunk/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-cyberpunk/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-cyberpunk/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-cyberpunk/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-cyberpunk/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-cyberpunk/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-cyberpunk/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-cyberpunk/toast.mp3"
+    ],
+    "erreur": [
+     "sfx-cyberpunk/bumper-end-02.mp3"
+    ],
+    "message": [
+     "sfx-cyberpunk/toast.mp3"
+    ],
+    "clavier": [
+     "sfx-cyberpunk/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-cyberpunk/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-cyberpunk/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-cyberpunk/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-cyberpunk/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-cyberpunk/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-cyberpunk/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "zelda-botw",
+   "label": "Zelda · Breath of the Wild",
+   "by": "p-maurer",
+   "genre": "ui",
+   "files": [
+    "sfx-zelda-botw/achievement-toast.mp3",
+    "sfx-zelda-botw/bumper-end-02.mp3",
+    "sfx-zelda-botw/default-activation.mp3",
+    "sfx-zelda-botw/hide-modal.mp3",
+    "sfx-zelda-botw/into-game-detail.mp3",
+    "sfx-zelda-botw/launch-game.mp3",
+    "sfx-zelda-botw/misc-10.mp3",
+    "sfx-zelda-botw/navigation.mp3",
+    "sfx-zelda-botw/out-of-game-detail.mp3",
+    "sfx-zelda-botw/show-modal.mp3",
+    "sfx-zelda-botw/side-menu-fly-in.mp3",
+    "sfx-zelda-botw/side-menu-fly-out.mp3",
+    "sfx-zelda-botw/slider-down.mp3",
+    "sfx-zelda-botw/slider-up.mp3",
+    "sfx-zelda-botw/switch-toggle-off.mp3",
+    "sfx-zelda-botw/switch-toggle-on.mp3",
+    "sfx-zelda-botw/tab-transition-01.mp3",
+    "sfx-zelda-botw/toast.mp3",
+    "sfx-zelda-botw/typing.mp3",
+    "sfx-zelda-botw/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-zelda-botw/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-zelda-botw/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-zelda-botw/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-zelda-botw/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-zelda-botw/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-zelda-botw/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-zelda-botw/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-zelda-botw/toast.mp3"
+    ],
+    "erreur": [
+     "sfx-zelda-botw/bumper-end-02.mp3"
+    ],
+    "message": [
+     "sfx-zelda-botw/toast.mp3"
+    ],
+    "clavier": [
+     "sfx-zelda-botw/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-zelda-botw/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-zelda-botw/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-zelda-botw/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-zelda-botw/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-zelda-botw/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-zelda-botw/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "persona5",
+   "label": "Persona 5",
+   "by": "EMERALD",
+   "genre": "ui",
+   "files": [
+    "sfx-persona5/achievement-toast.mp3",
+    "sfx-persona5/bumper-end-02.mp3",
+    "sfx-persona5/bumper-end.mp3",
+    "sfx-persona5/confirmation-negative.mp3",
+    "sfx-persona5/confirmation-positive.mp3",
+    "sfx-persona5/default-activation.mp3",
+    "sfx-persona5/hide-modal.mp3",
+    "sfx-persona5/into-game-detail.mp3",
+    "sfx-persona5/launch-game.mp3",
+    "sfx-persona5/message-toast.mp3",
+    "sfx-persona5/misc-01.mp3",
+    "sfx-persona5/misc-08.mp3",
+    "sfx-persona5/misc-10.mp3",
+    "sfx-persona5/navigation.mp3",
+    "sfx-persona5/out-of-game-detail.mp3",
+    "sfx-persona5/pop-sound.mp3",
+    "sfx-persona5/show-modal.mp3",
+    "sfx-persona5/side-menu-fly-in.mp3",
+    "sfx-persona5/side-menu-fly-out.mp3",
+    "sfx-persona5/slider-down.mp3",
+    "sfx-persona5/slider-up.mp3",
+    "sfx-persona5/steam-at-mention.mp3",
+    "sfx-persona5/steam-chatroom-notification.mp3",
+    "sfx-persona5/switch-toggle-off.mp3",
+    "sfx-persona5/switch-toggle-on.mp3",
+    "sfx-persona5/tab-transition-01.mp3",
+    "sfx-persona5/tile-scroll.mp3",
+    "sfx-persona5/toast.mp3",
+    "sfx-persona5/typing.mp3",
+    "sfx-persona5/ui-steam-message-old-smooth.mp3",
+    "sfx-persona5/ui-steam-smoother-friend-join.mp3",
+    "sfx-persona5/ui-steam-smoother-friend-online.mp3",
+    "sfx-persona5/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-persona5/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-persona5/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-persona5/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-persona5/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-persona5/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-persona5/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-persona5/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-persona5/confirmation-positive.mp3"
+    ],
+    "erreur": [
+     "sfx-persona5/confirmation-negative.mp3"
+    ],
+    "message": [
+     "sfx-persona5/message-toast.mp3"
+    ],
+    "clavier": [
+     "sfx-persona5/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-persona5/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-persona5/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-persona5/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-persona5/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-persona5/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-persona5/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "pokemon-nb",
+   "label": "Pokémon Noir et Blanc",
+   "by": "StormAtom33",
+   "genre": "ui",
+   "files": [
+    "sfx-pokemon-nb/achievement-toast.mp3",
+    "sfx-pokemon-nb/bumper-end-02.mp3",
+    "sfx-pokemon-nb/bumper-end.mp3",
+    "sfx-pokemon-nb/confirmation-negative.mp3",
+    "sfx-pokemon-nb/confirmation-positive.mp3",
+    "sfx-pokemon-nb/default-activation.mp3",
+    "sfx-pokemon-nb/hide-modal.mp3",
+    "sfx-pokemon-nb/into-game-detail.mp3",
+    "sfx-pokemon-nb/launch-game.mp3",
+    "sfx-pokemon-nb/message-toast.mp3",
+    "sfx-pokemon-nb/misc-01.mp3",
+    "sfx-pokemon-nb/misc-08.mp3",
+    "sfx-pokemon-nb/misc-10.mp3",
+    "sfx-pokemon-nb/navigation.mp3",
+    "sfx-pokemon-nb/out-of-game-detail.mp3",
+    "sfx-pokemon-nb/pop-sound.mp3",
+    "sfx-pokemon-nb/show-modal.mp3",
+    "sfx-pokemon-nb/side-menu-fly-in.mp3",
+    "sfx-pokemon-nb/side-menu-fly-out.mp3",
+    "sfx-pokemon-nb/slider-down.mp3",
+    "sfx-pokemon-nb/slider-up.mp3",
+    "sfx-pokemon-nb/switch-toggle-off.mp3",
+    "sfx-pokemon-nb/switch-toggle-on.mp3",
+    "sfx-pokemon-nb/tab-transition-01.mp3",
+    "sfx-pokemon-nb/tile-scroll.mp3",
+    "sfx-pokemon-nb/toast.mp3",
+    "sfx-pokemon-nb/typing.mp3",
+    "sfx-pokemon-nb/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-pokemon-nb/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-pokemon-nb/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-pokemon-nb/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-pokemon-nb/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-pokemon-nb/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-pokemon-nb/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-pokemon-nb/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-pokemon-nb/confirmation-positive.mp3"
+    ],
+    "erreur": [
+     "sfx-pokemon-nb/confirmation-negative.mp3"
+    ],
+    "message": [
+     "sfx-pokemon-nb/message-toast.mp3"
+    ],
+    "clavier": [
+     "sfx-pokemon-nb/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-pokemon-nb/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-pokemon-nb/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-pokemon-nb/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-pokemon-nb/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-pokemon-nb/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-pokemon-nb/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "animal-crossing",
+   "label": "Animal Crossing New Horizons",
+   "by": "theneuropod",
+   "genre": "ui",
+   "files": [
+    "sfx-animal-crossing/achievement-toast.mp3",
+    "sfx-animal-crossing/bumper-end-02.mp3",
+    "sfx-animal-crossing/default-activation.mp3",
+    "sfx-animal-crossing/hide-modal.mp3",
+    "sfx-animal-crossing/into-game-detail.mp3",
+    "sfx-animal-crossing/launch-game.mp3",
+    "sfx-animal-crossing/misc-10.mp3",
+    "sfx-animal-crossing/navigation.mp3",
+    "sfx-animal-crossing/out-of-game-detail.mp3",
+    "sfx-animal-crossing/show-modal.mp3",
+    "sfx-animal-crossing/side-menu-fly-in.mp3",
+    "sfx-animal-crossing/side-menu-fly-out.mp3",
+    "sfx-animal-crossing/slider-down.mp3",
+    "sfx-animal-crossing/slider-up.mp3",
+    "sfx-animal-crossing/switch-toggle-off.mp3",
+    "sfx-animal-crossing/switch-toggle-on.mp3",
+    "sfx-animal-crossing/tab-transition-01.mp3",
+    "sfx-animal-crossing/toast.mp3",
+    "sfx-animal-crossing/typing.mp3",
+    "sfx-animal-crossing/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-animal-crossing/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-animal-crossing/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-animal-crossing/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-animal-crossing/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-animal-crossing/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-animal-crossing/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-animal-crossing/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-animal-crossing/toast.mp3"
+    ],
+    "erreur": [
+     "sfx-animal-crossing/bumper-end-02.mp3"
+    ],
+    "message": [
+     "sfx-animal-crossing/toast.mp3"
+    ],
+    "clavier": [
+     "sfx-animal-crossing/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-animal-crossing/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-animal-crossing/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-animal-crossing/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-animal-crossing/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-animal-crossing/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-animal-crossing/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "pipboy",
+   "label": "Pip-Boy · Fallout",
+   "by": "Poptheweasel100",
+   "genre": "ui",
+   "files": [
+    "sfx-pipboy/achievement-toast.mp3",
+    "sfx-pipboy/bumper-end-02.mp3",
+    "sfx-pipboy/default-activation.mp3",
+    "sfx-pipboy/hide-modal.mp3",
+    "sfx-pipboy/into-game-detail.mp3",
+    "sfx-pipboy/launch-game.mp3",
+    "sfx-pipboy/misc-10.mp3",
+    "sfx-pipboy/navigation.mp3",
+    "sfx-pipboy/out-of-game-detail.mp3",
+    "sfx-pipboy/show-modal.mp3",
+    "sfx-pipboy/side-menu-fly-in.mp3",
+    "sfx-pipboy/side-menu-fly-out.mp3",
+    "sfx-pipboy/slider-down.mp3",
+    "sfx-pipboy/slider-up.mp3",
+    "sfx-pipboy/switch-toggle-off.mp3",
+    "sfx-pipboy/switch-toggle-on.mp3",
+    "sfx-pipboy/tab-transition-01.mp3",
+    "sfx-pipboy/toast.mp3",
+    "sfx-pipboy/ui-hacking-charsingle-01.mp3",
+    "sfx-pipboy/ui-hacking-charsingle-02.mp3",
+    "sfx-pipboy/ui-hacking-charsingle-03.mp3",
+    "sfx-pipboy/ui-hacking-charsingle-04.mp3",
+    "sfx-pipboy/ui-hacking-charsingle-05.mp3",
+    "sfx-pipboy/ui-hacking-charsingle-06.mp3",
+    "sfx-pipboy/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-pipboy/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-pipboy/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-pipboy/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-pipboy/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-pipboy/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-pipboy/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-pipboy/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-pipboy/toast.mp3"
+    ],
+    "erreur": [
+     "sfx-pipboy/bumper-end-02.mp3"
+    ],
+    "message": [
+     "sfx-pipboy/toast.mp3"
+    ],
+    "clavier": [
+     "sfx-pipboy/ui-hacking-charsingle-01.mp3",
+     "sfx-pipboy/ui-hacking-charsingle-02.mp3",
+     "sfx-pipboy/ui-hacking-charsingle-03.mp3",
+     "sfx-pipboy/ui-hacking-charsingle-04.mp3",
+     "sfx-pipboy/ui-hacking-charsingle-05.mp3",
+     "sfx-pipboy/ui-hacking-charsingle-06.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-pipboy/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-pipboy/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-pipboy/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-pipboy/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-pipboy/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-pipboy/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "xbox360",
+   "label": "Xbox 360",
+   "by": "calencyr",
+   "genre": "ui",
+   "files": [
+    "sfx-xbox360/achievement.mp3",
+    "sfx-xbox360/back.mp3",
+    "sfx-xbox360/back2.mp3",
+    "sfx-xbox360/bing.mp3",
+    "sfx-xbox360/dl-complete.mp3",
+    "sfx-xbox360/login.mp3",
+    "sfx-xbox360/pageleft.mp3",
+    "sfx-xbox360/pageright.mp3",
+    "sfx-xbox360/rareachievementend.mp3",
+    "sfx-xbox360/rareachievementstart.mp3",
+    "sfx-xbox360/select.mp3",
+    "sfx-xbox360/select2.mp3",
+    "sfx-xbox360/selecta.mp3",
+    "sfx-xbox360/selecta2.mp3",
+    "sfx-xbox360/selectb.mp3",
+    "sfx-xbox360/startup.mp3",
+    "sfx-xbox360/unknown1.mp3",
+    "sfx-xbox360/unknown2.mp3",
+    "sfx-xbox360/unknown3.mp3",
+    "sfx-xbox360/unknown4.mp3",
+    "sfx-xbox360/welcome.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-xbox360/select2.mp3"
+    ],
+    "onglet": [
+     "sfx-xbox360/pageleft.mp3"
+    ],
+    "choisir": [
+     "sfx-xbox360/select.mp3"
+    ],
+    "ouvrir": [
+     "sfx-xbox360/selecta2.mp3"
+    ],
+    "fermer": [
+     "sfx-xbox360/back.mp3"
+    ],
+    "revenir": [
+     "sfx-xbox360/back.mp3"
+    ],
+    "ajouter": [
+     "sfx-xbox360/selecta.mp3"
+    ],
+    "enregistrer": [
+     "sfx-xbox360/achievement.mp3"
+    ],
+    "erreur": [
+     "sfx-xbox360/selectb.mp3"
+    ],
+    "message": [
+     "sfx-xbox360/achievement.mp3"
+    ],
+    "clavier": [
+     "sfx-xbox360/selectb.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-xbox360/select.mp3"
+    ],
+    "quete_finie": [
+     "sfx-xbox360/achievement.mp3"
+    ],
+    "debloquer": [
+     "sfx-xbox360/achievement.mp3"
+    ],
+    "publier": [
+     "sfx-xbox360/achievement.mp3"
+    ],
+    "tiroir": [
+     "sfx-xbox360/pageleft.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-xbox360/pageleft.mp3"
+    ]
+   }
+  },
+  {
+   "key": "ps5",
+   "label": "PlayStation 5",
+   "by": "theamanproject",
+   "genre": "ui",
+   "files": [
+    "sfx-ps5/achievement-toast.mp3",
+    "sfx-ps5/bumper-end-02.mp3",
+    "sfx-ps5/bumper-end.mp3",
+    "sfx-ps5/default-activation.mp3",
+    "sfx-ps5/hide-modal.mp3",
+    "sfx-ps5/into-game-detail.mp3",
+    "sfx-ps5/launch-game.mp3",
+    "sfx-ps5/message-toast.mp3",
+    "sfx-ps5/misc-10.mp3",
+    "sfx-ps5/navigation.mp3",
+    "sfx-ps5/out-of-game-detail.mp3",
+    "sfx-ps5/show-modal.mp3",
+    "sfx-ps5/side-menu-fly-in.mp3",
+    "sfx-ps5/side-menu-fly-out.mp3",
+    "sfx-ps5/slider-down.mp3",
+    "sfx-ps5/slider-up.mp3",
+    "sfx-ps5/switch-toggle-off.mp3",
+    "sfx-ps5/switch-toggle-on.mp3",
+    "sfx-ps5/tab-transition-01.mp3",
+    "sfx-ps5/toast.mp3",
+    "sfx-ps5/typing.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-ps5/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-ps5/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-ps5/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-ps5/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-ps5/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-ps5/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-ps5/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-ps5/toast.mp3"
+    ],
+    "erreur": [
+     "sfx-ps5/bumper-end-02.mp3"
+    ],
+    "message": [
+     "sfx-ps5/message-toast.mp3"
+    ],
+    "clavier": [
+     "sfx-ps5/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-ps5/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-ps5/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-ps5/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-ps5/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-ps5/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-ps5/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "switch",
+   "label": "Nintendo Switch",
+   "by": "EMERALD",
+   "genre": "ui",
+   "files": [
+    "sfx-switch/achievement-toast.mp3",
+    "sfx-switch/bumper-end-02.mp3",
+    "sfx-switch/bumper-end.mp3",
+    "sfx-switch/confirmation-negative.mp3",
+    "sfx-switch/confirmation-positive.mp3",
+    "sfx-switch/default-activation.mp3",
+    "sfx-switch/hide-modal.mp3",
+    "sfx-switch/into-game-detail.mp3",
+    "sfx-switch/launch-game.mp3",
+    "sfx-switch/message-toast.mp3",
+    "sfx-switch/misc-01.mp3",
+    "sfx-switch/misc-08.mp3",
+    "sfx-switch/misc-10.mp3",
+    "sfx-switch/navigation.mp3",
+    "sfx-switch/out-of-game-detail.mp3",
+    "sfx-switch/pop-sound.mp3",
+    "sfx-switch/show-modal.mp3",
+    "sfx-switch/side-menu-fly-in.mp3",
+    "sfx-switch/side-menu-fly-out.mp3",
+    "sfx-switch/slider-down.mp3",
+    "sfx-switch/slider-up.mp3",
+    "sfx-switch/switch-toggle-off.mp3",
+    "sfx-switch/switch-toggle-on.mp3",
+    "sfx-switch/tab-transition-01.mp3",
+    "sfx-switch/tile-scroll.mp3",
+    "sfx-switch/toast.mp3",
+    "sfx-switch/typing.mp3",
+    "sfx-switch/ui-steam-message-old-smooth.mp3",
+    "sfx-switch/volume.mp3"
+   ],
+   "roles": {
+    "survol": [
+     "sfx-switch/navigation.mp3"
+    ],
+    "onglet": [
+     "sfx-switch/tab-transition-01.mp3"
+    ],
+    "choisir": [
+     "sfx-switch/default-activation.mp3"
+    ],
+    "ouvrir": [
+     "sfx-switch/show-modal.mp3"
+    ],
+    "fermer": [
+     "sfx-switch/hide-modal.mp3"
+    ],
+    "revenir": [
+     "sfx-switch/out-of-game-detail.mp3"
+    ],
+    "ajouter": [
+     "sfx-switch/switch-toggle-on.mp3"
+    ],
+    "enregistrer": [
+     "sfx-switch/confirmation-positive.mp3"
+    ],
+    "erreur": [
+     "sfx-switch/confirmation-negative.mp3"
+    ],
+    "message": [
+     "sfx-switch/message-toast.mp3"
+    ],
+    "clavier": [
+     "sfx-switch/typing.mp3"
+    ],
+    "lancer_jeu": [
+     "sfx-switch/launch-game.mp3"
+    ],
+    "quete_finie": [
+     "sfx-switch/achievement-toast.mp3"
+    ],
+    "debloquer": [
+     "sfx-switch/achievement-toast.mp3"
+    ],
+    "publier": [
+     "sfx-switch/achievement-toast.mp3"
+    ],
+    "tiroir": [
+     "sfx-switch/side-menu-fly-in.mp3"
+    ],
+    "parametres_ouvrir": [
+     "sfx-switch/side-menu-fly-in.mp3"
+    ]
+   }
+  },
+  {
+   "key": "ambient-travel",
+   "label": "Ambient Travel",
+   "by": "ManVanIran",
+   "genre": "musique",
+   "files": [
+    "menu-ambient-travel/musique.mp3"
+   ],
+   "roles": {}
+  },
+  {
+   "key": "ps2",
+   "label": "PS2 Ambience",
+   "by": "superfluid-cs",
+   "genre": "musique",
+   "files": [
+    "menu-ps2/musique.mp3"
+   ],
+   "roles": {}
+  },
+  {
+   "key": "gamecube",
+   "label": "GameCube · menu",
+   "by": "VortexisTV",
+   "genre": "musique",
+   "files": [
+    "menu-gamecube/musique.mp3"
+   ],
+   "roles": {}
+  },
+  {
+   "key": "lavender",
+   "label": "Lavender (Akko)",
+   "by": "DreamerSouls",
+   "genre": "clavier",
+   "files": [
+    "clavier-lavender/key1.mp3",
+    "clavier-lavender/key2.mp3",
+    "clavier-lavender/key3.mp3",
+    "clavier-lavender/key4.mp3",
+    "clavier-lavender/key5.mp3",
+    "clavier-lavender/key6.mp3",
+    "clavier-lavender/key7.mp3",
+    "clavier-lavender/key8.mp3",
+    "clavier-lavender/key9.mp3"
+   ],
+   "roles": {
+    "touche": [
+     "clavier-lavender/key1.mp3",
+     "clavier-lavender/key2.mp3",
+     "clavier-lavender/key3.mp3",
+     "clavier-lavender/key4.mp3",
+     "clavier-lavender/key5.mp3",
+     "clavier-lavender/key6.mp3",
+     "clavier-lavender/key7.mp3",
+     "clavier-lavender/key8.mp3",
+     "clavier-lavender/key9.mp3"
+    ]
+   }
+  },
+  {
+   "key": "cozy-candy",
+   "label": "Cozy Candy · Cork Pop",
+   "by": "Midnight Misfit Studio",
+   "genre": "clavier",
+   "files": [
+    "clavier-cozy-candy/cck-cork-back-01.mp3",
+    "clavier-cozy-candy/cck-cork-back-02.mp3",
+    "clavier-cozy-candy/cck-cork-back-03.mp3",
+    "clavier-cozy-candy/cck-cork-down-01.mp3",
+    "clavier-cozy-candy/cck-cork-down-02.mp3",
+    "clavier-cozy-candy/cck-cork-down-03.mp3",
+    "clavier-cozy-candy/cck-cork-down-04.mp3",
+    "clavier-cozy-candy/cck-cork-down-05.mp3",
+    "clavier-cozy-candy/cck-cork-down-06.mp3",
+    "clavier-cozy-candy/cck-cork-down-07.mp3",
+    "clavier-cozy-candy/cck-cork-down-08.mp3",
+    "clavier-cozy-candy/cck-cork-enter-01.mp3",
+    "clavier-cozy-candy/cck-cork-enter-02.mp3",
+    "clavier-cozy-candy/cck-cork-enter-03.mp3",
+    "clavier-cozy-candy/cck-cork-long-01.mp3",
+    "clavier-cozy-candy/cck-cork-long-02.mp3",
+    "clavier-cozy-candy/cck-cork-space-01.mp3",
+    "clavier-cozy-candy/cck-cork-space-02.mp3",
+    "clavier-cozy-candy/cck-cork-space-03.mp3",
+    "clavier-cozy-candy/cck-cork-up-01.mp3",
+    "clavier-cozy-candy/cck-cork-up-02.mp3",
+    "clavier-cozy-candy/cck-cork-up-03.mp3",
+    "clavier-cozy-candy/cck-cork-up-04.mp3"
+   ],
+   "roles": {
+    "touche": [
+     "clavier-cozy-candy/cck-cork-down-01.mp3",
+     "clavier-cozy-candy/cck-cork-down-02.mp3",
+     "clavier-cozy-candy/cck-cork-down-03.mp3",
+     "clavier-cozy-candy/cck-cork-down-04.mp3",
+     "clavier-cozy-candy/cck-cork-down-05.mp3",
+     "clavier-cozy-candy/cck-cork-down-06.mp3",
+     "clavier-cozy-candy/cck-cork-down-07.mp3",
+     "clavier-cozy-candy/cck-cork-down-08.mp3"
+    ],
+    "espace": [
+     "clavier-cozy-candy/cck-cork-space-01.mp3",
+     "clavier-cozy-candy/cck-cork-space-02.mp3",
+     "clavier-cozy-candy/cck-cork-space-03.mp3"
+    ],
+    "entree": [
+     "clavier-cozy-candy/cck-cork-enter-01.mp3",
+     "clavier-cozy-candy/cck-cork-enter-02.mp3",
+     "clavier-cozy-candy/cck-cork-enter-03.mp3"
+    ],
+    "effacer": [
+     "clavier-cozy-candy/cck-cork-back-01.mp3",
+     "clavier-cozy-candy/cck-cork-back-02.mp3",
+     "clavier-cozy-candy/cck-cork-back-03.mp3"
+    ],
+    "relache": [
+     "clavier-cozy-candy/cck-cork-up-01.mp3",
+     "clavier-cozy-candy/cck-cork-up-02.mp3",
+     "clavier-cozy-candy/cck-cork-up-03.mp3",
+     "clavier-cozy-candy/cck-cork-up-04.mp3"
+    ]
+   }
+  }
+ ]
+}

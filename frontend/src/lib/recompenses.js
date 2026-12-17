@@ -19,7 +19,7 @@ export const CATALOGUE = {
   artefact: ARTEFACTS.map(([id, nom]) => ({ id, nom, shop: true })),
   theme: THEMES.map((t) => ({ id: t.key, nom: t.name, shop: false })),
   fond: DECORS_MAN.map((d) => ({ id: d.id, nom: d.label || d.id, shop: false })),
-  album: (ALBUMS.albums || []).map((a) => ({ id: a.key, nom: a.title || a.key, shop: false })),
+  album: (ALBUMS.albums || []).filter((a) => !a.prive).map((a) => ({ id: a.key, nom: a.title || a.key, shop: false })),
   aucune: [],
 };
 export const nomDe = (r) => (r && r.type && r.type !== "aucune" ? (CATALOGUE[r.type] || []).find((x) => x.id === r.id)?.nom || r.id : "");

@@ -4,6 +4,7 @@ import { catalogSearch, pf, TEST_GAMES } from "@/lib/arcade";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { PEPITES, SOURCE, BOUTIQUES } from "@/data/arcadeShop";
 import { notifier } from "@/components/atelier/nexusos/systeme";
+import { useCouleur } from "@/lib/couleurImage";
 
 // les succès de ta ludothèque, calculés sur tes vraies parties
 const SUCCES = [
@@ -41,6 +42,8 @@ const tagsDe = (it) => (it.tags || []).join(" ").toLowerCase();
 const picks = TEST_GAMES.map((t) => ({ slug: "t-" + t.title, title: t.title, dev: t.by, license: t.lic, tags: [t.note], platform: "gba", shot: "", file: t.file_name, url: t.url, desc: t.note }));
 const desc = (it) => it.desc || `${it.title} est un jeu${pf(it.platform).label ? " pour " + pf(it.platform).label : ""}${it.dev ? ", créé par " + it.dev : ""}. Gratuit${it.license ? ", publié sous licence " + it.license : ""}.${it.tags?.length ? " Genres : " + it.tags.slice(0, 4).join(", ") + "." : ""}`;
 
+function FicheCouleur({ img, children }) { const gc = useCouleur(img); return children(gc); }
+
 function Rayon({ titre, items, T, onTout }) {
   const r = useRef(null); if (!items?.length) return null;
   return (<section className="es-ray"><header><h3>{titre}{items.length > 8 && <small> · {items.length}</small>}</h3><span>{onTout && items.length > 6 && <button className="es-voir" onClick={onTout}>Tout voir</button>}<button aria-label="Précédent" onClick={() => r.current?.scrollBy({ left: -r.current.clientWidth * 0.8, behavior: "smooth" })}><IoChevronBack size={16} /></button><button aria-label="Suivant" onClick={() => r.current?.scrollBy({ left: r.current.clientWidth * 0.8, behavior: "smooth" })}><IoChevronForward size={16} /></button></span></header>
@@ -53,7 +56,9 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
   const [fiche, setFiche] = useState(null); const [done, setDone] = useState({}); const [ban, setBan] = useState(0); const [zoom, setZoom] = useState(null);
   const owned = useMemo(() => new Set((all || []).map((g) => norm(g.title))), [all]);
   const haut = useRef(null); const [envies, setEnvies] = useState(lireEnvies);
-  const basculerEnvie = (titre) => { const n = norm(titre); const L = envies.some((x) => norm(x) === n) ? envies.filter((x) => norm(x) !== n) : [...envies, titre]; setEnvies(L); garderEnvies(L); };
+  const basculerEnvie = (titre) => { const n = norm(titre); const ajout = !envies.some((x) => norm(x) === n); const L = ajout ? [...envies, titre] : envies.filter((x) => norm(x) !== n); setEnvies(L); garderEnvies(L);
+    try { const D = JSON.parse(localStorage.getItem("nx-shop-envies-dates") || "{}"); if (ajout) D[n] = Date.now(); else delete D[n]; localStorage.setItem("nx-shop-envies-dates", JSON.stringify(D)); } catch (_) { /* rien */ } };
+  const dateEnvie = (t) => { try { const d = JSON.parse(localStorage.getItem("nx-shop-envies-dates") || "{}")[norm(t)]; return d ? new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""; } catch (_) { return ""; } };
   useEffect(() => {
     let vivant = true;
     // le catalogue entier, console par console, page par page (jusqu'à 180 jeux par console)
@@ -102,10 +107,10 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
     const genre = THEMES.find(([, , f]) => f(t)); const memeGenre = genre ? jeux.filter((x) => x.slug !== fiche.slug && genre[2](tagsDe(x))).slice(0, 18) : [];
     const meme = jeux.filter((x) => x.slug !== fiche.slug && x.platform === fiche.platform).slice(0, 18);
     const shots = fiche.shots?.length ? fiche.shots : fiche.shot ? [fiche.shot] : [];
-    return (
-      <div className="es es-page" ref={haut} data-testid="arcade-shop-fiche" style={{ "--pc": p.color }}>
+    return (<FicheCouleur img={shots[0]} pc={p.color}>{(gc) => (
+      <div className="es es-page" ref={haut} data-testid="arcade-shop-fiche" style={{ "--pc": p.color, "--gc": gc || p.color }}>
         <nav className="es-top"><button className="es-ret" onClick={() => setFiche(null)}><IoArrowBack size={17} /> {vue ? vue.titre : "Shop"}</button></nav>
-        <header className="es-ph">
+        <header className="es-ph" style={shots[0] ? { "--im": `url("${shots[0]}")` } : undefined}>
           <div className="es-ph-art" style={shots[0] ? { backgroundImage: `url("${shots[0]}")` } : undefined}>{!shots[0] && <i>{fiche.title}</i>}</div>
           <div className="es-ph-t"><small>{p.label || p.short}{genre ? " · " + genre[1] : ""}</small><h1>{fiche.title}</h1>
             {fiche.dev && <p className="es-dev">{fiche.dev}</p>}
@@ -121,7 +126,7 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
         <Rayon titre="Du même genre" items={memeGenre} T={tuile} />
         <Rayon titre="Sur la même console" items={meme} T={tuile} />
         {zoom && <div className="es-zoom" role="dialog" aria-label="Capture" onClick={() => setZoom(null)}><img src={zoom} alt="" /><button aria-label="Fermer"><IoClose size={20} /></button></div>}
-      </div>);
+      </div>)}</FicheCouleur>);
   }
 
   // ---------- une liste complète (un thème, une console)
@@ -129,7 +134,7 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
     <div className="es" ref={haut} data-testid="arcade-shop-succes-vue">
       <nav className="es-top"><button className="es-ret" onClick={() => setVue(null)}><IoArrowBack size={17} /> Shop</button><b className="es-logo">SUCCÈS</b></nav>
       <div className="es-suc">{SUCCES.map(([k, n, d, f]) => { const ok = f(all || []); return <div key={k} className={"es-s" + (ok ? " ok" : "")}><i>{ok ? "★" : "☆"}</i><b>{n}</b><small>{d}</small></div>; })}</div>
-      {envies.length > 0 && <section className="es-ray"><header><h3>Tes envies · {envies.length}</h3></header><div className="es-env">{envies.map((t) => <button key={t} onClick={() => basculerEnvie(t)}>{t} <IoClose size={13} /></button>)}</div></section>}
+      {envies.length > 0 && <section className="es-ray"><header><h3>Tes envies · {envies.length}</h3></header><div className="es-env">{envies.map((t) => <button key={t} onClick={() => basculerEnvie(t)}>{t}{dateEnvie(t) && <small>depuis le {dateEnvie(t)}</small>} <IoClose size={13} /></button>)}</div></section>}
     </div>);
   if (vue) return (
     <div className="es" ref={haut} data-testid="arcade-shop-vue">

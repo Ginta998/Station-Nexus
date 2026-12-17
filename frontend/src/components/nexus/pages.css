@@ -49,3 +49,10 @@ html[data-pg-lecture="papier"] :is([data-testid="about-page"],[data-testid="jour
   --text-primary:#2b241d;--text-secondary:#5d5145;--bg-secondary:#fffaf1;--border-c:rgba(60,45,30,.18);color:#2b241d!important;
   background:#f3ecdf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")!important}
 html:is([data-pg-lecture="verre"],[data-pg-lecture="plein"],[data-pg-lecture="papier"]) :is(main.sh){max-width:none;min-height:calc(100 * var(--vh,1vh));padding-left:max(16px,calc((calc(100 * var(--vw,1vw)) - 1180px)/2));padding-right:max(16px,calc((calc(100 * var(--vw,1vw)) - 1180px)/2))}
+/* Relief : interface douce, modelée par la lumière (inspirée des kits « soft UI ») — aucune bordure, deux ombres */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="relief"] :is([style*="background: var(--bg-secondary)"],.jr-card){
+  background:linear-gradient(145deg,color-mix(in srgb,var(--bg-secondary) 100%,#fff 4%),color-mix(in srgb,var(--bg-secondary) 100%,#000 10%))!important;border-color:transparent!important;
+  box-shadow:-10px -10px 24px color-mix(in srgb,#fff 6%,transparent),12px 14px 30px rgba(0,0,0,.42)!important}
+html[data-pg-panneaux="relief"] .nxos .wi{background:linear-gradient(145deg,color-mix(in srgb,var(--bg-secondary) 100%,#fff 5%),color-mix(in srgb,var(--bg-secondary) 100%,#000 12%));box-shadow:-8px -8px 20px color-mix(in srgb,#fff 6%,transparent),10px 12px 26px rgba(0,0,0,.45)}
+html[data-pg-panneaux="relief"] :is(.clv button,.nxos-reg button,.es-themes button){box-shadow:inset -3px -3px 7px color-mix(in srgb,#fff 6%,transparent),inset 3px 3px 8px rgba(0,0,0,.35)}
+html[data-pg-panneaux="relief"] :is(.clv button.on,.nxos-reg button.on){box-shadow:0 0 18px color-mix(in srgb,var(--brand) 55%,transparent)}

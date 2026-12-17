@@ -1,6 +1,26 @@
 {
-  "version": "1.46.0",
+  "version": "1.47.0",
   "patches": [
+    {
+      "v": "1.47.0",
+      "date": "17 décembre 2026",
+      "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+      "groups": {
+        "Nouveau": [
+          "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sait jouer, et chaque son se choisit aussi moment par moment.",
+          "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+          "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+          "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+          "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+          "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+          "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+          "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date."
+        ],
+        "Amélioré": [
+          "Les sept nouveaux thèmes sont aussi proposés comme modèles."
+        ]
+      }
+    },
     {
       "v": "1.46.0",
       "date": "17 décembre 2026",

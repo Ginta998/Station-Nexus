@@ -3,7 +3,8 @@ import { unzipSync } from "fflate";
 import { toast } from "sonner";
 import { IoCloudUploadOutline, IoCheckmarkCircle, IoClose } from "react-icons/io5";
 import { api } from "@/lib/api";
-import { ALBUMS, AMBIANCES, loadMusicStatus, hasTrack } from "@/lib/albums";
+import { ALBUMS_TOUS as ALBUMS, AMBIANCES, loadMusicStatus, hasTrack } from "@/lib/albums";
+import { PACKS_PRIVES } from "@/lib/sonsPrives";
 
 // Import des albums : on glisse ses dossiers, ses zips ou des MP3 en vrac, et la Station range chaque morceau
 // dans le bon album (d'après le nom du fichier et du dossier d'origine), puis l'envoie sur le serveur (ou R2).
@@ -14,6 +15,8 @@ const EXACT = new Set(); const BY_SRC = new Map(); const WHERE = new Map();
 const add = (src, file, pack, key, label) => { EXACT.add(file); WHERE.set(file, label); const k = slug(stem(src || "")); if (!k) return; if (!BY_SRC.has(k)) BY_SRC.set(k, []); BY_SRC.get(k).push({ file, pack: slug(pack), key }); };
 ALBUMS.forEach((a) => a.tracks.forEach((t) => add(t.src, t.file, a.pack, a.key, a.title)));
 AMBIANCES.forEach((x) => add(x.src, x.file, "weather-elements", "ambiance", "Sons d'ambiance"));
+// les sons privés (packs d'interface de jeux, claviers enregistrés, musiques de menu) : l'archive « sons-prives-station.zip »
+PACKS_PRIVES.forEach((p) => p.files.forEach((f) => { EXACT.add(f); WHERE.set(f, "Sons privés · " + p.label); }));
 
 export function matchTrack(path) {
   const parts = path.replace(/\\/g, "/").split("/").filter(Boolean);
@@ -86,7 +89,7 @@ export default function AlbumImport() {
     else { toast.success(`${todo.length} morceaux importés : ils jouent déjà sur la Station.`); setPlan(null); }
   };
   const byAlbum = plan ? Object.entries(plan.ok.reduce((m, x) => { const k = WHERE.get(x.file) || "?"; (m[k] = m[k] || []).push(x); return m; }, {})) : [];
-  const total = (label) => (ALBUMS.find((a) => a.title === label)?.tracks.length) || AMBIANCES.length;
+  const total = (label) => (ALBUMS.find((a) => a.title === label)?.tracks.length) || PACKS_PRIVES.find((p) => "Sons privés · " + p.label === label)?.files.length || AMBIANCES.length;
   const fresh = plan ? plan.ok.filter((x) => !x.have).length : 0;
   return (
     <div className="aimp" data-testid="album-import">

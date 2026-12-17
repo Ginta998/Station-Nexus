@@ -10,6 +10,7 @@ import { WIDGETS, SZ, SZN } from "@/components/atelier/nexusos/widgets";
 import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ITEM_MIME } from "@/components/atelier/ContextMenu";
+import { playMoment } from "@/lib/sound";
 import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli } from "@/components/atelier/nexusos/systeme";
 import "@/components/atelier/nexusos/nexusos.css";
 
@@ -552,7 +553,9 @@ function NexusSons({ S }) {
     const note = (f, t, d = 0.5, v = 0.08, type = "sine", a = 0.01) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + a + d + 0.05); };
     const N = (mm) => 440 * Math.pow(2, (mm - 69) / 12);
     const muet = () => { try { return localStorage.getItem("nexus-muted") === "1" || S.sons === false; } catch (_) { return false; } };
-    const f = (e) => { if (muet() || !ac()) return; const t = AC.currentTime; const k = e.detail;
+    // les gestes de Nexus OS jouent les sons de la Station (Paramètres › Son, packs privés compris) ; le petit synthé ne sert qu'en secours
+    const MOM = { clic: "choisir", ouvre: "ouvrir", ferme: "fermer", range: "revenir", pose: "onglet" };
+    const f = (e) => { if (muet()) return; if (MOM[e.detail] && playMoment(MOM[e.detail])) return; if (!ac()) return; const t = AC.currentTime; const k = e.detail;
       if (k === "clic") { note(N(84), t, 0.06, 0.035); note(N(72), t, 0.08, 0.03, "triangle", 0.003); }
       else if (k === "ouvre") { note(N(76), t, 0.25, 0.05); note(N(83), t + 0.06, 0.35, 0.045); }
       else if (k === "ferme") { note(N(83), t, 0.18, 0.04); note(N(74), t + 0.05, 0.28, 0.04); }

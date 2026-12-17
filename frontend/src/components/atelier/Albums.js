@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IoPlay, IoPause, IoPlaySkipForward, IoClose, IoMusicalNotes } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
-import { ALBUMS, albumCover, albumKeyOf, isAlbumId, fmtDur, albumAvail, hasTrack, albumForTheme } from "@/lib/albums";
+import { ALBUMS_TOUS, albumCover, albumKeyOf, isAlbumId, fmtDur, albumAvail, hasTrack, albumForTheme } from "@/lib/albums";
 import { useMusicStatus, useAlbumsMeta } from "@/components/AlbumBrowser";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { osList, themeDef, useThemeState } from "@/lib/themeStore";
@@ -21,13 +21,13 @@ export default function AlbumsShelf({ radio }) {
   const cur = isAlbumId(ambienceId) ? albumKeyOf(ambienceId) : "";
   const on = (k) => cur === k && appPlaying && !muted && !muteMusic;
   const start = (k, i = 0) => { radio?.stop?.(); sfx?.("select"); playAlbum(k, i); };
-  const al = open ? ALBUMS.find((a) => a.key === open) : null;
+  const al = open ? ALBUMS_TOUS.find((a) => a.key === open) : null;
   return (
     <section className="alb-sec" data-testid="albums">
-      <div className="rd-sec-h"><h2>Albums de la Station</h2><span className="alb-n mono">{ALBUMS.length} ALBUMS · {ALBUMS.reduce((n, a) => n + a.tracks.length, 0)} TITRES</span></div>
-      {ALBUMS.some((a) => !ok(a)) && <p className="alb-off">Les albums marqués « à importer » n'ont pas encore leurs fichiers sur le serveur : Paramètres › Son › Albums, glisse tes dossiers ou tes zips, la Station range tout à la bonne place.</p>}
+      <div className="rd-sec-h"><h2>Albums de la Station</h2><span className="alb-n mono">{ALBUMS_TOUS.length} ALBUMS · {ALBUMS_TOUS.reduce((n, a) => n + a.tracks.length, 0)} TITRES</span></div>
+      {ALBUMS_TOUS.some((a) => !ok(a)) && <p className="alb-off">Les albums marqués « à importer » n'ont pas encore leurs fichiers sur le serveur : Paramètres › Son › Albums, glisse tes dossiers ou tes zips, la Station range tout à la bonne place.</p>}
       <div className="alb-grid">
-        {ALBUMS.map((a) => (
+        {ALBUMS_TOUS.map((a) => (
           <div key={a.key} className={"alb-card" + (on(a.key) ? " on" : "") + (open === a.key ? " open" : "")} data-testid={`album-${a.key}`}
             onContextMenu={(e) => pressMenu(e, [{ label: "Écouter", icon: <IoPlay size={14} />, onClick: () => start(a.key) }, { label: "Voir les morceaux", icon: <IoMusicalNotes size={14} />, onClick: () => setOpen(a.key) }])}>
             <button className="alb-sleeve" onClick={() => setOpen(open === a.key ? null : a.key)} aria-label={`${a.title} : voir les morceaux`}>

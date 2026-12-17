@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useCouleur } from "@/lib/couleurImage";
 import { IoPlay, IoPlayForward, IoSaveOutline, IoInformationCircleOutline, IoEllipsisHorizontal, IoCloudUploadOutline, IoStorefrontOutline, IoGameControllerOutline, IoImagesOutline, IoAdd, IoLibraryOutline, IoChevronBack, IoClose } from "react-icons/io5";
 import { pf, playTime, ago, PLATFORMS } from "@/lib/arcade";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
@@ -37,9 +38,10 @@ export function ArcadeAccueil({ all, onPlay, onCard, onSaves, onFile, menuFor, o
   const key = (e) => { if (e.key === "ArrowRight") { e.preventDefault(); setSel(Math.min(L.length - 1, i + 1)); } else if (e.key === "ArrowLeft") { e.preventDefault(); setSel(Math.max(0, i - 1)); } else if (e.key === "Enter" && g) onPlay(g, shotOf(g) ? "auto" : null); };
   useEffect(() => { const el = row.current?.children[i]; if (el && row.current) row.current.scrollTo({ left: el.offsetLeft - row.current.clientWidth / 2 + el.offsetWidth / 2, behavior: "smooth" }); }, [i]);
   const p = g ? pf(g.platform) : null; const fond = g ? heroOf(g) || g.cover : "";
+  const teinte = useCouleur(g ? g.cover || heroOf(g) : ""); // le fond prend la couleur du jeu choisi
   const ico = [["shop", "Shop", <IoStorefrontOutline size={24} />, "at-shop"], ["consoles", "Consoles", <IoGameControllerOutline size={24} />, "at-arcade"], ["album", "Album", <IoImagesOutline size={24} />, "c-inserer"], ["ajout", "Ajouter", <IoAdd size={24} />, "c-ajouter"]];
   return (
-    <div className="sw-zone" data-testid="arcade-accueil">
+    <div className="sw-zone" data-testid="arcade-accueil" style={{ "--gc": teinte || (p ? p.color : "transparent") }}>
       <div className="sw-hero" aria-hidden="true">
         {g && (fond ? <i key={g.id} className={"sw-h-img" + (heroOf(g) ? "" : " faible")} style={{ backgroundImage: `url("${fond}")` }} />
           : <i key={g.id} className="sw-h-gen" style={{ "--pc": p.color }}><b>{KJ[p.k] || "遊"}</b></i>)}

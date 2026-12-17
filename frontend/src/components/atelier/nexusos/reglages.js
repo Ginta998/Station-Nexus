@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MOMENTS, lireAVoixHaute, installerAppli } from "@/components/atelier/nexusos/systeme";
+import ClavierChoix from "@/components/ClavierChoix";
 
 // Réglages de l'Atelier › Nexus OS : ton image (sinon le thème de la Station), la plaque, le dock, les sons, le bureau d'origine.
 // Le démarrage de Nexus OS se choisit dans Réglages › Démarrage (entrée de l'Atelier).
@@ -17,6 +18,7 @@ export function NexusOSReglages() {
       <div className="row"><span>La mise en page</span><Ch k="mise" v="bureau">Bureau</Ch><Ch k="mise" v="epure">Épurée</Ch><Ch k="mise" v="grille">Grille d'applis</Ch><Ch k="mise" v="studio">Studio</Ch></div>
       <div className="row"><span>La taille du dock</span><Ch k="dock" v="p">Petit</Ch><Ch k="dock" v="n">Normal</Ch><Ch k="dock" v="g">Grand</Ch></div>
       <div className="row"><span>La loupe du dock</span><Ch k="loupe" v>Oui</Ch><Ch k="loupe" v={false}>Non</Ch></div>
+      <div className="row col"><span>Le son du clavier</span><ClavierChoix compact /></div>
       <div className="row"><span>Les sons de Nexus OS</span><Ch k="sons" v>Oui</Ch><Ch k="sons" v={false}>Non</Ch></div>
       <div className="row"><span>Reprendre où j'en étais</span><Ch k="reprendre" v>Oui</Ch><Ch k="reprendre" v={false}>Non</Ch></div>
       <div className="row col"><span>La mise en page selon l'heure</span>{MOMENTS.map(([m, n]) => <span key={m} className="sub"><small>{n}</small>{[["", "Comme d'habitude"], ["bureau", "Bureau"], ["epure", "Épurée"], ["grille", "Grille"], ["studio", "Studio"]].map(([v, l]) => <button key={v} className={((S.auto || {})[m] || "") === v ? "on" : ""} onClick={() => set({ auto: { ...(S.auto || {}), [m]: v } })}>{l}</button>)}</span>)}</div>

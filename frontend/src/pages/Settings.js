@@ -21,6 +21,8 @@ import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
 import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE } from "@/lib/sound";
+import { PACKS_UI, branchementsDuPack, precharger } from "@/lib/sonsPrives";
+import ClavierChoix from "@/components/ClavierChoix";
 import { FAMILLES } from "@/data/branchements";
 import SFX_MAN from "@/assets/sfx/sfx.json";
 import { DEFAULT_WELCOME_MESSAGES } from "@/lib/social";
@@ -994,6 +996,7 @@ export default function Settings() {
           <input data-testid="ui-volume-slider" type="range" min="0" max="1" step="0.05" value={uiVolume} onChange={(e) => { setUiVolume(parseFloat(e.target.value)); }} onMouseUp={() => sfx("select")} onTouchEnd={() => sfx("select")} className="w-full mt-2" style={{ accentColor: "var(--brand)" }} />
           <AmbientVolume />
         </Section>
+        <Section title="Le son du clavier" extra="— à ton goût, dans ce navigateur"><ClavierChoix /></Section>
         {isAdmin && <Section title="Les sons de l'interface" extra="— clics, fenêtres, lancements"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
 
         <Section title="La musique" extra="— albums et ambiances">
@@ -1212,6 +1215,8 @@ const SON_GROUPES = [
   ["Candy", SONS_LISTE.filter((x) => x.pack === "candy").map((x) => x.id)],
   ["Next Gen UI", SONS_LISTE.filter((x) => x.pack === "nextgen").map((x) => x.id)],
   ...[...SFX_MAN].sort((a, b) => (b.key === "crepuscule") - (a.key === "crepuscule")).map((p) => [p.key === "crepuscule" ? "Crépuscule (proche de Candy)" : `Ancien pack · ${p.label}`, OLD_EV_ORDRE.flatMap((e) => (p.ev[e] || []).map((f) => `o:${p.key}/${f.replace(/\.mp3$/, "")}`))]),
+  // les packs privés (sons de jeux) : seulement sur ta Station, une fois l'archive importée (Paramètres › Son › Albums)
+  ...PACKS_UI.map((p) => [`Privé · ${p.label}`, p.files.map((f) => "p:" + f)]),
 ];
 function BranchementsPick({ vol }) {
   const qc = useQueryClient();
@@ -1242,12 +1247,25 @@ function BranchementsPick({ vol }) {
     catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
   };
   const nbCandy = tous.filter((m) => pack(cur[m.k] || m.def) === "candy").length;
+  const appliquerPack = async (p) => {
+    const next = { ...cur, ...branchementsDuPack(p) }; setCur(next); setBranchements(next); precharger(p);
+    try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(`${p.label} joue maintenant sur ${Object.keys(branchementsDuPack(p)).length} moments`); }
+    catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
+  };
   return (
     <div data-testid="branchements-pick">
       <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>C'est le seul endroit où se choisissent les sons de l'interface. Chaque moment a son son : écoute-le, change-le, tous les visiteurs entendront ton choix. {nbCandy} moments sur {tous.length} jouent Candy.</p>
       <div className="flex flex-wrap gap-2 mb-4" data-testid="sons-identite">
         <button type="button" onClick={() => identite("candy")} className="px-3 py-2 text-[13px]" style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-candy">Tout en Candy</button>
         <button type="button" onClick={() => identite("propose")} className="px-3 py-2 text-[13px]" style={{ background: "color-mix(in srgb, var(--text-primary) 8%, transparent)", color: "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-propose">Les sons proposés (Candy et Next Gen UI)</button>
+      </div>
+      <div className="mb-4" data-testid="sons-packs-prives">
+        <p className="text-[12px] mb-2" style={{ color: "var(--text-secondary)" }}>Tes packs de jeux (privés, seulement sur ta Station) : un toucher les pose sur tous les moments qu'ils savent jouer. Écoute avec ▶.</p>
+        <div className="flex flex-wrap gap-1">{PACKS_UI.map((p) => (
+          <span key={p.key} className="inline-flex" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>
+            <button type="button" onClick={() => appliquerPack(p)} className="px-3 py-2 text-[13px]" style={{ color: "var(--text-primary)" }} data-testid={`sons-prive-${p.key}`}>{p.label}</button>
+            <button type="button" onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`} className="px-2 text-[12px]" style={{ color: "var(--brand)" }}>▶</button>
+          </span>))}</div>
       </div>
       <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Familles de moments">
         {FAMILLES.map((x) => (
