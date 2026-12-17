@@ -8,9 +8,14 @@ import { toEmbed, toScreen } from "@/lib/embed";
 import CosmicBackground from "@/components/CosmicBackground";
 import { SoundBtn } from "@/components/StationMenu";
 import { urlIci } from "@/lib/station";
+import { isOeuvre } from "@/lib/atelier";
+import "@/components/atelier/focusNx.css";
 
 const DURS = [["25", 25], ["50", 50], ["90", 90], ["Libre", 0]];
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const JKEY = "nexus-focus-jours"; // les secondes de focus, jour par jour (les 7 derniers jours s'affichent en bas)
+const lireJours = () => { try { return JSON.parse(localStorage.getItem(JKEY) || "{}") || {}; } catch (_) { return {}; } };
 const weekKey = () => { const d = new Date(); const o = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); o.setUTCDate(o.getUTCDate() + 4 - (o.getUTCDay() || 7)); const y = new Date(Date.UTC(o.getUTCFullYear(), 0, 1)); return o.getUTCFullYear() + "-W" + Math.ceil(((o - y) / 86400000 + 1) / 7); };
 
 // Bibliothèque de liens vidéo/ambiance du Focus (stockée en local) — tu choisis, rien ne se lance tout seul avec le son.
@@ -33,7 +38,7 @@ const bgVideo = (raw) => {
   if (em?.src && !em.blocked) return { src: em.src, canSound: false };
   return null;
 };
-const sbtn = { borderColor: "var(--line)", borderRadius: "999px", color: "var(--text-primary)", background: "color-mix(in srgb,var(--bg-primary) 60%,transparent)" };
+const sbtn = { borderColor: "var(--line)", borderRadius: "0", color: "var(--text-primary)", background: "color-mix(in srgb,var(--bg-primary) 60%,transparent)" };
 
 // Mode Focus — un lieu immersif : concentration, repos, ou immersion totale. Pas un pomodoro, une respiration.
 export default function FocusView({ at, onClose }) {
@@ -56,10 +61,19 @@ export default function FocusView({ at, onClose }) {
   const vRef = useRef(null);
   const tRef = useRef(0);
   const [adding, setAdding] = useState(false);
+  useEffect(() => { if (document.getElementById("fx-doto")) return; const l = document.createElement("link"); l.id = "fx-doto"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Doto:wght@700;900&display=swap"; document.head.append(l); }, []);
+  const [intention, setIntention] = useState(() => { try { return localStorage.getItem("nexus-focus-intention") || ""; } catch (_) { return ""; } });
+  const [enchainer, setEnchainer] = useState(() => { try { return localStorage.getItem("nexus-focus-enchainer") === "1"; } catch (_) { return false; } });
+  const [bilan, setBilan] = useState(null); // { secs } : la séance qui vient de finir, et ce qu'on y a fait
+  const [jours, setJours] = useState(lireJours);
+  useEffect(() => { try { localStorage.setItem("nexus-focus-intention", intention); localStorage.setItem("nexus-focus-enchainer", enchainer ? "1" : "0"); } catch (_) { /* rien */ } }, [intention, enchainer]);
   const themeAtOpen = useRef(theme);
   const ytRef = useRef(null);
 
-  const targets = useMemo(() => at.universes.map((u) => ({ id: u.id, name: u.name, color: u.color || "var(--brand)", kanji: u.kanji || u.name[0], playlist: getUniPlaylist(u.id) })), [at.universes]);
+  const targets = useMemo(() => [
+    ...at.universes.map((u) => ({ id: u.id, k: "u", uid: u.id, name: u.name, color: u.color || "var(--brand)", kanji: u.kanji || u.name[0], playlist: getUniPlaylist(u.id) })),
+    ...at.items.filter(isOeuvre).map((o) => { const u = at.universes.find((x) => x.id === o.universe_id); return { id: o.id, k: "o", uid: o.universe_id || "", name: o.title || "Sans titre", color: u?.color || "var(--brand)", kanji: u?.kanji || (o.title || "作")[0], playlist: u ? getUniPlaylist(u.id) : "" }; }),
+  ], [at.universes, at.items]);
   const target = targets.find((t) => t.id === targetId) || null;
   const vid = useMemo(() => bgVideo(vidUrl), [vidUrl]);
 
@@ -96,13 +110,16 @@ export default function FocusView({ at, onClose }) {
       const base = r.week === wk ? r : { week: wk, sessions: 0, seconds: 0 };
       base.sessions += 1; base.seconds += secs; localStorage.setItem("nexus-focus", JSON.stringify(base));
       setStreak({ sessions: base.sessions, seconds: base.seconds });
+      const J = lireJours(); const k = dayKey(); J[k] = (J[k] || 0) + secs; Object.keys(J).sort().slice(0, -60).forEach((x) => delete J[x]); localStorage.setItem(JKEY, JSON.stringify(J)); setJours(J);
     } catch (_) {}
   };
   const finish = (natural) => {
     const secs = dur > 0 ? dur * 60 - left : elapsed;
     setRunning(false);
-    if (secs > 20) { record(secs); try { sfx(natural ? "chirp" : "select"); } catch (_) {} toast.success(mode === "repos" ? "Belle pause. Reviens quand tu veux." : "Séance terminée — bien joué."); }
+    if (secs > 20) { record(secs); try { sfx(natural ? "chirp" : "select"); } catch (_) {} if (mode === "repos") toast.success("Belle pause. Reviens quand tu veux."); else setBilan({ secs, cible: target?.name || "", fait: "" }); }
     setLeft(dur * 60); setElapsed(0);
+    // enchaîner : après une séance de focus terminée d'elle-même, 5 minutes de repos, puis on revient
+    if (natural && enchainer && mode === "focus") { setMode("repos"); setTimeout(() => setMode("focus"), 5 * 60 * 1000); }
   };
 
   useEffect(() => {
@@ -124,6 +141,14 @@ export default function FocusView({ at, onClose }) {
   };
   const removeVid = (id) => setVids(vids.filter((v) => v.id !== id));
 
+  const garderBilan = async () => { const b = bilan; if (!b) return; const t = (b.fait || "").trim(); setBilan(null); if (!t && !intention) return;
+    try { await at.createItem({ kind: "note", title: `Séance de ${Math.round(b.secs / 60)} min${b.cible ? " · " + b.cible : ""}`, content: `<p><b>${(intention || "Séance de focus").replace(/</g, "&lt;")}</b></p>${t ? `<p>${t.replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>` : ""}`, universe_id: target?.uid || null, tags: ["focus"] }); toast.success(target?.uid ? "Gardé dans l'univers de ta cible" : "Gardé dans l'Inbox"); } catch (_) { toast.error("Pas enregistré"); } };
+  // les raccourcis : Espace (démarrer, pause), Échap (quitter), F (plein écran), H (replier le menu)
+  useEffect(() => { const k = (e) => { if (e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+      if (e.code === "Space" && mode === "focus") { e.preventDefault(); setRunning((r) => !r); } else if (e.key === "Escape" && !bilan) close(); else if (e.key === "f" || e.key === "F") toggleFull(); else if (e.key === "h" || e.key === "H") setHideUi((h) => !h); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }); // eslint-disable-line react-hooks/exhaustive-deps
+  const semaine = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return { j: "DLMMJVS"[d.getDay()], s: jours[dayKey(d)] || 0, auj: i === 6 }; });
+  const maxS = Math.max(1500, ...semaine.map((x) => x.s));
   const toggleFull = () => { const el = document.querySelector(".fx-root"); if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); };
   const display = dur > 0 ? fmt(left) : fmt(elapsed);
   const prog = dur > 0 ? 1 - left / (dur * 60) : (elapsed % 60) / 60;
@@ -157,7 +182,10 @@ export default function FocusView({ at, onClose }) {
         {mode === "immersion" ? null : mode === "focus" ? (
           <>
               <div className="fx-eyebrow mono">// SÉANCE {target ? "· " + target.name.toUpperCase() : "· LE PONT EST À TOI"}</div>
-              <div className="fx-dial" style={{ "--p": prog }}>
+              {running && intention ? <p className="fx-intent-on">{intention}</p>
+                : <input className="fx-intent" value={intention} onChange={(e) => setIntention(e.target.value.slice(0, 120))} placeholder="Ce que je vais faire pendant cette séance" aria-label="Mon intention pour la séance" data-testid="atelier-focus-intention" />}
+              <div className="fx-dial" style={{ "--p": prog }} role="button" tabIndex={0} aria-label={running ? "Mettre en pause" : "Démarrer"} onClick={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) {} }}>
+                <svg className="fx-ticks" viewBox="0 0 200 200" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <line key={i} x1="100" y1="6" x2="100" y2={i % 5 ? 14 : 20} transform={`rotate(${i * 6} 100 100)`} className={i / 60 < prog ? "on" : ""} />)}</svg>
                 <div className="fx-time">{display}</div>
                 <div className="fx-state mono">{running ? "EN COURS" : dur > 0 ? dur + " MINUTES" : "LIBRE"}</div>
               </div>
@@ -166,7 +194,8 @@ export default function FocusView({ at, onClose }) {
                   : <button className="fx-go ghost" onClick={() => setRunning(false)}><IoPause size={18} /> Pause</button>}
                 {(running || elapsed > 0) && <button className="fx-stop" onClick={() => finish(false)}><IoStop size={16} /> Terminer</button>}
               </div>
-              <div className="fx-durs">{DURS.map(([l, v]) => <button key={l} className={dur === v ? "on" : ""} onClick={() => setDur(v)}>{l}</button>)}</div>
+              <div className="fx-durs">{DURS.map(([l, v]) => <button key={l} className={dur === v ? "on" : ""} onClick={() => setDur(v)}>{l}</button>)}
+                <button className={"fx-ench" + (enchainer ? " on" : "")} onClick={() => setEnchainer((v) => !v)} aria-pressed={enchainer} title="Après chaque séance, 5 minutes de repos, puis on reprend" data-testid="atelier-focus-enchainer">Enchaîner</button></div>
             </>
           ) : (
             <div className="fx-repos">
@@ -183,7 +212,8 @@ export default function FocusView({ at, onClose }) {
           <span className="fx-lbl mono">CIBLE</span>
           <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="fx-select" data-testid="atelier-focus-target">
             <option value="">Rien de précis</option>
-            {targets.map((t) => <option key={t.id} value={t.id}>{t.kanji}  {t.name}</option>)}
+            {targets.some((t) => t.k === "u") && <optgroup label="Univers">{targets.filter((t) => t.k === "u").map((t) => <option key={t.id} value={t.id}>{t.kanji}  {t.name}</option>)}</optgroup>}
+            {targets.some((t) => t.k === "o") && <optgroup label="Œuvres">{targets.filter((t) => t.k === "o").map((t) => <option key={t.id} value={t.id}>{t.kanji}  {t.name}</option>)}</optgroup>}
           </select>
         </div>
         <div className="fx-row fx-music">
@@ -224,8 +254,15 @@ export default function FocusView({ at, onClose }) {
             </div>
           )}
         </div>
+        <div className="fx-semaine" aria-label="Tes 7 derniers jours de focus">{semaine.map((x, i) => <span key={i} className={x.auj ? "auj" : ""} title={`${Math.round(x.s / 60)} min`}><i style={{ height: `${Math.max(4, (x.s / maxS) * 100)}%` }} /><b className="mono">{x.j}</b></span>)}</div>
         <div className="fx-streak mono">CETTE SEMAINE · {streak.sessions} SÉANCE{streak.sessions > 1 ? "S" : ""} · {Math.floor(streak.seconds / 3600)} H {String(Math.floor((streak.seconds % 3600) / 60)).padStart(2, "0")} EN FOCUS</div>
       </div>
+      {bilan && <div className="fx-bilan" role="dialog" aria-label="La séance est finie" data-testid="atelier-focus-bilan"><div className="fx-bilan-in">
+        <small className="mono">SÉANCE TERMINÉE · {Math.round(bilan.secs / 60)} MIN{bilan.cible ? " · " + bilan.cible.toUpperCase() : ""}</small>
+        <h2>{intention || "Bien joué."}</h2>
+        <textarea value={bilan.fait} onChange={(e) => setBilan({ ...bilan, fait: e.target.value })} placeholder="Ce que tu as fait, ce qui reste (facultatif)" rows={4} autoFocus />
+        <div className="fx-bilan-a"><button className="fx-go" onClick={garderBilan}>{target?.uid ? "Garder dans l'univers" : "Garder dans l'Inbox"}</button><button className="fx-stop" onClick={() => setBilan(null)}>Plus tard</button></div>
+      </div></div>}
     </div>
   );
 }

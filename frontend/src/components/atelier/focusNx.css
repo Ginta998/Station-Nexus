@@ -1,0 +1,48 @@
+/* Le Focus, à la façon de Nexus OS : coins coupés, l'heure en points lumineux, une couronne de 60 repères ; le texte sur des fonds assez opaques */
+.fx-root{--cut:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.fx-root :is(.fx-icon,.fx-modes,.fx-modes button,.fx-go,.fx-stop,.fx-durs button,.fx-select,.fx-chip,.fx-vchip,.fx-amb button,.fx-ench){border-radius:0!important;clip-path:var(--cut)}
+.fx-root :is(.fx-icon,.fx-stop,.fx-durs button,.fx-select,.fx-chip,.fx-vchip,.fx-ench){border-color:transparent!important;background:color-mix(in srgb,var(--bg-primary) 62%,transparent)}
+.fx-root .fx-modes{border:0;background:color-mix(in srgb,var(--bg-primary) 62%,transparent)}
+.fx-root .fx-modes button.on{background:var(--text-primary);color:var(--bg-primary);box-shadow:none}
+.fx-root .fx-go{background:var(--text-primary);color:var(--bg-primary);box-shadow:0 14px 40px -16px color-mix(in srgb,var(--u) 80%,transparent)}
+.fx-root .fx-go.ghost{background:color-mix(in srgb,var(--bg-primary) 62%,transparent);color:var(--text-primary)}
+.fx-root .fx-durs button.on,.fx-root .fx-ench.on{background:color-mix(in srgb,var(--u) 26%,var(--bg-primary));color:var(--text-primary)}
+.fx-root .fx-ench{font-size:12px;letter-spacing:.06em;color:var(--text-secondary);padding:8px 16px}
+/* le cadran : l'heure en points, la couronne de repères qui s'allume */
+.fx-root .fx-dial{background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.fx-root .fx-dial:active{transform:scale(.98)}
+.fx-root .fx-dial::before{inset:12%;background:radial-gradient(circle,color-mix(in srgb,var(--bg-primary) 92%,transparent) 40%,color-mix(in srgb,var(--bg-primary) 70%,transparent));box-shadow:0 0 80px -20px color-mix(in srgb,var(--u) 60%,transparent)}
+.fx-ticks{position:absolute;inset:0;width:100%;height:100%}
+.fx-ticks line{stroke:color-mix(in srgb,var(--text-primary) 22%,transparent);stroke-width:2.2;stroke-linecap:square;transition:stroke .4s}
+.fx-ticks line.on{stroke:var(--u);filter:drop-shadow(0 0 3px var(--u))}
+.fx-root .fx-time{font-family:"Doto",var(--font-display),monospace;font-weight:900;letter-spacing:.02em;font-size:clamp(56px,13vw,96px)}
+/* l'intention */
+.fx-intent{width:min(92vw,440px);padding:12px 16px;border:0;background:color-mix(in srgb,var(--bg-primary) 70%,transparent);color:var(--text-primary);font:500 16px var(--font-body);text-align:center;clip-path:var(--cut);outline:0}
+.fx-intent:focus{background:color-mix(in srgb,var(--bg-primary) 86%,transparent);box-shadow:inset 0 -2px 0 var(--u)}
+.fx-intent::placeholder{color:var(--text-secondary)}
+.fx-intent-on{margin:0;max-width:30ch;font:600 clamp(18px,2.4vw,24px)/1.25 var(--font-display);text-wrap:balance;padding:6px 14px;background:color-mix(in srgb,var(--bg-primary) 55%,transparent)}
+/* la semaine en barres */
+.fx-semaine{display:flex;align-items:flex-end;gap:5px;height:44px}
+.fx-semaine span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;width:14px}
+.fx-semaine i{display:block;width:8px;background:color-mix(in srgb,var(--text-primary) 30%,transparent)}
+.fx-semaine span.auj i{background:var(--u)}
+.fx-semaine b{font-size:8px;letter-spacing:.06em;color:var(--text-secondary);font-weight:600}
+/* le bilan de fin de séance */
+.fx-bilan{position:absolute!important;inset:0;z-index:20!important;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg-primary) 60%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fxIn .35s ease both}
+.fx-bilan-in{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;padding:clamp(20px,4vw,32px);background:var(--bg-primary);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 30px 80px -30px #000}
+.fx-bilan-in small{font-size:10px;letter-spacing:.22em;color:var(--u)}
+.fx-bilan-in h2{margin:0;font:700 clamp(24px,4vw,34px)/1.1 var(--font-display);text-wrap:balance}
+.fx-bilan-in textarea{width:100%;resize:vertical;padding:12px 14px;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:var(--text-primary);font:15px/1.5 var(--font-body);outline:0}
+.fx-bilan-a{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){.fx-ticks line{transition:none}.fx-bilan{animation:none}}
+/* le Focus reste un lieu sombre, quel que soit le thème : le texte est toujours lisible sur le fond */
+.fx-root{--bg-primary:#0b0c10;--bg-secondary:#14161c;--text-primary:#eef0f3;--text-secondary:#a7adb6;--line:rgba(238,240,243,.14);color:var(--text-primary);background:#07080b}
+.fx-root .fx-center{gap:clamp(10px,2.2vh,20px);padding:8px 16px}
+.fx-root .fx-dial{width:min(70vw,300px,36vh)}
+.fx-root .fx-bottom{gap:10px 22px;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(5,6,9,.72) 30%);border-top:0}
+.fx-root .fx-select{color:var(--text-primary);background:rgba(255,255,255,.08)}
+.fx-root .fx-select option,.fx-root .fx-select optgroup{background:#14161c;color:#eef0f3}
+.fx-root .fx-eyebrow{color:color-mix(in srgb,var(--u) 70%,#fff)}
+.fx-root .fx-dial{width:min(70vw,300px,31vh)}
+.fx-root .fx-tab{border:0;border-radius:0;background:rgba(255,255,255,.08);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%);margin-top:6px}
+@media (max-width:600px){.fx-root .fx-top{flex-wrap:wrap}.fx-root .fx-modes{order:3;width:100%;justify-content:center}.fx-root .fx-select{max-width:calc(100vw - 110px)}.fx-root .fx-center{padding-top:4px}}
