@@ -126,3 +126,50 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
   - un widget repoussé revient dès qu'il y a de la place ;
   - un bureau déjà éparpillé se regroupe à l'ouverture ;
   - un widget en erreur n'empêche plus les autres de s'afficher.
+
+## Version 6 (17 déc., 12h40) : la Watchlist, la ludothèque en accueil, la jaquette et l'image de fond, le Shop refait
+**Ce que Brichel a demandé**
+- Alexandrie : enlever la lumière et le tampon « archives », qui font cheap, et supprimer le vide à droite de la salle.
+- Le Cinéma : une Watchlist (modèle : l'appli Watchlist, avec le soin de Letterboxd) et une navigation entre onglets moins moche.
+- Le hall : l'écran seul, sans affiches en hologramme, une transition qui ne fasse plus « zap », et un appui long sur l'écran pour changer le lien.
+- L'Arcade : la ludothèque en page d'accueil, un Shop refait sans rien qui se chevauche, encore plus Switch (inspirations : Big Picture de Steam, PS5).
+- Pour chaque jeu, une jaquette et une image de fond, comme sur SteamGridDB, avec le même rendu pour les livres d'Alexandrie (surtout Lore et mondes).
+- Des animations et des transitions soignées partout, et un rendu parfait sur PC.
+
+**Ce qui est fait**
+- **Alexandrie**
+  - Le faisceau de lumière, les poussières et le tampon « 史料 · ARCHIVES Nº » sont retirés.
+  - Le vide à droite venait d'un bug de largeur (marges négatives avec une largeur à 100 %). La salle prend maintenant toute la largeur, sur téléphone comme sur PC.
+- **L'image de fond d'un livre**
+  - Elle se met depuis la notice (bouton image) ou par le clic droit sur le livre (« Image de fond… »).
+  - Quand la notice s'ouvre, l'image couvre toute la fenêtre derrière, et un bandeau reprend l'image en haut de la notice, sous la couverture.
+  - Sur PC comme sur téléphone, le texte reste sur le fond uni de la notice : la lisibilité est garantie.
+- **L'écran du hall (Cinéma et Arcade)**
+  - La colonne holographique est retirée : il reste l'écran seul, en 21:9 (16:10 sur téléphone).
+  - Chaque image reste 8 s. La transition est un fondu lent qui part d'un léger zoom, l'image sortante s'efface en grandissant un peu, et l'image avance doucement à l'écran. Une barre de progression court en bas de l'écran.
+  - Un appui long ou un clic droit sur l'écran (et le crayon) ouvre : le lien de la playlist, le titre, débrancher, ajouter des images, voir l'image en grand, retirer cette image.
+- **Le Cinéma**
+  - La barre de sections est un sélecteur segmenté : l'onglet actif est un bloc plein qui glisse d'un onglet à l'autre. Elle reste collée en haut, et le contenu arrive en fondu montant, les cartes l'une après l'autre.
+  - L'onglet « À voir » devient **Watchlist** :
+    - un sélecteur Films / Séries avec leur nombre, une recherche « n'importe quel film » et des listes en cartes (affiche, NOM, nombre, genres) ;
+    - les listes de départ : Film, C-Movie, J-Movie, K-Movie, Anime pour les films ; Anime, K-Série, Série, Documentaire, Sitcom pour les séries ;
+    - une liste ouverte s'affiche en grille d'affiches, avec : vu, ranger aussi dans, mettre une affiche, retirer ;
+    - « À découvrir » propose des titres à ajouter en un toucher ;
+    - une liste se crée, se renomme, se supprime ;
+    - un titre absent du catalogue s'ajoute à la main.
+  - Le catalogue d'exemple compte environ 130 films et séries. Sur la Station, la recherche passera par TMDB, avec une clé côté serveur, et chaque titre arrivera avec son affiche.
+- **L'Arcade**
+  - **L'accueil est la ludothèque** : l'image de fond du jeu choisi couvre le haut de l'écran (fondu enchaîné quand on change de jeu), puis viennent le titre et les actions, la rangée façon Switch, les icônes (Shop, Consoles, Album, Ajouter), la ludothèque complète (recherche, filtres, consoles, étagères), puis l'écran.
+  - **Jaquette et image de fond** :
+    - la jaquette va sur les vignettes, l'image de fond derrière l'accueil et la fiche ;
+    - à l'ajout d'un jeu, sa fiche s'ouvre avec les deux emplacements à remplir ;
+    - sur la Station, SteamGridDB proposera les deux.
+  - **La fiche du jeu** passe en plein écran, avec l'image de fond, la jaquette et la cartouche qui glisse.
+  - **Le Shop refait** :
+    - une barre de rayons (Tout, Gratuits, GBA…) ;
+    - un grand carrousel à la une, qui se balaie, avec flèches et points ;
+    - des rangées aérées avec « Tout voir », des vignettes sans titre en double ;
+    - une fiche plein écran façon PlayStation Store, avec « Sur la même console ».
+  - Les jeux sans fichier ne sont plus grisés : une petite étiquette « SANS FICHIER » suffit.
+  - **Les animations** : à l'ouverture et à chaque changement de page, les vignettes arrivent l'une après l'autre, puis les icônes, puis les étagères. Les boîtes se posent sur l'étagère en basculant. Le carrousel fait un fondu avec un zoom lent.
+  - Tout respecte le réglage « animations réduites ».
