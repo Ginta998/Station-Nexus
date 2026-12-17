@@ -24,6 +24,7 @@ const Inter = ({ on, onChange, label, sous }) => (
 
 export function NexusOSReglages() {
   const [S, setS] = useState(lireOs); const [raz, setRaz] = useState(false);
+  const [fondV, setFondV] = useState(() => { try { return localStorage.getItem("nx-veille-fond") || "theme"; } catch (_) { return "theme"; } });
   const [cad, setCad] = useState(() => { try { return +localStorage.getItem("nx-veille-c") || 0; } catch (_) { return 0; } });
   useEffect(() => { const t = setInterval(() => setS(lireOs()), 800); return () => clearInterval(t); }, []);
   const set = (d) => { poser(d); setTimeout(() => setS(lireOs()), 60); };
@@ -62,6 +63,8 @@ export function NexusOSReglages() {
       <section id="aq-veille" className="aq-g"><h3>La veille</h3>
         <label className="aq-moments one"><span>Se met en veille après</span><select value={String(S.veille ?? 5)} onChange={(e) => set({ veille: +e.target.value })} data-testid="aq-veille-delai">
           {[["0", "Jamais"], ["2", "2 minutes"], ["5", "5 minutes"], ["10", "10 minutes"], ["15", "15 minutes"], ["30", "30 minutes"]].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <p className="aq-l">Le fond</p>
+        <div className="aq-tuiles">{[["theme", "Le décor du thème", "L'écran s'efface, ton décor apparaît"], ["noir", "Fond noir", "Pour la nuit"]].map(([k, l, d]) => <button key={k} className={fondV === k ? "on" : ""} onClick={() => { setFondV(k); try { localStorage.setItem("nx-veille-fond", k); } catch (_) { /* rien */ } }}><b>{l}</b><small>{d}</small></button>)}</div>
         <p className="aq-l">L'horloge</p>
         <div className="aq-tuiles q3 aq-cad">{CADRANS_V.map(([k, l], i) => <button key={k} className={cad === i ? "on" : ""} onClick={() => { setCad(i); try { localStorage.setItem("nx-veille-c", i); } catch (_) { /* rien */ } }} data-testid={`aq-cadran-${k}`}><span className={"aq-cv c-" + k}>{APERCU_V[k]}</span><b>{l}</b></button>)}</div>
         <button className="aq-act" onClick={() => window.dispatchEvent(new Event("nx-veille"))}>Essayer maintenant</button>
@@ -80,6 +83,7 @@ export function NexusOSReglages() {
       </section>
 
       <section id="aq-confort" className="aq-g"><h3>Confort</h3>
+        <Inter on={!!S.raccourcis} onChange={(x) => set({ raccourcis: x })} label="Raccourcis clavier" sous="Ctrl K chercher · Ctrl Maj E toutes les fenêtres · Ctrl Maj X fermer · Ctrl Maj N créer · Ctrl Maj A toutes les applis" />
         <p className="aq-l">La taille du texte</p>
         <div className="aq-tuiles q4 txt">{[[0.9, "Petite"], [1, "Normale"], [1.12, "Grande"], [1.25, "Très grande"]].map(([x, l]) => <button key={x} className={(A.txt || 1) === x ? "on" : ""} onClick={() => set({ acces: { ...A, txt: x } })}><span style={{ fontSize: 18 * x }}>Aa</span><b>{l}</b></button>)}</div>
         <Inter on={!!A.contraste} onChange={(x) => set({ acces: { ...A, contraste: x } })} label="Contraste renforcé" sous="Les textes et les surfaces plus marqués" />

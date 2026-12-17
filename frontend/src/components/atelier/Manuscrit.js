@@ -228,11 +228,13 @@ function Shelf({ store, onOpen, onRead }) {
         <div className="ax-top-t">
           <p className="at-eyebrow mono">// MANUSCRIT · {livres.length} LIVRE{livres.length > 1 ? "S" : ""}{scens.length ? ` · ${scens.length} SCÉNARIO${scens.length > 1 ? "S" : ""}` : ""}</p>
           <h1>Tes manuscrits</h1>
-          <p className="msx-sub">Un livre ou un scénario, écrit directement à son vrai format. Tout reste privé jusqu'à ce que tu le publies.</p>
         </div>
         <button className="msx-pri" onClick={() => setNeu("livre")} data-testid="ms-new"><IoAdd size={16} /> Nouveau manuscrit</button>
       </header>
-      {!books.length && <button className="msx-empty" onClick={() => setNeu("livre")}><IoAdd size={26} /><b>Ton premier manuscrit</b><small>Un livre ou un scénario : à toi de choisir</small></button>}
+      {!books.length && <div className="msx-portes" data-testid="ms-portes">
+        <button className="msx-porte" onClick={() => setNeu("livre")} data-testid="ms-porte-livre"><span className="msx-pc livre"><i /><b>Ton livre</b></span><b>Un livre</b><small>Roman, nouvelle, essai</small></button>
+        <button className="msx-porte" onClick={() => setNeu("scenario")} data-testid="ms-porte-scenario"><span className="msx-pc scen"><b>FADE IN:</b><i /><i /><i /></span><b>Un scénario</b><small>Film, série, court métrage</small></button>
+      </div>}
       {livres.length > 0 && <>{scens.length > 0 && <p className="mono msx-sect">LIVRES</p>}{rail("MS", "EN COURS D'ÉCRITURE", livres, "")}</>}
       {scens.length > 0 && <><p className="mono msx-sect" data-testid="ms-sect-scenarios">SCÉNARIOS</p>
         <div className="msx-scrow">{scens.map((x) => { const m = store.list.find((y) => y.id === x.msId); const MM = m.fields.manuscrit; return (

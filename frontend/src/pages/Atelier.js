@@ -66,7 +66,7 @@ export default function Atelier() {
       if (!alive) return; alive = false;
       amb.current?.stop(900);
       if (audio.current) fadeOut(audio.current, 900, release); else release();
-      setPhase("arrive"); setTimeout(() => setPhase("ready"), 700);
+      setPhase("arrive"); setTimeout(() => setPhase("ready"), 1500); // le splash a le temps de se dissoudre pendant que le bureau se lève
     };
     const cached = qc.getQueryData(["atelier"]);
     (async () => {
@@ -124,7 +124,7 @@ export default function Atelier() {
           setPhase("arrive");
           amb.current?.stop(2200);
           if (audio.current) fadeOut(audio.current, 2600, release); else release();
-          setTimeout(() => alive && setPhase("ready"), osVite ? 450 : 1000);
+          setTimeout(() => alive && setPhase("ready"), 1500); // 18 déc. : fondu enchaîné, jamais de coupure sèche
         }, osVite ? 300 : 1300);
       } catch {
         amb.current?.stop(600);

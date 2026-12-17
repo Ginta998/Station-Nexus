@@ -23,7 +23,13 @@
           "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
           "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
           "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
-          "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille. Jamais pendant une vidéo ou en plein écran ; un geste ramène le bureau."
+          "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille. Jamais pendant une vidéo ou en plein écran ; un geste ramène le bureau.",
+          "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+          "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+          "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+          "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+          "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+          "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix)."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -37,7 +43,15 @@
           "Réglages : l'onglet Nexus OS devient « Ateliers », refait avec des maquettes qui montrent chaque choix, un sommaire et des interrupteurs. « Le Pont » devient « Widgets », et la météo y mène directement.",
           "Thèmes Licinio : 5 décors par thème au lieu de 12.",
           "Focus réparé en 1280 × 800 (le cadran passait sous la barre) ; les panneaux Vidéos et Ambiance flottent au-dessus de la barre. La veille tient dans l'écran.",
-          "La barre de recherche n'affiche plus « Ctrl K » (les raccourcis ont été retirés)."
+          "La barre de recherche n'affiche plus « Ctrl K » (les raccourcis ont été retirés).",
+          "Arrivée calme : un artefact installé s'annonce par une notification signée Rei, plus par une grande bulle.",
+          "Les fenêtres s'ouvrent à taille humaine (60 % de l'écran), en éventail. Les applis ouvertes hors du dock y apparaissent, avec un trait sous chaque appli ouverte.",
+          "On ne quitte plus Nexus OS par surprise : Rei demande avant d'aller sur ta Station ou au Nexus Shop, et la Vision s'ouvre dans sa fenêtre.",
+          "Les cartouches gardent la couleur de leur artefact, comme dans le Nexus Shop. Un artefact installé s'ouvre tout de suite et se pose dans le dock.",
+          "Manuscrit et Carnets : le premier livre, le premier scénario ou le premier carnet est une couverture à toucher, sans phrase d'explication. Le Cockpit s'ouvre directement sur « Aujourd'hui » (plus de question bloquante).",
+          "Téléphone : toucher une icône du dock montre son nom ; une lueur au bord signale une autre page du bureau ; les onglets des Réglages tiennent sur l'écran.",
+          "Écran ultra-large : la plaque épouse les widgets.",
+          "Fins de splash plus douces : le splash se dissout pendant que le bureau se lève (fond, barre, plaque, widgets un à un, dock)."
         ]
       }
     },

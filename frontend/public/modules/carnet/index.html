@@ -406,6 +406,13 @@ body.in-station .kick-demo{display:none}
 .dk-new:hover{border-color:var(--brand);color:var(--brand)}
 .dk-hint{margin:6px 0 0;color:var(--ink2);font-size:13px}
 .dk-empty{padding:40px 10px;text-align:center;color:var(--ink2)}
+/* 18 déc. : le premier carnet, une couverture à toucher plutôt qu'une phrase */
+.dk-neuf{display:flex;flex-direction:column;align-items:center;gap:6px;margin:30px auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.dk-neuf-c{position:relative;display:block;width:min(46vw,210px);aspect-ratio:3/4;background:linear-gradient(135deg,color-mix(in srgb,var(--acc,#e2453a) 80%,#000),color-mix(in srgb,var(--acc,#e2453a) 45%,#000));box-shadow:0 24px 50px -20px rgba(0,0,0,.6);transition:transform .4s cubic-bezier(.2,.8,.2,1);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.dk-neuf-c i:first-child{position:absolute;left:9%;top:0;bottom:0;width:3px;background:rgba(0,0,0,.25)}
+.dk-neuf-c i:last-child{position:absolute;right:16%;top:0;bottom:0;width:10px;background:rgba(255,255,255,.18)}
+.dk-neuf:hover .dk-neuf-c{transform:translateY(-4px) rotate(-1.5deg)}
+.dk-neuf b{font-size:17px;margin-top:8px}.dk-neuf small{color:var(--ink2);font-size:13px}
 
 .dk-bar{position:sticky;top:-14px;z-index:5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .dk-vw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
@@ -1063,10 +1070,10 @@ function dkFiche(c){sheet(s=>{const F=FORMATS[c.format];
 function renderDesk(){const root=$("#dk");root.hidden=false;$("#pp").hidden=true;root.innerHTML="";
   const tot=carnets.reduce((n,c)=>n+c.pages.length,0),pub=carnets.filter(c=>c.pub&&c.pub.on).length;
   const hero=el("div",{class:"dk-hero"},el("span",{class:"kj","aria-hidden":"true"},"帳"),
-    el("div",{},el("p",{class:"dk-k"},`${carnets.length} carnet${carnets.length>1?"s":""} · ${nbPages(tot)} · ${pub} publié${pub>1?"s":""}`),el("h1",{},"Tes carnets"),el("p",{},"Dessine, écris, colle. Tes pages restent privées tant que tu ne les publies pas.")),
+    el("div",{},el("p",{class:"dk-k"},`${carnets.length} carnet${carnets.length>1?"s":""} · ${nbPages(tot)} · ${pub} publié${pub>1?"s":""}`),el("h1",{},"Tes carnets")),
     el("div",{class:"dk-act"},dkBtn("apropos","Guide",()=>openGuide&&openGuide())));
   const wrap=el("div",{class:"dk-in"},hero);root.append(wrap);
-  if(!carnets.length){wrap.append(el("div",{class:"dk-empty"},el("p",{},"Aucun carnet pour l'instant."),dkBtn("creer","Créer ton premier carnet",()=>nouveauCarnet(),"pri")));return}
+  if(!carnets.length){wrap.append(el("button",{class:"dk-neuf",onclick:()=>nouveauCarnet(),"data-testid":"carnet-premier"},el("span",{class:"dk-neuf-c"},el("i"),el("i")),el("b",{},"Ton premier carnet"),el("small",{},"Dessine, écris, colle")));return}
   // reprendre : le dernier carnet touché
   const last=[...carnets].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const res=el("div",{class:"dk-res",role:"button",tabindex:"0","aria-label":"Reprendre "+last.title,onclick:e=>{if(e.target.closest("button"))return;openEditor(last,0)}},notebookCanvas(last,.4),

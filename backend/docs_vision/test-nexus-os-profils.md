@@ -79,3 +79,32 @@ Ce qui a été corrigé pendant le test est marqué **Corrigé**. Le reste est l
 7. Ultra-large : la plaque épouse les widgets.
 8. Fenêtre détachée (vraie fenêtre ou 2e écran) dans le menu « ⋯ ».
 9. Un mode raccourcis, éteint par défaut, pour les utilisateurs avancés.
+
+---
+
+## Suite du 18 décembre : tout ce qui est corrigé
+
+Brichel a validé tous les correctifs. Les vidéos guides viendront dans un deuxième temps.
+
+- **Arrivée calme** : l'arrivée d'un artefact devient une notification signée Rei. La première fois, Rei montre trois gestes dans une petite carte au-dessus du dock.
+- **Créer** : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail.
+- **Fenêtres** :
+  - une nouvelle fenêtre s'ouvre à 60 % de l'écran, en éventail ;
+  - une vue d'ensemble range toutes les fenêtres en grille ;
+  - un trait sous chaque appli ouverte, et les applis ouvertes hors du dock y apparaissent ;
+  - « Détacher » envoie une fenêtre vers une nouvelle fenêtre ou l'autre écran.
+- **Sorties** : Rei demande avant d'aller sur la Station ou au Nexus Shop, et la Vision s'ouvre dans une fenêtre.
+- **Cartouches** : chacune garde la couleur de son artefact. Un artefact installé s'ouvre tout de suite et se pose dans le dock.
+- **Manuscrit, Carnets, Cockpit** :
+  - Manuscrit et Carnets : le premier livre, scénario ou carnet est une couverture à toucher, sans phrase d'explication ;
+  - Cockpit s'ouvre sur « Aujourd'hui », la question de départ ne bloque plus.
+- **Petites choses** :
+  - toucher une icône du dock montre son nom ;
+  - une lueur au bord du bureau signale qu'il y a une page à côté ;
+  - les onglets des Réglages tiennent sur l'écran du téléphone ;
+  - sur écran ultra-large, la plaque épouse les widgets ;
+  - un mode raccourcis existe, éteint par défaut.
+- **Veille** : mise en veille automatique (délai et horloge au choix). L'écran s'efface doucement, puis le décor du thème apparaît derrière l'horloge ; « Fond noir » reste au choix.
+- **Splashs** : le splash se dissout pendant que le bureau se lève en douceur (fond, barre, plaque, widgets un à un, dock).
+
+Reste à faire : les vidéos guides de chaque artefact (fiche et appli), une vraie image par artefact, et une refonte plus profonde de l'intérieur du Manuscrit et du Cockpit.

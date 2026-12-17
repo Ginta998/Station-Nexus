@@ -121,10 +121,10 @@ const STRIP = ["univers", "frise", "board", "calendar", "list"];
 export default function CockpitView(props) {
   const at = props.at;
   const prof = PROFILES.find((p) => p.k === ckConf(at).profile);
-  const [tab, setTab] = useState(() => prof?.tab || "today");
+  const [tab, setTab] = useState("today");
   const [edit, setEdit] = useState(null);
   const [asking, setAsking] = useState(false);
-  const first = !ckConf(at).profile && !!at.data;
+  const first = false; // 18 déc. : plus de question bloquante à l'arrivée ; le Cockpit s'ouvre sur « Aujourd'hui », la façon de travailler se choisit quand on veut
   const order = ["today", ...(prof ? [prof.tab] : []), ...Object.keys(TASK_TABS).filter((k) => k !== prof?.tab)];
   const tabs = [...order.map((k) => [k, k === "today" ? "Aujourd'hui" : TASK_TABS[k]]), "|", ...CAREER];
   return (

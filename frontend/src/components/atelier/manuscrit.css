@@ -704,3 +704,15 @@ html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none
 .ms-post-t:empty::before{content:"Une note…";opacity:.45}
 @keyframes msPost{from{opacity:0;transform:rotate(var(--r)) translateY(10px) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.ms-post{animation:none}}
+/* 18 déc. : le premier manuscrit, deux couvertures à toucher */
+.msx-portes{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,4vw,48px);padding:clamp(20px,5vh,56px) 0}
+.msx-porte{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--text-primary);cursor:pointer;font:inherit}
+.msx-porte>b{font-size:17px;margin-top:10px}.msx-porte>small{font-size:13px;color:var(--text-secondary)}
+.msx-pc{position:relative;display:flex;flex-direction:column;width:clamp(140px,22vw,200px);aspect-ratio:2/3;box-shadow:0 26px 50px -22px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.msx-porte:hover .msx-pc{transform:translateY(-5px) rotate(-1.2deg)}
+.msx-pc.livre{justify-content:flex-end;padding:18px 16px;background:linear-gradient(160deg,#2a2622,#141210);color:#efe6d6;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.msx-pc.livre i{position:absolute;left:0;top:0;bottom:0;width:9%;background:rgba(255,255,255,.06)}
+.msx-pc.livre b{font:600 20px/1.1 var(--font-display,serif)}
+.msx-pc.scen{padding:20px 16px;gap:8px;background:#f6f3ec;color:#1a1a1a;font:600 11px "Courier Prime","Courier New",monospace}
+.msx-pc.scen b{font:inherit;letter-spacing:.06em}
+.msx-pc.scen i{display:block;height:5px;background:rgba(0,0,0,.12)}.msx-pc.scen i:nth-child(3){width:70%;margin-left:15%}.msx-pc.scen i:nth-child(4){width:85%}

@@ -30,12 +30,7 @@ import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/compone
 import { CreationsHome, Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
 import { ControleStation } from "@/components/atelier/Controle";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
-// la page Vision est sortie de l'Atelier : elle vit dans la tour de contrôle, avec les documents du projet
-function VisionDemenage() {
-  const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "vision"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
-  return (<section className="at-view"><header className="at-head"><p className="at-eyebrow mono">// VISION</p><h1>La Vision est dans la tour</h1><p className="at-sub">La Boussole, les pistes et tous les documents du projet (vision, récit, outils) sont maintenant réunis dans la tour de contrôle. Les pistes s'ouvrent toujours ici, dans l'éditeur.</p></header>
-    <button className="at-btn" onClick={go} data-testid="vision-vers-tour">Ouvrir la tour de contrôle › Vision</button></section>);
-}
+const VisionViewL = lazy(() => import("@/components/atelier/VisionView")); // 18 déc. : la Vision s'ouvre dans sa fenêtre (on ne quitte plus Nexus OS)
 // la page Dev a déménagé dans la tour de contrôle (les paramètres ultimes) : un panneau y renvoie
 function DevDemenage() {
   const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "dev"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
@@ -185,7 +180,7 @@ export default function AtelierApp({ onLeave }) {
             </section>
           )}
           {vn === "tasks" && <CockpitView {...ctx} />}
-          {vn === "vision" && <VisionDemenage />}
+          {vn === "vision" && <Suspense fallback={<div className="nx-charge" />}><VisionViewL at={at} /></Suspense>}
           {vn === "settings" && <AtelierSettings {...ctx} sec={view.sec} inline={!!ctx.inline} />}
           {vn === "bureau" && <BureauView {...ctx} launch={launch} />}
           {vn === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}

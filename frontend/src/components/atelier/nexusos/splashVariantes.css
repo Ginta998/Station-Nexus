@@ -11,3 +11,6 @@
 .nxs2-passer:hover{opacity:1}
 @keyframes nxs2In{to{opacity:.65}}
 @media (prefers-reduced-motion:reduce){.nxs2-sous{animation:none;opacity:.65}}
+/* 18 déc. : la fin du splash, plus tendre : il s'éclaircit, se dissout et laisse le bureau se lever dessous */
+.nxs2{transition:opacity 1.3s cubic-bezier(.4,0,.2,1),transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.3s ease}
+.nxs2.fin{opacity:0;transform:scale(1.04);filter:blur(8px)}

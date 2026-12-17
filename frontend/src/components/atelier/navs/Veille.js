@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
 import "@/components/atelier/navs/navs.css";
+import SceneCompose from "@/components/SceneCompose";
+import { useApp } from "@/context/AppContext";
+import { themeDef, useThemeState } from "@/lib/themeStore";
+import { useDecorCourant } from "@/lib/lumiere";
+// 18 déc. : l'écran s'efface tendrement, puis le décor de ton thème apparaît derrière l'horloge (« Fond noir » au choix)
+const fondVeille = () => { try { return localStorage.getItem("nx-veille-fond") || "theme"; } catch (_) { return "theme"; } };
+function DecorVeille() {
+  const { theme } = useApp() || {}; const st = useThemeState(); const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
+  const cur = useDecorCourant(theme, L);
+  return <div className="vl-decor" aria-hidden="true">{L ? <SceneCompose layers={{ ...L, decor: cur || L.decor }} /> : <div className="vl-uni" />}</div>;
+}
 
 // L'écran de veille de l'Atelier : cinq cadrans aux couleurs du thème. Les flèches (ou glisser) changent de cadran,
 // toucher ailleurs ou Échap ramène. Le cadran choisi est retenu.
@@ -23,8 +34,9 @@ export default function Veille({ onClose, pseudo = "" }) {
   const date = t.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const sf = (s + ms / 1000) / 60, mf = (m + sf) / 60, hf = ((h % 12) + mf) / 12;
   return (
-    <div className={"nxv-veille vc-" + CADRANS[c][0]} role="dialog" aria-label="Écran de veille" data-testid="veille"
+    <div className={"nxv-veille vc-" + CADRANS[c][0] + (fondVeille() === "theme" ? " vl-fond" : "")} role="dialog" aria-label="Écran de veille" data-testid="veille"
       onPointerDown={(e) => setX0(e.clientX)} onPointerUp={(e) => { if (x0 != null && Math.abs(e.clientX - x0) > 60) pose(c + (e.clientX < x0 ? 1 : -1)); else if (!e.target.closest("button")) onClose(); setX0(null); }}>
+      {fondVeille() === "theme" && <><i className="vl-voile" aria-hidden="true" /><DecorVeille /><i className="vl-ombre" aria-hidden="true" /></>}
       {c === 0 && <div className="vc-simple-in"><b>{p2(h)}:{p2(m)}</b><span>{date}</span></div>}
       {c === 1 && <div className="vc-grand-in"><p className="vc-date">{date}</p><p className="vc-g"><span>{p2(h)}</span><i>:</i><span>{p2(m)}</span></p><p className="vc-sous mono">// ATELIER NEXUS · {h < 18 ? "BONNE JOURNÉE" : "BONSOIR"}{pseudo ? ", " + pseudo.toUpperCase() : ""}</p></div>}
       {c === 2 && <div className="vc-sec-in"><svg viewBox="0 0 200 200" aria-hidden="true"><circle className="tr" cx="100" cy="100" r="88" /><circle className="arc" cx="100" cy="100" r="88" style={{ strokeDashoffset: 553 * (1 - sf) }} />{Array.from({ length: 60 }, (_, i) => <line key={i} className={i % 5 ? "t" : "t cinq"} x1="100" y1={i % 5 ? 5 : 2} x2="100" y2="11" transform={`rotate(${i * 6} 100 100)`} />)}</svg><div className="vc-sec-t"><b>{p2(h)}:{p2(m)}</b><span className="mono">{p2(s)}</span><small>{date}</small></div></div>}

@@ -1,3 +1,4 @@
+import { notifier } from "@/components/atelier/nexusos/systeme";
 import Dialogue from "@/components/equipe/Dialogue";
 import { useEffect, useState } from "react";
 import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/groups";
@@ -37,7 +38,8 @@ const salonPages = (menu, modules) => {
 };
 export default function ModuleArrival({ modules = [], go, menu, saveMenu }) {
   const [id, setId] = useState(null);
-  useEffect(() => { const t = setTimeout(() => { const m = modules.find((x) => MODULES[x] && !seen().includes(x)); setId(m || (salonPages(menu, modules) ? "@salon" : null)); }, 1200); return () => clearTimeout(t); }, [modules.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 18 déc. : dans Nexus OS, l'arrivée d'un artefact n'ouvre plus de bulle : une notification courte, signée Rei, avec « Ouvrir »
+  useEffect(() => { const t = setTimeout(() => { modules.filter((x) => MODULES[x] && !seen().includes(x)).forEach((x) => { const M = MODULES[x]; mark(x); notifier({ titre: `${M.n} est installé`, texte: M.text, qui: "Rei", app: M.page, cle: "arrivee-" + x }); }); }, 1600); return () => clearTimeout(t); }, [modules.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!id) return null;
   // la même bulle que partout ailleurs (nom, rôle, visage vivant), posée au-dessus de l'icône de Rei sans la toucher
   const bubble = (sid, say, choices, onAct, testid) => (

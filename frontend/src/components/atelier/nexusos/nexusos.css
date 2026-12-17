@@ -877,3 +877,74 @@ body:has(.hp-ov) .eqh{display:none}
 .aq-cv.c-palettes{display:flex;justify-content:center;gap:3px}
 .aq-cv.c-palettes u{display:grid;place-items:center;width:18%;max-width:26px;aspect-ratio:3/4;background:#1d1d1d;text-decoration:none;font:600 16px var(--rl-head,sans-serif)}
 body:has(.nxv-veille) .eqh{display:none}
+/* ===== Créer : trois portes avec image, puis le détail ===== */
+.nxos .nxo-creer-ov{position:absolute;inset:0;z-index:90;display:flex;justify-content:flex-end;align-items:flex-start;padding:46px max(12px,env(safe-area-inset-right)) 0 12px;background:rgba(0,0,0,.18);animation:crVoile .25s ease}
+@keyframes crVoile{from{background:rgba(0,0,0,0)}}
+.nxos .nxo-creer{width:min(100%,560px);padding:16px;background:var(--fen,var(--bg-primary));color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);animation:crIn .32s cubic-bezier(.2,.9,.2,1)}
+@keyframes crIn{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+.nxos .cr-t{display:block;font:800 22px var(--ft);letter-spacing:-.01em;margin-bottom:12px}
+.nxos .cr-portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nxos .cr-porte{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0 0 10px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.nxos .cr-img{display:block;width:100%;aspect-ratio:3/4;background:#111 center/cover;image-rendering:pixelated;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s;filter:saturate(.9) brightness(.92)}
+.nxos .cr-porte:hover .cr-img,.nxos .cr-porte:focus-visible .cr-img{transform:translateY(-3px);filter:none}
+.nxos .cr-porte b{font:700 16px var(--ft);margin-top:4px}
+.nxos .cr-porte small{font:500 12px var(--fu);color:var(--ink2)}
+.nxos .cr-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nxos .cr-hd .cr-t{margin:0}
+.nxos .cr-ret{width:40px;height:40px;display:grid;place-items:center;border:0;background:var(--w2);color:inherit;cursor:pointer}
+.nxos .cr-ret svg,.nxos .cr-liste svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.nxos .cr-liste{display:grid;gap:4px}
+.nxos .cr-liste button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;border:0;background:var(--w2);color:inherit;font:600 15px var(--fu);text-align:left;cursor:pointer;animation:crIn .3s cubic-bezier(.2,.9,.2,1) both}
+.nxos .cr-liste button:nth-child(2){animation-delay:.03s}.nxos .cr-liste button:nth-child(3){animation-delay:.06s}.nxos .cr-liste button:nth-child(4){animation-delay:.09s}.nxos .cr-liste button:nth-child(5){animation-delay:.12s}
+.nxos .cr-liste button:hover{background:color-mix(in srgb,var(--acc) 16%,var(--w2))}
+@media (max-width:760px){.nxos .nxo-creer-ov{align-items:flex-end;padding:0}.nxos .nxo-creer{width:100%;padding-bottom:calc(18px + env(safe-area-inset-bottom));clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}.nxos .cr-img{aspect-ratio:4/5}}
+/* les trois gestes de la première fois */
+.nxos .nxo-astuce{position:absolute;left:50%;bottom:calc(var(--dockh,104px) + 8px);z-index:45;transform:translateX(-50%);width:min(calc(100% - 24px),460px);display:grid;grid-template-columns:44px 1fr;gap:6px 12px;align-items:start;padding:12px 14px;background:var(--fen,var(--bg-primary));color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.3);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:crIn .4s cubic-bezier(.2,.9,.2,1)}
+.nxos .nxo-astuce img{width:44px;height:44px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nxos .nxo-astuce p{margin:0;font:500 14px/1.45 var(--fu)}
+.nxos .nxo-astuce p small{display:block;font:600 10px var(--fm);letter-spacing:.16em;color:var(--ink2);margin-bottom:2px}
+.nxos .nxo-astuce>span{grid-column:2;display:flex;gap:6px;justify-content:flex-end}
+.nxos .nxo-astuce button{height:36px;padding:0 14px;border:0;background:var(--w2);color:inherit;font:600 13px var(--fu);cursor:pointer;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.nxos .nxo-astuce button.on{background:var(--acc);color:#fff}
+/* la vue d'ensemble des fenêtres */
+.nxos .nx-fenetres.apercu{position:absolute;inset:0;z-index:35;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:crVoile .3s ease}
+.nxos .nx-fenetres .nxo-fen{transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+.nxos .nx-fenetres:not(.apercu) .nxo-fen.glisse{transition:none}
+.nxos .nx-fenetres.apercu .nxo-fen.dort{display:none}
+.nxos .nxo-fen-choix{position:absolute;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0 0 6%;border:0;background:transparent;cursor:pointer}
+.nxos .nxo-fen-choix b{padding:10px 22px;background:var(--ink);color:var(--fen,#fff);font:700 calc(15px / var(--k,0.5)) var(--fu);font-size:28px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos .nxo-fen-choix:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nxos .h-apercu svg{fill:none;stroke:currentColor;stroke-width:1.6}
+/* le point sous une appli ouverte : plus visible */
+.nxos .nxo-dk.ouvert::after{width:14px;height:3px;margin-left:-7px;border-radius:0;background:var(--acc);opacity:1;bottom:-6px}
+/* téléphone : toucher une icône du dock montre son nom un instant */
+.nxos .nxo-dk.montre .nxo-bulle{opacity:1;transform:translateX(-50%)}
+/* les pages du bureau : une lueur au bord quand il y a une page à côté, des points plus grands */
+.nxos .nxo-points button{width:9px;height:9px}
+.nxos .nxo-plaque{position:relative}
+.nxos .nxo-suite{position:absolute;top:30%;bottom:30%;width:14px;z-index:5;border:0;padding:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 18%,transparent));cursor:pointer;animation:nxSuite 2.4s ease-in-out 3}
+.nxos .nxo-suite.d{right:0;clip-path:polygon(100% 0,100% 100%,0 50%)}
+.nxos .nxo-suite.g{left:0;transform:scaleX(-1);clip-path:polygon(100% 0,100% 100%,0 50%)}
+@keyframes nxSuite{50%{opacity:.35}}
+/* Réglages de l'Atelier sur téléphone : les onglets en grille, tout est visible d'un coup */
+@media (max-width:760px){.rl.rl-at .rl-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible!important;gap:0}.rl.rl-at .rl-nav button{min-width:0!important;padding:8px 4px!important;justify-content:center;flex-direction:column;gap:2px;font-size:12px}.rl.rl-at .rl-nav button i{font-size:10px}}
+/* écran ultra-large : la plaque épouse les widgets au lieu de garder un grand vide */
+@media (min-aspect-ratio:2/1) and (min-width:1600px){.nxos .nxo-plaque{height:auto!important;align-self:center;max-height:100%}.nxos .nxo-zone{justify-content:center}}
+/* ===== la révélation du bureau, après le splash : tout se lève en douceur ===== */
+.nxos.revele .nxo-fond{animation:rvFond 1.8s cubic-bezier(.2,.7,.2,1) both}
+.nxos.revele .nxo-haut{animation:rvHaut .9s ease .45s both}
+.nxos.revele .nxo-plaque{animation:rvPlaque 1.2s cubic-bezier(.2,.8,.2,1) .35s both}
+.nxos.revele .wg{animation:rvWg .9s cubic-bezier(.2,.8,.2,1) both}
+.nxos.revele .wg:nth-child(1){animation-delay:.55s}.nxos.revele .wg:nth-child(2){animation-delay:.63s}.nxos.revele .wg:nth-child(3){animation-delay:.71s}.nxos.revele .wg:nth-child(4){animation-delay:.79s}.nxos.revele .wg:nth-child(5){animation-delay:.87s}.nxos.revele .wg:nth-child(n+6){animation-delay:.95s}
+.nxos.revele .nxo-dockz{animation:rvDock 1s cubic-bezier(.2,.8,.2,1) .7s both}
+.nxos.revele .nxo-points{animation:rvHaut .8s ease 1s both}
+@keyframes rvFond{from{opacity:0;transform:scale(1.06);filter:blur(12px) brightness(.6)}}
+@keyframes rvHaut{from{opacity:0;transform:translateY(-6px)}}
+@keyframes rvPlaque{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes rvWg{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes rvDock{from{opacity:0;transform:translateY(26px)}}
+@media (prefers-reduced-motion:reduce){.nxos.revele *{animation:none!important}}
+
+/* la fin du splash Nexus OS (points lumineux) : même dissolution douce */
+.nxos-splash{transition:opacity 1.3s cubic-bezier(.4,0,.2,1),filter 1.3s ease,transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.nxos-splash.fin{opacity:0;filter:blur(8px);transform:scale(1.04)}
+body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
