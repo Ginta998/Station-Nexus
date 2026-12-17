@@ -216,6 +216,19 @@ function Publication({ s, D }) {
     <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: "auto" }}><b className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)" }}>{enLigne}</b><small className="muted" style={{ paddingBottom: 6 }}>en ligne sur ta Station</small></div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{pro ? <>Prochaine sortie : <b style={{ color: "var(--ink)" }}>{pro.title}</b>{j !== null ? ` · J-${j}` : ""}</> : "Aucune sortie programmée"}</p>}</div>);
 }
+// YouTube : la vidéo à la une de ton salon (ce que tu regardes, écoutes)
+function YouTube({ s, D }) {
+  const L = (D.at.links || []).filter((l) => l.kind !== "app" && l.kind !== "site");
+  const v = L.find((l) => l.kind === "watch") || L.find((l) => l.kind === "video") || L[0];
+  const id = v ? (String(v.url || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] : "";
+  return (<div className="wi wyt" data-stop style={{ cursor: "pointer", backgroundImage: id ? `url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")` : undefined }} onClick={() => D.ouvrirApp("salon")}>
+    <Wt ic="at-salon">YOUTUBE</Wt>{v ? <b className="wyt-t">{v.title || "Vidéo"}</b> : <p className="w-vide">Ton salon attend ses vidéos.</p>}{s !== "s" && L.length > 1 && <small className="wyt-n">{L.length} liens dans ton salon</small>}</div>);
+}
+// les Carnets : dessiner, écrire, d'un geste
+function Carnets({ s, D }) {
+  return (<div className="wi wcn" data-stop><Wt ic="c-dessiner">CARNETS</Wt><span className="wcn-k" aria-hidden="true">帳</span>
+    <div className="wcn-a">{[["Ouvrir", () => D.ouvrirApp("carnet")], ...(s !== "s" ? [["Nouveau carnet", () => D.ouvrirApp("carnet")]] : [])].map(([l, f]) => <button key={l} className="w-go" onClick={f}>{l}</button>)}</div></div>);
+}
 // la Watchlist du Cinéma : les affiches de ta première liste
 function Watchlist({ s, D }) {
   const W = D.at.config?.cinema_wl; const ids = (W?.listes || []).flatMap((l) => l.ids).filter((v, i, a) => a.indexOf(v) === i).slice(0, s === "l" ? 6 : s === "m" ? 4 : 1);
@@ -259,6 +272,8 @@ export const WIDGETS = {
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
   chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
   publication: { n: "Publication", d: "Ce qui est en ligne, et ta prochaine sortie", z: ["s", "m"], app: "publish", C: Publication },
+  youtube: { n: "YouTube", d: "La vidéo à la une de ton salon", z: ["s", "m", "l"], app: "salon", C: YouTube },
+  carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },
   univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },
   focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },

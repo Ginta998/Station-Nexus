@@ -12,7 +12,7 @@ export function pressMenu(build) {
     onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); const b = build(); showMenu(e.clientX, e.clientY, b.entries, b.title); },
     onTouchStart: (e) => {
       const p = e.touches[0]; sx = p.clientX; sy = p.clientY;
-      t = setTimeout(() => { t = "done"; navigator.vibrate?.(12); const b = build(); showMenu(sx, sy, b.entries, b.title); }, 520);
+      t = setTimeout(() => { if (window.__nxTenu) { t = null; return; } /* l'élément est soulevé (gestes du Drive) : le menu viendra au lâcher, s'il n'a pas bougé */ t = "done"; navigator.vibrate?.(12); const b = build(); showMenu(sx, sy, b.entries, b.title); }, 520);
     },
     onTouchMove: (e) => { const p = e.touches[0]; if (t && t !== "done" && Math.hypot(p.clientX - sx, p.clientY - sy) > 10) clear(); },
     onTouchEnd: (e) => { if (t === "done") e.preventDefault(); clear(); },

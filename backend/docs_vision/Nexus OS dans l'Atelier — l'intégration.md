@@ -83,16 +83,15 @@
   - une fenêtre au premier plan porte un trait d'accent.
 - **Vitesse :** neuf grandes applis se chargent à la demande.
 
-## Ce qui reste de l'essai, à reprendre
-Ces pièces ne sont pas encore sur la Station.
+## 1.45.0 (17 décembre, nuit)
+- **Arcade, le Shop façon eShop :** bannière « À la une » qui défile, rayons par console, recherche, fiche plein écran avec « Sur la même console ». Les jeux sont ceux du catalogue libre de la Station (gratuits, avec licence) ; « Tout le catalogue, avec les filtres » ouvre l'ancien menu. Un jeu sans capture a une affiche dessinée.
+- **Alexandrie, une présentation par salle :** Lore en panneaux, Histoire en dos d'archives, Musique en bac à disques, Cinéma en projection 2.39, Philosophie un livre à la fois, Japon dans l'alcôve, Art sur la table lumineuse, Sciences sur un plan, Lettres en éventail. Un clic ouvre le livre ; les livres sans couverture ont une couverture dessinée.
+- **Alexandrie, les ambiances :** synthétisées sur place, sans fichier son. Bouton « Ambiance » à l'entrée de la salle, éteint par défaut. Une musique à la fois : elles se taisent quand la Radio ou une vidéo joue.
+- **Drive, les gestes :** appui long pour soulever, glisser vers un dossier, un univers, l'Inbox ou la corbeille (deux grandes cibles au-dessus du dock). Relâché sans bouger, l'appui long ouvre le menu.
+- **Widgets :** YouTube et Carnets.
+- **Cohérence des pages :** dans les fenêtres, plus de cadres sur les boutons et les cartes, coins coupés, pas de bloc d'aide ; même règle dans les artefacts (le pont retire les cadres des boutons).
+- **Cinéma :** le choix de la salle existait déjà dans le lecteur (cinéma, ambiance, écran, lumière).
 
-- **Arcade :** le Shop façon eShop (bannières, rayons). Pour l'instant, l'icône Shop ouvre le catalogue libre de la Station.
-- **Cinéma :** le choix de la salle (rideaux, lumière).
-- **Alexandrie :**
-  - les présentations propres à chaque salle (le bac, la projection, l'éventail…) ;
-  - les ambiances sonores.
-- **Drive :**
-  - les gestes (soulever, glisser vers l'Inbox ou la corbeille) ;
-  - la recherche « index des archives ».
-- **Widgets :** Carnets et YouTube.
+## Ce qui reste de l'essai, à reprendre
+- **Drive :** la recherche « index des archives ».
 - **Radio :** le clip dans l'hologramme. La vidéo passe par « Clip · plein écran », pour respecter la règle de YouTube : vidéo visible, jamais cachée.

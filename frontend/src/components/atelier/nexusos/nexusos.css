@@ -648,3 +648,34 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
 .nxos .nxo-fen.nxo-devant{box-shadow:0 30px 80px -30px rgba(0,0,0,.55),inset 0 2px 0 var(--acc)}
 @media (prefers-reduced-motion:reduce){.nxos .wg::after{transition:none}}
 .nxos .wg[data-t="horloge"] .wi:has(.whn) .nxo-dot{margin-top:14px}
+.nxos .wyt{position:relative;justify-content:flex-end;background:#111 center/cover;color:#fff;overflow:hidden}
+.nxos .wyt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.78));pointer-events:none}
+.nxos .wyt>*{position:relative;z-index:1}.nxos .wyt .wt{color:#fff}
+.nxos .wyt-t{margin-top:auto;font:700 15px/1.2 var(--ft);color:#fff}.nxos .wyt-n{color:rgba(255,255,255,.7);font-size:12px}
+.nxos .wcn{position:relative;overflow:hidden}
+.nxos .wcn-k{position:absolute;right:-4%;bottom:-16%;font:900 calc(var(--cell)*1.4)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--acc) 22%,transparent);pointer-events:none}
+.nxos .wcn-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;position:relative}
+/* les gestes du Drive : l'élément soulevé suit le doigt, deux grandes cibles en bas */
+.dg-cibles{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:95;display:flex;justify-content:center;gap:12px;padding:0 14px;pointer-events:none;animation:dgIn .25s ease both}
+.dg-c{pointer-events:auto;flex:0 1 280px;display:grid;place-items:center;height:64px;background:color-mix(in srgb,var(--bg-primary) 92%,transparent);color:var(--text-primary);font:600 14px var(--font-body);box-shadow:0 14px 40px -14px rgba(0,0,0,.5);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:background .2s,transform .2s}
+.dg-c.on,.dg-c:hover{transform:translateY(-4px);background:var(--text-primary);color:var(--bg-primary)}
+.dg-c.rouge.on,.dg-c.rouge:hover{background:#e2453a;color:#fff}
+.dg-tenu{position:fixed;z-index:96;transform:translate(-50%,-120%);display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:var(--text-primary);color:var(--bg-primary);font:600 13px var(--font-body);pointer-events:none;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.dg-tenu small{opacity:.75;font-size:11.5px}
+@keyframes dgIn{from{opacity:0;transform:translateY(20px)}}
+/* ===== Cohérence des pages de la Station dans les fenêtres de Nexus OS =====
+   ni cadres ni bordures sur les boutons et les cartes, des coins coupés, pas de bloc d'aide (Rei explique) */
+.nxos .nxo-corps .at-sub{display:none}
+.nxos .nxo-corps :is(.at-btn,.at-icon,.at-tpl-card,.at-card,.at-chip,.at-uni-big:not(.nx-dos)){border-color:transparent!important;border-radius:0!important;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.nxos .nxo-corps :is(.at-icon,.at-tpl-card,.at-card){background-color:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+.nxos .nxo-corps .at-tpl-card{transition:transform .2s,background-color .2s}
+.nxos .nxo-corps .at-tpl-card:hover{transform:translateY(-3px);background-color:color-mix(in srgb,var(--text-primary) 10%,transparent)}
+.nxos .nxo-corps .at-tpl-card .kj{border-radius:0;font-size:24px}
+.nxos .nxo-corps .at-head h1,.nxos .nxo-corps .at-head h2{text-wrap:balance}
+/* l'en-tête d'univers a toujours son voile sombre : son texte reste clair, quel que soit le thème */
+.nxos .at-uhero.has{--text-primary:#f1f2f3;--text-secondary:#c9ced1;color:#f1f2f3}
+.nxos .at-uhero.has h1{color:#f6f6f6}
+/* les cibles du geste passent au-dessus du dock */
+.dg-cibles{bottom:calc(104px + env(safe-area-inset-bottom));z-index:120}
+.dg-c{background:var(--bg-primary);height:72px;font-size:15px}
+.dg-tenu{z-index:121}

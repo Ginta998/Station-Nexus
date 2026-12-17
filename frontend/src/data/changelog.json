@@ -1,6 +1,26 @@
 {
-  "version": "1.44.0",
+  "version": "1.45.0",
   "patches": [
+    {
+      "v": "1.45.0",
+      "date": "17 décembre 2026",
+      "title": "Le Shop de l'Arcade, les salles d'Alexandrie et les gestes du Drive",
+      "groups": {
+        "Nouveau": [
+          "Le Shop de l'Arcade, à la manière d'un eShop : une bannière « À la une » qui défile, des rayons par console (Game Boy Advance, Color, Game Boy, NES), la recherche, et une fiche plein écran avec « Sur la même console ». Les jeux restent ceux du catalogue libre (gratuits, avec leur licence) et s'installent en un clic comme avant ; un jeu sans capture reçoit une affiche dessinée.",
+          "Chaque salle d'Alexandrie présente ses livres à sa façon : les mondes en panneaux (Lore), les dos alignés des archives (Histoire), le bac à disques (Musique), la projection en 2.39 (Cinéma), un livre à la fois (Philosophie), l'alcôve (Japon), la table lumineuse (Art), le plan quadrillé (Sciences), l'éventail (Lettres). Un clic ouvre le livre.",
+          "Les ambiances sonores des salles, synthétisées sur place (vent, archives, vinyle, projecteur, eau et cloche, laboratoire, feu…). Éteintes par défaut ; elles se taisent d'elles-mêmes quand la Radio ou une vidéo joue.",
+          "Les gestes du Drive : au doigt, un appui long soulève un élément ; on le glisse vers un dossier, un univers, l'Inbox ou la corbeille, deux grandes cibles apparaissent en bas. À la souris, les mêmes cibles apparaissent pendant le glisser-déposer. Relâché sans bouger, l'appui long ouvre le menu comme avant.",
+          "Deux widgets : YouTube (la vidéo à la une de ton salon) et Carnets."
+        ],
+        "Amélioré": [
+          "Les pages de la Station dans les fenêtres de Nexus OS : plus de cadres sur les boutons et les cartes (Templates, Comptes et les artefacts), des coins coupés, pas de bloc d'aide.",
+          "L'en-tête d'un univers garde un texte clair quel que soit le thème.",
+          "Les sélecteurs de la bibliothèque (Tout, Lus, À lire…) sans cadre.",
+          "Le choix de la salle au cinéma existait déjà dans le lecteur (salle de cinéma, ambiance, écran, et la lumière)."
+        ]
+      }
+    },
     {
       "v": "1.44.0",
       "date": "17 décembre 2026",

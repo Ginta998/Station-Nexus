@@ -9,6 +9,7 @@ import { CoverDialog } from "@/components/atelier/AlexCore";
 import GameBox, { SHELLS } from "@/components/atelier/ArcadeCart";
 import ArcadePlayer, { SLOTS, slotLabel } from "@/components/atelier/ArcadePlayer";
 import ArcadeAdd from "@/components/atelier/ArcadeAdd";
+import ArcadeShop from "@/components/atelier/ArcadeShop";
 import ArcadeGuide from "@/components/atelier/ArcadeGuide";
 import Hall from "@/components/atelier/Hall";
 import { ArcadeAccueil, ArcadeConsoles, ArcadeAlbum, Meuble } from "@/components/atelier/ArcadeSwitch";
@@ -151,9 +152,10 @@ export default function ArcadeView({ start = null, at = null }) {
     <section className={"at-view ar-view" + (over ? " ar-over" : "")} data-testid="atelier-arcade"
       onDragOver={(e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={onDrop}>
       {page === "consoles" && <ArcadeConsoles all={all} onBack={() => setPage("accueil")} onCons={(k) => { setCons(k); setPage("accueil"); setTimeout(() => libRef.current?.scrollIntoView({ behavior: "smooth" }), 80); }} />}
+      {page === "shop" && <ArcadeShop all={all} onBack={() => setPage("accueil")} onCatalog={() => setDlg({ add: "catalog" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
       {page === "album" && <ArcadeAlbum all={all} onBack={() => setPage("accueil")} onPlay={launch} />}
       {page === "accueil" && games !== null && <ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
-        onPage={(k) => (k === "shop" ? setDlg({ add: "catalog" }) : setPage(k))} onAdd={() => setDlg({ add: "files" })} onLib={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />}
+        onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />}
       {page === "accueil" && <>
       {at && all.length > 0 && <Hall at={at} ctx="arc" gen={all.map((g) => g.prefs?.hero || g.cover).filter(Boolean)} />}
       <header className="ar-hero" ref={libRef}>

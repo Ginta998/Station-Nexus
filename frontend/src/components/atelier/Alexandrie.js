@@ -527,7 +527,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           </nav>
           <Entree room={R} books={[...inRoom(R.key).here]} covers={covers} ri={ri} total={ROOMS.length} onBack={() => { sfx?.("close"); setRoom(null); }}
             prev={ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].label} next={ROOMS[(ri + 1) % ROOMS.length].label}
-            onPrev={() => enter(ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].key)} onNext={() => enter(ROOMS[(ri + 1) % ROOMS.length].key)} />
+            onPrev={() => enter(ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].key)} onNext={() => enter(ROOMS[(ri + 1) % ROOMS.length].key)} onOpen={openBook} />
           <header className="ax-top ax-roomhead avec-entree" key={R.key}>
             <span className="ax-plaque-k" aria-hidden="true">{R.kanji}</span>
             <div className="ax-top-t"><h1>{R.label}</h1><p className="ax-top-ab">{R.about}</p></div>

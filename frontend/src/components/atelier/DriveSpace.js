@@ -206,7 +206,7 @@ export default function DriveSpace({ at, open, importDocs, universe_id, oeuvre_i
               {folders.map((f) => {
                 const cov = folderCover(f); const n = folderCount(f);
                 return (
-                  <button key={f.id} className="at-uni-big at-folder nx-dos" style={{ "--fc": f.fields?.color || "var(--brand)" }} onClick={() => setFolderId(f.id)} data-testid={`atelier-folder-${f.id}`} {...pressMenu(() => folderMenu(f))} {...itemDrop(dropToFolder(at, f.id))}
+                  <button key={f.id} data-drop-folder={f.id} data-nom={f.title || "le dossier"} className="at-uni-big at-folder nx-dos" style={{ "--fc": f.fields?.color || "var(--brand)" }} onClick={() => setFolderId(f.id)} data-testid={`atelier-folder-${f.id}`} {...pressMenu(() => folderMenu(f))} {...itemDrop(dropToFolder(at, f.id))}
                     onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }}>
                     <span className="onglet" aria-hidden="true" />
                     <span className="cov">{cov ? <img src={imgSrc(cov)} alt="" loading="lazy" /> : <span className="k">{f.fields?.kanji || "函"}</span>}</span>

@@ -17,6 +17,7 @@ import ItemEditor from "@/components/atelier/ItemEditor";
 import UniverseForm from "@/components/atelier/UniverseForm";
 import CommandPalette from "@/components/atelier/CommandPalette";
 import DropDialog from "@/components/atelier/DropDialog";
+import DragCibles from "@/components/atelier/DragCibles";
 import { Player } from "@/components/atelier/AppScreens";
 import "@/components/atelier/mobile.css";
 import { BureauView, SalonView } from "@/components/atelier/BureauSalon";
@@ -219,6 +220,7 @@ export default function AtelierApp({ onLeave }) {
       <input ref={pick} type="file" multiple hidden onChange={(e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) setDrop({ files, text: "", defaults: pickDefaults.current }); }} data-testid="atelier-import-input" />
       {dragging && <div className="at-dropzone" data-testid="atelier-dropzone"><div><b>工</b><p>Dépose ici — tu choisiras où le ranger</p><small className="mono">PDF · WORD · EXCEL · IMAGES · MUSIQUES · VIDÉOS · LIENS · TOUT FICHIER</small></div></div>}
       {drop && <DropDialog at={at} drop={drop} defaults={drop.defaults} open={open} onClose={() => setDrop(null)} />}
+      <DragCibles at={at} />
       {screen && <Player screen={screen} onClose={() => setScreen(null)} onNavigate={setScreen} />}
       <ModuleArrival modules={at.config?.modules || []} go={go} menu={menu} saveMenu={saveMenu} />
       <RadioEngine radio={radio} />

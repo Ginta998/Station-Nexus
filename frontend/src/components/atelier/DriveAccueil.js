@@ -58,7 +58,7 @@ export default function DriveAccueil({ at, go, open, editUniverse, onNew, onImpo
       </section>
       {favs.length > 0 && <section className="dv-sec"><h2><b>★</b>Favoris</h2><div className="dv-tuiles">{favs.map((it) => <Tuile key={it.id} it={it} u={uOf(it.universe_id)} open={open} menu={itemMenu} />)}</div></section>}
       {U.length > 0 && <section className="dv-sec"><h2><b>界</b>Univers</h2><div className="dv-affs">{U.map((u) => (
-        <button key={u.id} className="dv-aff" style={{ "--c": u.color || "var(--brand)" }} onClick={() => go({ name: "universe", id: u.id })} {...(uMenu ? pressMenu(() => uMenu(u)) : {})} data-testid={`dv-u-${u.id}`}>
+        <button key={u.id} data-drop-universe={u.id} data-nom={u.name} className="dv-aff" style={{ "--c": u.color || "var(--brand)" }} onClick={() => go({ name: "universe", id: u.id })} {...(uMenu ? pressMenu(() => uMenu(u)) : {})} data-testid={`dv-u-${u.id}`}>
           <span className="dv-aff-im" style={u.cover ? { backgroundImage: `url("${imgSrc(u.cover)}")` } : undefined}>{!u.cover && <b>{u.kanji || "界"}</b>}</span><span className="dv-aff-tx">{u.name}</span></button>))}</div></section>}
       {recents.length > 0 && <section className="dv-sec"><h2><b>新</b>Récents</h2><div className="dv-tuiles">{recents.map((it) => <Tuile key={it.id} it={it} u={uOf(it.universe_id)} open={open} menu={itemMenu} />)}</div></section>}
     </div>

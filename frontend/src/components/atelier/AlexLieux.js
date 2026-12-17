@@ -1,5 +1,7 @@
-import { useMemo, useRef, useState } from "react";
-import { IoChevronBack, IoChevronForward, IoArrowBack, IoArrowForward } from "react-icons/io5";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { IoChevronBack, IoChevronForward, IoArrowBack, IoArrowForward, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
+import { toast } from "sonner";
+import { jouerAmbiance, arreterAmbiance, ambianceOn, setAmbianceOn } from "@/components/atelier/alexAmbiance";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { ROOMS } from "@/data/alexandrie";
 import "@/components/atelier/alexLieux.css";
@@ -45,16 +47,32 @@ export function Rotonde({ all, covers, onEnter, menu, upcoming = 0 }) {
 }
 
 // l'entrée d'une salle
-export function Entree({ room, books, covers, onPrev, onNext, prev, next, onBack, ri, total }) {
+// chaque salle présente ses livres à sa façon : les mondes en panneaux, les archives en dos alignés, la musique en bac à disques,
+// le cinéma en projection 2.39, la philosophie un par un, le Japon dans une alcôve, l'art sur une table lumineuse,
+// les sciences sur un plan, les lettres en éventail
+const PRES = { lore: [5, "mondes"], histoire: [9, "archives"], musique: [7, "bac"], cinema: [4, "projection"], philo: [6, "un"], japon: [1, "alcove"], art: [6, "table"], sciences: [5, "plan"], lettres: [7, "eventail"], atelier: [5, "pile"] };
+export function Entree({ room, books, covers, onPrev, onNext, prev, next, onBack, ri, total, onOpen }) {
   chargerPolices();
   const S = SALLES[room.key] || SALLES.atelier; const [lum] = heureLum();
-  const vit = books.filter((b) => covers[b.id]).slice(0, 5); const fond = vit[0] ? covers[vit[0].id] : "";
+  const [nb, mode] = PRES[room.key] || PRES.atelier;
+  // les volumes qui ont une couverture d'abord ; les autres arrivent en couverture dessinée (titre sur la couleur de la salle)
+  const vit = [...books.filter((b) => covers[b.id]), ...books.filter((b) => !covers[b.id])].slice(0, nb); const fond = vit[0] && covers[vit[0].id] ? covers[vit[0].id] : "";
+  const [un, setUn] = useState(0); const [proj, setProj] = useState(0); const [amb, setAmb] = useState(ambianceOn);
+  useEffect(() => { setUn(0); setProj(0); }, [room.key]);
+  useEffect(() => { if (mode !== "projection" || vit.length < 2) return undefined; const t = setInterval(() => setProj((x) => (x + 1) % vit.length), 5000); return () => clearInterval(t); }, [mode, vit.length]);
+  useEffect(() => { if (!amb) return undefined; if (jouerAmbiance(room.key) === "media") { setAmb(false); toast("Une musique joue déjà : l'ambiance attendra.", { duration: 2400 }); } return () => arreterAmbiance(); }, [amb, room.key]);
+  const basculer = () => { const v = !amb; setAmb(v); setAmbianceOn(v); };
+  const ob = (b, i) => <button key={b.id} type="button" className={"axe-ob" + (covers[b.id] ? "" : " nu")} title={b.title} style={{ "--i": i, "--n": vit.length, ...(covers[b.id] ? { backgroundImage: `url("${covers[b.id]}")` } : {}) }} onClick={() => onOpen?.(b)} aria-label={"Ouvrir " + (b.title || "le livre")}>{(mode === "archives" || !covers[b.id]) && <i>{b.title}</i>}</button>;
+  const scene = !vit.length ? null : mode === "un" ? <>{ob(vit[un % vit.length], 0)}{vit.length > 1 && <button type="button" className="axe-suiv mono" onClick={() => setUn((x) => x + 1)}>{(un % vit.length) + 1} / {vit.length} · SUIVANT</button>}</>
+    : mode === "projection" ? <><span className="axe-faisc" aria-hidden="true" />{ob(vit[proj % vit.length], 0)}</>
+    : vit.map((b, i) => ob(b, i));
   const poussiere = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ x: 42 + ((i * 37) % 34), y: 20 + ((i * 53) % 60), z: 2 + (i % 3), t: 6 + (i % 5), dl: -(i * 0.7) })), []);
   return (
     <header className={"axe h-" + lum} style={{ "--sc": S.c, "--sf": S.f, "--im": fond ? `url("${fond}")` : "none" }} data-testid="alex-entree">
       <span className="axe-fond" aria-hidden="true" /><span className="axe-sol" aria-hidden="true" />
       <span className="axe-lumi" aria-hidden="true"><i className="faisceau" />{poussiere.map((p, i) => <b key={i} style={{ "--x": p.x + "%", "--y": p.y + "%", "--z": p.z + "px", "--t": p.t + "s", "--dl": p.dl + "s" }} />)}</span>
-      <div className="axe-haut"><button onClick={onBack} data-testid="alex-toutes-salles"><IoArrowBack size={15} /> Toutes les salles</button></div>
+      <div className="axe-haut"><button onClick={onBack} data-testid="alex-toutes-salles"><IoArrowBack size={15} /> Toutes les salles</button>
+        <button className={"axe-amb" + (amb ? " on" : "")} onClick={basculer} aria-pressed={amb} title="L'ambiance sonore de la salle" data-testid="alex-ambiance">{amb ? <IoVolumeHighOutline size={15} /> : <IoVolumeMuteOutline size={15} />} Ambiance</button></div>
       <span className="axe-ens" aria-hidden="true">第{NUM[ri + 1] || ri + 1}室<em>{room.kanji}</em></span>
       <div className="axe-tx">
         <small className="mono">SALLE {String(ri + 1).padStart(2, "0")} · {S.jp}</small>
@@ -62,7 +80,7 @@ export function Entree({ room, books, covers, onPrev, onNext, prev, next, onBack
         {room.about && <p>{room.about}</p>}
         <span className="mono axe-n">{books.length} VOLUME{books.length > 1 ? "S" : ""}</span>
       </div>
-      <div className="axe-scn" aria-hidden="true">{vit.map((b, i) => <span key={b.id} className="axe-ob" style={{ "--i": i, backgroundImage: `url("${covers[b.id]}")` }} />)}</div>
+      <div className={"axe-scn p-" + mode}>{scene}</div>
       <nav className="axe-nav mono"><button onClick={onPrev}><IoArrowBack size={13} /> {prev}</button><span>{String(ri + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span><button onClick={onNext}>{next} <IoArrowForward size={13} /></button></nav>
     </header>
   );
