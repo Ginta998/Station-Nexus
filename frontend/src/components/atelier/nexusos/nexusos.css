@@ -868,3 +868,12 @@ body:has(.hp-ov) .eqh{display:none}
 /* le fond d'écran seul : ni plaque, ni widgets, ni points */
 .nxos.nu .nxo-plaque,.nxos.nu .nxo-points,.nxos.nu .nxo-epure,.nxos.nu .nxo-grilleapps{display:none!important}
 .aq-mq.m-nu .aq-w,.aq-mq.m-nu .aq-pl{display:none}
+/* la veille, dans Réglages › Ateliers */
+.aq-moments.one{display:flex;grid-template-columns:none}
+.aq-cad .aq-cv{display:grid;place-items:center;width:100%;aspect-ratio:16/10;margin-bottom:6px;background:#0a0a0a;color:#f1ebe0;font:300 22px var(--rl-head,sans-serif)}
+.aq-cv.c-grand b{font:500 30px/1 var(--rl-head,sans-serif)}.aq-cv.c-grand i{font-style:normal;color:var(--aq-acc)}
+.aq-cv svg{width:44%;height:auto;fill:none;stroke:#f1ebe0;stroke-width:1.4;stroke-linecap:round}
+.aq-cv.c-secondes svg circle{stroke:rgba(241,235,224,.2)}.aq-cv.c-secondes svg circle.a{stroke:var(--aq-acc);stroke-dasharray:70 101;transform:rotate(-90deg);transform-origin:center}
+.aq-cv.c-palettes{display:flex;justify-content:center;gap:3px}
+.aq-cv.c-palettes u{display:grid;place-items:center;width:18%;max-width:26px;aspect-ratio:3/4;background:#1d1d1d;text-decoration:none;font:600 16px var(--rl-head,sans-serif)}
+body:has(.nxv-veille) .eqh{display:none}

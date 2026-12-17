@@ -7,7 +7,10 @@ import ClavierChoix from "@/components/ClavierChoix";
 const lireOs = () => { try { return JSON.parse(localStorage.getItem("nx-os-1") || "{}"); } catch (_) { return {}; } };
 const poser = (d) => window.dispatchEvent(new CustomEvent("nx-os-set", { detail: d }));
 const DEFS = { mise: "bureau", plq: true, dock: "n", loupe: true, sons: true, reprendre: true };
-const GROUPES = [["bureau", "Le bureau"], ["dock", "Le dock"], ["son", "Le son"], ["heure", "Selon l'heure"], ["confort", "Confort"], ["appareil", "Appareil"]];
+// les cinq horloges de l'écran de veille (les mêmes que Veille.js, dans le même ordre)
+const CADRANS_V = [["simple", "Simple"], ["grand", "Grands chiffres"], ["secondes", "Anneau des secondes"], ["aiguilles", "Aiguilles"], ["palettes", "Palettes"]];
+const APERCU_V = { simple: "22:15", grand: <b>22<i>:</i>15</b>, secondes: <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" /><circle className="a" cx="20" cy="20" r="16" /></svg>, aiguilles: <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" /><path d="M20 20V9M20 20l7 4" /></svg>, palettes: <><u>2</u><u>2</u><u>1</u><u>5</u></> };
+const GROUPES = [["bureau", "Le bureau"], ["dock", "Le dock"], ["veille", "La veille"], ["son", "Le son"], ["heure", "Selon l'heure"], ["confort", "Confort"], ["appareil", "Appareil"]];
 
 // une maquette de bureau, dessinée en CSS : le fond, la plaque, les widgets, le dock
 const Maquette = ({ mise = "bureau", plq = true, dock = "n", img }) => (
@@ -21,6 +24,7 @@ const Inter = ({ on, onChange, label, sous }) => (
 
 export function NexusOSReglages() {
   const [S, setS] = useState(lireOs); const [raz, setRaz] = useState(false);
+  const [cad, setCad] = useState(() => { try { return +localStorage.getItem("nx-veille-c") || 0; } catch (_) { return 0; } });
   useEffect(() => { const t = setInterval(() => setS(lireOs()), 800); return () => clearInterval(t); }, []);
   const set = (d) => { poser(d); setTimeout(() => setS(lireOs()), 60); };
   const v = (k) => S[k] ?? DEFS[k]; const A = S.acces || {};
@@ -53,6 +57,14 @@ export function NexusOSReglages() {
           {[["p", "Petit"], ["n", "Normal"], ["g", "Grand"]].map(([k, l]) => <button key={k} className={v("dock") === k ? "on" : ""} onClick={() => set({ dock: k })}><Maquette dock={k} plq={false} /><b>{l}</b></button>)}
         </div>
         <Inter on={v("loupe")} onChange={(x) => set({ loupe: x })} label="La loupe" sous="Les icônes grossissent sous la souris" />
+      </section>
+
+      <section id="aq-veille" className="aq-g"><h3>La veille</h3>
+        <label className="aq-moments one"><span>Se met en veille après</span><select value={String(S.veille ?? 5)} onChange={(e) => set({ veille: +e.target.value })} data-testid="aq-veille-delai">
+          {[["0", "Jamais"], ["2", "2 minutes"], ["5", "5 minutes"], ["10", "10 minutes"], ["15", "15 minutes"], ["30", "30 minutes"]].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <p className="aq-l">L'horloge</p>
+        <div className="aq-tuiles q3 aq-cad">{CADRANS_V.map(([k, l], i) => <button key={k} className={cad === i ? "on" : ""} onClick={() => { setCad(i); try { localStorage.setItem("nx-veille-c", i); } catch (_) { /* rien */ } }} data-testid={`aq-cadran-${k}`}><span className={"aq-cv c-" + k}>{APERCU_V[k]}</span><b>{l}</b></button>)}</div>
+        <button className="aq-act" onClick={() => window.dispatchEvent(new Event("nx-veille"))}>Essayer maintenant</button>
       </section>
 
       <section id="aq-son" className="aq-g"><h3>Le son</h3>

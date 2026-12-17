@@ -350,6 +350,14 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [boot, setBoot] = useState(splash ? 1 : 0);
   const [persoWg, setPersoWg] = useState(null);
   const [eqOuv, setEqOuv] = useState(false); const [veille, setVeille] = useState(false);
+  // la mise en veille : après un moment sans bouger (Réglages › Ateliers, 5 minutes par défaut), l'écran de veille et son horloge
+  // jamais pendant une vidéo qui joue, un plein écran ou le Focus ; un geste ramène le bureau
+  const delaiVeille = S.veille ?? 5;
+  useEffect(() => { if (!delaiVeille || veille || focusMode) return undefined; let tm = 0;
+    const arme = () => { clearTimeout(tm); tm = setTimeout(() => { const joue = [...document.querySelectorAll("video")].some((v) => !v.paused) || !!document.fullscreenElement || document.hidden; if (joue) arme(); else setVeille(true); }, delaiVeille * 60000); };
+    const ev = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]; ev.forEach((e) => window.addEventListener(e, arme, { passive: true })); arme();
+    return () => { clearTimeout(tm); ev.forEach((e) => window.removeEventListener(e, arme)); }; }, [delaiVeille, veille, focusMode]);
+  useEffect(() => { const f = () => setVeille(true); window.addEventListener("nx-veille", f); return () => window.removeEventListener("nx-veille", f); }, []);
   useEffect(() => { if (!eqOuv) return undefined; const f = (e) => { if (!e.target.closest(".nxo-eq,.eq-b")) setEqOuv(false); }; window.addEventListener("pointerdown", f); return () => window.removeEventListener("pointerdown", f); }, [eqOuv]);
   const [heure, setHeure] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setHeure(new Date()), 1000); return () => clearInterval(i); }, []);
