@@ -59,3 +59,41 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
 - **Cinéma, la scène « À l'affiche »** : les cassettes défilent toutes seules (toutes les 6,5 s, en pause au survol, à l'ouverture d'une fiche ou si l'animation est réduite), on peut les faire glisser au doigt ou avec les flèches, et un mur de jaquettes glisse en arrière-plan.
 
 **Les règles Nexus gardées par-dessus** : boutons à coins coupés, sans pilules ni cadres, et les icônes de Nexus OS.
+
+## Version 4 (17 déc., 11h30) : l'Arcade façon console de salon, les écrans et les affiches
+**Ce que Brichel a demandé**
+- Une Arcade « exactement comme la Switch », mélangeant boîtes et cartouches.
+- De belles images, une page Consoles et une page d'accueil magnifique.
+- Un Shop chaleureux, comme le Nintendo eShop, pour chercher des jeux.
+- Au Cinéma comme à l'Arcade (« comme chez Micromania ») : un écran qui fait tourner une playlist de bandes-annonces (« la clé USB »), et un mur d'affiches de toutes tailles, dans un style holographique entre VHS et technologie.
+- Alexandrie : dans un rayon, le premier livre est déjà retourné.
+
+**Ce qui est fait**
+- **L'accueil de l'Arcade** :
+  - en haut, le profil, l'heure et l'ambiance ;
+  - une grande rangée de jeux : le plus récent en grand, le jeu choisi monte, sa cartouche sort de la boîte, « EN COURS » s'affiche s'il y a une partie à reprendre, et une tuile mène à toute la ludothèque ;
+  - l'image du jeu (image de fond, jaquette ou capture) devient le fond de l'écran ;
+  - sous la rangée : le titre, puis Reprendre, Nouvelle partie, Sauvegardes, Fiche, ⋯ ;
+  - la barre d'icônes Shop, Consoles, Ludothèque, Album, Ajouter ;
+  - plus bas, l'écran et les affiches du magasin.
+- **Les autres pages de l'Arcade** :
+  - **Consoles** : une carte par console avec son nombre de jeux, son temps de jeu et ses cartouches. Un clic mène à ses étagères.
+  - **Album** : toutes les captures de partie. Un clic reprend la partie à cet endroit.
+  - **Ludothèque** : la page de la v3 (recherche, filtres, tri, onglets par console, étagères 3D).
+- **Image de fond d'un jeu** : par le menu (clic droit) « Image de fond de l'accueil… ». Elle est stockée dans IndexedDB.
+- **Le Shop** :
+  - en papier chaud ; trois bannières à la une ; les rangées « Jeux libres à télécharger », « Les incontournables » et une par console ; une recherche ;
+  - une fiche par jeu : boîte et cartouche, studio, genre, « Ajouter à ma ludothèque », « J'ai le fichier du jeu » ;
+  - le catalogue d'exemple compte 91 jeux officiels (fiches seulement) et 7 jeux libres ;
+  - « Nexus Run » se télécharge et se joue même dans l'aperçu. Les jeux libres de Homebrew Hub se téléchargent sur la Station ;
+  - la vraie recherche (SteamGridDB, Wikipédia, Homebrew Hub) passe par le serveur de la Station.
+- **L'écran** (Cinéma et Arcade) :
+  - un cadre holographique avec OSD VHS (« ▶ PLAY » et compteur, « HOLO-VHS · SP »), lignes de balayage et de tracking ;
+  - on y colle le lien d'une playlist YouTube et on peut lui donner un titre ;
+  - sur la Station, la playlist tourne en boucle (vidéo visible, en sourdine, rien par-dessus). Dans l'aperçu, le lecteur est bloqué : l'écran fait défiler les affiches et les jaquettes, et « Lancer la playlist » l'ouvre à côté.
+- **Le mur d'affiches** :
+  - des images de tous formats ; le format est détecté à l'envoi (portrait, carré, paysage, bannière) et se change par clic droit ;
+  - caissons lumineux holographiques avec un reflet qui passe ;
+  - stockage dans IndexedDB ;
+  - au Cinéma, tant que le mur est vide, les jaquettes des films l'habillent.
+- **Alexandrie** : le livre au centre du rayon est toujours retourné, couverture visible. Un toucher ouvre sa fiche. La couverture ne disparaît plus.
