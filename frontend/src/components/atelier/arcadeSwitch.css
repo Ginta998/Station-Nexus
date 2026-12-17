@@ -234,3 +234,6 @@
 .es-aj button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;background:var(--bg-secondary);color:var(--text-primary);font:600 13px var(--font-body);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .es-aj+.es-q{margin-left:0}
 @media (max-width:700px){.es-aj{margin-left:0;width:100%}.es-aj button{flex:1;justify-content:center}}
+.es-dehors{text-decoration:none}
+.es-dehors small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.es-shot .es-ext{background:rgba(0,0,0,.55);color:#fff}

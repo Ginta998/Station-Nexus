@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { IoArrowBack, IoCheckmark, IoLinkOutline, IoCloudUploadOutline, IoChevronBack, IoChevronForward, IoClose, IoDownloadOutline, IoSearch, IoOpenOutline } from "react-icons/io5";
 import { catalogSearch, pf, TEST_GAMES } from "@/lib/arcade";
 import { pressMenu } from "@/components/atelier/ContextMenu";
+import { PEPITES, SOURCE, BOUTIQUES } from "@/data/arcadeShop";
 
 // Le Shop de l'Arcade, à la manière d'un eShop : une bannière qui défile, des rayons par console, une fiche plein écran.
 // Ce sont les jeux du catalogue libre de la Station (Homebrew Hub + la sélection de test) : gratuits, avec leur licence.
@@ -18,13 +19,16 @@ function Rayon({ titre, items, T }) {
 }
 
 export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, onFiles }) {
-  const [rayons, setRayons] = useState({}); const [err, setErr] = useState(false);
+  const [rayons, setRayons] = useState({}); const [pep, setPep] = useState([]); const [err, setErr] = useState(false);
   const [q, setQ] = useState(""); const [res, setRes] = useState(null);
   const [fiche, setFiche] = useState(null); const [done, setDone] = useState({}); const [ban, setBan] = useState(0);
   const owned = useMemo(() => new Set((all || []).map((g) => norm(g.title))), [all]);
   useEffect(() => {
     let vivant = true;
     RAYONS.forEach(([k]) => catalogSearch({ platform: k }).then((r) => vivant && setRayons((o) => ({ ...o, [k]: r.items }))).catch(() => vivant && setErr(true)));
+    // les pépites : chaque titre cherché dans le catalogue libre, gardé seulement s'il y est vraiment
+    Promise.all(PEPITES.map((t) => catalogSearch({ title: t }).then((r) => r.items.find((x) => norm(x.title) === norm(t)) || null).catch(() => null)))
+      .then((l) => vivant && setPep(l.filter(Boolean)));
     return () => { vivant = false; };
   }, []);
   useEffect(() => { if (!q.trim()) { setRes(null); return undefined; } const t = setTimeout(() => catalogSearch({ title: q.trim() }).then((r) => setRes(r.items)).catch(() => setRes([])), 350); return () => clearTimeout(t); }, [q]);
@@ -45,6 +49,11 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
       <span className="es-shot" style={it.shot ? { backgroundImage: `url("${it.shot}")` } : undefined}>{!it.shot && <><i>{it.title}</i><u>{p.short}</u></>}{etat(it) && <em><IoCheckmark size={13} /></em>}</span>
       <b>{it.title}</b><small>{p.short} · Gratuit</small></button>); };
   const tuile = (it) => <Tuile key={it.slug} it={it} />;
+  // un jeu ou une boutique hors de la Station : on y va, on prend le fichier, puis « Mes fichiers » ou « Depuis un lien »
+  const dehors = (it) => { const p = pf(it.platform);
+    return (<a key={it.slug} className="es-t es-dehors" href={it.url} target="_blank" rel="noreferrer" style={{ "--pc": p.color }} {...pressMenu(() => ({ title: it.title, entries: [{ label: "Ouvrir la page", onClick: () => window.open(it.url, "_blank", "noopener") }, { label: "J'ai le fichier : Mes fichiers", onClick: onFiles }, { label: "J'ai un lien : Depuis un lien", onClick: onLink }] }))}>
+      <span className="es-shot"><i>{it.title}</i><u>{p.short}</u><em className="es-ext"><IoOpenOutline size={13} /></em></span>
+      <b>{it.title}</b><small>{it.by ? it.by + " · " : ""}{it.note}</small></a>); };
   const b = banniere[ban];
   const meme = fiche ? (rayons[{ gb: "GB", gbc: "GBC", gba: "GBA", nes: "NES" }[fiche.platform]] || []).filter((x) => x.slug !== fiche.slug).slice(0, 12) : [];
   return (
@@ -58,8 +67,11 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
           <div className="es-ban-t"><small>À LA UNE · {pf(b.platform).short}</small><h2>{b.title}</h2><p>{[b.dev, b.license && "licence " + b.license].filter(Boolean).join(" · ")}</p><Bouton it={b} grand /></div>
           <div className="es-pts">{banniere.map((x, i) => <button key={x.slug} aria-label={x.title} className={i === ban ? "on" : ""} onClick={(e) => { e.stopPropagation(); setBan(i); }} />)}</div>
         </div> : <div className="es-ban vide">{err ? "Le catalogue ne répond pas pour l'instant. La sélection ci-dessous reste installable." : ""}</div>}
+        <Rayon titre="Pépites gratuites" items={pep} T={tuile} />
         <Rayon titre="Pour tester ta console" items={picks} T={tuile} />
         {RAYONS.map(([k, n]) => <Rayon key={k} titre={n} items={rayons[k]} T={tuile} />)}
+        <Rayon titre="Gratuits, chez leurs créateurs" items={SOURCE.map((x) => ({ ...x, slug: "s-" + x.title }))} T={dehors} />
+        <Rayon titre="Où acheter des jeux, fichier inclus" items={BOUTIQUES.map((x) => ({ ...x, slug: "b-" + x.title }))} T={dehors} />
         <button className="es-tout" onClick={onCatalog}><IoOpenOutline size={15} /> Tout le catalogue, avec les filtres</button>
       </>}
       {fiche && createPortal(<div className="es-fiche" role="dialog" aria-label={fiche.title} onClick={(e) => e.target === e.currentTarget && setFiche(null)}>
