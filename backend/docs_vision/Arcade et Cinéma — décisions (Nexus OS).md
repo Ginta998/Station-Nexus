@@ -46,3 +46,16 @@
 - **Accueil du Cinéma** : quand il y a peu d'œuvres, celle à la une n'est pas répétée dans les rangées.
 - **Console de démonstration** (« Nexus Run », flèches ou doigt) quand le moteur n'est pas là (l'aperçu). Elle répond aux mêmes commandes : sauver dans un emplacement avec capture, charger, sauvegarde du jeu (le meilleur score), reprendre depuis l'accueil. Cela permet de tester toute la boucle de reprise dans l'artefact.
 - **Pas fait** : la recherche d'artworks. L'artefact bloque les images venues d'autres sites et n'a pas accès au serveur. Elle arrive à l'intégration (ArtSearch de la Station).
+
+## Version 3 (04h15) : les vrais objets de la Station
+Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni les VHS ni les boîtes de la Station, il manquait le tri par console, il y avait un soleil raté sur le cinéma, et les deux salles avaient la même mise en page.
+
+**Ce qui est repris tel quel de la Station**
+- **Arcade** : `arcade.css` en entier, et le balisage de `GameBox`, `Cartridge`, `ConsoleArt` (portable, verticale, salon et télé), de la fiche-carte de collection, des sauvegardes et du joueur. La boîte en volume a ses vraies bandes de console, la tranche colorée, le sceau NX, l'usure, le blister, le coin écrasé et les autocollants (sans « Prêté à Max »). Les onglets par console ont leur pastille de couleur. Les étagères en carrousel 3D sont dans leur panneau.
+- **Cinéma** : `cinemaPage.css` en entier, la jaquette VHS d'Alexandrie (bandeau VHS, titre, emblème, rayures) et `Box3D` en VHS : face, tranche, dos avec résumé, et l'ouverture au lancement sur la cassette T-120. On retrouve aussi les rangées, la fiche avec la cassette qui tourne, les épisodes, la note, ce qui m'inspire et la galerie d'affiches.
+
+**Ajouté pour donner à chaque salle sa propre tête**
+- **Arcade, la vitrine** (d'après la scène Arcade de la Station publique) : le jeu en grand sur sa scène, « là où tu en es » avec la capture, « Reprendre ma partie », et la rangée de tes jeux pour changer de vitrine.
+- **Cinéma, la scène « À l'affiche »** : les cassettes défilent toutes seules (toutes les 6,5 s, en pause au survol, à l'ouverture d'une fiche ou si l'animation est réduite), on peut les faire glisser au doigt ou avec les flèches, et un mur de jaquettes glisse en arrière-plan.
+
+**Les règles Nexus gardées par-dessus** : boutons à coins coupés, sans pilules ni cadres, et les icônes de Nexus OS.
