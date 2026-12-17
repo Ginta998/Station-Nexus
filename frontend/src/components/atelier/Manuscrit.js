@@ -7,7 +7,8 @@ import {
   IoCheckmark, IoDocumentOutline, IoChatbubblesOutline, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
   IoCloudUploadOutline, IoPeopleOutline, IoDownloadOutline } from "react-icons/io5";
 import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, Face, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
-import { labConfirm } from "@/components/atelier/LabDialog";
+import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { showMenu } from "@/components/atelier/ContextMenu";
 import { JAQ_PRESETS, RELIURES, CODEX_TEX, COUVS, cxTex, cxFam } from "@/lib/jaquette";
 import { THEMES as LOOKS, THEME_INFO as LOOK_INFO, lookFrom, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
 import { STRUCTURES, cleanHtml, fmtN, textToHtml, toBook, today, uid, words } from "@/lib/manuscrit";
@@ -709,6 +710,35 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const insertYt = (u) => { const id = ytId(u); if (!id) { toast("Ce lien n'est pas une vidéo YouTube"); return false; } placeNode(`<figure class="l ms-ytf" data-yt="${id}"><figcaption></figcaption></figure>`); return true; };
   const removeFig = (f) => { f.remove(); setFig(null); markDirty(); W.current.paginate(true); toast("Image retirée"); };
 
+  /* --- les post-its (Nexus OS) : accrochés à un paragraphe, ils suivent le texte quand les pages bougent ; rangés par chapitre --- */
+  const chId = chs[ci]?.node?.id || "";
+  const posts = (M.posts || {})[chId] || [];
+  const [postPos, setPostPos] = useState({}); const postDrag = useRef(null);
+  const savePosts = (L) => saveMs({ posts: { ...(msR.current.fields.manuscrit.posts || {}), [chId]: L } });
+  const kids = () => [...(R.flow.current?.children || [])].filter((x) => !x.matches("h1.ms-ch"));
+  const pw = () => (W.current?.S?.pw || 400);
+  const ancre = (x, y) => { const K = kids(); let best = 0; let bd = 1e9; K.forEach((k, i) => { const r = k.getClientRects()[0] || k.getBoundingClientRect(); const d = Math.abs(r.top - y) + Math.abs(r.left - x) * 0.3; if (d < bd) { bd = d; best = i; } }); const k = K[best]; const r = k ? (k.getClientRects()[0] || k.getBoundingClientRect()) : { left: x, top: y }; return { p: best, dx: (x - r.left) / pw(), dy: y - r.top }; };
+  useEffect(() => { if (!posts.length || read || hidden) return undefined; const place = () => { if (postDrag.current) return; const inn = R.inner.current; if (!inn) return; const ir = inn.getBoundingClientRect(); const K = kids(); const o = {};
+      posts.forEach((q) => { const el = K[Math.min(q.p || 0, K.length - 1)]; const rc = el ? (el.getClientRects()[0] || el.getBoundingClientRect()) : { left: ir.left, top: ir.top }; o[q.id] = [rc.left - ir.left + (q.dx || 0) * pw(), rc.top - ir.top + (q.dy || 0)]; });
+      setPostPos((v) => (JSON.stringify(v) === JSON.stringify(o) ? v : o)); };
+    place(); const t = setInterval(place, 700); window.addEventListener("resize", place); return () => { clearInterval(t); window.removeEventListener("resize", place); }; }, [chId, posts.length, read, hidden, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ajoutPost = (x, y) => { const q = { id: "pp" + uid(), t: "", col: 0, ...ancre(x, y) }; savePosts([...posts, q]); setTimeout(() => document.querySelector(`[data-mspost="${q.id}"] .ms-post-t`)?.focus(), 60); };
+  const postDown = (e, q) => { if (e.target.closest("button") || e.button) return; e.preventDefault(); const el = e.currentTarget.parentElement; const x0 = e.clientX; const y0 = e.clientY; const l0 = parseFloat(el.style.left); const t0 = parseFloat(el.style.top); postDrag.current = q.id; el.classList.add("tient");
+    const mv = (ev) => { el.style.left = l0 + ev.clientX - x0 + "px"; el.style.top = t0 + ev.clientY - y0 + "px"; };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); el.classList.remove("tient"); const r = el.getBoundingClientRect(); postDrag.current = null; savePosts(posts.map((v) => (v.id === q.id ? { ...v, ...ancre(r.left + 2, r.top + 2) } : v))); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); };
+  // le clic droit (ou l'appui long) dans le texte : post-it, musique, image, vidéo, pause, éléments du scénario
+  const menuTexte = (e) => { if (read) return; e.preventDefault(); const x = e.clientX; const y = e.clientY;
+    try { const rg = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null; if (rg && R.flow.current.contains(rg.startContainer)) { const sel = window.getSelection(); if (sel.isCollapsed) { sel.removeAllRanges(); sel.addRange(rg); } lastRange.current = rg.cloneRange(); } } catch (_) { /* rien */ }
+    showMenu(Math.min(x, window.innerWidth - 260), y, [
+      { label: "Post-it ici", onClick: () => ajoutPost(x, y) }, "-",
+      { label: "Musique…", onClick: async () => { const u = await labPrompt("Le lien de la musique (YouTube ou un fichier en ligne)", ""); if (!u || !u.trim()) return; const t = await labPrompt("Son titre", "Musique"); insertCue(u.trim(), t || "Musique"); } },
+      { label: "Image…", onClick: () => setPicker("img") },
+      { label: "Vidéo YouTube…", onClick: async () => { const u = await labPrompt("Le lien de la vidéo YouTube", ""); if (u && u.trim()) insertYt(u.trim()); } },
+      ...(scr ? ["-", ...SC_EL.slice(0, 5).map(([k, n]) => ({ label: n, onClick: () => setEl(k) }))] : [{ label: "Pause ✦", onClick: () => { R.flow.current.focus(); document.execCommand("insertHTML", false, '<p class="ms-sep">✦</p><p><br></p>'); markDirty(); } }, { label: "Nouvelle page", onClick: () => newPage() }]),
+      "-", { label: "Corriger la typographie", onClick: () => fix(true) },
+    ], "Dans le texte"); };
+
   /* --- les gestes et le texte --- */
   useEffect(() => {
     const fl = R.flow.current;
@@ -767,7 +797,15 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
       <div ref={R.body} className="msx-body">
         <div ref={R.stage} className="msx-stage">
           <div ref={R.book} className="msx-book">
-            <div ref={R.clip} className="msx-clip"><div ref={R.inner} className="msx-inner"><div ref={R.papers} className="msx-papers" /><div ref={R.flow} className="msx-flow" contentEditable={!read} suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Le texte du chapitre" data-testid="ms-flow" /></div></div>
+            <div ref={R.clip} className="msx-clip"><div ref={R.inner} className="msx-inner"><div ref={R.papers} className="msx-papers" /><div ref={R.flow} className="msx-flow" contentEditable={!read} suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Le texte du chapitre" data-testid="ms-flow" onContextMenu={menuTexte} />
+              {!read && mode !== "focus" && posts.length > 0 && <div className="ms-posts">{posts.map((q) => { const xy = postPos[q.id]; if (!xy) return null; return (
+                <div key={q.id} className={"ms-post c" + (q.col || 0)} data-mspost={q.id} style={{ left: xy[0], top: xy[1], "--r": `${((q.id.charCodeAt(2) || 0) % 7) - 3}deg` }}>
+                  <div className="ms-post-h" onPointerDown={(e) => postDown(e, q)}><span>{["NOTE", "IDÉE", "À REVOIR", "QUESTION"][q.col || 0]}</span>
+                    <button onClick={() => savePosts(posts.map((v) => (v.id === q.id ? { ...v, col: ((v.col || 0) + 1) % 4 } : v)))} aria-label="Couleur">●</button>
+                    <button onClick={() => savePosts(posts.filter((v) => v.id !== q.id))} aria-label="Retirer le post-it">✕</button></div>
+                  <div className="ms-post-t" contentEditable suppressContentEditableWarning onBlur={(e) => { const t = e.currentTarget.textContent.slice(0, 400); if (t !== (q.t || "")) savePosts(posts.map((v) => (v.id === q.id ? { ...v, t } : v))); }}>{q.t || ""}</div>
+                </div>); })}</div>}
+            </div></div>
             <div className="msx-gutter" aria-hidden="true" />
 
             <div className="msx-tabs" role="tablist" aria-label="Chapitres">

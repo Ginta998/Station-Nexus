@@ -533,3 +533,11 @@
 .nxos :is(.nxo-fen,.nxo-plein) .at-hero-top>*{min-width:0}
 .nxos .nxo-plein .nxo-corps{overflow-x:hidden}
 .nxos .nxo-plein,.nxos[data-t=image] .nxo-plein{background:var(--bg-primary)}
+/* widgets ajoutés : Watchlist, Univers */
+.nxos .wwl-r{display:flex;gap:8px;margin-top:auto;min-height:0;flex:1;align-items:flex-end}
+.nxos .wwl-p{flex:1;min-width:0;max-width:90px;aspect-ratio:2/3;display:flex;align-items:flex-end;padding:6px;background:linear-gradient(165deg,hsl(var(--h,200) 55% 42%),hsl(calc(var(--h,200) + 40) 60% 16%)) center/cover;color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .wwl-p b{font:700 10px/1.05 var(--ft);overflow-wrap:anywhere}
+.nxos .wun{position:relative;justify-content:flex-end;background:radial-gradient(80% 80% at 70% 20%,color-mix(in srgb,var(--c) 60%,transparent),#0d0d12) center/cover;color:#fff;overflow:hidden}
+.nxos .wun::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.7));pointer-events:none}
+.nxos .wun-k{position:absolute;right:10px;top:6px;writing-mode:vertical-rl;font:900 clamp(26px,calc(var(--cell)*.7),60px)/1 "Shippori Mincho",serif;color:rgba(255,255,255,.9);z-index:1}
+.nxos .wun-n{position:relative;z-index:1;font:700 16px/1.1 var(--ft)}

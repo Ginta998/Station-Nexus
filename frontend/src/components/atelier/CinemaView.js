@@ -44,6 +44,7 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
   const all = useMemo(() => (at.records || []).filter((r) => r.rk === "vhs").sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), [at.records]);
   const [tab, setTab] = useState(sub === "liste" ? "watchlist" : sub || "accueil");
   const tabsRef = useRef(null); // le bloc plein qui glisse d'un onglet à l'autre
+  useEffect(() => { if (sub) setTab(sub === "liste" ? "watchlist" : sub); }, [sub]);
   const [q, setQ] = useState("");
   const [fiche, setFiche] = useState(null); const [edit, setEdit] = useState(null); const [note, setNote] = useState(null);
   const live = (r) => (r ? all.find((x) => x.id === r.id) || r : r);

@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
 import { RefIcon } from "@/components/atelier/groups";
 import { isOeuvre, oeuvreFmt, imgSrc } from "@/lib/atelier";
-import { listCreations, posterUrl } from "@/lib/api";
+import { listCreations, posterUrl, listJournal } from "@/lib/api";
+import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
 import { arcadeApi } from "@/lib/arcade";
 import { useAlexCatalog } from "@/lib/alexLive";
@@ -194,6 +195,30 @@ function Dossier({ s, w, D }) {
   return <div className={"wi wdos " + s}><Eventail apps={d.apps} S={D.S} pret={D.pret} n={s === "s" ? 3 : 5} /><span className="wdos-t"><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></span></div>;
 }
 
+// la Watchlist du Cinéma : les affiches de ta première liste
+function Watchlist({ s, D }) {
+  const W = D.at.config?.cinema_wl; const ids = (W?.listes || []).flatMap((l) => l.ids).filter((v, i, a) => a.indexOf(v) === i).slice(0, s === "l" ? 6 : s === "m" ? 4 : 1);
+  const it = (id) => W?.items?.[id] || WL_CAT.find((x) => x.id === id);
+  const hue = (t = "") => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  return (<div className="wi wwl" data-stop style={{ cursor: "pointer" }} onClick={() => D.ouvrirVue({ name: "cinema", sub: "liste" })}><Wt ic="at-cinema">WATCHLIST</Wt>
+    {ids.length ? <div className="wwl-r">{ids.map((id) => { const x = it(id); if (!x) return null; return <span key={id} className="wwl-p" style={x.img ? { backgroundImage: `url(${JSON.stringify(imgSrc(x.img))})` } : { "--h": hue(x.t) }}>{!x.img && <b>{x.t}</b>}</span>; })}</div>
+      : <p className="w-vide">Ta Watchlist t'attend.</p>}</div>);
+}
+// le Journal de bord : la dernière entrée
+function Journal({ s, D }) {
+  const L = useQuery({ queryKey: ["journal", "atelier"], queryFn: () => listJournal({ limit: 500 }), staleTime: 60000 }).data || [];
+  const e = [...L].sort((a, b) => String(b.created_at || b.date || "").localeCompare(String(a.created_at || a.date || "")))[0];
+  return (<div className="wi" data-stop style={{ cursor: "pointer" }} onClick={() => D.ouvrirApp("journal")}><Wt ic="at-journal">JOURNAL DE BORD</Wt>
+    {e ? <><b style={{ marginTop: "auto", font: "600 16px/1.2 var(--ft)" }}>{e.title || "Sans titre"}</b>{s !== "s" && <small className="muted">{ago(e.created_at || e.date)}{L.length > 1 ? ` · ${L.length} entrées` : ""}</small>}</> : <p className="w-vide">Ton journal est vierge.</p>}</div>);
+}
+// un univers à la une : son affiche, d'un toucher on y entre
+function Univers({ s, D }) {
+  const U = D.at.universes || []; const u = U.find((x) => x.pinned) || U[0];
+  if (!u) return <div className="wi"><Wt ic="at-drive">UNIVERS</Wt><p className="w-vide">Crée ton premier univers.</p></div>;
+  return (<div className="wi wun" data-stop style={{ cursor: "pointer", backgroundImage: u.cover ? `url(${JSON.stringify(imgSrc(u.cover))})` : undefined, "--c": u.color || "var(--acc)" }} onClick={() => D.ouvrirVue({ name: "universe", id: u.id })}>
+    <span className="wun-k">{u.kanji || "界"}</span><b className="wun-n">{u.name}</b></div>);
+}
+
 export const WIDGETS = {
   horloge: { n: "Horloge", d: "L'heure, en points", z: ["s", "m", "l"], C: Horloge },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi", z: ["s", "m"], C: Meteo },
@@ -209,6 +234,9 @@ export const WIDGETS = {
   lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m"], app: "alexandrie", C: Lecture },
   arcade: { n: "Arcade", d: "Ta dernière partie, prête à reprendre", z: ["s", "m"], app: "arcade", C: Arcade },
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: Cinema },
+  watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
+  journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
+  univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },
   focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
   notes: { n: "Notes", d: "Un mot à garder sous la main", z: ["s", "m", "l"], C: Notes },
