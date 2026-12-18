@@ -180,3 +180,23 @@
 .ck-chip-cb{color:color-mix(in srgb,var(--lab-mute) 45%,transparent)}
 .ck-ag-r b{font-size:15px}.ck-ag-r .ck-rt small{font-size:12px}
 .ck-uv-h{margin-bottom:12px}
+/* ===== 18 déc. : refonte du Cockpit — trois entrées, aucun cadre, plus d'air ===== */
+.ck-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 22px}
+.ck-nav>button,.ck-nav>label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;background:color-mix(in srgb,var(--text-primary) 6%,transparent);color:var(--text-primary);font:600 14px var(--font-body);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.ck-nav>.on{background:var(--text-primary);color:var(--bg-primary)}
+.ck-nav label span{opacity:.7;font-weight:500}
+.ck-nav select{border:0;background:transparent;color:inherit;font:600 14px var(--font-body);cursor:pointer;padding:6px 2px}
+.ck-nav select option{color:#111}
+[data-testid=atelier-cockpit] :is(.at-panel,.ck-strip,.ck-card,.ck-rei,.ck-day,.ck-week>*,.ck-prof-c,.at-stats>div,.ck-three>*,.ck-hello){border-color:transparent!important}
+[data-testid=atelier-cockpit] .at-head h1{font-size:clamp(28px,3.4vw,40px)}
+[data-testid=atelier-cockpit] .at-head{margin-bottom:6px}
+/* plus aucun cadre dans le Cockpit : des surfaces pleines, comme le reste de Nexus OS */
+[data-testid=atelier-cockpit] :is(.ck-bunny,.ck-pick,.ck-day,.ck-col,.ck-card,.ck-add,.ck-cell,.ck-cb,.ck-tpl,.ck-run,.ck-chip,.ck-seg,.ck-wk-w,.ck-uv-c,.ck-fr-w,.ck-filters input,.ck-filters select){border-color:transparent!important}
+[data-testid=atelier-cockpit] :is(.ck-bunny,.ck-pick,.ck-day,.ck-card,.ck-uv-c,.ck-fr-w,.ck-tpl){background-color:color-mix(in srgb,var(--text-primary) 5%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+[data-testid=atelier-cockpit] .ck-day.on,[data-testid=atelier-cockpit] .ck-day.auj{box-shadow:inset 0 3px 0 var(--brand)}
+[data-testid=atelier-cockpit] .ck-pick{padding:18px 18px 16px}
+[data-testid=atelier-cockpit] .ck-picks{gap:14px}
+[data-testid=atelier-cockpit] .ck-bunny{padding:14px 18px}
+.ck-nav select{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;appearance:auto}
+[data-testid=atelier-cockpit] .ck-head .at-btn{border-color:transparent!important;background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+[data-testid=atelier-cockpit] .ck-nav+span+*{margin-top:0}

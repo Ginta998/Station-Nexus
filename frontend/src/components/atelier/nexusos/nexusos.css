@@ -929,22 +929,30 @@ body:has(.nxv-veille) .eqh{display:none}
 @media (max-width:760px){.rl.rl-at .rl-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible!important;gap:0}.rl.rl-at .rl-nav button{min-width:0!important;padding:8px 4px!important;justify-content:center;flex-direction:column;gap:2px;font-size:12px}.rl.rl-at .rl-nav button i{font-size:10px}}
 /* écran ultra-large : la plaque épouse les widgets au lieu de garder un grand vide */
 @media (min-aspect-ratio:2/1) and (min-width:1600px){.nxos .nxo-plaque{height:auto!important;align-self:center;max-height:100%}.nxos .nxo-zone{justify-content:center}}
-/* ===== la révélation du bureau, après le splash : tout se lève en douceur ===== */
-.nxos.revele .nxo-fond{animation:rvFond 1.8s cubic-bezier(.2,.7,.2,1) both}
-.nxos.revele .nxo-haut{animation:rvHaut .9s ease .45s both}
-.nxos.revele .nxo-plaque{animation:rvPlaque 1.2s cubic-bezier(.2,.8,.2,1) .35s both}
-.nxos.revele .wg{animation:rvWg .9s cubic-bezier(.2,.8,.2,1) both}
-.nxos.revele .wg:nth-child(1){animation-delay:.55s}.nxos.revele .wg:nth-child(2){animation-delay:.63s}.nxos.revele .wg:nth-child(3){animation-delay:.71s}.nxos.revele .wg:nth-child(4){animation-delay:.79s}.nxos.revele .wg:nth-child(5){animation-delay:.87s}.nxos.revele .wg:nth-child(n+6){animation-delay:.95s}
-.nxos.revele .nxo-dockz{animation:rvDock 1s cubic-bezier(.2,.8,.2,1) .7s both}
-.nxos.revele .nxo-points{animation:rvHaut .8s ease 1s both}
-@keyframes rvFond{from{opacity:0;transform:scale(1.06);filter:blur(12px) brightness(.6)}}
-@keyframes rvHaut{from{opacity:0;transform:translateY(-6px)}}
-@keyframes rvPlaque{from{opacity:0;transform:translateY(16px) scale(.985)}}
-@keyframes rvWg{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@keyframes rvDock{from{opacity:0;transform:translateY(26px)}}
+/* ===== la révélation du bureau, après le splash (18 déc., refaite) : seulement de l'opacité et un léger glissement,
+   aucun flou (coûteux, il faisait clignoter), et tout est fini bien avant que la classe soit retirée ===== */
+.nxos.revele .nxo-fond{animation:rvFond 1.4s ease-out both}
+.nxos.revele .nxo-haut{animation:rvOp .8s ease-out .3s both}
+.nxos.revele .nxo-plaque{animation:rvMonte 1s cubic-bezier(.2,.8,.2,1) .25s both}
+.nxos.revele .nxo-dockz{animation:rvMonte 1s cubic-bezier(.2,.8,.2,1) .45s both}
+.nxos.revele .nxo-points{animation:rvOp .8s ease-out .7s both}
+@keyframes rvFond{from{opacity:0}}
+@keyframes rvOp{from{opacity:0}}
+@keyframes rvMonte{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){.nxos.revele *{animation:none!important}}
 
 /* la fin du splash Nexus OS (points lumineux) : même dissolution douce */
-.nxos-splash{transition:opacity 1.3s cubic-bezier(.4,0,.2,1),filter 1.3s ease,transform 1.6s cubic-bezier(.2,.8,.2,1)}
-.nxos-splash.fin{opacity:0;filter:blur(8px);transform:scale(1.04)}
+.nxos-splash{transition:opacity 1.2s ease}
+.nxos-splash.fin{opacity:0;pointer-events:none}
 body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
+/* Rei dans le dock : son visage remplace le bouton Équipe ; le bouton flottant disparaît (plus de doublon) */
+.nxos-on .eqh.eqa .eqh-btn{display:none!important}
+.nxos-on .eqh.eqa{bottom:calc(var(--nx-dockh,96px) + 8px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:max(12px,env(safe-area-inset-right,0px))!important;flex-direction:column!important}
+.nxos-on:has(.nxo-plein.on) .eqh.eqa{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+.nxos .rei-b{position:relative}
+.nxos .rei-b .ico{overflow:hidden}
+.nxos .rei-b .ico img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 14%;image-rendering:pixelated}
+.nxos .rei-b.on .ico{box-shadow:inset 0 -3px 0 var(--acc)}
+.nxos .rei-q{position:absolute;top:-4px;right:-4px;z-index:3;display:grid;place-items:center;width:20px;height:20px;background:var(--qt,var(--acc));color:#fff;font:800 13px/1 var(--fu);box-shadow:0 0 0 2px var(--fen,#fff);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);animation:reiQ 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes reiQ{50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.nxos .rei-q{animation:none}}

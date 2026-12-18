@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 // sourcés (règle 20-20-20 et distance à l'écran : recommandations des ophtalmologistes et de l'Assurance maladie).
 export const CITATIONS = [
   ["Créer, c'est vivre deux fois.", "Albert Camus"],
-  ["L'art est un mensonge qui nous fait prendre conscience de la vérité.", "Pablo Picasso"],
+  ["Ne fais rien qui ne serve à rien.", "Miyamoto Musashi, Le Livre des cinq anneaux"],
+  ["Familiarise-toi avec tous les arts.", "Miyamoto Musashi, Le Livre des cinq anneaux"],
+  ["À cent dix ans, chaque point, chaque trait de mes dessins sera vivant.", "Katsushika Hokusai"],
+  ["Ne cherche pas à suivre les traces des anciens ; cherche ce qu'ils cherchaient.", "Matsuo Bashō"],
+  ["Tombe sept fois, relève-toi huit.", "Proverbe japonais"],
+  ["Même le singe tombe de l'arbre.", "Proverbe japonais"],
+  ["Ichi-go ichi-e : une rencontre, une seule fois. Chaque instant ne revient pas.", "Tradition japonaise du thé"],
   ["On ne peut pas épuiser la créativité. Plus on s'en sert, plus on en a.", "Maya Angelou"],
   ["Le travail de l'artiste est toujours d'approfondir le mystère.", "Francis Bacon"],
   ["Le devoir d'un artiste est de refléter son époque.", "Nina Simone"],

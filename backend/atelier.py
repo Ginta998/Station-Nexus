@@ -12,6 +12,26 @@ from pydantic import BaseModel, Field
 
 KINDS = {"note", "scene", "character", "place", "lore", "event", "document", "inspiration", "file"}
 MAX_FILE = 250 * 1024 * 1024
+# 18 déc. (test « Malik ») : les garde-fous contre l'abus de l'Atelier, par Station
+QUOTA_FICHIERS = 8 * 1024 ** 3      # 8 Go de fichiers d'Atelier par Station
+MAX_ELEMENTS = 60_000               # éléments (notes, fiches, chapitres…) par Station
+MAX_FIELDS = 1_000_000              # taille des champs libres d'un élément (JSON)
+_RYTHME = {}
+def _rythme(cle: str, limite: int, fenetre: int):
+    """Un rythme raisonnable par Station : au-delà, on souffle (429), rien n'est perdu."""
+    import time
+    from tenancy import STATION as _ST
+    try: st = _ST.get()
+    except Exception: st = "?"
+    k = f"{cle}:{st}"; t = time.time()
+    L = [x for x in _RYTHME.get(k, []) if t - x < fenetre]
+    if len(L) >= limite:
+        raise HTTPException(429, "Doucement : beaucoup d'actions d'un coup. Réessaie dans quelques minutes.")
+    L.append(t); _RYTHME[k] = L
+    if len(_RYTHME) > 20000:
+        for kk in [kk for kk, v in _RYTHME.items() if not v or t - v[-1] > 3600]: _RYTHME.pop(kk, None)
+import asyncio as _asyncio
+_ENVOIS = _asyncio.Semaphore(4)     # pas plus de 4 gros fichiers lus en même temps (la mémoire du serveur)
 
 
 def now_iso() -> str:
@@ -32,12 +52,12 @@ class UniverseIn(BaseModel):
 
 class ItemIn(BaseModel):
     kind: str = "note"
-    title: str = ""
-    content: str = ""
+    title: str = Field("", max_length=400)
+    content: str = Field("", max_length=3_000_000)  # ~ un long roman entier en HTML : au-delà, c'est un abus (et Mongo refuse 16 Mo)
     universe_id: Optional[str] = None
     fields: Dict[str, Any] = {}
-    tags: List[str] = []
-    links: List[str] = []
+    tags: List[str] = Field([], max_length=60)
+    links: List[str] = Field([], max_length=400)
     image: str = ""
     date: str = ""
     pinned: bool = False
@@ -269,20 +289,39 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         await db.atelier_files.insert_one({"id": fid, "path": path, "content_type": ct, "size": len(data), "name": name, "created_at": now_iso()})
         return {"id": fid, "url": f"/api/atelier-files/{fid}", "name": name, "mime": ct, "size": len(data)}
 
+    async def _lire_borne(file: UploadFile):
+        # on lit par morceaux et on s'arrête dès que la limite est passée (jamais 2 Go en mémoire)
+        parts, n = [], 0
+        while True:
+            c = await file.read(1024 * 1024)
+            if not c: break
+            n += len(c)
+            if n > MAX_FILE: raise HTTPException(413, "Fichier trop lourd (max 250 Mo)")
+            parts.append(c)
+        return b"".join(parts)
+
+    async def _quota(ajout: int):
+        tot = 0
+        async for x in db.atelier_files.aggregate([{"$group": {"_id": None, "t": {"$sum": "$size"}}}]):
+            tot = x.get("t") or 0
+        if tot + ajout > QUOTA_FICHIERS:
+            raise HTTPException(413, "Ton Atelier est plein (8 Go). Fais un peu de place dans le Drive, ou parle-nous d'un espace plus grand.")
+
     @r.post("/files")
     async def upload_file(file: UploadFile = File(...)):
-        data = await file.read()
-        if len(data) > MAX_FILE:
-            raise HTTPException(413, "Fichier trop lourd (max 250 Mo)")
+        _rythme("envoi", 150, 600)
+        async with _ENVOIS:
+            data = await _lire_borne(file)
+        await _quota(len(data))
         return await store(data, file.content_type or "application/octet-stream", file.filename or "fichier")
 
     @r.post("/import")
     async def import_doc(file: UploadFile = File(...), universe_id: str = Form(""), kind: str = Form("document"), split: str = Form("1")):
         if kind not in KINDS:
             raise HTTPException(400, "Type d'élément inconnu")
-        data = await file.read()
-        if len(data) > MAX_FILE:
-            raise HTTPException(413, "Fichier trop lourd (max 250 Mo)")
+        _rythme("import", 60, 600)
+        async with _ENVOIS:
+            data = await _lire_borne(file)
         name = file.filename or "document"
         base = name.rsplit(".", 1)[0]
         low = name.lower()
@@ -808,9 +847,17 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if k not in KINDS:
             raise HTTPException(400, "Type d'élément inconnu")
 
+    async def _garde_element(body):
+        if len(json.dumps(body.fields, default=str)) > MAX_FIELDS:
+            raise HTTPException(413, "Cet élément est trop lourd.")
+
     @r.post("/items")
     async def create_item(body: ItemIn):
         check_kind(body.kind)
+        _rythme("element", 800, 600)
+        await _garde_element(body)
+        if await db.atelier_items.count_documents({}) >= MAX_ELEMENTS:
+            raise HTTPException(413, "Ton Atelier compte déjà 60 000 éléments. Range un peu avant d'en créer d'autres.")
         doc = {"id": str(uuid.uuid4()), **body.model_dump(), "created_at": now_iso(), "updated_at": now_iso()}
         await db.atelier_items.insert_one(dict(doc))
         return doc
@@ -818,6 +865,8 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
     @r.put("/items/{iid}")
     async def update_item(iid: str, body: ItemIn):
         check_kind(body.kind)
+        _rythme("maj", 3000, 600)
+        await _garde_element(body)
         old = await db.atelier_items.find_one({"id": iid}, {"_id": 0})
         if not old:
             raise HTTPException(404, "Élément introuvable")

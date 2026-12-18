@@ -52,7 +52,18 @@
           "Manuscrit et Carnets : le premier livre, le premier scénario ou le premier carnet est une couverture à toucher, sans phrase d'explication. Le Cockpit s'ouvre directement sur « Aujourd'hui » (plus de question bloquante).",
           "Téléphone : toucher une icône du dock montre son nom ; une lueur au bord signale une autre page du bureau ; les onglets des Réglages tiennent sur l'écran.",
           "Écran ultra-large : la plaque épouse les widgets.",
-          "Fins de splash plus douces : le splash se dissout pendant que le bureau se lève (fond, barre, plaque, widgets un à un, dock)."
+          "Fins de splash plus douces : le splash se dissout pendant que le bureau se lève (fond, barre, plaque, widgets un à un, dock).",
+          "Rei vit dans le dock, à la place du bouton Équipe (plus de doublon). Elle appelle les autres selon la question, et son « ! » de quête est bien visible sur son icône.",
+          "Manuscrit : l'étagère vide montre les vraies couvertures. Choisir « Un livre » ou « Un scénario » ouvre directement l'atelier. Plus aucun cadre dans l'atelier du livre et l'éditeur.",
+          "Cockpit : trois entrées (Aujourd'hui, Mes tâches, Carrière) au lieu de treize onglets, sans cadres.",
+          "Fin des splashs : un simple fondu, sans flou ni zoom (ils clignotaient). Le bureau se lève en douceur.",
+          "Citations : Picasso et deux citations mal attribuées sont retirés ; Musashi, Hokusai, Bashō et des proverbes japonais arrivent.",
+          "Newsletter : plus de message technique pour les créateurs.",
+          "Le dock tient toujours dans l'écran du téléphone."
+        ],
+        "Sécurité": [
+          "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
+          "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur."
         ]
       }
     },

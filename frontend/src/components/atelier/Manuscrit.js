@@ -231,9 +231,9 @@ function Shelf({ store, onOpen, onRead }) {
         </div>
         <button className="msx-pri" onClick={() => setNeu("livre")} data-testid="ms-new"><IoAdd size={16} /> Nouveau manuscrit</button>
       </header>
-      {!books.length && <div className="msx-portes" data-testid="ms-portes">
-        <button className="msx-porte" onClick={() => setNeu("livre")} data-testid="ms-porte-livre"><span className="msx-pc livre"><i /><b>Ton livre</b></span><b>Un livre</b><small>Roman, nouvelle, essai</small></button>
-        <button className="msx-porte" onClick={() => setNeu("scenario")} data-testid="ms-porte-scenario"><span className="msx-pc scen"><b>FADE IN:</b><i /><i /><i /></span><b>Un scénario</b><small>Film, série, court métrage</small></button>
+      {!books.length && <div className="msx-portes msb-pick" data-testid="ms-portes">
+        <button onClick={() => setNeu({ k: "livre", direct: true })} data-testid="ms-porte-livre"><span className="msb-obj"><span className="nx-ov-obj msb-pick3" style={{ "--rx": "-8deg", "--ry": "24deg" }}><Box3D b={{ id: "ms:porte", title: "Ton livre", sub: "", author: "", room: "atelier", roomLabel: "Manuscrit", mine: true, kind: "ROMAN", spine: { ...DEF_JAQ } }} /></span></span><span className="msb-pt"><b>Un livre</b><small>Roman, nouvelle, essai, poésie</small></span></button>
+        <button onClick={() => setNeu({ k: "scenario", direct: true })} data-testid="ms-porte-scenario"><span className="msb-obj"><span className="msb-scv"><ScriptCover title="Ton scénario" S={DEF_SCRIPT} sheet={DEF_SHEET} date={frDate()} /></span></span><span className="msb-pt"><b>Un scénario</b><small>Film, série, court métrage</small></span></button>
       </div>}
       {livres.length > 0 && <>{scens.length > 0 && <p className="mono msx-sect">LIVRES</p>}{rail("MS", "EN COURS D'ÉCRITURE", livres, "")}</>}
       {scens.length > 0 && <><p className="mono msx-sect" data-testid="ms-sect-scenarios">SCÉNARIOS</p>
@@ -258,7 +258,7 @@ function Shelf({ store, onOpen, onRead }) {
           </div>
         </div>
       )}
-      {neu && <BookAtelier store={store} kind0={neu} onClose={() => setNeu(null)} onDone={(m) => { setNeu(null); onOpen(m.id); }} />}
+      {neu && <BookAtelier store={store} kind0={neu.k || neu} direct={!!neu.direct} onClose={() => setNeu(null)} onDone={(m) => { setNeu(null); onOpen(m.id); }} />}
       {relier && <BookAtelier store={store} ms={relier} onClose={() => setRelier(null)} onDone={() => setRelier(null)} />}
       {print && <PrintStudio ms={print} chapters={printChapters(print, store.scenes)} saveMs={(o) => store.saveMs({ ...print, fields: { ...print.fields, manuscrit: { ...print.fields.manuscrit, ...o } } })} onClose={() => setPrint(null)} />}
     </section>
@@ -403,12 +403,14 @@ function TurnStage({ children, label = "OBJET" }) {
     </div>
   );
 }
-export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
+export function BookAtelier({ store, ms = null, kind0 = "livre", direct = false, onClose, onDone }) {
   const M0 = ms?.fields.manuscrit || {};
   const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", sub: M0.sub || "", author: M0.author || "", genre: M0.genre || "Roman", rating: M0.rating || "tp", ratingTopics: M0.ratingTopics || [], ratingBlur: !!M0.ratingBlur,
     jaq: M0.jaq || { ...DEF_JAQ }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000, print: M0.print || { fmt: "a5" } }));
   // un nouveau manuscrit : d'abord ce que c'est (un livre ou un scénario), puis l'atelier complet
   const [step, setStep] = useState(ms ? 1 : 0);
+  // 18 déc. : choisi depuis l'étagère (« Un livre » ou « Un scénario ») : on entre directement dans l'atelier, sans redemander
+  useEffect(() => { if (direct && !ms) setKind(kind0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [tab, setTab] = useState(M0.kind === "scenario" ? "sheet" : "objet"); const [view, setView] = useState("objet"); const [busy, setBusy] = useState(false); const [coverDlg, setCoverDlg] = useState(false);
   const set = (o) => setD((x) => ({ ...x, ...o }));
   const setSp = (f) => setD((x) => ({ ...x, jaq: typeof f === "function" ? f(x.jaq) : f }));

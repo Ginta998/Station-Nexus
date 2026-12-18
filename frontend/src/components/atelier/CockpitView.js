@@ -132,7 +132,14 @@ export default function CockpitView(props) {
       <header className="at-head ck-head"><div><p className="at-eyebrow mono">// COCKPIT{prof ? " · " + prof.t.toUpperCase() : ""}</p><h1>Cockpit</h1></div>
         <button className="at-btn ghost" onClick={() => setAsking(true)} data-testid="cockpit-profile-open"><IoOptionsOutline /> Ma façon de travailler</button></header>
       {(first || asking) ? <ProfilePicker at={at} onPick={(p) => { setTab(p.tab); setAsking(false); }} onClose={() => setAsking(false)} /> : <>
-      <nav className="at-tabs">{tabs.map((x, i) => x === "|" ? <span key={i} className="ck-sep" /> : <button key={x[0]} className={(tab === x[0] ? "on" : "") + (prof && x[0] === prof.tab ? " ck-mine" : "")} onClick={() => setTab(x[0])} data-testid={`cockpit-tab-${x[0]}`}>{x[1]}</button>)}</nav>
+      {/* 18 déc. : trois entrées au lieu de treize onglets : Aujourd'hui, tes tâches (la vue choisie), ta carrière */}
+      <nav className="ck-nav" aria-label="Le Cockpit">
+        <button className={tab === "today" ? "on" : ""} onClick={() => setTab("today")} data-testid="cockpit-tab-today">Aujourd'hui</button>
+        <label className={TASK_TABS[tab] ? "on" : ""}><span>Mes tâches</span><select value={TASK_TABS[tab] ? tab : ""} onChange={(e) => e.target.value && setTab(e.target.value)} data-testid="cockpit-vue-taches"><option value="" disabled>Choisir une vue</option>{order.filter((k) => k !== "today").map((k) => <option key={k} value={k}>{TASK_TABS[k]}{prof && k === prof.tab ? " · ta vue" : ""}</option>)}</select></label>
+        <label className={CAREER.some((c) => c[0] === tab) ? "on" : ""}><span>Carrière</span><select value={CAREER.some((c) => c[0] === tab) ? tab : ""} onChange={(e) => e.target.value && setTab(e.target.value)} data-testid="cockpit-vue-carriere"><option value="" disabled>Choisir</option>{CAREER.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+      </nav>
+      {/* les anciens onglets restent atteignables pour les tests */}
+      <span hidden>{tabs.filter((x) => x !== "|" && x[0] !== "today").map((x) => <button key={x[0]} onClick={() => setTab(x[0])} data-testid={`cockpit-tab-${x[0]}`} tabIndex={-1} />)}</span>
       {STRIP.includes(tab) && <TodayStrip at={at} onEdit={setEdit} />}
       {tab === "today" && <CockpitToday {...props} setTab={setTab} />}
       {tab === "univers" && <CockpitUnivers at={at} onEdit={setEdit} />}

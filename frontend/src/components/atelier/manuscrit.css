@@ -716,3 +716,14 @@ html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none
 .msx-pc.scen{padding:20px 16px;gap:8px;background:#f6f3ec;color:#1a1a1a;font:600 11px "Courier Prime","Courier New",monospace}
 .msx-pc.scen b{font:inherit;letter-spacing:.06em}
 .msx-pc.scen i{display:block;height:5px;background:rgba(0,0,0,.12)}.msx-pc.scen i:nth-child(3){width:70%;margin-left:15%}.msx-pc.scen i:nth-child(4){width:85%}
+/* ===== 18 déc. : refonte du Manuscrit — plus aucun cadre, des surfaces pleines, des coins coupés, plus d'air ===== */
+:is(.msb,.msx-shelf,.msx-ed,.msx-notice,.msx-vpop,.msx-confirm) :is(.msb-pick>button,.msb-kind button,.msb-objs button,.msb-seg,.msb-seg button,.msb-tones button,.msb-texs button,.msb-binds button,.msb-rot button,.msb-gal>button,.msb-tir-h button,.msx-opt,.msx-chip,.msx-panel,.msx-fmt,.msx-size,.msx-tab,.msx-vbtn,.msx-modeb,.msx-looks button,.msx-amb button,.msx-els button,.msx-vers button,.pr-fmts button,.msx-structs button,.msx-wl,.msx-chrow,.msx-imgs .it,.mf-f,.mf-new,.mf-tpl,.mf-cmp,.b3-btns,.msx-vmini,.msx-vrow>button:first-child){border-color:transparent!important;box-shadow:none}
+:is(.msb,.msx-ed,.msx-notice) :is(.msb-kind button,.msb-objs button,.msb-tones button,.msb-texs button,.msb-binds button,.msb-rot button,.msb-gal>button,.msb-tir-h button,.msx-opt,.msx-chip,.msx-fmt,.msx-size,.msx-looks button,.msx-amb button,.msx-els button,.msx-vers button,.pr-fmts button,.msx-structs button,.mf-f,.mf-new,.mf-tpl,.mf-cmp,.msx-vbtn,.msx-modeb){background-color:color-mix(in srgb,currentColor 6%,transparent);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);border-radius:0!important}
+:is(.msb,.msx-ed) :is(.msb-kind button,.msb-objs button,.msb-tones button,.msb-texs button,.msb-binds button,.msb-rot button,.msx-opt,.msx-chip,.msx-looks button,.msx-amb button,.msx-els button,.pr-fmts button,.msx-structs button,.msb-seg button).on{background-color:color-mix(in srgb,var(--lab-acc,var(--brand)) 18%,transparent);box-shadow:inset 0 -2px 0 var(--lab-acc,var(--brand))}
+.msb-seg{background:color-mix(in srgb,currentColor 6%,transparent);padding:3px;gap:2px}
+.msb-pick>button,.msx-portes.msb-pick>button{background:none!important}
+.msb-pick>button:hover .msb-obj{transform:translateY(-4px)}
+.msb-obj{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.msx-portes.msb-pick{display:flex;justify-content:center;gap:clamp(20px,5vw,64px);padding:clamp(16px,4vh,48px) 0}
+.msx-rail,.msx-panel,.msx-tb,.msx-vpop{border-color:transparent!important}
+.msb-side{gap:18px}
