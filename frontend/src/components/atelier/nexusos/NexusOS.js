@@ -154,7 +154,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const son = (k) => { if (S.sons === false) return; try { window.dispatchEvent(new CustomEvent("nx-os-son", { detail: k })); } catch (_) { /* rien */ } };
 
   /* ---------- le bureau : pages de widgets ---------- */
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState(false); const editR = useRef(false);
   const [galerie, setGalerie] = useState(false);
   const [tout, setTout] = useState(false);
   const pagesEl = useRef(null); const plaqueEl = useRef(null);
@@ -172,7 +172,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     for (let pi = 0; pi < S.pages.length; pi++) {
       for (let pj = pi + 1; pj < S.pages.length; pj++) { const nx = S.pages[pj]; for (let k = 0; k < nx.length; k++) { const wg = nx[k]; if (!wg.ps) continue; if (!tropDe([...S.pages[pi], wg]).length) { S.pages[pi].push(wg); nx.splice(k, 1); k--; moved = true; } } }
       const trop = tropDe(S.pages[pi]); if (trop.length) { moved = true; if (!S.pages[pi + 1]) S.pages.splice(pi + 1, 0, []); S.pages[pi] = S.pages[pi].filter((x) => !trop.includes(x)); trop.forEach((x) => { x.ps = 1; }); S.pages[pi + 1].unshift(...trop); } }
-    const n = S.pages.length; S.pages = S.pages.filter((p, i) => p.length || i === 0); return moved || n !== S.pages.length; };
+    const n = S.pages.length; if (!editR.current) S.pages = S.pages.filter((p, i) => p.length || i === 0); return moved || n !== S.pages.length; }; // en mode Modifier, une page vide reste (on vient de l'ajouter pour la remplir)
   const dragR = useRef(null);
   useEffect(() => { if (!(dragR.current && dragR.current.on) && ranger()) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
   const [pageI, setPageI] = useState(0);
@@ -181,7 +181,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const pageDe = (id) => S.pages.findIndex((p) => p.some((x) => x.id === id));
   const retirer = (id) => { son("range"); S.pages = S.pages.map((p) => p.filter((x) => x.id !== id)); save(); };
   const bureauAjout = (wg) => { const x = { id: uid(), ...wg, ps: 0 }; let i = S.pages.findIndex((p) => !tropDe([...p, x]).length); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); save(); setTimeout(() => allerPage(i), 80); son("pose"); };
-  const modifier = (on) => { setEdit(on); if (!on) { S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); } son("clic"); };
+  const modifier = (on) => { editR.current = on; setEdit(on); if (!on) { S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); } son("clic"); };
   // déplacer un widget : on l'attrape, on le pose devant un autre (ou au bord, pour changer de page) ; appui long = mode Modifier
   const appuiLong = useRef(0);
   const onWgDown = (e, wg) => { if (e.target.closest("button,textarea,input,form") && !e.target.closest(".wcart .nx-wrap")) return; // une cartouche posée s'attrape aussi
@@ -224,7 +224,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: "Déplacer vers la page " + (i + 1), onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); wg.ps = 0; S.pages[i].push(wg); save(); } })).filter(Boolean),
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
   const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
-    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { if (!sansLimite && S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, "-",
+    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, { label: S.acces?.calme ? "Quitter le mode Calme" : "Mode Calme", onClick: () => modeCalme(!S.acces?.calme) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { if (!sansLimite && S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); editR.current = true; modifier(true); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, "-",
       { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
 
   /* ---------- les dossiers de cartouches ---------- */
@@ -439,17 +439,23 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // 18 déc. : plus aucun cadre dans les applis (règle de la Station) : un bouton, une carte ou un champ cerné d'un trait
   // perd son trait et reçoit un fond léger à la place. Le même principe que pour les artefacts (public/modules/_nx/pont.js).
   useEffect(() => {
-    const el = root.current; if (!el) return undefined; let att = 0;
-    const passe = () => { att = 0; el.querySelectorAll(".nxo-corps button,.nxo-corps div,.nxo-corps article,.nxo-corps section,.nxo-corps label,.nxo-corps li,.nxo-corps input,.nxo-corps select,.nxo-corps textarea").forEach((e) => {
+    // 18 déc. (fluidité) : on ne regarde plus tout le bureau à chaque changement, seulement ce qui vient d'apparaître dans une fenêtre, quand le navigateur respire
+    const el = root.current; if (!el) return undefined; let att = 0; const file = new Set();
+    const SEL = "button,div,article,section,label,li,input,select,textarea";
+    const un = (e) => {
       if (e.dataset.nxCadre) return; e.dataset.nxCadre = "1";
       if (e.closest("[contenteditable],.msb-stage,.b3,.msx-page,.nxo-garde-cadre") || /^(range|checkbox|radio|color)$/.test(e.type || "")) return;
       const cs = getComputedStyle(e); const b = parseFloat(cs.borderTopWidth) || 0, l = parseFloat(cs.borderLeftWidth) || 0;
       if (b < 1 || l < 1 || b > 2 || cs.borderTopStyle === "none" || cs.borderLeftStyle === "none" || cs.borderTopColor === "rgba(0, 0, 0, 0)") return;
       const fond = cs.backgroundColor; const vide = fond === "transparent" || /rgba\([^)]*,\s*0\)$/.test(fond);
       e.style.setProperty("border-color", "transparent", "important");
-      if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 6%, transparent)", "important"); }); };
-    const mo = new MutationObserver(() => { if (!att) att = setTimeout(passe, 400); }); mo.observe(el, { childList: true, subtree: true }); passe();
-    return () => { mo.disconnect(); clearTimeout(att); };
+      if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 6%, transparent)", "important"); };
+    const passe = () => { att = 0; const L = [...file]; file.clear(); L.forEach((r) => { if (!r.isConnected) return; if (r.matches(SEL)) un(r); r.querySelectorAll(SEL).forEach(un); }); };
+    const plus = (n) => { if (n.nodeType !== 1) return; if (n.closest(".nxo-corps")) file.add(n); else n.querySelectorAll?.(".nxo-corps").forEach((c) => file.add(c)); };
+    const plan = () => { if (att) return; att = window.requestIdleCallback ? window.requestIdleCallback(passe, { timeout: 600 }) : setTimeout(passe, 300); };
+    const mo = new MutationObserver((ms) => { let n = 0; for (const m of ms) for (const x of m.addedNodes) { plus(x); n++; } if (n && file.size) plan(); });
+    mo.observe(el, { childList: true, subtree: true }); el.querySelectorAll(".nxo-corps").forEach((c) => file.add(c)); plan();
+    return () => { mo.disconnect(); if (window.cancelIdleCallback) window.cancelIdleCallback(att); clearTimeout(att); };
   }, []);
   // la révélation : quand le splash s'efface, le bureau se lève en douceur (fond, barre, plaque, widgets un à un, dock)
   // la révélation douce du bureau : elle commence quand le splash de l'Atelier se dissout (il se monte derrière lui)
@@ -504,7 +510,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const corps = (k, view) => renderPage(view, k, (v) => ouvrirVue(v, k));
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
-    <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
+    <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
       <div className="nxo-fond" key={fondC?.src?.slice(-40) || "t"} style={fondC ? { backgroundImage: `url(${fondC.src})` } : undefined} />
       <header className="nxo-haut">
         <button className="nxo-marque" onClick={(e) => marqueMenu(e.currentTarget)} aria-haspopup="menu" data-testid="nxos-marque"><i />NEXUS OS</button>
@@ -569,8 +575,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
                 <Eventail apps={d.apps} S={S} pret={pret} /><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></button>))}
             {tousLesApps.filter((k) => q || !ranges.has(k)).map((k, i) => (
               <Cartouche key={k} k={k} i={i + tdos.length} S={S} pret={pret} cible={cible === k} onClick={() => { if (cartDrag.current?.on) return; son("clic"); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />))}
-            {aInstaller.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).length > 0 && <>
-              <div className="tout-sep"><b>À installer</b><small>{aInstaller.length} ARTEFACT{aInstaller.length > 1 ? "S" : ""} DU NEXUS SHOP</small></div>
+            {q && aInstaller.filter((k) => appLabel(k).toLowerCase().includes(q.toLowerCase())).length > 0 && <> {/* 18 déc. (Brichel) : les artefacts à installer restent dans le Nexus Shop ; ici, seulement quand on les cherche */}
+              <div className="tout-sep"><b>Dans le Nexus Shop</b><small>À INSTALLER</small></div>
               {aInstaller.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).map((k, i) => (
                 <Cartouche key={"i-" + k} k={k} i={i} S={S} pret={pret} className="nx-wrap a-inst" data-testid={`nxos-inst-${k}`}
                   onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.top + 40, [{ label: `Installer « ${appLabel(k)} »`, onClick: () => installer(k) }, { label: "Voir dans le Nexus Shop", onClick: () => ouvrirApp("@shop") }], appLabel(k)); }}

@@ -85,7 +85,13 @@
           "Une variable de style partagée faussait les éventails de cartouches et plusieurs dessins (usure des boîtes de l'Arcade, tranches d'Alexandrie) : réparée.",
           "La page des widgets : un widget = une carte, ses styles se feuillettent dedans.",
           "Les démarrages de Nexus OS sont musicaux : des compositions aux instruments Candy (piano, pizzicati, tongue drum, Rhodes, cloches) ; plus aucun son fabriqué par le code.",
-          "La fin du splash vers l'Atelier : le bureau se prépare derrière le splash, qui se dissout sur un bureau déjà prêt (plus de saut ni de clignotement)."
+          "La fin du splash vers l'Atelier : le bureau se prépare derrière le splash, qui se dissout sur un bureau déjà prêt (plus de saut ni de clignotement).",
+          "« Toutes les applis » ne montre plus les artefacts à installer (ils restent dans le Nexus Shop, sauf quand on les cherche).",
+          "Les dossiers de « Toutes les applis » ont leur bulle ; les cartouches sont plus petites par défaut (Habiller › Cartouches pour les agrandir).",
+          "« Ajouter une page » fonctionne (la page vide reste, en mode Modifier).",
+          "Le mode Calme se trouve partout : la lune en haut (aussi sur téléphone), le clic droit ou l'appui long sur le bureau, le menu NEXUS OS.",
+          "Les Réglages dans Nexus OS : une seule flèche retour, des onglets en une rangée.",
+          "Plus fluide : le bureau ne réexamine plus toutes les fenêtres à chaque changement."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
