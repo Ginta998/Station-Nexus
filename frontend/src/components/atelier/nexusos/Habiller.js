@@ -53,12 +53,12 @@ export default function Habiller({ S, onClose }) {
         {ong === "fond" && ecran === "d" && <>
           {T(!S.img && !S.imgs?.length && !picked, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, ""); }, <><span className="hb-img" style={vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Le décor du thème</small></>)}
           {decors.length > 1 && decors.map((id) => { const x = decorOf(id); return x && T(!S.img && !S.imgs?.length && picked === id, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, id); }, <><span className="hb-img" style={{ backgroundImage: `url(${x.thumb})` }} /><small>{x.label}</small></>); })}
-          {T(!!S.img && !S.imgs?.length, () => image("d"), <><span className="hb-img plus" style={S.img ? { backgroundImage: `url(${S.img})` } : undefined}>{!S.img && "+"}</span><small>{S.img ? "Ton image" : "Une image à toi"}</small></>, "hb-fond-image")}
+          {T(!!S.img && !S.imgs?.length, () => image("d"), <><span className="hb-img plus" style={S.img ? { backgroundImage: `url(${S.img})` } : undefined}>{!S.img && "+"}</span><small>{S.img ? "Ton image" : "Ajouter une image"}</small></>, "hb-fond-image")}
           {T(!!S.imgs?.length, () => image("ajout"), <><span className="hb-img plus" style={S.imgs?.[0] ? { backgroundImage: `url(${S.imgs[0].src})` } : undefined}>{!S.imgs?.length && "+"}</span><small>{S.imgs?.length ? `Tes ${S.imgs.length} images` : "Plusieurs images"}</small></>)}
         </>}
         {ong === "fond" && ecran === "p" && <>
           {T(!S.imgP, () => poser({ imgP: "", accP: "" }), <><span className="hb-img haut" style={(S.img || S.imgs?.[0]?.src) ? { backgroundImage: `url(${S.img || S.imgs[0].src})` } : vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Comme l'ordinateur</small></>, "hb-tel-meme")}
-          {T(!!S.imgP, () => image("p"), <><span className="hb-img plus haut" style={S.imgP ? { backgroundImage: `url(${S.imgP})` } : undefined}>{!S.imgP && "+"}</span><small>{S.imgP ? "Ton image du téléphone" : "Une image à toi, en hauteur"}</small></>, "hb-tel-image")}
+          {T(!!S.imgP, () => image("p"), <><span className="hb-img plus haut" style={S.imgP ? { backgroundImage: `url(${S.imgP})` } : undefined}>{!S.imgP && "+"}</span><small>{S.imgP ? "Ton image" : "Ajouter une image"}</small></>, "hb-tel-image")}
         </>}
         {ong === "plaque" && <>
           {T(v("plq", true) && !S.nu, () => poser({ plq: true, nu: false }), <><span className="hb-mot">Avec</span><small>Les widgets sur une plaque de verre</small></>)}

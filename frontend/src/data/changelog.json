@@ -42,9 +42,12 @@
           "Le fond du bureau : plusieurs images qui changent (à chaque visite, selon l'heure, en boucle), une image pour le téléphone, et la couleur au choix.",
           "Habiller le bureau en direct : le thème, le fond, la plaque, la couleur, la mise en page et le dock se règlent en bas, le vrai bureau change au-dessus (menu NEXUS OS, clic droit, mode Modifier, Réglages).",
           "Le crayon d'un widget propose d'abord ses styles, en vrai aperçu (la Radio en disque ou en platine…), puis seulement ce qui a du sens pour lui.",
-          "Trois nouveaux démarrages pour l'Atelier : Pinceau (un N tracé d'un coup de pinceau lumineux), Reflet (un éclat de lumière passe sur le nom et le révèle) et Éclats (des éclats de verre avec l'Équipe, quatre signes, un flash, le nom).",
           "Velours et Aube, les scènes de Bunny de la salle des démarrages, peuvent aussi ouvrir l'Atelier.",
-          "Le Nexus Shop s'ouvre en fenêtre dans l'Atelier, avec tout ce qu'il avait, aux couleurs du thème choisi."
+          "Le Nexus Shop s'ouvre en fenêtre dans l'Atelier, avec tout ce qu'il avait, aux couleurs du thème choisi.",
+          "Reflet : le démarrage de l'Atelier où un éclat de lumière glisse sur le nom, et Reflet de Bunny pour la Station et l'Atelier : Bunny dans le noir, la lumière glisse sur lui et l'allume par derrière.",
+          "Widget Photo : un diaporama doux (les images passent en fondu, l'image avance lentement ; immobile en mode Calme), et toucher une image l'ouvre en grand, avec les flèches ou un glissé pour passer à la suivante.",
+          "Hologramme recadrable : remplir ou l'image entière, glisser pour viser, approcher jusqu'à trois fois.",
+          "Les widgets Alexandrie et Cinéma montrent les vrais objets : la couverture du livre ou la boîte de la cassette, et l'étagère avec leurs tranches. Le Cinéma gagne son style Étagère (tes cassettes)."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -96,8 +99,10 @@
           "Les Réglages dans Nexus OS : une seule flèche retour, des onglets en une rangée.",
           "Plus fluide : le bureau ne réexamine plus toutes les fenêtres à chaque changement.",
           "Habiller › Fond : on choisit d'abord l'écran, « Fond de l'ordinateur » ou « Fond du téléphone » (celui qu'on tient est choisi d'office), puis son image. Le panneau est opaque, plus rien ne transparaît derrière.",
-          "Accord et Seuil quittent la liste des démarrages de l'Atelier.",
-          "Combat et Black Gate retrouvent leur musique dans la salle des démarrages."
+          "La lune de la barre met en veille. Le mode Calme reste dans le menu NEXUS OS, le clic droit et les Réglages.",
+          "Pinceau, Éclats, Accord, Seuil et Combat quittent les démarrages ; s'ils étaient choisis, le démarrage par défaut revient.",
+          "Habiller : les noms des vignettes ne sont plus coupés, ils passent à la ligne.",
+          "Le Nexus Shop du menu NEXUS OS s'ouvre lui aussi en fenêtre."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

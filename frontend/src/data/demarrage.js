@@ -7,19 +7,18 @@ export const SPLASHS = [
   { id: "signal", n: "Signal", g: "Puissance", d: "La transmission grésille, Bunny se recompose, la Station passe en ligne", sons: ["c15", "c60"] },
   { id: "saut", n: "Saut hyperspatial", g: "Puissance", d: "Les étoiles s'étirent, la sortie claque, le logo freine", sons: ["c16", "c61", "c62"] },
   { id: "asm", n: "Assemblage", g: "Puissance", d: "Le laser scanne, les plaques s'emboîtent, les yeux s'allument", sons: ["c48", "c64"] },
-  { id: "combat", n: "Combat", g: "Puissance", d: "Bunny esquive, contre, puis fait voler les Effaceurs en éclats", sons: ["c49", "c65"] },
   { id: "lune", n: "Apesanteur", g: "Puissance", d: "Bunny arrive d'un grand bond lent, comme sur la Lune", sons: ["c51", "c68"] },
   { id: "holo", n: "Hologramme", g: "Puissance", d: "Un socle projette Bunny en lumière, il grésille et devient solide", sons: ["c74", "c52"] },
   { id: "orbite", n: "Orbite", g: "Puissance", d: "La caméra tourne autour de Bunny, des anneaux gravitent", sons: ["c54", "c77"] },
   { id: "velours", n: "Velours", g: "Station", d: "Bunny sort du flou, dans la lumière", sons: ["s124", "s070", "s132", "c03"] },
+  { id: "refletb", n: "Reflet", g: "Station", d: "Bunny dans le noir : un éclat de lumière glisse sur lui et l'allume par derrière", sons: ["s127", "s124"] },
   { id: "verre", n: "Verre", g: "Station", d: "Une vitre dépolie s'efface en biais, Bunny apparaît net", sons: ["s126", "s066"] },
   { id: "aube", n: "Aube", g: "Station", d: "La ligne s'ouvre, l'étoile file jusqu'au nez", sons: ["s062"] },
 ];
 export const ATELIERS = [
   { id: "nexusos", n: "Nexus OS", d: "« NEXUS OS » se compose en points lumineux, un accord doux, puis ton bureau", sons: [] },
-  { id: "pinceau", n: "Pinceau", d: "Un grand coup de pinceau trace un N, la lumière s'y allume, une étiquette se pose", sons: ["s134", "s128", "s070"] },
-  { id: "reflet", n: "Reflet", d: "Un éclat de lumière glisse sur le nom et l'allume derrière lui", sons: ["s124", "s069", "s070"] },
-  { id: "eclats", n: "Éclats", d: "Des éclats de verre bleuté glissent, l'Équipe passe dedans, quatre signes, puis le nom", sons: ["s019", "s130", "s124"] },
+  { id: "reflet", n: "Reflet", d: "Un éclat de lumière glisse sur le nom et l'allume derrière lui", sons: ["s127", "s069", "s070"] },,
+  { id: "refletb", n: "Reflet de Bunny", d: "Bunny dans le noir : un éclat de lumière glisse sur lui et l'allume par derrière", sons: ["s127", "s124"] },
   { id: "velours", n: "Velours", d: "Bunny sort du flou, dans la lumière, et joue avec la saison", sons: ["s124", "s070", "s132", "c03"] },
   { id: "aube", n: "Aube", d: "La ligne s'ouvre, l'étoile file jusqu'au nez de Bunny", sons: ["s062"] },
   { id: "goutte", n: "Goutte", d: "Un point de lumière, une impulsion, et l'onde fait apparaître le nom", sons: ["s130", "s069", "s131"] },
@@ -38,13 +37,17 @@ export const UNIVERS = [
 export const LANCEMENT_SONS = ["c37", "c08", "s069", "s003", "s126", "s017", "s124", "s132", "s127"];
 
 // le splash ou l'entrée de l'Atelier à jouer : celui choisi, ou un tirage parmi la sélection
+// 18 déc. (Brichel) : scènes retirées ; si elles étaient choisies, on revient au démarrage par défaut
+const RETIRES = ["combat", "pinceau", "eclats", "accord", "hangar"];
 export function tirer(dm = {}, quoi = "splash") {
   const pre = quoi === "splash" ? "pool_" : "apool_", mode = dm[quoi + "_mode"];
-  if (mode === "aleatoire") { const pool = Object.keys(dm).filter((k) => k.startsWith(pre)).map((k) => ({ tile: k.slice(pre.length), son: dm[k] })); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
+  if (RETIRES.includes(dm[quoi])) dm = { ...dm, [quoi]: "" };
+  if (mode === "aleatoire") { const pool = Object.keys(dm).filter((k) => k.startsWith(pre) && !RETIRES.includes(k.slice(pre.length))).map((k) => ({ tile: k.slice(pre.length), son: dm[k] })); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
   return dm[quoi] ? { tile: dm[quoi], son: dm[quoi + "_son"] || "" } : null;
 }
 
 // la place de chaque vignette dans la planche
 export const PLANCHE = ["feu", "gate", "signal", "saut", "asm", "combat", "lune", "holo", "orbite", "velours", "verre", "aube", "labo", "sas", "calques", "neons", "antre", "u-futur", "u-cosmos", "u-sakura", "u-retro", "u-peinture", "u-cozy", "u-fantasy", "u-dark", "hangar"];
-export const vignette = (id) => { const i = PLANCHE.indexOf(id); if (i < 0) return {}; const C = 5, R = Math.ceil(PLANCHE.length / C), c = i % C, r = Math.floor(i / C);
+const VIG = { refletb: "velours" }; // une scène sans vignette propre prend celle de sa voisine
+export const vignette = (id) => { const i = PLANCHE.indexOf(VIG[id] || id); if (i < 0) return {}; const C = 5, R = Math.ceil(PLANCHE.length / C), c = i % C, r = Math.floor(i / C);
   return { backgroundImage: `url(${(process.env.PUBLIC_URL || "").replace(/\/$/, "")}/demarrage/planche.webp)`, backgroundSize: `${C * 100}% ${R * 100}%`, backgroundPosition: `${(c / (C - 1)) * 100}% ${R > 1 ? (r / (R - 1)) * 100 : 0}%` }; };

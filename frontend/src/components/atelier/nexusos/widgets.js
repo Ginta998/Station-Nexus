@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark, IoLibraryOutline, IoGameControllerOutline, IoFilmOutline, IoCheckboxOutline, IoFolderOpenOutline, IoTimerOutline, IoJournalOutline, IoBookOutline, IoPaperPlaneOutline, IoRadioOutline, IoCafeOutline, IoStatsChartOutline, IoBrushOutline, IoSparklesOutline, IoFileTrayOutline, IoChatbubbleEllipsesOutline, IoPartlySunnyOutline, IoCreateOutline, IoCalendarOutline, IoImagesOutline, IoTimeOutline } from "react-icons/io5";
 import { RefIcon, PAGES } from "@/components/atelier/groups";
@@ -9,7 +10,8 @@ import { meteoDe, meteoOf } from "@/lib/meteo";
 import { arcadeApi } from "@/lib/arcade";
 import { useAlexCatalog } from "@/lib/alexLive";
 import { mergeCovers } from "@/data/alexandrie/covers";
-import { vhsCover } from "@/components/atelier/VhsShelf";
+import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
+import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
 import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
 import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
 import SceneCompose from "@/components/SceneCompose";
@@ -74,10 +76,25 @@ function Horloge({ s, w }) {
 // La vidéo ne joue qu'au survol (souris) ou au toucher ; sinon elle reste sur sa première image. Limite claire : 2 Mo.
 export const HOLO_MAX = 2 * 1024 * 1024;
 const moKo = (n) => (n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1).replace(".", ",") + " Mo" : Math.round(n / 1024) + " Ko");
+// recadrer : remplir ou l'image entière, où viser (cx, cy en %), de combien approcher (cz)
+const cadrage = (w) => { const cx = w?.cx ?? 50, cy = w?.cy ?? 50, cz = w?.cz || 1;
+  return { objectFit: w?.cadre === "remplir" ? "cover" : undefined, objectPosition: `${cx}% ${cy}%`, transform: cz > 1 ? `scale(${cz})` : undefined, transformOrigin: `${cx}% ${cy}%` }; };
+function Recadrer({ w, set }) {
+  const glisse = (e) => { const r = e.currentTarget.getBoundingClientRect(); const x0 = e.clientX, y0 = e.clientY, cx0 = w.cx ?? 50, cy0 = w.cy ?? 50; e.currentTarget.setPointerCapture?.(e.pointerId);
+    const mv = (ev) => set({ cx: Math.round(Math.max(0, Math.min(100, cx0 - ((ev.clientX - x0) / r.width) * 100 / (w.cz || 1)))), cy: Math.round(Math.max(0, Math.min(100, cy0 - ((ev.clientY - y0) / r.height) * 100 / (w.cz || 1)))) });
+    const fin = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); }; window.addEventListener("pointermove", mv); window.addEventListener("pointerup", fin); };
+  const st = { ...cadrage(w), width: "100%", height: "100%", display: "block", objectFit: w.cadre === "remplir" ? "cover" : "contain", pointerEvents: "none" };
+  return (<><small className="hp-h">CADRAGE</small>
+    <div className="hp-eff">{[["entiere", "L'image entière"], ["remplir", "Remplir"]].map(([k, l]) => <button key={k} className={(w.cadre || "entiere") === k ? "on" : ""} onClick={() => set({ cadre: k })}>{l}</button>)}</div>
+    <div className="hp-cad" onPointerDown={glisse} data-testid="holo-cadre">{w.mt === "video" ? <video src={w.src} muted playsInline style={st} /> : <img src={w.src} alt="" draggable="false" style={st} />}<i>Glisse pour déplacer</i></div>
+    <label className="hp-zoom"><span>Approcher</span><input type="range" min="1" max="3" step="0.05" value={w.cz || 1} onChange={(e) => set({ cz: +e.target.value })} data-testid="holo-zoom" /></label>
+    {(w.cx != null || w.cy != null || (w.cz || 1) > 1) && <button className="hp-ret" onClick={() => set({ cx: 50, cy: 50, cz: 1 })}>Recentrer</button>}</>);
+}
 function Holo({ s, w }) {
   const [joue, setJoue] = useState(false); const vid = w?.mt === "video";
   const ref = (v) => { if (!v) return; if (joue) v.play().catch(() => {}); else { v.pause(); try { v.currentTime = 0; } catch (_) { /* rien */ } } };
-  const media = !w?.src ? null : vid ? <video ref={ref} src={w.src} muted loop playsInline preload="metadata" /> : <img src={w.src} alt="" draggable="false" />;
+  const st = cadrage(w);
+  const media = !w?.src ? null : vid ? <video ref={ref} src={w.src} muted loop playsInline preload="metadata" style={st} /> : <img src={w.src} alt="" draggable="false" style={st} />;
   return (<div className={"wi wh " + (w?.forme === "pins" ? "pins" : "holo") + (joue ? " joue" : "") + (vid ? " vid" : "")} data-stop
     onPointerEnter={(e) => { if (e.pointerType === "mouse") setJoue(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setJoue(false); }}
     onClick={() => { if (vid) setJoue((x) => !x); }}>
@@ -111,6 +128,7 @@ export function HoloPerso({ w, save, onClose, haut = null }) {
       <div className="hp-jauge" aria-label="Poids du fichier"><i style={{ width: pc + "%" }} /></div>
       <p className="hp-poids">{w.poids ? `${w.nom || "Fichier"} · ${moKo(w.poids)} sur 2 Mo` : "2 Mo au plus · PNG ou WebP transparents conseillés"}</p>
       {err && <p className="hp-err" role="alert">{err}</p>}
+      {w.src && <Recadrer w={w} set={set} />}
       {w.src && <button className="hp-ret" onClick={() => set({ src: "", mt: "", poids: 0, nom: "" })}>Retirer le fichier</button>}
     </div>
   </div>);
@@ -281,15 +299,25 @@ function Arcade({ s, D }) {
     <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-arcade">{s === "s" ? "" : "REPRENDRE"}</Wt><b style={{ marginTop: "auto", font: "600 15px/1.2 var(--ft)" }}>{j.title}</b>{s !== "s" && <small className="muted">{ago(j.last_played || j.played_at)}</small>}</span></div>);
 }
 // le Cinéma : la séance du soir
+// La séance du soir : la vraie cassette (sa boîte), ou l'étagère de tes cassettes
+const useCassettes = (D) => (D.at.records || []).filter((r) => r.rk === "vhs").sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const coverVhs = (v) => { try { return vhsCover(v) || ""; } catch (_) { return ""; } };
 function Cinema({ s, D }) {
-  const L = (D.at.records || []).filter((r) => r.rk === "vhs");
+  const L = useCassettes(D);
   const v = L.find((x) => x.status === "watching" || x.prog) || L.find((x) => x.fav) || L[0];
   if (!v) return <div className="wi"><Wt ic="at-cinema">CINÉMA</Wt><p className="w-vide">La salle est vide.</p></div>;
-  let cov = ""; try { cov = vhsCover(v) || ""; } catch (_) { /* rien */ }
-  return (<div className="wi" data-stop style={{ flexDirection: "row", gap: 12, cursor: "pointer" }} onClick={() => D.ouvrirVue({ name: "cinema", rec: v.id })}>
-    <span style={{ flex: "none", width: "36%", maxWidth: 120, aspectRatio: "2/3", alignSelf: "center", background: "#111 center/cover", backgroundImage: cov ? `url(${JSON.stringify(cov)})` : undefined }} />
-    <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-cinema">LA SÉANCE DU SOIR</Wt><b style={{ marginTop: "auto", font: "600 16px/1.2 var(--ft)" }}>{v.title}</b>{s !== "s" && <small className="muted">{v.kind === "serie" ? "Série" : "Film"}</small>}</span></div>);
+  return (<div className={"wi wob-c " + s} data-stop onClick={() => D.ouvrirVue({ name: "cinema", rec: v.id })}>
+    <ObjetFace b={vhsBox(v)} cover={coverVhs(v)} />
+    <span className="wob-t"><Wt ic="at-cinema">LA SÉANCE DU SOIR</Wt><b>{v.title}</b>{s !== "s" && <small className="muted">{v.kind === "serie" ? "Série" : "Film"}</small>}</span></div>);
 }
+function CinemaEtagere({ D }) {
+  const L = useCassettes(D);
+  if (!L.length) return <div className="wi"><Wt ic="at-cinema">CINÉMA</Wt><p className="w-vide">La salle est vide.</p></div>;
+  const covers = Object.fromEntries(L.map((v) => [v.id, coverVhs(v)]));
+  return (<div className="wi wl-e"><Wt ic="at-cinema">TES CASSETTES</Wt>
+    <ObjetsEtagere livres={L.slice(0, 12).map(vhsBox)} covers={covers} onOpen={(b) => D.ouvrirVue({ name: "cinema", rec: b.id })} /></div>);
+}
+function CinemaV(p) { return p.w?.v === "etagere" ? <CinemaEtagere {...p} /> : <Cinema {...p} />; }
 // Focus : une session de création minutée, d'un toucher
 function Focus({ D }) {
   return (<div className="wi"><Wt ic="at-focus">FOCUS</Wt><p className="muted" style={{ marginTop: "auto" }}>Une session, ton texte, rien d'autre.</p><button className="w-go" data-stop onClick={() => D.ouvrirApp("@focus")}>Lancer une session</button></div>);
@@ -455,20 +483,18 @@ const useLivres = (D) => { const { books: BOOKS } = useAlexCatalog();
   const prog = rd("nx-alex-progress", {}); const covers = mergeCovers(rd("nx-alex-covers", {}), D.at.config?.alexandrie?.covers, {});
   const enCours = (BOOKS || []).filter((b) => prog[b.id]?.page > 0).sort((a, b) => (prog[b.id].at || 0) - (prog[a.id].at || 0));
   return { L: [...enCours, ...(BOOKS || []).filter((b) => !enCours.includes(b))], prog, covers }; };
-const Couv = ({ b, covers, className = "", style }) => <span className={"wl-couv " + className} style={{ background: `hsl(${b.color ?? 30} 40% 22%) center/cover`, ...(covers[b.id] ? { backgroundImage: `url(${JSON.stringify(covers[b.id])})` } : {}), ...style }}>{!covers[b.id] && <em>{b.title}</em>}</span>;
 function LectureCouv({ s, D }) {
   const { L, prog, covers } = useLivres(D); const b = L[0];
   if (!b) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
   const p = prog[b.id];
-  return (<div className={"wi wl-c " + s} data-stop onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}><Couv b={b} covers={covers} className="plein" />
-    <span className="wl-c-t"><small>{p?.page > 0 ? `PAGE ${p.page + 1} / ${p.pages}` : "À LIRE"}</small>{s !== "s" && <b>{b.title}</b>}</span></div>);
+  return (<div className={"wi wl-c wob-c " + s} data-stop onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}><ObjetFace b={b} cover={covers[b.id]} />
+    <span className="wl-c-t wob-t"><small>{p?.page > 0 ? `PAGE ${p.page + 1} / ${p.pages}` : "À LIRE"}</small>{s !== "s" && <b>{b.title}</b>}</span></div>);
 }
 function LectureEtagere({ s, D }) {
-  const { L, prog, covers } = useLivres(D); const n = s === "l" ? 8 : s === "xl" ? 10 : 5;
+  const { L, prog, covers } = useLivres(D); const n = s === "l" ? 14 : s === "xl" ? 18 : 8;
   if (!L.length) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
   return (<div className={"wi wl-e " + s}><Wt ic="at-alexandrie">TON ÉTAGÈRE</Wt>
-    <div className="wl-e-r">{L.slice(0, n).map((b) => <button key={b.id} data-stop title={b.title} aria-label={b.title} onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}><Couv b={b} covers={covers} />{prog[b.id]?.page > 0 && <i className="wl-e-p" style={{ width: Math.round(((prog[b.id].page + 1) / Math.max(1, prog[b.id].pages)) * 100) + "%" }} />}</button>)}</div>
-    <i className="wl-e-planche" aria-hidden="true" /></div>);
+    <ObjetsEtagere livres={L.slice(0, n)} covers={covers} prog={prog} onOpen={(b) => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })} /></div>);
 }
 function LectureV(p) { const v = p.w?.v; return v === "couverture" ? <LectureCouv {...p} /> : v === "etagere" ? <LectureEtagere {...p} /> : <Lecture {...p} />; }
 
@@ -477,7 +503,7 @@ export const PHOTO_MAX = { photo: 12, mur: 6, appareil: 12 };
 // une image réduite (1000 px), gardée sur l'appareil ; envoyée au serveur si possible (l'adresse remplace alors l'image)
 export const reduireImage = (f, max = 1000, q = 0.82) => new Promise((ok) => { if (!f || !f.type.startsWith("image/")) return ok(null);
   const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok({ src: f.type === "image/gif" ? r.result : c.toDataURL("image/jpeg", q), w: im.width, h: im.height }); }; im.src = r.result; }; r.readAsDataURL(f); });
-const DUREES = { "10min": 600000, "1h": 3600000 };
+const DUREES = { diapo: 9000, "10min": 600000, "1h": 3600000 };
 function usePhotoIndex(w, n) {
   const [i, setI] = useState(() => (w?.tour === "visite" && n > 1 ? Math.floor(Math.random() * n) : 0));
   useEffect(() => { if (n < 2) return undefined; if (w?.tour === "heure") { const f = () => setI(new Date().getHours() % n); f(); const t = setInterval(f, 60000); return () => clearInterval(t); }
@@ -485,13 +511,32 @@ function usePhotoIndex(w, n) {
   return n ? i % n : 0;
 }
 const demanderPerso = (w) => window.dispatchEvent(new CustomEvent("nx-wg-perso", { detail: w?.id }));
+// la visionneuse : toucher une image l'ouvre en grand ; on passe à la suivante par les flèches ou en glissant ; Échap ou un toucher ferme
+function Visionneuse({ L, i0, onClose }) {
+  const [i, setI] = useState(i0); const n = L.length; const va = (d) => setI((x) => (x + d + n) % n);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } else if (e.key === "ArrowRight") va(1); else if (e.key === "ArrowLeft") va(-1); };
+    window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); });
+  let x0 = null;
+  return createPortal(<div className="wv-ov" role="dialog" aria-label="Image en grand" data-testid="photo-visionneuse" onClick={onClose}
+    onPointerDown={(e) => { x0 = e.clientX; }} onPointerUp={(e) => { if (x0 != null && Math.abs(e.clientX - x0) > 50) { e.stopPropagation(); va(e.clientX < x0 ? 1 : -1); } x0 = null; }}>
+    <img key={i} src={L[i]} alt="" draggable="false" onClick={(e) => e.stopPropagation()} />
+    {n > 1 && <><button className="wv-f g" onClick={(e) => { e.stopPropagation(); va(-1); }} aria-label="Précédente">‹</button><button className="wv-f d" onClick={(e) => { e.stopPropagation(); va(1); }} aria-label="Suivante">›</button><span className="wv-n">{i + 1} / {n}</span></>}
+    <button className="wv-x" onClick={onClose} aria-label="Fermer">✕</button>
+  </div>, document.body);
+}
+const enEdition = () => !!document.querySelector(".nxos.edit, .nxos .bureau.edit, [data-edit=\"1\"]");
 function Photo({ s, w }) {
   const L = (w?.imgs || []).filter(Boolean); const v = w?.v || "photo"; const i = usePhotoIndex(w, L.length); const fit = w?.cadre === "entiere" ? "contain" : "cover";
+  const [vu, setVu] = useState(null); const ouvrir = (j) => { if (!enEdition()) setVu(j); };
+  const vis = vu != null && L.length ? <Visionneuse L={L} i0={vu} onClose={() => setVu(null)} /> : null;
   const vide = !L.length && <button className="wp-vide" data-stop onClick={() => demanderPerso(w)}><IoImagesOutline size={22} /><span>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</span><small>Toucher pour les choisir</small></button>;
-  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} style={{ backgroundImage: `url(${JSON.stringify(x)})` }} />)}</div>);
-  const img = L.length ? <span className="wp-img" key={i} style={{ backgroundImage: `url(${JSON.stringify(L[i])})`, backgroundSize: fit }} /> : null;
-  if (v === "appareil") return (<div className={"wi wp-app " + s}><span className="wp-ecran">{img || vide}</span><span className="wp-mol" aria-hidden="true"><i className="bague"><i /></i><i className="bt" /><i className="bt" /></span></div>);
-  return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}</div>;
+  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} data-stop role="button" aria-label="Voir en grand" onClick={() => ouvrir(j)} style={{ backgroundImage: `url(${JSON.stringify(x)})`, cursor: "zoom-in" }} />)}{vis}</div>);
+  // diaporama doux : toutes les images posées l'une sur l'autre, la suivante apparaît en fondu, et l'image avance lentement (pas en mode Calme)
+  const img = !L.length ? null : w?.tour === "diapo" && L.length > 1
+    ? <span className="wp-diapo" data-stop onClick={() => ouvrir(i)}>{L.map((x, j) => <span key={j} className={"wp-img" + (j === i ? " on" : "")} style={{ backgroundImage: `url(${JSON.stringify(x)})`, backgroundSize: fit }} />)}</span>
+    : <span className="wp-img" key={i} data-stop onClick={() => ouvrir(i)} style={{ backgroundImage: `url(${JSON.stringify(L[i])})`, backgroundSize: fit, cursor: "zoom-in" }} />;
+  if (v === "appareil") return (<div className={"wi wp-app " + s}><span className="wp-ecran">{img || vide}</span><span className="wp-mol" aria-hidden="true"><i className="bague"><i /></i><i className="bt" /><i className="bt" /></span>{vis}</div>);
+  return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}{vis}</div>;
 }
 export function PhotoPerso({ w, save, onClose, haut = null }) {
   const [, maj] = useState(0); const [busy, setBusy] = useState(false); const v = w.v || "photo"; const max = PHOTO_MAX[v] || 12;
@@ -508,7 +553,7 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
       <div className="wpp-g">{L.map((x, j) => <span key={j} className="wpp-t" style={{ backgroundImage: `url(${JSON.stringify(x)})` }}><button onClick={() => { L.splice(j, 1); set({}); }} aria-label="Retirer">✕</button><span><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button></span></span>)}
         {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div>
       {v !== "mur" && <><small className="hp-h">QUAND ELLES CHANGENT</small>
-        <div className="hp-eff wpp-tour">{[["fixe", "Jamais"], ["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(w.tour || "fixe") === k ? "on" : ""} onClick={() => set({ tour: k })}>{l}</button>)}</div>
+        <div className="hp-eff wpp-tour">{[["fixe", "Jamais"], ["diapo", "Diaporama doux"], ["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(w.tour || "fixe") === k ? "on" : ""} onClick={() => set({ tour: k })}>{l}</button>)}</div>
         <small className="hp-h">CADRAGE</small>
         <div className="hp-eff">{[["remplir", "Remplir"], ["entiere", "L'image entière"]].map(([k, l]) => <button key={k} className={(w.cadre || "remplir") === k ? "on" : ""} onClick={() => set({ cadre: k })}>{l}</button>)}</div></>}
       <p className="hp-poids">Tes images restent à toi : elles ne servent qu'à ton bureau.</p>
@@ -535,7 +580,8 @@ export const WIDGETS = {
   photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso, fam: "images",
     vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Jusqu'à six images, en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
   arcade: { n: "Arcade", d: "Ta dernière partie, prête à reprendre", z: ["s", "m"], app: "arcade", C: Arcade },
-  cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: Cinema },
+  cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: CinemaV,
+    vars: [{ v: "", n: "La séance", d: "La cassette du soir, sa boîte", z: ["m", "l"] }, { v: "etagere", n: "Étagère", d: "Tes cassettes rangées côte à côte", z: ["m", "l", "xl"] }] },
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
   chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
