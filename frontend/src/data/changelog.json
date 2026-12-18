@@ -33,7 +33,8 @@
           "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › Ateliers › La veille.",
           "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
           "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le retrouve dans la barre du haut sur ordinateur, dans le menu NEXUS OS et dans Réglages › Ateliers.",
-          "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée)."
+          "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+          "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -64,7 +65,12 @@
           "Newsletter : plus de message technique pour les créateurs.",
           "Le dock tient toujours dans l'écran du téléphone.",
           "Plus aucun cadre dans les applis et les artefacts : un bouton, une carte ou un champ cerné d'un trait reçoit un fond léger à la place. Un seul style de titre dans les artefacts (le mot coloré dans le titre redevient du titre).",
-          "Pages vides plus belles : un grand signe pâle et une phrase calme au centre."
+          "Pages vides plus belles : un grand signe pâle et une phrase calme au centre.",
+          "Avec ton image en fond, le bureau passe en encre claire et la couleur tirée de l'image reste lisible sous du texte blanc.",
+          "L'écran de veille montre ton image de fond, si tu en as mis une, et passe devant tout.",
+          "Le widget que tu ajoutes se montre : le bureau glisse jusqu'à sa page.",
+          "Échap referme le panneau du crayon des widgets.",
+          "En mode Calme, aucune astuce ne surgit ; le bureau Simple donne un nom à chaque raccourci."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

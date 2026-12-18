@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
-import { RefIcon } from "@/components/atelier/groups";
+import { RefIcon, PAGES } from "@/components/atelier/groups";
 import { isOeuvre, oeuvreFmt, imgSrc, stripHtml, atelierApi } from "@/lib/atelier";
 import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
 import { WL_CAT } from "@/data/watchlist";
@@ -42,7 +42,7 @@ function FondTheme() {
 }
 export function FondHorloge({ w }) {
   if (!w?.fond) return null;
-  return (<div className="whf" aria-hidden="true">{w.fond === "theme" ? <FondTheme /> : <SceneCompose layers={{ decor: w.fond, grain: 0, vignette: 0 }} />}
+  return (<div className="whf" aria-hidden="true">{w.fond === "img" ? (w.fimg ? <div className="whf-img" style={{ backgroundImage: `url(${w.fimg})` }} /> : null) : w.fond === "theme" ? <FondTheme /> : <SceneCompose layers={{ decor: w.fond, grain: 0, vignette: 0 }} />}
     {w.effet && <Flocons effet={w.effet} />}
   </div>);
 }
@@ -114,6 +114,8 @@ export function HorlogePerso({ w, save, onClose, titre = "L'horloge" }) {
   const [, maj] = useState(0); const [fam, setFam] = useState(w.fond && w.fond !== "theme" ? (DECORS.find((x) => x.id === w.fond)?.fam || "anime") : "anime");
   const set = (k, v) => { w[k] = v; save(); maj((n) => n + 1); };
   const list = DECORS.filter((x) => x.fam === fam);
+  // une image à toi (un dessin) derrière l'heure : réduite à 1200 px, envoyée si possible, sinon gardée sur l'appareil
+  const monImage = (f) => { if (!f || !f.type.startsWith("image/")) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = async () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL("image/jpeg", 0.85); w.fimg = d; set("fond", "img"); const up = await atelierApi.upload(f).catch(() => null); if (up?.url) { w.fimg = up.url; save(); maj((n) => n + 1); } }; im.src = r.result; }; r.readAsDataURL(f); };
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
     <div className="hp-p" role="dialog" aria-label={"Personnaliser : " + titre} data-testid="horloge-perso">
       <header><b>{titre}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
@@ -123,6 +125,7 @@ export function HorlogePerso({ w, save, onClose, titre = "L'horloge" }) {
       <div className="hp-fond">
         <button className={!w.fond ? "on" : ""} onClick={() => set("fond", "")}><span className="hp-vide" />Aucun</button>
         <button className={w.fond === "theme" ? "on" : ""} onClick={() => set("fond", "theme")}><span className="hp-th"><FondTheme /></span>Le thème</button>
+        <label className={"hp-moi" + (w.fond === "img" ? " on" : "")} data-testid="horloge-mon-image"><input type="file" accept="image/png,image/webp,image/jpeg,image/gif" hidden onChange={(e) => { monImage(e.target.files[0]); e.target.value = ""; }} /><span className="hp-th" style={w.fimg ? { backgroundImage: `url(${w.fimg})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />{w.fimg ? "Ton image" : "Une image à toi"}</label>
         <select value={fam} onChange={(e) => setFam(e.target.value)} aria-label="Famille de décors">{FAMILLES.filter(([k]) => DECORS.some((x) => x.fam === k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       </div>
       <div className="hp-dec">{list.map((x) => <button key={x.id} className={w.fond === x.id ? "on" : ""} onClick={() => set("fond", x.id)} title={x.label} aria-label={x.label}><img src={x.thumb} alt="" loading="lazy" /></button>)}</div>
@@ -240,12 +243,13 @@ function Radio({ s, D, w }) {
         : p ? <button className="w-play" onClick={() => r.play(p)} aria-label="Lancer la radio"><IoPlay /></button> : <button className="w-go" onClick={() => D.ouvrirApp("radio")}>Ouvrir la Radio</button>}</div></div>);
 }
 // raccourcis : tes raccourcis de la Station (sinon tes applis préférées)
-function Raccourcis({ s, D }) {
+function Raccourcis({ s, D, w }) {
+  const noms = !!w?.noms; const nom = (k) => PAGES[k]?.label || ({ "@shop": "Nexus Shop", settings: "Réglages" })[k] || k; // les noms sous les icônes (le bureau Simple)
   const sc = (D.at.config?.shortcuts || []).slice(0, s === "s" ? 4 : 8);
   const L = sc.length ? sc.map((x) => ({ k: "sc", x, inf: scInfo(x, D.at) })) : ["manuscrit", "carnet", "universes", "radio", "alexandrie", "creations", "settings", "@shop"].filter((k) => D.apps.includes(k)).slice(0, s === "s" ? 4 : 8).map((k) => ({ k }));
-  return (<div className="wi w-rac" style={{ gridTemplateColumns: `repeat(${s === "s" ? 2 : 4},1fr)` }}>{L.map((o, i) => o.k === "sc"
+  return (<div className={"wi w-rac" + (noms ? " noms" : "")} style={{ gridTemplateColumns: `repeat(${s === "s" ? 2 : 4},1fr)` }}>{L.map((o, i) => o.k === "sc"
     ? <button key={i} data-stop title={o.inf?.label || ""} aria-label={o.inf?.label || "Raccourci"} onClick={() => runShortcut(o.x, { at: D.at, go: D.ouvrirVue, open: () => {}, launch: () => {}, action: (v) => (v === "search" ? D.onSearch?.() : null) })}>{o.inf?.icon || <b>{(o.inf?.label || "?")[0]}</b>}</button>
-    : <button key={o.k} data-stop aria-label={o.k} onClick={() => D.ouvrirApp(o.k)}><RefIcon r={o.k} size={22} fallback="home" /></button>)}</div>);
+    : <button key={o.k} data-stop aria-label={nom(o.k)} onClick={() => D.ouvrirApp(o.k)}><RefIcon r={o.k} size={22} fallback="home" />{noms && <span>{nom(o.k)}</span>}</button>)}</div>);
 }
 // Alexandrie : reprendre une lecture (ou en commencer une)
 function Lecture({ s, D }) {

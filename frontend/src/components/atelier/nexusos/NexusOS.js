@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Component, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
 import { IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline } from "react-icons/io5";
 import { PAGES, pageOn, pageOf, RefIcon } from "@/components/atelier/groups";
@@ -37,9 +38,9 @@ const GRANDS = new Set(["manuscrit", "radio", "universes", "alexandrie", "arcade
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // le bureau Simple (18 déc., test « Lou ») : l'heure, et trois applis. Rien d'autre.
-const PAGES_SIMPLE = () => [[{ id: uid(), t: "horloge", s: "m", police: "fine" }, { id: uid(), t: "raccourcis", s: "m" }]];
+const PAGES_SIMPLE = () => [[{ id: uid(), t: "horloge", s: "m", police: "fine" }, { id: uid(), t: "raccourcis", s: "m", noms: true }]];
 const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "meteo", s: "s" }, { id: uid(), t: "une", s: "m" }, { id: uid(), t: "reprendre", s: "m" }, { id: uid(), t: "radio", s: "s" }, { id: uid(), t: "mot", s: "m" }],
-  [{ id: uid(), t: "note", s: "m" }, { id: uid(), t: "semaine", s: "m" }, { id: uid(), t: "avenir", s: "m" }, { id: uid(), t: "raccourcis", s: "m" }]];
+  [{ id: uid(), t: "note", s: "m" }, { id: uid(), t: "semaine", s: "m" }, { id: uid(), t: "avenir", s: "m" }, { id: uid(), t: "raccourcis", s: "m", noms: true }]];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
 const lire = (cfg) => {
   let l = null; try { l = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { /* rien */ }
@@ -263,9 +264,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // Créer (18 déc.) : trois grandes portes avec image, puis le détail ; le menu complet reste au clic droit sur le bureau
   // la première fois : Rei montre trois gestes, un par un, dans une petite carte au-dessus du dock (jamais une grande bulle)
   const [astuce, setAstuce] = useState(-1);
-  useEffect(() => { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (fait) return undefined; const t = setTimeout(() => setAstuce(0), 3500); return () => clearTimeout(t); }, []);
+  useEffect(() => { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (fait) return undefined; const t = setTimeout(() => { try { if (localStorage.getItem("nx-os-astuces") === "1" || localStorage.getItem("nx-os-calme-q") === null) return; } catch (_) { /* rien */ } setAstuce(0); }, 3500); return () => clearTimeout(t); }, []);
   const [qCalme, setQCalme] = useState(() => { try { return !localStorage.getItem("nx-os-calme-q"); } catch (_) { return false; } });
-  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } if (r !== "vivant") modeCalme(true); if (r === "simple") window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { simple: true } })); };
+  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } if (r !== "vivant") { modeCalme(true); setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } } else { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (!fait) setTimeout(() => setAstuce(0), 1600); } if (r === "simple") window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { simple: true } })); }; // en calme, rien ne surgit : pas d'astuces
   const finAstuces = () => { setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } };
   const ASTUCES = [
     pc() ? "Ton bureau a plusieurs pages : fais-le glisser de côté, ou touche les petits points en bas." : "Ton bureau a plusieurs pages : glisse-le de côté avec le doigt.",
@@ -410,6 +411,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- le démarrage ---------- */
   const [boot, setBoot] = useState(splash ? 1 : 0);
   const [persoWg, setPersoWg] = useState(null);
+  useEffect(() => { if (!persoWg) return undefined; const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setPersoWg(null); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [persoWg]);
   // 18 déc. : plus aucun cadre dans les applis (règle de la Station) : un bouton, une carte ou un champ cerné d'un trait
   // perd son trait et reçoit un fond léger à la place. Le même principe que pour les artefacts (public/modules/_nx/pont.js).
   useEffect(() => {
@@ -453,7 +455,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else Object.assign(S, d); save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
   const onImg = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 2000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const s2 = document.createElement("canvas"); s2.width = s2.height = 24; const sx = s2.getContext("2d"); sx.drawImage(im, 0, 0, 24, 24); const dd = sx.getImageData(0, 0, 24, 24).data; let best = [226, 69, 58], bs = 0; for (let i = 0; i < dd.length; i += 4) { const rr = dd[i], gg = dd[i + 1], bb = dd[i + 2], mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb), sat = mx ? (mx - mn) / mx : 0, sc = sat * (mx / 255); if (sc > bs && mx > 60) { bs = sc; best = [rr, gg, bb]; } }
-    S.img = c.toDataURL("image/jpeg", 0.84); S.acc = `rgb(${best.join(",")})`; save(); }; im.src = r.result; }; r.readAsDataURL(f); };
+    const lum = (q) => (0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2]) / 255; for (let n = 0; n < 12 && lum(best) > 0.42; n++) best = best.map((v) => Math.round(v * 0.86)); // l'accent reste lisible sous du texte blanc
+    S.img = c.toDataURL("image/jpeg", 0.84); S.acc = `rgb(${best.join(",")})`; S.imgPetite = Math.max(im.width, im.height) < 1600; save(); }; im.src = r.result; }; r.readAsDataURL(f); };
 
   const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret };
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
@@ -562,9 +565,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
             : <><div className="cr-hd"><button className="cr-ret" onClick={() => setCreerOuv("choix")} aria-label="Revenir"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button><b className="cr-t">{CREER[creerOuv].t}</b></div>
               <div className="cr-liste">{CREER[creerOuv].L.map((x) => <button key={x.label} onClick={() => { setCreerOuv(null); son("ouvre"); x.onClick(); }}>{x.label}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>)}</div></>}
         </div></div>}
-      {veille && <Suspense fallback={null}><Veille onClose={() => setVeille(false)} pseudo={pseudo} /></Suspense>}
+      {veille && createPortal(<Suspense fallback={null}><Veille onClose={() => setVeille(false)} pseudo={pseudo} img={S.img || ""} /></Suspense>, document.body)}
       {persoWg && WIDGETS[persoWg.t]?.perso && (() => { const P = WIDGETS[persoWg.t].perso; return <P w={persoWg} save={save} onClose={() => setPersoWg(null)} />; })()}
-      {galerie && <Galerie D={D} onClose={() => setGalerie(false)} ajouter={(t, s, extra) => { const i = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); S.pages[i] = S.pages[i] || []; S.pages[i].push({ id: uid(), t, s, ...(extra || {}) }); save(); setGalerie(false); son("pose"); }} apps={apps} />}
+      {galerie && <Galerie D={D} onClose={() => setGalerie(false)} ajouter={(t, s, extra) => { const i = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); S.pages[i] = S.pages[i] || []; const id = uid(); S.pages[i].push({ id, t, s, ...(extra || {}) }); save(); setGalerie(false); son("pose"); setTimeout(() => { const el = root.current?.querySelector(`.wg[data-id="${id}"]`); if (!el) return; const pg = el.closest(".nxo-page"); if (pg) allerPage(+pg.dataset.p || 0); el.classList.add("vient"); setTimeout(() => el.classList.remove("vient"), 1800); }, 160); }} apps={apps} />}
       {dockEd && <DockEditeur apps={apps} L={L} save={save} onClose={() => setDockEd(false)} iconeDe={iconeDe} />}
       <input ref={fCart} type="file" accept="image/*" hidden onChange={onCartImg} />
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />

@@ -963,3 +963,22 @@ body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
 /* les pages vides, plus belles : un grand signe pâle, une phrase calme au centre (test « Awa ») */
 .nxos .nxo-corps .at-empty{position:relative;display:grid;place-items:center;min-height:180px;padding:48px 20px 28px;text-align:center;font:italic 400 17px/1.5 var(--font-display,serif);color:var(--text-secondary);border:0!important;background:none!important}
 .nxos .nxo-corps .at-empty::before{content:"空";position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);font:400 120px/1 "Shippori Mincho","Noto Serif JP",serif;color:currentColor;opacity:.07;pointer-events:none}
+
+/* 18 déc. (Yaro) : avec ton image en fond, le bureau passe en encre claire (les widgets sont sombres) ; le widget ajouté se montre */
+.nxos[data-t=image] :is(.nxo-pages,.nxo-haut,.nxo-dock,.nxo-points,.hp-p,.nxo-astuce){--ink:#f4efe6;--ink2:rgba(244,239,230,.72);--text-primary:#f4efe6;--text-secondary:rgba(244,239,230,.74);--text-muted:rgba(244,239,230,.56);--bg-primary:#141416;--bg-secondary:#1d1d20;color:var(--ink)}
+.nxos[data-t=image] .hp-p{background:rgba(20,20,22,.94)}
+.nxos .wg.vient{animation:nxo-vient 1.6s ease}
+@keyframes nxo-vient{0%{transform:scale(.92);opacity:.2}30%{transform:scale(1.03);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.nxos .wg.vient{animation:none;outline:2px solid var(--acc)}}
+.nxos .whf .whf-img{position:absolute;inset:0;background-size:cover;background-position:center}
+.hp-fond>.hp-moi{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;font:500 13px var(--fu,var(--font-body));background:color-mix(in srgb,currentColor 7%,transparent);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-p .hp-moi.on{background:var(--acc,var(--brand));color:#fff}
+.hp-fond{flex-wrap:wrap}.hp-fond select{min-width:120px}
+.nxos .w-rac.noms{align-content:center;justify-items:stretch;padding:10px}
+.nxos .w-rac.noms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;aspect-ratio:auto;height:auto;min-height:64px;padding:10px 4px;border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.nxos .w-rac.noms button svg{width:22px;height:22px;flex:none}
+.nxos .w-rac.noms button span{font:500 12px var(--fu,var(--font-body));line-height:1.2;text-align:center;opacity:.85}
+@media (max-width:640px){.nxos .w-rac.noms{grid-template-columns:repeat(2,1fr)!important}.nxos .w-rac.noms button{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;min-height:48px}.nxos .w-rac.noms button span{text-align:left}}
+.nxos .wg .w-rac.noms{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+@media (max-width:640px){.nxos .wg .w-rac.noms{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;padding:8px}.nxos .wg .w-rac.noms button{min-height:0;padding:6px 10px}}
+.nxos .wg .wi.w-rac{display:grid}
