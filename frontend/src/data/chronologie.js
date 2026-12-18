@@ -16,6 +16,7 @@ export const CHAPITRES = [
   { k: "shop", c: "#ff5a4e", n: "VI", t: "Le Shop et les artefacts", d: "Décembre 2026", x: "L'extérieur de la Station ouvre ses portes : une boutique d'outils fabriqués à la main." },
   { k: "equipe", c: "#c0392b", n: "VII", t: "L'Équipe et le monde", d: "Décembre 2026", x: "Cinq femmes, un monde qui efface les noms, et des quêtes pour le défendre." },
   { k: "voix", c: "#9b7bff", n: "VIII", t: "La voix et les gardiennes", d: "Mi-décembre 2026", x: "La Station trouve son son, ses façons de circuler, et ses défenses." },
+  { k: "atelieros", c: "#6fd3c8", n: "IX", t: "L'Atelier devient Nexus OS", d: "16 – 18 décembre 2026", x: "Plus de mises en page imposées : un bureau vierge, des widgets, un dock et des fenêtres. Chaque créateur fait de son Atelier son propre ordinateur." },
 ];
 
 export const ETAPES = [
@@ -184,6 +185,24 @@ export const ETAPES = [
     texte: "Les défenses passent à l'épreuve de vraies attaques. Punk durcit ses énigmes contre les robots, Sayuri ferme d'elle-même devant une vraie attaque et sonne l'alerte rouge, et la question de secours protège chaque compte. Toujours sans IA.",
     points: ["Quarantaine automatique", "Alerte rouge", "Question de secours"],
     images: [["securite", "La page Sécurité de Sayuri", "pc"], ["tour-rapport", "Le rapport, sur téléphone", "tel"]] },
+
+  // ---------- IX · L'Atelier devient Nexus OS ----------
+  { id: "atelier-os", ch: "atelieros", mois: "2026-12", date: "16 – 17 décembre 2026", titre: "L'Atelier devient un système",
+    pourquoi: "L'Atelier partait sur une mauvaise base : des mises en page imposées, les mêmes pour tout le monde. Un artiste ne travaille pas dans le bureau d'un autre. Je voulais un Atelier pleinement modulaire et personnel, pensé comme un système d'exploitation, entre macOS, Windows et les téléphones, Nothing en tête. Seule l'apparence est un OS : il ne fait tourner que les artefacts de la Station, mais il les fait tourner tous, sans rien perdre.",
+    texte: "Une page vierge : le thème ou une image à soi, une plaque de verre, des widgets de toutes tailles (ou aucun), et un dock toujours visible. Chaque artefact devient une appli, avec sa cartouche NX dans « Toutes les applis » et des dossiers en éventail. Les fenêtres s'ouvrent comme sur un ordinateur, se mettent côte à côte, se détachent sur un autre écran ; sur téléphone, elles prennent tout l'écran. Un splash musical, joué avec les instruments Candy, ouvre la session. Le 17 décembre, Nexus OS devient la seule façon de naviguer dans l'Atelier : les Hall, Lanceur et Antre s'effacent.",
+    points: ["Bureau vierge et widgets", "Les artefacts deviennent des applis", "Fenêtres et dock"],
+    images: [["os-bureau", "Le bureau de Nexus OS : la plaque, les widgets, le dock", "pc"], ["os-fenetres", "Deux applis ouvertes en fenêtres", "pc"], ["os-applis", "Toutes les applis, en cartouches NX", "pc"]] },
+  { id: "os-habiter", ch: "atelieros", mois: "2026-12", date: "17 – 18 décembre 2026", titre: "Un bureau qu'on habite",
+    pourquoi: "Un ordinateur à soi, ça se règle en le regardant, pas sur des maquettes. Et un lieu de travail doit aussi savoir se taire : ne jamais être illisible, pouvoir devenir calme, laisser respirer.",
+    texte: "Chaque widget se décline en plusieurs formes avec son crayon : l'horloge, la radio, la météo, Photo et son diaporama, l'hologramme, les raccourcis. On habille le bureau en direct, le vrai bureau change au-dessus. Le mode Calme fait taire tout ce qui bouge. Rei vit dans le dock et appelle les autres à l'oreillette. La veille efface l'écran tendrement et laisse passer des citations d'artistes. Puis un grand test : dix profils, du créateur pressé au spectateur perdu, sur téléphone, tablette, portable et écran ultra-large.",
+    points: ["Widgets à plusieurs formes", "Habiller en direct", "Calme et veille"],
+    son: "Les splashs jouent les instruments Candy (piano, cloches, Rhodes) ; plus aucun son fabriqué par le code. Les sons de jeux et les claviers enregistrés restent dans chaque Station.",
+    images: [] },
+  { id: "os-navigateur", ch: "atelieros", mois: "2026-12", date: "18 décembre 2026", titre: "Le Navigateur et Ma galerie",
+    pourquoi: "Créer, c'est aussi chercher : une référence, une vidéo, une image. Je ne voulais plus qu'on quitte son Atelier pour ça, ni qu'on perde ses images d'inspiration dans un dossier.",
+    texte: "Nexus Navigateur ouvre Internet dans une fenêtre : onglets, signets, Google, YouTube, Canva, Pinterest. Quand un site refuse de s'ouvrir dans un cadre, il le lit proprement en mode lecture. Ma galerie rassemble ses images, ajoutées par lot, par archive ou depuis SteamGridDB, rangées en collections, et chacune devient un fond d'écran, un diaporama ou un profil tout prêt. Le même jour, Alexandrie accueille des livres-journaux d'artistes du monde entier, de Bashō à Toni Morrison.",
+    points: ["Internet dans une fenêtre", "Ma galerie et ses profils", "Les livres-journaux d'Alexandrie"],
+    images: [["os-navigateur", "Nexus Navigateur, dans une fenêtre", "pc"]] },
 ];
 
 // La Chronologie telle que l'admin l'a réécrite (crayon de la page À propos) : textes remplacés, étapes masquées, étapes ajoutées

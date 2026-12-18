@@ -1,6 +1,6 @@
 const book = {
   id: "rumi", title: "Rûmî", sub: "La plainte du roseau", room: "lettres", type: "recit", cote: "LI-009", color: 30, emblem: "ن",
-  about: "Konya, 17 décembre 1273. Un vieux maître, juriste respecté, poète de cinquante mille vers, attend la mort qu'il appelle sa nuit de noces. Djalâl ad-Dîn Rûmî raconte : la fuite devant les Mongols, le père prédicateur, l'homme en noir rencontré au marché qui a tout renversé, la jalousie de ses disciples, la disparition de Shams, le marteau de l'orfèvre qui l'a fait danser, et le roseau qui se plaint d'avoir été coupé. Récit imaginé à la première personne, à partir de ses poèmes, du Mathnawî, des Propos de Shams et des biographies anciennes (Sipahsâlâr, Aflâkî) : les faits connus sont respectés, les légendes sont signalées, les dialogues sont reconstruits, les vers sont traduits ici librement.",
+  about: "Konya, 17 décembre 1273. Un vieux maître, juriste respecté, poète de cinquante mille vers, attend la mort qu'il appelle sa nuit de noces. Djalâl ad-Dîn Rûmî raconte : la fuite devant les Mongols, le père prédicateur, l'homme en noir rencontré au marché qui a tout renversé, la jalousie de ses disciples, la disparition de Shams, le marteau de l'orfèvre qui l'a fait danser, et le roseau qui se plaint d'avoir été coupé. Récit imaginé à la première personne, à partir de ses poèmes, du Mathnawî, des Propos de Shams et des biographies anciennes (Sipahsâlâr, Aflâkî) : les faits connus sont respectés, les légendes sont signalées, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits, les vers sont traduits ici librement.",
   links: [
     { label: "Rûmî, Mathnawî (trad. Eva de Vitray-Meyerovitch)", note: "La grande traduction française. Commence par le chant du roseau, au tout début du livre I." },
     { label: "Rûmî, Odes mystiques (Divân-e Shams)", note: "Les poèmes d'amour écrits au nom de Shams." },
@@ -136,6 +136,24 @@ Salâh ad-Dîn m'a vu. Il a compris. Il a continué de frapper, pendant des heur
 
 C'était un homme simple, presque illettré. Il parlait mal l'arabe, il faisait des fautes en persan. Mes disciples savants se sont moqués de lui. Je l'ai fait mon compagnon, mon successeur spirituel. Ce n'était pas pour les provoquer. Il m'avait rendu la musique. Il est mort au bout de dix ans. Nous avons dansé à son enterrement, comme il l'avait demandé.
 
+# Le vizir
+
+Quand nous sommes arrivés en Anatolie, les Seldjoukides étaient puissants. Puis, en 1243, les Mongols ont écrasé leur armée à Köse Dağ. Depuis, les sultans de Konya règnent sous la main des Mongols. Ils paient un tribut. Ils obéissent. Ils intriguent. Le vrai maître de la ville, pendant des années, a été un vizir, Mu'în ad-Dîn, qu'on appelait le Parvâna, « le papillon », parce qu'il tournait autour du pouvoir.
+
+Il venait souvent chez moi. Il voulait des conseils, des prières, un peu de ma réputation. Mes disciples ont noté nos conversations, des centaines de pages. Un jour, il s'est assis devant moi, très fier.
+
+— Maître, je passe mes jours et mes nuits au service de l'islam. Je négocie avec les Mongols pour protéger les musulmans.
+
+— Tu fais bien. Mais n'oublie pas que tu te sers aussi toi-même.
+
+— Je donne tout ce que j'ai !
+
+— Alors donne aussi ta fierté. C'est le seul bien dont tu ne parles jamais.
+
+Il a rougi. Il est revenu le lendemain, quand même. Il revenait toujours. J'aimais cet homme, avec ses intrigues et ses peurs. Il avait le pouvoir et il avait peur. C'est une maladie très répandue chez ceux qui ont le pouvoir.
+
+Mes disciples me reprochaient de recevoir un homme qui collaborait avec les Mongols. Je leur répondais : le médecin ne va pas chez les bien-portants.
+
 # Le roseau
 
 Husâm ad-Dîn Tchelebi, un jeune homme de la ville, m'a dit un soir, en 1258 ou à peu près :
@@ -155,6 +173,26 @@ La flûte de roseau, le *ney*, est faite d'une tige qu'on a arrachée au marais,
 
 Il n'est pas fini, d'ailleurs. Le sixième livre s'arrête au milieu d'une histoire. Husâm me le reproche. Je lui dis que le reste, c'est le lecteur qui l'écrira.
 
+# Le bain
+
+Husâm ne me lâchait pas. Il me suivait partout, avec son encrier et ses feuilles. Je dictais au bain, dans la vapeur, entre deux seaux d'eau chaude. Il écrivait à genoux sur une pierre tiède, et l'encre coulait avec la buée.
+
+— Maître, attendez. Je n'ai pas eu le temps de noter le dernier vers.
+
+— Lequel ?
+
+— Celui sur le marchand et son perroquet.
+
+— Je ne m'en souviens plus. Écris-en un autre.
+
+— Il était beau !
+
+— Ils sont tous beaux, Husâm, tant qu'on ne les tient pas. Celui-là est reparti d'où il venait. Il reviendra, ou il ne reviendra pas.
+
+Il y a eu des mois où je ne dictais rien. Après la mort de sa femme, Husâm s'est tu deux ans, et moi avec lui. Le *Mathnawî* s'est arrêté entre le premier et le deuxième livre. Puis un matin, il est revenu avec ses feuilles, les yeux encore rouges, et il s'est assis devant moi. Je n'ai rien demandé. J'ai repris là où nous en étions, au milieu d'une phrase, comme si nous nous étions quittés la veille.
+
+C'est cela, l'amitié. On ne se demande pas où l'on était. On reprend la phrase.
+
 # L'éléphant dans le noir
 
 Je vais te raconter une des histoires du *Mathnawî*. C'est la plus simple.
@@ -170,6 +208,26 @@ On me demande souvent quelle est la vraie religion. Je réponds avec l'éléphan
 — Viens, viens, qui que tu sois, viens. Même si tu as rompu ta promesse mille fois, viens.
 
 On m'attribue ces mots. Je ne sais plus si je les ai dits. Ils me ressemblent assez pour que je les garde.
+
+# Le perroquet et le marchand
+
+Je vais te raconter une autre histoire du *Mathnawî*, puisque Husâm l'a enfin notée.
+
+Un marchand avait un perroquet dans une cage. Un perroquet qui parlait, qui chantait, qui amusait ses clients. Le marchand devait partir en voyage aux Indes, le pays d'où venait l'oiseau.
+
+— Que veux-tu que je te rapporte ? a-t-il demandé à chacun dans sa maison.
+
+Le perroquet a répondu :
+
+— Quand tu verras les perroquets libres dans les arbres des Indes, dis-leur que je vis dans une cage, et demande-leur s'il est juste que je meure ici loin d'eux.
+
+Aux Indes, le marchand a vu des perroquets dans un arbre. Il leur a transmis le message. Aussitôt, l'un d'eux est tombé de sa branche, raide, mort. Le marchand, bouleversé, est rentré. Il a raconté la scène à son perroquet. Le perroquet, dans sa cage, est tombé à son tour, raide. Mort.
+
+Le marchand a pleuré, il a ouvert la cage, il a sorti le petit corps et l'a posé sur le rebord de la fenêtre. Le perroquet s'est envolé sur le toit.
+
+— Mon ami m'a appris comment sortir, a-t-il dit. Il m'a fait dire : meurs à ce que tu es, et tu seras libre. Ta voix, ton chant, tes jolies phrases, c'est ça, ta cage. Adieu.
+
+Tant que tu chantes pour plaire, tu restes dans la cage du marchand. Le jour où tu meurs à ce besoin de plaire, la porte s'ouvre. J'ai mis quarante ans à comprendre cette histoire. J'ai dû mourir une fois, devant un homme en noir, au milieu du marché des sucres.
 
 # La danse
 

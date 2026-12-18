@@ -14,8 +14,11 @@
 "nouveau": true
 },
 "aime-cesaire": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "5295b5bbb6"
+"car": 17057,
+"date": "2026-12-18T16:31:48+01:00",
+"hash": "dc771b52c3",
+"maj": "2026-12-18T16:31:48+01:00",
+"nouveau": true
 },
 "air-gear": {
 "car": 8261,
@@ -53,8 +56,11 @@
 "nouveau": true
 },
 "amadou-hampate-ba": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "0ca1b153bb"
+"car": 8438,
+"date": "2026-12-18T16:18+00:00",
+"hash": "69ca9304c4",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "annihilation": {
 "car": 25585,
@@ -78,8 +84,11 @@
 "nouveau": true
 },
 "basho": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "0cdb0c512c"
+"car": 3974,
+"date": "2026-12-18T16:18+00:00",
+"hash": "d992990846",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "bela-tarr": {
 "car": 11412,
@@ -166,8 +175,11 @@
 "nouveau": true
 },
 "chinua-achebe": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "5efb285b89"
+"car": 6570,
+"date": "2026-12-18T16:18+00:00",
+"hash": "bb0200586a",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "claymore": {
 "car": 28721,
@@ -184,8 +196,11 @@
 "nouveau": true
 },
 "cocteau": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "1a3a6327e5"
+"car": 5559,
+"date": "2026-12-18T16:18+00:00",
+"hash": "73f0f28ffd",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "collier-de-la-reine": {
 "car": 16835,
@@ -462,9 +477,9 @@
 },
 "hokusai": {
 "car": 7689,
-"date": "2026-12-18T15:31+00:00",
+"date": "2026-12-18T16:31:48+01:00",
 "hash": "254edd13af",
-"maj": "2026-12-18T15:31+00:00",
+"maj": "2026-12-18T16:31:48+01:00",
 "nouveau": false
 },
 "hollow-knight": {
@@ -559,8 +574,11 @@
 "nouveau": false
 },
 "khalil-gibran": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "91cad01522"
+"car": 5055,
+"date": "2026-12-18T16:18+00:00",
+"hash": "1dc6516afb",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "kierkegaard": {
 "car": 15062,
@@ -599,9 +617,9 @@
 },
 "kurosawa": {
 "car": 7674,
-"date": "2026-12-18T15:31+00:00",
+"date": "2026-12-18T16:31:48+01:00",
 "hash": "03f0919072",
-"maj": "2026-12-18T15:31+00:00",
+"maj": "2026-12-18T16:31:48+01:00",
 "nouveau": false
 },
 "la-composition": {
@@ -710,8 +728,11 @@
 "nouveau": false
 },
 "mahmoud-darwich": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "92aa2ed029"
+"car": 6455,
+"date": "2026-12-18T16:18+00:00",
+"hash": "a25f5793e3",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "manhunt": {
 "car": 16271,
@@ -728,8 +749,11 @@
 "nouveau": true
 },
 "maya-angelou": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "d9e2306d48"
+"car": 7340,
+"date": "2026-12-18T16:18+00:00",
+"hash": "5e4f7cc75b",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "meridien-de-sang": {
 "car": 17927,
@@ -782,9 +806,9 @@
 },
 "miyazaki": {
 "car": 7769,
-"date": "2026-12-18T15:31+00:00",
+"date": "2026-12-18T16:31:48+01:00",
 "hash": "18df9d6ca1",
-"maj": "2026-12-18T15:31+00:00",
+"maj": "2026-12-18T16:31:48+01:00",
 "nouveau": false
 },
 "moebius": {
@@ -866,9 +890,9 @@
 },
 "nina-simone": {
 "car": 7102,
-"date": "2026-12-18T15:31+00:00",
+"date": "2026-12-18T16:31:48+01:00",
 "hash": "8fbaaba868",
-"maj": "2026-12-18T15:31+00:00",
+"maj": "2026-12-18T16:31:48+01:00",
 "nouveau": false
 },
 "nouvel-hollywood": {
@@ -928,8 +952,11 @@
 "nouveau": false
 },
 "picasso": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "a9a12b966f"
+"car": 5468,
+"date": "2026-12-18T16:18+00:00",
+"hash": "6779d4e0f2",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "planescape-torment": {
 "car": 9156,
@@ -1030,8 +1057,11 @@
 "nouveau": true
 },
 "rumi": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "16a445b7d6"
+"car": 5224,
+"date": "2026-12-18T16:18+00:00",
+"hash": "6acccd163f",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "ryuichi-sakamoto": {
 "car": 2491,
@@ -1167,8 +1197,11 @@
 "nouveau": false
 },
 "toni-morrison": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "c56512a13b"
+"car": 8862,
+"date": "2026-12-18T16:18+00:00",
+"hash": "3a80488f8e",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "toussaint-louverture": {
 "car": 27299,
@@ -1185,8 +1218,11 @@
 "nouveau": true
 },
 "van-gogh": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "e783b1a113"
+"car": 5466,
+"date": "2026-12-18T16:18+00:00",
+"hash": "1c62645476",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "vashti-bunyan": {
 "car": 13010,
@@ -1231,8 +1267,11 @@
 "nouveau": true
 },
 "yayoi-kusama": {
-"date": "2026-12-18T15:31+00:00",
-"hash": "0cd486fa6b"
+"car": 5937,
+"date": "2026-12-18T16:18+00:00",
+"hash": "08257d542c",
+"maj": "2026-12-18T16:18+00:00",
+"nouveau": false
 },
 "yoshitaka-amano": {
 "car": 2598,

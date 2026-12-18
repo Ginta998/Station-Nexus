@@ -1,6 +1,6 @@
 const book = {
   id: "cocteau", title: "Cocteau", sub: "Le poète qui passait à travers les miroirs", room: "lettres", type: "recit", cote: "LI-017", color: 230, emblem: "鏡",
-  about: "Milly-la-Forêt, 11 octobre 1963, au matin. Un poète de soixante-quatorze ans, le cœur usé, apprend à la radio qu'Édith Piaf est morte dans la nuit. Jean Cocteau raconte : le père qui s'est tué quand il avait neuf ans, le jeune prince des salons, l'ordre de Diaghilev, Parade et le scandale, Raymond Radiguet mort à vingt ans, l'opium, Les Enfants terribles écrits en dix-sept jours, Jean Marais, la Belle et la Bête tournée le visage en feu, Orphée et ses miroirs, les chapelles peintes, et sa part d'ombre sous l'Occupation. Récit imaginé à la première personne, à partir de son Journal, d'Opium, du Journal d'un film et des biographies : les faits sont vérifiés, les dialogues sont reconstruits.",
+  about: "Milly-la-Forêt, 11 octobre 1963, au matin. Un poète de soixante-quatorze ans, le cœur usé, apprend à la radio qu'Édith Piaf est morte dans la nuit. Jean Cocteau raconte : le père qui s'est tué quand il avait neuf ans, le jeune prince des salons, l'ordre de Diaghilev, Parade et le scandale, Raymond Radiguet mort à vingt ans, l'opium, Les Enfants terribles écrits en dix-sept jours, Jean Marais, la Belle et la Bête tournée le visage en feu, Orphée et ses miroirs, les chapelles peintes, et sa part d'ombre sous l'Occupation. Récit imaginé à la première personne, à partir de son Journal, d'Opium, du Journal d'un film et des biographies : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits.",
   links: [
     { label: "La Belle et la Bête (1946)", note: "Le conte filmé comme un rêve, avec Jean Marais. Les bras qui tiennent les chandeliers, les larmes en diamants." },
     { label: "Orphée (1950)", note: "Le poète, la Mort en princesse, les gants de caoutchouc et les miroirs qui sont des portes." },
@@ -60,6 +60,20 @@ Deux mots. Je les ai pris comme une gifle. Et comme un ordre. J'ai compris ce so
 
 L'année suivante, j'ai assisté à la première du *Sacre du printemps* de Stravinsky. Les gens hurlaient, se battaient, sifflaient, criaient au scandale. La musique était violente, primitive, magnifique. J'ai vu que l'art, le vrai, pouvait faire peur. Je voulais faire peur, moi aussi.
 
+# Nijinsky
+
+Aux Ballets russes, il y avait Nijinsky. Un danseur qui sautait si haut qu'on avait l'impression qu'il restait en l'air un instant de plus que les autres, comme si la pesanteur l'oubliait. Je le regardais depuis les coulisses. Je l'ai dessiné des dizaines de fois.
+
+Un soir de 1911, après *Le Spectre de la rose*, je suis entré dans sa loge. Il était assis, épuisé, en sueur, couvert des pétales de soie de son costume. Son habilleur les décousait un par un. Nijinsky ne parlait presque pas français.
+
+— Comment faites-vous pour sauter comme ça ? lui ai-je demandé.
+
+Il a haussé les épaules. Il a cherché ses mots.
+
+— Je monte. Et je m'arrête un peu là-haut.
+
+C'était la meilleure définition de la poésie que j'aie jamais entendue. Monter, et s'arrêter un peu là-haut. Quelques années plus tard, il a sombré dans la folie. Il a passé trente ans dans des cliniques. On raconte qu'à la fin, il ne reconnaissait plus personne, mais que lorsqu'on lui montrait une photo de lui dansant, il souriait.
+
 # Parade
 
 Pendant la guerre, je me suis engagé comme ambulancier volontaire, sur le front de Belgique. J'ai vu des morts. Puis je suis rentré à Paris. Et j'ai trouvé comment étonner Diaghilev.
@@ -85,6 +99,22 @@ En décembre 1923, il a attrapé la typhoïde. On l'a soigné trop tard. Il est 
 — Écoutez une chose terrible. Dans trois jours, je vais être fusillé par les soldats de Dieu.
 
 Je n'ai pas pu aller à son enterrement. J'étais incapable de me tenir debout. Coco Chanel s'est occupée de tout. Elle a voulu que tout soit blanc : le cercueil, les fleurs, les chevaux.
+
+# Picasso au bord de la mer
+
+Après *Parade*, Picasso est devenu mon ami. Un ami difficile, jaloux, moqueur, qui me traitait parfois comme un mondain venu se frotter aux vrais artistes. Je l'admirais trop pour lui en vouloir longtemps. J'ai été son témoin de mariage, quand il a épousé Olga, la danseuse russe des Ballets, en 1918.
+
+Nous passions des étés sur la Côte, à Antibes, à Juan-les-Pins. Un après-midi, sur la plage, je le regardais dessiner sur le sable avec un bâton. Une tête de faune, un taureau, une femme. Les vagues venaient effacer les dessins. Il recommençait, plus loin.
+
+— Pablo, tu dessines des chefs-d'œuvre que la mer mange.
+
+— Et alors ? La mer a bon goût.
+
+— Personne ne les verra.
+
+— Toi, tu les vois. C'est déjà beaucoup trop.
+
+Les surréalistes me détestaient, Breton en tête. Ils disaient que j'étais un faussaire, un pickpocket des idées des autres. Ils venaient siffler mes pièces. Picasso, lui, riait de leurs attaques. Il me disait : « Tant qu'ils te sifflent, c'est que tu les gênes. » Puis il allait dîner avec eux le lendemain. Picasso dînait avec tout le monde.
 
 # L'opium
 
@@ -118,6 +148,20 @@ Pendant l'Occupation, un critique de théâtre collaborationniste, Alain Laubrea
 
 Moi, je dois te dire la vérité. Pendant l'Occupation, je n'ai pas été un héros. J'ai continué à travailler, à monter des pièces, à sortir. En 1942, j'ai écrit un article élogieux sur le sculpteur officiel du régime nazi, Arno Breker, qui exposait à Paris. Je l'avais connu avant la guerre. J'ai mis l'amitié et l'art avant le reste. C'était une faute. On me l'a reprochée. On a eu raison. J'ai aussi signé, avec d'autres, pour faire libérer Max Jacob quand il a été arrêté. Il est mort avant. Ce n'était pas assez pour équilibrer la balance.
 
+# Le procès des collaborateurs
+
+À la Libération, on a jugé ceux qui avaient collaboré avec l'occupant. On a fusillé des écrivains. On en a interdit d'autres. On m'a convoqué devant un comité d'épuration, à cause de l'article sur Breker, de mes amitiés, de mes pièces jouées sous l'Occupation.
+
+Des amis résistants ont témoigné pour moi. Ils ont dit que j'avais caché des gens, que j'avais signé pour Max Jacob, que les journaux collaborationnistes m'avaient traîné dans la boue pendant quatre ans. Le comité m'a blanchi.
+
+En sortant, un jeune homme m'a craché aux pieds sur le trottoir.
+
+— Vous avez eu de la chance, monsieur Cocteau.
+
+— Oui. Beaucoup plus que d'autres.
+
+Je n'ai pas cherché à me justifier. Il avait le droit de m'en vouloir. J'avais été léger dans un temps où la légèreté tuait. Je n'avais dénoncé personne, je n'avais rien gagné. Mais j'avais fait des sourires à des gens qui ne les méritaient pas. Pour un poète, ce n'est pas une petite faute. Un sourire, c'est notre seule monnaie.
+
 # La Belle et la Bête
 
 En 1945, juste après la guerre, j'ai tourné *La Belle et la Bête*. Le conte de Madame Leprince de Beaumont, que ma mère me lisait. Jean Marais jouait la Bête. Il passait cinq heures par jour à se faire maquiller. On collait des poils, poil par poil, sur son visage. Il ne pouvait plus manger qu'avec une cuillère, de la purée.
@@ -139,6 +183,22 @@ En 1950, j'ai tourné *Orphée*. Le mythe grec d'Orphée, le poète qui descend 
 Pour cela, il faut mettre des gants de caoutchouc. On approche ses mains du miroir, et le miroir devient liquide. On passe à travers. Pour le filmer, j'ai fait plonger les mains de Jean dans une cuve de mercure.
 
 Je dis dans le film une phrase que je crois : les miroirs sont les portes par lesquelles la Mort va et vient. Regarde-toi toute ta vie dans un miroir, et tu verras la Mort travailler, comme les abeilles dans une ruche de verre.
+
+# Doudou
+
+En 1947, un jeune mineur lorrain, Édouard Dermit, est venu travailler comme jardinier chez Jean Marais, à Milly. Il dessinait et peignait en cachette. Je l'ai vu dessiner. Il avait un don. Je l'ai fait jouer dans *Orphée*, le poète Cégeste, celui qui meurt au début et que la Princesse emmène dans les miroirs. Puis je l'ai pris avec moi, je l'ai aidé à peindre, et je l'ai adopté.
+
+On l'appelle Doudou. Il est mon fils, mon héritier, mon infirmier aujourd'hui, mon compagnon de travail. Il peint, et ses tableaux sont meilleurs que ce que les gens disent.
+
+— Jean, tu me présentes toujours comme ton fils adoptif, m'a-t-il dit un jour, vexé. Je suis peintre, aussi.
+
+— Tu as raison. Je dirai : le peintre Édouard Dermit, qui a la bonté de supporter un vieux poète.
+
+— C'est trop long.
+
+— Alors je dirai Doudou.
+
+Il a souri. C'est lui qui gardera la maison de Milly, mes dessins, mes papiers, mes droits. Je lui fais confiance. Il connaît la différence entre un dessin et un brouillon, entre un poème et une lettre. C'est rare.
 
 # Les chapelles
 

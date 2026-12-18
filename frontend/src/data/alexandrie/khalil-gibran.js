@@ -1,6 +1,6 @@
 const book = {
   id: "khalil-gibran", title: "Khalil Gibran", sub: "Le prophète de la 10e Rue", room: "lettres", type: "recit", cote: "LI-010", color: 165, emblem: "ج",
-  about: "New York, avril 1931. Dans un atelier sous les toits de Greenwich Village, un poète libanais de quarante-huit ans, épuisé, boit plus qu'il ne mange et refuse de voir un médecin. Gibran Khalil Gibran raconte : les cèdres de Bcharré, le père en prison, l'émigration à Boston, l'hiver où il a perdu presque toute sa famille, Mary Haskell qui l'a aimé et payé ses études, Paris, la Ligue de la plume, la famine au Liban pendant qu'il était loin, et ce petit livre, Le Prophète, qu'il a mis vingt ans à écrire. Récit imaginé à la première personne, à partir de ses lettres, du journal de Mary Haskell et des biographies de Jean et Kahlil Gibran : les faits sont vérifiés, les dialogues sont reconstruits, les extraits du Prophète sont traduits ici librement.",
+  about: "New York, avril 1931. Dans un atelier sous les toits de Greenwich Village, un poète libanais de quarante-huit ans, épuisé, boit plus qu'il ne mange et refuse de voir un médecin. Gibran Khalil Gibran raconte : les cèdres de Bcharré, le père en prison, l'émigration à Boston, l'hiver où il a perdu presque toute sa famille, Mary Haskell qui l'a aimé et payé ses études, Paris, la Ligue de la plume, la famine au Liban pendant qu'il était loin, et ce petit livre, Le Prophète, qu'il a mis vingt ans à écrire. Récit imaginé à la première personne, à partir de ses lettres, du journal de Mary Haskell et des biographies de Jean et Kahlil Gibran : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits, les extraits du Prophète sont traduits ici librement.",
   links: [
     { label: "Khalil Gibran, Le Prophète (1923)", note: "Vingt-six courts sermons, sur l'amour, les enfants, le travail, la mort. Domaine public : beaucoup de traductions libres en ligne." },
     { label: "Khalil Gibran, Le Fou (1918) et Le Sable et l'Écume (1926)", note: "Ses paraboles et ses aphorismes, plus mordants qu'on ne croit." },
@@ -59,6 +59,20 @@ Je dessinais tout le temps. Une travailleuse sociale de la Denison House, une ma
 — Tu oublies ta langue.
 
 Elle avait raison. Je parlais déjà mieux anglais qu'arabe. Alors, à quinze ans, elle m'a renvoyé au Liban.
+
+# Josephine
+
+À quatorze ans, chez Fred Holland Day, j'ai rencontré une jeune poétesse de Boston, Josephine Preston Peabody. Elle avait neuf ans de plus que moi. Elle avait vu un de mes dessins, un portrait d'elle que j'avais fait de mémoire après l'avoir aperçue à une exposition. Elle l'a reçu par la poste, sans signature, avec un petit mot. Elle a cherché qui l'avait fait. Elle m'a trouvé.
+
+Quand je suis revenu de Beyrouth, elle est devenue ma première lectrice, ma première amie américaine. Elle m'appelait « le jeune prophète ». C'est elle qui a trouvé ce mot, bien avant mon livre. Je l'ai gardé dans un coin de ma tête, comme une graine.
+
+— Kahlil, tu dessines des âmes, m'a-t-elle dit un jour. Il faudra un jour que tu les écrives.
+
+— En anglais ? Je fais des fautes à chaque phrase.
+
+— Les fautes, ça se corrige. Une voix, non. Tu as une voix.
+
+Pendant l'hiver noir, quand ma sœur, mon frère et ma mère mouraient l'un après l'autre, c'est elle qui m'écrivait des lettres. Des lettres longues, douces, où elle parlait de poésie pour ne pas parler de la mort. Puis elle s'est mariée, elle a eu sa vie. Nous nous sommes éloignés. Je lui dois le premier mot de ma légende.
 
 # L'hiver noir
 
@@ -152,6 +166,24 @@ Les critiques américains l'ont trouvé niais. Trop doux, trop vague, trop orien
 
 Je ne sais pas pourquoi ce livre-là. Peut-être parce que c'est le livre d'un homme qui s'en va. Tout le monde, un jour, attend son bateau.
 
+# Les visiteurs
+
+Depuis *Le Prophète*, des inconnus montent jusqu'à l'Ermitage. Des femmes avec des fleurs, des hommes avec des questions, des jeunes gens qui veulent devenir poètes, des mères qui ont perdu un enfant. Ils frappent à la porte, ils montent les quatre étages, ils s'arrêtent sur le palier pour reprendre leur souffle, puis ils entrent comme dans une église.
+
+Un jour, une femme de Chicago est arrivée sans prévenir. Elle avait fait le voyage en train pour me voir. Elle a sorti de son sac un exemplaire du livre, usé, souligné partout.
+
+— Monsieur Gibran, j'ai lu le passage sur les enfants à l'enterrement de mon fils. Je voulais vous dire que ça m'a aidée.
+
+— Ce n'est pas moi qui vous ai aidée, madame. C'est vous qui avez trouvé dans ces pages ce que vous saviez déjà.
+
+— Vous parlez comme dans le livre.
+
+— C'est un défaut que j'ai.
+
+Elle a ri, malgré elle. Elle est restée une heure. Nous avons bu du café. Quand elle est partie, je me suis senti à la fois très riche et très usé. On ne peut pas être le prophète de tout le monde. On finit par ne plus savoir à qui on parle.
+
+Marianna me gronde. Elle dit que je laisse entrer n'importe qui, que je me fatigue. Elle a raison. Mais je ne sais pas refuser. Quand on a été le petit immigré qu'on ne regardait pas, on ne ferme pas la porte à ceux qui frappent.
+
 # May
 
 Il y a une femme à qui j'écris depuis 1912 et que je n'ai jamais vue. Elle s'appelle May Ziadé. Elle est née à Nazareth, elle vit au Caire. Elle tient un salon littéraire où viennent les plus grands écrivains d'Égypte. Elle écrit en arabe, en français, en anglais. Elle avait écrit un article sur un de mes livres. Je lui ai répondu.
@@ -165,6 +197,14 @@ Nous nous écrivons depuis presque vingt ans. Des lettres où nous parlons de li
 — Il ne se réchauffe pas non plus.
 
 Il avait raison. Mais j'ai toujours été un homme de papier. Mes amours les plus profonds se sont passés dans des lettres. Je n'en suis pas fier. Je ne le regrette pas non plus. Il y a sur ma table un dessin que je lui ai envoyé, une flamme bleue, dont j'ai gardé une copie. Je pense à elle en le regardant.
+
+# Le fils de l'homme
+
+En 1928, j'ai publié un autre livre, *Jésus, fils de l'homme*. C'est le livre que j'aime le plus, et que les gens lisent le moins. Je n'y parle pas de Jésus comme d'un dieu ni comme d'un saint de vitrail. Je le fais raconter par ceux qui l'ont connu : ses amis, ses ennemis, sa mère, un berger, un prêtre du Temple, Marie de Magdala, un philosophe grec, un Romain. Près de quatre-vingts voix. Chacun a vu un homme différent.
+
+J'ai grandi dans la vallée sainte de la Qadisha, au milieu des ermites et des processions. Le Jésus des curés de mon enfance était triste, faible, un agneau. Le mien rit, se met en colère, chasse les marchands à coups de fouet, aime le vin et les mariages. Il est fort. Il est poète. Il est dangereux pour les puissants.
+
+Mary Haskell, qui l'a relu comme tous les autres, m'a écrit : « C'est ton livre le plus libre. » Je crois que c'est vrai. C'est aussi celui où j'ai mis le plus de moi : un homme qu'on veut faire entrer dans une forme, et qui en sort.
 
 # Ce que je laisse
 

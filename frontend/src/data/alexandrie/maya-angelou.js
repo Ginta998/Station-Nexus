@@ -1,6 +1,6 @@
 const book = {
   id: "maya-angelou", title: "Maya Angelou", sub: "L'oiseau en cage chante", room: "lettres", type: "recit", cote: "LI-015", color: 45, emblem: "鳥",
-  about: "Washington, 20 janvier 1993, au petit matin. Dans une chambre d'hôtel, une femme de soixante-quatre ans relit le poème qu'elle va dire dans quelques heures devant le Capitole, devant des millions de gens. Maya Angelou raconte : l'épicerie de sa grand-mère dans l'Arkansas ségrégué, les cinq années où elle n'a plus prononcé un mot, la dame qui lui a rendu la voix avec des livres, le tramway de San Francisco, son fils, la danse, Le Caire, Accra, Malcolm X, Martin Luther King tué le jour de son anniversaire, et le pari de James Baldwin qui a fait d'elle une écrivaine. Récit imaginé à la première personne, à partir de ses six autobiographies et de ses entretiens : les faits sont vérifiés, les dialogues sont reconstruits. Ses poèmes ne sont pas recopiés ici : écoute-la les dire, sa voix fait la moitié du travail.",
+  about: "Washington, 20 janvier 1993, au petit matin. Dans une chambre d'hôtel, une femme de soixante-quatre ans relit le poème qu'elle va dire dans quelques heures devant le Capitole, devant des millions de gens. Maya Angelou raconte : l'épicerie de sa grand-mère dans l'Arkansas ségrégué, les cinq années où elle n'a plus prononcé un mot, la dame qui lui a rendu la voix avec des livres, le tramway de San Francisco, son fils, la danse, Le Caire, Accra, Malcolm X, Martin Luther King tué le jour de son anniversaire, et le pari de James Baldwin qui a fait d'elle une écrivaine. Récit imaginé à la première personne, à partir de ses six autobiographies et de ses entretiens : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits. Ses poèmes ne sont pas recopiés ici : écoute-la les dire, sa voix fait la moitié du travail.",
   links: [
     { label: "Maya Angelou, Je sais pourquoi chante l'oiseau en cage (1969)", note: "Le premier tome de son autobiographie. De l'Arkansas à la naissance de son fils, à seize ans." },
     { label: "Maya Angelou, On the Pulse of Morning (1993)", note: "Le poème de l'investiture. Cherche la vidéo : la voix compte autant que les mots." },
@@ -102,6 +102,30 @@ J'avais seize ans, pas de mari, pas de métier. Ma mère m'a dit qu'elle m'aider
 
 Guy a été la seule chose dont j'aie toujours été sûre. On me demande parfois quelle est ma plus grande réussite. Je ne dis pas mes livres. Je dis mon fils.
 
+# Le Purple Onion
+
+Au Purple Onion, une petite boîte de nuit de San Francisco, au sous-sol, il y avait une scène grande comme une table de cuisine. Les gens buvaient, fumaient, parlaient fort. Moi, j'arrivais pieds nus, dans une robe de coton, et je chantais du calypso, des chansons des Caraïbes, en dansant.
+
+Le premier soir, le patron m'a dit :
+
+— Il te faut un nom. Marguerite Johnson, ça fait institutrice.
+
+— Je m'appelle Maya. Mon frère m'appelle comme ça.
+
+— Maya comment ?
+
+J'étais alors mariée à un marin grec, Tosh Angelos. J'ai proposé Maya Angelos. Les patrons ont trouvé ça trop grec. Quelqu'un a dit : Angelou. Avec un « ou » au bout. Ça sonnait comme une chanson. C'était un nom de scène. Il est devenu mon nom. J'ai écrit tous mes livres avec un nom inventé dans le sous-sol d'une boîte de nuit. Je trouve ça très juste.
+
+Un soir, une femme âgée est venue me voir après le spectacle. Elle m'a pris les mains.
+
+— Vous chantez comme ma mère chantait dans les champs de coton.
+
+— Je chante du calypso, madame.
+
+— Non. Vous chantez la même chose. Juste plus vite.
+
+Je n'ai jamais oublié cette phrase. Tout ce que nous chantons, nous, les enfants de ceux qui ont été emmenés, c'est la même chanson. Plus vite, plus lentement, en anglais, en créole, en calypso, en blues. La même.
+
 # La danse
 
 J'étais très grande, un mètre quatre-vingt-trois, avec des jambes interminables. J'ai découvert que je savais danser. J'ai pris des cours avec une danseuse de génie, Pearl Primus. J'ai dansé et chanté du calypso dans les cabarets de San Francisco, au Purple Onion. C'est là qu'on m'a donné mon nom de scène. Maya, et Angelou, une déformation du nom de mon mari d'alors, un marin grec, Tosh Angelos.
@@ -119,6 +143,28 @@ En 1964, Malcolm X est venu à Accra. Il revenait de La Mecque. Il avait changé
 — Rentre, Maya. On a besoin de toi en Amérique. Je vais créer une organisation. Viens m'aider.
 
 Je suis rentrée. Quelques jours après mon arrivée, en février 1965, on l'a assassiné à Harlem, pendant qu'il parlait.
+
+# Accra
+
+À Accra, au Ghana, en 1962, nous étions une petite colonie de Noirs américains. Des écrivains, des médecins, des ingénieurs, des rêveurs. Le Ghana venait de devenir le premier pays d'Afrique noire indépendant, et son président, Kwame Nkrumah, appelait les enfants de la diaspora à revenir. Nous nous appelions entre nous les « revenants ». Nous croyions rentrer à la maison.
+
+Je travaillais à l'université, je donnais des cours, j'écrivais pour un journal. Mon fils Guy avait eu un accident de voiture en arrivant, il avait le cou brisé. Il s'en est remis, lentement. Moi, je découvrais que l'Afrique n'était pas ma maison comme je l'avais imaginé. Les Ghanéens étaient polis, curieux, parfois moqueurs. Pour eux, j'étais une Américaine.
+
+Un jour, au marché, une femme âgée m'a arrêtée. Elle m'a parlé en fante, puis s'est énervée parce que je ne répondais pas. Une autre femme a traduit.
+
+— Elle dit que vous avez le visage des gens de son village. Elle demande pourquoi vous ne parlez pas votre langue.
+
+Je suis restée là, au milieu des étals de poisson séché, incapable de répondre. Des siècles plus tôt, quelqu'un de ce village avait peut-être été emmené sur la côte, enfermé dans un des forts blancs qu'on voit encore au bord de la mer, et vendu. Cette vieille femme reconnaissait sur mon visage un visage qu'elle connaissait. Et je n'avais pas de mots pour lui répondre.
+
+Quand Malcolm X est venu, en mai 1964, nous l'avons accompagné partout. Il revenait de La Mecque, où il avait prié à côté de musulmans aux yeux bleus. Il avait changé de nom, il signait El-Hajj Malik El-Shabazz. Il était plus doux, plus drôle qu'à New York. Un soir, chez des amis, il m'a dit :
+
+— Maya, ici, tu te sens libre ?
+
+— Je me sens en vacances. Ce n'est pas pareil.
+
+— Alors rentre. La liberté, il faut la gagner là où on te l'a prise.
+
+Je suis restée encore quelques mois. Puis j'ai pris l'avion pour rentrer travailler avec lui. On l'a tué deux jours après la date où nous devions commencer.
 
 # Le 4 avril
 
@@ -138,6 +184,28 @@ Alors il a dit, Baldwin m'avait prévenue de ce qu'il ferait :
 
 Je n'ai jamais su résister à un défi.
 
+# Jimmy
+
+James Baldwin, je l'appelais Jimmy. Nous nous étions rencontrés à Paris, puis à New York. Il était petit, avec des yeux immenses, et il riait d'un rire qui remplissait la pièce. C'était l'écrivain noir le plus célèbre d'Amérique. Il était aussi le frère que je n'avais pas eu, depuis que Bailey s'était perdu dans la drogue et la prison.
+
+Le soir où il m'a emmenée dîner chez les Feiffer, je ne voulais pas y aller. Il est venu me chercher chez moi, il a frappé à la porte jusqu'à ce que j'ouvre.
+
+— Tu vas sortir, Maya. Tu vas mettre une robe, tu vas manger, tu vas boire un verre, et tu vas parler.
+
+— Je n'ai rien à dire.
+
+— Tu as tout à dire. Tu ne l'as juste encore dit à personne.
+
+Pendant que j'écrivais le premier livre, je l'appelais la nuit. Je lui lisais des pages au téléphone. Certaines nuits, je pleurais trop pour lire, et il attendait. Quand j'ai écrit le chapitre sur Saint-Louis, sur ce qui m'était arrivé enfant, j'ai voulu le retirer.
+
+— Si tu le retires, m'a dit Jimmy, tout le reste devient un mensonge poli.
+
+— Ma mère va le lire. Mon fils va le lire.
+
+— Justement.
+
+Je l'ai gardé. Jimmy est mort en 1987, en France, à Saint-Paul-de-Vence. Je suis allée à son enterrement à New York, dans la cathédrale Saint-Jean-le-Théologien. J'ai parlé. J'ai dit qu'il m'avait appris que les écrivains ne sont pas là pour être aimés mais pour dire, et qu'on finit par être aimé quand même, parfois, si on a dit juste.
+
 # La cage
 
 Le livre est sorti en 1969. Je l'ai appelé *Je sais pourquoi chante l'oiseau en cage*. Le titre vient d'un poème de Paul Laurence Dunbar, un poète noir mort en 1906, que j'avais appris par cœur pendant mes années de silence. Dans ce poème, un oiseau enfermé se jette contre les barreaux de sa cage jusqu'à se blesser les ailes, et chante. Pas de joie. Une prière. Un appel vers le ciel.
@@ -147,6 +215,20 @@ Je sais pourquoi il chante. Parce qu'il ne peut pas faire autre chose. Parce que
 Le livre racontait tout. L'Arkansas, ma grand-mère, le silence, l'homme de Saint-Louis, Mme Flowers, le tramway, Guy. Des bibliothèques l'ont interdit, à cause de ce que je raconte sur ce qui m'est arrivé enfant. On l'interdit encore, ici et là. Je ne retire rien. Une petite fille qui lit ce livre et qui comprend qu'elle a le droit de parler, ça vaut toutes les interdictions.
 
 J'ai écrit six autres volumes de mon autobiographie. Et des poèmes, des pièces, des scénarios. J'écris toujours de la même façon. Je loue une chambre d'hôtel, pas loin de chez moi. J'y vais à six heures du matin. J'apporte une bible, un dictionnaire des synonymes, un jeu de cartes, une bouteille de sherry et des blocs de papier jaune. Je fais enlever les tableaux des murs. Je m'allonge sur le lit et j'écris à la main, jusqu'au début de l'après-midi. Puis je rentre chez moi, je fais la cuisine, je suis une femme normale. Le soir, je relis ce que j'ai écrit, et j'en jette la moitié.
+
+# Momma
+
+Ma grand-mère est morte quand j'étais adulte. Je n'ai pas pu être là. J'étais loin, je n'avais pas d'argent pour le voyage. Je l'ai appris par une lettre de Bailey.
+
+Je repense souvent à une chose qu'elle faisait. Quand des gens blancs venaient dans l'épicerie et lui parlaient mal, elle ne répondait jamais. Elle chantait. Tout bas, un cantique. Le soir, je lui demandais pourquoi elle ne se défendait pas.
+
+— Je me défends, Sister.
+
+— Tu ne dis rien !
+
+— Je reste debout. Je reste polie. Je garde ma boutique. Je nourris mes petits-enfants. Et demain, j'ouvrirai à six heures, comme tous les jours. C'est comme ça que je me défends.
+
+J'étais une enfant, je trouvais ça lâche. Je voulais qu'elle crie. Aujourd'hui, je sais qu'elle avait construit, avec ses mains et son silence, la seule chose que personne ne pouvait lui prendre : sa dignité. Moi, j'ai choisi de crier, de chanter, d'écrire. C'est elle qui m'en a donné le droit. On ne crie bien que sur des épaules solides.
 
 # Ce que je te laisse
 

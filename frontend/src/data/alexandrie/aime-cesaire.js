@@ -1,6 +1,6 @@
 const book = {
   id: "aime-cesaire", title: "Aimé Césaire", sub: "Le cri et la mairie", room: "lettres", type: "recit", cote: "LI-013", color: 350, emblem: "火",
-  about: "Fort-de-France, mars 2001. Après cinquante-six ans comme maire, un poète de quatre-vingt-sept ans range son bureau. Aimé Césaire raconte : l'enfant de Basse-Pointe, Senghor rencontré dans un couloir de Louis-le-Grand, le mot négritude inventé à trois, une île de Croatie qui lui a rappelé la sienne, le Cahier d'un retour au pays natal que personne n'a lu, la revue Tropiques sous la censure de Vichy, André Breton dans une mercerie, Fanon au fond de la classe, la loi de 1946, la rupture avec les communistes, et Lumumba sur une scène de théâtre. Récit imaginé à la première personne, à partir de ses entretiens avec Françoise Vergès, de ses discours et des biographies : les faits sont vérifiés, les dialogues sont reconstruits. Ses poèmes ne sont pas recopiés ici : lis le Cahier en entier, à voix haute.",
+  about: "Fort-de-France, mars 2001. Après cinquante-six ans comme maire, un poète de quatre-vingt-sept ans range son bureau. Aimé Césaire raconte : l'enfant de Basse-Pointe, Senghor rencontré dans un couloir de Louis-le-Grand, le mot négritude inventé à trois, une île de Croatie qui lui a rappelé la sienne, le Cahier d'un retour au pays natal que personne n'a lu, la revue Tropiques sous la censure de Vichy, André Breton dans une mercerie, Fanon au fond de la classe, la loi de 1946, la rupture avec les communistes, et Lumumba sur une scène de théâtre. Récit imaginé à la première personne, à partir de ses entretiens avec Françoise Vergès, de ses discours et des biographies : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits. Ses poèmes ne sont pas recopiés ici : lis le Cahier en entier, à voix haute.",
   links: [
     { label: "Aimé Césaire, Cahier d'un retour au pays natal (1939, 1956)", note: "Le poème fondateur. À lire à voix haute, d'une traite." },
     { label: "Aimé Césaire, Discours sur le colonialisme (1950)", note: "Trente pages qui n'ont pas pris une ride." },
@@ -100,6 +100,24 @@ En 1943, le chef du service de l'information nous a écrit pour interdire la rev
 
 Il a fallu attendre la libération de l'île pour reparaître.
 
+# Le censeur
+
+En mai 1943, une lettre est arrivée à la rédaction de *Tropiques*. Elle venait du lieutenant de vaisseau Bayle, chef du service d'information de l'amiral Robert. Elle interdisait la revue. Elle nous traitait de révolutionnaires, de racistes, de sectaires. Elle disait que nous empoisonnions les esprits.
+
+Suzanne, René Ménil et moi, nous nous sommes réunis le soir même dans notre petite maison. Suzanne a lu la lettre à voix haute. Puis elle l'a posée sur la table.
+
+— Il faut répondre.
+
+— Il va nous faire arrêter, a dit René.
+
+— Il peut nous faire arrêter de toute façon. Autant qu'il ait une bonne raison.
+
+Nous avons écrit la réponse ensemble, chacun une phrase, en riant et en tremblant. Nous disions à peu près : « Racistes ? Oui. Du racisme de Toussaint Louverture, de Claude McKay et de Langston Hughes, contre celui de Drumont et de Hitler. Révolutionnaires ? Comme Victor Hugo. Sectaires ? Passionnément, comme Rimbaud et Lautréamont. » Et nous signions tous les trois. Nous ne nous attendions pas à vivre longtemps après.
+
+Il ne nous a pas fait arrêter. Je ne sais toujours pas pourquoi. Peut-être parce que nous étions des professeurs du lycée, connus de tous. Peut-être parce que la guerre tournait, et que même les fonctionnaires de Vichy commençaient à se demander ce qu'on leur reprocherait après. *Tropiques* a reparu quand les Antilles ont rejoint la France libre, en juillet 1943.
+
+Suzanne a écrit dans la revue des textes extraordinaires. Plus libres que les miens. Elle disait que la poésie martiniquaise serait cannibale ou ne serait pas. On la cite moins que moi. On a tort.
+
 # La mercerie
 
 Au printemps 1941, un bateau a fait escale en Martinique. Il venait de Marseille et allait vers New York. Il était plein d'intellectuels qui fuyaient l'Europe nazie : l'ethnologue Claude Lévi-Strauss, le peintre cubain Wifredo Lam, et André Breton, le pape du surréalisme. Les autorités de Vichy les ont internés quelques jours, puis relâchés.
@@ -121,6 +139,24 @@ Je l'aimais beaucoup. Mais je n'ai jamais été un surréaliste. Le surréalisme
 Parmi mes élèves de Schoelcher, il y avait un garçon intense, bagarreur, qui posait des questions qui me mettaient en difficulté. Il s'appelait Frantz Fanon. Il est parti s'engager dans les Forces françaises libres à dix-huit ans. Puis il est devenu psychiatre en France, puis il est parti en Algérie, et il a rejoint la révolution algérienne. Il a écrit *Peau noire, masques blancs* et *Les Damnés de la terre*. Il est mort à trente-six ans, d'une leucémie.
 
 Il me reprochait, je le sais, d'être resté dans le cadre français. De ne pas avoir réclamé l'indépendance de la Martinique. Il avait peut-être raison. Nous ne nous sommes jamais vraiment disputés. Nous avons pris deux chemins.
+
+# La classe de seconde
+
+Au lycée Schoelcher, j'avais des classes de quarante élèves. Des garçons de familles pauvres, de la petite bourgeoisie mulâtre, quelques enfants de békés. Je leur faisais lire Rimbaud, Lautréamont, Mallarmé. Et je leur parlais de l'Afrique, de l'esclavage, de la Martinique, ce que les programmes ne prévoyaient pas.
+
+Le premier jour de l'année, j'écrivais au tableau une phrase de Rimbaud : « Je suis une bête, un nègre. » Puis je me retournais vers eux.
+
+— Qu'est-ce que vous en pensez ?
+
+Silence. Les garçons baissaient les yeux. Le mot « nègre », à la Martinique, était une insulte qu'on n'osait pas prononcer en classe.
+
+— Rimbaud dit qu'il est un nègre. Un poète français, blanc, le plus grand de son siècle. Pourquoi est-ce qu'il voudrait être ce que vous avez honte d'être ?
+
+Un garçon, au fond, a levé la main.
+
+— Parce que les nègres, au moins, ils sont libres de quelque chose. Les Blancs, ils ont tout, mais ils sont enfermés dedans.
+
+Ce garçon-là, je ne me souviens plus de son nom. Je me souviens de sa phrase. J'ai compris ce jour-là que je n'enseignais pas la littérature. J'enseignais le droit de se regarder. Des années plus tard, des anciens élèves m'ont arrêté dans la rue, des fonctionnaires, des médecins, des chauffeurs, pour me dire : « Monsieur Césaire, vous nous avez appris à ne plus baisser les yeux. » C'est la seule décoration que j'aie jamais voulue.
 
 # Le maire
 
@@ -161,6 +197,22 @@ Un jeune comédien m'a demandé, pendant une répétition :
 — Monsieur Césaire, Lumumba, c'est un héros ou un naïf ?
 
 — C'est un homme qui avait raison trop tôt. Les deux sont souvent la même chose.
+
+# Senghor
+
+Senghor et moi, nous avons pris des chemins différents. Lui est devenu président du Sénégal en 1960, membre de l'Académie française, défenseur de la francophonie, ami de la France. Moi, je suis resté maire de Fort-de-France, député, opposant. On nous a souvent opposés. On disait qu'il était trop français, que j'étais trop révolté. Nous ne nous sommes jamais fâchés.
+
+Je l'ai revu à Dakar, en 1966, pour le Festival mondial des arts nègres, qu'il avait organisé. Des artistes de toute l'Afrique et de la diaspora : Duke Ellington, Joséphine Baker, des danseurs, des sculpteurs, des poètes. Ma pièce *La Tragédie du roi Christophe* a été jouée. Le soir, nous nous sommes promenés tous les deux au bord de la mer.
+
+— Tu te souviens du couloir de Louis-le-Grand ? m'a-t-il dit.
+
+— Tu m'avais dit que j'étais africain.
+
+— Et alors ? Tu l'es devenu ?
+
+— Je suis devenu martiniquais. Grâce à toi. Il fallait passer par l'Afrique pour revenir chez moi.
+
+Il a ri, de son rire discret. Il est mort en 2001, en Normandie, à quatre-vingt-quinze ans. Je n'ai pas pu aller à son enterrement. J'ai envoyé un texte. J'y disais qu'il avait été mon frère aîné, et que les frères n'ont pas besoin d'être d'accord pour s'aimer.
 
 # Ce que je te laisse
 

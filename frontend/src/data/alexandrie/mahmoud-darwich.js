@@ -1,6 +1,6 @@
 const book = {
   id: "mahmoud-darwich", title: "Mahmoud Darwich", sub: "Le café de ma mère", room: "lettres", type: "recit", cote: "LI-011", color: 120, emblem: "د",
-  about: "Houston, août 2008. La veille d'une opération du cœur qu'il sait risquée, un poète palestinien de soixante-sept ans écrit à ses amis de ne pas le garder en vie artificiellement. Mahmoud Darwich raconte : le village de Galilée quitté à six ans et rayé de la carte, le retour clandestin, la prison, le poème qui a fait de lui une voix nationale et l'a enfermé, Beyrouth sous les bombes, Paris, la déclaration écrite à Alger, la démission, le retour à Ramallah, et la mort qu'il a frôlée et apprivoisée dans un long poème. Récit imaginé à la première personne, à partir de ses entretiens, de Une mémoire pour l'oubli, de Pourquoi as-tu laissé le cheval à sa solitude et des biographies : les faits sont vérifiés, les dialogues sont reconstruits. Ses poèmes ne sont pas recopiés ici : lis-les dans les traductions d'Elias Sanbar.",
+  about: "Houston, août 2008. La veille d'une opération du cœur qu'il sait risquée, un poète palestinien de soixante-sept ans écrit à ses amis de ne pas le garder en vie artificiellement. Mahmoud Darwich raconte : le village de Galilée quitté à six ans et rayé de la carte, le retour clandestin, la prison, le poème qui a fait de lui une voix nationale et l'a enfermé, Beyrouth sous les bombes, Paris, la déclaration écrite à Alger, la démission, le retour à Ramallah, et la mort qu'il a frôlée et apprivoisée dans un long poème. Récit imaginé à la première personne, à partir de ses entretiens, de Une mémoire pour l'oubli, de Pourquoi as-tu laissé le cheval à sa solitude et des biographies : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits. Ses poèmes ne sont pas recopiés ici : lis-les dans les traductions d'Elias Sanbar.",
   links: [
     { label: "Mahmoud Darwich, Une mémoire pour l'oubli (trad. Yves Gonzalez-Quijano et Farouk Mardam-Bey)", note: "Beyrouth, le 6 août 1982, une seule journée de bombardement, et un homme qui veut juste faire son café." },
     { label: "Mahmoud Darwich, Pourquoi as-tu laissé le cheval à sa solitude ? (trad. Elias Sanbar)", note: "Son autobiographie en poèmes, de l'enfance à l'exil." },
@@ -78,6 +78,26 @@ J'ai été arrêté plusieurs fois. En 1961, en 1965, en 1967. Pour avoir voyag�
 
 Il notait l'heure, il repartait. Certains soirs, nous avons fini par prendre le thé ensemble. Ce n'était pas un méchant homme. C'était un homme dans une machine.
 
+# La première prison
+
+La première fois qu'on m'a mis en prison, j'avais vingt ans. Une cellule, une couverture, un seau. Les gardiens parlaient hébreu entre eux. Je comprenais tout : je l'avais appris à l'école, je lisais la poésie hébraïque, Bialik, Amichaï plus tard. Ils ne savaient pas que je comprenais.
+
+Un soir, un gardien s'est arrêté devant ma porte. Il était jeune, à peu près mon âge. Il avait un livre à la main.
+
+— Tu es le poète ?
+
+— On dit ça.
+
+— Mon père vient d'Irak. Il récitait de la poésie arabe à la maison. Mutanabbi. Tu connais Mutanabbi ?
+
+— Tout le monde connaît Mutanabbi.
+
+— Récite-moi quelque chose.
+
+Je lui ai récité des vers de Mutanabbi, le grand poète du dixième siècle, à travers la porte. Il a écouté. Il a hoché la tête. Le lendemain, il m'a apporté une deuxième couverture, sans rien dire.
+
+Ma mère est venue me voir. Elle avait apporté du café dans un thermos et des galettes. Les gardiens ont fouillé les galettes. Elle les a regardés faire en silence, puis elle m'a dit, en arabe, d'une voix tranquille : « Ils ont peur de mon pain. » C'est de là, je crois, qu'est venu plus tard le poème où je dis que j'ai la nostalgie de son pain.
+
 # La carte d'identité
 
 En 1964, j'ai écrit un poème qui a changé ma vie. Il s'appelle *Carte d'identité*. C'est un homme qui s'adresse à un fonctionnaire chargé de l'enregistrer, et qui lui dit qui il est : un Arabe, un travailleur de carrière, un père de huit enfants, le petit-fils d'un paysan, et qui lui dit sa colère.
@@ -122,6 +142,22 @@ Plus tard, à Paris, j'ai écrit un livre entier sur cette journée. *Une mémoi
 
 Quelques semaines plus tard, les combattants de l'OLP ont quitté Beyrouth par la mer. Puis il y a eu les massacres de Sabra et Chatila. Je n'en parlerai pas. J'ai écrit dessus. C'est assez.
 
+# Le siège
+
+Pendant le siège de Beyrouth, l'été 1982, nous étions des dizaines de milliers enfermés dans la partie ouest de la ville. Plus d'eau courante, plus d'électricité, le pain rationné. Les avions passaient chaque jour. On ne savait jamais où tomberait la prochaine bombe.
+
+J'habitais un immeuble au bord de la mer. Une nuit, un ami poète libanais est venu frapper chez moi. Il avait une bouteille de vin et deux verres.
+
+— On va mourir, peut-être. Autant que ce soit en parlant de poésie.
+
+— De quelle poésie ?
+
+— De la tienne. Tu as écrit trop de slogans. Écris enfin quelque chose de beau avant qu'on soit morts.
+
+Nous avons ri. Nous avons bu sur le balcon, dans le noir, en regardant les fusées éclairantes descendre sur la mer comme des méduses de lumière. Il avait raison, et je le savais. Les gens voulaient de moi des hymnes. Mais un hymne ne pleure pas. Un hymne ne doute pas. Et moi, cette nuit-là, je doutais de tout, sauf de l'odeur de la mer.
+
+À la fin du mois d'août, les combattants palestiniens ont été évacués par bateau. Je les ai regardés partir depuis le port. Des hommes jeunes qui tiraient en l'air, qui pleuraient, qui chantaient. Je ne suis pas parti avec eux. Je suis parti plus tard, autrement, seul. J'ai longtemps eu honte de ne pas être monté sur le bateau. Puis j'ai compris que mon bateau, c'était le livre que j'allais écrire.
+
 # Paris
 
 De 1985 à 1995, j'ai vécu à Paris. Un petit appartement, des cafés, des librairies. Je m'y suis senti bien. Personne ne me reconnaissait dans la rue. Je pouvais acheter mon pain sans qu'on me demande de réciter *Carte d'identité*. J'ai écrit là mes livres les plus libres.
@@ -134,6 +170,22 @@ En 1993, il y a eu les accords d'Oslo. J'ai démissionné du comité. Je ne croy
 
 — Je ne veux pas une paix parfaite. Je veux une paix qui ne mente pas sur la carte.
 
+# Le poète d'en face
+
+À Paris, puis plus tard, j'ai lu les poètes israéliens. Yehuda Amichaï surtout. Un homme de Jérusalem, qui avait fait la guerre de 1948 dans l'autre camp, et qui écrivait des poèmes d'amour et de deuil avec une simplicité qui me faisait envie. On nous a souvent comparés. Nous nous sommes croisés, une fois ou deux, dans des festivals.
+
+Un jour, un journaliste m'a demandé :
+
+— Est-ce que vous pourriez lire vos poèmes avec un poète israélien, sur la même scène ?
+
+— Oui. Si on parle de poésie. Si on fait semblant que nous sommes à égalité, non. Nous ne sommes pas à égalité. Lui a un État, un passeport, une maison. Moi, j'ai une langue.
+
+— Vous le détestez ?
+
+— Je l'envie. Il écrit sur son pays comme sur une femme qu'il connaît. Moi, j'écris sur le mien comme sur une femme qu'on m'a interdit de voir.
+
+En 2000, le ministre israélien de l'Éducation a proposé d'inscrire quelques-uns de mes poèmes au programme des lycées israéliens. Cela a provoqué un scandale au Parlement. Le gouvernement a failli tomber à cause de quelques pages. J'en ai été heureux, et triste. Heureux qu'on veuille me lire de l'autre côté. Triste qu'un poème puisse encore faire trembler une assemblée, comme un fusil.
+
 # Le retour
 
 En 1995, je suis rentré. Pas en Galilée : à Ramallah, en Cisjordanie, dans les territoires où l'Autorité palestinienne s'installait. Je partageais mon temps entre Ramallah et Amman.
@@ -141,6 +193,26 @@ En 1995, je suis rentré. Pas en Galilée : à Ramallah, en Cisjordanie, dans le
 En 1996, mon ami l'écrivain Émile Habibi est mort. Les autorités israéliennes m'ont permis d'entrer en Israël pour son enterrement, à Haïfa. Puis quelques jours pour voir ma famille. J'ai revu ma mère à Jdeideh. Elle était vieille. Elle m'a fait du café. Elle n'a rien dit sur les vingt-cinq ans. Moi non plus. Nous avons bu le café.
 
 Je suis allé voir l'endroit où était al-Birwa. Il ne reste presque rien. Une église abandonnée, quelques pierres, des cactus. Les cactus, chez nous, poussent autour des maisons, comme des clôtures. Quand les maisons disparaissent, les cactus restent. On reconnaît les villages effacés à leurs cactus. Ils se souviennent mieux que les cartes.
+
+# La mère
+
+Ma mère, Houreya, a vécu jusqu'à un grand âge à Jdeideh, en Galilée. Après 1996, j'ai pu revenir la voir quelques fois, avec des permis de quelques jours. Elle préparait du café avant même que j'aie franchi la porte. Elle me regardait comme on regarde un enfant qui a grandi trop vite, avec un reproche tendre.
+
+— Tu es maigre.
+
+— Je suis vieux, maman.
+
+— Tu es maigre. Les vieux, chez nous, ils ont du ventre.
+
+Elle ne parlait jamais de mes poèmes. Elle savait qu'on chantait dans tout le monde arabe celui où je dis que j'ai la nostalgie de son pain et de son café. Les voisines le lui avaient dit cent fois. Un jour, je lui ai demandé si elle l'aimait.
+
+— Il est joli. Mais tu as oublié le zaatar.
+
+— Le zaatar ?
+
+— Sur le pain. Je mettais toujours du zaatar et de l'huile. Tu as oublié.
+
+J'ai ri jusqu'aux larmes. Toute une génération d'exilés pleurait en chantant mon poème, et ma mère trouvait qu'il manquait une épice. Elle avait raison. Les poèmes oublient toujours quelque chose. C'est pour ça qu'on en écrit d'autres.
 
 # La Murale
 

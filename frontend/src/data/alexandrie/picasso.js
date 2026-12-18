@@ -1,6 +1,6 @@
 const book = {
   id: "picasso", title: "Picasso", sub: "Je ne cherche pas, je trouve", room: "art", type: "recit", cote: "AR-016", color: 210, emblem: "眼",
-  about: "Mougins, été 1972. Dans sa villa de Notre-Dame-de-Vie, un peintre de quatre-vingt-dix ans dessine son propre visage aux crayons de couleur, et ce qu'il voit lui fait peur. Pablo Picasso raconte : le père qui peignait des pigeons, la petite sœur morte et le vœu trahi, l'ami qui s'est tiré une balle et la période bleue, le Bateau-Lavoir, les Demoiselles d'Avignon que ses amis ont détestées, Braque, l'ami renié dans l'affaire de la Joconde, Guernica, l'Occupation, et les femmes qu'il a aimées et abîmées. Récit imaginé à la première personne, à partir de ses propos rapportés (Brassaï, Pierre Daix, Hélène Parmelin), des souvenirs de Fernande Olivier et de Françoise Gilot, et des biographies de John Richardson : les faits sont vérifiés, les dialogues sont reconstruits, les phrases célèbres sont signalées quand leur attribution est douteuse.",
+  about: "Mougins, été 1972. Dans sa villa de Notre-Dame-de-Vie, un peintre de quatre-vingt-dix ans dessine son propre visage aux crayons de couleur, et ce qu'il voit lui fait peur. Pablo Picasso raconte : le père qui peignait des pigeons, la petite sœur morte et le vœu trahi, l'ami qui s'est tiré une balle et la période bleue, le Bateau-Lavoir, les Demoiselles d'Avignon que ses amis ont détestées, Braque, l'ami renié dans l'affaire de la Joconde, Guernica, l'Occupation, et les femmes qu'il a aimées et abîmées. Récit imaginé à la première personne, à partir de ses propos rapportés (Brassaï, Pierre Daix, Hélène Parmelin), des souvenirs de Fernande Olivier et de Françoise Gilot, et des biographies de John Richardson : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits, les phrases célèbres sont signalées quand leur attribution est douteuse.",
   links: [
     { label: "Musée national Picasso-Paris", url: "https://www.museepicassoparis.fr/", note: "L'hôtel Salé, dans le Marais, avec les œuvres qu'il a gardées toute sa vie." },
     { label: "Guernica (1937), musée Reina Sofía, Madrid", url: "https://www.museoreinasofia.es/en/collection/artwork/guernica", note: "Sept mètres de long. Il faut le voir en vrai au moins une fois." },
@@ -47,6 +47,20 @@ Elle est morte le 10 janvier 1895.
 
 Et j'ai continué à peindre. J'ai pensé : Dieu n'a pas voulu de mon vœu. Ou bien : Dieu l'a laissée mourir pour que je puisse peindre. Je ne sais pas lequel des deux est le pire. J'ai porté ça toute ma vie. Je n'en ai presque jamais parlé. Peut-être que c'est pour ça que j'ai toujours eu peur de la maladie, de la mort, des médecins. Peut-être que c'est pour ça que j'ai tant peint. Pour justifier la mort de Conchita.
 
+# Els Quatre Gats
+
+À Barcelone, à dix-huit ans, je passais mes soirées dans une taverne de la rue Montsió, Els Quatre Gats, « les quatre chats ». C'était l'endroit des artistes, des poètes, des musiciens, des anarchistes. On y montrait des marionnettes, des ombres chinoises, on y discutait jusqu'à l'aube de Nietzsche, d'Ibsen, de la révolution, de Paris.
+
+C'est là que j'ai fait ma première exposition. Cent cinquante portraits au fusain des clients et des amis, punaisés sur les murs. Le patron, Pere Romeu, m'avait commandé l'affiche du menu.
+
+— Pablito, tu dessines plus vite que je ne sers les bières.
+
+— Je dessine plus vite que tu ne les bois, Pere.
+
+Il riait. Il ne me payait presque rien, mais il me nourrissait. J'avais l'impression d'être un roi. Je signais encore P. Ruiz Picasso. Je ne savais pas encore lequel des deux noms allait gagner.
+
+Il y avait là Jaume Sabartés, un poète myope qui deviendra mon secrétaire et me suivra toute ma vie, et Casagemas, avec son air triste et ses blagues désespérées. Nous rêvions tous de Paris. Paris, c'était la ville où l'on pouvait tout faire, tout montrer, tout perdre.
+
 # Casagemas
 
 Nous sommes partis à Barcelone. J'ai fait les beaux-arts, en sautant les classes. À Madrid, je me suis ennuyé dans l'académie. À Barcelone, je passais mes soirées dans une taverne, Els Quatre Gats, avec des artistes, des poètes, des anarchistes. J'avais un ami très proche, Carles Casagemas. Nous étions inséparables.
@@ -66,6 +80,22 @@ C'est là que j'ai rencontré Fernande Olivier. Elle était belle, paresseuse, d
 Nous étions pauvres. Avec le poète Max Jacob, au début, nous partagions un seul lit et un seul chapeau. Il dormait la nuit pendant que je peignais. Je dormais le jour pendant qu'il travaillait. Il y avait aussi Guillaume Apollinaire, le poète, gros, rieur, savant, qui écrivait sur nous et qui nous inventait. Nous étions une bande. Nous faisions des farces. Nous étions sûrs d'être des génies.
 
 Puis j'ai peint des saltimbanques, des arlequins, des acrobates, dans des tons roses. La période rose. Un marchand a commencé à m'acheter des tableaux. Puis deux Américains, Gertrude Stein et son frère Leo.
+
+# Fernande et le chat
+
+Au Bateau-Lavoir, l'hiver, nous n'avions pas de quoi acheter du charbon. Fernande restait au lit toute la journée, sous les couvertures, à lire des romans. Moi, je peignais en manteau. Nous avions un chien, Frika, et des chats qui passaient. Un jour, nous n'avions plus rien à manger. Fernande a dit :
+
+— Pablo, on ne peut pas manger des tableaux.
+
+— On va en vendre un.
+
+— À qui ? Personne n'en veut.
+
+Je suis descendu avec une toile sous le bras chez un marchand du quartier, le père Soulier, un ancien lutteur qui vendait des matelas et des tableaux. Il m'en a donné dix francs. Assez pour du pain, du fromage, du vin, et du charbon pour deux jours. En remontant la rue Ravignan, j'étais heureux comme un enfant.
+
+Fernande a raconté, plus tard, que j'étais jaloux au point de l'enfermer quand je sortais. C'est vrai. J'avais peur qu'elle parte. J'avais peur de tout ce qui pouvait partir. Ce n'est pas une excuse. C'était une maladie que j'ai gardée toute ma vie, et que j'ai fait payer à toutes celles qui sont venues après.
+
+Elle a écrit un livre sur nos années ensemble. Quand il est paru, j'ai essayé de l'empêcher de publier la suite. Elle avait besoin d'argent, elle était vieille, malade, presque sourde. Je lui ai envoyé de l'argent, à condition qu'elle se taise. Elle s'est tue. Je ne suis pas fier de ça non plus.
 
 # Gertrude
 
@@ -144,6 +174,18 @@ On me l'a reproché, d'être resté, de n'avoir pas pris de risques. On m'a auss
 Max est mort à Drancy quelques jours plus tard, d'une pneumonie.
 
 À la Libération, en octobre 1944, j'ai adhéré au Parti communiste. On m'a fêté comme un héros de la Résistance. Je ne l'étais pas. En 1949, j'ai dessiné une colombe pour l'affiche d'un congrès pour la paix. Elle a fait le tour du monde. Ma fille, née cette année-là, s'appelle Paloma. La colombe, en espagnol.
+
+# Vallauris
+
+Après la guerre, je suis parti vivre dans le Midi, à Vallauris, un village de potiers près d'Antibes. J'ai découvert la céramique dans l'atelier Madoura, chez les Ramié. Je suis entré dans l'atelier un jour de 1946, j'ai pris un peu de terre, et je n'en suis plus sorti pendant des années.
+
+— Monsieur Picasso, la terre a ses règles, m'a dit Suzanne Ramié. On ne la cuit pas n'importe comment.
+
+— Montrez-moi les règles. Je les apprendrai. Puis je les oublierai.
+
+J'ai fait des milliers de pièces. Des assiettes avec des visages, des cruches qui sont des femmes, des chouettes, des taureaux, des poissons. Les potiers du village me regardaient faire en riant. Ils trouvaient que je cassais tout. Puis ils ont vu les gens venir de partout pour acheter de la poterie à Vallauris, et ils ont arrêté de rire.
+
+J'ai aussi peint, pour la chapelle du château de Vallauris, deux grands panneaux : *La Guerre et la Paix*. D'un côté, un char tiré par des chevaux noirs, des ombres armées. De l'autre, des enfants qui jouent, un cheval qui laboure, une femme qui allaite. C'était au moment de la guerre de Corée. J'avais peint Guernica pour la colère. Je voulais peindre la paix pour l'espoir. C'est plus difficile. La paix, ça ne se peint pas en noir et blanc.
 
 # Les femmes
 

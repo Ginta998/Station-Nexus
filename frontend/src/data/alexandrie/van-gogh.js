@@ -1,6 +1,6 @@
 const book = {
   id: "van-gogh", title: "Van Gogh", sub: "Un grand feu dans l'âme", room: "art", type: "recit", cote: "AR-015", color: 50, emblem: "麦",
-  about: "Auvers-sur-Oise, 28 juillet 1890. Dans une chambre mansardée de l'auberge Ravoux, un peintre hollandais de trente-sept ans, une balle dans le ventre, fume sa pipe à côté de son frère accouru de Paris. Vincent van Gogh raconte : le frère mort qui portait son nom, le marchand de tableaux renvoyé, le prédicateur trop pauvre pour les pasteurs, Sien, les mangeurs de pommes de terre, les estampes japonaises de Paris, la lumière d'Arles, Gauguin et l'oreille, l'asile de Saint-Rémy, la nuit étoilée vue derrière des barreaux, et Theo, toujours Theo. Récit imaginé à la première personne, à partir de ses huit cents lettres et du témoignage des proches : les faits sont vérifiés, les dialogues sont reconstruits, les phrases de ses lettres sont citées dans leur langue d'origine ou traduites ici.",
+  about: "Auvers-sur-Oise, 28 juillet 1890. Dans une chambre mansardée de l'auberge Ravoux, un peintre hollandais de trente-sept ans, une balle dans le ventre, fume sa pipe à côté de son frère accouru de Paris. Vincent van Gogh raconte : le frère mort qui portait son nom, le marchand de tableaux renvoyé, le prédicateur trop pauvre pour les pasteurs, Sien, les mangeurs de pommes de terre, les estampes japonaises de Paris, la lumière d'Arles, Gauguin et l'oreille, l'asile de Saint-Rémy, la nuit étoilée vue derrière des barreaux, et Theo, toujours Theo. Récit imaginé à la première personne, à partir de ses huit cents lettres et du témoignage des proches : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits, les phrases de ses lettres sont citées dans leur langue d'origine ou traduites ici.",
   links: [
     { label: "Les lettres de Van Gogh, édition du musée Van Gogh", url: "https://vangoghletters.org/", note: "Toutes ses lettres, en ligne, avec les dessins qu'il y glissait. Le plus beau livre qu'il ait écrit sans le savoir." },
     { label: "Musée Van Gogh, Amsterdam", url: "https://www.vangoghmuseum.nl/fr", note: "La plus grande collection au monde, avec la plupart des tableaux de Theo." },
@@ -45,6 +45,20 @@ J'étais un enfant renfrogné, solitaire. Je partais seul dans la lande, pendant
 À Londres, je suis tombé amoureux de la fille de ma logeuse, Eugénie Loyer. Elle était fiancée à un autre. Elle a ri de moi. Je ne m'en suis pas remis. Je suis devenu sombre, pieux, insupportable. Je lisais la Bible toute la journée. Je disais aux clients de la galerie que les tableaux qu'ils achetaient étaient mauvais.
 
 En 1876, on m'a renvoyé. J'avais vingt-trois ans. Je n'étais plus rien.
+
+# Le maître d'école de Ramsgate
+
+Après Goupil, j'ai trouvé une place en Angleterre, à Ramsgate, au bord de la mer. Un petit pensionnat de garçons pauvres. On me logeait et on me nourrissait, sans salaire. J'enseignais le français, l'arithmétique, un peu de tout. Le soir, je surveillais les garçons qui se lavaient, et je leur racontais des histoires.
+
+Le directeur, M. Stokes, m'envoyait réclamer les frais de pension chez les parents, dans les quartiers pauvres de Londres. J'y allais à pied, cent kilomètres et plus. Je voyais des familles dans des taudis, des enfants qui toussaient. Je revenais sans argent. Je n'avais pas osé demander.
+
+— Monsieur Van Gogh, vous êtes revenu les mains vides.
+
+— Monsieur Stokes, ils n'ont rien. Je ne pouvais pas leur prendre ce qu'ils n'ont pas.
+
+— Alors à quoi me servez-vous ?
+
+Il avait raison, de son point de vue. Je suis parti chez un pasteur méthodiste d'Isleworth, qui m'a laissé prêcher, une fois, dans son église. Mon premier sermon. J'avais choisi un psaume : je suis un étranger sur la terre. J'ai écrit à Theo que j'avais eu l'impression de sortir d'une cave obscure pour entrer dans la lumière du jour. Les fidèles, je crois, n'ont rien compris à ce que racontait ce jeune Hollandais à l'accent terrible. Mais moi, j'avais parlé.
 
 # Le Borinage
 
@@ -120,6 +134,22 @@ Je n'avais jamais vu une lumière pareille. Le jaune. Le bleu. Le ciel était si
 
 J'ai loué une maison, place Lamartine. Quatre pièces, peintes en jaune à l'extérieur. La Maison jaune. Je voulais en faire un atelier pour plusieurs peintres. Un atelier du Midi, où des artistes vivraient et travailleraient ensemble, comme des moines, en partageant tout. J'ai invité Gauguin. Pour l'accueillir, j'ai peint des tournesols dans des vases, pour décorer sa chambre. Plusieurs versions. Des tournesols jaunes sur fond jaune, sur fond bleu. Les tournesols, c'était ma façon de dire merci.
 
+# Le facteur Roulin
+
+À Arles, mon meilleur ami n'était pas un peintre. C'était le facteur, Joseph Roulin. Un grand homme barbu, avec une barbe en éventail comme un vieux Russe, un uniforme bleu à boutons dorés, une casquette marquée POSTES. Il buvait beaucoup, il chantait La Marseillaise, il était républicain enragé. Il venait au café de la gare, où je prenais mes repas.
+
+— Monsieur Vincent, vous peignez encore des tournesols ? m'a-t-il demandé la première fois.
+
+— Je peins ce qui est jaune. Vous voulez être peint, Roulin ?
+
+— En uniforme ?
+
+— En uniforme. Comme un roi.
+
+Je l'ai peint plusieurs fois, et toute sa famille : sa femme Augustine qui berçait leur bébé, ses deux fils, le bébé Marcelle. J'ai dit à Theo que Roulin me faisait penser à Socrate. Un homme simple, qui pensait plus que bien des savants.
+
+Après l'oreille, c'est Roulin qui est venu me voir à l'hôpital. C'est lui qui a écrit à Theo. C'est lui qui gardait les clés de la Maison jaune. Quand on l'a muté à Marseille, en janvier, il m'a serré dans ses bras, sur le quai de la gare, et il a pleuré dans sa barbe. J'ai écrit à Theo qu'il avait une voix qui avait quelque chose de pur et d'ému, comme une berceuse. Je ne l'ai jamais revu.
+
 # Gauguin
 
 Gauguin est arrivé le 23 octobre 1888. Theo lui payait le voyage et une pension, pour qu'il vienne me tenir compagnie. Gauguin avait besoin d'argent. Il est venu pour ça, je crois. Pas pour moi.
@@ -147,6 +177,22 @@ Par la fenêtre de ma chambre, à travers les barreaux, je voyais un champ de bl
 Une nuit, avant l'aube, j'ai regardé longtemps l'étoile du matin par la fenêtre. Le lendemain, en plein jour, j'ai peint un ciel de nuit. Un ciel immense, tourbillonnant, avec des étoiles énormes entourées de halos, une lune en croissant, un cyprès comme une flamme noire au premier plan, et un petit village endormi, avec un clocher pointu qui ressemble à ceux de Hollande. Je l'ai appelé *La Nuit étoilée*. Je ne le trouvais pas réussi. J'ai écrit à Theo que c'était une abstraction qui ne m'avait pas mené loin.
 
 Les crises revenaient. Pendant certaines, j'avalais mes couleurs, mon pétrole. On m'enlevait le matériel. Entre les crises, je peignais. Je n'ai jamais peint pendant une crise. Je veux que tu le saches : ce n'est pas la folie qui a peint mes tableaux. C'est moi, entre deux folies.
+
+# Le jardin de l'asile
+
+À Saint-Rémy, il y avait un jardin, avec des pins, des lierres, des iris. Les premiers jours, on ne me laissait pas sortir de l'enceinte. Alors j'ai peint le jardin. Des iris violets, serrés les uns contre les autres, avec un seul iris blanc au milieu. J'ai peint aussi les couloirs vides de l'asile, avec leurs arcades, et les autres malades qui y erraient.
+
+Il y avait un homme qui criait la nuit. Un autre qui ne parlait jamais. Un autre qui se croyait poursuivi. J'ai écrit à Theo que je n'avais plus peur de la folie, depuis que je voyais de près ceux qui en étaient atteints. Qu'ils s'entraidaient. Que quand l'un d'eux avait une crise, les autres le gardaient.
+
+Le docteur Peyron, qui dirigeait l'établissement, est venu voir mes toiles.
+
+— Monsieur Van Gogh, vous travaillez trop. Le repos fait partie du traitement.
+
+— Docteur, le travail est mon seul repos. Quand je ne peins pas, je pense. Et quand je pense, je vais mal.
+
+— Alors peignez, mais mangez.
+
+Je mangeais mal. Je dormais mal. Mais je peignais, chaque jour où je le pouvais. En un an, à l'asile, j'ai fait cent cinquante tableaux. Theo les recevait en rouleaux, à Paris. Il les montrait à quelques amis. Un jour, il m'a écrit que Monet, qui les avait vus, trouvait mes tableaux les plus beaux de toute l'exposition des Indépendants. Je n'ai pas osé y croire.
 
 # Les corbeaux
 

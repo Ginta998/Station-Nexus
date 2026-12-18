@@ -1,6 +1,6 @@
 const book = {
   id: "basho", title: "Bashō", sub: "Le chemin étroit du fond du pays", room: "lettres", type: "recit", cote: "LI-008", color: 95, emblem: "芭",
-  about: "Osaka, automne 1694. Dans une chambre louée derrière la boutique d'un fleuriste, un poète de cinquante ans est en train de mourir de dysenterie, entouré de ses disciples. Matsuo Bashō raconte : le fils de samouraï sans rang, le jeune seigneur qui l'aimait et qui meurt, les canalisations d'Edo, la cabane au bananier, l'incendie, la grenouille, l'enfant abandonné au bord du fleuve, et le grand voyage vers le nord avec Sora. Récit imaginé à la première personne, à partir de ses journaux de voyage, du journal de Sora et des témoignages de ses disciples : les faits sont vérifiés, les dialogues sont reconstruits, les haïkus sont traduits ici librement.",
+  about: "Osaka, automne 1694. Dans une chambre louée derrière la boutique d'un fleuriste, un poète de cinquante ans est en train de mourir de dysenterie, entouré de ses disciples. Matsuo Bashō raconte : le fils de samouraï sans rang, le jeune seigneur qui l'aimait et qui meurt, les canalisations d'Edo, la cabane au bananier, l'incendie, la grenouille, l'enfant abandonné au bord du fleuve, et le grand voyage vers le nord avec Sora. Récit imaginé à la première personne, à partir de ses journaux de voyage, du journal de Sora et des témoignages de ses disciples : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits, les haïkus sont traduits ici librement.",
   links: [
     { label: "Bashō, La Sente étroite du bout du monde (trad. René Sieffert)", note: "Le journal du grand voyage de 1689. Une heure de lecture, une vie pour le comprendre." },
     { label: "Bashō, Journaux de voyage (trad. René Sieffert, POF)", note: "Le squelette dans les champs, le voyage à Sarashina, et les autres." },
@@ -122,6 +122,18 @@ J'ai dit tout haut la deuxième et la troisième partie du poème : *une grenoui
 
 On a beaucoup parlé de ce poème. On en parlera encore. Il n'y a rien dedans. Pas de chant de grenouille, alors que depuis des siècles on n'écrivait que sur leur chant. Juste le bruit d'un corps qui entre dans l'eau, et le silence d'avant et d'après, qu'on entend précisément parce qu'il a été rompu. C'est cela que je cherchais depuis le bananier : non pas dire une chose belle, mais faire entendre une chose vraie, si exactement que le lecteur l'entend avec son propre corps.
 
+# La lune de Sarashina
+
+Un an avant le grand voyage, en automne 1688, je suis parti voir la lune de Sarashina, dans les montagnes de Shinano. La pleine lune d'automne, là-bas, au-dessus des rizières en terrasses, était célèbre depuis des siècles. Un poème ancien parlait d'une vieille femme abandonnée sur une montagne par son neveu, et de la lune qui l'avait consolée.
+
+J'y suis allé avec mon disciple Etsujin et un serviteur. Les routes de montagne étaient terribles. Des ponts de corde au-dessus des ravins, des sentiers si étroits qu'il fallait marcher de côté. Un vieux moine a fait route avec nous un moment. Il portait un fardeau énorme sur le dos. Nous avons voulu l'aider. Il a refusé, en riant.
+
+— Le fardeau, je le connais. Si je le pose, je ne saurai plus marcher.
+
+La nuit de la pleine lune, nous étions dans une auberge misérable. Etsujin s'est endormi en ronflant. Moi, je suis sorti. J'ai regardé la lune longtemps, au-dessus de la montagne de la vieille femme. J'ai pensé à ma mère, morte pendant que j'étais à Edo. Je n'avais pas su lui dire au revoir.
+
+Je n'ai écrit que quelques poèmes, cette nuit-là. Le meilleur, je crois, ne parle pas de la lune. Il parle de la vieille femme seule, et de la lune qui est sa seule compagne. On ne regarde jamais la lune seul. On la regarde avec tous ceux qui l'ont regardée avant.
+
 # Le départ
 
 Au printemps 1689, j'avais quarante-cinq ans et je me sentais vieux. J'ai vendu ma cabane. Une famille avec des petites filles s'y est installée. Le jour de mon départ, j'ai vu qu'elles avaient déjà disposé des poupées pour la fête des filles, là où j'avais mes livres. J'ai écrit un poème là-dessus et je l'ai accroché à un pilier. Une maison change de visage, comme le reste.
@@ -225,6 +237,24 @@ Je lui ai répondu sur mon chapeau. Nous avions écrit dessus, au départ, « de
 Il a ri. C'était la première fois que je l'entendais rire depuis des semaines. Puis il est parti, tout petit, sur la route.
 
 J'ai continué jusqu'à Ōgaki, où des amis m'attendaient. Sora y est revenu, guéri. Nous nous sommes retrouvés comme si de rien n'était. Mais je savais maintenant qu'on peut se séparer en route, et que la route continue.
+
+# Les disciples qui se disputent
+
+J'ai eu beaucoup de disciples. Trop, parfois. Ils m'aimaient, ils se jalousaient, ils se battaient pour savoir lequel comprenait le mieux ma poésie. Kikaku était brillant, urbain, il aimait le saké et les quartiers de plaisir. Ransetsu était doux et sérieux. Kyorai était un ancien samouraï, fidèle comme un chien. Shikō, plus jeune, notait tout ce que je disais, et se donnait de l'importance.
+
+Un soir, à Kyoto, Kikaku et Kyorai se sont disputés devant moi sur un seul poème. Kikaku le trouvait trop simple. Kyorai trouvait qu'il était parfait justement parce qu'il était simple.
+
+— Maître, tranchez !
+
+— Non.
+
+— Pourquoi ?
+
+— Parce que vous avez raison tous les deux. Kikaku a raison pour aujourd'hui. Kyorai a raison pour dans cent ans.
+
+Ils se sont regardés, ils n'ont pas aimé ma réponse. Ils voulaient un vainqueur. Je n'en voulais pas. Une école de poésie qui a un seul juste chemin devient une école de copistes. J'ai toujours préféré qu'ils se disputent. Quand ils se disputent, ils écoutent les poèmes. Quand ils sont d'accord, ils écoutent seulement le maître.
+
+C'est d'ailleurs pour réconcilier deux disciples d'Osaka que je suis venu ici, cet automne. Ils se disputaient pour savoir qui m'accueillerait. J'ai fini chez un fleuriste.
 
 # La légèreté
 

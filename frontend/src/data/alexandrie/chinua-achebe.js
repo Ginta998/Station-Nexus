@@ -1,6 +1,6 @@
 const book = {
   id: "chinua-achebe", title: "Chinua Achebe", sub: "Quand les lions auront leurs historiens", room: "lettres", type: "recit", cote: "LI-014", color: 25, emblem: "獅",
-  about: "État de New York, 2008. Cinquante ans après la parution de son premier roman, un écrivain nigérian de soixante-dix-sept ans, en fauteuil roulant depuis un accident de voiture, regarde la neige tomber sur le campus où il enseigne. Chinua Achebe raconte : le fils du catéchiste qui aimait les fêtes païennes, le roman anglais qui faisait rire sa classe et qu'il a voulu corriger, le manuscrit unique perdu dans une agence de dactylographie de Londres, Okonkwo, la langue de l'ancien maître, la guerre du Biafra, la conférence qui a fait scandale contre Joseph Conrad. Récit imaginé à la première personne, à partir de ses essais, de There Was a Country et de ses entretiens : les faits sont vérifiés, les dialogues sont reconstruits.",
+  about: "État de New York, 2008. Cinquante ans après la parution de son premier roman, un écrivain nigérian de soixante-dix-sept ans, en fauteuil roulant depuis un accident de voiture, regarde la neige tomber sur le campus où il enseigne. Chinua Achebe raconte : le fils du catéchiste qui aimait les fêtes païennes, le roman anglais qui faisait rire sa classe et qu'il a voulu corriger, le manuscrit unique perdu dans une agence de dactylographie de Londres, Okonkwo, la langue de l'ancien maître, la guerre du Biafra, la conférence qui a fait scandale contre Joseph Conrad. Récit imaginé à la première personne, à partir de ses essais, de There Was a Country et de ses entretiens : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits.",
   links: [
     { label: "Chinua Achebe, Le monde s'effondre (Things Fall Apart, 1958)", note: "Okonkwo, l'homme fort d'un village igbo, au moment où arrivent les missionnaires. Le roman africain le plus lu au monde." },
     { label: "Chinua Achebe, La Flèche de Dieu (1964)", note: "Un grand prêtre igbo face à l'administration britannique. Peut-être son plus grand livre." },
@@ -49,6 +49,26 @@ Les mascarades, c'étaient des esprits des ancêtres qui revenaient visiter les 
 Elle n'a rien répondu. Je crois qu'elle trouvait ça beau, elle aussi.
 
 J'ai grandi à un carrefour. D'un côté, l'école, l'anglais, la Bible, les livres de la mission. De l'autre, les contes que ma mère et ma sœur me racontaient le soir, les proverbes des anciens, les fêtes, les masques. On m'a appris à mépriser le deuxième monde. J'ai passé ma vie à comprendre qu'il était aussi le mien.
+
+# Le maître d'école
+
+À Umuahia, au Government College, on nous interdisait de parler igbo. Un élève pris à parler sa langue maternelle devait porter une pancarte ou payer une amende. L'anglais était la langue de l'école, de l'avenir, de la réussite. L'igbo, c'était la langue de la maison, de la cuisine, des marchés.
+
+Le directeur, un Anglais nommé William Simpson, avait pourtant une manie qui m'a sauvé : il obligeait les élèves à lire. Pas seulement les manuels. N'importe quoi. Il y avait une bibliothèque, et pendant certaines heures, il était interdit de faire autre chose que lire. On appelait ça le « temps de lecture inactif ». Moi, je n'étais jamais aussi actif que pendant ces heures-là.
+
+J'ai lu *L'Île au trésor*, *Les Voyages de Gulliver*, *Tom Brown à l'école*. J'ai lu des livres d'aventure où des Blancs courageux traversaient l'Afrique pleine de sauvages. Et je prenais le parti des Blancs. Je me souviens très bien de ça : j'étais de leur côté, contre les sauvages. Je ne me rendais pas compte que les sauvages, c'était moi.
+
+Un camarade m'a demandé un jour, après une lecture :
+
+— Tu crois qu'il y a des livres sur nous ?
+
+— Sur nous qui ?
+
+— Sur les gens d'Ogidi, d'Umuahia. Sur nos grands-pères.
+
+— Il n'y a pas de livres sur nous. On n'est pas intéressants.
+
+Je l'ai dit sans réfléchir. Je l'ai entendu des années plus tard, dans ma tête, au moment où j'écrivais la première page du roman. On n'est pas intéressants. C'était ce que l'école m'avait appris de plus profond, sans jamais le dire.
 
 # Le roman qui faisait rire
 
@@ -114,6 +134,26 @@ En 1962, Heinemann m'a demandé de diriger une nouvelle collection, l'African Wr
 
 C'était peut-être plus important que mes propres livres. Un écrivain seul, c'est une exception. Une bibliothèque, c'est une littérature.
 
+# Christie
+
+J'ai rencontré Christie Okoli à la radio, à Lagos. Elle était étudiante, elle faisait un stage. Elle était vive, drôle, elle ne se laissait pas impressionner par le jeune écrivain qui venait de publier un roman dont tout le monde parlait.
+
+— J'ai lu votre livre, m'a-t-elle dit le premier jour.
+
+— Et alors ?
+
+— Okonkwo est insupportable.
+
+— C'est voulu.
+
+— Je sais. C'est pour ça qu'il est réussi.
+
+Nous nous sommes mariés en 1961. Elle est devenue professeure, spécialiste de l'éducation. Elle a élevé nos quatre enfants pendant la guerre, sous les bombes, dans des maisons qu'il fallait quitter du jour au lendemain. Elle m'a porté, littéralement, après l'accident. Elle n'a jamais été « la femme de l'écrivain ». Elle a été mon premier lecteur, et le plus sévère. Quand je lis un passage à voix haute et qu'elle ne dit rien, je sais qu'il faut le réécrire.
+
+Un jour, une journaliste lui a demandé ce que ça faisait, de vivre avec un grand écrivain. Elle a répondu :
+
+— Je ne sais pas. Je vis avec Chinua. Le grand écrivain, je le croise parfois dans les journaux.
+
 # Biafra
 
 En 1960, le Nigeria est devenu indépendant. Nous étions pleins d'espoir. En 1966, tout s'est effondré pour de bon. Un premier coup d'État, mené par de jeunes officiers, en majorité igbo. Puis un contre-coup d'État. Puis des massacres d'Igbo dans le nord du pays. Des dizaines de milliers de morts. Des trains entiers qui revenaient vers l'est chargés de cadavres et de blessés.
@@ -128,6 +168,24 @@ Pendant toute la guerre, je n'ai pas pu écrire de roman. Seulement des poèmes,
 
 En 1970, le Biafra a capitulé. J'ai mis quarante ans à raconter cette guerre dans un livre. Je suis en train de l'écrire. Je ne suis pas sûr de pouvoir le finir. Je sais qu'il fera hurler certains. Il y a des blessures qu'on ne peut pas raconter sans rouvrir.
 
+# Okigbo
+
+Christopher Okigbo était mon ami le plus cher. Un poète, le plus grand de notre génération, peut-être de toute l'Afrique de l'Ouest. Il était drôle, imprévisible, il changeait de métier tous les deux ans : professeur de latin, bibliothécaire, représentant d'un éditeur. Il récitait ses poèmes en tapant le rythme sur la table.
+
+Pendant la guerre, au Biafra, nous avions fondé ensemble une petite maison d'édition, Citadel Press, pour publier des livres pour enfants. Nous voulions que les enfants du Biafra aient des livres à eux, même pendant la guerre. Le premier devait être un livre de contes que j'avais écrit.
+
+Puis Christopher s'est engagé dans l'armée. Il est venu me voir avant de partir au front, en uniforme. Je lui ai dit que c'était de la folie.
+
+— Tu es un poète, Christopher. Ta place n'est pas dans une tranchée.
+
+— Si tous les poètes restent derrière, qui écrira la guerre de l'intérieur ?
+
+— Tu n'écriras rien, si tu es mort.
+
+Il a ri. Il est parti. Quelques semaines plus tard, en août 1967, il a été tué près de Nsukka, sa ville universitaire. Il avait trente-cinq ans. On n'a jamais retrouvé son corps. Je ne m'en suis jamais consolé.
+
+J'ai écrit un poème pour lui, et un livre pour enfants qui porte la dédicace. C'est peu. Ce n'est jamais assez, pour un poète qui ne vieillira pas.
+
 # Conrad
 
 En 1975, j'enseignais aux États-Unis, à l'université du Massachusetts. On m'a invité à donner une conférence. J'ai choisi de parler d'*Au cœur des ténèbres*, de Joseph Conrad. Un roman de 1899, un classique, qu'on enseigne partout comme un chef-d'œuvre de la littérature anglaise et comme une critique du colonialisme.
@@ -141,6 +199,24 @@ Il y a eu un silence dans la salle. Puis un professeur est venu me voir à la fi
 — Je ne dis pas que c'est un mauvais écrivain. Je dis qu'il ne m'a pas vu.
 
 On en parle encore. On s'en sert dans les cours. Beaucoup de gens ne sont pas d'accord avec moi. C'est très bien. Je voulais qu'on arrête de lire ce livre les yeux fermés.
+
+# Les deux Nigeria
+
+Après la guerre, je suis retourné à Nsukka, à l'université. Tout était à reconstruire. Les bibliothèques avaient été pillées, les laboratoires vidés. Des étudiants revenaient de l'armée, certains avec des blessures qu'on ne voyait pas.
+
+Un étudiant m'a demandé un jour, en cours :
+
+— Professeur, faut-il pardonner ?
+
+— À qui ?
+
+— À ceux de l'autre côté. Aux soldats. Au gouvernement.
+
+— Pardonner, c'est ton affaire. Mais n'oublie pas. Si tu oublies, ça recommence.
+
+En 1983, j'ai publié un petit livre, *The Trouble with Nigeria*. Le problème du Nigeria. Je disais que ce n'était ni le climat, ni l'eau, ni le caractère des Nigérians. Que le problème, c'était l'échec des dirigeants : leur incapacité à se montrer dignes de leurs responsabilités, à donner l'exemple. La corruption, le tribalisme, l'indiscipline venaient d'en haut.
+
+Des ministres m'ont accusé de cracher dans la soupe. Des étudiants m'ont arrêté dans la rue pour me remercier. J'ai même essayé la politique, une fois, dans un petit parti progressiste. J'ai vite compris que je n'étais pas fait pour ça. Un écrivain qui fait de la politique doit mentir un peu. Je n'ai jamais su mentir assez pour gagner.
 
 # L'accident
 

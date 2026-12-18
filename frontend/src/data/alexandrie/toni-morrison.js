@@ -1,6 +1,6 @@
 const book = {
   id: "toni-morrison", title: "Toni Morrison", sub: "L'oiseau est entre tes mains", room: "lettres", type: "recit", cote: "LI-016", color: 280, emblem: "愛",
-  about: "Grand View-on-Hudson, le soir de Noël 1993. Deux mois après avoir reçu le prix Nobel de littérature, une romancière de soixante-deux ans regarde brûler sa maison au bord de l'Hudson, avec ses manuscrits dedans. Toni Morrison raconte : la petite Chloe de Lorain, Ohio, la famille qui riait du propriétaire qui avait mis le feu chez eux, l'amie d'école qui priait pour avoir les yeux bleus, les romans écrits à quatre heures du matin avant de réveiller ses fils, l'éditrice qui publiait les autres, l'article de 1856 sur une mère fugitive, Beloved, et la vieille aveugle de sa conférence Nobel. Récit imaginé à la première personne, à partir de ses essais, de ses préfaces et de ses entretiens : les faits sont vérifiés, les dialogues sont reconstruits. Ses romans ne sont pas recopiés ici : ouvre-les, ils ne se résument pas.",
+  about: "Grand View-on-Hudson, le soir de Noël 1993. Deux mois après avoir reçu le prix Nobel de littérature, une romancière de soixante-deux ans regarde brûler sa maison au bord de l'Hudson, avec ses manuscrits dedans. Toni Morrison raconte : la petite Chloe de Lorain, Ohio, la famille qui riait du propriétaire qui avait mis le feu chez eux, l'amie d'école qui priait pour avoir les yeux bleus, les romans écrits à quatre heures du matin avant de réveiller ses fils, l'éditrice qui publiait les autres, l'article de 1856 sur une mère fugitive, Beloved, et la vieille aveugle de sa conférence Nobel. Récit imaginé à la première personne, à partir de ses essais, de ses préfaces et de ses entretiens : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits. Ses romans ne sont pas recopiés ici : ouvre-les, ils ne se résument pas.",
   links: [
     { label: "Toni Morrison, L'Œil le plus bleu (1970)", note: "Pecola, onze ans, qui prie pour avoir les yeux bleus. Le premier roman, écrit à trente-neuf ans." },
     { label: "Toni Morrison, Le Chant de Salomon (1977)", note: "Un homme qui part à la recherche de l'or de sa famille et trouve son histoire." },
@@ -90,11 +90,71 @@ Alors j'écrivais avant l'aube. Je me levais à quatre heures du matin. Je faisa
 
 J'ai écrit trois romans comme ça, à l'aube, dans les marges de ma vie. Je ne me plaignais pas. Je ne me plains pas. Les écrivains qui ont une maison au calme, des domestiques, des après-midi entiers devant eux, ils ont de la chance. Moi, j'avais l'aube. C'est une très belle heure. C'est l'heure où l'on est encore dans le rêve et déjà dans le monde.
 
+# Sula
+
+Mon deuxième roman, *Sula*, je l'ai écrit entre mes deux vies, comme le premier. Deux petites filles grandissent ensemble dans un quartier noir de l'Ohio, sur une colline qu'on appelle le Fond. Nel est sage. Sula ne l'est pas. Elles deviennent femmes, elles se perdent, se trahissent. Le livre parle de l'amitié entre femmes, ce qu'on ne trouvait presque jamais dans les romans. Les hommes y passent, ils partent, ils reviennent, mais au centre, il y a ces deux-là.
+
+Un soir, mon fils aîné est entré dans la cuisine pendant que j'écrivais. Il avait faim. J'étais au milieu d'une phrase que je cherchais depuis le matin.
+
+— Maman, il n'y a rien à manger.
+
+— Attends deux minutes.
+
+— Tu dis toujours deux minutes.
+
+J'ai posé mon stylo. Je lui ai fait des œufs. Quand je suis revenue à la table, la phrase était partie. Je ne l'ai jamais retrouvée. J'en ai écrit une autre, plus tard, qui était peut-être meilleure. J'ai appris ce soir-là que les phrases reviennent. Les enfants, non : ils grandissent pendant qu'on cherche ses phrases.
+
+Mon éditeur, à partir de ce livre, s'appelait Robert Gottlieb. Il était l'un des plus grands éditeurs de New York. Nous nous disputions sur chaque virgule. Un jour, il m'a dit qu'une scène était trop courte, qu'il fallait expliquer davantage ce que ressentait Nel.
+
+— Non, ai-je dit. Le lecteur sait. Si je lui explique, je lui vole son travail.
+
+— Le lecteur est perdu, Toni.
+
+— Le lecteur est intelligent, Bob. Il a juste besoin qu'on lui fasse confiance.
+
+Il a laissé la scène telle quelle. Il me l'a reproché pendant des années, puis il a fini par dire que j'avais eu raison. Je n'écris pas pour expliquer. J'écris pour que le lecteur fasse la moitié du chemin, comme on écoute une histoire à la veillée, où chacun complète avec ce qu'il sait.
+
 # L'éditrice
 
 Chez Random House, je n'ai pas fait qu'écrire mes livres. J'ai publié ceux des autres. Pendant presque vingt ans. Je cherchais des écrivains noirs, des voix qu'on n'entendait pas. J'ai publié l'autobiographie d'Angela Davis, la militante. Les romans de Gayl Jones, de Toni Cade Bambara. Les souvenirs de Muhammad Ali.
 
 En 1974, j'ai travaillé sur un livre étrange, *The Black Book*. Une sorte d'album de famille du peuple noir américain : des affiches de vente d'esclaves, des brevets d'inventeurs noirs, des photos, des partitions, des recettes, des coupures de journaux. Trois cents ans d'histoire en vrac. En préparant ce livre, je suis tombée sur un article de 1856.
+
+# Angela
+
+En 1972, une jeune femme est sortie de prison en Californie, acquittée après seize mois de détention. Elle s'appelait Angela Davis. Philosophe, militante communiste, elle avait été accusée d'avoir fourni des armes pour une prise d'otages dans un tribunal. Elle avait été sur la liste des dix personnes les plus recherchées par le FBI. Des gens dans le monde entier avaient manifesté pour elle. Le jury l'avait déclarée non coupable de tout.
+
+Je voulais qu'elle écrive sa vie. Pas un pamphlet. Une vraie autobiographie. Je suis allée la voir.
+
+— Je n'ai que vingt-huit ans, m'a-t-elle dit. On n'écrit pas ses mémoires à vingt-huit ans.
+
+— Vous n'écrivez pas vos mémoires. Vous écrivez ce qui est arrivé à une femme noire qui pensait. C'est un document. Les gens en ont besoin maintenant, pas dans quarante ans.
+
+— Je ne veux pas que ce soit l'histoire d'une seule personne. Je ne suis pas une héroïne. Il y a des milliers de gens en prison dont personne ne parle.
+
+— Alors mettez-les dans le livre. C'est vous qui tenez le stylo.
+
+Elle a écrit. Je l'ai éditée ligne à ligne. Je supprimais les slogans, je lui demandais de remettre les odeurs, les visages, les petites choses. La cellule, le bruit des portes, les lettres des enfants. Elle grognait. Elle avait raison de grogner, parfois. Le livre est sorti en 1974. Il se lit encore.
+
+À la maison, Random House me surnommait en riant « la dame qui publie les révolutionnaires ». J'ai aussi publié les souvenirs de Muhammad Ali. Le boxeur m'appelait au bureau, il parlait si vite que je tenais le combiné loin de mon oreille. Je ne publiais pas des révolutionnaires. Je publiais des gens à qui personne n'avait jamais donné la parole dans un livre bien fait, relié, avec une belle couverture. C'était ça, ma révolution : la couverture.
+
+# Le chant de mon père
+
+Mon père est mort en 1975. Il avait passé sa vie à souder des coques de navires, à faire trois métiers, à se méfier de tous les Blancs. Il était fier de moi sans jamais le dire vraiment. Quand mon premier livre est sorti, il l'a lu. Il ne m'a rien dit sur le livre. Il m'a dit : « Tu as mis la rue de notre enfance. » C'était tout. C'était énorme.
+
+Après sa mort, j'ai écrit pour la première fois un roman dont le héros est un homme. *Le Chant de Salomon*. Un jeune homme qu'on surnomme Milkman, parce que sa mère l'a allaité trop longtemps. Il est égoïste, perdu, gâté. Il part dans le Sud chercher un trésor de famille. Il trouve à la place l'histoire de ses ancêtres, une légende, des chants d'enfants qui disent leurs noms, et l'histoire d'un aïeul qui s'est envolé vers l'Afrique.
+
+J'ai demandé à ma mère, pendant que j'écrivais :
+
+— Est-ce que papa te parlait de ses grands-parents ?
+
+— Pas beaucoup. Il disait qu'il valait mieux regarder devant.
+
+— Et toi, tu y crois ?
+
+— Je crois qu'on ne peut regarder devant que si on sait d'où on part. Ton père le savait. Il ne voulait pas que ça vous fasse mal.
+
+Le livre a reçu le grand prix des critiques. Les gens ont commencé à me reconnaître dans la rue. J'avais quarante-six ans. Je n'ai pas arrêté de me lever à quatre heures. J'ai seulement acheté un meilleur stylo.
 
 # Margaret Garner
 
@@ -115,6 +175,34 @@ J'ai écrit *Beloved*. L'histoire de Sethe, une ancienne esclave qui vit dans un
 Je dédie le livre aux « soixante millions et plus ». C'est une estimation du nombre d'Africains morts pendant la traite, dans les razzias, dans les marches vers la côte, dans les cales des bateaux. On l'a contestée. On m'a dit que c'était trop. On m'a dit que c'était trop peu. Personne ne sait. C'est justement ça le problème. Il n'y a pas de monument pour eux. Pas de plaque. Pas de banc au bord de la route où s'asseoir pour penser à eux. Le livre, c'est un banc.
 
 Le livre est sorti en 1987. Il n'a pas eu le National Book Award. Quarante-huit écrivains et critiques noirs ont publié une lettre dans le *New York Times* pour protester. Certains ont dit que c'était une campagne déplacée. Quelques mois plus tard, *Beloved* a reçu le prix Pulitzer. Je n'ai jamais su si les deux étaient liés. Je préfère penser que non.
+
+# La salle de classe
+
+Je n'ai jamais cessé d'enseigner. À Princeton, à partir de 1989, j'ai donné des cours d'écriture. J'avais monté un atelier où des étudiants travaillaient avec de vrais artistes : des chorégraphes, des musiciens, des peintres. Je voulais qu'ils comprennent que l'écriture n'est pas une chose à part.
+
+Un étudiant m'a rendu un jour une nouvelle sur lui-même. Son enfance, sa souffrance, ses parents. Je l'ai lue. Je la lui ai rendue.
+
+— C'est bien écrit. Mais je ne veux plus que vous écriviez sur vous.
+
+— Pourquoi ? C'est ce que je connais.
+
+— Justement. Votre vie à vingt ans n'est pas encore intéressante. Pas parce qu'elle n'est pas importante. Parce que vous ne la voyez pas encore. Imaginez quelqu'un d'autre. Une vieille femme. Un enfant de 1850. Un homme que vous détesteriez. Imaginez-le si fort que vous le connaissez mieux que vous-même.
+
+Il a été vexé. Il est revenu trois semaines plus tard avec l'histoire d'une couturière portugaise. C'était magnifique. Il m'a dit : « Je ne savais pas que je savais ça. » Moi non plus. Personne ne sait ce qu'il sait avant de l'avoir imaginé.
+
+# Les hommes qui écrivaient sur nous
+
+Un jour, à une conférence, un homme m'a demandé quand j'allais écrire sur des Blancs.
+
+— Pourquoi me demandez-vous ça ?
+
+— Parce que vous êtes une grande romancière. Vous pourriez écrire sur tout le monde. Pourquoi vous limiter ?
+
+— Est-ce que vous auriez posé la question à Tolstoï ? Est-ce que vous lui auriez demandé quand il allait arrêter d'écrire sur des Russes ?
+
+Il n'a pas su quoi répondre. Je ne voulais pas être méchante. Je voulais qu'il comprenne quelque chose. Pendant des siècles, dans la littérature américaine, les Noirs n'étaient que des silhouettes au fond du décor, des domestiques, des menaces, des clowns, des victimes. Ils servaient à montrer quelque chose sur les Blancs. Moi, j'écris sur des Noirs sans regarder par-dessus mon épaule. Je n'écris pas pour expliquer les Noirs aux Blancs. J'écris pour des lecteurs noirs, et tout le monde est invité à lire par-dessus leur épaule.
+
+On m'a reproché de ne pas avoir de personnages blancs importants. On ne l'a jamais reproché à Faulkner pour les personnages noirs. Je l'aimais beaucoup, Faulkner. Mais il voyait mon peuple de sa véranda. Moi, je suis dans la cuisine.
 
 # Le Nobel
 

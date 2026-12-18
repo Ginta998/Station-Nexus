@@ -1,6 +1,6 @@
 const book = {
   id: "amadou-hampate-ba", title: "Amadou Hampâté Bâ", sub: "La bibliothèque qui parle", room: "lettres", type: "recit", cote: "LI-012", color: 40, emblem: "語",
-  about: "Abidjan, 1991. Dans la cour de sa maison de Marcory, un vieil homme de quatre-vingt-dix ans dicte la fin de ses mémoires, sous un arbre, en boubou blanc. Amadou Hampâté Bâ raconte : l'enfance peule à Bandiagara, le père adoptif en prison, la mère qui ne cédait jamais, l'école des Blancs où on l'a emmené de force, Tierno Bokar le sage qui enseignait les trois vérités, le jeune écrivain colonial puni, les vieillards qu'il a passé sa vie à écouter, et ce jour de 1960 où il a dit à l'UNESCO que leurs morts étaient des incendies. Récit imaginé à la première personne, à partir d'Amkoullel l'enfant peul, d'Oui mon commandant !, de Vie et enseignement de Tierno Bokar et de ses entretiens : les faits sont vérifiés, les dialogues sont reconstruits.",
+  about: "Abidjan, 1991. Dans la cour de sa maison de Marcory, un vieil homme de quatre-vingt-dix ans dicte la fin de ses mémoires, sous un arbre, en boubou blanc. Amadou Hampâté Bâ raconte : l'enfance peule à Bandiagara, le père adoptif en prison, la mère qui ne cédait jamais, l'école des Blancs où on l'a emmené de force, Tierno Bokar le sage qui enseignait les trois vérités, le jeune écrivain colonial puni, les vieillards qu'il a passé sa vie à écouter, et ce jour de 1960 où il a dit à l'UNESCO que leurs morts étaient des incendies. Récit imaginé à la première personne, à partir d'Amkoullel l'enfant peul, d'Oui mon commandant !, de Vie et enseignement de Tierno Bokar et de ses entretiens : les faits sont vérifiés, les dialogues et quelques scènes du quotidien sont reconstruits autour de ces faits.",
   links: [
     { label: "Amadou Hampâté Bâ, Amkoullel, l'enfant peul (1991)", note: "Le premier tome de ses mémoires. Un des plus beaux livres d'enfance jamais écrits en français." },
     { label: "Amadou Hampâté Bâ, Oui mon commandant ! (1994)", note: "La suite, publiée après sa mort : le jeune fonctionnaire de l'administration coloniale." },
@@ -104,6 +104,24 @@ Un administrateur m'a dit un jour :
 
 Il n'a pas répondu. On ne m'a pas promu cette année-là.
 
+# La parole donnée
+
+À Ouagadougou, un soir, un vieux chef mossi est venu me voir en secret, à la porte du bureau. L'administration lui réclamait un impôt que son village ne pouvait pas payer. La sécheresse avait brûlé le mil. Il voulait que j'écrive une lettre au commandant.
+
+— Pourquoi moi ?
+
+— Parce que tu es peul, tu n'es pas d'ici, tu n'as rien à gagner. Et parce qu'on dit que tu écris ce qu'on te dit, et pas ce que tu as envie qu'on ait dit.
+
+J'ai écrit sa lettre, mot à mot, en la traduisant de mooré en français. J'aurais pu l'arranger, la rendre plus habile, plus flatteuse. Je ne l'ai pas fait. Le commandant l'a lue devant moi. Il a levé les yeux.
+
+— C'est vous qui avez écrit ça, Bâ ?
+
+— C'est lui qui l'a dit, mon commandant. Moi, je l'ai seulement porté jusqu'à vous.
+
+L'impôt a été reporté d'un an. Le vieux chef m'a fait porter un mouton. Je l'ai refusé. Il a insisté par trois fois, comme le veut la politesse. Chez nous, refuser trois fois un cadeau, c'est une insulte. Je l'ai accepté la troisième, et je l'ai fait égorger pour le repas de tous les employés indigènes du cercle.
+
+Ma mère m'avait dit, quand j'étais enfant : la parole est un œuf. Si tu la laisses tomber, on ne la ramasse plus. Un interprète qui ment, c'est un œuf cassé entre deux peuples.
+
 # Wangrin
 
 Parmi les interprètes, j'en ai connu un extraordinaire. Il avait servi des commandants dans plusieurs cercles. Il était intelligent, menteur, généreux, cruel, drôle. Il trompait les Blancs, il trompait les chefs, il trompait tout le monde, et il finissait toujours par s'enrichir. Puis il a tout perdu.
@@ -111,6 +129,30 @@ Parmi les interprètes, j'en ai connu un extraordinaire. Il avait servi des comm
 Il m'a raconté sa vie, un soir, pendant des heures. Il m'a demandé de l'écrire. Je l'ai fait, beaucoup plus tard, sous le nom de Wangrin. *L'Étrange Destin de Wangrin*. On a dit que c'était un roman. C'est presque un témoignage. J'ai juste changé les noms, pour protéger les vivants.
 
 Wangrin, c'est l'homme qui a compris que, dans un système injuste, la parole est une arme. Il l'utilisait pour lui seul. Moi, j'ai voulu l'utiliser pour les autres. Mais je l'ai toujours un peu admiré, je l'avoue.
+
+# Le roi des interprètes
+
+J'ai rencontré l'homme que j'appellerai Wangrin dans les années 1920. Il avait déjà une réputation. Il avait servi comme interprète pour plusieurs commandants de cercle. Il parlait sept ou huit langues. Il s'habillait comme un prince. On disait qu'il était plus riche que le commandant lui-même.
+
+Il m'a invité chez lui. Une grande maison, des domestiques, des chevaux. Il m'a servi du thé à la menthe, trois verres, comme il se doit : le premier amer comme la vie, le deuxième doux comme l'amour, le troisième suave comme la mort.
+
+— Petit frère, tu es écrivain dans l'administration. Je vais te dire comment on survit là-dedans. Le Blanc ne parle pas nos langues. Il entend ce que je lui dis. Le chef ne parle pas la langue du Blanc. Il entend ce que je lui dis. Entre les deux, il y a moi. Je suis le pont. Et sur un pont, on fait payer le passage.
+
+— Et si on te découvre ?
+
+— On ne me découvre pas. Je ne mens jamais. Je choisis seulement ce que je traduis.
+
+Il riait. Il avait raison, d'une certaine façon. Il a trompé des commandants cupides, des chefs injustes, des marchands voleurs. Il a aussi trompé des innocents. Il a fait condamner un rival par une fausse accusation. Il a ruiné un vieux commerçant qui lui faisait confiance.
+
+Des années plus tard, je l'ai revu. Il avait tout perdu. L'alcool, une trahison, une femme, un commandant plus malin que lui. Il dormait au bord d'une route. Il m'a reconnu.
+
+— Tu te souviens de mon thé, petit frère ?
+
+— Je me souviens des trois verres.
+
+— J'ai bu le troisième trop tôt.
+
+Il m'a demandé d'écrire sa vie. Il m'a dit : « Raconte tout. Le bon et le mauvais. Que les jeunes sachent que l'intelligence sans le cœur, c'est une lance sans manche : elle blesse celui qui la tient. » Je lui ai promis. J'ai mis cinquante ans à tenir ma promesse.
 
 # Les vieux
 
@@ -128,6 +170,26 @@ Il s'est tu longtemps. Puis il m'a récité un texte initiatique peul que je n'a
 
 En 1942, Théodore Monod, un grand savant naturaliste qui dirigeait l'Institut français d'Afrique noire à Dakar, m'a fait venir. Il voulait que je travaille sur les traditions orales. Pour la première fois, on me payait pour faire ce que je faisais depuis toujours. C'était un protestant, moi un musulman, et nous nous comprenions parfaitement.
 
+# Le cheval de Monod
+
+Théodore Monod était un savant comme je n'en avais jamais vu. Un Blanc qui marchait dans le désert à pied, des semaines entières, avec deux chameaux et un sac de dattes. Il ramassait des cailloux, des plantes, des insectes, des fragments de poteries. Il dormait par terre. Il ne buvait pas d'alcool, ne mangeait presque pas de viande. Il était protestant, très croyant, et il voulait tout savoir.
+
+Quand il m'a fait entrer à l'Institut français d'Afrique noire, à Dakar, en 1942, il m'a dit :
+
+— Bâ, je ne vous demande pas de devenir un savant à l'européenne. Je vous demande de rester ce que vous êtes, et de noter. Vous êtes un pont. Les Européens ont des bibliothèques. Les Africains ont des vieillards. Il faut que les uns et les autres se parlent avant qu'il soit trop tard.
+
+— Monsieur le directeur, les vieillards ne parlent pas à n'importe qui. Il faut savoir comment on s'assoit, comment on salue, quand on se tait.
+
+— C'est pour ça que c'est vous que j'envoie, et pas moi.
+
+Il m'a envoyé sur les routes du Soudan et du Niger, de village en village. Je portais avec moi un cahier, un crayon, un peu de cola pour les vieux. On ne demande pas un récit sacré comme on achète du sel. Il fallait parfois revenir trois fois, dix fois. Un vieux maître de la brousse m'a fait attendre une saison entière avant de me dire la première phrase d'un récit. Puis il m'a dit le reste en trois nuits, sans s'arrêter.
+
+Quand je suis rentré à Dakar avec mes cahiers, Monod les a feuilletés pendant des heures, en silence. Puis il a dit simplement :
+
+— Vous avez sauvé une bibliothèque.
+
+C'est peut-être là que la phrase de 1960 a commencé à pousser en moi.
+
 # Le sage persécuté
 
 En 1933, j'ai pris six mois de congé pour retourner auprès de Tierno Bokar. Il était vieux. Il avait fait un choix qui allait le perdre. Il avait reconnu l'autorité spirituelle d'un autre maître soufi, Cheikh Hamallah, que les autorités coloniales jugeaient dangereux, et que beaucoup de religieux de sa propre famille détestaient.
@@ -140,6 +202,24 @@ Je lui ai demandé, pendant ces six mois, s'il en voulait à ceux qui le perséc
 
 J'ai consacré un livre à sa vie et à son enseignement. C'est le livre dont je suis le plus fier. Si tu ne lis qu'un livre de moi, lis celui-là.
 
+# Le mariage de la parole
+
+On m'a souvent demandé pourquoi j'avais mis si longtemps à écrire. Le premier livre de moi qu'on a vraiment lu, je l'ai publié à plus de cinquante ans. Le récit de mon enfance, à quatre-vingt-dix.
+
+Chez nous, on ne se presse pas pour parler. Un jeune homme qui parle avant d'avoir écouté est comme un fruit cueilli vert : il a la forme, il n'a pas le goût. Je voulais avoir écouté assez.
+
+Un jeune étudiant de Dakar est venu me voir, un jour, impatient.
+
+— Vieux père, il faut tout écrire, vite ! Les vieux meurent !
+
+— Oui. Mais si tu écris sans comprendre, tu fais un cimetière de mots. Les mots y sont, la vie est partie.
+
+— Alors comment faire ?
+
+— Assieds-toi avec le vieux. Mange avec lui. Viens à la fête de son village. Apprends sa langue, pas seulement ses phrases. Quand il te fera confiance, il te dira les choses. Et quand tu les écriras, écris aussi comment il les disait : s'il riait, s'il baissait la voix, s'il s'arrêtait pour boire.
+
+Il est reparti un peu déçu. Il est revenu cinq ans plus tard, avec un livre sur les chants de son village. Un vrai livre, vivant. Il m'a dit : « J'ai mis cinq ans à m'asseoir. » Je lui ai dit : « Tu es allé vite. »
+
 # L'incendie
 
 En 1960, le Mali est devenu indépendant. On m'a envoyé représenter mon pays à la conférence générale de l'UNESCO, à Paris. Je suis monté à la tribune le 1er décembre 1960. Devant moi, des délégués du monde entier, en costumes. Moi, en boubou.
@@ -151,6 +231,20 @@ J'ai dit qu'il fallait sauver les traditions orales de l'Afrique de toute urgenc
 On a répété cette phrase partout. On l'a raccourcie, on l'a déformée, on l'a mise sur des affiches. Certains en ont fait un proverbe africain, comme si elle venait de la nuit des temps. Plus tard, j'ai précisé : il faut dire chaque fois qu'un vieillard *traditionaliste* meurt, et que c'est une bibliothèque *inexploitée*. Tous les vieillards ne sont pas des savants. Et un savoir qu'on n'a pas recueilli, c'est un savoir qu'on n'a pas voulu voir.
 
 De 1962 à 1970, j'ai siégé au Conseil exécutif de l'UNESCO. Nous avons lancé de grands programmes de collecte des traditions orales, de transcription des langues africaines. Ce n'était pas assez. Ce n'est jamais assez. Mais des milliers de récits ont été sauvés.
+
+# Kadidja
+
+Quand ma mère est morte, je n'étais pas à côté d'elle. J'étais en tournée, loin. On me l'a annoncé par une lettre, des semaines après. J'ai pleuré comme un enfant dans une case de passage.
+
+Elle avait été la femme la plus libre que j'aie connue, dans un monde où les femmes n'étaient pas censées l'être. Elle avait suivi son mari en prison, fait du commerce sur trois marchés, tenu tête à des chefs et à des commandants. Elle avait voulu me reprendre à l'école des Blancs. Puis, quand j'y étais, elle m'avait dit :
+
+— Puisque tu y es, sois le premier.
+
+— Et si je ne suis pas le premier ?
+
+— Alors sois celui qui se relève le plus vite.
+
+Quand j'ai écrit l'histoire de mon enfance, cinquante ans plus tard, c'est elle qui est au centre. Les lecteurs de France m'écrivent qu'ils l'aiment, qu'ils voudraient l'avoir connue. Elle aurait ri. Elle aurait dit : « Les Blancs lisent l'histoire d'une femme peule ? Le monde a vraiment changé. » Puis elle leur aurait vendu du lait caillé.
 
 # Ce que je te laisse
 
