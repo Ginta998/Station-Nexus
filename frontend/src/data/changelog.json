@@ -34,7 +34,12 @@
           "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
           "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le retrouve dans la barre du haut sur ordinateur, dans le menu NEXUS OS et dans Réglages › Ateliers.",
           "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
-          "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon."
+          "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+          "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose.",
+          "Des variantes : l'Horloge (aiguilles, affiche, calendrier), la Radio (en écoute, disque, platine), Alexandrie (couverture, étagère).",
+          "Le widget Photo : une image, un diaporama, un mur d'inspiration ou un petit appareil, avec tes images. Une troisième page du bureau l'accueille.",
+          "Les cartouches se posent sur le bureau en les voyant, et une cartouche posée sur une autre les range en éventail ; l'éventail s'ouvre en grand.",
+          "Le fond du bureau : plusieurs images qui changent (à chaque visite, selon l'heure, en boucle), une image pour le téléphone, et la couleur au choix."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -70,7 +75,12 @@
           "L'écran de veille montre ton image de fond, si tu en as mis une, et passe devant tout.",
           "Le widget que tu ajoutes se montre : le bureau glisse jusqu'à sa page.",
           "Échap referme le panneau du crayon des widgets.",
-          "En mode Calme, aucune astuce ne surgit ; le bureau Simple donne un nom à chaque raccourci."
+          "En mode Calme, aucune astuce ne surgit ; le bureau Simple donne un nom à chaque raccourci.",
+          "Les petites icônes des widgets sont lisibles (elles tombaient toutes sur la même).",
+          "Le choix des thèmes prend le style de Nexus OS.",
+          "Le Cockpit sans listes déroulantes : trois boutons, puis les vues en une rangée.",
+          "En Calme, la pastille des notifications se tait.",
+          "Une variable de style partagée faussait les éventails de cartouches et plusieurs dessins (usure des boîtes de l'Arcade, tranches d'Alexandrie) : réparée."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

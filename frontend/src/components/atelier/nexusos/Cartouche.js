@@ -55,5 +55,5 @@ export function Cartouche({ k, i = 0, S, pret, nu, cible, ...rest }) {
 // un dossier de cartouches, en éventail
 export function Eventail({ apps, S, pret, n = 3 }) {
   const Ls = apps.slice(0, n), mm = (Ls.length - 1) / 2;
-  return <span className="evt" style={{ "--n": Ls.length }}>{Ls.map((k, i) => <span key={k} className="evt-c" style={{ "--r": ((i - mm) * 12).toFixed(1) + "deg", "--x": ((i - mm) * 26).toFixed(0) + "%", "--z": 10 - Math.abs(i - mm) | 0 }}><Cartouche k={k} i={i} S={S} pret={pret} nu /></span>)}</span>;
+  return <span className="evt" style={{ "--n": Ls.length }}>{Ls.map((k, i) => <span key={k} className="evt-c" style={{ "--er": ((i - mm) * 12).toFixed(1) + "deg", "--ex": ((i - mm) * 26).toFixed(0) + "%", zIndex: 10 - Math.abs(i - mm) | 0 }}><Cartouche k={k} i={i} S={S} pret={pret} nu /></span>)}</span>;
 }

@@ -37,9 +37,29 @@ export function NexusOSReglages() {
 
       <section id="aq-bureau" className="aq-g"><h3>Le bureau</h3>
         <p className="aq-l">Le fond</p>
-        <div className="aq-tuiles">
-          <button className={!S.img ? "on" : ""} onClick={() => set({ img: "", acc: "" })}><Maquette mise="bureau" plq={v("plq")} /><b>Le thème</b><small>Celui de ta Station</small></button>
-          <button className={S.img ? "on" : ""} onClick={() => window.dispatchEvent(new Event("nx-os-image"))}><Maquette mise="bureau" plq={v("plq")} img={S.img} /><b>{S.img ? "Ton image" : "Une image à toi"}</b><small>{S.img ? "Toucher pour la changer" : "Depuis ton appareil"}</small></button>
+        <div className="aq-tuiles q3">
+          <button className={!S.img && !S.imgs?.length ? "on" : ""} onClick={() => set({ img: "", acc: "", imgs: [] })}><Maquette mise="bureau" plq={v("plq")} /><b>Le thème</b><small>Celui de ta Station</small></button>
+          <button className={S.img && !S.imgs?.length ? "on" : ""} onClick={() => window.dispatchEvent(new CustomEvent("nx-os-image", { detail: { cible: "d" } }))}><Maquette mise="bureau" plq={v("plq")} img={S.img} /><b>{S.img ? "Ton image" : "Une image à toi"}</b><small>{S.img ? "Toucher pour la changer" : "Depuis ton appareil"}</small></button>
+          <button className={S.imgs?.length ? "on" : ""} onClick={() => window.dispatchEvent(new CustomEvent("nx-os-image", { detail: { cible: "ajout" } }))} data-testid="aq-collection"><Maquette mise="bureau" plq={v("plq")} img={S.imgs?.[0]?.src} /><b>Tes images</b><small>{S.imgs?.length ? `${S.imgs.length} image${S.imgs.length > 1 ? "s" : ""}, qui changent` : "Plusieurs, qui changent"}</small></button>
+        </div>
+        {S.imgPetite && S.img && !S.imgs?.length && <p className="aq-note">Ton image fait {S.imgW || "moins de 1600"} pixels de large : sur un grand écran, elle peut paraître floue.</p>}
+        {S.imgs?.length > 0 && <div className="aq-coll" data-testid="aq-coll">
+          <div className="aq-coll-g">{S.imgs.map((x, j) => <span key={j} style={{ backgroundImage: `url(${x.src})` }}><button onClick={() => { const L = [...S.imgs]; L.splice(j, 1); set({ imgs: L }); }} aria-label="Retirer cette image">✕</button></span>)}
+            {S.imgs.length < 8 && <button className="aq-coll-plus" onClick={() => window.dispatchEvent(new CustomEvent("nx-os-image", { detail: { cible: "ajout" } }))}>+ Ajouter</button>}</div>
+          <p className="aq-l">Quand elles changent</p>
+          <div className="aq-chips">{[["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(S.imgTour || "visite") === k ? "on" : ""} onClick={() => set({ imgTour: k })}>{l}</button>)}</div>
+        </div>}
+        {(S.img || S.imgs?.length > 0) && <>
+          <p className="aq-l">Sur le téléphone</p>
+          <div className="aq-tuiles">
+            <button className={!S.imgP ? "on" : ""} onClick={() => set({ imgP: "", accP: "" })}><Maquette mise="bureau" plq={false} img={S.img || S.imgs?.[0]?.src} /><b>La même</b><small>Recadrée en hauteur</small></button>
+            <button className={S.imgP ? "on" : ""} onClick={() => window.dispatchEvent(new CustomEvent("nx-os-image", { detail: { cible: "p" } }))} data-testid="aq-img-tel"><Maquette mise="bureau" plq={false} img={S.imgP} /><b>{S.imgP ? "Ton image en hauteur" : "Une autre, en hauteur"}</b><small>{S.imgP ? "Toucher pour la changer" : "Pour les écrans en hauteur"}</small></button>
+          </div></>}
+        <p className="aq-l">La couleur</p>
+        <div className="aq-chips aq-coul">
+          <button className={!S.accPerso ? "on" : ""} onClick={() => set({ accPerso: "" })}>{S.img || S.imgs?.length ? "Tirée de l'image" : "Celle du thème"}</button>
+          {["#e2453a", "#d98a2b", "#c9a227", "#3f8f5a", "#2f7f86", "#3a6fd8", "#7a55c9", "#c2477e", "#5b5f66"].map((c) => <button key={c} className={"aq-pastille" + (S.accPerso === c ? " on" : "")} style={{ "--c": c }} onClick={() => set({ accPerso: c })} aria-label={"Couleur " + c} />)}
+          <label className={"aq-pastille libre" + (S.accPerso && !["#e2453a", "#d98a2b", "#c9a227", "#3f8f5a", "#2f7f86", "#3a6fd8", "#7a55c9", "#c2477e", "#5b5f66"].includes(S.accPerso) ? " on" : "")} style={{ "--c": S.accPerso || "#888" }} aria-label="Une couleur à toi"><input type="color" value={S.accPerso || "#e2453a"} onChange={(e) => set({ accPerso: e.target.value })} /></label>
         </div>
         <p className="aq-l">La plaque de verre</p>
         <div className="aq-tuiles q3">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark } from "react-icons/io5";
+import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark, IoLibraryOutline, IoGameControllerOutline, IoFilmOutline, IoCheckboxOutline, IoFolderOpenOutline, IoTimerOutline, IoJournalOutline, IoBookOutline, IoPaperPlaneOutline, IoRadioOutline, IoCafeOutline, IoStatsChartOutline, IoBrushOutline, IoSparklesOutline, IoFileTrayOutline, IoChatbubbleEllipsesOutline, IoPartlySunnyOutline, IoCreateOutline, IoCalendarOutline, IoImagesOutline, IoTimeOutline } from "react-icons/io5";
 import { RefIcon, PAGES } from "@/components/atelier/groups";
 import { isOeuvre, oeuvreFmt, imgSrc, stripHtml, atelierApi } from "@/lib/atelier";
 import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
@@ -21,14 +21,19 @@ import { useDecorCourant } from "@/lib/lumiere";
 // ============ Les widgets de Nexus OS ============
 // Chacun lit les vraies données de l'Atelier (tes œuvres, tes tâches, tes manuscrits, ta radio…) et ouvre son appli d'un toucher.
 // Tailles : S (2×2), M (4×2), L (4×4), XL (8×4). « app » : l'appli qu'il ouvre (le widget n'apparaît que si elle est installée).
-export const SZ = { s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
-export const SZN = { s: "S", m: "M", l: "L", xl: "XL" };
+export const SZ = { b: [4, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
+export const SZN = { b: "Bande", s: "S", m: "M", l: "L", xl: "XL" };
+// les familles de la page des widgets
+export const FAM_W = [["tout", "Tout"], ["temps", "L'heure et le jour"], ["musique", "Musique"], ["loisirs", "Lire, jouer, regarder"], ["creer", "Créer"], ["images", "Images"], ["cartouches", "Cartouches"], ["infos", "Tes chiffres"]];
+export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", une: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
 const pad = (n) => String(n).padStart(2, "0");
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOTS = [["Le cinéma, c'est l'écriture moderne dont l'encre est la lumière.", "Jean Cocteau"], ["On ne voit bien qu'avec le cœur.", "Antoine de Saint-Exupéry"], ["Tout ce qui vaut la peine d'être fait vaut la peine d'être mal fait d'abord.", "G. K. Chesterton"],
   ["Ne fais rien qui ne serve à rien.", "Miyamoto Musashi"], ["Tombe sept fois, relève-toi huit.", "Proverbe japonais"], ["Ne cherche pas à suivre les traces des anciens ; cherche ce qu'ils cherchaient.", "Matsuo Bashō"], ["Créer, c'est vivre deux fois.", "Albert Camus"], ["Fais de ton art un monde.", "Station Nexus"]];
 const ago = (iso) => { if (!iso) return ""; const s = (Date.now() - new Date(iso).getTime()) / 1000; if (s < 3600) return `il y a ${Math.max(1, Math.round(s / 60))} min`; if (s < 86400) return `il y a ${Math.round(s / 3600)} h`; const j = Math.round(s / 86400); return j === 1 ? "hier" : `il y a ${j} jours`; };
-const Wt = ({ ic, children }) => <div className="wt"><RefIcon r={ic} size={13} fallback="home" />{children}</div>;
+// 18 déc. : les petites icônes des titres (avant, « at-radio » ou « ic:meteo » ne trouvaient rien et tombaient toutes sur la même icône floue)
+const WT_IC = { "at-alexandrie": IoLibraryOutline, "at-arcade": IoGameControllerOutline, "at-cinema": IoFilmOutline, "at-cockpit": IoCheckboxOutline, "at-drive": IoFolderOpenOutline, "at-focus": IoTimerOutline, "at-journal": IoJournalOutline, "at-manuscrit": IoBookOutline, "at-publish": IoPaperPlaneOutline, "at-radio": IoRadioOutline, "at-salon": IoCafeOutline, "at-stats": IoStatsChartOutline, "c-dessiner": IoBrushOutline, creations: IoSparklesOutline, "ic:at-inbox": IoFileTrayOutline, "ic:citation": IoChatbubbleEllipsesOutline, "ic:meteo": IoPartlySunnyOutline, "ic:note": IoCreateOutline, "ic:planning": IoCalendarOutline, "ic:photo": IoImagesOutline, "ic:heure": IoTimeOutline };
+const Wt = ({ ic, children }) => { const I = WT_IC[ic]; return <div className="wt">{I ? <I size={13} aria-hidden="true" /> : <RefIcon r={ic} size={13} fallback="home" />}{children}</div>; };
 const useHeure = (ms = 1000) => { const [t, setT] = useState(new Date()); useEffect(() => { const i = setInterval(() => setT(new Date()), ms); return () => clearInterval(i); }, [ms]); return t; };
 const useCreations = () => useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations(), staleTime: 60000 }).data || [];
 
@@ -372,8 +377,145 @@ function Oeuvre({ s, w, D }) {
   </div>);
 }
 
+
+// ============ 18 déc. : les variantes (comme les widgets d'un téléphone : plusieurs styles pour une même chose) ============
+const estCalme = () => typeof document !== "undefined" && document.documentElement.classList.contains("nx-calme");
+const JC = ["L", "M", "M", "J", "V", "S", "D"];
+// l'horloge à aiguilles
+function Aiguilles({ s, w }) {
+  const d = useHeure(1000); const calme = estCalme();
+  const h = d.getHours() % 12, m = d.getMinutes(), sec = d.getSeconds();
+  return (<div className={"wi wa-aig" + (w?.fond ? " w-img" : "")}><Habillage w={w} />
+    <svg viewBox="0 0 200 200" aria-label={`${pad(d.getHours())} h ${pad(m)}`}>
+      <circle className="fd" cx="100" cy="100" r="92" />
+      {Array.from({ length: 60 }, (_, i) => <rect key={i} className={i % 5 ? "t" : "t q"} x={i % 5 ? 99.4 : 98.5} y="12" width={i % 5 ? 1.2 : 3} height={i % 5 ? 5 : 11} transform={`rotate(${i * 6} 100 100)`} />)}
+      {s !== "s" && [12, 3, 6, 9].map((n, i) => <text key={n} className="nb" x={100 + Math.sin(i * Math.PI / 2) * 66} y={100 - Math.cos(i * Math.PI / 2) * 66 + 7}>{n}</text>)}
+      <rect className="hh" x="96" y="50" width="8" height="56" transform={`rotate(${(h + m / 60) * 30} 100 100)`} />
+      <rect className="mm" x="98" y="24" width="4" height="82" transform={`rotate(${(m + sec / 60) * 6} 100 100)`} />
+      {!calme && <g transform={`rotate(${sec * 6} 100 100)`}><rect className="ss" x="99.3" y="18" width="1.4" height="100" /></g>}
+      <rect className="c" x="95" y="95" width="10" height="10" />
+    </svg>
+    {s !== "s" && <p className="wa-d">{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
+  </div>);
+}
+// l'affiche : l'heure en grand caractère, le jour et la date dessous
+function AfficheH({ s, w }) {
+  const d = useHeure(1000);
+  return (<div className={"wi wa-af " + s + (w?.fond ? " w-img" : "")}><Habillage w={w} />
+    <b className="wa-af-h" style={stylePolice(w)}>{pad(d.getHours())}:{pad(d.getMinutes())}</b>
+    <span className="wa-af-j">{JOURS[d.getDay()].toUpperCase()}</span>
+    <span className="wa-af-d">{d.getDate()} {MOIS[d.getMonth()]}</span>
+  </div>);
+}
+// le calendrier du mois, aujourd'hui marqué ; une image derrière, si tu veux
+function Calendrier({ s, w }) {
+  const d = useHeure(60000); const y = d.getFullYear(), mo = d.getMonth();
+  const prem = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate();
+  const cases = [...Array(prem).fill(null), ...Array.from({ length: n }, (_, i) => i + 1)];
+  if (s === "s") return (<div className={"wi wa-cal s" + (w?.fond ? " w-img" : "")}><Habillage w={w} /><span className="wa-cal-m">{MOIS[mo].toUpperCase()}</span><b className="wa-cal-n" style={stylePolice(w)}>{d.getDate()}</b><span className="wa-cal-j">{JOURS[d.getDay()]}</span></div>);
+  return (<div className={"wi wa-cal " + s + (w?.fond ? " w-img" : "")}><Habillage w={w} />
+    <b className="wa-cal-t" style={stylePolice(w)}>{MOIS[mo][0].toUpperCase() + MOIS[mo].slice(1)}</b>
+    <div className="wa-cal-g">{JC.map((j, i) => <i key={"h" + i}>{j}</i>)}{cases.map((c, i) => <span key={i} className={c === d.getDate() ? "auj" : ""}>{c || ""}</span>)}</div>
+  </div>);
+}
+function HorlogeV(p) { const v = p.w?.v; return v === "aiguilles" ? <Aiguilles {...p} /> : v === "affiche" ? <AfficheH {...p} /> : v === "calendrier" ? <Calendrier {...p} /> : <Horloge {...p} />; }
+
+// la radio : en bande (4 × 1), en disque, ou en platine
+const useRadio = (D) => { const r = D.radio; const p = r?.pl || r?.list?.[0]; return { r, p, art: p ? p.cover || p.thumb || "" : "", titre: r?.pl ? r.info?.title || r.pl.title : p ? p.title : "Pas encore de station", sous: r?.pl ? (r.playing ? "En onde" : "En pause") : p ? "Ta radio" : "Ajoute une playlist" }; };
+const RadioBoutons = ({ r, p, D, tout = true }) => (<span className="wrv-c" data-stop>{r?.pl ? <>{tout && <button onClick={r.prev} aria-label="Titre d'avant"><IoPlaySkipBack /></button>}<button className="jo" onClick={r.toggle} aria-label={r.playing ? "Pause" : "Lecture"}>{r.playing ? <IoPause /> : <IoPlay />}</button>{tout && <button onClick={r.next} aria-label="Titre suivant"><IoPlaySkipForward /></button>}</>
+  : p ? <button className="jo" onClick={() => r.play(p)} aria-label="Lancer la radio"><IoPlay /></button> : <button className="jo" onClick={() => D.ouvrirApp("radio")} aria-label="Ouvrir la Radio"><IoPlay /></button>}</span>);
+function RadioBande({ D, w }) {
+  const { r, p, art, titre, sous } = useRadio(D);
+  return (<div className={"wi wrv-b" + (r?.playing ? " joue" : "")}><span className="wrv-art" style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /><span className="wrv-t"><b style={stylePolice(w)}>{titre}</b><small>{sous}</small></span><RadioBoutons r={r} p={p} D={D} /></div>);
+}
+function RadioDisque({ s, D, w }) {
+  const { r, p, art, titre, sous } = useRadio(D);
+  return (<div className={"wi wrv-d " + s + (r?.playing && !estCalme() ? " joue" : "")}>
+    <span className="wrv-vinyle"><i className="sillons" /><i className="rond" style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span>
+    {s !== "s" && <span className="wrv-t"><b style={stylePolice(w)}>{titre}</b><small>{sous}</small></span>}
+    <RadioBoutons r={r} p={p} D={D} tout={s !== "s"} />
+  </div>);
+}
+function RadioPlatine({ s, D, w }) {
+  const { r, p, art, titre } = useRadio(D);
+  return (<div className={"wi wrv-p " + s + (r?.playing && !estCalme() ? " joue" : "")}>
+    <span className="wrv-ecran" style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined}>{!art && <b style={stylePolice(w)}>{titre}</b>}</span>
+    <span className="wrv-hp" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>
+    <span className="wrv-pl"><span className="wrv-vinyle"><i className="sillons" /><i className="rond" style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span><i className="wrv-bras" /></span>
+    <span className="wrv-bas"><small>{titre}</small><RadioBoutons r={r} p={p} D={D} tout={s === "l"} /></span>
+  </div>);
+}
+function RadioV(p) { const v = p.w?.v; return v === "bande" ? <RadioBande {...p} /> : v === "disque" ? <RadioDisque {...p} /> : v === "platine" ? <RadioPlatine {...p} /> : <Radio {...p} />; }
+
+// Alexandrie : la couverture en grand, ou l'étagère de tes livres
+const useLivres = (D) => { const { books: BOOKS } = useAlexCatalog();
+  const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+  const prog = rd("nx-alex-progress", {}); const covers = mergeCovers(rd("nx-alex-covers", {}), D.at.config?.alexandrie?.covers, {});
+  const enCours = (BOOKS || []).filter((b) => prog[b.id]?.page > 0).sort((a, b) => (prog[b.id].at || 0) - (prog[a.id].at || 0));
+  return { L: [...enCours, ...(BOOKS || []).filter((b) => !enCours.includes(b))], prog, covers }; };
+const Couv = ({ b, covers, className = "", style }) => <span className={"wl-couv " + className} style={{ background: `hsl(${b.color ?? 30} 40% 22%) center/cover`, ...(covers[b.id] ? { backgroundImage: `url(${JSON.stringify(covers[b.id])})` } : {}), ...style }}>{!covers[b.id] && <em>{b.title}</em>}</span>;
+function LectureCouv({ s, D }) {
+  const { L, prog, covers } = useLivres(D); const b = L[0];
+  if (!b) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
+  const p = prog[b.id];
+  return (<div className={"wi wl-c " + s} data-stop onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}><Couv b={b} covers={covers} className="plein" />
+    <span className="wl-c-t"><small>{p?.page > 0 ? `PAGE ${p.page + 1} / ${p.pages}` : "À LIRE"}</small>{s !== "s" && <b>{b.title}</b>}</span></div>);
+}
+function LectureEtagere({ s, D }) {
+  const { L, prog, covers } = useLivres(D); const n = s === "l" ? 8 : s === "xl" ? 10 : 5;
+  if (!L.length) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
+  return (<div className={"wi wl-e " + s}><Wt ic="at-alexandrie">TON ÉTAGÈRE</Wt>
+    <div className="wl-e-r">{L.slice(0, n).map((b) => <button key={b.id} data-stop title={b.title} aria-label={b.title} onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}><Couv b={b} covers={covers} />{prog[b.id]?.page > 0 && <i className="wl-e-p" style={{ width: Math.round(((prog[b.id].page + 1) / Math.max(1, prog[b.id].pages)) * 100) + "%" }} />}</button>)}</div>
+    <i className="wl-e-planche" aria-hidden="true" /></div>);
+}
+function LectureV(p) { const v = p.w?.v; return v === "couverture" ? <LectureCouv {...p} /> : v === "etagere" ? <LectureEtagere {...p} /> : <Lecture {...p} />; }
+
+// ============ Photo : tes images (une, un diaporama, un mur d'inspiration, ou dans un petit appareil) ============
+export const PHOTO_MAX = { photo: 12, mur: 6, appareil: 12 };
+// une image réduite (1000 px), gardée sur l'appareil ; envoyée au serveur si possible (l'adresse remplace alors l'image)
+export const reduireImage = (f, max = 1000, q = 0.82) => new Promise((ok) => { if (!f || !f.type.startsWith("image/")) return ok(null);
+  const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok({ src: f.type === "image/gif" ? r.result : c.toDataURL("image/jpeg", q), w: im.width, h: im.height }); }; im.src = r.result; }; r.readAsDataURL(f); });
+const DUREES = { "10min": 600000, "1h": 3600000 };
+function usePhotoIndex(w, n) {
+  const [i, setI] = useState(() => (w?.tour === "visite" && n > 1 ? Math.floor(Math.random() * n) : 0));
+  useEffect(() => { if (n < 2) return undefined; if (w?.tour === "heure") { const f = () => setI(new Date().getHours() % n); f(); const t = setInterval(f, 60000); return () => clearInterval(t); }
+    const ms = DUREES[w?.tour]; if (!ms) return undefined; const t = setInterval(() => setI((x) => (x + 1) % n), ms); return () => clearInterval(t); }, [w?.tour, n]);
+  return n ? i % n : 0;
+}
+const demanderPerso = (w) => window.dispatchEvent(new CustomEvent("nx-wg-perso", { detail: w?.id }));
+function Photo({ s, w }) {
+  const L = (w?.imgs || []).filter(Boolean); const v = w?.v || "photo"; const i = usePhotoIndex(w, L.length); const fit = w?.cadre === "entiere" ? "contain" : "cover";
+  const vide = !L.length && <button className="wp-vide" data-stop onClick={() => demanderPerso(w)}><IoImagesOutline size={22} /><span>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</span><small>Toucher pour les choisir</small></button>;
+  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} style={{ backgroundImage: `url(${JSON.stringify(x)})` }} />)}</div>);
+  const img = L.length ? <span className="wp-img" key={i} style={{ backgroundImage: `url(${JSON.stringify(L[i])})`, backgroundSize: fit }} /> : null;
+  if (v === "appareil") return (<div className={"wi wp-app " + s}><span className="wp-ecran">{img || vide}</span><span className="wp-mol" aria-hidden="true"><i className="bague"><i /></i><i className="bt" /><i className="bt" /></span></div>);
+  return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}</div>;
+}
+export function PhotoPerso({ w, save, onClose }) {
+  const [, maj] = useState(0); const [busy, setBusy] = useState(false); const v = w.v || "photo"; const max = PHOTO_MAX[v] || 12;
+  const L = w.imgs || (w.imgs = []);
+  const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
+  const ajouter = async (files) => { setBusy(true); for (const f of [...files].slice(0, max - L.length)) { const r = await reduireImage(f); if (!r) continue; L.push(r.src); save(); maj((n) => n + 1); const idx = L.length - 1;
+      atelierApi.upload(f).then((up) => { if (up?.url && L[idx] === r.src) { L[idx] = up.url; save(); maj((n) => n + 1); } }).catch(() => {}); } setBusy(false); };
+  const bouge = (j, d) => { const k = j + d; if (k < 0 || k >= L.length) return; [L[j], L[k]] = [L[k], L[j]]; set({}); };
+  return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
+    <div className="hp-p" role="dialog" aria-label="Tes images" data-testid="photo-perso">
+      <header><b>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
+      <small className="hp-h">{L.length} / {max} IMAGE{max > 1 ? "S" : ""}</small>
+      <div className="wpp-g">{L.map((x, j) => <span key={j} className="wpp-t" style={{ backgroundImage: `url(${JSON.stringify(x)})` }}><button onClick={() => { L.splice(j, 1); set({}); }} aria-label="Retirer">✕</button><span><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button></span></span>)}
+        {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div>
+      {v !== "mur" && <><small className="hp-h">QUAND ELLES CHANGENT</small>
+        <div className="hp-eff wpp-tour">{[["fixe", "Jamais"], ["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(w.tour || "fixe") === k ? "on" : ""} onClick={() => set({ tour: k })}>{l}</button>)}</div>
+        <small className="hp-h">CADRAGE</small>
+        <div className="hp-eff">{[["remplir", "Remplir"], ["entiere", "L'image entière"]].map(([k, l]) => <button key={k} className={(w.cadre || "remplir") === k ? "on" : ""} onClick={() => set({ cadre: k })}>{l}</button>)}</div></>}
+      <p className="hp-poids">Tes images restent à toi : elles ne servent qu'à ton bureau.</p>
+    </div>
+  </div>);
+}
+
 export const WIDGETS = {
-  horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau), neige ou sakura", z: ["s", "m", "l"], C: Horloge, perso: HorlogePerso },
+  horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
+    vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },
   une: { n: "À la une", d: "Tes œuvres épinglées et tes créations, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
@@ -383,8 +525,12 @@ export const WIDGETS = {
   acces: { n: "Accès rapide", d: "Tes documents récents du Drive", z: ["s", "m", "l"], app: "universes", C: Acces },
   avenir: { n: "À venir", d: "Tes tâches datées, les plus proches d'abord", z: ["m", "l"], app: "tasks", C: Avenir },
   taches: { n: "Tâches", d: "Tes tâches à faire, à cocher d'ici", z: ["s", "m", "l"], app: "tasks", C: Taches },
-  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant, avec ta police et ton fond", z: ["s", "m"], app: "radio", C: Radio, perso: (p) => <HorlogePerso {...p} titre="La radio" /> },
-  lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m"], app: "alexandrie", C: Lecture },
+  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant, avec ta police et ton fond", z: ["s", "m", "l", "b"], app: "radio", C: RadioV, perso: (p) => <HorlogePerso {...p} titre="La radio" />, fam: "musique",
+    vars: [{ v: "", n: "Radio", d: "Le disque en cours, lecture et suivant", z: ["s", "m"] }, { v: "bande", n: "En écoute", d: "Une bande : la pochette, le titre, les commandes", z: ["b"] }, { v: "disque", n: "Disque", d: "Le vinyle qui tourne, la pochette au centre", z: ["s", "m"] }, { v: "platine", n: "Platine", d: "Un écran pour la pochette, une platine et son bras", z: ["m", "l"] }] },
+  lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m", "l"], app: "alexandrie", C: LectureV, fam: "loisirs",
+    vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres côte à côte, les commencés d'abord", z: ["m", "l"] }] },
+  photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso, fam: "images",
+    vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Jusqu'à six images, en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
   arcade: { n: "Arcade", d: "Ta dernière partie, prête à reprendre", z: ["s", "m"], app: "arcade", C: Arcade },
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: Cinema },
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
@@ -400,6 +546,10 @@ export const WIDGETS = {
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
   notes: { n: "Notes", d: "Un mot à garder sous la main", z: ["s", "m", "l"], C: Notes },
   raccourcis: { n: "Raccourcis", d: "Tes raccourcis, à portée de doigt", z: ["s", "m"], C: Raccourcis },
-  cart: { n: "Cartouche", d: "Une appli à ouvrir d'un geste", z: ["s"], C: Cart, choix: 1 },
-  dossier: { n: "Dossier de cartouches", d: "Plusieurs cartouches rangées sous un titre, en éventail", z: ["s", "m"], C: Dossier, choix: 1 },
+  cart: { n: "Cartouche", d: "Une appli, posée sur le bureau : toucher pour l'ouvrir. Pose-la sur une autre pour les ranger en éventail", z: ["s"], C: Cart, choix: 1, exemple: { k: "manuscrit" } },
+  dossier: { n: "Éventail de cartouches", d: "Plusieurs artefacts réunis sous un titre, en éventail ; toucher l'ouvre en grand", z: ["s", "m"], C: Dossier, choix: 1 },
 };
+// les aperçus de la page des widgets : des images d'exemple (les décors de la Station), pour voir le style avant de choisir les tiennes
+const EX_IMG = DECORS.filter((d) => d.thumb).slice(4, 10).map((d) => d.thumb);
+WIDGETS.photo.exemple = { imgs: EX_IMG };
+WIDGETS.holo.exemple = { src: EX_IMG[0], mt: "image" };
