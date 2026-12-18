@@ -50,3 +50,25 @@ Quatre livres sont approfondis, avec de nouvelles scènes dialoguées :
 - **Nina Simone** : le Midtown Bar & Grill, Carnegie Hall, Lorraine Hansberry, Montreux.
 
 Alexandrie compte maintenant 183 volumes.
+
+## La vérification des lecteurs (18 décembre, soir)
+Alexandrie, le Carnet et le Manuscrit, testés sur 13 écrans : PC 1920 et 1366, ultra-large 2560, tablette debout et couchée, Galaxy Z Flip (ouvert et l'écran extérieur), Galaxy Z Fold (fermé et ouvert), Surface Duo (un écran et déplié), iPhone SE et iPhone Pro Max. Il n'existe pas d'« iPhone Duo » : c'est la Surface Duo, l'écran double de Microsoft, qui a été testée.
+
+Sur chaque écran, le même parcours :
+- **Alexandrie** : ouvrir un livre, tourner 45 pages d'affilée, revenir en arrière, glisser au doigt, changer la taille du texte, coller une musique YouTube, la lancer, la couper, écrire une note, passer en une page ;
+- **Carnet** : créer un carnet, dessiner, ajouter des pages, en tourner 25 dans chaque sens, coller une image, lire et feuilleter, revenir aux carnets ;
+- **Manuscrit** : créer un livre, écrire plusieurs pages, les tourner en écriture et en lecture, ouvrir la musique, insérer une image.
+
+Résultat final : aucune erreur sur les 13 écrans. Corrigé en chemin :
+- le Carnet en plein écran laissait voir le bureau de Nexus OS à travers la page (tablette, téléphone) ;
+- en thème clair, son fond était transparent ;
+- dans Alexandrie, un lien YouTube collé ne donnait « aucun résultat » ;
+- le bouton de fermeture de la musique écrivait « Fermer le menu » sur trois lignes ;
+- la fenêtre Artwork ne se fermait pas avec Échap et gardait des cadres ;
+- le Manuscrit montrait deux pages minuscules sur une tablette debout et sur le Fold ouvert : une seule grande page maintenant ;
+- sa barre d'écriture était coupée entre 760 et 1420 px : elle passe sur deux lignes ;
+- la guirlande d'hiver couvrait la barre du haut de Nexus OS.
+
+À savoir :
+- les pages tournent à la vitesse de l'animation : un clic pendant que la page tourne est ignoré, il ne fait pas sauter de page ;
+- dans l'aperçu, une image envoyée n'apparaît pas (il n'y a pas de serveur pour la garder). Sur la vraie Station, elle s'affiche : à vérifier après le push.
