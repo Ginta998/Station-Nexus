@@ -143,6 +143,19 @@ export function appliquerAcces(S) {
   r.style.setProperty("--nx-txt", String(a.txt || 1)); r.classList.toggle("nx-txt", (a.txt || 1) !== 1);
   r.classList.toggle("nx-contraste", !!a.contraste); r.classList.toggle("nx-calme", !!a.calme);
 }
+// le mode Calme (18 déc., test « Lou ») : un seul interrupteur qui coupe d'un coup tout ce qui bouge ou parle tout seul :
+// animations, neige de saison, carrousel, Rei et les filles qui parlent d'elles-mêmes, bannières, pensées qui défilent.
+// Ce qui était réglé avant est gardé, et revient quand on quitte le mode Calme.
+const CALME_CLES = [["sx_eq_auto", "off"], ["nx-dnd", "1"], ["sx_saisons", "off"], ["nx-murmures", "0"]];
+export function modeCalme(on) {
+  try {
+    if (on) { const avant = {}; CALME_CLES.forEach(([k, v]) => { avant[k] = localStorage.getItem(k); localStorage.setItem(k, v); }); localStorage.setItem("nx-calme-avant", JSON.stringify(avant)); }
+    else { const avant = JSON.parse(localStorage.getItem("nx-calme-avant") || "{}"); CALME_CLES.forEach(([k]) => { if (avant[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, avant[k]); }); localStorage.removeItem("nx-calme-avant"); }
+    window.dispatchEvent(new Event("nx-saison"));
+  } catch (_) { /* rien */ }
+  window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { acces: { ...((JSON.parse(localStorage.getItem("nx-os-1") || "{}").acces) || {}), calme: !!on } } }));
+}
+export const estCalme = () => typeof document !== "undefined" && document.documentElement.classList.contains("nx-calme");
 export function lireAVoixHaute(el) {
   try { const synth = window.speechSynthesis; if (!synth) { toast("La lecture à voix haute n'est pas disponible ici."); return; }
     if (synth.speaking) { synth.cancel(); return; }

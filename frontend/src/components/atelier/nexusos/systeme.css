@@ -54,3 +54,7 @@ html.nx-calme *,html.nx-calme *::before,html.nx-calme *::after{animation-duratio
 .nxos .nxo-fen.nait{opacity:0;transform:scale(.3)}
 @media (prefers-reduced-motion:reduce){.nxos .nxo-fen.nait{transform:none}}
 .nxk-n{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
+
+/* le mode Calme : rien ne bouge, rien ne surgit, les décors se taisent */
+html.nx-calme [data-testid=saison],html.nx-calme .nx-murmure,html.nx-calme .whfx,html.nx-calme .nxos .whk,html.nx-calme .nxos .whn,html.nx-calme .nxos .wg::after,html.nx-calme .nxos .nxo-suite{display:none!important}
+html.nx-calme .nxos .nxo-fond{filter:saturate(.7) brightness(.96)}

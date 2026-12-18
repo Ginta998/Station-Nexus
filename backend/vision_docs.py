@@ -47,6 +47,7 @@ DOCS = [
     ("vision", "drive-decisions", "Nexus Drive — décisions"),
     ("vision", "nexusos-integration", "Nexus OS dans l'Atelier — l'intégration"),
     ("vision", "test-quatre-profils", "Test de la Station — quatre profils (18 décembre)"),
+    ("vision", "voyage-idees", "Le mode Voyage — toutes les idées"),
 ]
 IDS = {d[1] for d in DOCS}
 SLUG = re.compile(r"^[a-z0-9-]{1,40}$")

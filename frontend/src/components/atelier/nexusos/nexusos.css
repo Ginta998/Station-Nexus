@@ -956,3 +956,10 @@ body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
 .nxos .rei-q{position:absolute;top:-4px;right:-4px;z-index:3;display:grid;place-items:center;width:20px;height:20px;background:var(--qt,var(--acc));color:#fff;font:800 13px/1 var(--fu);box-shadow:0 0 0 2px var(--fen,#fff);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);animation:reiQ 2.4s ease-in-out infinite;pointer-events:none}
 @keyframes reiQ{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.nxos .rei-q{animation:none}}
+.aq-mq.m-simple .aq-w.b,.aq-mq.m-simple .aq-w.c{display:none}.aq-mq.m-simple .aq-w.a{left:30%;width:40%}.aq-mq.m-simple::after{content:"";position:absolute;left:30%;right:30%;top:50%;height:16%;background:radial-gradient(circle,rgba(255,255,255,.8) 40%,transparent 42%) 0 0/33.3% 100%}
+.nxos .h-calme svg{fill:none;stroke:currentColor;stroke-width:1.6}
+.nxos .h-calme.on{color:var(--acc)!important}
+.nxos .nxo-astuce.calme-q>span{flex-wrap:wrap}
+/* les pages vides, plus belles : un grand signe pâle, une phrase calme au centre (test « Awa ») */
+.nxos .nxo-corps .at-empty{position:relative;display:grid;place-items:center;min-height:180px;padding:48px 20px 28px;text-align:center;font:italic 400 17px/1.5 var(--font-display,serif);color:var(--text-secondary);border:0!important;background:none!important}
+.nxos .nxo-corps .at-empty::before{content:"空";position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);font:400 120px/1 "Shippori Mincho","Noto Serif JP",serif;color:currentColor;opacity:.07;pointer-events:none}

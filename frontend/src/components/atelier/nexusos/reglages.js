@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MOMENTS, lireAVoixHaute, installerAppli } from "@/components/atelier/nexusos/systeme";
+import { MOMENTS, lireAVoixHaute, installerAppli, modeCalme } from "@/components/atelier/nexusos/systeme";
 import ClavierChoix from "@/components/ClavierChoix";
 
 // Réglages de l'Atelier › Ateliers (17 déc., refait) : chaque choix se voit (petites maquettes), un sommaire en haut pour sauter
@@ -23,7 +23,7 @@ const Inter = ({ on, onChange, label, sous }) => (
 );
 
 export function NexusOSReglages() {
-  const [S, setS] = useState(lireOs); const [raz, setRaz] = useState(false);
+  const [S, setS] = useState(lireOs); const [raz, setRaz] = useState(false); const [simpleOk, setSimpleOk] = useState(false);
   const [murm, setMurm] = useState(() => { try { return localStorage.getItem("nx-murmures") !== "0"; } catch (_) { return true; } });
   const [fondV, setFondV] = useState(() => { try { return localStorage.getItem("nx-veille-fond") || "theme"; } catch (_) { return "theme"; } });
   const [cad, setCad] = useState(() => { try { return +localStorage.getItem("nx-veille-c") || 0; } catch (_) { return 0; } });
@@ -47,6 +47,8 @@ export function NexusOSReglages() {
           <button className={!v("plq") && !S.nu ? "on" : ""} onClick={() => set({ plq: false, nu: false })}><Maquette plq={false} /><b>Sans plaque</b><small>Les widgets posés sur le fond</small></button>
           <button className={S.nu ? "on" : ""} onClick={() => set({ nu: true })}><Maquette mise="nu" plq={false} /><b>Le fond seul</b><small>Ni plaque ni widgets</small></button>
         </div>
+        <p className="aq-l">Le bureau</p>
+        <div className="aq-tuiles"><button onClick={() => { if (simpleOk) { set({ simple: true }); setSimpleOk(false); } else setSimpleOk(true); }} data-testid="aq-bureau-simple"><Maquette mise="simple" plq={false} /><b>{simpleOk ? "Toucher encore pour remplacer tes widgets" : "Bureau simple"}</b><small>L'heure et trois applis, rien d'autre</small></button></div>
         <p className="aq-l">La mise en page</p>
         <div className="aq-tuiles q4">
           {[["bureau", "Bureau", "Tes widgets"], ["epure", "Épurée", "L'heure, rien d'autre"], ["grille", "Grille", "Toutes tes applis"], ["studio", "Studio", "Dock à gauche"]].map(([k, l, s]) => (
@@ -89,7 +91,7 @@ export function NexusOSReglages() {
         <p className="aq-l">La taille du texte</p>
         <div className="aq-tuiles q4 txt">{[[0.9, "Petite"], [1, "Normale"], [1.12, "Grande"], [1.25, "Très grande"]].map(([x, l]) => <button key={x} className={(A.txt || 1) === x ? "on" : ""} onClick={() => set({ acces: { ...A, txt: x } })}><span style={{ fontSize: 18 * x }}>Aa</span><b>{l}</b></button>)}</div>
         <Inter on={!!A.contraste} onChange={(x) => set({ acces: { ...A, contraste: x } })} label="Contraste renforcé" sous="Les textes et les surfaces plus marqués" />
-        <Inter on={!!A.calme} onChange={(x) => set({ acces: { ...A, calme: x } })} label="Mouvement réduit" sous="Moins d'animations" />
+        <Inter on={!!A.calme} onChange={(x) => { modeCalme(x); setTimeout(() => setS(lireOs()), 80); }} label="Mode Calme" sous="Rien ne bouge, rien ne surgit : ni animations, ni neige, ni bulles qui parlent seules, ni bannières" />
         <button className="aq-act" onClick={() => lireAVoixHaute(document.querySelector(".nxo-devant .nxo-corps") || document.querySelector(".nxo-plein .nxo-corps, .nxo-plein"))}>Lire à voix haute la fenêtre devant</button>
       </section>
 

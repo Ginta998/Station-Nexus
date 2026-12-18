@@ -57,7 +57,7 @@ function Horloge({ s, w }) {
   const img = !!w?.fond;
   return (<div className={"wi" + (img ? " w-img" : "") + (w?.effet && !img ? " w-fx" : "")} style={{ justifyContent: "center", alignItems: s === "s" ? "center" : "flex-start" }}>
     <Habillage w={w} />
-    <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
+    <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 || document.documentElement.classList.contains("nx-calme") ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
     {s !== "s" && <span className="whk" aria-hidden="true">{"日月火水木金土"[d.getDay()]}<small>曜日</small></span>}
     {s !== "s" && <span className="whn mono" aria-hidden="true">N° {String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, "0")} · AN {d.getFullYear() + 2000}</span>}
@@ -168,7 +168,7 @@ function Une({ s, D }) {
     const deC = (c) => ({ id: "c:" + c.id, t: c.title, ty: c.kind || c.category || "Création", img: c.has_poster || c.poster ? posterUrl(c.id, c.updated_at, 900) : "", go: () => D.ouvrirVue({ name: "creations", fiche: c.id }) });
     const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); }, [D.at.items, cr]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
-  useEffect(() => { if (L.length < 2) return undefined; const t = setInterval(() => setI((x) => (x + 1) % L.length), 6500); return () => clearInterval(t); }, [L.length]);
+  useEffect(() => { if (L.length < 2) return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 6500); return () => clearInterval(t); }, [L.length]);
   if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>Épingle une œuvre : elle passe ici.</p></div>;
   return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={{ backgroundImage: x.img ? `url(${JSON.stringify(x.img)})` : undefined, backgroundPosition: "50% 30%" }} data-stop onClick={x.go}>
     <div className="tx"><span className="lb">À LA UNE · {String(x.ty).toUpperCase()}</span><b>{x.t}</b></div></div>)}

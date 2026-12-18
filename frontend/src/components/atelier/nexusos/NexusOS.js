@@ -17,7 +17,7 @@ import { TYPES_QUETE } from "@/lib/questTypes";
 import { decorOf } from "@/lib/decors";
 import { toScreen } from "@/lib/embed";
 import { urlIci } from "@/lib/station";
-import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli } from "@/components/atelier/nexusos/systeme";
+import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli, modeCalme, estCalme } from "@/components/atelier/nexusos/systeme";
 import "@/components/atelier/nexusos/nexusos.css";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
@@ -36,6 +36,8 @@ export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
 const GRANDS = new Set(["manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
+// le bureau Simple (18 déc., test « Lou ») : l'heure, et trois applis. Rien d'autre.
+const PAGES_SIMPLE = () => [[{ id: uid(), t: "horloge", s: "m", police: "fine" }, { id: uid(), t: "raccourcis", s: "m" }]];
 const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "meteo", s: "s" }, { id: uid(), t: "une", s: "m" }, { id: uid(), t: "reprendre", s: "m" }, { id: uid(), t: "radio", s: "s" }, { id: uid(), t: "mot", s: "m" }],
   [{ id: uid(), t: "note", s: "m" }, { id: uid(), t: "semaine", s: "m" }, { id: uid(), t: "avenir", s: "m" }, { id: uid(), t: "raccourcis", s: "m" }]];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
@@ -262,6 +264,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // la première fois : Rei montre trois gestes, un par un, dans une petite carte au-dessus du dock (jamais une grande bulle)
   const [astuce, setAstuce] = useState(-1);
   useEffect(() => { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (fait) return undefined; const t = setTimeout(() => setAstuce(0), 3500); return () => clearTimeout(t); }, []);
+  const [qCalme, setQCalme] = useState(() => { try { return !localStorage.getItem("nx-os-calme-q"); } catch (_) { return false; } });
+  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } if (r !== "vivant") modeCalme(true); if (r === "simple") window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { simple: true } })); };
   const finAstuces = () => { setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } };
   const ASTUCES = [
     pc() ? "Ton bureau a plusieurs pages : fais-le glisser de côté, ou touche les petits points en bas." : "Ton bureau a plusieurs pages : glisse-le de côté avec le doigt.",
@@ -335,7 +339,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...(i > 0 ? [{ label: "Déplacer vers la gauche", onClick: () => { L.splice(i, 1); L.splice(i - 1, 0, k); save(); } }] : []), ...(i < L.length - 1 ? [{ label: "Déplacer vers la droite", onClick: () => { L.splice(i, 1); L.splice(i + 1, 0, k); save(); } }] : []), { label: "Retirer du dock", onClick: () => { L.splice(i, 1); save(); } }, "-"] : []),
       ...(hors.length ? [{ label: "Ajouter au dock", sub: hors.map((a) => ({ label: appLabel(a), onClick: () => { L.push(a); save(); son("pose"); } })) }] : []), { label: "Modifier le dock…", onClick: () => setDockEd(true) }], k && k !== "tout" ? appLabel(k) : "Le dock"); };
   // la loupe : les icônes voisines grossissent sous la souris, comme sur macOS
-  const loupe = (e) => { if (!S.loupe || !pc()) return; dockEl.current.querySelectorAll(".nxo-dk").forEach((b) => { const r = b.getBoundingClientRect(), c = r.left + r.width / 2, dd = Math.abs(e.clientX - c), k = Math.max(0, 1 - dd / (ic * 2.6)); const s = ic * (1 + 0.55 * k * k); b.style.width = b.style.height = s + "px"; }); };
+  const loupe = (e) => { if (!S.loupe || !pc() || estCalme()) return; dockEl.current.querySelectorAll(".nxo-dk").forEach((b) => { const r = b.getBoundingClientRect(), c = r.left + r.width / 2, dd = Math.abs(e.clientX - c), k = Math.max(0, 1 - dd / (ic * 2.6)); const s = ic * (1 + 0.55 * k * k); b.style.width = b.style.height = s + "px"; }); };
   const loupeOff = () => dockEl.current?.querySelectorAll(".nxo-dk").forEach((b) => { b.style.width = b.style.height = ""; });
   // glisser une icône du dock pour la ranger ailleurs
   const dkDrag = useRef(null);
@@ -401,11 +405,26 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- la plaque : la fenêtre devant donne son nom à la barre du haut ---------- */
   const df = estPc ? [...fens].filter((f) => !f.min).sort((a, b) => b.z - a.z)[0] : null;
   const fenMenu = (k, el) => { const r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 6, [{ label: "Côte à côte · à gauche", onClick: () => cote(k, "gauche") }, { label: "Côte à côte · à droite", onClick: () => cote(k, "droite") }, { label: "Plein écran", onClick: () => patchF(k, { etat: "max" }) }, { label: "Taille normale", onClick: () => patchF(k, { etat: "normal" }) }, "-", { label: "Réduire", onClick: () => patchF(k, { min: true }) }, { label: "Détacher (nouvelle fenêtre ou autre écran)", onClick: () => { toScreen(urlIci("/atelier?app=" + encodeURIComponent(k))); fermer(k); } }, { label: "Lire à voix haute", onClick: () => lireAVoixHaute(document.querySelector(`[data-testid="nxos-fen-${k}"] .nxo-corps`)) }, { label: "Fermer", danger: true, onClick: () => fermer(k) }], appLabel(k)); };
-  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, { label: "Réglages des Ateliers", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => setSortie("shop") }, "-", { label: "Écran de veille", onClick: () => setVeille(true) }, { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => setSortie("station") }], "Nexus OS"); };
+  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, { label: S.acces?.calme ? "Quitter le mode Calme" : "Mode Calme", onClick: () => modeCalme(!S.acces?.calme) }, { label: "Réglages des Ateliers", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => setSortie("shop") }, "-", { label: "Écran de veille", onClick: () => setVeille(true) }, { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => setSortie("station") }], "Nexus OS"); };
 
   /* ---------- le démarrage ---------- */
   const [boot, setBoot] = useState(splash ? 1 : 0);
   const [persoWg, setPersoWg] = useState(null);
+  // 18 déc. : plus aucun cadre dans les applis (règle de la Station) : un bouton, une carte ou un champ cerné d'un trait
+  // perd son trait et reçoit un fond léger à la place. Le même principe que pour les artefacts (public/modules/_nx/pont.js).
+  useEffect(() => {
+    const el = root.current; if (!el) return undefined; let att = 0;
+    const passe = () => { att = 0; el.querySelectorAll(".nxo-corps button,.nxo-corps div,.nxo-corps article,.nxo-corps section,.nxo-corps label,.nxo-corps li,.nxo-corps input,.nxo-corps select,.nxo-corps textarea").forEach((e) => {
+      if (e.dataset.nxCadre) return; e.dataset.nxCadre = "1";
+      if (e.closest("[contenteditable],.msb-stage,.b3,.msx-page,.nxo-garde-cadre") || /^(range|checkbox|radio|color)$/.test(e.type || "")) return;
+      const cs = getComputedStyle(e); const b = parseFloat(cs.borderTopWidth) || 0, l = parseFloat(cs.borderLeftWidth) || 0;
+      if (b < 1 || l < 1 || b > 2 || cs.borderTopStyle === "none" || cs.borderLeftStyle === "none" || cs.borderTopColor === "rgba(0, 0, 0, 0)") return;
+      const fond = cs.backgroundColor; const vide = fond === "transparent" || /rgba\([^)]*,\s*0\)$/.test(fond);
+      e.style.setProperty("border-color", "transparent", "important");
+      if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 6%, transparent)", "important"); }); };
+    const mo = new MutationObserver(() => { if (!att) att = setTimeout(passe, 400); }); mo.observe(el, { childList: true, subtree: true }); passe();
+    return () => { mo.disconnect(); clearTimeout(att); };
+  }, []);
   // la révélation : quand le splash s'efface, le bureau se lève en douceur (fond, barre, plaque, widgets un à un, dock)
   const [revele, setRevele] = useState(true);
   useEffect(() => { const t = setTimeout(() => setRevele(false), 3200); return () => clearTimeout(t); }, []);
@@ -431,7 +450,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // ton image de fond : réduite à 2000 px ; sa couleur dominante devient l'accent (comme Nothing)
   const fImg = useRef(null);
   useEffect(() => { const f = () => fImg.current?.click(); window.addEventListener("nx-os-image", f); return () => window.removeEventListener("nx-os-image", f); }, []);
-  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else Object.assign(S, d); save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
+  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else Object.assign(S, d); save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
   const onImg = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 2000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const s2 = document.createElement("canvas"); s2.width = s2.height = 24; const sx = s2.getContext("2d"); sx.drawImage(im, 0, 0, 24, 24); const dd = sx.getImageData(0, 0, 24, 24).data; let best = [226, 69, 58], bs = 0; for (let i = 0; i < dd.length; i += 4) { const rr = dd[i], gg = dd[i + 1], bb = dd[i + 2], mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb), sat = mx ? (mx - mn) / mx : 0, sc = sat * (mx / 255); if (sc > bs && mx > 60) { bs = sc; best = [rr, gg, bb]; } }
     S.img = c.toDataURL("image/jpeg", 0.84); S.acc = `rgb(${best.join(",")})`; save(); }; im.src = r.result; }; r.readAsDataURL(f); };
@@ -459,6 +478,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           {radioMini}
           <span className="h-son"><SoundBtn /></span>
           <span className="h-theme"><ThemeBtn /></span>
+          <button className={"h-ic h-opt h-calme" + (S.acces?.calme ? " on" : "")} onClick={() => modeCalme(!S.acces?.calme)} title={S.acces?.calme ? "Quitter le mode Calme" : "Mode Calme : rien ne bouge, rien ne surgit"} aria-pressed={!!S.acces?.calme} data-testid="nxos-calme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg></button>
           <span className="h-opt"><TextSizeButton className="h-ic" /></span>
           <button className="h-ic h-opt" onClick={plein_} title={fs ? "Quitter le plein écran" : "Plein écran"} aria-label="Plein écran">{fs ? <IoContractOutline /> : <IoExpandOutline />}</button>
           <button className="h-ic" onClick={() => setSortie("station")} title="Retour à ta Station" aria-label="Retour à ta Station" data-testid="nxos-station"><IoExitOutline /></button>
@@ -531,7 +551,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
       {sortie && <div className="nxo-astuce sortie" role="dialog" aria-label="Quitter Nexus OS" data-testid="nxos-sortie"><img src={faceUrl("rei", "neutre")} alt="" draggable="false" /><p>{sortie === "shop" ? "On passe au Nexus Shop ? Tes fenêtres t'attendront ici." : "On retourne sur ta Station ? Ton bureau t'attendra ici."}</p>
         <span><button onClick={() => setSortie(null)}>Rester</button><button className="on" onClick={() => { const q = sortie; setSortie(null); son("ferme"); if (q === "shop") onShop?.(); else onLeave?.(); }} data-testid="nxos-sortie-ok">{sortie === "shop" ? "Aller au Shop" : "Y aller"}</button></span></div>}
-      {astuce >= 0 && !creerOuv && !sortie && !fens.length && !plein && <div className="nxo-astuce" role="status" data-testid="nxos-astuce"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p><small>{astuce + 1} / {ASTUCES.length}</small>{ASTUCES[astuce]}</p>
+      {qCalme && !boot && !creerOuv && !sortie && <div className="nxo-astuce calme-q" role="dialog" aria-label="Ton écran" data-testid="nxos-calme-q"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Avant de commencer : tu préfères un écran vivant, ou calme ? En calme, rien ne bouge et rien ne surgit. Tu pourras changer quand tu veux.</p>
+        <span><button onClick={() => repCalme("vivant")} data-testid="nxos-calme-vivant">Vivant</button><button onClick={() => repCalme("calme")} data-testid="nxos-calme-oui">Calme</button><button className="on" onClick={() => repCalme("simple")} data-testid="nxos-calme-simple">Calme et simple</button></span></div>}
+      {astuce >= 0 && !qCalme && !creerOuv && !sortie && !fens.length && !plein && <div className="nxo-astuce" role="status" data-testid="nxos-astuce"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p><small>{astuce + 1} / {ASTUCES.length}</small>{ASTUCES[astuce]}</p>
         <span><button onClick={finAstuces}>Compris</button>{astuce < ASTUCES.length - 1 && <button className="on" onClick={() => setAstuce(astuce + 1)}>Suivant</button>}</span></div>}
       {creerOuv && <div className="nxo-creer-ov" onPointerDown={(e) => { if (e.target === e.currentTarget) setCreerOuv(null); }} data-testid="nxos-creer-panneau">
         <div className="nxo-creer" role="dialog" aria-label="Créer">

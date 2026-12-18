@@ -31,7 +31,9 @@
           "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
           "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
           "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › Ateliers › La veille.",
-          "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles."
+          "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+          "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le retrouve dans la barre du haut sur ordinateur, dans le menu NEXUS OS et dans Réglages › Ateliers.",
+          "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée)."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -60,7 +62,9 @@
           "Fin des splashs : un simple fondu, sans flou ni zoom (ils clignotaient). Le bureau se lève en douceur.",
           "Citations : Picasso et deux citations mal attribuées sont retirés ; Musashi, Hokusai, Bashō et des proverbes japonais arrivent.",
           "Newsletter : plus de message technique pour les créateurs.",
-          "Le dock tient toujours dans l'écran du téléphone."
+          "Le dock tient toujours dans l'écran du téléphone.",
+          "Plus aucun cadre dans les applis et les artefacts : un bouton, une carte ou un champ cerné d'un trait reçoit un fond léger à la place. Un seul style de titre dans les artefacts (le mot coloré dans le titre redevient du titre).",
+          "Pages vides plus belles : un grand signe pâle et une phrase calme au centre."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
