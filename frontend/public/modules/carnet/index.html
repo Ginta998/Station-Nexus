@@ -1577,7 +1577,7 @@ function animateTo(lf,from,to,dir,done){cancelAnimationFrame(V.anim);V.lastTurn=
   const step=now=>{const k=clamp((now-t0)/dur,0,1);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
     // lourd : on soulève lentement jusqu'à la verticale, puis la page tombe (elle accélère jusqu'à se poser)
     const sm=k*k*(3-2*k);const grav=Math.pow(sm,1.18);
-    const p=from+(to-from)*(PT.lourd?grav:PT.curl<6?e:1-Math.pow(1-k,2.4));setLeaf(lf,p,dir);castShadow(lf,p);if(k<1)V.anim=requestAnimationFrame(step);else{lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;settle(lf,to,dir);done&&done()}};V.anim=requestAnimationFrame(step)}
+    const p=from+(to-from)*(PT.lourd?grav:PT.curl<6?e:1-Math.pow(1-k,2.4));setLeaf(lf,p,dir);castShadow(lf,p);if(k<1)V.anim=requestAnimationFrame(step);else{V.finish=null;lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;settle(lf,to,dir);done&&done()}};V.finish=()=>{V.finish=null;cancelAnimationFrame(V.anim);lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;done&&done()};V.anim=requestAnimationFrame(step)}
 let SETTLE_GEN=0;function settle(lf,to,dir){const PT=ptype();const amp=PT.lourd?Math.min(4,PT.g/120):PT.curl<6?1.5:PT.curl*.35;const t0=performance.now();const g=SETTLE_GEN;const step=now=>{if(g!==SETTLE_GEN)return;const t=(now-t0)/1000;if(t>.45||lf.drag){setLeaf(lf,lf.p,dir);return}setLeaf(lf,to,dir,amp*Math.sin(t*26)*Math.exp(-t*9)*(to?1:-1));requestAnimationFrame(step)};requestAnimationFrame(step)}
 function flip(dir){if(V.drag||V.busy)return;if(dir>0&&V.flipped>=V.leaves.length-(V.spread?0:1))return;if(dir<0&&V.flipped<=0)return;const lf=V.leaves[dir>0?V.flipped:V.flipped-1];V.busy=true;rustle(.9);document.querySelectorAll(".lockcta").forEach(e=>e.remove());$("#openHint").classList.remove("on");animateTo(lf,dir>0?0:1,dir>0?1:0,dir,()=>{V.flipped+=dir;V.focus=focusAfter(V.flipped,dir>0);V.busy=false;$("#book").classList.remove("dragging");restShift();updateZ();updateNum();pageLand();lampFollow()})}
 // la légende façon « lieu atteint » de la Station, à l'ouverture d'un carnet ou du mode dessin
@@ -1600,7 +1600,7 @@ const vb=$("#vwBody");
   for(const id of ["book","bwrap"]){const n=$("#"+id);n.getBoundingClientRect=function(){const r=RECT.call(this);if(!V.rtl)return r;return new DOMRect(axe()-r.right,r.y,r.width,r.height)}}
   const mire=e=>{if(!V.rtl||!vb.contains(e.target)||e.__mir)return;const x=axe()-e.clientX;try{Object.defineProperty(e,"clientX",{value:x});Object.defineProperty(e,"__mir",{value:true})}catch(_){}};
   for(const t of ["pointerdown","pointermove","pointerup","pointercancel"])window.addEventListener(t,mire,true)})();
-vb.addEventListener("pointerdown",e=>{if(V.busy||e.button>0||e.target.closest(".lockcta,button"))return;const now=performance.now();
+vb.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest(".lockcta,button"))return;if(V.busy&&V.finish&&!V.drag)V.finish();if(V.busy)return;const now=performance.now();
   // le zoom : deux touchers au milieu d'une page ouverte. Jamais sur la couverture fermée, jamais aux bords (on y tourne les pages),
   // ni juste après avoir tourné : toucher vite pour feuilleter ne doit pas zoomer
   const vr=vb.getBoundingClientRect();const auMilieu=e.clientX>vr.left+vr.width*.25&&e.clientX<vr.right-vr.width*.25;const ouvert=V.flipped>0&&V.flipped<V.leaves.length;const calme=!V.lastTurn||now-V.lastTurn>700;

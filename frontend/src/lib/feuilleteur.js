@@ -141,7 +141,9 @@ export function createFeuilleteur(o) {
   function animateTo(lf, from, to, dir, done) {
     cancelAnimationFrame(V.anim); const dur = (200 + 420 * Math.abs(to - from)) * PT.dur * (queued ? 0.6 : 1); const t0 = performance.now(); updateZ(lf);
     const step = (now) => { if (V.dead) return; const k = clamp((now - t0) / dur, 0, 1); const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; const p = from + (to - from) * e;
-      setLeaf(lf, p, dir); castShadow(lf, p); if (k < 1) V.anim = requestAnimationFrame(step); else { lf.drag = false; setLeaf(lf, to, dir); cast.style.opacity = 0; settle(lf, to, dir); done && done(); } };
+      setLeaf(lf, p, dir); castShadow(lf, p); if (k < 1) V.anim = requestAnimationFrame(step); else { V.finish = null; lf.drag = false; setLeaf(lf, to, dir); cast.style.opacity = 0; settle(lf, to, dir); done && done(); } };
+    // on rattrape une page pendant qu'une autre retombe : celle-ci se pose aussitôt, la nouvelle part sous la main
+    V.finish = () => { V.finish = null; cancelAnimationFrame(V.anim); lf.drag = false; setLeaf(lf, to, dir); cast.style.opacity = 0; done && done(); };
     V.anim = requestAnimationFrame(step);
   }
   function settle(lf, to, dir) { const amp = 1.5; const t0 = performance.now(); const g = V.gen; const step = (now) => { if (V.dead || V.gen !== g) return; const t = (now - t0) / 1000; if (t > 0.45 || lf.drag) { setLeaf(lf, lf.p, dir); return; } setLeaf(lf, to, dir, amp * Math.sin(t * 26) * Math.exp(-t * 9) * (to ? 1 : -1)); requestAnimationFrame(step); }; requestAnimationFrame(step); }
@@ -162,7 +164,7 @@ export function createFeuilleteur(o) {
     if (V.narrow && V.flipped > 0 && V.flipped < n && V.focus === "L" && usable(sideItem(V.flipped, "R"))) { V.focus = "R"; restShift(true); report(); sfx.rustle(0.25); lampFollow(); return; } flip(1); }
   function readPrev() { resetZoom(); const n = V.leaves.length; if (V.busy) { flip(-1); return; }
     if (V.narrow && V.flipped > 0 && V.flipped < n && V.focus === "R" && usable(sideItem(V.flipped, "L"))) { V.focus = "L"; restShift(true); report(); sfx.rustle(0.25); lampFollow(); return; } flip(-1); }
-  function goToPage(p, quiet) { V.gen++; cancelAnimationFrame(V.anim); V.busy = false; queued = 0; if (cast) cast.style.opacity = 0; book.classList.remove("dragging"); V.flipped = clamp(leafForPage(p), 0, V.leaves.length); const L = sideItem(V.flipped, "L"); V.focus = usable(L) && L.i === p ? "L" : "R";
+  function goToPage(p, quiet) { V.gen++; V.finish = null; cancelAnimationFrame(V.anim); V.busy = false; queued = 0; if (cast) cast.style.opacity = 0; book.classList.remove("dragging"); V.flipped = clamp(leafForPage(p), 0, V.leaves.length); const L = sideItem(V.flipped, "L"); V.focus = usable(L) && L.i === p ? "L" : "R";
     V.leaves.forEach((lf, i) => setLeaf(lf, i < V.flipped ? 1 : 0)); restShift(); updateZ(); report(); if (!quiet) pageLand(); fillNear(); }
   function report() {
     updateStacks(); const vis = visibleItems().filter(Boolean); let pg = vis.filter((v) => v.kind === "page").map((v) => v.i);
@@ -225,7 +227,7 @@ export function createFeuilleteur(o) {
   /* --- au doigt, à la souris --- */
   const NOGRAB = "a[href],button,input,textarea,select,iframe,[data-nxk],.lb-resume";
   const onDown = (e) => {
-    if (V.busy || e.button > 0 || e.target.closest?.(NOGRAB)) return; const now = performance.now();
+    if (e.button > 0 || e.target.closest?.(NOGRAB)) return; if (V.busy && V.finish && !V.drag) { queued = 0; V.finish(); } if (V.busy) return; const now = performance.now();
     void now; void toggleZoom; // pas de zoom au double toucher sur du texte : la taille se règle avec « Aa », et une page touchée tourne aussitôt
     if (V.z.s > 1) { body.setPointerCapture?.(e.pointerId); V.pan = { pid: e.pointerId, x: e.clientX, y: e.clientY, zx: V.z.x, zy: V.z.y, moved: false }; return; }
     const br = book.getBoundingClientRect(); const x = e.clientX - br.left; const spine = V.spineX; const pw = V.pw; let dir = 0;
