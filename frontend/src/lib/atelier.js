@@ -75,6 +75,8 @@ export const atelierApi = {
   share: (id, mode) => send("post", `/atelier/items/${id}/share`, { mode }),
   delComment: (id, cid) => send("delete", `/atelier/items/${id}/comments/${cid}`),
   ytSearch: (q) => get(`/atelier/yt-search?q=${encodeURIComponent(q)}`),
+  lire: (url) => api.get("/atelier/lire", { params: { url } }).then((r) => r.data),
+  embedCheck: (url) => api.get("/atelier/embed-check", { params: { url } }).then((r) => r.data),
   sgdbSearch: (q, game, kind) => get(`/atelier/sgdb/search?q=${encodeURIComponent(q)}${game ? `&game=${game}` : ""}${kind ? `&kind=${kind}` : ""}`),
   unshare: (id) => send("delete", `/atelier/items/${id}/share`),
   downloadPptx: async (id, title, s) => {

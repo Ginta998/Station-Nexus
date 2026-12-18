@@ -216,6 +216,7 @@ function route(method, path, params, body) {
       return get ? [] : { ok: true };
     }
     if (b === "embed-check") return { embeddable: false, title: "Exemple de site", image: "", desc: "Un site qui refuse l'intégration.", site: "exemple.com" };
+    if (b === "lire") return { titre: "Mode lecture (aperçu)", site: "exemple.com", image: "", desc: "", blocs: [{ t: "h", v: "Le mode lecture" }, { t: "p", v: "Sur ta Station, le serveur récupère ici le texte et les images de la page, sans scripts ni publicités, aux couleurs de ton thème. L'aperçu n'a pas accès à internet : ce texte remplace la vraie page." }] };
     if (b === "yt-titles") return {};
     if (b === "yt-search" || b === "sgdb") return [];
     if (b === "export") return { universes: db.universes, items: db.items };

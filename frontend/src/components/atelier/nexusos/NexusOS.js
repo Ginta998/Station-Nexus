@@ -12,6 +12,8 @@ import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import Habiller from "@/components/atelier/nexusos/Habiller";
 const ShopFen = lazy(() => import("@/pages/NexusShop"));
+const GalerieFen = lazy(() => import("@/components/atelier/nexusos/galerie"));
+const NavFen = lazy(() => import("@/components/atelier/nexusos/Navigateur"));
 import { ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { playMoment } from "@/lib/sound";
 import { useApp } from "@/context/AppContext";
@@ -36,8 +38,8 @@ const pc = () => typeof window !== "undefined" && window.innerWidth >= 900;
 const HORS_APPS = new Set(["@bunny"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
-const GRANDS = new Set(["@shop", "manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
-const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@shop", "station", "settings"];
+const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
+const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@galerie", "@web", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // le bureau Simple (18 déc., test « Lou ») : l'heure, et trois applis. Rien d'autre.
 // le téléphone (ou un écran en hauteur) : il prend l'image « téléphone » si tu en as mis une
@@ -508,7 +510,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
   const iconeDe = (k, size) => (k === "station" ? <RefIcon r="ic:at-quitter" fallback="home" size={size} /> : <RefIcon r={k} size={size} fallback="home" />);
   // le Nexus Shop s'ouvre en fenêtre, comme les autres applis (le même Shop, aux couleurs du thème)
-  const corps = (k, view) => (k === "@shop" ? <Suspense fallback={null}><ShopFen fenetre onFermer={() => fermer(k)} /></Suspense> : renderPage(view, k, (v) => ouvrirVue(v, k)));
+  const corps = (k, view) => (k === "@shop" ? <Suspense fallback={null}><ShopFen fenetre onFermer={() => fermer(k)} /></Suspense>
+    : k === "@galerie" ? <Suspense fallback={null}><GalerieFen D={D} /></Suspense> : k === "@web" ? <Suspense fallback={null}><NavFen /></Suspense>
+    : renderPage(view, k, (v) => ouvrirVue(v, k)));
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
     <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">

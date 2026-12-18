@@ -4,7 +4,7 @@ import {
   IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -29,6 +29,8 @@ export const PAGES = {
   bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" , module: "focus" },
   "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" , module: "focus" },
   "@shop": { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
+  "@galerie": { label: "Ma galerie", sub: "TES IMAGES · TES FONDS", Icon: IoImagesOutline, kj: "画" },
+  "@web": { label: "Navigateur", sub: "INTERNET · RECHERCHES", Icon: IoGlobeOutline, kj: "網" },
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },

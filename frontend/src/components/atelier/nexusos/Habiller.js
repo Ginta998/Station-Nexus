@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { IoImagesOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorPick, setDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
 import { modeCalme } from "@/components/atelier/nexusos/systeme";
+import { ChoisirGalerie, lireProfilsPerso } from "@/components/atelier/nexusos/galerie";
 
 // 18 déc. (Brichel) : habiller le bureau en direct. On règle en bas, on voit tout de suite le bureau changer au-dessus :
 // le thème et son décor, le fond (ton image, tes images), la plaque, la couleur, la mise en page, le dock.
@@ -25,7 +27,8 @@ export default function Habiller({ S, onClose }) {
   // le fond se règle écran par écran : on choisit d'abord pour quel écran (celui qu'on tient, par défaut)
   const [ecran, setEcran] = useState(() => (typeof window !== "undefined" && (window.innerWidth < 700 || window.innerHeight > window.innerWidth) ? "p" : "d"));
   // des profils tout faits (Yaro, Lou, Awa, Malik), quand l'aperçu en fournit (vitrine/profils.json) ; ailleurs, l'onglet n'existe pas
-  const [profils, setProfils] = useState(null);
+  const [profilsV, setProfils] = useState(null); const [gal, setGal] = useState(null);
+  const perso = lireProfilsPerso(); const profils = (perso.length || profilsV) ? [...perso, ...(profilsV || [])] : null;
   useEffect(() => { let vivant = true; fetch("vitrine/profils.json").then((r) => (r.ok ? r.json() : null)).then((x) => { if (vivant && Array.isArray(x)) { setProfils(x); setOng((o) => (o === "theme" ? "profils" : o)); } }).catch(() => {}); return () => { vivant = false; }; }, []);
   const appliquer = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
@@ -54,10 +57,12 @@ export default function Habiller({ S, onClose }) {
           {T(!S.img && !S.imgs?.length && !picked, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, ""); }, <><span className="hb-img" style={vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Le décor du thème</small></>)}
           {decors.length > 1 && decors.map((id) => { const x = decorOf(id); return x && T(!S.img && !S.imgs?.length && picked === id, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, id); }, <><span className="hb-img" style={{ backgroundImage: `url(${x.thumb})` }} /><small>{x.label}</small></>); })}
           {T(!!S.img && !S.imgs?.length, () => image("d"), <><span className="hb-img plus" style={S.img ? { backgroundImage: `url(${S.img})` } : undefined}>{!S.img && "+"}</span><small>{S.img ? "Ton image" : "Ajouter une image"}</small></>, "hb-fond-image")}
+          {T(false, () => setGal("d"), <><span className="hb-img plus"><IoImagesOutline size={20} /></span><small>Ta galerie</small></>, "hb-fond-galerie")}
           {T(!!S.imgs?.length, () => image("ajout"), <><span className="hb-img plus" style={S.imgs?.[0] ? { backgroundImage: `url(${S.imgs[0].src})` } : undefined}>{!S.imgs?.length && "+"}</span><small>{S.imgs?.length ? `Tes ${S.imgs.length} images` : "Plusieurs images"}</small></>)}
         </>}
         {ong === "fond" && ecran === "p" && <>
           {T(!S.imgP, () => poser({ imgP: "", accP: "" }), <><span className="hb-img haut" style={(S.img || S.imgs?.[0]?.src) ? { backgroundImage: `url(${S.img || S.imgs[0].src})` } : vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Comme l'ordinateur</small></>, "hb-tel-meme")}
+          {T(false, () => setGal("p"), <><span className="hb-img plus haut"><IoImagesOutline size={20} /></span><small>Ta galerie</small></>, "hb-tel-galerie")}
           {T(!!S.imgP, () => image("p"), <><span className="hb-img plus haut" style={S.imgP ? { backgroundImage: `url(${S.imgP})` } : undefined}>{!S.imgP && "+"}</span><small>{S.imgP ? "Ton image" : "Ajouter une image"}</small></>, "hb-tel-image")}
         </>}
         {ong === "plaque" && <>
@@ -77,6 +82,8 @@ export default function Habiller({ S, onClose }) {
           {T(v("loupe", true), () => poser({ loupe: !v("loupe", true) }), <><span className="hb-mot">{v("loupe", true) ? "Loupe : oui" : "Loupe : non"}</span><small>Les icônes grossissent sous la souris</small></>)}
         </>}
       </div>
+      {gal && <ChoisirGalerie multi={gal === "d"} max={8} titre={gal === "p" ? "Le fond du téléphone" : "Le fond de l'ordinateur (une ou plusieurs)"} onClose={() => setGal(null)}
+        onChoisir={(C) => { const c = gal; setGal(null); if (!C.length) return; if (c === "p") poser({ imgP: C[0].src, accP: "" }); else if (C.length === 1) poser({ img: C[0].src, imgs: [], acc: "" }); else poser({ img: "", imgs: C.map((x) => ({ src: x.src, acc: "" })), acc: "" }); }} />}
     </div>
   );
 }

@@ -424,6 +424,48 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         except Exception:
             return {"embeddable": None, "title": "", "image": "", "site": u.hostname}
 
+    # Nexus Navigateur : le mode lecture. Pour une page qui refuse de s'afficher dans la Station, le serveur
+    # récupère seulement son texte et ses images (aucun script, aucun style), et l'interface les présente proprement.
+    @r.get("/lire")
+    async def lire_page(url: str):
+        from urllib.parse import urlparse, urljoin
+        from bs4 import BeautifulSoup
+        u = urlparse(url.strip())
+        if u.scheme not in ("http", "https") or not u.hostname or not _hote_public(u.hostname):
+            raise HTTPException(400, "Lien invalide")
+        try:
+            res = await _get_public(url, timeout=9, headers={"User-Agent": "Mozilla/5.0 (StationNexus; lecture)", "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.6"})
+        except Exception:
+            raise HTTPException(502, "La page ne répond pas.")
+        if "html" not in res.headers.get("content-type", ""):
+            raise HTTPException(415, "Ce lien n'est pas une page.")
+        soup = BeautifulSoup(res.text[:2_000_000], "lxml")
+        for t in soup(["script", "style", "noscript", "iframe", "form", "nav", "footer", "header", "aside", "svg", "button", "input"]):
+            t.decompose()
+        def meta(p):
+            m = soup.find("meta", attrs={"property": p}) or soup.find("meta", attrs={"name": p})
+            return (m.get("content") or "").strip() if m else ""
+        titre = meta("og:title") or (soup.title.string.strip() if soup.title and soup.title.string else u.hostname)
+        racine = soup.find("article") or soup.find("main") or soup.body or soup
+        blocs, vus = [], set()
+        for el in racine.find_all(["h1", "h2", "h3", "p", "li", "blockquote", "img", "figcaption"]):
+            if len(blocs) >= 400:
+                break
+            if el.name == "img":
+                src = el.get("src") or el.get("data-src") or ""
+                if not src or src.startswith("data:"):
+                    continue
+                src = urljoin(res.url if hasattr(res, "url") else url, src)
+                if src.startswith("https://") and src not in vus:
+                    vus.add(src); blocs.append({"t": "img", "v": src[:800], "alt": (el.get("alt") or "")[:200]})
+                continue
+            txt = " ".join(el.get_text(" ", strip=True).split())
+            if len(txt) < (2 if el.name.startswith("h") else 30) or txt in vus:
+                continue
+            vus.add(txt)
+            blocs.append({"t": "h" if el.name in ("h1", "h2", "h3") else "q" if el.name == "blockquote" else "p", "v": txt[:4000]})
+        return {"titre": titre[:200], "site": u.hostname, "image": meta("og:image")[:800], "desc": meta("og:description")[:400], "blocs": blocs}
+
     @r.get("/yt-search")
     async def yt_search(q: str):
         return await yt_search_core(q)

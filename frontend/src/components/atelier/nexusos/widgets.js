@@ -12,6 +12,7 @@ import { useAlexCatalog } from "@/lib/alexLive";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
 import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
+import { ChoisirGalerie } from "@/components/atelier/nexusos/galerie";
 import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
 import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
 import SceneCompose from "@/components/SceneCompose";
@@ -104,7 +105,7 @@ function Holo({ s, w }) {
   </div>);
 }
 export function HoloPerso({ w, save, onClose, haut = null }) {
-  const [, maj] = useState(0); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [gal, setGal] = useState(false); const [, maj] = useState(0); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
   const choisir = async (f) => {
     setErr(""); if (!f) return;
@@ -125,6 +126,8 @@ export function HoloPerso({ w, save, onClose, haut = null }) {
       <div className="hp-eff">{[["holo", "Hologramme"], ["pins", "Pins"]].map(([k, l]) => <button key={k} className={(w.forme || "holo") === k ? "on" : ""} onClick={() => set({ forme: k })}>{l}</button>)}</div>
       <small className="hp-h">IMAGE, GIF OU VIDÉO</small>
       <label className="hp-fic"><input type="file" accept="image/png,image/webp,image/gif,image/jpeg,video/mp4,video/webm" onChange={(e) => { choisir(e.target.files[0]); e.target.value = ""; }} hidden />{busy ? "Envoi…" : w.src ? "Changer de fichier" : "Choisir un fichier"}</label>
+      <button className="hp-fic" onClick={() => setGal(true)} data-testid="holo-galerie">Prendre dans ta galerie</button>
+      {gal && <ChoisirGalerie titre="Une image de ta galerie" onClose={() => setGal(false)} onChoisir={(C) => { setGal(false); if (C[0]) set({ src: C[0].src, mt: "image", poids: 0, nom: "" }); }} />}
       <div className="hp-jauge" aria-label="Poids du fichier"><i style={{ width: pc + "%" }} /></div>
       <p className="hp-poids">{w.poids ? `${w.nom || "Fichier"} · ${moKo(w.poids)} sur 2 Mo` : "2 Mo au plus · PNG ou WebP transparents conseillés"}</p>
       {err && <p className="hp-err" role="alert">{err}</p>}
@@ -543,7 +546,7 @@ function Photo({ s, w }) {
   return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}{vis}</div>;
 }
 export function PhotoPerso({ w, save, onClose, haut = null }) {
-  const [, maj] = useState(0); const [busy, setBusy] = useState(false); const v = w.v || "photo"; const max = PHOTO_MAX[v] || 12;
+  const [, maj] = useState(0); const [busy, setBusy] = useState(false); const [gal, setGal] = useState(false); const v = w.v || "photo"; const max = PHOTO_MAX[v] || 12;
   const L = w.imgs || (w.imgs = []);
   const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
   const ajouter = async (files) => { setBusy(true); for (const f of [...files].slice(0, max - L.length)) { const r = await reduireImage(f); if (!r) continue; L.push(r.src); save(); maj((n) => n + 1); const idx = L.length - 1;
@@ -555,12 +558,14 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
       {haut}
       <small className="hp-h">{L.length} / {max} IMAGE{max > 1 ? "S" : ""}</small>
       <div className="wpp-g">{L.map((x, j) => <span key={j} className="wpp-t" style={{ backgroundImage: `url(${JSON.stringify(x)})` }}><button onClick={() => { L.splice(j, 1); set({}); }} aria-label="Retirer">✕</button><span><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button></span></span>)}
+        {L.length < max && <button className="wpp-plus" onClick={() => setGal(true)} data-testid="photo-galerie"><IoImagesOutline size={22} /><small>Ta galerie</small></button>}
         {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div>
       {v !== "mur" && <><small className="hp-h">QUAND ELLES CHANGENT</small>
         <div className="hp-eff wpp-tour">{[["fixe", "Jamais"], ["diapo", "Diaporama doux"], ["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(w.tour || "fixe") === k ? "on" : ""} onClick={() => set({ tour: k })}>{l}</button>)}</div>
         <small className="hp-h">CADRAGE</small>
         <div className="hp-eff">{[["remplir", "Remplir"], ["entiere", "L'image entière"]].map(([k, l]) => <button key={k} className={(w.cadre || "remplir") === k ? "on" : ""} onClick={() => set({ cadre: k })}>{l}</button>)}</div></>}
       <p className="hp-poids">Tes images restent à toi : elles ne servent qu'à ton bureau.</p>
+      {gal && <ChoisirGalerie multi max={max - L.length} titre="Prendre dans ta galerie" onClose={() => setGal(false)} onChoisir={(C) => { C.forEach((x) => { if (!L.includes(x.src) && L.length < max) L.push(x.src); }); setGal(false); set({}); }} />}
     </div>
   </div>);
 }
