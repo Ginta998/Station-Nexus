@@ -17,10 +17,16 @@ QUOTA_FICHIERS = 8 * 1024 ** 3      # 8 Go de fichiers d'Atelier par Station
 MAX_ELEMENTS = 60_000               # éléments (notes, fiches, chapitres…) par Station
 MAX_FIELDS = 1_000_000              # taille des champs libres d'un élément (JSON)
 _RYTHME = {}
+def _exempte() -> bool:
+    """La Station de Brichel (la première, DEFAULT_STATION) n'a ni quota ni rythme : décision du 18 déc. 2026."""
+    from tenancy import STATION as _ST, DEFAULT_STATION as _DEF
+    try: return _ST.get() == _DEF
+    except Exception: return False
 def _rythme(cle: str, limite: int, fenetre: int):
     """Un rythme raisonnable par Station : au-delà, on souffle (429), rien n'est perdu."""
     import time
     from tenancy import STATION as _ST
+    if _exempte(): return
     try: st = _ST.get()
     except Exception: st = "?"
     k = f"{cle}:{st}"; t = time.time()
@@ -301,6 +307,7 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         return b"".join(parts)
 
     async def _quota(ajout: int):
+        if _exempte(): return
         tot = 0
         async for x in db.atelier_files.aggregate([{"$group": {"_id": None, "t": {"$sum": "$size"}}}]):
             tot = x.get("t") or 0
@@ -856,7 +863,7 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         check_kind(body.kind)
         _rythme("element", 800, 600)
         await _garde_element(body)
-        if await db.atelier_items.count_documents({}) >= MAX_ELEMENTS:
+        if not _exempte() and await db.atelier_items.count_documents({}) >= MAX_ELEMENTS:
             raise HTTPException(413, "Ton Atelier compte déjà 60 000 éléments. Range un peu avant d'en créer d'autres.")
         doc = {"id": str(uuid.uuid4()), **body.model_dump(), "created_at": now_iso(), "updated_at": now_iso()}
         await db.atelier_items.insert_one(dict(doc))

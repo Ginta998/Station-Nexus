@@ -1,5 +1,5 @@
 import { TYPES_QUETE } from "@/lib/questTypes";
-import { avecMission } from "@/data/equipe/mission";
+import { avecMission, avecAppel } from "@/data/equipe/mission";
 import { noterMission } from "@/lib/missions";
 import { incursionActive } from "@/lib/incursionEtat";
 import { envahir } from "@/components/equipe/envahir";
@@ -62,7 +62,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
   const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
   // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
-  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; return avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx); });
+  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; return avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); });
   // un Effaceur dans la Station : la bulle est envahie (grise, un trou noir, les lignes qui glissent)
   const [inv, setInv] = useState(() => incursionActive());
   useEffect(() => { const f = () => setInv(incursionActive()); window.addEventListener("nx-incursion-etat", f); return () => window.removeEventListener("nx-incursion-etat", f); }, []);
@@ -84,7 +84,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
   const radio = spk !== who && !N.ici && spk !== "punk" && !EQUIPE[spk]?.ennemi; // Punk, lui, roule jusqu'ici
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "eco:on") { setEco(true); return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("appel:")) { const w = String(a).slice(6); setTimeout(() => { try { window.dispatchEvent(new CustomEvent("nx-parler", { detail: w })); } catch (_) { /* rien */ } }, 380); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "eco:on") { setEco(true); return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   // la voix : un petit son toutes les trois lettres pendant qu'elle parle (pas dans les gestes), un accent selon l'expression
   const vx = useRef({ n: 0, star: false, node: null });

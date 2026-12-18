@@ -11,6 +11,7 @@ import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { playMoment } from "@/lib/sound";
+import { useApp } from "@/context/AppContext";
 import { useQuest } from "@/components/equipe/memoire";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { decorOf } from "@/lib/decors";
@@ -78,6 +79,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- les fenêtres ---------- */
   const [fens, setFens] = useState([]); // { k, view, etat, x, y, w, h, z, min }
   const fensR = useRef(fens); fensR.current = fens;
+  const { realAdmin } = useApp() || {}; const sansLimite = !!realAdmin; const sansLimiteR = useRef(sansLimite); sansLimiteR.current = sansLimite; // la Station de Brichel : ni fenêtres ni pages limitées
   const [recents, setRecents] = useState([]); // téléphone : les applis ouvertes récemment, pour passer de l'une à l'autre
   const bandeDown = useRef(null);
   const zMax = useRef(20);
@@ -102,7 +104,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       const f = L.find((x) => x.k === k);
       if (f) return L.map((x) => (x.k === k ? { ...x, view: view ? v : x.view, min: false, z: ++zMax.current } : x));
       // pas plus de 12 fenêtres : la plus ancienne se range (Nexus OS reste fluide, même pour qui ouvre tout)
-      if (L.length >= 12) { const vieille = [...L].sort((a, b) => a.z - b.z)[0]; L = L.filter((x) => x !== vieille); setTimeout(() => notifier({ titre: "Nexus OS reste léger", texte: `J'ai fermé « ${appLabel(vieille.k)} » : douze fenêtres ouvertes, c'est le maximum.`, qui: "Rei", cle: "fen-max" }), 0); }
+      if (!sansLimiteR.current && L.length >= 12) { const vieille = [...L].sort((a, b) => a.z - b.z)[0]; L = L.filter((x) => x !== vieille); setTimeout(() => notifier({ titre: "Nexus OS reste léger", texte: `J'ai fermé « ${appLabel(vieille.k)} » : douze fenêtres ouvertes, c'est le maximum.`, qui: "Rei", cle: "fen-max" }), 0); }
       const E = espace(); const n = L.length; const grand = GRANDS.has(k);
       // 18 déc. : une fenêtre s'ouvre à taille humaine (60 % de l'écran, 78 % pour les grandes applis), au centre, décalée en éventail
       const ww = grand ? Math.min(E.w * 0.78, 1280) : Math.min(E.w * 0.6, 960), hh = grand ? Math.min(E.h * 0.9, 880) : Math.min(E.h * 0.78, 720);
@@ -198,7 +200,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: "Déplacer vers la page " + (i + 1), onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); wg.ps = 0; S.pages[i].push(wg); save(); } })).filter(Boolean),
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
   const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
-    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { if (S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, "-",
+    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { if (!sansLimite && S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, "-",
       { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
 
   /* ---------- les dossiers de cartouches ---------- */
@@ -408,6 +410,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [revele, setRevele] = useState(true);
   useEffect(() => { const t = setTimeout(() => setRevele(false), 3200); return () => clearTimeout(t); }, []);
   const [veille, setVeille] = useState(false);
+
   // Rei vit dans le dock (plus de doublon en bas à droite) ; par elle, on appelle les autres selon la question
   const questRei = useQuest("rei", "atelier", true, false);
   const [bunnyOuvert, setBunnyOuvert] = useState(false);
@@ -483,7 +486,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
               </div></div>))}
           </div>
         </div>
-        <div className="nxo-points" hidden={mise === "epure" || mise === "grille"}>{S.pages.map((_, i) => <button key={i} className={i === pageI ? "on" : ""} onClick={() => allerPage(i)} aria-label={`Page ${i + 1}`} />)}{edit && S.pages.length < 12 && <button className="nxo-plus" onClick={() => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); }} aria-label="Ajouter une page">+</button>}</div>
+        <div className="nxo-points" hidden={mise === "epure" || mise === "grille"}>{S.pages.map((_, i) => <button key={i} className={i === pageI ? "on" : ""} onClick={() => allerPage(i)} aria-label={`Page ${i + 1}`} />)}{edit && (sansLimite || S.pages.length < 12) && <button className="nxo-plus" onClick={() => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); }} aria-label="Ajouter une page">+</button>}</div>
       </div>
 
       {estPc && <div className={"nx-fenetres" + (apercu ? " apercu" : "")} onPointerDown={(e) => { if (apercu && e.target === e.currentTarget) setApercu(false); }}>{(() => { const G = apercu ? grilleApercu() : {}; return fens.map((f) => <Fenetre key={f.k} grille={G[f.k]} choisir={() => { setApercu(false); devant(f.k); son("clic"); }} f={f} df={df} espace={espace} patchF={patchF} devant={devant} fermer={fermer} cote={cote} fenMenu={fenMenu} son={son} titre={appLabel(f.k)}>{pause(f.k) ? renderPage({ name: "@pause", k: f.k }, f.k) : corps(f.k, f.view)}</Fenetre>); })()}</div>}

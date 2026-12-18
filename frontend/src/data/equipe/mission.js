@@ -41,3 +41,17 @@ export function avecMission(who, script, ctx) {
     __mission: { expr: "sourire", say: M.mission, _k: `mission.${who}`, choices: [{ me: "Et Nexus OS, c'est quoi ?", go: "__nxos" }, retour] },
     __nxos: { expr: "neutre", say: M.nxos, _k: `mission.${who}.nxos`, choices: [retour] } } };
 }
+
+// Rei peut appeler les autres (18 déc.) : « J'aimerais parler à quelqu'un d'autre », puis on choisit qui.
+// L'autre répond à l'oreillette, avec ses questions habituelles (le même script que partout).
+const APPELS = [["sayuri", "Sayuri, pour la sécurité"], ["elise", "Élise, pour les artefacts et le labo"], ["ines", "Inès, pour les visiteurs"], ["mina", "Mina, pour le public, les comptes et le voyage"]];
+export function avecAppel(who, script, ctx) {
+  if (who !== "rei" || !script?.nodes || typeof script.start !== "function") return script;
+  let s0; try { s0 = script.start(ctx); } catch (_) { return script; }
+  const N = script.nodes[s0]; if (!N || !Array.isArray(N.choices) || N.choices.some((c) => c.go === "__appel")) return script;
+  // en troisième position : toujours visible, avant « Autre chose… »
+  const choix = [...N.choices]; choix.splice(Math.min(2, choix.length), 0, { me: "J'aimerais parler à quelqu'un d'autre", go: "__appel" });
+  return { ...script, nodes: { ...script.nodes, [s0]: { ...N, choices: choix },
+    __appel: { expr: "sourire", say: ["*Elle attrape son oreillette, la met à l'endroit du premier coup, pour une fois.* Je ⟨t'en¦vous en⟩ appelle une. Laquelle ?", "Pas de souci, je passe l'appel. *elle tapote l'oreillette* Qui ⟨tu veux¦vous voulez⟩ ?"], _k: "appel.rei",
+      choices: [...APPELS.map(([w, l]) => ({ me: l, go: null, act: "appel:" + w })), { me: "Non, finalement c'est bon", go: s0 }] } } };
+}

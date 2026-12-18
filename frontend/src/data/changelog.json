@@ -30,7 +30,8 @@
           "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
           "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
           "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
-          "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › Ateliers › La veille."
+          "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › Ateliers › La veille.",
+          "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -63,7 +64,8 @@
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
-          "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur."
+          "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur.",
+          "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages."
         ]
       }
     },
