@@ -729,3 +729,6 @@ html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none
 .msb-side{gap:18px}
 /* 18 déc. (vérification) : entre téléphone et ordinateur, la barre d'écriture passe sur deux lignes au lieu d'être coupée */
 @media (min-width:760px) and (max-width:1420px){.msx-fmt{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content;max-width:calc(100vw - 24px);row-gap:2px}}
+.msb-etui{height:min(420px,80%);width:auto;max-width:60vw;aspect-ratio:2/3;position:relative;box-shadow:0 40px 60px -24px rgba(0,0,0,.55)}
+.msb-etui-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1400px}
+.msb-etui-st .msb-etui{transform:rotateY(-14deg)}

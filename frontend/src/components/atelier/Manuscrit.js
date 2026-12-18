@@ -29,6 +29,7 @@ import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
 import Box3D from "@/components/nexus/Box3D";
+import { Etui3D } from "@/components/atelier/AlexEdition";
 import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 import { urlIci } from "@/lib/station";
@@ -445,6 +446,7 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", direct = false,
   // le livre en 3D suit le format choisi (proportions et taille réelles : A5 = la taille de référence)
   const fmtP = PRINT_FORMATS.find((x) => x.k === (d.print?.fmt || "a5")) || PRINT_FORMATS.find((x) => x.k === "a5");
   const dimH = Math.round(344 * Math.max(.78, Math.min(1.22, fmtP.h / 210)));
+  const withEtui = d.jaq.format !== "codex" && !!d.jaq.reliure && d.jaq.reliure !== "aucune" && d.jaq.etui === "oui";
   const objB = { ...b, format: b.format, dim: d.jaq.format === "codex" ? null : { w: Math.round(dimH * fmtP.w / fmtP.h), h: dimH } };
   return createPortal(
     <div className={"msb hudx st-" + step + (scr ? " is-sc" : "")} role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
@@ -461,10 +463,11 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", direct = false,
         </div>
       ) : (<>
       <div className="msb-prev">
-        {!scr && <div className="msb-seg" role="tablist"><button className={view === "objet" ? "on" : ""} onClick={() => setView("objet")} data-testid="ms-view-livre">Le livre</button><button className={view === "pages" ? "on" : ""} onClick={() => setView("pages")} data-testid="ms-view-page">Les pages</button></div>}
+        {!scr && <div className="msb-seg" role="tablist"><button className={view === "objet" ? "on" : ""} onClick={() => setView("objet")} data-testid="ms-view-livre">Le livre</button>{withEtui && <button className={view === "etui" ? "on" : ""} onClick={() => setView("etui")} data-testid="ms-view-etui">L'étui</button>}<button className={view === "pages" ? "on" : ""} onClick={() => setView("pages")} data-testid="ms-view-page">Les pages</button></div>}
         <div className="msb-stage">
           {scr ? <div className="msb-scbig"><ScriptCover title={d.title.trim() || "Ton scénario"} S={d.script} sheet={d.sheet} vlabel={M0.vlabel} date={date} big /></div>
             : view === "objet" ? <TurnStage label={d.jaq.format === "codex" ? "CODEX" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "RELIURE" : "LIVRE"}><Box3D b={objB} cover={d.cover} full /></TurnStage>
+            : view === "etui" && withEtui ? <TurnStage label="ÉTUI"><Etui3D b={{ ...b, spine: d.jaq }} cover={d.cover} /></TurnStage>
             : <PagePreview M={Mv} title={d.title.trim()} two={window.innerWidth >= 760} />}
         </div>
       </div>

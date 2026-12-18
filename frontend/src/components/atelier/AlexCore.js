@@ -30,7 +30,8 @@ import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
 import { ROOMS, TYPES, parseBook, readingTime, figPrefix } from "@/data/alexandrie/meta";
-import { EditionCover, EditionSpine, edOf, edCls, Etui as EtuiPrev } from "@/components/atelier/AlexEdition";
+import { EditionCover, EditionSpine, edOf, edCls, Etui3D, MotifArt } from "@/components/atelier/AlexEdition";
+import { MOTIFS, MATIERES, TOILES } from "@/lib/motifs";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
@@ -1589,7 +1590,7 @@ export function JaqPreview({ b, sp, cover, big = false }) {
   return (
     <div className={"jq-prev" + (big ? " big" : "")} aria-hidden="true">
       <div className="jq-prev-row"><Volume b={prev} cover={cover} /><Face b={prev} cover={cover} /></div>
-      {rel && sp.etui === "oui" && <div className="jq-prev-etui"><span className="mono">L'ÉTUI</span><div className="jq-etui-box"><EtuiPrev b={prev} cover={cover} /></div></div>}
+      {rel && sp.etui === "oui" && <div className="jq-prev-etui"><span className="mono">L'ÉTUI</span><div className="jq-etui-box"><Etui3D b={prev} cover={cover} fill tilt /></div></div>}
     </div>
   );
 }
@@ -1637,6 +1638,15 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
           <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
           {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
         </div>}
+        {rel && sp.reliure === "motif" && <>
+          <p className="jq-l">Le motif</p>
+          <div className="jq-cards jq-mtfs">{MOTIFS.map((m) => <button type="button" key={m.k} className={(sp.relM || "vague") === m.k ? "on" : ""} onClick={() => set("relM", m.k)} data-testid={`jaq-motif-${m.k}`}><i style={{ background: sp.color || "#23395b", color: sp.ink || "#e9dfc6" }}><MotifArt k={m.k} cls="jq-mtf" /></i><b>{m.label}</b><small>{m.hint}</small></button>)}</div>
+          <p className="jq-l">La toile</p>
+          <div className="jq-sw">{TOILES.map(([c, i]) => <button type="button" key={c} className={sp.color === c ? "on" : ""} style={{ background: c }} onClick={() => setSp((x) => ({ ...x, color: c, ink: i, inkSet: true }))} aria-label={c} data-testid={`jaq-toile-${c.slice(1)}`} />)}
+            <label className="jq-pick"><input type="color" value={sp.color || "#23395b"} onChange={(e) => set("color", e.target.value)} />Autre</label></div>
+          <p className="jq-l">La dorure du motif</p>{colors("ink", ["#d9b25a", "#c9c9c9", "#f1e7d2", "#16130f"], "#e9dfc6", "Assortie", (v) => setSp((x) => ({ ...x, ink: v, inkSet: !!v })))}
+          <p className="jq-l">La matière</p>{seg("relX", MATIERES, "jaq-matiere")}
+        </>}
         {rel && <>
           <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
           <p className="jq-l">Étui</p>
@@ -1644,9 +1654,9 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         </>}
       </G>}
       {!only && rel && sp.etui === "oui" && <G n={num()} t="L'étui" sub="Le livre en sort à l'ouverture." id="jq-g-etui">
-        <div className="jq-cards">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`}><i style={{ background: e.sw }} /><b>{e.label}</b><small>{e.hint}</small></button>)}</div>
-        <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e"], "#16110e")}
-        <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", "Or")}
+        <div className="jq-cards">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`}>{e.k.startsWith("m-") ? <i style={{ background: e.k === "m-assorti" ? sp.color || e.sw : sp.etuiC || e.sw, color: (e.k === "m-assorti" ? sp.ink : sp.etuiI) || "#d9b25a" }}><MotifArt k={e.k === "m-assorti" ? sp.relM || "vague" : e.k.slice(2)} cls="jq-mtf" /></i> : <i style={{ background: e.sw }} />}<b>{e.label}</b><small>{e.hint}</small></button>)}</div>
+        <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e", ...TOILES.slice(0, 7).map(([c]) => c)], "#16110e", sp.etuiS === "m-assorti" ? "Comme le livre" : "Auto")}
+        <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", sp.etuiS === "m-assorti" ? "Comme le livre" : "Or")}
       </G>}
       {!only && !rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
         {!hid("cards") && <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (

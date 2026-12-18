@@ -252,3 +252,60 @@
 .nx-box-side.ed-side span.ed-sp{position:absolute;inset:0;max-height:none;writing-mode:horizontal-tb;transform:none;font-size:calc(var(--th) * .38);letter-spacing:normal;text-shadow:none;overflow:hidden}
 .nx-box-side.ed-side span.ed-lbl{position:relative;max-height:none;writing-mode:vertical-rl;font-size:calc(var(--th) * .42)}
 .nx-box-side.ed-side .ed-md{font-size:calc(var(--th) * .4)!important}
+
+/* --- Toile à motif : une toile, un motif au trait à la dorure, le titre au fer ; quatre matières (reliure et étui) --- */
+.ed-motif{--ed-base:#23395b;--ed-ink:#e9dfc6;--ed-lbl:#16253d}
+.ed-motif .ed-cv{justify-content:flex-start;padding-top:11%}
+.ed-motif .ed-cv.t-bas{justify-content:flex-end;padding-bottom:12%}
+.ed-motif .ed-cv.t-milieu{justify-content:center}
+.ed-motif .ed-pat,.ed-etui.et-m::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.08),rgba(0,0,0,.28))}
+.ed-mtf{position:absolute;inset:0;width:100%;height:100%;z-index:0;color:var(--ed-ink);opacity:.92;pointer-events:none}
+.ed-motif .ed-title,.ed-motif .ed-sub{position:relative;z-index:1;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 10px var(--ed-base)}
+.ed-motif .ed-foil{mix-blend-mode:overlay;opacity:.5}
+.ed-cv.mx-fine .ed-pat,.ed-etui.et-m.mx-fine::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2px),radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.08),rgba(0,0,0,.24))}
+.ed-cv.mx-grain .ed-pat,.ed-etui.et-m.mx-grain::after{background:radial-gradient(rgba(0,0,0,.16) .6px,transparent 1px) 0 0/3px 3px,radial-gradient(rgba(255,255,255,.08) .6px,transparent 1px) 1px 2px/4px 4px,radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.1),rgba(0,0,0,.22))}
+.ed-cv.mx-cuir .ed-pat,.ed-etui.et-m.mx-cuir::after{background:radial-gradient(130% 90% at 30% 20%,rgba(255,255,255,.16),transparent 55%),radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.4px) 0 0/5px 5px,linear-gradient(160deg,transparent,rgba(0,0,0,.3))}
+.ed-etui.et-m::after{content:"";position:absolute;inset:0;pointer-events:none}
+.ed-etui .et-mtf{color:var(--et-i,var(--ed-ink-etui,#d9b25a))}
+.jq-cards button>i{position:relative;overflow:hidden}
+.jq-mtf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* --- Toile mate, velours, daim : des matières sans brillance (le reflet s'éteint, le velours garde un lustre qui suit le geste) --- */
+.ed-cv.mx-mat .ed-pat,.ed-etui.et-m.mx-mat::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 2px),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.12))}
+.ed-cv.mx-velours .ed-pat,.ed-etui.et-m.mx-velours::after{background:radial-gradient(120% 80% at var(--fx,50%) var(--fy,30%),rgba(255,255,255,.13),transparent 50%),radial-gradient(rgba(0,0,0,.18) .5px,transparent .9px) 0 0/2px 2px,radial-gradient(130% 110% at 50% 45%,transparent 40%,rgba(0,0,0,.42));box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+.ed-cv.mx-daim .ed-pat,.ed-etui.et-m.mx-daim::after{background:radial-gradient(rgba(255,255,255,.07) .6px,transparent 1.1px) 0 0/3px 3px,radial-gradient(rgba(0,0,0,.14) .7px,transparent 1.2px) 1px 1px/4px 4px,radial-gradient(130% 100% at 40% 30%,rgba(255,255,255,.06),rgba(0,0,0,.26))}
+.ed-cv.mx-mat .ed-foil,.ed-cv.mx-velours .ed-foil,.ed-cv.mx-daim .ed-foil,.ed-etui.mx-mat .ed-foil,.ed-etui.mx-velours .ed-foil,.ed-etui.mx-daim .ed-foil{display:none}
+.ed-cv.mx-velours .ed-mtf,.ed-etui.mx-velours .et-mtf{opacity:.78;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+.ed-cv.mx-daim .ed-mtf,.ed-etui.mx-daim .et-mtf{opacity:.82}
+
+/* --- L'étui en volume --- */
+.et3{--ew:calc(220px * var(--z,1));--eh:calc(330px * var(--z,1));--ed:calc(70px * var(--z,1));width:var(--ew);height:var(--eh);position:relative}
+.et3-in{position:absolute;inset:0;transform-style:preserve-3d}
+.et3 .et3-face{position:absolute;left:50%;top:50%;backface-visibility:hidden}
+.et3 .et3-front,.et3 .et3-back{width:var(--ew);height:var(--eh);margin:calc(var(--eh) / -2) 0 0 calc(var(--ew) / -2)}
+.et3 .et3-front{transform:translateZ(calc(var(--ed) / 2))}
+.et3 .et3-back{transform:rotateY(180deg) translateZ(calc(var(--ed) / 2))}
+.et3 .et3-l,.et3 .et3-r{width:var(--ed);height:var(--eh);margin:calc(var(--eh) / -2) 0 0 calc(var(--ed) / -2)}
+.et3 .et3-l{transform:rotateY(-90deg) translateZ(calc(var(--ew) / 2));filter:brightness(.8);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14% 0 10%;box-sizing:border-box}
+.et3 .et3-r{transform:rotateY(90deg) translateZ(calc(var(--ew) / 2));filter:brightness(.88)}
+.et3 .et3-top,.et3 .et3-bot{width:var(--ew);height:var(--ed);margin:calc(var(--ed) / -2) 0 0 calc(var(--ew) / -2)}
+.et3 .et3-top{transform:rotateX(90deg) translateZ(calc(var(--eh) / 2));filter:brightness(1.06)}
+.et3 .et3-bot{transform:rotateX(-90deg) translateZ(calc(var(--eh) / 2));filter:brightness(.6)}
+.et3 .et3-front>.ed-etui{box-shadow:none}
+.et3 .et3-f{box-shadow:none;border-radius:0}
+.et3-t{writing-mode:vertical-rl;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:calc(15px * var(--z,1));white-space:nowrap;overflow:hidden;max-height:60%;color:var(--et-i,#d9b25a)}
+.et3-a{writing-mode:vertical-rl;font-family:"JetBrains Mono",monospace;font-size:calc(8px * var(--z,1));letter-spacing:.28em;text-transform:uppercase;color:var(--et-i,#d9b25a);opacity:.85}
+.et3-open{position:absolute;inset:5% 9%;background:var(--ed-base,#2f4a3a);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 14px rgba(0,0,0,.6)}
+.et3-open::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+
+/* l'étui en volume dans une boîte qui a déjà sa taille (aperçu de la jaquette, ouverture du livre) */
+.jq-etui-box,.ed-l-case{container-type:size}
+.ed-l-case{transform-style:preserve-3d}
+.jq-etui-box{perspective:1100px}
+.et3.fill{--ew:100cqw;--eh:100cqh;--ed:30cqw;width:100%;height:100%}
+.et3.fill .et3-t{font-size:7cqw}.et3.fill .et3-a{font-size:4cqw}
+.et3.tilt .et3-in{transform:rotateY(26deg) rotateX(-6deg)}
+/* le titre au fer garde sa place : le motif s'efface sous lui */
+.ed-cv .ed-mtf{-webkit-mask-image:linear-gradient(to bottom,transparent 0 17%,#000 30%);mask-image:linear-gradient(to bottom,transparent 0 17%,#000 30%)}
+.ed-cv.t-bas .ed-mtf{-webkit-mask-image:linear-gradient(to top,transparent 0 17%,#000 30%);mask-image:linear-gradient(to top,transparent 0 17%,#000 30%)}
+.ed-cv.t-milieu .ed-mtf{-webkit-mask-image:linear-gradient(transparent 0 0);mask-image:none;opacity:.55}

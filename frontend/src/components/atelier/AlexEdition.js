@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import { ORNEMENT } from "@/components/atelier/edArt";
 import { RELIURES, relOf } from "@/lib/jaquette";
+import { MOTIF_ART, MOTIF_VB, MATIERE_KEYS, motifOk } from "@/lib/motifs";
 import "@/components/atelier/alexEdition.css";
 
 // Les reliures : une famille de jaquettes (Modifier la jaquette › Reliure). Elles prennent les réglages de la jaquette :
@@ -11,6 +12,9 @@ const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", 
 export const roman = (n) => ROMAN[n] || String(n);
 export const edOf = (b) => (b?.edition?.style ? b.edition : relOf(b?.spine));
 export const edCls = (b) => { const e = edOf(b); return e ? ` ed ed-${e.style}${e.reflet === false ? " ed-noreflet" : ""}` : ""; };
+// un motif au trait (toile à motif, étuis) : le dessin partagé, à la couleur de la dorure
+const mxCls = (v) => (MATIERE_KEYS.includes(v) ? " mx-" + v : "");
+export const MotifArt = ({ k, cls = "ed-mtf" }) => (motifOk(k) ? <svg className={cls} viewBox={MOTIF_VB} preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: MOTIF_ART[k] }} /> : null);
 // Les réglages de la jaquette, en variables CSS (chaque reliure a ses valeurs par défaut)
 export const edVars = (sp = {}) => ({
   ...(sp?.color ? { "--ed-base": sp.color } : {}),
@@ -69,11 +73,12 @@ export function EditionCover({ b, cover, em }) {
     <span className="ed-orn-med">{cover ? <span className="ed-win" style={img} /> : <i>{em}</i>}</span>
     <span className="ed-orn-t">{b.title}</span>
   </>);
+  else if (st === "motif") inner = (<><MotifArt k={motifOk(sp.relM) ? sp.relM : "vague"} />{title("stamp")}{sub}</>);
   else if (st === "cathedrale") inner = <Cathedrale b={b} cover={cover} em={em} />;
   else if (st === "astral") inner = <Astral b={b} cover={cover} em={em} />;
   else inner = (<>{title("engraved")}<span className="ed-frame arch">{win}</span>{sub}</>);
   return (
-    <span className={"ed-cv " + pos} style={edVars(sp)} aria-hidden="true">
+    <span className={"ed-cv " + pos + (st === "motif" ? mxCls(sp.relX) : "")} style={edVars(sp)} aria-hidden="true">
       <span className="ed-pat" />
       {inner}
       <span className="ed-foil" />
@@ -151,10 +156,13 @@ export function EditionSpine({ b, em, children }) {
 
 // le champ de cercles entrelacés de l'étui gaufré
 const LATTICE = (() => { const out = []; const dy = 12 * Math.sqrt(3) / 2; let row = 0; for (let y = 22; y <= 280; y += dy, row++) for (let x = 22 + (row % 2 ? 6 : 0); x <= 178; x += 12) out.push([x, y]); return out; })();
+// l'étui assorti prend la toile et la dorure de la reliure, sauf si on lui en donne d'autres
+export const etuiVars = (sp = {}) => { const asso = sp.etuiS === "m-assorti"; const etC = sp.etuiC || (asso ? sp.color : ""); const etI = sp.etuiI || (asso ? sp.ink : "");
+  return { ...edVars(sp), ...(etC ? { "--et-c": etC } : {}), ...(etI ? { "--et-i": etI } : {}) }; };
 // L'étui : cinq dessins (rayons, rosace découpée, lune, gaufré ton sur ton, uni), sa couleur et sa dorure se choisissent
 export function Etui({ b, em, cover }) {
   const sp = b.spine || {}; const st = sp.etuiS || ""; const id = "et" + useId().replace(/:/g, "");
-  const vars = { ...edVars(sp), ...(sp.etuiC ? { "--et-c": sp.etuiC } : {}), ...(sp.etuiI ? { "--et-i": sp.etuiI } : {}) };
+  const vars = etuiVars(sp);
   let art;
   if (st === "rosace") art = (
     <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
@@ -177,6 +185,7 @@ export function Etui({ b, em, cover }) {
     <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" className="et-gf">
       {["lo", "hi", "mid"].map((c) => <g key={c} className={c} fill="none" stroke="currentColor" strokeWidth="1.1">{LATTICE.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="12" />)}<rect x="14" y="14" width="172" height="272" strokeWidth="2" /></g>)}
     </svg>);
+  else if (st.startsWith("m-")) { const mk = st === "m-assorti" ? (motifOk(sp.relM) ? sp.relM : "vague") : st.slice(2); art = <MotifArt k={mk} cls="et-mtf" />; }
   else if (st === "uni") art = (<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M14 14h172v272H14z" strokeWidth=".8" /></g></svg>);
   else art = (
     <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
@@ -189,9 +198,9 @@ export function Etui({ b, em, cover }) {
       {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 47) % 196 + 2} cy={(i * 83) % 296 + 2} r={i % 5 ? 0.6 : 1.1} fill="currentColor" opacity=".7" />)}
     </svg>);
   return (
-    <span className={"ed-etui ed-" + (edOf(b)?.style || "gaufre") + " et-" + (st || "rayons")} style={vars} aria-hidden="true">
+    <span className={"ed-etui ed-" + (edOf(b)?.style || "gaufre") + " et-" + (st || "rayons") + (st.startsWith("m-") ? " et-m" + mxCls(sp.relX) : "")} style={vars} aria-hidden="true">
       {art}
-      {st !== "rosace" && <b>{em}</b>}
+      {st !== "rosace" && !st.startsWith("m-") && <b>{em}</b>}
       <small>{b.title}</small>
       <span className="ed-foil" />
     </span>
@@ -203,7 +212,25 @@ export function EtuiLaunch({ b, em, cover, children }) {
   return (
     <div className="ed-launch">
       <div className="ed-l-book">{children}</div>
-      <div className="ed-l-case"><Etui b={b} em={em} cover={cover} /></div>
+      <div className="ed-l-case"><Etui3D b={b} em={em} cover={cover} fill /></div>
+    </div>
+  );
+}
+
+// L'étui en volume : un vrai coffret, avec sa tranche fermée (le titre), son côté ouvert (le dos du livre qui dépasse à peine), son dessus et son dessous
+export function Etui3D({ b, em, cover, fill = false, tilt = false }) {
+  const sp = b.spine || {}; const st = sp.etuiS || ""; const m = st.startsWith("m-") ? " et-m" + mxCls(sp.relX) : "";
+  const side = "et3-f ed-etui et-" + (st || "rayons") + m;
+  return (
+    <div className={"nx-box et3" + (fill ? " fill" : "") + (tilt ? " tilt" : "")} style={etuiVars(sp)} aria-hidden="true">
+      <div className="nx-box-in et3-in">
+        <div className="et3-face et3-front"><Etui b={b} em={em} cover={cover} /></div>
+        <div className={"et3-face et3-back " + side} />
+        <div className={"et3-face et3-l " + side}><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}</div>
+        <div className={"et3-face et3-r " + side}><span className="et3-open" style={edVars(sp)} /></div>
+        <div className={"et3-face et3-top " + side} />
+        <div className={"et3-face et3-bot " + side} />
+      </div>
     </div>
   );
 }
