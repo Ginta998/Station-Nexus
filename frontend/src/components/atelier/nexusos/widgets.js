@@ -269,9 +269,10 @@ function Radio({ s, D, w }) {
 }
 // raccourcis : tes raccourcis de la Station (sinon tes applis préférées)
 function Raccourcis({ s, D, w }) {
-  const noms = !!w?.noms; const nom = (k) => PAGES[k]?.label || ({ "@shop": "Nexus Shop", settings: "Réglages" })[k] || k; // les noms sous les icônes (le bureau Simple)
+  const noms = !!w?.noms || w?.v === "noms"; const nom = (k) => PAGES[k]?.label || ({ "@shop": "Nexus Shop", settings: "Réglages" })[k] || k; // les noms sous les icônes (le bureau Simple)
   const sc = (D.at.config?.shortcuts || []).slice(0, s === "s" ? 4 : 8);
-  const L = sc.length ? sc.map((x) => ({ k: "sc", x, inf: scInfo(x, D.at) })) : ["manuscrit", "carnet", "universes", "radio", "alexandrie", "creations", "settings", "@shop"].filter((k) => D.apps.includes(k)).slice(0, s === "s" ? 4 : 8).map((k) => ({ k }));
+  const choix = Array.isArray(w?.apps) && w.apps.length ? w.apps.filter((k) => D.apps.includes(k) || k === "@shop" || k === "settings") : null;
+  const L = choix ? choix.slice(0, 12).map((k) => ({ k })) : sc.length ? sc.map((x) => ({ k: "sc", x, inf: scInfo(x, D.at) })) : ["manuscrit", "carnet", "universes", "radio", "alexandrie", "creations", "settings", "@shop"].filter((k) => D.apps.includes(k)).slice(0, s === "s" ? 4 : 8).map((k) => ({ k }));
   return (<div className={"wi w-rac" + (noms ? " noms" : "")} style={{ gridTemplateColumns: `repeat(${s === "s" ? 2 : 4},1fr)` }}>{L.map((o, i) => o.k === "sc"
     ? <button key={i} data-stop title={o.inf?.label || ""} aria-label={o.inf?.label || "Raccourci"} onClick={() => runShortcut(o.x, { at: D.at, go: D.ouvrirVue, open: () => {}, launch: () => {}, action: (v) => (v === "search" ? D.onSearch?.() : null) })}>{o.inf?.icon || <b>{(o.inf?.label || "?")[0]}</b>}</button>
     : <button key={o.k} data-stop aria-label={nom(o.k)} onClick={() => D.ouvrirApp(o.k)}><RefIcon r={o.k} size={22} fallback="home" />{noms && <span>{nom(o.k)}</span>}</button>)}</div>);
@@ -594,7 +595,8 @@ export const WIDGETS = {
   holo: { n: "Hologramme", d: "Une image, un GIF ou une petite vidéo (2 Mo au plus), projetée ou dans un pins ; la vidéo joue au survol ou au toucher", z: ["s", "m", "l"], C: Holo, perso: HoloPerso },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
   notes: { n: "Notes", d: "Un mot à garder sous la main", z: ["s", "m", "l"], C: Notes },
-  raccourcis: { n: "Raccourcis", d: "Tes raccourcis, à portée de doigt", z: ["s", "m"], C: Raccourcis },
+  raccourcis: { n: "Raccourcis", d: "Tes applis dans un même carré, d'un toucher", z: ["s", "m", "l"], C: Raccourcis, perso: true,
+    vars: [{ v: "", n: "Icônes", d: "Les icônes seules", z: ["s", "m"] }, { v: "noms", n: "Avec les noms", d: "Une liste simple : l'icône et le nom, sans image", z: ["m", "l"] }] },
   cart: { n: "Cartouche", d: "Une appli, posée sur le bureau : toucher pour l'ouvrir. Pose-la sur une autre pour les ranger en éventail", z: ["s"], C: Cart, choix: 1, exemple: { k: "manuscrit" } },
   dossier: { n: "Éventail de cartouches", d: "Plusieurs artefacts réunis sous un titre, en éventail ; toucher l'ouvre en grand", z: ["s", "m"], C: Dossier, choix: 1 },
 };
@@ -608,6 +610,19 @@ function ApercuStyle({ T, V, w, D }) {
   const z = V.z[0]; const [c, r] = SZ[z]; const cell = 60, gw = c * cell + (c - 1) * 6, gh = r * cell + (r - 1) * 6, k = Math.min(1, 116 / gw, 70 / gh); const C = T.C;
   return <span className="hp-st-ap" style={{ "--cell": cell + "px" }}><span className="wg" style={{ position: "absolute", left: "50%", top: "50%", width: gw, height: gh, transform: `translate(-50%,-50%) scale(${k})`, pointerEvents: "none" }}><C s={z} w={{ ...(T.exemple || {}), ...w, v: V.v }} D={D} /></span></span>;
 }
+// les applis du carré : on coche celles qu'on veut, dans l'ordre où on les touche
+function RaccourcisPerso({ w, save, onClose, haut, D }) {
+  const [, maj] = useState(0); const tous = [...(D?.apps || []).filter((k) => PAGES[k]), "@shop", "settings"].filter((k, i, a) => a.indexOf(k) === i);
+  const nom = (k) => PAGES[k]?.label || ({ "@shop": "Nexus Shop", settings: "Réglages" })[k] || k;
+  const L = Array.isArray(w.apps) ? w.apps : [];
+  const bascule = (k) => { w.apps = L.includes(k) ? L.filter((x) => x !== k) : [...L, k].slice(0, 12); save(); maj((n) => n + 1); };
+  return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : Raccourcis" data-testid="widget-perso">
+    <header><b>Raccourcis</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}
+    <small className="hp-h">TES APPLIS {L.length ? `· ${L.length} / 12` : ""}</small>
+    <div className="hp-eff rac-ch">{tous.map((k) => <button key={k} className={L.includes(k) ? "on" : ""} onClick={() => bascule(k)} data-testid={`rac-${k}`}><RefIcon r={k} size={16} fallback="home" /> {nom(k)}</button>)}</div>
+    {L.length > 0 && <button className="hp-ret" onClick={() => { w.apps = []; save(); maj((n) => n + 1); }}>Revenir aux applis de base</button>}
+  </div></div>);
+}
 export function WidgetPerso({ w, save, onClose, D }) {
   const T = WIDGETS[w.t]; const [, maj] = useState(0); const v = w.v || "";
   const choisir = (nv) => { w.v = nv; const z = T.vars.find((x) => x.v === nv)?.z || T.z; if (!z.includes(w.s)) w.s = z[0]; save(); maj((n) => n + 1); };
@@ -618,6 +633,7 @@ export function WidgetPerso({ w, save, onClose, D }) {
   if (w.t === "radio") return <HorlogePerso {...p} titre="La radio" police="Aa" fond={v === ""} effet={v === ""} />;
   if (w.t === "photo") return <PhotoPerso {...p} />;
   if (w.t === "holo") return <HoloPerso {...p} />;
+  if (w.t === "raccourcis") return <RaccourcisPerso {...p} D={D} />;
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label={"Personnaliser : " + T.n} data-testid="widget-perso">
     <header><b>{T.n}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}</div></div>);
 }
