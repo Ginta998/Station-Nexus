@@ -1,4 +1,5 @@
 import MobileMenu from "@/components/MobileMenu";
+import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -51,8 +52,8 @@ export default function SharePage() {
       <section className="shp-station">
         <div><b>La station</b><span>Le lien à mettre dans ta bio Instagram, TikTok, YouTube…</span><code>{urlIci()}</code></div>
         <div className="shp-acts">
-          <button onClick={() => navigator.clipboard?.writeText(shareLink()).then(() => toast.success("Lien copié : dans WhatsApp, Discord ou Messages, il s'affiche avec le nom et la bannière de ta Station"))} data-testid="share-station-apercu"><IoCopyOutline size={15} /> Lien avec aperçu</button>
-          <button onClick={() => navigator.clipboard?.writeText(urlIci("/?utm_source=instagram")).then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
+          <button onClick={() => copierTexte(shareLink()).then(() => toast.success("Lien copié : dans WhatsApp, Discord ou Messages, il s'affiche avec le nom et la bannière de ta Station"))} data-testid="share-station-apercu"><IoCopyOutline size={15} /> Lien avec aperçu</button>
+          <button onClick={() => copierTexte(urlIci("/?utm_source=instagram")).then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
           <button className="main" onClick={() => setOpen({ item: station, poster: null, pal: null, catLabel: "La station" })} data-testid="share-station"><IoShareSocialOutline size={15} /> Carte de la station</button>
         </div>
       </section>
@@ -66,7 +67,7 @@ export default function SharePage() {
             <div className="shp-acts">
               <button className="main" onClick={() => work(c)}><IoShareSocialOutline size={14} /> L'œuvre</button>
               {(c.chapters_count || c.episodes?.length || c.launch_type) && <button onClick={() => latest(c)} data-testid={`share-latest-${c.id}`}><IoSparklesOutline size={14} /> Dernière sortie</button>}
-              <button onClick={() => navigator.clipboard?.writeText(shareLink(c.id)).then(() => toast.success("Lien copié (avec l'aperçu de l'affiche)"))} aria-label={`Copier le lien de ${c.title}`}><IoCopyOutline size={14} /></button>
+              <button onClick={() => copierTexte(shareLink(c.id)).then(() => toast.success("Lien copié (avec l'aperçu de l'affiche)"))} aria-label={`Copier le lien de ${c.title}`}><IoCopyOutline size={14} /></button>
             </div>
           </article>
         ))}

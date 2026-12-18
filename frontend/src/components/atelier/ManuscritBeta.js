@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoArrowBack, IoCheckmark, IoChevronBack, IoChevronForward, IoClose, IoCopyOutline, IoEyeOutline, IoHeartOutline, IoHelpCircleOutline, IoLockClosedOutline, IoChatbubbleOutline, IoTrashOutline, IoArrowRedo } from "react-icons/io5";
@@ -37,7 +38,7 @@ export function RetoursPanel({ store, ms, getMs, saveMs, chs, ci, scr, quote, go
   const setNote = (id, o) => saveMs({ notes: (getMs().fields.manuscrit.notes || []).map((n) => (n.id === id ? { ...n, ...o } : n)) });
   const delNote = (id) => saveMs({ notes: (getMs().fields.manuscrit.notes || []).filter((n) => n.id !== id) });
   const invite = async () => { const n = name.trim(); if (!n) return; try { await flush(); const i = await store.beta.invite(ms, n); setName(""); await load(); copy(i.token, n); } catch (e) { toast.error(e?.response?.data?.detail || "L'invitation n'a pas pu être créée"); } };
-  const copy = async (token, who) => { const link = store.beta.link(token); try { await navigator.clipboard.writeText(link); toast(`Lien de ${who} copié : envoie-le lui, à lui seul`); } catch (_) { window.prompt?.("Le lien privé", link); } };
+  const copy = async (token, who) => { const link = store.beta.link(token); try { await copierTexte(link); toast(`Lien de ${who} copié : envoie-le lui, à lui seul`); } catch (_) { window.prompt?.("Le lien privé", link); } };
   const revoke = async (i) => { await store.beta.revoke(ms, i.id); await load(); toast(`Le lien de ${i.name} ne fonctionne plus`); };
   const setSt = async (r, st) => { await store.beta.setRetour({ id: r.msId }, r.id, st); setData((d) => ({ ...d, retours: d.retours.map((x) => (x.id === r.id ? { ...x, status: st } : x)) })); };
   const delR = async (r) => { await store.beta.delRetour({ id: r.msId }, r.id); setData((d) => ({ ...d, retours: d.retours.filter((x) => x.id !== r.id) })); };

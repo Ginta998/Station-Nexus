@@ -112,13 +112,21 @@
           "Un widget ajouté depuis la galerie va sur la première page où il a la place, au lieu d'être caché sur une page pleine : on peut avoir plusieurs widgets Photo.",
           "Écran de veille : la barre du bas et la pensée ne se chevauchent plus ; l'entrée ne se rejoue plus quand on change de cadran ; le décor ne se redessine plus à chaque seconde (fini les clignotements) ; plus de flou en direct ; l'heure garde une ombre douce pour rester lisible.",
           "Les pensées de la veille ne citent plus que des artistes : Hokusai, Bashō, Kurosawa, Miyazaki, Kusama, Khalil Gibran, Mahmoud Darwich, Rûmî, Amadou Hampâté Bâ, Aimé Césaire, Maya Angelou, Toni Morrison, Nina Simone…",
-          "Le démarrage Nexus OS et Trait suivent le thème : fond clair sur un thème clair."
+          "Le démarrage Nexus OS et Trait suivent le thème : fond clair sur un thème clair.",
+          "Grand test (dix profils, téléphone, tablette, PC portable, ultra-large) : l'entrée dans l'Atelier ne reste plus bloquée sur le splash (la barre avance au temps, et on n'attend plus toutes les images : 12 au plus, 1,5 s au plus).",
+          "La guirlande de Noël pend sous l'en-tête de la Station au lieu de passer sur ses boutons.",
+          "Les petits menus (thème, son, Apparence de la tour) se ferment avec Échap, en cliquant ailleurs, ou quand une appli s'ouvre ; ils ne restent plus par-dessus le Focus et les fenêtres.",
+          "La question « vivant ou calme ? » se range avec Échap ou dès qu'on ouvre une appli (elle revient plus tard).",
+          "La tour de contrôle ne rejoue sa cinématique qu'une fois par séance : les allers-retours sont immédiats.",
+          "Navigateur et Ma galerie ont leur place dans le Nexus Shop (fiche, cartouche, étiquette) et leur cartouche dans Nexus OS.",
+          "Les raccourcis clavier des mondes laissent la place à l'avatar de l'Équipe ; le nom du profil n'est plus coupé dans l'en-tête."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
           "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur.",
           "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages.",
-          "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé."
+          "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé.",
+          "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours)."
         ]
       }
     },

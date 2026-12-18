@@ -75,12 +75,15 @@ export default function Atelier() {
       try {
         // la barre monte progressivement (durée du voyage) et ne finit que quand tout est réellement chargé
         const bar = new Promise((resolve) => {
-          let shown = 0;
+          let shown = 0; let last = performance.now();
+          // 18 déc. (grand test) : la barre avance au temps, pas aux images : sur un grand écran ou un appareil lent (peu d'images par seconde),
+          // elle mettait jusqu'à 10 s à se remplir et l'on restait bloqué sur le splash
           const tick = () => {
             if (!alive) return resolve();
             const travel = Math.min(1, (Date.now() - t0) / (cached ? (osVite ? 700 : 2400) : (osVite ? 1500 : MIN_TRAVEL)));
             const target = Math.min(real.current, real.current === 100 && travel >= 1 ? 100 : travel * 99);
-            shown += (target - shown) * 0.09;
+            const now = performance.now(); const dt = Math.min(500, now - last); last = now;
+            shown += (target - shown) * (1 - Math.exp(-dt / 110));
             if (target - shown < 0.4) shown = target;
             setProgress(Math.floor(shown));
             if (shown >= 100) resolve(); else requestAnimationFrame(tick);
@@ -112,10 +115,14 @@ export default function Atelier() {
         setReal(45); setStep(3);
         const imgs = [...new Set([...data.universes.map((u) => u.cover), ...data.items.map((i) => i.image)].filter(Boolean))].map(imgSrc);
         let done = 0;
-        await Promise.all(imgs.map((s) => preloadImg(s).then(() => { done++; if (alive) setReal(45 + Math.round((done / imgs.length) * 45)); })));
+        // 18 déc. (grand test) : on n'attend plus toutes les images (jusqu'à 8 s chacune sur un réseau lent : on restait bloqué sur le splash).
+        // Les 12 premières ont 1,5 s au plus pour arriver ; les autres se chargent pendant qu'on travaille.
+        const premieres = imgs.slice(0, 12);
+        await Promise.race([Promise.all(premieres.map((s) => preloadImg(s).then(() => { done++; if (alive) setReal(45 + Math.round((done / Math.max(1, premieres.length)) * 45)); }))), new Promise((r) => setTimeout(r, 1500))]);
+        imgs.slice(12).forEach((s) => { const i = new Image(); i.src = s; });
         if (!alive) return;
         setReal(96); setStep(4);
-        await document.fonts?.ready;
+        await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]);
         if (!alive) return;
         setReal(100);
         await bar;

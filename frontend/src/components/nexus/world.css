@@ -43,7 +43,7 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 @keyframes nwUp{from{opacity:0;transform:translateY(14px)}}
 
 /* --- bas de l'écran : les touches, comme sur console --- */
-.nw-keys{display:flex;align-items:center;justify-content:flex-end;gap:22px;padding:8px max(22px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;animation:nwFade .8s .4s both}
+.nw-keys{display:flex;align-items:center;justify-content:flex-end;gap:22px;padding:8px max(96px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;animation:nwFade .8s .4s both}
 .nw-keys kbd{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-right:6px;border:1px solid currentColor;border-radius:4px;font:inherit;font-size:10px;letter-spacing:.04em}
 .nw-depth{margin-right:auto;letter-spacing:.4em;color:var(--hl);order:-1}
 

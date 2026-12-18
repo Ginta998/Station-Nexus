@@ -1,4 +1,5 @@
 import CollectorVitrine from "@/components/nexus/CollectorVitrine";
+import { copierTexte } from "@/lib/copier";
 import { jouer as jouerPiste } from "@/lib/albumStore";
 const NEWW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "base", "sillon", "console", "terminal"];
 const LISTW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "console", "terminal"]; // les mondes dont les écrans intérieurs gardent leur mise en scène
@@ -384,7 +385,7 @@ export default function NexusWorld(p) {
   }, [sel, top.n, top.k]);
 
   // ---------- menu contextuel ----------
-  const link = (hash = "") => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${item.id}${hash}`).catch(() => {}); toast.success("Lien copié"); };
+  const link = (hash = "") => { copierTexte(`${urlIci()}/oeuvre/${item.id}${hash}`).catch(() => {}); toast.success("Lien copié"); };
   const [card, setCard] = useState(null); // carte Instagram ouverte : { unit } (ou {} pour l'œuvre)
   const cardOf = (idx) => { const u = units[idx] || {}; return { unit: { kind: item.launch_type === "chapters" ? "chapter" : "episode", index: idx + 1, title: u.title || "", release_at: u.release_at || "" } }; };
   const menuFor = (it) => () => ({ title: it.label || titleOf(top), entries: [

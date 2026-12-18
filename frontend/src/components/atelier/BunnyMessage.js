@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import { IoCopyOutline, IoAddCircleOutline, IoCheckmarkDone, IoCreateOutline } from "react-icons/io5";
 import { KINDS } from "@/lib/atelier";
 
@@ -12,7 +13,7 @@ const Prose = ({ text }) => text.split(/\n{2,}/).filter((b) => b.trim()).map((b,
 
 function SceneCard({ title, body, onInsert, idx, dest }) {
   const [state, setState] = useState("");
-  const copy = () => { navigator.clipboard?.writeText(body.trim()); setState("copied"); };
+  const copy = () => { copierTexte(body.trim()); setState("copied"); };
   const insert = async () => { setState("busy"); await onInsert(title, body); setState("inserted"); };
   return (
     <div className="bn-scene" data-testid={`bunny-scene-${idx}`}>
@@ -45,7 +46,7 @@ function DocCard({ tag, body, onApply, idx, at }) {
       {!create && !target && <p className="bn-err">Document introuvable, je peux le créer à la place.</p>}
       <div className="bn-scene-b"><Prose text={body.trim()} /></div>
       <div className="bn-scene-a">
-        <button onClick={() => { navigator.clipboard?.writeText(body.trim()); setState("copied"); }} data-testid={`bunny-doc-copy-${idx}`}><IoCopyOutline size={14} />{state === "copied" ? "Copié" : "Copier"}</button>
+        <button onClick={() => { copierTexte(body.trim()); setState("copied"); }} data-testid={`bunny-doc-copy-${idx}`}><IoCopyOutline size={14} />{state === "copied" ? "Copié" : "Copier"}</button>
         <button className="pri" onClick={apply} disabled={state === "busy" || state === "done"} data-testid={`bunny-doc-apply-${idx}`}>
           {state === "done" ? <><IoCheckmarkDone size={14} />Appliqué</> : state === "err" ? "Échec, réessayer" : <><IoCreateOutline size={14} />{create || !target ? "Créer" : "Appliquer"}</>}
         </button>
@@ -61,7 +62,7 @@ export default function BunnyMessage({ m, idx, onInsertScene, onProposal, onAppl
   const [copied, setCopied] = useState(false);
   if (m.role === "user") return <div className="bn-msg me" data-testid={`bunny-msg-${idx}`}><p>{m.content}</p></div>;
   const parts = m.content.split(/(<scene[^>]*>[\s\S]*?<\/scene>|<doc[^>]*>[\s\S]*?<\/doc>)/g);
-  const copyAll = () => { navigator.clipboard?.writeText(plain(m.content)); setCopied(true); setTimeout(() => setCopied(false), 1500); };
+  const copyAll = () => { copierTexte(plain(m.content)); setCopied(true); setTimeout(() => setCopied(false), 1500); };
   return (
     <div className="bn-msg ai" data-testid={`bunny-msg-${idx}`}>
       <span className="bn-av" aria-hidden="true">兎</span>

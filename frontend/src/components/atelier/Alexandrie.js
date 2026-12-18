@@ -1,4 +1,5 @@
 import AlexCarrousel from "@/components/atelier/AlexCarrousel";
+import { copierTexte } from "@/lib/copier";
 import { reagir } from "@/components/atelier/nexusos/systeme";
 import { Rotonde, Entree, CarteLecteur, Commandes } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
@@ -229,7 +230,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     !upc && b.fresh && "-",
     !upc && { id: "modify", label: "Modifier", icon: <IoCreateOutline size={14} />, onClick: () => modifyBook(b) },
     !upc && { id: "illustrate", label: "Illustrer automatiquement", icon: <IoImagesOutline size={14} />, onClick: () => illustrate(b) },
-    !upc && { id: "copy", label: "Copier le texte du livre", icon: <IoClipboardOutline size={14} />, onClick: () => navigator.clipboard?.writeText(asPaste(b.mine || b.edited ? b : rawBook(b))).then(() => toast.success("Texte copié : il se colle tel quel dans « Coller un livre »"), () => toast.error("La copie n'a pas marché")) },
+    !upc && { id: "copy", label: "Copier le texte du livre", icon: <IoClipboardOutline size={14} />, onClick: () => copierTexte(asPaste(b.mine || b.edited ? b : rawBook(b))).then(() => toast.success("Texte copié : il se colle tel quel dans « Coller un livre »"), () => toast.error("La copie n'a pas marché")) },
     "-",
     !upc && { id: "st-read", label: shelf.read.includes(b.id) ? "Retirer de « Lus »" : "Marquer comme lu", icon: <IoCheckmarkCircle size={14} />, onClick: () => setStatus("read", b.id) },
     !upc && { id: "st-want", label: shelf.want.includes(b.id) ? "Retirer de « À lire »" : "À lire", icon: <IoTimeOutline size={14} />, onClick: () => setStatus("want", b.id) },

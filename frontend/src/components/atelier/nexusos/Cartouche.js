@@ -24,7 +24,7 @@ export function useCartouches() {
   return ok;
 }
 // l'artefact du Shop derrière une appli (les applis de base ont aussi leur étiquette)
-export const cartDe = (k) => ({ "@focus": "focus", "@shop": "shop", bureau: "bureau", storyboard: "calques" })[k] || PAGES[k]?.module || k;
+export const cartDe = (k) => ({ "@focus": "focus", "@shop": "shop", "@web": "web", "@galerie": "magal", bureau: "bureau", storyboard: "calques" })[k] || PAGES[k]?.module || k;
 const acc = () => { try { return getComputedStyle(document.documentElement).getPropertyValue("--nx-cart-acc").trim() || "#e2453a"; } catch (_) { return "#e2453a"; } };
 // 18 déc. : chaque cartouche garde la couleur de son artefact, comme dans le Nexus Shop (avant : toutes à l'accent du thème, toutes pareilles)
 function useLabel(id, pret) {

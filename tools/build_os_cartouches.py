@@ -24,6 +24,8 @@ BASE = {
     "station": ("Ma Station", "駅", "#e2453a", "ステーション", "nocturne-052", .5, .5),
     "bureau": ("Bureau", "机", "#2a6f6a", "デスク", "estampe-020", .5, .5),
     "shop": ("Nexus Shop", "店", "#e2453a", "ショップ", "vienne-026", .5, .55),
+    "web": ("Navigateur", "網", "#2f6fb0", "ブラウザ", "ete-ciel", .5, .5),
+    "magal": ("Ma galerie", "画", "#b0532f", "ギャラリー", "foret-peinte", .5, .5),
 }
 
 def source(v):
@@ -58,6 +60,8 @@ def icone(k):
     elif k == "devlog": d.line([22, 16, 8, 32, 22, 48], fill=w, width=5); d.line([42, 16, 56, 32, 42, 48], fill=w, width=5); d.line([36, 10, 28, 54], fill=w, width=4)
     elif k == "station": d.polygon([(32, 6), (58, 24), (58, 58), (6, 58), (6, 24)], outline=w, width=5); d.rectangle([24, 36, 40, 58], fill=w)
     elif k == "bureau": d.rectangle([6, 22, 58, 30], fill=w); d.line([12, 30, 12, 58], fill=w, width=5); d.line([52, 30, 52, 58], fill=w, width=5); d.rectangle([20, 6, 40, 22], outline=w, width=4)
+    elif k == "web": d.ellipse([8, 8, 56, 56], outline=w, width=5); d.line([8, 32, 56, 32], fill=w, width=4); d.arc([20, 8, 44, 56], 90, 270, fill=w, width=4); d.arc([20, 8, 44, 56], 270, 90, fill=w, width=4)
+    elif k == "magal": d.rectangle([6, 14, 42, 50], outline=w, width=5); d.rectangle([20, 6, 58, 42], fill=w); d.line([24, 38, 34, 26, 42, 34, 50, 24, 56, 34], fill=(0, 0, 0, 255), width=3)
     elif k == "shop": d.polygon([(8, 22), (56, 22), (52, 58), (12, 58)], outline=w, width=5); d.arc([20, 4, 44, 36], 180, 360, fill=w, width=5)
     return im
 

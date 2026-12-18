@@ -36,10 +36,14 @@ const TC = [["#0a0a0a", "#f1ebe0", "#e2453a"], ["#f1ebe0", "#0e0e0e", "#d42b1e"]
 const lireApp = () => { try { return { pal: "rouge", clair: false, ...JSON.parse(localStorage.getItem("nx-app") || "{}") }; } catch (_) { return { pal: "rouge", clair: false }; } };
 function Apparence({ app, setApp }) {
   const [open, setOpen] = useState(false);
+  const boite = useRef(null);
+  // 18 déc. (grand test) : le menu Apparence se ferme avec Échap, en cliquant ailleurs, ou en changeant d'onglet (il restait ouvert par-dessus)
+  useEffect(() => { if (!open) return undefined; const k = (e) => { if (e.key === "Escape") setOpen(false); }; const d = (e) => { if (boite.current && !boite.current.contains(e.target)) setOpen(false); };
+    window.addEventListener("keydown", k); document.addEventListener("pointerdown", d, true); return () => { window.removeEventListener("keydown", k); document.removeEventListener("pointerdown", d, true); }; }, [open]);
   const cur = PALS.findIndex((p) => p[0] === app.pal && p[2] === !!app.clair);
   const choisir = (i) => { const n = { ...lireApp(), pal: PALS[i][0], clair: PALS[i][2] }; try { localStorage.setItem("nx-app", JSON.stringify(n)); } catch (_) { /* rien */ } setApp(n); };
   return (
-    <div className="tc-app">
+    <div className="tc-app" ref={boite}>
       <button className="tc-appb" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="tc-app"><span /><b>Apparence</b></button>
       {open && <div className="tc-appp" role="dialog" aria-label="Apparence de la tour">
         <h4>Couleurs</h4>
@@ -238,7 +242,9 @@ export default function TourControle() {
     const wait = new Promise((r) => { pret.current = r; }); const t = setTimeout(() => pret.current?.(), 2600);
     // retour d'un essai de nouveauté : on entre directement, sans la cinématique
     let direct = false; try { direct = sessionStorage.getItem("nx-tour-direct") === "1"; sessionStorage.removeItem("nx-tour-direct"); } catch (_) { /* rien */ }
-    try { if (!direct && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Tour de contrôle", sub: "Sécurité · Comptes · Équipe", wait }); } catch (_) { /* on entre sans cinématique */ }
+    // 18 déc. (grand test) : la cinématique d'entrée ne se joue qu'une fois par séance ; les allers-retours suivants entrent tout de suite
+    let deja = false; try { deja = sessionStorage.getItem("nx-tour-entree") === "1"; sessionStorage.setItem("nx-tour-entree", "1"); } catch (_) { /* rien */ }
+    try { if (!direct && !deja && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Tour de contrôle", sub: "Sécurité · Comptes · Équipe", wait }); } catch (_) { /* on entre sans cinématique */ }
     return () => clearTimeout(t);
   }, [realAdmin]);
   useEffect(() => { if (data) setTimeout(() => pret.current?.(), 300); }, [data]);

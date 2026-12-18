@@ -24,6 +24,14 @@ import { decorOf } from "@/lib/decors";
 
 const btn = { borderColor: "rgba(255,255,255,0.25)", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "rgba(0,0,0,0.25)" };
 
+// 18 déc. (grand test) : un petit menu ouvert se ferme avec Échap, et dès qu'une appli, le Focus ou une fenêtre s'ouvre
+// (il restait sinon par-dessus le mode Focus et les fenêtres de Nexus OS)
+function useFermeSeul(open, setOpen) {
+  useEffect(() => { if (!open) return undefined; const f = () => setOpen(false); const k = (e) => { if (e.key === "Escape") f(); };
+    window.addEventListener("keydown", k); window.addEventListener("nx-bulle-ranger", f); window.addEventListener("nx-menus-fermer", f);
+    return () => { window.removeEventListener("keydown", k); window.removeEventListener("nx-bulle-ranger", f); window.removeEventListener("nx-menus-fermer", f); }; }, [open, setOpen]);
+}
+
 /* Bouton Apparence : décor du thème + choix du thème, dans un seul menu (comme le menu musique) */
 export function ThemeBtn({ btn: bstyle = btn }) {
   const nav = useNavigate();
@@ -33,6 +41,7 @@ export function ThemeBtn({ btn: bstyle = btn }) {
   const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
   const decors = L && L.decorPublic !== false ? decorList(L) : [];
   const [open, setOpen] = useState(false);
+  useFermeSeul(open, setOpen);
   useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
   return (
     <div className="relative">
@@ -85,6 +94,7 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   useEffect(() => { musicReady().then(setAlbumsOn); }, []);
   const inAlbum = isAlbumId(ambienceId) ? albumKeyOf(ambienceId) : "";
   const [open, setOpen] = useState(false);
+  useFermeSeul(open, setOpen);
   const [, setTick] = useState(0);
   useEffect(() => { const h = () => setTick((t) => t + 1); window.addEventListener("sx-covers", h); return () => window.removeEventListener("sx-covers", h); }, []);
   const { data: ambiences = [] } = useQuery({ queryKey: ["ambiences"], queryFn: listAmbiences });

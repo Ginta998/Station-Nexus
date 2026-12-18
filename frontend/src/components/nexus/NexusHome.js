@@ -1,4 +1,5 @@
 import { openJaquette } from "@/components/nexus/JaquetteHost";
+import { copierTexte } from "@/lib/copier";
 import { CreditLine } from "@/components/nexus/Credits";
 import { editUnivers } from "@/components/nexus/UniversHost";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -119,7 +120,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
     isAdmin && x.it && onFeature && { label: isFeatured?.(x.id) ? "Retirer de la une" : "Mettre à la une", icon: isFeatured?.(x.id) ? <IoStar size={14} /> : <IoStarOutline size={14} />, onClick: () => onFeature(x.it) },
     isAdmin && { label: "Mettre de face (en tête du rayon)", icon: <IoArrowUndo size={14} />, onClick: () => toFront(x) },
     "-",
-    { label: "Copier le lien", icon: <IoLinkOutline size={14} />, onClick: () => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${x.id}`).catch(() => {}); toast.success("Lien copié"); } },
+    { label: "Copier le lien", icon: <IoLinkOutline size={14} />, onClick: () => { copierTexte(`${urlIci()}/oeuvre/${x.id}`).catch(() => {}); toast.success("Lien copié"); } },
   ] });
 
   // Admin : l'œuvre passe en tête de son rayon, donc de face (l'ordre est celui des créations, le même qu'en Classique)

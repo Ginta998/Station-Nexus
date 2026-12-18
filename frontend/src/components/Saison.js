@@ -22,7 +22,9 @@ export default function Saison() {
   // couper (ou remettre) les décors dans Paramètres : la page se redessine tout de suite (avant, il fallait changer de page)
   useEffect(() => { const f = () => { setS(saisonDuJour()); setTick((t) => t + 1); }; window.addEventListener("nx-saison", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-saison", f); window.removeEventListener("storage", f); }; }, []);
   let off = false; try { off = eco() || localStorage.getItem("sx_saisons") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { /* rien */ }
-  if (!s || off || /^\/(tour|nexus-shop|shop)/.test(pathname)) return null;
+  const sans = !s || off || /^\/(tour|nexus-shop|shop)/.test(pathname);
+  try { document.documentElement.classList.toggle("sx-guirlande", !sans && s === "neige"); } catch (_) { /* rien */ }
+  if (sans) return null;
   const mkt = pathname.startsWith("/marketplace"); // le Marketplace aussi fête les saisons (par-dessus son cadre)
   return (
     <div className={"saison saison-" + s + (mkt ? " saison-mkt" : "")} aria-hidden="true" data-testid="saison">

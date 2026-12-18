@@ -1,4 +1,5 @@
 import { openJaquette } from "@/components/nexus/JaquetteHost";
+import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { IoPlay, IoArrowForward } from "react-icons/io5";
 import { posterUrl, bgUrl, videoUrl } from "@/lib/api";
@@ -51,7 +52,7 @@ const objMenu = (o) => () => ({ title: o.title, entries: [
   { label: "Lancer", onClick: () => launch(o.id) },
   { label: "Reprendre où j'en étais", onClick: () => launch(o.id, true) },
   { label: "Voir l'objet en 3D", onClick: () => window.dispatchEvent(new CustomEvent("nx-objet", { detail: { b: o, cover: o.cover } })) },
-  { label: "Copier le lien", onClick: () => navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${o.id}`).catch(() => {}) },
+  { label: "Copier le lien", onClick: () => copierTexte(`${urlIci()}/oeuvre/${o.id}`).catch(() => {}) },
   ...(ADMIN && o.it ? ["-", { label: "Jaquette et reliure…", onClick: () => (ADMIN.edit ? ADMIN.edit(o.it, "objet") : openJaquette({ id: o.id, b: o, cover: o.cover })) }, { label: "Modifier la création", onClick: () => ADMIN.edit(o.it) }, { label: "Crédits…", onClick: () => ADMIN.edit(o.it, "credits") }, { label: "Ranger dans un univers…", onClick: () => editUnivers({ ids: [o.id] }) }, { label: ADMIN.featured(o.id) ? "Retirer de la une" : "Mettre à la une", onClick: () => ADMIN.feature(o.it) }] : []),
 ] });
 
