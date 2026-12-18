@@ -247,9 +247,14 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const mv = (e) => { const d = cartDrag.current; if (!d) return;
       if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) return; if (e.pointerType === "touch" && Date.now() - d.t < 350) { cartDrag.current = null; return; } d.on = true; const g = document.createElement("div"); g.className = "nx-ghost"; const src = root.current.querySelector(`.nxo-tout [data-k="${CSS.escape(d.k)}"] .nx`); if (src) g.append(src.cloneNode(true)); root.current.append(g); d.g = g; son("pose"); }
       d.g.style.left = e.clientX + "px"; d.g.style.top = e.clientY + "px";
-      const el = document.elementFromPoint(e.clientX, e.clientY); const c = el?.closest("[data-k],[data-tdos],.nxo-dock"); const id = c ? (c.classList.contains("nxo-dock") ? "@dock" : c.dataset.tdos ? "d:" + c.dataset.tdos : c.dataset.k) : null;
+      const el = document.elementFromPoint(e.clientX, e.clientY); const c = el?.closest("[data-k],[data-tdos],.nxo-dock"); let id = c ? (c.classList.contains("nxo-dock") ? "@dock" : c.dataset.tdos ? "d:" + c.dataset.tdos : c.dataset.k) : null;
+      // 18 déc. (Brichel) : sortir la cartouche du panneau la pose sur le bureau. Le panneau s'efface pour laisser voir où elle tombe.
+      const tp = d.hors ? null : root.current.querySelector(".tout-p")?.getBoundingClientRect(); // sur téléphone, le panneau prend tout l'écran : son bord du haut (la poignée) fait sortir
+      if (d.hors ? id !== "@dock" : (!el?.closest(".tout-p") || (tp && e.clientY < tp.top + 34)) && id !== "@dock") id = "@bureau";
+      if (id === "@bureau" && !d.hors) { if (!d.hb) d.hb = setTimeout(() => { d.hors = true; setTout(false); }, 320); } else if (d.hb && !d.hors) { clearTimeout(d.hb); d.hb = null; }
       setCible(id && id !== d.k ? id : null); };
-    const fin = () => { const d = cartDrag.current; cartDrag.current = null; if (!d) return; d.g?.remove(); if (!d.on) return; const c = cible; setCible(null); if (!c) return;
+    const fin = () => { const d = cartDrag.current; cartDrag.current = null; if (!d) return; clearTimeout(d.hb); d.g?.remove(); if (!d.on) return; const c = cible; setCible(null); if (!c) return;
+      if (c === "@bureau") { const x = { t: "cart", k: d.k, s: "s" }; const pg = S.pages[pageI]; if (pg && !tropDe([...pg, { id: "_", ...x, ps: 0 }]).length) { pg.push({ id: uid(), ...x, ps: 0 }); save(); son("pose"); } else bureauAjout(x); setTout(false); return; }
       if (c === "@dock") { const L = dockL(); if (!L.includes(d.k)) { L.push(d.k); save(); son("pose"); } return; }
       if (c.startsWith("d:")) { const dd = tdos.find((x) => x.id === c.slice(2)); if (dd && !dd.apps.includes(d.k)) { tdos.forEach((x) => { x.apps = x.apps.filter((a) => a !== d.k); }); dd.apps.push(d.k); save(); son("pose"); } return; }
       if (apps.includes(c)) { const deja = tdos.find((x) => x.apps.includes(c)); tdos.forEach((x) => { x.apps = x.apps.filter((a) => a !== d.k); });

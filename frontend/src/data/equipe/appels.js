@@ -15,7 +15,7 @@ var QUESTIONS = [
     { expr: "neutre", say: "Retiens une chose. Personne de l'Équipe ne te demandera jamais ton mot de passe. Ni un code.\nSi quelqu'un le fait, ce n'est pas nous." }] },
   { id: "ia", aud: "cv", owner: "elise", q: "Il y a de l'IA dans la Station ? Les artefacts, la sécurité ?", rep: [
     { expr: "sourire", say: "Non. Mes artefacts, je les fabrique à la main, dans mon labo : des outils, pas des cerveaux. Ils ne lisent pas tes œuvres, ils n'inventent rien à ta place, et rien ne part chez un service d'IA." },
-    { expr: "neutre", say: "La sécurité non plus. Sayuri travaille avec des pièges, des seuils et les énigmes de Punk. Des règles écrites, qu'on peut relire. *un temps* J'ai construit des machines qui pensaient, avant. Je sais pourquoi on n'en met pas ici." }] },
+    { expr: "neutre", say: "La sécurité non plus. Sayuri travaille avec des pièges, des seuils et les énigmes de Punk. Des règles écrites, qu'on peut relire. J'ai construit des machines qui pensaient, avant. Je sais pourquoi on n'en met pas ici." }] },
   { id: "copie", aud: "c", owner: "sayuri", q: "Et si quelqu'un copie mes dessins ?", rep: [
     { expr: "serieuse", say: "Le filigrane. Ton nom dans l'image, discret. Personne ne l'enlève proprement." },
     { expr: "neutre", say: "Et ceux qui aspirent toute une galerie d'un coup, je les vois. Je les ralentis. Puis je les note.\nTu n'as rien à faire. C'est mon travail." }] },

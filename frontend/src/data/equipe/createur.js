@@ -11,7 +11,7 @@
 export var ACCUEIL_CREATEUR = {
   sayuri: [
     "Bonjour, Capitaine. Je surveille les portes. Et, tant que j'y suis, l'heure à laquelle tu te couches.",
-    "Bonjour, Capitaine. Rien à signaler. *un temps* Tu ne t'inquiètes jamais pour toi. Alors je m'en charge. J'ai l'habitude, avec Rei.",
+    "Bonjour, Capitaine. Rien à signaler. Tu ne t'inquiètes jamais pour toi. Alors je m'en charge. J'ai l'habitude, avec Rei.",
     "Capitaine. Ma mère disait qu'une porte ne se garde pas en dormant. Toi, tu la gardes en ne dormant pas du tout. Ce n'est pas mieux.",
     "Bonjour, Capitaine. Si tu touches encore aux défenses à trois heures du matin, je te les ferme. Tu m'as appris à dire non. Même à toi.",
     "Bonjour, Capitaine. *remonte ses lunettes* Café froid, armure qui grince, rien de neuf. C'est comme ça que j'aime les matins.",

@@ -71,7 +71,7 @@ export const CONNAITRE = {
       { id: "debut", apres: 13, perso: true, nodes: {
         a: { expr: "neutre", say: "*elle referme le registre sur son doigt* Qu'est-ce qui ⟨t'a¦vous a⟩ donné envie de créer, la toute première fois ? Seulement si ⟨tu as¦vous avez⟩ envie de le dire.",
           choices: [{ me: "Une œuvre qui m'a renversé·e.", act: "eq:kn:ines:debut:oeuvre", go: "oeuvre" }, { me: "Une personne qui y a cru.", act: "eq:kn:ines:debut:personne", go: "personne" }, { me: "Je ne sais plus. J'ai toujours fait ça.", act: "eq:kn:ines:debut:toujours", go: "toujours" }, { me: "Je préfère garder ça pour moi.", act: "eq:kn:ines:debut:garde", go: "garde" }] },
-        oeuvre: { expr: "sourire", say: "C'est presque toujours ça. Une œuvre qui ouvre une porte, et on passe sa vie à essayer d'en ouvrir une à son tour.\n*un temps* La mienne, c'était un carnet. Je ⟨te¦vous⟩ raconterai, un jour.", next: "@start" },
+        oeuvre: { expr: "sourire", say: "C'est presque toujours ça. Une œuvre qui ouvre une porte, et on passe sa vie à essayer d'en ouvrir une à son tour.\nLa mienne, c'était un carnet. Je ⟨te¦vous⟩ raconterai, un jour.", next: "@start" },
         personne: { expr: "neutre", say: "*elle écrit quelque chose dans la marge* Cette personne-là, ⟨garde-la¦gardez-la⟩. Les gens qui y croient avant nous sont plus rares que les œuvres.", next: "@start" },
         garde: { expr: "neutre", say: "*Elle hoche la tête et referme le registre.* C'est une bonne réponse aussi. Certaines choses se conservent mieux sans témoin.", next: "@start" },
         toujours: { expr: "sourire", say: "Alors ce n'est pas un métier, c'est une façon de respirer. *elle reprend sa plume* Je connais. Je classe depuis que je sais lire.", next: "@start" },

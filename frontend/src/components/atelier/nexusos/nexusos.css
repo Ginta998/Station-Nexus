@@ -1420,3 +1420,9 @@ html.nx-calme .nav-att i{animation:none}
 .nav-sgg i{position:absolute;left:6px;bottom:6px;padding:3px 8px;background:rgba(0,0,0,.75);color:#fff;font:600 11px var(--font-body,inherit);font-style:normal}
 .nav-sgg button.on i{background:var(--brand)}
 @media (max-width:640px){.nav-barre button[aria-label="Accueil"],.nav-barre button[aria-label="Recharger"]{display:none}.nav-yt{grid-template-columns:1fr}}
+/* 18 déc. (Brichel) : la fenêtre Réglages prend les couleurs du thème du bureau (ambiance « comme Nexus OS », par défaut) */
+.nxos .rl.rl-os{--rl-bg:transparent;--rl-panel:transparent;--rl-card:color-mix(in srgb,var(--text-primary,#f1ebe0) 6%,transparent);--rl-card2:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);--rl-ink:var(--text-primary,#f1ebe0);--rl-on-ink:var(--bg-primary,#141618);--rl-mute:var(--text-secondary,rgba(241,235,224,.66));--rl-hair:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);--rl-hair2:color-mix(in srgb,var(--text-primary,#f1ebe0) 18%,transparent);background:transparent!important;color:var(--rl-ink)}
+.nxos .rl.rl-os :is(input,select,textarea){color:var(--rl-ink);background:var(--rl-card)}
+.nxos .rl.rl-inline .rl-top{position:absolute!important;top:8px!important;right:12px!important;left:auto!important;bottom:auto!important;display:flex!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;transform:none!important;z-index:6;grid-area:auto!important}
+.nxos .rl.rl-inline .rl-top::before,.nxos .rl.rl-inline .rl-top::after{display:none!important}
+.nxos .rl.rl-inline .rl-brand{display:none!important}

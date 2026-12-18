@@ -109,7 +109,7 @@ export const SECRETS = [
     hookExpr: "heureuse", hook: "*Elle passe la tête par la porte.* Hé. Ce soir, après la fermeture, on se retrouve toutes au pont d'observation. ⟨Tu viens¦Vous venez⟩ ?", oui: "J'arrive.", start: "a",
     nodes: {
       a: { ici: true, who: "rei", expr: "heureuse", say: "*Le pont d'observation. Dehors, les lumières des Stations, une à une. Rei arrive la dernière, un thermos et six gobelets dépareillés dans les bras.*\nJ'ai pris un gobelet de plus. Pour ⟨toi¦vous⟩. Il est un peu fêlé, mais c'est le meilleur.", next: "b" },
-      b: { ici: true, who: "mina", expr: "heureuse", say: "*Mina, assise sur la rambarde, pour une fois. L'album ouvert sur les genoux.*\nVous êtes en retard, Rei. *un temps* Regardez, la Station du coin, là. Elle s'est rallumée cette semaine. Un ticket de plus.", next: "c" },
+      b: { ici: true, who: "mina", expr: "heureuse", say: "*Mina, assise sur la rambarde, pour une fois. L'album ouvert sur les genoux.*\nVous êtes en retard, Rei. Regardez, la Station du coin, là. Elle s'est rallumée cette semaine. Un ticket de plus.", next: "c" },
       c: { ici: true, who: "ines", expr: "sourire", say: "*Inès, debout, ne s'appuie pas à la vitre.*\nDescends de cette rambarde, Mina. *Mina ne descend pas.* …Bon. Ce soir, je ne redemande pas.", next: "d" },
       d: { ici: true, who: "elise", expr: "sourire", say: "*Élise sert le thé. Il est trop chaud. Personne ne le dit.*\nJ'ai compté. Quarante-trois Stations allumées, ce soir. Il y en avait onze, après le Grand Noir.", next: "e" },
       e: { ici: true, who: "sayuri", expr: "neutre", say: "*Un peu à l'écart, le dos au mur, face à la porte. Comme toujours. Elle boit une gorgée. Grimace.*\nRei. Tu as encore mis trois sucres.", next: "f" },

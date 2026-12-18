@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { NxIcon, useAtelierIconPack, setAtelierIconPack } from "@/lib/icons";
-import { IoHomeOutline, IoTvOutline, IoBagHandleOutline, IoSettingsOutline, IoArrowBack, IoTrashOutline, IoSunnyOutline, IoPartlySunnyOutline, IoMoonOutline, IoCheckmark, IoPencil } from "react-icons/io5";
+import { IoHomeOutline, IoTvOutline, IoBagHandleOutline, IoSettingsOutline, IoArrowBack, IoTrashOutline, IoSunnyOutline, IoPartlySunnyOutline, IoMoonOutline, IoCheckmark, IoPencil, IoColorPaletteOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { uploadJournalImage, getSettings } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
@@ -80,7 +80,9 @@ export default function AtelierSettings({ at, go, openBrains, sec, inline = fals
   const file = useRef(null);
   const [tab, setTabRaw] = useState(() => { if (sec && TABS.some((t) => t[0] === sec)) return sec; try { const t = sessionStorage.getItem("nx_at_set_tab"); return TABS.some((x) => x[0] === t) ? t : "nexusos"; } catch (_) { return "nexusos"; } });
   const setTab = (t) => { setTabRaw(t); sfx("nav"); try { sessionStorage.setItem("nx_at_set_tab", t); } catch (_) { /* rien */ } };
-  const [mode, setMode] = useState(() => ficheMode());
+  // 18 déc. (Brichel) : dans Nexus OS, la fenêtre Réglages prend les couleurs du thème du bureau (« os »), sauf si on choisit une autre ambiance.
+  const [mode, setMode] = useState(() => { if (!inline) return ficheMode(); try { return localStorage.getItem("nx-reglages-mode") || "os"; } catch { return "os"; } });
+  const changerMode = () => setMode((m) => { if (!inline) { const n = nextFicheMode(m); setFicheMode(n); return n; } const L = ["os", "blanc", "beige", "noir"]; const n = L[(L.indexOf(m) + 1) % L.length]; try { localStorage.setItem("nx-reglages-mode", n); } catch { /* rien */ } return n; });
   const ti = Math.max(0, TABS.findIndex(([k]) => k === tab));
 
   const saveCode = async () => {
@@ -114,7 +116,7 @@ export default function AtelierSettings({ at, go, openBrains, sec, inline = fals
         <button type="button" className="rl-ico" onClick={() => { sfx("back"); go({ name: "home" }); }} aria-label="Revenir à l'Atelier" data-testid="atelier-settings-back"><IoArrowBack size={18} /></button>
         <div className="rl-brand"><small>ATELIER NEXUS · RÉGLAGES</small><b>Réglages de l'Atelier</b></div>
         <div className="rl-top-acts">
-          <button type="button" className="rl-ico" onClick={() => setMode((m) => { const n = nextFicheMode(m); setFicheMode(n); return n; })} aria-label={"Ambiance " + mode + ", passer à la suivante"} title="Ambiance de la page">{mode === "blanc" ? <IoSunnyOutline size={17} /> : mode === "beige" ? <IoPartlySunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
+          <button type="button" className="rl-ico" onClick={changerMode} aria-label={"Ambiance " + (mode === "os" ? "comme Nexus OS" : mode) + ", passer à la suivante"} title={mode === "os" ? "Ambiance : comme le bureau" : "Ambiance de la page"} data-testid="at-set-mode">{mode === "os" ? <IoColorPaletteOutline size={17} /> : mode === "blanc" ? <IoSunnyOutline size={17} /> : mode === "beige" ? <IoPartlySunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
         </div>
       </header>
       <nav className="rl-nav" aria-label="Sections" data-testid="atelier-settings-tabs">

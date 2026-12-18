@@ -52,7 +52,10 @@
           "Dans le menu de la Station, juste sous ton profil : la bannière « Entrer dans mon Atelier ».",
           "Nexus Navigateur : des onglets, une barre d'adresse, tes signets, et la recherche sur Google, YouTube, Images, Wikipédia, Pinterest, Canva, ArtStation, Letterboxd et SteamGridDB. Les vidéos YouTube et les résultats SteamGridDB s'ouvrent dans la fenêtre ; un site qui refuse d'être affiché propose le mode lecture (son texte et ses images, aux couleurs du thème) ou un onglet à côté.",
           "Ma galerie : toutes tes images au même endroit, rangées en collections. On ajoute par lot (fichiers, glisser-déposer, archive .zip avec ses collections et ses profils, SteamGridDB), on choisit plusieurs images d'un toucher, et on en fait le fond de l'ordinateur ou du téléphone, un diaporama, un mur d'inspiration. Le widget Photo, l'hologramme et Habiller › Fond prennent aussi leurs images dans ta galerie.",
-          "Six profils tout faits avec tes images : Toriyama, Néo-Tokyo, Dernière séance, Brumes, Bebop & Champloo, Grand ciel. Une archive importée dans Ma galerie ajoute ses profils à Habiller › Profils."
+          "Six profils tout faits avec tes images : Toriyama, Néo-Tokyo, Dernière séance, Brumes, Bebop & Champloo, Grand ciel. Une archive importée dans Ma galerie ajoute ses profils à Habiller › Profils.",
+          "Alexandrie : treize nouveaux livres racontés à la première personne, comme un journal, avec leurs dialogues : Bashō, Rûmî, Khalil Gibran, Mahmoud Darwich, Amadou Hampâté Bâ, Aimé Césaire, Chinua Achebe, Maya Angelou, Toni Morrison, Yayoi Kusama, Van Gogh, Picasso et Cocteau.",
+          "Nexus OS : une cartouche de « Toutes les applis » se glisse directement sur le bureau. Le panneau s'efface pour laisser voir où elle tombe (sur téléphone : on la glisse vers la poignée du haut).",
+          "L'Équipe : dix nouvelles scènes de désaccord, entre d'autres paires et sur d'autres sujets (le ruban adhésif de Rei, la musique de l'entrée, le papillon jaune, le planning à la minute, le nom d'une salle, le dernier biscuit, quatre mots, la porte de nuit, Mina qui avait tort, le tampon). Parfois elles te demandent de trancher."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -119,7 +122,12 @@
           "La question « vivant ou calme ? » se range avec Échap ou dès qu'on ouvre une appli (elle revient plus tard).",
           "La tour de contrôle ne rejoue sa cinématique qu'une fois par séance : les allers-retours sont immédiats.",
           "Navigateur et Ma galerie ont leur place dans le Nexus Shop (fiche, cartouche, étiquette) et leur cartouche dans Nexus OS.",
-          "Les raccourcis clavier des mondes laissent la place à l'avatar de l'Équipe ; le nom du profil n'est plus coupé dans l'en-tête."
+          "Les raccourcis clavier des mondes laissent la place à l'avatar de l'Équipe ; le nom du profil n'est plus coupé dans l'en-tête.",
+          "Alexandrie : Hokusai, Kurosawa, Miyazaki et Nina Simone approfondis, avec de nouvelles scènes et leurs dialogues.",
+          "La fenêtre Réglages de Nexus OS prend les couleurs du thème du bureau (nouvelle ambiance « comme le bureau », par défaut). Le bouton d'ambiance reste en haut à droite.",
+          "Le Carnet perd ses cadres et ses pilules : fonds doux et coins coupés, comme le reste de la Station.",
+          "Nexus Shop : des fiches plus courtes. « En bref » tient en un paragraphe, et le détail (les gestes, les exemples) se déplie dans « Tout savoir ».",
+          "L'Équipe parle plus naturellement : moins de « *un temps* » dans les répliques."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

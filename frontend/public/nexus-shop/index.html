@@ -361,6 +361,10 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .ss>h3 small{font:500 10px "JetBrains Mono",monospace;color:var(--acc)}.ss.pli{padding-top:14px}.ss.pli>h3{cursor:pointer;margin-bottom:0;padding-bottom:12px}.ss.pli>h3::after{content:'+';margin-left:auto;font:400 20px/1 "JetBrains Mono",monospace;color:var(--acc)}.ss.pli.ouvert>h3{margin-bottom:18px}.ss.pli.ouvert>h3::after{content:'−'}.ss.pli:not(.ouvert)>:not(h3){display:none!important}
 .ss .long{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px}
 .ss .long p{margin:0 0 14px;font-size:16px;line-height:1.7}
+/* 18 déc. (Brichel) : fiches plus courtes ; « En bref » tient en un paragraphe, le détail va dans « Tout savoir », plié comme le reste */
+.ss.plus>h4{margin:26px 0 12px;font:500 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.ss.plus>h4:first-of-type{margin-top:8px}
+.ss.pli:not(.ouvert)>h4{display:none}
+.ss.plus .long1{max-width:760px;margin-top:6px}.ss.plus .long1 p{margin:0 0 14px;font-size:16px;line-height:1.7}
 .ss .side2 p{margin:0 0 16px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
 .ss .side2 .lbl{display:block;margin-bottom:5px}
 .gains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -1859,11 +1863,14 @@ function sheet(m){if(m.custom)return SHX.cSheet(m);const d=MD[m.id],e=MD2[m.id],
  <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>${SHX.ver(m)}${m.soon?' · en préparation':''}</b></div><div><span class="lbl">C’est</span><b>${natOf(m)}</b></div><div><span class="lbl">Où</span><b>${ouOf(m)}</b></div></div>${etatHTML(m)}${SHX.buyBox(m)}</div>${vit(m)}</div>
  <div class="bdy">
  <section class="ss">${H('Élise et Rei')}${eqHTML(m)}</section>
- <section class="ss">${H('En bref')}<div class="long"><div>${e.long.map(p=>`<p>${p}</p>`).join('')}</div><div class="side2"><span class="lbl">Dans ton Atelier</span><p>${d.at}</p><span class="lbl">Sur ta Station</span><p>${d.st}</p></div></div></section>
+ <section class="ss">${H('En bref')}<div class="long"><div>${e.long.slice(0,1).map(p=>`<p>${p}</p>`).join('')}</div><div class="side2"><span class="lbl">Dans ton Atelier</span><p>${d.at}</p><span class="lbl">Sur ta Station</span><p>${d.st}</p></div></div></section>
  ${m.trial?`<section class="ss">${H('Essaie-le')}<div class="trial brk" style="--mc:${m.c}"><div class="tt"><span class="lbl">Version d’essai · rien n’est gardé</span><h4>Le vrai ${m.n}, dans ta Station</h4><p>${e.try2||`Ouvre le vrai ${m.n} dans un Atelier d’exemple : un univers fictif, des fiches, des tâches, de quoi tout tester. Rien ne touche à ta Station, et tout s’efface à la fermeture.`}</p><button class="get big" data-trial="${m.id}">ESSAYER ${m.n.toUpperCase()}</button></div><div class="tv">${nx(m)}</div></div></section>`:dm?`<section class="ss">${H('Aperçu')}<div class="demo brk"><div class="dh"><span class="dot"><i></i><i></i><i></i></span><span class="lbl">Aperçu · simulation</span></div><div class="db" id="demo" style="--mc:${m.c}">${dm.h(m)}</div><div class="dtry"><b>À toi :</b> ${e.try} <span style="opacity:.7">Un avant-goût : l’essai complet arrive bientôt.</span></div></div></section>`:''}
- ${m.soon?'':`<section class="ss">${H('Ce que ça t’apporte')}<div class="gains">${e.gain.map(([a,b],i)=>`<div><i>0${i+1}</i><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>
- <section class="ss">${H('Ce que tu peux faire')}<div class="cando"><ol>${d.can.map(x=>`<li>${x}</li>`).join('')}</ol>${e.vis?`<div class="visit"><span class="lbl">Ce que vivent tes visiteurs</span><p>${e.vis}</p></div>`:''}</div></section>
- <section class="ss">${H('Exemples')}<div class="exs">${e.ex.map((x,i)=>`<div><small class="lbl">Exemple ${i+1}</small>${x}</div>`).join('')}</div></section>`}
+ ${m.soon?'':`<section class="ss">${H('Ce que ça t’apporte')}<div class="gains">${e.gain.slice(0,3).map(([a,b],i)=>`<div><i>0${i+1}</i><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>
+ <section class="ss plus">${H('Tout savoir')}
+ ${e.long.length>1?`<div class="long1">${e.long.slice(1).map(p=>`<p>${p}</p>`).join('')}</div>`:''}
+ <h4>Ce que tu peux faire</h4><div class="cando"><ol>${d.can.map(x=>`<li>${x}</li>`).join('')}</ol>${e.vis?`<div class="visit"><span class="lbl">Ce que vivent tes visiteurs</span><p>${e.vis}</p></div>`:''}</div>
+ <h4>Exemples</h4><div class="exs">${e.ex.map((x,i)=>`<div><small class="lbl">Exemple ${i+1}</small>${x}</div>`).join('')}</div>
+ ${e.gain.length>3?`<h4>Et aussi</h4><div class="gains">${e.gain.slice(3).map(([a,b],i)=>`<div><i>0${i+4}</i><b>${a}</b><span>${b}</span></div>`).join('')}</div>`:''}</section>`}
  ${w.length?`<section class="ss">${H('Va bien avec')}<div class="with">${w.map(id=>`<button data-open="${id}">${nx(byId(id))}<span>${esc(byId(id).n)}</span></button>`).join('')}</div></section>`:''}
  ${SHX.extra(m)}<div class="sbuy"><b>${m.n}</b><div class="r">${priceTag(m)}${SHX.heart(m,1)}${SHX.cartBtn(m,1)}${btn(m)}</div></div></div></div>`}
 function fsView(k){const p=PACKS.find(x=>x.t.includes(k)),t=thm(k),d=decImg(k),i=p.t.indexOf(k);return `<span class="bg ${d.px?'px':''}" style="background-image:url(${d.u})"></span><div class="top2"><button data-xfs>✕ FERMER</button><div class="nv"><button data-fsn="-1">‹ PRÉCÉDENT</button><button data-fsn="1">SUIVANT ›</button></div></div>

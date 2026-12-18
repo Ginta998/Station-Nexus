@@ -6,6 +6,7 @@ import { EVENTS_CAPITAINE } from "@/data/equipe/events_capitaine";
 
 import { EVENTS2 } from "@/data/equipe/events2";
 import { EVENTS3 } from "@/data/equipe/events3";
+import { EVENTS4 } from "@/data/equipe/events4";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 import { EVENTS_PIQUES, avecLiens } from "@/data/equipe/piques";
 import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
@@ -15,7 +16,7 @@ const EVENTS1 = [
   { id: "mina_visiteurs", titre: "Mina vous envoie", host: "ines", where: ["station"], visiteur: true, nodes: {
     a: { who: "mina", expr: "heureuse", say: "*Un grésillement dans l'oreillette d'Inès. La voix de Mina, depuis le hall du Marketplace, claire comme une annonce.*\n« Inès, je vous envoie quelqu'un par la navette. Une visite complète, s'il vous plaît. Et aimable. »", next: "b" },
     b: { who: "ines", expr: "serieuse", say: "*Inès ne lève pas les yeux du registre. Elle touche son oreillette.*\n« Je suis toujours aimable. Et nos visiteurs savent lire, Mina. Pas besoin de notice. »", next: "c" },
-    c: { who: "mina", expr: "sourire", say: "« Évidemment. *un temps* Le cadre de gauche, dans la première salle, penche de deux degrés. Je le vois sur la caméra. »", next: "d" },
+    c: { who: "mina", expr: "sourire", say: "« Évidemment. Le cadre de gauche, dans la première salle, penche de deux degrés. Je le vois sur la caméra. »", next: "d" },
     d: { who: "ines", expr: "sourire", say: "*Inès coupe l'oreillette d'un geste. Le coin de sa bouche bouge à peine. Elle ne redresse pas le cadre.*\n« Les œuvres, c'est par là. Les remarques sur les cadres, c'est elle. Bienvenue. »", next: "@start" },
   } },
   { id: "rei_ampoule", ensemble: true, titre: "L'ampoule de la salle des affiches", host: "ines", where: ["station"], nodes: {
@@ -163,4 +164,4 @@ const EVENTS1 = [
     d: { who: "ines", expr: "sourire", say: "*Inès vous regarde. Pour une fois, elle ne trouve rien de rude à dire.*\n« Il a raison. Venez, je vous présente l'artiste. »", next: "@start" },
   } },
 ];
-export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER, ...EVENTS_CAPITAINE];
+export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...EVENTS4, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER, ...EVENTS_CAPITAINE];

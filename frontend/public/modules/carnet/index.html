@@ -37,6 +37,19 @@ html body .dk-new svg{color:var(--acc,var(--ink))}html body .dk-new{min-width:0;
 html body .dk-new b{font-size:clamp(15px,4.2vw,19px);line-height:1.15}html body .dk-new small{font-size:12.5px;line-height:1.3;color:var(--ink2)}html body .dk-new:hover{border-style:solid}
 html body .dk-nb{min-height:46px;font-size:15.5px;padding:0 20px}
 </style>
+<style id="nx-sans-cadres">
+/* 18 déc. (Brichel) : comme partout dans la Station, pas de cadres, pas de pilules ni d'ovales : des fonds doux et des coins coupés */
+:root{--nxc:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);--nxc2:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);--nxf:color-mix(in srgb,var(--ink) 6%,transparent);--nxf2:color-mix(in srgb,var(--ink) 10%,transparent)}
+html body :is(.nc-c,.nc-pp,.nc-ep,.nc-f,.dk-hero,.dk-bar,.dk-new,.post,.st-empty,.wi,.pp-pub.priv){border:0!important;border-radius:0!important;clip-path:var(--nxc2);background:var(--nxf)!important}
+html body :is(.nc-c,.nc-pp,.nc-ep,.nc-f,.dk-new,.wi):hover{background:var(--nxf2)!important}
+html body :is(.glass,.surf,.ctx){border:0!important;border-radius:0!important}
+html body :is(.glass,.surf){clip-path:var(--nxc2)}
+html body :is(.btn,.seg,.seg button,.chip,.dk-chip,.dk-st,.dk-vw,.dk-vw button,.st-btn,.nb-pub,.guide .tag,.pp-head .pp-pub,.fab,.st-note,.toast,.resume,.openhint,.vis-badge,.sel-bar,.cz-prev .cap,.essai-bar){border:0!important;border-radius:0!important;clip-path:var(--nxc)}
+html body :is(.chip,.dk-chip,.st-btn.ghost,.seg,.dk-vw){background:var(--nxf)!important}
+html body :is(.ico,.pp-bar button){border:0!important;border-radius:0!important;clip-path:var(--nxc);background:var(--nxf)!important}
+html body :is(.nc-t,.dk-q,.dk-sort,.fld input[type=text],.fld textarea,.hexrow input,.lay .nm input,.tsheet){border:0!important;border-radius:0!important;background:var(--nxf)!important;box-shadow:inset 0 -1px 0 var(--line)!important}
+html body .guide kbd{border:0!important;border-radius:0!important;background:var(--nxf2)}
+</style>
 </head><body>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">

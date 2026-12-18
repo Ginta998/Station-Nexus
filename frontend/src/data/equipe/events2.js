@@ -30,7 +30,7 @@ export const EVENTS2 = [
     a: { who: "rei", expr: "neutre", say: (c) => `*Rei lit à voix haute, en passant devant l'écran : « ${c.ms || "Manuscrit"}, chapitre un… » Son oreillette était restée ouverte. Elle grésille.*`, next: "b" },
     b: { who: "ines", expr: "neutre", say: "« Rei. Tu viens de lire un titre de chapitre. C'est un manuscrit. »", next: "c" },
     c: { who: "rei", expr: "rougit", say: "*Rei se plante devant l'écran, bras écartés, comme si Inès pouvait le voir.*\n« Non. Enfin si. Mais non. Il n'est pas prêt. »", next: "d" },
-    d: { who: "ines", expr: "serieuse", say: "« Quand ce sera prêt, j'aimerais beaucoup le lire. Seulement si on m'y invite. *un temps* Et n'attends pas qu'il soit parfait pour le montrer à quelqu'un. »", next: "e" },
+    d: { who: "ines", expr: "serieuse", say: "« Quand ce sera prêt, j'aimerais beaucoup le lire. Seulement si on m'y invite. Et n'attends pas qu'il soit parfait pour le montrer à quelqu'un. »", next: "e" },
     e: { who: "rei", expr: "sourire", say: "*à ⟨toi¦vous⟩ :* « Ici, personne ne lit rien sans que ⟨tu¦vous⟩ le ⟨décides.¦décidez.⟩ Même pas elle. Elle, elle publierait demain. Mina, elle, vérifierait chaque titre de chapitre d'abord. ⟨Toi, tu es¦Vous, vous êtes⟩ entre les deux. »", next: "@start" },
   } },
   { id: "sayuri_repos", ensemble: true, titre: "Trop de tâches", host: "rei", where: ["atelier"], createur: true, if: (c) => c.taches >= 6, nodes: {
