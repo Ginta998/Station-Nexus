@@ -13,6 +13,8 @@ export const roman = (n) => ROMAN[n] || String(n);
 export const edOf = (b) => (b?.edition?.style ? b.edition : relOf(b?.spine));
 export const edCls = (b) => { const e = edOf(b); return e ? ` ed ed-${e.style}${e.reflet === false ? " ed-noreflet" : ""}` : ""; };
 // un motif au trait (toile à motif, étuis) : le dessin partagé, à la couleur de la dorure
+// le motif d'une toile : celui choisi, la vague par défaut, ou aucun (la toile nue)
+export const motifOf = (sp = {}) => (sp.relM === "aucun" ? "" : motifOk(sp.relM) ? sp.relM : "vague");
 const mxCls = (v) => (MATIERE_KEYS.includes(v) ? " mx-" + v : "");
 export const MotifArt = ({ k, cls = "ed-mtf" }) => (motifOk(k) ? <svg className={cls} viewBox={MOTIF_VB} preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: MOTIF_ART[k] }} /> : null);
 // Les réglages de la jaquette, en variables CSS (chaque reliure a ses valeurs par défaut)
@@ -73,12 +75,12 @@ export function EditionCover({ b, cover, em }) {
     <span className="ed-orn-med">{cover ? <span className="ed-win" style={img} /> : <i>{em}</i>}</span>
     <span className="ed-orn-t">{b.title}</span>
   </>);
-  else if (st === "motif") inner = (<><MotifArt k={motifOk(sp.relM) ? sp.relM : "vague"} />{title("stamp")}{sub}</>);
+  else if (st === "motif") inner = motifOf(sp) ? (<><MotifArt k={motifOf(sp)} />{title("stamp")}{sub}</>) : (<><span className="ed-rule" />{title("stamp")}{sub}<span className="ed-rule" /></>);
   else if (st === "cathedrale") inner = <Cathedrale b={b} cover={cover} em={em} />;
   else if (st === "astral") inner = <Astral b={b} cover={cover} em={em} />;
   else inner = (<>{title("engraved")}<span className="ed-frame arch">{win}</span>{sub}</>);
   return (
-    <span className={"ed-cv " + pos + (st === "motif" ? mxCls(sp.relX) : "")} style={edVars(sp)} aria-hidden="true">
+    <span className={"ed-cv " + pos + (st === "motif" ? mxCls(sp.relX) + (motifOf(sp) ? "" : " mtf-nu") : "")} style={edVars(sp)} aria-hidden="true">
       <span className="ed-pat" />
       {inner}
       <span className="ed-foil" />
@@ -185,7 +187,7 @@ export function Etui({ b, em, cover }) {
     <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" className="et-gf">
       {["lo", "hi", "mid"].map((c) => <g key={c} className={c} fill="none" stroke="currentColor" strokeWidth="1.1">{LATTICE.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="12" />)}<rect x="14" y="14" width="172" height="272" strokeWidth="2" /></g>)}
     </svg>);
-  else if (st.startsWith("m-")) { const mk = st === "m-assorti" ? (motifOk(sp.relM) ? sp.relM : "vague") : st.slice(2); art = <MotifArt k={mk} cls="et-mtf" />; }
+  else if (st.startsWith("m-")) { const mk = st === "m-assorti" ? motifOf(sp) : st.slice(2); art = mk ? <MotifArt k={mk} cls="et-mtf" /> : null; }
   else if (st === "uni") art = (<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M14 14h172v272H14z" strokeWidth=".8" /></g></svg>);
   else art = (
     <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
@@ -198,7 +200,7 @@ export function Etui({ b, em, cover }) {
       {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 47) % 196 + 2} cy={(i * 83) % 296 + 2} r={i % 5 ? 0.6 : 1.1} fill="currentColor" opacity=".7" />)}
     </svg>);
   return (
-    <span className={"ed-etui ed-" + (edOf(b)?.style || "gaufre") + " et-" + (st || "rayons") + (st.startsWith("m-") ? " et-m" + mxCls(sp.relX) : "")} style={vars} aria-hidden="true">
+    <span className={"ed-etui ed-" + (edOf(b)?.style || "gaufre") + " et-" + (st || "rayons") + (st.startsWith("m-") ? " et-m" + mxCls(sp.relX) + (st === "m-assorti" && !motifOf(sp) ? " et-nu" : "") : "")} style={vars} aria-hidden="true">
       {art}
       {st !== "rosace" && !st.startsWith("m-") && <b>{em}</b>}
       <small>{b.title}</small>

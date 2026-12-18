@@ -309,3 +309,8 @@
 .ed-cv .ed-mtf{-webkit-mask-image:linear-gradient(to bottom,transparent 0 17%,#000 30%);mask-image:linear-gradient(to bottom,transparent 0 17%,#000 30%)}
 .ed-cv.t-bas .ed-mtf{-webkit-mask-image:linear-gradient(to top,transparent 0 17%,#000 30%);mask-image:linear-gradient(to top,transparent 0 17%,#000 30%)}
 .ed-cv.t-milieu .ed-mtf{-webkit-mask-image:linear-gradient(transparent 0 0);mask-image:none;opacity:.55}
+/* la toile nue : le titre au fer, au milieu, entre deux filets ; l'étui assorti nu porte le titre au centre */
+.ed-motif .ed-cv.mtf-nu{justify-content:center;gap:5%}
+.ed-motif .ed-cv.mtf-nu .ed-rule{border-color:var(--ed-ink)}
+.ed-etui.et-nu small{top:50%;bottom:auto;transform:translateY(-50%);font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;letter-spacing:.14em;opacity:1}
+.ed-etui.et-nu::before{opacity:.18}

@@ -1640,11 +1640,11 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         </div>}
         {rel && sp.reliure === "motif" && <>
           <p className="jq-l">Le motif</p>
-          <div className="jq-cards jq-mtfs">{MOTIFS.map((m) => <button type="button" key={m.k} className={(sp.relM || "vague") === m.k ? "on" : ""} onClick={() => set("relM", m.k)} data-testid={`jaq-motif-${m.k}`}><i style={{ background: sp.color || "#23395b", color: sp.ink || "#e9dfc6" }}><MotifArt k={m.k} cls="jq-mtf" /></i><b>{m.label}</b><small>{m.hint}</small></button>)}</div>
+          <div className="jq-cards jq-mtfs">{[{ k: "aucun", label: "Aucun", hint: "La toile nue, le titre au fer" }, ...MOTIFS].map((m) => <button type="button" key={m.k} className={(sp.relM || "vague") === m.k ? "on" : ""} onClick={() => set("relM", m.k)} data-testid={`jaq-motif-${m.k}`}><i style={{ background: sp.color || "#23395b", color: sp.ink || "#e9dfc6" }}><MotifArt k={m.k} cls="jq-mtf" /></i><b>{m.label}</b><small>{m.hint}</small></button>)}</div>
           <p className="jq-l">La toile</p>
-          <div className="jq-sw">{TOILES.map(([c, i]) => <button type="button" key={c} className={sp.color === c ? "on" : ""} style={{ background: c }} onClick={() => setSp((x) => ({ ...x, color: c, ink: i, inkSet: true }))} aria-label={c} data-testid={`jaq-toile-${c.slice(1)}`} />)}
+          <div className="jq-sw">{TOILES.map(([c, i]) => <button type="button" key={c} className={sp.color === c ? "on" : ""} style={{ background: c }} onClick={() => setSp((x) => ({ ...x, color: c, ink: x.relInk ? x.ink : i, inkSet: true }))} aria-label={c} data-testid={`jaq-toile-${c.slice(1)}`} />)}
             <label className="jq-pick"><input type="color" value={sp.color || "#23395b"} onChange={(e) => set("color", e.target.value)} />Autre</label></div>
-          <p className="jq-l">La dorure du motif</p>{colors("ink", ["#d9b25a", "#c9c9c9", "#f1e7d2", "#16130f"], "#e9dfc6", "Assortie", (v) => setSp((x) => ({ ...x, ink: v, inkSet: !!v })))}
+          <p className="jq-l">La dorure du motif</p>{colors("ink", ["#d9b25a", "#c9c9c9", "#f1e7d2", "#16130f"], "#e9dfc6", "Assortie", (v) => setSp((x) => ({ ...x, ink: v || (TOILES.find(([c]) => c === x.color) || [])[1] || "", inkSet: true, relInk: v ? "oui" : "" })))}
           <p className="jq-l">La matière</p>{seg("relX", MATIERES, "jaq-matiere")}
         </>}
         {rel && <>
