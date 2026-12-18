@@ -70,6 +70,7 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
         const kc = sortie((t - 1.9) / 0.5); if (kc > 0) { cx.globalAlpha = kc; cx.fillStyle = "#e2453a"; const s = 6; cx.fillRect(X - s / 2, cy + 14 + (1 - kc) * 6, s, s); }
       }
       cx.globalAlpha = 1;
+      if (t >= DUREE && !window.__nxSplashFini) { window.__nxSplashFini = true; window.dispatchEvent(new Event("nx-splash-anim-fin")); } // l'Atelier attend la fin de l'animation pour entrer
       if (t < DUREE || att.current) raf = requestAnimationFrame(draw); else finir.current();
     };
     let stopCompo = () => {};

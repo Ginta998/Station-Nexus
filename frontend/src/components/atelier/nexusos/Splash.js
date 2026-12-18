@@ -24,7 +24,7 @@ export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser 
       const f = (now) => { if (!alive) return; const t = (now - t0) / 1000; cx.clearRect(0, 0, W, H);
         for (const p of P) { const k = Math.min(1, Math.max(0, (t - p.dl) / 0.9)), e = 1 - Math.pow(1 - k, 3); const x = p.sx + (p.x - p.sx) * e, y = p.sy + (p.y - p.sy) * e;
           const glow = t > 1.7 ? 0.55 + 0.45 * Math.sin((t - 1.7) * 3 + p.x * 0.02) : 1; cx.globalAlpha = Math.min(1, k * 1.4) * glow; cx.fillStyle = "#f1ebe0"; cx.beginPath(); cx.arc(x, y, step * 0.34, 0, 6.29); cx.fill(); }
-        cx.globalAlpha = 1; if (t > 1.35) setSous(true); if (t < 3.4 || attendre) raf = requestAnimationFrame(f); else finir.current(); };
+        cx.globalAlpha = 1; if (t > 1.35) setSous(true); if (t >= 3.4 && !window.__nxSplashFini) { window.__nxSplashFini = true; window.dispatchEvent(new Event("nx-splash-anim-fin")); } if (t < 3.4 || attendre) raf = requestAnimationFrame(f); else finir.current(); };
       raf = requestAnimationFrame(f);
     };
     const t = setTimeout(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go), 120);

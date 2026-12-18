@@ -453,10 +453,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   }, []);
   // la révélation : quand le splash s'efface, le bureau se lève en douceur (fond, barre, plaque, widgets un à un, dock)
   // la révélation douce du bureau : elle commence quand le splash de l'Atelier se dissout (il se monte derrière lui)
-  const [revele, setRevele] = useState(true);
+  const [attente, setAttente] = useState(() => !!document.documentElement.dataset.splash); // sous le splash : le bureau est prêt mais caché
+  const [revele, setRevele] = useState(() => !document.documentElement.dataset.splash);
   useEffect(() => { let t = 0; const go = () => { t = setTimeout(() => setRevele(false), 3200); };
     if (!document.documentElement.dataset.splash) { go(); return () => clearTimeout(t); }
-    const mo = new MutationObserver(() => { if (!document.documentElement.dataset.splash) { mo.disconnect(); setRevele(false); requestAnimationFrame(() => { setRevele(true); go(); }); } });
+    const mo = new MutationObserver(() => { if (!document.documentElement.dataset.splash) { mo.disconnect(); setAttente(false); } /* le bureau est déjà là, sous le splash opaque : le splash se dissout dessus (un vrai fondu, sans creux) */ });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-splash"] }); return () => { mo.disconnect(); clearTimeout(t); }; }, []);
   const [veille, setVeille] = useState(false);
 
@@ -503,7 +504,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const corps = (k, view) => renderPage(view, k, (v) => ouvrirVue(v, k));
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
-    <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
+    <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
       <div className="nxo-fond" key={fondC?.src?.slice(-40) || "t"} style={fondC ? { backgroundImage: `url(${fondC.src})` } : undefined} />
       <header className="nxo-haut">
         <button className="nxo-marque" onClick={(e) => marqueMenu(e.currentTarget)} aria-haspopup="menu" data-testid="nxos-marque"><i />NEXUS OS</button>

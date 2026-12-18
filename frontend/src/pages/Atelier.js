@@ -53,7 +53,7 @@ export default function Atelier() {
     if (!ready) return;
     if (!isAdmin) { nav("/", { replace: true }); return; }
     let alive = true;
-    const t0 = Date.now();
+    const t0 = Date.now(); window.__nxSplashFini = false;
     const release = () => { if (inMedia.current) { inMedia.current = false; exitMediaMode(); } };
     // Ambiance du portail : réglage de l'Atelier (Réglages → Portail), mémorisé aussi sur l'appareil
     const SYN = PORTAL_AMBIENCES.map((a) => a.key);
@@ -68,7 +68,7 @@ export default function Atelier() {
       if (!alive) return; alive = false;
       amb.current?.stop(900);
       if (audio.current) fadeOut(audio.current, 900, release); else release();
-      setPhase("arrive"); setTimeout(() => setPhase("ready"), 1500); // le splash a le temps de se dissoudre pendant que le bureau se lève
+      setMonte(true); setTimeout(() => { setPhase("arrive"); setTimeout(() => setPhase("ready"), 1500); }, 380); // le bureau se monte sous le splash, puis le splash se dissout
     };
     const cached = qc.getQueryData(["atelier"]);
     (async () => {
@@ -107,7 +107,7 @@ export default function Atelier() {
         setReal(25); setStep(2);
         await loadApp();
         if (!alive) return;
-        appReady.current = true; setMonte(true); // 18 déc. : le bureau se monte derrière le splash ; à la fin, le splash se dissout sur un bureau déjà prêt (plus de saut)
+        appReady.current = true;
         if (skipRef.current) { finishRef.current(); return; }
         setReal(45); setStep(3);
         const imgs = [...new Set([...data.universes.map((u) => u.cover), ...data.items.map((i) => i.image)].filter(Boolean))].map(imgSrc);
@@ -121,13 +121,19 @@ export default function Atelier() {
         await bar;
         if (!alive) return;
         setGranted(true); // « ACCÈS AUTORISÉ » se décode, puis l'obturateur se referme sur le pont
+        // 18 déc. : le splash va au bout de son animation (et de sa musique) ; puis le bureau se monte sous son image finale, immobile,
+        // et seulement alors le splash se dissout. Monter le bureau pendant l'animation la faisait sauter (et la coupait).
+        if (osVite) await new Promise((res) => { if (window.__nxSplashFini) return res(); const f = () => { window.removeEventListener("nx-splash-anim-fin", f); res(); }; window.addEventListener("nx-splash-anim-fin", f); setTimeout(f, 5200); });
+        if (!alive) return;
+        setMonte(true); await new Promise((r) => setTimeout(r, 450));
+        if (!alive) return;
         setTimeout(() => {
           if (!alive) return;
           setPhase("arrive");
           amb.current?.stop(2200);
           if (audio.current) fadeOut(audio.current, 2600, release); else release();
           setTimeout(() => alive && setPhase("ready"), 1500); // 18 déc. : fondu enchaîné, jamais de coupure sèche
-        }, osVite ? 300 : 1300);
+        }, osVite ? 60 : 1300);
       } catch {
         amb.current?.stop(600);
         if (alive) setPhase("error");

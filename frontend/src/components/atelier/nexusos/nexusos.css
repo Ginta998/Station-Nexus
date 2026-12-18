@@ -938,7 +938,7 @@ body:has(.nxv-veille) .eqh{display:none}
 .nxos.revele .nxo-points{animation:rvOp .8s ease-out .7s both}
 @keyframes rvFond{from{opacity:0}}
 @keyframes rvOp{from{opacity:0}}
-@keyframes rvMonte{from{opacity:0;transform:translateY(12px)}}
+@keyframes rvMonte{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.nxos.revele *{animation:none!important}}
 
 /* la fin du splash Nexus OS (points lumineux) : même dissolution douce */
@@ -1255,3 +1255,4 @@ html.nx-calme .nxos .hb{animation:none}
 html[data-clair] .at-root .nxos .gx-hd .gx-q input:not([type=range]):not([type=color]),html .at-root .nxos .gx-hd .gx-q input:not([type=range]):not([type=color]){background:transparent!important;color:#f1ebe0!important;border:0!important}
 html[data-clair] .at-root .nxos .cx-p header .cx-nom:not([type=range]):not([type=color]){background:rgba(241,235,224,.08)!important;color:#f1ebe0!important;border:0!important}
 html[data-clair] .at-root .nxos .hb .hb-pas input:not([type=range]):not([type=checkbox]){background:transparent!important}
+.nxos.attente :is(.nxo-fond,.nxo-haut,.nxo-plaque,.nxo-dockz,.nxo-points){opacity:0}
