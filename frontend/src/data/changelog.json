@@ -39,7 +39,9 @@
           "Des variantes : l'Horloge (aiguilles, affiche, calendrier), la Radio (en écoute, disque, platine), Alexandrie (couverture, étagère).",
           "Le widget Photo : une image, un diaporama, un mur d'inspiration ou un petit appareil, avec tes images. Une troisième page du bureau l'accueille.",
           "Les cartouches se posent sur le bureau en les voyant, et une cartouche posée sur une autre les range en éventail ; l'éventail s'ouvre en grand.",
-          "Le fond du bureau : plusieurs images qui changent (à chaque visite, selon l'heure, en boucle), une image pour le téléphone, et la couleur au choix."
+          "Le fond du bureau : plusieurs images qui changent (à chaque visite, selon l'heure, en boucle), une image pour le téléphone, et la couleur au choix.",
+          "Habiller le bureau en direct : le thème, le fond, la plaque, la couleur, la mise en page et le dock se règlent en bas, le vrai bureau change au-dessus (menu NEXUS OS, clic droit, mode Modifier, Réglages).",
+          "Le crayon d'un widget propose d'abord ses styles, en vrai aperçu (la Radio en disque ou en platine…), puis seulement ce qui a du sens pour lui."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -80,7 +82,10 @@
           "Le choix des thèmes prend le style de Nexus OS.",
           "Le Cockpit sans listes déroulantes : trois boutons, puis les vues en une rangée.",
           "En Calme, la pastille des notifications se tait.",
-          "Une variable de style partagée faussait les éventails de cartouches et plusieurs dessins (usure des boîtes de l'Arcade, tranches d'Alexandrie) : réparée."
+          "Une variable de style partagée faussait les éventails de cartouches et plusieurs dessins (usure des boîtes de l'Arcade, tranches d'Alexandrie) : réparée.",
+          "La page des widgets : un widget = une carte, ses styles se feuillettent dedans.",
+          "Les démarrages de Nexus OS sont musicaux : des compositions aux instruments Candy (piano, pizzicati, tongue drum, Rhodes, cloches) ; plus aucun son fabriqué par le code.",
+          "La fin du splash vers l'Atelier : le bureau se prépare derrière le splash, qui se dissout sur un bureau déjà prêt (plus de saut ni de clignotement)."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

@@ -86,7 +86,7 @@ function Holo({ s, w }) {
     {!w?.src && <p className="muted wh-vide">Le crayon, pour choisir ton image</p>}
   </div>);
 }
-export function HoloPerso({ w, save, onClose }) {
+export function HoloPerso({ w, save, onClose, haut = null }) {
   const [, maj] = useState(0); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
   const choisir = async (f) => {
@@ -103,6 +103,7 @@ export function HoloPerso({ w, save, onClose }) {
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
     <div className="hp-p" role="dialog" aria-label="Personnaliser l'hologramme" data-testid="holo-perso">
       <header><b>L'hologramme</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
+      {haut}
       <small className="hp-h">FORME</small>
       <div className="hp-eff">{[["holo", "Hologramme"], ["pins", "Pins"]].map(([k, l]) => <button key={k} className={(w.forme || "holo") === k ? "on" : ""} onClick={() => set({ forme: k })}>{l}</button>)}</div>
       <small className="hp-h">IMAGE, GIF OU VIDÉO</small>
@@ -115,7 +116,7 @@ export function HoloPerso({ w, save, onClose }) {
   </div>);
 }
 // le panneau du crayon : choisir d'un toucher, l'horloge change derrière, en direct
-export function HorlogePerso({ w, save, onClose, titre = "L'horloge" }) {
+export function HorlogePerso({ w, save, onClose, titre = "L'horloge", haut = null, police = "12:34", fond = true, effet = true }) {
   const [, maj] = useState(0); const [fam, setFam] = useState(w.fond && w.fond !== "theme" ? (DECORS.find((x) => x.id === w.fond)?.fam || "anime") : "anime");
   const set = (k, v) => { w[k] = v; save(); maj((n) => n + 1); };
   const list = DECORS.filter((x) => x.fam === fam);
@@ -124,18 +125,19 @@ export function HorlogePerso({ w, save, onClose, titre = "L'horloge" }) {
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
     <div className="hp-p" role="dialog" aria-label={"Personnaliser : " + titre} data-testid="horloge-perso">
       <header><b>{titre}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
-      <small className="hp-h">POLICE</small>
-      <div className="hp-pol">{POLICES_H.map(([k, l, f, wt]) => <button key={k} className={(w.police || "points") === k ? "on" : ""} onClick={() => set("police", k)} style={{ fontFamily: f, fontWeight: wt }}>12:34<small>{l}</small></button>)}</div>
-      <small className="hp-h">FOND</small>
+      {haut}
+      {police && <><small className="hp-h">POLICE</small>
+      <div className="hp-pol">{POLICES_H.map(([k, l, f, wt]) => <button key={k} className={(w.police || "points") === k ? "on" : ""} onClick={() => set("police", k)} style={{ fontFamily: f, fontWeight: wt }}>{police}<small>{l}</small></button>)}</div></>}
+      {fond && <><small className="hp-h">FOND</small>
       <div className="hp-fond">
         <button className={!w.fond ? "on" : ""} onClick={() => set("fond", "")}><span className="hp-vide" />Aucun</button>
         <button className={w.fond === "theme" ? "on" : ""} onClick={() => set("fond", "theme")}><span className="hp-th"><FondTheme /></span>Le thème</button>
         <label className={"hp-moi" + (w.fond === "img" ? " on" : "")} data-testid="horloge-mon-image"><input type="file" accept="image/png,image/webp,image/jpeg,image/gif" hidden onChange={(e) => { monImage(e.target.files[0]); e.target.value = ""; }} /><span className="hp-th" style={w.fimg ? { backgroundImage: `url(${w.fimg})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />{w.fimg ? "Ton image" : "Une image à toi"}</label>
         <select value={fam} onChange={(e) => setFam(e.target.value)} aria-label="Famille de décors">{FAMILLES.filter(([k]) => DECORS.some((x) => x.fam === k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       </div>
-      <div className="hp-dec">{list.map((x) => <button key={x.id} className={w.fond === x.id ? "on" : ""} onClick={() => set("fond", x.id)} title={x.label} aria-label={x.label}><img src={x.thumb} alt="" loading="lazy" /></button>)}</div>
-      <small className="hp-h">EFFET</small>
-      <div className="hp-eff">{EFFETS_H.map(([k, l]) => <button key={k} className={(w.effet || "") === k ? "on" : ""} onClick={() => set("effet", k)}>{l}</button>)}</div>
+      <div className="hp-dec">{list.map((x) => <button key={x.id} className={w.fond === x.id ? "on" : ""} onClick={() => set("fond", x.id)} title={x.label} aria-label={x.label}><img src={x.thumb} alt="" loading="lazy" /></button>)}</div></>}
+      {effet && <><small className="hp-h">EFFET</small>
+      <div className="hp-eff">{EFFETS_H.map(([k, l]) => <button key={k} className={(w.effet || "") === k ? "on" : ""} onClick={() => set("effet", k)}>{l}</button>)}</div></>}
     </div>
   </div>);
 }
@@ -491,7 +493,7 @@ function Photo({ s, w }) {
   if (v === "appareil") return (<div className={"wi wp-app " + s}><span className="wp-ecran">{img || vide}</span><span className="wp-mol" aria-hidden="true"><i className="bague"><i /></i><i className="bt" /><i className="bt" /></span></div>);
   return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}</div>;
 }
-export function PhotoPerso({ w, save, onClose }) {
+export function PhotoPerso({ w, save, onClose, haut = null }) {
   const [, maj] = useState(0); const [busy, setBusy] = useState(false); const v = w.v || "photo"; const max = PHOTO_MAX[v] || 12;
   const L = w.imgs || (w.imgs = []);
   const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
@@ -501,6 +503,7 @@ export function PhotoPerso({ w, save, onClose }) {
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
     <div className="hp-p" role="dialog" aria-label="Tes images" data-testid="photo-perso">
       <header><b>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
+      {haut}
       <small className="hp-h">{L.length} / {max} IMAGE{max > 1 ? "S" : ""}</small>
       <div className="wpp-g">{L.map((x, j) => <span key={j} className="wpp-t" style={{ backgroundImage: `url(${JSON.stringify(x)})` }}><button onClick={() => { L.splice(j, 1); set({}); }} aria-label="Retirer">✕</button><span><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button></span></span>)}
         {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div>
@@ -553,3 +556,22 @@ export const WIDGETS = {
 const EX_IMG = DECORS.filter((d) => d.thumb).slice(4, 10).map((d) => d.thumb);
 WIDGETS.photo.exemple = { imgs: EX_IMG };
 WIDGETS.holo.exemple = { src: EX_IMG[0], mt: "image" };
+
+// ============ Le crayon d'un widget (18 déc.) : d'abord son style (les variantes, en vrai aperçu), puis seulement ce qui a du sens pour lui ============
+function ApercuStyle({ T, V, w, D }) {
+  const z = V.z[0]; const [c, r] = SZ[z]; const cell = 60, gw = c * cell + (c - 1) * 6, gh = r * cell + (r - 1) * 6, k = Math.min(1, 116 / gw, 70 / gh); const C = T.C;
+  return <span className="hp-st-ap" style={{ "--cell": cell + "px" }}><span className="wg" style={{ position: "absolute", left: "50%", top: "50%", width: gw, height: gh, transform: `translate(-50%,-50%) scale(${k})`, pointerEvents: "none" }}><C s={z} w={{ ...(T.exemple || {}), ...w, v: V.v }} D={D} /></span></span>;
+}
+export function WidgetPerso({ w, save, onClose, D }) {
+  const T = WIDGETS[w.t]; const [, maj] = useState(0); const v = w.v || "";
+  const choisir = (nv) => { w.v = nv; const z = T.vars.find((x) => x.v === nv)?.z || T.z; if (!z.includes(w.s)) w.s = z[0]; save(); maj((n) => n + 1); };
+  const haut = T.vars ? <><small className="hp-h">LE STYLE</small><div className="hp-styles">{T.vars.map((V) => <button key={V.v || "base"} className={v === V.v ? "on" : ""} onClick={() => choisir(V.v)} data-testid={`style-${w.t}-${V.v || "base"}`}><ApercuStyle T={T} V={V} w={w} D={D} /><b>{V.n}</b></button>)}</div></> : null;
+  const p = { w, save, onClose, haut };
+  if (w.t === "horloge") return <HorlogePerso {...p} titre="L'horloge" police={v === "aiguilles" ? null : v === "calendrier" ? "18" : "12:34"} />;
+  if (w.t === "meteo") return <HorlogePerso {...p} titre="La météo" police="21°" />;
+  if (w.t === "radio") return <HorlogePerso {...p} titre="La radio" police="Aa" fond={v === ""} effet={v === ""} />;
+  if (w.t === "photo") return <PhotoPerso {...p} />;
+  if (w.t === "holo") return <HoloPerso {...p} />;
+  return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label={"Personnaliser : " + T.n} data-testid="widget-perso">
+    <header><b>{T.n}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}</div></div>);
+}

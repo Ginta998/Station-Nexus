@@ -7,7 +7,17 @@ import "./splashVariantes.css";
 //  - accord : aux couleurs du thème ; un anneau fin se trace, douze points s'y posent, le nom apparaît dessous ;
 //  - goutte : un point de lumière, une impulsion, une onde fine qui s'élargit et révèle le nom ;
 //  - trait  : un trait se trace depuis le centre, les lettres se posent une à une, un petit carré rouge conclut.
-export const SONS_VARIANTES = { accord: ["s003", "s001", "s004"], goutte: ["s028", "s031", "s069"], trait: ["s116", "s082", "s126"] };
+export const SONS_VARIANTES = { accord: ["s019", "s124", "s126"], goutte: ["s130", "s069", "s131"], trait: ["s125", "s127", "s128"] };
+// 18 déc. (Brichel) : des démarrages musicaux, aux instruments Candy. Chaque splash est une petite composition (2 à 4 sons posés
+// sur ce qu'on voit) : une nappe qui monte, l'instrument qui suit le geste, puis un point. Le son choisi dans Réglages › Démarrage
+// remplace l'instrument principal (le premier de la liste ci-dessus). Tout reste en do majeur et ses voisins.
+export const COMPO = {
+  accord: [["s003", 0, 0.55], ["s019", 0.45, 0.85], ["s132", 1.05, 0.6]], // la nappe chaude, les pizzicati sur les douze points, l'accord sur le nom
+  goutte: [["s069", 0, 0.6], ["s130", 0.7, 0.9], ["s070", 0.95, 0.55]], // le piano lointain, la tongue drum sur l'impulsion, le Rhodes dans l'onde
+  trait: [["s017", 0, 0.45], ["s125", 0.75, 0.85], ["s034", 1.9, 0.7]], // le souffle du trait, le Rhodes sous les lettres, la cloche sur le carré
+};
+export const jouerCompo = (mode, lead) => { const L = COMPO[mode] || []; const ids = L.map(([id], i) => (i === 1 && lead && lead !== SONS_VARIANTES[mode]?.[0] ? lead : id));
+  const tms = L.map(([, t, g], i) => setTimeout(() => { try { playSon(ids[i], { gain: g }); } catch (_) { /* pas de son */ } }, t * 1000)); return () => tms.forEach(clearTimeout); };
 const muet = () => { try { return localStorage.getItem("nexus-muted") === "1"; } catch (_) { return false; } };
 const lireTheme = () => {
   const cs = getComputedStyle(document.documentElement); const g = (k, d) => (cs.getPropertyValue(k) || "").trim() || d;
@@ -62,10 +72,11 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
       cx.globalAlpha = 1;
       if (t < DUREE || att.current) raf = requestAnimationFrame(draw); else finir.current();
     };
-    const go = () => { const id = son || SONS_VARIANTES[mode]?.[0]; if (!muet() && id) { try { playSon(id, { gain: 0.9 }); } catch (_) { /* pas de son */ } } t0 = performance.now(); raf = requestAnimationFrame(draw); };
+    let stopCompo = () => {};
+    const go = () => { if (!muet()) stopCompo = jouerCompo(mode, son); t0 = performance.now(); raf = requestAnimationFrame(draw); };
     const tm = setTimeout(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go), 100);
     const k = (e) => { if (["Escape", "Enter", " "].includes(e.key)) passer(); }; window.addEventListener("keydown", k);
-    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(tm); window.removeEventListener("keydown", k); };
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(tm); stopCompo(); window.removeEventListener("keydown", k); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={"nxs2 m-" + mode + (fin ? " fin" : "")} style={th ? { "--s-bg": th.bg, "--s-tx": th.tx, "--s-acc": th.acc } : undefined} aria-label="Nexus OS démarre" onPointerDown={passer} data-testid={"nxs2-" + mode}>

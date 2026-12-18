@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { playSon } from "@/lib/sound";
 
-// Le démarrage de Nexus OS : « NEXUS OS » se compose en points lumineux, un accord doux, puis le bureau.
+// Le démarrage de Nexus OS : « NEXUS OS » se compose en points lumineux, sur une composition Candy, puis le bureau.
 // Il part tout seul (on arrive de la Station : le son peut jouer) ; un toucher ou Échap le passe.
 export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser }) {
   const cv = useRef(null); const [fin, setFin] = useState(false); const [sous, setSous] = useState(false); const sousR = useRef(null);
@@ -10,9 +11,8 @@ export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser 
   useEffect(() => {
     const c = cv.current; if (!c) return undefined; const cx = c.getContext("2d"); let raf = 0; let alive = true; let t0 = 0;
     const muet = () => { try { return localStorage.getItem("nexus-muted") === "1"; } catch (_) { return false; } };
-    let AC = null; const accord = () => { if (muet()) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); const N = (m) => 440 * Math.pow(2, (m - 69) / 12); const t = AC.currentTime + 0.05;
-      const note = (f, s, d, v, ty = "sine", a = 0.01) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(v, s + a); g.gain.exponentialRampToValueAtTime(0.0001, s + a + d); o.connect(g).connect(AC.destination); o.start(s); o.stop(s + a + d + 0.05); };
-      [57, 64, 69, 73, 76].forEach((m, i) => { note(N(m), t + i * 0.16, 2.6 - i * 0.25, 0.06, "sine", 0.08); note(N(m) * 2.003, t + i * 0.16, 1.4, 0.012, "sine", 0.05); }); note(N(45), t, 3.2, 0.05, "triangle", 0.6); note(N(88), t + 1.05, 2.4, 0.02, "sine", 0.02); } catch (_) { /* pas de son */ } };
+    // 18 déc. : plus de synthé fabriqué par le code ; une composition Candy (le souffle qui rassemble les points, le piano qui les pose, les cloches sur le nom)
+    let tms = []; const accord = () => { if (muet()) return; tms = [["s017", 0, 0.5], ["s124", 0.55, 0.85], ["s131", 1.35, 0.55]].map(([id, at, g]) => setTimeout(() => { try { playSon(id, { gain: g }); } catch (_) { /* pas de son */ } }, at * 1000)); };
     const go = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; cx.scale(dpr, dpr);
       const off = document.createElement("canvas"), ox = off.getContext("2d"); const fs = Math.min(W * 0.14, 150); off.width = W; off.height = fs * 1.4;
@@ -29,7 +29,7 @@ export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser 
     };
     const t = setTimeout(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go), 120);
     const k = (e) => { if (["Escape", "Enter", " "].includes(e.key)) passer(); }; window.addEventListener("keydown", k);
-    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(t); window.removeEventListener("keydown", k); try { AC && setTimeout(() => AC.close(), 4000); } catch (_) { /* rien */ } };
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(t); window.removeEventListener("keydown", k); tms.forEach(clearTimeout); };
   }, []);
   return (
     <div className={"nxos-splash" + (fin ? " fin" : "")} aria-label="Nexus OS démarre" onPointerDown={passer} data-testid="nxos-splash">

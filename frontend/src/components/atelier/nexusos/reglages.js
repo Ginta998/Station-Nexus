@@ -36,6 +36,7 @@ export function NexusOSReglages() {
       <nav className="aq-som" aria-label="Groupes de réglages">{GROUPES.map(([k, l]) => <button key={k} onClick={() => aller(k)}>{l}</button>)}</nav>
 
       <section id="aq-bureau" className="aq-g"><h3>Le bureau</h3>
+        <button className="aq-direct" onClick={() => window.dispatchEvent(new Event("nx-os-habiller"))} data-testid="aq-habiller"><b>Habiller le bureau en direct</b><small>Le thème, le fond, la plaque, la couleur, la mise en page, le dock : tu règles en bas, ton bureau change au-dessus</small></button>
         <p className="aq-l">Le fond</p>
         <div className="aq-tuiles q3">
           <button className={!S.img && !S.imgs?.length ? "on" : ""} onClick={() => set({ img: "", acc: "", imgs: [] })}><Maquette mise="bureau" plq={v("plq")} /><b>Le thème</b><small>Celui de ta Station</small></button>

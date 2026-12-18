@@ -31,11 +31,13 @@ export default function Atelier() {
   const [dem, setDem] = useState(null); const [reel, setReel] = useState("nexusos"); const [reelSon, setReelSon] = useState(""); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
   const [demDone, setDemDone] = useState(false); const demR = useRef(null);
   const { ready } = useAuth();
+  const [monte, setMonte] = useState(false);
   const nav = useNavigate();
   const qc = useQueryClient();
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState("loading");
+  useEffect(() => { const h = document.documentElement; if (phase === "loading") h.dataset.splash = "1"; else delete h.dataset.splash; return () => { delete h.dataset.splash; }; }, [phase]); // le bureau attend la fin du splash pour se révéler
   const [granted, setGranted] = useState(false);
   const skipRef = useRef(false);
   const appReady = useRef(false);
@@ -88,7 +90,7 @@ export default function Atelier() {
         setStep(1);
         const data = cached || await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity });
         if (!alive) return;
-        if (direct) { await loadApp(); if (alive) setPhase("ready"); return; }
+        if (direct) { await loadApp(); if (alive) { setMonte(true); setPhase("ready"); } return; }
         const cfg = data.config || {};
         try { if (cfg.portal_key) localStorage.setItem("nx-portal-key", cfg.portal_key); } catch (_) {}
         const choice = cfg.portal_ambience || pref || (cfg.music_url ? "music" : "archives");
@@ -105,7 +107,7 @@ export default function Atelier() {
         setReal(25); setStep(2);
         await loadApp();
         if (!alive) return;
-        appReady.current = true;
+        appReady.current = true; setMonte(true); // 18 déc. : le bureau se monte derrière le splash ; à la fin, le splash se dissout sur un bureau déjà prêt (plus de saut)
         if (skipRef.current) { finishRef.current(); return; }
         setReal(45); setStep(3);
         const imgs = [...new Set([...data.universes.map((u) => u.cover), ...data.items.map((i) => i.image)].filter(Boolean))].map(imgSrc);
@@ -151,7 +153,7 @@ export default function Atelier() {
   const skip = () => { if (appReady.current) finishRef.current?.(); else skipRef.current = true; };
   return (
     <div className="at-root" data-testid="atelier-page">
-      {phase !== "loading" && phase !== "error" && (
+      {(phase !== "loading" || monte) && phase !== "error" && (
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
       {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="atelier-dem" />}
