@@ -1,6 +1,6 @@
 const book = {
   id: "miyazaki", title: "Miyazaki", sub: "Le vent se lève", room: "cinema", type: "pensee", cote: "CI-006", color: 150, emblem: "風",
-  about: "Hayao Miyazaki a dessiné des avions, des forêts, des sorcières et des dieux pendant soixante ans. Fils d'un fabricant de pièces pour avions de guerre, il a fait des films contre la guerre où l'on rêve de voler. Il parle ici de ce qui l'a fait : le dessin à la main, le vent, les enfants, et la contradiction qu'il n'a jamais résolue.",
+  about: "Hayao Miyazaki a dessiné des avions, des forêts, des sorcières et des dieux pendant soixante ans. Fils d'un fabricant de pièces pour avions de guerre, il a fait des films contre la guerre où l'on rêve de voler. Il parle ici de ce qui l'a fait : le dessin à la main, le vent, les enfants, et la contradiction qu'il n'a jamais résolue. Édition approfondie : la rencontre avec Takahata sous la pluie, le syndicat de la Tōei, l'adieu à Paku-san, la démonstration d'intelligence artificielle de 2016 et l'Oscar refusé. Il est vivant : les dialogues sont reconstruits à partir de ses entretiens et des documentaires.",
   links: [
     { label: "Nausicaä de la vallée du vent (1984)", note: "Le manga, puis le film qui a permis la naissance du studio Ghibli." },
     { label: "Mon voisin Totoro (1988)", note: "Deux sœurs, une maison à la campagne, une mère à l'hôpital, et l'esprit de la forêt." },
@@ -34,7 +34,19 @@ Adolescent, j'ai vu un film d'animation en couleur, Le Serpent blanc. Je suis to
 
 J'ai fait des études d'économie, parce qu'il fallait faire quelque chose de sérieux. Puis, en 1963, je suis entré à la Tōei, le grand studio d'animation de l'époque, comme intervalliste : celui qui dessine les images entre les images clés, des milliers de fois le même personnage, avec un tout petit changement. C'est là que j'ai appris le métier, image après image.
 
-C'est là aussi que j'ai rencontré Isao Takahata, mon aîné de quelques années. Nous avons travaillé ensemble pendant des décennies, nous nous sommes disputés, nous nous sommes admirés. Il réfléchissait, je dessinais. Il était plus intelligent que moi, je crois, et il ne dessinait pas du tout. Sans lui, je n'aurais pas été le même réalisateur. Nous avons fait ensemble des séries pour la télévision, Heidi, Conan le fils du futur, et beaucoup d'autres, avant que je réalise mon premier long métrage, en 1979, Le Château de Cagliostro, une aventure du gentleman cambrioleur Lupin III.
+Un soir de 1963, en attendant le bus sous la pluie, devant le studio, un homme s'est approché de moi. Il avait cinq ans de plus. Il s'appelait Isao Takahata. Je me souviens encore de son visage sous l'auvent, de l'eau qui coulait. Il était déjà assistant réalisateur, il avait fait de grandes études, il parlait de la littérature française. Nous avons parlé jusqu'au bus. Puis jusqu'au suivant.
+
+L'année d'après, je suis devenu secrétaire général du syndicat des animateurs de la Tōei, et lui vice-président. Nous nous battions pour les salaires, pour les heures, pour que les dessinateurs soient traités comme des créateurs et pas comme des ouvriers à la chaîne. Le soir, après les réunions, nous refaisions le monde, et l'animation avec. Nous voulions faire des films sérieux, pour les enfants, qui parleraient de vraies choses. Le studio voulait des produits.
+
+— Paku-san, il faut qu'ils comprennent que les enfants ne sont pas idiots.
+
+— Ce ne sont pas les enfants qu'il faut convaincre. Ce sont les adultes qui décident pour eux.
+
+On l'appelait Paku-san, parce qu'il arrivait toujours en retard le matin et qu'il avalait son pain en courant, et que ça faisait « paku paku ». Il trouvait ça ridicule. Il a gardé ce surnom toute sa vie.
+
+Avec lui, j'ai travaillé sur notre premier vrai film, *Horus, prince du soleil*, en 1968. Trois ans de travail, des dépassements de budget, des bagarres avec la direction. Le film a été un échec. Les dirigeants nous en ont voulu. Nous en étions fiers.
+
+C'est donc là que j'ai rencontré Isao Takahata, mon aîné de quelques années. Nous avons travaillé ensemble pendant des décennies, nous nous sommes disputés, nous nous sommes admirés. Il réfléchissait, je dessinais. Il était plus intelligent que moi, je crois, et il ne dessinait pas du tout. Sans lui, je n'aurais pas été le même réalisateur. Nous avons fait ensemble des séries pour la télévision, Heidi, Conan le fils du futur, et beaucoup d'autres, avant que je réalise mon premier long métrage, en 1979, Le Château de Cagliostro, une aventure du gentleman cambrioleur Lupin III.
 
 # Nausicaä
 
@@ -55,6 +67,28 @@ En 1988, nous avons sorti deux films le même jour : Le Tombeau des lucioles, de
 Dans Totoro, il ne se passe presque rien. Deux sœurs, Satsuki et Mei, s'installent avec leur père dans une vieille maison à la campagne, pour être près de l'hôpital où leur mère est soignée. Elles explorent, elles attendent le bus sous la pluie, elles grimpent dans un camphrier géant. Et un grand esprit gris et doux, Totoro, apparaît, s'assoit à côté d'elles à l'arrêt du bus, et découvre le bruit de la pluie sur un parapluie.
 
 Je voulais faire un film pour les enfants japonais, pour leur rendre le paysage qu'ils avaient perdu : les rizières, les forêts, les chemins de terre. Je voulais que les enfants, après avoir vu le film, sortent jouer dehors et cherchent eux-mêmes Totoro. Je ne voulais pas qu'ils regardent le film en boucle. Je le dis encore aujourd'hui : une fois suffit, ensuite il faut aller dehors.
+
+# Paku-san
+
+Takahata et moi, nous n'étions pas des amis tranquilles. Nous étions des rivaux. Il était plus lent que moi, plus exigeant, plus intellectuel. Il ne dessinait pas, il pensait. Il mettait des années à finir un film, il dépassait tous les budgets. Il refaisait tout. Moi, je voulais avancer.
+
+Un jour, devant toute l'équipe, je lui ai crié dessus :
+
+— Tu ne finiras jamais rien !
+
+— Je finirai quand ce sera juste.
+
+— Juste ? Les gens attendent !
+
+— Les gens peuvent attendre. Le film, lui, n'aura qu'une seule chance.
+
+Il avait raison. Je n'ai jamais pu le lui dire en face.
+
+Il a fait *Le Tombeau des lucioles*, qui est peut-être le plus grand film de Ghibli. *Pompoko*, *Mes voisins les Yamada*, et à la fin *Le Conte de la princesse Kaguya*, un film entièrement dessiné au fusain et à l'aquarelle, qui a pris huit ans. Je crois qu'il est meilleur que tout ce que j'ai fait.
+
+Il est mort en avril 2018, à quatre-vingt-deux ans. À la cérémonie d'adieu, au musée Ghibli, on m'a demandé de parler. J'ai sorti mon papier. J'ai raconté la pluie, l'arrêt de bus, en 1963. Je me suis mis à pleurer devant tout le monde. Je n'arrivais plus à lire. J'ai dit à peu près : Paku-san, je pensais que tu vivrais jusqu'à quatre-vingt-quinze ans. Nous avons vécu notre jeunesse ensemble, intensément. Je ne l'oublierai jamais.
+
+C'était vrai. Je n'ai pas tout dit. Il y a des choses qu'on ne dit qu'à la personne, et elle n'était plus là.
 
 # Les jeunes filles
 
@@ -95,6 +129,38 @@ Le film a reçu l'Ours d'or à Berlin et l'Oscar du meilleur film d'animation. J
 Je crois que la main sait des choses que l'esprit ignore. Quand je dessine un personnage qui se lève, mon propre corps sent le poids, l'effort, l'équilibre. Les gestes de la vie quotidienne, faire la cuisine, ouvrir une porte, porter un enfant, sont ce qu'il y a de plus difficile à animer, et ce qu'il y a de plus beau. Un dragon, tout le monde peut l'inventer. Une femme qui noue ses cheveux, il faut l'avoir regardée.
 
 Un jour, on m'a montré une animation créée par une intelligence artificielle : une créature qui se traînait de façon grotesque. On me disait que cela pourrait servir pour des films de zombies. J'ai répondu que je trouvais cela insultant envers la vie elle-même. Je pensais à un ami handicapé, qui a du mal à bouger, et à qui je dis bonjour chaque matin. Je ne voulais pas que l'on fasse de la souffrance un jouet.
+
+# Une insulte à la vie
+
+En 2016, une équipe de télévision filmait mon travail. Un jour, de jeunes ingénieurs sont venus au studio me montrer une démonstration. Ils travaillaient avec une intelligence artificielle. Ils lui avaient appris à faire bouger un corps humain en trois dimensions, sans qu'on lui dise comment. La machine avait inventé, toute seule, une façon de se déplacer. Le corps rampait sur sa tête, les membres tordus, comme une créature de cauchemar.
+
+— Nous pensons que ça pourrait servir pour des jeux de zombies, a dit le jeune homme, très content. Ou pour des mouvements que l'homme ne peut pas imaginer.
+
+J'ai regardé l'écran. Je suis resté silencieux longtemps. Puis j'ai parlé de mon ami.
+
+— Chaque matin, ces derniers temps, je vois un ami qui est handicapé. Il a beaucoup de mal à bouger. Même pour me taper dans la main, il lui faut un effort immense. Quand je pense à lui, je ne peux pas regarder ça et trouver ça intéressant. Celui qui fait ça ne sait rien de la douleur.
+
+Le jeune homme ne savait plus où se mettre.
+
+— Je suis profondément dégoûté. Si vous voulez faire des choses horribles, faites-les. Mais je ne veux pas que ça ait quoi que ce soit à voir avec mon travail. Je sens que c'est une insulte à la vie elle-même.
+
+On a beaucoup diffusé ce passage, depuis. On s'en sert dans les discussions sur les machines qui dessinent. Je ne veux pas en faire un drapeau. J'ai dit ce jour-là ce que je ressentais, devant ce corps qui rampait. Mais je le pense toujours : dessiner un mouvement, c'est d'abord avoir senti dans son propre corps ce qu'il coûte. Une main qui se lève, c'est un muscle, un effort, une intention, une fatigue. Si tu ne l'as pas senti, tu ne peux pas le donner.
+
+Les jeunes ingénieurs n'étaient pas méchants. Ils étaient curieux. Je ne leur en veux pas. Je leur en voulais seulement de ne pas avoir pensé à mon ami.
+
+# L'Oscar
+
+En 2003, *Le Voyage de Chihiro* a reçu l'Oscar du meilleur film d'animation, à Hollywood. Je n'y suis pas allé.
+
+— Vous ne voulez pas aller chercher votre prix ? m'a demandé un journaliste.
+
+— Je ne voulais pas me rendre dans un pays qui bombardait l'Irak.
+
+C'était le mois où la guerre avait commencé. Je n'ai pas fait de discours, je ne l'ai expliqué que des années plus tard, à un journal américain. Sur le moment, je suis simplement resté au studio, à dessiner.
+
+Je n'aime pas les cérémonies. Je n'aime pas qu'on me remercie pour des films que des centaines de personnes ont dessinés avec moi. Les vraies récompenses, ce sont les enfants. Ceux qui ont eu peur quand les parents de Chihiro deviennent des cochons, et qui ont été courageux ensuite, à leur façon, pour une chose de leur vie à eux. Je n'en connais aucun. Je sais qu'ils existent.
+
+Voilà. C'est pour ça qu'on fait des films.
 
 # Le vent se lève
 

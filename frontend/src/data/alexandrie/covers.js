@@ -15,6 +15,7 @@ export const DEFAULT_COVERS = {
   tarkovski: wm("Angelsatmamre-trinity-rublev-1410.jpg"),
   bresson: wm("Giotto_-_Scrovegni_-_-26-_-_Entry_into_Jerusalem2.jpg"),
   hokusai: wm("Tsunami_by_hokusai_19th_century.jpg"),
+  "van-gogh": wm("Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"),
   "quatrevingt-treize": wm("La_Rochejacquelein_Cholet.jpg"),
   bushido: wm("Kumagai_Naozane_and_Taira_no_Atsumori.jpg"),
   infini: wm("FlammarionWoodcut.jpg"),
