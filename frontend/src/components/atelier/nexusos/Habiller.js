@@ -22,6 +22,8 @@ export default function Habiller({ S, onClose }) {
   const { theme, setTheme, sfx } = useApp() || {};
   const THEMES = useThemeList(); const st = useThemeState();
   const [ong, setOng] = useState("theme"); const [, maj] = useState(0);
+  // le fond se règle écran par écran : on choisit d'abord pour quel écran (celui qu'on tient, par défaut)
+  const [ecran, setEcran] = useState(() => (typeof window !== "undefined" && (window.innerWidth < 700 || window.innerHeight > window.innerWidth) ? "p" : "d"));
   // des profils tout faits (Yaro, Lou, Awa, Malik), quand l'aperçu en fournit (vitrine/profils.json) ; ailleurs, l'onglet n'existe pas
   const [profils, setProfils] = useState(null);
   useEffect(() => { let vivant = true; fetch("vitrine/profils.json").then((r) => (r.ok ? r.json() : null)).then((x) => { if (vivant && Array.isArray(x)) { setProfils(x); setOng((o) => (o === "theme" ? "profils" : o)); } }).catch(() => {}); return () => { vivant = false; }; }, []);
@@ -39,18 +41,22 @@ export default function Habiller({ S, onClose }) {
         <nav className="hb-ong" role="tablist">{[...(profils ? [["profils", "Profils"]] : []), ...ONGLETS].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => setOng(k)}>{l}</button>)}</nav>
         <button className="hb-ok" onClick={onClose} data-testid="nxos-habiller-ok">Terminé</button>
       </div>
+      {ong === "fond" && <div className="hb-ecran" role="tablist" aria-label="Pour quel écran">
+          <button role="tab" aria-selected={ecran === "d"} className={ecran === "d" ? "on" : ""} onClick={() => setEcran("d")} data-testid="hb-ecran-d">Fond de l'ordinateur</button>
+          <button role="tab" aria-selected={ecran === "p"} className={ecran === "p" ? "on" : ""} onClick={() => setEcran("p")} data-testid="hb-ecran-p">Fond du téléphone</button>
+        </div>}
       <div className="hb-rang">
         {ong === "profils" && profils && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; return T(false, () => appliquer(p), <><span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined} /><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></>, `hb-profil-${p.id}`); })}
         {ong === "theme" && <>
           {THEMES.map((t) => { const th = vignetteTheme(t.key, st); return T(t.key === theme, () => setTheme?.(t.key), <><span className="hb-img" style={th ? { backgroundImage: `url(${th})` } : { background: `linear-gradient(135deg, ${t.swatch?.[0]}, ${t.swatch?.[1]} 55%, ${t.swatch?.[2]})` }} /><small>{t.name}</small></>, `hb-theme-${t.key}`); })}
         </>}
-        {ong === "fond" && <>
-          <span className="hb-sep">Sur l'ordinateur</span>
+        {ong === "fond" && ecran === "d" && <>
           {T(!S.img && !S.imgs?.length && !picked, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, ""); }, <><span className="hb-img" style={vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Le décor du thème</small></>)}
           {decors.length > 1 && decors.map((id) => { const x = decorOf(id); return x && T(!S.img && !S.imgs?.length && picked === id, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, id); }, <><span className="hb-img" style={{ backgroundImage: `url(${x.thumb})` }} /><small>{x.label}</small></>); })}
           {T(!!S.img && !S.imgs?.length, () => image("d"), <><span className="hb-img plus" style={S.img ? { backgroundImage: `url(${S.img})` } : undefined}>{!S.img && "+"}</span><small>{S.img ? "Ton image" : "Une image à toi"}</small></>, "hb-fond-image")}
           {T(!!S.imgs?.length, () => image("ajout"), <><span className="hb-img plus" style={S.imgs?.[0] ? { backgroundImage: `url(${S.imgs[0].src})` } : undefined}>{!S.imgs?.length && "+"}</span><small>{S.imgs?.length ? `Tes ${S.imgs.length} images` : "Plusieurs images"}</small></>)}
-          <span className="hb-sep">Sur le téléphone</span>
+        </>}
+        {ong === "fond" && ecran === "p" && <>
           {T(!S.imgP, () => poser({ imgP: "", accP: "" }), <><span className="hb-img haut" style={(S.img || S.imgs?.[0]?.src) ? { backgroundImage: `url(${S.img || S.imgs[0].src})` } : vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Comme l'ordinateur</small></>, "hb-tel-meme")}
           {T(!!S.imgP, () => image("p"), <><span className="hb-img plus haut" style={S.imgP ? { backgroundImage: `url(${S.imgP})` } : undefined}>{!S.imgP && "+"}</span><small>{S.imgP ? "Ton image du téléphone" : "Une image à toi, en hauteur"}</small></>, "hb-tel-image")}
         </>}
