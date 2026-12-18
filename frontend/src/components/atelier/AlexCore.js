@@ -537,15 +537,19 @@ function NowPlaying({ r }) {
 // Un résultat lancé devient une file : les autres résultats suivent, on peut passer au suivant.
 export function ReaderMusic({ radio, onClose }) {
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
-  const go = async (e) => { e.preventDefault(); if (!q.trim()) return; setBusy(true); try { setRes(await api.get("/yt-search", { params: { q: q.trim() } }).then((r) => r.data)); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
+  // 18 déc. (vérification) : un lien YouTube collé se joue tout de suite, au lieu d'être cherché comme des mots
+  const lien = (t) => { const m = t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); const l = t.match(/[?&]list=([\w-]+)/); return m || l ? { id: m?.[1], list: l?.[1] } : null; };
+  const go = async (e) => { e.preventDefault(); if (!q.trim()) return;
+    const yt = lien(q.trim()); if (yt) { radio.play({ id: "yt-l-" + Date.now(), url: q.trim(), title: "Lien YouTube", thumb: yt.id ? `https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg` : undefined, ...(yt.id ? { vids: [yt.id] } : {}) }); setQ(""); setRes(null); toast.success("La musique part."); return; }
+    setBusy(true); try { setRes(await api.get("/yt-search", { params: { q: q.trim() } }).then((r) => r.data)); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
   const play = (v) => { const ids = res.map((x) => x.id); const k = ids.indexOf(v.id); const vids = [...ids.slice(k), ...ids.slice(0, k)];
     radio.play({ id: "yt-q-" + Date.now(), url: `https://www.youtube.com/watch?v=${v.id}`, title: `Recherche : ${q.trim()}`, thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, vids }); };
   return (
     <aside className="ax-music" data-testid="alex-music-panel">
-      <div className="ax-music-h"><p className="mono">MUSIQUE DE LECTURE</p><button className="ax-rb" onClick={onClose} data-testid="alex-music-close">Fermer le menu</button></div>
+      <div className="ax-music-h"><p className="mono">MUSIQUE DE LECTURE</p><button className="ax-rb" onClick={onClose} aria-label="Fermer le menu" title="Fermer" data-testid="alex-music-close"><IoClose size={15} /></button></div>
       {radio.pl && !radio.pub && <NowPlaying r={radio} />}
       {radio.pl && !radio.pub && radio.kept && !radio.kept() && <button className="ax-rb" style={{ marginBottom: 10 }} onClick={radio.keep} data-testid="alex-music-keep"><IoAdd size={14} /> Ajouter ce morceau à ma radio</button>}
-      <form onSubmit={go} className="ax-ytq"><IoLogoYoutube size={17} /><input autoFocus={!radio.pl} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher sur YouTube : Hisaishi, pluie, lo-fi…" data-testid="alex-music-input" /><button type="submit" disabled={busy}>{busy ? "…" : "Chercher"}</button></form>
+      <form onSubmit={go} className="ax-ytq"><IoLogoYoutube size={17} /><input autoFocus={!radio.pl} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher sur YouTube, ou coller un lien" data-testid="alex-music-input" /><button type="submit" disabled={busy}>{busy ? "…" : "Chercher"}</button></form>
       {res && (res.length ? res.slice(0, 12).map((v) => <button key={v.id} className={"ax-ytr" + (radio.info?.vid === v.id ? " on" : "")} onClick={() => play(v)} data-testid={`alex-yt-${v.id}`}><i style={{ backgroundImage: `url(https://i.ytimg.com/vi/${v.id}/mqdefault.jpg)` }} /><span><b>{v.title}</b><small>{v.author}{v.length ? ` · ${v.length}` : ""}</small></span></button>) : <p className="ax-empty">Aucun résultat.</p>)}
       {!res && (radio.list || []).length > 0 && <><p className="mono" style={{ marginTop: 14 }}>MES PLAYLISTS</p>{radio.list.slice(0, 8).map((p) => <button key={p.id} className={"ax-ytr" + (radio.pl?.id === p.id ? " on" : "")} onClick={() => radio.play(p)}><i style={{ backgroundImage: p.cover || p.thumb ? `url(${coverOf(p)})` : undefined }} /><span><b>{p.title}</b><small>Playlist de ta radio</small></span></button>)}</>}
     </aside>
@@ -1734,6 +1738,8 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
     setSBusy(false);
   };
   useEffect(() => { go(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Échap ferme la fenêtre (règle de toute la Station)
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose?.(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   const pickSrc = (k) => { setSrc(k); go(undefined, k); };
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>

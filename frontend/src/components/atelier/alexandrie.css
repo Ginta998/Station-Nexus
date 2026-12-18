@@ -1247,3 +1247,14 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-cr-b.ic{width:40px;padding:0;justify-content:center}
 @keyframes axCrIn{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.ax-cr-it,.ax-cr-tx{transition:none;animation:none}}
+/* 18 déc. (vérification) : la fenêtre Artwork suit les règles de la Station : pas de cadres, coins coupés */
+.ax-coverdlg{border:0!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.ax-coverdlg :is(button,a,input,select){border:0!important;border-radius:0!important}
+.ax-coverdlg :is(button,a):not([type=submit]):not(.on):not([aria-label=Fermer]){background:color-mix(in srgb,currentColor 7%,transparent)}
+.ax-coverdlg input{background:color-mix(in srgb,currentColor 6%,transparent)!important;box-shadow:inset 0 -1px 0 color-mix(in srgb,currentColor 25%,transparent)}
+.ax-coverdlg .ax-cd-prev{border:0!important;background-color:color-mix(in srgb,currentColor 7%,transparent)}
+.ax-coverdlg :is(hr,.ax-sep){border:0!important}
+/* 18 déc. (vérification) : le panneau Musique de lecture sans cadres, coins coupés */
+.ax-music{border:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.ax-ytq{border:0!important;background:color-mix(in srgb,currentColor 6%,transparent);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.ax-ytq input{border:0!important;background:none!important}

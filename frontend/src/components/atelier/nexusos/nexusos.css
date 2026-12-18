@@ -576,7 +576,7 @@
 .nxos .wme0-k{position:absolute;right:-4%;bottom:-18%;font:900 calc(var(--cell)*1.5)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--ink) 8%,transparent);pointer-events:none}
 .nxos .wme0 .w-go{margin-top:auto;position:relative}
 /* thème clair sur fond chargé : la fenêtre est déjà le verre ; les blocs de la page n'ont pas de cadre en plus */
-html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,header,ul,nav,aside):not(.at-hero):not(.at-frame):not(.at-coord):not(.nx-noglass):not(:empty):not([class*="modal"]):not([class*="overlay"]){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important}
+html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,header,ul,nav,aside):not(.at-hero):not(.at-frame):not(.at-coord):not(.at-carnet-frame):not(.nx-noglass):not(:empty):not([class*="modal"]):not([class*="overlay"]){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important}
 .nxos .wr.s .wr-d{flex:none;height:auto!important;max-height:none;width:52%;aspect-ratio:1/1}
 .nxos :is(.nxo-fen,.nxo-plein) :is(.cn-hero,.ar-hero,.at-hero){border-radius:0!important;border:0!important;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
 /* Toutes les applis : les artefacts à installer, en attente sous la grille */

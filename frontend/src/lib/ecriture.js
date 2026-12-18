@@ -37,7 +37,7 @@ export function createWriter(el, o) {
   const emit = () => o.onChange && o.onChange({ pg: S.pg, pc: S.pc, nv: S.nv, mode: S.mode });
 
   function layout(cfg) {
-    Object.assign(S, cfg); const phone = window.innerWidth < 760; S.nv = scroll() || phone ? 1 : 2;
+    Object.assign(S, cfg); const phone = window.innerWidth < 760; const debout = window.innerHeight > window.innerWidth * 1.15 && window.innerWidth < 1100; S.nv = scroll() || phone || debout ? 1 : 2; // 18 déc. : une tablette en hauteur (ou un Fold ouvert) écrit sur une page, plus lisible que deux pages minuscules
     const pr = !scroll() && cfg.print ? cfg.print : null; const zoom = Math.max(1, cfg.zoom || 1);
     S.lh = Math.max(10, Math.round(S.size * (cfg.lhr || S.lhr || 1.6))); S.lhr = cfg.lhr || S.lhr || 1.6;
     el.root.style.setProperty("--msz", S.size + "px"); el.root.style.setProperty("--lh", S.lh + "px");

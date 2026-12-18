@@ -727,3 +727,5 @@ html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none
 .msx-portes.msb-pick{display:flex;justify-content:center;gap:clamp(20px,5vw,64px);padding:clamp(16px,4vh,48px) 0}
 .msx-rail,.msx-panel,.msx-tb,.msx-vpop{border-color:transparent!important}
 .msb-side{gap:18px}
+/* 18 déc. (vérification) : entre téléphone et ordinateur, la barre d'écriture passe sur deux lignes au lieu d'être coupée */
+@media (min-width:760px) and (max-width:1180px){.msx-fmt{flex-wrap:wrap;justify-content:center;overflow:visible;max-width:calc(100vw - 24px);row-gap:2px}}
