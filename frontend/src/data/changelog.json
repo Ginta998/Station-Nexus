@@ -129,7 +129,11 @@
           "Le Carnet perd ses cadres et ses pilules : fonds doux et coins coupés, comme le reste de la Station.",
           "Nexus Shop : des fiches plus courtes. « En bref » tient en un paragraphe, et le détail (les gestes, les exemples) se déplie dans « Tout savoir ».",
           "L'Équipe parle plus naturellement : moins de « *un temps* » dans les répliques.",
-          "Alexandrie : les treize livres-journaux s'étoffent, avec deux à quatre scènes de plus chacun (Morrison éditrice d'Angela Davis, Hampâté Bâ et Wangrin, Angelou à Accra, Césaire face au censeur de Vichy, Darwich et sa mère, Van Gogh et le facteur Roulin…)."
+          "Alexandrie : les treize livres-journaux s'étoffent, avec deux à quatre scènes de plus chacun (Morrison éditrice d'Angela Davis, Hampâté Bâ et Wangrin, Angelou à Accra, Césaire face au censeur de Vichy, Darwich et sa mère, Van Gogh et le facteur Roulin…).",
+          "Carnet : en dessinant sur tablette ou téléphone, le carnet passe vraiment au-dessus du bureau de Nexus OS (avant, l'horloge et le dock se voyaient à travers la page) ; en thème clair, son fond n'est plus transparent.",
+          "Manuscrit : sur une tablette tenue debout (ou un Galaxy Fold ouvert), on écrit sur une grande page au lieu de deux pages minuscules ; la barre d'écriture passe sur deux lignes au lieu d'être coupée.",
+          "Alexandrie : dans la musique de lecture, un lien YouTube collé se joue tout de suite ; le bouton de fermeture n'écrit plus « Fermer le menu » sur trois lignes ; le panneau et la fenêtre Artwork perdent leurs cadres, et Artwork se ferme avec Échap.",
+          "Nexus OS : la guirlande d'hiver pend sous la barre du haut, sans couvrir ses boutons."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

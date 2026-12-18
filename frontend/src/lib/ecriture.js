@@ -48,7 +48,7 @@ export function createWriter(el, o) {
     if (scroll()) { pw = Math.min(phone ? W - 14 - tabw : 760, W - 2 * tabw - 20); ph = H - (phone ? 0 : 16); }
     else if (phone) { pw = W - 14 - tabw; ph = Math.min(H - 16, pw * 1.9); }
     else if (pr && phone) { pw = W - 14 - tabw; ph = pw * ratio; if (ph > H - 16) { ph = H - 16; pw = ph / ratio; } }
-    else { const aw = W - 2 * 58 - tabw; const ah = H - 28; pw = Math.min(aw / 2, ah / ratio); ph = pw * ratio; }
+    else { const aw = W - 2 * 58 - tabw; const ah = H - 28; pw = Math.min(aw / S.nv, ah / ratio); ph = pw * ratio; }
     if (pr) { pw *= zoom; ph *= zoom; }
     pw = Math.floor(pw); ph = Math.floor(ph); S.pw = pw; S.ph = ph;
     el.root.classList.toggle("ms-zoom", !!pr && zoom > 1);
