@@ -35,3 +35,11 @@ Ce qui a été fait après les tests de Lou et Yaro, et les inspirations envoyé
 - Le même plan pour toutes les applis (titre, une rangée d'actions, le contenu) : le Cockpit est fait, les autres restent.
 - La fenêtre Réglages garde son ancien habit sombre.
 - Glisser une appli de « Toutes les applis » directement sur le bureau.
+
+## Suite (18 décembre, nuit)
+- **Un widget = une carte** dans la page des widgets : ses styles se feuillettent dans la carte (flèches, noms). Plus de widgets en double.
+- **Le crayon** d'un widget montre d'abord ses styles, en vrai aperçu ; changer de style se voit tout de suite sur le bureau. Ensuite, seulement ce qui a du sens : l'horloge (police, fond, effet), la météo (police « 21° », fond), la radio (police ; fond et effet pour la radio d'origine), Photo (les images), Alexandrie (le style seul).
+- **Habiller le bureau en direct** : un panneau en bas (Thème, Fond, Plaque, Couleur, Mise en page, Dock), le vrai bureau change au-dessus. Depuis le menu NEXUS OS, le clic droit, le bouton « Habiller » du mode Modifier, et « Habiller le bureau en direct » en tête des Réglages › Ateliers.
+- **Splashs musicaux, instruments Candy** : Nexus OS (le souffle granulaire, le piano en arpège, les cloches organiques), Accord (la nappe chaude, les pizzicati sur les douze points, l'accord sur le nom), Goutte (le piano lointain, la tongue drum sur l'impulsion, le Rhodes dans l'onde), Trait (le souffle, le Rhodes sous les lettres, la cloche sur le carré). Plus aucun son fabriqué par le code.
+- **La fin du splash** : le bureau se monte derrière le splash ; sa révélation douce commence quand le splash se dissout.
+- **Quatre accueils** (aperçu seulement, images gardées hors du dépôt) : Yaro (Ghibli, ses images qui changent, Nausicaä sur le téléphone, mur d'inspiration, horloge affiche sur image, disque), Lou (Calme et simple, un ciel), Awa (Nocturne, épuré, l'affiche sur un tableau, mur de références), Malik (Ville néon, dock à gauche, tout partout). Lien de l'aperçu suivi de `#vitrine`.
