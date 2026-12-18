@@ -11,6 +11,7 @@ import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso } from "@/components/ateli
 import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import Habiller from "@/components/atelier/nexusos/Habiller";
+const ShopFen = lazy(() => import("@/pages/NexusShop"));
 import { ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { playMoment } from "@/lib/sound";
 import { useApp } from "@/context/AppContext";
@@ -35,7 +36,7 @@ const pc = () => typeof window !== "undefined" && window.innerWidth >= 900;
 const HORS_APPS = new Set(["@bunny"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
-const GRANDS = new Set(["manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
+const GRANDS = new Set(["@shop", "manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // le bureau Simple (18 déc., test « Lou ») : l'heure, et trois applis. Rien d'autre.
@@ -101,7 +102,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const root = useRef(null);
   const espace = () => { const r = root.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight }; const dh = parseFloat(getComputedStyle(root.current || document.body).getPropertyValue("--dockh")) || 96; return { x: 14, y: 42, w: r.width - 28, h: r.height - 42 - dh - 6 }; };
   const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
-    if (k === "@shop") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "shop" }));
     if (k === "@focus") return onFocus?.();
     if (k === "@bunny") return onRei?.();
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
@@ -507,7 +507,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret };
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
   const iconeDe = (k, size) => (k === "station" ? <RefIcon r="ic:at-quitter" fallback="home" size={size} /> : <RefIcon r={k} size={size} fallback="home" />);
-  const corps = (k, view) => renderPage(view, k, (v) => ouvrirVue(v, k));
+  // le Nexus Shop s'ouvre en fenêtre, comme les autres applis (le même Shop, aux couleurs du thème)
+  const corps = (k, view) => (k === "@shop" ? <Suspense fallback={null}><ShopFen fenetre onFermer={() => fermer(k)} /></Suspense> : renderPage(view, k, (v) => ouvrirVue(v, k)));
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
     <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">

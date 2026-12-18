@@ -23,7 +23,19 @@ import { prechargerSon } from "@/lib/sound";
 // Il a sa propre musique, ses sons et son Bunny : la musique et l'ambiance de la Station se taisent pendant la visite.
 // Les modules réels (le Carnet…) s'installent vraiment : le Shop demande, la Station enregistre dans la config de l'Atelier
 // (modules installés, prix réglés par l'admin). Sans compte admin, le Shop reste une vitrine.
-export default function NexusShop() {
+// le Shop en fenêtre prend les couleurs du thème de la Station (fond, encre, accent), sans rien changer d'autre
+function habillerShop(fr) {
+  try { const d = fr.contentDocument; if (!d || !d.body) return; const cs = getComputedStyle(document.documentElement); const g = (k, x) => (cs.getPropertyValue(k) || "").trim() || x;
+    const bg = g("--bg-primary", "#0a0a0a"), bg2 = g("--bg-secondary", "#121212"), ink = g("--text-primary", "#f1ebe0"), ink2 = g("--text-secondary", "#9c968c"), acc = g("--brand", "#e2453a");
+    const lum = (() => { const c = d.createElement("canvas").getContext("2d"); c.fillStyle = bg; const h = c.fillStyle; const n = parseInt(h.slice(1), 16); return isNaN(n) ? 0 : (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; })();
+    let st = d.getElementById("nx-theme-station"); if (!st) { st = d.createElement("style"); st.id = "nx-theme-station"; d.head.append(st); }
+    st.textContent = `body,body.clair{background:${bg}!important}body #k,body.clair #k,body[class*=pal-] #k{--bg:${bg};--bg2:${bg2};--bg3:color-mix(in srgb,${bg2} 80%,${ink} 8%);--ink:${ink};--ink2:${ink2};--acc:${acc};--acc2:${ink};--on-acc:#fff;--hair:color-mix(in srgb,${ink} 10%,transparent);--hair2:color-mix(in srgb,${ink} 26%,transparent)}`;
+    d.documentElement.style.colorScheme = lum > 0.55 ? "light" : "dark";
+  } catch (_) { /* rien */ }
+}
+// 18 déc. : le même Shop peut s'ouvrir en fenêtre dans Nexus OS (fenetre) : sans cinématique, sans quitter l'Atelier, aux couleurs du thème
+export default function NexusShop({ fenetre = false, onFermer } = {}) {
+  const ferR = useRef(onFermer); ferR.current = onFermer;
   const nav = useNavigate(); const loc = useLocation();
   const { enterMediaMode, exitMediaMode } = useApp();
   const qc = useQueryClient();
@@ -31,7 +43,7 @@ export default function NexusShop() {
   const authR = useRef(openAuth); authR.current = openAuth;
   const userR = useRef(user); userR.current = user;
   useEffect(() => {
-    enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open");
+    if (!fenetre) { enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open"); }
     // l'ouverture : la même matérialisation futuriste que l'entrée dans une Station, jouée par-dessus le vrai Shop qui se charge derrière
     // le voile ne s'ouvre qu'une fois le Shop prêt derrière (sinon on verrait la page se construire après la cinématique)
     let shopReady = null; const pret = new Promise((r) => { shopReady = r; });
@@ -40,7 +52,7 @@ export default function NexusShop() {
     const charger = () => window.dispatchEvent(new Event("nx-shop-charger"));
     // le son du Shop est chargé avant la cinématique : il part pile à l'ouverture
     const sonShop = (qc.getQueryData(["settings"]) || {}).demarrage?.shop_son || SHOP_SONS[0]; prechargerSon(sonShop);
-    charger(); try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés", fast: true, prep: pret, son: sonShop }); } catch (_) { /* rien */ }
+    charger(); try { if (!fenetre && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés", fast: true, prep: pret, son: sonShop }); } catch (_) { /* rien */ }
     let cfg = null; let pub = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
     // le Shop reçoit : ce qui est installé et si l'on est l'admin (config de l'Atelier), et pour tout le monde la vitrine réglée par l'admin (/api/shop)
     let quetes = {}; // les artefacts promis à une quête pas encore finie : le Shop les montre « récompense de quête », pas en vente
@@ -61,7 +73,7 @@ export default function NexusShop() {
       const d = e?.data || {};
       // l'admin essaie un album pour le Shop : on le lui fait entendre tout de suite (enregistré avec le reste)
       if (d.nx === "shop-album" && cfg) { const pistes = await pistesDe(typeof d.key === "string" ? d.key : ""); e.source?.postMessage({ nx: "shop-pistes", pistes: pistes || [] }, window.location.origin); return; }
-      if (d.nx === "shop-back") { if (loc.key && loc.key !== "default") nav(-1); else nav("/"); return; }
+      if (d.nx === "shop-back") { if (fenetre) { ferR.current?.(); return; } if (loc.key && loc.key !== "default") nav(-1); else nav("/"); return; }
       if (d.nx === "shop-ready") { shopReady?.(); await lireQuetes(); try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
       // les avis : lus par tous, écrits avec un compte (le serveur vérifie)
       if (d.nx === "shop-reviews" && typeof d.item === "string" && /^[a-z0-9-]{2,24}$/.test(d.item)) {
@@ -117,7 +129,7 @@ export default function NexusShop() {
     };
     window.addEventListener("message", onMsg);
     return () => {
-      exitMediaMode?.(); holdAmbient(false); document.body.classList.remove("nx-shop-open"); window.removeEventListener("message", onMsg);
+      if (!fenetre) { exitMediaMode?.(); holdAmbient(false); document.body.classList.remove("nx-shop-open"); } window.removeEventListener("message", onMsg);
       if (fresh.length) {
         const names = fresh.join(", "); const one = fresh.length === 1;
         setTimeout(() => window.dispatchEvent(new CustomEvent("sx-cb-say", { detail: { text: `${names} ${one ? "est installé" : "sont installés"} dans ta Station ! Tu ${one ? "le" : "les"} retrouves dans ton Atelier.`, cta: { label: "Ouvrir mon Atelier", to: "/atelier" } } })), 900);
@@ -132,8 +144,8 @@ export default function NexusShop() {
   const [charge, setCharge] = useState(false);
   useEffect(() => { const go = () => setCharge(true); window.addEventListener("nx-shop-charger", go); const t = setTimeout(go, 0); return () => { clearTimeout(t); window.removeEventListener("nx-shop-charger", go); }; }, []); // le Shop se charge presque tout de suite, pendant la cinématique (au plus vite, sans attendre son palier)
   return (
-    <div className="nx-shop-page" data-testid="nexus-shop">
-      <iframe title="Nexus Shop" src={charge ? src : "about:blank"} allow="autoplay; fullscreen" />
+    <div className={"nx-shop-page" + (fenetre ? " fen" : "")} data-testid="nexus-shop">
+      <iframe title="Nexus Shop" src={charge ? src : "about:blank"} allow="autoplay; fullscreen" onLoad={fenetre ? (e) => habillerShop(e.currentTarget) : undefined} />
     </div>
   );
 }

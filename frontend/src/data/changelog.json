@@ -41,7 +41,10 @@
           "Les cartouches se posent sur le bureau en les voyant, et une cartouche posée sur une autre les range en éventail ; l'éventail s'ouvre en grand.",
           "Le fond du bureau : plusieurs images qui changent (à chaque visite, selon l'heure, en boucle), une image pour le téléphone, et la couleur au choix.",
           "Habiller le bureau en direct : le thème, le fond, la plaque, la couleur, la mise en page et le dock se règlent en bas, le vrai bureau change au-dessus (menu NEXUS OS, clic droit, mode Modifier, Réglages).",
-          "Le crayon d'un widget propose d'abord ses styles, en vrai aperçu (la Radio en disque ou en platine…), puis seulement ce qui a du sens pour lui."
+          "Le crayon d'un widget propose d'abord ses styles, en vrai aperçu (la Radio en disque ou en platine…), puis seulement ce qui a du sens pour lui.",
+          "Trois nouveaux démarrages pour l'Atelier : Pinceau (un N tracé d'un coup de pinceau lumineux), Reflet (un éclat de lumière passe sur le nom et le révèle) et Éclats (des éclats de verre avec l'Équipe, quatre signes, un flash, le nom).",
+          "Velours et Aube, les scènes de Bunny de la salle des démarrages, peuvent aussi ouvrir l'Atelier.",
+          "Le Nexus Shop s'ouvre en fenêtre dans l'Atelier, avec tout ce qu'il avait, aux couleurs du thème choisi."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -91,7 +94,10 @@
           "« Ajouter une page » fonctionne (la page vide reste, en mode Modifier).",
           "Le mode Calme se trouve partout : la lune en haut (aussi sur téléphone), le clic droit ou l'appui long sur le bureau, le menu NEXUS OS.",
           "Les Réglages dans Nexus OS : une seule flèche retour, des onglets en une rangée.",
-          "Plus fluide : le bureau ne réexamine plus toutes les fenêtres à chaque changement."
+          "Plus fluide : le bureau ne réexamine plus toutes les fenêtres à chaque changement.",
+          "Habiller › Fond sépare clairement « Sur l'ordinateur » et « Sur le téléphone » : même image, ou une image à toi en hauteur pour le téléphone.",
+          "Accord et Seuil quittent la liste des démarrages de l'Atelier.",
+          "Combat et Black Gate retrouvent leur musique dans la salle des démarrages."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

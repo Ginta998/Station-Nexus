@@ -1276,3 +1276,6 @@ html[data-clair] .at-root .nxos .hb .hb-pas input:not([type=range]):not([type=ch
 .nxos .rl-at .rl-nav button.on{color:var(--rl-ink)!important;box-shadow:inset 0 -2px 0 var(--rl-acc)!important}
 .nxos .rl-at .rl-sec-h i{display:none}
 .nxos .rl-at .rl-nav,.nxos .rl-at .rl-main,.nxos .rl-at .aq-som{min-width:0;max-width:100%}.nxos .rl-at{grid-template-columns:minmax(0,1fr)}
+.nxos .hb-sep{flex:none;align-self:stretch;display:flex;align-items:flex-start;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 2px;font:700 10px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:rgba(241,235,224,.5);border-left:0}
+.nxos .hb-sep+.hb-t{margin-left:2px}.nxos .hb-t+.hb-sep{margin-left:14px}
+.nxos .hb-img.haut{width:52px;height:78px;aspect-ratio:auto;margin:0 auto}

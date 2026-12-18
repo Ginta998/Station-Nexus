@@ -17,11 +17,14 @@ export const SPLASHS = [
 ];
 export const ATELIERS = [
   { id: "nexusos", n: "Nexus OS", d: "« NEXUS OS » se compose en points lumineux, un accord doux, puis ton bureau", sons: [] },
-  { id: "accord", n: "Accord", d: "Aux couleurs de ton thème : un anneau fin se trace, douze points s'y posent, le nom apparaît", sons: ["s019", "s124", "s126"] },
+  { id: "pinceau", n: "Pinceau", d: "Un grand coup de pinceau trace un N, la lumière s'y allume, une étiquette se pose", sons: ["s134", "s128", "s070"] },
+  { id: "reflet", n: "Reflet", d: "Un éclat de lumière glisse sur le nom et l'allume derrière lui", sons: ["s124", "s069", "s070"] },
+  { id: "eclats", n: "Éclats", d: "Des éclats de verre bleuté glissent, l'Équipe passe dedans, quatre signes, puis le nom", sons: ["s019", "s130", "s124"] },
+  { id: "velours", n: "Velours", d: "Bunny sort du flou, dans la lumière, et joue avec la saison", sons: ["s124", "s070", "s132", "c03"] },
+  { id: "aube", n: "Aube", d: "La ligne s'ouvre, l'étoile file jusqu'au nez de Bunny", sons: ["s062"] },
   { id: "goutte", n: "Goutte", d: "Un point de lumière, une impulsion, et l'onde fait apparaître le nom", sons: ["s130", "s069", "s131"] },
   { id: "trait", n: "Trait", d: "Un trait fin se trace, les lettres se posent une à une, un point rouge conclut", sons: ["s125", "s127", "s128"] },
   { id: "labo", n: "Laboratoire", d: "Le splash d'origine : anneaux lents, vérification des accès, vrai chargement", sons: ["labo", "c12", "c09"] },
-  { id: "hangar", n: "Seuil", d: "Le vrai chargement façon NieR et Marathon : les étapes qui s’allument, l’étiquette de session et sa partition, puis l’écran se referme", sons: ["c11", "c09", "c12"] },
   { id: "sas", n: "Sas", d: "Deux portes lourdes s'ouvrent sur l'espace de création", sons: ["c11", "c09", "c12"] },
   { id: "calques", n: "Table lumineuse", d: "Le croquis, l'encrage, la couleur : trois calques se calent", sons: ["c42"] },
   { id: "neons", n: "Néons", d: "Les tubes s'allument un par un en grésillant", sons: ["c43"] },
