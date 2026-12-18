@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark, IoLibraryOutline, IoGameControllerOutline, IoFilmOutline, IoCheckboxOutline, IoFolderOpenOutline, IoTimerOutline, IoJournalOutline, IoBookOutline, IoPaperPlaneOutline, IoRadioOutline, IoCafeOutline, IoStatsChartOutline, IoBrushOutline, IoSparklesOutline, IoFileTrayOutline, IoChatbubbleEllipsesOutline, IoPartlySunnyOutline, IoCreateOutline, IoCalendarOutline, IoImagesOutline, IoTimeOutline } from "react-icons/io5";
@@ -31,7 +31,7 @@ export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: 
 const pad = (n) => String(n).padStart(2, "0");
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOTS = [["Le cinéma, c'est l'écriture moderne dont l'encre est la lumière.", "Jean Cocteau"], ["On ne voit bien qu'avec le cœur.", "Antoine de Saint-Exupéry"], ["Tout ce qui vaut la peine d'être fait vaut la peine d'être mal fait d'abord.", "G. K. Chesterton"],
-  ["Ne fais rien qui ne serve à rien.", "Miyamoto Musashi"], ["Tombe sept fois, relève-toi huit.", "Proverbe japonais"], ["Ne cherche pas à suivre les traces des anciens ; cherche ce qu'ils cherchaient.", "Matsuo Bashō"], ["Créer, c'est vivre deux fois.", "Albert Camus"], ["Fais de ton art un monde.", "Station Nexus"]];
+  ["Ne fais rien qui ne serve à rien.", "Miyamoto Musashi"], ["Tombe sept fois, relève-toi huit.", "Proverbe japonais"], ["Ne cherche pas à suivre les traces des anciens ; cherche ce qu'ils cherchaient.", "Matsuo Bashō"], ["Le travail est l'amour rendu visible.", "Khalil Gibran"], ["Être artiste, c'est ne jamais détourner les yeux.", "Akira Kurosawa"], ["Fais de ton art un monde.", "Station Nexus"]];
 const ago = (iso) => { if (!iso) return ""; const s = (Date.now() - new Date(iso).getTime()) / 1000; if (s < 3600) return `il y a ${Math.max(1, Math.round(s / 60))} min`; if (s < 86400) return `il y a ${Math.round(s / 3600)} h`; const j = Math.round(s / 86400); return j === 1 ? "hier" : `il y a ${j} jours`; };
 // 18 déc. : les petites icônes des titres (avant, « at-radio » ou « ic:meteo » ne trouvaient rien et tombaient toutes sur la même icône floue)
 const WT_IC = { "at-alexandrie": IoLibraryOutline, "at-arcade": IoGameControllerOutline, "at-cinema": IoFilmOutline, "at-cockpit": IoCheckboxOutline, "at-drive": IoFolderOpenOutline, "at-focus": IoTimerOutline, "at-journal": IoJournalOutline, "at-manuscrit": IoBookOutline, "at-publish": IoPaperPlaneOutline, "at-radio": IoRadioOutline, "at-salon": IoCafeOutline, "at-stats": IoStatsChartOutline, "c-dessiner": IoBrushOutline, creations: IoSparklesOutline, "ic:at-inbox": IoFileTrayOutline, "ic:citation": IoChatbubbleEllipsesOutline, "ic:meteo": IoPartlySunnyOutline, "ic:note": IoCreateOutline, "ic:planning": IoCalendarOutline, "ic:photo": IoImagesOutline, "ic:heure": IoTimeOutline };
@@ -529,12 +529,15 @@ const enEdition = () => !!document.querySelector(".nxos.edit, .nxos .bureau.edit
 function Photo({ s, w }) {
   const L = (w?.imgs || []).filter(Boolean); const v = w?.v || "photo"; const i = usePhotoIndex(w, L.length); const fit = w?.cadre === "entiere" ? "contain" : "cover";
   const [vu, setVu] = useState(null); const ouvrir = (j) => { if (!enEdition()) setVu(j); };
+  // l'image qui s'en va garde son mouvement pendant son fondu (classe « prev »), pour qu'elle ne saute pas
+  const [prevI, setPrevI] = useState(-1); const lastI = useRef(i);
+  useEffect(() => { if (lastI.current === i) return undefined; setPrevI(lastI.current); lastI.current = i; const t = setTimeout(() => setPrevI(-1), 2700); return () => clearTimeout(t); }, [i]);
   const vis = vu != null && L.length ? <Visionneuse L={L} i0={vu} onClose={() => setVu(null)} /> : null;
   const vide = !L.length && <button className="wp-vide" data-stop onClick={() => demanderPerso(w)}><IoImagesOutline size={22} /><span>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</span><small>Toucher pour les choisir</small></button>;
   if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} data-stop role="button" aria-label="Voir en grand" onClick={() => ouvrir(j)} style={{ backgroundImage: `url(${JSON.stringify(x)})`, cursor: "zoom-in" }} />)}{vis}</div>);
   // diaporama doux : toutes les images posées l'une sur l'autre, la suivante apparaît en fondu, et l'image avance lentement (pas en mode Calme)
   const img = !L.length ? null : w?.tour === "diapo" && L.length > 1
-    ? <span className="wp-diapo" data-stop onClick={() => ouvrir(i)}>{L.map((x, j) => <span key={j} className={"wp-img" + (j === i ? " on" : "")} style={{ backgroundImage: `url(${JSON.stringify(x)})`, backgroundSize: fit }} />)}</span>
+    ? <span className="wp-diapo" data-stop onClick={() => ouvrir(i)}>{L.map((x, j) => <span key={j} className={"wp-img" + (j === i ? " on" : j === prevI ? " prev" : "")} style={{ backgroundImage: `url(${JSON.stringify(x)})`, backgroundSize: fit }} />)}</span>
     : <span className="wp-img" key={i} data-stop onClick={() => ouvrir(i)} style={{ backgroundImage: `url(${JSON.stringify(L[i])})`, backgroundSize: fit, cursor: "zoom-in" }} />;
   if (v === "appareil") return (<div className={"wi wp-app " + s}><span className="wp-ecran">{img || vide}</span><span className="wp-mol" aria-hidden="true"><i className="bague"><i /></i><i className="bt" /><i className="bt" /></span>{vis}</div>);
   return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}{vis}</div>;

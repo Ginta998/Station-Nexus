@@ -124,7 +124,7 @@ export default function DevLogView({ at, only }) {
                       {edit === it.id
                         ? <input className="ed" autoFocus defaultValue={it.t} onBlur={(e) => commit(it, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setEdit(null); }} data-testid={`devlog-edit-${it.id}`} />
                         : <span className="t" onClick={() => setEdit(it.id)} title="Modifier">{it.t}</span>}
-                      <button className={`pr mono ${it.prio || "p3"}`} onClick={(e) => { e.stopPropagation(); showMenu(e.clientX, e.clientY, prioMenu(it), "Priorité"); }} title="Changer la priorité" data-testid={`devlog-prio-${it.id}`}>{prioLabel(it.prio)}</button>
+                      <button className={`dl-pr mono ${it.prio || "p3"}`} onClick={(e) => { e.stopPropagation(); showMenu(e.clientX, e.clientY, prioMenu(it), "Priorité"); }} title="Changer la priorité" data-testid={`devlog-prio-${it.id}`}>{prioLabel(it.prio)}</button>
                       <span className="cat mono">{it.cat}</span>
                       <button className="del" onClick={() => del(it)} aria-label="Supprimer" title="Supprimer"><IoTrashOutline size={14} /></button>
                     </div>

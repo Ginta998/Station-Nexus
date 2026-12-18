@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
 import "@/components/atelier/navs/navs.css";
 import SceneCompose from "@/components/SceneCompose";
@@ -8,12 +8,12 @@ import { themeDef, useThemeState } from "@/lib/themeStore";
 import { useDecorCourant } from "@/lib/lumiere";
 // 18 déc. : l'écran s'efface tendrement, puis le décor de ton thème apparaît derrière l'horloge (« Fond noir » au choix)
 const fondVeille = () => { try { return localStorage.getItem("nx-veille-fond") || "theme"; } catch (_) { return "theme"; } };
-function DecorVeille({ img }) {
+const DecorVeille = memo(function DecorVeille({ img }) {
   const { theme } = useApp() || {}; const st = useThemeState(); const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
   const cur = useDecorCourant(theme, L);
   if (img) return <div className="vl-decor" aria-hidden="true"><div className="scx vl-img" style={{ backgroundImage: `url(${img})` }} /></div>; // ton image de fond, si tu en as mis une
   return <div className="vl-decor" aria-hidden="true">{L ? <SceneCompose layers={{ ...L, decor: cur || L.decor }} /> : <div className="vl-uni" />}</div>;
-}
+}); // memo : le décor ne se redessine pas à chaque seconde (c'était la cause des clignotements)
 
 // L'écran de veille de l'Atelier : cinq cadrans aux couleurs du thème. Les flèches (ou glisser) changent de cadran,
 // toucher ailleurs ou Échap ramène. Le cadran choisi est retenu.
@@ -29,14 +29,16 @@ function Palette({ v }) {
 export default function Veille({ onClose, pseudo = "", img = "" }) {
   const [c, setC] = useState(rdC); const [t, setT] = useState(new Date());
   useEffect(() => { let raf = 0, last = -1; const f = () => { const n = new Date(); if (n.getSeconds() !== last || c === 2 || c === 3) { last = n.getSeconds(); setT(n); } raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [c]);
-  const pose = (k) => { const n = (k + CADRANS.length) % CADRANS.length; setC(n); try { localStorage.setItem("nx-veille-c", n); } catch (_) { /* rien */ } };
+  const [bouge, setBouge] = useState(false);
+  const pose = (k) => { setBouge(true); const n = (k + CADRANS.length) % CADRANS.length; setC(n); try { localStorage.setItem("nx-veille-c", n); } catch (_) { /* rien */ } };
   useEffect(() => { const k = (e) => { if (e.key === "ArrowRight") pose(c + 1); else if (e.key === "ArrowLeft") pose(c - 1); else onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const [x0, setX0] = useState(null);
+  const [pret, setPret] = useState(false); useEffect(() => { const t = setTimeout(() => setPret(true), 3600); return () => clearTimeout(t); }, []);
   const h = t.getHours(), m = t.getMinutes(), s = t.getSeconds(), ms = t.getMilliseconds();
   const date = t.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const sf = (s + ms / 1000) / 60, mf = (m + sf) / 60, hf = ((h % 12) + mf) / 12;
   return (
-    <div className={"nxv-veille vc-" + CADRANS[c][0] + (fondVeille() === "theme" ? " vl-fond" : "")} role="dialog" aria-label="Écran de veille" data-testid="veille"
+    <div className={"nxv-veille vc-" + CADRANS[c][0] + (fondVeille() === "theme" ? " vl-fond" : "") + (pret ? " pret" : "") + (bouge ? " bouge" : "")} role="dialog" aria-label="Écran de veille" data-testid="veille"
       onPointerDown={(e) => setX0(e.clientX)} onPointerUp={(e) => { if (x0 != null && Math.abs(e.clientX - x0) > 60) pose(c + (e.clientX < x0 ? 1 : -1)); else if (!e.target.closest("button")) onClose(); setX0(null); }}>
       {fondVeille() === "theme" && <><i className="vl-voile" aria-hidden="true" /><DecorVeille img={img} /><i className="vl-ombre" aria-hidden="true" /></>}
       {c === 0 && <div className="vc-simple-in"><b>{p2(h)}:{p2(m)}</b><span>{date}</span></div>}

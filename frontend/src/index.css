@@ -3030,8 +3030,9 @@ html[data-scene="abysse"] .cb-halo{opacity:.2}
 .dl-item .del:hover{color:#ff8fa3}
 /* Backlog éditable : priorité, édition en ligne */
 .dl-hint{font-size:10px;letter-spacing:.06em;opacity:.45;margin:-6px 0 14px}
-.dl-item .pr{flex-shrink:0;border:1px solid currentColor;border-radius:999px;background:none;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;cursor:pointer;line-height:1.4}
-.dl-item .pr.p1{color:#ff5d73}.dl-item .pr.p2{color:#ffb547}.dl-item .pr.p3{color:var(--text-secondary);opacity:.5}.dl-item .pr.p4{color:#8a96b4;opacity:.65}
+/* 18 déc. : « .pr » tout court était aussi le panneau fixe de navs.css : chaque priorité devenait un calque plein écran (gel du téléphone). Renommé. */
+.dl-item .dl-pr{flex-shrink:0;border:0;background:color-mix(in srgb,currentColor 14%,transparent);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;cursor:pointer;line-height:1.4;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%)}
+.dl-item .dl-pr.p1{color:#ff5d73}.dl-item .dl-pr.p2{color:#ffb547}.dl-item .dl-pr.p3{color:var(--text-secondary);opacity:.7}.dl-item .dl-pr.p4{color:#8a96b4;opacity:.75}
 .dl-item.p1{border-left:3px solid #ff5d73}.dl-item.p2{border-left:3px solid #ffb547}
 .dl-item .ed{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--warm);color:inherit;font:inherit;padding:2px 0;outline:none}
 @media (max-width:640px){.dl-item .cat{display:none}.dl-item{padding:10px}}

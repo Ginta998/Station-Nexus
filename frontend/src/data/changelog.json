@@ -48,7 +48,8 @@
           "Widget Photo : un diaporama doux (les images passent en fondu, l'image avance lentement ; immobile en mode Calme), et toucher une image l'ouvre en grand, avec les flèches ou un glissé pour passer à la suivante.",
           "Hologramme recadrable : remplir ou l'image entière, glisser pour viser, approcher jusqu'à trois fois.",
           "Les widgets Alexandrie et Cinéma montrent les vrais objets : la couverture du livre ou la boîte de la cassette, et l'étagère avec leurs tranches. Le Cinéma gagne son style Étagère (tes cassettes).",
-          "Widget Raccourcis : deux styles (Icônes, ou Avec les noms, la liste simple du bureau de Lou) et le crayon pour choisir tes applis, jusqu'à douze, dans l'ordre où tu les touches."
+          "Widget Raccourcis : deux styles (Icônes, ou Avec les noms, la liste simple du bureau de Lou) et le crayon pour choisir tes applis, jusqu'à douze, dans l'ordre où tu les touches.",
+          "Dans le menu de la Station, juste sous ton profil : la bannière « Entrer dans mon Atelier »."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -103,12 +104,18 @@
           "La lune de la barre met en veille. Le mode Calme reste dans le menu NEXUS OS, le clic droit et les Réglages.",
           "Pinceau, Éclats, Accord, Seuil et Combat quittent les démarrages ; s'ils étaient choisis, le démarrage par défaut revient.",
           "Habiller : les noms des vignettes ne sont plus coupés, ils passent à la ligne.",
-          "Le Nexus Shop du menu NEXUS OS s'ouvre lui aussi en fenêtre."
+          "Le Nexus Shop du menu NEXUS OS s'ouvre lui aussi en fenêtre.",
+          "Diaporama doux, pour de vrai : l'image suivante arrive en fondu pendant que l'autre s'efface, et chacune avance lentement (léger zoom continu, sans saut). Les choix « Quand elles changent » sont lisibles sur téléphone.",
+          "Un widget ajouté depuis la galerie va sur la première page où il a la place, au lieu d'être caché sur une page pleine : on peut avoir plusieurs widgets Photo.",
+          "Écran de veille : la barre du bas et la pensée ne se chevauchent plus ; l'entrée ne se rejoue plus quand on change de cadran ; le décor ne se redessine plus à chaque seconde (fini les clignotements) ; plus de flou en direct ; l'heure garde une ombre douce pour rester lisible.",
+          "Les pensées de la veille ne citent plus que des artistes : Hokusai, Bashō, Kurosawa, Miyazaki, Kusama, Khalil Gibran, Mahmoud Darwich, Rûmî, Amadou Hampâté Bâ, Aimé Césaire, Maya Angelou, Toni Morrison, Nina Simone…",
+          "Le démarrage Nexus OS et Trait suivent le thème : fond clair sur un thème clair."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
           "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur.",
-          "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages."
+          "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages.",
+          "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé."
         ]
       }
     },

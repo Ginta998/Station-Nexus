@@ -79,9 +79,9 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
         const ti = t - tp - 0.1; if (ti > 0) { const r = sortie(ti / 2.4) * Rm; cx.save(); cx.beginPath(); cx.arc(X, cy, Math.max(0.01, r), 0, 6.29); cx.clip(); ecrire(cy, "#eef4ff", t, tp + 0.25, 0.04); cx.restore(); }
       } else {
         const cy = Y + fs * 1.3; const kt = doux(t / 1.2); const L = Math.min(W * 0.3, 300) * kt;
-        cx.globalAlpha = 0.55; cx.fillStyle = "#f1ebe0"; cx.fillRect(X - L, cy, L * 2, 1);
-        ecrire(Y - fs * 0.2, "#f1ebe0", t, 0.8, 0.08);
-        const kc = sortie((t - 1.9) / 0.5); if (kc > 0) { cx.globalAlpha = kc; cx.fillStyle = "#e2453a"; const s = 6; cx.fillRect(X - s / 2, cy + 14 + (1 - kc) * 6, s, s); }
+        cx.globalAlpha = 0.55; cx.fillStyle = th.tx; cx.fillRect(X - L, cy, L * 2, 1);
+        ecrire(Y - fs * 0.2, th.tx, t, 0.8, 0.08);
+        const kc = sortie((t - 1.9) / 0.5); if (kc > 0) { cx.globalAlpha = kc; cx.fillStyle = th.acc; const s = 6; cx.fillRect(X - s / 2, cy + 14 + (1 - kc) * 6, s, s); }
       }
       cx.globalAlpha = 1;
       if (t >= DUREE && !window.__nxSplashFini) { window.__nxSplashFini = true; window.dispatchEvent(new Event("nx-splash-anim-fin")); } // l'Atelier attend la fin de l'animation pour entrer
@@ -94,7 +94,7 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
     return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(tm); stopCompo(); window.removeEventListener("keydown", k); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className={"nxs2 m-" + mode + (fin ? " fin" : "")} style={mode === "accord" && th ? { "--s-bg": th.bg, "--s-tx": th.tx, "--s-acc": th.acc } : undefined} aria-label="Nexus OS démarre" onPointerDown={passer} data-testid={"nxs2-" + mode}>
+    <div className={"nxs2 m-" + mode + (fin ? " fin" : "")} style={(mode === "accord" || mode === "trait") && th ? { "--s-bg": th.bg, "--s-tx": th.tx, "--s-acc": th.acc } : undefined} aria-label="Nexus OS démarre" onPointerDown={passer} data-testid={"nxs2-" + mode}>
       <canvas ref={cv} />
       <button className="nxs2-passer" onClick={passer}>PASSER ›</button>
     </div>

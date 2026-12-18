@@ -307,6 +307,13 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
               <span className="ar">→</span>
             </button>
 
+            {/* 18 déc. (Brichel) : entrer dans son Atelier d'un toucher, juste sous le profil, sans chercher dans la liste */}
+            {isAdmin && !edition && <button type="button" className="sx-menu-atelier" onClick={() => go("/atelier")} data-testid="menu-atelier">
+              <IoColorPaletteOutline size={22} aria-hidden="true" />
+              <span><b>Entrer dans mon Atelier</b><small className="mono">TON ESPACE DE CRÉATION</small></span>
+              <i aria-hidden="true">→</i>
+            </button>}
+
             {!ext && <div className="sx-menu-org">
               <span className="mono">{edition ? "ORGANISE TON MENU" : `${visibles.length} PAGES${masques.length ? ` · ${masques.length} MASQUÉE${masques.length > 1 ? "S" : ""}` : ""}`}</span>
               <button type="button" onClick={() => { sfx("nav"); setEdition((e) => !e); }} data-testid="menu-organiser" aria-pressed={edition}>{edition ? "Terminé" : "Organiser"}</button>

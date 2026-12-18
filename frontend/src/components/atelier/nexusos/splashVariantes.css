@@ -4,7 +4,7 @@
 .nxs2 canvas{position:absolute;inset:0;width:100%;height:100%}
 .nxs2.m-accord{background:var(--s-bg,#0b0d12);color:var(--s-tx,#f1ebe0)}
 .nxs2.m-goutte{background:#06090d}
-.nxs2.m-trait{background:#0a0a0a}
+.nxs2.m-trait{background:var(--s-bg,#0a0a0a);color:var(--s-tx,#f1ebe0)} /* 18 déc. : Trait suit le thème, clair ou sombre */
 .nxs2-sous{position:absolute;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom));text-align:center;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.42em;padding-left:.42em;opacity:0;animation:nxs2In .8s ease 1.8s forwards;color:inherit}
 .nxs2.m-accord .nxs2-sous{color:var(--s-acc)}
 .nxs2-passer{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));border:0;background:none;color:inherit;opacity:.5;font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;cursor:pointer;padding:10px}
