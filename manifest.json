@@ -1,0 +1,224 @@
+{
+ "versions": [
+  {
+   "version": "1.47.0-20261219-1641",
+   "built_at": "2026-12-19T16:42:16.167695+00:00",
+   "base_commit": "8cf56c1",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.269d6d97.js"
+   ],
+   "css": [
+    "static/css/main.db2f7944.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sai",
+    "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+    "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+    "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+    "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+    "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+    "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+    "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
+    "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de ",
+    "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
+    "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+    "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+    "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+    "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+    "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+    "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
+    "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille.",
+    "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+    "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+    "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+    "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+    "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+    "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
+    "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › At",
+    "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+    "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le r",
+    "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+    "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+    "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose."
+   ]
+  },
+  {
+   "version": "1.47.0-20261219-1614",
+   "built_at": "2026-12-19T16:14:54.521391+00:00",
+   "base_commit": "3bcd36f",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.a9f6564f.js"
+   ],
+   "css": [
+    "static/css/main.19022568.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sai",
+    "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+    "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+    "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+    "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+    "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+    "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+    "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
+    "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de ",
+    "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
+    "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+    "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+    "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+    "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+    "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+    "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
+    "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille.",
+    "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+    "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+    "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+    "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+    "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+    "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
+    "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › At",
+    "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+    "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le r",
+    "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+    "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+    "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose."
+   ]
+  },
+  {
+   "version": "1.47.0-20261219-1517",
+   "built_at": "2026-12-19T15:17:46.462685+00:00",
+   "base_commit": "de51b60",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.1a38a734.js"
+   ],
+   "css": [
+    "static/css/main.456bc32f.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sai",
+    "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+    "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+    "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+    "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+    "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+    "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+    "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
+    "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de ",
+    "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
+    "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+    "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+    "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+    "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+    "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+    "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
+    "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille.",
+    "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+    "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+    "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+    "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+    "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+    "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
+    "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › At",
+    "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+    "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le r",
+    "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+    "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+    "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose."
+   ]
+  },
+  {
+   "version": "1.47.0-20261218-2104",
+   "built_at": "2026-12-18T21:05:23.662779+00:00",
+   "base_commit": "1f34bf5",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.ce641c1e.js"
+   ],
+   "css": [
+    "static/css/main.9828f812.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sai",
+    "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+    "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+    "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+    "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+    "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+    "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+    "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
+    "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de ",
+    "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
+    "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+    "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+    "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+    "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+    "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+    "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
+    "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille.",
+    "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+    "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+    "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+    "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+    "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+    "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
+    "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › At",
+    "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+    "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le r",
+    "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+    "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+    "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose."
+   ]
+  },
+  {
+   "version": "1.47.0-20261218-1940",
+   "built_at": "2026-12-18T19:41:42.172164+00:00",
+   "base_commit": "21a8a97",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.2418bf5b.js"
+   ],
+   "css": [
+    "static/css/main.2e829516.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sai",
+    "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+    "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+    "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+    "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+    "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+    "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+    "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
+    "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de ",
+    "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
+    "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+    "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+    "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+    "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+    "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+    "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
+    "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille.",
+    "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+    "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+    "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+    "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+    "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+    "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
+    "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › At",
+    "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+    "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le r",
+    "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+    "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+    "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose."
+   ]
+  }
+ ]
+}
