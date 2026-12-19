@@ -207,12 +207,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [pageI, setPageI] = useState(0);
   // 19 déc. (Brichel : « ça clignote, ça manque de fluidité ») : tout le bureau se redessinait au milieu du glissement,
   // quand la page passait la moitié. Les points suivent tout de suite (sans redessiner), la page change une fois arrêtée.
-  const finScroll = useRef(0);
+  const finScroll = useRef(0); const molette = useRef(0); // la molette tourne les pages du bureau (comme le Launchpad)
   const onPagesScroll = (e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     const pts = el.closest(".nxos")?.querySelectorAll(".nxo-points > button"); if (pts) pts.forEach((b, k) => b.classList.toggle("on", k === i));
     clearTimeout(finScroll.current); finScroll.current = setTimeout(() => { const j = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); setPageI((x) => (x === j ? x : j)); }, 140); };
   useEffect(() => () => clearTimeout(finScroll.current), []);
-  const allerPage = (i) => { if (pc()) { setPageI(Math.max(0, Math.min(S.pages.length - 1, i))); return; } const pg = pagesEl.current; if (!pg) return; i = Math.max(0, Math.min(S.pages.length - 1, i)); pg.scrollTo({ left: i * pg.clientWidth, behavior: "smooth" }); };
+  const allerPage = (i) => { const pg = pagesEl.current; if (!pg) return; i = Math.max(0, Math.min(S.pages.length - 1, i)); pg.scrollTo({ left: i * pg.clientWidth, behavior: "smooth" }); };
   const trouve = (id) => { for (const p of S.pages) for (const x of p) if (x.id === id) return x; return null; };
   const pageDe = (id) => S.pages.findIndex((p) => p.some((x) => x.id === id));
   const retirer = (id) => { son("range"); S.pages = S.pages.map((p) => p.filter((x) => x.id !== id)); save(); };
@@ -637,11 +637,23 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
           <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
         <div className="nxo-plaque" ref={plaqueEl} hidden={mise === "epure" || mise === "grille"}>
-          {estPc ? (() => { const Lp = layoutPc(); return (
+          {estPc && (S.pcMulti !== false) ? <>
+          {/* 19 déc. (Brichel : « des pages comme sur téléphone ») : sur PC aussi, les bureaux glissent d'une page à l'autre ;
+              chaque page garde la grille aimantée du PC (tout l'écran, rien de coupé) */}
+          {pageI < S.pages.length - 1 && <button className="nxo-suite d" onClick={() => allerPage(pageI + 1)} aria-label="Page suivante" />}
+          {pageI > 0 && <button className="nxo-suite g" onClick={() => allerPage(pageI - 1)} aria-label="Page précédente" />}
+          <div className="nxo-pages nxo-pages-pc" ref={pagesEl} style={cellSt} onScroll={onPagesScroll} data-testid="nxos-bureau-pc"
+            onWheel={(e) => { if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.target.closest(".wg")) return; const now = Date.now(); if (now - (molette.current || 0) < 650 || Math.abs(e.deltaY) < 12) return; molette.current = now; allerPage(pageI + (e.deltaY > 0 ? 1 : -1)); }}>
+            {S.pages.map((p, pi) => { const Lp = layoutPcDe(p); return (
+              <div className="nxo-page" key={pi} data-p={pi}><div className="nxo-bureau" style={{ "--rows": Lp.rows }}><div className="nxo-bureau-g" ref={pi === pageI ? bureauEl : null}>
+                {p.map((wg) => { const P = Lp.pos[wg.id]; return P ? rendWg(wg, { gridColumn: `${P[0] + 1} / span ${P[2]}`, gridRow: `${P[1] + 1} / span ${P[3]}` }) : null; })}
+                {pi === pageI && <i className="nxo-cible" ref={cibleEl} hidden aria-hidden="true" />}
+              </div></div></div>); })}
+          </div></> : estPc ? (() => { const Lp = layoutPcDe(S.pages.flat()); return (
             <div className="nxo-bureau" style={{ ...cellSt, "--rows": Lp.rows }} data-testid="nxos-bureau-pc"><div className="nxo-bureau-g" ref={bureauEl}>
-              {((S.pcMulti !== false) ? (S.pages[pageI] || []) : S.pages.flat()).map((wg) => { const P = Lp.pos[wg.id]; return P ? rendWg(wg, { gridColumn: `${P[0] + 1} / span ${P[2]}`, gridRow: `${P[1] + 1} / span ${P[3]}` }) : null; })}
+              {S.pages.flat().map((wg) => { const P = Lp.pos[wg.id]; return P ? rendWg(wg, { gridColumn: `${P[0] + 1} / span ${P[2]}`, gridRow: `${P[1] + 1} / span ${P[3]}` }) : null; })}
               <i className="nxo-cible" ref={cibleEl} hidden aria-hidden="true" />
-            </div>{Lp.rows > grille.rows && <button className="nxo-bureau-plus" onClick={(e) => { const b = e.currentTarget.parentElement; b.scrollBy({ top: b.clientHeight * 0.8, behavior: "smooth" }); }} data-testid="nxos-bureau-plus">▾ Encore des widgets plus bas{(S.pcMulti !== false) ? "" : " · ou « Plusieurs bureaux » (clic droit)"}</button>}</div>); })() : <>
+            </div>{Lp.rows > grille.rows && <button className="nxo-bureau-plus" onClick={(e) => { const b = e.currentTarget.parentElement; b.scrollBy({ top: b.clientHeight * 0.8, behavior: "smooth" }); }} data-testid="nxos-bureau-plus">▾ Encore des widgets plus bas</button>}</div>); })() : <>
           {pageI < S.pages.length - 1 && <button className="nxo-suite d" onClick={() => allerPage(pageI + 1)} aria-label="Page suivante" />}
           {pageI > 0 && <button className="nxo-suite g" onClick={() => allerPage(pageI - 1)} aria-label="Page précédente" />}
           <div className="nxo-pages" ref={pagesEl} style={cellSt} onScroll={onPagesScroll}>
