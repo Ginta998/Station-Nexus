@@ -559,11 +559,7 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 .ar-actbar button.main{height:44px;padding:0 20px;background:var(--pc,var(--brand))!important;color:#fff!important;font-size:14.5px}
 .ar-b,.ar-chips button,.ar-resume-go,.ar-add-x,.ar-rm,.ar-tags i,.ar-lvl,.ar-card-x{border-radius:0!important;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
 .ar-chips button,.ar-add-x{border:0!important;background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
-/* 19 déc. (Brichel : « abîmé ne veut pas dire délavé ») : les boîtes de jeu s'usent sans perdre leurs couleurs */
-.ar-box-wear{opacity:calc(.75 + var(--age,0) * .25);
-  background:linear-gradient(90deg,rgba(0,0,0,.32),transparent 3px),linear-gradient(270deg,rgba(0,0,0,.28),transparent 3px),linear-gradient(180deg,rgba(0,0,0,.34),transparent 4px),linear-gradient(0deg,rgba(0,0,0,.32),transparent 4px),
-    radial-gradient(circle at 0 0,rgba(240,232,214,.5),transparent 3px),radial-gradient(circle at 100% 0,rgba(240,232,214,.4),transparent 3px),radial-gradient(circle at 0 100%,rgba(240,232,214,.45),transparent 4px),radial-gradient(circle at 100% 100%,rgba(240,232,214,.45),transparent 3px),
-    linear-gradient(180deg,transparent calc(var(--c) * 1%),rgba(0,0,0,.26) calc(var(--c) * 1% + 1px),transparent calc(var(--c) * 1% + 3px))}
-.ar-box-wear::before{display:none}
-.ar-box-wear::after{mix-blend-mode:overlay;opacity:.35}
-.ar-box.b-plastique .ar-box-wear,.ar-box.b-cd .ar-box-wear,.ar-box.b-ds .ar-box-wear{background:radial-gradient(circle at 100% 0,rgba(255,255,255,.14),transparent 8px)}
+/* 19 déc. : même patine que les livres et les VHS, sombre, jamais blanche */
+.ar-box-wear{background:linear-gradient(90deg,rgba(0,0,0,.26),transparent 2px),linear-gradient(270deg,rgba(0,0,0,.2),transparent 2px),linear-gradient(180deg,rgba(0,0,0,.28),transparent 3px),linear-gradient(0deg,rgba(0,0,0,.24),transparent 3px),radial-gradient(circle at 0 0,rgba(236,226,204,.4),transparent 4px),radial-gradient(circle at 100% 100%,rgba(236,226,204,.34),transparent 3px)}
+.ar-box-wear::before{filter:brightness(0);mix-blend-mode:multiply;opacity:.3}
+.ar-box.b-plastique .ar-box-wear,.ar-box.b-cd .ar-box-wear,.ar-box.b-ds .ar-box-wear{background:repeating-linear-gradient(calc(var(--r) * 9deg + 20deg),transparent 0 9px,rgba(255,255,255,.07) 9px 10px,transparent 10px 23px),radial-gradient(circle at 100% 0,rgba(255,255,255,.16),transparent 8px)}
