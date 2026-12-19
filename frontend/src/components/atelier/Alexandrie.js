@@ -1,7 +1,7 @@
 import AlexCarrousel from "@/components/atelier/AlexCarrousel";
 import { copierTexte } from "@/lib/copier";
 import { reagir } from "@/components/atelier/nexusos/systeme";
-import { Rotonde, Entree, CarteLecteur, Commandes } from "@/components/atelier/AlexLieux";
+import { Entree, CarteLecteur, Commandes, Rangee, SallePanneau, SallesListe } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playPageTurn } from "@/lib/sound";
@@ -82,7 +82,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // les quatre sections du hall (comme dans l'essai) : une à la fois, plus tout empilé sur une page
   const [sec, setSec] = useState(() => { const v = read("nx-alex-sec", "hall"); return ["hall", "salles", "commandes", "mes"].includes(v) ? v : "hall"; });
   const pickSec = (k) => { setSec(k); write("nx-alex-sec", k); sfx?.("nav"); };
-  const [filOpen, setFilOpen] = useState(false); const [outils, setOutils] = useState(false);
+  const [filOpen, setFilOpen] = useState(false); const [tirage, setTirage] = useState(0); const [outils, setOutils] = useState(false);
   const [readNotes, setReadNotes] = useState(false);
   const [localCovers, setLocalCovers] = useState(() => read(LS.covers, {}));
   const [bad, setBad] = useState({});
@@ -381,6 +381,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Titres à paraître ajoutés à la main (titre + sous-titre), gardés sur le serveur avec la bibliothèque
   const customUp = useMemo(() => (at.config?.alexandrie?.customUp || []).map((u) => ({ ...u, type: u.type || "recit", format: u.format || (u.room === "lore" ? "codex" : u.room === "musique" ? "vinyle" : "livre") })), [at.config]);
   const upcoming = useMemo(() => { const own = new Set([...mine, ...BOOKS].map((b) => normT(b.title))); return [...customUp, ...UPCOMING].filter((u) => !hidUp.includes(u.id) && !own.has(normT(u.title))); }, [hidUp, mine, customUp]);
+  const hasard = useMemo(() => [...all].filter((b) => !b.upcoming).sort(() => Math.random() - 0.5).slice(0, 14), [all.length, tirage]); // eslint-disable-line react-hooks/exhaustive-deps
   const addUp = async (room) => {
     const title = (await labPrompt("Titre du livre à paraître"))?.trim(); if (!title) return;
     const sub = (await labPrompt("Sous-titre (facultatif)"))?.trim() || "";
@@ -443,6 +444,10 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   const inRoom = (k) => (k === "etuis" ? { here: etuis, up: [] } : { here: all.filter((b) => b.room === k), up: upcoming.filter((b) => b.room === k) });
   const searchBtn = <button className="ax-find" onClick={() => setSearch(true)} data-testid="alex-find"><IoSearch size={15} /><span>Chercher un titre, un nom, un mot dans un livre…</span><kbd className="mono">/</kbd></button>;
 
+  const cov = (b) => <Face b={b} cover={covers[b.id]} />;
+  const avecCouv = (L) => [...L.filter((b) => covers[b.id]), ...L.filter((b) => !covers[b.id])].map((b) => (covers[b.id] ? { ...b, __cover: covers[b.id] } : b));
+  const menuLivre = (b) => () => ({ title: b.title, entries: [{ label: prog[b.id]?.page > 0 ? "Reprendre" : "Lire", onClick: () => openBook(b) }, { label: "La notice, dans sa salle", onClick: () => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }] });
+  const menuSalle = (r) => () => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "page", id: "alexandrie", room: r.key }) }] });
   const axHead = (<>
           <header className="ax-hd">
             <button className="ax-mk" onClick={() => { if (R) setRoom(null); pickSec("hall"); }} aria-label="Alexandrie — le hall"><span className="lg" aria-hidden="true">亜</span><span className="nm"><b>ALEXANDRIE</b><small className="mono">図書館 · {all.length} VOLUMES</small></span></button>
@@ -469,42 +474,16 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
         <>
           {axHead}
           {sec === "hall" && <>
-          <Rotonde all={all.filter((b) => !b.upcoming)} covers={covers} upcoming={upcoming.length} onEnter={(k) => enter(k)}
-            menu={(r) => () => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "page", id: "alexandrie", room: r.key }) }] })} />
           <AlexCarrousel list={[...current, ...all.filter((x) => !current.includes(x) && covers[x.id]), ...all.filter((x) => !current.includes(x) && !covers[x.id])].filter((x) => !x.upcoming).slice(0, 24)} covers={covers} prog={prog}
             onOpen={openBook} onNotice={(b) => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); }}
             menu={(b) => () => ({ title: b.title, entries: [{ label: prog[b.id]?.page > 0 ? "Reprendre" : "Lire", onClick: () => openBook(b) }, { label: "La notice, dans sa salle", onClick: () => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }] })} />
-          {current.length > 0 && (
-            <div className="ax-current">
-              <p className="mono">LECTURES EN COURS</p>
-              <div>{current.map((b) => <button key={b.id} onClick={() => openBook(b)} style={{ "--h": b.color ?? hue(b.title) }}><b>{b.title}</b><small className="mono">PAGE {prog[b.id].page + 1} / {prog[b.id].pages}</small><span><i style={{ width: `${(prog[b.id].page / Math.max(1, prog[b.id].pages - 1)) * 100}%` }} /></span></button>)}</div>
-            </div>
-          )}
-          {recentMaj.length > 0 && (
-            <div className="ax-maj" data-testid="alex-maj">
-              <p className="mono ax-plan-t"><span>MIS À JOUR RÉCEMMENT</span><i /></p>
-              <div className="ax-maj-row">
-                {recentMaj.map((b) => { const V = VERSIONS[b.id]; const unseen = isFreshMaj(b.id); const L = volLook(b);
-                  return (
-                    <button key={b.id} className={"ax-maj-c" + (unseen ? " new" : "")} style={{ "--h": b.color ?? hue(b.title) }} data-testid={`alex-maj-${b.id}`}
-                      onClick={() => { seeMaj(b.id); openBook(b); }}
-                      {...pressMenu(() => ({ title: b.title, entries: [
-                        { label: "Lire", icon: <IoPlay size={14} />, onClick: () => { seeMaj(b.id); openBook(b); } },
-                        { label: "Voir dans sa salle", onClick: () => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } },
-                        ...(unseen ? [{ label: "Marquer comme vu", onClick: () => seeMaj(b.id) }] : []),
-                      ] }))}>
-                      <span className={"ax-maj-cv t-" + L.tone + (L.fmt === "vhs" ? " vhs" : "")} style={covers[b.id] ? { backgroundImage: `url(${covers[b.id]})` } : undefined}>{!covers[b.id] && <i>{b.emblem || "書"}</i>}</span>
-                      <span className="ax-maj-tx">
-                        <small className="mono">{V.nouveau ? "NOUVEAU" : "MIS À JOUR"} · {new Date(V.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).toUpperCase()}</small>
-                        <b>{b.title}</b>
-                        <em>{b.fresh ? "Nouvelle version à installer" : V.nouveau ? "Arrivé dans la bibliothèque" : V.car >= 12000 ? "Grande mise à jour" : "Mise à jour"}</em>
-                      </span>
-                      {unseen && <i className="ax-maj-dot mono">NOUVEAU POUR TOI</i>}
-                    </button>
-                  ); })}
-              </div>
-            </div>
-          )}
+          <Rangee id="rep" titre="Reprendre" kj="続" list={current} renderCover={cov} onOpen={openBook} prog={prog} sous={(b) => `Page ${prog[b.id].page + 1} / ${prog[b.id].pages}`} menu={menuLivre} />
+          <Rangee id="maj" titre="Mis à jour" kj="新" list={recentMaj} renderCover={cov} onOpen={(b) => { seeMaj(b.id); openBook(b); }} menu={menuLivre}
+            sous={(b) => { const V = VERSIONS[b.id]; return `${isFreshMaj(b.id) ? "Nouveau pour toi · " : V.nouveau ? "Nouveau · " : ""}${new Date(V.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`; }} />
+          <Rangee id="fav" titre="Coups de cœur" kj="愛" list={shelf.fav.map((id) => all.find((b) => b.id === id)).filter(Boolean)} renderCover={cov} onOpen={openBook} menu={menuLivre} />
+          <Rangee id="hasard" titre="Au hasard des rayons" kj="迷" list={hasard} renderCover={cov} onOpen={openBook} menu={menuLivre} lien={<button className="ax-lk" onClick={() => setTirage((t) => t + 1)} data-testid="alex-tirer">D'autres ↻</button>} />
+          <section className="ax-s ax-rg" data-testid="alex-rg-salles"><div className="ax-sh"><h3><i aria-hidden="true">館</i>Les salles</h3><span className="ax-rgn"><button className="ax-lk" onClick={() => pickSec("salles")}>Voir toutes les salles</button></span></div>
+            <div className="ax-rgl sp">{ROOMS.filter((r) => inRoom(r.key).here.length).map((r) => <SallePanneau key={r.key} r={r} n={ROOMS.indexOf(r) + 1} court books={avecCouv(inRoom(r.key).here)} renderCover={cov} onEnter={enter} menu={menuSalle} />)}</div></section>
           </>}
           {sec === "mes" && <div className="axk axk-seul axk-mes"><CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
               compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} /></div>}
@@ -537,19 +516,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           {sec === "commandes" && <div className="axk axk-seul">
             <Commandes liste={at.config?.alex_commandes || []} salles={ROOMS.filter((r) => r.key !== "atelier" && !r.virtual)} onSave={(l) => at.saveConfig({ alex_commandes: l, ...(at.config?.alex_depuis ? {} : { alex_depuis: Date.now() }) })} />
           </div>}
-          {sec === "salles" && <div className="ax-plan" data-testid="alex-plan">
-            {ROOMS.map((r, i) => { const { here, up } = inRoom(r.key); const strip = [...here, ...up];
-              return (
-                <button key={r.key} className={"ax-door" + (r.key === "lore" ? " wide" : "")} onClick={() => enter(r.key)} {...pressMenu(() => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "view", v: "alexandrie", sub: r.key, label: `Alexandrie › ${r.label}` }) }] }))} data-testid={`alex-door-${r.key}`} style={{ animationDelay: `${i * 45}ms` }}>
-                  <span className="ax-door-k" aria-hidden="true">{r.kanji}</span>
-                  <span className="mono ax-door-n">SALLE {String(i + 1).padStart(2, "0")}<i>{here.length} À {r.format === "vhs" ? "VOIR" : "LIRE"} · {up.length} À VENIR</i></span>
-                  <span className="ax-door-l">{r.label}</span>
-                  <span className="ax-door-ab">{r.about}</span>
-                  <span className="ax-door-strip" aria-hidden="true">{strip.map((b, j) => { const L = volLook(b, j >= here.length); return <i key={b.id} className={`t-${L.tone} f-${L.fmt}` + (j >= here.length ? " up" : "") + (covers[b.id] ? " img" : "")} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--lean": L.r % 7 === 0 ? "-4deg" : "0deg", width: Math.max(8, Math.round(L.w / 4)), height: Math.round(L.hgt / 4.9), "--img": covers[b.id] ? `url(${covers[b.id]})` : undefined }} />; })}</span>
-                  <span className="mono ax-door-go">ENTRER <IoArrowForward size={13} /></span>
-                </button>
-              ); })}
-          </div>}
+          {sec === "salles" && <SallesListe rooms={ROOMS.filter((r) => inRoom(r.key).here.length)} booksOf={(k) => inRoom(k).here} covers={covers} renderCover={cov} onEnter={enter} menu={menuSalle} />}
         </>
       ) : (
         <>

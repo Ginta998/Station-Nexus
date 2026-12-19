@@ -116,3 +116,72 @@ export function Commandes({ liste, salles, onSave }) {
           <small>{c.s ? salles.find((r) => r.key === c.s)?.label + " · " : ""}{new Date(c.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}{c.q ? " · " + c.q.slice(0, 120) : ""}</small></div>))}</div>}
     </div>);
 }
+
+// 19 déc. (Brichel : « fais comme avant ») — les rangées du hall et les salles en grands panneaux de l'essai :
+// une rangée de couvertures qu'on fait défiler (flèches, doigt), et chaque salle en panneau, ses livres en éventail qui en dépassent.
+export function Rangee({ id, titre, kj, list, renderCover, onOpen, menu, lien, sous, prog }) {
+  const ref = useRef(null);
+  if (!list.length) return null;
+  const pas = (d) => { const el = ref.current; if (el) el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: "smooth" }); };
+  return (
+    <section className="ax-s ax-rg" data-testid={`alex-rg-${id}`}>
+      <div className="ax-sh"><h3><i aria-hidden="true">{kj}</i>{titre}</h3>
+        <span className="ax-rgn">{lien}<button className="rp" onClick={() => pas(-1)} aria-label="Reculer"><IoChevronBack size={16} /></button><button className="rp" onClick={() => pas(1)} aria-label="Avancer"><IoChevronForward size={16} /></button></span></div>
+      <div className="ax-rgl" ref={ref}>
+        {list.map((b, i) => { const S = SALLES[b.room] || SALLES.atelier; const p = prog?.[b.id];
+          return (
+            <button key={b.id} className="ax-rc" style={{ "--i": Math.min(i, 8), "--sc": S.c }} onClick={() => onOpen(b)} {...(menu ? pressMenu(menu(b)) : {})} data-testid={`alex-rc-${b.id}`}>
+              <span className="cw">{renderCover(b)}</span>
+              {p?.pages > 0 && <i className="pr"><b style={{ width: `${Math.max(5, Math.round(((p.page + 1) / p.pages) * 100))}%` }} /></i>}
+              <b>{b.title}</b>
+              <small><i className="ln">{S.l}</i>{sous ? sous(b) : (b.sub || "")}</small>
+            </button>); })}
+      </div>
+    </section>
+  );
+}
+export function SallePanneau({ r, books, renderCover, court, onEnter, menu, n }) {
+  const S = SALLES[r.key] || SALLES.atelier; const im = (books.find((b) => b.__cover) || {}).__cover;
+  return (
+    <button className={"ax-sp" + (im ? " im" : "") + (court ? " c" : "")} onClick={() => onEnter(r.key)} {...(menu ? pressMenu(menu(r)) : {})} style={{ "--sc": S.c, ...(im ? { "--im": `url("${im}")` } : {}) }} data-testid={`alex-door-${r.key}`}>
+      <span className="ph" aria-hidden="true" /><span className="kj" aria-hidden="true">{r.kanji}</span>
+      <span className="tx"><span className="hd"><i className="ln">{S.l}</i><small>SALLE {String(n).padStart(2, "0")} · {S.jp}</small></span><b>{r.label}</b>{!court && r.about && <span className="ab">{r.about}</span>}<small className="ct">{books.length} volume{books.length > 1 ? "s" : ""}</small></span>
+      <span className="fan" aria-hidden="true">{books.slice(0, court ? 3 : 4).map((b, j) => <span key={b.id} className="fb" style={{ "--j": j }}>{renderCover(b)}</span>)}</span>
+    </button>
+  );
+}
+
+// 19 déc. (Brichel : « l'éventail n'était pas comme ça ») — la page Salles de l'essai, à l'identique : chaque salle son décor
+// (l'autel du Lore, la pile d'archives, le bac à vinyles, l'écran de cinéma, la page blanche, l'alcôve, la table lumineuse, le plan, l'éventail).
+const trW = (b) => 30 + ((b.title || "").length % 14);
+function SalleScene({ k, L, renderCover, covers }) {
+  if (!L.length) return null;
+  const n = (i) => L[i % L.length];
+  const I = [...L.filter((b) => covers[b.id]), ...L.filter((b) => !covers[b.id])];
+  const ob = (b, w, st = {}, key) => <span key={key ?? b.id + w} className="ob" style={{ width: `calc(var(--u) * ${w})`, "--z": `calc(${(w / 226).toFixed(4)} * var(--uk))`, ...st }}>{renderCover(b)}</span>;
+  const tr = (b, s, st = {}, key) => <span key={key ?? b.id + s} className="spw" style={{ width: `calc(var(--u) * ${(trW(b) * s).toFixed(1)})`, height: `calc(var(--u) * ${(336 * s).toFixed(1)})`, ...st }}><span className="spf" style={{ "--h": b.color ?? 210 }}><b>{b.title}</b></span></span>;
+  switch (k) {
+    case "lore": return <><span className="autel">{ob(I[1] || n(1), 118, { "--r": "-9deg", "--y": "18px" }, "a")}{ob(I[0] || n(0), 158, { "--r": "0deg", "--y": "0px", zIndex: 2 }, "b")}{ob(I[2] || n(2), 118, { "--r": "9deg", "--y": "18px" }, "c")}</span><span className="braise" aria-hidden="true" /><span className="runes" aria-hidden="true">伝承記憶</span></>;
+    case "histoire": return <><span className="pile">{[0, 1, 2, 3, 4].map((i) => { const b = n(i + 1); const m = ((336 - trW(b)) * 0.8 / 2).toFixed(1); return <span key={i} className="cou" style={{ "--x": `${[6, -10, 14, -4, 8][i]}px`, margin: `calc(var(--u) * -${m}) 0` }}>{tr(b, 0.8)}</span>; })}</span>{ob(n(0), 112, { "--r": "-6deg" }, "o")}</>;
+    case "musique": return <><span className="sillons" aria-hidden="true" /><span className="bac">{[4, 3, 2, 1, 0].map((j, i) => <span key={i} className="dq" style={{ "--i": i }}>{ob(n(j), 132, {}, "d" + i)}</span>)}</span></>;
+    case "cinema": return <><span className="ecran"><span className="im" /><span className="fx" aria-hidden="true" /></span><span className="rang">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => tr(n(i), 0.36, {}, "r" + i))}</span></>;
+    case "philo": return <><span className="vide" aria-hidden="true">無</span>{ob(n(0), 132, {}, "p")}<span className="cit">« Connais-toi toi-même. »</span></>;
+    case "japon": return <><span className="soleil" aria-hidden="true" />{ob(n(0), 126, { "--r": "-4deg" }, "j")}<span className="seul">{tr(n(1), 0.58)}</span><span className="vert" aria-hidden="true">和の間</span></>;
+    case "art": return <><span className="planche"><span className="im" /><i className="sc a" /><i className="sc b" /></span>{ob(n(0), 100, { "--r": "-10deg", "--x": "-6%", "--y": "40%" }, "x")}{ob(n(1), 90, { "--r": "8deg", "--x": "16%", "--y": "50%" }, "y")}<span className="nuancier" aria-hidden="true">{["#e2453a", "#e8823a", "#ffd65a", "#3fae7f", "#4f7cff", "#8a6bd8"].map((c) => <i key={c} style={{ "--c": c }} />)}</span></>;
+    case "sciences": return <><span className="plan">{[0, 1, 2, 3].map((i) => ob(n(i), 92, {}, "s" + i))}</span><span className="cote" aria-hidden="true"><i /><em>{L.length} volumes · 226 × 336</em><i /></span><span className="form" aria-hidden="true">φ = 1,618…  ·  e<sup>iπ</sup> + 1 = 0</span></>;
+    default: return <><span className="eventail">{[0, 1, 2, 3].map((i) => <span key={i} className="ca" style={{ "--j": i }}>{ob(n(i), 112, {}, "e" + i)}</span>)}</span><span className="fleur" aria-hidden="true">❦</span></>;
+  }
+}
+export function SallesListe({ rooms, booksOf, covers, renderCover, onEnter, menu }) {
+  return (
+    <div className="ax-sll" data-testid="alex-plan">
+      {rooms.map((r, i) => { const L = booksOf(r.key); const S = SALLES[r.key] || SALLES.atelier; const b0 = L.find((b) => covers[b.id]); const im = b0 ? covers[b0.id] : "";
+        return (
+          <button key={r.key} className={`ax-so so-${["lore", "histoire", "musique", "cinema", "philo", "japon", "art", "sciences"].includes(r.key) ? r.key : "lettres"}` + (i % 2 ? " inv" : "")} onClick={() => onEnter(r.key)} {...(menu ? pressMenu(menu(r)) : {})} style={{ "--sc": S.c, ...(im ? { "--im": `url("${im}")` } : {}) }} data-testid={`alex-door-${r.key}`}>
+            <span className="bg" aria-hidden="true" />
+            <span className="scn"><SalleScene k={r.key} L={L} renderCover={renderCover} covers={covers} /></span>
+            <span className="tx"><small className="ey"><i className="ln">{S.l}</i>{S.jp}</small><b className="ti">{r.label}</b>{r.about && <span className="ab">{r.about}</span>}<small className="ct">{L.length} volume{L.length > 1 ? "s" : ""}</small><span className="en">Entrer <IoArrowForward size={16} /></span></span>
+          </button>); })}
+    </div>
+  );
+}
