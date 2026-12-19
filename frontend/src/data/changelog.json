@@ -153,7 +153,8 @@
           "La couleur d'accent du profil vaut maintenant pour toutes les applis (Alexandrie, Arcade, Radio, Shop…), pas seulement pour le bureau.",
           "Arcade aux règles de la Station : coins coupés, plus de pilules ni de boutons ronds, noms des consoles sur une ligne, le son de la console en simple mention, le haut de la vitrine lisible au-dessus du fond.",
           "Alexandrie : de nouveaux onglets, quatre colonnes avec le kanji au-dessus du nom ; celui ouvert prend l'accent, un filet et un losange.",
-          "Un artefact pas encore installé n'ouvre plus une fenêtre vide : Rei le dit et mène au Nexus Shop. Dans le Shop, sur téléphone, le guide se fait petit à droite et ne couvre plus le texte."
+          "Un artefact pas encore installé n'ouvre plus une fenêtre vide : Rei le dit et mène au Nexus Shop. Dans le Shop, sur téléphone, le guide se fait petit à droite et ne couvre plus le texte.",
+          "Artefacts vérifiés un par un sur téléphone (clair, sombre) et ordinateur : les Commandes n'affichent plus d\\' avec une barre oblique ; dans Podcasts, une pochette sans image garde un fond sombre et son titre reste lisible en thème clair."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
