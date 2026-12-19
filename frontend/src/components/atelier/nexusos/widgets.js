@@ -192,16 +192,24 @@ function Note({ s, D }) {
     <button className="bas" data-stop onClick={() => D.ouvrirApp("inbox")}><span className="k">箱</span><span className="t">Inbox · <b>{inbox.length}</b>{s === "m" && inbox[0] ? ` — ${inbox[0].title || "Sans titre"}` : ""}</span></button></div>);
 }
 // à la une : tes œuvres épinglées (ou tes créations publiées), qui défilent
-function Une({ s, D }) {
-  const cr = useCreations();
+// 19 déc. (Brichel) : « À la une » choisit ce qu'elle montre (tout, tes œuvres, tes mondes) et comment (diaporama, mosaïque, pellicule) ;
+// le diaporama avance avec un lent zoom, comme un plan de cinéma
+function Une({ s, D, w }) {
+  const cr = useCreations(); const quoi = w?.contenu || "tout"; const vue = w?.v || "";
   const L = useMemo(() => { const oe = (D.at.items || []).filter(isOeuvre); const pin = oe.filter((o) => o.pinned);
     const deO = (o) => ({ id: "o:" + o.id, t: o.title || "Sans titre", ty: oeuvreFmt(o).label, img: o.image ? imgSrc(o.image) : "", go: () => D.ouvrirVue({ name: "oeuvre", id: o.id }) });
     const deC = (c) => ({ id: "c:" + c.id, t: c.title, ty: c.kind || c.category || "Création", img: c.has_poster || c.poster ? posterUrl(c.id, c.updated_at, 900) : "", go: () => D.ouvrirVue({ name: "creations", fiche: c.id }) });
-    const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); }, [D.at.items, cr]); // eslint-disable-line react-hooks/exhaustive-deps
+    const deU = (u) => ({ id: "u:" + u.id, t: u.name || "Univers", ty: "Monde", img: u.cover ? imgSrc(u.cover) : "", kj: u.kanji || "界", go: () => D.ouvrirVue({ name: "universe", id: u.id }) });
+    const U = (D.at.universes || []); const mondes = [...U.filter((u) => u.pinned), ...U.filter((u) => !u.pinned)].slice(0, 8).map(deU);
+    const oeuvres = (() => { const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); })();
+    return quoi === "mondes" ? mondes : quoi === "oeuvres" ? oeuvres : [...oeuvres, ...mondes.slice(0, 4)]; }, [D.at.items, D.at.universes, cr, quoi]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
-  useEffect(() => { if (L.length < 2) return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 6500); return () => clearInterval(t); }, [L.length]);
-  if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>Épingle une œuvre : elle passe ici.</p></div>;
-  return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={{ backgroundImage: x.img ? `url(${JSON.stringify(x.img)})` : undefined, backgroundPosition: "50% 30%" }} data-stop onClick={x.go}>
+  useEffect(() => { if (L.length < 2 || vue === "mosaique") return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 7000); return () => clearInterval(t); }, [L.length, vue]);
+  if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>{quoi === "mondes" ? "Crée un monde : il passe ici." : "Épingle une œuvre : elle passe ici."}</p></div>;
+  const fond = (x) => (x.img ? { backgroundImage: `url(${JSON.stringify(x.img)})`, backgroundPosition: "50% 30%" } : undefined);
+  if (vue === "mosaique") return (<div className={"wi wdu wdu-mos " + s}>{L.slice(0, s === "xl" ? 6 : 4).map((x) => <button key={x.id} className="mo" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<span className="tx"><b>{x.t}</b></span></button>)}</div>);
+  if (vue === "pellicule") return (<div className={"wi wdu wdu-pel " + s}><Wt ic="creations">À LA UNE</Wt><div className="pel">{[...L, ...L].map((x, j) => <button key={x.id + j} className="pf" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<b>{x.t}</b></button>)}</div></div>);
+  return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={fond(x)} data-stop onClick={x.go}>
     <div className="tx"><span className="lb">À LA UNE · {String(x.ty).toUpperCase()}</span><b>{x.t}</b></div></div>)}
     {L.length > 1 && <span className="pts">{L.map((x, j) => <i key={x.id} className={j === i % L.length ? "on" : ""} />)}</span>}</div>);
 }
@@ -580,7 +588,8 @@ export const WIDGETS = {
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },
-  une: { n: "À la une", d: "Tes œuvres épinglées et tes créations, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une },
+  une: { n: "À la une", d: "Tes œuvres et tes mondes, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une,
+    vars: [{ v: "", n: "Diaporama", d: "Une image en grand, un lent zoom, la suivante en fondu", z: ["m", "l", "xl"] }, { v: "mosaique", n: "Mosaïque", d: "Quatre à six affiches d'un coup d'œil", z: ["m", "l", "xl"] }, { v: "pellicule", n: "Pellicule", d: "Les affiches défilent lentement, comme une bande de film", z: ["m", "l", "xl"] }] },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
   reprendre: { n: "Reprendre", d: "Ton manuscrit et tes fiches touchés récemment", z: ["m", "l"], app: "manuscrit", C: Reprendre },
   semaine: { n: "Ta semaine d'écriture", d: "Le temps passé en immersion, jour par jour", z: ["m", "l"], app: "manuscrit", C: Semaine },
@@ -648,6 +657,11 @@ export function WidgetPerso({ w, save, onClose, D }) {
   if (w.t === "photo") return <PhotoPerso {...p} />;
   if (w.t === "holo") return <HoloPerso {...p} />;
   if (w.t === "raccourcis") return <RaccourcisPerso {...p} D={D} />;
+  if (w.t === "une") return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : À la une" data-testid="widget-perso">
+    <header><b>À la une</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}
+    <small className="hp-h">CE QU'ON Y VOIT</small>
+    <div className="hp-eff">{[["tout", "Tout"], ["oeuvres", "Mes œuvres"], ["mondes", "Mes mondes"]].map(([k, n]) => <button key={k} className={(w.contenu || "tout") === k ? "on" : ""} onClick={() => { w.contenu = k; save(); maj((x) => x + 1); }} data-testid={`une-${k}`}>{n}</button>)}</div>
+  </div></div>);
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label={"Personnaliser : " + T.n} data-testid="widget-perso">
     <header><b>{T.n}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}</div></div>);
 }

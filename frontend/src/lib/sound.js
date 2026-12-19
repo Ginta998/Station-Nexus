@@ -456,7 +456,9 @@ export function playUiSound(event, forcePack) {
   const duTheme = settings.uiTheme !== false && settings.pack && settings.pack !== "auto" && PACKS[settings.pack]?.recorded && settings.pack !== "nexus";
   // un pack choisi dans la roulette des sons (Crépuscule, Bois…) joue sur tous les thèmes
   const choisi = settings.uiPack && PACKS[settings.uiPack]?.recorded ? settings.uiPack : "";
-  let key = forcePack || choisi || (duTheme ? settings.pack : "nexus");
+  // 19 déc. (Brichel : « dans Bois, en changeant de page, ça fait tac ») : le survol garde le son discret de la Station ;
+  // un pack de clics joué à chaque widget qui passe sous la souris pendant qu'on fait glisser les pages, c'était une rafale de « tac »
+  let key = forcePack || (event === "hover" ? "nexus" : choisi || (duTheme ? settings.pack : "nexus"));
   if (!PACKS[key]?.recorded) key = "nexus";
   const c = getCtx(); if (!c) return;
   (PACKS[key] || PACKS.nexus).play(c, event);

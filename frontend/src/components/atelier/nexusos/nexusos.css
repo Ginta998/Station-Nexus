@@ -1528,3 +1528,34 @@ button.hp-fic{width:100%;border:0;margin-top:6px;background:color-mix(in srgb,cu
 .hb-nomp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:260px;padding:6px}
 .hb-nomp input{flex:1 1 180px;min-height:38px;padding:0 10px;border:0;background:rgba(255,255,255,.1);color:#f1ebe0;font:inherit}
 .hb-nomp button{min-height:38px;padding:0 12px;border:0;background:rgba(255,255,255,.12);color:#f1ebe0;cursor:pointer}.hb-nomp button[type=submit]{background:var(--brand);color:#fff}
+/* 19 déc. : « Passer » se voit (il était minuscule et à moitié transparent) */
+.nxos-splash .sp-passer,.at-dem-passer{min-height:40px;padding:0 18px;background:rgba(10,10,12,.55)!important;color:#f1ebe0!important;font:600 13px/40px "Space Grotesk",sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);cursor:pointer}
+.nxos-splash .sp-passer:hover,.at-dem-passer:hover{background:rgba(10,10,12,.8)!important}
+.at-dem-passer{position:fixed;z-index:10001;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));border:0}
+.nxos-splash canvas{position:absolute;inset:0;width:100%;height:100%}
+/* 19 déc. : la cloche des notifications, à côté de l'heure ; le compteur passe sur la cloche */
+.nxos .nxo-haut .h-cloche{position:relative;display:inline-grid;place-items:center;min-width:34px}
+.nxos .nxo-haut .h-cloche .pt{position:absolute;top:2px;right:0}
+.nxos .nxo-haut .h-heure .pt-heure{display:none}
+.nxos.edit .nxo-haut .h-cloche{display:none}
+html.nx-calme .nxos .h-cloche .pt{display:none}
+/* 19 déc. — À la une : le lent zoom du diaporama, la mosaïque, la pellicule */
+.nxos .wdu .sl.on{animation:wduZoom 8s ease-out both;transform-origin:60% 40%}
+@keyframes wduZoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+.wdu{overflow:hidden}
+html.nx-calme .wdu .sl.on{animation:none}
+@media (prefers-reduced-motion:reduce){.wdu .sl.on{animation:none}}
+.wdu-mos{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px!important}
+.wdu-mos.xl{grid-template-columns:repeat(3,1fr)}
+.wdu-mos .mo{position:relative;border:0;padding:0;cursor:pointer;background:color-mix(in srgb,var(--acc,#888) 30%,#111) center/cover;overflow:hidden;display:flex;align-items:flex-end;min-height:0}
+.wdu-mos .mo .tx{width:100%;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));text-align:left}
+.nxos .wdu-mos .mo b{color:#fff;font-size:12.5px!important;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdu-mos .mo .kj,.wdu-pel .pf .kj{position:absolute;inset:0;display:grid;place-items:center;font:800 32px/1 var(--fu,serif);color:rgba(255,255,255,.5)}
+.wdu-mos .mo:hover{filter:brightness(1.08)}
+.wdu-pel{display:flex;flex-direction:column;gap:8px}
+.wdu-pel .pel{flex:1;min-height:0;display:flex;gap:6px;width:max-content;animation:wduPel 40s linear infinite}
+.wdu-pel:hover .pel{animation-play-state:paused}
+@keyframes wduPel{to{transform:translateX(-50%)}}
+html.nx-calme .wdu-pel .pel{animation:none}
+.wdu-pel .pf{position:relative;flex:none;height:100%;aspect-ratio:2/3;border:0;padding:0;cursor:pointer;background:color-mix(in srgb,var(--acc,#888) 30%,#111) center/cover;display:flex;align-items:flex-end;overflow:hidden}
+.nxos .wdu-pel .pf b{font-size:11.5px!important;line-height:1.2;width:100%;padding:16px 6px 5px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

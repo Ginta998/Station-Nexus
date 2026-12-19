@@ -163,13 +163,17 @@ export default function Atelier() {
   }, [dem, muted, uiVolume]);
   const leave = () => nav("/");
   // Passer le splash : dès que le code de l'Atelier est chargé (sinon dès qu'il l'est)
-  const skip = () => { if (appReady.current) finishRef.current?.(); else skipRef.current = true; };
+  // 19 déc. (Brichel : « je suis resté bloqué, et aucun moyen de passer ») : passer, c'est tout de suite ; le bureau finit de se charger dessous
+  const skip = () => { skipRef.current = true; finishRef.current?.(); };
+  // et jamais plus de 12 secondes sur l'entrée, quoi qu'il arrive (serveur lent, scène qui ne dit pas qu'elle a fini)
+  useEffect(() => { const t = setTimeout(() => { if (phase === "loading") skip(); setDemDone(true); }, 12000); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="at-root" data-testid="atelier-page">
       {(phase !== "loading" || monte) && phase !== "error" && (
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
       {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="atelier-dem" />}
+      {dem && !(demDone && phase === "ready") && <button type="button" className="at-dem-passer" onClick={() => { setDemDone(true); skip(); }} data-testid="atelier-dem-passer">Passer ›</button>}
       {phase !== "ready" && !dem && (() => { if (VARIANTES.includes(reel) && phase !== "error") return <NexusLoaderVariante mode={reel} son={reelSon} leaving={phase === "arrive"} onSkip={phase === "loading" ? skip : undefined} />; const Splash = reel === "hangar" ? AtelierHangar : reel === "nexusos" && phase !== "error" ? NexusLoader : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>
   );

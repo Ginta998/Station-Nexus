@@ -207,7 +207,12 @@
           "Paramètres › Son : les moments sont des tuiles en grille (nom, son, ▶), comme les sons de jeux ; tuiles un peu plus grandes.",
           "Paramètres › Son : un seul choix, « Son de l'interface ». Un toucher ouvre toutes les cartes (Comme le thème, Candy, le mélange Nexus, les ambiances Crépuscule, Bois, Piano…, et tes sons de jeux, avec leur import) ; ▶ pour écouter, un toucher pour choisir, il s'applique partout. « Retoucher un moment » reste replié en dessous.",
           "Sons de jeux : chaque carte prend une vraie image, cherchée à l'ouverture (la bannière du jeu sur SteamGridDB, la photo de la console sur Wikipédia) et gardée sur l'appareil ; rien n'entre dans le dépôt.",
-          "Inès ne parle plus de « salles » : elle dit les œuvres, la Station, les rayons."
+          "Inès ne parle plus de « salles » : elle dit les œuvres, la Station, les rayons.",
+          "Entrée de l'Atelier : « Passer » se voit et passe tout de suite (un clic, Échap ou Entrée aussi) ; jamais plus de 12 secondes, quoi qu'il arrive ; le nom « NEXUS OS » est centré même avec le zoom de l'interface.",
+          "Nexus OS sur PC : une vraie cloche des notifications à côté de l'heure.",
+          "Nexus OS : supprimer la page affichée (bouton − en mode modification, ou clic droit), ou toutes les pages vides d'un coup ; Entrée termine la modification.",
+          "Le survol garde le son discret de la Station, même avec un pack de clics (fini les « tac » en faisant glisser les pages).",
+          "Widget À la une : ce qu'on y voit (tout, mes œuvres, mes mondes) et trois styles (Diaporama avec un lent zoom, Mosaïque, Pellicule)."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
