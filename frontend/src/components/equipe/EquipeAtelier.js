@@ -29,8 +29,13 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
   // une appli s'ouvre dans Nexus OS : la bulle se range, elle ne recouvre jamais ce qu'on vient d'ouvrir
   useEffect(() => { const f = () => { setAutre(null); setOpen(false); }; window.addEventListener("nx-bulle-ranger", f); return () => window.removeEventListener("nx-bulle-ranger", f); }, [setOpen]);
   const nomC = "Capitaine"; // l'Atelier, c'est toujours toi
+  // 19 déc. (Brichel : « Rei s'ouvre à 3 km, tout à droite ») : sur PC, la bulle s'ouvre juste au-dessus du visage de Rei dans le dock
+  const [pos, setPos] = useState(null);
+  useEffect(() => { if (!(open || autre)) { setPos(null); return undefined; } const caler = () => { const b = document.querySelector("[data-testid=nxos-dock-rei]"); if (!b || window.innerWidth < 900) { setPos(null); return; }
+    const r = b.getBoundingClientRect(); setPos({ right: Math.max(12, window.innerWidth - r.right - 8), bottom: Math.max(12, window.innerHeight - r.top + 10) }); };
+    caler(); window.addEventListener("resize", caler); return () => window.removeEventListener("resize", caler); }, [open, autre]);
   return (
-    <div className={"eqh eqa" + (docked && !open && !autre ? " docked" : "")} data-testid="equipe-atelier" style={{ "--eq": m.couleur }}>
+    <div className={"eqh eqa" + (docked && !open && !autre ? " docked" : "") + (pos ? " au-dock" : "")} data-testid="equipe-atelier" style={{ "--eq": m.couleur }} ref={(el) => { if (!el) return; if (pos) { el.style.setProperty("right", pos.right + "px", "important"); el.style.setProperty("bottom", pos.bottom + "px", "important"); el.style.setProperty("left", "auto", "important"); el.style.setProperty("top", "auto", "important"); } else ["right", "bottom", "left", "top"].forEach((k) => el.style.removeProperty(k)); }}>
       {!open && autre && <Dialogue key={autre} who={autre} script={scriptPont(autre, nomC)} ctx={ctx} creator onClose={() => setAutre(null)} onAction={() => setAutre(null)} testid="pont-eq-bulle" />}
       {open && <Dialogue who="rei" script={REI_ATELIER} ctx={ctx} place="atelier" creator onClose={close} onAction={onAction} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqa-bulle" />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">

@@ -164,7 +164,14 @@
           "Le panneau « Prendre dans ta galerie » ne se mélange plus sur téléphone (les vignettes se chevauchaient) et ne referme plus le réglage du widget quand on touche une collection.",
           "Le menu de la Station ne va plus à la ligne et ne coupe plus rien : chaque titre et sous-titre réduit sa taille juste assez pour tenir en entier, même avec le texte agrandi ; « Entrer dans mon Atelier » choisit une encre lisible sur les accents clairs.",
           "Nexus OS : glisser d'une page à l'autre ne redessine plus tout le bureau au milieu du geste (moins d'à-coups et de clignotements).",
-          "Nexus OS : la barre du haut est lisible sur tous les fonds, plus grande sur les grands écrans ; la météo n'affiche plus « NaN° »."
+          "Nexus OS : la barre du haut est lisible sur tous les fonds, plus grande sur les grands écrans ; la météo n'affiche plus « NaN° ».",
+          "Accueil : les objets à paraître gardent toutes leurs couleurs (plus de voile délavé), et le reflet plastique des cassettes est adouci.",
+          "Accueil sur grand écran : la page prend la largeur (jusqu'à 2160 px sur ultra-large). La fiche dépliée d'une œuvre montre sa description en entier sur une large colonne lisible (une règle de l'album la tassait dans 300 px).",
+          "Musique : un vrai bouton « Mettre en pause / Reprendre » ; choisir une piste la fait entendre même si la musique était coupée ; « Couper tout le son » se remet d'un toucher, montre son état (barre rouge) et met aussi en pause les albums et la Radio.",
+          "Lecture : on tourne les pages à la souris en cliquant n'importe où à gauche ou à droite, même hors des pages.",
+          "Étui : à l'ouverture, le livre sort de l'étui et passe devant ; l'étui, bien plein, se pose de côté.",
+          "L'Équipe : un bouton A+ à côté de la cloche agrandit sa fenêtre (trois tailles, gardées sur l'appareil). Dans Nexus OS sur PC, la bulle de Rei s'ouvre juste au-dessus de son visage dans le dock.",
+          "Nexus Drive a sa propre icône (un dossier), qui ne se confond plus avec « Toutes les applis »."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

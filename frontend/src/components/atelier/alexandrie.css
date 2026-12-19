@@ -1263,3 +1263,15 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-gal-cols{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 .ax-gal-cols::-webkit-scrollbar{display:none}
 .ax-gal-cols>button{flex:none}
+
+/* 19 déc. (Brichel : « un filtre blanc dégueulasse, les couleurs ne sont pas présentes ») : les objets à paraître
+   gardent toutes leurs couleurs ; seule leur étiquette dit qu'ils arrivent. Le reflet de la charnière est adouci. */
+.ax-door-strip i.up,.ax-vol.up,.ax-cover.up{filter:none}
+.ax-gc.up{opacity:1}
+.nx-root .ax-cover.f-livre.img .ax-cover-img::after{opacity:.45}
+.ax-cover.f-vhs.sp-clamshell::after{background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 22%,transparent 78%,rgba(255,255,255,.05))}
+.ax-cover.f-vhs.sp-boitier::after{background:linear-gradient(110deg,rgba(255,255,255,.07),transparent 26%)}
+/* 19 déc. : une règle générale (.ab en deux colonnes, ailleurs) écrasait le texte des notices dans une colonne de 300 px ;
+   la description prend maintenant toute la largeur disponible, en une seule colonne lisible */
+.ax-notice .ab{display:block!important;max-width:90ch;font-size:15.5px;line-height:1.65}
+@media (min-width:1400px){.ax-notice .ab{columns:auto}}

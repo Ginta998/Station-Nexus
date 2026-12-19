@@ -3517,7 +3517,7 @@ img:is([src*="portraits/aventure/"],[src*="portraits/bestiaire/"],[src*="portrai
 .ab:not(.compact) .ab-cov i svg{width:20px;height:20px}
 .ab:not(.compact) .ab-txt b{font-size:17px}.ab:not(.compact) .ab-txt small{font-size:13px}
 .ab:not(.compact) .ab-tracks button{padding:10px 12px;font-size:14px}
-@media (min-width:900px){.ab:not(.compact){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ab:not(.compact) .aimp{grid-column:1/-1}}
+@media (min-width:900px){.ab:not(.compact):has(.ab-row){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ab:not(.compact) .aimp{grid-column:1/-1}}
 /* ---- 0.85 · Albums : pochette au choix, thèmes liés ---- */
 .ab-adm{display:flex;flex-direction:column;gap:10px;padding:10px 14px 12px;border-top:1px solid var(--border-c)}
 .ab-adm-cov{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--text-primary);font:inherit;font-size:13px;cursor:pointer}
@@ -3963,3 +3963,12 @@ body.at-carnet-full .saison-guirlande,body.at-carnet-full .saison,html.ax-readin
 body.at-carnet-full .scx-decor *,html.ax-reading .scx-decor *,html:has(.msx-book) .scx-decor *{animation-play-state:paused!important}
 /* 18 déc. : dans Nexus OS, la guirlande pend sous la barre du haut, sans couvrir ses boutons */
 html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5vw,64px)}
+
+/* 19 déc. (Brichel, sur ultra-large : « tout est hyper resserré, comme sur téléphone ») : l'accueil prend la largeur des grands écrans */
+@media (min-width:1600px){.sx-exp{max-width:min(90vw,1680px)}}
+@media (min-width:2400px){.sx-exp{max-width:min(86vw,2160px)}}
+/* 19 déc. : la pause de la musique, et l'état du bouton « couper tout le son » qui se voit */
+.sx-sound-menu .ssm-pause{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 14px;border:0;cursor:pointer;background:var(--brand);color:var(--on-brand,#fff);font-weight:600;font-size:14px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.sx-sound-menu .ssm-pause.on{background:color-mix(in srgb,var(--text-primary) 10%,transparent);color:var(--text-primary)}
+.sx-mute{position:relative}
+.sx-mute.coupe::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);pointer-events:none}

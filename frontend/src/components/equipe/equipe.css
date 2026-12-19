@@ -232,3 +232,9 @@
 .eq-choices button{background:color-mix(in srgb,var(--eqt) 7%,transparent)}
 .eq-choices button:hover,.eq-choices button:focus-visible{background:color-mix(in srgb,var(--eqt) 18%,transparent)}
 .eq-me{border:0;background:color-mix(in srgb,var(--eqt) 12%,transparent)}
+/* 19 déc. : la taille choisie pour l'Équipe (bouton A+ à côté de la cloche) */
+html[data-eq-taille="g"] :is(.eqh,.eqa){zoom:1.22}
+html[data-eq-taille="tg"] :is(.eqh,.eqa){zoom:1.45}
+@media (max-width:760px){html[data-eq-taille="tg"] :is(.eqh,.eqa){zoom:1.3}}
+.eq-taille{font:700 13px/1 var(--font-body,inherit)}.eq-taille sup{font-size:9px}
+.eqh.eqa.au-dock>.eqh-btn{display:none}

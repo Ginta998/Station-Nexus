@@ -406,3 +406,13 @@
 .et3 .et3-l.mx-velours{filter:brightness(.9) saturate(1.45)}
 .et3 .et3-r.mx-velours,.et3 .et3-back.mx-velours,.et3 .et3-top.mx-velours{filter:brightness(.95) saturate(1.45)}
 .mx-velours .et3-book{filter:saturate(1.45)}
+
+/* 19 déc. (Brichel : « le coffret se superpose au livre, il a l'air transparent ») : le livre est dans l'étui au départ,
+   puis il en sort et passe DEVANT ; l'étui, bien plein, se pose de côté et reste visible derrière lui */
+.ed-launch{width:min(300px,60vw)}
+.ed-l-case:has(.et3){animation:edCase4 1.4s .3s cubic-bezier(.5,0,.2,1) both}
+.ed-l-book{animation:edOut4 1.4s .3s cubic-bezier(.5,0,.2,1) both}
+@keyframes edCase4{0%{transform:none;z-index:3;opacity:1}45%{transform:translateX(-22%) rotateY(10deg);z-index:3}50%{z-index:0}100%{transform:translateX(-62%) rotateY(28deg) scale(.9);z-index:0;opacity:1}}
+@keyframes edOut4{0%{transform:translateX(0) scale(.94);z-index:1}45%{transform:translateX(52%) scale(.96);z-index:1}50%{z-index:4}100%{transform:translateX(14%) translateZ(60px) scale(1.04);z-index:4}}
+.ed-l-case .et3-face{backface-visibility:hidden}
+.ed-l-case .et3,.ed-l-case .et3-in{opacity:1}
