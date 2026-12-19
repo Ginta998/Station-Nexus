@@ -205,7 +205,9 @@
           "Arcade : plus de cadre autour de l'accueil ; l'image du jeu va jusqu'aux bords de la fenêtre et s'efface doucement sous les icônes.",
           "Shop de l'Arcade : un jeu sans capture reçoit une jaquette dessinée (deux teintes tirées de son titre, le kanji de sa console, une bande de lumière), dans les tuiles, la bannière et la fiche.",
           "Paramètres › Son : les moments sont des tuiles en grille (nom, son, ▶), comme les sons de jeux ; tuiles un peu plus grandes.",
-          "Paramètres › Son : un seul choix, « Son de l'interface ». Un toucher ouvre toutes les cartes (Comme le thème, Candy, le mélange Nexus, les ambiances Crépuscule, Bois, Piano…, et tes sons de jeux, avec leur import) ; ▶ pour écouter, un toucher pour choisir, il s'applique partout. « Retoucher un moment » reste replié en dessous."
+          "Paramètres › Son : un seul choix, « Son de l'interface ». Un toucher ouvre toutes les cartes (Comme le thème, Candy, le mélange Nexus, les ambiances Crépuscule, Bois, Piano…, et tes sons de jeux, avec leur import) ; ▶ pour écouter, un toucher pour choisir, il s'applique partout. « Retoucher un moment » reste replié en dessous.",
+          "Sons de jeux : chaque carte prend une vraie image, cherchée à l'ouverture (la bannière du jeu sur SteamGridDB, la photo de la console sur Wikipédia) et gardée sur l'appareil ; rien n'entre dans le dépôt.",
+          "Inès ne parle plus de « salles » : elle dit les œuvres, la Station, les rayons."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

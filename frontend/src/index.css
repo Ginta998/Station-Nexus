@@ -4043,3 +4043,5 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .son-retouche{margin-top:6px}
 @media (max-width:620px){.son-cartes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @keyframes sonF{from{opacity:0}}@keyframes sonP{from{transform:translateY(24px);opacity:0}}
+.son-vis.img{background-size:cover!important;background-position:center!important}
+.son-carte .son-vis.img{height:78px}

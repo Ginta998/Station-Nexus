@@ -1233,6 +1233,10 @@ function AmbientVolume() {
 // Réservé à l'admin, entendu par tous. Candy est l'identité, Next Gen UI les machines ; les compositions superposent plusieurs sons.
 const MOMENTS_DEF = Object.fromEntries(FAMILLES.flatMap((f) => f.m.map((m) => [m.k, m.def])));
 // la liste de tous les sons vit dans lib/sonGroupes (partagée avec Réglages › Démarrage)
+// où trouver l'image de chaque son de jeux : SteamGridDB pour les jeux, Wikipédia pour les consoles
+const IMG_PACK = { ffxiv: { sgdb: "Final Fantasy XIV Online" }, ff13: { sgdb: "Final Fantasy XIII" }, nier: { sgdb: "NieR:Automata" }, cyberpunk: { sgdb: "Cyberpunk 2077" },
+  "zelda-botw": { sgdb: "The Legend of Zelda: Breath of the Wild" }, persona5: { sgdb: "Persona 5 Royal" }, "pokemon-nb": { sgdb: "Pokémon Black Version" }, "animal-crossing": { sgdb: "Animal Crossing: New Horizons" },
+  pipboy: { sgdb: "Fallout 4" }, xbox360: { wiki: "Xbox 360" }, ps5: { wiki: "PlayStation 5" }, switch: { wiki: "Nintendo Switch" } };
 // la liste complète des sons, construite une fois (React la reconnaît d'un rendu à l'autre : pas de lenteur)
 let TOUS_OPTS = null; const tousLesSonsOpts = () => TOUS_OPTS || (TOUS_OPTS = SON_GROUPES.filter(([, ids]) => ids.length).map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((x) => <option key={g + x} value={x}>{sonNom(x)}</option>)}</optgroup>));
 function BranchementsPick({ vol }) {
@@ -1301,16 +1305,25 @@ function BranchementsPick({ vol }) {
       { k: "nexus", nom: "Le mélange Nexus", sous: "Candy et Next Gen UI", kj: "核", h: 10, ecoute: () => ecoute("s003") },
     ]],
     ["Ambiances", SOUND_PACKS.filter((x) => x.key.startsWith("s-")).map((x) => ({ k: x.key, nom: x.label, sous: "Enregistré", kj: KJ_PACK[x.key.slice(2)] || "音", h: teinte(x.key), ecoute: () => playUiSound("select", x.key) }))],
-    ["Sons de jeux", PACKS_UI.map((p) => ({ k: "p-" + p.key, pack: p, nom: p.label, sous: "Privé", kj: "遊", h: teinte(p.key), manque: !packLa(p), ecoute: () => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); } }))],
+    ["Sons de jeux", PACKS_UI.map((p) => ({ k: "p-" + p.key, pack: p, img: imgs[p.key] || "", nom: p.label, sous: "Privé", kj: "遊", h: teinte(p.key), manque: !packLa(p), ecoute: () => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); } }))],
   ];
   const actuel = GROUPES_SON.flatMap(([, L]) => L).find((c) => c.k === choix) || GROUPES_SON[0][1][0];
+  // 19 déc. : les sons de jeux illustrés par une vraie image, cherchée à l'ouverture (rien n'est rangé dans le dépôt) :
+  // la bannière du jeu sur SteamGridDB (par le serveur, avec sa clé), la photo de la console sur Wikipédia ; gardée sur l'appareil
+  const [imgs, setImgs] = useState(() => { try { return JSON.parse(localStorage.getItem("nx-pack-img") || "{}"); } catch (_) { return {}; } });
+  useEffect(() => { if (!roue) return undefined; let vivant = true;
+    PACKS_UI.forEach(async (p) => { if (imgs[p.key] !== undefined) return; const q = IMG_PACK[p.key]; if (!q) return; let u = "";
+      try { if (q.wiki) { const d = await (await fetch(`https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=480&titles=${encodeURIComponent(q.wiki)}`)).json(); u = Object.values(d.query?.pages || {})[0]?.thumbnail?.source || ""; }
+        else { const r = (await api.get("/atelier/sgdb/search", { params: { q: q.sgdb, kind: "heroes" } })).data; u = r.items?.[0]?.thumb || r.items?.[0]?.url || ""; } } catch (_) { return; }
+      if (!vivant || !u) return; setImgs((o) => { const n = { ...o, [p.key]: u }; try { localStorage.setItem("nx-pack-img", JSON.stringify(n)); } catch (_) { /* rien */ } return n; }); });
+    return () => { vivant = false; }; }, [roue]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div data-testid="branchements-pick">
       {/* 19 déc. (Brichel : « c'est trop confus ; juste une roulette, plein de sons, tu choisis ») : un seul choix, le son de
           l'interface, parmi tous : le thème, Candy, le mélange de la Station, les ambiances (Crépuscule, Bois, Piano…) et les
           sons de jeux. Il s'applique partout, clics compris. Les tuiles des moments se retouchent ensuite, repliées. */}
       <button type="button" className="son-actuel" onClick={() => setRoue(true)} data-testid="son-actuel">
-        <span className="son-vis" style={{ "--h": actuel.h }}>{actuel.kj}</span>
+        <span className={"son-vis" + (actuel.img ? " img" : "")} style={{ "--h": actuel.h, ...(actuel.img ? { backgroundImage: `url("${actuel.img}")` } : {}) }}>{!actuel.img && actuel.kj}</span>
         <span className="son-actuel-tx"><small>Son de l'interface</small><b>{actuel.nom}</b><em>{actuel.sous}</em></span><i aria-hidden="true">Changer ▾</i>
       </button>
       {roue && createPortal(<div className="son-roue" role="dialog" aria-label="Choisir le son de l'interface" onClick={() => setRoue(false)} data-testid="son-roue">
@@ -1321,7 +1334,7 @@ function BranchementsPick({ vol }) {
             <div className="son-cartes">{L.map((c) => (
               <span key={c.k} className={"son-carte" + (choix === c.k ? " on" : "") + (c.manque ? " manque" : "")}>
                 <button type="button" onClick={() => (c.manque ? setImp(true) : choisirSon(c))} data-testid={`son-${c.k}`}>
-                  <span className="son-vis" style={{ "--h": c.h }}>{c.kj}</span><b>{c.nom}</b><small>{c.manque ? "À importer" : c.sous}</small></button>
+                  <span className={"son-vis" + (c.img ? " img" : "")} style={{ "--h": c.h, ...(c.img ? { backgroundImage: `url("${c.img}")` } : {}) }}>{!c.img && c.kj}</span><b>{c.nom}</b><small>{c.manque ? "À importer" : c.sous}</small></button>
                 {!c.manque && <button type="button" className="son-ec" onClick={() => c.ecoute()} aria-label={`Écouter ${c.nom}`}>▶</button>}
               </span>))}</div></section>)}
         </div></div>, document.body)}
