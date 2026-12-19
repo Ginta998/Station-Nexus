@@ -1258,3 +1258,8 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-music{border:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .ax-ytq{border:0!important;background:color-mix(in srgb,currentColor 6%,transparent);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .ax-ytq input{border:0!important;background:none!important}
+
+/* 19 déc. : Ma galerie dans la page Artwork, ses collections et ses murs sur une ligne qui défile */
+.ax-gal-cols{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.ax-gal-cols::-webkit-scrollbar{display:none}
+.ax-gal-cols>button{flex:none}

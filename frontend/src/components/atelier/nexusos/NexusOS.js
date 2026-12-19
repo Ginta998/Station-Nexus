@@ -649,7 +649,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {dockEd && <DockEditeur apps={apps} L={L} save={save} onClose={() => setDockEd(false)} iconeDe={iconeDe} />}
       <input ref={fCart} type="file" accept="image/*" hidden onChange={onCartImg} />
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />
-      {pickImg && <Suspense fallback={null}><ChoisirGalerie multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
+      {pickImg && <Suspense fallback={null}><ChoisirGalerie wide={pickImg.cible === "d" || pickImg.cible === "ajout"} multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
       {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={heure} />}
       {capture && <Capture at={at} onClose={() => setCapture(false)} />}
       <NexusSons S={S} />

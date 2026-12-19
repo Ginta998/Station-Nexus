@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { unzipSync } from "fflate";
 import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline } from "react-icons/io5";
@@ -142,60 +142,15 @@ function Filtres({ L, col, setCol, q, setQ }) {
 const filtrer = (L, col, q) => L.filter((x) => (!col || (col === "@mine" ? !x.prev : (x.t || []).includes(col))) && (!q || (x.t || []).some((t) => t.toLowerCase().includes(q.toLowerCase()))));
 
 // ---------- le sélecteur : partout où l'on pose une image (fonds, widgets, hologramme, cartouches, murs).
-// 19 déc. (Brichel) : « le Pinterest de Nexus », toujours là. Trois sources dans le même panneau :
-// ta galerie (collections et murs), SteamGridDB, et tes fichiers. Ce qui vient de SteamGridDB ou de tes fichiers
-// entre d'abord dans ta galerie, puis est choisi : tout ce que tu poses quelque part s'y retrouve.
-export function ChoisirGalerie({ multi = false, max = 12, titre = "Ta galerie", onChoisir, onClose }) {
-  const L = useGalerie(); const M = useMurs(); const [src, setSrc] = useState("gal"); const [col, setCol] = useState(""); const [q, setQ] = useState(""); const [sel, setSel] = useState(() => new Set());
-  const [prog, setProg] = useState(null); const fic = useRef(null);
-  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
-  const prendre = (srcs) => { if (!multi) { const x = L.find((y) => y.src === srcs[0]) || { src: srcs[0] }; onChoisir([x]); return true; } setSel((s) => { const n = new Set(s); srcs.forEach((u) => { if (n.size < max) n.add(u); }); return n; }); return false; };
-  const tap = (x) => { if (!multi) { onChoisir([x]); return; } setSel((s) => { const n = new Set(s); if (n.has(x.src)) n.delete(x.src); else if (n.size < max) n.add(x.src); return n; }); };
-  const importer = async (files) => { const F = [...files].filter((f) => f.type?.startsWith("image/")).slice(0, multi ? max : 1); if (!F.length) return; setProg([0, F.length]);
-    const avant = new Set(lireGalerie().map((x) => x.src)); await ajouterFichiers(F, { onProg: (a, b) => setProg([a, b]) }); setProg(null);
-    const neuves = lireGalerie().filter((x) => !avant.has(x.src)).map((x) => x.src); setSrc("gal"); setCol(""); if (neuves.length) prendre(neuves); };
-  const mur = col.startsWith("@mur:") ? M.find((m) => "@mur:" + m.id === col) : null;
-  const V = mur ? mur.imgs.map((u) => L.find((x) => x.src === u) || { id: u, src: u }) : filtrer(L, col, q);
-  const C = collections(L);
+// 19 déc. (Brichel) : c'est la même page « Artwork » que partout (Alexandrie, Créations…), avec « Ma galerie » en premier.
+// Ce qu'on y prend ailleurs (SteamGridDB, affiches, fichiers…) entre aussi dans ta galerie : c'est le Pinterest de Nexus.
+const CoverDialog = lazy(() => import("@/components/atelier/AlexCore").then((m) => ({ default: m.CoverDialog })));
+export function ChoisirGalerie({ multi = false, max = 12, titre = "Ta galerie", onChoisir, onClose, wide = false }) {
   // un portail transmet quand même les clics à ses parents React (le panneau du widget se fermait) : on les arrête ici
-  return createPortal(<div className="gl-ov" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
-    <div className="gl-pick gl-pick2" role="dialog" aria-label={titre} data-testid="galerie-choix">
-      <header><b>{titre}</b><button className="gl-x" onClick={onClose} aria-label="Fermer"><IoClose size={18} /></button></header>
-      <div className="gl-ong gl-src" role="tablist">
-        <button role="tab" aria-selected={src === "gal"} className={src === "gal" ? "on" : ""} onClick={() => setSrc("gal")}>Ma galerie<small>{L.length}</small></button>
-        <button role="tab" aria-selected={src === "sgdb"} className={src === "sgdb" ? "on" : ""} onClick={() => setSrc("sgdb")} data-testid="galerie-choix-sgdb">SteamGridDB</button>
-        <button onClick={() => fic.current?.click()} data-testid="galerie-choix-fichiers">Mes fichiers</button>
-        <input ref={fic} type="file" accept="image/*" multiple={multi} hidden onChange={(e) => { importer(e.target.files); e.target.value = ""; }} />
-      </div>
-      {prog && <div className="gl-prog"><i style={{ width: Math.round((prog[0] / Math.max(1, prog[1])) * 100) + "%" }} /><span>Dans ta galerie… {prog[0]} / {prog[1]}</span></div>}
-      {src === "sgdb" ? <SgdbRecherche onPris={(items, nom) => { ajouterAdresses(items, nom); const fini = prendre(items.map((x) => x.src)); if (!fini) setSrc("gal"); }} multi={multi} />
-        : <>
-          <div className="gl-f">
-            <div className="gl-cols">{[["", "Tout"], ...M.filter((m) => m.imgs.length).map((m) => ["@mur:" + m.id, "Mur · " + m.nom]), ["@mine", "Mes ajouts"], ...C.map((c) => [c, c])].map(([k, l]) => <button key={k || "tout"} className={col === k ? "on" : ""} onClick={() => setCol(k)}>{l}</button>)}</div>
-            {!mur && <label className="gl-q"><IoSearch size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Une collection…" /></label>}
-          </div>
-          {V.length ? <Grille L={V} sel={multi ? sel : null} onTap={tap} /> : <div className="gl-vide"><IoImagesOutline size={28} /><p>{L.length ? "Rien ici." : "Ta galerie est vide."}</p><button className="gl-b fort" onClick={() => fic.current?.click()}><IoCloudUploadOutline size={17} /> Mes fichiers</button></div>}
-        </>}
-      {multi && <footer><span>{sel.size} / {max}</span><button className="gl-go" disabled={!sel.size} onClick={() => onChoisir([...sel].map((u) => L.find((x) => x.src === u) || { src: u }))} data-testid="galerie-choix-ok">Prendre {sel.size || ""} image{sel.size > 1 ? "s" : ""}</button></footer>}
-    </div>
-  </div>, document.body);
-}
-
-// SteamGridDB dans le sélecteur : chercher, choisir, et les images vont dans ta galerie
-function SgdbRecherche({ onPris, multi }) {
-  const [q, setQ] = useState(""); const [kind, setKind] = useState("heroes"); const [r, setR] = useState(null); const [err, setErr] = useState(""); const [sel, setSel] = useState(() => new Set()); const [busy, setBusy] = useState(false);
-  const chercher = async (e, game) => { e?.preventDefault(); if (!q.trim() && !game) return; setBusy(true); setErr(""); try { const x = await atelierApi.sgdbSearch(q.trim(), game, kind); setR(Array.isArray(x) ? { games: [], items: [] } : x); setSel(new Set()); } catch (ex) { setErr(ex?.response?.data?.detail || "SteamGridDB ne répond pas."); } setBusy(false); };
-  const items = r?.items || []; const nom = (r?.games || []).find((g) => g.id === r?.game)?.name || q.trim() || "SteamGridDB";
-  const versGal = (L) => onPris(L.map((x) => ({ src: x.url, w: x.w, h: x.h })), nom);
-  return (<>
-    <form className="gl-sq" onSubmit={chercher}><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un jeu, une œuvre : NieR, Akira, Persona…" /><button className="gl-go" disabled={busy}>{busy ? "…" : "Chercher"}</button></form>
-    <div className="gl-cols">{[["heroes", "Bannières (fonds)"], ["grids", "Affiches"]].map(([k, l]) => <button key={k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{l}</button>)}</div>
-    {r?.games?.length > 1 && <div className="gl-cols">{r.games.map((g) => <button key={g.id} className={r.game === g.id ? "on" : ""} onClick={() => chercher(null, g.id)}>{g.name}</button>)}</div>}
-    {err && <p className="gl-vide">{err}</p>}
-    {items.length > 0 ? <div className="gl-g">{items.map((x) => <button key={x.id} className={"gl-t" + (sel.has(x.url) ? " on" : "")} onClick={() => { if (!multi) { versGal([x]); return; } setSel((s) => { const n = new Set(s); if (n.has(x.url)) n.delete(x.url); else n.add(x.url); return n; }); }}><img src={x.thumb} alt="" loading="lazy" />{sel.has(x.url) && <i className="gl-ok"><IoCheckmark size={16} /></i>}</button>)}</div>
-      : r && !err ? <p className="gl-vide">Rien trouvé{q ? ` pour « ${q} »` : ""}.</p> : <div className="gl-g gl-g0" />}
-    {multi && sel.size > 0 && <div className="gl-sgok"><button className="gl-go" onClick={() => versGal(items.filter((x) => sel.has(x.url)))} data-testid="galerie-choix-sgdb-ok"><IoAdd size={16} /> Garder {sel.size} dans ma galerie</button></div>}
-  </>);
+  return (<div style={{ display: "contents" }} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
+    <Suspense fallback={null}><CoverDialog b={{ id: "nx-galerie", title: titre, room: "art", format: "livre" }} current="" src0="galerie" sq0="" garder multi={multi} wide={wide} onClose={onClose}
+      onSave={(u) => { if (u) onChoisir([{ src: u }]); else onClose(); }} onSaveMany={(us) => onChoisir((us || []).slice(0, max).map((src) => ({ src })))} /></Suspense>
+  </div>);
 }
 
 // ---------- l'appli « Ma galerie » ----------

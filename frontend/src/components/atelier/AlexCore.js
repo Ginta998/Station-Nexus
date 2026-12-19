@@ -25,6 +25,7 @@ import { SEP, parsePaste, pasteToBook, bookToPaste, nextCote, withCote } from "@
 import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/components/atelier/Radio";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { useGalerie, useMurs, ajouterAdresses } from "@/components/atelier/nexusos/galerie";
 // le PDF ne se charge qu'au moment de l'export
 // l'icône « au début » : une barre et un chevron, la même que dans le Carnet (aucune autre icône de la Station ne lui ressemble)
 const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
@@ -1558,6 +1559,8 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
 // Sources d'artworks sans clé, interrogées depuis le navigateur. Chacune rend une liste { id, url, thumb, title }.
 const getJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
 const ART_SOURCES = [
+  // 19 déc. (Brichel) : « Ma galerie », le Pinterest de Nexus, est une source comme les autres (en premier)
+  { k: "galerie", label: "Ma galerie", hint: "Tes images, tes collections, tes murs d'inspiration", ph: "Une collection, un mur…" },
   { k: "sgdb", label: "Jeux", hint: "SteamGridDB", ph: "Nom du jeu, en anglais de préférence" },
   { k: "wiki", label: "Affiches", hint: "Wikipédia : films, séries, albums, jeux", ph: "Titre du film, de la série, de l'album…",
     run: async (q) => { const d = await getJson(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=16&prop=pageimages&piprop=thumbnail%7Coriginal&pithumbsize=600&pilicense=any`);
@@ -1737,8 +1740,17 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
     document.querySelector(".at-root") || document.body
   );
 }
-export function CoverDialog({ b, current, def, onSave, onClose, multi = false, onSaveMany, root, wide = false }) {
+export function CoverDialog({ b, current, def, onSave: onSave0, onClose, multi = false, onSaveMany: onSaveMany0, root, wide = false, src0, garder = false, sq0 }) {
   const [url, setUrl] = useState(current || ""); const [busy, setBusy] = useState(false);
+  // Ma galerie : ses images, filtrées par collection ou par mur ; « garder » range dans ta galerie ce qui vient d'ailleurs
+  const G = useGalerie(); const MU = useMurs(); const [gcol, setGcol] = useState(""); const [gq, setGq] = useState("");
+  const versGalerie = (us) => { if (!garder) return; const ext = us.filter((u) => u && /^https?:|^\/_blob\//.test(u) && !G.some((x) => x.src === u)); if (ext.length) ajouterAdresses(ext.map((src) => ({ src })), b.title && b.title !== "Ta galerie" ? b.title : ""); };
+  const onSave = (u) => { if (u) versGalerie([u]); onSave0?.(u); };
+  const onSaveMany = (us) => { versGalerie(us || []); onSaveMany0?.(us); };
+  const galRes = useMemo(() => { const m = gcol.startsWith("@mur:") ? MU.find((x) => "@mur:" + x.id === gcol) : null; const q = gq.trim().toLowerCase();
+    const L = m ? m.imgs.map((u) => G.find((x) => x.src === u) || { src: u, t: [] }) : G.filter((x) => (!gcol || (gcol === "@mine" ? !x.prev : (x.t || []).includes(gcol))) && (!q || (x.t || []).some((t) => t.toLowerCase().includes(q))));
+    return L.map((x, i) => ({ id: "g" + i + x.src.slice(-12), url: x.src, thumb: x.src, title: (x.t || [])[0] || "" })); }, [G, MU, gcol, gq]);
+  const galCols = useMemo(() => { const c = {}; G.forEach((x) => (x.t || []).forEach((t) => { c[t] = (c[t] || 0) + 1; })); return Object.entries(c).sort((a, z) => z[1] - a[1]).map(([t]) => t); }, [G]);
   // Plusieurs images d'un coup (moodboard) : chaque image touchée est cochée, puis « Ajouter N images »
   const [picks, setPicks] = useState([]);
   const pick = (u) => { if (multi) setPicks((p) => (p.includes(u) ? p.filter((x) => x !== u) : [...p, u])); else setUrl(u); };
@@ -1750,10 +1762,11 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
     window.addEventListener("paste", paste); return () => window.removeEventListener("paste", paste);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const term = encodeURIComponent(b.title);
-  const [src, setSrc] = useState(() => artDefault(b)); const S = ART_SOURCES.find((x) => x.k === src);
+  const [src, setSrc] = useState(() => src0 || artDefault(b)); const S = ART_SOURCES.find((x) => x.k === src);
   const [sgKind, setSgKind] = useState(wide ? "heroes" : "grids");
-  const [sq, setSq] = useState(() => sgdbTerm(b)); const [res, setRes] = useState(null); const [games, setGames] = useState(null); const [sBusy, setSBusy] = useState(false); const [sErr, setSErr] = useState("");
+  const [sq, setSq] = useState(() => (sq0 != null ? sq0 : sgdbTerm(b))); const [res, setRes] = useState(null); const [games, setGames] = useState(null); const [sBusy, setSBusy] = useState(false); const [sErr, setSErr] = useState("");
   const go = async (game, k = src, kind = sgKind) => {
+    if (k === "galerie") { setGames(null); setSErr(""); setRes(null); return; }
     const q = sq.trim(); if (!q) return; setSBusy(true); setSErr(""); setRes(null);
     try {
       if (k === "sgdb") { const r = await atelierApi.sgdbSearch(q, game, kind); setGames(r.games?.length > 1 ? { list: r.games, cur: r.game } : null); setRes((r.items || []).map((a) => ({ id: a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))); }
@@ -1790,13 +1803,16 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
           <div className="ax-sg-games ax-srcs" role="tablist" aria-label="Source">{ART_SOURCES.map((x) => <button type="button" key={x.k} role="tab" aria-selected={src === x.k} className={src === x.k ? "on" : ""} onClick={() => pickSrc(x.k)} title={x.hint} data-testid={`alex-src-${x.k}`}>{x.label}</button>)}</div>
           <div className="ax-sg-bar">
             <p className="mono ax-cd-l">{S.hint.toUpperCase()}</p>
-            <label className="ax-ytq"><IoSearch size={15} /><input value={sq} onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder={S.ph} data-testid="alex-sgdb-q" /><button type="button" onClick={() => go()} disabled={sBusy}>{sBusy ? "…" : "Chercher"}</button></label>
+            {src === "galerie" ? <label className="ax-ytq"><IoSearch size={15} /><input value={gq} onChange={(e) => setGq(e.target.value)} placeholder={S.ph} data-testid="alex-gal-q" /></label>
+              : <label className="ax-ytq"><IoSearch size={15} /><input value={sq} onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder={S.ph} data-testid="alex-sgdb-q" /><button type="button" onClick={() => go()} disabled={sBusy}>{sBusy ? "…" : "Chercher"}</button></label>}
           </div>
+          {src === "galerie" && <div className="ax-sg-games ax-gal-cols">{[["", "Tout"], ...MU.filter((m) => m.imgs.length).map((m) => ["@mur:" + m.id, "Mur · " + m.nom]), ["@mine", "Mes ajouts"], ...galCols.map((c) => [c, c])].map(([k, l]) => <button type="button" key={k || "tout"} className={gcol === k ? "on" : ""} onClick={() => setGcol(k)}>{l}</button>)}</div>}
+          {src === "galerie" && !galRes.length && <p className="ax-empty" style={{ padding: "12px 0" }}>{G.length ? "Rien ici." : "Ta galerie est vide : envoie des fichiers, ou garde des images de SteamGridDB et des autres sources."}</p>}
           {src === "sgdb" && <div className="ax-sg-games ax-sg-kind" role="tablist" aria-label="Format">{[["grids", "Affiches · verticales"], ["heroes", "Bannières · horizontales"]].map(([k, l]) => <button type="button" key={k} role="tab" aria-selected={sgKind === k} className={sgKind === k ? "on" : ""} onClick={() => { setSgKind(k); go(games?.cur, "sgdb", k); }} data-testid={`alex-sgdb-kind-${k}`}>{l}</button>)}</div>}
           {games && <div className="ax-sg-games">{games.list.map((g) => <button type="button" key={g.id} className={g.id === games.cur ? "on" : ""} onClick={() => go(g.id)}>{g.name}</button>)}</div>}
           {sErr && <p className="ax-empty" style={{ padding: "12px 0" }}>{sErr}</p>}
           {!sErr && res && !res.length && <p className="ax-empty" style={{ padding: "12px 0" }}>Rien trouvé. Essaie le titre original ou une autre source.</p>}
-          {res?.length > 0 && <div className={"ax-sg-grid" + (multi ? " multi" : "")}>{res.map((a) => { const on = multi ? picks.includes(a.url) : url === a.url; return <button type="button" key={a.id} className={on ? "on" : ""} aria-pressed={on} onClick={() => pick(a.url)} onDoubleClick={() => (multi ? null : onSave(a.url))} title={a.title} data-testid={`alex-sgdb-${a.id}`}><img src={a.thumb} alt={a.title || ""} loading="lazy" referrerPolicy="no-referrer" />{multi && on && <em className="mono">{picks.indexOf(a.url) + 1}</em>}</button>; })}</div>}
+          {(src === "galerie" ? galRes : res)?.length > 0 && <div className={"ax-sg-grid" + (multi ? " multi" : "")}>{(src === "galerie" ? galRes : res).map((a) => { const on = multi ? picks.includes(a.url) : url === a.url; return <button type="button" key={a.id} className={on ? "on" : ""} aria-pressed={on} onClick={() => pick(a.url)} onDoubleClick={() => (multi ? null : onSave(a.url))} title={a.title} data-testid={`alex-sgdb-${a.id}`}><img src={a.thumb} alt={a.title || ""} loading="lazy" referrerPolicy="no-referrer" />{multi && on && <em className="mono">{picks.indexOf(a.url) + 1}</em>}</button>; })}</div>}
         </div>
         {/* Toujours visible, même sur téléphone : le bouton qui ajoute l'image choisie (plus besoin de la touche Entrée) */}
         <div className="ax-cd-bar" data-testid="alex-cd-bar">
