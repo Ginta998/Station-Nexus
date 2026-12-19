@@ -297,4 +297,4 @@ body.rd-clip .rd-engine{left:var(--rdx);top:var(--rdy);bottom:auto;width:max(200
 body.rd-fullyt .rd-engine{left:var(--rfx);top:var(--rfy);bottom:auto;width:max(200px,var(--rfw));height:max(200px,var(--rfh));opacity:1;pointer-events:auto;z-index:6001;box-shadow:0 20px 40px rgba(0,0,0,.7)}
 /* la platine passe au-dessus de tout l'Atelier (fenêtres, dock, barre), le lecteur juste au-dessus d'elle */
 body.rd-fullyt .rd-full{z-index:6000}
-body.rd-fullyt .rd-sleeve{transform:none}
+

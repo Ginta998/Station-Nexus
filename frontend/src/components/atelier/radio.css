@@ -442,3 +442,56 @@
 @media (prefers-reduced-motion:reduce){.rd-full2 .rd-full-bg,.rd-motes i{animation:none}.rd-motes{display:none}}
 .rd-full2 .rd-start{place-items:center;padding:0}
 .rd-full2 .rd-start span{white-space:normal;text-align:center;line-height:1.5;letter-spacing:.2em}
+
+/* ===== La platine, version précieuse (inspirée des platines de designer) : un disque-image, un bras chromé, un anneau de progression ===== */
+.rd-full3{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);grid-template-rows:auto auto;grid-template-areas:"deck clip" "deck txt";align-content:center;column-gap:clamp(24px,5vw,80px);row-gap:22px;padding:clamp(24px,5vh,60px) clamp(24px,6vw,96px)}
+.rd-full3>.rd-deck{grid-area:deck;align-self:center;justify-self:end}
+.rd-full3>.d3-clip{grid-area:clip;align-self:end;width:min(100%,460px);aspect-ratio:16/9;min-height:200px;background:rgba(0,0,0,.35);box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.rd-full3>.rd-full-txt{grid-area:txt;align-self:start;max-width:520px}
+.rd-full3 .rd-deck3{position:relative;width:min(64vh,44vw);aspect-ratio:1.16;filter:none}
+.d3-body{position:absolute;inset:0;border-radius:22px;background:linear-gradient(160deg,#232326,#141416 55%,#101012);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.6),0 50px 90px -20px rgba(0,0,0,.75),0 18px 30px rgba(0,0,0,.4)}
+.d3-body::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.06),transparent 55%)}
+.d3-mark{position:absolute;left:5.5%;top:6.5%;font:600 clamp(10px,1vw,13px)/1 Inter,system-ui,sans-serif;letter-spacing:.34em;color:rgba(255,255,255,.82)}
+.d3-spd{position:absolute;left:5.5%;top:12%;font:500 clamp(9px,.8vw,11px)/1 Inter,system-ui,sans-serif;font-style:normal;color:rgba(255,255,255,.5);letter-spacing:.08em}
+.d3-platter{position:absolute;left:6%;top:9%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0d0d0f 0 93%,#3d3d42 93.6%,#8f8f97 95%,#4a4a50 96.6%,#1a1a1c 98%);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.d3-dots{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(190,190,198,.32) 0 .9deg,transparent .9deg 3.6deg);-webkit-mask:radial-gradient(circle,transparent 0 94.6%,#000 95% 96.4%,transparent 96.8%);mask:radial-gradient(circle,transparent 0 94.6%,#000 95% 96.4%,transparent 96.8%)}
+.d3-prog{position:absolute;left:4.2%;top:6.9%;width:73.6%;aspect-ratio:1;transform:rotate(-90deg);overflow:visible}
+.d3-prog circle{fill:none;stroke-width:.5;stroke-linecap:round}
+.d3-prog-bg{stroke:rgba(255,255,255,.12)}
+.d3-prog-on{stroke:rgba(255,255,255,.9);transition:stroke-dasharray .9s linear}
+.d3-disc{position:absolute;left:8.6%;top:12.5%;width:64.8%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#111;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.d3-disc.spin{animation:rdSpin 1.8s linear infinite}
+.d3-art{position:absolute;inset:0;background:#1a1a1c center/cover no-repeat;filter:saturate(1.05)}
+.d3-art.yt{background-size:auto 136%}
+.d3-grooves{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,.16) 0 .6px,transparent .6px 2.2px);mix-blend-mode:multiply}
+.d3-gloss{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,transparent 0 10%,rgba(255,255,255,.18) 15%,transparent 22% 55%,rgba(255,255,255,.12) 61%,transparent 68%);mix-blend-mode:screen}
+.d3-spindle{position:absolute;left:50%;top:50%;width:3.2%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 35%,#f4f4f6,#9a9aa2 55%,#4a4a50);box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+.d3-arm{position:absolute;right:6%;top:8%;width:16%;height:72%;transform-origin:62% 12%;transform:rotate(-16deg);transition:transform 1.2s cubic-bezier(.4,0,.2,1)}
+.d3-arm.on{transform:rotate(6deg)}
+.d3-base{position:absolute;right:14%;top:2%;width:48%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d9d9de 0 18%,#5b5b62 20% 30%,#1d1d20 32% 62%,#2c2c30 64% 70%,#151517 72%);box-shadow:0 6px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.d3-weight{position:absolute;right:24%;top:-7%;width:28%;height:10%;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),linear-gradient(90deg,#77777f,#e6e6ea 45%,#8a8a92);box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.d3-rod{position:absolute;right:36%;top:12%;width:3.6%;height:76%;border-radius:4px;background:linear-gradient(90deg,#8a8a92,#f2f2f5 45%,#9a9aa2);box-shadow:2px 6px 10px rgba(0,0,0,.45)}
+.d3-head{position:absolute;right:26%;bottom:2%;width:26%;height:11%;border-radius:2px 2px 6px 6px;background:linear-gradient(90deg,#1b1b1e,#3c3c42);transform:rotate(-12deg);box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.d3-head em{position:absolute;left:18%;right:18%;bottom:-18%;height:30%;border-radius:2px;background:var(--rc,#d9b25a)}
+.d3-rest{position:absolute;right:13%;top:45%;width:3.2%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#26262a 0 38%,#8a8a92 42% 60%,#26262a 64%)}
+.d3-cue{position:absolute;right:6.5%;top:54%;width:1.6%;height:8%;border-radius:3px;background:linear-gradient(90deg,#77777f,#d6d6dc,#77777f)}
+.d3-meta{position:absolute;right:4%;bottom:22%;margin:0;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;gap:8px;max-height:44%;overflow:hidden;font:12px/1.2 Inter,system-ui,sans-serif;color:rgba(255,255,255,.62);white-space:nowrap;text-overflow:ellipsis}
+.d3-meta b{font-weight:600;color:rgba(255,255,255,.92)}
+.d3-play{position:absolute;left:5%;bottom:6%;width:clamp(40px,4.4vw,54px);aspect-ratio:1;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;cursor:pointer;background:radial-gradient(circle at 40% 35%,#3a3a40,#1b1b1e);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 6px 14px rgba(0,0,0,.55)}
+.d3-play:focus-visible,.d3-skip button:focus-visible{outline:2px solid var(--rc);outline-offset:3px}
+.d3-skip{position:absolute;right:5%;bottom:6.5%;display:flex;gap:8px}
+.d3-skip button{width:clamp(30px,3vw,38px);aspect-ratio:1;border-radius:50%;border:0;display:grid;place-items:center;color:rgba(255,255,255,.85);cursor:pointer;background:rgba(255,255,255,.07)}
+@media (max-width:760px){
+  .rd-full3{grid-template-columns:1fr;grid-template-rows:auto auto auto;grid-template-areas:"clip" "deck" "txt";align-content:start;overflow-y:auto;padding:64px 16px 24px;row-gap:18px}
+  .rd-full3>.d3-clip{justify-self:center;width:100%;max-width:460px}
+  .rd-full3>.rd-deck{justify-self:center}
+  .rd-full3 .rd-deck3{width:min(92vw,420px)}
+  .d3-meta{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.d3-disc.spin{animation:none}.d3-arm{transition:none}}
+/* le bras repose le long du bord, et se pose sur le disque quand la musique joue ; le titre entre le disque et le bras */
+.d3-arm{height:64%;transform:rotate(3deg)}
+.d3-arm.on{transform:rotate(25deg)}
+.d3-meta{right:17.5%;bottom:20%;max-height:40%}
+.d3-cue{right:5.5%;top:60%;height:6%}
+.d3-rest{right:12.6%;top:62%}
