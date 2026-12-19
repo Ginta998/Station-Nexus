@@ -334,22 +334,32 @@ function RadioFull({ r, art, onClose }) {
     const doc = document.documentElement; let raf = 0;
     const place = () => { raf = 0; const b = sleeve.current?.getBoundingClientRect(); if (!b) return; doc.style.setProperty("--rfx", b.left + "px"); doc.style.setProperty("--rfy", b.top + "px"); doc.style.setProperty("--rfw", b.width + "px"); doc.style.setProperty("--rfh", b.height + "px"); };
     const ask = () => { if (!raf) raf = requestAnimationFrame(place); };
-    document.body.classList.add("rd-fullyt"); place(); const t = setTimeout(place, 600); window.addEventListener("resize", ask); document.addEventListener("fullscreenchange", ask);
-    return () => { document.body.classList.remove("rd-fullyt"); clearTimeout(t); cancelAnimationFrame(raf); window.removeEventListener("resize", ask); document.removeEventListener("fullscreenchange", ask); };
+    // la pochette peut bouger (titre plus long, liste « À suivre », plein écran) : le lecteur la suit
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(ask) : null; if (ro && box.current) { ro.observe(box.current); box.current.querySelectorAll(".rd-deck,.rd-full-txt").forEach((e) => ro.observe(e)); }
+    document.body.classList.add("rd-fullyt"); place(); const t = setInterval(place, 700); window.addEventListener("resize", ask); document.addEventListener("fullscreenchange", ask);
+    return () => { document.body.classList.remove("rd-fullyt"); clearInterval(t); ro?.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", ask); document.removeEventListener("fullscreenchange", ask); };
   }, []);
   const yt = art && /ytimg\.com/.test(art);
   return (
     <div className={"rd-full rd-full2" + (r.playing ? " on" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
       <div className="rd-full-bg" /><i className="rd-full-grain" aria-hidden="true" />
       <button className="rd-full-x" onClick={onClose} aria-label="Quitter le plein écran" data-testid="radio-full-close"><IoClose size={22} /></button>
-      <div className="rd-deck" aria-hidden="true">
-        <span className="rd-plinth" />
-        <span className={"rd-full-disc rd-disc" + (r.playing ? " spin" : "")}>
+      <div className="rd-deck">
+        <span className="rd-plinth" aria-hidden="true"><i className="rd-plate" /><b className="rd-brand mono">NEXUS · DD-1</b><i className="rd-feet" /></span>
+        <span className={"rd-platter" + (r.playing ? " spin" : "")} aria-hidden="true"><i className="rd-strobe-dots" /></span>
+        <span className={"rd-full-disc rd-disc" + (r.playing ? " spin" : "")} aria-hidden="true">
+          <span className="rd-vinyl" />
           {art && <span className={"rd-disc-art" + (yt ? " yt" : "")} style={{ backgroundImage: `url(${art})` }} />}
           <span className="rd-disc-grooves" /><span className="rd-disc-gloss" /><span className="rd-disc-hole" />
         </span>
-        <span className="rd-sleeve" ref={sleeve} style={art ? { backgroundImage: `url(${art})` } : undefined}><i /></span>
-        <span className="rd-arm"><i className="rd-arm-base" /><i className="rd-arm-rod" /><i className="rd-arm-head" /></span>
+        <span className="rd-sleeve" ref={sleeve} style={art ? { backgroundImage: `url(${art})` } : undefined} aria-hidden="true"><i /></span>
+        <span className="rd-arm" aria-hidden="true"><i className="rd-arm-weight" /><i className="rd-arm-base" /><i className="rd-arm-rod" /><i className="rd-arm-head"><em /></i></span>
+        <i className="rd-arm-rest" aria-hidden="true" />
+        <i className={"rd-strobe-lamp" + (r.playing ? " on" : "")} aria-hidden="true" />
+        <button className={"rd-start" + (r.playing ? " on" : "")} onClick={r.toggle} aria-label={r.playing ? "Arrêter le disque" : "Lancer le disque"} data-testid="radio-full-start"><span className="mono">START · STOP</span></button>
+        <span className="rd-speeds mono" aria-hidden="true"><i className="on">33</i><i>45</i></span>
+        <span className="rd-pitch" aria-hidden="true"><i className="rd-pitch-k" /><small className="mono">PITCH</small></span>
+        <i className={"rd-power" + (r.playing ? " on" : "")} aria-hidden="true" />
       </div>
       <div className="rd-full-txt">
         <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {r.playing ? "EN ONDE" : "EN PAUSE"}{i.n ? ` · ${(i.i || 0) + 1} / ${i.n}` : ""}</p>

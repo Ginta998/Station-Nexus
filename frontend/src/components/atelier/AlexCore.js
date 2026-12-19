@@ -435,7 +435,7 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
     </button>
   );
   return (
-    <button className={"ax-vol" + cls + (inEtui ? " in-etui" : "")} style={{ ...vars, width: inEtui ? Math.round(L.w * 1.25) : L.w, height: L.hgt, "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
+    <button className={"ax-vol" + cls + (inEtui ? " in-etui" : "")} style={{ ...vars, width: inEtui ? Math.round(L.w * 1.25) : L.w, height: inEtui ? Math.round(L.hgt * 1.05) : L.hgt, "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
       {inEtui ? <EtuiSpine b={b} /> : edOf(b) && <EditionSpine b={b} em={em}><FitTitle fs={Math.min(fs, 15)} text={b.title} /></EditionSpine>}
       {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
       {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
@@ -1596,8 +1596,12 @@ export function JaqPreview({ b, sp, cover, big = false }) {
   );
 }
 // « Une autre » : une reliure à motif tirée au hasard, mais qui va ensemble (toile et dorure assorties, une matière, l'étui assorti s'il y en a un)
-const uneAutre = (x) => { const pick = (a) => a[Math.floor(Math.random() * a.length)]; const [c, i] = pick(TOILES); const m = Math.random() < 0.12 ? "aucun" : pick(MOTIFS).k;
-  return { ...x, reliure: "motif", relM: m, color: c, ink: i, inkSet: true, relInk: "", relX: pick(["", "", "fine", "mat", "velours", "daim"]), ...(x.etui === "oui" ? { etuiS: "m-assorti", etuiC: "", etuiI: "" } : {}) }; };
+const uneAutre = (x) => { const pick = (a) => a[Math.floor(Math.random() * a.length)]; const mx = pick(["", "", "fine", "mat", "velours", "daim", "grain", "cuir"]);
+  if (Math.random() < 0.5) { const [c, i] = pick(TOILES); const m = Math.random() < 0.12 ? "aucun" : pick(MOTIFS).k;
+    return { ...x, reliure: "motif", relM: m, color: c, ink: i, inkSet: true, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: "m-assorti", etuiC: "", etuiI: "" } : {}) }; }
+  // une autre reliure (dorée, cuir de nuit, art déco…) avec ses couleurs à elle, une matière, et un étui de la même famille
+  const r = pick(RELIURES.filter((y) => y.k !== "motif")).k;
+  return { ...x, reliure: r, color: "", ink: "", inkSet: false, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: pick(ETUIS.filter((e) => !e.k.startsWith("m-"))).k, etuiC: "", etuiI: "" } : {}) }; };
 export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null, only = "", hide = "" }) {
   const hid = (k) => hide.split(",").includes(k);
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
@@ -1642,8 +1646,8 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
           <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
           {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
         </div>}
+        {rel && <div className="jq-seg jq-autre"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre reliure, au hasard</button></div>}
         {rel && sp.reliure === "motif" && <>
-          <div className="jq-seg"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre</button></div>
           <p className="jq-l">Le motif</p>
           <div className="jq-cards jq-tiles">{[{ k: "aucun", label: "Aucun", hint: "La toile nue, le titre au fer" }, ...MOTIFS].map((m) => <button type="button" key={m.k} className={(sp.relM || "vague") === m.k ? "on" : ""} onClick={() => set("relM", m.k)} data-testid={`jaq-motif-${m.k}`} title={m.hint}><i style={{ background: sp.color || "#23395b", color: sp.ink || "#e9dfc6" }}><MotifArt k={m.k} cls="jq-mtf" /></i><b>{m.label}</b><small>{m.hint}</small></button>)}</div>
           <p className="jq-l">La toile</p>

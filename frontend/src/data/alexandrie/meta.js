@@ -51,7 +51,7 @@ export function parseBook(b) {
 }
 export const readingTime = (w) => { const m = Math.max(1, Math.round((w || 0) / 220)); return m < 60 ? `${m} MIN DE LECTURE` : `${Math.floor(m / 60)} H ${String(m % 60).padStart(2, "0")} DE LECTURE`; };
 
-// La salle des étuis : des livres-journaux montrés dans leur coffret (une édition de la salle ; ailleurs, ils gardent leur couverture)
+// Des livres-journaux en édition coffret : leur reliure et leur étui par défaut, dans toute la bibliothèque (salle des étuis comprise)
 export const COFFRETS = [
   { id: "hokusai", m: "vague", c: "#23395b", i: "#e9dfc6" },
   { id: "basho", m: "chemin", c: "#56633f", i: "#ece3c8" },

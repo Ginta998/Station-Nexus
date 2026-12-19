@@ -22,6 +22,9 @@ import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 
 import { ROOMS, TYPES, UPCOMING, COFFRETS, parseBook, readingTime } from "@/data/alexandrie";
+// Les éditions en coffret de certains livres-journaux : leur reliure par défaut (on la change, ou on remet « Aucune », dans la jaquette)
+const COF = Object.fromEntries(COFFRETS.map((e) => [e.id, { reliure: "motif", relM: e.m, color: e.c, ink: e.i, inkSet: true, relX: e.x || "", etui: "oui", etuiS: "m-assorti" }]));
+const cofSpine = (id) => COF[id] || null;
 import { useAlexCatalog, refreshLibrary, resetLibrary, liveInfo, alexCatalog } from "@/lib/alexLive";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
@@ -367,7 +370,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Reliures : gardées dans la jaquette du livre (spines). Les anciennes « éditions reliées » y sont reprises.
   const editions = at.config?.alexandrie?.editions || NOEDITS;
   const spineOf = (id) => { const e = editions[id]; const sp = spines[id]; return e?.style && !sp?.reliure ? { ...(sp || {}), reliure: e.style, etui: e.etui ? "oui" : "" } : sp; };
-  const all = useMemo(() => [...books, ...mine].map((b) => { const sp = spineOf(b.id); if (!sp) return b; const x = { ...b, spine: sp, ...(sp.format ? { format: sp.format } : {}) }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => [...books, ...mine].map((b) => { const sp = spineOf(b.id) || cofSpine(b.id); if (!sp) return b; const x = { ...b, spine: sp, ...(sp.format ? { format: sp.format } : {}) }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions]); // eslint-disable-line react-hooks/exhaustive-deps
   const [spineFor, setSpineFor] = useState(null);
   const saveSpine = (id, v, msg) => { const sp = { ...spines }; if (v) sp[id] = v; else delete sp[id]; const ed = { ...editions }; delete ed[id]; at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), spines: sp, editions: ed } }).then(() => { toast.success(msg || (v ? "Tranche habillée" : "Tranche d'origine remise")); sfx?.("select"); }, () => toast.error("La tranche n'a pas pu être enregistrée")); setSpineFor(null); };
   // Un titre à paraître disparaît quand il est retiré, ou quand un de tes livres porte le même titre.
@@ -381,8 +384,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     await at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), customUp: [...(at.config?.alexandrie?.customUp || []), u] } });
     setSel((x) => ({ ...x, [room]: u.id })); toast.success(`« ${title} » ajouté aux titres à paraître`); sfx?.("select");
   };
-  // ouvert depuis la salle des étuis : le livre garde la reliure du coffret dont il vient de sortir
-  const readingBook = reading && (() => { const f = all.find((b) => b.id === reading.id); return f ? (reading.spine?.etui === "oui" && !edOf(f)?.etui ? { ...f, spine: reading.spine, edition: undefined } : f) : reading; })();
+  const readingBook = reading && (all.find((b) => b.id === reading.id) || reading);
   const match = (b) => (type === "all" || b.type === type) && (stf === "all" || shelf[stf].includes(b.id));
   const matchUp = (b) => (type === "all" || b.type === type) && (stf === "all" || (stf === "want" && wish.includes(b.id)));
   useEffect(() => { if (!startBook) return; const b = all.find((x) => x.id === startBook); if (b) { setSel((x) => ({ ...x, [b.room]: b.id })); setReading(b); } }, [startBook]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -432,10 +434,8 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [reading, coverFor, search, room]);
   const R = ROOMS.find((r) => r.key === room); const ri = ROOMS.indexOf(R);
-  // la salle des étuis : les livres reliés dans un étui (les tiens aussi), et les livres-journaux dans leur coffret
-  const etuis = useMemo(() => { const mine = all.filter((b) => edOf(b)?.etui); const ids = new Set(mine.map((b) => b.id));
-    const cof = COFFRETS.map((e) => { const b = all.find((x) => x.id === e.id); return b && !ids.has(b.id) ? { ...b, edition: undefined, spine: { ...(b.spine || {}), reliure: "motif", relM: e.m, color: e.c, ink: e.i, inkSet: true, relX: e.x || "", etui: "oui", etuiS: "m-assorti", etuiC: "", etuiI: "" } } : null; }).filter(Boolean);
-    return [...cof, ...mine]; }, [all]);
+  // la salle des étuis : tous les livres reliés dans un étui (les livres-journaux en coffret, et les tiens)
+  const etuis = useMemo(() => all.filter((b) => edOf(b)?.etui), [all]);
   const inRoom = (k) => (k === "etuis" ? { here: etuis, up: [] } : { here: all.filter((b) => b.room === k), up: upcoming.filter((b) => b.room === k) });
   const searchBtn = <button className="ax-find" onClick={() => setSearch(true)} data-testid="alex-find"><IoSearch size={15} /><span>Chercher un titre, un nom, un mot dans un livre…</span><kbd className="mono">/</kbd></button>;
 

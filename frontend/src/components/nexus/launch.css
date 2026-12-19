@@ -111,7 +111,7 @@ html[data-lancement="ejecte"] .nx-lf-obj .nx-box.opening .ax-disc{animation:lfDi
 .nx-ov-t b{font:600 clamp(20px,calc(3 * var(--vw,1vw)),30px) var(--font-display,serif)}
 .nx-ov-t small{font-size:10px;letter-spacing:.24em;opacity:.6}
 .nx-ov-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.nx-ov-acts button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:600 12px var(--font-body,sans-serif);cursor:pointer;display:inline-flex;align-items:center}
+.nx-ov-acts button{min-height:38px;padding:0 14px;border-radius:0;border:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);background:rgba(255,255,255,.1);color:inherit;font:600 12px var(--font-body,sans-serif);cursor:pointer;display:inline-flex;align-items:center}
 @media (max-width:640px){.nx-ov-obj{--z:.86;--zv:.62}}
 /* Les faces cachées (vues seulement quand on fait tourner l'objet) : tranche des pages, dessus, dessous */
 .nx-box-edge,.nx-box-top,.nx-box-bot{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -122,3 +122,6 @@ html[data-lancement="ejecte"] .nx-lf-obj .nx-box.opening .ax-disc{animation:lfDi
 .nx-box.f-livre :is(.nx-box-top,.nx-box-bot){background:repeating-linear-gradient(180deg,#efe6d1 0 1px,#d9cdb2 1px 2px);box-shadow:inset 0 0 6px rgba(0,0,0,.25)}
 .nx-box.f-vhs :is(.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#141417,#202025 50%,#141417)}
 .nx-box.f-vinyle :is(.nx-box-edge,.nx-box-top,.nx-box-bot){background:#d8d0bf}
+
+.nx-ov-acts button.on{background:rgba(255,255,255,.22)}
+.nx-ov-obj .et3{--z:1.25}

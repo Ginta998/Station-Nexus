@@ -332,3 +332,12 @@
 .ax-cover.in-etui{background:none!important;box-shadow:none!important;overflow:visible}
 .ax-etui3{position:absolute;inset:0;container-type:size;perspective:1100px}
 .ax-etui3 .et3.tilt .et3-in{transform:rotateY(22deg) rotateX(-4deg)}
+
+/* la matière se pose plus légèrement sur les reliures claires (gaufrée, ornement, japonaise, étui gaufré) */
+.ed-gaufre .ed-mx,.ed-ornement .ed-mx,.ed-japonaise .ed-mx,.ed-etui.et-gaufre .ed-mx{opacity:.45;mix-blend-mode:multiply}
+.jq-autre{margin:10px 0 2px}
+/* l'étui choisi sur l'étagère est un peu plus grand que le livre qu'il contient */
+.ax-cover.in-etui .ax-etui3{inset:-3% -2% 0}
+/* à l'ouverture, l'étui se pose de côté (il ne disparaît pas) pendant que le livre sort */
+.ed-l-case:has(.et3){animation:edCase3 1.15s .35s cubic-bezier(.5,0,.2,1) both}
+@keyframes edCase3{0%{transform:none}55%{transform:translateX(-30%) rotateY(16deg)}100%{transform:translateX(-78%) translateZ(-60px) rotateY(34deg) scale(.92);opacity:.9}}
