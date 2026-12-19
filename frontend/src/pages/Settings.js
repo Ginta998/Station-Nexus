@@ -24,7 +24,7 @@ import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE } from "@/lib/
 import { PACKS_UI, branchementsDuPack, precharger } from "@/lib/sonsPrives";
 import ClavierChoix from "@/components/ClavierChoix";
 import { FAMILLES } from "@/data/branchements";
-import SFX_MAN from "@/assets/sfx/sfx.json";
+import { SON_GROUPES } from "@/lib/sonGroupes";
 import { DEFAULT_WELCOME_MESSAGES } from "@/lib/social";
 import { useAmbient, setAmbientVol, setAmbientMuted } from "@/lib/ambient";
 import MobileMenu from "@/components/MobileMenu";
@@ -1229,15 +1229,7 @@ function AmbientVolume() {
 // Les branchements : le son de chaque moment de la Station (splash, entrer dans un univers, quêtes, Équipe, Effaceurs, tour, gestes…).
 // Réservé à l'admin, entendu par tous. Candy est l'identité, Next Gen UI les machines ; les compositions superposent plusieurs sons.
 const MOMENTS_DEF = Object.fromEntries(FAMILLES.flatMap((f) => f.m.map((m) => [m.k, m.def])));
-const OLD_EV_ORDRE = ["hover", "nav", "select", "back", "open", "close", "grant", "oops"];
-const SON_GROUPES = [
-  ["Compositions", SONS_LISTE.filter((x) => x.pack === "compo").map((x) => x.id)],
-  ["Candy", SONS_LISTE.filter((x) => x.pack === "candy").map((x) => x.id)],
-  ["Next Gen UI", SONS_LISTE.filter((x) => x.pack === "nextgen").map((x) => x.id)],
-  ...[...SFX_MAN].sort((a, b) => (b.key === "crepuscule") - (a.key === "crepuscule")).map((p) => [p.key === "crepuscule" ? "Crépuscule (proche de Candy)" : `Ancien pack · ${p.label}`, OLD_EV_ORDRE.flatMap((e) => (p.ev[e] || []).map((f) => `o:${p.key}/${f.replace(/\.mp3$/, "")}`))]),
-  // les packs privés (sons de jeux) : seulement sur ta Station, une fois l'archive importée (Paramètres › Son › Albums)
-  ...PACKS_UI.map((p) => [`Privé · ${p.label}`, p.files.map((f) => "p:" + f)]),
-];
+// la liste de tous les sons vit dans lib/sonGroupes (partagée avec Réglages › Démarrage)
 function BranchementsPick({ vol }) {
   const qc = useQueryClient();
   const settings = useLaunchSync();

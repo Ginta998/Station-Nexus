@@ -1448,7 +1448,7 @@ const PW = (() => {
   });
   addEventListener("keydown", (e) => { if (!root.classList.contains("on")) return; if (e.key === "Escape" && box.classList.contains("q-full")) { box.classList.remove("q-full"); $("p13-fb").innerHTML = "⛶<span class=\"q-t\"> Plein écran</span>"; taille(); } });
   if (JOUER) { root.classList.add("q-jouer", "on"); box.classList.add("q-full"); const go = () => parle({ nx: "demarrage-fini" }); box.addEventListener("click", go); addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") go(); });
-    const x = ALL.find((y) => y.id === JOUER); if (x) { cur = x; son = QS.get("son") && SON[QS.get("son")] ? QS.get("son") : x.sons[0]; requestAnimationFrame(() => { taille(); lancer(); }); } else go(); }
+    const x = ALL.find((y) => y.id === JOUER); if (x) { cur = x; son = QS.get("son") && (SON[QS.get("son")] || (SON_PARENT && /^(o|p):/.test(QS.get("son")))) ? QS.get("son") : x.sons[0]; requestAnimationFrame(() => { taille(); lancer(); }); } else go(); }
   appliquerTheme(); liste(); maj();
   (window.PROTO = window.PROTO || {}).p13 = { open() { root.classList.add("on"); taille(); appliquerTheme(); liste(); maj(); }, close() { root.classList.remove("on"); stopAll(); box.classList.remove("q-full"); } };
 })();

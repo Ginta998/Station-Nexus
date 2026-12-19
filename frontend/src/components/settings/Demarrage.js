@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { getSettings, updateSettings, uploadIntroVideo, deleteIntroVideo, introVideoUrl } from "@/lib/api";
 import { StartupSetting } from "@/components/Startup";
 import { useApp } from "@/context/AppContext";
-import { sonNom, playSon } from "@/lib/sound";
+import { sonNom, playSon, sonDuMoment } from "@/lib/sound";
+import { SON_GROUPES } from "@/lib/sonGroupes";
 import { jouerDemarrage, LANCE_MOMENTS, sonUnivers } from "@/lib/demarrage";
 import { jouerEntree } from "@/lib/entree";
 import { SPLASHS, ATELIERS, SHOP_SONS, UNIVERS, LANCEMENT_SONS, vignette } from "@/data/demarrage";
@@ -13,11 +14,24 @@ import "@/components/settings/demarrage.css";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { NexusSplashVariante, VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
 import "@/components/atelier/nexusos/nexusos.css";
+// les objets qu'on lance, chacun avec son son (19 déc. : « comme avant, tous les objets, puis le son qui convient »)
+const LANCE_OBJETS = [["lancer_livre", "Livre", "本"], ["lancer_codex", "Codex", "典"], ["lancer_vhs", "VHS", "映"], ["lancer_vinyle", "Vinyle", "音"], ["lancer_jeu", "Jeu (Arcade)", "遊"]];
 const AtelierLoader = lazy(() => import("@/components/atelier/AtelierLoader"));
 const AtelierHangar = lazy(() => import("@/components/atelier/AtelierHangar"));
 
 // le nom d'un son, sans répéter celui de la scène (« Mise à feu · Piano Strummed » sous Mise à feu devient « Piano Strummed »)
 const court = (id, scene) => { let t = sonNom(id); const splash = /^Splash · /.test(t); t = t.replace(/^(Splash|Atelier|Univers) · /, ""); if (scene && t.startsWith(scene + " · ")) t = t.slice(scene.length + 3); if (scene && t === scene) return splash ? "Le splash" : "La composition"; return t; };
+
+// 19 déc. (Brichel : « je ne peux pas mettre le piano ») : partout, tous les sons de la Station ; ceux proposés pour la scène d'abord
+// la liste complète, construite une seule fois : React la reconnaît d'un rendu à l'autre et ne la refait pas (rapidité)
+let TOUS = null; const tousLesSons = () => TOUS || (TOUS = SON_GROUPES.filter(([, ids]) => ids.length).map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((id) => <option key={g + id} value={id}>{sonNom(id)}</option>)}</optgroup>));
+function ChoixSon({ value, onChange, sug = [], scene, base, label = "Son" }) {
+  return (<label className="dm-sel"><span>{label}</span><select value={value || ""} onChange={(e) => onChange(e.target.value)}>
+    {base && <option value="">{base}</option>}
+    {sug.length > 0 && <optgroup label="Proposés">{sug.map((id) => <option key={"p" + id} value={id}>{court(id, scene)}</option>)}</optgroup>}
+    {tousLesSons()}
+  </select></label>);
+}
 
 // l'aperçu du Laboratoire : le vrai chargement de l'Atelier, rejoué en quatre secondes
 function LaboApercu({ onClose, hangar, son }) {
@@ -44,16 +58,22 @@ export default function Demarrage({ part = "atelier" }) {
   const [sel, setSel] = useState({});
   if (!settings) return <p className="dm-wait">Chargement…</p>;
   const dm = settings.demarrage || {}, br = settings.branchements || {};
-  const save = (fn, msg, extra = {}) => { fileR.current = fileR.current.then(async () => { const cur = qc.getQueryData(["settings"]) || settings; const next = fn({ dm: { ...(cur.demarrage || {}) }, br: { ...(cur.branchements || {}) }, ls: cur.launch_sounds || {} });
-      try { await updateSettings({ ...cur, ...extra, demarrage: next.dm, branchements: next.br, launch_sounds: next.ls }); await refetch(); if (msg) toast.success(msg); } catch (_) { toast.error("Le réglage n'a pas pu être enregistré"); } }); return fileR.current; };
+  // 19 déc. (Brichel : « ça met 10 secondes à réagir ») : le choix s'affiche tout de suite, l'enregistrement suit en arrière-plan
+  const save = (fn, msg, extra = {}) => { const cur = qc.getQueryData(["settings"]) || settings; const next = fn({ dm: { ...(cur.demarrage || {}) }, br: { ...(cur.branchements || {}) }, ls: cur.launch_sounds || {} });
+    const neuf = { ...cur, ...extra, demarrage: next.dm, branchements: next.br, launch_sounds: next.ls }; qc.setQueryData(["settings"], neuf); if (msg) toast.success(msg);
+    fileR.current = fileR.current.then(async () => { try { await updateSettings(qc.getQueryData(["settings"]) || neuf); } catch (_) { toast.error("Le réglage n'a pas pu être enregistré"); refetch(); } }); return fileR.current; };
   const ecouter = (id) => { if (!muted && uiVolume > 0) playSon(id, { gain: Math.min(1, uiVolume / 0.7) }); };
-  const apercu = (tile, son) => (tile === "nexusos" || VARIANTES.includes(tile) ? setOsAp(VARIANTES.includes(tile) ? { tile, son } : tile) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
+  const apercu = (tile, son) => (tile === "nexusos" || VARIANTES.includes(tile) ? setOsAp({ tile, son: son || "" }) : tile === "labo" || tile === "hangar" ? setLabo({ tile, son }) : jouerDemarrage(tile, son, { theme, muted, vol: uiVolume }));
   const video = settings.intro_type === "video" && !!settings.intro_has_video;
 
   // une ligne de scènes (splash ou Atelier), en mode « toujours la même » ou « au hasard »
+  // appelée comme une fonction (pas <Scenes/>) : sinon React la recrée à chaque clic, et toutes les vignettes se reconstruisent (lenteur, 19 déc.)
   const Scenes = ({ quoi, list, titre, sous }) => {
     const pre = quoi === "splash" ? "pool_" : "apool_", hasard = dm[quoi + "_mode"] === "aleatoire", br_k = quoi === "splash" ? "splash" : "atelier_entrer";
     const nb = Object.keys(dm).filter((k) => k.startsWith(pre)).length;
+    // 19 déc. (Brichel) : masquer une scène qu'on ne veut plus voir ; elle sort aussi du tirage, et se réaffiche d'un toucher
+    const cle = (x) => "cache_" + quoi + "_" + x.id; const caches = list.filter((x) => dm[cle(x)]);
+    const masquer = (x, oui) => save(({ dm: d, br: b, ls }) => { if (oui) { d[cle(x)] = 1; delete d[pre + x.id]; } else delete d[cle(x)]; return { dm: d, br: b, ls }; }, oui ? `${x.n} masqué` : `${x.n} réaffiché`);
     const sonDe = (x) => sel[quoi + x.id] || (dm[pre + x.id]) || (dm[quoi] === x.id && dm[quoi + "_son"]) || x.sons[0];
     const choisir = (x) => save(({ dm: d, br: b, ls }) => { d[quoi] = x.id; d[quoi + "_son"] = sonDe(x); b[br_k] = sonDe(x); return { dm: d, br: b, ls }; }, `${x.n} : ${quoi === "splash" ? "le splash de la Station" : "l'entrée de l'Atelier"}`, quoi === "splash" ? { intro_type: "scene" } : {});
     const tirage = (x) => save(({ dm: d, br: b, ls }) => { if (d[pre + x.id]) delete d[pre + x.id]; else d[pre + x.id] = sonDe(x); return { dm: d, br: b, ls }; });
@@ -67,17 +87,20 @@ export default function Demarrage({ part = "atelier" }) {
           <button role="radio" aria-checked={hasard} className={hasard ? "on" : ""} onClick={() => !hasard && mode(true)} data-testid={`dm-${quoi}-hasard`}><b>Au hasard</b><small>{hasard ? `${nb} scène${nb > 1 ? "s" : ""} dans le tirage` : "Parmi celles que tu coches"}</small></button>
         </div>
         <div className="dm-grid">
-          {list.map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "nexusos") || (quoi === "splash" && x.id === "velours"))));
+          {list.filter((x) => !dm[cle(x)]).map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "nexusos") || (quoi === "splash" && x.id === "velours"))));
             return (
-              <article key={x.id} className={"dm-tile" + (on ? " on" : "")} data-testid={`dm-tile-${x.id}`}>
+              <article key={x.id} className={"dm-tile" + (on ? " on" : "") + (hasard && !on ? " hors" : "")} data-testid={`dm-tile-${x.id}`}>
                 <button className="dm-th" style={x.id === "nexusos" || VARIANTES.includes(x.id) ? { background: { accord: "radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--brand) 40%,var(--bg-primary)),var(--bg-primary))", goutte: "radial-gradient(70% 50% at 50% 55%,#16263a,#04070b)", trait: "var(--bg-primary)", reflet: "linear-gradient(100deg,#050505 40%,#2a2f3a 50%,#050505 60%)" }[x.id] || "var(--bg-primary)" } : vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
                   {(x.id === "nexusos" || VARIANTES.includes(x.id)) && <span className={"dm-nxos v-" + x.id} aria-hidden="true">NEXUS OS</span>}<span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">{hasard ? "DANS LE TIRAGE" : "CHOISI"}</i>}{x.g && <i className="dm-g">{x.g}</i>}
                 </button>
                 <div className="dm-body"><b>{x.n}</b><small>{x.d}</small>
-                  {!x.sons.length ? <span className="dm-one"><span>Son</span>Accord de Nexus OS</span> : x.sons.length > 1 ? <label className="dm-sel"><span>Son</span><select value={s} onChange={(e) => changeSon(x, e.target.value)}>{x.sons.map((id) => <option key={id} value={id}>{court(id, x.n)}</option>)}</select></label> : <span className="dm-one"><span>Son</span>{court(x.sons[0], x.n)}</span>}
-                  <button className={"dm-act" + (on ? " ok" : "")} onClick={() => (hasard ? tirage(x) : !on && choisir(x))} data-testid={`dm-act-${x.id}`}>{hasard ? (on ? "✓ Dans le tirage" : "Ajouter au tirage") : on ? "✓ Choisi" : "Choisir"}</button>
+                  <div className="dm-son"><ChoixSon value={s} onChange={(v) => changeSon(x, v)} sug={x.sons} scene={x.n} base={!x.sons.length ? "La composition de Nexus OS" : ""} />
+                    <button className="dm-mini" onClick={() => apercu(x.id, s)} aria-label={`Écouter ${x.n}`}>▶</button></div>
+                  <div className="dm-two"><button className={"dm-act" + (on ? " ok" : "")} onClick={() => (hasard ? tirage(x) : !on && choisir(x))} data-testid={`dm-act-${x.id}`}>{hasard ? (on ? "✓ Dans le tirage" : "＋ Au tirage") : on ? "✓ Choisi" : "Choisir"}</button>
+                    <button className="dm-mini dm-masq" disabled={!hasard && on} title={!hasard && on ? "C'est la scène choisie : choisis-en une autre pour la masquer" : "Masquer cette scène"} onClick={() => masquer(x, true)} data-testid={`dm-masquer-${x.id}`}>Masquer</button></div>
                 </div>
               </article>); })}
+          {caches.length > 0 && <div className="dm-caches" data-testid={`dm-caches-${quoi}`}><b>Masquées</b>{caches.map((x) => <button key={x.id} className="dm-mini" onClick={() => masquer(x, false)} data-testid={`dm-reafficher-${x.id}`}>↺ {x.n}</button>)}</div>}
           {quoi === "splash" && <article className={"dm-tile dm-video" + (video ? " on" : "")} data-testid="dm-tile-video">
             <button className="dm-th" onClick={() => settings.intro_has_video && window.open(introVideoUrl(), "_blank", "noopener")} aria-label="Voir la vidéo d'intro" disabled={!settings.intro_has_video}><span className="dm-vid">▶</span>{video && <i className="dm-badge">CHOISIE</i>}</button>
             <div className="dm-body"><b>Ma vidéo</b><small>{settings.intro_has_video ? "Ta vidéo d'intro, à la place d'une scène." : "Importe une vidéo (10 Mo au plus) pour ouvrir ta Station avec elle."}</small>
@@ -94,18 +117,18 @@ export default function Demarrage({ part = "atelier" }) {
   const shop = dm.shop_son || SHOP_SONS[0], lance = dm.lancement || br.lancer_livre || "", entree = settings.materialize || "futur";
   return (
     <div className="dm" data-testid="demarrage">
-      {osAp && createPortal(<div className="at-root">{osAp.tile ? <NexusSplashVariante mode={osAp.tile} son={osAp.son} onFin={() => setOsAp(false)} /> : <NexusSplash onFin={() => setOsAp(false)} />}</div>, document.body)}
+      {osAp && createPortal(<div className="at-root">{osAp.tile !== "nexusos" ? <NexusSplashVariante mode={osAp.tile} son={osAp.son} onFin={() => setOsAp(false)} /> : <NexusSplash son={osAp.son} onFin={() => setOsAp(false)} />}</div>, document.body)}
       {labo && <LaboApercu hangar={labo.tile === "hangar"} son={labo.son} onClose={() => setLabo(false)} />}
       {part === "nexus" && <section className="dm-grp" data-testid="dm-reglages">
         <p className="dm-k">// À l'ouverture</p>
         <label className="dm-row dm-check"><input type="checkbox" checked={!off} onChange={(e) => { const v = !e.target.checked; setOff(v); try { localStorage.setItem("sx_intro_off", v ? "1" : "0"); } catch (_) { /* rien */ } }} data-testid="dm-intro-on" /><b>Jouer le splash à l'ouverture</b><small>Une fois par visite, sur cet appareil.</small></label>
       </section>}
-      {part === "nexus" && <Scenes quoi="splash" list={SPLASHS} titre="Splash de Station Nexus" sous="La toute première scène, quand on arrive sur Station Nexus. Tant qu'il n'y a que ta Station, c'est aussi son ouverture." />}
+      {part === "nexus" && Scenes({ quoi: "splash", list: SPLASHS, titre: "Splash de Station Nexus", sous: "La toute première scène, quand on arrive sur Station Nexus. Tant qu'il n'y a que ta Station, c'est aussi son ouverture." })}
 
       {part === "nexus" && <section className="dm-grp" data-testid="dm-shop">
         <p className="dm-k">// Entrée dans le Nexus Shop</p><p className="dm-sub">La matérialisation du Shop, avec son son.</p>
         <div className="dm-rows"><div className="dm-row"><span className="dm-mth" style={vignette("u-futur")} aria-hidden="true" /><b>Nexus Shop</b>
-          {SHOP_SONS.length > 1 ? <label className="dm-sel"><span>Son</span><select value={shop} onChange={(e) => save(({ dm: d, br: b, ls }) => { d.shop_son = e.target.value; return { dm: d, br: b, ls }; }, "Son du Shop enregistré")}>{SHOP_SONS.map((id) => <option key={id} value={id}>{sonNom(id)}</option>)}</select></label> : <span className="dm-one"><span>Son</span>{sonNom(shop)}</span>}
+          <ChoixSon value={shop} onChange={(v) => save(({ dm: d, br: b, ls }) => { d.shop_son = v; return { dm: d, br: b, ls }; }, "Son du Shop enregistré")} sug={SHOP_SONS} />
           <button className="dm-mini" onClick={() => ecouter(shop)}>▶ Écouter</button></div></div>
       </section>}
       {part === "atelier" && <>
@@ -120,20 +143,21 @@ export default function Demarrage({ part = "atelier" }) {
                 <span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">TON ENTRÉE</i>}
               </button>
               <div className="dm-body"><b>{u.n}</b>
-                {u.sons.length > 1 ? <label className="dm-sel"><span>Son</span><select value={s} onChange={(e) => sonU(e.target.value)}>{u.sons.map((id) => <option key={id} value={id}>{court(id, u.n)}</option>)}</select></label> : <span className="dm-one"><span>Son</span>{court(s, u.n)}</span>}
+                <ChoixSon value={s} onChange={sonU} sug={u.sons} scene={u.n} />
                 <button className={"dm-act" + (on ? " ok" : "")} onClick={async () => { if (on) return; await updateSettings({ ...(qc.getQueryData(["settings"]) || settings), materialize: u.id }); await refetch(); toast.success(`${u.n} : l'entrée de ta Station`); }} data-testid={`dm-entree-${u.id}`}>{on ? "✓ Choisie" : "Choisir"}</button>
               </div>
             </article>); })}</div>
       </section>
 
-      <Scenes quoi="atelier" list={ATELIERS} titre="Entrée de ton Atelier" sous="Quand tu ouvres ton espace de création. Le Laboratoire montre le vrai chargement." />
+      {Scenes({ quoi: "atelier", list: ATELIERS, titre: "Entrée de ton Atelier", sous: "Quand tu ouvres ton espace de création. Le Laboratoire montre le vrai chargement." })}
       <section className="dm-grp" data-testid="dm-lancement">
-        <p className="dm-k">// Lancement d'une œuvre</p><p className="dm-sub">Un seul son : l'objet qui s'ouvre et l'animation derrière vont ensemble.</p>
-        <div className="dm-rows">{LANCEMENT_SONS.map((id) => (
-          <div key={id} className={"dm-row" + (lance === id ? " on" : "")} data-testid={`dm-lance-${id}`}><b>{sonNom(id)}</b>
-            <button className="dm-mini" onClick={() => ecouter(id)}>▶ Écouter</button>
-            {lance === id ? <span className="dm-tag">✓ Choisi</span> : <button className="dm-mini" onClick={() => save(({ dm: d, br: b }) => { d.lancement = id; LANCE_MOMENTS.forEach((m) => { b[m] = id; }); return { dm: d, br: b, ls: {} }; }, `Lancement : ${sonNom(id)}`)}>Choisir</button>}
-          </div>))}</div>
+        <p className="dm-k">// Lancement d'une œuvre</p><p className="dm-sub">Pour chaque objet, le son qu'on entend quand on le lance. Tous les sons de la Station sont proposés.</p>
+        <div className="dm-rows">{LANCE_OBJETS.map(([m, n, v]) => { const id = br[m] || lance || sonDuMoment(m) || "";
+          return (
+            <div key={m} className="dm-row dm-obj" data-testid={`dm-lance-${m}`}><span className="dm-kj" aria-hidden="true">{v}</span><b>{n}</b>
+              <ChoixSon value={id} onChange={(val) => save(({ dm: d, br: b, ls }) => { b[m] = val; delete d.lancement; return { dm: d, br: b, ls }; }, `${n} : ${sonNom(val)}`)} sug={LANCEMENT_SONS} />
+              <button className="dm-mini" onClick={() => ecouter(id)} disabled={!id || id === "aucun"}>▶ Écouter</button>
+            </div>); })}</div>
       </section>
       <section className="dm-grp" data-testid="dm-app">
         <p className="dm-k">// Au lancement de l'app</p><p className="dm-sub">Ce qui s'ouvre sur cet appareil.</p>

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { playSon } from "@/lib/sound";
+import { getDemarrage } from "@/lib/demarrage";
 
 // Le démarrage de Nexus OS : « NEXUS OS » se compose en points lumineux, sur une composition Candy, puis le bureau.
 // Il part tout seul (on arrive de la Station : le son peut jouer) ; un toucher ou Échap le passe.
-export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser }) {
+// le son choisi pour l'entrée « Nexus OS » (Réglages › Démarrage) prend la place du piano de la composition (19 déc.)
+const sonChoisi = () => { const d = getDemarrage() || {}; return d.atelier_mode === "aleatoire" ? d.apool_nexusos || "" : (d.atelier || "nexusos") === "nexusos" ? d.atelier_son || "" : ""; };
+export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser, son }) {
   const cv = useRef(null); const [fin, setFin] = useState(false); const [sous, setSous] = useState(false); const sousR = useRef(null);
   const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 900); };
   const passer = () => (attendre ? onPasser?.() : finir.current());
@@ -12,7 +15,7 @@ export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser 
     const c = cv.current; if (!c) return undefined; const cx = c.getContext("2d"); let raf = 0; let alive = true; let t0 = 0;
     const muet = () => { try { return localStorage.getItem("nexus-muted") === "1"; } catch (_) { return false; } };
     // 18 déc. : plus de synthé fabriqué par le code ; une composition Candy (le souffle qui rassemble les points, le piano qui les pose, les cloches sur le nom)
-    let tms = []; const accord = () => { if (muet()) return; tms = [["s017", 0, 0.5], ["s124", 0.55, 0.85], ["s131", 1.35, 0.55]].map(([id, at, g]) => setTimeout(() => { try { playSon(id, { gain: g }); } catch (_) { /* pas de son */ } }, at * 1000)); };
+    let tms = []; const lead = son !== undefined ? son : sonChoisi(); const accord = () => { if (muet()) return; tms = (lead ? [["s017", 0, 0.5], [lead, 0.55, 0.9]] : [["s017", 0, 0.5], ["s124", 0.55, 0.85], ["s131", 1.35, 0.55]]).map(([id, at, g]) => setTimeout(() => { try { playSon(id, { gain: g }); } catch (_) { /* pas de son */ } }, at * 1000)); };
     const go = () => {
       const encre = (getComputedStyle(document.documentElement).getPropertyValue("--text-primary") || "").trim() || "#f1ebe0"; // 18 déc. : suit le thème (clair ou sombre)
       const dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; cx.scale(dpr, dpr);

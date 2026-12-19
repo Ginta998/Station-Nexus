@@ -9,7 +9,7 @@ let DM = {};
 export const setDemarrage = (m) => { DM = m && typeof m === "object" ? m : {}; };
 // la matérialisation (lib/materialize) demande le son choisi pour un univers ; la Station le joue
 export const sonUnivers = (style) => DM["univ_" + style] || "";
-export const jouerSonDem = (id, vol = 1, dur = 0) => { if (!/^([sc]\d{2,3}|labo|o:[\w/-]+)$/.test(id || "")) return false; try { playSon(id, { gain: Math.min(1, vol / 0.7), dur }); return true; } catch (_) { return false; } };
+export const jouerSonDem = (id, vol = 1, dur = 0) => { if (!/^([sc]\d{2,3}|labo|o:[\w/-]+|p:[\w./ -]+)$/.test(id || "")) return false; try { playSon(id, { gain: Math.min(1, vol / 0.7), dur }); return true; } catch (_) { return false; } };
 if (typeof window !== "undefined") { window.__nxDemUniv = sonUnivers; window.__nxDemSon = (id, o) => jouerSonDem(id, 1, (o && o.dur) || 0); }
 export const getDemarrage = () => DM;
 const BASE = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
