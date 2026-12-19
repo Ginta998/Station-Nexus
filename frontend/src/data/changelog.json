@@ -67,7 +67,7 @@
           "« Ma galerie » est une source de la page Artwork, en premier, à côté de Jeux, Affiches, Manga, Livres, Domaine public, Commons et Musique : partout où l'on choisit une image (Alexandrie, Créations, Manuscrit…) et désormais aussi dans Nexus OS (widgets Photo et Mur, hologramme, image derrière l'horloge, fonds, cartouches). On y filtre par collection ou par mur. Dans Nexus OS, ce qu'on prend ailleurs entre aussi dans ta galerie : c'est le Pinterest de Nexus.",
           "Voyage : cinq Stations de démonstration (Lanterne Rouge, Atelier Brume, Forge Noire, Orbite 9, Le Jardin d'Ys), chacune avec son arrivée. Le voyage se joue en entier : la demande de visa, le tampon « Visa accordé », la carte d'embarquement qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée, la Station, puis « Rentrer chez moi » et l'arrivée chez soi. Leurs images (bannière, arrivée, œuvres) viennent des collections de Ma galerie.",
           "Nexus OS sur PC : un seul bureau qui prend tout l'écran, comme macOS ou Windows (plus de pages ; le téléphone garde les siennes). Les widgets se posent sur une grille aimantée avec de l'air entre eux : en mode Modifier, on les glisse où l'on veut (la case visée s'éclaire, rouge si elle est prise ; deux widgets s'échangent si chacun tient à la place de l'autre) et on tire leur coin pour changer leur taille.",
-          "Nexus OS sur PC : au choix, un seul bureau ou plusieurs bureaux (clic droit sur le bureau) ; un widget s'envoie vers un autre bureau, ou un nouveau, par son menu."
+          "Nexus OS sur PC : plusieurs bureaux par défaut (comme des pages, des points en bas pour passer de l'un à l'autre), ou un seul bureau au choix (clic droit). Un widget qui ne tient pas dans l'écran passe tout seul au bureau suivant : jamais coupé. Un widget s'envoie vers un autre bureau, ou un nouveau, par son menu."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -181,7 +181,9 @@
           "Codex : les pages se tournent avec le son du papier, sans la note futuriste.",
           "L'usure des objets (livres, VHS, cassettes, boîtes de jeu) ne délave plus les couleurs : les arêtes s'assombrissent comme du carton frotté, seuls les coins laissent voir le papier, plus de traînées blanches.",
           "Nexus OS sur PC : le fond d'écran reste net derrière le bureau ; les raccourcis sont lisibles (icônes à l'accent, noms plus grands) ; un repère en bas signale les widgets qui ne tiennent pas à l'écran.",
-          "Les couvertures en image gardent leur contraste et des couleurs plus franches (plus de grain ni de reflet par-dessus)."
+          "Les couvertures en image gardent leur contraste et des couleurs plus franches (plus de grain ni de reflet par-dessus).",
+          "L'usure à la manière des vieilles VHS : arêtes frottées où le carton apparaît par plaques, fines rayures sombres, un peu de crasse brune ; les couleurs restent entières.",
+          "La fenêtre de l'Équipe se règle finement, de 70 % à 200 % (A− / A+ à côté de la cloche)."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
