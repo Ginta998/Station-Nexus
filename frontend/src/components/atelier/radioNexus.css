@@ -12,7 +12,7 @@ color:var(--ink);font:15px/1.45 var(--fu);-webkit-font-smoothing:antialiased}
 .rn:not(.tel) .app{max-width:2600px;margin:0 auto}
 .rn .fond{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .rn .fond i{position:absolute;inset:-12%;background:radial-gradient(60% 50% at 18% 30%,color-mix(in srgb,var(--c1) 30%,transparent),transparent 70%),radial-gradient(50% 50% at 90% 0%,color-mix(in srgb,var(--c1) 14%,transparent),transparent 70%);transition:background 1s}
-.rn .dev-col{position:sticky;top:0;height:var(--rn-h,100vh);z-index:2;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:clamp(14px,1.4vw,28px) 0 14px max(clamp(14px,1.6vw,32px),env(safe-area-inset-left,0px))}
+.rn .dev-col{position:sticky;top:var(--rn-top,0px);height:var(--rn-h,100vh);z-index:2;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:clamp(14px,1.4vw,28px) 0 14px max(clamp(14px,1.6vw,32px),env(safe-area-inset-left,0px))}
 .rn .dev-col::-webkit-scrollbar{display:none}
 .rn .dev-poignee{display:none}
 .rn .rx{position:relative;--k:color-mix(in srgb,var(--ink) 9%,var(--fen));color:var(--ink);filter:drop-shadow(0 18px 30px rgba(0,0,0,.22))}
@@ -170,7 +170,6 @@ color:var(--ink);font:15px/1.45 var(--fu);-webkit-font-smoothing:antialiased}
 .rn .vol.cd i{inset:22%;opacity:.85}
 .rn .toast{position:fixed;left:50%;bottom:28px;z-index:400;transform:translate(-50%,20px);opacity:0;padding:11px 16px;border-radius:12px;background:#0a0d0e;color:#e9fbf4;font:600 13px var(--fu);transition:.25s;pointer-events:none;max-width:calc(100vw - 32px)}
 .rn .toast.on{opacity:1;transform:translate(-50%,0)}
-.rn.tel{overflow:auto}
 .rn.tel .app{display:block;height:auto;min-height:100%}
 .rn.tel main{overflow:visible;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(130px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .rn.tel .dev-col{position:fixed;inset:0;height:auto;overflow:auto;z-index:60;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:var(--bg);transform:translateY(102%);transition:transform .45s cubic-bezier(.2,.9,.2,1);visibility:hidden}
@@ -547,3 +546,19 @@ body.rn-ouverte .rd-bar{display:none!important}
 .rn img.rate{display:none}
 /* la vue ne garde pas de transformation : le module du téléphone et la feuille de la radio se calent sur l'écran */
 .at-view.rd-view.rd-nexus{transform:none!important;animation:none!important}
+/* les pochettes dessinées, quand l'image manque */
+.rn .ph{position:absolute;inset:0;display:block;overflow:hidden;color:#fff;text-align:left}
+.rn .ph b{position:absolute;left:8%;top:8%;right:8%;font:800 clamp(14px,1.3vw,22px)/1.12 var(--ft);letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.25);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rn .ph i{position:absolute;right:4%;bottom:-6%;font:800 min(120px,48cqw)/1 var(--fk);font-style:normal;color:rgba(255,255,255,.16)}
+.rn .poch,.rn .manche .poch{container-type:inline-size}
+.rn .poch img,.rn .manche .poch img{position:absolute;inset:0;z-index:1}
+.rn .mini-c{position:relative;display:block;width:clamp(34px,2.6vw,48px);height:clamp(34px,2.6vw,48px);border-radius:5px;overflow:hidden;container-type:inline-size}
+.rn .sc-file .mini-c{width:44px;height:44px;border-radius:6px}
+.rn .mini-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rn .ph-c{position:absolute;inset:0;container-type:inline-size}
+.rn .rx-crt .ph-c{inset:8%;aspect-ratio:1;margin:auto;max-width:84%;max-height:84%}
+/* le menu du haut : une vraie barre, fixe en haut de la Radio, propre ; le texte passe dessous sans jamais se mêler */
+.rn .top{top:var(--rn-top,0px)!important;pointer-events:auto!important;margin:0 calc(-1 * clamp(22px,2.4vw,48px)) 0 calc(-1 * clamp(26px,2.6vw,52px));padding:clamp(12px,1.2vw,22px) clamp(22px,2.4vw,48px) clamp(12px,1.2vw,18px) clamp(26px,2.6vw,52px)!important;
+ background:color-mix(in srgb,var(--bg) 90%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);z-index:20!important}
+.rn #vue{padding-top:clamp(16px,1.6vw,28px)}
+.rn.tel .top{margin:0 -16px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px!important}

@@ -35,6 +35,12 @@ const P = {
   yt: "M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z",
   maison: "M3 11 12 3l9 8v10h-6v-6H9v6H3z", biblio: "M4 3h3v18H4zM9 3h3v18H9zM14.5 4.2l2.9-.8 4.6 17-2.9.8z", ajout: "M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z",
 };
+// une pochette vide (pas d'image, ou une image qui ne charge pas) : une vraie pochette dessinée, aux couleurs du disque, avec son nom et son kanji
+const teinte = (id = "") => [...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
+const degrade = (d) => { const h = teinte(d?.id); return `radial-gradient(70% 60% at 72% 25%,hsl(${(h + 20) % 360} 85% 72% / .55),transparent 70%),linear-gradient(135deg,hsl(${h} 58% 46%),hsl(${(h + 40) % 360} 52% 16%))`; };
+const fondLab = (d, img) => (img ? `url("${img}") center/cover, ${degrade(d)}` : degrade(d));
+const ph = (d, titre = true) => <span className="ph" style={{ background: degrade(d) }} aria-hidden="true">{titre && <b>{d.t}</b>}<i>{kanjiDe(d.id)}</i></span>;
+const cache = (e) => { e.currentTarget.style.display = "none"; };
 const Ic = ({ d, className }) => <svg viewBox="0 0 24 24" className={className} aria-hidden="true"><path d={d} /></svg>;
 
 export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles, loadTitles, onEdit, onRemove }) {
@@ -98,7 +104,8 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
   useLayoutEffect(() => {
     const el = root.current; if (!el) return undefined;
     let hote = el.parentElement; while (hote && hote !== document.body) { const o = getComputedStyle(hote).overflowY; if (o === "auto" || o === "scroll") break; hote = hote.parentElement; }
-    const mesure = () => { setTel(el.clientWidth < 900); const h = hote && hote !== document.body ? hote.clientHeight : window.innerHeight; el.style.setProperty("--rn-h", h + "px"); };
+    const mesure = () => { setTel(el.clientWidth < 900); const vrai = hote && hote !== document.body; const pad = vrai ? parseFloat(getComputedStyle(hote).paddingTop) || 0 : 0;
+      const h = vrai ? hote.clientHeight - pad - (parseFloat(getComputedStyle(hote).paddingBottom) || 0) : window.innerHeight; el.style.setProperty("--rn-h", h + "px"); el.style.setProperty("--rn-top", -pad + "px"); };
     mesure(); const ro = new ResizeObserver(mesure); ro.observe(el); if (hote && hote !== document.body) ro.observe(hote); window.addEventListener("resize", mesure);
     return () => { ro.disconnect(); window.removeEventListener("resize", mesure); };
   }, []);
@@ -138,7 +145,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
     if (!b || !a0 || !a0.width || !b.width || b.bottom < 0 || b.top > window.innerHeight) { poser(d, i); return; }
     const m = Math.min(a0.width, a0.height); const ax = a0.left + (a0.width - m) / 2, ay = a0.top + (a0.height - m) / 2;
     const w = document.createElement("div"); w.className = "rn rn-port" + (tel ? " tel" : "");
-    const v = document.createElement("div"); v.className = "vol" + (d.f === "cd" ? " cd" : ""); const lab = document.createElement("i"); if (d.img) lab.style.backgroundImage = `url("${d.img}")`; v.append(lab);
+    const v = document.createElement("div"); v.className = "vol" + (d.f === "cd" ? " cd" : ""); const lab = document.createElement("i"); lab.style.background = fondLab(d, d.img); v.append(lab);
     Object.assign(v.style, { left: ax + "px", top: ay + "px", width: m + "px", height: m + "px" }); w.append(v); document.body.append(w);
     const tgt = Math.min(b.width, b.height) * (cible === bay.current ? 0.9 : 0.88); const sc = tgt / m;
     const tx = b.left + b.width / 2 - (ax + m / 2), ty = b.top + (cible === bay.current ? b.height * 0.49 : b.height / 2) - (ay + m / 2);
@@ -220,8 +227,8 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
 
   /* ——— les morceaux d'interface ——— */
   const poch = (d, onClick) => (
-    <button className={"poch" + (d.img ? "" : " vide-img")} onClick={onClick} aria-label={`Ouvrir ${d.t}`} style={{ "--dc": d.color || "var(--brand)" }}>
-      {d.img ? <img src={d.img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <b>{d.t}</b>}
+    <button className="poch" onClick={onClick} aria-label={`Ouvrir ${d.t}`} style={{ "--dc": d.color || "var(--brand)" }}>
+      {ph(d)}{d.img && <img src={d.img} alt="" loading="lazy" onError={cache} />}
     </button>);
   const menuDe = (d) => (e) => { if (d.kind !== "yt") return; pressMenu(e, [
     { label: cur?.id === d.id ? "Dans la radio" : "Mettre dans la radio", onClick: () => charger(d, 0) },
@@ -232,7 +239,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
   const item = (d) => { const ici = cur?.id === d.id;
     const go = (e) => { if (ici) { basculer(); return; } const dq = e.currentTarget.closest(".it")?.querySelector(".dq"); if (dq) dq.style.opacity = "0"; charger(d, 0, dq); };
     return (
-      <div key={d.id} className={"it" + (d.f === "cd" ? " cd" : "") + (ici ? " ici" : "") + (joue ? "" : " pause")} style={{ "--dc": d.color || "var(--brand)", "--lab": d.img ? `url("${d.img}")` : "none" }} onContextMenu={menuDe(d)} data-testid={`rn-it-${d.id}`}>
+      <div key={d.id} className={"it" + (d.f === "cd" ? " cd" : "") + (ici ? " ici" : "") + (joue ? "" : " pause")} style={{ "--dc": d.color || "var(--brand)", "--lab": fondLab(d, d.img) }} onContextMenu={menuDe(d)} data-testid={`rn-it-${d.id}`}>
         <span className="vp"><button className="dq" onClick={go} aria-label={`Charger ${d.t} dans la radio`} ref={(el) => { if (el && !ici) el.style.opacity = ""; }} />
           {poch(d, () => ouvrir(d))}
           <button className="charger" onClick={go}><Ic d={ici && joue ? P.pause : P.play} /><span>{ici ? (joue ? "DANS LA RADIO" : "REPRENDRE") : "CHARGER"}</span></button></span>
@@ -283,8 +290,8 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
         <button className="retour" onClick={retour}><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>{{ accueil: "Accueil", biblio: "Bibliothèque", favoris: "Favoris" }[route.de] || "Retour"}</button>
         <section className="disque" style={{ "--dc": d.color || "var(--brand)" }}>
           <div className="ouvre"><div className="flou">{d.img && <img src={d.img} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}</div><span className="kanji">{kanjiDe(d.id)}</span>
-            <div className={"manche" + (d.f === "cd" ? " cd" : "") + (ici ? " vide" : "")}><button className="dq" onClick={(e) => charger(d, 0, e.currentTarget)} aria-label="Charger ce disque dans la radio"><i style={{ backgroundImage: d.img ? `url("${d.img}")` : undefined }} /></button>
-              <div className={"poch" + (d.img ? "" : " vide-img")}>{d.img ? <img src={d.img} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <b>{d.t}</b>}</div></div>
+            <div className={"manche" + (d.f === "cd" ? " cd" : "") + (ici ? " vide" : "")}><button className="dq" onClick={(e) => charger(d, 0, e.currentTarget)} aria-label="Charger ce disque dans la radio"><i style={{ background: fondLab(d, d.img) }} /></button>
+              <div className="poch">{ph(d)}{d.img && <img src={d.img} alt="" onError={cache} />}</div></div>
             <div className="fiche"><div className="sur">{FORMES[d.f]} · {d.kind === "yt" ? "PLAYLIST YOUTUBE" : "ALBUM DE LA STATION"}</div><h1>{d.t}</h1><div className="par">{d.a}</div>
               <div className="acts"><button className="btn prim" onClick={(e) => (ici ? basculer() : charger(d, 0, root.current?.querySelector(".manche .dq") || e.currentTarget))}><Ic d={ici && joue ? P.pause : P.play} />{ici ? (joue ? "Pause" : "Reprendre") : "Charger dans la radio"}</button>
                 {d.kind === "yt" && <button className="btn" onClick={() => { r.setShuffle(true); charger(d, nn ? Math.floor(Math.random() * nn) : 0, root.current?.querySelector(".manche .dq")); }}><Ic d={P.alea} />Aléatoire</button>}
@@ -332,7 +339,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
               <div className="rx-scene">
                 <div className="rx-pis" aria-hidden="true">{Array.from({ length: Math.min(12, n || 1) }, (_, j) => <i key={j} className={j === idx % 12 ? "on" : ""} />)}</div>
                 <div className="rx-cadre"><div className="rx-bay" ref={bay} role="button" tabIndex={0} aria-label="Ouvrir l'écran de la radio" onClick={() => ouvrirEcran("clip")} onKeyDown={(e) => { if (e.key === "Enter") ouvrirEcran("clip"); }}><i className="ev g" /><i className="ev d" />
-                  <div className={"rx-disc" + (cur?.f === "cd" ? " cd" : "")} ref={discEl}><i className="tr" /><i className="lab" style={art ? { backgroundImage: `url("${art}")` } : undefined} /></div>
+                  <div className={"rx-disc" + (cur?.f === "cd" ? " cd" : "")} ref={discEl}><i className="tr" /><i className="lab" style={cur ? { background: fondLab(cur, art) } : undefined} /></div>
                   <i className="rx-scan" ref={scan} /><i className="re" />
                   <div className="rx-plq"><small><span>{cur ? FORMES[cur.f] : "RADIO"}</span><span>ÉCRAN ▸</span></small><b>{cur ? cur.t : "Ta radio"}</b><em>{cur ? String(cur.a).toUpperCase() : ""}</em></div></div><i className="rx-loquet" aria-hidden="true" /></div>
                 <div className="rx-ligne"><b>{titre}</b><button className="tps" onClick={basculerTemps} aria-label="Temps passé ou restant">{tempsTxt}</button>
@@ -341,7 +348,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
                 <div className="rx-holo" aria-hidden={!holo}>
                   <div className="rx-crt"><div className="vue" ref={crt}>
                     {sv === "pistes" ? <div className="hp">{lesPistes.map((x, i) => <button key={i} className={i === idx ? "ici" : ""} onClick={() => charger(cur, i)}><span>{String(i + 1).padStart(2, "0")}</span><span style={{ minWidth: 0, color: "inherit" }}><b>{x.t}</b><em>{x.a}</em></span><span>{x.d ? mmss(x.d) : ""}</span></button>)}{!lesPistes.length && <p style={{ padding: 14, color: "rgba(233,251,244,.6)", font: "600 12px var(--fm)" }}>LES TITRES ARRIVENT…</p>}</div>
-                      : (sv === "poch" || cur?.kind !== "yt") && art ? <img src={art} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} /> : null}
+                      : (sv === "poch" || cur?.kind !== "yt") && cur ? <><span className="ph-c">{ph(cur)}</span>{art && <img src={art} alt="" onError={cache} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} />}</> : null}
                   </div></div>
                   <div className="bd"><div><b>{titre}</b><small>{auteur}{cur ? " · " + cur.t : ""}</small><div className="ch">{cur && <><span>{FORMES[cur.f]}</span>{cur.kind === "yt" ? <span className="yt">YOUTUBE</span> : <span>STATION</span>}{n > 0 && <span>PISTE {idx + 1}/{n}</span>}</>}</div></div>
                     <div className="r"><b>{tempsTxt}</b><span>{restant ? mmss(t) : "/ " + mmss(dur)}</span></div></div>
@@ -372,7 +379,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
           </div>
           <p className="astuce"><b>TOUCHE UNE POCHETTE</b> POUR L'OUVRIR · <b>LE DISQUE</b> POUR LE CHARGER</p>
           <div className="file"><h3><span>À SUIVRE</span><span>{cur ? String(cur.t).toUpperCase() : ""}</span></h3>
-            {file.slice(0, 4).map(([d, j, x], k) => <button key={k} className="p" onClick={() => charger(d, j)}>{d.img ? <img src={d.img} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ width: "clamp(34px,2.6vw,48px)", height: "clamp(34px,2.6vw,48px)", borderRadius: 5, objectFit: "cover" }} /> : <span />}<span style={{ minWidth: 0 }}><b>{x.t}</b><small>{x.a}{d.id !== cur.id ? " · " + d.t : ""}</small></span><span className="d">{x.d ? mmss(x.d) : ""}</span></button>)}</div>
+            {file.slice(0, 4).map(([d, j, x], k) => <button key={k} className="p" onClick={() => charger(d, j)}><span className="mini-c">{ph(d, false)}{d.img && <img src={d.img} alt="" onError={cache} />}</span><span style={{ minWidth: 0 }}><b>{x.t}</b><small>{x.a}{d.id !== cur.id ? " · " + d.t : ""}</small></span><span className="d">{x.d ? mmss(x.d) : ""}</span></button>)}</div>
         </aside>
 
         <main>
@@ -388,7 +395,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
 
         <div className="pied">
           <div className={"dock" + (joue ? " tourne" : "")} role="button" tabIndex={0} aria-label="Ouvrir la radio" onClick={(e) => { if (!e.target.closest(".lec")) setDevOuvert(true); }}>
-            <div className="baie"><div className={"rx-disc" + (cur?.f === "cd" ? " cd" : "")}><i className="tr" /><i className="lab" style={art ? { backgroundImage: `url("${art}")` } : undefined} /></div></div>
+            <div className="baie"><div className={"rx-disc" + (cur?.f === "cd" ? " cd" : "")}><i className="tr" /><i className="lab" style={cur ? { background: fondLab(cur, art) } : undefined} /></div></div>
             <div className="ecr"><div><b>{titre}{auteur ? " · " + auteur : ""}</b><span>{tempsTxt}</span></div><div className="leds">{Array.from({ length: 24 }, (_, k) => <i key={k} className={k < ledsN ? "on" : ""} />)}</div></div>
             <button className="lec" onClick={basculer} aria-label={joue ? "Pause" : "Lecture"}><Ic d={joue ? P.pause : P.play} /></button>
           </div>
@@ -415,8 +422,8 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
           <div className="sc-fond">{art && <img src={art} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ position: "absolute", inset: "-10%", width: "120%", height: "120%", objectFit: "cover", filter: "blur(60px) saturate(1.5) brightness(.55)" }} />}</div>
           <div className="sc-haut"><b className="rx-brand">NX<i>·</i>RADIO</b><span className="sc-disc">{cur ? `${FORMES[cur.f]} · ${String(cur.t).toUpperCase()} · TITRE ${idx + 1}/${n || 1}` : ""}</span>
             <div className="sc-vues">{cur?.kind === "yt" && [["clip", "Clip"], ["poch", "Pochette"]].map(([k, l]) => <button key={k} className={ss === k ? "on" : ""} onClick={() => setSs(k)}>{l}</button>)}</div><button className="sc-x" onClick={fermerPlein}>✕ Quitter</button></div>
-          <div className="sc-milieu" ref={scMil}><div className="sc-media" ref={scM} style={{ width: taille.w, height: taille.h }}>{!clipScene && art && <img src={art} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}</div>
-            {large && <aside className="sc-file"><h3>À SUIVRE</h3>{file.map(([d, j, x], k) => <button key={k} onClick={() => charger(d, j)}>{d.img ? <img src={d.img} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ width: 44, height: 44, borderRadius: 6, objectFit: "cover" }} /> : <span />}<span style={{ minWidth: 0 }}><b>{x.t}</b><small>{x.a}</small></span><span className="d">{x.d ? mmss(x.d) : ""}</span></button>)}</aside>}</div>
+          <div className="sc-milieu" ref={scMil}><div className="sc-media" ref={scM} style={{ width: taille.w, height: taille.h }}>{!clipScene && cur && <span className="ph-c">{ph(cur)}</span>}{!clipScene && art && <img src={art} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}</div>
+            {large && <aside className="sc-file"><h3>À SUIVRE</h3>{file.map(([d, j, x], k) => <button key={k} onClick={() => charger(d, j)}><span className="mini-c">{ph(d, false)}{d.img && <img src={d.img} alt="" onError={cache} />}</span><span style={{ minWidth: 0 }}><b>{x.t}</b><small>{x.a}</small></span><span className="d">{x.d ? mmss(x.d) : ""}</span></button>)}</aside>}</div>
           <div className="sc-bas"><div className="sc-titre"><b>{titre}</b><small>{auteur}{cur ? " · " + cur.t : ""}</small></div>
             <div className="sc-ligne"><span>{mmss(t)}</span><div className="sc-leds" role="slider" tabIndex={0} aria-label="Position dans le son" onPointerDown={glisser((x) => chercher(0, x))}>{Array.from({ length: 48 }, (_, k) => <i key={k} className={k < Math.round(frac * 48) ? "on" : ""} />)}</div><button className="tps" onClick={basculerTemps}>{restant ? "-" + mmss(Math.max(0, dur - t)) : mmss(dur)}</button></div>
             <div className="sc-pad">
