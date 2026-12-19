@@ -1233,6 +1233,8 @@ function AmbientVolume() {
 // Réservé à l'admin, entendu par tous. Candy est l'identité, Next Gen UI les machines ; les compositions superposent plusieurs sons.
 const MOMENTS_DEF = Object.fromEntries(FAMILLES.flatMap((f) => f.m.map((m) => [m.k, m.def])));
 // la liste de tous les sons vit dans lib/sonGroupes (partagée avec Réglages › Démarrage)
+// la liste complète des sons, construite une fois (React la reconnaît d'un rendu à l'autre : pas de lenteur)
+let TOUS_OPTS = null; const tousLesSonsOpts = () => TOUS_OPTS || (TOUS_OPTS = SON_GROUPES.filter(([, ids]) => ids.length).map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((x) => <option key={g + x} value={x}>{sonNom(x)}</option>)}</optgroup>));
 function BranchementsPick({ vol }) {
   const qc = useQueryClient();
   const settings = useLaunchSync();
@@ -1308,20 +1310,17 @@ function BranchementsPick({ vol }) {
             style={{ background: fam === x.k ? "var(--text-primary)" : "color-mix(in srgb, var(--text-primary) 7%, transparent)", color: fam === x.k ? "var(--bg-primary)" : "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>{x.t}</button>
         ))}
       </div>
-      <div className="grid gap-1">
+      {/* 19 déc. (Brichel : « j'en ai marre de scroller ») : les moments en tuiles, comme les sons de jeux : le nom, le son, ▶ */}
+      <div className="son-grille son-moments">
         {f.m.map((m) => { const id = cur[m.k] || m.def; const mine = !!cur[m.k]; return (
-          <div key={m.k} className="grid gap-2 items-center py-2" style={{ gridTemplateColumns: "minmax(0,1fr) auto", borderTop: "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)" }}>
-            <div style={{ minWidth: 0 }}>
-              <p className="text-[14px] font-medium" style={{ color: "var(--text-primary)" }}>{m.t}{mine && <span className="ml-2 text-[10px] uppercase tracking-widest" style={{ color: "var(--brand)" }}>ton choix</span>}</p>
-              <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>{m.d}</p>
-              <select value={id} onChange={(e) => pick(m.k, e.target.value)} aria-label={`Son : ${m.t}`} className="mt-2 w-full text-[13px] px-2 py-2" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", color: "var(--text-primary)", border: 0, maxWidth: 520 }}>
+          <div key={m.k} className={"son-tuile son-mom" + (mine ? " mine" : "")} title={m.d}>
+            <div className="son-mom-tx"><b>{m.t}</b>
+              <select value={id} onChange={(e) => pick(m.k, e.target.value)} aria-label={`Son : ${m.t}`}>
                 <optgroup label="Proposés">{m.sug.map((x) => <option key={"p" + x} value={x}>{sonNom(x)}{x === m.def ? " · proposé" : ""}</option>)}</optgroup>
-                {SON_GROUPES.map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((x) => <option key={g + x} value={x}>{sonNom(x)}</option>)}</optgroup>)}
+                {tousLesSonsOpts()}
                 <option value="aucun">Aucun son</option>
-              </select>
-            </div>
-            <button type="button" onClick={() => ecoute(id)} disabled={id === "aucun"} aria-label={`Écouter : ${m.t}`} className="px-3 py-2 text-[12px] uppercase tracking-widest"
-              style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)", opacity: id === "aucun" ? 0.4 : 1 }}>▶ Écouter</button>
+              </select></div>
+            <button type="button" className="son-ec" onClick={() => ecoute(id)} disabled={id === "aucun"} aria-label={`Écouter : ${m.t}`}>▶</button>
           </div>
         ); })}
       </div>

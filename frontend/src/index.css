@@ -4006,3 +4006,14 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .son-tuile .son-ec{flex:none;width:34px;border:0;background:none;color:var(--brand);cursor:pointer}.son-tuile .son-ec:disabled{opacity:.3;cursor:default}
 .son-tuile:hover{background:color-mix(in srgb,var(--text-primary) 10%,transparent)}
 .son-tuile.son-manque{opacity:1}.son-tuile.son-manque b{color:var(--text-secondary)}
+/* 19 déc. : tuiles un peu plus grandes ; les moments du son en grille, comme les sons de jeux */
+.son-grille{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.son-tuile>button:first-child{padding:10px 12px;gap:3px}.son-tuile b{font-size:14px}.son-tuile small{font-size:11.5px}
+.son-tuile .son-ec{width:42px;font-size:15px}
+.son-moments{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));max-height:none;overflow:visible}
+.son-mom{align-items:stretch}.son-mom-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 0 10px 12px}
+.son-mom-tx b{font-size:14px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.son-mom.mine .son-mom-tx b::after{content:" ·";color:var(--brand)}
+.son-mom-tx select{width:100%;min-height:34px;padding:0 8px;border:0;font:inherit;font-size:12.5px;color:var(--text-primary);background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
+.son-mom-tx select option,.son-mom-tx select optgroup{background:var(--bg-primary);color:var(--text-primary)}
+@media (max-width:620px){.son-grille{grid-template-columns:repeat(2,minmax(0,1fr))}.son-moments{grid-template-columns:minmax(0,1fr)}}

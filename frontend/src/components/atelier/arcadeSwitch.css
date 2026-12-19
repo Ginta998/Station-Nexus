@@ -303,3 +303,17 @@
 .sw-top{position:relative;z-index:4}
 .sw-me{border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .sw-time{color:var(--text-primary,#fff);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+/* 19 déc. (Brichel : « Arcade a toujours son cadre moche ») : l'image du jeu s'arrêtait net en bas et laissait une marge
+   sur les côtés : on voyait un cadre. Elle déborde maintenant jusqu'aux bords de la fenêtre et s'efface doucement sous les icônes. */
+.sw-zone>.sw-hero,.sw-zone::before{position:absolute;left:calc(-1*clamp(14px,3cqw,40px));right:calc(-1*clamp(14px,3cqw,40px));top:calc(-1*clamp(14px,3cqw,40px));bottom:-48px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%)}
+.sw-zone>.sw-hero{z-index:-2;overflow:hidden}
+.sw-zone::before{inset:auto;left:calc(-1*clamp(14px,3cqw,40px));right:calc(-1*clamp(14px,3cqw,40px));top:calc(-1*clamp(14px,3cqw,40px));bottom:-48px}
+/* 19 déc. (Brichel : « aucune image dans le Shop ») : sans capture, une vraie jaquette dessinée au lieu d'un carré vide */
+.es-shot:not([style*="url"]),.es-ban-img.dessin,.es-ph-art:not([style*="url"]){overflow:hidden;
+  background:radial-gradient(70% 60% at 78% 18%,hsl(calc(var(--h,200) + 40) 85% 62% / .55),transparent 60%),
+    linear-gradient(118deg,transparent 52%,rgba(255,255,255,.16) 52.5%,rgba(255,255,255,.04) 62%,transparent 62.5%),
+    linear-gradient(160deg,hsl(var(--h,200) 62% 42%),hsl(calc(var(--h,200) + 55) 58% 18%))!important}
+.es-shot:not([style*="url"])::before,.es-ban-img.dessin::before,.es-ph-art:not([style*="url"])::before{content:attr(data-kj);position:absolute;right:-6%;bottom:-10%;font:900 clamp(70px,9vw,150px)/1 var(--font-display,serif);color:rgba(255,255,255,.13);pointer-events:none}
+.es-ph-art:not([style*="url"]){display:grid;place-items:end start;padding:16px}
+.es-ph-art:not([style*="url"]) i{font:800 clamp(20px,2.4vw,32px)/1.05 var(--font-display);color:#fff;font-style:normal;text-shadow:0 2px 14px rgba(0,0,0,.5)}

@@ -28,7 +28,7 @@ export const INES_VISITEUR = {
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. ⟨Tu¦Vous⟩ ⟨es¦êtes⟩ devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » ⟨t'intéresse¦vous intéresse⟩ ? Je peux ⟨t'en¦vous en⟩ dire un mot.`]
         : c.h < 6 ? [`*lève les yeux de son registre* Un visiteur, à cette heure-ci… Bienvenue. Je suis Inès, la conservatrice de ${nomSt(c)}.`]
-        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je ⟨te¦vous⟩ fais visiter ?`, `${c.h >= 18 ? "Bonsoir" : "Bonjour"}, et bienvenue dans ${nomSt(c)}. Je suis Inès, la conservatrice. ⟨Prends¦Prenez⟩ le temps de visiter ; si une salle ⟨t'intrigue¦vous intrigue⟩, je suis là pour ⟨te¦vous⟩ guider.`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à ⟨toi.¦vous.⟩`, `Bonjour. *ajuste ses lunettes* ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps : ici, rien ne presse.`]),
+        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je ⟨te¦vous⟩ fais visiter ?`, `${c.h >= 18 ? "Bonsoir" : "Bonjour"}, et bienvenue dans ${nomSt(c)}. Je suis Inès, la conservatrice. ⟨Prends¦Prenez⟩ le temps de visiter, je suis là pour ⟨te¦vous⟩ guider.`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à ⟨toi.¦vous.⟩`, `Bonjour. *ajuste ses lunettes* ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps : ici, rien ne presse.`]),
       choices: [
         { me: "⟨Fais-moi¦Faites-moi⟩ visiter.", go: "visite", if: (c) => !c.titre },
         { me: "Que me ⟨conseilles-tu¦conseillez-vous⟩ ?", go: "conseille", if: (c) => !c.titre },

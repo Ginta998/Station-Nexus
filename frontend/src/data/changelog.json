@@ -204,7 +204,10 @@
           "Paramètres › Son : les sons de jeux se replient en une ligne (« 12 packs · aucun importé ») ; dépliés, ce sont des tuiles serrées en grille, l'import en tête.",
           "L'Équipe dit toujours bonjour ou bonsoir d'abord ; Inès accueille, propose de guider, et ses remarques attendent qu'on les demande. « Ça faisait longtemps, comment vas-tu ? » n'est plus dit qu'à un habitué.",
           "Une annonce (nouveautés, module installé…) ne remplace plus l'accueil : elle attend dans une réplique à elle, marquée « ! » à sa couleur.",
-          "Un nouveau compte ne reprend plus la mémoire de l'Équipe d'un autre compte du même appareil."
+          "Un nouveau compte ne reprend plus la mémoire de l'Équipe d'un autre compte du même appareil.",
+          "Arcade : plus de cadre autour de l'accueil ; l'image du jeu va jusqu'aux bords de la fenêtre et s'efface doucement sous les icônes.",
+          "Shop de l'Arcade : un jeu sans capture reçoit une jaquette dessinée (deux teintes tirées de son titre, le kanji de sa console, une bande de lumière), dans les tuiles, la bannière et la fiche.",
+          "Paramètres › Son : les moments sont des tuiles en grille (nom, son, ▶), comme les sons de jeux ; tuiles un peu plus grandes."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
