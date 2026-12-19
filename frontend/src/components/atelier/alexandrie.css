@@ -1275,3 +1275,15 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
    la description prend maintenant toute la largeur disponible, en une seule colonne lisible */
 .ax-notice .ab{display:block!important;max-width:90ch;font-size:15.5px;line-height:1.65}
 @media (min-width:1400px){.ax-notice .ab{columns:auto}}
+
+/* 19 déc. (Brichel : « abîmé ne veut pas dire délavé », référence : les VHS de Kurosawa) : l'usure garde les couleurs entières.
+   Les arêtes s'assombrissent comme du carton frotté, seuls les coins et quelques éraflures fines laissent voir le papier,
+   et le grain se fond dans la couleur au lieu de la recouvrir de blanc. */
+.ax-wear{opacity:1;
+  background:linear-gradient(90deg,rgba(0,0,0,.34),transparent 3px),linear-gradient(270deg,rgba(0,0,0,.3),transparent 3px),linear-gradient(180deg,rgba(0,0,0,.36),transparent 4px),linear-gradient(0deg,rgba(0,0,0,.34),transparent 4px),
+    radial-gradient(circle at 0 0,rgba(240,232,214,.55),transparent 3px),radial-gradient(circle at 100% 0,rgba(240,232,214,.45),transparent 3px),radial-gradient(circle at 0 100%,rgba(240,232,214,.5),transparent 4px),radial-gradient(circle at 100% 100%,rgba(240,232,214,.5),transparent 3px),
+    linear-gradient(180deg,transparent calc(var(--c) * 1%),rgba(0,0,0,.28) calc(var(--c) * 1% + 1px),rgba(255,255,255,.08) calc(var(--c) * 1% + 2px),transparent calc(var(--c) * 1% + 3px))}
+.ax-wear::before{opacity:.16;mix-blend-mode:screen;filter:contrast(1.4)}
+.ax-wear::after{opacity:.35;mix-blend-mode:overlay}
+.f-livre .ax-wear{opacity:.8}.f-livre .ax-wear::before{opacity:.1}
+.ax-wear::before{display:none}

@@ -177,7 +177,8 @@
           "Les décors de saison coupés par l'artiste le sont pour toute sa Station, visiteurs compris.",
           "Accueil : si des créations sont en brouillon (donc invisibles des visiteurs), l'artiste le voit, avec « Tout mettre en ligne ».",
           "Nexus OS : les Réglages tiennent sur une colonne dans leur fenêtre (sections en haut, sans second fil d'Ariane) ; une fenêtre en grand ne dépasse plus de l'écran quand l'interface est agrandie (ses « … » restent visibles).",
-          "Codex : les pages se tournent avec le son du papier, sans la note futuriste."
+          "Codex : les pages se tournent avec le son du papier, sans la note futuriste.",
+          "L'usure des objets (livres, VHS, cassettes, boîtes de jeu) ne délave plus les couleurs : les arêtes s'assombrissent comme du carton frotté, seuls les coins laissent voir le papier, plus de traînées blanches."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
