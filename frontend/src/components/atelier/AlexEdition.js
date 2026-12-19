@@ -232,8 +232,9 @@ export function Etui3D({ b, em, cover, fill = false, tilt = false }) {
       <div className="nx-box-in et3-in">
         <div className="et3-face et3-front"><Etui b={b} em={em} cover={cover} /></div>
         <div className={"et3-face et3-back " + side}><Matiere sp={sp} /></div>
-        <div className={"et3-face et3-l " + side}><Matiere sp={sp} /><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}</div>
-        <div className={"et3-face et3-r " + side}><span className={"et3-open" + edCls(b)} style={edVars(sp)}><EditionSpine b={b} em={em || "書"}><span className="ax-vol-t et3-vt">{b.title}</span></EditionSpine></span></div>
+        {/* côté ouvert (à gauche, comme on le voit de trois quarts) : le dos du livre dans le coffret, l'auteur, un filet, le titre, la marque */}
+        <div className={"et3-face et3-l " + side}><span className="et3-open et3-book" style={edVars(sp)}><Matiere sp={sp} />{b.author && <span className="et3-ba">{b.author}</span>}<i className="et3-br" /><span className="et3-bt">{b.title}</span><small className="et3-bm">STATION</small></span></div>
+        <div className={"et3-face et3-r " + side}><Matiere sp={sp} /><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}</div>
         <div className={"et3-face et3-top " + side}><Matiere sp={sp} /></div>
         <div className={"et3-face et3-bot " + side}><Matiere sp={sp} /></div>
       </div>

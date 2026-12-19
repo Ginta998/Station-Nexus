@@ -342,3 +342,50 @@
 .ed-l-case:has(.et3){animation:edCase3 1.15s .35s cubic-bezier(.5,0,.2,1) both}
 @keyframes edCase3{0%{transform:none}55%{transform:translateX(-30%) rotateY(16deg)}100%{transform:translateX(-78%) translateZ(-60px) rotateY(34deg) scale(.92);opacity:.9}}
 .ed-etui .et-mtf{-webkit-mask-image:linear-gradient(to top,transparent 0 12%,#000 22%);mask-image:linear-gradient(to top,transparent 0 12%,#000 22%)}
+
+/* le dos du livre dans le coffret : comme une belle édition (auteur en capitales, un filet, le titre en romain, la marque en bas) */
+.et3 .et3-l{filter:brightness(.92);padding:0}
+.et3-book{position:absolute;inset:3% 8%;display:flex;flex-direction:column;align-items:center;padding:16% 4% 9%;box-sizing:border-box;background:var(--ed-base,#23395b);color:var(--ed-ink,#e9dfc6);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 calc(10px * var(--z,1)) rgba(0,0,0,.5);isolation:isolate;overflow:hidden;text-align:center}
+.et3-book::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px)}
+.et3-ba{font:500 calc(9.5px * var(--z,1))/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;word-break:break-word}
+.et3-br{display:block;width:34%;height:1px;margin:9% 0 0;background:currentColor;opacity:.85}
+.et3-bt{margin-top:42%;font:400 calc(9px * var(--z,1))/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;word-break:break-word;hyphens:auto}
+.et3-bm{margin-top:auto;font:500 calc(6.5px * var(--z,1))/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.12em}
+.et3.fill .et3-ba{font-size:4.6cqw}.et3.fill .et3-bt{font-size:4.3cqw}.et3.fill .et3-bm{font-size:3.2cqw}
+/* la mise en scène : un mur crépi, l'ombre d'une fenêtre, une table en bois, l'ombre portée */
+.msb-turn.has-scene{overflow:hidden}
+.et3-scene{position:absolute;inset:0;z-index:0;pointer-events:none;background:#e3d4bc}
+.et3-scene~*{position:relative;z-index:1}
+.et3-wall{position:absolute;inset:0;background:radial-gradient(90% 70% at 62% 35%,rgba(255,246,228,.75),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%23f3e6cf' surfaceScale='2.2'%3E%3CfeDistantLight azimuth='225' elevation='38'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/240px 240px;opacity:.95}
+.et3-window{position:absolute;inset:-10% -20% 20% -20%;background:linear-gradient(118deg,transparent 0 18%,rgba(90,62,34,.0) 18%,rgba(90,62,34,.20) 21% 27%,rgba(90,62,34,0) 30% 33%,rgba(90,62,34,.20) 36% 42%,rgba(90,62,34,0) 45% 48%,rgba(90,62,34,.17) 51% 57%,transparent 60%)}
+.et3-table{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 18%),repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#6e4a30,#4b3020)}
+.et3-table::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(0,0,0,.35)}
+.et3-contact{position:absolute;left:50%;bottom:27%;width:38%;height:6%;transform:translateX(-46%);background:radial-gradient(closest-side,rgba(20,10,4,.55),transparent);filter:none}
+.msb-turn.has-scene .msb-hud{color:rgba(60,40,24,.7)}
+.msb-turn.has-scene .msb-obj3{transform:translateY(4%)}
+
+/* un coffret a de l'épaisseur (environ un tiers de sa largeur) ; le dos du livre se lit comme une belle édition */
+.et3{--ed:calc(var(--ew) * .3)}
+.et3 .et3-l{container-type:size}
+.et3-book{inset:3.5% 9%;padding:14% 6% 8%}
+.et3 .et3-ba{font-size:min(15cqw,13px);letter-spacing:.04em;word-break:normal;overflow-wrap:anywhere;line-height:1.05}
+.et3 .et3-bt{margin-top:40%;font-size:min(13cqw,12px);line-height:1.12;overflow-wrap:break-word;word-break:normal}
+.et3 .et3-bm{font-size:min(8.5cqw,8px)}
+.et3-br{margin-top:10%}
+/* la scène : l'ombre de la fenêtre se voit, la table a son reflet, l'étui pose vraiment */
+.et3-wall{opacity:1}
+.et3-window{inset:-20% -30% 22% -30%;background:linear-gradient(118deg,transparent 0 14%,rgba(84,58,30,.24) 18% 24%,transparent 28% 31%,rgba(84,58,30,.24) 35% 41%,transparent 45% 48%,rgba(84,58,30,.2) 52% 58%,transparent 62%);mix-blend-mode:multiply}
+.et3-table{height:30%;background:linear-gradient(180deg,rgba(255,236,210,.10),transparent 30%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 12%),repeating-linear-gradient(91deg,rgba(0,0,0,.07) 0 1px,transparent 1px 7px),repeating-linear-gradient(89deg,rgba(255,255,255,.03) 0 2px,transparent 2px 13px),linear-gradient(180deg,#7a5236,#4a2f1e 70%,#3a2417)}
+.et3-contact{bottom:28.5%;width:34%;height:4%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(20,10,4,.7),transparent)}
+.et3 .et3-ba{font-size:min(19cqw,16px)}
+.et3 .et3-bt{font-size:min(16cqw,14px)}
+.et3 .et3-bm{font-size:min(10cqw,9px)}
+.et3-window{background:linear-gradient(118deg,transparent 0 15%,rgba(70,46,22,.34) 17% 23%,transparent 25% 31%,rgba(70,46,22,.34) 33% 39%,transparent 41% 47%,rgba(70,46,22,.3) 49% 55%,transparent 57%)}
+.et3 .et3-ba{overflow-wrap:normal;word-break:keep-all;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
+/* le titre au milieu du dos, la marque en bas */
+.et3 .et3-bt{margin:auto 0}
+.et3 .et3-bm{margin-top:0}
+/* velours et daim : pas de trame de toile, une surface douce */
+.ed-etui.mx-velours::after,.ed-etui.mx-daim::after,.mx-velours .et3-book::after,.mx-daim .et3-book::after{background:none}
+.ed-motif .ed-cv.mx-velours .ed-pat,.ed-motif .ed-cv.mx-daim .ed-pat{background:radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.05),rgba(0,0,0,.3))}
+.et3 .et3-ba{font-size:min(15.5cqw,15px);letter-spacing:.02em}

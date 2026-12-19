@@ -391,16 +391,18 @@ export const DEF_SCRIPT = { size: "letter", lang: "fr", numbers: true, author: "
 const DEF_JAQ = { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre", casse: "libre" };
 const GENRES = ["Roman", "Récit", "Nouvelles", "Essai", "Poésie", "Théâtre", "Jeunesse", "Conte"];
 // l'objet en volume (le même que dans la Station) : on le fait tourner au doigt ou à la souris
-function TurnStage({ children, label = "OBJET" }) {
-  const [rot, setRot] = useState({ x: -8, y: 26 }); const drag = useRef(null);
+function TurnStage({ children, label = "OBJET", scene = false }) {
+  // mis en scène (l'étui sur sa table), on le voit d'emblée de trois quarts, le dos du livre bien en vue
+  const y34 = scene ? 44 : 26; const [rot, setRot] = useState({ x: -8, y: y34 }); const drag = useRef(null);
   const down = (e) => { if (e.target.closest("button")) return; drag.current = { x: e.clientX, y: e.clientY, r: rot }; e.currentTarget.setPointerCapture?.(e.pointerId); };
   const move = (e) => { const d = drag.current; if (!d) return; setRot({ y: d.r.y + (e.clientX - d.x) * 0.6, x: Math.max(-50, Math.min(50, d.r.x - (e.clientY - d.y) * 0.4)) }); };
   const up = () => { drag.current = null; };
   return (
-    <div className="msb-turn" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <div className={"msb-turn" + (scene ? " has-scene" : "")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      {scene && <div className="et3-scene" aria-hidden="true"><i className="et3-wall" /><i className="et3-window" /><i className="et3-table" /><i className="et3-contact" /></div>}
       <span className="msb-hud mono" aria-hidden="true">{label} · {Math.round(((rot.y % 360) + 360) % 360)}°</span>
       <div className="nx-ov-obj msb-obj3" style={{ "--rx": rot.x + "deg", "--ry": rot.y + "deg" }}>{children}</div>
-      <div className="msb-rot">{[["1re", 0], ["3/4", 26], ["Tranche", 90], ["4e", 180]].map(([l, y]) => <button key={l} onClick={() => setRot({ x: y === 26 ? -8 : 0, y })}>{l}</button>)}</div>
+      <div className="msb-rot">{[["1re", 0], ["3/4", y34], ["Tranche", 90], ["4e", 180]].map(([l, y]) => <button key={l} onClick={() => setRot({ x: y === y34 ? -8 : 0, y })}>{l}</button>)}</div>
     </div>
   );
 }
@@ -467,7 +469,7 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", direct = false,
         <div className="msb-stage">
           {scr ? <div className="msb-scbig"><ScriptCover title={d.title.trim() || "Ton scénario"} S={d.script} sheet={d.sheet} vlabel={M0.vlabel} date={date} big /></div>
             : view === "objet" ? <TurnStage label={d.jaq.format === "codex" ? "CODEX" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "RELIURE" : "LIVRE"}><Box3D b={objB} cover={d.cover} full /></TurnStage>
-            : view === "etui" && withEtui ? <TurnStage label="ÉTUI"><Etui3D b={{ ...b, spine: d.jaq }} cover={d.cover} /></TurnStage>
+            : view === "etui" && withEtui ? <TurnStage label="ÉTUI" scene><Etui3D b={{ ...b, spine: d.jaq }} cover={d.cover} /></TurnStage>
             : <PagePreview M={Mv} title={d.title.trim()} two={window.innerWidth >= 760} />}
         </div>
       </div>
