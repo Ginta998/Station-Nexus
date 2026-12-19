@@ -708,8 +708,9 @@
 }
 /* les pages sur téléphone : un bouton trop long passe à la ligne au lieu d'être coupé */
 @media (max-width:760px){
-  .at-main button,.at-main .at-btn{max-width:100%}
-  .at-main button:not(.at-icon):not(.rd-ic){white-space:normal;height:auto;min-height:40px;text-align:center}
+  /* sans force (:where) : une porte, une tranche ou un livre qui ont leur propre taille la gardent */
+  :where(.at-main) :where(button,.at-btn){max-width:100%}
+  :where(.at-main) :where(.at-btn,.ax-ghost,.at-ghost){white-space:normal;height:auto;min-height:40px;text-align:center}
 }
 /* toutes tes applis : lisibles, avec l'épingle du menu ; le menu de gauche en deux styles */
 .nxv .nxv-pop-h{display:grid;gap:4px}.nxv .nxv-pop-h small{font-size:12.5px;opacity:.7}

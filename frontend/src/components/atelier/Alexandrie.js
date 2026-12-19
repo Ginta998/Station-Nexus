@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { atelierApi } from "@/lib/atelier";
 import { uploadJournalImage } from "@/lib/api";
 import { DEFAULT_COVERS, mergeCovers, sgdbTerm } from "@/data/alexandrie/covers";
-import { IoRefreshOutline } from "react-icons/io5";
+import { IoRefreshOutline, IoChevronDown, IoEllipsisHorizontal } from "react-icons/io5";
 import { IoImagesOutline, IoCheckmarkCircle, IoTimeOutline, IoClipboardOutline, IoDownloadOutline, IoPrintOutline, IoSwapHorizontal, IoArrowUndo, IoVolumeHighOutline, IoVolumeMuteOutline, IoGridOutline, IoLibraryOutline, IoPlaySkipForward, IoListOutline, IoVolumeHigh, IoVolumeMute, IoColorPaletteOutline } from "react-icons/io5";
 import { lookOf, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
 import { SEP, parsePaste, pasteToBook, bookToPaste, nextCote, withCote, setCatalog } from "@/data/alexandrie/paste";
@@ -79,6 +79,10 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   const favs = shelf.fav; const toggleFav = (id) => setStatus("fav", id);
   const stOf = (id) => ({ read: shelf.read.includes(id), want: shelf.want.includes(id), fav: shelf.fav.includes(id) });
   const [stf, setStf] = useState("all"); const [mineTab, setMineTab] = useState(null);
+  // les quatre sections du hall (comme dans l'essai) : une à la fois, plus tout empilé sur une page
+  const [sec, setSec] = useState(() => { const v = read("nx-alex-sec", "hall"); return ["hall", "salles", "commandes", "mes"].includes(v) ? v : "hall"; });
+  const pickSec = (k) => { setSec(k); write("nx-alex-sec", k); sfx?.("nav"); };
+  const [filOpen, setFilOpen] = useState(false); const [outils, setOutils] = useState(false);
   const [readNotes, setReadNotes] = useState(false);
   const [localCovers, setLocalCovers] = useState(() => read(LS.covers, {}));
   const [bad, setBad] = useState({});
@@ -439,24 +443,32 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   const inRoom = (k) => (k === "etuis" ? { here: etuis, up: [] } : { here: all.filter((b) => b.room === k), up: upcoming.filter((b) => b.room === k) });
   const searchBtn = <button className="ax-find" onClick={() => setSearch(true)} data-testid="alex-find"><IoSearch size={15} /><span>Chercher un titre, un nom, un mot dans un livre…</span><kbd className="mono">/</kbd></button>;
 
+  const axHead = (<>
+          <header className="ax-hd">
+            <button className="ax-mk" onClick={() => { if (R) setRoom(null); pickSec("hall"); }} aria-label="Alexandrie — le hall"><span className="lg" aria-hidden="true">亜</span><span className="nm"><b>ALEXANDRIE</b><small className="mono">図書館 · {all.length} VOLUMES</small></span></button>
+            <button className="ax-qb" onClick={() => setSearch(true)} aria-label="Chercher un volume" data-testid="alex-find"><IoSearch size={18} /><span>Chercher un volume, un nom, un mot…</span></button>
+            <button className="ax-perdre" onClick={() => { const L = all.filter((b) => !b.upcoming); if (L.length) openBook(L[Math.floor(Math.random() * L.length)]); }} aria-label="Se perdre : un volume au hasard" data-testid="alex-perdre"><i aria-hidden="true">迷</i><span>Se perdre</span></button>
+            <div className="ax-outils">
+              <button onClick={() => setOutils(!outils)} aria-expanded={outils} aria-label="Ajouter, coller, actualiser, exporter" data-testid="alex-outils"><IoEllipsisHorizontal size={18} /></button>
+              {outils && <><i className="ax-filtre-voile" onClick={() => setOutils(false)} aria-hidden="true" />
+              <div className="ax-filtre-p" role="menu" onClick={() => setOutils(false)}>
+                <button role="menuitem" onClick={() => addBook("atelier")} data-testid="alex-add"><span>Écrire un livre</span><IoAdd size={15} /></button>
+                <button role="menuitem" onClick={() => setPaste({ text: "" })} data-testid="alex-paste-open"><span>Coller des livres ou des lots</span><IoClipboardOutline size={15} /></button>
+                <button role="menuitem" onClick={refreshBooks} disabled={refreshing}><span>{refreshing ? "Actualisation…" : "Actualiser la bibliothèque"}</span><IoRefreshOutline size={15} /></button>
+                {liveInfo() && <button role="menuitem" onClick={() => resetLibrary().then(() => toast.success("Livres de la Station remis"))}><span>Revenir aux livres de la Station</span></button>}
+                <button role="menuitem" onClick={exportMine} data-testid="alex-export"><span>Exporter mes livres</span><IoDownloadOutline size={15} /></button>
+              </div></>}
+            </div>
+          </header>
+          <nav className="ax-rail2" role="tablist" aria-label="Alexandrie" data-testid="alex-rail">{[["hall", "門", "Hall"], ["salles", "館", "Salles"], ["commandes", "注", "Commandes"], ["mes", "読", "Mes lectures"]].map(([k, kj, l], i) => (
+            <button key={k} role="tab" aria-selected={R ? k === "salles" : sec === k} className={(R ? k === "salles" : sec === k) ? "on" : ""} onClick={() => { if (R) setRoom(null); pickSec(k); }} data-testid={`alex-sec-${k}`}><small className="mono">{String(i + 1).padStart(2, "0")}</small><i aria-hidden="true">{kj}</i><span>{l}</span></button>))}</nav>
+  </>);
   return (
     <section className={"at-view ax-view" + (R ? " in-room" : "")} data-testid="alexandrie">
       {!R ? (
         <>
-          <header className="ax-top">
-            <div className="ax-top-t">
-              <p className="at-eyebrow mono">// ALEXANDRIE · {all.length} VOLUMES · {upcoming.length} À PARAÎTRE</p>
-              <h1>La bibliothèque</h1>
-              <p className="ax-top-ab">Nérodus tient les rayonnages. Pousse une porte.</p>
-            </div>
-            <div className="ax-tools">{searchBtn}
-              <button className="ax-ghost" onClick={() => setPaste({ text: "" })} data-testid="alex-paste-open"><IoClipboardOutline size={15} /> Coller des livres ou des lots</button>
-              <button className="at-btn" onClick={() => addBook("atelier")} data-testid="alex-add"><IoAdd size={16} /> Écrire un livre</button>
-              <button className="ax-ghost" onClick={refreshBooks} disabled={refreshing} title={liveInfo() ? `Livres pris sur GitHub le ${new Date(liveInfo().at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}` : "Prendre la dernière version des livres sur GitHub, sans republier la Station"} data-testid="alex-refresh"
-                {...pressMenu(() => ({ title: "Bibliothèque", entries: [{ label: "Actualiser la bibliothèque", onClick: refreshBooks }, ...(liveInfo() ? [{ label: "Revenir aux livres de la Station", onClick: () => resetLibrary().then(() => toast.success("Livres de la Station remis")) }] : [])] }))}>
-                <IoRefreshOutline size={15} className={refreshing ? "ax-spin" : ""} /> {refreshing ? "Actualisation…" : "Actualiser"}</button>
-              <button className="ax-ghost ax-ico" onClick={exportMine} title="Exporter mes livres (un fichier texte à recoller)" aria-label="Exporter mes livres" data-testid="alex-export"><IoDownloadOutline size={15} /></button></div>
-          </header>
+          {axHead}
+          {sec === "hall" && <>
           <Rotonde all={all.filter((b) => !b.upcoming)} covers={covers} upcoming={upcoming.length} onEnter={(k) => enter(k)}
             menu={(r) => () => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "page", id: "alexandrie", room: r.key }) }] })} />
           <AlexCarrousel list={[...current, ...all.filter((x) => !current.includes(x) && covers[x.id]), ...all.filter((x) => !current.includes(x) && !covers[x.id])].filter((x) => !x.upcoming).slice(0, 24)} covers={covers} prog={prog}
@@ -493,7 +505,11 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
               </div>
             </div>
           )}
-          {(shelf.read.length + shelf.want.length + shelf.fav.length > 0) && (() => {
+          </>}
+          {sec === "mes" && <div className="axk axk-seul axk-mes"><CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
+              compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} /></div>}
+          {sec === "mes" && (shelf.read.length + shelf.want.length + shelf.fav.length === 0) && <p className="ax-vide">Rien encore. Dans une notice, marque un livre « À lire », « Lu » ou « Coup de cœur » : il viendra ici.</p>}
+          {sec === "mes" && (shelf.read.length + shelf.want.length + shelf.fav.length > 0) && (() => {
             const k = mineTab || (shelf.want.length ? "want" : shelf.read.length ? "read" : "fav"); const list = shelf[k].map((id) => all.find((b) => b.id === id)).filter(Boolean);
             return (
               <div className="ax-mine" data-testid="alex-mine">
@@ -502,13 +518,10 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
                 {list.length ? <Grid list={list} upFrom={list.length} selId={null} onSel={(id) => { const b = all.find((x) => x.id === id); if (b) { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }} covers={covers} onOpen={(b) => openBook(b)} menuFor={menuFor} stOf={stOf} /> : <p className="ax-empty">Rien ici pour l'instant.</p>}
               </div>
             ); })()}
-          <div className="axk">
-            <CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
-              compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} />
+          {sec === "commandes" && <div className="axk axk-seul">
             <Commandes liste={at.config?.alex_commandes || []} salles={ROOMS.filter((r) => r.key !== "atelier" && !r.virtual)} onSave={(l) => at.saveConfig({ alex_commandes: l, ...(at.config?.alex_depuis ? {} : { alex_depuis: Date.now() }) })} />
-          </div>
-          <p className="mono ax-plan-t"><span>PLAN DES SALLES</span><i /></p>
-          <div className="ax-plan" data-testid="alex-plan">
+          </div>}
+          {sec === "salles" && <div className="ax-plan" data-testid="alex-plan">
             {ROOMS.map((r, i) => { const { here, up } = inRoom(r.key); const strip = [...here, ...up];
               return (
                 <button key={r.key} className={"ax-door" + (r.key === "lore" ? " wide" : "")} onClick={() => enter(r.key)} {...pressMenu(() => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "view", v: "alexandrie", sub: r.key, label: `Alexandrie › ${r.label}` }) }] }))} data-testid={`alex-door-${r.key}`} style={{ animationDelay: `${i * 45}ms` }}>
@@ -520,18 +533,11 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
                   <span className="mono ax-door-go">ENTRER <IoArrowForward size={13} /></span>
                 </button>
               ); })}
-          </div>
+          </div>}
         </>
       ) : (
         <>
-          <nav className="ax-crumb mono" aria-label="Où je suis">
-            <button onClick={() => { sfx?.("close"); setRoom(null); }} data-testid="alex-plan-back"><IoArrowBack size={14} /> PLAN</button>
-            <span>ALEXANDRIE / SALLE {String(ri + 1).padStart(2, "0")}</span>
-            <i />
-            {searchBtn}
-            <button onClick={() => enter(ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].key)} aria-label="Salle précédente"><IoArrowBack size={13} /> {ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].label.toUpperCase()}</button>
-            <button onClick={() => enter(ROOMS[(ri + 1) % ROOMS.length].key)} aria-label="Salle suivante">{ROOMS[(ri + 1) % ROOMS.length].label.toUpperCase()} <IoArrowForward size={13} /></button>
-          </nav>
+          {axHead}
           <Entree room={R} books={[...inRoom(R.key).here]} covers={covers} ri={ri} total={ROOMS.length} onBack={() => { sfx?.("close"); setRoom(null); }}
             prev={ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].label} next={ROOMS[(ri + 1) % ROOMS.length].label}
             onPrev={() => enter(ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].key)} onNext={() => enter(ROOMS[(ri + 1) % ROOMS.length].key)} onOpen={openBook} />
@@ -539,16 +545,30 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
             <span className="ax-plaque-k" aria-hidden="true">{R.kanji}</span>
             <div className="ax-top-t"><h1>{R.label}</h1><p className="ax-top-ab">{R.about}</p></div>
             <div className="ax-tools">
-              <div className="ax-types" role="tablist" aria-label="Mes lectures">{[["all", "Tout"], ["read", "Lus"], ["want", "À lire"], ["fav", "Coups de cœur"]].map(([k, l]) => <button key={k} role="tab" aria-selected={stf === k} className={stf === k ? "on" : ""} onClick={() => setStf(k)} data-testid={`alex-stf-${k}`}>{l}</button>)}</div>
-              <div className="ax-types" role="tablist" aria-label="Genre">{[["all", "Tous"], ...Object.entries(TYPES).map(([k, v]) => [k, v.label])].map(([k, l]) => <button key={k} role="tab" aria-selected={type === k} className={type === k ? "on" : ""} onClick={() => setType(k)}>{l}</button>)}</div>
-              <div className="ax-viewsw" role="group" aria-label="Affichage">
-                <button className={view === "rayon" ? "on" : ""} aria-pressed={view === "rayon"} onClick={() => pickView("rayon")} data-testid="alex-view-rayon"><IoLibraryOutline size={14} /> Rayon</button>
-                <button className={view === "grille" ? "on" : ""} aria-pressed={view === "grille"} onClick={() => pickView("grille")} data-testid="alex-view-grille"><IoGridOutline size={14} /> Grille</button>
+              {(() => { const H = inRoom(R.key).here; const st = [["all", "Tous les volumes", H.length], ["fav", "Mes coups de cœur", H.filter((b) => shelf.fav.includes(b.id)).length], ["want", "À lire", H.filter((b) => shelf.want.includes(b.id)).length], ["read", "Déjà lus", H.filter((b) => shelf.read.includes(b.id)).length]];
+                const ty = Object.entries(TYPES).map(([k, v]) => [k, v.label, H.filter((b) => b.type === k).length]).filter((x) => x[2] > 0);
+                const lab = [stf !== "all" ? st.find((x) => x[0] === stf)?.[1] : "", type !== "all" ? TYPES[type]?.label : ""].filter(Boolean).join(" · ") || "Tous les volumes";
+                return (
+                <div className="ax-filtre">
+                  <button className={"ax-filtre-b" + (stf !== "all" || type !== "all" ? " actif" : "")} aria-expanded={filOpen} onClick={() => setFilOpen(!filOpen)} data-testid="alex-filtre"><span>Afficher</span><b>{lab}</b><IoChevronDown size={14} /></button>
+                  {filOpen && <><i className="ax-filtre-voile" onClick={() => setFilOpen(false)} aria-hidden="true" />
+                  <div className="ax-filtre-p" role="menu">
+                    <p className="mono">MES LECTURES</p>
+                    {st.map(([k, l, n]) => <button key={k} role="menuitemradio" aria-checked={stf === k} className={stf === k ? "on" : ""} onClick={() => { setStf(k); setFilOpen(false); }} data-testid={`alex-stf-${k}`}><span>{l}</span><small>{n}</small></button>)}
+                    {ty.length > 1 && <><p className="mono">GENRE</p>
+                    {[["all", "Tous les genres", H.length], ...ty].map(([k, l, n]) => <button key={k} role="menuitemradio" aria-checked={type === k} className={type === k ? "on" : ""} onClick={() => { setType(k); setFilOpen(false); }}><span>{l}</span><small>{n}</small></button>)}</>}
+                  </div></>}
+                </div>); })()}
+              <div className="ax-vues" role="group" aria-label="Affichage">
+                <button className={view === "rayon" ? "on" : ""} aria-pressed={view === "rayon"} onClick={() => pickView("rayon")} data-testid="alex-view-rayon">Le rayon</button>
+                <button className={view === "grille" ? "on" : ""} aria-pressed={view === "grille"} onClick={() => pickView("grille")} data-testid="alex-view-grille">Grille</button>
               </div>
+              <div className="ax-act">
               {["vhs", "codex"].includes(R.format) && <button className="ax-ghost" onClick={() => dressRoom([...inRoom(R.key).here, ...inRoom(R.key).up])} disabled={dressing} data-testid="alex-dress"><IoImageOutline size={15} /> {dressing ? "Recherche…" : "Habiller la salle"}</button>}
               <button className="ax-ghost" onClick={() => addUp(R.key)} data-testid="alex-up-add"><IoTimeOutline size={15} /> À paraître</button>
               <button className="ax-ghost" onClick={() => setPaste({ text: "" })} data-testid="alex-paste-open"><IoClipboardOutline size={15} /> Coller</button>
               <button className="at-btn" onClick={() => addBook(R.key)} data-testid="alex-add"><IoAdd size={16} /> Écrire</button>
+              </div>
             </div>
           </header>
           <Room r={R} n={ri + 1} here={inRoom(R.key).here.filter(match)} up={inRoom(R.key).up.filter(matchUp)} selId={sel[R.key]} onSel={(id) => { sfx?.("nav"); setSel((s) => ({ ...s, [R.key]: id })); }} covers={covers} wish={wish} prog={prog} onRead={openBook} onWish={toggleWish} onWriteUp={writeUp} onHideUp={hideUp} onCover={setCoverFor} onSpine={setSpineFor} onModify={modifyBook} onTakeNew={takeNew} onKeepMine={keepMine} menuFor={menuFor} noteCount={(id) => notesOf(notesItemOf(at, id)).length} onNotes={(b) => { setReadNotes(true); openBook(b); }} favs={favs} onFav={toggleFav} view={view} stOf={stOf} onStatus={setStatus} />
