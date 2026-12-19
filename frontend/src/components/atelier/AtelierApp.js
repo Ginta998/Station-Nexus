@@ -40,7 +40,7 @@ function DevDemenage() {
 import { useLabFx } from "@/components/atelier/labFx";
 import { LabDialogHost } from "@/components/atelier/LabDialog";
 import ModuleArrival from "@/components/atelier/ModuleArrival";
-import ModuleFrame, { MODULE_PAGES, ArtefactEnPause, useEtatArtefacts } from "@/components/atelier/ModuleFrame";
+import ModuleFrame, { MODULE_PAGES, ArtefactEnPause, ArtefactAInstaller, useEtatArtefacts } from "@/components/atelier/ModuleFrame";
 import NexusOS from "@/components/atelier/nexusos/NexusOS";
 import { ESSAI_PAGES } from "@/lib/essai/boot";
 import { PublishHost, oeuvreOfCreation, oeuvreFromCreation, goStation } from "@/components/atelier/StationLink";
@@ -197,7 +197,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "network" && <NetworkView {...ctx} />}
           {vn === "devlog" && <DevDemenage />}
           {vn === "securite" && <SecuriteView at={at} />}
-          {MODULE_PAGES[vn] && (at.config?.modules || []).includes(MODULE_PAGES[vn].mod) && <ModuleFrame page={vn} />}
+          {MODULE_PAGES[vn] && ((at.config?.modules || []).includes(MODULE_PAGES[vn].mod) ? <ModuleFrame page={vn} /> : <ArtefactAInstaller nom={MODULE_PAGES[vn].n} />)}
   </Suspense>); };
   // une page de l'Atelier dans une fenêtre de Nexus OS : la même page, ses fonctions, son « go » (qui ouvre la bonne fenêtre)
   const pageOS = (v, k, goW) => { const c = { ...ctx, go: goW || go, inline: true };

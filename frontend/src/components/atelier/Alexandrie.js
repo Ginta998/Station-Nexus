@@ -461,7 +461,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
             </div>
           </header>
           <nav className="ax-rail2" role="tablist" aria-label="Alexandrie" data-testid="alex-rail">{[["hall", "門", "Hall"], ["salles", "館", "Salles"], ["commandes", "注", "Commandes"], ["mes", "読", "Mes lectures"]].map(([k, kj, l], i) => (
-            <button key={k} role="tab" aria-selected={R ? k === "salles" : sec === k} className={(R ? k === "salles" : sec === k) ? "on" : ""} onClick={() => { if (R) setRoom(null); pickSec(k); }} data-testid={`alex-sec-${k}`}><small className="mono">{String(i + 1).padStart(2, "0")}</small><i aria-hidden="true">{kj}</i><span>{l}</span></button>))}</nav>
+            <button key={k} role="tab" aria-selected={R ? k === "salles" : sec === k} className={(R ? k === "salles" : sec === k) ? "on" : ""} onClick={() => { if (R) setRoom(null); pickSec(k); }} data-testid={`alex-sec-${k}`}><small className="mono">{String(i + 1).padStart(2, "0")}</small><i aria-hidden="true">{kj}</i>{k === "mes" ? <><span className="ax-mes">Mes lectures</span><span className="ax-mes2">Lectures</span></> : <span>{l}</span>}</button>))}</nav>
   </>);
   return (
     <section className={"at-view ax-view" + (R ? " in-room" : "")} data-testid="alexandrie">

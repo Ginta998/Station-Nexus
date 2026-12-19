@@ -223,3 +223,19 @@ button.axe-ob:hover,button.axe-ob:focus-visible{outline:0;box-shadow:0 0 0 2px v
 .ax-mnote small{font-size:10px;letter-spacing:.14em;color:var(--brand)}
 .ax-mnote b{font:650 16px/1.2 var(--font-body)}
 .ax-mnote em{font-style:normal;font-size:13.5px;line-height:1.4;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 19 déc. : de beaux onglets. Quatre colonnes égales, le kanji en grand au-dessus du nom ; celui ouvert prend l'accent, un filet et un losange */
+.ax-rail2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:10px 0 22px;overflow:visible;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--text-primary) 12%,transparent)}
+.ax-rail2 button{position:relative;flex-direction:column;justify-content:center;align-items:center;gap:6px;height:74px;padding:0 4px;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--text-primary) 55%,transparent);font:600 13.5px/1.15 var(--font-body);letter-spacing:.02em;text-align:center;transform:none!important;clip-path:none}
+.ax-rail2 button small{display:none!important}
+.ax-rail2 button i{display:block!important;font:700 24px/1 "Shippori Mincho",serif;font-style:normal;opacity:.4;color:var(--text-primary);transition:opacity .25s,color .25s,transform .3s}
+.ax-rail2 button span{white-space:nowrap}
+.ax-rail2 button::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:2px;background:var(--brand);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ax-rail2 button::before{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;margin-left:-3.5px;background:var(--brand);transform:rotate(45deg) scale(0);transition:transform .3s}
+.ax-rail2 button:hover{color:var(--text-primary)}.ax-rail2 button:hover i{opacity:.75}
+.ax-rail2 button.on{color:var(--text-primary)}
+.ax-rail2 button.on i{opacity:1;color:var(--brand);transform:translateY(-1px)}
+.ax-rail2 button.on::after{transform:scaleX(1)}.ax-rail2 button.on::before{transform:rotate(45deg) scale(1)}
+@media (max-width:600px){.ax-rail2 button{height:66px;font-size:12.5px;padding:0 2px}.ax-rail2 button i{font-size:21px}}
+@media (max-width:360px){.ax-rail2 button{font-size:11.5px}}
+.ax-rail2 em.ax-mes{font-style:normal}@media (max-width:600px){.ax-rail2 em.ax-mes{display:none}.ax-rail2 button span{font-size:12.5px}}
+.ax-rail2 .ax-mes2{display:none}@media (max-width:600px){.ax-rail2 .ax-mes{display:none}.ax-rail2 .ax-mes2{display:inline}}@media (max-width:380px){.ax-mk .nm{display:none}}

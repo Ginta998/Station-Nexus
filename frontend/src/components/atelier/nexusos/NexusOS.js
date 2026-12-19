@@ -498,6 +498,15 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const idxFond = useIndexFond(S.imgs?.length || 0, S.imgTour);
   const fondC = (etroit && S.imgP) ? { src: S.imgP, acc: S.accP } : S.imgs?.length ? S.imgs[idxFond % S.imgs.length] : S.img ? { src: S.img, acc: S.acc } : null;
   const accC = S.accPerso || fondC?.acc || "";
+  // 19 déc. (Brichel) : la couleur d'accent du profil vaut pour toutes les applis (Alexandrie, Arcade, Radio…), pas seulement pour le bureau
+  useEffect(() => {
+    let st = document.getElementById("nx-acc-perso");
+    if (!accC) { st?.remove(); return undefined; }
+    if (!st) { st = document.createElement("style"); st.id = "nx-acc-perso"; document.head.appendChild(st); }
+    st.textContent = `:root{--brand:${accC}!important;--brand-2:color-mix(in srgb,${accC} 78%,#fff)!important}`;
+    return undefined;
+  }, [accC]);
+  useEffect(() => () => { document.getElementById("nx-acc-perso")?.remove(); }, []);
   const fImg = useRef(null);
   const cibleImg = useRef("d");
   useEffect(() => { const f = (e) => { cibleImg.current = e.detail?.cible || "d"; if (fImg.current) { fImg.current.multiple = cibleImg.current === "ajout"; fImg.current.click(); } }; window.addEventListener("nx-os-image", f); return () => window.removeEventListener("nx-os-image", f); }, []);

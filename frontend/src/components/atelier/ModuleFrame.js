@@ -24,6 +24,23 @@ export const MODULE_PAGES = {
   storyboard: { mod: "calques", dossier: "carnet-sb", n: "Storyboard" },
 };
 
+// 19 déc. : un artefact pas encore installé ne laisse plus une fenêtre vide : Rei le dit, et mène au Shop
+export function ArtefactAInstaller({ nom }) {
+  return (
+    <section className="at-view at-pause" data-testid="artefact-a-installer">
+      <div className="at-pause-box">
+        <span className="at-pause-face"><Visage who="rei" expr="heureuse" /></span>
+        <div>
+          <p className="at-eyebrow mono">// PAS ENCORE INSTALLÉ</p>
+          <h1>{nom}</h1>
+          <p>{nom} n'est pas encore dans ton Atelier. Il s'installe en un geste depuis le Nexus Shop, et tes données seront gardées sur ta Station.</p>
+          <button className="at-btn" onClick={() => window.__nxos?.ouvrirApp?.("@shop")} data-testid="artefact-installer">Voir dans le Nexus Shop</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // l'état d'un artefact, réglé par l'admin dans le Nexus Shop (en maintenance, indisponible)
 export function useEtatArtefacts() {
   const { data } = useQuery({ queryKey: ["shop-pub"], queryFn: () => api.get("/shop").then((r) => r.data), staleTime: 5 * 60 * 1000 });

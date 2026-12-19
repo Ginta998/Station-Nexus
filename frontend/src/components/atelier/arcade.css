@@ -545,3 +545,17 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 .ar-ka-l{position:absolute;left:-30%;right:-30%;top:46%;height:16%;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28) 40%,rgba(255,255,255,.08) 70%,transparent);pointer-events:none}
 .ar-ka-k{position:absolute;right:-8%;top:-6%;font:900 calc(78px * var(--bs,1))/1 "Shippori Mincho","Noto Serif JP",serif;font-style:normal;color:rgba(255,255,255,.16);pointer-events:none}
 .ar-box-art.drawn b{position:absolute;left:calc(9px * var(--bs,1));right:calc(9px * var(--bs,1));bottom:calc(10px * var(--bs,1));padding:0;text-align:left;text-transform:none;font:800 calc(13px * var(--bs,1))/1.05 var(--font-display,system-ui);letter-spacing:0;-webkit-line-clamp:3}
+/* 19 déc. (Brichel) : l'Arcade aux règles de la Station : coins coupés, ni pilules ni ronds, lisible sur téléphone */
+.ar-shelfsec{border-radius:0!important;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.ar-pill{border-radius:0!important;box-shadow:none!important;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.ar-pill.big{clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.ar-sec-h{flex-wrap:wrap;row-gap:6px}
+.ar-sec-h h2{overflow-wrap:normal;word-break:normal;hyphens:none}
+.ar-son{border:0!important;border-radius:0!important;background:none!important;padding:6px 0!important;color:color-mix(in srgb,var(--text-primary) 62%,transparent)!important;white-space:nowrap}
+.ar-son:hover{color:var(--text-primary)!important}
+@media (max-width:600px){.ar-son{flex-basis:100%;margin-left:0!important;text-align:left;padding:0 0 0 64px!important}}
+.ar-actbar button{width:44px;height:44px;border-radius:0!important;box-shadow:none!important;background:color-mix(in srgb,var(--text-primary) 10%,transparent)!important;color:var(--text-primary)!important;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.ar-actbar button:hover{background:color-mix(in srgb,var(--text-primary) 16%,transparent)!important}
+.ar-actbar button.main{height:44px;padding:0 20px;background:var(--pc,var(--brand))!important;color:#fff!important;font-size:14.5px}
+.ar-b,.ar-chips button,.ar-resume-go,.ar-add-x,.ar-rm,.ar-tags i,.ar-lvl,.ar-card-x{border-radius:0!important;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.ar-chips button,.ar-add-x{border:0!important;background:color-mix(in srgb,var(--text-primary) 8%,transparent)}

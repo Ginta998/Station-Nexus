@@ -299,3 +299,7 @@
 .es-ph-art{-webkit-box-reflect:below 8px linear-gradient(transparent 75%,rgba(255,255,255,.14))}
 .es-env button small{opacity:.6;font-weight:500;margin-left:4px}
 @media (prefers-reduced-motion:reduce){.sw-zone::before{transition:none}}
+/* 19 déc. : le haut reste lisible au-dessus du fond flouté */
+.sw-top{position:relative;z-index:4}
+.sw-me{border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.sw-time{color:var(--text-primary,#fff);text-shadow:0 1px 8px rgba(0,0,0,.5)}
