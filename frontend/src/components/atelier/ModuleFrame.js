@@ -17,7 +17,6 @@ export const MODULE_PAGES = {
   kit: { mod: "kit", dossier: "kit", n: "Kit de promotion" },
   candidatures: { mod: "candid", dossier: "candidatures", n: "Candidatures" },
   podcasts: { mod: "podcast", dossier: "podcasts", n: "Podcasts" },
-  galerie: { mod: "galerie", dossier: "galerie", n: "Galerie" },
   avantapres: { mod: "avap", dossier: "avantapres", n: "Avant / après" },
   gribouille: { mod: "grib", dossier: "grib", n: "Gribouille du jour" },
   ensemble: { mod: "ensemble", dossier: "ensemble", n: "Détente à plusieurs" },

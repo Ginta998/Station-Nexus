@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { unzipSync } from "fflate";
-import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline } from "react-icons/io5";
+import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline } from "react-icons/io5";
 import { atelierApi } from "@/lib/atelier";
 import { useQueryClient } from "@tanstack/react-query";
 import { parsePaste } from "@/data/alexandrie/paste";
@@ -17,6 +17,22 @@ export const lireProfilsPerso = () => (Array.isArray(lireS().profils) ? lireS().
 const poser = (d) => { window.dispatchEvent(new CustomEvent("nx-os-set", { detail: d })); setTimeout(() => window.dispatchEvent(new Event("nx-galerie-maj")), 30); };
 export const poserGalerie = (L) => poser({ galerie: L });
 const uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ---------- 19 déc. (Brichel) : les murs d'inspiration. Un mur = un nom et des images de ta galerie (60 au plus).
+// Un widget « Mur d'inspiration » peut suivre un mur : il montre ses six premières images, et toutes en grand.
+export const MUR_MAX = 60;
+export const lireMurs = () => (Array.isArray(lireS().murs) ? lireS().murs : []);
+export const poserMurs = (M) => poser({ murs: M });
+export function useMurs() {
+  const [M, setM] = useState(lireMurs);
+  useEffect(() => { const f = () => setM(lireMurs()); window.addEventListener("nx-galerie-maj", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-galerie-maj", f); window.removeEventListener("storage", f); }; }, []);
+  return M;
+}
+export const nouveauMur = (nom, imgs = []) => { const m = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nom: nom || "Mon mur", imgs: [...new Set(imgs)].slice(0, MUR_MAX) }; poserMurs([m, ...lireMurs()]); return m; };
+export const ajouterAuMur = (id, imgs) => { let n = 0; poserMurs(lireMurs().map((m) => { if (m.id !== id) return m; const L = [...m.imgs]; imgs.forEach((x) => { if (!L.includes(x) && L.length < MUR_MAX) { L.push(x); n++; } }); return { ...m, imgs: L }; })); return n; };
+const majMur = (id, o) => poserMurs(lireMurs().map((m) => (m.id === id ? { ...m, ...o } : m)));
+// ouvrir un mur depuis ailleurs (le widget) : Ma galerie s'ouvre sur lui
+export const ouvrirMur = (id) => { window.__nxMurAOuvrir = id; window.__nxos?.ouvrirApp?.("@galerie"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-galerie-mur", { detail: id })), 60); };
 
 // la galerie de l'aperçu (fournie avec la vitrine) : en lecture seule, à côté de la tienne
 let PREV = null;
@@ -149,6 +165,8 @@ export default function GalerieApp({ D }) {
   const [vu, setVu] = useState(null); const [prog, setProg] = useState(null); const [msg, setMsg] = useState("");
   const [sgdb, setSgdb] = useState(false); const fic = useRef(null); const arc = useRef(null);
   const V = filtrer(L, col, q);
+  const M = useMurs(); const [ong, setOng] = useState(() => (window.__nxMurAOuvrir ? "murs" : "images")); const [mur, setMur] = useState(() => window.__nxMurAOuvrir || null); const [versMur, setVersMur] = useState(false);
+  useEffect(() => { window.__nxMurAOuvrir = null; const f = (e) => { setOng("murs"); setMur(e.detail); window.__nxMurAOuvrir = null; }; window.addEventListener("nx-galerie-mur", f); return () => window.removeEventListener("nx-galerie-mur", f); }, []);
   const dire = (t) => { setMsg(t); setTimeout(() => setMsg(""), 4200); };
   const tap = (x) => { if (choix) setSel((s) => { const n = new Set(s); if (n.has(x.src)) n.delete(x.src); else n.add(x.src); return n; }); else setVu(V.indexOf(x)); };
   const choisis = () => L.filter((x) => sel.has(x.src));
@@ -159,12 +177,18 @@ export default function GalerieApp({ D }) {
     else poser({ img: "", imgs: C.slice(0, 8).map((x) => ({ src: x.src, acc: "" })), acc: "" });
     dire(cible === "p" ? "C'est le fond du téléphone." : C.length > 1 ? `Tes ${Math.min(8, C.length)} images tournent en fond d'ordinateur.` : "C'est le fond de l'ordinateur."); finir(); };
   const enWidget = () => { const C = choisis(); if (!C.length) return; window.__nxos?.bureauAjout?.({ t: "photo", s: C.length > 1 ? "l" : "m", tour: C.length > 1 ? "diapo" : "fixe", imgs: C.slice(0, 12).map((x) => x.src) }); dire("Un widget Photo est posé sur ton bureau."); finir(); };
-  const enMur = () => { const C = choisis(); if (!C.length) return; window.__nxos?.bureauAjout?.({ t: "photo", v: "mur", s: "l", imgs: C.slice(0, 6).map((x) => x.src) }); dire("Un mur d'inspiration est posé sur ton bureau."); finir(); };
+  const enMur = () => { if (choisis().length) setVersMur(true); };
+  const verserMur = (id, nom) => { const C = choisis().map((x) => x.src); let m, n;
+    if (id) { n = ajouterAuMur(id, C); m = lireMurs().find((x) => x.id === id); } else { m = nouveauMur(nom, C); n = m.imgs.length; }
+    setVersMur(false); finir(); dire(n ? `${n} image${n > 1 ? "s" : ""} sur le mur « ${m?.nom} ».` : `Elles étaient déjà sur « ${m?.nom} ».`); };
   const retirer = () => { const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); if (!C.size) return dire("Les images de la galerie Nexus ne se retirent pas d'ici."); poserGalerie(lireGalerie().filter((x) => !C.has(x.src))); dire(`${C.size} image${C.size > 1 ? "s" : ""} retirée${C.size > 1 ? "s" : ""}.`); finir(); };
   const [nomCol, setNomCol] = useState(null);
   const ajout = async (files) => { if (!files?.length) return; setProg([0, files.length]); const r = await ajouterFichiers(files, { tag: col && col !== "@mine" ? col : "", onProg: (a, b) => setProg([a, b]) }); setProg(null); dire(r.ratees ? `${r.ajoutees} ajoutée${r.ajoutees > 1 ? "s" : ""}, ${r.ratees} n'ont pas pu être envoyées.` : `${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}.`); };
   const archive = async (f) => { if (!f) return; setProg([0, 1]); try { const r = await importerArchive(f, (a, b) => setProg([a, b])); if (r.docs?.length) qc.setQueryData(["atelier"], (d) => (d ? { ...d, items: [...r.docs, ...(d.items || [])] } : d)); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.livres ? `, ${r.livres} livre${r.livres > 1 ? "s" : ""} dans Alexandrie` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
+  const onglets = (<div className="gl-ong" role="tablist">{[["images", "Images", L.length], ["murs", "Murs d'inspiration", M.length]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => { setOng(k); setMur(null); finir(); }} data-testid={"gl-ong-" + k}>{l}<small>{n}</small></button>)}</div>);
+  if (ong === "murs") return (<div className="gl-app" data-testid="galerie-app">{!mur && onglets}<Murs M={M} L={L} mur={mur} setMur={setMur} dire={dire} />{msg && <p className="gl-msg" role="status">{msg}</p>}</div>);
   return (<div className="gl-app" data-testid="galerie-app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const F = [...(e.dataTransfer?.files || [])]; const z = F.find((f) => /\.zip$/i.test(f.name)); if (z) archive(z); else ajout(F); }}>
+    {onglets}
     <div className="gl-barre">
       <button className="gl-b fort" onClick={() => fic.current?.click()} data-testid="gl-ajouter"><IoCloudUploadOutline size={17} /> Ajouter des images</button>
       <button className="gl-b" onClick={() => arc.current?.click()} data-testid="gl-archive"><IoArchiveOutline size={17} /> Une archive .zip</button>
@@ -183,15 +207,83 @@ export default function GalerieApp({ D }) {
       <button onClick={() => fond("d")}>Fond de l'ordinateur</button>
       <button onClick={() => fond("p")}>Fond du téléphone</button>
       <button onClick={enWidget}>{sel.size > 1 ? "Un diaporama" : "Un widget Photo"}</button>
-      {sel.size > 1 && <button onClick={enMur}>Un mur d'inspiration</button>}
+      <button onClick={enMur} data-testid="gl-vers-mur">Sur un mur</button>
       <button onClick={() => setNomCol("")}>Une collection</button>
       <button className="dang" onClick={retirer} aria-label="Retirer"><IoTrashOutline size={16} /></button>
     </div>}
     {nomCol != null && <div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) setNomCol(null); }}><form className="gl-nom" onSubmit={(e) => { e.preventDefault(); const t = nomCol.trim(); if (!t) return; const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); poserGalerie(lireGalerie().map((x) => (C.has(x.src) ? { ...x, t: [...new Set([...(x.t || []), t])] } : x))); setNomCol(null); finir(); dire(`Rangées dans « ${t} ».`); }}>
       <b>Ranger dans une collection</b><input autoFocus value={nomCol} onChange={(e) => setNomCol(e.target.value)} placeholder="Ghibli, références, couleurs…" /><div><button type="button" onClick={() => setNomCol(null)}>Annuler</button><button type="submit" className="gl-go">Ranger</button></div></form></div>}
+    {versMur && <VersMur M={M} n={sel.size} onClose={() => setVersMur(false)} onChoisir={verserMur} />}
     {msg && <p className="gl-msg" role="status">{msg}</p>}
     {vu != null && V[vu] && <Visionneuse L={V} i0={vu} onClose={() => setVu(null)} onFond={(x, c) => { poser(c === "p" ? { imgP: x.src } : { img: x.src, imgs: [] }); dire(c === "p" ? "C'est le fond du téléphone." : "C'est le fond de l'ordinateur."); }} />}
     {sgdb && <SgdbPanneau onClose={() => setSgdb(false)} onAjout={(n) => dire(`${n} image${n > 1 ? "s" : ""} de SteamGridDB ajoutée${n > 1 ? "s" : ""}.`)} />}
+  </div>);
+}
+
+// choisir le mur où poser les images choisies (ou en créer un)
+function VersMur({ M, n, onClose, onChoisir }) {
+  const [nom, setNom] = useState("");
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
+  return (<div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="gl-nom gl-vm" role="dialog" aria-label="Sur un mur" data-testid="gl-vers-mur-panneau">
+      <b>{n} image{n > 1 ? "s" : ""} sur un mur</b>
+      {M.length > 0 && <div className="gl-vml">{M.map((m) => <button key={m.id} onClick={() => onChoisir(m.id)}><Mosaique imgs={m.imgs} petit /><span><b>{m.nom}</b><small>{m.imgs.length} image{m.imgs.length > 1 ? "s" : ""}</small></span></button>)}</div>}
+      <form onSubmit={(e) => { e.preventDefault(); onChoisir(null, nom.trim() || "Mon mur"); }}><input autoFocus={!M.length} value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Un nouveau mur : Cosmic Bunny, lumières…" data-testid="gl-mur-nom" /><button type="submit" className="gl-go" data-testid="gl-mur-creer">Créer</button></form>
+    </div>
+  </div>);
+}
+
+// la mosaïque d'un mur (les cartes de la liste, le panneau « Sur un mur »)
+function Mosaique({ imgs, petit = false }) {
+  const L = imgs.slice(0, petit ? 4 : 5);
+  return <span className={"gl-mo n" + L.length + (petit ? " p" : "")} aria-hidden="true">{L.length ? L.map((x, j) => <i key={j} style={{ backgroundImage: `url(${JSON.stringify(x)})` }} />) : <i className="vide"><IoGridOutline size={petit ? 16 : 24} /></i>}</span>;
+}
+
+// les murs : la liste, puis un mur ouvert en grand
+function Murs({ M, L, mur, setMur, dire }) {
+  const [nom, setNom] = useState(null); const [col, setCol] = useState("");
+  const C = collections(L);
+  const m = mur && M.find((x) => x.id === mur);
+  if (m) return <MurOuvert m={m} L={L} onBack={() => setMur(null)} dire={dire} />;
+  return (<>
+    <div className="gl-murs">
+      <button className="gl-mc nouveau" onClick={() => setNom("")} data-testid="gl-mur-nouveau"><span className="gl-mo n0"><i className="vide"><IoAdd size={28} /></i></span><b>Un nouveau mur</b><small>Pour une œuvre, une ambiance, des couleurs</small></button>
+      {M.map((x) => <button key={x.id} className="gl-mc" onClick={() => setMur(x.id)} data-testid="gl-mur-carte"><Mosaique imgs={x.imgs} /><b>{x.nom}</b><small>{x.imgs.length} image{x.imgs.length > 1 ? "s" : ""}</small></button>)}
+    </div>
+    {nom != null && <div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) setNom(null); }}><form className="gl-nom" onSubmit={(e) => { e.preventDefault(); const imgs = col ? L.filter((x) => (x.t || []).includes(col)).map((x) => x.src) : []; const n = nouveauMur(nom.trim() || col || "Mon mur", imgs); setNom(null); setCol(""); setMur(n.id); }}>
+      <b>Un nouveau mur</b><input autoFocus value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Cosmic Bunny, néons, la mer…" data-testid="gl-mur-nom" />
+      {C.length > 0 && <><small className="gl-mh2">Partir d'une collection (facultatif)</small><div className="gl-cols">{[["", "Mur vide"], ...C.map((c) => [c, c])].map(([k, l]) => <button type="button" key={k || "vide"} className={col === k ? "on" : ""} onClick={() => setCol(k)}>{l}</button>)}</div></>}
+      <div><button type="button" onClick={() => setNom(null)}>Annuler</button><button type="submit" className="gl-go" data-testid="gl-mur-creer">Créer le mur</button></div></form></div>}
+  </>);
+}
+
+function MurOuvert({ m, L, onBack, dire }) {
+  const [gal, setGal] = useState(false); const [edit, setEdit] = useState(false); const [vu, setVu] = useState(null); const [nom, setNom] = useState(null); const [suppr, setSuppr] = useState(false);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape" && !gal && vu == null && nom == null) { e.stopImmediatePropagation(); if (suppr) setSuppr(false); else if (edit) setEdit(false); else onBack(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); });
+  const bouge = (j, d) => { const I = [...m.imgs]; const k = j + d; if (k < 0 || k >= I.length) return; [I[j], I[k]] = [I[k], I[j]]; majMur(m.id, { imgs: I }); };
+  const poserBureau = () => { window.__nxos?.bureauAjout?.({ t: "photo", v: "mur", s: "l", mur: m.id, imgs: m.imgs.slice(0, 6) }); dire(`Le mur « ${m.nom} » est sur ton bureau. Il suivra tes changements.`); };
+  const V = m.imgs.map((src) => ({ id: src, src }));
+  return (<div className="gl-mur" data-testid="gl-mur-ouvert">
+    <header className="gl-mhd">
+      <button className="gl-x" onClick={onBack} aria-label="Tous les murs"><IoChevronBack size={18} /></button>
+      <div><small>MUR D'INSPIRATION</small><b>{m.nom}</b><span>{m.imgs.length} / {MUR_MAX} images</span></div>
+    </header>
+    <div className="gl-barre">
+      <button className="gl-b fort" onClick={() => setGal(true)} disabled={m.imgs.length >= MUR_MAX} data-testid="gl-mur-ajout"><IoAdd size={17} /> Ajouter des images</button>
+      <button className="gl-b" onClick={poserBureau} disabled={!m.imgs.length} data-testid="gl-mur-bureau">Poser sur le bureau</button>
+      <span className="gl-sp" />
+      <button className={"gl-b" + (edit ? " on" : "")} onClick={() => setEdit((x) => !x)} data-testid="gl-mur-edit">{edit ? "Terminé" : "Arranger"}</button>
+    </div>
+    {edit && <div className="gl-barre gl-mrg"><button className="gl-b" onClick={() => setNom(m.nom)}>Renommer</button><button className="gl-b dang" onClick={() => setSuppr(true)}><IoTrashOutline size={16} /> Supprimer le mur</button></div>}
+    {suppr && <div className="gl-conf" role="alertdialog"><span>Supprimer « {m.nom} » ? Les images restent dans ta galerie.</span><button className="gl-b" onClick={() => setSuppr(false)}>Garder</button><button className="gl-b dang fort2" onClick={() => { poserMurs(lireMurs().filter((x) => x.id !== m.id)); onBack(); dire(`Le mur « ${m.nom} » est supprimé.`); }} data-testid="gl-mur-suppr-ok">Supprimer</button></div>}
+    {m.imgs.length ? <div className={"gl-mm" + (edit ? " edit" : "")}>{m.imgs.map((x, j) => <figure key={x + j}>
+        <img src={x} alt="" loading="lazy" decoding="async" draggable="false" onClick={() => !edit && setVu(j)} />
+        {edit && <span className="gl-mt"><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === m.imgs.length - 1} aria-label="Plus tard">›</button><button onClick={() => majMur(m.id, { imgs: m.imgs.filter((_, k) => k !== j) })} aria-label="Retirer du mur"><IoClose size={15} /></button></span>}
+      </figure>)}</div>
+      : <div className="gl-vide"><IoGridOutline size={30} /><p>Ce mur est vide. Ajoute des images de ta galerie.</p></div>}
+    {gal && <ChoisirGalerie multi max={MUR_MAX - m.imgs.length} titre={`Sur le mur « ${m.nom} »`} onClose={() => setGal(false)} onChoisir={(C) => { const n = ajouterAuMur(m.id, C.map((x) => x.src)); setGal(false); dire(`${n} image${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}.`); }} />}
+    {nom != null && <div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) setNom(null); }}><form className="gl-nom" onSubmit={(e) => { e.preventDefault(); if (nom.trim()) majMur(m.id, { nom: nom.trim() }); setNom(null); }}><b>Renommer le mur</b><input autoFocus value={nom} onChange={(e) => setNom(e.target.value)} /><div><button type="button" onClick={() => setNom(null)}>Annuler</button><button type="submit" className="gl-go">Renommer</button></div></form></div>}
+    {vu != null && V[vu] && <Visionneuse L={V} i0={vu} onClose={() => setVu(null)} onFond={(x, c) => { poser(c === "p" ? { imgP: x.src } : { img: x.src, imgs: [] }); dire(c === "p" ? "C'est le fond du téléphone." : "C'est le fond de l'ordinateur."); }} />}
   </div>);
 }
 

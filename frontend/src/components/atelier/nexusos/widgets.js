@@ -12,7 +12,7 @@ import { useAlexCatalog } from "@/lib/alexLive";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
 import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
-import { ChoisirGalerie } from "@/components/atelier/nexusos/galerie";
+import { ChoisirGalerie, useMurs, ouvrirMur } from "@/components/atelier/nexusos/galerie";
 import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
 import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
 import SceneCompose from "@/components/SceneCompose";
@@ -530,14 +530,16 @@ function Visionneuse({ L, i0, onClose }) {
 }
 const enEdition = () => !!document.querySelector(".nxos.edit, .nxos .bureau.edit, [data-edit=\"1\"]");
 function Photo({ s, w }) {
-  const L = (w?.imgs || []).filter(Boolean); const v = w?.v || "photo"; const i = usePhotoIndex(w, L.length); const fit = w?.cadre === "entiere" ? "contain" : "cover";
+  // 19 déc. : un mur d'inspiration peut suivre un mur de Ma galerie (w.mur) ; sinon, ses propres images
+  const murs = useMurs(); const lie = w?.v === "mur" && w?.mur ? murs.find((m) => m.id === w.mur) : null;
+  const L = (lie ? lie.imgs : (w?.imgs || [])).filter(Boolean); const v = w?.v || "photo"; const i = usePhotoIndex(w, L.length); const fit = w?.cadre === "entiere" ? "contain" : "cover";
   const [vu, setVu] = useState(null); const ouvrir = (j) => { if (!enEdition()) setVu(j); };
   // l'image qui s'en va garde son mouvement pendant son fondu (classe « prev »), pour qu'elle ne saute pas
   const [prevI, setPrevI] = useState(-1); const lastI = useRef(i);
   useEffect(() => { if (lastI.current === i) return undefined; setPrevI(lastI.current); lastI.current = i; const t = setTimeout(() => setPrevI(-1), 2700); return () => clearTimeout(t); }, [i]);
   const vis = vu != null && L.length ? <Visionneuse L={L} i0={vu} onClose={() => setVu(null)} /> : null;
   const vide = !L.length && <button className="wp-vide" data-stop onClick={() => demanderPerso(w)}><IoImagesOutline size={22} /><span>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</span><small>Toucher pour les choisir</small></button>;
-  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} data-stop role="button" aria-label="Voir en grand" onClick={() => ouvrir(j)} style={{ backgroundImage: `url(${JSON.stringify(x)})`, cursor: "zoom-in" }} />)}{vis}</div>);
+  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} data-stop role="button" aria-label="Voir en grand" onClick={() => ouvrir(j)} style={{ backgroundImage: `url(${JSON.stringify(x)})`, cursor: "zoom-in" }}>{j === 5 && L.length > 6 && <b className="wp-plus">+{L.length - 6}</b>}</span>)}{lie && L.length > 0 && <em className="wp-nom">{lie.nom}</em>}{vis}</div>);
   // diaporama doux : toutes les images posées l'une sur l'autre, la suivante apparaît en fondu, et l'image avance lentement (pas en mode Calme)
   const img = !L.length ? null : w?.tour === "diapo" && L.length > 1
     ? <span className="wp-diapo" data-stop onClick={() => ouvrir(i)}>{L.map((x, j) => <span key={j} className={"wp-img" + (j === i ? " on" : j === prevI ? " prev" : "")} style={{ backgroundImage: `url(${JSON.stringify(x)})`, backgroundSize: fit }} />)}</span>
@@ -546,6 +548,7 @@ function Photo({ s, w }) {
   return <div className={"wi wp-ph " + s}>{img || vide}{L.length > 1 && <span className="wp-pts" aria-hidden="true">{L.slice(0, 12).map((_, j) => <i key={j} className={j === i ? "on" : ""} />)}</span>}{vis}</div>;
 }
 export function PhotoPerso({ w, save, onClose, haut = null }) {
+  const murs = useMurs();
   const [, maj] = useState(0); const [busy, setBusy] = useState(false); const [gal, setGal] = useState(false); const v = w.v || "photo"; const max = PHOTO_MAX[v] || 12;
   const L = w.imgs || (w.imgs = []);
   const set = (o) => { Object.assign(w, o); save(); maj((n) => n + 1); };
@@ -556,10 +559,13 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
     <div className="hp-p" role="dialog" aria-label="Tes images" data-testid="photo-perso">
       <header><b>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
       {haut}
+      {v === "mur" && murs.length > 0 && <><small className="hp-h">SUIVRE UN MUR DE TA GALERIE</small>
+        <div className="hp-eff wpp-murs">{[["", "Ses propres images"], ...murs.map((m) => [m.id, m.nom])].map(([k, l]) => <button key={k || "seul"} className={(w.mur || "") === k ? "on" : ""} onClick={() => set({ mur: k || undefined })} data-testid="photo-mur-lien">{l}</button>)}</div></>}
+      {v === "mur" && w.mur && murs.some((m) => m.id === w.mur) ? <button className="hp-ouvrir" onClick={() => { onClose(); ouvrirMur(w.mur); }} data-testid="photo-mur-ouvrir">Arranger ce mur dans Ma galerie</button> : <>
       <small className="hp-h">{L.length} / {max} IMAGE{max > 1 ? "S" : ""}</small>
       <div className="wpp-g">{L.map((x, j) => <span key={j} className="wpp-t" style={{ backgroundImage: `url(${JSON.stringify(x)})` }}><button onClick={() => { L.splice(j, 1); set({}); }} aria-label="Retirer">✕</button><span><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button></span></span>)}
         {L.length < max && <button className="wpp-plus" onClick={() => setGal(true)} data-testid="photo-galerie"><IoImagesOutline size={22} /><small>Ta galerie</small></button>}
-        {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div>
+        {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div></>}
       {v !== "mur" && <><small className="hp-h">QUAND ELLES CHANGENT</small>
         <div className="hp-eff wpp-tour">{[["fixe", "Jamais"], ["diapo", "Diaporama doux"], ["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(w.tour || "fixe") === k ? "on" : ""} onClick={() => set({ tour: k })}>{l}</button>)}</div>
         <small className="hp-h">CADRAGE</small>
