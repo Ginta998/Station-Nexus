@@ -228,6 +228,11 @@ function extVars(p) {
   const v = (k, d) => (p && COUL.test(p[k] || "") ? p[k] : d);
   return { "--brand": v("acc", "#e2453a"), "--bg-primary": v("bg", "#0b0b0c"), "--bg-secondary": v("card", "#17171a"), "--border-c": v("line", "#2a2a2e"), "--text-primary": v("ink", "#f3eee5"), "--text-secondary": v("mute", "#a49d93"), "--on-media": v("ink", "#f3eee5"), "--on-media-2": v("mute", "#a49d93"), colorScheme: p && !p.dark ? "light" : "dark" };
 }
+// 19 déc. : sur un accent clair (lavande, or pâle…), le texte blanc devenait illisible ; on choisit l'encre selon la clarté de l'accent
+const encreSurAccent = (el) => { if (!el) return; try { const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g); if (!c) return; const [r, g, b] = c.map(Number);
+  const L = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const lum = 0.2126 * L(r) + 0.7152 * L(g) + 0.0722 * L(b);
+  el.style.setProperty("--sx-on-brand", lum > 0.4 ? "#14141a" : "#fff"); } catch (_) { /* rien */ } };
+
 export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const nav = useNavigate();
   const { isAdmin, realAdmin, spectator, setSpectator, sfx, profile, seenAnnouncements } = useApp();
@@ -318,7 +323,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
             </button>
 
             {/* 18 déc. (Brichel) : entrer dans son Atelier d'un toucher, juste sous le profil, sans chercher dans la liste */}
-            {isAdmin && !edition && <button type="button" className="sx-menu-atelier" onClick={() => go("/atelier")} data-testid="menu-atelier">
+            {isAdmin && !edition && <button type="button" className="sx-menu-atelier" ref={encreSurAccent} onClick={() => go("/atelier")} data-testid="menu-atelier">
               <IoColorPaletteOutline size={22} aria-hidden="true" />
               <span><b>Entrer dans mon Atelier</b><small className="mono">TON ESPACE DE CRÉATION</small></span>
               <i aria-hidden="true">→</i>

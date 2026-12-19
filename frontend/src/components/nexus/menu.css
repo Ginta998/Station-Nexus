@@ -206,3 +206,13 @@ html[data-tiroir="papier"] .sx-menu-more{background:linear-gradient(180deg,trans
 .sx-menu-atelier b{font:600 17px/1.2 var(--font-display,inherit)}
 .sx-menu-atelier small{font-size:10px;letter-spacing:.18em;opacity:.85}
 .sx-menu-atelier i{font-style:normal;font-size:20px}
+
+/* 19 déc. (Brichel) : rien ne va à la ligne dans le menu. Les titres tiennent sur une ligne (taille qui s'adapte),
+   les sous-titres aussi (coupés proprement s'il le faut), même avec le texte agrandi */
+.sx-menu-atelier b,.sx-menu-card .mc-t,.sx-menu-profile .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sx-menu-atelier b{font-size:clamp(14px,4.3vw,17px)}
+.sx-menu-atelier small,.sx-menu-card .mc-s,.sx-menu-profile .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:.08em}
+.sx-menu-card .mc-t{display:block}
+.sx-menu-card .mc-t:has(.mc-badge){display:flex}
+.sx-menu-profile .pid{min-width:0;flex:1}
+.sx-menu-atelier{color:var(--sx-on-brand,var(--on-brand,#fff))}

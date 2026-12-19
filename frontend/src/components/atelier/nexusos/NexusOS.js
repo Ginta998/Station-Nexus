@@ -179,6 +179,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const dragR = useRef(null);
   useEffect(() => { if (!(dragR.current && dragR.current.on) && ranger()) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
   const [pageI, setPageI] = useState(0);
+  // 19 déc. (Brichel : « ça clignote, ça manque de fluidité ») : tout le bureau se redessinait au milieu du glissement,
+  // quand la page passait la moitié. Les points suivent tout de suite (sans redessiner), la page change une fois arrêtée.
+  const finScroll = useRef(0);
+  const onPagesScroll = (e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    const pts = el.closest(".nxos")?.querySelectorAll(".nxo-points > button"); if (pts) pts.forEach((b, k) => b.classList.toggle("on", k === i));
+    clearTimeout(finScroll.current); finScroll.current = setTimeout(() => { const j = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); setPageI((x) => (x === j ? x : j)); }, 140); };
+  useEffect(() => () => clearTimeout(finScroll.current), []);
   const allerPage = (i) => { const pg = pagesEl.current; if (!pg) return; i = Math.max(0, Math.min(S.pages.length - 1, i)); pg.scrollTo({ left: i * pg.clientWidth, behavior: "smooth" }); };
   const trouve = (id) => { for (const p of S.pages) for (const x of p) if (x.id === id) return x; return null; };
   const pageDe = (id) => S.pages.findIndex((p) => p.some((x) => x.id === id));
@@ -570,7 +577,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <div className="nxo-plaque" ref={plaqueEl} hidden={mise === "epure" || mise === "grille"}>
           {pageI < S.pages.length - 1 && <button className="nxo-suite d" onClick={() => allerPage(pageI + 1)} aria-label="Page suivante" />}
           {pageI > 0 && <button className="nxo-suite g" onClick={() => allerPage(pageI - 1)} aria-label="Page précédente" />}
-          <div className="nxo-pages" ref={pagesEl} style={cellSt} onScroll={(e) => { const i = Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)); if (i !== pageI) setPageI(i); }}>
+          <div className="nxo-pages" ref={pagesEl} style={cellSt} onScroll={onPagesScroll}>
             {S.pages.map((p, pi) => (
               <div className="nxo-page" key={pi} data-p={pi}><div className="nxo-grille">
                 {p.map((wg) => { const T = WIDGETS[wg.t]; if (!T) return null; let sz = wg.s; if (!T.z.includes(sz)) sz = T.z[0]; const sp = span(wg) || [2, 2]; const C = T.C;

@@ -1486,3 +1486,6 @@ html.nx-calme .nav-att i{animation:none}
 .hp-ouvrir{width:100%;min-height:44px;margin-top:6px;border:0;background:var(--brand);color:var(--on-brand,#fff);font:600 13.5px var(--fu,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 
 button.hp-fic{width:100%;border:0;margin-top:6px;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit}
+/* 19 déc. : glisser d une page à l autre sans à-coups */
+.nxos .nxo-pages{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.nxos .nxo-page{backface-visibility:hidden}

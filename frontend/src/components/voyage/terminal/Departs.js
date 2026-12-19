@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import { Flaps, useAnimerFlaps, Vignette, VisaCodex, CarteEmb, Affiche, Ic } from "./Objets";
+import { Flaps, useAnimerFlaps, Vignette, VisaCodex, CarteEmb, Affiche, Ic, Sceau } from "./Objets";
 import { Couche } from "./Passeport";
-import { NIV, actif, resteMs, mot, porteDe, fondAffiche, hash, son } from "./base";
+import { NIV, actif, resteMs, mot, porteDe, fondAffiche, hash, son, dureeMs } from "./base";
 
 export function etatDe(s, v) {
   if (s.chez_toi) return ["CHEZ TOI", "#9aa1ab"];
@@ -77,7 +77,7 @@ function Surprise({ s, n, onFin }) {
 export function Guichet({ s, pp, setPp, recharger, onEmbarquer, plusNiveau }) {
   const v = pp.visas?.[s.slug];
   const [c, setC] = useState({ niveau: plusNiveau || "regard", duree: v?.duree || "7j", mot: "" }); const [plus, setPlus] = useState(!!plusNiveau); const [dech, setDech] = useState(false);
-  const [envoi, setEnvoi] = useState(false);
+  const [envoi, setEnvoi] = useState(false); const [tamp, setTamp] = useState(false);
   const porte = porteDe(s.slug), st = `?station=${encodeURIComponent(s.slug)}`;
   const suivie = (pp.suivies || []).includes(s.slug);
   const appel = async (fn, ok) => { setEnvoi(true); try { await fn(); if (ok) toast.success(ok); await recharger(); } catch (e) { toast.error(e?.response?.data?.detail || "Le guichet ne répond pas"); } finally { setEnvoi(false); } };
@@ -94,13 +94,24 @@ export function Guichet({ s, pp, setPp, recharger, onEmbarquer, plusNiveau }) {
   const plusLoin = <><h3 className="vh">Aller plus loin : un visa</h3><p className="muted small" style={{ margin: "-4px 0 12px" }}>Pour son Atelier, lui écrire, ses coulisses ou créer ensemble. C'est {s.artiste || "l'artiste"} qui valide.</p></>;
   let corps;
   if (s.chez_toi) corps = <p className="note">C'est ta Station. Tes visiteurs passent par les <b>Arrivées</b>.</p>;
+  // 19 déc. (Brichel) : la démo joue tout le voyage, visa compris : la demande, le tampon « Visa accordé », la carte d'embarquement
+  // qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée. Le visa de démo reste dans ce navigateur.
+  else if (s.demo && !actif(v)) corps = <>{publique}<h3 className="vh">Le voyage complet : un visa</h3><p className="muted small" style={{ margin: "-4px 0 12px" }}>Station de démonstration : {s.artiste} accorde le visa tout de suite.</p>
+    <VisaCodex matiere={pp.matiere} cote="voy" titre={`Demande de visa · ${s.nom}`} champs={[["Titulaire", pp.nom], ["Hôte", s.artiste]]} niveau={c.niveau} duree={c.duree} edit={!tamp} qui="Tu"
+      onNiveau={(n) => setC((x) => ({ ...x, niveau: n }))} onDuree={(d) => setC((x) => ({ ...x, duree: d }))}>
+      {tamp && <div className="casetamp scanne"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={c.niveau} date={new Date().toISOString()} taille={112} neuf coul={s.couleurs?.[2]} /><span>Visa accordé</span></div>}
+    </VisaCodex>
+    {!tamp && <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn" data-testid="vt-demo-visa" onClick={() => { setTamp(true); son("select", { gain: 1 }); son("grant", { at: 0.5, gain: 1.3 });
+      setTimeout(() => { const nv = { statut: "actif", niveau: c.niveau, duree: c.duree, debut: new Date().toISOString(), fin: dureeMs(c.duree) ? new Date(Date.now() + dureeMs(c.duree)).toISOString() : null, demo: true };
+        try { const D = JSON.parse(localStorage.getItem("sx_voyage_demo") || "{}"); D[s.slug] = nv; localStorage.setItem("sx_voyage_demo", JSON.stringify(D)); } catch (_) { /* rien */ }
+        setPp((x) => ({ ...x, visas: { ...(x.visas || {}), [s.slug]: nv } })); setTamp(false); }, 2200); }}>Demander le visa</button></div>}</>;
   else if (actif(v) && !plus) {
     const m = resteMs(v);
     corps = <>
       <CarteEmb s={s} visa={v} numero={pp.numero} porte={porte} dechire={dech} />
-      {m < 1728e5 && <div className="etat alerte"><span>Ton visa expire dans {mot(m)}.</span><button type="button" className="btn sm" disabled={envoi} onClick={() => appel(() => api.post("/voyage/prolonger" + st, { niveau: v.niveau, duree: v.duree, message: "" }), "Demande de prolongation envoyée")}>Demander une prolongation</button></div>}
+      {m < 1728e5 && !s.demo && <div className="etat alerte"><span>Ton visa expire dans {mot(m)}.</span><button type="button" className="btn sm" disabled={envoi} onClick={() => appel(() => api.post("/voyage/prolonger" + st, { niveau: v.niveau, duree: v.duree, message: "" }), "Demande de prolongation envoyée")}>Demander une prolongation</button></div>}
       <div className="row"><button type="button" className="btn" onClick={() => embarquer(true, false)} data-testid="vt-embarquer"><Ic k="avion" />Embarquer porte {porte}</button>
-        {NIV.indexOf(v.niveau) < 3 && <button type="button" className="btn ghost" onClick={() => { setC({ niveau: NIV[NIV.indexOf(v.niveau) + 1], duree: v.duree, mot: "" }); setPlus(true); }}>Demander plus d'accès</button>}</div>
+        {NIV.indexOf(v.niveau) < 3 && !s.demo && <button type="button" className="btn ghost" onClick={() => { setC({ niveau: NIV[NIV.indexOf(v.niveau) + 1], duree: v.duree, mot: "" }); setPlus(true); }}>Demander plus d'accès</button>}</div>
       <p className="rejouer"><button type="button" className="lien-btn" onClick={() => embarquer(true, true)}>Revoir l'embarquement en entier</button></p>
     </>;
   } else if (v?.statut === "demande") {
