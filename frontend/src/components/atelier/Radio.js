@@ -1,5 +1,6 @@
 import RadioNx from "@/components/atelier/RadioNx";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { uploadJournalImage } from "@/lib/api";
@@ -260,7 +261,7 @@ export default function RadioView({ radio: r, at }) {
       <AlbumsShelf radio={r} />
       {edit && <PlEditor p={edit} r={r} cats={cats} onClose={() => setEdit(null)} />}
       {orga && <Organiser r={r} cats={cats} save={saveCats} onClose={() => setOrga(false)} />}
-      {full && cur && <RadioFull r={r} art={hero} onClose={() => setFull(false)} />}
+      {full && cur && createPortal(<RadioFull r={r} art={hero} onClose={() => setFull(false)} />, document.querySelector(".at-root") || document.body)}
     </section>
   );
 }
@@ -321,12 +322,21 @@ function RadioYt({ r, q, setQ }) {
 // Plein écran : une platine. La pochette, le disque qui en sort et tourne, le bras qui se pose quand la musique joue.
 // L'essentiel seulement : lecture, précédent, suivant, aléatoire, volume, à suivre. Échap pour sortir.
 function RadioFull({ r, art, onClose }) {
-  const i = r.info; const box = useRef(null); const [q, setQ] = useState(false);
+  const i = r.info; const box = useRef(null); const sleeve = useRef(null); const [q, setQ] = useState(false);
   useEffect(() => {
     const k = (e) => { if (e.key === "Escape") onClose(); if (e.key === " ") { e.preventDefault(); r.toggle(); } if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); };
-    window.addEventListener("keydown", k); try { box.current?.requestFullscreen?.().catch(() => {}); } catch (_) {}
+    // toute la page passe en plein écran (pas seulement la platine) : le lecteur YouTube reste ainsi visible
+    window.addEventListener("keydown", k); try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (_) {}
     return () => { window.removeEventListener("keydown", k); try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch (_) {} };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // YouTube demande que la vidéo reste visible pendant qu'elle joue : elle prend la place de la pochette (au moins 200 × 200)
+  useEffect(() => {
+    const doc = document.documentElement; let raf = 0;
+    const place = () => { raf = 0; const b = sleeve.current?.getBoundingClientRect(); if (!b) return; doc.style.setProperty("--rfx", b.left + "px"); doc.style.setProperty("--rfy", b.top + "px"); doc.style.setProperty("--rfw", b.width + "px"); doc.style.setProperty("--rfh", b.height + "px"); };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(place); };
+    document.body.classList.add("rd-fullyt"); place(); const t = setTimeout(place, 600); window.addEventListener("resize", ask); document.addEventListener("fullscreenchange", ask);
+    return () => { document.body.classList.remove("rd-fullyt"); clearTimeout(t); cancelAnimationFrame(raf); window.removeEventListener("resize", ask); document.removeEventListener("fullscreenchange", ask); };
+  }, []);
   const yt = art && /ytimg\.com/.test(art);
   return (
     <div className={"rd-full rd-full2" + (r.playing ? " on" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
@@ -338,7 +348,7 @@ function RadioFull({ r, art, onClose }) {
           {art && <span className={"rd-disc-art" + (yt ? " yt" : "")} style={{ backgroundImage: `url(${art})` }} />}
           <span className="rd-disc-grooves" /><span className="rd-disc-gloss" /><span className="rd-disc-hole" />
         </span>
-        <span className="rd-sleeve" style={art ? { backgroundImage: `url(${art})` } : undefined}><i /></span>
+        <span className="rd-sleeve" ref={sleeve} style={art ? { backgroundImage: `url(${art})` } : undefined}><i /></span>
         <span className="rd-arm"><i className="rd-arm-base" /><i className="rd-arm-rod" /><i className="rd-arm-head" /></span>
       </div>
       <div className="rd-full-txt">
