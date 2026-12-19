@@ -54,8 +54,8 @@ export default function Habiller({ S, onClose }) {
           <button role="tab" aria-selected={ecran === "p"} className={ecran === "p" ? "on" : ""} onClick={() => setEcran("p")} data-testid="hb-ecran-p">Fond du téléphone</button>
         </div>}
       <div className="hb-rang">
-        {ong === "profils" && (nomP == null ? T(false, () => setNomP(""), <><span className="hb-img hb-plus">+</span><small><b style={{ color: "#f1ebe0" }}>Garder mon bureau</b> · comme un profil</small></>, "hb-garder-profil")
-          : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Le nom du profil : Cosmic Bunny, Nuit…" aria-label="Nom du profil" /><button type="submit">Garder</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>)}
+        {ong === "profils" && (nomP == null ? T(false, () => setNomP(""), <><span className="hb-img hb-plus">+</span><small><b style={{ color: "#f1ebe0" }}>Créer un profil</b></small></>, "hb-garder-profil")
+          : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Nom du profil" aria-label="Nom du profil" /><button type="submit">Créer</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>)}
         {ong === "profils" && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; return T(false, () => appliquer(p), <><span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined} /><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></>, `hb-profil-${p.id}`); })}
         {ong === "theme" && <>
           {THEMES.map((t) => { const th = vignetteTheme(t.key, st); return T(t.key === theme, () => setTheme?.(t.key), <><span className="hb-img" style={th ? { backgroundImage: `url(${th})` } : { background: `linear-gradient(135deg, ${t.swatch?.[0]}, ${t.swatch?.[1]} 55%, ${t.swatch?.[2]})` }} /><small>{t.name}</small></>, `hb-theme-${t.key}`); })}

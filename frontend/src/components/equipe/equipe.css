@@ -236,3 +236,7 @@
 .eq-taille{font:700 13px/1 var(--font-body,inherit)}.eq-taille sup{font-size:9px}
 .eqh.eqa.au-dock>.eqh-btn{display:none}
 :is(.eqh,.eqa){zoom:var(--eq-zoom,1)}
+/* 19 déc. : la quête, c'est sa réplique à elle — le « ! » et le texte dans la couleur du type de quête */
+.eq-choices button.eq-ch-elle{color:var(--eqq,var(--eqt));font-style:italic;font-weight:600}
+.eq-choices button.eq-ch-elle span{color:var(--eqq,var(--eqt));font-style:normal;font-weight:800}
+.eq-choices button.eq-ch-elle:hover,.eq-choices button.eq-ch-elle:focus-visible{border-color:color-mix(in srgb,var(--eqq) 50%,transparent);background:color-mix(in srgb,var(--eqq) 10%,transparent)}

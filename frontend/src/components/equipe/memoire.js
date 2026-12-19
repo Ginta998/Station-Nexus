@@ -13,7 +13,7 @@ import { SCENES_LIEN } from "@/data/equipe/liens";
 import { lienDe, NIVEAUX } from "@/lib/lien";
 import { noterGeste, peutVenir } from "@/lib/vitalite";
 import { tempOuverte, tempMot } from "@/lib/tempQuetes";
-import { typeDe } from "@/lib/questTypes";
+import { typeDe, couleurDe } from "@/lib/questTypes";
 import { synchroniser } from "@/lib/quetesPerso";
 import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
@@ -200,8 +200,11 @@ function questScript(base, x, ctx) {
     say: `*Elle ⟨te¦vous⟩ fait signe.* « ${x.q.titre} », ⟨tu te souviens¦vous vous souvenez⟩ ? ${x.q.rappel ? x.q.rappel + " " : ""}Il reste ${x.q.steps.length - x.i} étape${x.q.steps.length - x.i > 1 ? "s" : ""}. On s'y remet ?`, choices: [{ me: "! On reprend la quête.", go: "a" }, { me: "Plus tard.", go: "@start" }] };
   const s = merge(base, { nodes }, pre, ctx);
   // 19 déc. (Brichel : « elle parle toujours de quête en premier ») : la conversation commence normalement ; la quête est une option
-  // (« ! Tu as une quête pour moi ? »), qui ouvre la proposition, puis on accepte ou on refuse
-  const cible = pre + (x.offre ? "offre" : "reprise"); const opt = { me: x.offre ? "! Tu as une quête pour moi ?" : `! On reprend « ${x.q.titre} » ?`, go: cible };
+  // (sa réplique, marquée « ! »), qui ouvre la proposition, puis on accepte ou on refuse
+  // 19 déc. (2) : l'option, c'est SA réplique à elle (« J'ai besoin de ton aide… »), dans la couleur du type de quête, précédée du « ! »
+  const APPELS = { histoire: "Il se passe quelque chose. J'ai besoin de ⟨toi¦vous⟩.", secondaire: "J'ai besoin de ton aide, si ⟨tu as¦vous avez⟩ deux minutes.", artefact: "J'ai un truc à fabriquer, et il me faut ⟨tes¦vos⟩ mains.", tutoriel: "Je peux ⟨te¦vous⟩ montrer quelque chose ?", temporaire: "Ça ne durera pas : ⟨tu viens¦vous venez⟩ ?" };
+  const cible = pre + (x.offre ? "offre" : "reprise");
+  const opt = { me: x.offre ? (x.q.appel || APPELS[typeDe(x.q)] || APPELS.secondaire) : (x.q.appelReprise || `On n'a pas fini « ${x.q.titre} ».`), elle: true, couleur: couleurDe(x.q), go: cible };
   const depart = (c) => { const id = typeof s.start === "function" ? s.start(c) : s.start; if (!s.nodes?.[id]) return cible;
     // la première réplique qui propose des réponses reçoit l'option (on suit les « next » simples depuis l'accueil)
     let k = id; for (let i = 0; i < 6 && s.nodes[k] && !s.nodes[k].choices && typeof s.nodes[k].next === "string"; i++) k = s.nodes[k].next;
