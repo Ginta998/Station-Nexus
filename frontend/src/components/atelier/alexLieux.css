@@ -207,3 +207,19 @@ button.axe-ob:hover,button.axe-ob:focus-visible{outline:0;box-shadow:0 0 0 2px v
 .axr-porte,.axr-porte b,.axr-porte .kj{color:#fff!important}
 .axr-porte{--w:clamp(110px,16cqw,190px)}
 @media (max-width:600px){.ax-perdre span{display:none}}
+/* idées et pensées */
+.ax-notek{display:flex;gap:16px;margin:2px 0 8px}
+.ax-notek button{height:34px;padding:0 2px;border:0;background:none;color:color-mix(in srgb,currentColor 60%,transparent);font:600 14px var(--font-body);cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.ax-notek button.on{color:inherit;box-shadow:inset 0 -2px 0 var(--brand)}
+.ax-nk{font-style:normal;margin-right:6px;padding:1px 5px;font-size:9.5px;letter-spacing:.12em;background:color-mix(in srgb,var(--brand) 18%,transparent)}
+.ax-nk.k-pensee{background:color-mix(in srgb,#6f8fd6 24%,transparent)}
+.ax-mnotes{margin:8px 0 30px}
+.ax-mnotes-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.ax-mnote{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:0;background:color-mix(in srgb,var(--text-primary) 5%,transparent);color:var(--text-primary);text-align:left;cursor:pointer;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.ax-mnote:hover{background:color-mix(in srgb,var(--text-primary) 9%,transparent)}
+.ax-mnote .cv{display:grid;place-items:center;width:64px;aspect-ratio:2/3;background:hsl(var(--h) 35% 28%) center/cover;color:#fff;font:700 24px "Shippori Mincho",serif}
+.ax-mnote .cv i{font-style:normal}
+.ax-mnote .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ax-mnote small{font-size:10px;letter-spacing:.14em;color:var(--brand)}
+.ax-mnote b{font:650 16px/1.2 var(--font-body)}
+.ax-mnote em{font-style:normal;font-size:13.5px;line-height:1.4;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

@@ -36,7 +36,7 @@ import { launchDuration } from "@/components/nexus/launchTiming";
 import "@/components/atelier/alexandrie.css";
 import { EtuiLaunch, edOf } from "@/components/atelier/AlexEdition";
 import { relOf, FORMATS } from "@/lib/jaquette";
-import { AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
+import { NOTEK, AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
 setCatalog(alexCatalog().books);
 // compatibilité : les autres fichiers importaient ces pièces d'ici
 export { Face, Rail, Reader, CoverDialog, htmlToAlexBlocks } from "@/components/atelier/AlexCore";
@@ -508,6 +508,22 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           </>}
           {sec === "mes" && <div className="axk axk-seul axk-mes"><CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
               compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} /></div>}
+          {sec === "mes" && (() => {
+            // mes idées et mes pensées : toutes les notes prises dans les livres, comme « Mes notes » du Cinéma
+            const L = (at.items || []).filter((i) => i.fields?.alexNotes).map((i) => ({ b: all.find((x) => x.id === i.fields.alexNotes), n: notesOf(i) })).filter((x) => x.b && x.n.length)
+              .sort((a, b) => Math.max(0, ...b.n.map((z) => z.at || 0)) - Math.max(0, ...a.n.map((z) => z.at || 0)));
+            return (
+              <div className="ax-mnotes" data-testid="alex-mes-notes">
+                <p className="mono ax-plan-t"><span>MES IDÉES ET MES PENSÉES</span><i /></p>
+                {!L.length ? <p className="ax-vide">Dans un livre, touche la plume pour garder une idée (ce qui te donne envie de créer) ou une pensée (ce que le livre te fait réfléchir). Elles se retrouvent ici, et dans le Nexus Drive.</p>
+                  : <div className="ax-mnotes-l">{L.map(({ b, n }) => { const last = [...n].sort((x, y) => (y.at || 0) - (x.at || 0))[0]; const ni = n.filter((z) => z.k === "idee").length, np = n.filter((z) => z.k === "pensee").length;
+                    return (
+                      <button key={b.id} className="ax-mnote" onClick={() => { setReadNotes(true); openBook(b); }} style={{ "--h": b.color ?? hue(b.title) }} data-testid={`alex-mnote-${b.id}`}>
+                        <span className="cv" style={covers[b.id] ? { backgroundImage: `url(${covers[b.id]})` } : undefined}>{!covers[b.id] && <i>{b.emblem || "書"}</i>}</span>
+                        <span className="tx"><small className="mono">{[ni && `${ni} IDÉE${ni > 1 ? "S" : ""}`, np && `${np} PENSÉE${np > 1 ? "S" : ""}`, n.length - ni - np && `${n.length - ni - np} NOTE${n.length - ni - np > 1 ? "S" : ""}`].filter(Boolean).join(" · ")}</small>
+                          <b>{b.title}</b><em>{NOTEK[last.k] ? `${NOTEK[last.k]} · ` : ""}{String(last.t).slice(0, 140)}{String(last.t).length > 140 ? "…" : ""}</em></span>
+                      </button>); })}</div>}
+              </div>); })()}
           {sec === "mes" && (shelf.read.length + shelf.want.length + shelf.fav.length === 0) && <p className="ax-vide">Rien encore. Dans une notice, marque un livre « À lire », « Lu » ou « Coup de cœur » : il viendra ici.</p>}
           {sec === "mes" && (shelf.read.length + shelf.want.length + shelf.fav.length > 0) && (() => {
             const k = mineTab || (shelf.want.length ? "want" : shelf.read.length ? "read" : "fav"); const list = shelf[k].map((id) => all.find((b) => b.id === id)).filter(Boolean);

@@ -459,6 +459,7 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
 // Notes de lecture : prises dans le livre, retrouvées dans le livre (liste par page, repères sur la barre de progression).
 // Elles sont gardées dans une fiche « Notes de lecture » du Nexus Drive, une par livre.
 const notesItemOf = (at, id) => at?.items.find((i) => i.fields?.alexNotes === id);
+const NOTEK = { idee: "Idée", pensee: "Pensée" };
 function notesOf(item) {
   if (!item) return [];
   if (Array.isArray(item.fields?.notes)) return item.fields.notes;
@@ -472,11 +473,14 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
   const item = notesItemOf(at, book.id); const list = notesOf(item);
   const [txt, setTxt] = useState(() => { const s = String(window.getSelection?.() || "").trim(); return s && s.length < 600 ? `« ${s} »\n` : ""; });
   const [busy, setBusy] = useState(false); const [edit, setEdit] = useState(null);
+  // 19 déc. (Brichel) : comme dans Cinéma, chaque note dit ce qu'elle est : une idée (pour créer) ou une pensée (sur le livre)
+  const [k, setK] = useState(() => { try { return localStorage.getItem("nx-alex-notek") || "idee"; } catch (_) { return "idee"; } });
+  const pickK = (v) => { setK(v); try { localStorage.setItem("nx-alex-notek", v); } catch (_) { /* rien */ } };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const save = async (next, msg) => {
     setBusy(true);
     const sorted = [...next].sort((a, b) => (a.n ? a.p / a.n : 0) - (b.n ? b.p / b.n : 0));
-    const html = sorted.map((n) => `<p><strong>${esc(`Page ${n.p + 1}${n.ch ? ` · ${n.ch}` : ""}`)}</strong> : ${esc(n.t).replace(/\n/g, "<br>")}</p>`).join("");
+    const html = sorted.map((n) => `<p><strong>${esc(`${NOTEK[n.k] ? NOTEK[n.k] + " · " : ""}Page ${n.p + 1}${n.ch ? ` · ${n.ch}` : ""}`)}</strong> : ${esc(n.t).replace(/\n/g, "<br>")}</p>`).join("");
     try {
       if (item) await at.saveItem({ ...item, content: html, fields: { ...item.fields, notes: sorted } });
       else await at.createItem({ kind: "note", title: `Notes de lecture · ${book.title}`, content: html, tags: ["alexandrie", "notes de lecture"], fields: { alexNotes: book.id, notes: sorted } });
@@ -485,7 +489,7 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
   };
   const keep = async () => {
     const t = txt.trim(); if (!t || busy) return;
-    const next = edit ? list.map((n) => (n.id === edit ? { ...n, t } : n)) : [...list, { id: Date.now().toString(36), p: page, n: pages, ch: chapter || "", t, at: Date.now() }];
+    const next = edit ? list.map((n) => (n.id === edit ? { ...n, t, k } : n)) : [...list, { id: Date.now().toString(36), p: page, n: pages, ch: chapter || "", t, k, at: Date.now() }];
     if (await save(next, edit ? "Note modifiée" : "Note gardée")) { setTxt(""); setEdit(null); }
   };
   const del = async (n) => { if (await labConfirm("Supprimer cette note ?")) save(list.filter((x) => x.id !== n.id), "Note supprimée"); };
@@ -493,6 +497,7 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
   return (
     <aside className="ax-music ax-notes" data-testid="alex-notes-panel">
       <p className="mono">{edit ? "MODIFIER LA NOTE" : `NOTE · PAGE ${page + 1}${chapter ? ` · ${chapter.toUpperCase()}` : ""}`}</p>
+      <div className="ax-notek" role="radiogroup" aria-label="Sorte de note">{Object.entries(NOTEK).map(([v, l]) => <button key={v} role="radio" aria-checked={k === v} className={k === v ? "on" : ""} onClick={() => pickK(v)} data-testid={`alex-notek-${v}`}>{l}</button>)}</div>
       <textarea autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") keep(); }} placeholder="Une idée, une phrase à garder, ce que ça t'inspire… (sélectionne un passage avant d'ouvrir les notes pour le citer)" rows={4} data-testid="alex-notes-input" />
       <div className="ax-acts">
         <button className="at-btn" onClick={keep} disabled={busy || !txt.trim()} data-testid="alex-notes-keep">{busy ? "…" : edit ? "Enregistrer" : "Garder la note"}</button>
@@ -504,8 +509,8 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
       <div className="ax-nlist">
         {[...list].sort((a, b) => here(a) - here(b)).map((n) => (
           <div key={n.id} className={"ax-n" + (here(n) === page || here(n) === page + 1 ? " on" : "")}>
-            <button className="ax-n-go" onClick={() => onJump(here(n))} title="Aller à cette page" data-testid="alex-note-go"><b className="mono">P. {here(n) + 1}{n.ch ? ` · ${n.ch}` : ""}</b><span>{n.t}</span></button>
-            <span className="ax-n-a"><button onClick={() => { setEdit(n.id); setTxt(n.t); }} title="Modifier"><IoPencil size={12} /></button><button onClick={() => del(n)} title="Supprimer"><IoTrashOutline size={12} /></button></span>
+            <button className="ax-n-go" onClick={() => onJump(here(n))} title="Aller à cette page" data-testid="alex-note-go"><b className="mono">{NOTEK[n.k] ? <em className={"ax-nk k-" + n.k}>{NOTEK[n.k].toUpperCase()}</em> : null}P. {here(n) + 1}{n.ch ? ` · ${n.ch}` : ""}</b><span>{n.t}</span></button>
+            <span className="ax-n-a"><button onClick={() => { setEdit(n.id); setTxt(n.t); if (n.k) setK(n.k); }} title="Modifier"><IoPencil size={12} /></button><button onClick={() => del(n)} title="Supprimer"><IoTrashOutline size={12} /></button></span>
           </div>
         ))}
       </div>
@@ -1531,7 +1536,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
               : <button className="at-btn" onClick={() => onRead(cur)} data-testid="alex-read"><IoPlay size={14} /> {pg && pg.page > 0 ? `Reprendre page ${pg.page + 1}` : "Lire"}</button>}
             {isUp && <button className="ax-ghost" onClick={() => onWriteUp(cur)} data-testid="alex-up-write"><IoCreateOutline size={15} /> Écrire ce livre</button>}
             {isUp && <button className="ax-ghost" onClick={() => onHideUp(cur)} data-testid="alex-up-hide"><IoTrashOutline size={15} /> Retirer</button>}
-            {!isUp && noteCount(cur.id) > 0 && <button className="ax-ghost" onClick={() => onNotes(cur)} data-testid="alex-notes-notice"><IoPencil size={14} /> Mes notes · {noteCount(cur.id)}</button>}
+            {!isUp && <button className="ax-ghost" onClick={() => onNotes(cur)} data-testid="alex-notes-notice"><IoPencil size={14} /> {noteCount(cur.id) > 0 ? `Mes notes · ${noteCount(cur.id)}` : "Une idée, une pensée"}</button>}
             {!isUp && (() => { const st = stOf(cur.id); return <>
               <button className={"ax-ghost" + (st.read ? " on" : "")} onClick={() => onStatus("read", cur.id)} aria-pressed={st.read} data-testid="alex-st-read"><IoCheckmarkCircle size={15} /> {st.read ? "Lu" : "Marquer lu"}</button>
               <button className={"ax-ghost" + (st.want ? " on" : "")} onClick={() => onStatus("want", cur.id)} aria-pressed={st.want} data-testid="alex-st-want"><IoTimeOutline size={15} /> À lire</button>
@@ -1815,4 +1820,4 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
 
 
 // partagés avec la page de la bibliothèque
-export { Grid, LS, NOEDITS, Room, asPaste, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, errText, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap };
+export { NOTEK, Grid, LS, NOEDITS, Room, asPaste, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, errText, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap };
