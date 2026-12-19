@@ -1008,6 +1008,7 @@ export default function Settings() {
         </>)}
 
         {tab === "son" && (<>
+        {isAdmin && <Section title="Le son de l'interface" extra="— pour toute ta Station"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
         {/* Une seule façon de régler chaque son : le volume ici, les sons de l'interface moment par moment, la musique à part */}
         <Section title="Volume" extra="— pour toi, sur cet appareil">
           <button data-testid="mute-all" onClick={() => { toggleMute(); }} className="flex items-center gap-2 px-4 py-2.5 border mb-5" style={{ ...fs, color: muted ? "var(--brand)" : "var(--text-primary)" }}>
@@ -1020,7 +1021,6 @@ export default function Settings() {
           <AmbientVolume />
         </Section>
         <Section title="Le son du clavier" extra="— à ton goût, dans ce navigateur"><ClavierChoix /></Section>
-        {isAdmin && <Section title="Les sons de l'interface" extra="— clics, fenêtres, lancements"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
 
         <Section title="La musique" extra="— albums et ambiances">
           <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>Rien à voir avec les sons de l'interface : ici, ce sont des morceaux qui durent. Une seule musique joue à la fois.</p>

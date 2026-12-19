@@ -164,12 +164,15 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [tout, setTout] = useState(false);
   const pagesEl = useRef(null); const plaqueEl = useRef(null);
   const [grille, setGrille] = useState({ cols: 4, cell: 120, gap: 12, rows: 4 });
-  const mesurer = useCallback(() => { const pl = plaqueEl.current?.getBoundingClientRect(); if (!pl) return; const gap = pc() ? 16 : 12; const inner = pl.width - gap * 2; let cols, cell, rows;
+  // 19 déc. (Brichel : « un widget XXL coupé, il faut une sécurité ») : on mesure la plaque en pixels de mise en page (offsetWidth),
+  // pas à l'écran : avec le zoom de l'interface, getBoundingClientRect donnait une taille plus grande que la place réelle, et la grille débordait
+  const mesurer = useCallback(() => { const el = plaqueEl.current; if (!el) return; const pl = { width: el.offsetWidth, height: el.offsetHeight }; if (!pl.width) return; const gap = pc() ? 16 : 12; const inner = pl.width - gap * 2; let cols, cell, rows;
     // 19 déc. (Brichel) : sur PC, un seul bureau qui prend tout l'écran, comme macOS ou Windows (plus de pages).
     // Des cases carrées de 96 à 140 px selon la hauteur, avec de l'air entre elles ; autant de colonnes et de rangées que l'écran en tient.
     if (pc()) { const g2 = Math.round(Math.min(28, Math.max(18, pl.width * 0.011))); const in2 = pl.width - g2 * 2, ih = pl.height - g2 * 2;
-      const R = Math.max(4, Math.round((ih + g2) / (128 + g2))); cell = Math.max(96, Math.min(140, (ih - g2 * (R - 1)) / R));
-      cols = Math.max(6, Math.floor((in2 + g2) / (cell + g2))); rows = Math.max(4, Math.floor((ih + g2) / (cell + g2)));
+      // les cases rapetissent plutôt que de déborder : la grille tient toujours dans la plaque, en largeur comme en hauteur
+      const R = Math.max(4, Math.round((ih + g2) / (128 + g2))); cell = Math.max(64, Math.min(140, (ih - g2 * (R - 1)) / R));
+      cols = Math.max(4, Math.floor((in2 + g2) / (cell + g2))); rows = Math.max(3, Math.floor((ih + g2) / (cell + g2)));
       setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.gap === g2 ? g : { cols, cell, gap: g2, rows })); return; }
     else { cols = 4; cell = (inner - gap * 3) / 4; rows = Math.max(2, Math.floor((pl.height - gap * 2 + gap) / (cell + gap))); }
     setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows ? g : { cols, cell, gap, rows })); }, []);
@@ -181,7 +184,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const layoutPc = () => layoutPcDe((S.pcMulti !== false) ? (S.pages[pageI] || []) : S.pages.flat());
   const layoutPcDe = (liste) => { const C = grille.cols; let R = grille.rows; const occ = new Map(); const libre = (x, y, w, h, sauf) => { if (x < 0 || y < 0 || x + w > C) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = occ.get((y + j) * C + x + i); if (o && o !== sauf) return false; } return true; };
     const poser = (id, x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ.set((y + j) * C + x + i, id); };
-    const L = liste.filter((wg) => WIDGETS[wg.t]); const out = {}; const sp = (wg) => { const T = WIDGETS[wg.t]; let sz = wg.s; if (!T.z.includes(sz)) sz = T.z[0]; const [c, r] = SZ[sz]; return [Math.min(c, C), r]; };
+    const L = liste.filter((wg) => WIDGETS[wg.t]); const out = {}; const sp = (wg) => { const T = WIDGETS[wg.t]; let sz = wg.s; if (!T.z.includes(sz)) sz = T.z[0]; const [c, r] = SZ[sz]; return [Math.min(c, C), Math.min(r, grille.rows)]; };
     L.forEach((wg) => { const [w, h] = sp(wg); if (Number.isInteger(wg.px) && Number.isInteger(wg.py) && wg.py + h <= R && libre(wg.px, wg.py, w, h)) { poser(wg.id, wg.px, wg.py, w, h); out[wg.id] = [wg.px, wg.py, w, h]; } });
     L.forEach((wg) => { if (out[wg.id]) return; const [w, h] = sp(wg); for (let y = 0; ; y++) { if (y + h > R) R = y + h; let ok = false; for (let x = 0; x + w <= C; x++) if (libre(x, y, w, h)) { poser(wg.id, x, y, w, h); out[wg.id] = [x, y, w, h]; ok = true; break; } if (ok || y > 200) break; } });
     return { pos: out, rows: R, libre, occ, trop: L.filter((wg) => { const p = out[wg.id]; return p && p[1] + p[3] > grille.rows; }) }; };
@@ -212,6 +215,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const pts = el.closest(".nxos")?.querySelectorAll(".nxo-points > button"); if (pts) pts.forEach((b, k) => b.classList.toggle("on", k === i));
     clearTimeout(finScroll.current); finScroll.current = setTimeout(() => { const j = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); setPageI((x) => (x === j ? x : j)); }, 140); };
   useEffect(() => () => clearTimeout(finScroll.current), []);
+  // la page affichée reste calée sur son bord (après un changement de taille, de grille ou de nombre de pages) : jamais à moitié entre deux pages
+  useEffect(() => { const pg = pagesEl.current; if (!pg || dragR.current?.on) return; const t = setTimeout(() => { const i = Math.min(pageI, S.pages.length - 1); if (Math.abs(pg.scrollLeft - i * pg.clientWidth) > 2) pg.scrollTo({ left: i * pg.clientWidth, behavior: "auto" }); }, 60); return () => clearTimeout(t); }, [grille.cols, grille.rows, grille.cell, S.pages.length, edit]); // eslint-disable-line react-hooks/exhaustive-deps
   const allerPage = (i) => { const pg = pagesEl.current; if (!pg) return; i = Math.max(0, Math.min(S.pages.length - 1, i)); pg.scrollTo({ left: i * pg.clientWidth, behavior: "smooth" }); };
   const trouve = (id) => { for (const p of S.pages) for (const x of p) if (x.id === id) return x; return null; };
   const pageDe = (id) => S.pages.findIndex((p) => p.some((x) => x.id === id));

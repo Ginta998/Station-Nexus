@@ -67,7 +67,8 @@ function Horloge({ s, w }) {
     <Habillage w={w} />
     <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 || document.documentElement.classList.contains("nx-calme") ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
-    {s !== "s" && <span className="whk" aria-hidden="true">{"日月火水木金土"[d.getDay()]}<small>曜日</small></span>}
+    {/* 19 déc. (Brichel) : le kanji du jour (土, le samedi) ressemblait à une croix ; à la place, le jour du mois en grand et le mois */}
+    {s !== "s" && <span className="whk whk-date" aria-hidden="true">{d.getDate()}<small>{MOIS[d.getMonth()].slice(0, 4).toUpperCase().replace(/\.$/, "")}</small></span>}
     {s !== "s" && <span className="whn mono" aria-hidden="true">N° {String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, "0")} · AN {d.getFullYear() + 2000}</span>}
     {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "currentColor", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
   </div>);
@@ -649,7 +650,11 @@ function RaccourcisPerso({ w, save, onClose, haut, D }) {
 export function WidgetPerso({ w, save, onClose, D }) {
   const T = WIDGETS[w.t]; const [, maj] = useState(0); const v = w.v || "";
   const choisir = (nv) => { w.v = nv; const z = T.vars.find((x) => x.v === nv)?.z || T.z; if (!z.includes(w.s)) w.s = z[0]; save(); maj((n) => n + 1); };
-  const haut = T.vars ? <><small className="hp-h">LE STYLE</small><div className="hp-styles">{T.vars.map((V) => <button key={V.v || "base"} className={v === V.v ? "on" : ""} onClick={() => choisir(V.v)} data-testid={`style-${w.t}-${V.v || "base"}`}><ApercuStyle T={T} V={V} w={w} D={D} /><b>{V.n}</b></button>)}</div></> : null;
+  const haut0 = T.vars ? <><small className="hp-h">LE STYLE</small><div className="hp-styles">{T.vars.map((V) => <button key={V.v || "base"} className={v === V.v ? "on" : ""} onClick={() => choisir(V.v)} data-testid={`style-${w.t}-${V.v || "base"}`}><ApercuStyle T={T} V={V} w={w} D={D} /><b>{V.n}</b></button>)}</div></> : null;
+  // 19 déc. (Brichel : « pourquoi je ne peux pas modifier la taille ? ») : la taille, dans le crayon de chaque widget ;
+  // le bureau la fait toujours tenir dans l'écran (une case qui ne rentre pas rapetisse, elle ne déborde jamais)
+  const tailles = (T.vars?.find((x) => x.v === v)?.z || T.z || []); const NOMS_T = { b: "Bande", s: "Petit", m: "Moyen", l: "Grand", xl: "Très grand" };
+  const haut = <>{haut0}{tailles.length > 1 && <><small className="hp-h">LA TAILLE</small><div className="hp-eff hp-tailles">{tailles.map((z) => <button key={z} className={w.s === z ? "on" : ""} onClick={() => { w.s = z; save(); maj((n) => n + 1); }} data-testid={`taille-${z}`}>{NOMS_T[z] || z}</button>)}</div></>}</>;
   const p = { w, save, onClose, haut };
   if (w.t === "horloge") return <HorlogePerso {...p} titre="L'horloge" police={v === "aiguilles" ? null : v === "calendrier" ? "18" : "12:34"} />;
   if (w.t === "meteo") return <HorlogePerso {...p} titre="La météo" police="21°" />;
