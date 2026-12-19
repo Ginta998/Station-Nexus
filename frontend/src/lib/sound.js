@@ -454,7 +454,9 @@ export function playUiSound(event, forcePack) {
   // le pack du thème quand il en a un (Piano, Cristal, Crépuscule…) et que « Les sons du thème » est choisi (par défaut) ;
   // les grands moments (splash, quêtes, Équipe…) gardent leurs sons. Sinon, les sons de chaque moment (Paramètres › Son).
   const duTheme = settings.uiTheme !== false && settings.pack && settings.pack !== "auto" && PACKS[settings.pack]?.recorded && settings.pack !== "nexus";
-  let key = forcePack || (duTheme ? settings.pack : "nexus");
+  // un pack choisi dans la roulette des sons (Crépuscule, Bois…) joue sur tous les thèmes
+  const choisi = settings.uiPack && PACKS[settings.uiPack]?.recorded ? settings.uiPack : "";
+  let key = forcePack || choisi || (duTheme ? settings.pack : "nexus");
   if (!PACKS[key]?.recorded) key = "nexus";
   const c = getCtx(); if (!c) return;
   (PACKS[key] || PACKS.nexus).play(c, event);

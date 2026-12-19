@@ -4017,3 +4017,29 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .son-mom-tx select{width:100%;min-height:34px;padding:0 8px;border:0;font:inherit;font-size:12.5px;color:var(--text-primary);background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
 .son-mom-tx select option,.son-mom-tx select optgroup{background:var(--bg-primary);color:var(--text-primary)}
 @media (max-width:620px){.son-grille{grid-template-columns:repeat(2,minmax(0,1fr))}.son-moments{grid-template-columns:minmax(0,1fr)}}
+/* 19 déc. — le son de l'interface : un seul choix, une roulette de cartes */
+.son-actuel{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;margin:0 0 14px;border:0;cursor:pointer;text-align:left;color:var(--text-primary);background:color-mix(in srgb,var(--text-primary) 6%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.son-actuel:hover{background:color-mix(in srgb,var(--text-primary) 10%,transparent)}
+.son-actuel-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.son-actuel-tx small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
+.son-actuel-tx b{font-size:18px}.son-actuel-tx em{font-style:normal;font-size:12.5px;color:var(--text-secondary)}
+.son-actuel>i{font-style:normal;font-size:13px;font-weight:600;color:var(--brand)}
+.son-vis{flex:none;width:56px;height:56px;display:grid;place-items:center;font:800 26px/1 var(--font-display,serif);color:#fff;
+  background:radial-gradient(70% 60% at 75% 20%,hsl(calc(var(--h) + 40) 80% 65% / .6),transparent 60%),linear-gradient(150deg,hsl(var(--h) 60% 45%),hsl(calc(var(--h) + 50) 55% 20%));clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.son-roue{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:sonF .2s ease both}
+.son-roue-p{width:min(860px,100vw);max-height:86vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-primary);color:var(--text-primary);padding:16px clamp(14px,2vw,24px) max(24px,env(safe-area-inset-bottom));animation:sonP .3s cubic-bezier(.2,.8,.2,1) both}
+@media (min-width:760px){.son-roue{align-items:center}}
+.son-roue-p header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.son-roue-p header b{font-size:18px}
+.son-roue-p header button{width:38px;height:38px;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:inherit;cursor:pointer}
+.son-roue-p h4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-secondary)}
+.son-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.son-carte{position:relative;display:flex;min-width:0;background:color-mix(in srgb,var(--text-primary) 5%,transparent)}
+.son-carte>button:first-child{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.son-carte b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.son-carte small{font-size:11.5px;color:var(--text-secondary)}
+.son-carte .son-vis{width:100%;height:64px}
+.son-carte .son-ec{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
+.son-carte.on{box-shadow:inset 0 0 0 2px var(--brand)}.son-carte.on b::after{content:" ✓";color:var(--brand)}
+.son-carte.manque .son-vis{filter:grayscale(1);opacity:.5}
+.son-carte:hover{background:color-mix(in srgb,var(--text-primary) 9%,transparent)}
+.son-retouche{margin-top:6px}
+@media (max-width:620px){.son-cartes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@keyframes sonF{from{opacity:0}}@keyframes sonP{from{transform:translateY(24px);opacity:0}}

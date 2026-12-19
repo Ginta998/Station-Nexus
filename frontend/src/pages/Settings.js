@@ -20,7 +20,7 @@ import { useThemeList, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
-import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE, SOUND_PACKS, configureSound } from "@/lib/sound";
+import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE, SOUND_PACKS, configureSound, playUiSound } from "@/lib/sound";
 import { PACKS_UI, branchementsDuPack, precharger } from "@/lib/sonsPrives";
 import AlbumImport from "@/components/AlbumImport";
 import { loadMusicStatus, hasTrack } from "@/lib/albums";
@@ -1278,32 +1278,56 @@ function BranchementsPick({ vol }) {
     try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(`${p.label} joue maintenant sur ${Object.keys(branchementsDuPack(p)).length} moments`); }
     catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
   };
+  // la roulette des sons : chaque carte s'applique partout (les clics et les moments qu'elle sait jouer)
+  const [roue, setRoue] = useState(false);
+  const dm0 = settings?.demarrage || {}; const choix = dm0.ui_pack || (dm0.ui_son === "station" ? "nexus" : "theme");
+  const teinte = (t) => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  const KJ_PACK = { cristal: "晶", crepuscule: "暮", sirene: "歌", grimoire: "書", piano: "琴", heros: "英", ames: "魂", sacre: "勇", minimal: "簡", moderne: "新", retro: "昔", bois: "木", scifi: "宙" };
+  const enregistrer = async (dm, br) => { const neuf = { ...(settings || {}), demarrage: dm, ...(br ? { branchements: br } : {}) }; qc.setQueryData(["settings"], neuf);
+    try { await updateSettings(neuf); } catch (e) { toast.error("Son non enregistré : " + raison(e)); } };
+  const choisirSon = (c) => { const dm = { ...dm0, ui_pack: c.k }; delete dm.ui_son; let br = null;
+    if (c.k === "theme") configureSound({ uiTheme: true, uiPack: "" });
+    else if (c.k.startsWith("s-")) configureSound({ uiTheme: false, uiPack: c.k });
+    else { configureSound({ uiTheme: false, uiPack: "" });
+      if (c.k === "candy") br = Object.fromEntries(tous.map((m) => [m.k, candyDe(m)]).filter(([mk, id]) => id && id !== MOMENTS_DEF[mk]));
+      else if (c.k === "nexus") br = {};
+      else if (c.pack) { br = { ...cur, ...branchementsDuPack(c.pack) }; precharger(c.pack); } }
+    if (br) { setCur(br); setBranchements(br); }
+    enregistrer(dm, br); c.ecoute(); toast.success(`Son de l'interface : ${c.nom}`); };
+  const GROUPES_SON = [
+    ["La Station", [
+      { k: "theme", nom: "Comme le thème", sous: nomPackTheme ? `Aujourd'hui : ${nomPackTheme}` : "Change avec le thème", kj: "景", h: 200, ecoute: () => packTheme && packTheme !== "auto" ? playUiSound("select", packTheme) : ecoute("s099") },
+      { k: "candy", nom: "Candy", sous: "Instruments doux, piano", kj: "飴", h: 330, ecoute: () => ecoute("s001") },
+      { k: "nexus", nom: "Le mélange Nexus", sous: "Candy et Next Gen UI", kj: "核", h: 10, ecoute: () => ecoute("s003") },
+    ]],
+    ["Ambiances", SOUND_PACKS.filter((x) => x.key.startsWith("s-")).map((x) => ({ k: x.key, nom: x.label, sous: "Enregistré", kj: KJ_PACK[x.key.slice(2)] || "音", h: teinte(x.key), ecoute: () => playUiSound("select", x.key) }))],
+    ["Sons de jeux", PACKS_UI.map((p) => ({ k: "p-" + p.key, pack: p, nom: p.label, sous: "Privé", kj: "遊", h: teinte(p.key), manque: !packLa(p), ecoute: () => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); } }))],
+  ];
+  const actuel = GROUPES_SON.flatMap(([, L]) => L).find((c) => c.k === choix) || GROUPES_SON[0][1][0];
   return (
     <div data-testid="branchements-pick">
-      <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>C'est le seul endroit où se choisissent les sons de l'interface. Chaque moment a son son : écoute-le, change-le, tous les visiteurs entendront ton choix. {nbCandy} moments sur {tous.length} jouent Candy.</p>
-      <div className="flex flex-wrap gap-2 mb-4" data-testid="sons-identite">
-        <button type="button" onClick={() => identite("candy")} className="px-3 py-2 text-[13px]" style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-candy">Tout en Candy</button>
-        <button type="button" onClick={() => identite("propose")} className="px-3 py-2 text-[13px]" style={{ background: "color-mix(in srgb, var(--text-primary) 8%, transparent)", color: "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-propose">Les sons proposés (Candy et Next Gen UI)</button>
-      </div>
-      <div className="son-mode" role="radiogroup" aria-label="Les sons des clics" data-testid="sons-mode">
-        <button type="button" role="radio" aria-checked={modeSon === "theme"} className={modeSon === "theme" ? "on" : ""} onClick={() => choisirMode("theme")} data-testid="sons-mode-theme"><b>Les sons du thème</b><small>{nomPackTheme ? `Les clics jouent « ${nomPackTheme} », le pack de ton thème ; les grands moments gardent leurs sons.` : "Ton thème n'a pas de pack : les clics jouent les sons de la Station."}</small></button>
-        <button type="button" role="radio" aria-checked={modeSon === "station"} className={modeSon === "station" ? "on" : ""} onClick={() => choisirMode("station")} data-testid="sons-mode-station"><b>Les sons de la Station</b><small>Chaque clic joue le son choisi ci-dessous, quel que soit le thème.</small></button>
-      </div>
-      {/* 19 déc. (Brichel : « une avalanche de sons, et quand j'en aurai 50 ? ») : les sons de jeux se replient en une ligne ;
-          dépliés, ce sont des tuiles serrées en grille, avec l'import en tête */}
-      <details className="son-prives mb-4" data-testid="sons-packs-prives" open={imp || undefined}>
-        <summary><b>Sons de jeux</b><small>{PACKS_UI.length} packs · {PACKS_UI.filter(packLa).length ? `${PACKS_UI.filter(packLa).length} importés` : "aucun importé"} · privés, seulement sur ta Station</small><i aria-hidden="true">▾</i></summary>
+      {/* 19 déc. (Brichel : « c'est trop confus ; juste une roulette, plein de sons, tu choisis ») : un seul choix, le son de
+          l'interface, parmi tous : le thème, Candy, le mélange de la Station, les ambiances (Crépuscule, Bois, Piano…) et les
+          sons de jeux. Il s'applique partout, clics compris. Les tuiles des moments se retouchent ensuite, repliées. */}
+      <button type="button" className="son-actuel" onClick={() => setRoue(true)} data-testid="son-actuel">
+        <span className="son-vis" style={{ "--h": actuel.h }}>{actuel.kj}</span>
+        <span className="son-actuel-tx"><small>Son de l'interface</small><b>{actuel.nom}</b><em>{actuel.sous}</em></span><i aria-hidden="true">Changer ▾</i>
+      </button>
+      {roue && createPortal(<div className="son-roue" role="dialog" aria-label="Choisir le son de l'interface" onClick={() => setRoue(false)} data-testid="son-roue">
+        <div className="son-roue-p" onClick={(e) => e.stopPropagation()}>
+          <header><b>Le son de l'interface</b><button type="button" onClick={() => setRoue(false)} aria-label="Fermer">✕</button></header>
+          {GROUPES_SON.map(([g, L]) => L.length > 0 && <section key={g}><h4>{g}{g === "Sons de jeux" && <button type="button" className="son-imp" onClick={() => setImp((v) => !v)} data-testid="sons-prives-importer">{imp ? "Fermer l'import" : "Importer"}</button>}</h4>
+            {g === "Sons de jeux" && imp && <div className="mb-3"><AlbumImport sons /></div>}
+            <div className="son-cartes">{L.map((c) => (
+              <span key={c.k} className={"son-carte" + (choix === c.k ? " on" : "") + (c.manque ? " manque" : "")}>
+                <button type="button" onClick={() => (c.manque ? setImp(true) : choisirSon(c))} data-testid={`son-${c.k}`}>
+                  <span className="son-vis" style={{ "--h": c.h }}>{c.kj}</span><b>{c.nom}</b><small>{c.manque ? "À importer" : c.sous}</small></button>
+                {!c.manque && <button type="button" className="son-ec" onClick={() => c.ecoute()} aria-label={`Écouter ${c.nom}`}>▶</button>}
+              </span>))}</div></section>)}
+        </div></div>, document.body)}
+      <details className="son-prives son-retouche">
+        <summary><b>Retoucher un moment</b><small>Changer le son d'un moment précis : le splash, une quête, ouvrir un livre…</small><i aria-hidden="true">▾</i></summary>
         <div className="son-prives-in">
-          <div className="son-prives-h"><p>Un toucher pose un pack sur tous les moments qu'il sait jouer. ▶ pour écouter.</p>
-            <button type="button" className="son-imp" onClick={() => setImp((v) => !v)} aria-expanded={imp} data-testid="sons-prives-importer">{imp ? "Fermer l'import" : "Importer les sons de jeux"}</button></div>
-          {imp && <div className="mb-3"><AlbumImport sons /></div>}
-          <div className="son-grille">{PACKS_UI.map((p) => (
-            <span key={p.key} className={"son-tuile" + (packLa(p) ? "" : " son-manque")}>
-              <button type="button" onClick={() => (packLa(p) ? appliquerPack(p) : setImp(true))} title={packLa(p) ? "Poser ce pack sur ses moments" : "Pas encore importé"} data-testid={`sons-prive-${p.key}`}><b>{p.label}</b><small>{packLa(p) ? "Poser" : "À importer"}</small></button>
-              <button type="button" className="son-ec" disabled={!packLa(p)} onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`}>▶</button>
-            </span>))}</div>
-        </div>
-      </details>
       <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Familles de moments">
         {FAMILLES.map((x) => (
           <button key={x.k} type="button" onClick={() => setFam(x.k)} aria-pressed={fam === x.k} className="px-3 py-2 text-[13px]"
@@ -1324,6 +1348,8 @@ function BranchementsPick({ vol }) {
           </div>
         ); })}
       </div>
+        </div>
+      </details>
     </div>
   );
 }

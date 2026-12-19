@@ -197,17 +197,15 @@
           "Tirage : ce qui est dans le tirage s'allume en couleur, le reste passe en gris ; les choix de Démarrage s'affichent tout de suite (l'enregistrement suit en arrière-plan) au lieu de faire attendre.",
           "Couleurs des objets : la vraie cause du voile trouvée et mesurée. Le grain des couvertures (accueil, VHS, livres, boîtes de jeu) ne se fondait pas dans l'image et se posait en gris clair : saturation divisée par deux. C'est maintenant une fine poussière sombre ; les couleurs sont entières.",
           "La bulle de l'Équipe agrandie (A+) tient dans l'écran : le texte et la carte de quête défilent, les réponses restent visibles en bas.",
-          "Paramètres › Son : « Les sons du thème » (par défaut) ou « Les sons de la Station ». Les clics retrouvent le pack de chaque thème (Bois pour Cozy, Piano pour Lanterne…), les grands moments gardent leurs sons.",
-          "Paramètres › Son : « Importer les sons de jeux » directement dans la section des packs privés ; un pack pas encore importé est marqué « à importer ».",
           "Paramètres : ce qu'on lit est posé sur une feuille pleine, le quadrillage reste autour ; les textes secondaires sont plus contrastés.",
           "Étagères en cartes : le choix est aussi rangé dans un réglage que le serveur garde déjà, pour marcher sans republier le serveur.",
-          "Paramètres › Son : les sons de jeux se replient en une ligne (« 12 packs · aucun importé ») ; dépliés, ce sont des tuiles serrées en grille, l'import en tête.",
           "L'Équipe dit toujours bonjour ou bonsoir d'abord ; Inès accueille, propose de guider, et ses remarques attendent qu'on les demande. « Ça faisait longtemps, comment vas-tu ? » n'est plus dit qu'à un habitué.",
           "Une annonce (nouveautés, module installé…) ne remplace plus l'accueil : elle attend dans une réplique à elle, marquée « ! » à sa couleur.",
           "Un nouveau compte ne reprend plus la mémoire de l'Équipe d'un autre compte du même appareil.",
           "Arcade : plus de cadre autour de l'accueil ; l'image du jeu va jusqu'aux bords de la fenêtre et s'efface doucement sous les icônes.",
           "Shop de l'Arcade : un jeu sans capture reçoit une jaquette dessinée (deux teintes tirées de son titre, le kanji de sa console, une bande de lumière), dans les tuiles, la bannière et la fiche.",
-          "Paramètres › Son : les moments sont des tuiles en grille (nom, son, ▶), comme les sons de jeux ; tuiles un peu plus grandes."
+          "Paramètres › Son : les moments sont des tuiles en grille (nom, son, ▶), comme les sons de jeux ; tuiles un peu plus grandes.",
+          "Paramètres › Son : un seul choix, « Son de l'interface ». Un toucher ouvre toutes les cartes (Comme le thème, Candy, le mélange Nexus, les ambiances Crépuscule, Bois, Piano…, et tes sons de jeux, avec leur import) ; ▶ pour écouter, un toucher pour choisir, il s'applique partout. « Retoucher un moment » reste replié en dessous."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
