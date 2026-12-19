@@ -106,8 +106,10 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
     let hote = el.parentElement; while (hote && hote !== document.body) { const o = getComputedStyle(hote).overflowY; if (o === "auto" || o === "scroll") break; hote = hote.parentElement; }
     const mesure = () => { setTel(el.clientWidth < 900); const vrai = hote && hote !== document.body; const pad = vrai ? parseFloat(getComputedStyle(hote).paddingTop) || 0 : 0;
       const h = vrai ? hote.clientHeight - pad - (parseFloat(getComputedStyle(hote).paddingBottom) || 0) : window.innerHeight; el.style.setProperty("--rn-h", h + "px"); el.style.setProperty("--rn-top", -pad + "px"); };
+    const defil = () => { const y = hote && hote !== document.body ? hote.scrollTop : window.scrollY; el.classList.toggle("defile", y > 6); };
+    (hote && hote !== document.body ? hote : window).addEventListener("scroll", defil, { passive: true }); defil();
     mesure(); const ro = new ResizeObserver(mesure); ro.observe(el); if (hote && hote !== document.body) ro.observe(hote); window.addEventListener("resize", mesure);
-    return () => { ro.disconnect(); window.removeEventListener("resize", mesure); };
+    return () => { ro.disconnect(); window.removeEventListener("resize", mesure); (hote && hote !== document.body ? hote : window).removeEventListener("scroll", defil); };
   }, []);
   const hoteDefil = () => { let h = root.current?.parentElement; while (h && h !== document.body) { const o = getComputedStyle(h).overflowY; if (o === "auto" || o === "scroll") return h; h = h.parentElement; } return null; };
   const enHaut = () => { const h = hoteDefil(); if (h) h.scrollTo({ top: 0 }); else window.scrollTo({ top: 0 }); };
@@ -386,7 +388,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
           <div className="top">
             <nav className="nav" aria-label="Navigation">{[["accueil", "Accueil", P.maison], ["biblio", "Bibliothèque", P.biblio], ["favoris", "Favoris", P.coeur]].map(([k, l, ic]) => <button key={k} className={navOn(k) ? "on" : ""} onClick={() => aller(k)}><Ic d={ic} /><span>{l}</span></button>)}</nav>
             <div className="cherche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input ref={qEl} value={q} onChange={(e) => { setQ(e.target.value); setRes(null); }} onKeyDown={(e) => { if (e.key === "Enter") lancerRecherche(); }} type="text" placeholder={tel ? "Rechercher" : "Un son, un disque, un artiste… (Entrée : YouTube)"} autoComplete="off" spellCheck={false} aria-label="Rechercher" data-testid="rn-q" />
+              <input ref={qEl} value={q} onChange={(e) => { setQ(e.target.value); setRes(null); }} onKeyDown={(e) => { if (e.key === "Enter") lancerRecherche(); }} type="text" placeholder={tel ? "Rechercher" : "Rechercher un son, un disque…"} autoComplete="off" spellCheck={false} aria-label="Rechercher" data-testid="rn-q" />
               {q && <button className="vider" onClick={() => { setQ(""); setRes(null); qEl.current?.focus(); }} aria-label="Effacer">✕</button>}<kbd>/</kbd></div>
             <button className="btn prim" id="ajouter" onClick={() => setAjout({ lien: "", nom: "", f: "vinyle" })} data-testid="rn-ajouter"><Ic d={P.ajout} /><span>Ajouter une playlist</span></button>
           </div>
