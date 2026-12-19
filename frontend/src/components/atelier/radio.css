@@ -567,3 +567,13 @@
 .rd-bac-t{font:500 13px/1.25 Inter,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rd-bac-d small{font-size:9.5px;letter-spacing:.16em;color:var(--rc)}
 .rd-bac{padding-top:28px;background:linear-gradient(rgba(5,6,10,0),rgba(5,6,10,.93) 22px,rgba(5,6,10,.97))}
+/* lisibilité : le bac passe devant la platine et le titre, fond plein ; seul un fondu doux au-dessus */
+.rd-bac{z-index:10;padding-top:16px;background:#07080c}
+.rd-bac::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:48px;background:linear-gradient(transparent,#07080c);pointer-events:none}
+.rd-bac-h{font-size:12px;color:#fff;padding-bottom:4px}
+.rd-bac-h .mono{opacity:.9}
+.rd-bac-t{font-size:14px;color:#fff}
+.rd-bac-d small{font-size:10.5px;font-weight:600}
+.rd-bac-cov{background-color:#22232a}
+.rd-bac{position:fixed}
+.rd-bac::before{height:14px}.rd-bac-d small{white-space:nowrap;letter-spacing:.08em}
