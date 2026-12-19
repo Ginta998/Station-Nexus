@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { unzipSync } from "fflate";
 import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline } from "react-icons/io5";
 import { atelierApi } from "@/lib/atelier";
+import { useQueryClient } from "@tanstack/react-query";
+import { parsePaste } from "@/data/alexandrie/paste";
 
 // 18 déc. (Brichel) : « Ma galerie ». Toutes tes images au même endroit : on les ajoute par lot (fichiers, archive .zip,
 // SteamGridDB), on les range par collection, et on s'en sert partout : fond de l'ordinateur ou du téléphone, widgets Photo,
@@ -87,7 +89,25 @@ export async function importerArchive(file, onProg) {
     const P = profils.map((p) => ({ ...remplace(p), id: "p-" + (p.id || uid()) }));
     const ids = new Set(P.map((p) => p.id)); poser({ profils: [...P, ...lireProfilsPerso().filter((p) => !ids.has(p.id))] }); nP = P.length;
   }
-  return { ajoutees: res.length, ratees: rate, profils: nP };
+  // 19 déc. (Brichel) : des livres d'Alexandrie dans l'archive (livres/*.txt, le format « Coller un livre »).
+  // Leurs images (img/…) sont celles qu'on vient d'envoyer : les adresses sont remplacées, rien ne passe par le dépôt.
+  let nL = 0; const docs = [];
+  const livres = Object.keys(zip).filter((k) => /(^|\/)livres\/[^/]+\.txt$/i.test(k) && !k.split("/").pop().startsWith("._"));
+  const faits = Array.isArray(lireS().livresImportes) ? lireS().livresImportes : [];
+  for (const k of livres) {
+    let t = new TextDecoder().decode(zip[k]);
+    t = t.replace(/\bimg\/[\w.-]+\.(?:jpe?g|png|webp|gif)\b/gi, (m) => adr[m] || m);
+    const { meta, body, errors } = parsePaste(t);
+    if (errors.length || !meta.title || faits.includes(meta.title)) continue;
+    const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = body.split(/\n\s*\n/).map((b) => b.trim()).filter((b) => b && !/^@|^!!/.test(b)).map((b) => (b.startsWith("# ") ? `<h2>${esc(b.slice(2))}</h2>` : `<p>${esc(b)}</p>`)).join("");
+    try {
+      const it = await atelierApi.createItem({ kind: "document", title: meta.title, content: html, universe_id: null, fields: { alexandrie: { room: meta.room, type: meta.type, sub: meta.sub, about: meta.about, src: t } }, tags: ["alexandrie"], links: [], image: "", date: "", pinned: false, media: [] });
+      if (it?.id) { nL++; faits.push(meta.title); docs.push(it); }
+    } catch (_) { /* le livre reste dans l'archive : on pourra le coller à la main */ }
+  }
+  if (nL) poser({ livresImportes: faits });
+  return { ajoutees: res.length, ratees: rate, profils: nP, livres: nL, docs };
 }
 
 // ---------- la grille, partagée par l'appli et le sélecteur ----------
@@ -123,6 +143,7 @@ export function ChoisirGalerie({ multi = false, max = 12, titre = "Ta galerie", 
 
 // ---------- l'appli « Ma galerie » ----------
 export default function GalerieApp({ D }) {
+  const qc = useQueryClient();
   const L = useGalerie(); const [col, setCol] = useState(""); const [q, setQ] = useState("");
   const [choix, setChoix] = useState(false); const [sel, setSel] = useState(() => new Set());
   const [vu, setVu] = useState(null); const [prog, setProg] = useState(null); const [msg, setMsg] = useState("");
@@ -142,7 +163,7 @@ export default function GalerieApp({ D }) {
   const retirer = () => { const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); if (!C.size) return dire("Les images de la galerie Nexus ne se retirent pas d'ici."); poserGalerie(lireGalerie().filter((x) => !C.has(x.src))); dire(`${C.size} image${C.size > 1 ? "s" : ""} retirée${C.size > 1 ? "s" : ""}.`); finir(); };
   const [nomCol, setNomCol] = useState(null);
   const ajout = async (files) => { if (!files?.length) return; setProg([0, files.length]); const r = await ajouterFichiers(files, { tag: col && col !== "@mine" ? col : "", onProg: (a, b) => setProg([a, b]) }); setProg(null); dire(r.ratees ? `${r.ajoutees} ajoutée${r.ajoutees > 1 ? "s" : ""}, ${r.ratees} n'ont pas pu être envoyées.` : `${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}.`); };
-  const archive = async (f) => { if (!f) return; setProg([0, 1]); try { const r = await importerArchive(f, (a, b) => setProg([a, b])); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
+  const archive = async (f) => { if (!f) return; setProg([0, 1]); try { const r = await importerArchive(f, (a, b) => setProg([a, b])); if (r.docs?.length) qc.setQueryData(["atelier"], (d) => (d ? { ...d, items: [...r.docs, ...(d.items || [])] } : d)); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.livres ? `, ${r.livres} livre${r.livres > 1 ? "s" : ""} dans Alexandrie` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
   return (<div className="gl-app" data-testid="galerie-app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const F = [...(e.dataTransfer?.files || [])]; const z = F.find((f) => /\.zip$/i.test(f.name)); if (z) archive(z); else ajout(F); }}>
     <div className="gl-barre">
       <button className="gl-b fort" onClick={() => fic.current?.click()} data-testid="gl-ajouter"><IoCloudUploadOutline size={17} /> Ajouter des images</button>
