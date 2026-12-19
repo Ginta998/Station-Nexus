@@ -169,7 +169,7 @@ function Meteo({ s, D, w }) {
   if (!d) return <div className={"wi" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
   const mw = meteoOf(d.code, d.jour); const I = mw.Icon;
   return (<div className={"wi w-meteo" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>
-    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)", ...stylePolice(w) }}>{Math.round(d.t)}°</div><span className="ic"><I /></span></div>
+    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)", ...stylePolice(w) }}>{Number.isFinite(d.temp ?? d.t) ? Math.round(d.temp ?? d.t) : "–"}°</div><span className="ic"><I /></span></div>
     <p className="muted">{mw.label}{s !== "s" && d.min != null ? ` · ${Math.round(d.min)}° / ${Math.round(d.max)}°` : ""}</p></div>);
 }
 function Mot({ s, D }) {

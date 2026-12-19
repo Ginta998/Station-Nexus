@@ -65,7 +65,8 @@
           "Ma galerie : une archive .zip peut aussi apporter des livres d'Alexandrie (dossier livres/, au format « Coller un livre »). Leurs images sont envoyées avec les autres sur ton stockage, puis le livre apparaît dans sa salle, illustré.",
           "Les murs d'inspiration dans Ma galerie : un onglet Murs, des murs nommés (jusqu'à 60 images, ou à partir d'une collection), arrangés en mosaïque, et « Sur un mur » pour y poser les images choisies. Le widget Mur d'inspiration peut suivre un mur : il se met à jour quand tu le changes, montre son nom et « +N » images.",
           "« Ma galerie » est une source de la page Artwork, en premier, à côté de Jeux, Affiches, Manga, Livres, Domaine public, Commons et Musique : partout où l'on choisit une image (Alexandrie, Créations, Manuscrit…) et désormais aussi dans Nexus OS (widgets Photo et Mur, hologramme, image derrière l'horloge, fonds, cartouches). On y filtre par collection ou par mur. Dans Nexus OS, ce qu'on prend ailleurs entre aussi dans ta galerie : c'est le Pinterest de Nexus.",
-          "Voyage : cinq Stations de démonstration (Lanterne Rouge, Atelier Brume, Forge Noire, Orbite 9, Le Jardin d'Ys), chacune avec son arrivée. Le voyage se joue en entier : la demande de visa, le tampon « Visa accordé », la carte d'embarquement qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée, la Station, puis « Rentrer chez moi » et l'arrivée chez soi. Leurs images (bannière, arrivée, œuvres) viennent des collections de Ma galerie."
+          "Voyage : cinq Stations de démonstration (Lanterne Rouge, Atelier Brume, Forge Noire, Orbite 9, Le Jardin d'Ys), chacune avec son arrivée. Le voyage se joue en entier : la demande de visa, le tampon « Visa accordé », la carte d'embarquement qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée, la Station, puis « Rentrer chez moi » et l'arrivée chez soi. Leurs images (bannière, arrivée, œuvres) viennent des collections de Ma galerie.",
+          "Nexus OS sur PC : un seul bureau qui prend tout l'écran, comme macOS ou Windows (plus de pages ; le téléphone garde les siennes). Les widgets se posent sur une grille aimantée avec de l'air entre eux : en mode Modifier, on les glisse où l'on veut (la case visée s'éclaire, rouge si elle est prise ; deux widgets s'échangent si chacun tient à la place de l'autre) et on tire leur coin pour changer leur taille."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -162,7 +163,8 @@
           "L'artefact Galerie est retiré du Shop et de l'Atelier, comme décidé le 9 décembre : la vue des objets vit dans Commandes › Se projeter.",
           "Le panneau « Prendre dans ta galerie » ne se mélange plus sur téléphone (les vignettes se chevauchaient) et ne referme plus le réglage du widget quand on touche une collection.",
           "Le menu de la Station ne va plus à la ligne et ne coupe plus rien : chaque titre et sous-titre réduit sa taille juste assez pour tenir en entier, même avec le texte agrandi ; « Entrer dans mon Atelier » choisit une encre lisible sur les accents clairs.",
-          "Nexus OS : glisser d'une page à l'autre ne redessine plus tout le bureau au milieu du geste (moins d'à-coups et de clignotements)."
+          "Nexus OS : glisser d'une page à l'autre ne redessine plus tout le bureau au milieu du geste (moins d'à-coups et de clignotements).",
+          "Nexus OS : la barre du haut est lisible sur tous les fonds, plus grande sur les grands écrans ; la météo n'affiche plus « NaN° »."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

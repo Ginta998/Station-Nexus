@@ -1489,3 +1489,16 @@ button.hp-fic{width:100%;border:0;margin-top:6px;background:color-mix(in srgb,cu
 /* 19 déc. : glisser d une page à l autre sans à-coups */
 .nxos .nxo-pages{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .nxos .nxo-page{backface-visibility:hidden}
+
+/* ======== 19 déc. : le bureau du PC, un seul écran (plus de pages), une grille aimantée ======== */
+.nxos .nxo-bureau{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;padding:var(--gap);border-radius:inherit}
+.nxos .nxo-bureau::-webkit-scrollbar{display:none}
+.nxos .nxo-bureau-g{position:relative;display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-template-rows:repeat(var(--rows),var(--cell));gap:var(--gap);width:max-content;margin:0 auto}
+.nxos .nxo-cible{position:absolute;z-index:3;pointer-events:none;border-radius:var(--rw,18px);background:color-mix(in srgb,var(--acc,var(--brand)) 22%,transparent);outline:2px dashed var(--acc,var(--brand));outline-offset:-2px;transition:left .12s,top .12s,width .12s,height .12s}
+.nxos .nxo-cible.non{background:rgba(220,60,60,.18);outline-color:#e05555}
+.nxos .w-coin{position:absolute;right:4px;bottom:4px;z-index:6;width:26px;height:26px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--acc,var(--brand)) 50%);clip-path:polygon(100% 0,100% 100%,0 100%)}
+@media (min-width:900px){.nxos .nxo-plaque{width:100%}}
+.nxos.edit .nxo-bureau .wg,.nxos .nxo-bureau .wg.porte{-webkit-user-select:none;user-select:none}
+/* la barre du haut toujours lisible, quel que soit le fond (Brichel : « on ne voit rien ») ; plus grande sur les grands écrans */
+.nxos .nxo-haut{background:color-mix(in srgb,var(--w,rgba(12,12,16,.7)) 92%,transparent);color:var(--ink);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+@media (min-width:1600px){.nxos .nxo-haut{height:40px;font-size:14px}.nxos .nxo-haut button{height:32px}.nxos .nxo-haut .h-heure{font-size:14px}.nxos .nxo-zone{top:46px}}
