@@ -577,3 +577,32 @@
 .rd-bac-cov{background-color:#22232a}
 .rd-bac{position:fixed}
 .rd-bac::before{height:14px}.rd-bac-d small{white-space:nowrap;letter-spacing:.08em}
+/* le bac en verre : une plaque flottante, compacte, qui laisse voir la platine et l'image derrière.
+   Verre dépoli sur ordinateur ; sur téléphone, pas de flou en direct : une teinte translucide et un reflet. */
+.rd-bac{left:50%;right:auto;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(860px,calc(100vw - 32px));padding:12px 14px 14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02)),rgba(16,18,26,.34);
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px rgba(0,0,0,.45);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));animation:rdBacVerre .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes rdBacVerre{from{transform:translate(-50%,24px);opacity:0}}
+.rd-bac::before{content:none}
+.rd-bac-h,.rd-bac-t{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.rd-bac-row{gap:12px;padding:8px 2px 4px}
+.rd-bac-d{width:clamp(88px,9vw,122px)}
+.rd-bac-cov{box-shadow:0 10px 22px rgba(0,0,0,.45)}
+@media (max-width:700px),(hover:none){
+  .rd-bac{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 45%),rgba(14,16,24,.62)}
+}
+/* plus bas et plus fin : la plaque ne doit pas cacher les commandes ; le disque en cours = liseré, sans texte */
+.rd-bac{padding:10px 12px 12px}
+.rd-bac-h{padding:0 2px 2px;font-size:11px}
+.rd-bac-row{padding:6px 2px 2px}
+.rd-bac-d{width:clamp(78px,6.2vw,112px);gap:5px}
+.rd-bac-t{font-size:12.5px;-webkit-line-clamp:1}
+.rd-bac-d small{display:none}
+.rd-bac-d.on .rd-bac-t{color:var(--rc);font-weight:600}
+@media (max-width:700px),(hover:none){
+  .rd-bac{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%),rgba(12,14,20,.88)}
+  .rd-bac-d{width:96px}
+}
+.rd-bac{width:fit-content;min-width:min(340px,calc(100vw - 32px));max-width:min(860px,calc(100vw - 32px))}.rd-bac-d{width:clamp(96px,6.6vw,116px)}
