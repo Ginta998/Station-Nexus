@@ -161,7 +161,7 @@
           "Alexandrie, comme dans l'essai validé : le hall sans la rotonde, avec le carrousel puis les rangées Reprendre, Mis à jour, Coups de cœur, Au hasard des rayons (« D'autres ↻ ») et Les salles en cartes dont trois livres dépassent ; la page Salles donne à chaque salle son décor (l'autel du Lore, la pile d'archives, le bac à vinyles, l'écran de cinéma, la page blanche, l'alcôve japonaise, la table lumineuse, le plan d'architecte, l'éventail).",
           "L'artefact Galerie est retiré du Shop et de l'Atelier, comme décidé le 9 décembre : la vue des objets vit dans Commandes › Se projeter.",
           "Le panneau « Prendre dans ta galerie » ne se mélange plus sur téléphone (les vignettes se chevauchaient) et ne referme plus le réglage du widget quand on touche une collection.",
-          "Le menu de la Station ne va plus à la ligne : titres et sous-titres tiennent sur une ligne, même avec le texte agrandi ; « Entrer dans mon Atelier » choisit une encre lisible sur les accents clairs.",
+          "Le menu de la Station ne va plus à la ligne et ne coupe plus rien : chaque titre et sous-titre réduit sa taille juste assez pour tenir en entier, même avec le texte agrandi ; « Entrer dans mon Atelier » choisit une encre lisible sur les accents clairs.",
           "Nexus OS : glisser d'une page à l'autre ne redessine plus tout le bureau au milieu du geste (moins d'à-coups et de clignotements)."
         ],
         "Sécurité": [

@@ -242,6 +242,13 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Le menu défile : une petite flèche en bas tant qu'il reste des choses plus bas
   const listRef = useRef(null); const [more, setMore] = useState(false);
+  // 19 déc. (Brichel) : ni retour à la ligne, ni « … » : chaque titre et sous-titre réduit sa taille juste assez pour tenir en entier
+  useEffect(() => { if (!menuOpen) return undefined;
+    const ajuster = () => { document.querySelectorAll(".sx-menu-atelier b, .sx-menu-atelier small, .sx-menu-card .mc-t, .sx-menu-card .mc-s, .sx-menu-profile .nm, .sx-menu-profile .lb").forEach((el) => {
+      el.style.fontSize = ""; const base = parseFloat(getComputedStyle(el).fontSize) || 14; let f = base; const min = Math.max(6, base * 0.6);
+      while (el.scrollWidth > el.clientWidth + 1 && f > min) { f -= 0.5; el.style.fontSize = f + "px"; } }); };
+    const t = setTimeout(ajuster, 60); const t2 = setTimeout(ajuster, 600); window.addEventListener("resize", ajuster);
+    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener("resize", ajuster); }; });
   const checkMore = () => { const l = listRef.current; setMore(!!l && l.scrollHeight - l.scrollTop - l.clientHeight > 12); };
   useEffect(() => { if (!menuOpen) return undefined; const t = setTimeout(checkMore, 80); window.addEventListener("resize", checkMore); return () => { clearTimeout(t); window.removeEventListener("resize", checkMore); }; }, [menuOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nexus OS › Menu : « Ouvrir le menu pour voir » le tiroir avec ses réglages
