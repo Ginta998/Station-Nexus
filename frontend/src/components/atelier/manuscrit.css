@@ -601,7 +601,7 @@
 .msb-next{margin-bottom:0}
 /* pas de pilules : des puces à coins nets */
 .msb .msx-chip,.msb .ax-chip,.msb .chip{border-radius:2px}
-.msb .jq-seg button,.msb .jq-seg{border-radius:2px}
+.msb .jq-seg button,.msb .jq-seg{border-radius:0}
 /* un repère musique dans la page : une ligne fine, une note, son titre (le lecteur le lance d'un toucher) */
 .msx-flow .sx-music-cue{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;font:600 .78em/1.2 "JetBrains Mono",monospace;letter-spacing:.04em;color:var(--acc,#b8452f);background:color-mix(in srgb,var(--acc,#b8452f) 10%,transparent);box-shadow:inset 2px 0 0 var(--acc,#b8452f);text-indent:0;user-select:none;cursor:default}
 .msx-flow .sx-music-cue::before{content:"♪"}

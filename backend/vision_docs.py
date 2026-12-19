@@ -52,6 +52,7 @@ DOCS = [
     ("vision", "navigateur-galerie", "Nexus Navigateur et Ma galerie (18 décembre)"),
     ("vision", "grand-test", "Le grand test — dix profils dans toute la Station (18 décembre)"),
     ("vision", "finitions-alexandrie", "Les finitions et les livres-journaux d'Alexandrie (18 décembre)"),
+    ("vision", "reliures-etuis", "Reliures et étuis — un seul objet, partout (19 décembre)"),
     ("vision", "voyage-idees", "Le mode Voyage — toutes les idées"),
 ]
 IDS = {d[1] for d in DOCS}

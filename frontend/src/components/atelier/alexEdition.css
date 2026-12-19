@@ -94,7 +94,7 @@
 .ed-deco .ed-foil{background:linear-gradient(calc(var(--fx,50%) * 1.8deg + 90deg),transparent 35%,rgba(255,240,200,.35) 50%,transparent 64%);mix-blend-mode:screen}
 
 /* --- La tranche à médaillons (étagère) --- */
-.ax-vol.ed>*:not(.ed-sp):not(.ax-vtodo):not(.ax-vnew):not(.ax-vmark){display:none!important}
+.ax-vol.ed>*:not(.ed-sp):not(.et-sp):not(.ax-vtodo):not(.ax-vnew):not(.ax-vmark){display:none!important}
 .ed-sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 3px;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 22%,rgba(255,255,255,.12) 50%,transparent 78%,rgba(0,0,0,.3)),var(--ed-base);color:var(--ed-ink)}
 .ed-sp .ed-md{flex:none;width:calc(100% - 6px);aspect-ratio:1;display:grid;place-items:center;font-style:normal;font-family:var(--ed-font,"Cormorant Garamond"),Georgia,serif;font-weight:700;font-size:13px;color:var(--ed-ink);border:1px solid var(--ed-ink);outline:1px solid color-mix(in srgb,var(--ed-ink) 45%,transparent);outline-offset:2px}
 .ed-sp .ed-md.sm{width:60%;font-size:9px;border:0;outline:0}
@@ -262,18 +262,18 @@
 .ed-mtf{position:absolute;inset:0;width:100%;height:100%;z-index:0;color:var(--ed-ink);opacity:.92;pointer-events:none}
 .ed-motif .ed-title,.ed-motif .ed-sub{position:relative;z-index:1;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 10px var(--ed-base)}
 .ed-motif .ed-foil{mix-blend-mode:overlay;opacity:.5}
-.ed-cv.mx-fine .ed-pat,.ed-etui.et-m.mx-fine::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2px),radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.08),rgba(0,0,0,.24))}
-.ed-cv.mx-grain .ed-pat,.ed-etui.et-m.mx-grain::after{background:radial-gradient(rgba(0,0,0,.16) .6px,transparent 1px) 0 0/3px 3px,radial-gradient(rgba(255,255,255,.08) .6px,transparent 1px) 1px 2px/4px 4px,radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.1),rgba(0,0,0,.22))}
-.ed-cv.mx-cuir .ed-pat,.ed-etui.et-m.mx-cuir::after{background:radial-gradient(130% 90% at 30% 20%,rgba(255,255,255,.16),transparent 55%),radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.4px) 0 0/5px 5px,linear-gradient(160deg,transparent,rgba(0,0,0,.3))}
+.ed-mx.mx-fine{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2px),radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.08),rgba(0,0,0,.24))}
+.ed-mx.mx-grain{background:radial-gradient(rgba(0,0,0,.16) .6px,transparent 1px) 0 0/3px 3px,radial-gradient(rgba(255,255,255,.08) .6px,transparent 1px) 1px 2px/4px 4px,radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.1),rgba(0,0,0,.22))}
+.ed-mx.mx-cuir{background:radial-gradient(130% 90% at 30% 20%,rgba(255,255,255,.16),transparent 55%),radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.4px) 0 0/5px 5px,linear-gradient(160deg,transparent,rgba(0,0,0,.3))}
 .ed-etui.et-m::after{content:"";position:absolute;inset:0;pointer-events:none}
 .ed-etui .et-mtf{color:var(--et-i,var(--ed-ink-etui,#d9b25a))}
 .jq-cards button>i{position:relative;overflow:hidden}
 .jq-mtf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* --- Toile mate, velours, daim : des matières sans brillance (le reflet s'éteint, le velours garde un lustre qui suit le geste) --- */
-.ed-cv.mx-mat .ed-pat,.ed-etui.et-m.mx-mat::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 2px),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.12))}
-.ed-cv.mx-velours .ed-pat,.ed-etui.et-m.mx-velours::after{background:radial-gradient(120% 80% at var(--fx,50%) var(--fy,30%),rgba(255,255,255,.13),transparent 50%),radial-gradient(rgba(0,0,0,.18) .5px,transparent .9px) 0 0/2px 2px,radial-gradient(130% 110% at 50% 45%,transparent 40%,rgba(0,0,0,.42));box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
-.ed-cv.mx-daim .ed-pat,.ed-etui.et-m.mx-daim::after{background:radial-gradient(rgba(255,255,255,.07) .6px,transparent 1.1px) 0 0/3px 3px,radial-gradient(rgba(0,0,0,.14) .7px,transparent 1.2px) 1px 1px/4px 4px,radial-gradient(130% 100% at 40% 30%,rgba(255,255,255,.06),rgba(0,0,0,.26))}
+.ed-mx.mx-mat{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 2px),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.12))}
+.ed-mx.mx-velours{background:radial-gradient(120% 80% at var(--fx,50%) var(--fy,30%),rgba(255,255,255,.13),transparent 50%),radial-gradient(rgba(0,0,0,.18) .5px,transparent .9px) 0 0/2px 2px,radial-gradient(130% 110% at 50% 45%,transparent 40%,rgba(0,0,0,.42));box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+.ed-mx.mx-daim{background:radial-gradient(rgba(255,255,255,.07) .6px,transparent 1.1px) 0 0/3px 3px,radial-gradient(rgba(0,0,0,.14) .7px,transparent 1.2px) 1px 1px/4px 4px,radial-gradient(130% 100% at 40% 30%,rgba(255,255,255,.06),rgba(0,0,0,.26))}
 .ed-cv.mx-mat .ed-foil,.ed-cv.mx-velours .ed-foil,.ed-cv.mx-daim .ed-foil,.ed-etui.mx-mat .ed-foil,.ed-etui.mx-velours .ed-foil,.ed-etui.mx-daim .ed-foil{display:none}
 .ed-cv.mx-velours .ed-mtf,.ed-etui.mx-velours .et-mtf{opacity:.78;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
 .ed-cv.mx-daim .ed-mtf,.ed-etui.mx-daim .et-mtf{opacity:.82}
@@ -308,9 +308,27 @@
 /* le titre au fer garde sa place : le motif s'efface sous lui */
 .ed-cv .ed-mtf{-webkit-mask-image:linear-gradient(to bottom,transparent 0 17%,#000 30%);mask-image:linear-gradient(to bottom,transparent 0 17%,#000 30%)}
 .ed-cv.t-bas .ed-mtf{-webkit-mask-image:linear-gradient(to top,transparent 0 17%,#000 30%);mask-image:linear-gradient(to top,transparent 0 17%,#000 30%)}
-.ed-cv.t-milieu .ed-mtf{-webkit-mask-image:linear-gradient(transparent 0 0);mask-image:none;opacity:.55}
+.ed-cv.t-milieu .ed-mtf{-webkit-mask-image:none;mask-image:none}
+/* titre au milieu : une plaque de toile dégage le motif autour du titre (pas de cadre) */
+.ed-motif .ed-cv.t-milieu:not(.mtf-nu) .ed-title{background:var(--ed-base);padding:.35em .9em;box-shadow:0 0 0 .5em var(--ed-base),0 0 1.4em .6em var(--ed-base)}
 /* la toile nue : le titre au fer, au milieu, entre deux filets ; l'étui assorti nu porte le titre au centre */
 .ed-motif .ed-cv.mtf-nu{justify-content:center;gap:5%}
 .ed-motif .ed-cv.mtf-nu .ed-rule{border-color:var(--ed-ink)}
 .ed-etui.et-nu small{top:50%;bottom:auto;transform:translateY(-50%);font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;letter-spacing:.14em;opacity:1}
 .ed-etui.et-nu::before{opacity:.18}
+
+/* la matière (toutes les reliures, tous les étuis) : une couche posée sur le dessin de la reliure, sous le titre */
+.ed-mx{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.ed-etui,.et3 .et3-face{isolation:isolate}
+.et3-open .ed-sp{inset:0}
+.et3-vt{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;font-size:calc(11px * var(--z,1))}
+.et3.fill .et3-vt{font-size:5cqw}
+
+/* l'étui sur l'étagère : sa tranche quand le livre est rangé, le coffret en volume quand on le choisit */
+.ax-vol.in-etui{overflow:visible}
+.ed-etui.et-sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18% 0 12%;box-sizing:border-box;box-shadow:inset 3px 0 6px rgba(255,255,255,.08),inset -4px 0 8px rgba(0,0,0,.35);border-radius:1px;filter:brightness(.9)}
+.ed-etui.et-sp .et3-t{font-size:13px;max-height:62%}
+.ed-etui.et-sp .et3-a{font-size:7px}
+.ax-cover.in-etui{background:none!important;box-shadow:none!important;overflow:visible}
+.ax-etui3{position:absolute;inset:0;container-type:size;perspective:1100px}
+.ax-etui3 .et3.tilt .et3-in{transform:rotateY(22deg) rotateX(-4deg)}

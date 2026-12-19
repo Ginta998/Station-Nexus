@@ -21,7 +21,7 @@ import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/componen
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 
-import { ROOMS, TYPES, UPCOMING, parseBook, readingTime } from "@/data/alexandrie";
+import { ROOMS, TYPES, UPCOMING, COFFRETS, parseBook, readingTime } from "@/data/alexandrie";
 import { useAlexCatalog, refreshLibrary, resetLibrary, liveInfo, alexCatalog } from "@/lib/alexLive";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
@@ -381,7 +381,8 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     await at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), customUp: [...(at.config?.alexandrie?.customUp || []), u] } });
     setSel((x) => ({ ...x, [room]: u.id })); toast.success(`« ${title} » ajouté aux titres à paraître`); sfx?.("select");
   };
-  const readingBook = reading && (all.find((b) => b.id === reading.id) || reading);
+  // ouvert depuis la salle des étuis : le livre garde la reliure du coffret dont il vient de sortir
+  const readingBook = reading && (() => { const f = all.find((b) => b.id === reading.id); return f ? (reading.spine?.etui === "oui" && !edOf(f)?.etui ? { ...f, spine: reading.spine, edition: undefined } : f) : reading; })();
   const match = (b) => (type === "all" || b.type === type) && (stf === "all" || shelf[stf].includes(b.id));
   const matchUp = (b) => (type === "all" || b.type === type) && (stf === "all" || (stf === "want" && wish.includes(b.id)));
   useEffect(() => { if (!startBook) return; const b = all.find((x) => x.id === startBook); if (b) { setSel((x) => ({ ...x, [b.room]: b.id })); setReading(b); } }, [startBook]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -431,7 +432,11 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [reading, coverFor, search, room]);
   const R = ROOMS.find((r) => r.key === room); const ri = ROOMS.indexOf(R);
-  const inRoom = (k) => ({ here: all.filter((b) => b.room === k), up: upcoming.filter((b) => b.room === k) });
+  // la salle des étuis : les livres reliés dans un étui (les tiens aussi), et les livres-journaux dans leur coffret
+  const etuis = useMemo(() => { const mine = all.filter((b) => edOf(b)?.etui); const ids = new Set(mine.map((b) => b.id));
+    const cof = COFFRETS.map((e) => { const b = all.find((x) => x.id === e.id); return b && !ids.has(b.id) ? { ...b, edition: undefined, spine: { ...(b.spine || {}), reliure: "motif", relM: e.m, color: e.c, ink: e.i, inkSet: true, relX: e.x || "", etui: "oui", etuiS: "m-assorti", etuiC: "", etuiI: "" } } : null; }).filter(Boolean);
+    return [...cof, ...mine]; }, [all]);
+  const inRoom = (k) => (k === "etuis" ? { here: etuis, up: [] } : { here: all.filter((b) => b.room === k), up: upcoming.filter((b) => b.room === k) });
   const searchBtn = <button className="ax-find" onClick={() => setSearch(true)} data-testid="alex-find"><IoSearch size={15} /><span>Chercher un titre, un nom, un mot dans un livre…</span><kbd className="mono">/</kbd></button>;
 
   return (
@@ -500,7 +505,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           <div className="axk">
             <CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
               compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} />
-            <Commandes liste={at.config?.alex_commandes || []} salles={ROOMS.filter((r) => r.key !== "atelier")} onSave={(l) => at.saveConfig({ alex_commandes: l, ...(at.config?.alex_depuis ? {} : { alex_depuis: Date.now() }) })} />
+            <Commandes liste={at.config?.alex_commandes || []} salles={ROOMS.filter((r) => r.key !== "atelier" && !r.virtual)} onSave={(l) => at.saveConfig({ alex_commandes: l, ...(at.config?.alex_depuis ? {} : { alex_depuis: Date.now() }) })} />
           </div>
           <p className="mono ax-plan-t"><span>PLAN DES SALLES</span><i /></p>
           <div className="ax-plan" data-testid="alex-plan">
