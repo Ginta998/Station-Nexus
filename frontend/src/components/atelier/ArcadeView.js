@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { reagir } from "@/components/atelier/nexusos/systeme";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoPlay, IoPlayForward, IoImageOutline, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoSaveOutline, IoClose, IoColorPaletteOutline, IoTimeOutline, IoReloadOutline, IoSearch, IoBookOutline, IoEllipsisHorizontal, IoInformationCircleOutline, IoCloudUploadOutline, IoLinkOutline, IoSwapHorizontal, IoCheckmarkDoneOutline } from "react-icons/io5";
-import { arcadeApi, uploadGame, uploadInto, importFromUrl, cacheDrop, cleanTitle, playTime, ago, PLATFORMS, pf, ACCEPT } from "@/lib/arcade";
+import { arcadeApi, uploadGame, uploadInto, importFromUrl, cacheDrop, cleanTitle, playTime, ago, PLATFORMS, pf, ACCEPT, loadRom } from "@/lib/arcade";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 import GameBox, { SHELLS } from "@/components/atelier/ArcadeCart";
 import ArcadePlayer, { SLOTS, slotLabel } from "@/components/atelier/ArcadePlayer";
 import ArcadeAdd from "@/components/atelier/ArcadeAdd";
+import ArcadeShop from "@/components/atelier/ArcadeShop";
 import ArcadeGuide from "@/components/atelier/ArcadeGuide";
+import Hall from "@/components/atelier/Hall";
+import { ArcadeAccueil, ArcadeConsoles, ArcadeAlbum, Meuble } from "@/components/atelier/ArcadeSwitch";
 import { LAUNCH_SOUNDS, playLaunch } from "@/lib/launchSound";
 import { useApp } from "@/context/AppContext";
 import "./arcade.css";
@@ -49,9 +53,12 @@ export default function ArcadeView({ start = null, at = null }) {
   const [q, setQ] = useState("");
   const [cons, setCons] = useState(() => { try { return localStorage.getItem("nx-arc-cons") || "all"; } catch (_) { return "all"; } });
   const [filt, setFilt] = useState("all");
+  const [page, setPage] = useState("accueil"); // accueil (avec la ludothèque) · consoles · album
+  const [vue, setVue] = useState(() => { try { return localStorage.getItem("nx-arc-vue") || "etag"; } catch (_) { return "etag"; } }); // étagères ou meuble
+  const libRef = useRef(null);
   const [sort, setSort] = useState(() => { try { return localStorage.getItem("nx-arc-sort") || "az"; } catch (_) { return "az"; } });
   const fileFor = useRef(null); const fileInput = useRef(null);
-  useEffect(() => { try { localStorage.setItem("nx-arc-cons", cons); localStorage.setItem("nx-arc-sort", sort); } catch (_) { /* rien */ } }, [cons, sort]);
+  useEffect(() => { try { localStorage.setItem("nx-arc-cons", cons); localStorage.setItem("nx-arc-sort", sort); localStorage.setItem("nx-arc-vue", vue); } catch (_) { /* rien */ } }, [cons, sort, vue]);
 
   const reload = async () => { try { setGames(await arcadeApi.list()); } catch (_) { setGames([]); toast.error("L'Arcade ne répond pas : le serveur de la Station est-il à jour ?"); } };
   useEffect(() => { reload(); }, []);
@@ -86,7 +93,7 @@ export default function ArcadeView({ start = null, at = null }) {
   };
   const fromUrl = async (body, label) => {
     const key = "url-" + body.url; job(key, { title: label || body.title || "Jeu depuis un lien", pct: null });
-    try { const { cover, ...b } = body; const id = await importFromUrl(b, (p) => job(key, { pct: p })); if (cover && id) await arcadeApi.patch(id, { cover }).catch(() => {}); job(key, null); await reload(); toast.success(`${label || body.title || "Le jeu"} est installé`); }
+    try { const { cover, ...b } = body; const id = await importFromUrl(b, (p) => job(key, { pct: p })); if (cover && id) await arcadeApi.patch(id, { cover }).catch(() => {}); job(key, null); await reload(); toast.success(`${label || body.title || "Le jeu"} est installé`); reagir("jeu", { titre: `${label || body.title || "Le jeu"} est installé`, app: "arcade" }); }
     catch (e) { job(key, { err: e?.response?.data?.detail || e.message || "lien refusé" }); }
   };
   const addWish = async ({ title, platform, cover, year, publisher }) => {
@@ -117,6 +124,12 @@ export default function ArcadeView({ start = null, at = null }) {
     try { await arcadeApi.remove(g.id); cacheDrop(g.id); setGames((l) => l.filter((x) => x.id !== g.id)); toast.success("Jeu retiré"); } catch (_) { toast.error("Suppression impossible."); }
   };
   const moveTo = (g) => ({ label: "Console", icon: <IoSwapHorizontal size={14} />, sub: PLATFORMS.map((p) => ({ label: p.label, on: pf(g.platform).k === p.k, onClick: () => patch(g, { platform: p.k }) })) });
+  // le fichier du jeu, sur ton appareil (le même que celui que lit la console, gardé dans ta Station)
+  const telecharger = async (g) => {
+    const t = toast.loading(`Préparation de « ${g.title} »…`);
+    try { const b = await loadRom(g); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = g.file_name || `${g.title}.${g.file_format || "rom"}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast.success("Téléchargé", { id: t }); }
+    catch (_) { toast.error("Le fichier n'a pas pu être récupéré.", { id: t }); }
+  };
   const menuFor = (g) => () => ({ title: g.title, entries: [
     ...(isWish(g) ? [
       { label: "Ajouter mon fichier…", icon: <IoCloudUploadOutline size={14} />, onClick: () => pickFileFor(g) },
@@ -125,10 +138,12 @@ export default function ArcadeView({ start = null, at = null }) {
       { label: "Lancer", icon: <IoPlay size={14} />, onClick: () => launch(g) },
       ...(g.prefs?.shots?.auto ? [{ label: "Reprendre là où j'en étais", icon: <IoPlayForward size={14} />, onClick: () => launch(g, "auto") }] : []),
       { label: "Sauvegardes…", icon: <IoSaveOutline size={14} />, onClick: () => setDlg({ saves: g }) },
+      { label: "Télécharger le fichier", icon: <IoSaveOutline size={14} />, onClick: () => telecharger(g) },
     ]),
     { label: "Fiche du jeu", icon: <IoInformationCircleOutline size={14} />, onClick: () => setDlg({ card: g }) },
     "-",
     { label: "Changer l'artwork…", icon: <IoImageOutline size={14} />, onClick: () => setDlg({ cover: g }) },
+    { label: "Image de fond de l'accueil…", icon: <IoImageOutline size={14} />, onClick: () => setDlg({ hero: g }) },
     { label: "Renommer…", icon: <IoCreateOutline size={14} />, onClick: () => rename(g) },
     { label: g.favorite ? "Retirer des favoris" : "Mettre en favori", icon: g.favorite ? <IoStar size={14} /> : <IoStarOutline size={14} />, onClick: () => patch(g, { favorite: !g.favorite }) },
     { label: "Cartouche au lancement", icon: <IoColorPaletteOutline size={14} />, sub: SHELLS.map(([k, l]) => ({ label: l, on: (g.prefs?.shell || "") === k, onClick: () => patch(g, { prefs: { ...(g.prefs || {}), shell: k } }) })) },
@@ -144,7 +159,14 @@ export default function ArcadeView({ start = null, at = null }) {
   return (
     <section className={"at-view ar-view" + (over ? " ar-over" : "")} data-testid="atelier-arcade"
       onDragOver={(e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={onDrop}>
-      <header className="ar-hero">
+      {page === "consoles" && <ArcadeConsoles all={all} onBack={() => setPage("accueil")} onCons={(k) => { setCons(k); setPage("accueil"); setTimeout(() => libRef.current?.scrollIntoView({ behavior: "smooth" }), 80); }} />}
+      {page === "shop" && <ArcadeShop all={all} onBack={() => setPage("accueil")} onCatalog={() => setDlg({ add: "catalog" })} onLink={() => setDlg({ add: "link" })} onFiles={() => setDlg({ add: "files" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
+      {page === "album" && <ArcadeAlbum all={all} onBack={() => setPage("accueil")} onPlay={launch} />}
+      {page === "accueil" && games !== null && <ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
+        onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />}
+      {page === "accueil" && <>
+      {at && all.length > 0 && <Hall at={at} ctx="arc" gen={all.map((g) => g.prefs?.hero || g.cover).filter(Boolean)} />}
+      <header className="ar-hero" ref={libRef}>
         <div>
           <p className="ar-eyebrow mono">NEXUS ARCADE · {all.length} JEU{all.length > 1 ? "X" : ""} · {consTabs.length} CONSOLE{consTabs.length > 1 ? "S" : ""}</p>
           <h1>Ta ludothèque</h1>
@@ -153,6 +175,7 @@ export default function ArcadeView({ start = null, at = null }) {
         <div className="ar-hero-act">
           <button className="ar-b big" onClick={() => setDlg({ add: "files" })} data-testid="arcade-add"><IoAdd size={18} /> Ajouter des jeux</button>
           <button className="ar-b ghost" onClick={() => setDlg("guide")} data-testid="arcade-guide"><IoBookOutline size={15} /> Guide</button>
+          <div className="wl-seg sw-vue" role="group" aria-label="Présentation">{[["etag", "Étagères"], ["meuble", "Meuble"]].map(([k, l]) => <button key={k} className={vue === k ? "on" : ""} aria-pressed={vue === k} onClick={() => setVue(k)} data-testid={`arcade-vue-${k}`}>{l}</button>)}</div>
         </div>
       </header>
 
@@ -200,10 +223,11 @@ export default function ArcadeView({ start = null, at = null }) {
               <button className="ar-b" onClick={() => setDlg({ add: "catalog" })}>Ouvrir le catalogue libre</button></div>
           </div>
         ) : sections.length === 0 ? <p className="at-empty">Aucun jeu ne correspond.</p>
+          : vue === "meuble" ? <Meuble sections={sections} menuFor={menuFor} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} />
           : sections.map(({ p, items }) => (
             <Shelf key={p.k} p={p} son={LAUNCH_SOUNDS.find((x) => x.k === sonOf(p.k))?.t || "Aucun"} sonMenu={() => sonMenu(p)} items={items} num={numOf} menuFor={menuFor} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} />
           ))}
-      <p className="ar-hint">Clic droit (ou appui long) sur un jeu : reprendre, sauvegardes, fiche, artwork, statut, coque, console. Sur l'étagère : ← → ou glisse pour parcourir, Entrée pour jouer.</p>
+      </>}
       <input ref={fileInput} type="file" accept={ACCEPT} hidden onChange={(e) => { fileChosen(e.target.files?.[0]); e.target.value = ""; }} />
 
       {dlg?.add && <ArcadeAdd tab={dlg.add} initialFiles={dlg.files} have={all} defaultPlatform={cons !== "all" ? cons : ""} onClose={() => setDlg(null)}
@@ -212,6 +236,8 @@ export default function ArcadeView({ start = null, at = null }) {
       {dlg === "guide" && <ArcadeGuide onClose={() => setDlg(null)} />}
       {dlg?.cover && <CoverDialog b={{ id: "arc-" + dlg.cover.id, title: dlg.cover.title, room: "jeux", format: "vhs" }} current={dlg.cover.cover || ""}
         onSave={(u) => { if (u !== undefined) patch(dlg.cover, { cover: u }); setDlg(null); }} onClose={() => setDlg(null)} />}
+      {dlg?.hero && <CoverDialog wide b={{ id: "arc-hero-" + dlg.hero.id, title: dlg.hero.title, room: "jeux", format: "vhs" }} current={dlg.hero.prefs?.hero || ""}
+        onSave={(u) => { if (u !== undefined) patch(dlg.hero, { prefs: { ...(dlg.hero.prefs || {}), hero: u } }); setDlg(null); }} onClose={() => setDlg(null)} />}
       {dlg?.saves && <SavesDialog g={dlg.saves} onClose={() => setDlg(null)} onResume={(slot) => { const g = dlg.saves; setDlg(null); launch(g, slot); }} onUpdate={upd} />}
       {dlg?.card && <GameCard g={(games || []).find((x) => x.id === dlg.card.id) || dlg.card} num={numOf[dlg.card.id]} onClose={() => setDlg(null)} onPlay={(g, r) => { setDlg(null); launch(g, r); }}
         onSaves={(g) => setDlg({ saves: g })} onCover={(g) => setDlg({ cover: g })} onFile={pickFileFor} onLink={linkFor} onPatch={patch} />}
@@ -291,7 +317,7 @@ function GameCard({ g, num, onClose, onPlay, onSaves, onCover, onFile, onLink, o
   const p = pf(g.platform); const [stamp, tone] = stampOf(g);
   const [desc, setDesc] = useState(g.description || "");
   return createPortal(
-    <div className="ar-dlg-wrap" onClick={onClose}>
+    <div className={"ar-dlg-wrap ar-fiche-pl" + (g.prefs?.hero || g.cover ? " a-fond" : "")} onClick={onClose} style={g.prefs?.hero || g.cover ? { "--fond": `url("${g.prefs?.hero || g.cover}")` } : undefined}>
       <div className="ar-card" style={{ "--pc": p.color }} onClick={(e) => e.stopPropagation()} data-testid="arcade-card">
         <button className="ar-card-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>
         <div className="ar-card-frame">

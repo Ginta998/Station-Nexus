@@ -4,7 +4,7 @@ import {
   IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -29,6 +29,8 @@ export const PAGES = {
   bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" , module: "focus" },
   "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" , module: "focus" },
   "@shop": { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
+  "@galerie": { label: "Ma galerie", sub: "TES IMAGES · TES FONDS", Icon: IoImagesOutline, kj: "画" },
+  "@web": { label: "Navigateur", sub: "INTERNET · RECHERCHES", Icon: IoGlobeOutline, kj: "網" },
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },
@@ -47,7 +49,6 @@ export const PAGES = {
   candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-newsletter", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
   podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "volume", Icon: IoMicOutline, kj: "声", module: "podcast" },
   storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "c-calques", Icon: IoLayersOutline, kj: "層", module: "calques" },
-  galerie: { label: "Galerie", sub: "L'ŒUVRE, COMME UN OBJET", ic: "c-inserer", Icon: IoImagesOutline, kj: "廊", module: "galerie" },
   avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "c-retablir", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
   gribouille: { label: "Gribouille du jour", tab: "Gribouille", sub: "UN PETIT DÉFI PAR JOUR", ic: "c-couleur", Icon: IoColorPaletteOutline, kj: "描", module: "grib" },
   ensemble: { label: "Détente à plusieurs", tab: "À plusieurs", sub: "LA SALLE PARTAGÉE", ic: "membres", Icon: IoPeopleOutline, kj: "共", module: "ensemble" },
@@ -77,7 +78,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "comptes", label: "Comptes", sub: "COMPTES · SIMULATEUR · CANDIDATURES", pages: ["comptes", "simulateur", "candidatures"] },
   { id: "boutique", label: "Boutique", sub: "COMMANDES · STAND · SORTIES", pages: ["commandes", "stand", "sorties"] },
   { id: "promo", label: "Faire connaître", sub: "PRESSE · KIT · PODCASTS", pages: ["presse", "kit", "podcasts"] },
-  { id: "images", label: "Images", sub: "GALERIE · AVANT / APRÈS · GRIBOUILLE", pages: ["galerie", "avantapres", "gribouille"] },
+  { id: "images", label: "Images", sub: "AVANT / APRÈS · GRIBOUILLE", pages: ["avantapres", "gribouille"] },
   { id: "bunny", pages: ["@bunny"] },
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },

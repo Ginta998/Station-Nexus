@@ -72,7 +72,7 @@ export default function NewsletterView() {
         {ready ? <IoCheckmarkCircle size={18} /> : <IoAlertCircleOutline size={18} />}
         <div>
           <b>{!mail ? "Vérification de l'envoi…" : !mail.configured ? "L'envoi n'est pas encore branché" : mail.test_sender ? "Adresse d'envoi de test" : `Envoi prêt · depuis ${mail.sender}`}</b>
-          <small>{!mail ? "" : !mail.configured ? "Il manque RESEND_API_KEY dans les variables du serveur (Emergent). Les étapes sont dans la réponse de Claude." : mail.test_sender ? "Avec @resend.dev, Resend n'envoie qu'à l'adresse de ton compte Resend. Vérifie ton domaine chez Resend puis mets SENDER_EMAIL (ex. lettre@ton-domaine.fr)." : "Fais un test avant chaque envoi."}</small>
+          <small>{!mail ? "" : !mail.configured ? "L'envoi des e-mails n'est pas encore ouvert sur ta Station. Tu peux préparer ta lettre, elle t'attendra." : mail.test_sender ? "Pour l'instant, les lettres de test n'arrivent qu'à ton adresse." : "Fais un test avant chaque envoi."}</small>
           {diag && <small className={diag.ok ? "good" : "bad"} data-testid="nl-diag-result">{diag.ok ? `Test parti vers ${diag.to}. Regarde aussi les indésirables.` : `Resend répond : ${diag.error}`}</small>}
         </div>
         <button className="at-btn ghost" onClick={test} disabled={!!busy} data-testid="nl-test">{busy === "test" ? "Envoi…" : <><IoMailOutline size={15} /> M'envoyer un test</>}</button>

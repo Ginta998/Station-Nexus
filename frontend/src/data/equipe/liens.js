@@ -6,7 +6,7 @@
 export const SCENES_LIEN = {
   mina: {
     1: [
-      { expr: "sourire", say: "*Elle note quelque chose dans son carnet, en haut d'une page neuve.* Ne faites pas attention. J'ouvre une fiche pour les visiteurs qui reviennent. *un temps* Vous êtes le premier de la semaine." },
+      { expr: "sourire", say: "*Elle note quelque chose dans son carnet, en haut d'une page neuve.* Ne faites pas attention. J'ouvre une fiche pour les visiteurs qui reviennent. Vous êtes le premier de la semaine." },
     ],
     2: [
       { expr: "sourire", say: "*Elle sort une étiquette, écrit dessus, hésite, puis la colle sur le comptoir, devant vous.* « Habitué·e ». *Elle la redresse d'un millimètre.* Voilà. C'est officiel." },
@@ -21,7 +21,7 @@ export const SCENES_LIEN = {
       { expr: "neutre", say: "*Elle referme l'album doucement.* Je ne le montre à personne. Sauf aux filles. Et à vous, maintenant." },
     ],
     5: [
-      { expr: "heureuse", say: "*Elle pose son étiqueteuse. Pour une fois, elle ne range rien.* Ma famille, ce sont les filles. Sayuri, Rei, Élise, Inès. *un temps* Et la Station. La Station compte plus que tout." },
+      { expr: "heureuse", say: "*Elle pose son étiqueteuse. Pour une fois, elle ne range rien.* Ma famille, ce sont les filles. Sayuri, Rei, Élise, Inès. Et la Station. La Station compte plus que tout." },
       { expr: "rougit", say: "Alors si je ⟨te¦vous⟩ dis que tu en fais partie… *elle se reprend* que vous en faites partie… *elle soupire* Oh, et puis tutoyons-nous. Juste quand personne n'écoute." },
     ],
   },
@@ -90,7 +90,7 @@ export const SCENES_LIEN = {
   },
   sayuri: {
     1: [
-      { expr: "neutre", say: "*Elle ne lève pas les yeux de l'écran.* Ton accès revient souvent dans les journaux. *un temps* Rien de suspect. C'était une remarque." },
+      { expr: "neutre", say: "*Elle ne lève pas les yeux de l'écran.* Ton accès revient souvent dans les journaux. Rien de suspect. C'était une remarque." },
     ],
     2: [
       { expr: "neutre", say: "*Elle tourne l'écran vers ⟨toi¦vous⟩ : une ligne verte dans la liste des accès.* Je t'ai ajouté·e aux visages connus. Les portes te reconnaîtront plus vite." },

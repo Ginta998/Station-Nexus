@@ -491,3 +491,9 @@ html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(in
 .smap-flow span{font-size:13px;color:var(--text-primary)}
 .smap-flow small{display:block;font-size:12px;color:var(--text-secondary)}
 .smap-loop{margin-top:16px;font-size:13px;line-height:1.5;color:var(--text-secondary);border-top:1px dashed var(--border-c,rgba(255,255,255,.18));padding-top:12px}
+/* l'aperçu à droite de l'index des archives (ordinateur) */
+.ai-ap{display:none}
+@media (min-width:1100px){.ai{position:relative}.ai-ap{display:flex;flex-direction:column;gap:6px;position:absolute;left:calc(100% + 14px);top:0;width:min(340px,calc(100vw - 100% - 40px));max-height:100%;overflow:auto;padding:18px;background:var(--lab-bg,var(--bg-primary));color:var(--lab-ink,var(--text-primary));box-shadow:0 30px 70px -20px rgba(0,0,0,.6);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.ai-ap small{font:600 10px var(--lab-mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--lab-mute,var(--text-secondary))}
+.ai-ap b{font:700 18px/1.2 var(--font-display)}
+.ai-ap p{margin:0;font-size:13.5px;line-height:1.55;white-space:pre-wrap}}

@@ -11,8 +11,8 @@ export const marquerVenu = (slug, oui = true) => {
   try { const L = new Set(JSON.parse(localStorage.getItem(VUES) || "[]")); oui ? L.add(slug) : L.delete(slug); localStorage.setItem(VUES, JSON.stringify([...L])); } catch (_) { /* rien */ }
 };
 
-export default function Embarquement({ s, visa, pp, porte, complet, onFin }) {
-  const [etape, setEtape] = useState(() => (complet || !dejaVenu(s.slug) ? 1 : 3));
+export default function Embarquement({ s, visa, pp, porte, complet, onFin, etape0 }) {
+  const [etape, setEtape] = useState(() => etape0 || (complet || !dejaVenu(s.slug) ? 1 : 3));
   const fini = useRef(false);
   const doux = calme(), st = ARR[s.arrivee] ? s.arrivee : "futuriste";
   const finir = () => { if (fini.current) return; fini.current = true; marquerVenu(s.slug); onFin(); };

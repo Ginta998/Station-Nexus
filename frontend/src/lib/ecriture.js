@@ -37,7 +37,7 @@ export function createWriter(el, o) {
   const emit = () => o.onChange && o.onChange({ pg: S.pg, pc: S.pc, nv: S.nv, mode: S.mode });
 
   function layout(cfg) {
-    Object.assign(S, cfg); const phone = window.innerWidth < 760; S.nv = scroll() || phone ? 1 : 2;
+    Object.assign(S, cfg); const phone = window.innerWidth < 760; const debout = window.innerHeight > window.innerWidth * 1.15 && window.innerWidth < 1100; S.nv = scroll() || phone || debout ? 1 : 2; // 18 déc. : une tablette en hauteur (ou un Fold ouvert) écrit sur une page, plus lisible que deux pages minuscules
     const pr = !scroll() && cfg.print ? cfg.print : null; const zoom = Math.max(1, cfg.zoom || 1);
     S.lh = Math.max(10, Math.round(S.size * (cfg.lhr || S.lhr || 1.6))); S.lhr = cfg.lhr || S.lhr || 1.6;
     el.root.style.setProperty("--msz", S.size + "px"); el.root.style.setProperty("--lh", S.lh + "px");
@@ -48,7 +48,7 @@ export function createWriter(el, o) {
     if (scroll()) { pw = Math.min(phone ? W - 14 - tabw : 760, W - 2 * tabw - 20); ph = H - (phone ? 0 : 16); }
     else if (phone) { pw = W - 14 - tabw; ph = Math.min(H - 16, pw * 1.9); }
     else if (pr && phone) { pw = W - 14 - tabw; ph = pw * ratio; if (ph > H - 16) { ph = H - 16; pw = ph / ratio; } }
-    else { const aw = W - 2 * 58 - tabw; const ah = H - 28; pw = Math.min(aw / 2, ah / ratio); ph = pw * ratio; }
+    else { const aw = W - 2 * 58 - tabw; const ah = H - 28; pw = Math.min(aw / S.nv, ah / ratio); ph = pw * ratio; }
     if (pr) { pw *= zoom; ph *= zoom; }
     pw = Math.floor(pw); ph = Math.floor(ph); S.pw = pw; S.ph = ph;
     el.root.classList.toggle("ms-zoom", !!pr && zoom > 1);
@@ -93,7 +93,11 @@ export function createWriter(el, o) {
   function load(html, pg = 0) { el.flow.innerHTML = html || ""; S.pc = 0; paginate(true); if (scroll()) { el.clip.scrollTop = 0; } else setPg(Math.min(pg, S.pc - 1)); }
 
   /* --- tourner la page --- */
-  function clone(idx) { const f = mk("div", "lb-face ms-face"); const cl = el.inner.cloneNode(true); cl.querySelectorAll("[contenteditable]").forEach((x) => x.removeAttribute("contenteditable")); cl.style.transform = `translateX(${-idx * S.pw}px)`; f.append(cl); return f; }
+  function clone(idx) { const f = mk("div", "lb-face ms-face"); const cl = el.inner.cloneNode(true); cl.querySelectorAll("[contenteditable]").forEach((x) => x.removeAttribute("contenteditable"));
+    // la feuille ne garde que le texte jusqu'à sa page : ce qui vient après ne change rien à ce qu'elle montre, et le copier ralentissait la prise en main
+    try { const kids = el.flow.children; const L0 = el.inner.getBoundingClientRect().left; const lim = (idx + 1) * S.pw; let cut = -1;
+      for (let i = 0; i < kids.length; i++) { if (kids[i].getBoundingClientRect().left - L0 >= lim) { cut = i; break; } }
+      const cf = el.flow.className ? cl.querySelector("." + el.flow.className.trim().split(/\s+/).join(".")) : null; if (cut >= 0 && cf && cf.children.length === kids.length) while (cf.children.length > cut) cf.lastElementChild.remove(); } catch (_) {} cl.style.transform = `translateX(${-idx * S.pw}px)`; f.append(cl); return f; }
   function blank() { return mk("div", "lb-face ms-face"); }
   function leaf(dir) {
     if (S.leaf || scroll()) return null; const nv = S.nv; const pw = S.pw; const old = S.pg; const neu = old + dir * nv; if (neu < 0 || neu >= Math.max(S.pc, 1)) return null;
@@ -144,6 +148,26 @@ export function createWriter(el, o) {
     if (L) { const dx = t ? t.clientX - T.x : 0; const v = Math.abs(dx) / Math.max(1, performance.now() - T.t); if (L.p > 0.33 || v > 0.5) { o.sound.rustle(0.5); anim(L, 1, (1 - L.p) * 480 + 120, () => { L.end(true); o.sound.land(); }); } else anim(L, 0, L.p * 360 + 80, () => L.end(false)); }
     else if (t && !T.dead && S.read) { const dx = t.clientX - T.x; const dy = t.clientY - T.y; if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { const r = el.book.getBoundingClientRect(); const dir = t.clientX > r.left + r.width / 2 ? 1 : -1; if (!turn(dir) && o.onEdge) o.onEdge(dir); } }
     T = null; };
+  /* --- la souris aussi : on attrape la page et elle suit (en écrivant, par le bord de la page, pour ne pas gêner la sélection) --- */
+  let M = null; let lastTouch = 0; const Wh = { x: 0, lock: 0 };
+  const ts0 = () => { lastTouch = performance.now(); };
+  const mm = (e) => { if (M && !(e.buttons & 1)) { mu(e); return; } if (!M || M.dead) return; const dx = e.clientX - M.x; const dy = e.clientY - M.y;
+    if (!M.L) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { M.dead = true; return; } if (Math.abs(dx) < 10) return; const dir = dx < 0 ? 1 : -1; M.L = leaf(dir); if (!M.L) { M.dead = true; if (o.onEdge) o.onEdge(dir); return; } o.sound.dragStart(); document.body.classList.add("ax-grabbing"); window.getSelection()?.removeAllRanges(); }
+    e.preventDefault(); M.L.set(Math.abs(dx) / (S.pw * (S.nv === 2 ? 1.1 : 0.8))); o.sound.drag(Math.min(1, Math.abs(dx - M.px) / 12)); M.px = dx; };
+  const mu = (e) => { window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); document.body.classList.remove("ax-grabbing"); if (!M) return; const L = M.L;
+    if (L) { o.sound.dragStop(); const dx = e.clientX - M.x; const v = Math.abs(dx) / Math.max(1, performance.now() - M.t); if (L.p > 0.33 || v > 0.5) { o.sound.rustle(0.5); anim(L, 1, (1 - L.p) * 480 + 120, () => { L.end(true); o.sound.land(); }); } else anim(L, 0, L.p * 360 + 80, () => L.end(false)); }
+    M = null; };
+  const md = (e) => { if (M) { window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); M = null; } // un relâchement perdu (au bout du chapitre) ne bloque plus la page
+    if (e.button !== 0 || performance.now() - lastTouch < 800 || scroll() || S.leaf) return;
+    if (e.target.closest?.("button,a,input,textarea,img,figure,iframe")) return;
+    const r = el.book.getBoundingClientRect(); const x = e.clientX - r.left; const bord = Math.max(40, Math.min(72, r.width * 0.06));
+    if (!S.read && x > bord && x < r.width - bord) return;
+    M = { x: e.clientX, y: e.clientY, t: performance.now(), L: null, dead: false, px: 0 };
+    window.addEventListener("mousemove", mm); window.addEventListener("mouseup", mu); };
+  // la molette : en lecture, elle tourne la page ; en écrivant, seulement le glissement de côté (deux doigts sur le pavé)
+  const wh = (e) => { if (scroll()) return; const h = Math.abs(e.deltaX) > Math.abs(e.deltaY); if (!h && !S.read) return; e.preventDefault(); if (S.leaf) return;
+    const now = performance.now(); if (now < Wh.lock) return; Wh.x += h ? e.deltaX : e.deltaY; if (Math.abs(Wh.x) > 60) { const dir = Wh.x > 0 ? 1 : -1; Wh.x = 0; Wh.lock = now + 650; if (!turn(dir) && o.onEdge) o.onEdge(dir); } };
+  el.book.addEventListener("touchstart", ts0, { passive: true }); el.book.addEventListener("mousedown", md); el.book.addEventListener("wheel", wh, { passive: false });
   el.book.addEventListener("touchstart", ts, { passive: true }); el.book.addEventListener("touchmove", tm, { passive: false }); el.book.addEventListener("touchend", te); el.book.addEventListener("touchcancel", te);
   const onScroll = () => { if (scroll()) paginate(); }; el.clip.addEventListener("scroll", onScroll, { passive: true });
 
@@ -152,7 +176,7 @@ export function createWriter(el, o) {
   return {
     S, layout, load, paginate, turn, jump, setPg, follow, reveal, caretRect, liftCheck, heads, measure,
     setRead(on) { S.read = on; },
-    destroy() { el.book.removeEventListener("touchstart", ts); el.book.removeEventListener("touchmove", tm); el.book.removeEventListener("touchend", te); el.book.removeEventListener("touchcancel", te); el.clip.removeEventListener("scroll", onScroll); cancelAnimationFrame(S.raf); },
+    destroy() { el.book.removeEventListener("touchstart", ts0); el.book.removeEventListener("mousedown", md); el.book.removeEventListener("wheel", wh); window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); el.book.removeEventListener("touchstart", ts); el.book.removeEventListener("touchmove", tm); el.book.removeEventListener("touchend", te); el.book.removeEventListener("touchcancel", te); el.clip.removeEventListener("scroll", onScroll); cancelAnimationFrame(S.raf); },
   };
 }
 

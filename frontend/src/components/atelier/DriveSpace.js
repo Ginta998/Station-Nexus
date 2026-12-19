@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { IoCreateOutline, IoFolderOutline, IoChevronForward, IoTrashOutline, IoDocumentTextOutline, IoCloudUploadOutline, IoLinkOutline, IoGridOutline, IoTimeOutline, IoSparklesOutline, IoLibraryOutline, IoImagesOutline, IoAddOutline, IoListOutline, IoSearch, IoBookmarkOutline, IoClose } from "react-icons/io5";
 import { toast } from "sonner";
-import { KINDS, imgSrc, isFolder, isOeuvre, fileType, mediaFromText } from "@/lib/atelier";
+import { KINDS, imgSrc, isFolder, isOeuvre, fileType, mediaFromText, atelierApi } from "@/lib/atelier";
+// les huit couleurs des dossiers, pour les ranger d'un coup d'œil
+const COULEURS = [["", "Aucune"], ["#e2453a", "Rouge"], ["#e8823a", "Orange"], ["#d8b43a", "Or"], ["#3fae7f", "Vert"], ["#2fb8c9", "Turquoise"], ["#4f7cff", "Bleu"], ["#8a6bd8", "Violet"], ["#d84a6a", "Rose"]];
 import { templateHtml, templateMenuEntries, allTemplates, typeContent, typeMenuEntries } from "@/lib/templates";
 import ItemCard from "@/components/atelier/ItemCard";
 import { itemDrop, pressMenu, showMenu } from "@/components/atelier/ContextMenu";
@@ -147,9 +149,14 @@ export default function DriveSpace({ at, open, importDocs, universe_id, oeuvre_i
     await Promise.all(picked().map((i) => at.removeItem(i.id))); toast.success("Supprimés"); sel.clear();
   };
 
+  // la couverture d'un dossier : une image de ton appareil (envoyée sur ta Station)
+  const coverFor = (f) => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const fi = i.files?.[0]; if (!fi) return; try { const r = await atelierApi.upload(fi); at.saveItem({ ...f, fields: { ...f.fields, cover: r.url || r.path || r.id } }); toast.success("Couverture posée"); } catch (_) { toast.error("Image non envoyée"); } }; i.click(); };
   const folderMenu = (f) => ({ title: f.title || "Dossier", entries: [
     { id: "open", label: "Ouvrir", icon: <IoFolderOutline size={14} />, onClick: () => setFolderId(f.id) },
     { id: "rename", label: "Renommer", icon: <IoCreateOutline size={14} />, onClick: () => renameFolder(f) },
+    { id: "color", label: "Couleur", sub: COULEURS.map(([c, n]) => ({ label: n, on: (f.fields?.color || "") === c, onClick: () => at.saveItem({ ...f, fields: { ...f.fields, color: c } }) })) },
+    { id: "cover", label: f.fields?.cover ? "Changer la couverture…" : "Choisir une couverture…", onClick: () => coverFor(f) },
+    ...(f.fields?.cover ? [{ id: "uncover", label: "Couverture automatique", onClick: () => { const fl = { ...f.fields }; delete fl.cover; at.saveItem({ ...f, fields: fl }); } }] : []),
     "-",
     { id: "delete", label: "Supprimer le dossier", danger: true, icon: <IoTrashOutline size={14} />, onClick: () => deleteFolder(f) },
   ] });
@@ -199,9 +206,12 @@ export default function DriveSpace({ at, open, importDocs, universe_id, oeuvre_i
               {folders.map((f) => {
                 const cov = folderCover(f); const n = folderCount(f);
                 return (
-                  <button key={f.id} className="at-uni-big at-folder" onClick={() => setFolderId(f.id)} data-testid={`atelier-folder-${f.id}`} {...pressMenu(() => folderMenu(f))} {...itemDrop(dropToFolder(at, f.id))}>
+                  <button key={f.id} data-drop-folder={f.id} data-nom={f.title || "le dossier"} className="at-uni-big at-folder nx-dos" style={{ "--fc": f.fields?.color || "var(--brand)" }} onClick={() => setFolderId(f.id)} data-testid={`atelier-folder-${f.id}`} {...pressMenu(() => folderMenu(f))} {...itemDrop(dropToFolder(at, f.id))}
+                    onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }}>
+                    <span className="onglet" aria-hidden="true" />
                     <span className="cov">{cov ? <img src={imgSrc(cov)} alt="" loading="lazy" /> : <span className="k">{f.fields?.kanji || "函"}</span>}</span>
-                    <span className="t"><b>{f.title || "Dossier"}</b><small>DOSSIER · {n} ÉLÉMENT{n > 1 ? "S" : ""}</small></span>
+                    <span className="holo" aria-hidden="true" />
+                    <span className="t"><b>{f.title || "Dossier"}</b><small>DOSSIER · {n} ÉLÉMENT{n > 1 ? "S" : ""}</small><i className="filet" aria-hidden="true" /></span>
                   </button>
                 );
               })}

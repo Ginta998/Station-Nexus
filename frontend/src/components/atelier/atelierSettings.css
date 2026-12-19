@@ -46,7 +46,7 @@
 .as-rei.r-float i{right:4px;bottom:4px}
 .as-head{display:flex;align-items:stretch;gap:10px;margin-bottom:16px;flex-wrap:wrap}
 .as-head .as-choix{flex:1;min-width:0}
-.as-crayon{display:inline-flex;align-items:center;gap:8px;padding:0 18px;min-height:44px;border:0;background:var(--rl-ink);color:var(--rl-on-ink,#fff);font:600 13px var(--rl-head,sans-serif);cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.as-crayon{display:inline-flex;align-items:center;gap:8px;padding:0 18px;min-height:44px;border:0;background:var(--rl-ink);color:var(--rl-bg,#fff);font:600 13px var(--rl-head,sans-serif);cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 .as-sous{margin:20px 0 10px;font-size:13px;font-weight:700;color:var(--rl-mute);letter-spacing:.04em}
 /* volumes, interrupteurs, champs */
 .as-vols{display:grid;gap:10px}
@@ -167,3 +167,6 @@
 .as-verre-live .vl-rail{display:grid;gap:14px;padding:14px 12px}
 .as-gere{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:10px}
 .as-gere-b{min-height:44px;padding:0 18px;background:var(--brand);color:var(--nx-acc-ink,#0a0a0a);font-weight:700;cursor:pointer}
+/* 17 déc. : dans Nexus OS, plus de quadrillage derrière les réglages : il traversait les cartes et gênait la lecture */
+.rl.rl-at,.rl.rl-at .rl-main{background-image:none!important}
+.rl.rl-at :is(h1,h2,h3,h4,p,label,small,em,b,span){text-shadow:none}

@@ -1,178 +1,211 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoArrowBack, IoHome, IoCreateOutline, IoSaveOutline, IoCloseOutline, IoPlanetOutline, IoSparkles, IoBookOutline, IoFilmOutline, IoHeartOutline, IoCloudUploadOutline } from "react-icons/io5";
+import { IoClose, IoCreateOutline, IoChatbubbleEllipsesOutline, IoArrowDown, IoArrowForward, IoHeartOutline, IoCloudUploadOutline } from "react-icons/io5";
 import { getAboutPage, getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
-import QuickControls from "@/components/QuickControls";
-import MobileMenu from "@/components/MobileMenu";
+import { jouerEntree } from "@/lib/entree";
+import { EQUIPE } from "@/data/equipe";
+import { MINA_VISION } from "@/data/equipe/minaVision";
+import Visage from "@/components/equipe/Visage";
+import Dialogue from "@/components/equipe/Dialogue";
 import Chronologie from "@/components/tour/Chronologie";
+import ChronoEdit from "@/pages/ChronoEdit";
 import "@/pages/about.css";
 
-const PILLAR_ICONS = [IoBookOutline, IoFilmOutline, IoHeartOutline];
+/* À propos : l'espace de Mina, hors de la Station (comme le Nexus Shop est celui d'Élise). Sa propre direction
+   (noir, crème, rouge, Kusanagi), un fond calme qui laisse lire. Deux parties : la vision, que Mina présente
+   comme une hôtesse (le texte arrive au fil du défilement), et la chronologie. On peut lui poser des questions. */
+
+const MINA = EQUIPE.mina;
+// ce que Mina dit en présentant chaque partie (elle vouvoie, toujours)
+const DIT = {
+  accueil: "Bienvenue dans le Nexus. Je suis Mina, l'hôtesse. Avant de visiter les Stations, laissez-moi vous raconter pourquoi elles existent.",
+  envie: "Tout commence par une envie. Je le laisse vous la dire avec ses mots.",
+  piliers: "Trois promesses tiennent la Station debout. Je les connais par cœur.",
+  demain: "Et demain ? Je n'ai pas le droit de tout vous dire… mais voici où le Nexus nous emmène.",
+  createur: "Et derrière tout cela, il y a quelqu'un. Je vous le présente.",
+  suite: "Vous voulez voir comment tout s'est construit, salle après salle ? Suivez-moi.",
+  chrono: "Voici le chemin : des années de sites et d'essais, puis la Station, salle après salle. Prenez votre temps, chaque salle dit pourquoi.",
+};
+
+// ce que la Station deviendra (écrit d'après la Boussole de Brichel, sans les détails internes)
+const DEMAIN = [
+  ["UNE STATION PAR ARTISTE", "Des milliers de Stations", "Chaque artiste aura la sienne : son nom, son monde, ses œuvres. Et l'on voyagera de Station en Station, comme on part en vacances."],
+  ["LA RENCONTRE", "Les artistes et leur public, enfin au même endroit", "On ne fait pas défiler des vignettes : on lance une création, on s'assoit dans son monde, et on revient. Une Station se visite, elle ne se scrolle pas."],
+  ["L'ARGENT QUI CIRCULE", "Du public à l'artiste, en direct", "Acheter une œuvre, s'abonner à une Station, soutenir un projet. L'argent va à celle ou celui qui crée, et chaque œuvre garde le nom de son auteur."],
+  ["LES CONVENTIONS", "Le stand ouvert toute l'année", "Les premiers à monter à bord : les artistes des conventions (BD, manga, roman, illustration, musique, court-métrage), qui n'ont rien entre deux salons. Leur Station prend le relais."],
+  ["LA MARKETPLACE", "Un grand hall pour tout découvrir", "Un jour, un seul lieu pour découvrir toutes les Stations, avec une bibliothèque qui vous suit partout. Et plus tard, des illustrateurs, des monteurs, des motion designers à qui confier du travail."],
+];
+const JAMAIS = ["Un réseau social de plus", "Une appli remplie de fonctions", "Un Linktree plus joli"];
+
+// une réplique qui s'écrit quand elle arrive à l'écran (une fois)
+function Replique({ texte, expr = "sourire", grand = false }) {
+  const ref = useRef(null); const [n, setN] = useState(0); const [go, setGo] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    if (typeof IntersectionObserver === "undefined") { setGo(true); return undefined; }
+    const o = new IntersectionObserver((xs) => { if (xs.some((x) => x.isIntersecting)) { setGo(true); o.disconnect(); } }, { threshold: 0.5 });
+    o.observe(el); return () => o.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!go || n >= texte.length) return undefined;
+    const t = setTimeout(() => setN((x) => Math.min(texte.length, x + 2)), 18); return () => clearTimeout(t);
+  }, [go, n, texte]);
+  const parle = go && n < texte.length;
+  return (
+    <div ref={ref} className={"mna-rep" + (grand ? " grand" : "") + (go ? " vu" : "")}>
+      <span className="mna-face"><Visage who="mina" expr={expr} talking={parle} alt="Mina" /></span>
+      <p><small className="mono">MINA · L'HÔTESSE</small><span aria-hidden="true">{texte.slice(0, n)}<i className={parle ? "mna-curseur" : "mna-curseur fin"} /></span><span className="sr-only">{texte}</span></p>
+    </div>
+  );
+}
+
+// un bloc qui apparaît au défilement
+function Apparait({ children, className = "", delai = 0, as: T = "div" }) {
+  const ref = useRef(null); const [vu, setVu] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    if (typeof IntersectionObserver === "undefined") { setVu(true); return undefined; }
+    const o = new IntersectionObserver((xs) => { if (xs.some((x) => x.isIntersecting)) { setVu(true); o.disconnect(); } }, { threshold: 0.15 });
+    o.observe(el); return () => o.disconnect();
+  }, []);
+  return <T ref={ref} className={"mna-app " + className + (vu ? " vu" : "")} style={{ "--d": delai + "ms" }}>{children}</T>;
+}
 
 export default function About() {
   const nav = useNavigate();
   const { isAdmin, sfx } = useApp();
   const { data, refetch } = useQuery({ queryKey: ["about"], queryFn: getAboutPage });
-  const [edit, setEdit] = useState(false);
-  const [draft, setDraft] = useState(null);
-  const heroRef = useRef(null);
-  const creatorRef = useRef(null);
-
-  useEffect(() => {
-    if (edit && data) setDraft({ title: data.title, body: data.body, creator_title: data.creator_title, creator_name: data.creator_name, creator_body: data.creator_body, hero_image: data.hero_image, creator_image: data.creator_image, pillars: JSON.parse(JSON.stringify(data.pillars || [])) });
-  }, [edit, data]);
-
-  const btn = { border: "1px solid var(--border-c)", borderRadius: "var(--radius-base)", color: "var(--text-primary)", background: "var(--bg-secondary)" };
-  const primary = { background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" };
-  const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
-  const setPillar = (i, k, v) => setDraft((d) => ({ ...d, pillars: d.pillars.map((p, x) => x === i ? { ...p, [k]: v } : p) }));
-
-  const onImage = (key, file) => {
-    if (!file) return;
-    if (file.size > 3 * 1024 * 1024) return toast.error("Image trop lourde (max 3 Mo)");
-    const r = new FileReader(); r.onload = () => set(key, r.result); r.readAsDataURL(file);
-  };
-
-  const save = async () => {
-    const s = await getSettings();
-    await updateSettings({ ...s, about_title: draft.title, about_body: draft.body, creator_title: draft.creator_title, creator_name: draft.creator_name, creator_body: draft.creator_body, about_hero_image: draft.hero_image, creator_image: draft.creator_image, about_pillars: (draft.pillars || []).map((p) => ({ title: p.title || "", text: p.text || "" })) });
-    toast.success("Page À propos mise à jour"); setEdit(false); refetch();
-  };
-
-  const view = edit && draft ? draft : data;
   const [onglet, setOnglet] = useState(() => (typeof window !== "undefined" && window.location.hash === "#chronologie" ? "chronologie" : "vision"));
-  const choisir = (k) => { sfx("select"); setOnglet(k); try { window.history.replaceState(null, "", k === "chronologie" ? "#chronologie" : window.location.pathname); } catch (_) { /* rien */ } };
-  const pillars = (view?.pillars || []);
+  const [parler, setParler] = useState(false); const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(null); const [volet, setVolet] = useState("vision");
+  const page = useRef(null);
+  // la musique de la Station continue ici (une seule à la fois) : la page ne la coupe pas
+  useEffect(() => {
+    document.body.classList.add("mna-ouvert");
+    // on entre chez Mina comme on entre au Nexus Shop : une matérialisation courte (sauf si l'on préfère moins de mouvement)
+    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("cosmos", { title: "À propos", sub: "L'ACCUEIL DE MINA", fast: true }); } catch (_) { /* rien */ }
+    return () => document.body.classList.remove("mna-ouvert");
+  }, []);
+  const choisir = (k) => { try { sfx("select"); } catch (_) { /* rien */ } setOnglet(k); page.current?.scrollTo({ top: 0, behavior: "smooth" }); try { window.history.replaceState(null, "", k === "chronologie" ? "#chronologie" : window.location.pathname); } catch (_) { /* rien */ } };
+  const fermer = () => { try { sfx("back"); } catch (_) { /* rien */ } if (window.history.length > 1) nav(-1); else nav("/"); };
+  const paras = useMemo(() => String(data?.body || "").split("\n").map((x) => x.trim()).filter(Boolean), [data]);
+  const crea = useMemo(() => String(data?.creator_body || "").split("\n").map((x) => x.trim()).filter(Boolean), [data]);
+  const piliers = data?.pillars || [];
 
-  return (
-    <div className="min-h-screen pb-16" style={{ background: "transparent", color: "var(--text-primary)" }} data-testid="about-page">
-      {/* Top bar */}
-      <div className="sx-safe-top absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-2 px-5 md:px-12 pt-6">
-        <div className="flex items-center gap-2">
-          <button data-testid="about-back" onClick={() => { sfx("back"); nav(-1); }} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoArrowBack /> <span className="text-sm hidden sm:inline">Retour</span></button>
-          <button data-testid="about-home" onClick={() => { sfx("nav"); nav("/"); }} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoHome size={16} /></button>
-        </div>
-        <div className="flex items-center gap-2">
-          {isAdmin && (edit ? (
-            <>
-              <button data-testid="about-save" onClick={save} className="flex items-center gap-2 px-4 py-2 font-semibold" style={primary}><IoSaveOutline /> Enregistrer</button>
-              <button data-testid="about-cancel" onClick={() => setEdit(false)} className="px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoCloseOutline /></button>
-            </>
-          ) : (
-            <button data-testid="about-edit" onClick={() => setEdit(true)} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoCreateOutline /> <span className="text-sm hidden sm:inline">Modifier</span></button>
-          ))}
-          <MobileMenu />
-          <QuickControls />
-        </div>
-      </div>
+  // l'édition (admin) : le texte de la vision, les piliers et le créateur
+  useEffect(() => { if (edit && data) setDraft({ title: data.title, body: data.body, creator_title: data.creator_title, creator_name: data.creator_name, creator_body: data.creator_body, hero_image: data.hero_image, creator_image: data.creator_image, pillars: JSON.parse(JSON.stringify(data.pillars || [])), chrono_edits: data.chrono_edits || {}, chrono_ajouts: data.chrono_ajouts || [] }); }, [edit, data]);
+  const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
+  const image = (k, f) => { if (!f) return; if (f.size > 3 * 1024 * 1024) { toast.error("Image trop lourde (3 Mo au plus)"); return; } const r = new FileReader(); r.onload = () => set(k, r.result); r.readAsDataURL(f); };
+  const enregistrer = async () => {
+    const s = await getSettings();
+    await updateSettings({ ...s, about_title: draft.title, about_body: draft.body, creator_title: draft.creator_title, creator_name: draft.creator_name, creator_body: draft.creator_body, about_hero_image: draft.hero_image, creator_image: draft.creator_image, about_pillars: (draft.pillars || []).map((p) => ({ title: p.title || "", text: p.text || "" })), chrono_edits: draft.chrono_edits || {}, chrono_ajouts: draft.chrono_ajouts || [] });
+    toast.success("La page est à jour"); setEdit(false); refetch();
+  };
 
-      {/* Hero with cosmic image */}
-      <div className="relative h-[62vh] min-h-[420px] flex items-end overflow-hidden">
-        {view?.hero_image && <img src={view.hero_image} alt="" className="absolute inset-0 w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to top, var(--bg-primary) 4%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.55))" }} />
-        {edit && (
-          <>
-            <input ref={heroRef} type="file" accept="image/*" hidden onChange={(e) => onImage("hero_image", e.target.files?.[0])} />
-            <button data-testid="about-hero-upload" onClick={() => heroRef.current?.click()} className="absolute top-24 right-5 md:right-12 flex items-center gap-2 px-3 py-2 backdrop-blur-md z-10" style={{ ...btn, background: "rgba(0,0,0,0.6)" }}><IoCloudUploadOutline /> <span className="text-sm">Changer l'image de fond</span></button>
-          </>
-        )}
-        <div className="relative max-w-4xl mx-auto w-full px-5 md:px-12 pb-10">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-14 h-14 flex items-center justify-center flex-shrink-0" style={{ background: "color-mix(in srgb, var(--brand) 22%, transparent)", borderRadius: "50%", border: "1.5px solid var(--brand)" }}>
-              <IoPlanetOutline size={30} style={{ color: "var(--brand)" }} />
+  // rendu à la racine de la page : un parent animé (transform) ne doit pas réduire l'espace de Mina à sa taille
+  return createPortal(
+    <div className="mna" ref={page} data-testid="mina-espace">
+      <div className="mna-fond" aria-hidden="true"><i className="mna-neb a" /><i className="mna-neb b" /><i className="mna-etoiles" /><i className="mna-grain" /></div>
+
+      <header className="mna-barre">
+        <span className="mna-marque"><b>STATION<em>NEXUS</em></b><small className="mono">// L'ACCUEIL DE MINA</small></span>
+        <nav className="mna-onglets" role="tablist" aria-label="À propos">
+          {[["vision", "La vision"], ["chronologie", "La chronologie"]].map(([k, t], i) => (
+            <button key={k} role="tab" aria-selected={onglet === k} className={onglet === k ? "on" : ""} onClick={() => choisir(k)} data-testid={`apv-${k}`}><i className="mono">{String(i + 1).padStart(2, "0")}</i>{t}</button>))}
+        </nav>
+        <span className="mna-actions">
+          {isAdmin && <button className="mna-ico" onClick={() => setEdit(true)} aria-label="Modifier la page" title="Modifier la page"><IoCreateOutline size={19} /></button>}
+          <button className="mna-ico" onClick={fermer} aria-label="Revenir à la Station" title="Revenir à la Station" data-testid="about-back"><IoClose size={22} /></button>
+        </span>
+      </header>
+
+      {onglet === "vision" ? (
+        <main className="mna-vision">
+          <section className="mna-hero">
+            <Apparait className="mna-hero-por"><span className="mna-cadre"><Visage who="mina" expr="sourire" alt="Mina Akami, l'hôtesse" /></span><span className="mna-nom"><b>{MINA.nom}</b><small className="mono">L'HÔTESSE · ÉQUIPE NEXUS</small></span></Apparait>
+            <div className="mna-hero-txt">
+              <Apparait as="small" className="mono mna-sur">// À PROPOS DE STATION NEXUS</Apparait>
+              <Apparait as="h1" delai={120}>{data?.title || "À propos de Station Nexus"}</Apparait>
+              <Replique texte={DIT.accueil} grand />
+              <Apparait delai={600} className="mna-descendre"><button onClick={() => document.getElementById("mna-envie")?.scrollIntoView({ behavior: "smooth", block: "start" })}><IoArrowDown /> La visite commence</button></Apparait>
             </div>
-            <span className="text-xs uppercase tracking-[0.35em]" style={{ color: "var(--brand)" }}>Station Nexus</span>
-          </div>
-          {edit ? (
-            <input data-testid="about-title-input" value={draft?.title || ""} onChange={(e) => set("title", e.target.value)} className="w-full font-display text-4xl md:text-6xl px-3 py-2 border outline-none" style={btn} />
-          ) : (
-            <>
-            <p className="lab-kick">STATION NEXUS <i>/</i> À PROPOS <b>A-01</b></p>
-            <h1 className="font-display text-4xl md:text-6xl leading-tight" style={{ textShadow: "0 2px 24px rgba(0,0,0,0.6)" }}>{data?.title}</h1>
-            <span className="lab-rule" aria-hidden="true" />
-            </>
-          )}
-        </div>
-      </div>
+          </section>
 
-      {/* Deux sections : la vision (le texte, avec Mina qui explique) et la chronologie (l'évolution de la Station) */}
-      {!edit && <nav className="apv-onglets" role="tablist" aria-label="À propos">
-        {[["vision", "La vision"], ["chronologie", "La chronologie"]].map(([k, t], i) => (
-          <button key={k} role="tab" aria-selected={onglet === k} className={onglet === k ? "on" : ""} onClick={() => choisir(k)} data-testid={`apv-${k}`}><i className="mono">{String(i + 1).padStart(2, "0")}</i>{t}</button>))}
-      </nav>}
-      {onglet === "chronologie" && !edit ? <div className="apv-chrono"><Chronologie publique /></div> : (
-      <div className="apv max-w-4xl mx-auto px-5 md:px-12 mt-8">
-        {edit ? (
-          <textarea data-testid="about-body-input" rows={8} value={draft?.body || ""} onChange={(e) => set("body", e.target.value)} className="w-full px-3 py-2 border outline-none resize-none" style={btn} />
-        ) : (
-          <div className="apv-texte space-y-4 text-lg md:text-xl leading-relaxed">
-            {(data?.body || "").split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
-          </div>
-        )}
+          <section className="mna-sec" id="mna-envie">
+            <Replique texte={DIT.envie} />
+            <div className="mna-manifeste">
+              {paras.map((p, i) => <Apparait key={i} as="p" delai={i * 80} className={i === 0 ? "premier" : ""}>{p}</Apparait>)}
+            </div>
+          </section>
 
-        {/* Pillars */}
-        <div className="grid sm:grid-cols-3 gap-5 mt-12" data-testid="about-pillars">
-          {pillars.map((p, i) => {
-            const Icon = PILLAR_ICONS[i % PILLAR_ICONS.length];
-            return (
-              <div key={i} data-testid={`about-pillar-${i}`} className="apv-pilier p-6">
-                <Icon size={26} style={{ color: "var(--brand)" }} />
-                {edit ? (
-                  <>
-                    <input data-testid={`about-pillar-title-${i}`} value={p.title || ""} onChange={(e) => setPillar(i, "title", e.target.value)} className="w-full font-display text-lg mt-3 mb-2 px-2 py-1 border outline-none" style={btn} placeholder="Titre" />
-                    <textarea data-testid={`about-pillar-text-${i}`} rows={3} value={p.text || ""} onChange={(e) => setPillar(i, "text", e.target.value)} className="w-full text-sm px-2 py-1 border outline-none resize-none" style={btn} placeholder="Texte" />
-                  </>
-                ) : (
-                  <>
-                    <p className="font-display text-lg mt-3 mb-1">{p.title}</p>
-                    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{p.text}</p>
-                  </>
-                )}
+          {piliers.length > 0 && <section className="mna-sec">
+            <Replique texte={DIT.piliers} expr="heureuse" />
+            <div className="mna-piliers">
+              {piliers.map((p, i) => (
+                <Apparait key={i} className="mna-pilier" delai={i * 140}><span className="mna-num mono">0{i + 1}</span><h3>{p.title}</h3><p>{p.text}</p></Apparait>))}
+            </div>
+          </section>}
+
+          <section className="mna-sec">
+            <Replique texte={DIT.demain} expr="heureuse" />
+            <div className="mna-demain">
+              {DEMAIN.map(([k, t, x], i) => <Apparait key={k} className="mna-futur" delai={(i % 3) * 120}><small className="mono">{k}</small><h3>{t}</h3><p>{x}</p></Apparait>)}
+            </div>
+            <Apparait className="mna-jamais"><b>CE QUE LA STATION NE SERA JAMAIS</b>{JAMAIS.map((j) => <span key={j}>{j}</span>)}</Apparait>
+          </section>
+
+          <section className="mna-sec">
+            <Replique texte={DIT.createur} />
+            <Apparait className="mna-createur">
+              {data?.creator_image ? <img src={data.creator_image} alt={data?.creator_name || "Le créateur"} onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <span className="mna-sans-photo" aria-hidden="true">{(data?.creator_name || "?").slice(0, 1)}</span>}
+              <div>
+                <small className="mono">{(data?.creator_title || "Le créateur").toUpperCase()}</small>
+                <h2>{data?.creator_name}</h2>
+                {crea.map((p, i) => <p key={i}>{p}</p>)}
               </div>
-            );
-          })}
-        </div>
+            </Apparait>
+          </section>
 
-        {/* Creator */}
-        <div className="apv-createur mt-14 grid md:grid-cols-[280px_1fr] gap-8 items-center p-6 md:p-8" data-testid="about-creator">
-          <div className="apv-portrait relative aspect-[3/4] overflow-hidden mx-auto w-full max-w-[280px]">
-            {view?.creator_image && <img src={view.creator_image} alt="Le créateur" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), transparent 55%)" }} />
-            {edit && (
-              <>
-                <input ref={creatorRef} type="file" accept="image/*" hidden onChange={(e) => onImage("creator_image", e.target.files?.[0])} />
-                <button data-testid="about-creator-upload" onClick={() => creatorRef.current?.click()} className="absolute inset-0 flex flex-col items-center justify-center gap-2 cursor-pointer" style={{ background: "rgba(0,0,0,0.45)", color: "#fff" }}><IoCloudUploadOutline size={30} /> <span className="text-sm">Changer la photo</span></button>
-              </>
-            )}
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] mb-2 flex items-center gap-2" style={{ color: "var(--brand)" }}><IoSparkles /> {edit ? <input value={draft?.creator_title || ""} onChange={(e) => set("creator_title", e.target.value)} className="px-2 py-1 border outline-none" style={btn} /> : data?.creator_title}</p>
-            {edit ? (
-              <input data-testid="creator-name-input" value={draft?.creator_name || ""} onChange={(e) => set("creator_name", e.target.value)} className="w-full font-display text-2xl md:text-3xl mb-3 px-3 py-2 border outline-none" style={btn} />
-            ) : (
-              <h2 className="font-display text-2xl md:text-3xl mb-3">{data?.creator_name}</h2>
-            )}
-            {edit ? (
-              <textarea data-testid="creator-body-input" rows={7} value={draft?.creator_body || ""} onChange={(e) => set("creator_body", e.target.value)} className="w-full px-3 py-2 border outline-none resize-none" style={btn} />
-            ) : (
-              <div className="space-y-3 text-base leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                {(data?.creator_body || "").split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="text-center mt-12">
-          <button data-testid="about-support-cta" onClick={() => { sfx("select"); nav("/soutien"); }} className="sx-support-cta inline-flex items-center gap-2.5 px-7 py-3.5 font-semibold" style={{ border: "2px solid var(--brand)", color: "var(--brand)", borderRadius: "999px", background: "transparent" }}>
-            <IoHeartOutline size={18} /> Faire partie de l'aventure
-          </button>
-        </div>
-      </div>
+          <section className="mna-sec mna-fin">
+            <Replique texte={DIT.suite} expr="heureuse" />
+            <Apparait className="mna-cta">
+              <button className="mna-go" onClick={() => choisir("chronologie")}>Voir la chronologie <IoArrowForward /></button>
+              <button className="mna-go doux" onClick={() => { try { sfx("select"); } catch (_) { /* rien */ } nav("/soutien"); }}><IoHeartOutline /> Faire partie de l'aventure</button>
+            </Apparait>
+          </section>
+        </main>
+      ) : (
+        <main className="mna-chrono">
+          <Replique texte={DIT.chrono} grand />
+          <Chronologie publique />
+        </main>
       )}
-    </div>
+
+      {/* poser une question à Mina : sa bulle, à côté, comme Élise au Nexus Shop */}
+      {parler ? <div className="mna-bulle"><Dialogue who="mina" script={MINA_VISION} ctx={{}} onClose={() => setParler(false)} testid="mna-dialogue" /></div>
+        : <button className="mna-question" onClick={() => setParler(true)} data-testid="mna-parler"><span className="mna-qface"><Visage who="mina" expr="sourire" alt="" /></span><span><IoChatbubbleEllipsesOutline /> Une question ?</span></button>}
+
+      {edit && draft && (
+        <div className="mna-edit" role="dialog" aria-label="Modifier la page">
+          <div className="mna-edit-in">
+            <header><b>Modifier la page</b><button className="mna-ico" onClick={() => setEdit(false)} aria-label="Fermer"><IoClose size={20} /></button></header>
+            <nav className="mna-edit-ong">{[["vision", "La vision"], ["chrono", "La chronologie"]].map(([k, t]) => <button key={k} className={volet === k ? "on" : ""} onClick={() => setVolet(k)}>{t}</button>)}</nav>
+            {volet === "vision" ? <>
+              <label>Titre<input value={draft.title || ""} onChange={(e) => set("title", e.target.value)} /></label>
+              <label>La vision (un paragraphe par ligne)<textarea rows={8} value={draft.body || ""} onChange={(e) => set("body", e.target.value)} /></label>
+              {(draft.pillars || []).map((p, i) => (
+                <div key={i} className="mna-edit-2"><label>Promesse {i + 1}<input value={p.title || ""} onChange={(e) => setDraft((d) => ({ ...d, pillars: d.pillars.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) }))} /></label>
+                  <label>Son texte<textarea rows={2} value={p.text || ""} onChange={(e) => setDraft((d) => ({ ...d, pillars: d.pillars.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) }))} /></label></div>))}
+              <label>Nom du créateur<input value={draft.creator_name || ""} onChange={(e) => set("creator_name", e.target.value)} /></label>
+              <label>Le créateur (un paragraphe par ligne)<textarea rows={6} value={draft.creator_body || ""} onChange={(e) => set("creator_body", e.target.value)} /></label>
+              <label className="mna-ce-up"><IoCloudUploadOutline />{draft.creator_image ? "Changer la photo du créateur" : "Ajouter la photo du créateur"}<input type="file" accept="image/*" hidden onChange={(e) => image("creator_image", e.target.files?.[0])} /></label>
+            </> : <ChronoEdit edits={draft.chrono_edits} ajouts={draft.chrono_ajouts} onChange={(e, a) => setDraft((d) => ({ ...d, chrono_edits: e, chrono_ajouts: a }))} />}
+            <div className="mna-cta"><button className="mna-go" onClick={enregistrer}>Enregistrer</button><button className="mna-go doux" onClick={() => setEdit(false)}>Annuler</button></div>
+          </div>
+        </div>)}
+    </div>, document.body
   );
 }

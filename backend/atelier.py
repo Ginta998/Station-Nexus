@@ -12,6 +12,32 @@ from pydantic import BaseModel, Field
 
 KINDS = {"note", "scene", "character", "place", "lore", "event", "document", "inspiration", "file"}
 MAX_FILE = 250 * 1024 * 1024
+# 18 déc. (test « Malik ») : les garde-fous contre l'abus de l'Atelier, par Station
+QUOTA_FICHIERS = 8 * 1024 ** 3      # 8 Go de fichiers d'Atelier par Station
+MAX_ELEMENTS = 60_000               # éléments (notes, fiches, chapitres…) par Station
+MAX_FIELDS = 1_000_000              # taille des champs libres d'un élément (JSON)
+_RYTHME = {}
+def _exempte() -> bool:
+    """La Station de Brichel (la première, DEFAULT_STATION) n'a ni quota ni rythme : décision du 18 déc. 2026."""
+    from tenancy import STATION as _ST, DEFAULT_STATION as _DEF
+    try: return _ST.get() == _DEF
+    except Exception: return False
+def _rythme(cle: str, limite: int, fenetre: int):
+    """Un rythme raisonnable par Station : au-delà, on souffle (429), rien n'est perdu."""
+    import time
+    from tenancy import STATION as _ST
+    if _exempte(): return
+    try: st = _ST.get()
+    except Exception: st = "?"
+    k = f"{cle}:{st}"; t = time.time()
+    L = [x for x in _RYTHME.get(k, []) if t - x < fenetre]
+    if len(L) >= limite:
+        raise HTTPException(429, "Doucement : beaucoup d'actions d'un coup. Réessaie dans quelques minutes.")
+    L.append(t); _RYTHME[k] = L
+    if len(_RYTHME) > 20000:
+        for kk in [kk for kk, v in _RYTHME.items() if not v or t - v[-1] > 3600]: _RYTHME.pop(kk, None)
+import asyncio as _asyncio
+_ENVOIS = _asyncio.Semaphore(4)     # pas plus de 4 gros fichiers lus en même temps (la mémoire du serveur)
 
 
 def now_iso() -> str:
@@ -32,12 +58,12 @@ class UniverseIn(BaseModel):
 
 class ItemIn(BaseModel):
     kind: str = "note"
-    title: str = ""
-    content: str = ""
+    title: str = Field("", max_length=400)
+    content: str = Field("", max_length=3_000_000)  # ~ un long roman entier en HTML : au-delà, c'est un abus (et Mongo refuse 16 Mo)
     universe_id: Optional[str] = None
     fields: Dict[str, Any] = {}
-    tags: List[str] = []
-    links: List[str] = []
+    tags: List[str] = Field([], max_length=60)
+    links: List[str] = Field([], max_length=400)
     image: str = ""
     date: str = ""
     pinned: bool = False
@@ -269,20 +295,40 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         await db.atelier_files.insert_one({"id": fid, "path": path, "content_type": ct, "size": len(data), "name": name, "created_at": now_iso()})
         return {"id": fid, "url": f"/api/atelier-files/{fid}", "name": name, "mime": ct, "size": len(data)}
 
+    async def _lire_borne(file: UploadFile):
+        # on lit par morceaux et on s'arrête dès que la limite est passée (jamais 2 Go en mémoire)
+        parts, n = [], 0
+        while True:
+            c = await file.read(1024 * 1024)
+            if not c: break
+            n += len(c)
+            if n > MAX_FILE: raise HTTPException(413, "Fichier trop lourd (max 250 Mo)")
+            parts.append(c)
+        return b"".join(parts)
+
+    async def _quota(ajout: int):
+        if _exempte(): return
+        tot = 0
+        async for x in db.atelier_files.aggregate([{"$group": {"_id": None, "t": {"$sum": "$size"}}}]):
+            tot = x.get("t") or 0
+        if tot + ajout > QUOTA_FICHIERS:
+            raise HTTPException(413, "Ton Atelier est plein (8 Go). Fais un peu de place dans le Drive, ou parle-nous d'un espace plus grand.")
+
     @r.post("/files")
     async def upload_file(file: UploadFile = File(...)):
-        data = await file.read()
-        if len(data) > MAX_FILE:
-            raise HTTPException(413, "Fichier trop lourd (max 250 Mo)")
+        _rythme("envoi", 150, 600)
+        async with _ENVOIS:
+            data = await _lire_borne(file)
+        await _quota(len(data))
         return await store(data, file.content_type or "application/octet-stream", file.filename or "fichier")
 
     @r.post("/import")
     async def import_doc(file: UploadFile = File(...), universe_id: str = Form(""), kind: str = Form("document"), split: str = Form("1")):
         if kind not in KINDS:
             raise HTTPException(400, "Type d'élément inconnu")
-        data = await file.read()
-        if len(data) > MAX_FILE:
-            raise HTTPException(413, "Fichier trop lourd (max 250 Mo)")
+        _rythme("import", 60, 600)
+        async with _ENVOIS:
+            data = await _lire_borne(file)
         name = file.filename or "document"
         base = name.rsplit(".", 1)[0]
         low = name.lower()
@@ -377,6 +423,48 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
                     "image": meta("og:image")[:600], "desc": meta("og:description")[:240], "site": u.hostname}
         except Exception:
             return {"embeddable": None, "title": "", "image": "", "site": u.hostname}
+
+    # Nexus Navigateur : le mode lecture. Pour une page qui refuse de s'afficher dans la Station, le serveur
+    # récupère seulement son texte et ses images (aucun script, aucun style), et l'interface les présente proprement.
+    @r.get("/lire")
+    async def lire_page(url: str):
+        from urllib.parse import urlparse, urljoin
+        from bs4 import BeautifulSoup
+        u = urlparse(url.strip())
+        if u.scheme not in ("http", "https") or not u.hostname or not _hote_public(u.hostname):
+            raise HTTPException(400, "Lien invalide")
+        try:
+            res = await _get_public(url, timeout=9, headers={"User-Agent": "Mozilla/5.0 (StationNexus; lecture)", "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.6"})
+        except Exception:
+            raise HTTPException(502, "La page ne répond pas.")
+        if "html" not in res.headers.get("content-type", ""):
+            raise HTTPException(415, "Ce lien n'est pas une page.")
+        soup = BeautifulSoup(res.text[:2_000_000], "lxml")
+        for t in soup(["script", "style", "noscript", "iframe", "form", "nav", "footer", "header", "aside", "svg", "button", "input"]):
+            t.decompose()
+        def meta(p):
+            m = soup.find("meta", attrs={"property": p}) or soup.find("meta", attrs={"name": p})
+            return (m.get("content") or "").strip() if m else ""
+        titre = meta("og:title") or (soup.title.string.strip() if soup.title and soup.title.string else u.hostname)
+        racine = soup.find("article") or soup.find("main") or soup.body or soup
+        blocs, vus = [], set()
+        for el in racine.find_all(["h1", "h2", "h3", "p", "li", "blockquote", "img", "figcaption"]):
+            if len(blocs) >= 400:
+                break
+            if el.name == "img":
+                src = el.get("src") or el.get("data-src") or ""
+                if not src or src.startswith("data:"):
+                    continue
+                src = urljoin(res.url if hasattr(res, "url") else url, src)
+                if src.startswith("https://") and src not in vus:
+                    vus.add(src); blocs.append({"t": "img", "v": src[:800], "alt": (el.get("alt") or "")[:200]})
+                continue
+            txt = " ".join(el.get_text(" ", strip=True).split())
+            if len(txt) < (2 if el.name.startswith("h") else 30) or txt in vus:
+                continue
+            vus.add(txt)
+            blocs.append({"t": "h" if el.name in ("h1", "h2", "h3") else "q" if el.name == "blockquote" else "p", "v": txt[:4000]})
+        return {"titre": titre[:200], "site": u.hostname, "image": meta("og:image")[:800], "desc": meta("og:description")[:400], "blocs": blocs}
 
     @r.get("/yt-search")
     async def yt_search(q: str):
@@ -808,9 +896,17 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if k not in KINDS:
             raise HTTPException(400, "Type d'élément inconnu")
 
+    async def _garde_element(body):
+        if len(json.dumps(body.fields, default=str)) > MAX_FIELDS:
+            raise HTTPException(413, "Cet élément est trop lourd.")
+
     @r.post("/items")
     async def create_item(body: ItemIn):
         check_kind(body.kind)
+        _rythme("element", 800, 600)
+        await _garde_element(body)
+        if not _exempte() and await db.atelier_items.count_documents({}) >= MAX_ELEMENTS:
+            raise HTTPException(413, "Ton Atelier compte déjà 60 000 éléments. Range un peu avant d'en créer d'autres.")
         doc = {"id": str(uuid.uuid4()), **body.model_dump(), "created_at": now_iso(), "updated_at": now_iso()}
         await db.atelier_items.insert_one(dict(doc))
         return doc
@@ -818,6 +914,8 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
     @r.put("/items/{iid}")
     async def update_item(iid: str, body: ItemIn):
         check_kind(body.kind)
+        _rythme("maj", 3000, 600)
+        await _garde_element(body)
         old = await db.atelier_items.find_one({"id": iid}, {"_id": 0})
         if not old:
             raise HTTPException(404, "Élément introuvable")

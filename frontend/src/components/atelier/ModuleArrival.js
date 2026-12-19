@@ -1,3 +1,4 @@
+import { notifier } from "@/components/atelier/nexusos/systeme";
 import Dialogue from "@/components/equipe/Dialogue";
 import { useEffect, useState } from "react";
 import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/groups";
@@ -15,7 +16,6 @@ export const MODULES = {
   kit: { n: "Kit de promotion", page: "kit", text: "Des visuels pour chaque réseau, faits avec tes œuvres.", try: "On en fait un ?" },
   candid: { n: "Candidatures", page: "candidatures", text: "Résidences, prix, festivals : je te rappelle chaque échéance.", try: "On regarde ?" },
   podcast: { n: "Podcasts", page: "podcasts", text: "Ton studio « À l'antenne », et une bibliothèque rangée par licence.", try: "On écoute ?" },
-  galerie: { n: "Galerie", page: "galerie", text: "Tes œuvres comme des objets : toile, plaque, pièce souple.", try: "On regarde ?" },
   avap: { n: "Avant / après", page: "avantapres", text: "Le chemin de ton œuvre, étape par étape.", try: "On essaie ?" },
   grib: { n: "Gribouille du jour", page: "gribouille", text: "Un petit défi par jour, dix minutes, pas plus.", try: "On en fait une ?" },
   calques: { n: "Calques et storyboard", page: "storyboard", text: "La mise à jour du Carnet est là : des calques, et un storyboard en cases. Je l'ai rangée avec tes carnets.", try: "On fait une planche ?" },
@@ -37,7 +37,8 @@ const salonPages = (menu, modules) => {
 };
 export default function ModuleArrival({ modules = [], go, menu, saveMenu }) {
   const [id, setId] = useState(null);
-  useEffect(() => { const t = setTimeout(() => { const m = modules.find((x) => MODULES[x] && !seen().includes(x)); setId(m || (salonPages(menu, modules) ? "@salon" : null)); }, 1200); return () => clearTimeout(t); }, [modules.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 18 déc. : dans Nexus OS, l'arrivée d'un artefact n'ouvre plus de bulle : une notification courte, signée Rei, avec « Ouvrir »
+  useEffect(() => { const t = setTimeout(() => { modules.filter((x) => MODULES[x] && !seen().includes(x)).forEach((x) => { const M = MODULES[x]; mark(x); notifier({ titre: `${M.n} est installé`, texte: M.text, qui: "Rei", app: M.page, cle: "arrivee-" + x }); }); }, 1600); return () => clearTimeout(t); }, [modules.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!id) return null;
   // la même bulle que partout ailleurs (nom, rôle, visage vivant), posée au-dessus de l'icône de Rei sans la toucher
   const bubble = (sid, say, choices, onAct, testid) => (

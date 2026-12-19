@@ -1,6 +1,6 @@
 const book = {
   id: "hokusai", title: "Hokusai", sub: "Le vieux fou de dessin", room: "art", type: "recit", cote: "AR-001", color: 222, emblem: "浪",
-  about: "Il a changé trente fois de nom, déménagé quatre-vingt-treize fois, et gravé sa vague à soixante-dix ans. Il estimait n'avoir rien fait de bon avant.",
+  about: "Il a changé trente fois de nom, déménagé quatre-vingt-treize fois, et gravé sa vague à soixante-dix ans. Il estimait n'avoir rien fait de bon avant. Édition approfondie : le coq et les feuilles d'érable devant le shogun, le chat qu'il n'arrivait plus à dessiner, les plafonds d'Obuse peints à quatre-vingt-huit ans, et le dernier printemps avec sa fille Ōi. Les dialogues sont reconstruits à partir des biographies anciennes.",
   links: [
     { label: "La Grande Vague, British Museum", url: "https://www.britishmuseum.org/collection/object/A_2008-3008-1", note: "Une épreuve ancienne, à agrandir jusqu'au grain du papier." },
     { label: "Les Trente-six vues du mont Fuji (Wikimedia Commons)", url: "https://commons.wikimedia.org/wiki/Category:Thirty-six_Views_of_Mount_Fuji", note: "La série complète, en haute définition, libre de droits." },
@@ -41,6 +41,30 @@ Et il change de nom. Au Japon, un artiste prenait un nouveau nom à chaque étap
 
 Il déménage de la même façon : quatre-vingt-treize fois, dit la tradition. Il ne nettoyait jamais. Quand la saleté et les papiers gagnaient, il changeait de maison. Il ne s'intéressait ni à l'argent, qu'il laissait dans les paquets sans les ouvrir pour payer ses fournisseurs, ni à la politesse. Il ne s'intéressait qu'à une chose.
 
+# Le coq et les feuilles d'érable
+
+On raconte une histoire sur ces années-là. Elle se trouve dans les vieilles biographies, et personne ne peut jurer qu'elle est vraie. Mais elle lui ressemble tant qu'il faut la raconter.
+
+Le shogun Ienari, maître du Japon, s'ennuie. Pendant une promenade de chasse, il s'arrête dans un temple d'Asakusa et fait venir deux peintres pour qu'ils travaillent devant lui. L'un est Tani Bunchō, peintre officiel, savant, respecté, qui peint dans le grand style chinois. L'autre est ce Hokusai dont on parle dans les quartiers populaires, le dessinateur des romans à quatre sous.
+
+Bunchō peint le premier, avec élégance, un paysage parfait. Les courtisans hochent la tête.
+
+Puis c'est le tour de Hokusai. Il fait dérouler devant le shogun une très longue feuille de papier. Il y trace, au pinceau large, une grande courbe bleue, ondulante, d'un bout à l'autre. Puis il sort de son panier un coq vivant. Il trempe les pattes du coq dans de l'encre rouge et le pose sur le papier.
+
+Le coq marche, affolé, le long de la courbe bleue. Il laisse derrière lui des empreintes rouges, à trois doigts, qui partent dans tous les sens.
+
+Silence. Un courtisan finit par demander :
+
+— Qu'est-ce que c'est ?
+
+Hokusai s'incline profondément.
+
+— Des feuilles d'érable rouges qui descendent la rivière Tatsuta, en automne.
+
+La rivière Tatsuta, avec ses érables, est un des sujets les plus anciens de la poésie japonaise. Tout le monde, à la cour, connaît par cœur les poèmes qui la chantent. Hokusai venait de la peindre avec un coq.
+
+On ne sait pas ce que le shogun a pensé. On raconte qu'il a ri. Ce qui est sûr, c'est que Hokusai ne s'est jamais pris au sérieux là où les autres attendaient qu'il le fasse, et qu'il prenait tout au sérieux là où personne ne regardait : la patte d'un coq, la trace qu'elle laisse, le hasard qu'il faut savoir accueillir.
+
 # Dessiner tout
 
 En 1814 paraît un petit volume qui porte un titre promis à un bel avenir : *Hokusai Manga*. Le mot n'a pas encore le sens que tu lui connais. Il veut dire à peu près : dessins au fil du pinceau, croquis qui débordent.
@@ -60,6 +84,36 @@ Il a maintenant plus de soixante ans, et la vie le frappe coup sur coup. Sa seco
 À près de soixante-dix ans, c'est un vieillard pauvre, veuf, qui dort dans des logis de fortune. Sa troisième fille, Ōi, a quitté son mari, un peintre qu'elle trouvait médiocre, et elle est revenue vivre avec lui. Elle peint elle-même, remarquablement ; il disait que pour les portraits de femmes, elle le surpassait. Ils travaillent côte à côte, ne font pas la cuisine, mangent ce qu'on leur livre et jettent les emballages par terre.
 
 C'est à ce moment-là, quand tout est perdu, qu'il fait ce que tu connais.
+
+# Un chat
+
+Un soir des années 1840, dans une chambre louée d'Edo. Il y a des emballages de nourriture par terre, des pinceaux qui sèchent dans des bols, des feuilles partout, une odeur de colle et d'encre. Ōi est assise près de la lampe, elle termine un portrait de courtisane. Son père, à quatre-vingts ans passés, est accroupi près du brasero, une couverture sur les épaules, et dessine.
+
+Il pose le pinceau. Elle l'entend respirer bizarrement. Elle se retourne. Il pleure.
+
+— Père ?
+
+— Je n'arrive pas à dessiner un chat.
+
+Elle le regarde sans comprendre. Il en a dessiné des milliers, des chats. Dans la *Manga*, sur des éventails, dans des livres. Il dessine des chats depuis soixante-dix ans.
+
+— Vous dessinez des chats mieux que personne.
+
+— Non. Je dessine des dessins de chats. Celui-là, ce soir, je voulais qu'il soit vivant. Et il ne l'est pas.
+
+C'est Ōi qui a raconté cette scène, plus tard, à son premier biographe. Elle n'en revenait pas. Ce vieil homme célèbre, qui avait fait la vague, pleurait comme un apprenti devant un chat qui ne bougeait pas.
+
+Ils déménagent encore, cette année-là. Ils déménageront toujours. On a compté plus de quatre-vingt-dix logements dans sa vie. Une des raisons, disait-on en riant dans le quartier, c'est qu'ils ne faisaient jamais le ménage : quand la chambre était trop sale pour y vivre, ils partaient.
+
+— Père, il faudrait balayer.
+
+— Balayer, c'est du temps qu'on ne passe pas à dessiner.
+
+— Alors on déménage ?
+
+— On déménage.
+
+Elle range ses pinceaux dans une boîte. Lui, il emporte la feuille avec le chat raté. Il veut le refaire demain.
 
 # Le bleu de Prusse
 
@@ -107,9 +161,53 @@ Il tient parole. En 1839, un incendie détruit son atelier et tout ce qu'il cont
 
 Vers la fin, il délaisse l'estampe et peint au pinceau, sur soie : des tigres dans la neige, des dragons qui montent dans la fumée au-dessus du Fuji. Ce sont des œuvres étranges, libres, presque joyeuses.
 
-Il meurt au printemps 1849. Selon le compte japonais, qui donne un an à la naissance, il a quatre-vingt-dix ans. Sur son lit, raconte son premier biographe, il soupira que si le ciel lui avait accordé encore dix ans de vie… Puis il se reprit : encore cinq ans seulement, et il serait devenu un vrai peintre.
+Il va encore marcher, et très loin. Il a quatre-vingt-trois ans.
 
-Il avait écrit un dernier poème, où il se voyait, esprit léger, aller se promener dans les champs de l'été.
+# Obuse
+
+Automne 1842. Sur la route du Nakasendō, qui traverse les montagnes du centre du Japon, un vieillard marche, appuyé sur un bâton, avec un baluchon. Il a quatre-vingt-trois ans. Il va à Obuse, un bourg de la province de Shinano, à plus de deux cents kilomètres d'Edo, à pied, par les cols. Il fera ce voyage plusieurs fois, jusqu'à quatre-vingt-huit ans.
+
+À Obuse vit un riche marchand de saké et d'huile, Takai Kōzan. Il a cinquante ans de moins que Hokusai. Il est lettré, peintre amateur, et il admire le vieil homme plus que tout. Il lui a fait construire un petit atelier dans sa propriété, et il lui verse une pension.
+
+— Maître, vous auriez pu vous faire porter en palanquin.
+
+— En palanquin, on ne voit que le dos des porteurs. À pied, on voit les arbres.
+
+Kōzan rit. Il a appris à ne jamais discuter.
+
+À Obuse, Hokusai peint des plafonds. Les gens du bourg ont des chars de fête, de grands chariots de bois sculpté qu'on tire dans les rues pendant le festival. Pour celui du quartier de Higashimachi, il peint deux panneaux de vagues, deux tourbillons d'eau qui s'enroulent l'un dans l'autre, bleus, verts, écumants. Il les appelle la vague mâle et la vague femelle. Ce ne sont plus les vagues de Kanagawa, avec leurs griffes. Ce sont des vagues qui tournent sur elles-mêmes, comme si l'eau rêvait.
+
+En 1848, à quatre-vingt-neuf ans, il peint le plafond d'un petit temple, le Ganshō-in : un phénix immense, les ailes déployées, entouré de plumes de toutes les couleurs. Il le peint en partie couché sur le dos, sur un échafaudage, comme Michel-Ange, qu'il ne connaît pas.
+
+— Combien de temps vous faudra-t-il ? demande le moine.
+
+— Jusqu'à ce qu'il s'envole.
+
+On peut encore le voir aujourd'hui. Les couleurs n'ont presque pas passé. Le phénix n'est pas parti.
+
+# Le dernier printemps
+
+Printemps 1849. Il est revenu à Edo. Il loge dans une petite dépendance d'un temple d'Asakusa, avec Ōi. Il est très faible. Il ne mange presque plus. Des élèves passent le voir. Il dessine encore, couché, sur des feuilles que sa fille lui tient.
+
+Un jour, il fait venir ses proches autour de lui. Il regarde le plafond.
+
+— Si le ciel m'accordait encore dix ans…
+
+Il se tait. Puis il reprend, plus bas, comme on marchande :
+
+— Non. Encore cinq ans seulement. Cinq ans, et je deviendrais un vrai peintre.
+
+Ōi lui tient la main. Elle ne dit rien. Que dire à un homme de quatre-vingt-neuf ans qui pense qu'il n'est pas encore peintre ?
+
+Il dicte un dernier poème. Il dit qu'il va devenir un esprit, une petite flamme qui flotte dans la nuit, comme celles qu'on voit au-dessus des cimetières, et qu'il ira se promener, léger, dans les champs de l'été.
+
+*Devenu flamme,*
+*je m'en irai léger*
+*sur les champs d'été.*
+
+Il meurt le 10 mai 1849. Selon le compte japonais, qui donne un an à la naissance, il a quatre-vingt-dix ans. On l'enterre dans un petit temple d'Asakusa. Sur sa tombe, on grave son dernier nom : Gakyō Rōjin Manji, le vieil homme fou de dessin.
+
+Ōi continue de peindre. Puis, une dizaine d'années plus tard, elle disparaît. On ne sait ni où, ni quand elle est morte. On a retrouvé quelques-unes de ses peintures, des scènes de nuit éclairées par des lanternes, d'une audace que son père n'avait pas. Elle aussi aurait mérité un livre.
 
 # La vague traverse la mer
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import html2canvas from "html2canvas";
 import { IoShareSocial, IoLogoWhatsapp, IoLogoFacebook, IoLink, IoDownloadOutline, IoClose, IoPaperPlaneOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -16,7 +17,7 @@ export default function ShareMenu({ item, cardRef, prominent, className, style, 
       catch { /* cancelled */ }
     } else { copy(); }
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(url); toast.success("Lien copié"); } catch { toast.error("Copie impossible"); } setOpen(false); };
+  const copy = async () => { try { await copierTexte(url); toast.success("Lien copié"); } catch { toast.error("Copie impossible"); } setOpen(false); };
   const openWin = (u) => { window.open(u, "_blank", "noopener,noreferrer"); setOpen(false); };
   const enc = encodeURIComponent;
 

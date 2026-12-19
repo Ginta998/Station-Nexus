@@ -24,7 +24,7 @@ export const EVENTS3 = [
   { id: "ines_couleurs", titre: "Le cadre penché", host: "ines", where: ["station"], nodes: {
     a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, la voix de Mina, très chaleureuse :*\n« Bienvenue à notre invité·e, vraiment, je suis ravie de… un instant. Inès. Le cadre du fond. Il penche d'un millimètre. Je le vois sur la caméra trois. »", next: "b" },
     b: { who: "ines", expr: "neutre", say: "*Inès ne bouge pas.*\n« Il était droit. »\n« Il ne l'est pas. »\n« Tu surveilles mes salles par caméra, maintenant ? »", next: "c" },
-    c: { who: "mina", expr: "rougit", say: "« Je… surveille la qualité de l'accueil. *un temps* … de vous voir. Où en étais-je ? Ah oui. Bienvenue. »", next: "d" },
+    c: { who: "mina", expr: "rougit", say: "« Je… surveille la qualité de l'accueil. … de vous voir. Où en étais-je ? Ah oui. Bienvenue. »", next: "d" },
     d: { who: "ines", expr: "sourire", say: "*Inès coupe l'oreillette. à ⟨toi¦vous⟩ :* « Il est droit. Il a toujours été droit. Elle a besoin qu'il y ait quelque chose à redresser. »", next: "@start" },
   } },
 
@@ -34,7 +34,7 @@ export const EVENTS3 = [
     b: { who: "mina", expr: "serieuse", say: "*Son oreillette grésille. Mina, qui avait tout entendu :*\n« Inès. On ne parle pas ainsi d'une œuvre. Pas devant la personne qui l'a faite. Pas comme ça. »", next: "c" },
     c: { who: "ines", expr: "neutre", say: "« Je dis la vérité. Mieux vaut l'entendre de moi que du silence des visiteurs. Et arrête d'écouter mes conversations. »", next: "d" },
     d: { who: "mina", expr: "sourire", say: "*à vous, avec une voix parfaite :*\n« Ce qu'Inès veut dire : votre affiche est très belle, et le titre gagnerait à être plus grand, pour qu'on le lise de loin. C'est un excellent conseil. Il méritait d'être mieux présenté. »", next: "e" },
-    e: { who: "ines", expr: "rougit", say: "*Inès se gratte la tempe, du bout de sa plume.*\n« … Pardon. Elle est belle, ⟨ton¦votre⟩ affiche. Vraiment. *un temps* Le titre plus gros quand même. »\n*Dans l'oreillette, un tout petit soupir. C'est la version de Mina d'un fou rire.*", next: "@start" },
+    e: { who: "ines", expr: "rougit", say: "*Inès se gratte la tempe, du bout de sa plume.*\n« … Pardon. Elle est belle, ⟨ton¦votre⟩ affiche. Vraiment. Le titre plus gros quand même. »\n*Dans l'oreillette, un tout petit soupir. C'est la version de Mina d'un fou rire.*", next: "@start" },
   } },
 
   // ---------------- Rei ----------------

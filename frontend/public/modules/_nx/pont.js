@@ -148,7 +148,25 @@
       const w = e.offsetWidth, h = e.offsetHeight; if (!h || !w) continue;
       if (w > h * 1.4 && r >= h / 2 - 2) e.style.setProperty("border-radius", "2px", "important");
     }
+    // ni cadre ni bordure sur les boutons dans la Station : un bouton « fantôme » (fond transparent, juste un trait) reçoit un fond léger à la place du trait
+    if (dansStation) for (const e of (root || document).querySelectorAll("button")) {
+      if (e.dataset.nxCadre) continue; e.dataset.nxCadre = "1"; const cs = getComputedStyle(e);
+      if ((parseFloat(cs.borderTopWidth) || 0) < 1 || cs.borderTopStyle === "none") continue;
+      const fond = cs.backgroundColor; const vide = fond === "transparent" || /rgba\([^)]*,\s*0\)$/.test(fond);
+      e.style.setProperty("border-color", "transparent", "important");
+      if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 9%, transparent)", "important");
+    }
+    // 18 déc. : ni cadre sur les cartes et les champs non plus ; et un seul style de titre (le mot coloré dans le titre redevient du titre)
+    if (dansStation) for (const e of (root || document).querySelectorAll("div,article,section,label,li,input,select,textarea")) {
+      if (e.dataset.nxCadre) continue; e.dataset.nxCadre = "1"; const cs = getComputedStyle(e);
+      const b = parseFloat(cs.borderTopWidth) || 0, l = parseFloat(cs.borderLeftWidth) || 0;
+      if (b < 1 || l < 1 || cs.borderTopStyle === "none" || cs.borderLeftStyle === "none" || b > 2) continue;
+      const fond = cs.backgroundColor; const vide = fond === "transparent" || /rgba\([^)]*,\s*0\)$/.test(fond);
+      e.style.setProperty("border-color", "transparent", "important");
+      if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 6%, transparent)", "important");
+    }
   };
+  if (dansStation) { const t = document.createElement("style"); t.textContent = "h1 em,h2 em{color:inherit!important;font-style:inherit!important}"; document.head.append(t); }
   let attente = 0;
   const relancer = () => { if (attente) return; attente = setTimeout(() => { attente = 0; sansPilules(); }, 500); };
   const lancer = () => { sansPilules(); try { new MutationObserver(relancer).observe(document.body, { childList: true, subtree: true }); } catch (_) { /* rien */ } };

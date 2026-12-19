@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { reagir } from "@/components/atelier/nexusos/systeme";
 import { IoClose, IoPlay, IoPause, IoStop, IoExpand, IoVideocamOutline, IoVolumeHigh, IoVolumeMute, IoMusicalNotes, IoChevronDown, IoChevronUp, IoAdd, IoTrashOutline, IoPlayBack, IoPlayForward, IoDesktopOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import { useThemeList } from "@/lib/themeStore";
 import { getUniPlaylist } from "@/lib/atelier";
@@ -8,9 +10,16 @@ import { toEmbed, toScreen } from "@/lib/embed";
 import CosmicBackground from "@/components/CosmicBackground";
 import { SoundBtn } from "@/components/StationMenu";
 import { urlIci } from "@/lib/station";
+import { isOeuvre } from "@/lib/atelier";
+import "@/components/atelier/focusNx.css";
+import { Murmures } from "@/data/murmures";
+const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 const DURS = [["25", 25], ["50", 50], ["90", 90], ["Libre", 0]];
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const JKEY = "nexus-focus-jours"; // les secondes de focus, jour par jour (les 7 derniers jours s'affichent en bas)
+const lireJours = () => { try { return JSON.parse(localStorage.getItem(JKEY) || "{}") || {}; } catch (_) { return {}; } };
 const weekKey = () => { const d = new Date(); const o = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); o.setUTCDate(o.getUTCDate() + 4 - (o.getUTCDay() || 7)); const y = new Date(Date.UTC(o.getUTCFullYear(), 0, 1)); return o.getUTCFullYear() + "-W" + Math.ceil(((o - y) / 86400000 + 1) / 7); };
 
 // Bibliothèque de liens vidéo/ambiance du Focus (stockée en local) — tu choisis, rien ne se lance tout seul avec le son.
@@ -33,7 +42,7 @@ const bgVideo = (raw) => {
   if (em?.src && !em.blocked) return { src: em.src, canSound: false };
   return null;
 };
-const sbtn = { borderColor: "var(--line)", borderRadius: "999px", color: "var(--text-primary)", background: "color-mix(in srgb,var(--bg-primary) 60%,transparent)" };
+const sbtn = { borderColor: "var(--line)", borderRadius: "0", color: "var(--text-primary)", background: "color-mix(in srgb,var(--bg-primary) 60%,transparent)" };
 
 // Mode Focus — un lieu immersif : concentration, repos, ou immersion totale. Pas un pomodoro, une respiration.
 export default function FocusView({ at, onClose }) {
@@ -56,14 +65,32 @@ export default function FocusView({ at, onClose }) {
   const vRef = useRef(null);
   const tRef = useRef(0);
   const [adding, setAdding] = useState(false);
+  // le calme : quand une séance ou une vidéo tourne, l'interface s'efface après quelques secondes sans bouger ; un geste la ramène
+  const [calme, setCalme] = useState(false); const [veille, setVeille] = useState(false); const [vidOpen, setVidOpen] = useState(false);
+  const [cine, setCine] = useState(() => { try { return localStorage.getItem("nexus-focus-cine") === "1"; } catch (_) { return false; } });
+  useEffect(() => { try { localStorage.setItem("nexus-focus-cine", cine ? "1" : "0"); } catch (_) { /* rien */ } }, [cine]);
+  useEffect(() => { if (document.getElementById("fx-doto")) return; const l = document.createElement("link"); l.id = "fx-doto"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Doto:wght@700;900&display=swap"; document.head.append(l); }, []);
+  const [intention, setIntention] = useState(() => { try { return localStorage.getItem("nexus-focus-intention") || ""; } catch (_) { return ""; } });
+  const [enchainer, setEnchainer] = useState(() => { try { return localStorage.getItem("nexus-focus-enchainer") === "1"; } catch (_) { return false; } });
+  const [bilan, setBilan] = useState(null); // { secs } : la séance qui vient de finir, et ce qu'on y a fait
+  const [jours, setJours] = useState(lireJours);
+  useEffect(() => { try { localStorage.setItem("nexus-focus-intention", intention); localStorage.setItem("nexus-focus-enchainer", enchainer ? "1" : "0"); } catch (_) { /* rien */ } }, [intention, enchainer]);
   const themeAtOpen = useRef(theme);
   const ytRef = useRef(null);
 
-  const targets = useMemo(() => at.universes.map((u) => ({ id: u.id, name: u.name, color: u.color || "var(--brand)", kanji: u.kanji || u.name[0], playlist: getUniPlaylist(u.id) })), [at.universes]);
+  const targets = useMemo(() => [
+    ...at.universes.map((u) => ({ id: u.id, k: "u", uid: u.id, name: u.name, color: u.color || "var(--brand)", kanji: u.kanji || u.name[0], playlist: getUniPlaylist(u.id) })),
+    ...at.items.filter(isOeuvre).map((o) => { const u = at.universes.find((x) => x.id === o.universe_id); return { id: o.id, k: "o", uid: o.universe_id || "", name: o.title || "Sans titre", color: u?.color || "var(--brand)", kanji: u?.kanji || (o.title || "作")[0], playlist: u ? getUniPlaylist(u.id) : "" }; }),
+  ], [at.universes, at.items]);
   const target = targets.find((t) => t.id === targetId) || null;
   const vid = useMemo(() => bgVideo(vidUrl), [vidUrl]);
 
   const setVideo = (url) => { setVidUrl(url); setVidSound(false); setVPlaying(false); };
+  const actif = running || (!!vid && (vPlaying || !!vid.video || !!vid.src));
+  useEffect(() => { if (!actif) { setCalme(false); return undefined; } let tm = setTimeout(() => setCalme(true), 3500);
+    const reveil = () => { setCalme(false); clearTimeout(tm); tm = setTimeout(() => setCalme(true), 3500); };
+    window.addEventListener("pointermove", reveil); window.addEventListener("pointerdown", reveil); window.addEventListener("keydown", reveil);
+    return () => { clearTimeout(tm); window.removeEventListener("pointermove", reveil); window.removeEventListener("pointerdown", reveil); window.removeEventListener("keydown", reveil); }; }, [actif]);
   const ytCmd = (func, args = []) => { try { ytRef.current.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*"); } catch (_) {} };
   const seek = (d) => { if (vid?.yt) ytCmd("seekTo", [Math.max(0, tRef.current + d), true]); else if (vRef.current) vRef.current.currentTime = Math.max(0, vRef.current.currentTime + d); };
   // Jamais deux sons : la musique se coupe dès qu'une vidéo joue avec le son, et revient en pause / à la sortie
@@ -96,13 +123,16 @@ export default function FocusView({ at, onClose }) {
       const base = r.week === wk ? r : { week: wk, sessions: 0, seconds: 0 };
       base.sessions += 1; base.seconds += secs; localStorage.setItem("nexus-focus", JSON.stringify(base));
       setStreak({ sessions: base.sessions, seconds: base.seconds });
+      const J = lireJours(); const k = dayKey(); J[k] = (J[k] || 0) + secs; Object.keys(J).sort().slice(0, -60).forEach((x) => delete J[x]); localStorage.setItem(JKEY, JSON.stringify(J)); setJours(J);
     } catch (_) {}
   };
   const finish = (natural) => {
     const secs = dur > 0 ? dur * 60 - left : elapsed;
     setRunning(false);
-    if (secs > 20) { record(secs); try { sfx(natural ? "chirp" : "select"); } catch (_) {} toast.success(mode === "repos" ? "Belle pause. Reviens quand tu veux." : "Séance terminée — bien joué."); }
+    if (secs > 20) { record(secs); try { sfx(natural ? "chirp" : "select"); } catch (_) {} if (mode === "repos") toast.success("Belle pause. Reviens quand tu veux."); else { if (natural) reagir("focus", { titre: `Séance de ${Math.round(secs / 60)} minutes`, silence: true }); } if (mode !== "repos") setBilan({ secs, cible: target?.name || "", fait: "" }); }
     setLeft(dur * 60); setElapsed(0);
+    // enchaîner : après une séance de focus terminée d'elle-même, 5 minutes de repos, puis on revient
+    if (natural && enchainer && mode === "focus") { setMode("repos"); setTimeout(() => setMode("focus"), 5 * 60 * 1000); }
   };
 
   useEffect(() => {
@@ -124,12 +154,20 @@ export default function FocusView({ at, onClose }) {
   };
   const removeVid = (id) => setVids(vids.filter((v) => v.id !== id));
 
+  const garderBilan = async () => { const b = bilan; if (!b) return; const t = (b.fait || "").trim(); setBilan(null); if (!t && !intention) return;
+    try { await at.createItem({ kind: "note", title: `Séance de ${Math.round(b.secs / 60)} min${b.cible ? " · " + b.cible : ""}`, content: `<p><b>${(intention || "Séance de focus").replace(/</g, "&lt;")}</b></p>${t ? `<p>${t.replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>` : ""}`, universe_id: target?.uid || null, tags: ["focus"] }); toast.success(target?.uid ? "Gardé dans l'univers de ta cible" : "Gardé dans l'Inbox"); } catch (_) { toast.error("Pas enregistré"); } };
+  // les raccourcis : Espace (démarrer, pause), Échap (quitter), F (plein écran), H (replier le menu)
+  useEffect(() => { const k = (e) => { if (e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+      if (e.code === "Space" && mode === "focus") { e.preventDefault(); setRunning((r) => !r); } else if (e.key === "Escape" && !bilan) close(); else if (e.key === "f" || e.key === "F") toggleFull(); else if (e.key === "h" || e.key === "H") setHideUi((h) => !h); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }); // eslint-disable-line react-hooks/exhaustive-deps
+  const semaine = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return { j: "DLMMJVS"[d.getDay()], s: jours[dayKey(d)] || 0, auj: i === 6 }; });
+  const maxS = Math.max(1500, ...semaine.map((x) => x.s));
   const toggleFull = () => { const el = document.querySelector(".fx-root"); if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); };
   const display = dur > 0 ? fmt(left) : fmt(elapsed);
   const prog = dur > 0 ? 1 - left / (dur * 60) : (elapsed % 60) / 60;
 
   return (
-    <div className={"fx-root mode-" + mode + (hideUi ? " fx-hideui" : "")} style={{ "--u": target?.color || "var(--brand)" }} data-testid="atelier-focus">
+    <div className={"fx-root mode-" + mode + (hideUi ? " fx-hideui" : "") + (calme && !bilan && !adding ? " fx-calme" : "") + (cine ? " fx-cine" : "") + (vid ? " fx-avid" : "")} style={{ "--u": target?.color || "var(--brand)" }} data-testid="atelier-focus">
       <div className="fx-canvas" aria-hidden="true">
         <div className="fx-cosmic"><CosmicBackground /></div>
         {vid && (
@@ -141,6 +179,7 @@ export default function FocusView({ at, onClose }) {
         )}
       </div>
       <div className="fx-veil" aria-hidden="true" />
+      {cine && <><i className="fx-bande h" aria-hidden="true" /><i className="fx-bande b" aria-hidden="true" /></>}
 
       <div className="fx-top">
         <button className="fx-icon" onClick={close} data-testid="atelier-focus-close"><IoClose size={18} /> Quitter</button>
@@ -150,6 +189,8 @@ export default function FocusView({ at, onClose }) {
           <button className={mode === "immersion" ? "on" : ""} onClick={() => setMode("immersion")}>Immersion</button>
         </div>
         <button className="fx-icon" onClick={() => { toScreen(urlIci("/atelier#focus")); close(); }} title="Ouvrir le Focus sur l'autre écran" data-testid="atelier-focus-screen2"><IoDesktopOutline size={16} /></button>
+        <button className={"fx-icon" + (cine ? " on" : "")} onClick={() => setCine((c) => !c)} title="Bandes cinéma" aria-pressed={cine} data-testid="atelier-focus-cine">Cinéma</button>
+        <button className="fx-icon" onClick={() => setVeille(true)} title="Écran de veille" data-testid="atelier-focus-veille">Veille</button>
         <button className="fx-icon" onClick={toggleFull} title="Plein écran"><IoExpand size={16} /></button>
       </div>
 
@@ -157,7 +198,10 @@ export default function FocusView({ at, onClose }) {
         {mode === "immersion" ? null : mode === "focus" ? (
           <>
               <div className="fx-eyebrow mono">// SÉANCE {target ? "· " + target.name.toUpperCase() : "· LE PONT EST À TOI"}</div>
-              <div className="fx-dial" style={{ "--p": prog }}>
+              {running && intention ? <p className="fx-intent-on">{intention}</p>
+                : <input className="fx-intent" value={intention} onChange={(e) => setIntention(e.target.value.slice(0, 120))} placeholder="Ce que je vais faire pendant cette séance" aria-label="Mon intention pour la séance" data-testid="atelier-focus-intention" />}
+              <div className="fx-dial" style={{ "--p": prog }} role="button" tabIndex={0} aria-label={running ? "Mettre en pause" : "Démarrer"} onClick={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) {} }}>
+                <svg className="fx-ticks" viewBox="0 0 200 200" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <line key={i} x1="100" y1="6" x2="100" y2={i % 5 ? 14 : 20} transform={`rotate(${i * 6} 100 100)`} className={i / 60 < prog ? "on" : ""} />)}</svg>
                 <div className="fx-time">{display}</div>
                 <div className="fx-state mono">{running ? "EN COURS" : dur > 0 ? dur + " MINUTES" : "LIBRE"}</div>
               </div>
@@ -166,56 +210,67 @@ export default function FocusView({ at, onClose }) {
                   : <button className="fx-go ghost" onClick={() => setRunning(false)}><IoPause size={18} /> Pause</button>}
                 {(running || elapsed > 0) && <button className="fx-stop" onClick={() => finish(false)}><IoStop size={16} /> Terminer</button>}
               </div>
-              <div className="fx-durs">{DURS.map(([l, v]) => <button key={l} className={dur === v ? "on" : ""} onClick={() => setDur(v)}>{l}</button>)}</div>
+              <div className="fx-durs">{DURS.map(([l, v]) => <button key={l} className={dur === v ? "on" : ""} onClick={() => setDur(v)}>{l}</button>)}
+                <button className={"fx-ench" + (enchainer ? " on" : "")} onClick={() => setEnchainer((v) => !v)} aria-pressed={enchainer} title="Après chaque séance, 5 minutes de repos, puis on reprend" data-testid="atelier-focus-enchainer">Enchaîner</button></div>
             </>
           ) : (
             <div className="fx-repos">
               <div className="fx-breathe"><span /></div>
               <h2>Respire.</h2>
               <p>Rien à produire ici. Suis le cercle — il grandit, tu inspires ; il se referme, tu expires.</p>
+              <Murmures className="fx-murmure" />
             </div>
           )}
         </div>
 
-      <button className="fx-tab" onClick={() => setHideUi((h) => !h)} title={hideUi ? "Déplier le menu" : "Replier le menu"} data-testid="atelier-focus-hideui">{hideUi ? <IoChevronUp size={16} /> : <IoChevronDown size={16} />}</button>
       <div className="fx-bottom">
+        <button className="fx-tab" onClick={() => setHideUi((h) => !h)} title={hideUi ? "Déplier le menu" : "Replier le menu"} data-testid="atelier-focus-hideui">{hideUi ? <IoChevronUp size={16} /> : <IoChevronDown size={16} />}</button>
         <div className="fx-row">
           <span className="fx-lbl mono">CIBLE</span>
           <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="fx-select" data-testid="atelier-focus-target">
             <option value="">Rien de précis</option>
-            {targets.map((t) => <option key={t.id} value={t.id}>{t.kanji}  {t.name}</option>)}
+            {targets.some((t) => t.k === "u") && <optgroup label="Univers">{targets.filter((t) => t.k === "u").map((t) => <option key={t.id} value={t.id}>{t.kanji}  {t.name}</option>)}</optgroup>}
+            {targets.some((t) => t.k === "o") && <optgroup label="Œuvres">{targets.filter((t) => t.k === "o").map((t) => <option key={t.id} value={t.id}>{t.kanji}  {t.name}</option>)}</optgroup>}
           </select>
         </div>
         <div className="fx-row fx-music">
           <span className="fx-lbl mono">MUSIQUE</span>
           <SoundBtn btn={sbtn} up />
         </div>
-        <div className="fx-row fx-vidrow">
-          <span className="fx-lbl mono">VIDÉO</span>
-          {vid && vid.canSound && (
-            <button className={"fx-chip" + (vidSound ? " on" : "")} onClick={() => setVidSound((s) => !s)} data-testid="atelier-focus-vidsound" title={vidSound ? "Couper le son de la vidéo" : "Activer le son de la vidéo"}>
-              {vidSound ? <IoVolumeHigh size={14} /> : <IoVolumeMute size={14} />} {vidSound ? "Son" : "Muet"}
-            </button>
-          )}
-          {target?.playlist && <button className="fx-chip" onClick={() => setVideo(target.playlist)} title={`Playlist de ${target.name}`}><IoMusicalNotes size={14} /> {target.name}</button>}
-          {vids.map((v) => (
-            <span key={v.id} className={"fx-vchip" + (v.url === vidUrl ? " on" : "")}>
-              <button onClick={() => setVideo(v.url)} title={v.title} data-testid={`atelier-focus-vid-${v.id}`}>{ytThumb(v.url) ? <img className="th" src={ytThumb(v.url)} alt="" loading="lazy" /> : <IoVideocamOutline size={13} />}<span>{v.title}</span></button>
-              <i onClick={() => removeVid(v.id)} title="Retirer" role="button"><IoTrashOutline size={11} /></i>
-            </span>
-          ))}
-          {adding ? (
-            <input className="fx-select" autoFocus placeholder="Colle un lien puis Entrée" onKeyDown={(e) => { if (e.key === "Enter") addVid(e.target.value); if (e.key === "Escape") setAdding(false); }} style={{ minWidth: 220 }} />
-          ) : (
-            <button className="fx-chip" onClick={() => setAdding(true)} data-testid="atelier-focus-vidadd"><IoAdd size={14} /> Lien</button>
-          )}
-          {vid && (vid.yt || vid.video) && <><button className="fx-chip" onClick={() => seek(-10)} title="Reculer de 10 s" data-testid="atelier-focus-back"><IoPlayBack size={14} /> 10 s</button><button className="fx-chip" onClick={() => seek(10)} title="Avancer de 10 s" data-testid="atelier-focus-fwd">10 s <IoPlayForward size={14} /></button></>}
-          {vid && <button className="fx-chip" onClick={() => setVideo("")} title="Couper la vidéo de fond"><IoClose size={14} /> Stop</button>}
+        <div className="fx-row">
+          <button className="fx-lbl mono fx-ambtoggle" onClick={() => { setVidOpen((o) => !o); setAmbOpen(false); }} aria-expanded={vidOpen} data-testid="atelier-focus-vidtoggle">VIDÉOS {vidOpen ? <IoChevronUp size={11} /> : <IoChevronDown size={11} />}</button>
+          {vid && !vidOpen && <>{vid.canSound && <button className={"fx-chip" + (vidSound ? " on" : "")} onClick={() => setVidSound((x) => !x)} title={vidSound ? "Couper le son de la vidéo" : "Activer le son de la vidéo"}>{vidSound ? <IoVolumeHigh size={14} /> : <IoVolumeMute size={14} />}</button>}<button className="fx-chip" onClick={() => setVideo("")} title="Couper la vidéo de fond"><IoClose size={14} /></button></>}
         </div>
+        {vidOpen && <div className="fx-sheet" data-testid="atelier-focus-vidsheet">
+        <div className="fx-films" data-testid="atelier-focus-films">{vids.map((v) => (
+            <span key={v.id} className={"fx-film" + (v.url === vidUrl ? " on" : "")}>
+              <button onClick={() => setVideo(v.url === vidUrl ? "" : v.url)} title={v.title} data-testid={`atelier-focus-vid-${v.id}`}>{ytThumb(v.url) ? <img src={ytThumb(v.url).replace("mqdefault", "hqdefault")} alt="" loading="lazy" /> : <span className="fx-film-v"><IoVideocamOutline size={22} /></span>}<b>{v.title}</b>{v.url === vidUrl && <small className="mono">EN COURS</small>}</button>
+              <i onClick={() => removeVid(v.id)} title="Retirer" role="button" aria-label={"Retirer " + v.title}><IoTrashOutline size={12} /></i>
+            </span>))}
+            {!vids.length && !adding && <button className="fx-film fx-film-plus" onClick={() => setAdding(true)}><IoAdd size={22} /><b>Ta première vidéo</b><small>Un lien YouTube : pluie, forêt, ville la nuit…</small></button>}
+          </div>
+          <div className="fx-row fx-vidrow">
+            <span className="fx-lbl mono">VIDÉO</span>
+            {vid && vid.canSound && (
+              <button className={"fx-chip" + (vidSound ? " on" : "")} onClick={() => setVidSound((s) => !s)} data-testid="atelier-focus-vidsound" title={vidSound ? "Couper le son de la vidéo" : "Activer le son de la vidéo"}>
+                {vidSound ? <IoVolumeHigh size={14} /> : <IoVolumeMute size={14} />} {vidSound ? "Son" : "Muet"}
+              </button>
+            )}
+            {target?.playlist && <button className="fx-chip" onClick={() => setVideo(target.playlist)} title={`Playlist de ${target.name}`}><IoMusicalNotes size={14} /> {target.name}</button>}
+  
+            {adding ? (
+              <input className="fx-select" autoFocus placeholder="Colle un lien puis Entrée" onKeyDown={(e) => { if (e.key === "Enter") addVid(e.target.value); if (e.key === "Escape") setAdding(false); }} style={{ minWidth: 220 }} />
+            ) : (
+              <button className="fx-chip" onClick={() => setAdding(true)} data-testid="atelier-focus-vidadd"><IoAdd size={14} /> Lien</button>
+            )}
+            {vid && (vid.yt || vid.video) && <><button className="fx-chip" onClick={() => seek(-10)} title="Reculer de 10 s" data-testid="atelier-focus-back"><IoPlayBack size={14} /> 10 s</button><button className="fx-chip" onClick={() => seek(10)} title="Avancer de 10 s" data-testid="atelier-focus-fwd">10 s <IoPlayForward size={14} /></button></>}
+            {vid && <button className="fx-chip" onClick={() => setVideo("")} title="Couper la vidéo de fond"><IoClose size={14} /> Stop</button>}
+          </div>
+          </div>}
         <div className="fx-row fx-ambrow">
-          <button className="fx-lbl mono fx-ambtoggle" onClick={() => setAmbOpen((o) => !o)} data-testid="atelier-focus-ambtoggle">AMBIANCE {ambOpen ? <IoChevronUp size={11} /> : <IoChevronDown size={11} />}</button>
+          <button className="fx-lbl mono fx-ambtoggle" onClick={() => { setAmbOpen((o) => !o); setVidOpen(false); }} data-testid="atelier-focus-ambtoggle">AMBIANCE {ambOpen ? <IoChevronUp size={11} /> : <IoChevronDown size={11} />}</button>
           {ambOpen && (
-            <div className="fx-amb" data-testid="atelier-focus-amb">
+            <div className="fx-amb fx-sheet" data-testid="atelier-focus-amb">
               {THEMES.map((t) => (
                 <button key={t.key} className={theme === t.key ? "on" : ""} onClick={() => { setTheme(t.key); try { sfx("nav"); } catch (_) {} }} title={t.tagline} style={{ "--sw": t.swatch[1] }}>
                   <span className="sw" style={{ background: t.swatch[1] }} />{t.name}
@@ -224,8 +279,16 @@ export default function FocusView({ at, onClose }) {
             </div>
           )}
         </div>
+        <div className="fx-semaine" aria-label="Tes 7 derniers jours de focus">{semaine.map((x, i) => <span key={i} className={x.auj ? "auj" : ""} title={`${Math.round(x.s / 60)} min`}><i style={{ height: `${Math.max(4, (x.s / maxS) * 100)}%` }} /><b className="mono">{x.j}</b></span>)}</div>
         <div className="fx-streak mono">CETTE SEMAINE · {streak.sessions} SÉANCE{streak.sessions > 1 ? "S" : ""} · {Math.floor(streak.seconds / 3600)} H {String(Math.floor((streak.seconds % 3600) / 60)).padStart(2, "0")} EN FOCUS</div>
       </div>
+      {veille && createPortal(<Suspense fallback={null}><Veille onClose={() => setVeille(false)} /></Suspense>, document.body)}
+      {bilan && <div className="fx-bilan" role="dialog" aria-label="La séance est finie" data-testid="atelier-focus-bilan"><div className="fx-bilan-in">
+        <small className="mono">SÉANCE TERMINÉE · {Math.round(bilan.secs / 60)} MIN{bilan.cible ? " · " + bilan.cible.toUpperCase() : ""}</small>
+        <h2>{intention || "Bien joué."}</h2>
+        <textarea value={bilan.fait} onChange={(e) => setBilan({ ...bilan, fait: e.target.value })} placeholder="Ce que tu as fait, ce qui reste (facultatif)" rows={4} autoFocus />
+        <div className="fx-bilan-a"><button className="fx-go" onClick={garderBilan}>{target?.uid ? "Garder dans l'univers" : "Garder dans l'Inbox"}</button><button className="fx-stop" onClick={() => setBilan(null)}>Plus tard</button></div>
+      </div></div>}
     </div>
   );
 }

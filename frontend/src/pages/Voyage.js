@@ -15,6 +15,8 @@ import Passeport, { Personnaliser } from "@/components/voyage/terminal/Passeport
 import Visite from "@/components/voyage/terminal/Visite";
 import Arrivees from "@/components/voyage/terminal/Arrivees";
 import Embarquement from "@/components/voyage/terminal/Embarquement";
+import { habillerDemos, StationDemo } from "@/components/voyage/terminal/Demo";
+import { useGalerie } from "@/components/atelier/nexusos/galerie";
 import { actif, resteMs, mot, porteDe } from "@/components/voyage/terminal/base";
 import "@/components/atelier/codex.css";
 import "@/components/voyage/terminal/terminal.css";
@@ -35,12 +37,16 @@ export default function Voyage() {
   const dq = useQuery({ queryKey: ["vt-dest", user?.id], queryFn: () => api.get("/voyage/destinations").then((r) => r.data), enabled: !!user });
   const aq = useQuery({ queryKey: ["vt-admin"], queryFn: () => api.get("/admin/voyage").then((r) => r.data), enabled: !!user && isAdmin });
   const [pp, setPp] = useState(null);
-  useEffect(() => { if (pq.data) setPp(pq.data); }, [pq.data]);
+  // les visas de démo (Stations de démonstration) restent dans ce navigateur et s'ajoutent au passeport
+  useEffect(() => { if (!pq.data) return; let D = {}; try { D = JSON.parse(localStorage.getItem("sx_voyage_demo") || "{}"); } catch (_) { /* rien */ } setPp({ ...pq.data, visas: { ...(pq.data.visas || {}), ...D } }); }, [pq.data]);
   const [vue, setVue] = useState(() => { try { const v = sessionStorage.getItem("nx-voyage-vue"); sessionStorage.removeItem("nx-voyage-vue"); return v || "accueil"; } catch (_) { return "accueil"; } }); const [sel, setSel] = useState(null); const [emb, setEmb] = useState(null);
   const [visite, setVisite] = useState(null); const [perso, setPerso] = useState(false); const [plusNiv, setPlusNiv] = useState(null);
   const [neufPass, setNeufPass] = useState(false);
   const [ines, setInes] = useState({ t: "", e: "sourire" }); const dire = (t, e = "sourire") => setInes({ t, e });
-  const dest = useMemo(() => dq.data || [], [dq.data]);
+  // 19 déc. : les Stations de démonstration s'ajoutent aux vraies, pour essayer le voyage en entier
+  const G = useGalerie();
+  const dest = useMemo(() => { const L = dq.data || []; return [...L, ...habillerDemos(G).filter((d) => !L.some((x) => x.slug === d.slug))]; }, [dq.data, G]);
+  const [demo, setDemo] = useState(null); const [retour, setRetour] = useState(false);
   const ici = dest.find((s) => s.ici);
   const att = (aq.data?.visas || []).filter((v) => v.statut === "demande").length;
   const nSceaux = pp?.sceaux?.length || 0;
@@ -50,6 +56,7 @@ export default function Voyage() {
   // partir pour de vrai : la Station visitée s'ouvre à son adresse (stationexus.store/ada). Même site, donc on y reste connecté.
   const partir = (s) => {
     if (s.ici) return nav("/");
+    if (s.demo) { setDemo(s); return; }
     if (s.adresse) { window.location.assign(s.adresse); return; }
     toast(`Dans la plateforme en ligne, la Station de ${s.artiste || s.nom} s'ouvre ici, à son adresse.`); aller("fiche", { s });
   };
@@ -122,7 +129,9 @@ export default function Voyage() {
       <Ines texte={ines.t} expr={ines.e} />
       <div className="vue" key={vue + (sel?.slug || "")}>{corps}</div>
       {perso && pp && <Personnaliser pp={pp} onMaj={(patch) => setPp((x) => ({ ...x, ...patch }))} onFermer={() => setPerso(false)} />}
-      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); if (!e.v) return partir(e.s); setVisite({ s: e.s, v: e.v, arrive: true }); aller("visite"); }} />}
+      {demo && !retour && <StationDemo s={demo} onRentrer={() => setRetour(true)} />}
+      {retour && <Embarquement s={{ slug: ici?.slug || "ici", nom: ici?.nom || "Ta Station", artiste: "Retour chez toi", couleurs: ici?.couleurs, arrivee: ici?.arrivee || "futuriste" }} visa={null} pp={pp} porte="A01" etape0={3} onFin={() => { setRetour(false); setDemo(null); nav("/"); }} />}
+      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); if (!e.v || e.s.demo) return partir(e.s); setVisite({ s: e.s, v: e.v, arrive: true }); aller("visite"); }} />}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -35,7 +36,7 @@ export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, on
     try { const r = await startCheckout({ kind: "membership", tier_id: t.id, consents }); window.location.href = r.checkout_url; }
     catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'abonnement"); setBusy(false); }
   };
-  const share = () => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${item.id}`).then(() => toast.success("Lien de l'œuvre copié : partage-le"), () => toast.info(`${urlIci()}/oeuvre/${item.id}`)); };
+  const share = () => { copierTexte(`${urlIci()}/oeuvre/${item.id}`).then(() => toast.success("Lien de l'œuvre copié : partage-le"), () => toast.info(`${urlIci()}/oeuvre/${item.id}`)); };
 
   return (
     <div className={"nw-sup nw-scroll s-" + ws} data-testid="nw-support-page">

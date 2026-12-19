@@ -1,7 +1,8 @@
 import CollectorVitrine from "@/components/nexus/CollectorVitrine";
+import { copierTexte } from "@/lib/copier";
 import { jouer as jouerPiste } from "@/lib/albumStore";
-const NEWW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "base", "sillon"];
-const LISTW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir"]; // les mondes dont les écrans intérieurs gardent leur mise en scène
+const NEWW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "base", "sillon", "console", "terminal"];
+const LISTW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "console", "terminal"]; // les mondes dont les écrans intérieurs gardent leur mise en scène
 // Manifeste : un seul curseur (l'étoile) qui suit la ligne choisie, avec un rebond
 function MfCursor({ sel, tick, cls = "mf-cur" }) {
   const ref = useRef(null);
@@ -14,8 +15,7 @@ function MfCursor({ sel, tick, cls = "mf-cur" }) {
   return <span ref={ref} className={cls} aria-hidden="true"><i key={sel} /></span>;
 }
 // Pack d'icônes et pack de sons de chaque monde (Nexus OS)
-const WPACK = { lacere: "craie", fresque: "pinceau", dossier: "arrondi", selection: "pixel", cozy: "carnet", manifeste: "bloc", escadre: "hexa", veillee: "pinceau", odyssee: "hud", reliques: "aventure", eclats: "cyber", cadran: "", grimoire: "", base: "hud" };
-const WSND = { lacere: "neant", fresque: "rei", dossier: "laboratoire", selection: "megapole", cozy: "biome", manifeste: "punk", escadre: "neptune", veillee: "tengoku", odyssee: "yorha", reliques: "albatre", eclats: "akira", cadran: "elysium", grimoire: "glacier", base: "megapole" };
+const WPACK = { lacere: "craie", fresque: "pinceau", dossier: "arrondi", selection: "pixel", cozy: "carnet", manifeste: "bloc", escadre: "hexa", veillee: "pinceau", odyssee: "hud", reliques: "aventure", eclats: "cyber", cadran: "", grimoire: "", base: "hud", console: "hud", terminal: "hud" };
 const PNAME = { start: "c-lire", resume: "c-lire", launch: "at-manuscrit", coulisses: "at-journal", boutique: "at-shop", neighbors: "at-reseau", making: "journal", credits: "membres", buy: "at-shop", collector: "etagere", support: "soutien", unlock: "c-selection", wish: "etagere", gallery: "voir", trailer: "at-cinema", intention: "c-ecrire", embeds: "partager", share: "partager", quit: "at-quitter" };
 // Les rubriques rangées par familles : l'accueil garde cinq lignes
 const GROUPS = { boutique: ["buy", "collector", "merch", "unlock"] }; // « Soutenir » reste toujours à l'accueil, bien en vue : c'est le bouton le plus important
@@ -27,23 +27,24 @@ function SeScroll({ sel }) {
 }
 // Les sons enregistrés de Nexus OS (vrais instruments, pas de synthèse) : un pack par monde
 // la durée maximale d'un son d'interface : un clic doit rester un clic, jamais une « ouverture »
-const SFX_DUR = { hover: 0.1, nav: 0.16, select: 0.26, back: 0.22, open: 0.32, close: 0.26, grant: 0.5, oops: 0.3 };
 // Les effets de Nexus OS, à petite dose et seulement là où ils apportent quelque chose (coupés en mode économe)
 const WFX = { veillee: { fx: { petals: 14 }, c: "#f4c4d2" }, grimoire: { fx: { rain: 34 }, c: "#c9dbe6" }, manoir: { fx: { embers: 7 }, c: "#ffb064" }, cadran: { fx: { stars: 18 }, c: "#f3d9a0" }, escadre: { fx: { stars: 26 }, c: "#cfeaff" }, brume: { fx: { particles: 8 }, c: "#d8d6cf" } };
 // Les réglages du créateur pour son monde (éditeur › Monde) : accent, effet et quantité, ouverture
 const FX_BASE = { petals: [14, "#f4c4d2"], rain: [34, "#c9dbe6"], embers: [7, "#ffb064"], stars: [20, "#f3d9a0"], particles: [8, "#d8d6cf"], snow: [20, "#ffffff"], fireflies: [10, "#ffe28a"] };
 const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
 const fxOf = (ws, wl) => { const f = wl?.fx; if (f === "none") return null; const q = { peu: 0.5, beaucoup: 2 }[wl?.fx_q] || 1; if (f && FX_BASE[f]) return { fx: { [f]: Math.round(FX_BASE[f][0] * q) }, c: FX_BASE[f][1] }; const d = WFX[ws]; if (!d) return null; return q === 1 ? d : { fx: Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, Math.round(v * q)])), c: d.c }; };
-const WREC = { brume: "s-ames", manoir: "s-piano", manifeste: "s-heros", lacere: "s-ames", fresque: "s-sacre", escadre: "s-scifi", cozy: "s-bois", dossier: "s-minimal", veillee: "s-sirene", odyssee: "s-moderne", reliques: "s-piano", eclats: "s-grimoire", selection: "s-retro", cadran: "s-cristal", grimoire: "s-crepuscule" };
 // L'ouverture de chaque monde : un vrai décor de Nexus OS sous l'image de l'œuvre, un mouvement de caméra, le titre ; une seconde
 
 const CK = (R) => Math.min(0.15, 1.7 / Math.max(R, 1)); // Cadran : l'écart entre deux titres, en part du rayon
 const RQ = { x: null, y: 0, sw: false, drag: false, tick: 0, wh: 0 }; // le glissé au doigt de Reliques
-const VMW = ["cadran", "escadre", "cozy", "veillee", "odyssee", "grimoire"]; // les mondes « liste de haut en bas »
+// les mondes « classiques » : le menu d'un côté, la fenêtre de la rubrique survolée de l'autre (sur ordinateur) ; l'artiste choisit le côté du menu
+export const CLW = ["manifeste", "lacere", "fresque", "escadre", "cozy", "dossier", "console", "terminal"];
+export const MENU_DEF = { terminal: "droite" }; // le côté du menu quand l'artiste n'a rien choisi
+const VMW = ["cadran", "escadre", "cozy", "veillee", "odyssee", "grimoire", "console", "terminal"]; // les mondes « liste de haut en bas »
 import { relOf, legacyRel } from "@/lib/jaquette";
 import { creditsOf, CreditsRoll } from "@/components/nexus/Credits";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { playUiSound, playSfx, warmPack } from "@/lib/sound";
+import { playMoment } from "@/lib/sound";
 import { PackIcon } from "@/lib/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -56,7 +57,8 @@ import { licenseOf } from "@/lib/licenses";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
-import { getJournalEntry, mediaUrl } from "@/lib/api";
+import { getJournalEntry, mediaUrl, uploadJournalImage, getCreationFull, updateCreation } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
 import { JournalBlocks, fmtDate } from "@/components/journal/JournalParts";
 import { ContextMenuHost, pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { SoundBtn } from "@/components/StationMenu";
@@ -105,7 +107,10 @@ export default function NexusWorld(p) {
     current, unlock, comments, commentsCount = 0, neighbors = [], coverOf, onNeighbor, fav, onFav, onAmbient, ambientOn, onAmbientSetup, isAdmin, onEdit, onExit, onHome, onTrailer, onEntry, sfx: sfx0 = () => {}, intentionUrl, toComments = 0, onEditUnit, onDeleteUnit, wt = null, onAtelier } = p;
 
   // chaque monde de la refonte a son propre pack de sons (Nexus OS)
-  const sfx = (ev) => (NEWW.includes(ws) && WREC[ws] ? playSfx(WREC[ws], ev, { gain: ev === "hover" ? 0.5 : 0.85, dur: SFX_DUR[ev] ?? 0.3 }) : NEWW.includes(ws) && WSND[ws] ? playUiSound(ev, WSND[ws]) : sfx0(ev));
+  // les sons des mondes : ceux de la page Son (un clic reste un clic), et rien dans un aperçu (la vitrine, les miniatures)
+  const sfx = (ev) => (p.preview ? undefined : sfx0(ev));
+  const menuPick = item.world_menu || (p.wt && p.wt.menu) || ""; // le choix de l'œuvre, sinon celui du monde modifié
+  const mnSide = CLW.includes(ws) ? menuPick || MENU_DEF[ws] || "gauche" : ""; // le côté du menu des mondes classiques
   const wide = useWide();
   const [nz, setNz] = useState(1);
   useEffect(() => { if (p.preview) return undefined; const f = () => { const W = window.innerWidth, H = window.innerHeight; const z = W < 861 ? 1 : Math.max(1, Math.min(2, W / 1280, H / 800)); ZM.z = z; setNz(Math.round(z * 1000) / 1000); }; f(); window.addEventListener("resize", f); return () => { window.removeEventListener("resize", f); ZM.z = 1; }; }, [p.preview]);
@@ -141,15 +146,27 @@ export default function NexusWorld(p) {
   const [introHold, setIntroHold] = useState(intro);
   useEffect(() => { if (!introHold) return undefined; const t = setTimeout(() => setIntroHold(false), 2450); return () => clearTimeout(t); }, [introHold]);
   useEffect(() => { if (!intro) setIntroHold(false); }, [intro]);
-  useEffect(() => { if (WREC[ws]) warmPack(WREC[ws]); }, [ws]); // les sons du monde sont chargés d'avance : un clic part à l'heure
-  useEffect(() => { if (intro && WREC[ws]) { playSfx(WREC[ws], "open", { gain: 0.8 }); playSfx(WREC[ws], "grant", { at: 0.95, gain: 0.5 }); } }, [ws]); // eslint-disable-line react-hooks/exhaustive-deps
+  // l'ouverture d'un monde : le son du moment « Ouvrir un monde » (page Son), jamais dans un aperçu
+  useEffect(() => { if (intro && !p.preview) { try { playMoment("monde_ouvrir"); } catch (_) { /* rien */ } } }, [ws]); // eslint-disable-line react-hooks/exhaustive-deps
   // L'atelier des thèmes peut rejouer la transition d'entrée
   useEffect(() => { if (!wt?.replay) return undefined; setIntro(true); setIntroHold(true); const t = setTimeout(() => setIntro(false), NEWW.includes(ws) ? 2600 : 1800); return () => clearTimeout(t); }, [wt?.replay]);
   const introKey = wt?.intro && wt.intro !== "auto" ? wt.intro : ws;
   const look = wtLook(wt);
   // L'ouverture prend son temps : l'image s'installe d'abord, puis le geste du monde et le titre, ralentis d'un tiers.
-  const slowIntro = (el) => { if (!el || !NEWW.includes(ws) || !el.querySelectorAll || el.dataset.slow) return; el.dataset.slow = "1"; requestAnimationFrame(() => { try { el.querySelectorAll(".a,.b,b").forEach((n) => n.getAnimations().forEach((a) => { a.playbackRate = 0.7; a.currentTime = -350; })); } catch (e) {} }); };
-  const INTRO_TXT = { base: "", brume: item.title, manoir: item.title, eclats: item.title, veillee: item.title, odyssee: item.title, grimoire: item.title, cadran: item.title, escadre: item.title, manifeste: item.title, reliques: item.title, cozy: item.title, dossier: "Confidentiel", selection: item.title, lacere: item.title, fresque: item.title, sillon: "", dock: item.kanji || "夜", panorama: "OUVERTURE DE LA BAIE", sommaire: "Édition spéciale", vhs: "▶ PLAY", arcade: "INSERT COIN", cinema: item.title, yorha: "CONNEXION", sengoku: item.kanji || "始", cristal: "", hero: "", eve: "", cathedrale: "", couronne: "", trait: "", survivance: "" };
+  // le titre de l'ouverture tient toujours dans l'écran, quelle que soit sa longueur (mesuré une fois, sur une copie sans animation)
+  // le titre de l'ouverture tient toujours dans l'écran : sur deux lignes au plus, et plus petit seulement s'il le faut
+  // (mesuré une fois, sur une copie sans animation)
+  const ajusteIntro = (el) => { const b = el?.querySelector?.(":scope > b"); if (!b || b.dataset.fit) return; b.dataset.fit = "1";
+    try { const max = el.clientWidth * 0.86; const c = b.cloneNode(true);
+      c.style.cssText = `position:absolute;visibility:hidden;animation:none;transform:none;filter:none;white-space:normal;width:${max}px;max-width:none;overflow-wrap:normal;word-break:normal`; el.appendChild(c);
+      let fs = parseFloat(getComputedStyle(c).fontSize) || 32; let n = 0;
+      const trop = () => { const lh = parseFloat(getComputedStyle(c).lineHeight) || fs * 1.1; return c.scrollHeight > lh * 2.3 || c.scrollWidth > max + 1; };
+      while (trop() && n < 16 && fs > 16) { fs *= 0.92; c.style.fontSize = fs + "px"; n++; }
+      if (n) b.style.fontSize = fs + "px";
+      if (c.scrollHeight > (parseFloat(getComputedStyle(c).lineHeight) || fs) * 1.3) { b.style.whiteSpace = "normal"; b.style.maxWidth = max + "px"; }
+      c.remove(); } catch (_) { /* rien */ } };
+  const slowIntro = (el) => { ajusteIntro(el); if (!el || !NEWW.includes(ws) || !el.querySelectorAll || el.dataset.slow) return; el.dataset.slow = "1"; requestAnimationFrame(() => { try { el.querySelectorAll(".a,.b,b").forEach((n) => n.getAnimations().forEach((a) => { a.playbackRate = 0.7; a.currentTime = -350; })); } catch (e) {} }); };
+  const INTRO_TXT = { base: "", brume: item.title, manoir: item.title, eclats: item.title, veillee: item.title, odyssee: item.title, grimoire: item.title, cadran: item.title, escadre: item.title, console: item.title, terminal: item.title, manifeste: item.title, reliques: item.title, cozy: item.title, dossier: "Confidentiel", selection: item.title, lacere: item.title, fresque: item.title, sillon: "", dock: item.kanji || "夜", panorama: "OUVERTURE DE LA BAIE", sommaire: "Édition spéciale", vhs: "▶ PLAY", arcade: "INSERT COIN", cinema: item.title, yorha: "CONNEXION", sengoku: item.kanji || "始", cristal: "", hero: "", eve: "", cathedrale: "", couronne: "", trait: "", survivance: "" };
 
   // ---------- la pile d'écrans ----------
   const [stack, setStack] = useState([{ k: "home", sel: 0, n: 0 }]);
@@ -251,6 +268,18 @@ export default function NexusWorld(p) {
   }, [ws]);
   const pad2 = (n) => String(n).padStart(2, "0");
   const bgu = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
+  // l'image de la fenêtre d'une rubrique : l'artiste la choisit (sinon l'image automatique de la rubrique)
+  const qcW = useQueryClient(); const [winBusy, setWinBusy] = useState(false);
+  const setWinImg = async (key, file) => {
+    if (!isAdmin || !item.id || String(item.id).startsWith("apercu")) return; setWinBusy(true);
+    try { const url = file ? (await uploadJournalImage(file)).url : ""; const full = await getCreationFull(item.id); const w = { ...(full.win_imgs || {}) }; if (url) w[key] = url; else delete w[key];
+      await updateCreation(item.id, { ...full, win_imgs: w }, true); qcW.invalidateQueries(); toast.success(url ? "Image de la fenêtre changée" : "Image automatique remise"); }
+    catch (e) { toast.error("Image non enregistrée"); }
+    setWinBusy(false);
+  };
+  const WinEdit = ({ k, has }) => (isAdmin ? <span className="hx-imged" onClick={(e) => e.stopPropagation()}>
+    <label title="Changer l'image de cette fenêtre"><input type="file" accept="image/*" hidden onChange={(e) => setWinImg(k, e.target.files?.[0])} />{winBusy ? "Envoi…" : "Changer l'image"}</label>
+    {has && <button type="button" onClick={() => setWinImg(k, null)}>Image automatique</button>}</span> : null);
   const ICO = { coulisses: IoFilmOutline, boutique: IoCartOutline, start: IoPlay, resume: IoPlay, launch: IoGridOutline, buy: IoCartOutline, unlock: IoLockOpenOutline, wish: IoBookmarkOutline, trailer: IoFilmOutline, gallery: IoImagesOutline, making: IoJournalOutline, embeds: IoLinkOutline, neighbors: IoPlanetOutline, credits: IoPeopleOutline, collector: IoDiamondOutline, support: IoHeartOutline, share: IoShareSocialOutline, intention: IoBulbOutline };
   const KJ = { coulisses: "幕", boutique: "店", start: "始", resume: "続", launch: item.launch_type === "chapters" ? "読" : "観", buy: "買", unlock: "鍵", wish: "願", trailer: "映", gallery: "画", making: "作", embeds: "網", neighbors: "界", credits: "名", collector: "宝", support: "援", share: "送", intention: "志" };
   // ce qu'il y a dedans, en un chiffre : pour les cartes et les livres
@@ -285,7 +314,7 @@ export default function NexusWorld(p) {
     const ni = out.findIndex((x) => x.id === "neighbors"); if (ni >= 0) out.push(out.splice(ni, 1)[0]);
     return out;
   })();
-  const toE = (it, i) => ({ ...it, i, n: pad2(i + 1), img: it.win || null, Ic: ICO[it.id] || IoChevronForward, kj: KJ[it.id] || "◆", pn: PNAME[it.id], count: COUNT[it.id] || it.sub || "" });
+  const toE = (it, i) => ({ ...it, i, n: pad2(i + 1), img: (item.win_imgs || {})[it.id] || it.win || null, Ic: ICO[it.id] || IoChevronForward, kj: KJ[it.id] || "◆", pn: PNAME[it.id], count: COUNT[it.id] || it.sub || "" });
   const groupE = (g) => { const l = gameItems.filter((x) => groupOf(x.id) === g); return (l.length ? l : [{ id: g + "-vide", label: "Bientôt", desc: g === "boutique" ? "La boutique de cette œuvre ouvre bientôt." : "Les coulisses de cette œuvre arrivent bientôt.", sub: "", lock: true, go: () => {} }]).map(toE); };
   const secE = grouped.filter((it) => it.id !== "quit").map(toE);
   const unitE = units.map((u, i) => ({ id: "u" + i, i, n: pad2(i + 1), label: u.title || `${unitWord[0].toUpperCase() + unitWord.slice(1)} ${i + 1}`, sub: item.launch_type === "chapters" ? `CH. ${pad2(i + 1)}` : `EP. ${pad2(i + 1)}`, desc: u.description || "", img: u.image || null, lock: unitLocked(i), cur: i === current, Ic: unitLocked(i) ? IoLockClosed : IoPlay, pn: "c-lire", kj: String(i + 1), count: i === current && progress ? progress.label : "", go: () => openUnit(i) }));
@@ -356,7 +385,7 @@ export default function NexusWorld(p) {
   }, [sel, top.n, top.k]);
 
   // ---------- menu contextuel ----------
-  const link = (hash = "") => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${item.id}${hash}`).catch(() => {}); toast.success("Lien copié"); };
+  const link = (hash = "") => { copierTexte(`${urlIci()}/oeuvre/${item.id}${hash}`).catch(() => {}); toast.success("Lien copié"); };
   const [card, setCard] = useState(null); // carte Instagram ouverte : { unit } (ou {} pour l'œuvre)
   const cardOf = (idx) => { const u = units[idx] || {}; return { unit: { kind: item.launch_type === "chapters" ? "chapter" : "episode", index: idx + 1, title: u.title || "", release_at: u.release_at || "" } }; };
   const menuFor = (it) => () => ({ title: it.label || titleOf(top), entries: [
@@ -411,12 +440,12 @@ export default function NexusWorld(p) {
   // ---------- l'écran d'accueil : une mise en page par ambiance ----------
   // La fenêtre façon Nier : l'image et le texte suivent le bouton choisi ; « Reprendre » y montre son visuel
   const Win = (c, cls = "") => {
-    const cur = c.cur || {}; const img = cur.win || cover || bg;
+    const cur = c.cur || {}; const img = (item.win_imgs || {})[cur.id] || cur.win || cover || bg;
     return (
       <section className={"nw-win " + cls} key={"w" + (cur.id || "")} data-testid="nw-win">
         <header><span>{cur.label || item.title}</span>{cur.sub && <small>{cur.sub}</small>}</header>
         <div className="nw-win-in">
-          {img && <span className="nw-win-img" style={{ backgroundImage: `url(${img})` }} />}
+          {img && <span className="nw-win-img" style={{ backgroundImage: `url(${img})` }}>{cur.id && <WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} />}</span>}
           <div className="nw-win-txt">
             <p className="nw-desc">{cur.desc || item.synopsis}</p>
           </div>
@@ -442,6 +471,10 @@ export default function NexusWorld(p) {
       <button type="button" onClick={(ev) => { ev.stopPropagation(); if (sel < E.length - 1) { sfx("nav"); pick(sel + 1); requestAnimationFrame(() => document.querySelector(".lm-b.on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })); } }} disabled={sel >= E.length - 1} aria-label="Suivant" data-testid="gr-next"><IoChevronForward size={20} /></button>
     </div>;
     const art = bg || cover;
+    // la fenêtre des mondes classiques : l'image de la rubrique survolée (la sienne, sinon celle de l'œuvre) ; un clic y entre ; l'artiste peut la changer
+    const ecran = (cls = "") => <div className={"cl-ecran " + cls} role="button" tabIndex={-1} onClick={() => enter(cur)} aria-label={cur.label} data-testid="cl-ecran">
+      <span key={"e" + (cur.id || "")} className="cl-ecran-img" style={bgu(cur.img || art)} /><i className="cl-ecran-fr" aria-hidden="true" /><WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} /></div>;
+    const clc = mnSide && level === "home" ? " cl-mn mn-" + mnSide : mnSide ? " mn-" + mnSide : "";
     // Sur ordinateur, dans le panneau de droite : de grandes cartes avec image (pas un second menu dans le menu)
     if (wide && level !== "home") {
       const im = (e, i) => (e.img ? bgu(e.img) : (IMG_POOL.length ? bgu(IMG_POOL[i % IMG_POOL.length]) : art ? bgu(art) : undefined));
@@ -467,8 +500,9 @@ export default function NexusWorld(p) {
     switch (ws) {
       // ---- MANIFESTE (d'après Persona 3 Reload et Metaphor) : de grands mots empilés en biais, un seul choix en rouge, le personnage en grand
       case "manifeste": return (
-        <div className={"nw-home h-mx lv-" + level} data-testid="nw-manifeste">
+        <div className={"nw-home h-mx lv-" + level + clc} data-testid="nw-manifeste">
           <div className="mx-head">{title}</div>
+          {level === "home" && ecran("ec-mx")}
           <nav className="mx-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
             {E.map((e, i) => <button key={e.id} className={"mx-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><span className="mx-w">{e.label}</span>{i === sel && (e.count || e.sub) && <small>{e.count || e.sub}</small>}</button>)}
           </nav>
@@ -477,8 +511,9 @@ export default function NexusWorld(p) {
       );
       // ---- LACÉRÉ (classique, d'après Dishonored) : des bandes de papier noir déchiré, la choisie en crème ; le mot « Menu » à la verticale
       case "lacere": return (
-        <div className={"nw-home h-lc lv-" + level} data-testid="nw-lacere">
+        <div className={"nw-home h-lc lv-" + level + clc} data-testid="nw-lacere">
           <div className="lc-head">{title}</div>
+          {level === "home" && ecran("ec-lc")}
           <div className="lc-block">
             <span className="lc-vert" aria-hidden="true">{level === "home" ? "Menu" : titleOf({ k: level })}</span>
             <nav className="lc-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
@@ -490,8 +525,9 @@ export default function NexusWorld(p) {
       );
       // ---- FRESQUE (classique, d'après Metaphor et Persona 3 Reload) : de grandes capitales à empattements en cascade, la choisie sur un bandeau blanc qui traverse l'écran
       case "fresque": return (
-        <div className={"nw-home h-fq lv-" + level} data-testid="nw-fresque">
+        <div className={"nw-home h-fq lv-" + level + clc} data-testid="nw-fresque">
           <div className="fq-head">{title}</div>
+          {level === "home" && ecran("ec-fq")}
           <nav className="fq-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
             {E.map((e, i) => <button key={e.id} className={"fq-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i, "--d": Math.abs(i - sel) }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}>{i === sel && <span className="fq-band" aria-hidden="true" />}<b>{e.label}</b>{i === sel && (e.count || e.sub) && <small>{e.count || e.sub}</small>}</button>)}
           </nav>
@@ -551,9 +587,9 @@ export default function NexusWorld(p) {
       // ---- VEILLÉE, ODYSSÉE, GRIMOIRE, CADRAN, ESCADRE : la même liste de haut en bas, cinq mises en scène
       // ---- DOSSIER (classique) : la fiche du personnel — la photo agrafée à gauche, la feuille à droite, le tampon
       case "dossier": return (
-        <div className={"nw-home h-ds lv-" + level} data-testid="nw-dossier">
+        <div className={"nw-home h-ds lv-" + level + clc} data-testid="nw-dossier">
           <div className="ds-folder">
-            <figure className="ds-photo" key={"p" + (level !== "home" && cur.img ? cur.id : "x")}><span style={level !== "home" && cur.img ? bgu(cur.img) : bgu(art)} /><i className="ds-tape" aria-hidden="true" /><b className="ds-tag" aria-hidden="true">{cur.kj || item.kanji || "◆"}</b></figure>
+            <figure className="ds-photo" key={"p" + (cur.img ? cur.id : "x")} onClick={() => enter(cur)}><span style={cur.img ? bgu(cur.img) : bgu(art)} /><WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} /><i className="ds-tape" aria-hidden="true" /><b className="ds-tag" aria-hidden="true">{cur.kj || item.kanji || "◆"}</b></figure>
             <div className="ds-sheet">
               <header className="ds-hd"><span className="ds-logo" aria-hidden="true">{item.kanji || "✦"}</span><div><small>{level === "home" ? "Dossier de l'œuvre" : titleOf({ k: level })}</small><b>FICHE · {String(catLabel || "œuvre").toUpperCase()}</b></div><em>{pad2(sel + 1)} / {pad2(E.length)}</em></header>
               <div className="ds-title">{title}</div>
@@ -640,10 +676,16 @@ export default function NexusWorld(p) {
           </div>
         );
       }
-      case "escadre": case "cozy": {
-        const R = E.length > 1 ? E.length - 1 : 1;
+      case "escadre": case "cozy": case "console": case "terminal": {
+        const R = E.length > 1 ? E.length - 1 : 1; const hud = ws === "console" || ws === "terminal";
         return (
-          <div className={"nw-home h-vm v-" + ws + " lv-" + level} data-testid={"nw-" + ws}>
+          <div className={"nw-home h-vm v-" + ws + " lv-" + level + (hud ? (menuPick ? " mn-" + menuPick : "") : clc)} data-testid={"nw-" + ws}>
+            {/* Console et Terminal : l'habillage d'un menu de jeu Nexus (crochets aux coins, repère, compteur, hachures) */}
+            {hud && <div className="hx-deco" aria-hidden="true"><i className="hx-c tl" /><i className="hx-c tr" /><i className="hx-c bl" /><i className="hx-c br" />
+              <span className="hx-id"><b>//</b> SN-{pad2(sel + 1)} <em>↙</em></span><span className="hx-cpt">{pad2(sel + 1)}/{pad2(E.length)}</span><span className="hx-hach" /><span className="hx-fil" /></div>}
+            {/* la fenêtre : l'écran montre l'image de la rubrique survolée ; on clique pour y entrer ; l'artiste peut la changer */}
+            {hud && <div className="hx-ecran" role="button" tabIndex={-1} onClick={() => enter(cur)} aria-label={cur.label}><span key={"e" + (cur.id || "")} className="hx-ecran-img" style={bgu(cur.img || bg || cover)} /><WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} /></div>}
+            {(ws === "escadre" || ws === "cozy") && level === "home" && ecran("ec-" + ws)}
             {ws === "cadran" && <div className="cd-orb" aria-hidden="true"><span className="cd-img" key={"o" + cur.id} style={cur.img ? bgu(cur.img) : bgu(art)} /><span className="cd-ring" /><span className="cd-ring r2" /></div>}
             <div className="vm-head">{title}</div>
             <nav className="vm-list" style={{ "--k": CK(E.length - 1) }} aria-label={level === "home" ? item.title : titleOf({ k: level })}>
@@ -655,7 +697,7 @@ export default function NexusWorld(p) {
                   <span className="vm-go" aria-hidden="true"><IoChevronForward size={16} /></span>
                 </button>))}
             </nav>
-            {(ws === "odyssee" || ws === "cadran" || ws === "escadre") && <aside className="vm-side" key={"s" + cur.id}>
+            {(ws === "odyssee" || ws === "cadran" || ws === "escadre" || hud) && <aside className="vm-side" key={"s" + cur.id}>
               <p className="vm-k">{cur.n} / {pad2(E.length)}{cur.count && level === "home" ? ` · ${cur.count}` : ""}</p>
               <h2>{cur.label}</h2>
               {(cur.desc || level === "home") && <p className="vm-d">{cur.desc || item.synopsis}</p>}
@@ -873,7 +915,7 @@ export default function NexusWorld(p) {
           {Win(c, "w-crys")}
         </div>
       );
-      case "base": case "eclats": case "veillee": case "odyssee": case "grimoire": case "cadran": case "escadre": case "manifeste": case "reliques": case "cozy": case "dossier": case "selection": case "lacere": case "fresque": case "brume": case "manoir": return WorldList(secE, c.sel, "home");
+      case "base": case "eclats": case "veillee": case "odyssee": case "grimoire": case "cadran": case "escadre": case "manifeste": case "reliques": case "cozy": case "dossier": case "selection": case "lacere": case "fresque": case "brume": case "manoir": case "console": case "terminal": return WorldList(secE, c.sel, "home");
       // ---- Vinyle : la pochette, le disque qui sort et tourne, la liste des pistes ; en bas, le bandeau qui défile comme des paroles
       case "sillon": {
         const isAlb = item.launch_type === "album" && (item.tracks || []).length > 0;
@@ -1186,7 +1228,7 @@ export default function NexusWorld(p) {
   const leaveLayer = leaving && <div className={"nw-scr out-" + leaving.dir} key={"l" + leaving.n} aria-hidden="true">{screen(leaving.s)}</div>;
 
   return (
-    <div className={"nw ws-" + ws + (wlCls ? " " + wlCls : "") + (isNew ? " nw-new" : "") + (isNew && introHold && intro ? " intro-hold" : "") + " at-" + top.k + (splitMode ? " is-split" : "") + (item.has_bg || (item.bg_image && item.bg_image.length > 4) ? " own-bg" : "") + (look.cls ? " " + look.cls : "")} data-ws={ws} ref={rootR} data-testid="nexus-world" style={{ ...p.style, ...look.style, ...wlSty, ...(nz !== 1 ? { zoom: nz } : null), "--nz": nz, "--tlen": String(item.title || "").length, "--nw-fs": fsScale, "--bgimg": bg ? `url(${bg})` : undefined }}>
+    <div className={"nw ws-" + ws + (mnSide ? " mnd-" + mnSide : "") + (wlCls ? " " + wlCls : "") + (isNew ? " nw-new" : "") + (isNew && introHold && intro ? " intro-hold" : "") + " at-" + top.k + (splitMode ? " is-split" : "") + (item.has_bg || (item.bg_image && item.bg_image.length > 4) ? " own-bg" : "") + (look.cls ? " " + look.cls : "")} data-ws={ws} ref={rootR} data-testid="nexus-world" style={{ ...p.style, ...look.style, ...wlSty, ...(nz !== 1 ? { zoom: nz } : null), "--nz": nz, "--tlen": String(item.title || "").length, "--nw-fs": fsScale, "--bgimg": bg ? `url(${bg})` : undefined }}>
       {bg && <div className="nw-bg" aria-hidden="true" style={{ backgroundImage: `url(${bg})` }} />}
       {VMW.includes(ws) && <div className={"vm-world w-" + ws + (top.k === "home" ? "" : " dim")} aria-hidden="true"><span className="vm-art" style={bgu(bg || cover)} /><span className="vm-fx">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ "--i": i }} />)}</span><span className="vm-vig" /></div>}
       {(ws === "lacere" || ws === "fresque" || ws === "veillee" || ws === "brume" || ws === "manoir" || ws === "grimoire") && <div className={"mx-world x-" + ws} aria-hidden="true"><span className="mx-hero" style={bgu(bg || cover)} /><span className="mx-veil" />{ws === "brume" && <><i className="mx-fog f1" /><i className="mx-fog f2" /></>}</div>}

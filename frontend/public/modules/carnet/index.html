@@ -37,6 +37,19 @@ html body .dk-new svg{color:var(--acc,var(--ink))}html body .dk-new{min-width:0;
 html body .dk-new b{font-size:clamp(15px,4.2vw,19px);line-height:1.15}html body .dk-new small{font-size:12.5px;line-height:1.3;color:var(--ink2)}html body .dk-new:hover{border-style:solid}
 html body .dk-nb{min-height:46px;font-size:15.5px;padding:0 20px}
 </style>
+<style id="nx-sans-cadres">
+/* 18 déc. (Brichel) : comme partout dans la Station, pas de cadres, pas de pilules ni d'ovales : des fonds doux et des coins coupés */
+:root{--nxc:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);--nxc2:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);--nxf:color-mix(in srgb,var(--ink) 6%,transparent);--nxf2:color-mix(in srgb,var(--ink) 10%,transparent)}
+html body :is(.nc-c,.nc-pp,.nc-ep,.nc-f,.dk-hero,.dk-bar,.dk-new,.post,.st-empty,.wi,.pp-pub.priv){border:0!important;border-radius:0!important;clip-path:var(--nxc2);background:var(--nxf)!important}
+html body :is(.nc-c,.nc-pp,.nc-ep,.nc-f,.dk-new,.wi):hover{background:var(--nxf2)!important}
+html body :is(.glass,.surf,.ctx){border:0!important;border-radius:0!important}
+html body :is(.glass,.surf){clip-path:var(--nxc2)}
+html body :is(.btn,.seg,.seg button,.chip,.dk-chip,.dk-st,.dk-vw,.dk-vw button,.st-btn,.nb-pub,.guide .tag,.pp-head .pp-pub,.fab,.st-note,.toast,.resume,.openhint,.vis-badge,.sel-bar,.cz-prev .cap,.essai-bar){border:0!important;border-radius:0!important;clip-path:var(--nxc)}
+html body :is(.chip,.dk-chip,.st-btn.ghost,.seg,.dk-vw){background:var(--nxf)!important}
+html body :is(.ico,.pp-bar button){border:0!important;border-radius:0!important;clip-path:var(--nxc);background:var(--nxf)!important}
+html body :is(.nc-t,.dk-q,.dk-sort,.fld input[type=text],.fld textarea,.hexrow input,.lay .nm input,.tsheet){border:0!important;border-radius:0!important;background:var(--nxf)!important;box-shadow:inset 0 -1px 0 var(--line)!important}
+html body .guide kbd{border:0!important;border-radius:0!important;background:var(--nxf2)}
+</style>
 </head><body>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -406,6 +419,13 @@ body.in-station .kick-demo{display:none}
 .dk-new:hover{border-color:var(--brand);color:var(--brand)}
 .dk-hint{margin:6px 0 0;color:var(--ink2);font-size:13px}
 .dk-empty{padding:40px 10px;text-align:center;color:var(--ink2)}
+/* 18 déc. : le premier carnet, une couverture à toucher plutôt qu'une phrase */
+.dk-neuf{display:flex;flex-direction:column;align-items:center;gap:6px;margin:30px auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.dk-neuf-c{position:relative;display:block;width:min(46vw,210px);aspect-ratio:3/4;background:linear-gradient(135deg,color-mix(in srgb,var(--acc,#e2453a) 80%,#000),color-mix(in srgb,var(--acc,#e2453a) 45%,#000));box-shadow:0 24px 50px -20px rgba(0,0,0,.6);transition:transform .4s cubic-bezier(.2,.8,.2,1);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.dk-neuf-c i:first-child{position:absolute;left:9%;top:0;bottom:0;width:3px;background:rgba(0,0,0,.25)}
+.dk-neuf-c i:last-child{position:absolute;right:16%;top:0;bottom:0;width:10px;background:rgba(255,255,255,.18)}
+.dk-neuf:hover .dk-neuf-c{transform:translateY(-4px) rotate(-1.5deg)}
+.dk-neuf b{font-size:17px;margin-top:8px}.dk-neuf small{color:var(--ink2);font-size:13px}
 
 .dk-bar{position:sticky;top:-14px;z-index:5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .dk-vw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
@@ -1063,10 +1083,10 @@ function dkFiche(c){sheet(s=>{const F=FORMATS[c.format];
 function renderDesk(){const root=$("#dk");root.hidden=false;$("#pp").hidden=true;root.innerHTML="";
   const tot=carnets.reduce((n,c)=>n+c.pages.length,0),pub=carnets.filter(c=>c.pub&&c.pub.on).length;
   const hero=el("div",{class:"dk-hero"},el("span",{class:"kj","aria-hidden":"true"},"帳"),
-    el("div",{},el("p",{class:"dk-k"},`${carnets.length} carnet${carnets.length>1?"s":""} · ${nbPages(tot)} · ${pub} publié${pub>1?"s":""}`),el("h1",{},"Tes carnets"),el("p",{},"Dessine, écris, colle. Tes pages restent privées tant que tu ne les publies pas.")),
+    el("div",{},el("p",{class:"dk-k"},`${carnets.length} carnet${carnets.length>1?"s":""} · ${nbPages(tot)} · ${pub} publié${pub>1?"s":""}`),el("h1",{},"Tes carnets")),
     el("div",{class:"dk-act"},dkBtn("apropos","Guide",()=>openGuide&&openGuide())));
   const wrap=el("div",{class:"dk-in"},hero);root.append(wrap);
-  if(!carnets.length){wrap.append(el("div",{class:"dk-empty"},el("p",{},"Aucun carnet pour l'instant."),dkBtn("creer","Créer ton premier carnet",()=>nouveauCarnet(),"pri")));return}
+  if(!carnets.length){wrap.append(el("button",{class:"dk-neuf",onclick:()=>nouveauCarnet(),"data-testid":"carnet-premier"},el("span",{class:"dk-neuf-c"},el("i"),el("i")),el("b",{},"Ton premier carnet"),el("small",{},"Dessine, écris, colle")));return}
   // reprendre : le dernier carnet touché
   const last=[...carnets].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const res=el("div",{class:"dk-res",role:"button",tabindex:"0","aria-label":"Reprendre "+last.title,onclick:e=>{if(e.target.closest("button"))return;openEditor(last,0)}},notebookCanvas(last,.4),
@@ -1557,7 +1577,7 @@ function animateTo(lf,from,to,dir,done){cancelAnimationFrame(V.anim);V.lastTurn=
   const step=now=>{const k=clamp((now-t0)/dur,0,1);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
     // lourd : on soulève lentement jusqu'à la verticale, puis la page tombe (elle accélère jusqu'à se poser)
     const sm=k*k*(3-2*k);const grav=Math.pow(sm,1.18);
-    const p=from+(to-from)*(PT.lourd?grav:PT.curl<6?e:1-Math.pow(1-k,2.4));setLeaf(lf,p,dir);castShadow(lf,p);if(k<1)V.anim=requestAnimationFrame(step);else{lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;settle(lf,to,dir);done&&done()}};V.anim=requestAnimationFrame(step)}
+    const p=from+(to-from)*(PT.lourd?grav:PT.curl<6?e:1-Math.pow(1-k,2.4));setLeaf(lf,p,dir);castShadow(lf,p);if(k<1)V.anim=requestAnimationFrame(step);else{V.finish=null;lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;settle(lf,to,dir);done&&done()}};V.finish=()=>{V.finish=null;cancelAnimationFrame(V.anim);lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;done&&done()};V.anim=requestAnimationFrame(step)}
 let SETTLE_GEN=0;function settle(lf,to,dir){const PT=ptype();const amp=PT.lourd?Math.min(4,PT.g/120):PT.curl<6?1.5:PT.curl*.35;const t0=performance.now();const g=SETTLE_GEN;const step=now=>{if(g!==SETTLE_GEN)return;const t=(now-t0)/1000;if(t>.45||lf.drag){setLeaf(lf,lf.p,dir);return}setLeaf(lf,to,dir,amp*Math.sin(t*26)*Math.exp(-t*9)*(to?1:-1));requestAnimationFrame(step)};requestAnimationFrame(step)}
 function flip(dir){if(V.drag||V.busy)return;if(dir>0&&V.flipped>=V.leaves.length-(V.spread?0:1))return;if(dir<0&&V.flipped<=0)return;const lf=V.leaves[dir>0?V.flipped:V.flipped-1];V.busy=true;rustle(.9);document.querySelectorAll(".lockcta").forEach(e=>e.remove());$("#openHint").classList.remove("on");animateTo(lf,dir>0?0:1,dir>0?1:0,dir,()=>{V.flipped+=dir;V.focus=focusAfter(V.flipped,dir>0);V.busy=false;$("#book").classList.remove("dragging");restShift();updateZ();updateNum();pageLand();lampFollow()})}
 // la légende façon « lieu atteint » de la Station, à l'ouverture d'un carnet ou du mode dessin
@@ -1580,7 +1600,7 @@ const vb=$("#vwBody");
   for(const id of ["book","bwrap"]){const n=$("#"+id);n.getBoundingClientRect=function(){const r=RECT.call(this);if(!V.rtl)return r;return new DOMRect(axe()-r.right,r.y,r.width,r.height)}}
   const mire=e=>{if(!V.rtl||!vb.contains(e.target)||e.__mir)return;const x=axe()-e.clientX;try{Object.defineProperty(e,"clientX",{value:x});Object.defineProperty(e,"__mir",{value:true})}catch(_){}};
   for(const t of ["pointerdown","pointermove","pointerup","pointercancel"])window.addEventListener(t,mire,true)})();
-vb.addEventListener("pointerdown",e=>{if(V.busy||e.button>0||e.target.closest(".lockcta,button"))return;const now=performance.now();
+vb.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest(".lockcta,button"))return;if(V.busy&&V.finish&&!V.drag)V.finish();if(V.busy)return;const now=performance.now();
   // le zoom : deux touchers au milieu d'une page ouverte. Jamais sur la couverture fermée, jamais aux bords (on y tourne les pages),
   // ni juste après avoir tourné : toucher vite pour feuilleter ne doit pas zoomer
   const vr=vb.getBoundingClientRect();const auMilieu=e.clientX>vr.left+vr.width*.25&&e.clientX<vr.right-vr.width*.25;const ouvert=V.flipped>0&&V.flipped<V.leaves.length;const calme=!V.lastTurn||now-V.lastTurn>700;

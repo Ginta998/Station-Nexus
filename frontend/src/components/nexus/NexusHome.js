@@ -1,4 +1,5 @@
 import { openJaquette } from "@/components/nexus/JaquetteHost";
+import { copierTexte } from "@/lib/copier";
 import { CreditLine } from "@/components/nexus/Credits";
 import { editUnivers } from "@/components/nexus/UniversHost";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,6 +8,7 @@ import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation, FORMAT_KEYS } from "@/
 import { useNavigate } from "react-router-dom";
 import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline, IoBookmark, IoBookmarkOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import { raison } from "@/lib/raison";
 import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
@@ -118,13 +120,13 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
     isAdmin && x.it && onFeature && { label: isFeatured?.(x.id) ? "Retirer de la une" : "Mettre à la une", icon: isFeatured?.(x.id) ? <IoStar size={14} /> : <IoStarOutline size={14} />, onClick: () => onFeature(x.it) },
     isAdmin && { label: "Mettre de face (en tête du rayon)", icon: <IoArrowUndo size={14} />, onClick: () => toFront(x) },
     "-",
-    { label: "Copier le lien", icon: <IoLinkOutline size={14} />, onClick: () => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${x.id}`).catch(() => {}); toast.success("Lien copié"); } },
+    { label: "Copier le lien", icon: <IoLinkOutline size={14} />, onClick: () => { copierTexte(`${urlIci()}/oeuvre/${x.id}`).catch(() => {}); toast.success("Lien copié"); } },
   ] });
 
   // Admin : l'œuvre passe en tête de son rayon, donc de face (l'ordre est celui des créations, le même qu'en Classique)
   const toFront = async (x) => {
     const min = Math.min(...all.filter((c) => c.category === x.it.category).map((c) => c.order || 0));
-    try { await updateCreation(x.id, { ...x.it, order: min - 1 }); await qc.invalidateQueries({ queryKey: ["creations"] }); toast.success(`« ${x.title} » est de face`); } catch (_) { toast.error("Impossible de changer l'ordre (reconnecte-toi en admin)"); }
+    try { await updateCreation(x.id, { ...x.it, order: min - 1 }); await qc.invalidateQueries({ queryKey: ["creations"] }); toast.success(`« ${x.title} » est de face`); } catch (e) { toast.error("Impossible de changer l'ordre : " + raison(e)); }
   };
 
   // Arcade : la tuile choisie reste visible
@@ -161,7 +163,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   const notice = (x, withCover) => (
     <div className={"ax-notice nx-notice" + (withCover ? " cv" : "")} key={x.id} data-testid="nx-sheet">
       {withCover && <span className="ax-notice-cv"><Face b={x} cover={covers[x.id]} upcoming={x.up} /></span>}
-      <p className="mono meta">{x.cote} · {x.roomLabel.toUpperCase()} · {FMT_LABEL[x.format]}{UNIT[x.it.launch_type] && x.it[x.it.launch_type]?.length ? ` · ${x.it[x.it.launch_type].length} ${UNIT[x.it.launch_type].toUpperCase()}${x.it[x.it.launch_type].length > 1 ? "S" : ""}` : ""}</p>
+      <p className="mono meta">{x.cote} · {String(x.roomLabel || "").toUpperCase()} · {FMT_LABEL[x.format]}{UNIT[x.it.launch_type] && x.it[x.it.launch_type]?.length ? ` · ${x.it[x.it.launch_type].length} ${UNIT[x.it.launch_type].toUpperCase()}${x.it[x.it.launch_type].length > 1 ? "S" : ""}` : ""}</p>
       <h3>{x.title}</h3>
       {x.sub && <p className="sub">{x.sub}</p>}
       {x.it.synopsis && <p className="ab">{x.it.synopsis}</p>}
@@ -194,7 +196,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
             {quick.map((x) => { const p = progressOf(x.it); return (
               <button key={x.id} className="nx-qcard" onClick={() => start(x, true)} {...pressMenu(menuFor(x))} data-testid={`nx-quick-${x.id}`}>
                 <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} /><em><IoPlay size={16} /></em></span>
-                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{p ? p.label : x.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
+                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{p ? p.label : x.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
               </button>
             ); })}
           </div>
@@ -214,14 +216,14 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
               {wished.map((x) => (
               <button key={x.id} className="nx-qcard" onClick={() => { if (news[x.id]) { markSeen(x.id); nav(`/journal/${news[x.id].id}`); } else start(x); }} {...pressMenu(menuFor(x))} data-testid={`nx-wish-${x.id}`}>
                 <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} />{news[x.id] && <i className="nx-wish-new mono">NOUVEAU</i>}</span>
-                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{news[x.id] ? `✦ ${news[x.id].title || "JOURNAL DE BORD"}` : "◷ DANS TA LISTE"}</small></span>
+                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{news[x.id] ? `✦ ${news[x.id].title || "JOURNAL DE BORD"}` : "◷ DANS TA LISTE"}</small></span>
               </button>
             ))}
             </> : <>
             {favs.map((x) => (
               <button key={x.id} className="nx-qcard" onClick={() => start(x)} {...pressMenu(menuFor(x))} data-testid={`nx-fav-${x.id}`}>
                 <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} /><em><IoPlay size={16} /></em></span>
-                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">♥ COUP DE CŒUR</small></span>
+                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">♥ COUP DE CŒUR</small></span>
               </button>
             ))}
             </>}

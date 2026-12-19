@@ -123,6 +123,7 @@ import julesCesar from "./jules-cesar";
 import neron from "./neron";
 import merleauPonty from "./merleau-ponty";
 import kant from "./kant";
+import emmanuelKant from "./emmanuel-kant";
 import bergson from "./bergson";
 import simoneWeil from "./simone-weil";
 import kierkegaard from "./kierkegaard";
@@ -173,8 +174,21 @@ import gantz from "./gantz";
 import claymore from "./claymore";
 import manhunt from "./manhunt";
 
-export { ROOMS, TYPES, parseBook, readingTime } from "./meta";
-export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, leNombreDOr, lesFractales, lesProbabilites, laRelativite, godel, alanTuring, evaristeGalois, mishima, lesMiserables, dostoievski, dante, homere, rilke, hildegardVonBingen, vashtiBunyan, hiroshiYoshimura, midoriTakada, arthurRussell, echantillonnage, napoleon, scandaleDePanama, collierDeLaReine, alexandreLeGrand, julesCesar, neron, merleauPonty, kant, bergson, simoneWeil, kierkegaard, platon, camus, marcAurele, moondog, nickDrake, robertJohnson, liliBoulanger, leMontage, nouvelleVague, nouvelHollywood, belaTarr, bergman, laComposition, franquin, gustaveDore, caravage, yoshitakaAmano, leZen, odaNobunaga, wabiSabi, ronin47, hiroshige, mucha, kimJungGi, takehikoInoue, erikSatie, bach, ninaSimone, daftPunk, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
+import basho from "./basho";
+import rumi from "./rumi";
+import khalilGibran from "./khalil-gibran";
+import mahmoudDarwich from "./mahmoud-darwich";
+import amadouHampateBa from "./amadou-hampate-ba";
+import aimeCesaire from "./aime-cesaire";
+import chinuaAchebe from "./chinua-achebe";
+import mayaAngelou from "./maya-angelou";
+import toniMorrison from "./toni-morrison";
+import yayoiKusama from "./yayoi-kusama";
+import vanGogh from "./van-gogh";
+import picasso from "./picasso";
+import cocteau from "./cocteau";
+export { ROOMS, TYPES, COFFRETS, parseBook, readingTime } from "./meta";
+export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, leNombreDOr, lesFractales, lesProbabilites, laRelativite, godel, alanTuring, evaristeGalois, mishima, lesMiserables, dostoievski, dante, homere, rilke, hildegardVonBingen, vashtiBunyan, hiroshiYoshimura, midoriTakada, arthurRussell, echantillonnage, napoleon, scandaleDePanama, collierDeLaReine, alexandreLeGrand, julesCesar, neron, merleauPonty, kant, emmanuelKant, bergson, simoneWeil, kierkegaard, platon, camus, marcAurele, moondog, nickDrake, robertJohnson, liliBoulanger, leMontage, nouvelleVague, nouvelHollywood, belaTarr, bergman, laComposition, franquin, gustaveDore, caravage, yoshitakaAmano, leZen, odaNobunaga, wabiSabi, ronin47, hiroshige, mucha, kimJungGi, takehikoInoue, erikSatie, bach, ninaSimone, daftPunk, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy, basho, rumi, khalilGibran, mahmoudDarwich, amadouHampateBa, aimeCesaire, chinuaAchebe, mayaAngelou, toniMorrison, yayoiKusama, vanGogh, picasso, cocteau];
 
 // Tous les volumes annoncés sont écrits. Ajoute ici les prochains : { id, room, type, title, sub, format }.
 export const UPCOMING = [];

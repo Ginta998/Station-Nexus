@@ -12,7 +12,7 @@ export function pressMenu(build) {
     onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); const b = build(); showMenu(e.clientX, e.clientY, b.entries, b.title); },
     onTouchStart: (e) => {
       const p = e.touches[0]; sx = p.clientX; sy = p.clientY;
-      t = setTimeout(() => { t = "done"; navigator.vibrate?.(12); const b = build(); showMenu(sx, sy, b.entries, b.title); }, 520);
+      t = setTimeout(() => { if (window.__nxTenu) { t = null; return; } /* l'élément est soulevé (gestes du Drive) : le menu viendra au lâcher, s'il n'a pas bougé */ t = "done"; navigator.vibrate?.(12); const b = build(); showMenu(sx, sy, b.entries, b.title); }, 520);
     },
     onTouchMove: (e) => { const p = e.touches[0]; if (t && t !== "done" && Math.hypot(p.clientX - sx, p.clientY - sy) > 10) clear(); },
     onTouchEnd: (e) => { if (t === "done") e.preventDefault(); clear(); },
@@ -37,8 +37,9 @@ export function ContextMenuHost() {
   useEffect(() => {
     const on = (e) => { setM(e.detail); setStack([]); };
     const off = () => setM(null);
-    window.addEventListener("at-menu", on); window.addEventListener("resize", off);
-    return () => { window.removeEventListener("at-menu", on); window.removeEventListener("resize", off); };
+    const esc = (e) => { if (e.key === "Escape" && box.current) { e.stopPropagation(); setM(null); } }; // Échap ferme le menu
+    window.addEventListener("at-menu", on); window.addEventListener("resize", off); window.addEventListener("keydown", esc, true);
+    return () => { window.removeEventListener("at-menu", on); window.removeEventListener("resize", off); window.removeEventListener("keydown", esc, true); };
   }, []);
   // sur téléphone, le menu s'ouvre en tiroir par-dessus la barre du bas : toutes les actions restent atteignables
   const sheet = typeof window !== "undefined" && window.matchMedia?.("(max-width: 760px), (pointer: coarse) and (max-width: 1024px)").matches;

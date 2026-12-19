@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { stripHtml } from "@/lib/atelier";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm } from "@/components/atelier/LabDialog";
-import { AXES, STATUTS, HORIZONS, SEEDS, SEED_V, CONSEILS, QUESTIONS, boussoleTexte } from "@/data/vision";
+import { AXES, STATUTS, HORIZONS, SEEDS, SEED_V, CONSEILS, QUESTIONS, boussoleTexte, MISSION_STATION } from "@/data/vision";
 import "@/components/atelier/vision.css";
 
 // ============ Vision ============
@@ -102,6 +102,7 @@ export default function VisionView({ at, open }) {
         <p className="at-sub">Ton cap, tes horizons, et toutes les pistes pour la Station, ton économie, ta carrière et tes mondes. Note ce qui te traverse, trie plus tard.</p>
       </header>
 
+      <Mission />
       <Boussole cap={cap} setV={setV} />
 
       <div className="vi-cap" data-testid="vision-cap">
@@ -173,6 +174,15 @@ function Field({ value, onSave, placeholder, big, testid }) {
 
 // LA BOUSSOLE : le but de la Station, en un seul texte que Brichel réécrit comme il veut (gardé sur la fiche du cap).
 const inl = (t) => t.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.startsWith("**") && x.endsWith("**") ? <b key={i}>{x.slice(2, -2)}</b> : x));
+// LA MISSION : toujours visible en tête de la Vision (la Boussole dit le cap, la mission dit pourquoi on est là)
+function Mission() {
+  const M = MISSION_STATION;
+  return (<section className="vi-mission" data-testid="vision-mission">
+    <span className="vi-bous-k mono">LA MISSION</span><b className="vi-mi-t">{M.titre}</b><p className="vi-mi-p">{M.phrase}</p>
+    <div className="vi-mi-g">{M.points.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}</div>
+    <p className="vi-mi-os"><b>Nexus OS</b> · {M.nexusOS.replace(/^Nexus OS, /, "")}</p>
+  </section>);
+}
 function Boussole({ cap, setV }) {
   const mine = cap?.fields?.vision?.boussoleTxt;
   const txt = typeof mine === "string" && mine.trim() ? mine : boussoleTexte();

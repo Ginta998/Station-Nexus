@@ -7,7 +7,8 @@ import {
   IoCheckmark, IoDocumentOutline, IoChatbubblesOutline, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
   IoCloudUploadOutline, IoPeopleOutline, IoDownloadOutline } from "react-icons/io5";
 import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, Face, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
-import { labConfirm } from "@/components/atelier/LabDialog";
+import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { showMenu } from "@/components/atelier/ContextMenu";
 import { JAQ_PRESETS, RELIURES, CODEX_TEX, COUVS, cxTex, cxFam } from "@/lib/jaquette";
 import { THEMES as LOOKS, THEME_INFO as LOOK_INFO, lookFrom, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
 import { STRUCTURES, cleanHtml, fmtN, textToHtml, toBook, today, uid, words } from "@/lib/manuscrit";
@@ -28,14 +29,17 @@ import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
 import Box3D from "@/components/nexus/Box3D";
+import { Etui3D } from "@/components/atelier/AlexEdition";
 import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 import { urlIci } from "@/lib/station";
 // l'objet choisi dans l'atelier du livre, recopié sur la création de la Station (la même jaquette partout)
-export async function objetVersStation(cid, jaq) { const full = await getCreationFull(cid);
+export async function objetVersStation(cid, jaq, M) { const full = await getCreationFull(cid);
   // l'atelier du livre ne remplace jamais un objet qui n'est pas un livre (une cassette, un disque) : c'est à l'auteur de le décider
   const f = (full.jaquette || {}).format || full.object_format || ""; if (f && !["livre", "codex"].includes(f)) return null;
-  return updateCreation(cid, { ...full, jaquette: { ...jaq } }, true); }
+  // l'intérieur aussi (papier, encre, cœur et liseré du Codex) : la Station lit le livre comme l'Atelier le montre
+  const interieur = M ? { look: paperSpec(M) || null, cxInt: M.paper?.cxPage || M.paper?.cxTint ? { cxPage: M.paper.cxPage || "", cxTint: M.paper.cxTint || "" } : null } : full.reader_interieur;
+  return updateCreation(cid, { ...full, jaquette: { ...jaq }, ...(interieur ? { reader_interieur: interieur } : {}) }, true); }
 
 // ============ MANUSCRIT — écrire un livre ============
 // Un manuscrit est un livre d'Alexandrie qu'on écrit : sa jaquette, sa reliure (ou un Codex), son papier.
@@ -207,6 +211,7 @@ export function ManuscritStudio({ store, radio = null, startId = null, startCh =
 export function versionsOf(list, ms) { const g = ms.fields.manuscrit.vgroup; return g ? list.filter((m) => (m.fields.manuscrit.vgroup || m.id) === g).sort((a, b) => String(a.fields.manuscrit.vlabel || "").localeCompare(String(b.fields.manuscrit.vlabel || ""), "fr", { numeric: true })) : [ms]; }
 function Shelf({ store, onOpen, onRead }) {
   const [neu, setNeu] = useState(null); const [relier, setRelier] = useState(null); const [print, setPrint] = useState(null);
+  useEffect(() => { const f = (e) => setNeu(e.detail === "scenario" ? "scenario" : "livre"); window.addEventListener("nx-ms-nouveau", f); return () => window.removeEventListener("nx-ms-nouveau", f); }, []); // « Créer » de Nexus OS
   const heads = useMemo(() => { const seen = new Map(); for (const m of store.list) { const g = m.fields.manuscrit.vgroup || m.id; const cur = seen.get(g); if (!cur || String(m.updated_at || "") > String(cur.updated_at || "")) seen.set(g, m); } return [...seen.values()]; }, [store.list]);
   const books = useMemo(() => heads.map((m) => msBook(m, store.scenes)), [heads, store.scenes]);
   const covers = useMemo(() => Object.fromEntries(heads.map((m) => ["ms:" + m.id, m.fields.manuscrit.cover || ""])), [heads]);
@@ -224,11 +229,13 @@ function Shelf({ store, onOpen, onRead }) {
         <div className="ax-top-t">
           <p className="at-eyebrow mono">// MANUSCRIT · {livres.length} LIVRE{livres.length > 1 ? "S" : ""}{scens.length ? ` · ${scens.length} SCÉNARIO${scens.length > 1 ? "S" : ""}` : ""}</p>
           <h1>Tes manuscrits</h1>
-          <p className="msx-sub">Un livre ou un scénario, écrit directement à son vrai format. Tout reste privé jusqu'à ce que tu le publies.</p>
         </div>
         <button className="msx-pri" onClick={() => setNeu("livre")} data-testid="ms-new"><IoAdd size={16} /> Nouveau manuscrit</button>
       </header>
-      {!books.length && <button className="msx-empty" onClick={() => setNeu("livre")}><IoAdd size={26} /><b>Ton premier manuscrit</b><small>Un livre ou un scénario : à toi de choisir</small></button>}
+      {!books.length && <div className="msx-portes msb-pick" data-testid="ms-portes">
+        <button onClick={() => setNeu({ k: "livre", direct: true })} data-testid="ms-porte-livre"><span className="msb-obj"><span className="nx-ov-obj msb-pick3" style={{ "--rx": "-8deg", "--ry": "24deg" }}><Box3D b={{ id: "ms:porte", title: "Ton livre", sub: "", author: "", room: "atelier", roomLabel: "Manuscrit", mine: true, kind: "ROMAN", spine: { ...DEF_JAQ } }} /></span></span><span className="msb-pt"><b>Un livre</b><small>Roman, nouvelle, essai, poésie</small></span></button>
+        <button onClick={() => setNeu({ k: "scenario", direct: true })} data-testid="ms-porte-scenario"><span className="msb-obj"><span className="msb-scv"><ScriptCover title="Ton scénario" S={DEF_SCRIPT} sheet={DEF_SHEET} date={frDate()} /></span></span><span className="msb-pt"><b>Un scénario</b><small>Film, série, court métrage</small></span></button>
+      </div>}
       {livres.length > 0 && <>{scens.length > 0 && <p className="mono msx-sect">LIVRES</p>}{rail("MS", "EN COURS D'ÉCRITURE", livres, "")}</>}
       {scens.length > 0 && <><p className="mono msx-sect" data-testid="ms-sect-scenarios">SCÉNARIOS</p>
         <div className="msx-scrow">{scens.map((x) => { const m = store.list.find((y) => y.id === x.msId); const MM = m.fields.manuscrit; return (
@@ -252,7 +259,7 @@ function Shelf({ store, onOpen, onRead }) {
           </div>
         </div>
       )}
-      {neu && <BookAtelier store={store} kind0={neu} onClose={() => setNeu(null)} onDone={(m) => { setNeu(null); onOpen(m.id); }} />}
+      {neu && <BookAtelier store={store} kind0={neu.k || neu} direct={!!neu.direct} onClose={() => setNeu(null)} onDone={(m) => { setNeu(null); onOpen(m.id); }} />}
       {relier && <BookAtelier store={store} ms={relier} onClose={() => setRelier(null)} onDone={() => setRelier(null)} />}
       {print && <PrintStudio ms={print} chapters={printChapters(print, store.scenes)} saveMs={(o) => store.saveMs({ ...print, fields: { ...print.fields, manuscrit: { ...print.fields.manuscrit, ...o } } })} onClose={() => setPrint(null)} />}
     </section>
@@ -384,25 +391,29 @@ export const DEF_SCRIPT = { size: "letter", lang: "fr", numbers: true, author: "
 const DEF_JAQ = { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre", casse: "libre" };
 const GENRES = ["Roman", "Récit", "Nouvelles", "Essai", "Poésie", "Théâtre", "Jeunesse", "Conte"];
 // l'objet en volume (le même que dans la Station) : on le fait tourner au doigt ou à la souris
-function TurnStage({ children, label = "OBJET" }) {
-  const [rot, setRot] = useState({ x: -8, y: 26 }); const drag = useRef(null);
+function TurnStage({ children, label = "OBJET", scene = false }) {
+  // mis en scène (l'étui sur sa table), on le voit d'emblée de trois quarts, le dos du livre bien en vue
+  const y34 = scene ? 44 : 26; const [rot, setRot] = useState({ x: -8, y: y34 }); const drag = useRef(null);
   const down = (e) => { if (e.target.closest("button")) return; drag.current = { x: e.clientX, y: e.clientY, r: rot }; e.currentTarget.setPointerCapture?.(e.pointerId); };
   const move = (e) => { const d = drag.current; if (!d) return; setRot({ y: d.r.y + (e.clientX - d.x) * 0.6, x: Math.max(-50, Math.min(50, d.r.x - (e.clientY - d.y) * 0.4)) }); };
   const up = () => { drag.current = null; };
   return (
-    <div className="msb-turn" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <div className={"msb-turn" + (scene ? " has-scene" : "")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      {scene && <div className="et3-scene" aria-hidden="true"><i className="et3-wall" /><i className="et3-window" /><i className="et3-table" /><i className="et3-contact" /></div>}
       <span className="msb-hud mono" aria-hidden="true">{label} · {Math.round(((rot.y % 360) + 360) % 360)}°</span>
       <div className="nx-ov-obj msb-obj3" style={{ "--rx": rot.x + "deg", "--ry": rot.y + "deg" }}>{children}</div>
-      <div className="msb-rot">{[["1re", 0], ["3/4", 26], ["Tranche", 90], ["4e", 180]].map(([l, y]) => <button key={l} onClick={() => setRot({ x: y === 26 ? -8 : 0, y })}>{l}</button>)}</div>
+      <div className="msb-rot">{[["1re", 0], ["3/4", y34], ["Tranche", 90], ["4e", 180]].map(([l, y]) => <button key={l} onClick={() => setRot({ x: y === y34 ? -8 : 0, y })}>{l}</button>)}</div>
     </div>
   );
 }
-export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
+export function BookAtelier({ store, ms = null, kind0 = "livre", direct = false, onClose, onDone }) {
   const M0 = ms?.fields.manuscrit || {};
   const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", sub: M0.sub || "", author: M0.author || "", genre: M0.genre || "Roman", rating: M0.rating || "tp", ratingTopics: M0.ratingTopics || [], ratingBlur: !!M0.ratingBlur,
     jaq: M0.jaq || { ...DEF_JAQ }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000, print: M0.print || { fmt: "a5" } }));
   // un nouveau manuscrit : d'abord ce que c'est (un livre ou un scénario), puis l'atelier complet
   const [step, setStep] = useState(ms ? 1 : 0);
+  // 18 déc. : choisi depuis l'étagère (« Un livre » ou « Un scénario ») : on entre directement dans l'atelier, sans redemander
+  useEffect(() => { if (direct && !ms) setKind(kind0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [tab, setTab] = useState(M0.kind === "scenario" ? "sheet" : "objet"); const [view, setView] = useState("objet"); const [busy, setBusy] = useState(false); const [coverDlg, setCoverDlg] = useState(false);
   const set = (o) => setD((x) => ({ ...x, ...o }));
   const setSp = (f) => setD((x) => ({ ...x, jaq: typeof f === "function" ? f(x.jaq) : f }));
@@ -416,7 +427,7 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone
     try {
       if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, ...meta, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf");
         // un seul objet : celui du Manuscrit devient celui que tes visiteurs voient (vitrine, étagère, lecture)
-        const cid = ms.fields.manuscrit.creation_id; if (cid && !store.demo) objetVersStation(cid, jaq).then((r) => { if (r === null) toast("Sur ta Station, l'objet reste celui que tu as choisi (pas un livre) : change-le depuis la page de l'œuvre, « L'objet »"); }).catch(() => toast.error("L'objet n'a pas pu être envoyé sur ta Station"));
+        const cid = ms.fields.manuscrit.creation_id; if (cid && !store.demo) objetVersStation(cid, jaq, { ...ms.fields.manuscrit, look: d.look, paper: d.paper }).then((r) => { if (r === null) toast("Sur ta Station, l'objet reste celui que tu as choisi (pas un livre) : change-le depuis la page de l'œuvre, « L'objet »"); }).catch(() => toast.error("L'objet n'a pas pu être envoyé sur ta Station"));
         onDone && onDone(ms); }
       else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
       else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }
@@ -437,6 +448,7 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone
   // le livre en 3D suit le format choisi (proportions et taille réelles : A5 = la taille de référence)
   const fmtP = PRINT_FORMATS.find((x) => x.k === (d.print?.fmt || "a5")) || PRINT_FORMATS.find((x) => x.k === "a5");
   const dimH = Math.round(344 * Math.max(.78, Math.min(1.22, fmtP.h / 210)));
+  const withEtui = d.jaq.format !== "codex" && !!d.jaq.reliure && d.jaq.reliure !== "aucune" && d.jaq.etui === "oui";
   const objB = { ...b, format: b.format, dim: d.jaq.format === "codex" ? null : { w: Math.round(dimH * fmtP.w / fmtP.h), h: dimH } };
   return createPortal(
     <div className={"msb hudx st-" + step + (scr ? " is-sc" : "")} role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
@@ -453,10 +465,11 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone
         </div>
       ) : (<>
       <div className="msb-prev">
-        {!scr && <div className="msb-seg" role="tablist"><button className={view === "objet" ? "on" : ""} onClick={() => setView("objet")} data-testid="ms-view-livre">Le livre</button><button className={view === "pages" ? "on" : ""} onClick={() => setView("pages")} data-testid="ms-view-page">Les pages</button></div>}
+        {!scr && <div className="msb-seg" role="tablist"><button className={view === "objet" ? "on" : ""} onClick={() => setView("objet")} data-testid="ms-view-livre">Le livre</button>{withEtui && <button className={view === "etui" ? "on" : ""} onClick={() => setView("etui")} data-testid="ms-view-etui">L'étui</button>}<button className={view === "pages" ? "on" : ""} onClick={() => setView("pages")} data-testid="ms-view-page">Les pages</button></div>}
         <div className="msb-stage">
           {scr ? <div className="msb-scbig"><ScriptCover title={d.title.trim() || "Ton scénario"} S={d.script} sheet={d.sheet} vlabel={M0.vlabel} date={date} big /></div>
             : view === "objet" ? <TurnStage label={d.jaq.format === "codex" ? "CODEX" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "RELIURE" : "LIVRE"}><Box3D b={objB} cover={d.cover} full /></TurnStage>
+            : view === "etui" && withEtui ? <TurnStage label="ÉTUI" scene><Etui3D b={{ ...b, spine: d.jaq }} cover={d.cover} /></TurnStage>
             : <PagePreview M={Mv} title={d.title.trim()} two={window.innerWidth >= 760} />}
         </div>
       </div>
@@ -619,7 +632,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const measureAll = () => { const w = W.current; if (!w) return; const c = {}; chs.forEach((ch, i) => { c[ch.node.id] = i === ciR.current ? w.S.pc : w.measure(htmlOf(ch)); }); setCounts(c); setTimeout(() => w.heads(), 0); };
   const decorate = () => { const fl = R.flow.current; if (scr) { markContinued(fl); return; } const h = fl.querySelector("h1.ms-ch"); if (h) h.dataset.kick = uniteDe(msR.current?.fields?.manuscrit).Mot + " " + (ciR.current + 1);
     fl.querySelectorAll("figure").forEach((f) => { f.contentEditable = "false"; const yt = f.dataset.yt; if (yt && !f.querySelector(".ms-yt")) f.insertAdjacentHTML("afterbegin", ytCard(yt)); let cap = f.querySelector("figcaption"); if (!cap) { cap = document.createElement("figcaption"); f.append(cap); } cap.contentEditable = read ? "false" : "true"; }); };
-  const loadCh = (i, pg = 0) => { const w = W.current; const ch = chs[i]; if (!w || !ch) return; ciR.current = i; w.load(htmlOf(ch), pg); decorate(); w.paginate(true); if (pg) w.setPg(pg); wordsR.current = ch.scenes.reduce((a, n) => a + words(store.scenes.get(n.id)?.content), 0); };
+  const loadCh = (i, pg = 0) => { const w = W.current; const ch = chs[i]; if (!w || !ch) return; ciR.current = i; w.load(htmlOf(ch), pg); decorate(); w.paginate(true); if (pg) w.setPg(Math.max(0, Math.min(pg, (w.S?.pc || 1) - 1))); /* revenir au chapitre précédent demande sa dernière page : bornée, sinon la page reste blanche */ wordsR.current = ch.scenes.reduce((a, n) => a + words(store.scenes.get(n.id)?.content), 0); };
   useLayoutEffect(() => { const w = W.current; if (!w) return; w.layout(cfg()); loadCh(ci, M.last?.ci === ci && !startCh ? M.last?.pg || 0 : 0); measureAll(); }, [mode, read]); // eslint-disable-line react-hooks/exhaustive-deps
   // un manuscrit tout neuf : le curseur attend déjà dans la première scène
   useEffect(() => { const t = setTimeout(() => { if (wordsR.current || read) return; const fl = R.flow.current; const p = fl && [...fl.querySelectorAll("p")].pop(); if (!p) return; const r = document.createRange(); r.selectNodeContents(p); r.collapse(false); fl.focus(); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }, 400); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -707,6 +720,36 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const insertYt = (u) => { const id = ytId(u); if (!id) { toast("Ce lien n'est pas une vidéo YouTube"); return false; } placeNode(`<figure class="l ms-ytf" data-yt="${id}"><figcaption></figcaption></figure>`); return true; };
   const removeFig = (f) => { f.remove(); setFig(null); markDirty(); W.current.paginate(true); toast("Image retirée"); };
 
+  /* --- les post-its (Nexus OS) : accrochés à un paragraphe, ils suivent le texte quand les pages bougent ; rangés par chapitre --- */
+  const chId = chs[ci]?.node?.id || "";
+  const posts = (M.posts || {})[chId] || [];
+  const [postPos, setPostPos] = useState({}); const postDrag = useRef(null);
+  const savePosts = (L) => saveMs({ posts: { ...(msR.current.fields.manuscrit.posts || {}), [chId]: L } });
+  const kids = () => [...(R.flow.current?.children || [])].filter((x) => !x.matches("h1.ms-ch"));
+  const pw = () => (W.current?.S?.pw || 400);
+  const ancre = (x, y) => { const K = kids(); let best = 0; let bd = 1e9; K.forEach((k, i) => { const r = k.getClientRects()[0] || k.getBoundingClientRect(); const d = Math.abs(r.top - y) + Math.abs(r.left - x) * 0.3; if (d < bd) { bd = d; best = i; } }); const k = K[best]; const r = k ? (k.getClientRects()[0] || k.getBoundingClientRect()) : { left: x, top: y }; return { p: best, dx: (x - r.left) / pw(), dy: y - r.top }; };
+  useEffect(() => { if (!posts.length || read || hidden) return undefined; const place = () => { if (postDrag.current) return; const inn = R.inner.current; if (!inn) return; const ir = inn.getBoundingClientRect(); const K = kids(); const o = {};
+      posts.forEach((q) => { const el = K[Math.min(q.p || 0, K.length - 1)]; const rc = el ? (el.getClientRects()[0] || el.getBoundingClientRect()) : { left: ir.left, top: ir.top }; o[q.id] = [rc.left - ir.left + (q.dx || 0) * pw(), rc.top - ir.top + (q.dy || 0)]; });
+      setPostPos((v) => (JSON.stringify(v) === JSON.stringify(o) ? v : o)); };
+    place(); const t = setInterval(place, 700); window.addEventListener("resize", place); return () => { clearInterval(t); window.removeEventListener("resize", place); }; }, [chId, posts.length, read, hidden, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!posts.length || document.getElementById("ms-wf-caveat")) return; const l = document.createElement("link"); l.id = "ms-wf-caveat"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap"; document.head.append(l); }, [posts.length]);
+  const ajoutPost = (x, y) => { const q = { id: "pp" + uid(), t: "", col: 0, ...ancre(x, y) }; savePosts([...posts, q]); setTimeout(() => document.querySelector(`[data-mspost="${q.id}"] .ms-post-t`)?.focus(), 60); };
+  const postDown = (e, q) => { if (e.target.closest("button") || e.button) return; e.preventDefault(); const el = e.currentTarget.parentElement; const x0 = e.clientX; const y0 = e.clientY; const l0 = parseFloat(el.style.left); const t0 = parseFloat(el.style.top); postDrag.current = q.id; el.classList.add("tient");
+    const mv = (ev) => { el.style.left = l0 + ev.clientX - x0 + "px"; el.style.top = t0 + ev.clientY - y0 + "px"; };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); el.classList.remove("tient"); const r = el.getBoundingClientRect(); postDrag.current = null; savePosts(posts.map((v) => (v.id === q.id ? { ...v, ...ancre(r.left + 2, r.top + 2) } : v))); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); };
+  // le clic droit (ou l'appui long) dans le texte : post-it, musique, image, vidéo, pause, éléments du scénario
+  const menuTexte = (e) => { if (read) return; e.preventDefault(); e.stopPropagation(); const x = e.clientX; const y = e.clientY;
+    try { const rg = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null; if (rg && R.flow.current.contains(rg.startContainer)) { const sel = window.getSelection(); if (sel.isCollapsed) { sel.removeAllRanges(); sel.addRange(rg); } lastRange.current = rg.cloneRange(); } } catch (_) { /* rien */ }
+    showMenu(Math.min(x, window.innerWidth - 260), y, [
+      { label: "Post-it ici", onClick: () => ajoutPost(x, y) }, "-",
+      { label: "Musique…", onClick: async () => { const u = await labPrompt("Le lien de la musique (YouTube ou un fichier en ligne)", ""); if (!u || !u.trim()) return; const t = await labPrompt("Son titre", "Musique"); insertCue(u.trim(), t || "Musique"); } },
+      { label: "Image…", onClick: () => setPicker("img") },
+      { label: "Vidéo YouTube…", onClick: async () => { const u = await labPrompt("Le lien de la vidéo YouTube", ""); if (u && u.trim()) insertYt(u.trim()); } },
+      ...(scr ? ["-", ...SC_EL.slice(0, 5).map(([k, n]) => ({ label: n, onClick: () => setEl(k) }))] : [{ label: "Pause ✦", onClick: () => { R.flow.current.focus(); document.execCommand("insertHTML", false, '<p class="ms-sep">✦</p><p><br></p>'); markDirty(); } }, { label: "Nouvelle page", onClick: () => newPage() }]),
+      "-", { label: "Corriger la typographie", onClick: () => fix(true) },
+    ], "Dans le texte"); };
+
   /* --- les gestes et le texte --- */
   useEffect(() => {
     const fl = R.flow.current;
@@ -765,7 +808,15 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
       <div ref={R.body} className="msx-body">
         <div ref={R.stage} className="msx-stage">
           <div ref={R.book} className="msx-book">
-            <div ref={R.clip} className="msx-clip"><div ref={R.inner} className="msx-inner"><div ref={R.papers} className="msx-papers" /><div ref={R.flow} className="msx-flow" contentEditable={!read} suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Le texte du chapitre" data-testid="ms-flow" /></div></div>
+            <div ref={R.clip} className="msx-clip"><div ref={R.inner} className="msx-inner"><div ref={R.papers} className="msx-papers" /><div ref={R.flow} className="msx-flow" contentEditable={!read} suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Le texte du chapitre" data-testid="ms-flow" onContextMenu={menuTexte} />
+              {!read && mode !== "focus" && posts.length > 0 && <div className="ms-posts">{posts.map((q) => { const xy = postPos[q.id]; if (!xy) return null; return (
+                <div key={q.id} className={"ms-post c" + (q.col || 0)} data-mspost={q.id} style={{ left: xy[0], top: xy[1], "--r": `${((q.id.charCodeAt(2) || 0) % 7) - 3}deg` }}>
+                  <div className="ms-post-h" onPointerDown={(e) => postDown(e, q)}><span>{["NOTE", "IDÉE", "À REVOIR", "QUESTION"][q.col || 0]}</span>
+                    <button onClick={() => savePosts(posts.map((v) => (v.id === q.id ? { ...v, col: ((v.col || 0) + 1) % 4 } : v)))} aria-label="Couleur">●</button>
+                    <button onClick={() => savePosts(posts.filter((v) => v.id !== q.id))} aria-label="Retirer le post-it">✕</button></div>
+                  <div className="ms-post-t" contentEditable suppressContentEditableWarning onBlur={(e) => { const t = e.currentTarget.textContent.slice(0, 400); if (t !== (q.t || "")) savePosts(posts.map((v) => (v.id === q.id ? { ...v, t } : v))); }}>{q.t || ""}</div>
+                </div>); })}</div>}
+            </div></div>
             <div className="msx-gutter" aria-hidden="true" />
 
             <div className="msx-tabs" role="tablist" aria-label="Chapitres">

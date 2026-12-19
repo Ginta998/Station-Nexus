@@ -11,7 +11,7 @@ export const FONTS = ["Space Grotesk", "Orbitron", "Rajdhani", "Audiowide", "Exo
 export const FX = [["stars", "Étoiles"], ["particles", "Particules"], ["snow", "Neige"], ["rain", "Pluie"], ["petals", "Pétales"], ["embers", "Braises"], ["fireflies", "Lucioles"], ["fog", "Brouillard"]];
 // Curseurs personnalisés d'un thème (les formes custom prennent la couleur d'accent au runtime).
 export const CURSORS = [["default", "Système"], ["crosshair", "Viseur"], ["glow", "Halo"], ["ring", "Anneau"], ["dot", "Point"], ["etoile", "Étoile"], ["cozy", "Main douce (Cozy)"]];
-export const KEY_SOUNDS = [["none", "Aucun"], ["mecanique", "Clavier mécanique"], ["machine", "Machine à écrire"], ["bulle", "Bulle"], ["cristal", "Cristal"], ["laser", "Laser"], ["doux", "Feutré"], ["8bit", "Rétro 8-bit"], ["goutte", "Goutte d'eau"]];
+export const KEY_SOUNDS = [["none", "Aucun"], ["lavender", "Lavender (enregistré)"], ["cozy-candy", "Cozy Candy (enregistré)"], ["mecanique", "Clavier mécanique"], ["machine", "Machine à écrire"], ["bulle", "Bulle"], ["cristal", "Cristal"], ["laser", "Laser"], ["doux", "Feutré"], ["8bit", "Rétro 8-bit"], ["goutte", "Goutte d'eau"]];
 // Habillages : la matière de toute la Station d'un coup (panneaux des pages, barre de menu, fenêtres, curseur).
 // Indépendants du thème : n'importe quel thème peut porter Cozy, Holo ou Musée.
 export const HABILLAGES = [
@@ -26,6 +26,7 @@ export const HABILLAGES = [
   { key: "borne", label: "Borne d'arcade", hint: "Cadres de jeu, hachures jaunes, écran CRT", set: { pages: { panneaux: "borne" }, menu: { mat: "borne" }, fenetres: { mat: "plein" }, cursor: "default" } },
   { key: "washi", label: "Washi", hint: "Papier japonais, bords déchirés, sceau rouge", set: { pages: { panneaux: "washi" }, menu: { mat: "washi" }, fenetres: { mat: "papier" }, cursor: "default" } },
   { key: "terminal", label: "Terminal", hint: "Phosphore vert, cadres ASCII, balayage", set: { pages: { panneaux: "terminal" }, menu: { mat: "terminal" }, fenetres: { mat: "plein" }, cursor: "default" } },
+  { key: "relief", label: "Relief", hint: "Interface douce en relief : surfaces modelées par la lumière, sans un seul trait", set: { pages: { panneaux: "relief" }, menu: { mat: "verre" }, fenetres: { mat: "verre" }, cursor: "default" } },
   { key: "artiste", label: "Atelier d'artiste", hint: "Bois veiné, laiton, toile de lin", set: { pages: { panneaux: "artiste" }, menu: { mat: "artiste" }, fenetres: { mat: "papier" }, cursor: "default" } },
 ];
 export const applyHabillage = (t, key) => { const h = HABILLAGES.find((x) => x.key === key); if (!h?.set) return { ...t, habillage: "" };
@@ -119,7 +120,7 @@ export const PRESETS = [
     colors: { bg: "#151826", bg2: "#1f2335", brand: "#f2a36b", brand2: "#9ec5e8", text: "#f4ede6", text2: "#a7a9b8", border: "rgba(244,237,230,.14)" },
     font_display: "DM Serif Display", font_body: "Manrope", radius: 16, blur: 10, shadow: 30, souris: "profondeur",
     bg: compose({ decor: "ocean-couchant", decors: ["ocean-baie-aube", "ocean-calme", "ete-plaine-or", "ocean-nuit"], decorMode: "heure", brume: 0, grain: 0, vignette: 25 }),
-    fx: {}, key_sound: "doux",
+    fx: {}, key_sound: "lavender",
     blocs: { v: { une: "ecran", rapide: "comptoir", univers: "accordeon", journal: "polaroids", vision: "citation", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu" }), repos: "flotte", survol: "eclaire", etagere: "verre" },
     menu: { icones: "arrondi", pos: "dock", mat: "verre" }, anim: { parallaxe: "leger", lancement: "envol" } },
 
@@ -128,7 +129,7 @@ export const PRESETS = [
     colors: { bg: "#fbefdc", bg2: "#fff8ea", brand: "#d9785a", brand2: "#5fae9a", text: "#4a2f24", text2: "#8a6a55", border: "rgba(122,72,52,.22)" },
     font_display: "Fredoka", font_body: "Lexend", radius: 6, blur: 8, shadow: 22, souris: "lucioles", cursor: "cozy",
     bg: compose({ decor: "windrise", decors: ["anim-prairie", "anim-foret-rose", "anim-pluie"], decorMode: "heure", grain: 6, vignette: 10, lum: 104 }),
-    fx: { petals: 8 }, fx_color: "#ffd1b8", key_sound: "doux",
+    fx: { petals: 8 }, fx_color: "#ffd1b8", key_sound: "lavender",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
     menu: { pos: "fixe", mat: "cozy", icones: "objets" }, anim: { parallaxe: "leger", lancement: "ejecte" }, pages: { panneaux: "cozy", titres: "centre", transition: "fondu" } },
   { key: "os-holo", habillage: "holo", name: "Holo", kanji: "映", tagline: "Toute la Station tient dans un rayon de lumière", base: "megapole", sfx_pack: "s-scifi",
@@ -230,6 +231,55 @@ export const PRESETS = [
     fx: {}, key_sound: "machine",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
     menu: { pos: "fixe", mat: "musee", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "musee", titres: "centre", transition: "voile" } },
+  { key: "os-hiver-neige", habillage: "papier", name: "Première neige", kanji: "雪", tagline: "Le matin où tout est devenu blanc", base: "aurum", sfx_pack: "s-crepuscule",
+    colors: { bg: "#eef1f4", bg2: "#f8fafc", brand: "#3d6f9e", brand2: "#c9a24a", text: "#1d2733", text2: "#5f6d7c", border: "rgba(29,39,51,.14)" },
+    font_display: "Cormorant Garamond", font_body: "Lexend", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "hiver-001", decors: ["hiver-003", "hiver-005", "hiver-011", "hiver-016", "hiver-020", "hiver-021", "hiver-032", "hiver-035", "hiver-040"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#ffffff", key_sound: "doux",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "papier", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "papier", titres: "centre", transition: "voile" } },
+  { key: "os-hiver-crepuscule", habillage: "musee", name: "Crépuscule d'hiver", kanji: "暮", tagline: "Le soleil bas sur la neige, l'heure dorée", base: "aurum", sfx_pack: "s-crepuscule",
+    colors: { bg: "#1b1310", bg2: "#2a1d17", brand: "#e9874a", brand2: "#f1c27d", text: "#f6e9dc", text2: "#c2a88f", border: "rgba(233,135,74,.2)" },
+    font_display: "Fraunces", font_body: "Lexend", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "hiver-014", decors: ["hiver-023", "hiver-024", "hiver-025", "hiver-028", "hiver-030", "hiver-039", "hiver-041", "hiver-049", "hiver-055"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#ffd9b0", key_sound: "lavender",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "musee", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "musee", titres: "centre", transition: "voile" } },
+  { key: "os-hiver-lune", habillage: "verre", name: "Clair de lune", kanji: "月", tagline: "La neige bleue, la lune, le silence", base: "abysse", sfx_pack: "s-crepuscule",
+    colors: { bg: "#0a0f1a", bg2: "#121a2a", brand: "#9fc3ff", brand2: "#e8d7a8", text: "#e6edf8", text2: "#8d9bb3", border: "rgba(159,195,255,.18)" },
+    font_display: "Playfair Display", font_body: "Lexend", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "hiver-006", decors: ["hiver-004", "hiver-010", "hiver-013", "hiver-026", "hiver-031", "hiver-044"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#cfe1ff", key_sound: "cristal",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "verre", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "verre", titres: "centre", transition: "iris" } },
+  { key: "os-hiver-villes", habillage: "musee", name: "Villes sous la neige", kanji: "街", tagline: "Les boulevards, les canaux, les lampes qui s'allument", base: "aurum", sfx_pack: "s-crepuscule",
+    colors: { bg: "#f2ede4", bg2: "#fbf8f2", brand: "#7a2f2f", brand2: "#b38a3c", text: "#2a231d", text2: "#6b6053", border: "rgba(42,35,29,.15)" },
+    font_display: "Playfair Display", font_body: "Cormorant Garamond", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "hiver-036", decors: ["hiver-007", "hiver-012", "hiver-038", "hiver-042", "hiver-043", "hiver-045", "hiver-047", "hiver-061"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#fff3d6", key_sound: "machine",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "musee", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "musee", titres: "centre", transition: "voile" } },
+  { key: "os-terres", habillage: "grimoire", name: "Terres lointaines", kanji: "遠", tagline: "Des cités au bout du monde, l'or du soir sur les ruines", base: "tengoku", sfx_pack: "s-crepuscule",
+    colors: { bg: "#16110c", bg2: "#241b12", brand: "#e0a24a", brand2: "#8fb3a0", text: "#f5ead8", text2: "#b9a68b", border: "rgba(224,162,74,.2)" },
+    font_display: "Cinzel", font_body: "Lexend", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "licinio-02", decors: ["licinio-01", "licinio-04", "licinio-40", "licinio-43"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#ffe0a8", key_sound: "mecanique",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "grimoire", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "grimoire", titres: "centre", transition: "voile" } },
+  { key: "os-brumes", habillage: "holo", name: "Mondes de brume", kanji: "霧", tagline: "Des forêts de pierre, des cathédrales dans le brouillard", base: "abysse", sfx_pack: "s-crepuscule",
+    colors: { bg: "#071012", bg2: "#0d1b1e", brand: "#7fd6c7", brand2: "#a9b8ff", text: "#e3f3ef", text2: "#86a8a2", border: "rgba(127,214,199,.2)" },
+    font_display: "Oxanium", font_body: "Rajdhani", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "licinio-06", decors: ["licinio-12", "licinio-14", "licinio-16", "licinio-27"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#bff5ea", key_sound: "laser",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "holo", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "holo", titres: "centre", transition: "iris" } },
+  { key: "os-neo", habillage: "relief", name: "Néo", kanji: "柔", tagline: "Une interface douce, modelée par la lumière, une lueur orange", base: "megapole", sfx_pack: "s-crepuscule",
+    colors: { bg: "#2a2140", bg2: "#2f2547", brand: "#ff8a3d", brand2: "#b59cff", text: "#efe9ff", text2: "#a99cc9", border: "rgba(255,138,61,.18)" },
+    font_display: "Space Grotesk", font_body: "Manrope", radius: 4, blur: 10, shadow: 34, souris: "profondeur",
+    bg: compose({ decor: "licinio-16", decors: ["licinio-21", "licinio-27"], decorMode: "minutes", decorMin: 4, grain: 10, vignette: 32 }),
+    fx: { particles: 8 }, fx_color: "#ff9b58", key_sound: "cozy-candy",
+      blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "verre", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "relief", titres: "centre", transition: "fondu" } },
   { key: "os-estampe", habillage: "washi", name: "Estampe", kanji: "富", tagline: "Trente-six vues, et toujours la montagne", base: "tengoku", sfx_pack: "s-cristal",
     colors: { bg: "#efe6d2", bg2: "#f8f2e4", brand: "#2b4c7e", brand2: "#c0392b", text: "#1e1b16", text2: "#6a6153", border: "rgba(30,27,22,.16)" },
     font_display: "Shippori Mincho", font_body: "Zen Kaku Gothic New", radius: 2, blur: 6, shadow: 22, souris: "profondeur",
@@ -396,7 +446,7 @@ export const MODELES = [
     colors: { bg: "#f6efe4", bg2: "#fffaf2", brand: "#d0643f", brand2: "#5a8fb0", text: "#2c241d", text2: "#6e6255", border: "rgba(44,36,29,.14)" },
     font_display: "Fredoka", font_body: "Lexend", radius: 16, blur: 10, shadow: 35, souris: "profondeur",
     bg: vie(["konett-dortoir", "konett-dortoir", "konett-dortoir-lampe", "konett-dortoir-lune"], "heure", { grain: 6, vignette: 20 }),
-    fx: { particles: 6 }, fx_color: "#fff1d6", key_sound: "bulle",
+    fx: { particles: 6 }, fx_color: "#fff1d6", key_sound: "lavender",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
     menu: { pos: "fixe", mat: "cozy", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "cozy", titres: "centre", transition: "fondu" } },
   { key: "k-nuit", habillage: "verre", name: "Nuit blanche", kanji: "夜", tagline: "Encore un chapitre, la lune peut attendre", base: "neant", sfx_pack: "s-crepuscule",
@@ -410,7 +460,7 @@ export const MODELES = [
     colors: { bg: "#eef4ec", bg2: "#fbfdf9", brand: "#3f8f5a", brand2: "#e07a5f", text: "#1f2a22", text2: "#5c6b60", border: "rgba(31,42,34,.14)" },
     font_display: "Outfit", font_body: "Lexend", radius: 14, blur: 10, shadow: 35, souris: "profondeur",
     bg: vie(["konett-lycee"], "", { grain: 4, vignette: 15 }),
-    fx: { petals: 8 }, fx_color: "#ffd9e2", key_sound: "bulle",
+    fx: { petals: 8 }, fx_color: "#ffd9e2", key_sound: "cozy-candy",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
     menu: { pos: "fixe", mat: "papier", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "envol" }, pages: { panneaux: "papier", titres: "centre", transition: "fondu" } },
   { key: "k-rue", habillage: "verre", name: "Le quartier", kanji: "町", tagline: "Le chemin du retour, sac sur l'épaule", base: "albatre", sfx_pack: "s-moderne",
@@ -431,11 +481,11 @@ export const MODELES = [
     colors: { bg: "#f1f5ee", bg2: "#fbfdf9", brand: "#4e8f6a", brand2: "#d98b4e", text: "#1f2a24", text2: "#5b6a60", border: "rgba(31,42,36,.14)" },
     font_display: "Fredoka", font_body: "Manrope", radius: 16, blur: 10, shadow: 35, souris: "profondeur",
     bg: vie(["ch-verte-matin", "ch-verte-jour", "ch-verte-soir", "ch-verte-nuit"], "heure", { grain: 6, vignette: 20 }),
-    fx: { particles: 4 }, fx_color: "#fff4d6", key_sound: "bulle",
+    fx: { particles: 4 }, fx_color: "#fff4d6", key_sound: "lavender",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
     menu: { pos: "fixe", mat: "cozy", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "cozy", titres: "centre", transition: "fondu" } },
   // Les thèmes Nexus OS arrivés depuis la 0.81 servent aussi de modèles : on part de leur ambiance pour faire la sienne
-  ...["os-cozy", "os-holo", "os-sakura", "os-pluie", "os-clairiere", "os-prairie", "os-cosmos", "os-retro", "os-jardins", "os-belle", "os-vienne", "os-estampe", "os-nocturne", "os-nostalgie", "os-sanspeur", "os-grandtour", "os-edo", "os-soirs", "os-espaces", "os-orbite", "os-stx-creme", "os-stx-bleu", "os-stx-anthracite"]
+  ...["os-cozy", "os-holo", "os-sakura", "os-pluie", "os-clairiere", "os-prairie", "os-cosmos", "os-retro", "os-jardins", "os-belle", "os-vienne", "os-estampe", "os-nocturne", "os-nostalgie", "os-sanspeur", "os-grandtour", "os-edo", "os-soirs", "os-espaces", "os-orbite", "os-stx-creme", "os-stx-bleu", "os-stx-anthracite", "os-hiver-neige", "os-hiver-crepuscule", "os-hiver-lune", "os-hiver-villes", "os-terres", "os-brumes", "os-neo"]
     .map((k) => PRESETS.find((p) => p.key === k)).filter(Boolean).map((p) => ({ ...p, key: "mo-" + p.key.slice(3), from: p.key })),
 ];
 // Comment chaque thème habille les autres pages
@@ -532,8 +582,13 @@ export const fontHref = (fs) => `https://fonts.googleapis.com/css2?${[...new Set
 
 // Sons du clavier synthétisés (façon Opera GX)
 let ctx;
-export function keySound(kind, vol = 0.5, enter = false) {
+// le son du clavier choisi par chacun (dans ce navigateur) : il passe avant celui du thème ; vide = celui du thème
+export const clavierPerso = () => { try { return localStorage.getItem("nx-clavier") || ""; } catch (_) { return ""; } };
+export const setClavierPerso = (k) => { try { if (k) localStorage.setItem("nx-clavier", k); else localStorage.removeItem("nx-clavier"); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-clavier")); };
+export function keySound(kind, vol = 0.5, enter = false, touche = "") {
   if (!kind || kind === "none") return;
+  // les claviers enregistrés ; tant que leur son n'est pas arrivé (ou sur une Station qui ne les a pas), une frappe feutrée
+  if (kind === "lavender" || kind === "cozy-candy") { if (window.__nxClavierEnr?.(kind, touche || (enter ? "Enter" : ""), vol)) return; kind = "doux"; }
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     const t = ctx.currentTime; const g = ctx.createGain(); g.connect(ctx.destination);

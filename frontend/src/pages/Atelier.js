@@ -6,6 +6,8 @@ import { useAuth } from "@/context/AuthContext";
 import { atelierApi, imgSrc, bootstrapAvecAttente } from "@/lib/atelier";
 import { mediaUrl } from "@/lib/api";
 import AtelierLoader from "@/components/atelier/AtelierLoader";
+import NexusLoader from "@/components/atelier/nexusos/Splash";
+import NexusLoaderVariante, { VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
 import AtelierHangar from "@/components/atelier/AtelierHangar";
 import { urlDemarrage, jouerSonDem } from "@/lib/demarrage";
 import { tirer } from "@/data/demarrage";
@@ -26,14 +28,16 @@ const MIN_TRAVEL = 5200;
 export default function Atelier() {
   const { isAdmin, enterMediaMode, exitMediaMode, musicVolume, muted, uiVolume, theme } = useApp();
   // le splash de l'Atelier choisi dans Paramètres › Apparence › Démarrage (sinon le Laboratoire)
-  const [dem, setDem] = useState(null); const [reel, setReel] = useState("labo"); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
+  const [dem, setDem] = useState(null); const [reel, setReel] = useState("nexusos"); const [reelSon, setReelSon] = useState(""); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
   const [demDone, setDemDone] = useState(false); const demR = useRef(null);
   const { ready } = useAuth();
+  const [monte, setMonte] = useState(false);
   const nav = useNavigate();
   const qc = useQueryClient();
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState("loading");
+  useEffect(() => { const h = document.documentElement; if (phase === "loading") h.dataset.splash = "1"; else delete h.dataset.splash; return () => { delete h.dataset.splash; }; }, [phase]); // le bureau attend la fin du splash pour se révéler
   const [granted, setGranted] = useState(false);
   const skipRef = useRef(false);
   const appReady = useRef(false);
@@ -49,32 +53,37 @@ export default function Atelier() {
     if (!ready) return;
     if (!isAdmin) { nav("/", { replace: true }); return; }
     let alive = true;
-    const t0 = Date.now();
+    const t0 = Date.now(); window.__nxSplashFini = false;
     const release = () => { if (inMedia.current) { inMedia.current = false; exitMediaMode(); } };
     // Ambiance du portail : réglage de l'Atelier (Réglages → Portail), mémorisé aussi sur l'appareil
     const SYN = PORTAL_AMBIENCES.map((a) => a.key);
     const pref = localStorage.getItem("nx-portal-amb");
     let ambKind = SYN.includes(pref) ? pref : pref ? null : "archives";
-    const dmA = (qc.getQueryData(["settings"]) || {}).demarrage || {}; const tir = direct ? null : tirer(dmA, "atelier"), choisi = tir && !["labo", "hangar"].includes(tir.tile) ? tir : null;
-    if (choisi) { setDem(choisi); ambKind = null; } else if (tir && tir.tile === "hangar") setReel("hangar");
+    const dmA = (qc.getQueryData(["settings"]) || {}).demarrage || {}; const tir = direct ? null : tirer(dmA, "atelier"), choisi = tir && !["labo", "hangar", "nexusos", ...VARIANTES].includes(tir.tile) ? tir : null;
+    // Nexus OS est l'entrée par défaut de l'Atelier ; le Laboratoire et le Seuil restent au choix (Réglages › Démarrage)
+    if (choisi) { setDem(choisi); ambKind = null; } else if (tir && ["labo", "hangar", ...VARIANTES].includes(tir.tile)) { setReel(tir.tile); setReelSon(tir.son || ""); if (VARIANTES.includes(tir.tile)) ambKind = null; } else { setReel("nexusos"); ambKind = null; }
+    const osVite = !choisi && !(tir && ["labo", "hangar"].includes(tir.tile)); // Nexus OS : on entre vite (le chargement réel décide, pas un voyage minimum)
     if (!direct && ambKind) amb.current = startPortalAmbience(ambKind);
     finishRef.current = () => {
       if (!alive) return; alive = false;
       amb.current?.stop(900);
       if (audio.current) fadeOut(audio.current, 900, release); else release();
-      setPhase("arrive"); setTimeout(() => setPhase("ready"), 700);
+      setMonte(true); setTimeout(() => { setPhase("arrive"); setTimeout(() => setPhase("ready"), 1500); }, 380); // le bureau se monte sous le splash, puis le splash se dissout
     };
     const cached = qc.getQueryData(["atelier"]);
     (async () => {
       try {
         // la barre monte progressivement (durée du voyage) et ne finit que quand tout est réellement chargé
         const bar = new Promise((resolve) => {
-          let shown = 0;
+          let shown = 0; let last = performance.now();
+          // 18 déc. (grand test) : la barre avance au temps, pas aux images : sur un grand écran ou un appareil lent (peu d'images par seconde),
+          // elle mettait jusqu'à 10 s à se remplir et l'on restait bloqué sur le splash
           const tick = () => {
             if (!alive) return resolve();
-            const travel = Math.min(1, (Date.now() - t0) / (cached ? 2400 : MIN_TRAVEL));
+            const travel = Math.min(1, (Date.now() - t0) / (cached ? (osVite ? 700 : 2400) : (osVite ? 1500 : MIN_TRAVEL)));
             const target = Math.min(real.current, real.current === 100 && travel >= 1 ? 100 : travel * 99);
-            shown += (target - shown) * 0.09;
+            const now = performance.now(); const dt = Math.min(500, now - last); last = now;
+            shown += (target - shown) * (1 - Math.exp(-dt / 110));
             if (target - shown < 0.4) shown = target;
             setProgress(Math.floor(shown));
             if (shown >= 100) resolve(); else requestAnimationFrame(tick);
@@ -84,7 +93,7 @@ export default function Atelier() {
         setStep(1);
         const data = cached || await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity });
         if (!alive) return;
-        if (direct) { await loadApp(); if (alive) setPhase("ready"); return; }
+        if (direct) { await loadApp(); if (alive) { setMonte(true); setPhase("ready"); } return; }
         const cfg = data.config || {};
         try { if (cfg.portal_key) localStorage.setItem("nx-portal-key", cfg.portal_key); } catch (_) {}
         const choice = cfg.portal_ambience || pref || (cfg.music_url ? "music" : "archives");
@@ -106,22 +115,32 @@ export default function Atelier() {
         setReal(45); setStep(3);
         const imgs = [...new Set([...data.universes.map((u) => u.cover), ...data.items.map((i) => i.image)].filter(Boolean))].map(imgSrc);
         let done = 0;
-        await Promise.all(imgs.map((s) => preloadImg(s).then(() => { done++; if (alive) setReal(45 + Math.round((done / imgs.length) * 45)); })));
+        // 18 déc. (grand test) : on n'attend plus toutes les images (jusqu'à 8 s chacune sur un réseau lent : on restait bloqué sur le splash).
+        // Les 12 premières ont 1,5 s au plus pour arriver ; les autres se chargent pendant qu'on travaille.
+        const premieres = imgs.slice(0, 12);
+        await Promise.race([Promise.all(premieres.map((s) => preloadImg(s).then(() => { done++; if (alive) setReal(45 + Math.round((done / Math.max(1, premieres.length)) * 45)); }))), new Promise((r) => setTimeout(r, 1500))]);
+        imgs.slice(12).forEach((s) => { const i = new Image(); i.src = s; });
         if (!alive) return;
         setReal(96); setStep(4);
-        await document.fonts?.ready;
+        await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]);
         if (!alive) return;
         setReal(100);
         await bar;
         if (!alive) return;
         setGranted(true); // « ACCÈS AUTORISÉ » se décode, puis l'obturateur se referme sur le pont
+        // 18 déc. : le splash va au bout de son animation (et de sa musique) ; puis le bureau se monte sous son image finale, immobile,
+        // et seulement alors le splash se dissout. Monter le bureau pendant l'animation la faisait sauter (et la coupait).
+        if (osVite) await new Promise((res) => { if (window.__nxSplashFini) return res(); const f = () => { window.removeEventListener("nx-splash-anim-fin", f); res(); }; window.addEventListener("nx-splash-anim-fin", f); setTimeout(f, 5200); });
+        if (!alive) return;
+        setMonte(true); await new Promise((r) => setTimeout(r, 450));
+        if (!alive) return;
         setTimeout(() => {
           if (!alive) return;
           setPhase("arrive");
           amb.current?.stop(2200);
           if (audio.current) fadeOut(audio.current, 2600, release); else release();
-          setTimeout(() => alive && setPhase("ready"), 1000);
-        }, 1300);
+          setTimeout(() => alive && setPhase("ready"), 1500); // 18 déc. : fondu enchaîné, jamais de coupure sèche
+        }, osVite ? 60 : 1300);
       } catch {
         amb.current?.stop(600);
         if (alive) setPhase("error");
@@ -147,11 +166,11 @@ export default function Atelier() {
   const skip = () => { if (appReady.current) finishRef.current?.(); else skipRef.current = true; };
   return (
     <div className="at-root" data-testid="atelier-page">
-      {phase !== "loading" && phase !== "error" && (
+      {(phase !== "loading" || monte) && phase !== "error" && (
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
       {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="atelier-dem" />}
-      {phase !== "ready" && !dem && (() => { const Splash = reel === "hangar" ? AtelierHangar : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
+      {phase !== "ready" && !dem && (() => { if (VARIANTES.includes(reel) && phase !== "error") return <NexusLoaderVariante mode={reel} son={reelSon} leaving={phase === "arrive"} onSkip={phase === "loading" ? skip : undefined} />; const Splash = reel === "hangar" ? AtelierHangar : reel === "nexusos" && phase !== "error" ? NexusLoader : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>
   );
 }

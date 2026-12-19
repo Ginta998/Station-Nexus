@@ -50,8 +50,14 @@ export default function LiveUpdates() {
   const pub = d.settings?.published || "";
   const versions = d.versions || [];
   const idxPub = versions.findIndex((v) => v.version === pub);
+  // la version Emergent la plus récente passe devant toute version GitHub construite avant elle
+  const socleAt = window.__NX_SOCLE_AT || ""; const pubV = versions.find((v) => v.version === pub);
+  const devancee = !d.settings?.auto && pubV && socleAt && pubV.built_at && pubV.built_at < socleAt;
+  const derniere = versions[0];
   return (
     <div className="flex flex-col gap-4" data-testid="live-updates">
+      {devancee && <p className="text-sm" style={{ color: "var(--brand)" }} data-testid="live-devancee">Ta dernière mise à jour Emergent ({new Date(socleAt).toLocaleString("fr-FR")}) est plus récente que la version GitHub choisie : c'est elle que tout le monde voit.</p>}
+      {derniere && socleAt && derniere.built_at < socleAt && <p className="text-xs" style={muted} data-testid="live-rien-neuf">Aucune version GitHub plus récente que ta mise à jour Emergent pour l'instant. Une nouvelle version arrive ici quand Claude la publie sur la branche « site ».</p>}
       <div className="p-4 flex flex-wrap gap-x-8 gap-y-2" style={box}>
         <div><div className="text-xs" style={muted}>Sur cet appareil</div><div className="font-semibold" data-testid="live-running">{running}</div><div className="text-xs" style={muted}>Interface {appVer}</div></div>
         <div><div className="text-xs" style={muted}>En ligne pour tout le monde</div><div className="font-semibold" data-testid="live-published">{d.settings?.auto ? "La plus récente (automatique)" : pub ? pub : "Version Emergent"}</div>{d.settings?.published_at && <div className="text-xs" style={muted}>depuis le {fmt(d.settings.published_at)}</div>}</div>

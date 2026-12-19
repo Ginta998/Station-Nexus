@@ -1,6 +1,6 @@
 const book = {
   id: "kurosawa", title: "Kurosawa", sub: "Le mouvement et la pluie", room: "cinema", type: "pensee", cote: "CI-004", color: 210, emblem: "雨",
-  about: "Un peintre raté devenu le plus célèbre cinéaste du Japon. Rashōmon, Les Sept Samouraïs, Le Château de l'araignée, Ran : des films de pluie, de vent, de boue et de sabres, qui ont inspiré le western italien, Star Wars et des générations de cinéastes. Akira Kurosawa raconte lui-même comment on filme le mouvement.",
+  about: "Un peintre raté devenu le plus célèbre cinéaste du Japon. Rashōmon, Les Sept Samouraïs, Le Château de l'araignée, Ran : des films de pluie, de vent, de boue et de sabres, qui ont inspiré le western italien, Star Wars et des générations de cinéastes. Akira Kurosawa raconte lui-même comment on filme le mouvement. Édition approfondie : le tremblement de terre de 1923, l'auberge où s'écrivaient les scénarios, les peintures de Ran et Madadayo. Les dialogues sont reconstruits à partir de son autobiographie et des témoignages de ses collaborateurs.",
   links: [
     { label: "Akira Kurosawa, Comme une autobiographie (1982)", note: "Ses souvenirs, de l'enfance jusqu'à Rashōmon. Le texte qui nourrit la voix de ce livre." },
     { label: "Rashōmon (1950)", note: "Lion d'or à Venise en 1951. Le film qui a révélé le cinéma japonais au monde." },
@@ -27,6 +27,30 @@ Il faut que je te parle de mon frère, Heigo. Il avait quatre ans de plus que mo
 C'est lui qui m'a appris à regarder les films. Il m'emmenait voir des films étrangers, des chefs-d'œuvre muets, il m'expliquait les plans, les montages, les acteurs. Puis le cinéma parlant est arrivé. Les benshi n'ont plus servi à rien. Mon frère a perdu son métier, et avec lui une partie de sa raison de vivre. En 1933, il s'est donné la mort. Il avait vingt-sept ans.
 
 Je ne me suis jamais remis de sa mort. Il m'avait fait voir le monde d'une manière que je n'aurais jamais trouvée seul. Il disait que celui qui regarde en face les choses terribles n'a plus peur. J'ai essayé, toute ma vie, de regarder en face.
+
+# Le tremblement de terre
+
+Le 1er septembre 1923, à midi, la terre a tremblé sous Tokyo. J'avais treize ans. Les maisons de bois se sont effondrées, les incendies ont pris partout en même temps, parce que c'était l'heure où l'on cuisinait sur des braseros. La ville a brûlé pendant des jours. Plus de cent mille morts.
+
+Quelques jours après, quand les feux se sont éteints, mon frère Heigo m'a pris par la main.
+
+— Viens. On va voir.
+
+— Voir quoi ?
+
+— Ce qui reste.
+
+Il m'a emmené à travers la ville. Des quartiers entiers réduits en cendres. Des cadavres partout. Carbonisés, gonflés, empilés au bord des canaux, flottant dans la rivière Sumida. Une odeur que je ne peux pas décrire. Je voulais m'enfuir. Je fermais les yeux. Il me secouait.
+
+— Akira. Regarde.
+
+— Je ne peux pas.
+
+— Si tu fermes les yeux, tu auras peur toute ta vie. Si tu regardes, tu n'auras plus peur.
+
+J'ai regardé. Toute la journée. Le soir, je pensais que je ne dormirais plus jamais. J'ai dormi comme une pierre. Le lendemain, je n'avais plus peur.
+
+Je n'ai compris que plus tard qu'il me parlait aussi de lui. Lui, il avait regardé en face, toute sa vie, et ce qu'il voyait l'a fini par l'emporter. Mais ce jour-là, il m'a donné quelque chose. Quand je filme la boue, le sang, la pluie sur des corps, les têtes coupées, les villages brûlés, je ne cherche pas à choquer. Je regarde. Comme il me l'a appris.
 
 # L'assistant
 
@@ -80,6 +104,30 @@ Pour la bataille finale, j'ai filmé avec plusieurs caméras à la fois, placée
 
 On a tiré de ce film un western américain, Les Sept Mercenaires. Et depuis, d'innombrables films reprennent son idée : rassembler une équipe, la présenter membre par membre, la préparer, puis la lancer dans une bataille où tous ne reviendront pas. C'est devenu une forme. Je crois que c'est ce qu'on peut espérer de mieux : laisser une forme que d'autres reprendront.
 
+# L'auberge
+
+Pour écrire les scénarios, j'ai pris une habitude que je n'ai jamais perdue. Je m'enfermais dans une auberge, à la campagne ou au bord de la mer, avec deux ou trois scénaristes. Shinobu Hashimoto, Hideo Oguni, Ryūzō Kikushima. Pas de téléphone. Pas de visiteurs. Pas d'alcool avant le soir. Nous restions là des semaines.
+
+Pour *Les Sept Samouraïs*, nous sommes restés quarante-cinq jours dans une auberge d'Atami. Hashimoto et moi écrivions chacun de notre côté la même scène, en même temps. Puis nous lisions les deux versions. Oguni, lui, n'écrivait pas. Il lisait. C'était le juge.
+
+— Celle d'Akira est meilleure, disait-il.
+
+Hashimoto grognait.
+
+— Pourquoi ?
+
+— Parce qu'on ne sait pas ce qui va se passer à la fin de la scène. Dans la tienne, on le sait au début.
+
+Le lendemain, c'était l'inverse. Oguni n'avait aucune pitié pour moi. Je l'adorais pour ça.
+
+Pour les sept samouraïs, j'ai rempli des carnets entiers. Pour chacun, je savais tout : sa façon de marcher, de manger, de tenir son sabre, ce qu'il avait fait avant le film, comment il parlait aux paysans, ce qui le faisait rire. Kambei, le chef, se rase la tête au début du film pour sauver un enfant, comme un moine : c'est un homme qui a renoncé à la gloire. Kyūzō, le maître de sabre, ne parle presque pas : il ne veut qu'une chose, se perfectionner. Kikuchiyo, joué par Mifune, est un faux samouraï, un fils de paysan qui ment sur son nom, qui hurle, qui fait le clown, et qui comprend les paysans mieux que tous les autres.
+
+— Pourquoi sept ? m'a demandé Hashimoto un soir.
+
+— Parce qu'avec six, on peut les compter sans y penser. Avec huit, on les confond. Sept, c'est le nombre où il faut faire un effort pour se souvenir de chacun. Alors on se souvient de chacun.
+
+Il m'a regardé comme si j'étais fou. Peut-être. Mais tu te souviens de chacun, n'est-ce pas ?
+
 # Shakespeare au Japon
 
 J'ai toujours aimé les grands écrivains occidentaux. Dostoïevski, Tolstoï, Gorki, et surtout Shakespeare. En 1957, j'ai transporté Macbeth dans le Japon des guerres civiles. Le film s'appelle Le Château de l'araignée. Mifune y joue un général poussé au meurtre par sa femme et par une sorcière, dans une forêt de brouillard.
@@ -118,9 +166,51 @@ C'est l'Union soviétique qui m'a tendu la main. On m'a proposé de tourner un f
 
 Puis, en 1980, grâce à Lucas et Coppola, j'ai pu tourner Kagemusha, l'histoire d'un voleur engagé pour jouer le rôle d'un seigneur mort, pour que ses ennemis ne sachent pas qu'il a disparu. Le film a reçu la Palme d'or à Cannes. Cinq ans plus tard, il y a eu Ran. J'avais retrouvé mes chevaux, mes armées, mes couleurs, mes ciels immenses.
 
+# Les peintures
+
+Pendant les dix ans où personne ne voulait financer mes films, je me suis remis à peindre. J'ai peint *Kagemusha*, puis *Ran*, plan par plan, sur des centaines de feuilles. Des gouaches, des pastels, des aquarelles. Les armées, les bannières, les chevaux, les châteaux en flammes, les visages maquillés comme des masques de nô. Je me disais : si je ne peux pas tourner ces films, au moins ils existeront sur le papier.
+
+Quand j'ai pu tourner, je montrais les peintures à l'équipe.
+
+— Voilà ce que je veux.
+
+— Sensei, ce rouge-là, on ne pourra pas l'obtenir à l'écran.
+
+— Alors trouvez comment.
+
+Ils trouvaient. Pour *Ran*, on a fabriqué quatorze cents armures à la main, une par une. On a construit un château sur les pentes du mont Fuji, pour le brûler pour de vrai. Il n'y avait qu'une seule prise possible. Le château a brûlé. J'ai crié coupez. Puis je me suis aperçu que je pleurais.
+
+Le premier jour du tournage de *Kagemusha*, l'acteur principal, Shintarō Katsu, une grande vedette, est arrivé avec sa propre équipe pour filmer ma façon de travailler. Il voulait, disait-il, s'en servir pour mieux jouer. Je lui ai demandé d'arrêter. Il a refusé. Je l'ai renvoyé. Le soir même. Tout le monde m'a dit que j'étais fou, que le film allait s'arrêter. J'ai pris Tatsuya Nakadai. Il a été parfait.
+
+— Vous auriez pu discuter avec lui, m'a dit un producteur.
+
+— Sur un plateau, il n'y a qu'un œil. S'il y en a deux, il n'y a plus de film.
+
+Pendant le tournage de *Ran*, ma femme, Yōko, est morte. Elle avait été actrice avant de m'épouser. Elle avait tout arrêté pour moi. J'ai pris un seul jour. Puis je suis revenu sur le plateau. Les gens ont dit que j'étais un monstre. Je crois qu'elle aurait compris. Ce film-là, je le lui dois.
+
+Mes yeux me lâchaient. À la fin, je voyais à peine les moniteurs. Mon vieil ami Ishirō Honda, celui qui avait réalisé *Godzilla*, est venu m'aider sur mes derniers films. Il se tenait à côté de moi, il regardait pour moi, il me disait ce qu'il voyait. Nous avions débuté ensemble, comme assistants, cinquante ans plus tôt.
+
 Mes derniers films sont plus calmes, plus intimes. Rêves, en 1990, raconte huit rêves que j'ai faits, dont un où je marche dans les tableaux de Van Gogh. Le peintre que je voulais devenir est revenu, à la fin. On m'a donné cette année-là un Oscar pour l'ensemble de mon œuvre. J'ai dit que je ne comprenais pas encore vraiment le cinéma, et que j'espérais continuer à apprendre.
 
-Je suis mort en 1998, à quatre-vingt-huit ans.
+# Pas encore
+
+Mon dernier film s'appelle *Madadayo*. 1993. Je l'ai fait à quatre-vingt-trois ans. C'est l'histoire vraie d'un vieux professeur d'allemand, l'écrivain Hyakken Uchida, et de ses anciens élèves qui l'adorent et qui, chaque année, organisent une fête pour son anniversaire.
+
+À chaque fête, les élèves lèvent leur verre de bière et lui crient tous ensemble, comme on le crie aux enfants qui jouent à cache-cache :
+
+— *Mâda kai ?* Tu es prêt ?
+
+Et le vieux professeur vide son verre d'un trait et leur répond :
+
+— *Mâdadayo !* Pas encore !
+
+Prêt à mourir, ça veut dire. Il rit. Ils rient. Ils crient ça pendant des années, de plus en plus vieux eux aussi.
+
+Je ne cache pas que ce film parle de moi. J'avais autour de moi des assistants, des acteurs, des techniciens qui m'avaient suivi pendant des décennies. Ils m'appelaient sensei. Ils m'ont porté jusqu'au bout.
+
+Le dernier plan du film est un rêve du professeur. Un enfant joue à cache-cache dans un champ, au coucher du soleil, avec d'autres enfants. Il se cache dans la paille. On l'appelle : tu es prêt ? Il répond : pas encore. Et il lève les yeux vers le ciel, et le ciel est peint. C'est une peinture. Des nuages de toutes les couleurs, comme les ciels de Van Gogh. Le peintre que j'avais voulu être a fait le dernier plan.
+
+J'ai écrit encore quelques scénarios, que d'autres ont tournés. Puis je suis tombé, dans une auberge où j'écrivais, en 1995. Je ne me suis pas relevé vraiment. Je suis mort en 1998, à quatre-vingt-huit ans. Je n'étais pas encore prêt.
 
 # Ce que je voudrais te dire
 

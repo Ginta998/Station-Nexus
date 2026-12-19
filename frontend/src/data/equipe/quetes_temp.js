@@ -18,7 +18,7 @@ export const QUETES_TEMP = [
           { me: "J'écris ce que j'ai fait, et je la suspends.", go: "b", if: () => aCreeAujourdhui() },
           { me: "J'y vais.", go: "@start", if: () => !aCreeAujourdhui() },
         ] },
-        b: { fin: true, who: "sayuri", expr: "sourire", ici: true, say: "*Sayuri est là, finalement, adossée au hublot. Elle a allumé sa lanterne sans rien écrire dedans. Elle regarde la tienne.*\nC'est joli. *un temps* L'année prochaine, j'écrirai quelque chose. Peut-être.\n*Dehors, des centaines de lanternes. Quelque part, très loin, une Station éteinte se rallume, juste pour la nuit.*", next: "@start" },
+        b: { fin: true, who: "sayuri", expr: "sourire", ici: true, say: "*Sayuri est là, finalement, adossée au hublot. Elle a allumé sa lanterne sans rien écrire dedans. Elle regarde la tienne.*\nC'est joli. L'année prochaine, j'écrirai quelque chose. Peut-être.\n*Dehors, des centaines de lanternes. Quelque part, très loin, une Station éteinte se rallume, juste pour la nuit.*", next: "@start" },
       } },
     ] },
   { id: "marche_minuit", type: "secondaire", temp: { periode: 30, dure: 3, decal: 15 }, quand: "Trois jours tous les trente jours", recompense: { type: "album", id: "indigo", souvenir: "Un ticket du marché de minuit" },

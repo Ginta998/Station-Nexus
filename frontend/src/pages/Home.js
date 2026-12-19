@@ -7,6 +7,7 @@ import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutlin
 import { toast } from "sonner";
 import { listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, bgUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
+import Banniere from "@/components/home/Banniere";
 import HomeVision from "@/components/HomeVision";
 import { useThemeList, useThemeState } from "@/lib/themeStore";
 import { useApp } from "@/context/AppContext";
@@ -364,12 +365,8 @@ export default function Home() {
   );
   const S = {
     entete: (<>
-          {/* CINEHEAD */}
-          <div className="cinehead">
-            <span className="ck">// STATION NEXUS</span>
-            <h2 className="ct-title">{(themeMeta.name || "STATION").toUpperCase()}</h2>
-            <span className="ctag" key={theme} data-testid="home-theme-tagline">{[...(themeMeta.tagline || "")].map((c, i) => <span key={i} className="ctag-ch" style={{ animationDelay: `${i * 35}ms` }}>{c === " " ? "\u00a0" : c}</span>)}</span>
-          </div>
+          {/* LA BANNIÈRE : le nom de la Station, un sous-titre, une image ou non (à la place du nom et de la phrase du thème) */}
+          <Banniere isAdmin={isAdmin} />
     </>),
     une: (<>
           {/* LA UNE */}

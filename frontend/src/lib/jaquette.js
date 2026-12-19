@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
+import { MOTIFS } from "@/lib/motifs";
 
 // La jaquette d'une œuvre (tranche + couverture) : un style commun à toute la Station (Paramètres › Jaquettes)
 // et, œuvre par œuvre, des réglages qui s'en écartent (fiche de la création › Jaquette).
@@ -44,6 +45,7 @@ export const RELIURES = [
   { k: "ornement", label: "Ornement", hint: "Ivoire gaufré ton sur ton, médaillon", sw: "#eeebe4" },
   { k: "cathedrale", label: "Cathédrale", hint: "Bordeaux, découpe dorée en rosace", sw: "#4a0f17" },
   { k: "astral", label: "Astral", hint: "Noir, gravure d'or, hublot rond", sw: "#0d0d10" },
+  { k: "motif", label: "Toile à motif", hint: "Toile, un motif au trait, titre au fer", sw: "#23395b" },
 ];
 // Les étuis (pour une reliure « dans un étui ») : etuiS (dessin), etuiC (couleur), etuiI (dorure)
 export const ETUIS = [
@@ -52,6 +54,8 @@ export const ETUIS = [
   { k: "lune", label: "Lune", hint: "Croissant, étoiles et orbites", sw: "#14213d" },
   { k: "gaufre", label: "Gaufré", hint: "Ton sur ton, motif en relief", sw: "#eeebe4" },
   { k: "uni", label: "Uni", hint: "Toile unie, titre au fer", sw: "#1f3a2c" },
+  { k: "m-assorti", label: "Assorti au livre", hint: "Le motif et la toile de la reliure", sw: "#23395b" },
+  ...MOTIFS.map((m) => ({ k: "m-" + m.k, label: m.label, hint: m.hint, sw: "#2a2a2e" })),
 ];
 // L'ancienne « édition » ({ edition: { style, etui } }) devient une reliure
 export const legacyRel = (j) => { if (!j?.edition) return j; const { edition, ...r } = j; return edition?.style && !r.reliure ? { ...r, reliure: edition.style, etui: edition.etui ? "oui" : "" } : r; };

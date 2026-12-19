@@ -1,5 +1,8 @@
 import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
 import "@/components/atelier/codex.css";
+import { jouerAmbiance, arreterAmbiance } from "@/components/atelier/alexAmbiance";
+// la page qui suit l'heure : claire le jour, sépia au crépuscule, nuit le soir
+const bgHeure = () => { const h = new Date().getHours(); return h >= 21 || h < 6 ? "nuit" : h >= 18 ? "sepia" : "clair"; };
 import "@/components/atelier/formats.css";
 /*
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
@@ -22,12 +25,14 @@ import { SEP, parsePaste, pasteToBook, bookToPaste, nextCote, withCote } from "@
 import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/components/atelier/Radio";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { useGalerie, useMurs, ajouterAdresses } from "@/components/atelier/nexusos/galerie";
 // le PDF ne se charge qu'au moment de l'export
 // l'icône « au début » : une barre et un chevron, la même que dans le Carnet (aucune autre icône de la Station ne lui ressemble)
 const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
 import { ROOMS, TYPES, parseBook, readingTime, figPrefix } from "@/data/alexandrie/meta";
-import { EditionCover, EditionSpine, edOf, edCls, Etui as EtuiPrev } from "@/components/atelier/AlexEdition";
+import { EditionCover, EditionSpine, edOf, edCls, Etui3D, EtuiSpine, MotifArt } from "@/components/atelier/AlexEdition";
+import { MOTIFS, MATIERES, TOILES } from "@/lib/motifs";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
@@ -146,7 +151,7 @@ const VINYL_KF = [{ clipPath: "circle(0% at 50% 50%)", opacity: 0.6 }, { clipPat
 // Une fiche renvoyée telle quelle au serveur : aucun champ vide (null) que le serveur refuserait.
 const clean = (it) => ({ ...it, kind: it.kind || "document", title: it.title ?? "", content: it.content ?? "", image: it.image ?? "", date: it.date ?? "", pinned: !!it.pinned, fields: it.fields || {}, tags: it.tags || [], links: it.links || [], media: it.media || [] });
 // Message d'erreur lisible : la raison donnée par le serveur, sinon le code, sinon le message.
-const errText = (e) => { const d = e?.response?.data?.detail; const st = e?.response?.status; if (typeof d === "string" && d) return d; if (Array.isArray(d) && d[0]?.msg) return d[0].msg; if (st === 401 || st === 403) return "connexion requise (reconnecte-toi en admin)"; if (st) return `erreur ${st} du serveur`; if (/network|timeout/i.test(e?.message || "")) return "le serveur ne répond pas"; return e?.message || "erreur inconnue"; };
+const errText = (e) => { const d = e?.response?.data?.detail; const st = e?.response?.status; if (typeof d === "string" && d) return d; if (Array.isArray(d) && d[0]?.msg) return d[0].msg; if (st === 401) return "ta session a expiré, reconnecte-toi"; if (st === 403) return "accès refusé"; if (st === 413) return "c'est trop lourd pour le serveur"; if (st) return `erreur ${st} du serveur`; if (/network|timeout/i.test(e?.message || "")) return "le serveur ne répond pas"; return e?.message || "erreur inconnue"; };
 // Le corps d'un bloc collé : tout ce qui suit l'en-tête (mêmes règles que parsePaste)
 const splitSrc = (src) => { const ls = String(src || "").replace(/\r/g, "").split("\n"); let i = 0;
   for (; i < ls.length; i++) { const t = ls[i].trim(); if (t.startsWith("# ")) break; if (/^-{3,}$/.test(t)) { i++; break; } }
@@ -423,15 +428,16 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
   const len = b.title.length; const fs = Math.max(11.5, Math.min(21, Math.floor(196 / (len * 0.66))));
   const longest = Math.max(...b.title.split(/[\s-]+/).map((w) => w.length)); const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   const vars = { "--h": h, "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) };
+  const inEtui = !!edOf(b)?.etui;
   if (sel) return (
-    <button className={"ax-cover" + cls + (cover ? " img" : "") + (blurOf(b) ? " rate-blur" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
-      <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
+    <button className={"ax-cover" + cls + (cover ? " img" : "") + (blurOf(b) ? " rate-blur" : "") + (inEtui ? " in-etui" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
+      {inEtui ? <span className="ax-etui3"><Etui3D b={b} em={em} cover={cover} fill tilt /></span> : <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />}
       {rtOf(b) && rtOf(b) !== "tp" && <RatingBadge r={rtOf(b)} />}
     </button>
   );
   return (
-    <button className={"ax-vol" + cls} style={{ ...vars, width: L.w, height: L.hgt, "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
-      {edOf(b) && <EditionSpine b={b} em={em}><FitTitle fs={Math.min(fs, 15)} text={b.title} /></EditionSpine>}
+    <button className={"ax-vol" + cls + (inEtui ? " in-etui" : "")} style={{ ...vars, width: inEtui ? Math.round(L.w * 1.25) : L.w, height: inEtui ? Math.round(L.hgt * 1.05) : L.hgt, "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
+      {inEtui ? <EtuiSpine b={b} /> : edOf(b) && <EditionSpine b={b} em={em}><FitTitle fs={Math.min(fs, 15)} text={b.title} /></EditionSpine>}
       {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
       {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
       {fmt === "tableau" && <span className="fx-vtb" aria-hidden="true" />}
@@ -454,6 +460,7 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
 // Notes de lecture : prises dans le livre, retrouvées dans le livre (liste par page, repères sur la barre de progression).
 // Elles sont gardées dans une fiche « Notes de lecture » du Nexus Drive, une par livre.
 const notesItemOf = (at, id) => at?.items.find((i) => i.fields?.alexNotes === id);
+const NOTEK = { idee: "Idée", pensee: "Pensée" };
 function notesOf(item) {
   if (!item) return [];
   if (Array.isArray(item.fields?.notes)) return item.fields.notes;
@@ -467,11 +474,14 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
   const item = notesItemOf(at, book.id); const list = notesOf(item);
   const [txt, setTxt] = useState(() => { const s = String(window.getSelection?.() || "").trim(); return s && s.length < 600 ? `« ${s} »\n` : ""; });
   const [busy, setBusy] = useState(false); const [edit, setEdit] = useState(null);
+  // 19 déc. (Brichel) : comme dans Cinéma, chaque note dit ce qu'elle est : une idée (pour créer) ou une pensée (sur le livre)
+  const [k, setK] = useState(() => { try { return localStorage.getItem("nx-alex-notek") || "idee"; } catch (_) { return "idee"; } });
+  const pickK = (v) => { setK(v); try { localStorage.setItem("nx-alex-notek", v); } catch (_) { /* rien */ } };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const save = async (next, msg) => {
     setBusy(true);
     const sorted = [...next].sort((a, b) => (a.n ? a.p / a.n : 0) - (b.n ? b.p / b.n : 0));
-    const html = sorted.map((n) => `<p><strong>${esc(`Page ${n.p + 1}${n.ch ? ` · ${n.ch}` : ""}`)}</strong> : ${esc(n.t).replace(/\n/g, "<br>")}</p>`).join("");
+    const html = sorted.map((n) => `<p><strong>${esc(`${NOTEK[n.k] ? NOTEK[n.k] + " · " : ""}Page ${n.p + 1}${n.ch ? ` · ${n.ch}` : ""}`)}</strong> : ${esc(n.t).replace(/\n/g, "<br>")}</p>`).join("");
     try {
       if (item) await at.saveItem({ ...item, content: html, fields: { ...item.fields, notes: sorted } });
       else await at.createItem({ kind: "note", title: `Notes de lecture · ${book.title}`, content: html, tags: ["alexandrie", "notes de lecture"], fields: { alexNotes: book.id, notes: sorted } });
@@ -480,7 +490,7 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
   };
   const keep = async () => {
     const t = txt.trim(); if (!t || busy) return;
-    const next = edit ? list.map((n) => (n.id === edit ? { ...n, t } : n)) : [...list, { id: Date.now().toString(36), p: page, n: pages, ch: chapter || "", t, at: Date.now() }];
+    const next = edit ? list.map((n) => (n.id === edit ? { ...n, t, k } : n)) : [...list, { id: Date.now().toString(36), p: page, n: pages, ch: chapter || "", t, k, at: Date.now() }];
     if (await save(next, edit ? "Note modifiée" : "Note gardée")) { setTxt(""); setEdit(null); }
   };
   const del = async (n) => { if (await labConfirm("Supprimer cette note ?")) save(list.filter((x) => x.id !== n.id), "Note supprimée"); };
@@ -488,6 +498,7 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
   return (
     <aside className="ax-music ax-notes" data-testid="alex-notes-panel">
       <p className="mono">{edit ? "MODIFIER LA NOTE" : `NOTE · PAGE ${page + 1}${chapter ? ` · ${chapter.toUpperCase()}` : ""}`}</p>
+      <div className="ax-notek" role="radiogroup" aria-label="Sorte de note">{Object.entries(NOTEK).map(([v, l]) => <button key={v} role="radio" aria-checked={k === v} className={k === v ? "on" : ""} onClick={() => pickK(v)} data-testid={`alex-notek-${v}`}>{l}</button>)}</div>
       <textarea autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") keep(); }} placeholder="Une idée, une phrase à garder, ce que ça t'inspire… (sélectionne un passage avant d'ouvrir les notes pour le citer)" rows={4} data-testid="alex-notes-input" />
       <div className="ax-acts">
         <button className="at-btn" onClick={keep} disabled={busy || !txt.trim()} data-testid="alex-notes-keep">{busy ? "…" : edit ? "Enregistrer" : "Garder la note"}</button>
@@ -499,8 +510,8 @@ function ReaderNotes({ at, book, page, pages, chapter, onClose, onJump }) {
       <div className="ax-nlist">
         {[...list].sort((a, b) => here(a) - here(b)).map((n) => (
           <div key={n.id} className={"ax-n" + (here(n) === page || here(n) === page + 1 ? " on" : "")}>
-            <button className="ax-n-go" onClick={() => onJump(here(n))} title="Aller à cette page" data-testid="alex-note-go"><b className="mono">P. {here(n) + 1}{n.ch ? ` · ${n.ch}` : ""}</b><span>{n.t}</span></button>
-            <span className="ax-n-a"><button onClick={() => { setEdit(n.id); setTxt(n.t); }} title="Modifier"><IoPencil size={12} /></button><button onClick={() => del(n)} title="Supprimer"><IoTrashOutline size={12} /></button></span>
+            <button className="ax-n-go" onClick={() => onJump(here(n))} title="Aller à cette page" data-testid="alex-note-go"><b className="mono">{NOTEK[n.k] ? <em className={"ax-nk k-" + n.k}>{NOTEK[n.k].toUpperCase()}</em> : null}P. {here(n) + 1}{n.ch ? ` · ${n.ch}` : ""}</b><span>{n.t}</span></button>
+            <span className="ax-n-a"><button onClick={() => { setEdit(n.id); setTxt(n.t); if (n.k) setK(n.k); }} title="Modifier"><IoPencil size={12} /></button><button onClick={() => del(n)} title="Supprimer"><IoTrashOutline size={12} /></button></span>
           </div>
         ))}
       </div>
@@ -534,15 +545,19 @@ function NowPlaying({ r }) {
 // Un résultat lancé devient une file : les autres résultats suivent, on peut passer au suivant.
 export function ReaderMusic({ radio, onClose }) {
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
-  const go = async (e) => { e.preventDefault(); if (!q.trim()) return; setBusy(true); try { setRes(await api.get("/yt-search", { params: { q: q.trim() } }).then((r) => r.data)); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
+  // 18 déc. (vérification) : un lien YouTube collé se joue tout de suite, au lieu d'être cherché comme des mots
+  const lien = (t) => { const m = t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); const l = t.match(/[?&]list=([\w-]+)/); return m || l ? { id: m?.[1], list: l?.[1] } : null; };
+  const go = async (e) => { e.preventDefault(); if (!q.trim()) return;
+    const yt = lien(q.trim()); if (yt) { radio.play({ id: "yt-l-" + Date.now(), url: q.trim(), title: "Lien YouTube", thumb: yt.id ? `https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg` : undefined, ...(yt.id ? { vids: [yt.id] } : {}) }); setQ(""); setRes(null); toast.success("La musique part."); return; }
+    setBusy(true); try { setRes(await api.get("/yt-search", { params: { q: q.trim() } }).then((r) => r.data)); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
   const play = (v) => { const ids = res.map((x) => x.id); const k = ids.indexOf(v.id); const vids = [...ids.slice(k), ...ids.slice(0, k)];
     radio.play({ id: "yt-q-" + Date.now(), url: `https://www.youtube.com/watch?v=${v.id}`, title: `Recherche : ${q.trim()}`, thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, vids }); };
   return (
     <aside className="ax-music" data-testid="alex-music-panel">
-      <div className="ax-music-h"><p className="mono">MUSIQUE DE LECTURE</p><button className="ax-rb" onClick={onClose} data-testid="alex-music-close">Fermer le menu</button></div>
+      <div className="ax-music-h"><p className="mono">MUSIQUE DE LECTURE</p><button className="ax-rb" onClick={onClose} aria-label="Fermer le menu" title="Fermer" data-testid="alex-music-close"><IoClose size={15} /></button></div>
       {radio.pl && !radio.pub && <NowPlaying r={radio} />}
       {radio.pl && !radio.pub && radio.kept && !radio.kept() && <button className="ax-rb" style={{ marginBottom: 10 }} onClick={radio.keep} data-testid="alex-music-keep"><IoAdd size={14} /> Ajouter ce morceau à ma radio</button>}
-      <form onSubmit={go} className="ax-ytq"><IoLogoYoutube size={17} /><input autoFocus={!radio.pl} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher sur YouTube : Hisaishi, pluie, lo-fi…" data-testid="alex-music-input" /><button type="submit" disabled={busy}>{busy ? "…" : "Chercher"}</button></form>
+      <form onSubmit={go} className="ax-ytq"><IoLogoYoutube size={17} /><input autoFocus={!radio.pl} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher sur YouTube, ou coller un lien" data-testid="alex-music-input" /><button type="submit" disabled={busy}>{busy ? "…" : "Chercher"}</button></form>
       {res && (res.length ? res.slice(0, 12).map((v) => <button key={v.id} className={"ax-ytr" + (radio.info?.vid === v.id ? " on" : "")} onClick={() => play(v)} data-testid={`alex-yt-${v.id}`}><i style={{ backgroundImage: `url(https://i.ytimg.com/vi/${v.id}/mqdefault.jpg)` }} /><span><b>{v.title}</b><small>{v.author}{v.length ? ` · ${v.length}` : ""}</small></span></button>) : <p className="ax-empty">Aucun résultat.</p>)}
       {!res && (radio.list || []).length > 0 && <><p className="mono" style={{ marginTop: 14 }}>MES PLAYLISTS</p>{radio.list.slice(0, 8).map((p) => <button key={p.id} className={"ax-ytr" + (radio.pl?.id === p.id ? " on" : "")} onClick={() => radio.play(p)}><i style={{ backgroundImage: p.cover || p.thumb ? `url(${coverOf(p)})` : undefined }} /><span><b>{p.title}</b><small>Playlist de ta radio</small></span></button>)}</>}
     </aside>
@@ -799,6 +814,10 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const [fs, setFs] = useState(() => { const v = Number(read("nx-alex-fs", 1)); return v >= 0.8 && v <= 1.6 ? v : 1; });
   // le confort de lecture (gardé pour la prochaine fois) : interligne, police, couleur de page, marges
   const [cf, setCf] = useState(() => ({ lh: "m", ...(read("nx-alex-cf", {}) || {}) }));
+  // l'ambiance de lecture, choisie livre par livre (la salle du livre, ou une autre) ; jamais pendant la Radio
+  const [ambL, setAmbL] = useState(() => { try { return localStorage.getItem("nx-alex-amb:" + book?.id) || ""; } catch (_) { return ""; } });
+  const choisirAmb = (k) => { setAmbL(k); try { localStorage.setItem("nx-alex-amb:" + book?.id, k); } catch (_) { /* rien */ } };
+  useEffect(() => { if (!ambL) return undefined; if (jouerAmbiance(ambL === "auto" ? book?.room || "atelier" : ambL) === "media") toast("Une musique joue déjà : l'ambiance attendra."); return () => arreterAmbiance(); }, [ambL]); // eslint-disable-line react-hooks/exhaustive-deps
   const setCfK = (k, v) => setCf((o) => ({ ...o, [k]: v }));
   const cfFirst = useRef(true);
   useEffect(() => {
@@ -1298,7 +1317,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const lbLabel = !lbInfo ? "" : lbInfo.cover ? "COUVERTURE" : lbInfo.back ? "DOS" : lbVis.length ? `${lbVis.length > 1 ? `PAGES ${lbVis[0] + 1}–${lbVis[1] + 1}` : `PAGE ${lbVis[0] + 1}`} / ${pages}` : "INTÉRIEUR";
   const AMBS = [["station", "Station"], ["nuit", "Fond éteint"], ["lampe", "Petite lampe"]];
   return createPortal(
-    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
+    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + (cf.bg === "heure" ? bgHeure() : cf.bg) : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
       <header className="ax-rbar">
         <button className="ax-rb" onClick={onClose} title={backLabel} aria-label={backLabel} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
         {musicMini}
@@ -1339,8 +1358,9 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
                 <button onClick={() => setFs((v) => Math.min(1.6, Math.round((v + 0.1) * 10) / 10))} disabled={fs >= 1.6} aria-label="Texte plus grand" data-testid="alex-aa-plus">A+</button></span>
               <span className="ax-cf-row"><small className="mono">INTERLIGNE</small>{[["s", "Serré"], ["m", "Normal"], ["l", "Aéré"]].map(([k, t]) => <button key={k} className={cf.lh === k ? "on" : ""} onClick={() => setCfK("lh", k)}>{t}</button>)}</span>
               <span className="ax-cf-row"><small className="mono">POLICE</small>{[["", "Livre"], ["sans", "Moderne"], ["lisible", "Très lisible"]].map(([k, t]) => <button key={k} className={(cf.ff || "") === k ? "on" : ""} onClick={() => setCfK("ff", k)} data-testid={`alex-ff-${k || "book"}`}>{t}</button>)}</span>
-              <span className="ax-cf-row"><small className="mono">PAGE</small>{[["", "Du livre"], ["clair", "Claire"], ["sepia", "Sépia"], ["nuit", "Nuit"]].map(([k, t]) => <button key={k} className={"sw-" + (k || "book") + ((cf.bg || "") === k ? " on" : "")} onClick={() => setCfK("bg", k)} data-testid={`alex-bg-${k || "book"}`}><i />{t}</button>)}</span>
+              <span className="ax-cf-row"><small className="mono">PAGE</small>{[["", "Du livre"], ["clair", "Claire"], ["sepia", "Sépia"], ["nuit", "Nuit"], ["heure", "Selon l'heure"]].map(([k, t]) => <button key={k} className={"sw-" + (k || "book") + ((cf.bg || "") === k ? " on" : "")} onClick={() => setCfK("bg", k)} data-testid={`alex-bg-${k || "book"}`}><i />{t}</button>)}</span>
               <span className="ax-cf-row"><small className="mono">MARGES</small>{[["s", "Étroites"], ["m", "Normales"], ["l", "Larges"]].map(([k, t]) => <button key={k} className={(cf.mg || "m") === k ? "on" : ""} onClick={() => setCfK("mg", k)}>{t}</button>)}</span>
+              <span className="ax-cf-row"><small className="mono">AMBIANCE</small>{[["", "Aucune"], ["auto", "Celle de la salle"], ["lettres", "Feu"], ["japon", "Eau"], ["lore", "Vent"], ["musique", "Vinyle"]].map(([k, t]) => <button key={k} className={ambL === k ? "on" : ""} onClick={() => choisirAmb(k)} data-testid={`alex-amb-${k || "non"}`}>{t}</button>)}</span>
               {(fs !== 1 || cf.lh !== "m" || cf.ff || cf.bg || (cf.mg && cf.mg !== "m")) && <button className="rst" onClick={() => { setFs(1); setCf({ lh: "m" }); }}>Tout remettre comme le livre</button>}
             </span>
           </>, document.body)}
@@ -1517,7 +1537,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
               : <button className="at-btn" onClick={() => onRead(cur)} data-testid="alex-read"><IoPlay size={14} /> {pg && pg.page > 0 ? `Reprendre page ${pg.page + 1}` : "Lire"}</button>}
             {isUp && <button className="ax-ghost" onClick={() => onWriteUp(cur)} data-testid="alex-up-write"><IoCreateOutline size={15} /> Écrire ce livre</button>}
             {isUp && <button className="ax-ghost" onClick={() => onHideUp(cur)} data-testid="alex-up-hide"><IoTrashOutline size={15} /> Retirer</button>}
-            {!isUp && noteCount(cur.id) > 0 && <button className="ax-ghost" onClick={() => onNotes(cur)} data-testid="alex-notes-notice"><IoPencil size={14} /> Mes notes · {noteCount(cur.id)}</button>}
+            {!isUp && <button className="ax-ghost" onClick={() => onNotes(cur)} data-testid="alex-notes-notice"><IoPencil size={14} /> {noteCount(cur.id) > 0 ? `Mes notes · ${noteCount(cur.id)}` : "Une idée, une pensée"}</button>}
             {!isUp && (() => { const st = stOf(cur.id); return <>
               <button className={"ax-ghost" + (st.read ? " on" : "")} onClick={() => onStatus("read", cur.id)} aria-pressed={st.read} data-testid="alex-st-read"><IoCheckmarkCircle size={15} /> {st.read ? "Lu" : "Marquer lu"}</button>
               <button className={"ax-ghost" + (st.want ? " on" : "")} onClick={() => onStatus("want", cur.id)} aria-pressed={st.want} data-testid="alex-st-want"><IoTimeOutline size={15} /> À lire</button>
@@ -1539,6 +1559,8 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
 // Sources d'artworks sans clé, interrogées depuis le navigateur. Chacune rend une liste { id, url, thumb, title }.
 const getJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
 const ART_SOURCES = [
+  // 19 déc. (Brichel) : « Ma galerie », le Pinterest de Nexus, est une source comme les autres (en premier)
+  { k: "galerie", label: "Ma galerie", hint: "Tes images, tes collections, tes murs d'inspiration", ph: "Une collection, un mur…" },
   { k: "sgdb", label: "Jeux", hint: "SteamGridDB", ph: "Nom du jeu, en anglais de préférence" },
   { k: "wiki", label: "Affiches", hint: "Wikipédia : films, séries, albums, jeux", ph: "Titre du film, de la série, de l'album…",
     run: async (q) => { const d = await getJson(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=16&prop=pageimages&piprop=thumbnail%7Coriginal&pithumbsize=600&pilicense=any`);
@@ -1577,10 +1599,17 @@ export function JaqPreview({ b, sp, cover, big = false }) {
   return (
     <div className={"jq-prev" + (big ? " big" : "")} aria-hidden="true">
       <div className="jq-prev-row"><Volume b={prev} cover={cover} /><Face b={prev} cover={cover} /></div>
-      {rel && sp.etui === "oui" && <div className="jq-prev-etui"><span className="mono">L'ÉTUI</span><div className="jq-etui-box"><EtuiPrev b={prev} cover={cover} /></div></div>}
+      {rel && sp.etui === "oui" && <div className="jq-prev-etui"><span className="mono">L'ÉTUI</span><div className="jq-etui-box"><Etui3D b={prev} cover={cover} fill tilt /></div></div>}
     </div>
   );
 }
+// « Une autre » : une reliure à motif tirée au hasard, mais qui va ensemble (toile et dorure assorties, une matière, l'étui assorti s'il y en a un)
+const uneAutre = (x) => { const pick = (a) => a[Math.floor(Math.random() * a.length)]; const mx = pick(["", "", "fine", "mat", "velours", "daim", "grain", "cuir"]);
+  if (Math.random() < 0.5) { const [c, i] = pick(TOILES); const m = Math.random() < 0.12 ? "aucun" : pick(MOTIFS).k;
+    return { ...x, reliure: "motif", relM: m, color: c, ink: i, inkSet: true, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: "m-assorti", etuiC: "", etuiI: "" } : {}) }; }
+  // une autre reliure (dorée, cuir de nuit, art déco…) avec ses couleurs à elle, une matière, et un étui de la même famille
+  const r = pick(RELIURES.filter((y) => y.k !== "motif")).k;
+  return { ...x, reliure: r, color: "", ink: "", inkSet: false, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: pick(ETUIS.filter((e) => !e.k.startsWith("m-"))).k, etuiC: "", etuiI: "" } : {}) }; };
 export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null, only = "", hide = "" }) {
   const hid = (k) => hide.split(",").includes(k);
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
@@ -1625,16 +1654,26 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
           <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
           {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
         </div>}
+        {rel && <div className="jq-seg jq-autre"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre reliure, au hasard</button></div>}
+        {rel && sp.reliure === "motif" && <>
+          <p className="jq-l">Le motif</p>
+          <div className="jq-cards jq-tiles">{[{ k: "aucun", label: "Aucun", hint: "La toile nue, le titre au fer" }, ...MOTIFS].map((m) => <button type="button" key={m.k} className={(sp.relM || "plan") === m.k ? "on" : ""} onClick={() => set("relM", m.k)} data-testid={`jaq-motif-${m.k}`} title={m.hint}><i style={{ background: sp.color || "#23395b", color: sp.ink || "#e9dfc6" }}><MotifArt k={m.k} cls="jq-mtf" /></i><b>{m.label}</b><small>{m.hint}</small></button>)}</div>
+          <p className="jq-l">La toile</p>
+          <div className="jq-sw">{TOILES.map(([c, i]) => <button type="button" key={c} className={sp.color === c ? "on" : ""} style={{ background: c }} onClick={() => setSp((x) => ({ ...x, color: c, ink: x.relInk ? x.ink : i, inkSet: true }))} aria-label={c} data-testid={`jaq-toile-${c.slice(1)}`} />)}
+            <label className="jq-pick"><input type="color" value={sp.color || "#23395b"} onChange={(e) => set("color", e.target.value)} />Autre</label></div>
+          <p className="jq-l">La dorure du motif</p>{colors("ink", ["#d9b25a", "#c9c9c9", "#f1e7d2", "#16130f"], "#e9dfc6", "Assortie", (v) => setSp((x) => ({ ...x, ink: v || (TOILES.find(([c]) => c === x.color) || [])[1] || "", inkSet: true, relInk: v ? "oui" : "" })))}
+        </>}
         {rel && <>
+          <p className="jq-l">La matière</p>{seg("relX", MATIERES, "jaq-matiere")}
           <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
           <p className="jq-l">Étui</p>
           <div className="jq-seg">{[["oui", "Dans un étui"], ["non", "Sans étui"]].map(([v, l]) => <button type="button" key={v} className={(sp.etui === "oui" ? "oui" : "non") === v ? "on" : ""} onClick={() => set("etui", v)} data-testid={`jaq-etui-${v}`}>{l}</button>)}</div>
         </>}
       </G>}
       {!only && rel && sp.etui === "oui" && <G n={num()} t="L'étui" sub="Le livre en sort à l'ouverture." id="jq-g-etui">
-        <div className="jq-cards">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`}><i style={{ background: e.sw }} /><b>{e.label}</b><small>{e.hint}</small></button>)}</div>
-        <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e"], "#16110e")}
-        <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", "Or")}
+        <div className="jq-cards jq-tiles">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`} title={e.hint}>{e.k.startsWith("m-") ? <i style={{ background: e.k === "m-assorti" ? sp.color || e.sw : sp.etuiC || e.sw, color: (e.k === "m-assorti" ? sp.ink : sp.etuiI) || "#d9b25a" }}><MotifArt k={e.k === "m-assorti" ? sp.relM || "plan" : e.k.slice(2)} cls="jq-mtf" /></i> : <i style={{ background: e.sw }} />}<b>{e.label}</b><small>{e.hint}</small></button>)}</div>
+        <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e", ...TOILES.slice(0, 7).map(([c]) => c)], "#16110e", sp.etuiS === "m-assorti" ? "Comme le livre" : "Auto")}
+        <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", sp.etuiS === "m-assorti" ? "Comme le livre" : "Or")}
       </G>}
       {!only && !rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
         {!hid("cards") && <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
@@ -1701,8 +1740,17 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
     document.querySelector(".at-root") || document.body
   );
 }
-export function CoverDialog({ b, current, def, onSave, onClose, multi = false, onSaveMany, root, wide = false }) {
+export function CoverDialog({ b, current, def, onSave: onSave0, onClose, multi = false, onSaveMany: onSaveMany0, root, wide = false, src0, garder = false, sq0 }) {
   const [url, setUrl] = useState(current || ""); const [busy, setBusy] = useState(false);
+  // Ma galerie : ses images, filtrées par collection ou par mur ; « garder » range dans ta galerie ce qui vient d'ailleurs
+  const G = useGalerie(); const MU = useMurs(); const [gcol, setGcol] = useState(""); const [gq, setGq] = useState("");
+  const versGalerie = (us) => { if (!garder) return; const ext = us.filter((u) => u && /^https?:|^\/_blob\//.test(u) && !G.some((x) => x.src === u)); if (ext.length) ajouterAdresses(ext.map((src) => ({ src })), b.title && b.title !== "Ta galerie" ? b.title : ""); };
+  const onSave = (u) => { if (u) versGalerie([u]); onSave0?.(u); };
+  const onSaveMany = (us) => { versGalerie(us || []); onSaveMany0?.(us); };
+  const galRes = useMemo(() => { const m = gcol.startsWith("@mur:") ? MU.find((x) => "@mur:" + x.id === gcol) : null; const q = gq.trim().toLowerCase();
+    const L = m ? m.imgs.map((u) => G.find((x) => x.src === u) || { src: u, t: [] }) : G.filter((x) => (!gcol || (gcol === "@mine" ? !x.prev : (x.t || []).includes(gcol))) && (!q || (x.t || []).some((t) => t.toLowerCase().includes(q))));
+    return L.map((x, i) => ({ id: "g" + i + x.src.slice(-12), url: x.src, thumb: x.src, title: (x.t || [])[0] || "" })); }, [G, MU, gcol, gq]);
+  const galCols = useMemo(() => { const c = {}; G.forEach((x) => (x.t || []).forEach((t) => { c[t] = (c[t] || 0) + 1; })); return Object.entries(c).sort((a, z) => z[1] - a[1]).map(([t]) => t); }, [G]);
   // Plusieurs images d'un coup (moodboard) : chaque image touchée est cochée, puis « Ajouter N images »
   const [picks, setPicks] = useState([]);
   const pick = (u) => { if (multi) setPicks((p) => (p.includes(u) ? p.filter((x) => x !== u) : [...p, u])); else setUrl(u); };
@@ -1714,10 +1762,11 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
     window.addEventListener("paste", paste); return () => window.removeEventListener("paste", paste);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const term = encodeURIComponent(b.title);
-  const [src, setSrc] = useState(() => artDefault(b)); const S = ART_SOURCES.find((x) => x.k === src);
+  const [src, setSrc] = useState(() => src0 || artDefault(b)); const S = ART_SOURCES.find((x) => x.k === src);
   const [sgKind, setSgKind] = useState(wide ? "heroes" : "grids");
-  const [sq, setSq] = useState(() => sgdbTerm(b)); const [res, setRes] = useState(null); const [games, setGames] = useState(null); const [sBusy, setSBusy] = useState(false); const [sErr, setSErr] = useState("");
+  const [sq, setSq] = useState(() => (sq0 != null ? sq0 : sgdbTerm(b))); const [res, setRes] = useState(null); const [games, setGames] = useState(null); const [sBusy, setSBusy] = useState(false); const [sErr, setSErr] = useState("");
   const go = async (game, k = src, kind = sgKind) => {
+    if (k === "galerie") { setGames(null); setSErr(""); setRes(null); return; }
     const q = sq.trim(); if (!q) return; setSBusy(true); setSErr(""); setRes(null);
     try {
       if (k === "sgdb") { const r = await atelierApi.sgdbSearch(q, game, kind); setGames(r.games?.length > 1 ? { list: r.games, cur: r.game } : null); setRes((r.items || []).map((a) => ({ id: a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))); }
@@ -1726,6 +1775,8 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
     setSBusy(false);
   };
   useEffect(() => { go(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Échap ferme la fenêtre (règle de toute la Station)
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose?.(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   const pickSrc = (k) => { setSrc(k); go(undefined, k); };
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
@@ -1752,13 +1803,16 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
           <div className="ax-sg-games ax-srcs" role="tablist" aria-label="Source">{ART_SOURCES.map((x) => <button type="button" key={x.k} role="tab" aria-selected={src === x.k} className={src === x.k ? "on" : ""} onClick={() => pickSrc(x.k)} title={x.hint} data-testid={`alex-src-${x.k}`}>{x.label}</button>)}</div>
           <div className="ax-sg-bar">
             <p className="mono ax-cd-l">{S.hint.toUpperCase()}</p>
-            <label className="ax-ytq"><IoSearch size={15} /><input value={sq} onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder={S.ph} data-testid="alex-sgdb-q" /><button type="button" onClick={() => go()} disabled={sBusy}>{sBusy ? "…" : "Chercher"}</button></label>
+            {src === "galerie" ? <label className="ax-ytq"><IoSearch size={15} /><input value={gq} onChange={(e) => setGq(e.target.value)} placeholder={S.ph} data-testid="alex-gal-q" /></label>
+              : <label className="ax-ytq"><IoSearch size={15} /><input value={sq} onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder={S.ph} data-testid="alex-sgdb-q" /><button type="button" onClick={() => go()} disabled={sBusy}>{sBusy ? "…" : "Chercher"}</button></label>}
           </div>
+          {src === "galerie" && <div className="ax-sg-games ax-gal-cols">{[["", "Tout"], ...MU.filter((m) => m.imgs.length).map((m) => ["@mur:" + m.id, "Mur · " + m.nom]), ["@mine", "Mes ajouts"], ...galCols.map((c) => [c, c])].map(([k, l]) => <button type="button" key={k || "tout"} className={gcol === k ? "on" : ""} onClick={() => setGcol(k)}>{l}</button>)}</div>}
+          {src === "galerie" && !galRes.length && <p className="ax-empty" style={{ padding: "12px 0" }}>{G.length ? "Rien ici." : "Ta galerie est vide : envoie des fichiers, ou garde des images de SteamGridDB et des autres sources."}</p>}
           {src === "sgdb" && <div className="ax-sg-games ax-sg-kind" role="tablist" aria-label="Format">{[["grids", "Affiches · verticales"], ["heroes", "Bannières · horizontales"]].map(([k, l]) => <button type="button" key={k} role="tab" aria-selected={sgKind === k} className={sgKind === k ? "on" : ""} onClick={() => { setSgKind(k); go(games?.cur, "sgdb", k); }} data-testid={`alex-sgdb-kind-${k}`}>{l}</button>)}</div>}
           {games && <div className="ax-sg-games">{games.list.map((g) => <button type="button" key={g.id} className={g.id === games.cur ? "on" : ""} onClick={() => go(g.id)}>{g.name}</button>)}</div>}
           {sErr && <p className="ax-empty" style={{ padding: "12px 0" }}>{sErr}</p>}
           {!sErr && res && !res.length && <p className="ax-empty" style={{ padding: "12px 0" }}>Rien trouvé. Essaie le titre original ou une autre source.</p>}
-          {res?.length > 0 && <div className={"ax-sg-grid" + (multi ? " multi" : "")}>{res.map((a) => { const on = multi ? picks.includes(a.url) : url === a.url; return <button type="button" key={a.id} className={on ? "on" : ""} aria-pressed={on} onClick={() => pick(a.url)} onDoubleClick={() => (multi ? null : onSave(a.url))} title={a.title} data-testid={`alex-sgdb-${a.id}`}><img src={a.thumb} alt={a.title || ""} loading="lazy" referrerPolicy="no-referrer" />{multi && on && <em className="mono">{picks.indexOf(a.url) + 1}</em>}</button>; })}</div>}
+          {(src === "galerie" ? galRes : res)?.length > 0 && <div className={"ax-sg-grid" + (multi ? " multi" : "")}>{(src === "galerie" ? galRes : res).map((a) => { const on = multi ? picks.includes(a.url) : url === a.url; return <button type="button" key={a.id} className={on ? "on" : ""} aria-pressed={on} onClick={() => pick(a.url)} onDoubleClick={() => (multi ? null : onSave(a.url))} title={a.title} data-testid={`alex-sgdb-${a.id}`}><img src={a.thumb} alt={a.title || ""} loading="lazy" referrerPolicy="no-referrer" />{multi && on && <em className="mono">{picks.indexOf(a.url) + 1}</em>}</button>; })}</div>}
         </div>
         {/* Toujours visible, même sur téléphone : le bouton qui ajoute l'image choisie (plus besoin de la touche Entrée) */}
         <div className="ax-cd-bar" data-testid="alex-cd-bar">
@@ -1782,4 +1836,4 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
 
 
 // partagés avec la page de la bibliothèque
-export { Grid, LS, NOEDITS, Room, asPaste, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, errText, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap };
+export { NOTEK, Grid, LS, NOEDITS, Room, asPaste, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, errText, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap };

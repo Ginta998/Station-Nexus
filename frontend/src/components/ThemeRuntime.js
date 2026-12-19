@@ -1,11 +1,12 @@
 import { albumForTheme, albumOf, playable, isAlbumId, syncAlbumsMeta } from "@/lib/albums";
 import { useHiddenAlbums } from "@/components/AlbumBrowser";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
 import { useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
-import { useThemeState, themeDef, cssVars, fontHref, keySound, bgBusy } from "@/lib/themeStore";
+import { useThemeState, themeDef, cssVars, fontHref, keySound, bgBusy, clavierPerso } from "@/lib/themeStore";
+import { prechargerClavier } from "@/lib/sound";
 import { imgSrc } from "@/lib/atelier";
 import { LOCAL_FONTS } from "@/lib/localFonts";
 import { setAmbientLayers } from "@/lib/ambient";
@@ -165,15 +166,19 @@ export default function ThemeRuntime() {
     const k = albumForTheme(theme, d); if (k && !hiddenAlbums.includes(k)) playable(albumOf(k)).then((ok) => ok && selectAmbience("album:" + k));
   }, [theme, d?.ambience_id]); // eslint-disable-line
 
+  const [clavier, setClavier] = useState(clavierPerso);
+  useEffect(() => { const f = () => setClavier(clavierPerso()); window.addEventListener("nx-clavier", f); return () => window.removeEventListener("nx-clavier", f); }, []);
   useEffect(() => {
-    if (!d || muted || (!d.key_sound || d.key_sound === "none") && !d.click_url) return;
+    const ks = clavier || d?.key_sound; // le choix de chacun passe avant celui du thème
+    if (!d || muted || (!ks || ks === "none") && !d.click_url) return;
+    if (ks === "lavender" || ks === "cozy-candy") prechargerClavier(ks);
     const vol = uiVolume ?? 0.5;
     const file = (u) => { try { const a = new Audio(imgSrc(u)); a.volume = vol; a.play().catch(() => {}); } catch (_) {} };
-    const onKey = (e) => { if (e.repeat || e.metaKey || e.ctrlKey) return; if (d.key_sound === "file" && d.key_url) file(d.key_url); else keySound(d.key_sound, vol, e.key === "Enter"); };
+    const onKey = (e) => { if (e.repeat || e.metaKey || e.ctrlKey) return; if (ks === "file" && d.key_url) file(d.key_url); else keySound(ks, vol, e.key === "Enter", e.key); };
     const onClick = (e) => { if (d.click_url && e.target.closest?.("button,a,[role=button]")) file(d.click_url); };
     window.addEventListener("keydown", onKey); window.addEventListener("pointerdown", onClick);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onClick); };
-  }, [d, muted, uiVolume]);
+  }, [d, muted, uiVolume, clavier]);
 
   if (!d) return null;
   // Eyecatch : comme la coupure pub d'un anime des années 80, deux bandes en biais et le kanji du thème au centre

@@ -74,7 +74,7 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
 .nxq-h{display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--nxq-t) 18%,transparent)}\
 .nxq-f{width:58px;height:58px;flex:none;overflow:hidden;background:color-mix(in srgb,var(--nxq-t) 16%,var(--nxq-bg,#1a1c22));clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}\
 .nxq-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.nxq-id b{font-size:14.5px;font-weight:600}\
-.nxq-id small{font-size:9px;letter-spacing:.16em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.nxq-id small i{font-style:normal;color:var(--nxq-c);opacity:1}\
+.nxq-id small{font-size:9px;letter-spacing:.16em;opacity:.7;white-space:normal;line-height:1.5;text-transform:uppercase}.nxq-chut.off{opacity:1!important}.nxq-sys{margin:2px 0;align-self:center;font:500 9px/1.4 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;opacity:.65;text-align:center}.nxq-id small i{font-style:normal;color:var(--nxq-c);opacity:1}\
 .nxq-x{flex:none;width:28px;height:28px;display:grid;place-items:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer;font-size:14px}\
 .nxq-log{flex:1;min-height:0;overflow:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}\
 .nxq-say{margin:0;line-height:1.55;font-size:14.5px;white-space:pre-line}\
@@ -190,7 +190,7 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
   // La bulle : sa réplique s'écrit, la suite vient seule (toucher accélère), on répond en choisissant
   function dialogue(who, script, ctx, o) {
     var m = EQ[who]; var b = document.createElement("div"); b.className = "nxq-b"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", m.nom + ", " + m.role);
-    b.innerHTML = '<div class="nxq-h"><span class="nxq-f"></span><div class="nxq-id"><b>' + esc(m.nom) + '</b><small>' + esc(m.role) + ' · <i>Équipe Nexus</i>' + lienHTML(who) + '</small></div><button class="nxq-x" aria-label="Fermer">✕</button></div><div class="nxq-log" aria-live="polite"></div><div class="nxq-ch"></div>';
+    b.innerHTML = '<div class="nxq-h"><span class="nxq-f"></span><div class="nxq-id"><b>' + esc(m.nom) + '</b><small>' + esc(m.role) + ' · <i>Équipe Nexus</i>' + lienHTML(who) + '</small></div><button class="nxq-x nxq-chut" type="button"></button><button class="nxq-x" aria-label="Fermer">✕</button></div><div class="nxq-log" aria-live="polite"></div><div class="nxq-ch"></div>';
     var V = visage(who), curSpk = who; b.querySelector(".nxq-f").appendChild(V.el);
     // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène « ici »)
     var LIEUX = { mina: "Marketplace", ines: "Anneau des Stations", elise: "Labo d'Élise", rei: "Atelier", sayuri: "Tour de contrôle" }, hereNow = false;
@@ -202,7 +202,12 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
     var act = function (a) { if (!a) return; if (String(a).indexOf("seen:") === 0) { markSeen(String(a).slice(5)); return; } o.onAction && o.onAction(a); };
     var log = b.querySelector(".nxq-log"), ch = b.querySelector(".nxq-ch"), timers = [];
     var later = function (f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; };
-    b.querySelector(".nxq-x").onclick = function () { o.onClose && o.onClose(); };
+    b.querySelector(".nxq-x:not(.nxq-chut)").onclick = function () { o.onClose && o.onClose(); };
+    // « Elles parlent d'elles-mêmes » : le petit bouton de la bulle (le même réglage que Paramètres › Équipe)
+    var chut = b.querySelector(".nxq-chut"), CLOCHE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/></svg>', MUETTE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 019.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20a2 2 0 004 0M4 4l16 16"/></svg>';
+    function majChut() { var on = true; try { on = localStorage.getItem("sx_eq_auto") !== "off"; } catch (e) { /* rien */ } chut.innerHTML = on ? CLOCHE : MUETTE; chut.classList.toggle("off", !on); chut.title = on ? "Elles parlent d'elles-mêmes (toucher pour couper)" : "Elles ne parlent plus d'elles-mêmes (toucher pour remettre)"; chut.setAttribute("aria-label", chut.title); chut.setAttribute("aria-pressed", on ? "false" : "true"); }
+    chut.onclick = function () { var on = true; try { on = localStorage.getItem("sx_eq_auto") !== "off"; localStorage.setItem("sx_eq_auto", on ? "off" : "on"); } catch (e) { /* rien */ } majChut(); };
+    majChut();
     function trim() { var ps = [].slice.call(log.children); ps.slice(0, -3).forEach(function (x) { x.remove(); }); ps.slice(-3, -1).forEach(function (x) { x.classList.add("old"); }); }
     var curSpk = null;
     function typeV(p, t, speed, html, done) { type(p, t, speed, html, done, curSpk); }
@@ -213,6 +218,7 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
       p.onclick = function () { if (i < t.length) { clearInterval(k); i = t.length; p.innerHTML = html(t); done(); } };
     }
     var PAUSE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', PLAY = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
+    var lastSpk = null;
     var hist = []; // les répliques passées (et le fil tel qu'il était), pour revenir en arrière
     function readMs(t) { var w = String(t || "").replace(/\*[^*]*\*/g, " x ").trim().split(/\s+/).filter(Boolean).length; return Math.min(16000, Math.max(3000, 2200 + w * 260)); }
     function back() { if (hist.length < 2) return; timers.forEach(clearTimeout); hist.pop(); var pv = hist.pop(); log.innerHTML = pv.html; show(pv.id, true); }
@@ -227,7 +233,11 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
       var N = script.nodes[id]; if (!N) { o.onClose && o.onClose(); return; }
       hist.push({ id: id, html: log.innerHTML });
       if (N.act && !backing) act(fn(N.act, ctx));
-      var spk = fn(N.who, ctx) || who; hereNow = !!N.ici; if (hereNow) curSpk = null; speaker(spk);
+      var spk = fn(N.who, ctx) || who; hereNow = !!N.ici; if (hereNow) curSpk = null;
+      // une autre qui entre dans la bulle, ou qui repart : on le voit, d'une petite ligne
+      if (lastSpk && lastSpk !== spk && !backing) { var nc = function (k) { return ((EQ[k] || m).nom || "").split(" ")[0]; }, rad = spk !== who && !N.ici && spk !== "punk";
+        var sy = document.createElement("p"); sy.className = "nxq-sys"; sy.textContent = spk !== who ? (rad ? nc(spk) + " prend l'oreillette" : nc(spk) + " entre dans la conversation") : nc(lastSpk) + " repart"; log.appendChild(sy); }
+      lastSpk = spk; speaker(spk);
       var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key];
       var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk]; line = adapt(line, spk); // tu ou vous, et le genre : après avoir choisi la réplique (avant, il n'y avait encore rien à adapter)
       if (spk !== who && log.lastElementChild) { /* rien */ }

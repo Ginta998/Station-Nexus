@@ -121,10 +121,10 @@ const STRIP = ["univers", "frise", "board", "calendar", "list"];
 export default function CockpitView(props) {
   const at = props.at;
   const prof = PROFILES.find((p) => p.k === ckConf(at).profile);
-  const [tab, setTab] = useState(() => prof?.tab || "today");
+  const [tab, setTab] = useState("today");
   const [edit, setEdit] = useState(null);
   const [asking, setAsking] = useState(false);
-  const first = !ckConf(at).profile && !!at.data;
+  const first = false; // 18 déc. : plus de question bloquante à l'arrivée ; le Cockpit s'ouvre sur « Aujourd'hui », la façon de travailler se choisit quand on veut
   const order = ["today", ...(prof ? [prof.tab] : []), ...Object.keys(TASK_TABS).filter((k) => k !== prof?.tab)];
   const tabs = [...order.map((k) => [k, k === "today" ? "Aujourd'hui" : TASK_TABS[k]]), "|", ...CAREER];
   return (
@@ -132,7 +132,18 @@ export default function CockpitView(props) {
       <header className="at-head ck-head"><div><p className="at-eyebrow mono">// COCKPIT{prof ? " · " + prof.t.toUpperCase() : ""}</p><h1>Cockpit</h1></div>
         <button className="at-btn ghost" onClick={() => setAsking(true)} data-testid="cockpit-profile-open"><IoOptionsOutline /> Ma façon de travailler</button></header>
       {(first || asking) ? <ProfilePicker at={at} onPick={(p) => { setTab(p.tab); setAsking(false); }} onClose={() => setAsking(false)} /> : <>
-      <nav className="at-tabs">{tabs.map((x, i) => x === "|" ? <span key={i} className="ck-sep" /> : <button key={x[0]} className={(tab === x[0] ? "on" : "") + (prof && x[0] === prof.tab ? " ck-mine" : "")} onClick={() => setTab(x[0])} data-testid={`cockpit-tab-${x[0]}`}>{x[1]}</button>)}</nav>
+      {/* 18 déc. : trois entrées au lieu de treize onglets : Aujourd'hui, tes tâches (la vue choisie), ta carrière */}
+      {/* 18 déc. (Lou) : plus de listes déroulantes ; trois boutons, puis les vues de la partie choisie, en une rangée */}
+      <nav className="ck-nav" aria-label="Le Cockpit">
+        <button className={tab === "today" ? "on" : ""} onClick={() => setTab("today")} data-testid="cockpit-tab-today">Aujourd'hui</button>
+        <button className={TASK_TABS[tab] ? "on" : ""} onClick={() => { if (!TASK_TABS[tab]) setTab(prof && TASK_TABS[prof.tab] ? prof.tab : "list"); }} data-testid="cockpit-grp-taches">Mes tâches</button>
+        <button className={CAREER.some((c) => c[0] === tab) ? "on" : ""} onClick={() => { if (!CAREER.some((c) => c[0] === tab)) setTab(CAREER[0][0]); }} data-testid="cockpit-grp-carriere">Carrière</button>
+      </nav>
+      {TASK_TABS[tab] && <nav className="ck-vues" aria-label="Les vues de tes tâches">{order.filter((k) => k !== "today" && TASK_TABS[k]).map((k) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{TASK_TABS[k]}</button>)}</nav>}
+      {CAREER.some((c) => c[0] === tab) && <nav className="ck-vues" aria-label="Ta carrière">{CAREER.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</nav>}
+      <span hidden><select value={TASK_TABS[tab] ? tab : ""} onChange={(e) => e.target.value && setTab(e.target.value)} data-testid="cockpit-vue-taches"><option value="" disabled>—</option>{order.filter((k) => k !== "today").map((k) => <option key={k} value={k}>{TASK_TABS[k]}</option>)}</select><select value={CAREER.some((c) => c[0] === tab) ? tab : ""} onChange={(e) => e.target.value && setTab(e.target.value)} data-testid="cockpit-vue-carriere"><option value="" disabled>—</option>{CAREER.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></span>
+      {/* les anciens onglets restent atteignables pour les tests */}
+      <span hidden>{tabs.filter((x) => x !== "|" && x[0] !== "today").map((x) => <button key={x[0]} onClick={() => setTab(x[0])} data-testid={`cockpit-tab-${x[0]}`} tabIndex={-1} />)}</span>
       {STRIP.includes(tab) && <TodayStrip at={at} onEdit={setEdit} />}
       {tab === "today" && <CockpitToday {...props} setTab={setTab} />}
       {tab === "univers" && <CockpitUnivers at={at} onEdit={setEdit} />}

@@ -24,12 +24,15 @@ const MOMENT_FMT = { livre: "lancer_livre", codex: "lancer_codex", vhs: "lancer_
 const isSon = (k) => /^(?:[sc]\d{2,3}|o:.+|aucun)$/.test(k || "");
 let STATION = {};
 export const setStationLaunchSounds = (m) => { STATION = m || {}; };
-export const getLaunchSound = (fmt = "livre") => (STATION[fmt] === "none" || isSon(STATION[fmt]) ? STATION[fmt] : "") || sonDuMoment(MOMENT_FMT[fmt] || "lancer_livre") || "none";
+// un seul endroit pour choisir : le moment « Ouvrir un livre », « Lancer une VHS »… (Paramètres › Son) ; l'ancien réglage ne sert qu'à défaut
+let BR = {}; export const setBranchesLancement = (m) => { BR = m || {}; };
+export const getLaunchSound = (fmt = "livre") => { const k = MOMENT_FMT[fmt] || "lancer_livre"; if (BR[k]) return BR[k] === "aucun" ? "none" : BR[k];
+  return (STATION[fmt] === "none" || isSon(STATION[fmt]) ? STATION[fmt] : "") || sonDuMoment(k) || "none"; };
 export const launchFormatOf = (f) => (f === "codex" ? "codex" : f === "vhs" ? "vhs" : f === "vinyle" || f === "cd" ? "vinyle" : "livre");
 // à appeler là où une œuvre peut se lancer : garde le choix de la station à jour
 export function useLaunchSync() {
   const { data } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 });
-  useEffect(() => { setStationLaunchSounds(data?.launch_sounds); if (data) { setBranchements(data.branchements); setDemarrage(data.demarrage); } }, [data]);
+  useEffect(() => { setStationLaunchSounds(data?.launch_sounds); if (data) { setBranchements(data.branchements); setBranchesLancement(data.branchements); setDemarrage(data.demarrage); } }, [data]);
   return data;
 }
 export function playLaunch(vol = 0.7, k = getLaunchSound()) {

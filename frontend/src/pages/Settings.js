@@ -1,6 +1,6 @@
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { SecoursForm } from "@/components/equipe/SayuriGarde";
-import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, playLaunch, useLaunchSync } from "@/lib/launchSound";
+import { useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
@@ -15,11 +15,14 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { useThemeList, useThemeState, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore";
+import { raison } from "@/lib/raison";
+import { useThemeList, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
-import { SOUND_PACKS, packForTheme, playUiSound, playSon, sonNom, setBranchements, SONS_LISTE } from "@/lib/sound";
+import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE } from "@/lib/sound";
+import { PACKS_UI, branchementsDuPack, precharger } from "@/lib/sonsPrives";
+import ClavierChoix from "@/components/ClavierChoix";
 import { FAMILLES } from "@/data/branchements";
 import SFX_MAN from "@/assets/sfx/sfx.json";
 import { DEFAULT_WELCOME_MESSAGES } from "@/lib/social";
@@ -105,8 +108,9 @@ function themeLook(t) {
 }
 // Quatre familles au plus : la nature en pixel, la ville et les néons, les tableaux, et les thèmes à toi
 // Quatre familles au plus. L'admin range chaque thème où il veut (réglage commun à tous les visiteurs) ; sinon un rangement par défaut.
-const THEME_FAMS = [["nature", "Ciel & nature"], ["ville", "Ville & néons"], ["espace", "Espace"], ["tableaux", "Tableaux"]];
-const FAM_OF = { "os-stx-creme": "ville", "os-stx-bleu": "ville", "os-stx-anthracite": "ville", "os-seance": "ville", "os-tokyo": "ville", "os-labo": "ville", "os-holo": "ville", "os-retro": "ville", "os-cosmos": "espace", "os-orbite": "espace", "os-royaume": "nature" };
+const THEME_FAMS = [["nouveaux", "Nouveaux"], ["nature", "Ciel & nature"], ["ville", "Ville & néons"], ["espace", "Espace"], ["tableaux", "Tableaux"]];
+const NOUVEAUX = ["os-hiver-neige", "os-hiver-crepuscule", "os-hiver-lune", "os-hiver-villes", "os-terres", "os-brumes", "os-neo"];
+const FAM_OF = { ...Object.fromEntries(NOUVEAUX.map((k) => [k, "nouveaux"])), "os-stx-creme": "ville", "os-stx-bleu": "ville", "os-stx-anthracite": "ville", "os-seance": "ville", "os-tokyo": "ville", "os-labo": "ville", "os-holo": "ville", "os-retro": "ville", "os-cosmos": "espace", "os-orbite": "espace", "os-royaume": "nature" };
 function themeFam(k, over = {}) {
   if (over[k] && THEME_FAMS.some(([f]) => f === over[k])) return over[k];
   if (FAM_OF[k]) return FAM_OF[k];
@@ -809,10 +813,23 @@ function ModeEconome({ fs }) {
   );
 }
 
+// les décors de saison (neige, lucioles, pétales, Bonne année) : le même réglage que Paramètres › Équipe, là où on le cherche
+function DecorsSaison({ fs }) {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem("sx_saisons") !== "off"; } catch (_) { return true; } });
+  const set = (v) => { setOn(v); try { localStorage.setItem("sx_saisons", v ? "on" : "off"); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-saison")); };
+  return (
+    <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer " style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-saisons">
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Décors de saison <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>La guirlande et la neige à Noël, les confettis du nouvel an, les lucioles d'Halloween, les pétales du printemps. Sur la Station et au Marketplace.</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
+    </label>
+  );
+}
+
 export default function Settings() {
+  useEffect(() => { try { playMoment("parametres_ouvrir"); } catch (_) { /* rien */ } }, []);
   const THEMES = useThemeList();
   const nav = useNavigate();
-  const { theme, setTheme, isAdmin, realAdmin, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, soundPack, setPack, themeSfx, setThemeSfx, sfx,
+  const { theme, setTheme, isAdmin, realAdmin, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, sfx,
     accent, setAccent, radius, setRadius, posterSize, setPosterSize, reduceMotion, setReduceMotion, cardTagline, setCardTagline, textScale, setTextScale,
     posterDesktop, posterMobile, setPosterSizeFor, textDesktop, textMobile, setTextScaleFor, layout, setLayout } = useApp();
   const { data: siteSettings, refetch: refetchSite } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -913,6 +930,10 @@ export default function Settings() {
             fams={siteSettings?.theme_fams || {}} onFam={async (k, f) => { await updateSettings({ ...siteSettings, theme_fams: { ...(siteSettings?.theme_fams || {}), [k]: f } }); toast.success("Thème rangé"); refetchSite(); }} />
         </Section>
 
+        <Section title="Saisons" extra="— les décors des fêtes">
+          <DecorsSaison fs={fs} />
+        </Section>
+
         <Section title="Accessibilité" extra="— confort de lecture">
           <p className="text-xs uppercase tracking-widest mb-2" style={{ color: "var(--text-secondary)" }}>Taille de l'interface</p>
           <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Agrandit ou réduit toute l'interface (textes, boutons, cartes, images), réglable séparément sur ordinateur et sur téléphone. « Écran géant » pour les très grands écrans.</p>
@@ -965,30 +986,26 @@ export default function Settings() {
         </>)}
 
         {tab === "son" && (<>
-        <Section title="Son" extra="— volume">
+        {/* Une seule façon de régler chaque son : le volume ici, les sons de l'interface moment par moment, la musique à part */}
+        <Section title="Volume" extra="— pour toi, sur cet appareil">
           <button data-testid="mute-all" onClick={() => { toggleMute(); }} className="flex items-center gap-2 px-4 py-2.5 border mb-5" style={{ ...fs, color: muted ? "var(--brand)" : "var(--text-primary)" }}>
             {muted ? <IoVolumeMute /> : <IoVolumeHigh />} {muted ? "Son coupé — réactiver" : "Couper tous les sons"}
           </button>
-          <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Volume de la musique ({Math.round(musicVolume * 100)}%)</label>
+          <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Musique, albums ({Math.round(musicVolume * 100)}%)</label>
           <input data-testid="music-volume-slider" type="range" min="0" max="1" step="0.05" value={musicVolume} onChange={(e) => setMusicVolume(parseFloat(e.target.value))} className="w-full mt-2 mb-5" style={{ accentColor: "var(--brand)" }} />
-          <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Volume de l'interface ({Math.round(uiVolume * 100)}%)</label>
+          <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Sons de l'interface ({Math.round(uiVolume * 100)}%)</label>
           <input data-testid="ui-volume-slider" type="range" min="0" max="1" step="0.05" value={uiVolume} onChange={(e) => { setUiVolume(parseFloat(e.target.value)); }} onMouseUp={() => sfx("select")} onTouchEnd={() => sfx("select")} className="w-full mt-2" style={{ accentColor: "var(--brand)" }} />
           <AmbientVolume />
-          {isAdmin && <LaunchSoundPick vol={muted ? 0 : uiVolume} />}
         </Section>
-        {isAdmin && <Section title="Sons de la Station" extra="— un son pour chaque moment"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
+        <Section title="Le son du clavier" extra="— à ton goût, dans ce navigateur"><ClavierChoix /></Section>
+        {isAdmin && <Section title="Les sons de l'interface" extra="— clics, fenêtres, lancements"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
 
-        <Section title="Albums" extra="— ouvre un album pour voir ses titres">
+        <Section title="La musique" extra="— albums et ambiances">
+          <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>Rien à voir avec les sons de l'interface : ici, ce sont des morceaux qui durent. Une seule musique joue à la fois.</p>
+          <h3 className="text-xs uppercase tracking-widest mb-2" style={{ color: "var(--text-secondary)" }}>Les albums</h3>
           <AlbumBrowser admin />
-        </Section>
-
-        <Section title="Pistes & ambiances" extra="— choisis ou ajoute">
+          <h3 className="text-xs uppercase tracking-widest mt-6 mb-2" style={{ color: "var(--text-secondary)" }}>Les pistes et ambiances</h3>
           <AmbienceManager />
-        </Section>
-
-
-        <Section title="Sons d'interface" extra="— pour le thème actif">
-          <UiSoundPicker theme={theme} soundPack={soundPack} setPack={setPack} themeSfx={themeSfx} setThemeSfx={setThemeSfx} />
         </Section>
 
         <Section title="Crédits" extra="— les artistes derrière le son">
@@ -1118,33 +1135,6 @@ export default function Settings() {
   );
 }
 
-function UiSoundPicker({ theme, soundPack, setPack, themeSfx = {}, setThemeSfx }) {
-  const ts = useThemeState();
-  const tp = themeDef(theme, ts)?.sfx_pack;
-  const themePack = tp && tp !== "auto" && SOUND_PACKS.some((p) => p.key === tp) ? tp : packForTheme(baseOfTheme(theme));
-  const auto = SOUND_PACKS.find((p) => p.key === themePack);
-  const opts = [{ key: "auto", label: "Par défaut", hint: `Son du thème · ${auto?.label}` }, ...SOUND_PACKS, { key: "silence", label: "Silence", hint: "Aucun son, sur tous les thèmes" }];
-  const lastHover = useRef(0);
-  const cur = soundPack === "silence" ? "silence" : themeSfx[theme] || "auto";
-  const hover = (k) => { const n = Date.now(); if (k === "silence" || n - lastHover.current < 120) return; lastHover.current = n; playUiSound("hover", k === "auto" ? themePack : k); };
-  // Le choix s'applique au thème actif ; chaque autre thème garde son propre son
-  const pick = (k) => { if (k === "silence") { setPack("silence"); return; } setPack("auto"); setThemeSfx?.(theme, k); playUiSound("select", k === "auto" ? themePack : k); };
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-testid="ui-sound-grid">
-      {opts.map((o) => {
-        const on = cur === o.key;
-        return (
-          <button key={o.key} data-testid={`ui-sound-${o.key}`} onClick={() => pick(o.key)} onMouseEnter={() => hover(o.key)}
-            className="text-left px-4 py-3 border transition-transform hover:-translate-y-0.5"
-            style={{ borderColor: on ? "var(--brand)" : "var(--border-c)", background: on ? "color-mix(in srgb,var(--brand) 12%,transparent)" : "transparent", borderRadius: "var(--radius-base)", color: "var(--text-primary)" }}>
-            <div className="font-semibold text-sm">{o.label}</div>
-            <div className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{o.hint}</div>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 function SiteIdentity() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -1216,48 +1206,18 @@ function AmbientVolume() {
   );
 }
 
-// Le son du lancement d'une œuvre (Nexus), un par format : on écoute en cliquant, le choix est gardé
-// Réservé à l'admin : le son de lancement de chaque format, enregistré pour toute la station (les visiteurs l'entendent)
-function LaunchSoundPick({ vol }) {
-  const qc = useQueryClient();
-  const settings = useLaunchSync();
-  const [cur, setCur] = useState(() => Object.fromEntries(LAUNCH_FORMATS.map(([f]) => [f, getLaunchSound(f)])));
-  useEffect(() => { if (settings) setCur(Object.fromEntries(LAUNCH_FORMATS.map(([f]) => [f, settings.launch_sounds?.[f] || getLaunchSound(f)]))); }, [settings]);
-  const pick = async (f, k) => {
-    const next = { ...cur, [f]: k }; setCur(next); setStationLaunchSounds(next);
-    if (k !== "none") playLaunch(Math.max(vol, 0.4), k);
-    try { await updateSettings({ ...(settings || {}), launch_sounds: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Son enregistré pour toute la station"); }
-    catch (_) { toast.error("Son non enregistré (reconnecte-toi en admin)"); }
-  };
-  return (
-    <div className="mt-2" data-testid="launch-sound-pick">
-      <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Son du lancement (quand une œuvre s'ouvre) · pour tous les visiteurs</label>
-      {LAUNCH_FORMATS.map(([f, name]) => (
-        <div key={f} className="mt-3">
-          <p className="text-[11px] uppercase tracking-widest mb-1" style={{ color: "var(--text-secondary)" }}>{name}</p>
-          <div className="flex flex-wrap gap-2">
-            {[...LAUNCH_SOUNDS, { k: "none", t: "Aucun", d: "Lancement silencieux" }].map((o) => (
-              <button key={o.k} type="button" onClick={() => pick(f, o.k)} title={o.d} data-testid={`launch-sound-${f}-${o.k}`}
-                className="px-3 py-2 border text-sm" style={{ borderColor: cur[f] === o.k ? "var(--brand)" : "var(--border-c)", background: cur[f] === o.k ? "color-mix(in srgb, var(--brand) 14%, transparent)" : "transparent", color: "var(--text-primary)" }}>
-                {o.t}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-      <p className="text-[11px] mt-2" style={{ color: "var(--text-secondary)" }}>{LAUNCH_SOUNDS.map((o) => `${o.t} : ${o.d.toLowerCase()}`).join(" · ")}.</p>
-    </div>
-  );
-}
 
 // Les branchements : le son de chaque moment de la Station (splash, entrer dans un univers, quêtes, Équipe, Effaceurs, tour, gestes…).
 // Réservé à l'admin, entendu par tous. Candy est l'identité, Next Gen UI les machines ; les compositions superposent plusieurs sons.
+const MOMENTS_DEF = Object.fromEntries(FAMILLES.flatMap((f) => f.m.map((m) => [m.k, m.def])));
 const OLD_EV_ORDRE = ["hover", "nav", "select", "back", "open", "close", "grant", "oops"];
 const SON_GROUPES = [
   ["Compositions", SONS_LISTE.filter((x) => x.pack === "compo").map((x) => x.id)],
   ["Candy", SONS_LISTE.filter((x) => x.pack === "candy").map((x) => x.id)],
   ["Next Gen UI", SONS_LISTE.filter((x) => x.pack === "nextgen").map((x) => x.id)],
   ...[...SFX_MAN].sort((a, b) => (b.key === "crepuscule") - (a.key === "crepuscule")).map((p) => [p.key === "crepuscule" ? "Crépuscule (proche de Candy)" : `Ancien pack · ${p.label}`, OLD_EV_ORDRE.flatMap((e) => (p.ev[e] || []).map((f) => `o:${p.key}/${f.replace(/\.mp3$/, "")}`))]),
+  // les packs privés (sons de jeux) : seulement sur ta Station, une fois l'archive importée (Paramètres › Son › Albums)
+  ...PACKS_UI.map((p) => [`Privé · ${p.label}`, p.files.map((f) => "p:" + f)]),
 ];
 function BranchementsPick({ vol }) {
   const qc = useQueryClient();
@@ -1271,12 +1231,43 @@ function BranchementsPick({ vol }) {
     if (!id || id === m?.def) delete next[k]; else next[k] = id;
     setCur(next); setBranchements(next); ecoute(id || m?.def);
     try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Son enregistré pour toute la station"); }
-    catch (_) { toast.error("Son non enregistré (reconnecte-toi en admin)"); }
+    catch (e) { toast.error("Son non enregistré : " + raison(e)); }
   };
   const f = FAMILLES.find((x) => x.k === fam) || FAMILLES[0];
+  // partir d'une identité : remplit tous les moments d'un coup (on peut ensuite retoucher un moment)
+  const tous = FAMILLES.flatMap((x) => x.m);
+  const pack = (id) => (SONS_LISTE.find((x) => x.id === id) || {}).pack;
+  const CLICS = ["survol", "choisir", "onglet", "clavier", "revenir", "ajouter", "erreur"];
+  const candyDe = (m) => { const c = m.sug.find((x) => pack(x) === "candy"); if (c) return c; if (pack(m.def) === "candy") return m.def;
+    if (CLICS.includes(m.k)) return m.k === "survol" || m.k === "clavier" ? "s038" : "s099";
+    const memeFam = SONS_LISTE.find((x) => x.pack === "candy" && x.cat === (FAMILLES.find((ff) => ff.m.includes(m)) || {}).k); return memeFam ? memeFam.id : "s081"; };
+  const identite = async (k) => {
+    const next = k === "propose" ? {} : Object.fromEntries(tous.map((m) => [m.k, candyDe(m)]).filter(([mk, id]) => id && id !== MOMENTS_DEF[mk]));
+    setCur(next); setBranchements(next); ecoute(k === "propose" ? "s003" : "s001");
+    try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(k === "propose" ? "Retour aux sons proposés (Candy, avec Next Gen UI pour les machines)" : "Tous les moments jouent Candy"); }
+    catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
+  };
+  const nbCandy = tous.filter((m) => pack(cur[m.k] || m.def) === "candy").length;
+  const appliquerPack = async (p) => {
+    const next = { ...cur, ...branchementsDuPack(p) }; setCur(next); setBranchements(next); precharger(p);
+    try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(`${p.label} joue maintenant sur ${Object.keys(branchementsDuPack(p)).length} moments`); }
+    catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
+  };
   return (
     <div data-testid="branchements-pick">
-      <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>Chaque moment a un son proposé (Candy, Next Gen UI, une composition ou un ancien pack). Écoute, puis change si besoin : tous les visiteurs entendront ton choix.</p>
+      <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>C'est le seul endroit où se choisissent les sons de l'interface. Chaque moment a son son : écoute-le, change-le, tous les visiteurs entendront ton choix. {nbCandy} moments sur {tous.length} jouent Candy.</p>
+      <div className="flex flex-wrap gap-2 mb-4" data-testid="sons-identite">
+        <button type="button" onClick={() => identite("candy")} className="px-3 py-2 text-[13px]" style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-candy">Tout en Candy</button>
+        <button type="button" onClick={() => identite("propose")} className="px-3 py-2 text-[13px]" style={{ background: "color-mix(in srgb, var(--text-primary) 8%, transparent)", color: "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-propose">Les sons proposés (Candy et Next Gen UI)</button>
+      </div>
+      <div className="mb-4" data-testid="sons-packs-prives">
+        <p className="text-[12px] mb-2" style={{ color: "var(--text-secondary)" }}>Tes packs de jeux (privés, seulement sur ta Station) : un toucher les pose sur tous les moments qu'ils savent jouer. Écoute avec ▶.</p>
+        <div className="flex flex-wrap gap-1">{PACKS_UI.map((p) => (
+          <span key={p.key} className="inline-flex" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>
+            <button type="button" onClick={() => appliquerPack(p)} className="px-3 py-2 text-[13px]" style={{ color: "var(--text-primary)" }} data-testid={`sons-prive-${p.key}`}>{p.label}</button>
+            <button type="button" onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`} className="px-2 text-[12px]" style={{ color: "var(--brand)" }}>▶</button>
+          </span>))}</div>
+      </div>
       <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Familles de moments">
         {FAMILLES.map((x) => (
           <button key={x.k} type="button" onClick={() => setFam(x.k)} aria-pressed={fam === x.k} className="px-3 py-2 text-[13px]"

@@ -1,0 +1,34 @@
+/* L'écran du hall (Cinéma et Arcade de Nexus OS) : une playlist de bandes-annonces, ou les images qui défilent */
+.nh-wrap{--ink:var(--text-primary);--ink2:var(--text-secondary);--acc:var(--brand);--fen:var(--bg-primary);--srf:color-mix(in srgb,var(--text-primary) 7%,transparent);--fu:var(--font-body);container-type:inline-size;margin:6px 0 26px}
+.nh-scr{position:relative;aspect-ratio:21/9;overflow:hidden;background:#05060a;box-shadow:0 26px 60px -30px color-mix(in srgb,var(--acc) 70%,#000);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.nh-scr .sl{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:center/cover no-repeat;transition:opacity 1.8s cubic-bezier(.4,0,.2,1),transform 2.4s cubic-bezier(.4,0,.2,1)}
+.nh-scr .sl.on{opacity:1;z-index:2;animation:nhIn 2.2s cubic-bezier(.2,.7,.2,1) both}
+.nh-scr .sl.off{opacity:0;z-index:1;transform:scale(1.05)}
+.nh-scr .sl.img.on{animation:nhIn 2.2s cubic-bezier(.2,.7,.2,1) both,nhPan 18s ease-in-out both}
+.nh-scr .sl.duo>i{position:absolute;inset:0;background:center 22%/cover no-repeat}
+.nh-scr .sl.duo>i:first-child{opacity:.28;transform:scale(1.2);filter:blur(2px)}
+.nh-scr .sl.duo>i+i{inset:7% auto 7% 50%;width:auto;aspect-ratio:2/3;transform:translateX(-50%);box-shadow:0 24px 50px rgba(0,0,0,.65)}
+.nh-scr .sl.duo.on>i+i{animation:nhDuo 2.4s cubic-bezier(.2,.7,.2,1) both}
+.nh-scr .sl.gen{background:radial-gradient(70% 90% at 50% 40%,color-mix(in srgb,var(--acc) 30%,#0b0b12),#05060a)}
+.nh-scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5}
+.nh-vide{font:900 clamp(70px,12cqw,150px)/1 "Shippori Mincho",serif;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--acc) 60%,#fff)}
+.nh-lines{position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(0,0,0,.25),transparent 25%,transparent 65%,rgba(0,0,0,.5))}
+.nh-osd{position:absolute;z-index:4;left:14px;top:12px;display:flex;align-items:center;gap:8px;padding:5px 9px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;letter-spacing:.18em}
+.nh-osd i{width:7px;height:7px;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:arClig 1.6s steps(2) infinite}
+.nh-osd b{font-weight:600;letter-spacing:.08em}
+.nh-prog{position:absolute;z-index:4;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
+.nh-prog i{display:block;width:0;height:100%;background:var(--acc)}
+.nh-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 2px 0;color:var(--ink)}
+.nh-bar>span.mono{font-size:10px;letter-spacing:.2em;color:var(--acc)}
+.nh-bar b{font:600 14px var(--fu);min-width:0;overflow-wrap:anywhere}
+.nh-bar .sp{flex:1}
+.nh-go,.nh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:0;background:var(--ink);color:var(--fen,#fff);text-decoration:none;font:600 13px var(--fu);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nh-btn{width:36px;padding:0;background:var(--srf);color:inherit}
+.nh-big{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:4vmin;background:rgba(0,0,0,.86);cursor:zoom-out}
+.nh-big img{max-width:100%;max-height:100%;object-fit:contain}
+@keyframes arClig{50%{opacity:.3}}
+@keyframes nhIn{from{opacity:0;transform:scale(1.07);filter:brightness(1.25) saturate(.85)}to{opacity:1;transform:scale(1);filter:none}}
+@keyframes nhPan{from{background-position:50% 35%}to{background-position:50% 65%}}
+@keyframes nhDuo{from{transform:translateX(-50%) translateY(14px) scale(.96)}}
+@container (max-width:600px){.nh-scr{aspect-ratio:16/10}}
+@media (prefers-reduced-motion:reduce){.nh-scr .sl.on,.nh-scr .sl.img.on,.nh-scr .sl.duo.on>i+i{animation:none}}

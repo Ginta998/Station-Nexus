@@ -9,6 +9,7 @@ export const ROOMS = [
   { key: "japon", label: "Japon", kanji: "和", about: "Samouraïs, voies, esthétiques." },
   { key: "sciences", label: "Mathématiques & sciences", kanji: "数", about: "Les idées vertigineuses, pas à pas." },
   { key: "lore", label: "Lore & mondes", kanji: "伝", format: "codex", about: "Jeux, films, romans, mangas : leurs mythes, leurs personnages, ce qu'ils cachent." },
+  { key: "etuis", label: "Salle des étuis", kanji: "函", virtual: true, about: "Les éditions en coffret : chaque livre dans son étui, une seule forme au trait qui le résume." },
   { key: "atelier", label: "Mes livres", kanji: "私", about: "Ceux que tu écris ou que tu ajoutes." },
 ];
 export const TYPES = {
@@ -49,3 +50,15 @@ export function parseBook(b) {
   return { ...b, chapters, words };
 }
 export const readingTime = (w) => { const m = Math.max(1, Math.round((w || 0) / 220)); return m < 60 ? `${m} MIN DE LECTURE` : `${Math.floor(m / 60)} H ${String(m % 60).padStart(2, "0")} DE LECTURE`; };
+
+// Des livres-journaux en édition coffret : leur reliure et leur étui par défaut, dans toute la bibliothèque (salle des étuis comprise)
+export const COFFRETS = [
+  { id: "hokusai", m: "onde", c: "#23395b", i: "#e9dfc6" },
+  { id: "basho", m: "pluie", c: "#56633f", i: "#ece3c8" },
+  { id: "mahmoud-darwich", m: "cernes", c: "#6b6a4e", i: "#efe8d2", x: "mat" },
+  { id: "van-gogh", m: "eclat", c: "#c4943a", i: "#1f3157" },
+  { id: "yayoi-kusama", m: "mosaique", c: "#a8302a", i: "#f6eee4" },
+  { id: "nina-simone", m: "meridiens", c: "#1f1c1a", i: "#d9b25a", x: "velours" },
+  { id: "emmanuel-kant", m: "meridiens", c: "#16213d", i: "#d9c48a", x: "velours" },
+  { id: "rumi", m: "plan", c: "#d6c4a0", i: "#3a2e22", x: "daim" },
+];

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import { createPortal } from "react-dom";
 import { IoClose, IoPlay, IoCopyOutline, IoFolderOpenOutline, IoClipboardOutline } from "react-icons/io5";
 import { fileToText } from "@/lib/docxText";
@@ -58,14 +59,14 @@ export default function AlexPaste({ initial = "", editing, onSave, onPreview, on
     catch (_) { toast("Ton navigateur ne laisse pas lire le presse-papiers : appuie longuement à la fin du texte, puis Coller."); }
   };
   const clearDraft = async () => { if (!(await labConfirm("Vider la fenêtre ? Le brouillon sera effacé."))) return; setText(""); };
-  const copyTpl = async (k) => { try { await navigator.clipboard.writeText(TEMPLATES[k].text); toast.success(`Modèle ${TEMPLATES[k].label} copié`); } catch (_) { toast.error("La copie n'a pas marché"); } };
+  const copyTpl = async (k) => { try { await copierTexte(TEMPLATES[k].text); toast.success(`Modèle ${TEMPLATES[k].label} copié`); } catch (_) { toast.error("La copie n'a pas marché"); } };
   const save = async () => {
     if (lotMode) { if (!plans.length || errors) return; const back = dropDraft(text); setBusy(true); try { await onSaveLots(plans); } finally { setBusy(false); back(); } return; }
     if (!blocks.length || errors) return;
     const back = dropDraft(text); setBusy(true);
     try { await onSave(blocks); } finally { setBusy(false); back(); }
   };
-  const copyLotTpl = async () => { try { await navigator.clipboard.writeText(LOT_TEMPLATE); toast.success("Modèle de lot copié"); } catch (_) { toast.error("La copie n'a pas marché"); } };
+  const copyLotTpl = async () => { try { await copierTexte(LOT_TEMPLATE); toast.success("Modèle de lot copié"); } catch (_) { toast.error("La copie n'a pas marché"); } };
   return createPortal(
     <div className="ax-pd-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} data-testid="alex-paste">
       <div className="ax-pd" role="dialog" aria-modal="true" aria-label="Coller un livre" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>

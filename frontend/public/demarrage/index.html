@@ -304,7 +304,26 @@
 @keyframes p13prism{0%{opacity:0;transform:scale(.05) rotate(-90deg)}25%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0deg)}}
 @keyframes p13flare{0%{opacity:1;transform:scale(1)}40%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(.2) rotate(45deg)}}
 /* ---------- Verre : une vitre dépolie qui s'efface en biais ---------- */
-#p13 .q-vr{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 40%,color-mix(in srgb,var(--paper) 14%,var(--bg)),var(--bg))}
+#p13 /* Reflet (18 déc., d'après le reflet qui glisse sur SONY) : Bunny dans le noir, un éclat de lumière glisse sur lui et l'allume par derrière */
+.q-rf{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#040405}
+#p13 .q-rf .q-rfb{position:absolute;width:calc(var(--S) * .9);aspect-ratio:1;top:50%;left:50%;translate:-50% -62%;background:radial-gradient(closest-side,color-mix(in srgb,var(--paper) 30%,transparent),transparent);opacity:0;scale:.7}
+#p13 .q-rf .q-rfe{position:relative;top:calc(var(--S) * -.09);width:calc(var(--S) * .28);filter:brightness(.07) saturate(0)}
+#p13 .q-rf .q-rfe img{display:block;width:100%}
+#p13 .q-rf .q-rfg{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) no-repeat;background-size:300% 100%;background-position:120% 0;mix-blend-mode:screen;pointer-events:none}
+#p13 .q-rf .q-rff{position:absolute;left:-10%;right:-10%;top:calc(50% - var(--S) * .09);height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);box-shadow:0 0 18px rgba(255,255,255,.7);opacity:0;scale:0 1}
+#p13 .q-rf .q-rfl{position:absolute;top:calc(50% + var(--S) * .14);width:calc(var(--S) * .62);opacity:0}
+#p13 .q-rf .q-rfl img{display:block;width:100%}
+#p13 .q-rf.q-play .q-rfg{animation:p13rfg calc(var(--H) + 200ms) cubic-bezier(.55,0,.3,1) forwards}
+#p13 .q-rf.q-play .q-rfe{animation:p13rfe 1.6s calc(var(--H) - 250ms) ease-out forwards}
+#p13 .q-rf.q-play .q-rfb{animation:p13rfb 2.4s calc(var(--H) - 250ms) ease-out forwards}
+#p13 .q-rf.q-play .q-rff{animation:p13rff 1.3s calc(var(--H) - 300ms) ease-out forwards}
+#p13 .q-rf.q-play .q-rfl{animation:p13rise 1s calc(var(--H) + 350ms) cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes p13rfg{0%{background-position:130% 0}100%{background-position:-30% 0}}
+@keyframes p13rfe{0%{filter:brightness(.07) saturate(0)}35%{filter:brightness(1.6) saturate(.6)}100%{filter:brightness(1) saturate(1)}}
+@keyframes p13rfb{0%{opacity:0;scale:.7}40%{opacity:1;scale:1}100%{opacity:.55;scale:1.05}}
+@keyframes p13rff{0%{opacity:0;scale:0 1}30%{opacity:1;scale:1 1}100%{opacity:0;scale:1.2 1}}
+@media (prefers-reduced-motion:reduce){#p13 .q-rf .q-rfe{filter:none}#p13 .q-rf .q-rfl{opacity:1}}
+.q-vr{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 40%,color-mix(in srgb,var(--paper) 14%,var(--bg)),var(--bg))}
 #p13 .q-vr .q-ve{position:relative;top:calc(var(--S) * -.09);width:calc(var(--S) * .28)}
 #p13 .q-vr .q-vl{opacity:0}
 #p13 .q-vr .q-frost{position:absolute;inset:0;-webkit-backdrop-filter:blur(22px) saturate(1.2) brightness(1.06);backdrop-filter:blur(22px) saturate(1.2) brightness(1.06);background:color-mix(in srgb,var(--paper) 8%,transparent);clip-path:polygon(-30% 0,130% 0,130% 100%,-60% 100%)}
@@ -1288,6 +1307,7 @@ const PW = (() => {
   }
   const embImg = (k) => k === "d" ? `<img class="q-bd" alt="Bunny" src="${IMG.d[0]}"><span class="q-bm" style="-webkit-mask-image:url(${IMG.d[0]});mask-image:url(${IMG.d[0]})" aria-hidden="true"></span>` : `<img alt="Bunny" src="${IMG[k][0]}">`, letImg = () => `<img alt="Stationexus" src="${LET}">`;
   const simple = (html, H0, apres) => (son) => { scene.innerHTML = html(); const el = scene.firstElementChild; const t = synchro(el, son, H0, (H) => { go(el); apres && apres(el, H); }); fin(t + 1800); };
+  const refletB = simple(() => `<div class="q-rf"><div class="q-rfb"></div><div class="q-rfe"><img alt="Bunny" src="${IMG.e[0]}"><span class="q-rfg" style="-webkit-mask-image:url(${IMG.e[0]});mask-image:url(${IMG.e[0]});-webkit-mask-size:100% 100%;mask-size:100% 100%"></span></div><div class="q-rff"></div><div class="q-rfl">${letImg()}</div><div class="q-grain"></div></div>`, 1500);
   const prisme = simple(() => `<div class="q-pr"><div class="q-bloom"></div><div class="q-px"><i></i><i></i><i></i></div><div class="q-pe">${embImg("e")}</div><div class="q-pl">${letImg()}</div><div class="q-grain"></div></div>`, 1400);
   const verre = simple(() => `<div class="q-vr"><div class="q-ve">${embImg("e")}</div><div class="q-frost"></div><div class="q-edge"></div><div class="q-vtint" aria-hidden="true"></div><div class="q-vl">${letImg()}<span class="q-vsh" aria-hidden="true" style="-webkit-mask-image:url(${LET});mask-image:url(${LET})"></span></div><div class="q-grain"></div></div>`, 1400);
   const lettrage = simple(() => `<div class="q-lt"><div class="q-le">${embImg("d")}</div><div class="q-lw" aria-label="Stationexus">${Array.from({ length: 11 }, (_, k) => `<span><i style="--k:${k};background-image:url(${LET})"></i></span>`).join("")}</div><div class="q-rule"></div><div class="q-grain"></div></div>`, 1300);
@@ -1349,12 +1369,12 @@ const PW = (() => {
       SP("signal", "Signal", "La transmission grésille, Bunny se recompose, la Station passe en ligne", puiss("signal", 1800), ["c15", "c60"]),
       SP("saut", "Saut hyperspatial", "Les étoiles s’étirent, la sortie claque, le logo freine", puiss("saut", 1700), ["c16", "c61", "c62"]),
       SP("asm", "Assemblage", "Le laser scanne, les plaques s’emboîtent, les yeux s’allument", puiss("asm", 2200), ["c48", "c64"]),
-      SP("combat", "Combat", "Bunny esquive, contre, se ramasse, puis fait voler les Effaceurs en éclats", puiss("combat", 2300), ["c49", "c65"]),
       SP("lune", "Apesanteur", "Bunny arrive d’un grand bond lent, comme sur la Lune, les lettres se posent en flottant", puiss("lune", 1900), ["c51", "c68"]),
       SP("holo", "Hologramme", "Un socle projette Bunny en lumière, il grésille, se stabilise et devient solide d’un coup", puiss("holo", 1700), ["c74", "c52"]),
       SP("orbite", "Orbite", "La caméra tourne autour de Bunny, des anneaux gravitent, elle se fige quand ses yeux s’allument", puiss("orbite", 2000), ["c54", "c77"]) ] },
     { t: "La Station · Bunny", p: "Une tuile par splash. Touche un son sous la tuile : l’animation se cale sur lui.", items: [
       SP("velours", "Velours", "Bunny sort du flou, dans la lumière. La référence.", station("C", "d", 1, false), ["s124", "s070", "s132", "c03"]),
+      SP("refletb", "Reflet", "Bunny dans le noir : un éclat de lumière glisse sur lui et l’allume par derrière", refletB, ["s127", "s124"], "velours"),
       SP("verre", "Verre", "Une vitre dépolie s’efface en biais, Bunny apparaît net", verre, ["s126", "s066"]),
       SP("aube", "Aube", "La ligne s’ouvre, l’étoile file jusqu’au nez", station("A", "e", 0, true), ["s062"]) ] },
     { t: "Entrer dans l’Atelier", p: "Sas est la référence : lourd, net, il marque.", items: [

@@ -261,6 +261,9 @@ class Creation(BaseModel):
     world_look: Dict[str, Any] = Field(default_factory=dict)  # réglages du monde de l'œuvre : accent, effet, quantité, ouverture
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
+    reader_interieur: Dict[str, Any] = Field(default_factory=dict)  # l'intérieur choisi dans le Manuscrit (papier, encre, cœur du Codex), recopié sur l'œuvre
+    win_imgs: Dict[str, str] = Field(default_factory=dict)  # l'image de la fenêtre de chaque rubrique du monde, choisie par l'artiste
+    world_menu: Optional[str] = ""  # le côté du menu dans les mondes Console et Terminal ("" = celui du monde, "gauche", "droite")
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     episodes: List[Episode] = Field(default_factory=list)
@@ -346,6 +349,9 @@ class CreationInput(BaseModel):
     world_look: Dict[str, Any] = Field(default_factory=dict)  # réglages du monde de l'œuvre : accent, effet, quantité, ouverture
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
+    reader_interieur: Dict[str, Any] = Field(default_factory=dict)  # l'intérieur choisi dans le Manuscrit (papier, encre, cœur du Codex), recopié sur l'œuvre
+    win_imgs: Dict[str, str] = Field(default_factory=dict)  # l'image de la fenêtre de chaque rubrique du monde, choisie par l'artiste
+    world_menu: Optional[str] = ""  # le côté du menu dans les mondes Console et Terminal ("" = celui du monde, "gauche", "droite")
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     unit_display: str = "movix"
@@ -403,6 +409,17 @@ class CreationInput(BaseModel):
     @classmethod
     def _lic(cls, v):
         return v if v in LICENSES else ""
+
+    @field_validator("win_imgs")
+    @classmethod
+    def _wins(cls, v):
+        # seulement des images envoyées sur la Station, pour des rubriques au nom court
+        return {str(k)[:24]: u for k, u in list((v or {}).items())[:24] if re.match(r"^[a-z0-9_-]{1,24}$", str(k)) and re.match(r"^/api/journal-files/[0-9a-f-]{36}$", str(u or ""))}
+
+    @field_validator("world_menu")
+    @classmethod
+    def _wmenu(cls, v):
+        return v if v in ("gauche", "droite") else ""
 
     @field_validator("license_note")
     @classmethod
@@ -624,6 +641,13 @@ class SiteSettings(BaseModel):
         "Choisis le palier qui te ressemble. Tu peux résilier à tout moment."
     )
     about_title: str = "À propos de Station Nexus"
+    # la Chronologie modifiable depuis le crayon de la page À propos : textes réécrits, étapes masquées, étapes ajoutées
+    chrono_edits: Dict[str, Any] = Field(default_factory=dict)
+    chrono_ajouts: List[Dict[str, Any]] = Field(default_factory=list)
+    # la bannière tout en haut de l'accueil : le nom de la Station (ou un titre), un sous-titre, une image ou non
+    banniere_titre: str = ""
+    banniere_sous: str = ""
+    banniere_image: str = ""
     home_vision_title: str = "Un univers créatif, une seule station"
     home_vision_image: str = ""
     home_vision_text: str = (
@@ -1811,6 +1835,13 @@ async def site_manifest():
         "start_url": "/", "display": "standalone", "orientation": "any",
         # « Partager vers Station Nexus » depuis l'appli YouTube (ou n'importe quelle appli) : la vidéo arrive dans le Salon
         "share_target": {"action": "/partage", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
+        # un appui long sur l'icône de l'appli : aller droit à l'essentiel
+        "shortcuts": [
+            {"name": "Nexus OS", "short_name": "Atelier", "url": "/atelier"},
+            {"name": "Une idée, vite", "short_name": "Capture", "url": "/atelier?capture=1"},
+            {"name": "Focus", "short_name": "Focus", "url": "/atelier?app=@focus"},
+            {"name": "Manuscrit", "short_name": "Manuscrit", "url": "/atelier?app=manuscrit"},
+        ],
         "background_color": "#04060d", "theme_color": "#04060d",
         "icons": [
             {"src": f"/api/site/icon?size=192&v={v}", "sizes": "192x192", "type": "image/png", "purpose": "any"},
@@ -2343,12 +2374,47 @@ def _clean_branchements(d):
     return out
 
 
+_CHR_TXT = {"titre": 160, "date": 60, "pourquoi": 2000, "texte": 4000, "t": 120, "d": 60, "x": 600}
+_CHR_ID = re.compile(r"^(ch:)?[a-z0-9-]{2,40}$")
+
+
+def _clean_chrono(edits, ajouts):
+    """La Chronologie réécrite par l'admin : que du texte borné, et des images envoyées sur la Station (jamais une adresse extérieure)."""
+    e = {}
+    for k, v in (edits or {}).items() if isinstance(edits, dict) else []:
+        if k == "cache" and isinstance(v, list):
+            e["cache"] = [str(x)[:40] for x in v if isinstance(x, str) and _CHR_ID.match(x)][:80]
+        elif isinstance(k, str) and _CHR_ID.match(k) and isinstance(v, dict):
+            e[k] = {f: str(v[f])[:n] for f, n in _CHR_TXT.items() if isinstance(v.get(f), str)}
+        if len(e) > 120:
+            break
+    a = []
+    for x in (ajouts or [])[:40] if isinstance(ajouts, list) else []:
+        if not isinstance(x, dict) or not _CHR_ID.match(str(x.get("id", ""))) or not _CHR_ID.match(str(x.get("ch", ""))):
+            continue
+        y = {"id": x["id"], "ch": x["ch"]}
+        y.update({f: str(x[f])[:n] for f, n in _CHR_TXT.items() if f in ("titre", "date", "pourquoi", "texte") and isinstance(x.get(f), str)})
+        imgs = []
+        for im in (x.get("images") or [])[:4]:
+            if isinstance(im, list) and len(im) == 3 and isinstance(im[0], str) and re.match(r"^/api/journal-files/[0-9a-f-]{36}$", im[0]):
+                imgs.append([im[0], str(im[1])[:160], "pc" if im[2] == "pc" else "tel"])
+        y["images"] = imgs
+        a.append(y)
+    return e, a
+
+
 @api_router.put("/settings", response_model=SiteSettings)
 async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data = payload.model_dump()
     data["branchements"] = _clean_branchements(data.get("branchements"))
     data["launch_sounds"] = _clean_branchements(data.get("launch_sounds"))
     data["demarrage"] = _clean_branchements(data.get("demarrage"))
+    data["chrono_edits"], data["chrono_ajouts"] = _clean_chrono(data.get("chrono_edits"), data.get("chrono_ajouts"))
+    # la bannière : du texte court, et une image seulement si elle a été envoyée sur la Station
+    data["banniere_titre"] = str(data.get("banniere_titre") or "").strip()[:60]
+    data["banniere_sous"] = str(data.get("banniere_sous") or "").strip()[:140]
+    bi = str(data.get("banniere_image") or "").strip()
+    data["banniere_image"] = bi if re.fullmatch(r"/api/journal-files/[A-Za-z0-9_-]{8,64}", bi) else ""
     data["key"] = "site"
     await db.settings.update_one({"key": "site"}, {"$set": data}, upsert=True)
     return SiteSettings(**{k: v for k, v in data.items() if k != "key"})
@@ -3319,7 +3385,8 @@ async def about_page():
             "creator_name": s.get("creator_name") or d.creator_name,
             "creator_body": s.get("creator_body") if s.get("creator_body") is not None else d.creator_body,
             "creator_image": s.get("creator_image") or d.creator_image,
-            "pillars": s.get("about_pillars") if s.get("about_pillars") else d.about_pillars}
+            "pillars": s.get("about_pillars") if s.get("about_pillars") else d.about_pillars,
+            "chrono_edits": s.get("chrono_edits") or {}, "chrono_ajouts": s.get("chrono_ajouts") or []}
 
 
 @api_router.get("/membership/plan")

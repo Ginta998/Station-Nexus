@@ -1,6 +1,424 @@
 {
-  "version": "1.36.0",
+  "version": "1.47.0",
   "patches": [
+    {
+      "v": "1.47.0",
+      "date": "17 décembre 2026",
+      "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+      "groups": {
+        "Nouveau": [
+          "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sait jouer, et chaque son se choisit aussi moment par moment.",
+          "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
+          "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
+          "Les gestes de Nexus OS jouent maintenant les sons de la Station (ceux que tu as choisis, packs compris) au lieu du petit synthé.",
+          "La gamme Hiver : quatre thèmes peints, chacun avec ses tableaux qui changent toutes les 4 minutes : Première neige, Crépuscule d'hiver, Clair de lune, Villes sous la neige.",
+          "Deux thèmes aux paysages de Walter Licinio (CC BY 4.0) : Terres lointaines et Mondes de brume.",
+          "Le thème Néo et l'habillage Relief : une interface douce, modelée par la lumière, sans un seul trait (inspirée des kits d'interface Freepik).",
+          "Arcade et Shop : les jaquettes se reflètent sur le sol, l'accueil prend la couleur du jeu choisi, la page d'un jeu porte son image en grand, et tes envies gardent leur date.",
+          "La mission de la Station, en tête de la Vision (Atelier et tour de contrôle) : « Là où l'art prend vie », un lieu inspirant où l'artiste se sent chez lui, a envie de créer puis de publier, et où son public le rejoint. Chaque fille de l'Équipe sait la dire, avec sa voix : « C'est quoi, la mission de la Station ? », puis « Et Nexus OS, c'est quoi ? ».",
+          "Radio : les touches peuvent passer en « Relief » (modelées par la lumière, sans lueur), l'appareil ne change pas. Le bouton est au bout de la deuxième rangée.",
+          "Widget Horloge personnalisable avec le crayon (mode Modifier) ou le clic droit : 5 polices, un fond (le thème, un décor animé, un tableau, l'hiver…) et un effet neige ou sakura.",
+          "Widget Hologramme : une image, un GIF ou une petite vidéo (2 Mo au plus, une jauge montre le poids), projetée au-dessus d'un socle ou dans un pins rond. La vidéo joue au survol ou au toucher.",
+          "Le crayon (police, fond, neige ou sakura) arrive aussi sur les widgets Météo et Radio.",
+          "L'Équipe dans le dock : un toucher, cinq visages. Rei répond ici, les autres à l'oreillette.",
+          "« Le fond d'écran seul » : ni plaque ni widgets, depuis le menu NEXUS OS, le clic droit sur le bureau ou les Réglages.",
+          "Focus de cinéma : tes vidéos en grandes vignettes, la vidéo qui arrive du noir, l'interface qui s'efface quand rien ne bouge, des bandes cinéma, et l'écran de veille (5 cadrans) à portée de main, aussi depuis le menu NEXUS OS.",
+          "Mise en veille automatique de Nexus OS : après un moment sans bouger (5 minutes par défaut, de 2 à 30 minutes ou jamais), l'écran de veille s'affiche avec l'horloge que tu as choisie parmi cinq (Simple, Grands chiffres, Anneau des secondes, Aiguilles, Palettes), dans Réglages › Ateliers › La veille. Jamais pendant une vidéo ou en plein écran ; un geste ramène le bureau.",
+          "Créer : trois grandes portes avec image (Écrire, Imaginer, Publier), puis le détail. Le menu complet reste au clic droit sur le bureau.",
+          "La vue d'ensemble des fenêtres sur PC (bouton dans la barre du haut) : toutes les fenêtres rangées en grille, on choisit d'un clic.",
+          "Détacher une fenêtre vers une nouvelle fenêtre ou ton autre écran (menu ⋯).",
+          "La première fois, Rei montre trois gestes dans une petite carte : les pages du bureau, l'appui long sur un widget, le + et l'Équipe.",
+          "Mode raccourcis clavier, éteint par défaut (Réglages › Ateliers › Confort).",
+          "La veille sur ton décor : l'écran s'assombrit doucement, puis le décor du thème se lève derrière l'horloge (« Fond noir » au choix).",
+          "Des pensées qui défilent tendrement dans l'écran de veille et le mode Repos du Focus : citations sur l'art et la création (Camus, Maya Angelou, Matisse, Van Gogh, Nina Simone…) et conseils pour prendre soin de soi (règle 20-20-20 pour les yeux, boire, respirer, se lever). À couper dans Réglages › Ateliers › La veille.",
+          "Rei peut appeler les autres : « J'aimerais parler à quelqu'un d'autre », puis Sayuri, Élise, Inès ou Mina répond à l'oreillette, avec ses questions habituelles.",
+          "Mode Calme, en un seul interrupteur : plus aucune animation, ni neige de saison, ni carrousel, ni bulles qui parlent seules, ni bannières, ni pensées qui défilent. Ce qui était réglé avant revient quand on le quitte. Rei le propose dès la première arrivée (Vivant, Calme, ou Calme et simple). On le retrouve dans la barre du haut sur ordinateur, dans le menu NEXUS OS et dans Réglages › Ateliers.",
+          "Bureau simple : l'heure et tes raccourcis, rien d'autre (Réglages › Ateliers › Le bureau, ou « Calme et simple » à la première arrivée).",
+          "Une image à toi derrière l'horloge, la météo ou la radio : un de tes dessins, choisi depuis le crayon.",
+          "La page des widgets refaite : des familles (l'heure, musique, lire et jouer, créer, images, cartouches…), une recherche, et chaque style en grand aperçu ; toucher l'aperçu le pose.",
+          "Des variantes : l'Horloge (aiguilles, affiche, calendrier), la Radio (en écoute, disque, platine), Alexandrie (couverture, étagère).",
+          "Le widget Photo : une image, un diaporama, un mur d'inspiration ou un petit appareil, avec tes images. Une troisième page du bureau l'accueille.",
+          "Les cartouches se posent sur le bureau en les voyant, et une cartouche posée sur une autre les range en éventail ; l'éventail s'ouvre en grand.",
+          "Le fond du bureau : plusieurs images qui changent (à chaque visite, selon l'heure, en boucle), une image pour le téléphone, et la couleur au choix.",
+          "Habiller le bureau en direct : le thème, le fond, la plaque, la couleur, la mise en page et le dock se règlent en bas, le vrai bureau change au-dessus (menu NEXUS OS, clic droit, mode Modifier, Réglages).",
+          "Le crayon d'un widget propose d'abord ses styles, en vrai aperçu (la Radio en disque ou en platine…), puis seulement ce qui a du sens pour lui.",
+          "Velours et Aube, les scènes de Bunny de la salle des démarrages, peuvent aussi ouvrir l'Atelier.",
+          "Le Nexus Shop s'ouvre en fenêtre dans l'Atelier, avec tout ce qu'il avait, aux couleurs du thème choisi.",
+          "Reflet : le démarrage de l'Atelier où un éclat de lumière glisse sur le nom, et Reflet de Bunny pour la Station et l'Atelier : Bunny dans le noir, la lumière glisse sur lui et l'allume par derrière.",
+          "Widget Photo : un diaporama doux (les images passent en fondu, l'image avance lentement ; immobile en mode Calme), et toucher une image l'ouvre en grand, avec les flèches ou un glissé pour passer à la suivante.",
+          "Hologramme recadrable : remplir ou l'image entière, glisser pour viser, approcher jusqu'à trois fois.",
+          "Les widgets Alexandrie et Cinéma montrent les vrais objets : la couverture du livre ou la boîte de la cassette, et l'étagère avec leurs tranches. Le Cinéma gagne son style Étagère (tes cassettes).",
+          "Widget Raccourcis : deux styles (Icônes, ou Avec les noms, la liste simple du bureau de Lou) et le crayon pour choisir tes applis, jusqu'à douze, dans l'ordre où tu les touches.",
+          "Dans le menu de la Station, juste sous ton profil : la bannière « Entrer dans mon Atelier ».",
+          "Nexus Navigateur : des onglets, une barre d'adresse, tes signets, et la recherche sur Google, YouTube, Images, Wikipédia, Pinterest, Canva, ArtStation, Letterboxd et SteamGridDB. Les vidéos YouTube et les résultats SteamGridDB s'ouvrent dans la fenêtre ; un site qui refuse d'être affiché propose le mode lecture (son texte et ses images, aux couleurs du thème) ou un onglet à côté.",
+          "Ma galerie : toutes tes images au même endroit, rangées en collections. On ajoute par lot (fichiers, glisser-déposer, archive .zip avec ses collections et ses profils, SteamGridDB), on choisit plusieurs images d'un toucher, et on en fait le fond de l'ordinateur ou du téléphone, un diaporama, un mur d'inspiration. Le widget Photo, l'hologramme et Habiller › Fond prennent aussi leurs images dans ta galerie.",
+          "Six profils tout faits avec tes images : Toriyama, Néo-Tokyo, Dernière séance, Brumes, Bebop & Champloo, Grand ciel. Une archive importée dans Ma galerie ajoute ses profils à Habiller › Profils.",
+          "Alexandrie : treize nouveaux livres racontés à la première personne, comme un journal, avec leurs dialogues : Bashō, Rûmî, Khalil Gibran, Mahmoud Darwich, Amadou Hampâté Bâ, Aimé Césaire, Chinua Achebe, Maya Angelou, Toni Morrison, Yayoi Kusama, Van Gogh, Picasso et Cocteau.",
+          "Nexus OS : une cartouche de « Toutes les applis » se glisse directement sur le bureau. Le panneau s'efface pour laisser voir où elle tombe (sur téléphone : on la glisse vers la poignée du haut).",
+          "L'Équipe : dix nouvelles scènes de désaccord, entre d'autres paires et sur d'autres sujets (le ruban adhésif de Rei, la musique de l'entrée, le papillon jaune, le planning à la minute, le nom d'une salle, le dernier biscuit, quatre mots, la porte de nuit, Mina qui avait tort, le tampon). Parfois elles te demandent de trancher.",
+          "La Chronologie a un neuvième chapitre, « L'Atelier devient Nexus OS » : pourquoi l'Atelier est devenu un système, le bureau qu'on habite, le Navigateur et Ma galerie, avec quatre captures.",
+          "Reliure « Toile à motif » : huit motifs géométriques, comme une dorure à chaud (Plan, Éclat, Facettes, Pluie, Méridiens, Cernes, Onde, Mosaïque) ou aucun, la toile nue et son titre au fer ; des toiles assorties à leur dorure et sept matières, dont toile mate, velours et daim. Les mêmes motifs habillent les étuis, et l'étui « Assorti au livre » reprend la toile et le motif de la reliure. Tout se règle au même endroit, dans l'atelier du livre du Manuscrit comme dans la jaquette d'Alexandrie.",
+          "Alexandrie : la salle des étuis. Les livres reliés dans un étui, les tiens compris, et sept livres-journaux dans leur coffret (Hokusai, Bashō, Darwich, Van Gogh, Kusama, Nina Simone, Rûmî). Sur l'étagère, on voit la tranche fermée de l'étui ; choisi, le coffret apparaît en volume ; ouvert, le livre en sort et garde sa reliure à la lecture.",
+          "Radio en plein écran : le bac à disques. Un bouton ouvre une plaque de verre flottante avec tes albums et playlists ; un toucher pose le disque sans quitter la platine, qui reste visible derrière. Échap referme le bac. Des flèches font défiler tous tes disques ; des filtres (Tout, Favoris, Vinyles, CD gravés et tes catégories) ; tes favoris passent en premier, marqués d'une étoile.",
+          "Alexandrie : « Emmanuel Kant », un livre-journal (salle Philosophie, PH-012, en coffret velours bleu nuit). Königsberg, hiver 1803 : Kant raconte à la première personne sa vie et sa pensée de l'intérieur, de la mère qui lui montrait les étoiles à « Es ist gut ». La Critique de la raison pure pas à pas (les jugements synthétiques a priori, le tour de Copernic, l'espace et le temps, les catégories et le bateau sur la rivière, le « je pense », la colombe, les quatre antinomies, les cent thalers), la morale, le beau et le sublime, l'espérance, la censure du roi, Lampe. Le livre « Kant » (PH-010) reste la porte d'entrée.",
+          "Alexandrie : des idées et des pensées sur les livres, comme dans Cinéma. Chaque note dit ce qu'elle est (Idée ou Pensée). La notice propose « Une idée, une pensée » même sans note, et Mes lectures rassemble « Mes idées et mes pensées », livre par livre (aussi dans le Nexus Drive).",
+          "Ma galerie : une archive .zip peut aussi apporter des livres d'Alexandrie (dossier livres/, au format « Coller un livre »). Leurs images sont envoyées avec les autres sur ton stockage, puis le livre apparaît dans sa salle, illustré.",
+          "Les murs d'inspiration dans Ma galerie : un onglet Murs, des murs nommés (jusqu'à 60 images, ou à partir d'une collection), arrangés en mosaïque, et « Sur un mur » pour y poser les images choisies. Le widget Mur d'inspiration peut suivre un mur : il se met à jour quand tu le changes, montre son nom et « +N » images.",
+          "« Ma galerie » est une source de la page Artwork, en premier, à côté de Jeux, Affiches, Manga, Livres, Domaine public, Commons et Musique : partout où l'on choisit une image (Alexandrie, Créations, Manuscrit…) et désormais aussi dans Nexus OS (widgets Photo et Mur, hologramme, image derrière l'horloge, fonds, cartouches). On y filtre par collection ou par mur. Dans Nexus OS, ce qu'on prend ailleurs entre aussi dans ta galerie : c'est le Pinterest de Nexus.",
+          "Voyage : cinq Stations de démonstration (Lanterne Rouge, Atelier Brume, Forge Noire, Orbite 9, Le Jardin d'Ys), chacune avec son arrivée. Le voyage se joue en entier : la demande de visa, le tampon « Visa accordé », la carte d'embarquement qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée, la Station, puis « Rentrer chez moi » et l'arrivée chez soi. Leurs images (bannière, arrivée, œuvres) viennent des collections de Ma galerie."
+        ],
+        "Amélioré": [
+          "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
+          "Nexus OS sur téléphone : la barre du haut est plus haute, avec des boutons de 40 px (Créer, Rechercher, Musique, Thème, Sortir). « Modifier le bureau » passe dans le menu NEXUS OS.",
+          "Musique et thème toujours à portée de main dans Nexus OS, aussi sur téléphone : le bouton Musique (lecture, mode, volumes, albums) et le bouton Thème (décor et tous les thèmes).",
+          "Rei se tient en bas à droite, au-dessus du dock, et sa bulle s'ouvre en entier au-dessus. Dans une appli ouverte, elle se range dans la barre de titre.",
+          "Réglages de l'Atelier plus lisibles : plus aucune ombre portée sous les textes, plus de quadrillage derrière les cartes, et les boutons « Choisir » des thèmes ont les coins coupés au lieu d'une forme de pilule.",
+          "Les 7 nouveaux thèmes (la gamme Hiver, Terres, Brumes, Néo) sont rangés en tête des thèmes, dans « Nouveaux ».",
+          "Splashs Accord, Goutte et Trait refaits : plus sobres, avec un anneau, une onde et un trait, et joués avec les sons enregistrés de la Station (à choisir dans Réglages › Démarrage) au lieu de sons fabriqués par le code.",
+          "Rei n'est plus dans la barre du haut : elle se tient seulement en bas à droite. Sa bulle se range dès qu'on ouvre une appli.",
+          "Réglages : l'onglet Nexus OS devient « Ateliers », refait avec des maquettes qui montrent chaque choix, un sommaire et des interrupteurs. « Le Pont » devient « Widgets », et la météo y mène directement.",
+          "Thèmes Licinio : 5 décors par thème au lieu de 12.",
+          "Focus réparé en 1280 × 800 (le cadran passait sous la barre) ; les panneaux Vidéos et Ambiance flottent au-dessus de la barre. La veille tient dans l'écran.",
+          "La barre de recherche n'affiche plus « Ctrl K » (les raccourcis ont été retirés).",
+          "Arrivée calme : un artefact installé s'annonce par une notification signée Rei, plus par une grande bulle.",
+          "Les fenêtres s'ouvrent à taille humaine (60 % de l'écran), en éventail. Les applis ouvertes hors du dock y apparaissent, avec un trait sous chaque appli ouverte.",
+          "On ne quitte plus Nexus OS par surprise : Rei demande avant d'aller sur ta Station ou au Nexus Shop, et la Vision s'ouvre dans sa fenêtre.",
+          "Les cartouches gardent la couleur de leur artefact, comme dans le Nexus Shop. Un artefact installé s'ouvre tout de suite et se pose dans le dock.",
+          "Manuscrit et Carnets : le premier livre, le premier scénario ou le premier carnet est une couverture à toucher, sans phrase d'explication. Le Cockpit s'ouvre directement sur « Aujourd'hui » (plus de question bloquante).",
+          "Téléphone : toucher une icône du dock montre son nom ; une lueur au bord signale une autre page du bureau ; les onglets des Réglages tiennent sur l'écran.",
+          "Écran ultra-large : la plaque épouse les widgets.",
+          "Fins de splash plus douces : le splash se dissout pendant que le bureau se lève (fond, barre, plaque, widgets un à un, dock).",
+          "Rei vit dans le dock, à la place du bouton Équipe (plus de doublon). Elle appelle les autres selon la question, et son « ! » de quête est bien visible sur son icône.",
+          "Manuscrit : l'étagère vide montre les vraies couvertures. Choisir « Un livre » ou « Un scénario » ouvre directement l'atelier. Plus aucun cadre dans l'atelier du livre et l'éditeur.",
+          "Cockpit : trois entrées (Aujourd'hui, Mes tâches, Carrière) au lieu de treize onglets, sans cadres.",
+          "Fin des splashs : un simple fondu, sans flou ni zoom (ils clignotaient). Le bureau se lève en douceur.",
+          "Citations : Picasso et deux citations mal attribuées sont retirés ; Musashi, Hokusai, Bashō et des proverbes japonais arrivent.",
+          "Newsletter : plus de message technique pour les créateurs.",
+          "Le dock tient toujours dans l'écran du téléphone.",
+          "Plus aucun cadre dans les applis et les artefacts : un bouton, une carte ou un champ cerné d'un trait reçoit un fond léger à la place. Un seul style de titre dans les artefacts (le mot coloré dans le titre redevient du titre).",
+          "Pages vides plus belles : un grand signe pâle et une phrase calme au centre.",
+          "Avec ton image en fond, le bureau passe en encre claire et la couleur tirée de l'image reste lisible sous du texte blanc.",
+          "L'écran de veille montre ton image de fond, si tu en as mis une, et passe devant tout.",
+          "Le widget que tu ajoutes se montre : le bureau glisse jusqu'à sa page.",
+          "Échap referme le panneau du crayon des widgets.",
+          "En mode Calme, aucune astuce ne surgit ; le bureau Simple donne un nom à chaque raccourci.",
+          "Les petites icônes des widgets sont lisibles (elles tombaient toutes sur la même).",
+          "Le choix des thèmes prend le style de Nexus OS.",
+          "Le Cockpit sans listes déroulantes : trois boutons, puis les vues en une rangée.",
+          "En Calme, la pastille des notifications se tait.",
+          "Une variable de style partagée faussait les éventails de cartouches et plusieurs dessins (usure des boîtes de l'Arcade, tranches d'Alexandrie) : réparée.",
+          "La page des widgets : un widget = une carte, ses styles se feuillettent dedans.",
+          "Les démarrages de Nexus OS sont musicaux : des compositions aux instruments Candy (piano, pizzicati, tongue drum, Rhodes, cloches) ; plus aucun son fabriqué par le code.",
+          "La fin du splash vers l'Atelier : le bureau se prépare derrière le splash, qui se dissout sur un bureau déjà prêt (plus de saut ni de clignotement).",
+          "« Toutes les applis » ne montre plus les artefacts à installer (ils restent dans le Nexus Shop, sauf quand on les cherche).",
+          "Les dossiers de « Toutes les applis » ont leur bulle ; les cartouches sont plus petites par défaut (Habiller › Cartouches pour les agrandir).",
+          "« Ajouter une page » fonctionne (la page vide reste, en mode Modifier).",
+          "Le mode Calme se trouve partout : la lune en haut (aussi sur téléphone), le clic droit ou l'appui long sur le bureau, le menu NEXUS OS.",
+          "Les Réglages dans Nexus OS : une seule flèche retour, des onglets en une rangée.",
+          "Plus fluide : le bureau ne réexamine plus toutes les fenêtres à chaque changement.",
+          "Habiller › Fond : on choisit d'abord l'écran, « Fond de l'ordinateur » ou « Fond du téléphone » (celui qu'on tient est choisi d'office), puis son image. Le panneau est opaque, plus rien ne transparaît derrière.",
+          "La lune de la barre met en veille. Le mode Calme reste dans le menu NEXUS OS, le clic droit et les Réglages.",
+          "Pinceau, Éclats, Accord, Seuil et Combat quittent les démarrages ; s'ils étaient choisis, le démarrage par défaut revient.",
+          "Habiller : les noms des vignettes ne sont plus coupés, ils passent à la ligne.",
+          "Le Nexus Shop du menu NEXUS OS s'ouvre lui aussi en fenêtre.",
+          "Diaporama doux, pour de vrai : l'image suivante arrive en fondu pendant que l'autre s'efface, et chacune avance lentement (léger zoom continu, sans saut). Les choix « Quand elles changent » sont lisibles sur téléphone.",
+          "Un widget ajouté depuis la galerie va sur la première page où il a la place, au lieu d'être caché sur une page pleine : on peut avoir plusieurs widgets Photo.",
+          "Écran de veille : la barre du bas et la pensée ne se chevauchent plus ; l'entrée ne se rejoue plus quand on change de cadran ; le décor ne se redessine plus à chaque seconde (fini les clignotements) ; plus de flou en direct ; l'heure garde une ombre douce pour rester lisible.",
+          "Les pensées de la veille ne citent plus que des artistes : Hokusai, Bashō, Kurosawa, Miyazaki, Kusama, Khalil Gibran, Mahmoud Darwich, Rûmî, Amadou Hampâté Bâ, Aimé Césaire, Maya Angelou, Toni Morrison, Nina Simone…",
+          "Le démarrage Nexus OS et Trait suivent le thème : fond clair sur un thème clair.",
+          "Grand test (dix profils, téléphone, tablette, PC portable, ultra-large) : l'entrée dans l'Atelier ne reste plus bloquée sur le splash (la barre avance au temps, et on n'attend plus toutes les images : 12 au plus, 1,5 s au plus).",
+          "La guirlande de Noël pend sous l'en-tête de la Station au lieu de passer sur ses boutons.",
+          "Les petits menus (thème, son, Apparence de la tour) se ferment avec Échap, en cliquant ailleurs, ou quand une appli s'ouvre ; ils ne restent plus par-dessus le Focus et les fenêtres.",
+          "La question « vivant ou calme ? » se range avec Échap ou dès qu'on ouvre une appli (elle revient plus tard).",
+          "La tour de contrôle ne rejoue sa cinématique qu'une fois par séance : les allers-retours sont immédiats.",
+          "Navigateur et Ma galerie ont leur place dans le Nexus Shop (fiche, cartouche, étiquette) et leur cartouche dans Nexus OS.",
+          "Les raccourcis clavier des mondes laissent la place à l'avatar de l'Équipe ; le nom du profil n'est plus coupé dans l'en-tête.",
+          "Alexandrie : Hokusai, Kurosawa, Miyazaki et Nina Simone approfondis, avec de nouvelles scènes et leurs dialogues.",
+          "La fenêtre Réglages de Nexus OS prend les couleurs du thème du bureau (nouvelle ambiance « comme le bureau », par défaut). Le bouton d'ambiance reste en haut à droite.",
+          "Le Carnet perd ses cadres et ses pilules : fonds doux et coins coupés, comme le reste de la Station.",
+          "Nexus Shop : des fiches plus courtes. « En bref » tient en un paragraphe, et le détail (les gestes, les exemples) se déplie dans « Tout savoir ».",
+          "L'Équipe parle plus naturellement : moins de « *un temps* » dans les répliques.",
+          "Alexandrie : les treize livres-journaux s'étoffent, avec deux à quatre scènes de plus chacun (Morrison éditrice d'Angela Davis, Hampâté Bâ et Wangrin, Angelou à Accra, Césaire face au censeur de Vichy, Darwich et sa mère, Van Gogh et le facteur Roulin…).",
+          "Carnet : en dessinant sur tablette ou téléphone, le carnet passe vraiment au-dessus du bureau de Nexus OS (avant, l'horloge et le dock se voyaient à travers la page) ; en thème clair, son fond n'est plus transparent.",
+          "Manuscrit : sur une tablette tenue debout (ou un Galaxy Fold ouvert), on écrit sur une grande page au lieu de deux pages minuscules ; la barre d'écriture passe sur deux lignes au lieu d'être coupée.",
+          "Alexandrie : dans la musique de lecture, un lien YouTube collé se joue tout de suite ; le bouton de fermeture n'écrit plus « Fermer le menu » sur trois lignes ; le panneau et la fenêtre Artwork perdent leurs cadres, et Artwork se ferme avec Échap.",
+          "Nexus OS : la guirlande d'hiver pend sous la barre du haut, sans couvrir ses boutons.",
+          "Tourner les pages à la souris : dans le Manuscrit, on attrape la page par son bord et elle suit (la molette tourne aussi en lecture) ; dans Alexandrie et le Carnet, une page rattrapée pendant qu'une autre retombe part aussitôt, plus aucun geste rapide n'est perdu ; la neige et le décor s'arrêtent pendant qu'on lit ou qu'on écrit, la page tourne bien plus fluide.",
+          "Les étuis ont du volume : un vrai coffret avec sa tranche titrée, son côté ouvert sur le dos du livre, son dessus et son dessous. On le fait tourner dans l'atelier du livre (vue « L'étui ») ; il est aussi en volume dans l'aperçu de la jaquette et quand le livre sort de son étui.",
+          "Reliures et étuis : la matière (toile mate, velours, daim…) vaut pour toutes les reliures et tous les étuis ; le côté ouvert de l'étui montre le vrai dos du livre ; un titre au milieu dégage le motif autour de lui ; les motifs Points et Chemin sont rééquilibrés ; le bouton « Une autre » tire une reliure assortie au hasard ; les réglages de l'objet passent en tuiles compactes, sans bordures, aux coins coupés.",
+          "Radio, plein écran (la platine) : il s'affiche enfin par-dessus tout l'Atelier, et le clip YouTube prend la place de la pochette, visible, jamais sous 200 × 200, rien par-dessus. Le bouton s'appelle « Plein écran » (il disait « Clip · plein écran »).",
+          "Radio en plein écran : l'image de l'album en grand, nette, qui respire pendant la lecture (en haute définition pour YouTube quand elle existe), une lumière de studio et des poussières dans le rayon.",
+          "Radio en plein écran, une vraie platine : l'image de l'album remplit tout le vinyle, avec ses sillons et les plages entre les morceaux ; un plateau en aluminium à deux rangées de points stroboscopiques fins et sa lampe ; un bras chromé à contrepoids qui se pose sur le disque quand la musique joue ; START·STOP (il lance et arrête vraiment), 33/45 et pitch, lisibles ; un fin anneau d'avancée du morceau ; le titre le long du bras. Le clip YouTube a son propre écran à côté (au-dessus sur téléphone), toujours visible. Les coffrets gardent leur titre dégagé du motif ; l'étui dans la vue 3D de la Station ; « Une autre reliure, au hasard » pour toutes les reliures.",
+          "L'étui comme une belle édition : un vrai coffret épais, le dos du livre visible sur le côté ouvert (l'auteur en capitales, un filet, le titre, la marque), et dans l'atelier du livre une mise en scène — un mur crépi, l'ombre d'une fenêtre, une table en bois. Le velours et le daim n'ont plus de trame de toile : une surface douce.",
+          "Le velours se sent : couleur profonde et plus riche, centre sombre et bords lumineux comme un poil qui accroche la lumière, des zones légèrement écrasées, un duvet fin, et la dorure qui s'enfonce dans le poil.",
+          "Alexandrie revient au design validé de l'essai Nexus OS : en haut la marque, la recherche, « Se perdre » et un menu ⋯ (écrire, coller, actualiser, exporter) ; puis les onglets Hall · Salles · Commandes · Mes lectures, une section à la fois, aussi dans les salles. Dans une salle, les filtres tiennent dans un seul bouton « Afficher ▾ » et les vues sont des mots soulignés (Le rayon · Grille).",
+          "Téléphone : une règle générale agrandissait tous les boutons de l'Atelier ; elle écrasait les portes de la rotonde, coupait des livres et faisait des filtres énormes. Elle ne touche plus que les vrais boutons de texte. Le bouton « Commander » est lisible dans tous les thèmes.",
+          "La couleur d'accent du profil vaut maintenant pour toutes les applis (Alexandrie, Arcade, Radio, Shop…), pas seulement pour le bureau.",
+          "Arcade aux règles de la Station : coins coupés, plus de pilules ni de boutons ronds, noms des consoles sur une ligne, le son de la console en simple mention, le haut de la vitrine lisible au-dessus du fond.",
+          "Alexandrie : de nouveaux onglets, quatre colonnes avec le kanji au-dessus du nom ; celui ouvert prend l'accent, un filet et un losange.",
+          "Un artefact pas encore installé n'ouvre plus une fenêtre vide : Rei le dit et mène au Nexus Shop. Dans le Shop, sur téléphone, le guide se fait petit à droite et ne couvre plus le texte.",
+          "Artefacts vérifiés un par un sur téléphone (clair, sombre) et ordinateur : les Commandes n'affichent plus d\\' avec une barre oblique ; dans Podcasts, une pochette sans image garde un fond sombre et son titre reste lisible en thème clair.",
+          "Alexandrie, comme dans l'essai validé : le hall sans la rotonde, avec le carrousel puis les rangées Reprendre, Mis à jour, Coups de cœur, Au hasard des rayons (« D'autres ↻ ») et Les salles en cartes dont trois livres dépassent ; la page Salles donne à chaque salle son décor (l'autel du Lore, la pile d'archives, le bac à vinyles, l'écran de cinéma, la page blanche, l'alcôve japonaise, la table lumineuse, le plan d'architecte, l'éventail).",
+          "L'artefact Galerie est retiré du Shop et de l'Atelier, comme décidé le 9 décembre : la vue des objets vit dans Commandes › Se projeter.",
+          "Le panneau « Prendre dans ta galerie » ne se mélange plus sur téléphone (les vignettes se chevauchaient) et ne referme plus le réglage du widget quand on touche une collection.",
+          "Le menu de la Station ne va plus à la ligne et ne coupe plus rien : chaque titre et sous-titre réduit sa taille juste assez pour tenir en entier, même avec le texte agrandi ; « Entrer dans mon Atelier » choisit une encre lisible sur les accents clairs.",
+          "Nexus OS : glisser d'une page à l'autre ne redessine plus tout le bureau au milieu du geste (moins d'à-coups et de clignotements)."
+        ],
+        "Sécurité": [
+          "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
+          "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur.",
+          "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages.",
+          "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé.",
+          "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours)."
+        ]
+      }
+    },
+    {
+      "v": "1.46.0",
+      "date": "17 décembre 2026",
+      "title": "Nexus OS grandit : notifications, reprise, capture, un vrai Shop et trois démarrages",
+      "groups": {
+        "Nouveau": [
+          "Le tiroir des notifications : un toucher sur l'heure, tout ce que la Station a à te dire au même endroit, et « Ne pas déranger » (une lune s'affiche près de l'heure).",
+          "Nexus OS reprend exactement où tu étais : les fenêtres, leur place et leur taille, l'appli ouverte sur téléphone, la page du bureau, et la position dans chaque fenêtre.",
+          "La mise en page selon l'heure (matin, après-midi, soir, nuit), dans Réglages › Nexus OS.",
+          "La capture express : un appui long sur « Créer » (ou Créer › Capture express). Écris, dicte, prends une photo ou colle un lien : l'idée part dans l'Inbox.",
+          "L'index des archives cherche aussi dans les livres d'Alexandrie, avec un aperçu à droite sur ordinateur.",
+          "Glisser un élément sur le dock : sur l'Inbox il s'y range, sur la Radio un lien YouTube se joue, sur les autres applis il s'ouvre.",
+          "Sur téléphone : glisser depuis le bord gauche pour revenir, et vers le haut depuis le bas pour retrouver le bureau.",
+          "Installer la Station comme une appli (menu NEXUS OS ou Réglages), et des raccourcis sur son icône : Capture, Focus, Manuscrit.",
+          "Le widget Œuvre : mots, éléments, échéance, objectif, et « Son bureau », une page à elle avec le Focus, des notes et Reprendre.",
+          "Rei propose au bon moment (une séance après trois jours sans écrire, ranger l'Inbox quand elle déborde) et l'Équipe réagit : une sortie publiée, un jeu installé, une séance finie, un livre lu.",
+          "Le clip dans l'hologramme de la Radio : « CLIP » pose le lecteur YouTube sur l'écran, visible.",
+          "Le Shop de l'Arcade devient un vrai shop : tout le catalogue libre chargé console par console, des rayons par thème (Plateformes, Action et tir, Énigmes, Aventure et RPG, Arcade, Course, Frissons, Musique), Nouveautés, Démos, « Tout voir », et une page par jeu : captures en grand, description, infos, « Du même genre », « Sur la même console », et le fichier sur ton appareil.",
+          "Les succès de ta ludothèque et tes envies : « Prévenir-moi s'il arrive », Inès te prévient quand le jeu arrive au catalogue.",
+          "Alexandrie : une ambiance de lecture choisie livre par livre, et une page « Selon l'heure » (claire le jour, sépia au crépuscule, nuit le soir).",
+          "Trois nouveaux démarrages de l'Atelier, où chaque geste tombe sur une note : Accord (aux couleurs de ton thème, un anneau qui se ferme quart par quart, un cadran), Goutte (à plat, une impulsion, trois ondes qui révèlent le nom) et Trait (un trait gradué, les lettres sur un arpège, le point rouge)."
+        ],
+        "Amélioré": [
+          "Les fenêtres naissent depuis l'endroit où tu as touché.",
+          "Accessibilité dans Réglages › Nexus OS : la taille du texte, le contraste renforcé, le mouvement réduit, la lecture à voix haute (aussi dans le menu de chaque fenêtre).",
+          "Vitesse : le Manuscrit, les Carnets, le Pont et la Sécurité se chargent à la demande, et les petites images ne sont plus recopiées dans le code.",
+          "L'historique du Manuscrit existait déjà (une copie de chaque scène toutes les 5 minutes, restaurable), comme ses versions V1, V2…",
+          "Plus de raccourcis clavier propres à Nexus OS : aucun conflit avec ceux de l'ordinateur. Échap referme toujours le panneau ouvert."
+        ]
+      }
+    },
+    {
+      "v": "1.45.0",
+      "date": "17 décembre 2026",
+      "title": "Le Shop de l'Arcade, les salles d'Alexandrie et les gestes du Drive",
+      "groups": {
+        "Nouveau": [
+          "Le Shop de l'Arcade, à la manière d'un eShop : une bannière « À la une » qui défile, des rayons par console (Game Boy Advance, Color, Game Boy, NES), la recherche, et une fiche plein écran avec « Sur la même console ». Les jeux restent ceux du catalogue libre (gratuits, avec leur licence) et s'installent en un clic comme avant ; un jeu sans capture reçoit une affiche dessinée.",
+          "Chaque salle d'Alexandrie présente ses livres à sa façon : les mondes en panneaux (Lore), les dos alignés des archives (Histoire), le bac à disques (Musique), la projection en 2.39 (Cinéma), un livre à la fois (Philosophie), l'alcôve (Japon), la table lumineuse (Art), le plan quadrillé (Sciences), l'éventail (Lettres). Un clic ouvre le livre.",
+          "Les ambiances sonores des salles, synthétisées sur place (vent, archives, vinyle, projecteur, eau et cloche, laboratoire, feu…). Éteintes par défaut ; elles se taisent d'elles-mêmes quand la Radio ou une vidéo joue.",
+          "Les gestes du Drive : au doigt, un appui long soulève un élément ; on le glisse vers un dossier, un univers, l'Inbox ou la corbeille, deux grandes cibles apparaissent en bas. À la souris, les mêmes cibles apparaissent pendant le glisser-déposer. Relâché sans bouger, l'appui long ouvre le menu comme avant.",
+          "Deux widgets : YouTube (la vidéo à la une de ton salon) et Carnets.",
+          "Dans l'Arcade, « Télécharger le fichier » (clic droit ou appui long sur un jeu) enregistre le fichier du jeu sur ton appareil. Le Shop a deux boutons « Depuis un lien » et « Mes fichiers » pour ajouter n'importe quel jeu que tu possèdes.",
+          "Le Shop gagne trois rayons, tous légaux : « Pépites gratuites » (des homebrews reconnus, installés en un clic s'ils sont au catalogue libre), « Gratuits, chez leurs créateurs » (µCity Advance, Skyland, Spacegulls…) et « Où acheter des jeux, fichier inclus » (itch.io, Incube8 Games, Mega Cat Studios). Le clic droit propose ensuite « Mes fichiers » ou « Depuis un lien »."
+        ],
+        "Amélioré": [
+          "Les pages de la Station dans les fenêtres de Nexus OS : plus de cadres sur les boutons et les cartes (Templates, Comptes et les artefacts), des coins coupés, pas de bloc d'aide.",
+          "L'en-tête d'un univers garde un texte clair quel que soit le thème.",
+          "Les sélecteurs de la bibliothèque (Tout, Lus, À lire…) sans cadre.",
+          "Le choix de la salle au cinéma existait déjà dans le lecteur (salle de cinéma, ambiance, écran, et la lumière).",
+          "Le mini-lecteur vidéo prend le style de Nexus OS (sans cadre, coins coupés) et la vidéo ne descend plus sous 200 px de haut, même sur téléphone."
+        ]
+      }
+    },
+    {
+      "v": "1.44.0",
+      "date": "17 décembre 2026",
+      "title": "Alexandrie la légendaire, le Focus et le Simulateur",
+      "groups": {
+        "Nouveau": [
+          "Le Simulateur garde tes simulations : un nom, tes notes, et tu les rouvres quand tu veux. Elles s'exportent en PDF (impression), en tableur (CSV), en Markdown, en texte ou en JSON, et un export JSON se réimporte.",
+          "Le Focus prend le style de Nexus OS : l'heure en points, une couronne de repères qui s'allume, ton intention pour la séance, « Enchaîner » (5 minutes de repos entre deux séances), le bilan de fin de séance gardé dans l'Inbox ou l'univers de ta cible, tes 7 derniers jours, des raccourcis clavier, et les œuvres comme cibles.",
+          "Alexandrie s'ouvre sur la rotonde : le dôme, la lumière qui suit l'heure réelle, les salles en portes tout autour. Chaque salle a son entrée, avec son nom immense dans sa police, l'enseigne et la poussière dans la lumière. La carte de lecteur et les Commandes arrivent.",
+          "Le Cinéma fait défiler ses cassettes « À l'affiche ». La fiche d'un jeu de l'Arcade s'ouvre sur son image de fond.",
+          "Les dossiers du Drive prennent une couleur (huit au choix), une couverture, et un reflet qui suit le doigt.",
+          "Sur téléphone, une bande en bas de l'appli passe d'une appli ouverte à l'autre, d'un toucher ou d'un glissé. Le visage de Rei se range dans la barre du haut.",
+          "La recherche (Ctrl K) : « + » pour créer, « > » pour aller dans une appli.",
+          "Deux widgets : Tes chiffres et Publication. Le bureau prend des repères d'angle et l'horloge s'habille comme une couverture."
+        ],
+        "Amélioré": [
+          "Les grandes applis de l'Atelier se chargent quand tu les ouvres : Nexus OS arrive plus vite."
+        ]
+      }
+    },
+    {
+      "v": "1.43.0",
+      "date": "17 décembre 2026",
+      "title": "Nexus OS devient l'Atelier",
+      "groups": {
+        "Nouveau": [
+          "L'Atelier s'ouvre sur Nexus OS : un bureau de widgets, un dock, Toutes les applis et des fenêtres (en plein écran sur téléphone). Les anciennes mises en page de l'Atelier laissent la place.",
+          "Chaque artefact installé depuis le Nexus Shop devient une appli de Nexus OS, avec la même cartouche que dans le Shop (son étiquette noir et blanc, son rond rouge). L'image se change par un clic droit ou un appui long.",
+          "Toutes les applis : glisser une cartouche sur une autre crée un dossier ; les artefacts pas encore installés attendent en dessous, et s'installent d'un toucher. Désinstaller se fait par le clic droit.",
+          "« Créer » dans la barre du haut (et au clic droit sur le bureau) : une œuvre, un univers, un manuscrit, un scénario, un document, une idée pour l'Inbox ; tes créations et tes publications d'un geste.",
+          "Quatre mises en page de Nexus OS, dans Réglages › Nexus OS : Bureau, Épurée, Grille d'applis et Studio (le dock à gauche).",
+          "L'Arcade façon console de salon : l'image de fond du jeu choisi, ses actions, la rangée de boîtes, les pages Consoles et Album, la vue Meuble, et une image de fond par jeu (SteamGridDB).",
+          "Le Cinéma a sa Watchlist (des listes Film, K-Movie, Anime, Séries…), une barre de sections qui glisse, et l'écran du hall qui fait tourner la playlist de bandes-annonces.",
+          "La Radio prend l'appareil à disque de Nexus OS : la baie, la ligne d'infos, les touches tactiles, le rack et le chargeur des favoris.",
+          "Le Nexus Drive s'ouvre sur « À la une », tes favoris, tes univers en grandes affiches et tes récents. Alexandrie s'ouvre sur un grand carrousel de ses volumes.",
+          "Dans le Manuscrit, le clic droit (ou l'appui long) dans le texte pose un post-it, une musique, une image, une vidéo YouTube ou une pause.",
+          "Trois nouveaux widgets : Watchlist, Journal de bord et Univers."
+        ],
+        "Corrigé": [
+          "Le Manuscrit : revenir au chapitre précédent ne laisse plus une page blanche.",
+          "Toutes les applis se fait défiler jusqu'en bas, sur téléphone comme sur ordinateur.",
+          "Échap ferme les menus du clic droit."
+        ]
+      }
+    },
+    {
+      "v": "1.42.1",
+      "date": "16 décembre 2026",
+      "title": "Élise et les cartouches NX",
+      "groups": {
+        "Nouveau": [
+          "Au Nexus Shop, Élise explique enfin que chaque artefact tient dans une cartouche NX, le format qu'elle a mis au point : tout l'artefact est dedans, Rei la branche dans ton Atelier, et tu choisis l'image de son étiquette. Une nouvelle question pour lui demander : « C'est quoi, une cartouche NX ? »."
+        ]
+      }
+    },
+    {
+      "v": "1.42.0",
+      "date": "16 décembre 2026",
+      "title": "La bannière de l'accueil",
+      "groups": {
+        "Nouveau": [
+          "La bannière tout en haut de l'accueil affiche le nom de ta Station (ou un titre de ton choix) et un sous-titre, à la place du nom et de la phrase du thème. Tu peux y mettre une image en grand, avec le texte posé dessus, ou rester sans image. Le crayon la modifie sur place."
+        ],
+        "Amélioré": [
+          "Les décors de saison ont leur propre section dans Paramètres › Apparence (« Saisons »).",
+          "Le sous-titre de la bannière passe à la ligne entre les mots, jamais au milieu d'un mot."
+        ]
+      }
+    },
+    {
+      "v": "1.41.0",
+      "date": "16 décembre 2026",
+      "title": "L'Équipe plus claire, le Nexus Shop apaisé, les saisons au Marketplace",
+      "groups": {
+        "Nouveau": [
+          "Les décors de saison (la guirlande et la neige, Bonne année, Halloween, les pétales) apparaissent aussi au Marketplace.",
+          "Décors de saison : un interrupteur dans Paramètres › Accessibilité, à côté du mode économe (il reste aussi dans Paramètres › Équipe).",
+          "Dans chaque bulle de l'Équipe, une petite cloche : un toucher et elles ne parlent plus d'elles-mêmes (plus de bonjour ni d'annonce qui s'ouvre seule) ; un autre toucher et elles reparlent. C'est le même réglage que dans Paramètres."
+        ],
+        "Amélioré": [
+          "Qui parle se voit : quand plusieurs voix se croisent dans une bulle, chaque réplique porte le nom de qui la dit, et une petite ligne annonce « Mina prend l'oreillette », « Rei entre dans la conversation », « Rei repart ».",
+          "Les events commencent et finissent naturellement : l'arrivée de celle qui intervient est annoncée, et une réplique qui clôt la conversation referme la bulle d'elle-même après le temps de lire (ou d'un toucher sur « Fermer »).",
+          "La bulle est plus compacte (marges, visage, choix) et la ligne sous le nom n'est plus coupée par « … ». Elle s'ouvre et se referme en fondu, sans à-coup ; les boutons n'ont plus de cadre.",
+          "Nexus Shop : les cartouches ne tournent plus sans arrêt. Elles se posent de trois quarts ; on les fait tourner au doigt, elles gardent leur élan puis reviennent se poser.",
+          "Nexus Shop : l'entrée est propre, le titre « Nexus Shop » passe pendant le voile et s'efface avant l'ouverture, au lieu de flotter par-dessus la page.",
+          "Nexus Shop : les sons partent à l'heure. Ils sont débloqués au premier geste (iPhone compris) et préparés d'avance.",
+          "Nexus Shop : Élise ne surgit plus au milieu de ta visite. Elle dit bonjour une seule fois par appareil, et seulement si tu ne touches à rien pendant quelques secondes.",
+          "Nexus Shop : sur ordinateur, les boutons de l'en-tête ne sont plus écrasés (« MUSI », « APPARI », « TELIE ») ; ils gardent leur icône, et les libellés n'apparaissent que s'il y a la place."
+        ],
+        "Corrigé": [
+          "Couper les décors de saison dans Paramètres les retire tout de suite (avant, ils restaient jusqu'au changement de page)."
+        ]
+      }
+    },
+    {
+      "v": "1.40.1",
+      "date": "16 décembre 2026",
+      "title": "Escadre sans hublot, un Dossier plus élégant",
+      "groups": {
+        "Amélioré": [
+          "Escadre : plus de cercle noir. L'image de l'œuvre remplit le fond, et la fenêtre devient un écran de bord aux coins coupés, avec un léger reflet bleu.",
+          "Dossier : une nouvelle intro. Une fiche de papier « Dossier · accès restreint » glisse, un trait se trace, puis le tampon se pose : encre fine, double filet, machine à écrire, sans rebond.",
+          "Dossier : le tampon « Confidentiel » de la fiche a la même encre, en plus discret.",
+          "Dossier : les commentaires sont sur une feuille de papier, encre noire, enfin lisibles."
+        ],
+        "Corrigé": [
+          "Cozy : le sous-titre d'une rubrique (« Épisode 2 / 2 ») ne touche plus le bas du cadre."
+        ]
+      }
+    },
+    {
+      "v": "1.40.0",
+      "date": "16 décembre 2026",
+      "title": "Les mondes classiques : la fenêtre partout, le menu du côté qu'on veut",
+      "groups": {
+        "Nouveau": [
+          "Le crayon d'un monde d'origine propose trois choix : le garder pour cette œuvre, « Modifier l'original » (il change pour toutes les œuvres qui l'utilisent, rien n'est copié) ou « Faire une copie ». « Revenir à l'original » efface les modifications.",
+          "Tous les mondes classiques ont maintenant leur fenêtre sur ordinateur, comme la Salle de cinéma : Manifeste, Lacéré, Fresque, Escadre (le hublot), Cozy (une photo épinglée), Dossier (la photo agrafée). Elle montre l'image de la rubrique survolée, un clic y entre, et « Changer l'image » la remplace.",
+          "Le côté du menu (gauche ou droite) se choisit pour chaque monde classique ; le voile de l'image passe de l'autre côté avec lui.",
+          "Les filtres des mondes commencent par « Tout », puis Classique, Centré, Grille, Cadran ; chaque monde a sa famille (Borne d'arcade dans Centré, Base et Sillon dans Grille)."
+        ],
+        "Corrigé": [
+          "Dans la vitrine, chaque appui ne lance plus un son de lancement en retard et trop fort : les aperçus sont silencieux, et choisir un monde fait un clic normal.",
+          "Dans un monde, les clics suivent les sons de la page Son (un clic reste un clic) ; l'ouverture d'un monde joue le moment « Ouvrir un monde ».",
+          "Les aperçus de la vitrine étaient noirs depuis la 1.39 (la règle qui cache le monde sous la fiche les cachait aussi).",
+          "La fenêtre d'Escadre n'est plus coupée en bas de l'écran."
+        ]
+      }
+    },
+    {
+      "v": "1.39.0",
+      "date": "16 décembre 2026",
+      "title": "Lot 2 : le démarrage, deux mondes Nexus, des titres qui tiennent",
+      "groups": {
+        "Nouveau": [
+          "Deux mondes de création « Nexus » : Console (le clair : boutons numérotés, crochets aux coins, hachures, l'image posée comme un écran) et Terminal (le sombre : rayures en biais, menu à droite, le choix allumé). Ils suivent la police de ta Station.",
+          "Console et Terminal ont leur fenêtre, comme la Salle de cinéma : l'écran montre l'image de la rubrique survolée, on clique pour y entrer, et l'artiste peut changer l'image de chaque fenêtre (ou remettre l'image automatique). Escadre montre aussi l'image dans son panneau.",
+          "Le côté du menu se choisit pour l'œuvre dans Console et Terminal (fiche › Monde) : Terminal peut avoir son menu à gauche.",
+          "Trois nouveaux moments sonores : ouvrir les Paramètres, ouvrir la fiche d'une œuvre, ouvrir l'éditeur de monde."
+        ],
+        "Amélioré": [
+          "La page Son est refaite : le volume, puis les sons de l'interface moment par moment (le seul endroit où ils se choisissent, avec « Tout en Candy » et « Les sons proposés »), puis la musique (albums et ambiances), bien séparée. Les anciens réglages en double (son du lancement, sons d'interface par thème) sont retirés : le son de chaque moment décide partout.",
+          "Le démarrage ne demande plus qu'un geste : la scène finie, la Station s'ouvre d'elle-même dans une sortie animée (plus de bouton « Entrer » perdu en bas).",
+          "Le titre d'ouverture d'un monde tient toujours dans l'écran : sur deux lignes au plus, plus petit seulement s'il le faut.",
+          "La fiche d'une œuvre est plus fluide : le monde qu'elle recouvre n'est plus dessiné pendant qu'elle est ouverte."
+        ]
+      }
+    },
+    {
+      "v": "1.38.0",
+      "date": "16 décembre 2026",
+      "title": "Lot 1 : mises à jour, mondes masqués, intérieur des livres",
+      "groups": {
+        "Amélioré": [
+          "Une mise à jour faite sur Emergent passe toujours devant : une version GitHub construite avant elle est ignorée, et Paramètres › Mises à jour le dit clairement.",
+          "Quand un enregistrement échoue, la Station dit la vraie raison (session expirée, donnée refusée, trop lourd, serveur…) au lieu de « reconnecte-toi en admin »."
+        ],
+        "Corrigé": [
+          "Les anciens mondes masqués d'office peuvent être remis dans la liste (appui long › Remettre).",
+          "L'intérieur choisi dans le Manuscrit (papier, encre, cœur et liseré du Codex) est recopié sur l'œuvre de la Station : la lecture publique ne reprend plus la mise en page d'Alexandrie.",
+          "Alexandrie : une vieille copie gardée dans le navigateur ne remplace plus un livre plus récent de la Station."
+        ]
+      }
+    },
+    {
+      "v": "1.37.0",
+      "date": "16 décembre 2026",
+      "title": "À propos : l'espace de Mina",
+      "groups": {
+        "Nouveau": [
+          "« À propos » quitte la Station et devient l'espace de Mina, comme le Nexus Shop est celui d'Élise : son propre fond, Mina qui présente chaque partie en grand (ses répliques s'écrivent au fil de la lecture), et sa bulle pour lui poser des questions.",
+          "On entre chez Mina par une matérialisation courte, comme au Nexus Shop.",
+          "La Chronologie se modifie au crayon de la page À propos : réécrire les textes d'un chapitre ou d'une étape, masquer une étape, en ajouter une avec ses captures (téléphone ou écran).",
+          "La vision parle de demain : des Stations pour des milliers d'artistes, la rencontre avec le public, l'argent qui va droit à l'artiste, les conventions, la Marketplace, et ce que la Station ne sera jamais. Mina peut aussi en parler dans sa bulle.",
+          "La Chronologie commence avant la Station : un chapitre « Les années de recherche » avec Tengoku Art, Tengoku Library et le premier Station Nexus.",
+          "Chaque étape de la Chronologie dit pourquoi elle a eu lieu, plus aucune étape sans capture, et l'Équipe y présente ce que fait chacune."
+        ],
+        "Amélioré": [
+          "La Chronologie sur téléphone se lit seulement en récit, de haut en bas : chaque salle entre en scène (elle monte et se redresse, puis son « pourquoi » apparaît), chaque chapitre passe comme un rideau de sa couleur, et l'ambiance de tout l'écran change avec lui. Une flèche « Salle suivante » descend doucement à l'étape d'après.",
+          "La barre des chapitres ne cache plus le texte, et un son doux accompagne chaque nouvelle salle. La musique de la Station n'est plus coupée sur la page À propos.",
+          "La barre des chapitres prend toute la largeur et suit la lecture : le chapitre en cours vient se placer au milieu.",
+          "La Chronologie : plus d'ombre sous les vitrines, des grands numéros visibles, des titres qui tiennent sur téléphone ; le public commence par le récit.",
+          "Aperçu : l'alerte rouge de Sayuri se souvient de « J'ai vu »."
+        ],
+        "Corrigé": [
+          "Trois autres endroits pouvaient planter sur une donnée inconnue, comme le plantage « toUpperCase » de l'accueil : ils sont protégés.",
+          "L'aperçu vérifie maintenant aussi l'ordre des hooks avant chaque version, l'erreur qui avait bloqué la publication chez Emergent.",
+          "La visionneuse de la Chronologie : les flèches changent enfin de capture.",
+          "Aperçu : les sons de la Station (Candy, Next Gen UI) et une partie des musiques du Nexus Shop n'y étaient plus servis, faute de place ; ils reviennent."
+        ]
+      }
+    },
     {
       "v": "1.36.0",
       "date": "13 décembre 2026",

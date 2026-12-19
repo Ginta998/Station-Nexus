@@ -5,7 +5,9 @@ import { decorOf } from "@/lib/decors";
 // Les albums de la Station (data/albums.json : titres, durées, crédits, thèmes liés).
 // Les fichiers sont dans Cloudflare R2, privés : le serveur signe des liens d'écoute temporaires (/api/music/urls).
 // Une ambiance de la Station peut être un album : son identifiant est « album:<clé> ».
-export const ALBUMS = M.albums;
+// les albums privés (musiques de menu des consoles…) : seulement pour l'admin de la Station ; jamais proposés ailleurs
+export const ALBUMS = M.albums.filter((a) => !a.prive);
+export const ALBUMS_TOUS = M.albums;
 export const AMBIANCES = M.ambiances;
 export const AMBIANCE_CREDIT = M.ambiance_credit;
 const COVERS = {};
@@ -17,7 +19,7 @@ export const albumCoverChoice = (k) => META[k]?.cover || "";
 export const resolveCover = (v) => (!v ? "" : v.startsWith("decor:") ? decorOf(v.slice(6))?.full || "" : v.startsWith("album:") ? COVERS[v.slice(6)] || "" : v);
 export const defaultCover = (k) => COVERS[k] || "";
 export const albumCover = (a) => (a ? resolveCover(META[a.key]?.cover) || COVERS[a.key] || "" : "");
-export const albumOf = (k) => ALBUMS.find((a) => a.key === k) || null;
+export const albumOf = (k) => ALBUMS_TOUS.find((a) => a.key === k) || null;
 export const isAlbumId = (id) => typeof id === "string" && id.startsWith("album:");
 export const albumKeyOf = (id) => (isAlbumId(id) ? id.slice(6) : "");
 // L'album d'un thème : celui que l'admin a choisi dans l'éditeur (ambience_id « album:<clé> », « - » = aucun), sinon le lien d'origine

@@ -1,3 +1,4 @@
+import { playMoment } from "@/lib/sound";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
@@ -63,6 +64,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const fermerChap = () => sortir("chap", () => setChap(false));
   const tap = () => { try { sfx?.("select"); } catch (_) { /* rien */ } };
   useEffect(() => { const f = () => setSombre(ficheSombre()); window.addEventListener("nx-fiche-theme", f); return () => window.removeEventListener("nx-fiche-theme", f); }, []);
+  // la fiche couvre tout l'écran : le monde de l'œuvre, dessous, cesse d'être peint (ses animations ne coûtent plus rien)
+  useEffect(() => { const h = document.documentElement; h.classList.add("of-ouvert"); try { playMoment("fiche_ouvrir"); } catch (_) { /* rien */ } return () => h.classList.remove("of-ouvert"); }, []);
   const ouvre = (o) => { if (!o) return; tap(); setSub({ ...o, c }); }; // l'écran garde la version du moment où il s'ouvre
   const loc = useLocation(); const p0 = useState(loc.pathname)[0];
   useEffect(() => { if (loc.pathname !== p0) onClose(); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps

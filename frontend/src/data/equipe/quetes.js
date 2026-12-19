@@ -78,7 +78,7 @@ export const QUETES = [
         a: { expr: "serieuse", say: "*Inès a les bras croisés. Devant la vitrine, Punk déplace trois livres d'un centimètre, recule, attend. Son oreillette à elle grésille sans arrêt : la voix de Mina, depuis le Marketplace, qui suit tout sur la caméra.*\nOnze fois. Elle la lui a fait refaire onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
         b: { expr: "neutre", say: "Une collectionneuse importante passe demain. Elle écrit sur les Stations qu'elle visite. Mina a peur de ce qu'elle écrira.\n*plus bas* Moi, j'ai peur que les œuvres ne respirent plus, à force d'être alignées. Et que Punk fasse une crise de nerfs. *Elle ⟨te¦vous⟩ tend son oreillette.* ⟨Parle-lui¦Parlez-lui⟩, ⟨toi¦vous⟩. Moi, je vais dire un truc que je regretterai.", next: "c" },
         c: { who: "mina", expr: "inquiete", say: "*La voix de Mina, un peu trop nette. Elle n'a pas dormi.*\nPardonnez-moi, je ne savais pas que vous étiez là. Vous qui venez souvent : franchement, qu'en pensez-vous ?", choices: [{ me: "Elle est parfaite.", go: "d" }, { me: "Elle était mieux avant.", go: "e" }, { me: "Personne ne verra la différence.", go: "f" }] },
-        d: { who: "mina", expr: "neutre", say: "Parfaite. *un temps* C'est bien ce qui m'inquiète. Quand c'est parfait, on ne voit plus les œuvres. On voit l'hôtesse.", next: "g" },
+        d: { who: "mina", expr: "neutre", say: "Parfaite. C'est bien ce qui m'inquiète. Quand c'est parfait, on ne voit plus les œuvres. On voit l'hôtesse.", next: "g" },
         e: { who: "mina", expr: "surprise", say: "Avant. Avant la onzième fois, ou avant la première ?\n*Un petit rire, très bref. Le premier de la nuit.*", next: "g" },
         f: { who: "mina", expr: "serieuse", say: "Moi, je la verrai. C'est tout le problème.", next: "g" },
         g: { fin: true, who: "mina", expr: "neutre", say: "Inès dit que je contrôle tout. Elle a peut-être raison, ce qui est très désagréable.\nRei a posé les lampes de cette vitrine. Pourriez-vous lui demander si elles sont bien réglées ? Je n'ose pas la déranger une troisième fois.", next: "@start" },
@@ -106,7 +106,7 @@ export const QUETES = [
         d: { fin: true, expr: "rougit", say: "⟨Tu peux¦Vous pouvez⟩ demander à Inès ? Elle, Mina lui répond toujours. Moi, si Mina m'entend dans l'oreillette avec sa voix d'hôtesse, je vais tout avouer. Même ce que j'ai pas fait.", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
-        a: { expr: "neutre", say: "Le carnet de Rei ? *Inès soupire, très longuement, et touche son oreillette.* Mina. Le carnet noir. *un temps* Il est aux objets trouvés du Marketplace. Il a une étiquette. Évidemment.", next: "b" },
+        a: { expr: "neutre", say: "Le carnet de Rei ? *Inès soupire, très longuement, et touche son oreillette.* Mina. Le carnet noir. Il est aux objets trouvés du Marketplace. Il a une étiquette. Évidemment.", next: "b" },
         b: { who: "mina", expr: "sourire", say: "*Dans l'oreillette, la voix de Mina :* « Objet trouvé n° 212. Carnet noir, taché d'huile. Hall, banc de gauche. Je vous l'envoie par Punk. Les visiteurs n'ont pas à voir des choses qui traînent. »", choices: [{ me: "Vous l'avez lu ?", go: "c" }, { me: "Vous étiquetez vraiment tout ?", go: "d" }] },
         d: { who: "mina", expr: "rougit", say: "Tout. Inès dit que c'est une maladie. *On l'entend redresser quelque chose sur son bureau.*\nOn nous regarde, ici. Je préfère qu'on ne voie rien de travers.", next: "c" },
         c: { who: "ines", expr: "serieuse", say: "« Elle ne l'a pas lu. Elle étiquette, elle ne lit pas. On ne lit pas ce qu'on ne nous a pas confié. »\n*Punk arrive et dépose le carnet sur le comptoir, dans sa pochette transparente. Inès retire l'étiquette d'un geste.*\n« Il est tombé ouvert, une fois, sur mon comptoir. J'ai vu un vers. Un seul. Il était… pas mal. Pour une mécano. »", next: "e" },
@@ -160,7 +160,7 @@ export const QUETES = [
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: (c, m) => ({
-          public: "*Sayuri affiche une carte. Un point clignote, puis s'éteint.*\nL'avis a fait son travail. Plus aucune copie. Le terminal du secteur sept est froid.\nIl est parti. Personne ne sait où. *un temps* Il a laissé les impressions au mur. Il a rayé tous les « Kaito ».",
+          public: "*Sayuri affiche une carte. Un point clignote, puis s'éteint.*\nL'avis a fait son travail. Plus aucune copie. Le terminal du secteur sept est froid.\nIl est parti. Personne ne sait où. Il a laissé les impressions au mur. Il a rayé tous les « Kaito ».",
           silence: "*Sayuri tourne un écran vers ⟨toi¦vous⟩ : une fiche d'Alexandrie, écrite d'une main maladroite.*\n« Anonyme, Nexus. Signature grattée, restaurée. Rendue à : Lou. »\nEn bas, en tout petit : « Vérifié par K. »\nIl n'a plus signé une seule œuvre. Il signe les fiches, maintenant. Avec une initiale.",
           lou: "*Sayuri ⟨te¦vous⟩ montre une image. Un portrait au crayon, d'un garçon aux yeux un peu vides, mais qui sourit.*\nLou est descendue le voir. Elle a dessiné son portrait. En dessous, elle a écrit : « Kaito, qui cherchait son nom. »\nC'est la première œuvre qu'il a le droit de garder.",
         }[qc(m, "nom_gratte")] || "C'est réglé."), next: "b" },
@@ -193,14 +193,14 @@ export const QUETES = [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "neutre", say: (c, m) => ({
           mina: "*Rei regarde la caisse d'esquisses que Mina a fait porter à l'Atelier par Punk, chacune dans une pochette.*\nElle me les a confiées. « Pour deux jours. » *Elle effleure une page raturée.* Elle a mis du papier de soie entre chaque feuille. Elle est folle. C'est gentil.",
-          ines: "*Rei hausse les épaules.*\nRien à faire, alors. J'ai juste resserré la vitrine des esquisses. Elle penchait. *un temps* Ne le ⟨dis¦dites⟩ pas à Mina. Elle aurait raison.",
+          ines: "*Rei hausse les épaules.*\nRien à faire, alors. J'ai juste resserré la vitrine des esquisses. Elle penchait. Ne le ⟨dis¦dites⟩ pas à Mina. Elle aurait raison.",
           salle: "*Rei est déjà sur son escabeau, au milieu d'une petite salle vide.*\nUne salle pour les esquisses ! J'ai trouvé trois lampes d'atelier, des vraies, avec un bras. Ça fait comme si l'artiste venait juste de partir prendre un café.",
         }[qc(m, "inspection")] || "C'est prêt."), next: "b" },
         b: { fin: true, expr: "sourire", say: "Demain, c'est l'inspection. Je serai dans le coin, avec ma boîte à outils. Au cas où un truc tombe. *un temps* Un truc va tomber. Il tombe toujours un truc.", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "neutre", say: (c, m) => ({
-          mina: "*Inès range son registre, sèchement.*\nLe Conseil a été ravi. Une Station « impeccable ». La place à l'entrée est gardée.\n*un temps* L'artiste des esquisses est passé hier. Il a cherché sa vitrine. Il n'a rien dit. Il est reparti.",
+          mina: "*Inès range son registre, sèchement.*\nLe Conseil a été ravi. Une Station « impeccable ». La place à l'entrée est gardée.\nL'artiste des esquisses est passé hier. Il a cherché sa vitrine. Il n'a rien dit. Il est reparti.",
           ines: "*Inès a l'air de quelqu'un qui a gagné et qui n'en est pas sûr.*\nLe Conseil a écrit : « Désordonnée. » Puis, en dessous, d'une autre main : « Vivante. »\nOn garde la place. De justesse. Mina a relu le rapport neuf fois.",
           salle: "*Inès sourit, ce qui est rare, et le cache, ce qui l'est moins.*\nLe Conseil a passé quarante minutes dans la salle des esquisses. Quarante. Ils ont regardé le reste de la Station en dix.\nMina dit que c'était son idée. J'ai dit que c'était la ⟨tienne¦vôtre⟩. On se dispute sur à qui revient le mérite. C'est nouveau.",
         }[qc(m, "inspection")] || "C'est passé."), next: "b" },
@@ -215,7 +215,7 @@ export const QUETES = [
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei tient une plaque de métal tordue. Gravé dessus, à moitié effacé : « OPALE ».*\nJe l'ai trouvée en bas, secteur onze. Sur une porte. ⟨Tu sais¦Vous savez⟩ ce que c'est ?", choices: [{ me: "La Station que Mina n'a pas atteinte à temps.", go: "b" }, { me: "Non. ⟨Raconte¦Racontez⟩.", go: "b" }] },
-        b: { expr: "serieuse", say: "*Elle pose la plaque sur l'établi, très doucement, comme une œuvre.*\nLe ticket noir de Mina. Elle en a jamais parlé à personne. Moi je le sais parce que je l'ai vue pleurer devant, une fois, tard, dans la réserve. Elle m'a fait jurer de rien dire.\n*un temps* Il y a de la lumière derrière cette porte.", choices: [
+        b: { expr: "serieuse", say: "*Elle pose la plaque sur l'établi, très doucement, comme une œuvre.*\nLe ticket noir de Mina. Elle en a jamais parlé à personne. Moi je le sais parce que je l'ai vue pleurer devant, une fois, tard, dans la réserve. Elle m'a fait jurer de rien dire.\nIl y a de la lumière derrière cette porte.", choices: [
           { me: "Il faut le lui dire.", act: "eq:q:opale:dire", go: "dire" },
           { me: "Ne lui ⟨dis¦dites⟩ rien. Ça la détruirait.", act: "eq:q:opale:taire", go: "taire" },
         ] },
@@ -230,7 +230,7 @@ export const QUETES = [
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sayuri a déjà sorti un plan des Soutes avant que tu aies fini.*\nSecteur onze. Accès par la coursive douze, la marche quatre est cassée. Mina connaît ce chemin. Elle l'a pris, il y a longtemps. Deux jours trop tard.", next: "b" },
-        b: { expr: "neutre", say: "Je viens. Rei aussi, elle ne nous laissera pas y aller sans elle. *un temps*\nToi, tu viens ?", choices: [{ me: "Oui.", act: "eq:q:opale_toi:oui", go: "c" }, { me: "C'est un moment pour elles. Je reste.", act: "eq:q:opale_toi:non", go: "c" }] },
+        b: { expr: "neutre", say: "Je viens. Rei aussi, elle ne nous laissera pas y aller sans elle. \nToi, tu viens ?", choices: [{ me: "Oui.", act: "eq:q:opale_toi:oui", go: "c" }, { me: "C'est un moment pour elles. Je reste.", act: "eq:q:opale_toi:non", go: "c" }] },
         c: { fin: true, expr: "neutre", say: "Rendez-vous à l'Atelier. Rei descendra la première. Elle connaît le noir mieux que nous.", next: "@start" },
       } },
       { ensemble: true, who: "rei", where: ["atelier"], nodes: {
@@ -269,7 +269,7 @@ export const QUETES = [
           ? "*Sayuri t'écoute jusqu'au bout. Elle ne ⟨te¦vous⟩ coupe pas une seule fois.*\nLa Station de papa.\n*Elle enlève ses lunettes. Elle ne les remet pas.*"
           : "*Sayuri t'écoute. Quand tu dis « Rei descend depuis des mois », sa mâchoire se serre.*\nTu savais. Depuis les trois heures douze. Tu savais, et tu m'as laissée croire à un robot."), next: (c, m) => (qc(m, "trois_heures") === "dit" ? "c" : "b") },
         b: { expr: "serieuse", say: "*Un long silence. Les écrans clignotent dans le noir de la tour.*", choices: [{ me: "Je lui avais promis. Pardon.", act: "eq:q:rallumer_say:pardon", go: "b1" }, { me: "Elle avait le droit de te le dire elle-même.", act: "eq:q:rallumer_say:droit", go: "b2" }] },
-        b1: { expr: "neutre", say: "*Elle remet ses lunettes.*\nTu as tenu une promesse faite à ma sœur. Je ne vais pas te reprocher d'être quelqu'un de fiable.\n*un temps* Je vais te le reprocher un peu. Quelques jours.", next: "c" },
+        b1: { expr: "neutre", say: "*Elle remet ses lunettes.*\nTu as tenu une promesse faite à ma sœur. Je ne vais pas te reprocher d'être quelqu'un de fiable.\nJe vais te le reprocher un peu. Quelques jours.", next: "c" },
         b2: { expr: "inquiete", say: "*Elle ⟨te¦vous⟩ regarde longtemps.*\n… Oui. Elle avait le droit. Et moi, je ne lui ai jamais laissé la place de le faire.\nC'est moi, le problème. Pas toi.", next: "c" },
         c: { expr: "inquiete", say: "Rei croit que je ne sais pas, pour papa. Pour la Station. Pour le nom gratté dans le coin des dessins.\nJe sais depuis le premier jour. J'attendais qu'elle soit prête. Elle attendait que je sois prête. On a attendu toutes les deux, comme des idiotes.", next: "d" },
         d: { fin: true, expr: "neutre", say: "Dis-lui que je viens. Et que je veux tenir la lampe. *un temps* Non. Ne lui dis rien. Je descendrai. Elle me verra.", next: "@start" },
@@ -409,7 +409,7 @@ export const QUETES = [
         b: { who: "collectionneuse", expr: "neutre", say: "*Elle est déjà là, à côté de vous. Vous ne l'avez pas entendue arriver. Son visage est noir et blanc, comme une photocopie de visage.*\nBonjour. Je voudrais acquérir le fonds complet de cette Station. Toutes les œuvres. Pour les mettre à l'abri, dans une archive où rien ne s'efface. *Elle inspire, longuement. Sur le mur, la couleur de l'affiche la plus proche baisse d'un ton.*", next: "c" },
         c: { who: "mina", expr: "heureuse", say: "*Dans l'oreillette d'Inès, la voix de Mina, qui suit tout depuis le Marketplace :*\nUne acquisition entière ! Inès, vous vous rendez compte ? La Station serait cataloguée, conservée, citée…", next: "d" },
         d: { expr: "serieuse", say: "*Inès coupe l'oreillette d'un geste.*\nElle n'a pas regardé une seule œuvre. Elle les a comptées. *à la femme :* Revenez demain. *plus bas, à ⟨toi¦vous⟩ :* ⟨Va¦Allez⟩ voir Sayuri. Tout de suite.", next: "e" },
-        e: { fin: true, who: "collectionneuse", expr: "neutre", say: "*Elle sourit. Le sourire n'atteint rien.*\nDemain. Bien sûr. Nous avons tout le temps. *un temps* Le vôtre, surtout.\n*En partant, elle rit tout bas. Ou elle pleure. Inès ne saura jamais dire lequel.*", next: "@start" },
+        e: { fin: true, who: "collectionneuse", expr: "neutre", say: "*Elle sourit. Le sourire n'atteint rien.*\nDemain. Bien sûr. Nous avons tout le temps. Le vôtre, surtout.\n*En partant, elle rit tout bas. Ou elle pleure. Inès ne saura jamais dire lequel.*", next: "@start" },
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sayuri a déjà sa fiche à l'écran.*\nChaque visiteur a une couleur de lecture : la teinte des œuvres qu'il regarde le plus. Toi, c'est un orange. Rei, un vert d'eau. Elle… *Elle zoome.* Zéro. Aucune couleur. Comme les masques.", next: "b" },
@@ -438,7 +438,7 @@ export const QUETES = [
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { who: "elise", expr: "inquiete", say: "*L'oreillette de Rei grésille. La voix d'Élise, qui tremble, ce qui n'arrive jamais.*\nRei. J'ai reçu un message. De mon ancien directeur, aux réseaux. Il se fait appeler l'Archiviste, maintenant. Il est avec eux, maintenant. Les Effaceurs.", next: "b" },
-        b: { who: "elise", expr: "serieuse", say: "Il propose de rendre les noms. Tous ceux que mes machines ont perdus. Une liste. Des milliers. *un temps* En échange, il veut les dessins de ton père.", next: "c" },
+        b: { who: "elise", expr: "serieuse", say: "Il propose de rendre les noms. Tous ceux que mes machines ont perdus. Une liste. Des milliers. En échange, il veut les dessins de ton père.", next: "c" },
         c: { expr: "inquiete", say: "*Rei pose sa clé à molette. Très doucement.*\nLes dessins de papa, c'est les plans. Toutes les Stations, toutes les coursives, toutes les portes. Même celles qu'on a oubliées. Avec ça, ils entrent partout.", next: "d" },
         d: { fin: true, expr: "serieuse", say: "Il faut le dire à Sayuri. *Elle ⟨te¦vous⟩ regarde.* Et c'est ⟨toi¦vous⟩ qui le lui ⟨dis¦dites⟩. Moi, elle va me demander pourquoi j'ai gardé les dessins dans un tiroir qui ferme même pas.", next: "@start" },
       } },
@@ -494,7 +494,7 @@ export const QUETES = [
         a: { expr: "heureuse", say: "*Rei a dégagé un coin d'établi. Elle y a posé une boîte de crayons, neuve, et a fait semblant que c'était un hasard.*\nVas-y. Ici, on dessine comme on veut. Personne regarde. Enfin, moi je regarde, mais je dis rien.", next: "b" },
         b: { who: "sans_couleur", expr: "neutre", say: "*Le garçon prend un crayon bleu. Il le tient longtemps. Puis il trace une ligne. Une seule.*\n…Ça ne fait pas mal. Ils m'avaient dit que ça faisait mal.", next: "c" },
         c: { expr: "inquiete", say: "*Rei se penche sur le dessin. Puis sur le carnet du garçon, resté ouvert. Sur la première page, un nom, écrit par quelqu'un d'autre, d'une écriture parfaite.*\nC'est qui, qui a écrit ton nom ?", next: "d" },
-        d: { fin: true, who: "sans_couleur", expr: "neutre", say: "Ma mère. *un temps* Vous l'avez vue. Elle collectionne les Stations.\n*Rei pose sa clé à molette. Quelque part dans les Soutes, une lumière blanche s'allume. Puis une autre.*", next: "@start" },
+        d: { fin: true, who: "sans_couleur", expr: "neutre", say: "Ma mère. Vous l'avez vue. Elle collectionne les Stations.\n*Rei pose sa clé à molette. Quelque part dans les Soutes, une lumière blanche s'allume. Puis une autre.*", next: "@start" },
       } },
     ] },
 
@@ -509,7 +509,7 @@ export const QUETES = [
         a: { expr: "serieuse", say: "*Inès tient son oreillette du bout des doigts, comme un objet cassé.*\nElle ne répond plus. Mina. Depuis ce matin. Elle a oublié un rendez-vous, une artiste qui venait montrer son portfolio. Une heure d'attente au Marketplace.", next: "b" },
         b: { expr: "neutre", say: "Tout le monde oublie des rendez-vous. Pas elle. Jamais. Elle a laissé un message à Punk : « Je ne suis plus fiable. Trouvez quelqu'un d'autre. »\n*Elle pose l'oreillette sur le comptoir.* ⟨Va¦Allez⟩ voir Sayuri. Elle a les journaux de la Station. Je veux savoir ce qui s'est passé, vraiment.", choices: [{ me: "J'y vais.", go: "c" }, { me: "Tu t'inquiètes pour elle.", go: "d" }] },
         c: { fin: true, expr: "neutre", say: "Merci. *Elle ne range pas l'oreillette. Elle la laisse allumée, au cas où.*", next: "@start" },
-        d: { fin: true, expr: "rougit", say: "Je m'inquiète pour l'artiste. *un temps* Et pour l'autre idiote, oui. ⟨Va¦Allez⟩ voir Sayuri.", next: "@start" },
+        d: { fin: true, expr: "rougit", say: "Je m'inquiète pour l'artiste. Et pour l'autre idiote, oui. ⟨Va¦Allez⟩ voir Sayuri.", next: "@start" },
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: "*Sayuri fait défiler un journal. Des lignes grises, puis une rouge.*\nLe rendez-vous a été déplacé hier soir, à 23 h 40. Par l'artiste. Le message n'est jamais arrivé : le relais du Marketplace était en panne. Mina n'a rien oublié.", next: "b" },
@@ -538,7 +538,7 @@ export const QUETES = [
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: "*Une image figée : une capuche, une main qui pose une feuille, et qui ressort vite.*\nUn habitué. Il vient tous les jeudis, il regarde la même œuvre vingt minutes, il ne prend jamais rien.\n*Elle zoome sur la main.* De l'encre sur les doigts. Il dessine tous les jours.", next: "b" },
-        b: { expr: "serieuse", say: "Je n'ai pas son nom. Je ne le chercherai pas : il ne l'a pas donné. *un temps* Il revient jeudi. Qu'est-ce qu'Inès veut lui dire ?", choices: [{ me: "Qu'on garde son dessin.", act: "eq:q:jetez_le:garder", go: "c" }, { me: "Qu'il continue.", act: "eq:q:jetez_le:continuer", go: "c" }] },
+        b: { expr: "serieuse", say: "Je n'ai pas son nom. Je ne le chercherai pas : il ne l'a pas donné. Il revient jeudi. Qu'est-ce qu'Inès veut lui dire ?", choices: [{ me: "Qu'on garde son dessin.", act: "eq:q:jetez_le:garder", go: "c" }, { me: "Qu'il continue.", act: "eq:q:jetez_le:continuer", go: "c" }] },
         c: { fin: true, expr: "neutre", say: "*Elle prend une note. Une seule ligne.*\nJeudi. Je laisserai la porte ouverte un peu plus longtemps. *Elle ne sourit pas. Presque.*", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
@@ -554,7 +554,7 @@ export const QUETES = [
     titre: "Les ciels trop sages", offre: "*Elle ne quitte pas son écran.* Élise a peint un ciel. Le premier depuis des années. Elle l'a caché sous l'établi du Shop. Je l'ai vu. Je ne sais pas quoi en faire. Toi, peut-être.", rappel: "Le ciel d'Élise est toujours caché sous l'établi.", resume: "Élise a soulevé la bâche. Elle a peint un ciel, le premier depuis des années, et l'a caché sous l'établi du Shop. Sayuri l'a vu. Elle ne sait pas quoi en faire.", need: (m) => t(m, "sayuri") >= 8 && fini(m, "colis"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
-        a: { expr: "neutre", say: "*Sayuri ne lève pas les yeux de ses écrans.*\nRonde de nuit au Nexus Shop. Sous l'établi d'Élise, une toile. Un ciel. Encore humide.\n*un temps* Il n'est pas sage. Il est violent, plein d'orange. Il est beau.", next: "b" },
+        a: { expr: "neutre", say: "*Sayuri ne lève pas les yeux de ses écrans.*\nRonde de nuit au Nexus Shop. Sous l'établi d'Élise, une toile. Un ciel. Encore humide.\nIl n'est pas sage. Il est violent, plein d'orange. Il est beau.", next: "b" },
         b: { expr: "serieuse", say: "Elle l'a caché. Elle a peur qu'on le voie, et elle a peur qu'on ne le voie jamais. Je connais ça.\nInès a un mur libre dans la Station. Va lui demander s'il est encore libre. Ne dis pas pour qui.", choices: [{ me: "Et toi, tu lui dis que tu l'as vu ?", go: "c" }, { me: "J'y vais.", go: "d" }] },
         c: { fin: true, expr: "inquiete", say: "*Elle se tait longtemps.*\nPas encore. D'abord le mur. Après, on verra si je suis courageuse.", next: "@start" },
         d: { fin: true, expr: "neutre", say: "Bien. *Elle reprend sa ronde sur l'écran, puis la recommence, alors qu'elle venait de la finir.*", next: "@start" },
@@ -570,7 +570,7 @@ export const QUETES = [
         b: { who: "sayuri", expr: "neutre", say: "*Sayuri tourne un écran vers elle. Le mur du fond de la Station. La toile, dans la lumière. Des visiteurs arrêtés devant.*\n« Tes ciels étaient trop sages. Plus maintenant. »", next: (c, m) => (qc(m, "ciels") === "nom" ? "c" : "d") },
         c: { who: "elise", expr: "heureuse", say: "*Élise regarde longtemps. Il y a un cartel vide sous la toile, et un stylo posé à côté.*\nUn stylo. Pour que je l'écrive moi-même. *Elle rit, les yeux mouillés.* Inès. Évidemment, Inès.", next: "e" },
         d: { who: "elise", expr: "heureuse", say: "*Élise regarde longtemps. Pas de nom, pas de titre. Juste le ciel, et des gens devant.*\nIls ne savent pas que c'est moi. *un temps* C'est la plus belle chose qu'on m'ait faite depuis des années.", next: "e" },
-        e: { fin: true, who: "sayuri", expr: "sourire", say: "*Sayuri sourit. Une fois, à peine. Élise le voit, et ne dit rien, pour ne pas l'effrayer.*\nJe l'ai trouvé pendant une ronde. Je ne cherchais pas. *un temps* Peins-en un autre.", next: "@start" },
+        e: { fin: true, who: "sayuri", expr: "sourire", say: "*Sayuri sourit. Une fois, à peine. Élise le voit, et ne dit rien, pour ne pas l'effrayer.*\nJe l'ai trouvé pendant une ronde. Je ne cherchais pas. Peins-en un autre.", next: "@start" },
       } },
     ] },
 
@@ -581,7 +581,7 @@ export const QUETES = [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: "*Il est tard. Sayuri a déjà son manteau, une lampe éteinte à la main.*\nRonde de nuit. Tu viens. *Ce n'est pas une question, mais elle attend quand même la réponse.*", choices: [{ me: "Je viens.", go: "b" }, { me: "Pourquoi moi ?", go: "c" }] },
         b: { expr: "neutre", say: "*Couloirs. Vitrines. Les portes des Soutes, vérifiées deux fois. Elle marche vite et ne regarde jamais derrière elle.*\nTrois cent douze points de contrôle. Je les fais tous. Chaque nuit.", next: "d" },
-        c: { expr: "serieuse", say: "Parce que tu ne me demanderas pas si je vais bien. *un temps* Tu viens de le faire, un peu. Je te pardonne. Viens.", next: "b" },
+        c: { expr: "serieuse", say: "Parce que tu ne me demanderas pas si je vais bien. Tu viens de le faire, un peu. Je te pardonne. Viens.", next: "b" },
         d: { fin: true, expr: "inquiete", say: "*Au point 212, devant la porte de l'Atelier, elle s'arrête. Elle s'appuie au mur. Une seconde, pas plus.*\nJe n'ai pas dormi depuis… je ne compte pas. *Elle se redresse.* Inès fait la fermeture. Va lui demander si elle sait faire une ronde. Ne lui dis pas que je l'ai demandé.", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
@@ -606,9 +606,9 @@ export const QUETES = [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Une alarme rouge clignote sur trois écrans. Sayuri a déjà son manteau.*\nDétonation au Nexus Shop, il y a quatre minutes. Fumée, pas de feu. Zone bouclée.\n*Elle tapote son oreillette.* Élise. Rapport.", next: "b" },
         b: { who: "elise", expr: "neutre", say: "*Une voix étouffée, comme sous une table.*\nTout va bien. Enfin, presque tout. Le prototype a… disons qu'il a pris de l'avance sur ses tests.\nJe suis sous l'établi. Il y a des étincelles jolies. Ne venez pas tout de suite.", choices: [{ me: "Qu'est-ce que tu fabriquais ?", go: "c" }, { me: "Tu es blessée ?", go: "d" }] },
-        c: { who: "elise", expr: "rougit", say: "Un artefact qui joue toutes les musiques de la Station en même temps. Pour voir si elles s'entendent bien.\n*un temps* Elles ne s'entendent pas bien.", next: "e" },
+        c: { who: "elise", expr: "rougit", say: "Un artefact qui joue toutes les musiques de la Station en même temps. Pour voir si elles s'entendent bien.\nElles ne s'entendent pas bien.", next: "e" },
         d: { who: "elise", expr: "sourire", say: "Mes lunettes sont de travers. Ma blouse est fichue. Mon orgueil aussi. Le reste, ça va.", next: "e" },
-        e: { fin: true, expr: "neutre", say: "*Sayuri coupe l'alarme. Elle ne sourit pas, mais ses épaules redescendent.*\nRei a les outils. Va la chercher. Moi, je fais le rapport. *un temps* Je vais l'écrire court. Mina, elle, voudra quarante pages.", next: "@start" },
+        e: { fin: true, expr: "neutre", say: "*Sayuri coupe l'alarme. Elle ne sourit pas, mais ses épaules redescendent.*\nRei a les outils. Va la chercher. Moi, je fais le rapport. Je vais l'écrire court. Mina, elle, voudra quarante pages.", next: "@start" },
       } },
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "surprise", say: "Le Shop a SAUTÉ ? *Rei attrape trois caisses à outils à la fois et en lâche une.*\nC'est le prototype aux mille musiques, hein. Je lui avais dit. Je lui avais DIT qu'il fallait un fusible par album.", next: "b" },
@@ -644,7 +644,7 @@ export const QUETES = [
         a: { expr: "neutre", say: "*Punk roule jusqu'au comptoir, couvert de sciure, un mètre ruban accroché à son antenne. Il bipe trois fois, fier de lui.*", next: "b" },
         b: { who: "mina", expr: "heureuse", say: (c, m) => (qc(m, "chantier") === "une"
           ? "*Dans l'oreillette :* Punk ! *un temps* Il y a… une fontaine ? Au milieu de la place ? *Sa voix tremble un peu.* Je ne demande rien d'autre. Je ne veux rien savoir d'autre. Une fontaine."
-          : "*Dans l'oreillette :* Punk ! *un temps* Vous ne me direz rien du chantier, n'est-ce pas ? *un soupir* Bien. Je découvrirai. Comme tout le monde. C'est peut-être ça, le plus beau."), next: "c" },
+          : "*Dans l'oreillette :* Punk ! Vous ne me direz rien du chantier, n'est-ce pas ? *un soupir* Bien. Je découvrirai. Comme tout le monde. C'est peut-être ça, le plus beau."), next: "c" },
         c: { fin: true, who: "ines", expr: "sourire", say: "*Inès reprend son casque de chantier et le pose sur la tête de Punk. Il lui va parfaitement.*\nGarde-le. ⟨Toi, je veux dire¦Vous, je veux dire⟩. Le casque, c'est ⟨ton¦votre⟩ souvenir. Punk a déjà un mètre ruban, il est comblé.", next: "@start" },
       } },
     ] },
@@ -660,7 +660,7 @@ export const QUETES = [
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sayuri a démonté une oreillette sur son bureau. Des pièces minuscules, alignées.*\nPas une attaque. Pas un Effaceur. La mise à jour de cette nuit a changé la fréquence. Toutes les oreillettes écoutent un canal où personne ne parle.", next: "b" },
-        b: { expr: "neutre", say: "Je peux tout remettre en cinq minutes. *Elle ⟨te¦vous⟩ regarde.* Ou on attend un peu. Depuis une heure, Mina a écrit dix-sept mots. Dix-sept. Elle ne m'a jamais écrit. *un temps* J'en ai reçu un. Il dit « Merci pour les rondes ».", choices: [{ me: "Remets tout. Ils s'inquiètent.", act: "eq:q:silence_radio:vite", go: "c" }, { me: "Attends un peu. Laisse-les s'écrire.", act: "eq:q:silence_radio:mots", go: "d" }] },
+        b: { expr: "neutre", say: "Je peux tout remettre en cinq minutes. *Elle ⟨te¦vous⟩ regarde.* Ou on attend un peu. Depuis une heure, Mina a écrit dix-sept mots. Dix-sept. Elle ne m'a jamais écrit. J'en ai reçu un. Il dit « Merci pour les rondes ».", choices: [{ me: "Remets tout. Ils s'inquiètent.", act: "eq:q:silence_radio:vite", go: "c" }, { me: "Attends un peu. Laisse-les s'écrire.", act: "eq:q:silence_radio:mots", go: "d" }] },
         c: { fin: true, expr: "neutre", say: "*Elle referme l'oreillette. Un clic.* Cinq minutes. *Elle range le petit mot dans sa poche intérieure, celle près du cœur. Elle ne s'en rend pas compte.*", next: "@start" },
         d: { fin: true, expr: "sourire", say: "*Elle repose le tournevis.* Une heure de plus. Je dirai que c'était compliqué. *un temps* Ce n'est pas un mensonge. C'est compliqué, les gens.", next: "@start" },
       } },
@@ -679,13 +679,13 @@ export const QUETES = [
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei tient un petit panneau de métal. Écrit dessus, en grosses lettres : BÊTA.*\nIl était vissé à l'entrée. Ça veut dire quoi, « bêta » ? Que c'est pas fini ? Que c'est cassé ? *Elle le regarde comme une insulte.* J'ai réglé chaque lampe de cette Station.", choices: [{ me: "Ça veut dire qu'elle grandit encore.", go: "b" }, { me: "Ça veut dire qu'on teste.", go: "c" }] },
-        b: { expr: "surprise", say: "Qu'elle grandit ? *Elle retourne le panneau.* Comme une plante ? *un temps* J'aime bien les plantes.", next: "d" },
+        b: { expr: "surprise", say: "Qu'elle grandit ? *Elle retourne le panneau.* Comme une plante ? J'aime bien les plantes.", next: "d" },
         c: { expr: "neutre", say: "Qu'on teste. Moi je teste tout, tout le temps. Ça fait de moi une bêta ? *Elle réfléchit.* …Oui. Probablement.", next: "d" },
         d: { fin: true, expr: "neutre", say: "Sayuri dit de pas y toucher. Elle dit que c'est « honnête ». ⟨Va¦Allez⟩ lui demander pourquoi. Moi, je garde le tournevis, au cas où.", next: "@start" },
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: "C'est moi qui l'ai vissé.\n*Elle ne lève pas les yeux.* Les gens qui entrent doivent savoir que les murs sont encore frais. Qu'une porte peut grincer. Que le Marketplace est en chantier.", next: "b" },
-        b: { expr: "serieuse", say: "Ce qui est fini, on le protège. Ce qui est en bêta, on le construit avec ceux qui viennent. *un temps* Les premiers visiteurs d'une Station en bêta, je les note à part. Ce sont ceux qui sont venus quand rien n'était sûr.\nTu en fais partie.", choices: [{ me: "Alors on garde le panneau.", act: "eq:q:beta:garder", go: "c" }, { me: "Un jour, on l'enlèvera ensemble.", act: "eq:q:beta:enlever", go: "c" }] },
+        b: { expr: "serieuse", say: "Ce qui est fini, on le protège. Ce qui est en bêta, on le construit avec ceux qui viennent. Les premiers visiteurs d'une Station en bêta, je les note à part. Ce sont ceux qui sont venus quand rien n'était sûr.\nTu en fais partie.", choices: [{ me: "Alors on garde le panneau.", act: "eq:q:beta:garder", go: "c" }, { me: "Un jour, on l'enlèvera ensemble.", act: "eq:q:beta:enlever", go: "c" }] },
         c: { fin: true, expr: "sourire", say: "*Elle sourit. Une fois. Très vite.*\nDis-le à Rei. Avec des mots simples. Elle a besoin qu'on lui dise que c'est bien de ne pas être fini.", next: "@start" },
       } },
       { who: "rei", where: ["atelier"], nodes: {

@@ -14,6 +14,9 @@ import { vidOf } from "@/components/atelier/Cinema";
 import { VhsEdit, VhsNotes, noteOf, vhsBox, vhsCover } from "@/components/atelier/VhsShelf";
 import { useSpineFont, CoverDialog } from "@/components/atelier/AlexCore";
 import "@/components/atelier/cinemaPage.css";
+import CinemaWatchlist from "@/components/atelier/CinemaWatchlist";
+import Hall from "@/components/atelier/Hall";
+import CinemaScene from "@/components/atelier/CinemaScene";
 
 // ============ Le Cinéma : films et séries de l'Atelier, en affiches ============
 // Les mêmes cassettes que la Vidéothèque (records « vhs »), avec ce qu'un vrai cinéma ajoute :
@@ -40,7 +43,9 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
   const { uiVolume = 0.6, muted } = useApp();
   useSpineFont("Limelight"); useSpineFont("Oswald"); useSpineFont("Bebas Neue");
   const all = useMemo(() => (at.records || []).filter((r) => r.rk === "vhs").sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), [at.records]);
-  const [tab, setTab] = useState(sub || "accueil");
+  const [tab, setTab] = useState(sub === "liste" ? "watchlist" : sub || "accueil");
+  const tabsRef = useRef(null); // le bloc plein qui glisse d'un onglet à l'autre
+  useEffect(() => { if (sub) setTab(sub === "liste" ? "watchlist" : sub); }, [sub]);
   const [q, setQ] = useState("");
   const [fiche, setFiche] = useState(null); const [edit, setEdit] = useState(null); const [note, setNote] = useState(null);
   const live = (r) => (r ? all.find((x) => x.id === r.id) || r : r);
@@ -73,6 +78,9 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
     const h = (e) => { const t = e.target === document ? document.scrollingElement : e.target; if (!t?.contains?.(root.current)) return; const y = t.scrollTop; if (last == null) { last = y; return; } if (Math.abs(y - last) < 8) return; setHid(y > last && y > 160); last = y; };
     window.addEventListener("scroll", h, true); return () => window.removeEventListener("scroll", h, true);
   }, []);
+  useEffect(() => { const T = tabsRef.current; if (!T) return; const b = T.querySelector("button.on"); if (!b) return;
+    T.style.setProperty("--ix", b.offsetLeft - 4 + "px"); T.style.setProperty("--iw", b.offsetWidth + "px");
+    if (!T.classList.contains("pret")) { T.classList.add("pret"); requestAnimationFrame(() => T.classList.add("glisse")); } }, [tab]);
   const match = (r) => !q || `${r.title} ${r.director || ""}`.toLowerCase().includes(q.toLowerCase());
   const list = all.filter(match);
   const films = list.filter((r) => r.kind !== "serie"); const series = list.filter((r) => r.kind === "serie");
@@ -115,27 +123,31 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
         </section>
       )}
       <nav className={"cn-bar" + (hid ? " hid" : "")}>
-        <div className="cn-tabs" role="tablist">{[["accueil", "À l'affiche"], ["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} {...pressMenu(() => ({ title: `Cinéma › ${l}`, entries: [{ label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, k === "accueil" ? { t: "view", v: "cinema" } : { t: "view", v: "cinema", sub: k, label: `Cinéma › ${l}` }) }] }))} data-testid={`cinema-tab-${k}`}>{l}{k === "notes" && notes.length ? <i>{notes.length}</i> : null}</button>)}</div>
-        <label className="cn-search"><IoSearch /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un titre, un réalisateur…" data-testid="cinema-search" /></label>
-        <button type="button" className="cn-btn main sm" onClick={() => setEdit({ kind: "film", title: "", url: "", eps: [] })} data-testid="cinema-add"><IoAdd size={16} /> Ajouter</button>
+        <div className="cn-tabs" role="tablist" ref={tabsRef}>{[["accueil", "À l'affiche"], ["films", "Films"], ["series", "Séries"], ["watchlist", "Watchlist"], ["notes", "Mes notes"]].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} {...pressMenu(() => ({ title: `Cinéma › ${l}`, entries: [{ label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, k === "accueil" ? { t: "view", v: "cinema" } : { t: "view", v: "cinema", sub: k, label: `Cinéma › ${l}` }) }] }))} data-testid={`cinema-tab-${k}`}>{l}{k === "notes" && notes.length ? <i>{notes.length}</i> : null}</button>)}</div>
+        {tab === "watchlist" ? <span className="cn-sp" /> : <><label className="cn-search"><IoSearch /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un titre, un réalisateur…" data-testid="cinema-search" /></label>
+        <button type="button" className="cn-btn main sm" onClick={() => setEdit({ kind: "film", title: "", url: "", eps: [] })} data-testid="cinema-add"><IoAdd size={16} /> Ajouter</button></>}
       </nav>
 
-      {!all.length ? (
+      {!all.length && tab !== "watchlist" ? (
         <div className="cn-void"><b>La salle est vide</b><p>Ajoute un film ou une série : un lien YouTube, une playlist, ou un fichier vidéo. Une affiche, un résumé, et la séance peut commencer.</p><button type="button" className="cn-btn main" onClick={() => setEdit({ kind: "film", title: "", url: "", eps: [] })}><IoAdd /> Premier film</button></div>
       ) : tab === "accueil" && !q ? (<>
+        <Hall at={at} ctx="cin" gen={all.map(posterOf)} />
+        <CinemaScene list={[...resume, ...favs.filter((r) => !resume.includes(r)), ...list.filter((r) => !resume.includes(r) && !favs.includes(r))].slice(0, 14)} Tape={(r) => P(r)} onPlay={play} onOpen={setFiche} pause={!!fiche || !!edit} />
         <Row t="Reprendre" kj="続" items={resume} wide id="cinema-row-resume" P={P} />
         <Row t="À voir" kj="待" items={watch} id="cinema-row-watch" P={P} />
         <Row t="Coups de cœur" kj="愛" items={favs} id="cinema-row-fav" P={P} />
         <Row t="Films" kj="映" items={films} id="cinema-row-films" P={P} />
         <Row t="Séries" kj="連" items={series} id="cinema-row-series" P={P} />
-      </>) : tab === "notes" ? (
+      </>) : tab === "watchlist" ? (
+        <CinemaWatchlist at={at} salle={watch} Tape={(r) => P(r)} />
+      ) : tab === "notes" ? (
         notes.length ? <div className="cn-notes">{notes.map(({ r, n }) => (
           <button type="button" key={r.id} className="cn-note" onClick={() => setNote(r)} data-testid={`cinema-note-${r.id}`}>
             <span className="cn-note-p" style={{ backgroundImage: `url(${posterOf(r)})` }} />
             <span className="cn-note-t"><small className="mono">{r.kind === "serie" ? "SÉRIE" : "FILM"}{r.year ? ` · ${r.year}` : ""}</small><b>{r.title}</b><p>{String(n.content || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220)}</p></span>
           </button>))}</div> : <p className="cn-empty">Tes notes d'inspiration apparaîtront ici : ouvre une fiche, puis « Ce qui m'inspire ». Elles sont aussi rangées dans le Nexus Drive.</p>
       ) : (
-        <Grid items={tab === "films" ? films : tab === "series" ? series : tab === "liste" ? watch : list} empty={tab === "liste" ? "Rien à voir pour l'instant : ajoute des films à « À voir » depuis leur fiche." : "Rien ne correspond."} />
+        <Grid items={tab === "films" ? films : tab === "series" ? series : list} empty="Rien ne correspond." />
       )}
 
       {fiche && <Fiche r={live(fiche)} at={at} onClose={() => setFiche(null)} onPlay={play} onEdit={(r) => { setFiche(null); setEdit(r); }} onNote={(r) => setNote(r)} patch={patch} />}

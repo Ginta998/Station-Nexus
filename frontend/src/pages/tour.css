@@ -591,3 +591,6 @@ body.nx-tour-open .eq-id b{font-family:"Michroma","Lexend",sans-serif;font-weigh
 .tv-msg{display:block;margin-top:4px;color:#e0a43a;font-size:12px}
 .tv-groupe{margin:16px 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
 .tc-dem-sub{margin:4px 0 26px;max-width:760px;font-size:14px;line-height:1.55;opacity:.72}
+.tvi-mission{margin-top:16px;padding:clamp(18px,3.4vw,34px);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 60%),color-mix(in srgb,var(--text-primary) 4%,transparent)}
+.tvi-mission small{font:600 11px var(--font-mono,monospace);letter-spacing:.14em;color:var(--brand)}
+.tvi-mission h3{margin:8px 0 6px;font:500 clamp(26px,4vw,44px)/1.05 var(--font-display)}

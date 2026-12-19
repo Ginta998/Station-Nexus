@@ -1,0 +1,1491 @@
+/* Nexus OS : l'habillage du prototype validé (bureau, widgets, dock, fenêtres, Toutes les applis), limité à .nxos */
+.nxos-splash{position:fixed;inset:0;z-index:100;background:var(--bg-primary,#050505);display:grid;place-items:center;transition:opacity .9s ease}
+.nxos-splash.fin{opacity:0;pointer-events:none}
+.nxos-splash canvas{position:absolute;inset:0;width:100%;height:100%}
+.nxos .sp-pt{position:relative;width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:0 0 18px rgba(241,235,224,.6);animation:nxo-resp 2.4s ease-in-out infinite}
+.nxos .sp-pt::after{content:"";position:absolute;inset:-14px;border-radius:50%;box-shadow:0 0 0 1px rgba(241,235,224,.25);animation:nxo-onde 2.4s ease-out infinite}
+@keyframes nxo-resp{50%{transform:scale(.7);opacity:.7}}
+@keyframes nxo-onde{from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}
+.nxos .sp-nom{position:absolute;left:0;right:0;top:calc(50% + 34px);text-align:center;font:500 11px var(--fm);letter-spacing:.5em;color:rgba(241,235,224,.45);padding-left:.5em}
+.nxos-splash.boot .sp-pt,.nxos-splash.boot .sp-nom{opacity:0;transition:opacity .3s}
+.nxos .sp-sous{position:absolute;left:0;right:0;text-align:center;font:500 10.5px var(--fm);letter-spacing:.42em;padding-left:.42em;color:color-mix(in srgb,var(--text-primary,#f1ebe0) 60%,transparent);opacity:0;transition:opacity .8s}
+.nxos .sp-sous.on{opacity:1}
+.nxos .sp-barre{position:absolute;left:50%;width:min(240px,50vw);height:2px;transform:translateX(-50%);background:rgba(241,235,224,.12);overflow:hidden;opacity:0;transition:opacity .4s}
+.nxos .sp-barre.on{opacity:1}
+.nxos .sp-barre i{display:block;height:100%;width:0;background:var(--red);transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+.nxos{position:fixed;inset:0;opacity:0;transition:opacity .9s ease}
+.nxos.on{opacity:1}
+.nxos .nxo-fond{position:absolute;inset:0;background:var(--fond);background-size:cover;background-position:center;transition:background .6s}
+.nxos .nxo-fond::after{content:"";position:absolute;inset:0;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.nxos{--fen:rgba(20,22,24,.9)}
+.nxos[data-t=image]{--fen:rgba(18,18,20,.88);--plq:rgba(10,10,10,.28);--plq2:rgba(255,255,255,.1);--w:rgba(14,14,16,.62);--w2:rgba(255,255,255,.08)}
+.nxos .nxo-fond.px{image-rendering:pixelated}
+.nxos .nxo-fond::before{content:"";position:absolute;inset:0;background:var(--voile,none)}
+.nxos .wg .grand,.nxos .nxo-titre b,.nxos .nxo-cart .bd b{font-family:var(--ft,var(--fu))}
+.nxos .nxo-pi{display:block;width:56%;height:56%;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.nxos-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nxos .nxo-fond{transform:translate3d(var(--px,0),var(--py,0),0) scale(1.04);transition:transform .6s ease-out}
+.nxos .labo-x{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s}
+.nxos.labo .labo-x{opacity:1}
+.nxos .labo-x i{position:absolute;background:var(--acc);opacity:.35}
+.nxos .labo-x .lx{left:0;right:0;height:1px}
+.nxos .labo-x .ly{top:0;bottom:0;width:1px}
+.nxos .labo-x b{position:absolute;font:500 10px var(--fm);letter-spacing:.12em;color:var(--ink2);transform:translate(10px,8px)}
+.nxos .nxo-onde{position:absolute;z-index:1;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;box-shadow:0 0 0 1px var(--acc);pointer-events:none;animation:nxo-onde2 .9s ease-out forwards}
+@keyframes nxo-onde2{to{transform:scale(9);opacity:0}}
+.nxos .nxo-haut{position:absolute;left:0;right:0;top:0;height:34px;z-index:30;display:flex;align-items:center;gap:6px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));font:500 12.5px var(--fu);background:linear-gradient(180deg,rgba(0,0,0,.22),transparent)}
+.nxos .nxo-haut button{height:28px;padding:0 10px;border:0;background:none;border-radius:8px;display:inline-flex;align-items:center;gap:7px}
+.nxos .nxo-haut button:hover,.nxos .nxo-haut button.on{background:var(--w2)}
+.nxos .nxo-marque{font:900 13px var(--fd);letter-spacing:.08em}
+.nxos .nxo-marque i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:2px}
+.nxos .nxo-haut .nxo-esp{flex:1}
+.nxos .nxo-haut .h-heure{font:500 12.5px var(--fm);letter-spacing:.04em;padding:0 6px}
+.nxos .nxo-haut .appnom{font-weight:700}
+@media (max-width:899px){.nxos .nxo-haut .appnom,.nxos .nxo-haut .h-date{display:none}}
+.nxos .nxo-zone{position:absolute;left:0;right:0;top:40px;bottom:var(--dockh,104px);display:flex;flex-direction:column;align-items:center;padding:0 max(14px,env(safe-area-inset-left))}
+.nxos .nxo-plaque{position:relative;flex:1;width:min(100%,2200px);border-radius:28px;transition:background .4s,box-shadow .4s}
+.nxos.plq .nxo-plaque{background:linear-gradient(160deg,var(--plq2),var(--plq));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.25)}
+@media (min-width:900px){.nxos.plq .nxo-plaque{-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15)}}
+.nxos .nxo-pages{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:inherit}
+.nxos .nxo-pages::-webkit-scrollbar{display:none}
+.nxos .nxo-page{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:var(--gap)}
+.nxos .nxo-page::-webkit-scrollbar{display:none}
+.nxos .nxo-grille{display:grid;grid-template-columns:repeat(var(--cols),var(--cellw,minmax(0,1fr)));justify-content:center;grid-auto-rows:var(--cell);grid-auto-flow:row dense;gap:var(--gap)}
+.nxos .nxo-points{display:flex;gap:9px;justify-content:center;align-items:center;height:22px;margin-top:6px}
+.nxos .nxo-points button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--ink);opacity:.3;transition:opacity .25s,transform .25s}
+.nxos .nxo-points button.on{opacity:.95;transform:scale(1.25)}
+.nxos .nxo-points .nxo-plus{width:auto;height:auto;border-radius:6px;background:none;opacity:.7;font:700 15px var(--fu);padding:0 6px}
+.nxos .wg{position:relative;border-radius:var(--rw);background:var(--w);color:var(--ink);overflow:hidden;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s;box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.1)}
+@media (min-width:900px){.nxos .wg{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+.nxos .wg:hover{transform:translateY(-2px)}
+.nxos .wg:active{transform:scale(.98)}
+.nxos .wg .wi{position:absolute;inset:0;padding:clamp(12px,calc(var(--cell)*.11),20px);display:flex;flex-direction:column}
+.nxos .wg .wt{font:600 11px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 72%,transparent);display:flex;align-items:center;gap:7px}
+.nxos .wg .wt svg{width:13px;height:13px}
+.nxos .wg .wt i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.nxos .nxo-dot{font-family:var(--fd);font-weight:900;letter-spacing:.02em;line-height:.95}
+.nxos .wg .grand{font:700 clamp(18px,calc(var(--cell)*.16),30px)/1.1 var(--fu)}
+.nxos .wg p{margin:0}
+.nxos .wg .bas{margin-top:auto}
+.nxos .wg .muted{color:var(--ink2);font-size:13px}
+.nxos.edit .wg{animation:nxo-fremit .32s ease-in-out infinite alternate;cursor:grab}
+.nxos .wdu{padding:0!important;--cut:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos .wdu .sl{position:absolute;inset:0;background:#111 center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.nxos .wdu .sl.on{opacity:1;pointer-events:auto}
+.nxos .wdu .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.82))}
+.nxos .wdu .tx{position:absolute;left:clamp(12px,calc(var(--cell)*.12),22px);right:clamp(12px,calc(var(--cell)*.12),22px);bottom:clamp(12px,calc(var(--cell)*.12),22px);z-index:1;display:flex;flex-direction:column;gap:3px;color:#fff}
+.nxos .wdu .lb{font:600 10.5px var(--fm);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.nxos .wdu b{font:800 calc(var(--cell)*.2)/1.05 var(--ft,var(--fu));overflow-wrap:anywhere;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.nxos .wdu.l b,.nxos .wdu.xl b{font-size:calc(var(--cell)*.26)}
+.nxos .wdu small{font:500 13px var(--fu);opacity:.85}
+.nxos .wdu .pts{position:absolute;right:12px;top:12px;z-index:1;display:flex;gap:4px}
+.nxos .wdu .pts i{width:12px;height:3px;background:rgba(255,255,255,.45);transition:width .3s,background .3s}
+.nxos .wdu .pts i.on{width:22px;background:#fff}
+.nxos .wdn{gap:8px}
+.nxos .wdn form{display:flex;gap:6px;margin-top:auto}
+.nxos .wdn input{flex:1;min-width:0;height:42px;padding:0 10px;border:0;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:500 14px var(--fu);outline:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .wdn input::placeholder{color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.nxos .wdn form button{flex:none;width:42px;height:42px;border:0;display:grid;place-items:center;background:var(--acc);color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .wdn form button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4}
+.nxos .wdn .bas{display:flex;align-items:flex-start;gap:8px;min-width:0;min-height:30px;padding:0;border:0;background:none;color:color-mix(in srgb,var(--ink) 70%,transparent);font:500 12.5px var(--fu);text-align:left}
+.nxos .wdn .bas .k{font:700 14px "Noto Serif JP",serif;color:var(--acc)}
+.nxos .wdn .bas .t{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.nxos .wdn.s .bas{min-height:24px}
+.nxos .wda{gap:10px}
+.nxos .wda .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nxos .wda .tabs{display:flex;gap:2px}
+.nxos .wda .tabs button{min-width:34px;height:30px;padding:0 9px;border:0;background:none;color:color-mix(in srgb,var(--ink) 60%,transparent);font:600 12px var(--fu)}
+.nxos .wda .tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.nxos .wda .ls{flex:1;min-height:0;display:grid;gap:8px}
+.nxos .wda.s .ls{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.nxos .wda.m .ls{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.nxos .wda.m .it{flex-direction:row;align-items:center;gap:9px}
+.nxos .wda.m .th{flex:none;width:auto;height:100%;max-height:64px;aspect-ratio:1}
+.nxos .wda.m .th em{font-size:18px}
+.nxos .wda.l .ls{grid-template-rows:repeat(6,minmax(0,1fr));gap:4px}
+.nxos .wda .it{min-width:0;min-height:0;display:flex;flex-direction:column;gap:5px;border:0;padding:0;background:none;color:inherit;text-align:left}
+.nxos .wda.l .it{flex-direction:row;align-items:center;gap:10px}
+.nxos .wda .th{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;background:#1c1c20 center/cover;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .wda.l .th{flex:none;width:auto;height:100%;aspect-ratio:1}
+.nxos .wda .th.dos{border-top:4px solid var(--fc);clip-path:polygon(0 5px,5px 0,40% 0,calc(40% + 6px) 6px,100% 6px,100% 100%,0 100%)}
+.nxos .wda .th.kj{background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 75%,#000),#0d0d10)}
+.nxos .wda .th em{font:600 calc(var(--cell)*.18)/1 "Noto Serif JP",serif;font-style:normal;color:#fff}
+.nxos .wda.l .th em{font-size:18px}
+.nxos .wda .tt{display:flex;flex-direction:column;min-width:0}
+.nxos .wda .tt b{font:600 12.5px/1.2 var(--fu);overflow-wrap:break-word}
+.nxos .wda.l .tt b{font-size:14px}
+.nxos .wda .tt small{font:400 11.5px/1.25 var(--fu);color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.nxos .wda .muted{grid-column:1/-1;margin:auto 0}
+.nxos.edit .wg:nth-child(2n){animation-delay:-.16s}
+@keyframes nxo-fremit{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
+.nxos .wg .w-ed{display:none}
+.nxos.edit .wg .w-ed{display:flex;position:absolute;top:8px;left:8px;right:8px;justify-content:space-between;z-index:3;pointer-events:none}
+.nxos .w-ed button{pointer-events:auto;height:30px;min-width:30px;padding:0 9px;border:0;border-radius:9px;background:rgba(10,10,10,.72);color:#f1ebe0;font:700 11px var(--fm);letter-spacing:.08em;display:inline-flex;align-items:center;justify-content:center}
+.nxos .wg.porte{opacity:.35}
+.nxos .nxo-fantome{position:fixed;z-index:80;pointer-events:none;border-radius:var(--rw);opacity:.9;transform:scale(1.04) rotate(1.5deg);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.nxos .nxo-dockz{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;pointer-events:none}
+.nxos .nxo-dock{pointer-events:auto;display:flex;align-items:flex-end;gap:var(--dgap,8px);padding:7px 9px;border-radius:calc(var(--ic) * .38 + 7px);background:color-mix(in srgb,var(--fen) 88%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.18);height:calc(var(--ic) + 14px)}
+@media (min-width:900px){.nxos .nxo-dock{-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}}
+.nxos .nxo-dk{position:relative;width:var(--ic);height:var(--ic);flex:none;border:0;padding:0;background:none;transform-origin:50% 100%;transition:width .15s,height .15s}
+.nxos .nxo-dk .ico{width:100%;height:100%;border-radius:calc(var(--ic) * .3);display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);transition:background .2s}
+.nxos .nxo-dk:hover .ico{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.nxos .nxo-dk .ico svg{width:48%;height:48%;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.nxos .nxo-dk.ouvert::after{content:"";position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:.85}
+.nxos .nxo-dk.saute{animation:nxo-saute .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nxo-saute{40%{transform:translateY(-16px)}}
+.nxos .nxo-dk .nxo-bulle{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%) translateY(4px);white-space:nowrap;padding:5px 10px;border-radius:8px;background:rgba(10,10,10,.82);color:#f1ebe0;font:500 12px var(--fu);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+@media (hover:hover){.nxos .nxo-dk:hover .nxo-bulle{opacity:1;transform:translateX(-50%)}}
+.nxos .nxo-sep{width:1px;height:calc(var(--ic)*.7);align-self:center;background:var(--ink);opacity:.2;margin:0 2px}
+.nxos .nxo-haut{background:color-mix(in srgb,var(--fen) 82%,transparent)!important;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent)}
+.nxos .nxo-points{width:auto;align-self:center;padding:0 10px;border-radius:8px;background:color-mix(in srgb,var(--fen) 80%,transparent)}
+.nxos .nxo-points button{background:var(--ink)}
+.nxos[data-t=image]{--w:rgba(14,14,16,.8)}
+.nxos .nxo-dk .nxo-bulle{background:var(--fen);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.nxos .nxo-fen{position:absolute;z-index:20;display:flex;flex-direction:column;border-radius:var(--r);background:var(--fen);color:var(--ink);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden;transition:left .32s cubic-bezier(.2,.9,.2,1),top .32s cubic-bezier(.2,.9,.2,1),width .32s cubic-bezier(.2,.9,.2,1),height .32s cubic-bezier(.2,.9,.2,1),opacity .25s,transform .32s cubic-bezier(.2,.9,.2,1)}
+@media (min-width:900px){.nxos .nxo-fen{-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2)}}
+.nxos .nxo-fen.glisse{transition:opacity .25s,transform .32s}
+.nxos .nxo-fen.nait{opacity:0;transform:scale(.86) translateY(30px)}
+.nxos .nxo-fen.dort{opacity:0;transform:scale(.25) translateY(60vh);pointer-events:none}
+.nxos .nxo-fen.nxo-devant{box-shadow:0 50px 110px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+.nxos .nxo-fen:not(.nxo-devant) .nxo-titre{opacity:.75}
+.nxos .nxo-titre{flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.nxos .nxo-feux{display:flex;gap:8px}
+.nxos .nxo-feux button{width:13px;height:13px;padding:0;border:0;border-radius:50%;display:grid;place-items:center}
+.nxos .nxo-feux svg{width:7px;height:7px;stroke:rgba(0,0,0,.55);stroke-width:2.4;fill:none;opacity:0;transition:opacity .15s}
+.nxos .nxo-feux:hover svg{opacity:1}
+.nxos .f-r{background:#ff5f57}
+.nxos .f-j{background:#febc2e}
+.nxos .f-v{background:#28c840}
+.nxos .nxo-titre b{flex:1;text-align:center;font:600 13px var(--fu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxos .nxo-titre .nxo-trois{width:30px;height:28px;border:0;border-radius:8px;background:none;display:grid;place-items:center}
+.nxos .nxo-titre .nxo-trois:hover{background:var(--w2)}
+.nxos .nxo-titre .nxo-trois svg{width:16px;height:16px;fill:currentColor}
+.nxos .nxo-corps{flex:1;overflow:auto;position:relative}
+.nxos .nxo-poignee{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none}
+.nxos .nxo-aimant{position:absolute;z-index:19;border-radius:var(--r);background:rgba(241,235,224,.12);box-shadow:inset 0 0 0 2px rgba(241,235,224,.35);opacity:0;transition:all .2s;pointer-events:none}
+.nxos .nxo-aimant.on{opacity:1}
+.nxos .nxo-plein{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--w);color:var(--ink);transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.2,1)}
+.nxos[data-t=image] .nxo-plein{background:#141416}
+.nxos .nxo-plein.on{transform:none}
+.nxos .nxo-plein .nxo-titre{height:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;cursor:default}
+.nxos .nxo-plein .nxo-retour{height:36px;padding:0 10px 0 4px;border:0;border-radius:10px;background:none;display:inline-flex;align-items:center;gap:4px;font:600 14px var(--fu)}
+.nxos .nxo-plein .nxo-retour svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.nxos .nxo-tout{position:absolute;inset:0;z-index:55;display:grid;place-items:center;padding:52px max(16px,env(safe-area-inset-right)) calc(var(--dockh,100px) + 8px);background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .22s ease}
+.nxos .nxo-tout.on{opacity:1;pointer-events:auto}
+.nxos .tout-p{width:min(940px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:var(--r);background:var(--fen);color:var(--ink);box-shadow:0 40px 90px rgba(0,0,0,.4);transform:translateY(18px) scale(.97);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.2,1),opacity .22s ease;will-change:transform}
+.nxos .nxo-tout.on .tout-p{transform:none;opacity:1}
+.nxos .tout-hd{display:flex;align-items:baseline;gap:10px;padding:18px 22px 6px}
+.nxos .tout-hd b{font:700 18px var(--ft,var(--fu))}
+.nxos .tout-hd small{color:var(--ink2);font:500 11px var(--fm);letter-spacing:.14em}
+.nxos .tout-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:22px 18px;overflow:auto;padding:12px 22px 24px}
+.nxos .nxo-tout .nxo-cart{opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .38s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--i) * 28ms)}
+.nxos .nxo-tout.on .nxo-cart{opacity:1;transform:none}
+.nxos .tout-a{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:9px;color:#f1ebe0;font:500 13px var(--fu)}
+.nxos .tout-a .ico{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04)),#1b1b1d;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.35);transition:transform .2s}
+.nxos .tout-a:hover .ico{transform:translateY(-3px)}
+.nxos .tout-a svg{width:44%;height:44%;stroke:#f1ebe0;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nxos .nxo-cart{position:relative;border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink);cursor:pointer;font:600 13px var(--fu)}
+.nxos .nxo-cart .co{position:relative;width:100%;aspect-ratio:4/5;border-radius:min(var(--rw),10px) min(var(--rw),10px) 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 13%,var(--fen)),color-mix(in srgb,var(--ink) 5%,var(--fen)));box-shadow:0 12px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.nxos .nxo-cart:hover .co,.nxos .nxo-cart:focus-visible .co{transform:translateY(-6px) rotate(-1deg)}
+.nxos .nxo-cart .et{position:absolute;left:9px;right:9px;top:9px;height:64%;border-radius:4px;overflow:hidden;background:#111}
+.nxos .nxo-cart .et img,.nxos .nxo-cart .et .gen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nxos .nxo-cart .et .gen{display:grid;place-items:center}
+.nxos .nxo-cart .et .gen .nxo-pi{width:44%;height:44%;color:rgba(241,235,224,.92)}
+.nxos .nxo-cart .et .gen svg{width:42%;height:42%;stroke:rgba(241,235,224,.9);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.nxos .nxo-cart .et::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 38%);pointer-events:none}
+.nxos .nxo-cart .bd{position:absolute;left:11px;right:11px;bottom:15px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.nxos .nxo-cart .bd b{font:700 12px/1.1 var(--fu);letter-spacing:.04em;text-transform:uppercase}
+.nxos .nxo-cart .bd small{font:500 9px var(--fm);letter-spacing:.18em;color:var(--ink2)}
+.nxos .nxo-cart .pins{position:absolute;left:22%;right:22%;bottom:5px;height:5px;background:repeating-linear-gradient(90deg,var(--acc) 0 3px,transparent 3px 7px);opacity:.8}
+.nxos .nxo-cart .crayon{position:absolute;right:8px;top:8px;z-index:2;width:30px;height:30px;border:0;border-radius:8px;background:rgba(10,10,10,.7);color:#f1ebe0;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.nxos .nxo-cart .crayon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nxos .nxo-cart:hover .crayon,.nxos .nxo-cart:focus-within .crayon{opacity:1}
+@media (hover:none){.nxos .nxo-cart .crayon{opacity:.85}}
+.nxos .tout-poi{display:none}
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){.nxos .nxo-tout{place-items:end stretch;padding:40px 0 0;background:rgba(0,0,0,calc(.42 * var(--vis,1)));opacity:1;transition:background .3s}.nxos .nxo-tout:not(.on):not(.nxo-drag){background:transparent}.nxos .tout-p{width:100%;max-height:100%;border-radius:22px 22px 0 0;opacity:1;transform:translateY(calc(100% + 20px));transition:transform .42s cubic-bezier(.2,.9,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}.nxos .nxo-tout.on .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.nxo-drag,.nxos .nxo-tout.nxo-drag .tout-p{transition:none}.nxos .nxo-tout.nxo-drag .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.nxo-drag .nxo-cart{opacity:1;transform:none;transition:none}.nxos .tout-poi{display:block;flex:none;height:26px;border:0;background:none;touch-action:none;position:relative;width:100%}.nxos .tout-poi::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:color-mix(in srgb,var(--ink) 35%,transparent)}.nxos .tout-hd{padding-top:0;touch-action:none}}
+@media (max-width:600px){.nxos .tout-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;padding:10px 14px 18px}.nxos .nxo-cart .bd b{font-size:10px;letter-spacing:.02em}.nxos .nxo-cart .bd{left:9px;right:9px;bottom:13px}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@keyframes nxo-axCap{from{opacity:0;transform:translateY(8px)}}
+
+
+
+
+
+
+
+
+
+
+
+@keyframes nxo-axFond{from{opacity:0}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.nxos .nh-btn{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:min(var(--r,12px),10px);background:var(--srf);color:inherit;cursor:pointer}
+.nxos .nh-go svg.ic,.nxos .nh-btn svg.ic{width:16px;height:16px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.nxos .nxo-dk.tout-b .ico{display:grid;place-items:center;width:100%;height:100%;border-radius:calc(var(--ic)*.28);background:var(--ink);color:var(--fen,#fff)}
+.nxos .nxo-dk.tout-b .ico svg{width:46%;height:46%;fill:currentColor;stroke:none}
+.nxos .nxo-dock .nxo-sep{margin:0 4px}
+.nxos .nxo-dk-ed{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);animation:nxo-axFond .2s both}
+.nxos .nxo-dk-ed-p{width:min(460px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:20px;background:var(--fen,#fff);color:var(--ink,#111);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;animation:nxo-axCap .3s cubic-bezier(.2,.8,.2,1) both}
+.nxos .nxo-dk-ed-p header{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:18px 18px 12px}
+.nxos .nxo-dk-ed-p header b{font:700 18px var(--ft,var(--fu))}
+.nxos .nxo-dk-ed-p header small{grid-row:2;color:var(--ink2);font-size:12.5px}
+.nxos .nxo-dk-ed-p header .nh-btn{grid-row:1/3;align-self:center;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.nxos .nxo-dk-ed-l{overflow:auto;padding:0 10px 14px}
+.nxos .nxo-dk-ed-r{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px}
+.nxos .nxo-dk-ed-r:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.nxos .nxo-dk-ed-r.off{opacity:.62}
+.nxos .nxo-dk-ed-r .ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.nxos .nxo-dk-ed-r .ico svg{width:20px;height:20px}
+.nxos .nxo-dk-ed-r b{flex:1;font:600 14px var(--fu)}
+.nxos .nxo-dk-ed-r button{height:32px;min-width:32px;border:0;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:inherit;font:600 13px var(--fu);cursor:pointer}
+.nxos .nxo-dk-ed-r button[disabled]{opacity:.3}
+.nxos .wcart{display:grid!important;place-items:center;padding:8px!important;background:none}
+.nxos .wcart .nxo-cart{width:min(78%,calc(var(--cell)*1.15));pointer-events:none}
+.nxos .wcart .nxo-cart .bd b{font-size:11px}
+.nxos .evt{position:relative;display:block;width:100%;height:100%}
+.nxos .evt-c{position:absolute;left:50%;top:50%;width:min(44%,120px);transform:translate(calc(-50% + var(--ex)),-56%) rotate(var(--er));transform-origin:50% 120%;z-index:var(--z);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.nxos .evt-c .nxo-cart{pointer-events:none}
+.nxos .evt-c .nxo-cart .bd b{font-size:9.5px}
+.nxos .evt-c .nxo-cart .bd small{display:none}
+.nxos .wdos{position:relative;display:flex!important;flex-direction:column;padding:10px!important}
+.nxos .wdos .evt{flex:1}
+.nxos .wdos.s .evt-c{width:46%}
+.nxos .wg:hover .wdos .evt-c{transform:translate(calc(-50% + var(--ex)*1.25),-60%) rotate(calc(var(--er)*1.3))}
+.nxos .wdos-t{display:flex;align-items:baseline;gap:8px}
+.nxos .wdos-t b{font:700 15px var(--ft,var(--fu))}
+.nxos .wdos-t small{font-size:11.5px;color:var(--ink2)}
+.nxos .wdos.s .wdos-t small{display:none}
+.nxos .dos-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;font:600 13px var(--fu)}
+.nxos .dos-t .evt{aspect-ratio:4/5;width:100%}
+.nxos .dos-t .evt-c{width:60%}
+.nxos .dos-t:hover .evt-c{transform:translate(calc(-50% + var(--ex)*1.3),-60%) rotate(calc(var(--er)*1.4))}
+.nxos .dos-t small{font-size:11px;color:var(--ink2);font-weight:500}
+.nxos .dos-ov{position:fixed;inset:0;z-index:3500;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,#000 50%,transparent);animation:nxo-axFond .25s both}
+.nxos .dos-p{width:min(720px,100%);max-height:84vh;overflow:auto;padding:22px;border-radius:24px;background:var(--fen,#fff);color:var(--ink,#111);box-shadow:0 40px 90px rgba(0,0,0,.5);animation:nxo-dosIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nxo-dosIn{from{opacity:0;transform:scale(.9) translateY(20px)}}
+.nxos .dos-p header{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+.nxos .dos-p header b{font:700 22px var(--ft,var(--fu))}
+.nxos .dos-p header small{font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+.nxos .dos-p header .nh-btn{margin-left:auto;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.nxos .dos-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px}
+.nxos .dos-g .nxo-cart{animation:nxo-dosCart .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*50ms)}
+@keyframes nxo-dosCart{from{opacity:0;transform:translateY(-40px) rotate(calc((var(--i) - 2)*10deg)) scale(.8)}}
+.nxos .tout-hd{display:flex;align-items:baseline;gap:10px}
+.nxos .tout-shop{margin-left:auto;height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:var(--fen,#fff);font:600 13px var(--fu);cursor:pointer}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@keyframes nxo-tourne{to{transform:rotate(360deg)}}
+
+
+
+.nxos .wr{gap:10px}
+.nxos .wr-in{flex:1;display:flex;align-items:center;gap:clamp(10px,4%,18px);min-height:0}
+.nxos .wr-d{position:relative;flex:none;height:100%;max-height:100%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,transparent 0 17%,color-mix(in srgb,var(--dc) 35%,#000) 17% 18.5%,transparent 18.5%),radial-gradient(circle,color-mix(in srgb,var(--dc) 35%,#fff) 0 20%,var(--dc) 46%,color-mix(in srgb,var(--dc) 60%,#000) 74%);box-shadow:0 0 30px -6px color-mix(in srgb,var(--dc) 70%,transparent)}
+.nxos .wr-d i{position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;margin:-18%;border-radius:50%;background:#111 center/cover;animation:nxo-tourne 2.4s linear infinite;animation-play-state:paused}
+.nxos .wr-d i::after{content:"";position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#0b0b0b}
+.nxos .wr-d::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 1.5deg,transparent 1.5deg 18deg);animation:nxo-tourne 2.4s linear infinite;animation-play-state:paused}
+.nxos .wr.joue .wr-d i,.nxos .wr.joue .wr-d::after{animation-play-state:running}
+.nxos .wr-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nxos .wr-x b{font:700 clamp(13px,calc(var(--cell)*.13),17px)/1.2 var(--ft,var(--fu));overflow-wrap:anywhere}
+.nxos .wr-x small{font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+.nxos .wr-l{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;height:4px}
+.nxos .wr-l i{border-radius:1px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.nxos .wr-l i.on{background:var(--acc)}
+.nxos .wr-c{display:flex;align-items:center;gap:6px}
+.nxos .wr-c button{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center}
+.nxos .wr-c button svg{width:18px;height:18px;fill:currentColor}
+.nxos .wr-c .w-play{width:42px;height:42px;background:var(--ink);color:var(--fen)}
+.nxos .wr.s{gap:8px}
+.nxos .wr.s .wr-in{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px}
+.nxos .wr.s .wr-d{flex:1 1 0;height:auto;width:auto;min-height:0;max-width:100%;aspect-ratio:1/1}
+.nxos .wr.s .wr-x{flex:none;width:calc(100% - 50px);gap:2px}
+.nxos .wr.s .wr-x b{font-size:clamp(12px,calc(var(--cell)*.11),15px);line-height:1.2}
+.nxos .wr.s .wr-x small{font-size:11px}
+.nxos .wr.s .w-play{position:absolute;right:clamp(10px,8%,14px);bottom:clamp(10px,8%,14px);width:40px;height:40px;border:0;border-radius:50%;background:var(--ink);color:var(--fen);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.nxos .wr.s .w-play svg{width:18px;height:18px;fill:currentColor}
+
+.nxos .nxo-feuille{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:82vh;display:flex;flex-direction:column;border-radius:26px 26px 0 0;background:#141416;color:#f1ebe0;box-shadow:0 -20px 60px rgba(0,0,0,.5);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+@media (min-width:900px){.nxos .nxo-feuille{left:50%;right:auto;bottom:auto;top:50%;width:min(860px,92vw);max-height:78vh;border-radius:24px;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .25s}}
+.nxos .nxo-feuille.on{transform:none}
+@media (min-width:900px){.nxos .nxo-feuille.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+.nxos .f-hd{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
+.nxos .f-hd h2{margin:0;flex:1;font:700 20px var(--fu)}
+.nxos .f-hd button{height:34px;padding:0 14px;border:0;border-radius:10px;background:rgba(255,255,255,.1)}
+.nxos .f-corps{overflow:auto;padding:8px 18px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.nxos .f-it{border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:8px}
+.nxos .f-it .nxo-apercu{position:relative;height:120px;border-radius:16px;background:#232326;overflow:hidden}
+.nxos .f-it b{font:600 14px var(--fu)}
+.nxos .f-it small{color:rgba(241,235,224,.6);font-size:12.5px;margin-top:-5px}
+.nxos .tailles{display:flex;gap:6px}
+.nxos .tailles button{height:30px;min-width:38px;border:0;border-radius:8px;background:rgba(255,255,255,.08);font:700 11px var(--fm);letter-spacing:.06em}
+.nxos .tailles button.on{background:#f1ebe0;color:#141416}
+.nxos .nxo-seg{display:flex;gap:6px}
+.nxos .nxo-seg button{height:34px;padding:0 12px;border:0;border-radius:9px;background:var(--w2);font:600 12.5px var(--fu)}
+.nxos .nxo-seg button.on{background:var(--ink);color:#141416}
+/* ===== l'intégration dans la Station (vient après : elle a le dernier mot) ===== */
+/* ===== Nexus OS dans la Station : il prend le thème actif (couleurs, polices, décor) ===== */
+.nxos{position:absolute;inset:0;z-index:3;overflow:hidden;color:var(--ink);font:15px/1.45 var(--fu);
+ --ink:var(--text-primary,#f1ebe0);--ink2:var(--text-secondary,rgba(241,235,224,.66));--acc:var(--brand,#e2453a);--red:#e2453a;
+ --fen:color-mix(in srgb,var(--bg-primary,#141618) 95%,transparent);--w:color-mix(in srgb,var(--bg-primary,#141618) 86%,transparent);--w2:color-mix(in srgb,var(--text-primary,#fff) 8%,transparent);
+ --plq:color-mix(in srgb,var(--bg-primary,#141618) 20%,transparent);--plq2:color-mix(in srgb,var(--bg-secondary,#1c1f22) 32%,transparent);
+ --fu:var(--font-body,"Space Grotesk"),system-ui,sans-serif;--ft:var(--font-display,"Space Grotesk"),system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;--fd:"Doto","JetBrains Mono",monospace;--r:18px;--rw:16px}
+.nxos *{box-sizing:border-box}
+.nxos button{font:inherit;color:inherit;cursor:pointer}
+.nxos .nxo-fond{opacity:0}
+.nxos[data-t=image] .nxo-fond{opacity:1}
+/* la barre du haut : les outils de la Station (recherche, son, thème, taille du texte, plein écran, Rei, retour à la Station) */
+.nxos .nxo-haut .h-ic{width:30px;padding:0;justify-content:center}
+.nxos .nxo-haut .h-ic svg{width:16px;height:16px}
+.nxos .nxo-haut .h-rech{gap:8px;color:var(--ink2);padding:0 12px;min-width:min(30vw,280px);justify-content:flex-start;background:var(--w2)}
+.nxos .nxo-haut .h-rech kbd{margin-left:auto;font:500 10px var(--fm);opacity:.7}
+.nxos .nxo-haut .h-rei img{width:22px;height:22px;object-fit:cover;image-rendering:pixelated}
+.nxos .nxo-haut .h-st{font:600 12px var(--fu)}
+.nxos .nxo-haut .h-tools{display:flex;align-items:center;gap:2px}
+.nxos .nxo-haut .h-tools>*{flex:none}
+.nxos .nxo-haut .h-tools button{height:28px!important;min-width:28px;border:0!important;border-radius:8px!important;background:none!important;color:var(--ink)!important}
+@media (max-width:899px){.nxos .nxo-haut .h-rech span,.nxos .nxo-haut .h-rech kbd,.nxos .nxo-haut .h-opt{display:none}.nxos .nxo-haut .h-rech{min-width:0;width:30px;padding:0;justify-content:center;background:none}}
+/* une fenêtre porte une vraie page de l'Atelier */
+.nxos .nxo-corps.at-main{flex:1;min-height:0;overflow:auto;padding:20px clamp(14px,2.4vw,34px) 44px;position:relative;z-index:1}
+.nxos .nxo-plein .nxo-corps.at-main{padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.nxos .nxo-fen .at-view,.nxos .nxo-plein .at-view{max-width:none}
+/* les cartouches du Nexus Shop, à l'identique */
+.nxos .nx-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;padding:0;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.nxos .nx-wrap .nx{--w:100%;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.nxos .nx-wrap:hover .nx,.nxos .nx-wrap:focus-visible .nx{transform:translateY(-6px) rotate(-1.5deg)}
+.nxos .nx-wrap>b{font:600 12px/1.2 var(--fu);text-align:center;max-width:100%;overflow-wrap:anywhere}
+.nxos .nx-wrap .nx-perso{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nxos .nx-wrap.cible .nx{transform:scale(1.08);filter:drop-shadow(0 0 0 2px var(--acc)) drop-shadow(0 0 18px color-mix(in srgb,var(--acc) 60%,transparent))}
+.nxos .nx-wrap.prise{opacity:.35}
+.nxos .nx-ghost{position:fixed;z-index:200;pointer-events:none;width:110px;transform:translate(-50%,-60%) rotate(-6deg) scale(1.05);filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+.nxos .tout-g{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.nxos .tout-g .nx-wrap{opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .38s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--i) * 22ms)}
+.nxos .nxo-tout.on .tout-g .nx-wrap,.nxos .nxo-tout.drag .tout-g .nx-wrap{opacity:1;transform:none}
+.nxos .tout-q{height:36px;flex:1;max-width:260px;margin-left:auto;padding:0 12px;border:0;background:var(--w2);color:var(--ink);font:500 13px var(--fu);outline:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .tout-hd{flex-wrap:wrap}
+.nxos .tout-p{min-height:0;overflow:hidden}
+.nxos .tout-g{min-height:0;flex:1;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+@media (max-width:600px){.nxos .tout-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}.nxos .nx-wrap>b{font-size:11px}}
+/* les dossiers de cartouches : l'éventail */
+.nxos .evt .nx-wrap>b{display:none}
+.nxos .evt-c .nx{--w:100%}
+.nxos .wcart .nx-wrap{width:min(100%,calc(var(--cell)*1.5))}
+.nxos .wcart .nx-wrap>b{display:none}
+/* le dock : des icônes des packs de la Station */
+.nxos .nxo-dk .ico svg,.nxos .nxo-dk .ico img{width:50%;height:50%}
+.nxos .nxo-dk .ico .nx-pack,.nxos .nxo-dk .ico span{display:grid;place-items:center}
+/* la Radio de la Station se pose au-dessus du dock */
+.at-app.nxos-on .rd-bar,.at-app.nxos-on .radio-bar{bottom:calc(var(--dockh,96px) + 6px)!important}
+/* rien de l'ancienne navigation ne reste visible */
+.at-app.nxos-on>.at-hudlines{display:none}
+/* les widgets */
+.nxos .wg .wi .grand{font-family:var(--ft)}
+.nxos .w-vide{margin:auto 0;color:var(--ink2);font-size:13px}
+.nxos .w-list{display:grid;gap:6px;margin-top:auto;min-height:0;overflow:hidden}
+.nxos .w-list button{display:flex;align-items:center;gap:10px;min-width:0;border:0;padding:0;background:none;color:inherit;text-align:left}
+.nxos .w-list .th{flex:none;width:34px;height:34px;background:color-mix(in srgb,var(--ink) 10%,transparent) center/cover;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);display:grid;place-items:center;font:600 13px var(--ft)}
+.nxos .w-list .tx{display:flex;flex-direction:column;min-width:0}
+.nxos .w-list b{font:600 13px/1.2 var(--fu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxos .w-list small{font:400 11.5px/1.2 var(--fu);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxos .w-bars{margin-top:auto;display:flex;align-items:flex-end;gap:6px;height:55%}
+.nxos .w-bars span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font:500 9px var(--fm);color:var(--ink2)}
+.nxos .w-bars i{display:block;width:100%;background:var(--ink);opacity:.3;border-radius:3px}
+.nxos .w-bars span.on i{background:var(--acc);opacity:1}
+.nxos .w-go{margin-top:auto;align-self:flex-start;height:34px;padding:0 14px;border:0;background:var(--acc);color:#fff;font:600 13px var(--fu);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .w-rac{display:grid;gap:10px;align-content:center;justify-items:center;height:100%}
+.nxos .w-rac button{border:0;width:min(100%,calc(var(--cell)*.42));aspect-ratio:1;border-radius:28%;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);display:grid;place-items:center}
+.nxos .w-rac button svg{width:46%;height:46%}
+.nxos .w-meteo .ic svg{width:calc(var(--cell)*.32);height:calc(var(--cell)*.32)}
+/* le menu de la fenêtre et le plein écran du téléphone */
+.nxos .nxo-plein{z-index:60}
+.nxos .nxo-plein .nxo-titre b{font-family:var(--ft)}
+/* le splash Nexus OS, aux couleurs du thème */
+.nxos-splash{position:fixed;inset:0;z-index:4000;background:var(--bg-primary,#050505);display:grid;place-items:center;transition:opacity .9s ease}
+.nxos-splash.fin{opacity:0;pointer-events:none}
+.nxos-splash canvas{position:absolute;inset:0;width:100%;height:100%}
+.nxos-splash .sp-sous{position:absolute;left:0;right:0;text-align:center;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.42em;padding-left:.42em;color:color-mix(in srgb,var(--text-primary,#f1ebe0) 60%,transparent);opacity:0;transition:opacity .8s}
+.nxos-splash .sp-sous.on{opacity:1}
+.nxos-splash .sp-barre{position:absolute;left:50%;width:min(240px,50vw);height:2px;transform:translateX(-50%);background:rgba(241,235,224,.12);overflow:hidden;opacity:0;transition:opacity .4s}
+.nxos-splash .sp-barre.on{opacity:1}
+.nxos-splash .sp-barre i{display:block;height:100%;width:0;background:var(--brand,#e2453a);transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+.nxos-splash .sp-passer{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));border:0;background:none;color:rgba(241,235,224,.5);font:500 10px "JetBrains Mono",monospace;letter-spacing:.3em;cursor:pointer}
+/* réglages de Nexus OS (dans Réglages de l'Atelier) */
+.nxos-reg{display:grid;gap:14px}
+.nxos-reg .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nxos-reg .row>span{min-width:150px;font:600 12px var(--font-body);color:var(--text-secondary)}
+.nxos-reg button{height:34px;padding:0 12px;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary);font:600 13px var(--font-body);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);cursor:pointer}
+.nxos-reg button.on{background:var(--brand);color:#fff}
+.nxos-reg .img{width:120px;height:68px;background:color-mix(in srgb,var(--text-primary) 8%,transparent) center/cover}
+
+/* le bureau est dans l'Atelier (pas en plein écran fixe) */
+.nxos{position:absolute;inset:0}
+/* une page de l'Atelier dans Nexus OS (fenêtre ou plein écran) ne dépasse jamais sa largeur */
+.nxos :is(.nxo-fen,.nxo-plein) .at-hero{align-items:stretch}
+.nxos :is(.nxo-fen,.nxo-plein) .at-hero-content{max-width:100%}
+.nxos :is(.nxo-fen,.nxo-plein) .at-hero-top{flex-wrap:wrap}
+.nxos :is(.nxo-fen,.nxo-plein) .at-hero-top>*{min-width:0}
+.nxos .nxo-plein .nxo-corps{overflow-x:hidden}
+.nxos .nxo-plein,.nxos[data-t=image] .nxo-plein{background:var(--bg-primary)}
+/* widgets ajoutés : Watchlist, Univers */
+.nxos .wwl-r{display:flex;gap:8px;margin-top:auto;min-height:0;flex:1;align-items:flex-end}
+.nxos .wwl-p{flex:1;min-width:0;max-width:90px;aspect-ratio:2/3;display:flex;align-items:flex-end;padding:6px;background:linear-gradient(165deg,hsl(var(--h,200) 55% 42%),hsl(calc(var(--h,200) + 40) 60% 16%)) center/cover;color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .wwl-p b{font:700 10px/1.05 var(--ft);overflow-wrap:anywhere}
+.nxos .wun{position:relative;justify-content:flex-end;background:radial-gradient(80% 80% at 70% 20%,color-mix(in srgb,var(--c) 60%,transparent),#0d0d12) center/cover;color:#fff;overflow:hidden}
+.nxos .wun::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.7));pointer-events:none}
+.nxos .wun-k{position:absolute;right:10px;top:6px;writing-mode:vertical-rl;font:900 clamp(26px,calc(var(--cell)*.7),60px)/1 "Shippori Mincho",serif;color:rgba(255,255,255,.9);z-index:1}
+.nxos .wun-n{position:relative;z-index:1;font:700 16px/1.1 var(--ft)}
+/* les réglages de l'Atelier dans leur fenêtre */
+.nxos .nxo-corps:has(.rl-inline){position:relative;padding:0!important;overflow:hidden}
+.nxos .rl.rl-inline{position:absolute;inset:0;z-index:1;animation:none}
+.nxos :is(.nxo-fen,.nxo-plein) select{max-width:100%}
+/* l'éventail d'un dossier : les cartouches du Shop prennent la largeur de leur place */
+.nxos .evt-c{container-type:inline-size}
+.nxos .evt-c .nx{--w:100cqw!important;width:100%}
+.nxos .evt-c .nx-wrap>b{display:none}
+.nxos .evt-c .nx-wrap{width:100%;padding:0}
+.nxos .nxo-apercu .wg{animation:none!important;margin:0!important}
+
+/* ===================== Étape 4 · le design de Nexus OS dans la Station ===================== */
+/* la radio en S : le disque garde sa place, le titre reste lisible */
+.nxos .wr.s .wr-in{flex-direction:column;align-items:flex-start;gap:8px}
+.nxos .wr.s .wr-d{height:auto;width:58%;max-width:150px}
+.nxos .wr.s .wr-x b{font-size:14px}
+/* les commandes de fenêtre : trois touches de verre à coins coupés, monochromes ; la croix s'allume en rouge Nexus */
+.nxos .nxo-feux{gap:4px}
+.nxos .nxo-feux button{width:26px;height:22px;border-radius:0;background:color-mix(in srgb,var(--ink) 9%,transparent);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);transition:background .18s,color .18s}
+.nxos .nxo-feux svg{width:9px;height:9px;stroke:var(--ink);opacity:.75}
+.nxos .nxo-feux button:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.nxos .nxo-feux .f-r:hover{background:#e2453a}.nxos .nxo-feux .f-r:hover svg{stroke:#fff;opacity:1}
+.nxos .f-r,.nxos .f-j,.nxos .f-v{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* dans les fenêtres : pas de cadres ni de pilules sur les objets de la Station, des coins coupés */
+.nxos :is(.nxo-fen,.nxo-plein) :is(.ax-top,.at-head){border:0!important;box-shadow:none!important;border-radius:0!important}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.cn-btn,.rd-btn,.ax-ghost,.msx-pri,.ar-b,.at-btn,.ar-chips button,.cn-search,.ax-in){border-radius:0!important;border-color:transparent!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.ax-ghost,.msx-pri,.ar-b.ghost,.at-btn.ghost,.rd-btn.ghost,.cn-btn:not(.main)){background:color-mix(in srgb,var(--text-primary) 8%,transparent)!important}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.ax-ghost,.msx-pri,.ar-b.ghost,.at-btn.ghost,.rd-btn.ghost,.cn-btn:not(.main)):hover{background:color-mix(in srgb,var(--text-primary) 14%,transparent)!important}
+.nxos :is(.nxo-fen,.nxo-plein) .msx-empty{border:0!important;background:color-mix(in srgb,var(--text-primary) 5%,transparent)!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.nxos :is(.nxo-fen,.nxo-plein) .cn-btn.ic{width:44px;padding:0;justify-content:center}
+/* la météo sans ville : le kanji du ciel, en grand, et le bouton */
+.nxos .wme0{position:relative;overflow:hidden}
+.nxos .wme0-k{position:absolute;right:-4%;bottom:-18%;font:900 calc(var(--cell)*1.5)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--ink) 8%,transparent);pointer-events:none}
+.nxos .wme0 .w-go{margin-top:auto;position:relative}
+/* thème clair sur fond chargé : la fenêtre est déjà le verre ; les blocs de la page n'ont pas de cadre en plus */
+html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,header,ul,nav,aside):not(.at-hero):not(.at-frame):not(.at-coord):not(.at-carnet-frame):not(.nx-noglass):not(:empty):not([class*="modal"]):not([class*="overlay"]){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important}
+.nxos .wr.s .wr-d{flex:none;height:auto!important;max-height:none;width:52%;aspect-ratio:1/1}
+.nxos :is(.nxo-fen,.nxo-plein) :is(.cn-hero,.ar-hero,.at-hero){border-radius:0!important;border:0!important;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+/* Toutes les applis : les artefacts à installer, en attente sous la grille */
+.nxos .tout-sep{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:18px 0 2px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.nxos .tout-sep b{font:700 16px var(--ft)}
+.nxos .tout-sep small{font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+.nxos .nx-wrap.a-inst .nx{filter:grayscale(1) contrast(.9);opacity:.5;transition:opacity .25s,filter .25s}
+.nxos .nx-wrap.a-inst:hover .nx{opacity:.85;filter:grayscale(.4)}
+.nxos .nx-wrap.a-inst::after{content:"+";position:absolute;right:10%;top:6%;width:26px;height:26px;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 18px/1 var(--fu);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.nxos .nx-wrap.a-inst{position:relative}
+/* Créer, dans la barre du haut */
+.nxos .nxo-haut .h-creer{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:0;background:var(--acc);color:#fff;font:600 13px var(--fu);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+@media (max-width:760px){.nxos .nxo-haut .h-creer span{display:none}.nxos .nxo-haut .h-creer{width:30px;padding:0;justify-content:center}}
+/* ===== les mises en page de Nexus OS ===== */
+/* Épurée : l'heure en points, la date, Créer ; rien d'autre */
+.nxos .nxo-epure{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);text-shadow:0 2px 30px color-mix(in srgb,var(--bg-primary) 80%,transparent)}
+.nxos .nxo-epure .nxo-dot{font-size:clamp(70px,13vw,180px);line-height:1}
+.nxos .nxo-epure small{font:500 15px var(--fu);letter-spacing:.06em;color:var(--ink2);text-transform:capitalize}
+.nxos .nxo-epure-c{display:inline-flex;align-items:center;gap:8px;height:40px;margin-top:14px;padding:0 18px;border:0;background:var(--ink);color:var(--bg-primary);font:600 14px var(--fu);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+/* Grille d'applis : toutes les cartouches sur le bureau, comme un écran d'accueil */
+.nxos .nxo-grilleapps{position:absolute;inset:12px clamp(12px,4vw,60px) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(86px,9vw,124px),1fr));align-content:start;gap:clamp(14px,2vw,26px) clamp(10px,1.6vw,20px);overflow-y:auto;padding:8px 4px 30px;scrollbar-width:none}
+.nxos .nxo-grilleapps::-webkit-scrollbar{display:none}
+.nxos .nxo-grilleapps .nx-wrap{width:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
+.nxos .nxo-grilleapps .nx{--w:100cqw!important;width:100%}
+.nxos .nxo-grilleapps .nx-wrap>b{font:600 12px var(--fu);text-shadow:0 1px 10px color-mix(in srgb,var(--bg-primary) 90%,transparent)}
+/* Studio : le dock passe à gauche, en colonne ; les fenêtres gardent toute la largeur */
+@media (min-width:900px){
+  .nxos.mise-studio .nxo-dockz{left:10px;right:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+  .nxos.mise-studio .nxo-dock{flex-direction:column;height:auto;padding:10px 8px}
+  .nxos.mise-studio .nxo-dock .nxo-sep{width:60%;height:1px;margin:4px auto}
+  .nxos.mise-studio .nxo-zone{left:calc(var(--ic,48px) + 40px);bottom:16px}
+}
+.nxos .nxo-points[hidden],.nxos .nxo-plaque[hidden]{display:none!important}
+.nxos .nxo-marque{white-space:nowrap}
+@media (max-width:420px){.nxos .nxo-marque{letter-spacing:.08em;font-size:12px}.nxos .nxo-haut{gap:6px}}
+/* sur ordinateur : il se pose à côté du dock, jamais sur une fenêtre agrandie */
+@media (min-width:761px){.nxos-on .eqh.eqa{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+/* téléphone : la bande des applis ouvertes, en bas ; glisser le doigt dessus passe à la suivante */
+.nxos .nxo-plein .nxo-bande{flex:none;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg-primary);box-shadow:0 -1px 0 color-mix(in srgb,var(--ink) 8%,transparent);touch-action:pan-y}
+.nxos .nxo-plein .nxo-bande button{display:grid;place-items:center;width:44px;height:38px;border:0;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);opacity:.6;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .nxo-plein .nxo-bande button.on{opacity:1;background:var(--ink);color:var(--bg-primary)}
+/* une appli qui se charge : un trait de lumière, pas un écran vide */
+.nxos .nx-charge{min-height:200px;position:relative}
+.nxos .nx-charge::after{content:"";position:absolute;left:20%;right:20%;top:50%;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:nxCharge 1.1s ease-in-out infinite}
+@keyframes nxCharge{0%{transform:scaleX(.2);opacity:.3}50%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.2);opacity:.3}}
+/* ===================== l'effet « wow », lisible ===================== */
+/* chaque widget : un grain très fin et deux repères d'angle à l'accent, comme une couverture de magazine */
+.nxos .wg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.5;
+  background:linear-gradient(var(--acc),var(--acc)) left 5px top 5px/12px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) left 5px top 5px/2px 12px no-repeat,
+  linear-gradient(var(--acc),var(--acc)) right 5px bottom 5px/12px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) right 5px bottom 5px/2px 12px no-repeat;
+  transition:opacity .3s}
+.nxos .wg:hover::after{opacity:1}
+.nxos .wg[data-t="une"]::before,.nxos .wg[data-t="univers"]::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* l'horloge en couverture : le kanji du jour en grand, le numéro du jour comme un numéro de magazine */
+.nxos .wg[data-t="horloge"] .wi{overflow:hidden}
+.nxos .whk{position:absolute;right:clamp(10px,4%,24px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;font:900 calc(var(--cell)*1.05)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--acc) 85%,var(--ink));opacity:.9;pointer-events:none}
+.nxos .whk small{writing-mode:vertical-rl;font-size:calc(var(--cell)*.14);letter-spacing:.3em;margin-top:8px;color:var(--ink2)}
+.nxos .whn{position:absolute;left:clamp(14px,5%,22px);top:12px;font-size:9.5px;letter-spacing:.22em;color:var(--ink2)}
+/* Toutes les applis : un titre de magazine */
+.nxos .tout-hd b{font:800 clamp(24px,3vw,34px)/1 var(--ft);letter-spacing:-.01em}
+/* une fenêtre au premier plan porte un fin trait d'accent */
+.nxos .nxo-fen.nxo-devant{box-shadow:0 30px 80px -30px rgba(0,0,0,.55),inset 0 2px 0 var(--acc)}
+@media (prefers-reduced-motion:reduce){.nxos .wg::after{transition:none}}
+.nxos .wg[data-t="horloge"] .wi:has(.whn) .nxo-dot{margin-top:14px}
+.nxos .wyt{position:relative;justify-content:flex-end;background:#111 center/cover;color:#fff;overflow:hidden}
+.nxos .wyt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.78));pointer-events:none}
+.nxos .wyt>*{position:relative;z-index:1}.nxos .wyt .wt{color:#fff}
+.nxos .wyt-t{margin-top:auto;font:700 15px/1.2 var(--ft);color:#fff}.nxos .wyt-n{color:rgba(255,255,255,.7);font-size:12px}
+.nxos .wcn{position:relative;overflow:hidden}
+.nxos .wcn-k{position:absolute;right:-4%;bottom:-16%;font:900 calc(var(--cell)*1.4)/1 "Shippori Mincho",serif;color:color-mix(in srgb,var(--acc) 22%,transparent);pointer-events:none}
+.nxos .wcn-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;position:relative}
+/* les gestes du Drive : l'élément soulevé suit le doigt, deux grandes cibles en bas */
+.dg-cibles{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:95;display:flex;justify-content:center;gap:12px;padding:0 14px;pointer-events:none;animation:dgIn .25s ease both}
+.dg-c{pointer-events:auto;flex:0 1 280px;display:grid;place-items:center;height:64px;background:color-mix(in srgb,var(--bg-primary) 92%,transparent);color:var(--text-primary);font:600 14px var(--font-body);box-shadow:0 14px 40px -14px rgba(0,0,0,.5);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:background .2s,transform .2s}
+.dg-c.on,.dg-c:hover{transform:translateY(-4px);background:var(--text-primary);color:var(--bg-primary)}
+.dg-c.rouge.on,.dg-c.rouge:hover{background:#e2453a;color:#fff}
+.dg-tenu{position:fixed;z-index:96;transform:translate(-50%,-120%);display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:var(--text-primary);color:var(--bg-primary);font:600 13px var(--font-body);pointer-events:none;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.dg-tenu small{opacity:.75;font-size:11.5px}
+@keyframes dgIn{from{opacity:0;transform:translateY(20px)}}
+/* ===== Cohérence des pages de la Station dans les fenêtres de Nexus OS =====
+   ni cadres ni bordures sur les boutons et les cartes, des coins coupés, pas de bloc d'aide (Rei explique) */
+.nxos .nxo-corps .at-sub{display:none}
+.nxos .nxo-corps :is(.at-btn,.at-icon,.at-tpl-card,.at-card,.at-chip,.at-uni-big:not(.nx-dos)){border-color:transparent!important;border-radius:0!important;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.nxos .nxo-corps :is(.at-icon,.at-tpl-card,.at-card){background-color:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+.nxos .nxo-corps .at-tpl-card{transition:transform .2s,background-color .2s}
+.nxos .nxo-corps .at-tpl-card:hover{transform:translateY(-3px);background-color:color-mix(in srgb,var(--text-primary) 10%,transparent)}
+.nxos .nxo-corps .at-tpl-card .kj{border-radius:0;font-size:24px}
+.nxos .nxo-corps .at-head h1,.nxos .nxo-corps .at-head h2{text-wrap:balance}
+/* l'en-tête d'univers a toujours son voile sombre : son texte reste clair, quel que soit le thème */
+.nxos .at-uhero.has{--text-primary:#f1f2f3;--text-secondary:#c9ced1;color:#f1f2f3}
+.nxos .at-uhero.has h1{color:#f6f6f6}
+/* les cibles du geste passent au-dessus du dock */
+.dg-cibles{bottom:calc(104px + env(safe-area-inset-bottom));z-index:120}
+.dg-c{background:var(--bg-primary);height:72px;font-size:15px}
+.dg-tenu{z-index:121}
+.nxos .nxo-dk.dk-cible{transform:translateY(-8px) scale(1.12);box-shadow:0 0 0 2px var(--acc,#e2453a)}
+/* le widget Œuvre */
+.nxos .woe{gap:6px}
+.nxos .woe .wt{display:flex;align-items:center;gap:6px}
+.nxos .woe-ch{margin-left:auto;border:0;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;width:24px;height:24px;cursor:pointer;font-size:15px;line-height:1}
+.nxos .woe-t{font:700 clamp(15px,calc(var(--cell)*.16),24px)/1.15 var(--font-display);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nxos .woe-n{display:flex;gap:16px;margin-top:auto}
+.nxos .woe-n span{display:flex;flex-direction:column}
+.nxos .woe-n em{font-style:normal;font-size:calc(var(--cell)*.3);line-height:1;color:var(--c)}
+.nxos .woe-n small{font:600 9.5px var(--fm,monospace);letter-spacing:.16em;opacity:.65}
+.nxos .woe-bar{position:relative;height:6px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.nxos .woe-bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.nxos .woe-bar small{position:absolute;top:9px;left:0;font-size:11px;opacity:.7}
+.nxos .woe-a{display:flex;gap:6px;margin-top:14px}
+.nxos-reg .row.col{flex-direction:column;align-items:flex-start}
+.nxos-reg .row .sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nxos-reg .row .sub small{min-width:90px;font-size:12px;color:var(--text-secondary)}
+.nxos-reg .hint{font-size:12px;color:var(--text-secondary)}
+/* 17 déc. : la barre du haut sur téléphone, plus haute, des boutons qu'on touche du doigt (40 px) ; Modifier passe dans le menu NEXUS OS (Terminé reste visible en mode Modifier) */
+@media (max-width:899px){
+  .nxos .nxo-haut{height:52px;gap:2px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .nxos .nxo-zone{top:58px}
+  .nxos .nxo-haut button,.nxos .nxo-haut .h-tools button{height:40px!important;min-width:40px}
+  .nxos .nxo-haut .h-ic,.nxos .nxo-haut .h-rech{width:40px}
+  .nxos .nxo-haut .h-ic svg,.nxos .nxo-haut .h-rech svg,.nxos .nxo-haut .h-tools svg{width:20px!important;height:20px!important}
+  .nxos .nxo-haut .h-creer{width:40px;height:40px}
+  .nxos .nxo-haut .h-creer svg{width:22px;height:22px}
+  .nxos .nxo-haut .h-rech{color:var(--ink)}
+  .nxos .nxo-haut .h-mod:not(.on),.nxos .nxo-haut .h-rei{display:none}
+  .nxos .nxo-haut .h-heure{font-size:14px;padding:0 4px}
+  .nxos .nxo-marque{padding:0 6px!important}
+  .nxos .nxo-haut .rd-mini .rd-mini-txt,.nxos .nxo-haut .rd-mini .rd-mini-nx,.nxos .nxo-haut .rd-mini [data-testid=radio-mini-expand]{display:none}
+}
+@media (max-width:370px){.nxos .nxo-marque{font-size:0!important;letter-spacing:0}.nxos .nxo-marque i{margin:0}}
+/* Rei sur téléphone : en bas à droite, à hauteur des points de page, au-dessus du dock ; sa bulle s'ouvre au-dessus, en entier.
+   Dans une appli ouverte, elle se range dans la barre de titre (la place vide à droite). */
+@media (max-width:760px){
+  .nxos-on .eqh.eqa{top:auto;bottom:calc(var(--nx-dockh,96px) + env(safe-area-inset-bottom,0px));right:12px;z-index:80;flex-direction:column}
+  .nxos-on .eqh.eqa .eqh-btn{width:40px;height:40px}
+  .nxos-on .eqh.eqa .eq-visage{width:38px;height:38px}
+  .nxos-on .eqh.eqa .eq-bulle{width:calc(100vw - 24px);max-height:48vh;overflow:auto}
+  .nxos-on:has(.nxo-plein.on) .eqh.eqa{top:calc(6px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:column-reverse}
+  .nxos-on:has(.nxo-plein.on) .eqh.eqa .eqh-btn{width:34px;height:34px}
+}
+/* ===== l'horloge personnalisée : un fond (thème, décor animé, tableau), un voile pour la lecture, neige ou sakura ===== */
+.nxos .wg[data-t="horloge"] .wi>*:not(.whf):not(.whfx):not(.whk):not(.whn){position:relative;z-index:2}
+.nxos .wg[data-t="horloge"] .wi>:is(.whk,.whn){z-index:2}
+.nxos .whf{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.nxos .whf .scx{position:absolute!important;inset:0}
+.nxos .whf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.55))}
+.nxos .whf-t{position:absolute;inset:0;background:var(--acc)}
+.nxos .wi.w-img{color:#fff}
+.nxos .wi.w-img .muted,.nxos .wi.w-img .whn,.nxos .wi.w-img .whk small{color:rgba(255,255,255,.82)}
+.nxos .wi.w-img .whk{color:#fff;opacity:.92}
+.nxos .whfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.nxos .whfx i{position:absolute;top:-8%;left:var(--x);width:calc(6px*var(--s));height:calc(6px*var(--s));animation:whTombe var(--d) linear var(--t) infinite}
+.nxos .whfx.neige i{background:#fff;border-radius:50%;opacity:.85}
+.nxos .wi:not(.w-img) .whfx.neige i{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.nxos .whfx.sakura i{width:calc(9px*var(--s));height:calc(6px*var(--s));background:#f6b9c9;border-radius:80% 0 80% 0;opacity:.9;animation-name:whPetale}
+@keyframes whTombe{to{transform:translate3d(18px,calc(var(--cell)*6),0)}}
+@keyframes whPetale{50%{transform:translate3d(-14px,calc(var(--cell)*3),0) rotate(160deg)}to{transform:translate3d(22px,calc(var(--cell)*6),0) rotate(340deg)}}
+@media (prefers-reduced-motion:reduce){.nxos .whfx{display:none}}
+/* le panneau du crayon */
+.hp-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.22)}
+@media (min-width:900px){.hp-ov{align-items:center;justify-content:flex-end;padding:20px;background:none}}
+.hp-p{width:min(100%,420px);max-height:min(78vh,640px);overflow:auto;background:var(--fen,var(--bg-primary));color:var(--ink,var(--text-primary));padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.35);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.hp-p header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hp-p header b{font:700 18px var(--ft,var(--font-display))}
+.hp-x{width:40px;height:40px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;cursor:pointer}
+.hp-h{display:block;margin:14px 0 8px;font:600 10px var(--fm,monospace);letter-spacing:.2em;opacity:.6}
+.hp-pol{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.hp-pol button,.hp-eff button,.hp-fond>button{border:0;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-pol button{padding:10px 4px 8px;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hp-pol small{font:500 11px var(--fu,var(--font-body));opacity:.7}
+.hp-p button.on{background:var(--acc,var(--brand));color:#fff}
+.hp-fond{display:flex;gap:6px;align-items:stretch}
+.hp-fond>button{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;font:500 13px var(--fu,var(--font-body))}
+.hp-vide,.hp-th{position:relative;display:block;width:34px;height:34px;overflow:hidden;background:color-mix(in srgb,currentColor 10%,transparent)}
+.hp-th .scx{position:absolute!important;inset:0}
+.hp-fond select{flex:1;min-width:0;height:46px;border:0;padding:0 10px;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;font:500 13px var(--fu,var(--font-body))}
+.hp-dec{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px}
+.hp-dec button{aspect-ratio:16/10;border:0;padding:0;background:#111;cursor:pointer;overflow:hidden;opacity:.85}
+.hp-dec button{position:relative}.hp-dec button.on{opacity:1}.hp-dec button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acc,var(--brand))}.hp-dec button:not(.on) img{filter:saturate(.75)}
+.hp-dec img{width:100%;height:100%;object-fit:cover;display:block}
+.hp-eff{display:flex;gap:6px}
+.hp-eff button{flex:1;height:42px;font:500 13px var(--fu,var(--font-body))}
+/* téléphone, mode Modifier : la barre garde l'essentiel (+ Widget, Terminé) */
+@media (max-width:760px){
+  .nxos.edit .nxo-haut :is(.h-creer,.h-rech,.h-heure,.h-son,.h-theme){display:none}
+  .nxos .nxo-haut button{white-space:nowrap}
+}
+body:has(.hp-ov) .eqh{display:none}
+/* ===== Réglages › Ateliers (refait le 17 déc.) ===== */
+.aq{--aq-ink:var(--rl-ink,var(--text-primary));--aq-mute:var(--rl-mute,var(--text-secondary));--aq-card:var(--rl-card,color-mix(in srgb,var(--text-primary) 6%,transparent));--aq-acc:var(--rl-acc,var(--brand));display:grid;gap:34px;color:var(--aq-ink)}
+.aq-som{position:sticky;top:0;z-index:3;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px 0;background:var(--rl-bg,var(--bg-primary))}
+.aq-som::-webkit-scrollbar{display:none}
+.aq-som button{flex:none;height:38px;padding:0 14px;border:0;background:none;color:var(--aq-mute);font:600 13px var(--rl-head,var(--font-body));cursor:pointer;white-space:nowrap}
+.aq-som button:hover{color:var(--aq-ink);background:var(--aq-card)}
+.aq-g{display:grid;gap:12px;scroll-margin-top:56px}
+.aq-g h3{margin:0;font:700 20px var(--rl-head,var(--font-display));letter-spacing:-.01em}
+.aq-l{margin:8px 0 0;font:600 10.5px var(--rl-mono,ui-monospace,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--aq-mute)}
+.aq-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aq-tuiles.q3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aq-tuiles.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.aq-tuiles.q4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.aq-tuiles>button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 10px 12px;border:0;background:var(--aq-card);color:var(--aq-ink);text-align:left;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:background .2s}
+.aq-tuiles>button:hover{background:color-mix(in srgb,var(--aq-ink) 10%,transparent)}
+.aq-tuiles>button.on{box-shadow:inset 0 -3px 0 var(--aq-acc);background:color-mix(in srgb,var(--aq-acc) 12%,var(--aq-card))}
+.aq-tuiles>button.on::after{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;background:var(--aq-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
+.aq-tuiles b{font:600 14px var(--rl-head,var(--font-body))}
+.aq-tuiles small{font-size:12px;color:var(--aq-mute)}
+.aq-tuiles.txt>button{align-items:center}
+.aq-tuiles.txt span{height:34px;display:grid;place-items:center;font-weight:600}
+/* la maquette du bureau */
+.aq-mq{position:relative;display:block;width:100%;aspect-ratio:16/10;margin-bottom:6px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--aq-acc) 55%,#1b2230),#0e1218 80%) center/cover}
+.aq-mq i{position:absolute;display:block}
+.aq-pl{inset:9% 7% 24%;background:rgba(255,255,255,.18);opacity:0}
+.aq-mq.plq .aq-pl{opacity:1}
+.aq-w{background:rgba(255,255,255,.82)}
+.aq-w.a{left:12%;top:14%;width:44%;height:26%}.aq-w.b{left:60%;top:14%;width:28%;height:26%}.aq-w.c{left:12%;top:45%;width:76%;height:22%}
+.aq-dk{left:30%;right:30%;bottom:6%;height:9%;background:rgba(255,255,255,.7)}
+.aq-mq.d-p .aq-dk{left:36%;right:36%;height:7%}.aq-mq.d-g .aq-dk{left:22%;right:22%;height:13%}
+.aq-mq.m-epure .aq-w{display:none}.aq-mq.m-epure .aq-pl{opacity:0}.aq-mq.m-epure::after{content:"22:15";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 clamp(14px,3vw,22px) var(--rl-head,sans-serif)}
+.aq-mq.m-grille .aq-w,.aq-mq.m-grille .aq-pl{display:none}.aq-mq.m-grille::before{content:"";position:absolute;inset:12% 12% 24%;background:radial-gradient(circle,rgba(255,255,255,.85) 32%,transparent 34%) 0 0/20% 33%}
+.aq-mq.m-studio .aq-dk{left:4%;right:auto;top:20%;bottom:20%;width:7%;height:auto}.aq-mq.m-studio .aq-w.a,.aq-mq.m-studio .aq-w.c{left:16%}.aq-mq.m-studio .aq-pl{left:14%}
+/* interrupteurs */
+.aq-sw{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;padding:10px 14px;border:0;background:var(--aq-card);color:var(--aq-ink);text-align:left;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.aq-sw span{display:grid;gap:2px}.aq-sw b{font:600 14px var(--rl-head,var(--font-body))}.aq-sw small{font-size:12px;color:var(--aq-mute)}
+.aq-sw i{flex:none;position:relative;width:44px;height:24px;background:color-mix(in srgb,var(--aq-ink) 22%,transparent);transition:background .2s;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.aq-sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;transition:transform .2s}
+.aq-sw.on i{background:var(--aq-acc)}.aq-sw.on i::after{transform:translateX(20px)}
+.aq-moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.aq-moments{grid-template-columns:1fr}}
+.aq-moments label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;background:var(--aq-card);font:600 13px var(--rl-head,var(--font-body))}
+.aq-moments select{height:38px;border:0;padding:0 8px;background:color-mix(in srgb,var(--aq-ink) 8%,transparent);color:var(--aq-ink);font:500 13px var(--rl-head,var(--font-body))}
+.aq-act{justify-self:start;min-height:44px;padding:0 16px;border:0;background:var(--aq-card);color:var(--aq-ink);font:600 13px var(--rl-head,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.aq-act.danger{color:#c8372c}
+.aq-raz{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--aq-mute)}
+.aq-raz span{flex-basis:100%}
+/* l'Équipe, depuis le dock : cinq visages ; Rei répond ici, les autres à l'oreillette */
+.nxos .nxo-eq{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;gap:4px;padding:8px;background:var(--fen,var(--bg-primary));color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:nxEqIn .22s cubic-bezier(.2,.9,.2,1)}
+@keyframes nxEqIn{from{opacity:0;transform:translate(-50%,8px)}}
+.nxos .nxo-eq button{display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;padding:6px 2px 8px;border:0;background:none;color:inherit;cursor:pointer}
+.nxos .nxo-eq button:hover{background:var(--w2)}
+.nxos .nxo-eq img{width:46px;height:46px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nxos .nxo-eq b{font:600 12.5px var(--fu)}
+.nxos .nxo-eq small{font:500 9.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.nxos .nxo-dockz{flex-direction:column;align-items:center}
+.nxos .nxo-dockz>.nxo-dock{position:relative}
+.nxos .eq-b .ico svg{fill:none;stroke:currentColor;stroke-width:1.7}
+@media (max-width:420px){.nxos .nxo-eq button{width:58px}.nxos .nxo-eq img{width:40px;height:40px}}
+/* Météo et Radio habillées comme l'horloge */
+.nxos .wg:is([data-t="meteo"],[data-t="radio"]) .wi>:is(.whf,.whfx)~*:not(.wme0-k){position:relative;z-index:2}
+.nxos .wg:is([data-t="meteo"],[data-t="radio"]) .wi>.wme0-k{z-index:1}
+.nxos .wg:is([data-t="meteo"],[data-t="radio"]) .wi{overflow:hidden}
+.nxos .wi.w-img .wt,.nxos .wi.w-img .wr-x small{color:rgba(255,255,255,.85)}
+/* ===== widget Hologramme ===== */
+.nxos .wg[data-t="holo"]{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nxos .wg[data-t="holo"]::after{opacity:.25}
+.nxos .wh{align-items:center;justify-content:center;padding:6px;cursor:pointer}
+.nxos .wh-scene{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.nxos .wh-ecran{position:relative;display:block;overflow:hidden}
+.nxos .wh-ecran img,.nxos .wh-ecran video{display:block;width:100%;height:100%;object-fit:contain}
+.nxos .wh-lignes{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(150,220,255,.13) 0 1px,transparent 1px 3px);mix-blend-mode:screen;animation:whBalaye 6s linear infinite}
+@keyframes whBalaye{to{background-position:0 60px}}
+/* projeté : l'image flotte au-dessus d'un socle, teintée de lumière, légère respiration */
+.nxos .wh-proj{position:relative;display:flex;flex-direction:column;align-items:center;width:86%;height:92%}
+.nxos .wh-proj .wh-ecran{flex:1;width:100%;filter:drop-shadow(0 0 10px rgba(120,210,255,.45)) saturate(.9);opacity:.92;animation:whFlotte 4.5s ease-in-out infinite;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+.nxos .wh-socle{flex:none;width:62%;height:8px;margin-top:2px;background:radial-gradient(50% 100% at 50% 0,rgba(140,220,255,.85),transparent 70%);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.nxos .wh-socle::before{content:"";position:absolute;left:50%;bottom:8px;width:62%;height:70%;transform:translateX(-50%);background:linear-gradient(0deg,rgba(140,220,255,.18),transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);pointer-events:none}
+@keyframes whFlotte{50%{transform:translateY(-4px)}}
+/* pins : un cercle, un liseré métal, l'écran holographique dedans */
+.nxos .wh-pins{position:relative;display:block;height:92%;aspect-ratio:1;max-width:92%;border-radius:50%;padding:5%;background:conic-gradient(from 210deg,#d9dde3,#8b9199,#f4f6f8,#7c828a,#d9dde3);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.nxos .wh-pins .wh-ecran{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#16324a,#060b12 75%)}
+.nxos .wh-pins .wh-ecran img,.nxos .wh-pins .wh-ecran video{object-fit:cover}
+.nxos .wh-pins .wh-ecran::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 40%,transparent 60%,rgba(140,220,255,.18));pointer-events:none}
+.nxos .wh.vid:not(.joue) .wh-ecran video{filter:saturate(.7) brightness(.9)}
+.nxos .wh-vide{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px}
+@media (prefers-reduced-motion:reduce){.nxos .wh-lignes,.nxos .wh-proj .wh-ecran{animation:none}}
+/* panneau : la jauge de poids */
+.hp-fic{display:flex;align-items:center;justify-content:center;height:46px;background:var(--acc,var(--brand));color:#fff;font:600 14px var(--fu,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-jauge{height:6px;margin-top:10px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.hp-jauge i{display:block;height:100%;background:var(--acc,var(--brand));transition:width .3s}
+.hp-poids{margin:6px 0 0;font-size:12px;opacity:.7}
+.hp-err{margin:6px 0 0;font-size:13px;color:#c8372c}
+.hp-ret{margin-top:10px;height:40px;padding:0 14px;border:0;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;cursor:pointer}
+.nxos .wh-scene{position:absolute;inset:6px;width:auto;height:auto}
+.nxos .wh-pins{height:100%;max-height:100%;max-width:100%}
+.nxos .wh-proj{height:100%;width:90%}
+.nxos .wh-proj .wh-ecran{min-height:0}
+.aq-sw span{justify-items:start;text-align:left}
+@media (max-width:420px){.nxos .nxo-eq small{display:none}.nxos .nxo-eq button{width:56px}}
+.nxos .nxo-eq small{white-space:nowrap}
+/* le fond d'écran seul : ni plaque, ni widgets, ni points */
+.nxos.nu .nxo-plaque,.nxos.nu .nxo-points,.nxos.nu .nxo-epure,.nxos.nu .nxo-grilleapps{display:none!important}
+.aq-mq.m-nu .aq-w,.aq-mq.m-nu .aq-pl{display:none}
+/* la veille, dans Réglages › Ateliers */
+.aq-moments.one{display:flex;grid-template-columns:none}
+.aq-cad .aq-cv{display:grid;place-items:center;width:100%;aspect-ratio:16/10;margin-bottom:6px;background:#0a0a0a;color:#f1ebe0;font:300 22px var(--rl-head,sans-serif)}
+.aq-cv.c-grand b{font:500 30px/1 var(--rl-head,sans-serif)}.aq-cv.c-grand i{font-style:normal;color:var(--aq-acc)}
+.aq-cv svg{width:44%;height:auto;fill:none;stroke:#f1ebe0;stroke-width:1.4;stroke-linecap:round}
+.aq-cv.c-secondes svg circle{stroke:rgba(241,235,224,.2)}.aq-cv.c-secondes svg circle.a{stroke:var(--aq-acc);stroke-dasharray:70 101;transform:rotate(-90deg);transform-origin:center}
+.aq-cv.c-palettes{display:flex;justify-content:center;gap:3px}
+.aq-cv.c-palettes u{display:grid;place-items:center;width:18%;max-width:26px;aspect-ratio:3/4;background:#1d1d1d;text-decoration:none;font:600 16px var(--rl-head,sans-serif)}
+body:has(.nxv-veille) .eqh{display:none}
+/* ===== Créer : trois portes avec image, puis le détail ===== */
+.nxos .nxo-creer-ov{position:absolute;inset:0;z-index:90;display:flex;justify-content:flex-end;align-items:flex-start;padding:46px max(12px,env(safe-area-inset-right)) 0 12px;background:rgba(0,0,0,.18);animation:crVoile .25s ease}
+@keyframes crVoile{from{background:rgba(0,0,0,0)}}
+.nxos .nxo-creer{width:min(100%,560px);padding:16px;background:var(--fen,var(--bg-primary));color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);animation:crIn .32s cubic-bezier(.2,.9,.2,1)}
+@keyframes crIn{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+.nxos .cr-t{display:block;font:800 22px var(--ft);letter-spacing:-.01em;margin-bottom:12px}
+.nxos .cr-portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nxos .cr-porte{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0 0 10px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.nxos .cr-img{display:block;width:100%;aspect-ratio:3/4;background:#111 center/cover;image-rendering:pixelated;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s;filter:saturate(.9) brightness(.92)}
+.nxos .cr-porte:hover .cr-img,.nxos .cr-porte:focus-visible .cr-img{transform:translateY(-3px);filter:none}
+.nxos .cr-porte b{font:700 16px var(--ft);margin-top:4px}
+.nxos .cr-porte small{font:500 12px var(--fu);color:var(--ink2)}
+.nxos .cr-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nxos .cr-hd .cr-t{margin:0}
+.nxos .cr-ret{width:40px;height:40px;display:grid;place-items:center;border:0;background:var(--w2);color:inherit;cursor:pointer}
+.nxos .cr-ret svg,.nxos .cr-liste svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.nxos .cr-liste{display:grid;gap:4px}
+.nxos .cr-liste button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;border:0;background:var(--w2);color:inherit;font:600 15px var(--fu);text-align:left;cursor:pointer;animation:crIn .3s cubic-bezier(.2,.9,.2,1) both}
+.nxos .cr-liste button:nth-child(2){animation-delay:.03s}.nxos .cr-liste button:nth-child(3){animation-delay:.06s}.nxos .cr-liste button:nth-child(4){animation-delay:.09s}.nxos .cr-liste button:nth-child(5){animation-delay:.12s}
+.nxos .cr-liste button:hover{background:color-mix(in srgb,var(--acc) 16%,var(--w2))}
+@media (max-width:760px){.nxos .nxo-creer-ov{align-items:flex-end;padding:0}.nxos .nxo-creer{width:100%;padding-bottom:calc(18px + env(safe-area-inset-bottom));clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}.nxos .cr-img{aspect-ratio:4/5}}
+/* les trois gestes de la première fois */
+.nxos .nxo-astuce{position:absolute;left:50%;bottom:calc(var(--dockh,104px) + 8px);z-index:45;transform:translateX(-50%);width:min(calc(100% - 24px),460px);display:grid;grid-template-columns:44px 1fr;gap:6px 12px;align-items:start;padding:12px 14px;background:var(--fen,var(--bg-primary));color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.3);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:crIn .4s cubic-bezier(.2,.9,.2,1)}
+.nxos .nxo-astuce img{width:44px;height:44px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nxos .nxo-astuce p{margin:0;font:500 14px/1.45 var(--fu)}
+.nxos .nxo-astuce p small{display:block;font:600 10px var(--fm);letter-spacing:.16em;color:var(--ink2);margin-bottom:2px}
+.nxos .nxo-astuce>span{grid-column:2;display:flex;gap:6px;justify-content:flex-end}
+.nxos .nxo-astuce button{height:36px;padding:0 14px;border:0;background:var(--w2);color:inherit;font:600 13px var(--fu);cursor:pointer;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.nxos .nxo-astuce button.on{background:var(--acc);color:#fff}
+/* la vue d'ensemble des fenêtres */
+.nxos .nx-fenetres.apercu{position:absolute;inset:0;z-index:35;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:crVoile .3s ease}
+.nxos .nx-fenetres .nxo-fen{transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+.nxos .nx-fenetres:not(.apercu) .nxo-fen.glisse{transition:none}
+.nxos .nx-fenetres.apercu .nxo-fen.dort{display:none}
+.nxos .nxo-fen-choix{position:absolute;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0 0 6%;border:0;background:transparent;cursor:pointer}
+.nxos .nxo-fen-choix b{padding:10px 22px;background:var(--ink);color:var(--fen,#fff);font:700 calc(15px / var(--k,0.5)) var(--fu);font-size:28px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos .nxo-fen-choix:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nxos .h-apercu svg{fill:none;stroke:currentColor;stroke-width:1.6}
+/* le point sous une appli ouverte : plus visible */
+.nxos .nxo-dk.ouvert::after{width:14px;height:3px;margin-left:-7px;border-radius:0;background:var(--acc);opacity:1;bottom:-6px}
+/* téléphone : toucher une icône du dock montre son nom un instant */
+.nxos .nxo-dk.montre .nxo-bulle{opacity:1;transform:translateX(-50%)}
+/* les pages du bureau : une lueur au bord quand il y a une page à côté, des points plus grands */
+.nxos .nxo-points button{width:9px;height:9px}
+.nxos .nxo-plaque{position:relative}
+.nxos .nxo-suite{position:absolute;top:30%;bottom:30%;width:14px;z-index:5;border:0;padding:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 18%,transparent));cursor:pointer;animation:nxSuite 2.4s ease-in-out 3}
+.nxos .nxo-suite.d{right:0;clip-path:polygon(100% 0,100% 100%,0 50%)}
+.nxos .nxo-suite.g{left:0;transform:scaleX(-1);clip-path:polygon(100% 0,100% 100%,0 50%)}
+@keyframes nxSuite{50%{opacity:.35}}
+/* Réglages de l'Atelier sur téléphone : les onglets en grille, tout est visible d'un coup */
+@media (max-width:760px){.rl.rl-at .rl-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible!important;gap:0}.rl.rl-at .rl-nav button{min-width:0!important;padding:8px 4px!important;justify-content:center;flex-direction:column;gap:2px;font-size:12px}.rl.rl-at .rl-nav button i{font-size:10px}}
+/* écran ultra-large : la plaque épouse les widgets au lieu de garder un grand vide */
+@media (min-aspect-ratio:2/1) and (min-width:1600px){.nxos .nxo-plaque{height:auto!important;align-self:center;max-height:100%}.nxos .nxo-zone{justify-content:center}}
+/* ===== la révélation du bureau, après le splash (18 déc., refaite) : seulement de l'opacité et un léger glissement,
+   aucun flou (coûteux, il faisait clignoter), et tout est fini bien avant que la classe soit retirée ===== */
+.nxos.revele .nxo-fond{animation:rvFond 1.4s ease-out both}
+.nxos.revele .nxo-haut{animation:rvOp .8s ease-out .3s both}
+.nxos.revele .nxo-plaque{animation:rvMonte 1s cubic-bezier(.2,.8,.2,1) .25s both}
+.nxos.revele .nxo-dockz{animation:rvMonte 1s cubic-bezier(.2,.8,.2,1) .45s both}
+.nxos.revele .nxo-points{animation:rvOp .8s ease-out .7s both}
+@keyframes rvFond{from{opacity:0}}
+@keyframes rvOp{from{opacity:0}}
+@keyframes rvMonte{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nxos.revele *{animation:none!important}}
+
+/* la fin du splash Nexus OS (points lumineux) : même dissolution douce */
+.nxos-splash{transition:opacity 1.2s ease}
+.nxos-splash.fin{opacity:0;pointer-events:none}
+body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
+/* Rei dans le dock : son visage remplace le bouton Équipe ; le bouton flottant disparaît (plus de doublon) */
+.nxos-on .eqh.eqa .eqh-btn{display:none!important}
+.nxos-on .eqh.eqa{bottom:calc(var(--nx-dockh,96px) + 8px + env(safe-area-inset-bottom,0px))!important;top:auto!important;right:max(12px,env(safe-area-inset-right,0px))!important;flex-direction:column!important}
+.nxos-on:has(.nxo-plein.on) .eqh.eqa{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+.nxos .rei-b{position:relative}
+.nxos .rei-b .ico{overflow:hidden}
+.nxos .rei-b .ico img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 14%;image-rendering:pixelated}
+.nxos .rei-b.on .ico{box-shadow:inset 0 -3px 0 var(--acc)}
+.nxos .rei-q{position:absolute;top:-4px;right:-4px;z-index:3;display:grid;place-items:center;width:20px;height:20px;background:var(--qt,var(--acc));color:#fff;font:800 13px/1 var(--fu);box-shadow:0 0 0 2px var(--fen,#fff);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);animation:reiQ 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes reiQ{50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.nxos .rei-q{animation:none}}
+.aq-mq.m-simple .aq-w.b,.aq-mq.m-simple .aq-w.c{display:none}.aq-mq.m-simple .aq-w.a{left:30%;width:40%}.aq-mq.m-simple::after{content:"";position:absolute;left:30%;right:30%;top:50%;height:16%;background:radial-gradient(circle,rgba(255,255,255,.8) 40%,transparent 42%) 0 0/33.3% 100%}
+.nxos .h-calme svg{fill:none;stroke:currentColor;stroke-width:1.6}
+.nxos .h-calme.on{color:var(--acc)!important}
+.nxos .nxo-astuce.calme-q>span{flex-wrap:wrap}
+/* les pages vides, plus belles : un grand signe pâle, une phrase calme au centre (test « Awa ») */
+.nxos .nxo-corps .at-empty{position:relative;display:grid;place-items:center;min-height:180px;padding:48px 20px 28px;text-align:center;font:italic 400 17px/1.5 var(--font-display,serif);color:var(--text-secondary);border:0!important;background:none!important}
+.nxos .nxo-corps .at-empty::before{content:"空";position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);font:400 120px/1 "Shippori Mincho","Noto Serif JP",serif;color:currentColor;opacity:.07;pointer-events:none}
+
+/* 18 déc. (Yaro) : avec ton image en fond, le bureau passe en encre claire (les widgets sont sombres) ; le widget ajouté se montre */
+.nxos[data-t=image] :is(.nxo-pages,.nxo-haut,.nxo-dock,.nxo-points,.hp-p,.nxo-astuce){--ink:#f4efe6;--ink2:rgba(244,239,230,.72);--text-primary:#f4efe6;--text-secondary:rgba(244,239,230,.74);--text-muted:rgba(244,239,230,.56);--bg-primary:#141416;--bg-secondary:#1d1d20;color:var(--ink)}
+.nxos[data-t=image] .hp-p{background:rgba(20,20,22,.94)}
+.nxos .wg.vient{animation:nxo-vient 1.6s ease}
+@keyframes nxo-vient{0%{transform:scale(.92);opacity:.2}30%{transform:scale(1.03);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.nxos .wg.vient{animation:none;outline:2px solid var(--acc)}}
+.nxos .whf .whf-img{position:absolute;inset:0;background-size:cover;background-position:center}
+.hp-fond>.hp-moi{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;font:500 13px var(--fu,var(--font-body));background:color-mix(in srgb,currentColor 7%,transparent);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-p .hp-moi.on{background:var(--acc,var(--brand));color:#fff}
+.hp-fond{flex-wrap:wrap}.hp-fond select{min-width:120px}
+.nxos .w-rac.noms{align-content:center;justify-items:stretch;padding:10px}
+.nxos .w-rac.noms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;aspect-ratio:auto;height:auto;min-height:64px;padding:10px 4px;border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.nxos .w-rac.noms button svg{width:22px;height:22px;flex:none}
+.nxos .w-rac.noms button span{font:500 12px var(--fu,var(--font-body));line-height:1.2;text-align:center;opacity:.85}
+@media (max-width:640px){.nxos .w-rac.noms{grid-template-columns:repeat(2,1fr)!important}.nxos .w-rac.noms button{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;min-height:48px}.nxos .w-rac.noms button span{text-align:left}}
+.nxos .wg .w-rac.noms{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+@media (max-width:640px){.nxos .wg .w-rac.noms{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;padding:8px}.nxos .wg .w-rac.noms button{min-height:0;padding:6px 10px}}
+.nxos .wg .wi.w-rac{display:grid}
+
+/* ===== 18 déc. : la page des widgets, refaite (familles, recherche, grands aperçus ; pas de cadres, coins coupés) ===== */
+.nxos .nxo-feuille.gx{max-height:88vh}
+@media (min-width:900px){.nxos .nxo-feuille.gx{width:min(1080px,94vw);max-height:86vh;border-radius:0;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}}
+.nxos .gx-hd{display:flex;align-items:center;gap:14px;padding:18px 20px 10px}
+.nxos .gx-hd h2{margin:0;font:600 22px/1 var(--ft,var(--fu));letter-spacing:-.01em}
+.nxos .gx-q{flex:1;max-width:360px;margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;background:rgba(241,235,224,.08);color:rgba(241,235,224,.7);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos .gx-q input{flex:1;min-width:0;border:0;background:none;color:#f1ebe0;font:500 14px var(--fu);outline:0}
+.nxos .gx-q input::placeholder{color:rgba(241,235,224,.45)}
+.nxos .gx-x{flex:none;width:40px;height:40px;border:0;background:rgba(241,235,224,.08);color:#f1ebe0;font-size:15px;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos .gx-fams{display:flex;gap:6px;padding:4px 20px 14px;overflow-x:auto;scrollbar-width:none}
+.nxos .gx-fams::-webkit-scrollbar{display:none}
+.nxos .gx-fams button{flex:none;height:34px;padding:0 14px;border:0;background:rgba(241,235,224,.06);color:rgba(241,235,224,.72);font:500 13px var(--fu);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .gx-fams button.on{background:#f1ebe0;color:#141416}
+.nxos .gx-g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px 18px;padding:4px 20px 28px;align-content:start}
+.nxos .gx-c{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nxos .gx-ap{position:relative;border:0;padding:0;height:190px;display:grid;place-items:center;background:#202024;cursor:pointer;overflow:hidden;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);transition:background .2s}
+.nxos .gx-ap:hover,.nxos .gx-ap:focus-visible{background:#2a2a2f}
+.nxos .gx-ap .nxo-apercu{position:static;display:grid;place-items:center;width:100%;height:100%;background:none}
+.nxos .gx-ap .wg{box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.nxos .gx-plus{position:absolute;right:10px;bottom:10px;width:30px;height:30px;display:grid;place-items:center;background:var(--acc);color:#fff;opacity:0;transform:translateY(4px);transition:.2s;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .gx-ap:hover .gx-plus,.nxos .gx-ap:focus-visible .gx-plus{opacity:1;transform:none}
+@media (hover:none){.nxos .gx-plus{opacity:1;transform:none}}
+.nxos .gx-i{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.nxos .gx-i b{font:600 15px var(--fu);color:#f1ebe0}
+.nxos .gx-sz{font:500 12px var(--fm);color:rgba(241,235,224,.5);letter-spacing:.04em}
+.nxos .gx-c p{margin:0;font:400 13px/1.45 var(--fu);color:rgba(241,235,224,.62)}
+.nxos .gx-t{display:flex;gap:4px;margin-top:4px}
+.nxos .gx-t button{height:28px;min-width:34px;padding:0 9px;border:0;background:rgba(241,235,224,.07);color:rgba(241,235,224,.75);font:600 11.5px var(--fm);cursor:pointer;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.nxos .gx-t button.on{background:rgba(241,235,224,.9);color:#141416}
+.nxos .gx-rien{grid-column:1/-1;text-align:center;color:rgba(241,235,224,.55);padding:40px 0}
+@media (max-width:640px){.nxos .gx-hd{flex-wrap:wrap}.nxos .gx-q{order:3;flex-basis:100%;max-width:none}.nxos .gx-g{grid-template-columns:1fr 1fr;gap:16px 10px;padding:4px 14px 24px}.nxos .gx-ap{height:140px}.nxos .gx-c p{display:none}.nxos .gx-i{flex-direction:column;gap:0}}
+
+/* choisir des cartouches en les voyant */
+.nxos .cx-p{width:min(860px,100%);border-radius:0;background:#141416;color:#f1ebe0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);display:flex;flex-direction:column;gap:14px;max-height:86vh}
+.nxos .cx-p header{display:flex;align-items:center;gap:12px}
+.nxos .cx-p header b{font:600 18px var(--fu)}
+.nxos .cx-p header .gx-x{margin-left:auto}
+.nxos .cx-nom{flex:1;height:44px;border:0;padding:0 12px;background:rgba(241,235,224,.08);color:#f1ebe0;font:600 18px var(--fu);outline:0}
+.nxos .cx-evt{height:170px;position:relative}
+.nxos .cx-evt .evt-c{width:min(18%,104px)}
+.nxos .cx-g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;padding:4px}
+.nxos .cx-c{position:relative;border:0;background:none;color:inherit;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;opacity:.82;transition:transform .2s,opacity .2s}
+.nxos .cx-c .nx{width:78px}
+.nxos .cx-c b{font:500 12px var(--fu);text-align:center}
+.nxos .cx-c:hover{opacity:1;transform:translateY(-3px)}
+.nxos .cx-c.on{opacity:1;transform:translateY(-6px)}
+.nxos .cx-c.on b{color:var(--acc)}
+.nxos .cx-n{position:absolute;top:0;right:8px;width:22px;height:22px;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 11px var(--fm);font-style:normal}
+.nxos .cx-bas{display:flex;align-items:center;gap:12px}
+.nxos .cx-bas small{color:rgba(241,235,224,.6)}
+.nxos .cx-ok{margin-left:auto;height:42px;padding:0 18px;border:0;background:var(--acc);color:#fff;font:600 14px var(--fu);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nxos .cx-ok:disabled{opacity:.4;cursor:default}
+
+/* l'éventail ouvert : les cartouches s'écartent autour d'un même point, comme les volumes d'Alexandrie */
+.nxos .dos-g.fan{position:relative;display:block;height:clamp(250px,44vh,380px);margin-top:6px;overflow:hidden}
+.nxos .dos-g.fan .nx-wrap{position:absolute;left:50%;bottom:34px;width:clamp(92px,13vw,150px);margin-left:calc(clamp(92px,13vw,150px) / -2);transform-origin:50% 300%;transform:rotate(calc((var(--i) - (var(--fn) - 1) / 2) * 9deg));transition:transform .35s cubic-bezier(.2,.8,.2,1);animation:nxo-evtOuvre .55s cubic-bezier(.2,.8,.2,1) both}
+.nxos .dos-g.fan .nx-wrap:hover,.nxos .dos-g.fan .nx-wrap:focus-visible{transform:rotate(calc((var(--i) - (var(--fn) - 1) / 2) * 9deg)) translateY(-26px);z-index:5}
+.nxos .dos-g.fan .nx-wrap>b{opacity:0;transition:opacity .2s}
+.nxos .dos-g.fan .nx-wrap:hover>b,.nxos .dos-g.fan .nx-wrap:focus-visible>b{opacity:1}
+@keyframes nxo-evtOuvre{from{transform:rotate(0)}}
+html.nx-calme .nxos .dos-g.fan .nx-wrap{animation:none}
+@media (max-width:640px){.nxos .dos-g.fan .nx-wrap{width:84px;margin-left:-42px;transform:rotate(calc((var(--i) - (var(--fn) - 1) / 2) * 10deg))}.nxos .dos-g.fan .nx-wrap>b{opacity:1;font-size:10px}}
+.nxos .dos-p{border-radius:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+/* une cartouche tenue au-dessus d'une autre : elles vont s'unir */
+.nxos .wg.fusion{transform:scale(1.06);box-shadow:0 0 0 3px var(--acc),0 18px 40px rgba(0,0,0,.3)}
+
+/* ===== les variantes ===== */
+/* horloge à aiguilles */
+.nxos .wa-aig{align-items:center;justify-content:center;gap:6px}
+.nxos .wa-aig svg{width:auto;height:100%;max-height:calc(100% - 4px);aspect-ratio:1;position:relative;z-index:1}
+.nxos .wg .wa-aig:has(.wa-d) svg{max-height:calc(100% - 26px)}
+.nxos .wa-aig .fd{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
+.nxos .wa-aig .t{fill:var(--ink);opacity:.35}.nxos .wa-aig .t.q{opacity:.85}
+.nxos .wa-aig .nb{fill:var(--ink);font:600 20px var(--fu);text-anchor:middle;opacity:.8}
+.nxos .wa-aig .hh,.nxos .wa-aig .mm,.nxos .wa-aig .c{fill:var(--ink)}
+.nxos .wa-aig .ss{fill:var(--acc)}
+.nxos .wa-aig .wa-d{position:relative;z-index:1;margin:0;font:500 12px var(--fu);opacity:.7}
+.nxos .wa-aig.w-img .fd{fill:rgba(0,0,0,.38)}.nxos .wa-aig.w-img :is(.t,.nb,.hh,.mm,.c){fill:#fff}
+/* l'affiche */
+.nxos .wa-af{justify-content:flex-end;gap:2px;padding:16px 18px}
+.nxos .wa-af>*:not(.whf):not(.whfx){position:relative;z-index:1}
+.nxos .wa-af-h{font:800 calc(var(--cell)*.86)/.86 var(--font-display,"Playfair Display",Georgia,serif);letter-spacing:-.03em}
+.nxos .wa-af.l .wa-af-h{font-size:calc(var(--cell)*1.5)}
+.nxos .wa-af-j{font:700 12px var(--fm);letter-spacing:.24em;margin-top:8px;opacity:.75}
+.nxos .wa-af-d{font:600 calc(var(--cell)*.24)/1.1 var(--font-display,"Playfair Display",Georgia,serif)}
+/* le calendrier */
+.nxos .wa-cal{gap:8px;padding:14px 16px}
+.nxos .wa-cal>*:not(.whf):not(.whfx){position:relative;z-index:1}
+.nxos .wa-cal.s{align-items:center;justify-content:center;gap:0}
+.nxos .wa-cal-m{font:700 11px var(--fm);letter-spacing:.2em;color:var(--acc)}
+.nxos .wa-cal-n{font:800 calc(var(--cell)*.95)/1 var(--fu);letter-spacing:-.04em}
+.nxos .wa-cal-j{font:500 12px var(--fu);opacity:.7}
+.nxos .wa-cal-t{font:700 calc(var(--cell)*.3)/1 var(--font-display,var(--ft));margin-top:auto}
+.nxos .wa-cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font:600 calc(var(--cell)*.11) var(--fu)}
+.nxos .wa-cal-g i{font:700 calc(var(--cell)*.09) var(--fm);font-style:normal;opacity:.5;padding-bottom:4px}
+.nxos .wa-cal-g span{padding:4px 0}
+.nxos .wa-cal-g span.auj{background:var(--acc);color:#fff;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.nxos .wa-cal.w-img{justify-content:flex-end}
+.nxos .wa-cal.w-img .wa-cal-g,.nxos .wa-cal.w-img .wa-cal-t{background:rgba(10,10,12,.55);color:#fff;padding:6px}
+/* la radio en bande */
+.nxos .wrv-b{flex-direction:row;align-items:center;gap:12px;padding:8px 10px 8px 8px}
+.nxos .wrv-art{flex:none;height:100%;aspect-ratio:1;background:color-mix(in srgb,var(--acc) 40%,#111) center/cover}
+.nxos .wrv-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.nxos .wrv-t b{font:600 14px/1.2 var(--fu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxos .wrv-t small{font:500 11.5px var(--fu);opacity:.6}
+.nxos .wrv-c{display:flex;gap:4px;align-items:center}
+.nxos .wrv-c button{width:36px;height:36px;border:0;display:grid;place-items:center;background:none;color:inherit;font-size:18px;cursor:pointer}
+.nxos .wrv-c button.jo{background:var(--acc);color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+/* le disque */
+.nxos .wrv-d{align-items:center;justify-content:center;gap:10px;position:relative}
+.nxos .wrv-d.m{flex-direction:row;justify-content:flex-start;padding:12px}
+.nxos .wrv-vinyle{position:relative;flex:none;height:86%;aspect-ratio:1;display:block}
+.nxos .wrv-d.m .wrv-vinyle{height:100%}
+.nxos .wrv-vinyle .sillons{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 2px,#202020 2px 3px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.nxos .wrv-vinyle .rond{position:absolute;inset:30%;border-radius:50%;background:var(--acc) center/cover;box-shadow:0 0 0 2px #0c0c0c}
+.nxos .wrv-vinyle .rond::after{content:"";position:absolute;left:50%;top:50%;width:8%;height:8%;margin:-4% 0 0 -4%;border-radius:50%;background:#0c0c0c}
+.nxos .joue .wrv-vinyle{animation:nxo-tourne 4s linear infinite}
+@keyframes nxo-tourne{to{transform:rotate(360deg)}}
+.nxos .wrv-d.s .wrv-c{position:absolute;right:8px;bottom:8px}
+.nxos .wrv-d.m .wrv-c{margin-left:auto;align-self:flex-end}
+/* la platine */
+.nxos .wrv-p{display:grid;grid-template-columns:1.15fr auto 1fr;grid-template-rows:1fr auto;gap:8px 10px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,var(--w)),var(--w))}
+.nxos .wrv-ecran{grid-row:1;background:#0d0d0f center/cover;display:grid;place-items:center;padding:10px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);box-shadow:inset 0 0 0 3px rgba(0,0,0,.5)}
+.nxos .wrv-ecran b{color:#f1ebe0;font:600 13px var(--fu);text-align:center}
+.nxos .wrv-hp{display:grid;grid-template-columns:repeat(2,4px);gap:5px;align-content:center}
+.nxos .wrv-hp i{width:4px;height:4px;background:currentColor;opacity:.25}
+.nxos .wrv-pl{position:relative;display:grid;place-items:center}
+.nxos .wrv-pl .wrv-vinyle{height:auto;width:92%}
+.nxos .wrv-bras{position:absolute;right:2%;top:4%;width:6%;height:58%;transform-origin:50% 6%;transform:rotate(18deg);transition:transform .8s}
+.nxos .wrv-bras::before{content:"";position:absolute;left:50%;top:0;width:3px;height:100%;margin-left:-1.5px;background:color-mix(in srgb,var(--ink) 55%,#888)}
+.nxos .wrv-bras::after{content:"";position:absolute;left:50%;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 20%,#ddd);box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 50%,#999)}
+.nxos .joue .wrv-bras{transform:rotate(34deg)}
+.nxos .wrv-bas{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+.nxos .wrv-bas small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 12px var(--fu);opacity:.7}
+.nxos .wrv-p.m .wrv-bas{display:none}.nxos .wrv-p.m{grid-template-rows:1fr}
+/* Alexandrie : couverture, étagère */
+.nxos .wl-couv{display:grid;place-items:center;color:#f1ebe0;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.nxos .wl-couv em{font:600 11px/1.2 var(--ft);font-style:normal;text-align:center;padding:6px}
+.nxos .wl-c{padding:0;cursor:pointer}
+.nxos .wl-c .plein{position:absolute;inset:0;box-shadow:none}
+.nxos .wl-c-t{position:relative;z-index:1;margin-top:auto;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;display:flex;flex-direction:column}
+.nxos .wl-c-t small{font:700 10.5px var(--fm);letter-spacing:.16em;opacity:.8}
+.nxos .wl-c-t b{font:600 16px/1.2 var(--ft)}
+.nxos .wl-e{gap:8px}
+.nxos .wl-e-r{flex:1;display:flex;align-items:flex-end;gap:8px;min-height:0;position:relative;z-index:1}
+.nxos .wl-e-r button{position:relative;flex:1;min-width:0;max-width:96px;height:92%;border:0;padding:0;background:none;cursor:pointer;transition:transform .2s}
+.nxos .wl-e-r button:hover{transform:translateY(-6px)}
+.nxos .wl-e-r .wl-couv{width:100%;height:100%}
+.nxos .wl-e-p{position:absolute;left:0;bottom:-6px;height:3px;background:var(--acc)}
+.nxos .wl-e-planche{display:block;height:6px;margin:0 -14px -2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+/* Photo */
+.nxos .wp-ph,.nxos .wp-mur{padding:0}
+.nxos .wp-img{position:absolute;inset:0;background-position:center;background-repeat:no-repeat;animation:nxo-fondu 1.2s ease both}
+html.nx-calme .nxos .wp-img{animation:none}
+@keyframes nxo-fondu{from{opacity:0}}
+.nxos .wp-pts{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px;z-index:1}
+.nxos .wp-pts i{width:14px;height:3px;background:rgba(255,255,255,.45)}.nxos .wp-pts i.on{background:#fff}
+.nxos .wp-vide{position:absolute;inset:0;border:0;background:color-mix(in srgb,var(--ink) 5%,transparent);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:600 13px var(--fu)}
+.nxos .wp-vide small{font:500 11.5px var(--fu);opacity:.6}
+.nxos .wp-mur{display:grid;gap:4px;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.nxos .wp-mur span{background:#222 center/cover}
+.nxos .wp-mur.n1{grid-template-columns:1fr}.nxos .wp-mur.n2{grid-template-columns:1fr 1fr}
+.nxos .wp-mur.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.nxos .wp-mur.n3 span:first-child{grid-row:span 2}
+.nxos .wp-mur.n4{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr}.nxos .wp-mur.n4 span:first-child{grid-row:span 2}.nxos .wp-mur.n4 span:last-child{grid-column:span 2}
+.nxos .wp-mur.n5{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr}.nxos .wp-mur.n5 span:first-child{grid-row:span 2}
+.nxos .wp-mur.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.nxos .wp-app{flex-direction:row;gap:12px;padding:12px;background:linear-gradient(160deg,#f4f4f2,#d9d9d6);color:#222}
+.nxos .wp-ecran{position:relative;flex:1;background:#0b0b0d;overflow:hidden;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 4px #1a1a1d}
+.nxos .wp-ecran .wp-vide{color:#f1ebe0;background:none}
+.nxos .wp-mol{flex:none;width:28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.nxos .wp-mol .bague{width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e9e9e6 40%,#c4c4c0 41%,#d6d6d2 70%,#bdbdb8 71%);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.nxos .wp-mol .bague i{width:30%;aspect-ratio:1;border-radius:50%;background:#bdbdb9}
+.nxos .wp-mol .bt{width:46%;height:8px;background:#c9c9c5}
+/* le panneau des images */
+.nxos .wpp-g,.hp-p .wpp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.hp-p .wpp-t{position:relative;aspect-ratio:1;background:#222 center/cover}
+.hp-p .wpp-t>button{position:absolute;top:4px;right:4px;width:24px;height:24px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;cursor:pointer}
+.hp-p .wpp-t>span{position:absolute;left:4px;bottom:4px;display:flex;gap:3px}
+.hp-p .wpp-t>span button{width:22px;height:22px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.hp-p .wpp-t>span button:disabled{opacity:.3}
+.hp-p .wpp-plus{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:color-mix(in srgb,currentColor 8%,transparent);cursor:pointer}
+.hp-p .wpp-tour{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}.hp-p .wpp-tour button{min-height:44px;height:auto;white-space:normal;line-height:1.2;padding:6px 10px}
+/* les variantes qui vont en ligne ou en grille (le .wi de base est une colonne) */
+.nxos .wg .wi.wrv-b,.nxos .wg .wi.wrv-d.m,.nxos .wg .wi.wp-app{flex-direction:row}
+.nxos .wg .wi.wrv-p,.nxos .wg .wi.wp-mur{display:grid}
+.nxos .wg .wi.wp-mur{padding:0}
+.nxos .wcart .nx-wrap .nx,.nxos .dos-g.fan .nx-wrap .nx{width:100%}
+.nxos .wg .wcart{grid-template-columns:100%;grid-template-rows:100%}.nxos .wg .wcart .nx-wrap{width:calc(var(--cell)*1.1)!important;max-width:90%}
+/* Réglages › Le fond : la collection, le téléphone, la couleur */
+.aq-note{margin:0;padding:10px 12px;background:color-mix(in srgb,var(--aq-acc) 12%,var(--aq-card));color:var(--aq-ink);font-size:13px;line-height:1.45}
+.aq-coll{display:grid;gap:10px}
+.aq-coll-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.aq-coll-g>span{position:relative;aspect-ratio:16/10;background:#222 center/cover}
+.aq-coll-g>span button{position:absolute;top:4px;right:4px;width:24px;height:24px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;cursor:pointer}
+.aq-coll-plus{aspect-ratio:16/10;border:0;background:var(--aq-card);color:var(--aq-ink);font:600 13px var(--rl-head,var(--font-body));cursor:pointer}
+.aq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.aq-chips>button{height:36px;padding:0 14px;border:0;background:var(--aq-card);color:var(--aq-ink);font:500 13px var(--rl-head,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.aq-chips>button.on{background:var(--aq-acc);color:#fff}
+.aq-coul{align-items:center}
+.aq-chips .aq-pastille{width:36px;height:36px;padding:0;border:0;background:var(--c);cursor:pointer;position:relative;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.aq-chips>button.aq-pastille.on,.aq-chips .aq-pastille.on{background:var(--c);box-shadow:inset 0 0 0 3px var(--aq-ink)}
+.aq-pastille.libre{display:inline-block;background:conic-gradient(#e2453a,#c9a227,#3f8f5a,#2f7f86,#3a6fd8,#7a55c9,#c2477e,#e2453a)}
+.aq-pastille.libre.on{background:var(--c)}
+.aq-pastille.libre input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media (max-width:640px){.aq-tuiles.q3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* le choix des thèmes, dans Nexus OS : au style du bureau (sombre, coins coupés, sans cadres ni arrondis) */
+body:has(.nxos.on) .sx-theme-menu{background:#141416!important;color:#f1ebe0;border:0!important;border-radius:0!important;box-shadow:0 30px 70px rgba(0,0,0,.5)!important;padding:16px!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+body:has(.nxos.on) .sx-theme-menu .stm-h{color:rgba(241,235,224,.55);opacity:1}
+body:has(.nxos.on) .sx-theme-menu .stm-dec button{width:92px;height:58px;border:0!important;border-radius:0!important;background:#222;color:#f1ebe0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+body:has(.nxos.on) .sx-theme-menu .stm-dec button.on{outline:0!important;box-shadow:inset 0 -3px 0 var(--brand)}
+body:has(.nxos.on) .sx-theme-menu .sx-tpk{border:0!important;border-radius:0!important;background:rgba(241,235,224,.05)!important;color:#f1ebe0!important;min-height:44px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+body:has(.nxos.on) .sx-theme-menu .sx-tpk:hover{background:rgba(241,235,224,.1)!important}
+body:has(.nxos.on) .sx-theme-menu .sx-tpk.on{background:rgba(241,235,224,.92)!important;color:#141416!important}
+body:has(.nxos.on) .sx-theme-menu .sx-tpk .sw{border-radius:0!important;border:0!important}
+body:has(.nxos.on) .sx-theme-menu .sx-tpk .kj{opacity:.5}
+
+/* en Calme, la pastille rouge des notifications se tait (le tiroir garde tout) */
+html.nx-calme .nxos .h-heure .pt{display:none}
+.nxos .wrv-d.m .wrv-t b{font-size:16px}.nxos .wrv-d.m .wrv-t small{font-size:12.5px}
+.nxos .wdos.m .evt-c{width:min(22%,calc(var(--cell)*.95))}
+.nxos .gx-hd,.nxos .gx-fams{flex:none}
+.nxos .gx-q input{background:transparent!important;border:0!important;box-shadow:none!important;height:100%;padding:0}
+html .at-root .nxos .gx-q input,html[data-clair] .at-root .nxos .gx-q input{background:transparent!important;color:#f1ebe0!important;border:0!important;box-shadow:none!important}
+html .at-root .nxos .cx-nom,html[data-clair] .at-root .nxos .cx-nom{background:rgba(241,235,224,.08)!important;color:#f1ebe0!important;border:0!important}
+/* le crayon : les styles du widget, en vrai aperçu */
+.hp-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+.hp-styles>button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px 6px 8px;border:0;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;cursor:pointer;font:600 12.5px var(--fu,var(--font-body));clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.hp-p .hp-styles>button.on{background:var(--acc,var(--brand));color:#fff}
+.hp-st-ap{position:relative;display:block;height:78px;overflow:hidden;background:rgba(0,0,0,.18)}
+.hp-st-ap .wg{box-shadow:0 6px 14px rgba(0,0,0,.3)}
+/* les styles d'un widget, feuilletés dans sa carte */
+.nxos .gx-ap-z{position:relative}
+.nxos .gx-ap-z .gx-ap{width:100%}
+.nxos .gx-fl{position:absolute;top:50%;width:32px;height:44px;margin-top:-22px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer;opacity:.75;transition:opacity .2s}
+.nxos .gx-fl:hover{opacity:1}.nxos .gx-fl.g{left:6px}.nxos .gx-fl.d{right:6px}
+.nxos .gx-st{display:flex;flex-wrap:wrap;gap:4px}
+.nxos .gx-st button{height:28px;padding:0 10px;border:0;background:none;color:rgba(241,235,224,.6);font:500 12.5px var(--fu);cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.nxos .gx-st button.on{color:#f1ebe0;box-shadow:inset 0 -2px 0 var(--acc)}
+@media (max-width:640px){.nxos .gx-fl{width:26px;height:36px;margin-top:-18px}}
+.aq-direct{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px 18px;border:0;background:var(--aq-acc);color:#fff;text-align:left;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.aq-direct b{font:700 16px var(--rl-head,var(--font-body))}.aq-direct small{font-size:12.5px;opacity:.9}
+
+/* habiller le bureau en direct : le panneau en bas, le vrai bureau au-dessus */
+.nxos .hb{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:75;width:min(980px,calc(100vw - 20px));transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;background:#141416;color:#f1ebe0;box-shadow:0 24px 60px rgba(0,0,0,.5);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);animation:nxo-hbIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nxo-hbIn{from{opacity:0;transform:translate(-50%,16px)}}
+html.nx-calme .nxos .hb{animation:none}
+.nxos.habille .nxo-dockz{opacity:0;pointer-events:none}
+.nxos .hb-hd{display:flex;align-items:center;gap:14px}
+.nxos .hb-hd>b{font:600 15px var(--fu);white-space:nowrap}
+.nxos .hb-ong{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nxos .hb-ong::-webkit-scrollbar{display:none}
+.nxos .hb-ong button{flex:none;height:34px;padding:0 12px;border:0;background:none;color:rgba(241,235,224,.62);font:500 13.5px var(--fu);cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.nxos .hb-ong button.on{color:#f1ebe0;box-shadow:inset 0 -2px 0 var(--acc)}
+.nxos .hb-ok{flex:none;height:36px;padding:0 16px;border:0;background:var(--acc);color:#fff;font:600 13.5px var(--fu);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .hb-rang{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.nxos .hb-t{flex:none;width:118px;display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:inherit;cursor:pointer;text-align:left;position:relative}
+.nxos .hb-t small{font:500 12px/1.25 var(--fu);color:rgba(241,235,224,.75);white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.nxos .hb-t.on small{color:#f1ebe0}
+.nxos .hb-img{display:grid;place-items:center;width:100%;aspect-ratio:16/10;background:#2a2a2e center/cover;color:rgba(241,235,224,.6);font-size:24px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .hb-img.haut{aspect-ratio:auto;height:73.75px;width:44px;margin:0 auto}
+.nxos .hb-t.on .hb-img,.nxos .hb-t.on .hb-mot,.nxos .hb-t.on .hb-pas{box-shadow:inset 0 -4px 0 var(--acc)}
+.nxos .hb-mot{display:grid;place-items:center;width:100%;aspect-ratio:16/10;background:rgba(241,235,224,.07);font:600 14px var(--fu);text-align:center;padding:4px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .hb-t.on .hb-mot{background:rgba(241,235,224,.9);color:#141416}
+.nxos .hb-pas{position:relative;display:block;width:100%;aspect-ratio:16/10;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .hb-pas.auto{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 40%,#000))}
+.nxos .hb-pas.libre{background:conic-gradient(#e2453a,#c9a227,#3f8f5a,#2f7f86,#3a6fd8,#7a55c9,#c2477e,#e2453a)}
+.nxos .hb-pas.libre input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media (max-width:640px){.nxos .hb{bottom:0;width:100vw;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));clip-path:none}.nxos .hb-hd{flex-wrap:wrap}.nxos .hb-ong{order:3;flex-basis:100%}.nxos .hb-ok{margin-left:auto}.nxos .hb-t{width:96px}}
+.nxos .hp-st-ap .wg{animation:none!important;margin:0!important}
+html[data-clair] .at-root .nxos .gx-hd .gx-q input:not([type=range]):not([type=color]),html .at-root .nxos .gx-hd .gx-q input:not([type=range]):not([type=color]){background:transparent!important;color:#f1ebe0!important;border:0!important}
+html[data-clair] .at-root .nxos .cx-p header .cx-nom:not([type=range]):not([type=color]){background:rgba(241,235,224,.08)!important;color:#f1ebe0!important;border:0!important}
+html[data-clair] .at-root .nxos .hb .hb-pas input:not([type=range]):not([type=checkbox]){background:transparent!important}
+.nxos.attente :is(.nxo-fond,.nxo-haut,.nxo-plaque,.nxo-dockz,.nxo-points){opacity:0}
+@media (max-width:899px){.nxos .nxo-haut .h-opt.h-calme{display:grid}} /* le mode Calme, toujours à portée, aussi sur téléphone */
+/* 18 déc. : les cartouches de « Toutes les applis » plus petites par défaut ; la taille se choisit dans Habiller › Cartouches */
+.nxos[data-ct=p] .tout-g{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 12px}
+.nxos[data-ct=m] .tout-g{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+.nxos[data-ct=g] .tout-g{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media (max-width:600px){.nxos[data-ct=p] .tout-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;padding:8px 12px 16px}.nxos[data-ct=m] .tout-g{grid-template-columns:repeat(3,minmax(0,1fr))}.nxos[data-ct=g] .tout-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nxos[data-ct=p] .tout-g .nx-wrap>b,.nxos[data-ct=p] .dos-t b{font-size:11px}.nxos[data-ct=p] .dos-t small{display:none}}
+/* les dossiers dans leur bulle : l'éventail ne touche plus ses voisins */
+.nxos .tout-g .dos-t{padding:10px 8px 10px;background:color-mix(in srgb,var(--ink) 7%,transparent);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);overflow:hidden;align-self:start}
+.nxos .tout-g .dos-t .evt{aspect-ratio:1;overflow:visible}
+.nxos .tout-g .dos-t .evt-c{width:52%}
+/* les Réglages dans une fenêtre de Nexus OS : une seule flèche retour (celle de la fenêtre), des onglets en une rangée, sans numéros */
+.nxos .rl-at [data-testid=atelier-settings-back]{display:none!important}
+.nxos .rl-at .rl-nav{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;padding:6px 14px!important;border:0!important;background:none!important;position:sticky;top:0;z-index:4}
+.nxos .rl-at .rl-nav::-webkit-scrollbar{display:none}
+.nxos .rl-at .rl-nav button{flex:none!important;width:auto!important;display:inline-flex!important;flex-direction:row!important;align-items:center;min-height:38px;padding:0 14px!important;border:0!important;background:none!important;color:var(--rl-mute)!important;font-size:14px!important;box-shadow:inset 0 -2px 0 transparent!important;text-align:center}
+.nxos .rl-at .rl-nav button i{display:none!important}
+.nxos .rl-at .rl-nav button.on{color:var(--rl-ink)!important;box-shadow:inset 0 -2px 0 var(--rl-acc)!important}
+.nxos .rl-at .rl-sec-h i{display:none}
+.nxos .rl-at .rl-nav,.nxos .rl-at .rl-main,.nxos .rl-at .aq-som{min-width:0;max-width:100%}.nxos .rl-at{grid-template-columns:minmax(0,1fr)}
+.nxos .hb-sep{flex:none;align-self:stretch;display:flex;align-items:flex-start;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 2px;font:700 10px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:rgba(241,235,224,.5);border-left:0}
+.nxos .hb-sep+.hb-t{margin-left:2px}.nxos .hb-t+.hb-sep{margin-left:14px}
+.nxos .hb-img.haut{width:52px;height:78px;aspect-ratio:auto;margin:0 auto}
+
+/* Habiller › Fond : d'abord l'écran (ordinateur ou téléphone), puis ses images */
+.nxos .hb-ecran{display:flex;gap:4px;margin:0 0 8px}
+.nxos .hb-ecran button{height:38px;padding:0 14px;border:0;background:rgba(241,235,224,.07);color:rgba(241,235,224,.7);font:600 13px var(--fu);text-align:left;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nxos .hb-ecran button.on{background:var(--acc);color:var(--on-acc,#fff)}
+@media (max-width:640px){.nxos .hb-ecran button{flex:1;text-align:center;padding:0 8px}}
+
+/* 18 déc. : les vrais objets d'Alexandrie et du Cinéma dans les widgets */
+.nxos .wob-c{flex-direction:row!important;gap:14px;align-items:stretch;cursor:pointer}
+.nxos .wob-face{flex:none;align-self:stretch;display:flex;align-items:flex-end;min-height:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.nxos .wob-face .ax-face{pointer-events:none}
+.nxos .wob-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.nxos .wob-t b{margin-top:auto;font:600 16px/1.2 var(--ft);overflow-wrap:anywhere}
+.nxos .wl-c.wob-c .wl-c-t{position:static;background:none;padding:0;color:inherit}
+.nxos .wob-et{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-top:6px}
+.nxos .wob-r{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 6px}
+.nxos .wob-r::-webkit-scrollbar{display:none}
+.nxos .wob-v{position:relative;flex:none;display:flex}
+.nxos .wob-v .ax-vol{animation:none}
+.nxos .wob-p{position:absolute;left:0;bottom:0;height:6px;background:var(--acc);pointer-events:none}
+.nxos .wob-planche{flex:none;height:8px;background:linear-gradient(#6b4a2e,#3a2716);box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.nxos .hp-cad,.hp-cad{position:relative;height:170px;margin:6px 0;overflow:hidden;background:#0b0b0d;cursor:grab;touch-action:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.hp-cad i{position:absolute;left:8px;bottom:6px;font:600 11px var(--fu,system-ui);font-style:normal;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.hp-zoom{display:flex;align-items:center;gap:10px;font-size:13px;margin:4px 0 8px}.hp-zoom input{flex:1}
+/* Photo : diaporama doux et visionneuse */
+.nxos .wp-diapo{position:absolute;inset:0;cursor:zoom-in;overflow:hidden}
+/* un vrai fondu : l'image qui arrive monte en 2,4 s pendant que l'autre s'efface ; elle avance lentement (zoom léger) tant qu'elle est là,
+   et ne revient à sa taille qu'une fois invisible (pas de saut) */
+.nxos .wp-diapo .wp-img{position:absolute;inset:0;opacity:0;animation:none;transition:opacity 2.4s ease-in-out;background-position:center;background-repeat:no-repeat;will-change:opacity,transform}
+.nxos .wp-diapo .wp-img.on{opacity:1}
+.nxos .wp-diapo .wp-img.on,.nxos .wp-diapo .wp-img.prev{animation:wpLent 12s linear both}
+@keyframes wpLent{from{transform:scale(1)}to{transform:scale(1.08)}}
+html.nx-calme .nxos .wp-diapo .wp-img{animation:none!important}
+@media (prefers-reduced-motion:reduce){.nxos .wp-diapo .wp-img{animation:none!important}}
+.wv-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#060608;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));animation:wvIn .22s ease both;touch-action:pan-y}
+.wv-ov img{max-width:100%;max-height:100%;object-fit:contain;user-select:none}
+.wv-f{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:30px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.wv-f.g{left:max(10px,env(safe-area-inset-left,0px))}.wv-f.d{right:max(10px,env(safe-area-inset-right,0px))}
+.wv-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer}
+.wv-n{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font:600 12px var(--fm,monospace);letter-spacing:.12em;color:rgba(255,255,255,.7)}
+@keyframes wvIn{from{opacity:0}to{opacity:1}}
+
+/* ======== 18 déc. : Ma galerie ======== */
+.gl-app{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;min-height:0;padding:12px;color:var(--text-primary);overflow:auto}
+.gl-barre{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-sp{flex:1}
+.gl-b,.gl-cols button,.gl-act button,.gl-go,.gl-nom button,.gl-vb button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border:0;cursor:pointer;font:500 13px var(--font-body,inherit);color:inherit;background:color-mix(in srgb,var(--text-primary) 8%,transparent);clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.gl-b.fort,.gl-go,.gl-b.on,.gl-cols button.on{background:var(--brand);color:var(--on-brand,#fff)}
+.gl-go:disabled{opacity:.45;cursor:default}
+.gl-f{display:flex;flex-direction:column;gap:6px}
+.gl-cols{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.gl-cols::-webkit-scrollbar{display:none}
+.gl-cols button{flex:none;min-height:32px;font-size:12.5px}
+.gl-q{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:36px;background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+.gl-q input{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;outline:none}
+.gl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.gl-t{position:relative;aspect-ratio:3/4;padding:0;border:0;cursor:pointer;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 6%,transparent);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.gl-t img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s,filter .3s}
+.gl-t:hover img{transform:scale(1.04)}
+.gl-t.on img{filter:brightness(.55)}
+.gl-ok{position:absolute;top:6px;right:6px;width:26px;height:26px;display:grid;place-items:center;background:var(--brand);color:var(--on-brand,#fff)}
+.gl-prog{position:relative;height:22px;background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
+.gl-prog i{position:absolute;inset:0 auto 0 0;background:var(--brand);transition:width .3s}
+.gl-prog span{position:relative;display:block;text-align:center;font:600 11px/22px var(--font-mono,monospace);color:var(--text-primary)}
+.gl-vide{display:grid;justify-items:center;gap:8px;padding:40px 16px;text-align:center;color:var(--text-secondary)}
+.gl-act{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;background:var(--bg-secondary,#141416);box-shadow:0 -10px 24px rgba(0,0,0,.25);z-index:2}
+.gl-act b{margin-right:6px;font-size:13px}
+.gl-act .dang{color:#ff6b6b}
+.gl-msg{position:sticky;bottom:8px;align-self:center;margin:0;padding:10px 14px;background:var(--text-primary);color:var(--bg-primary);font-size:13px;z-index:3}
+.gl-ov{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:16px}
+.gl-pick,.gl-nom{width:min(860px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--bg-primary,#101012);color:var(--text-primary,#f1ebe0);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));overflow:hidden}
+.gl-pick .gl-g{overflow:auto;min-height:0;flex:1;align-content:start;grid-auto-rows:max-content}
+.gl-pick header,.gl-pick footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gl-pick header b,.gl-nom b{font:600 17px var(--font-display,inherit)}
+.gl-x{width:38px;height:38px;display:grid;place-items:center;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:inherit;cursor:pointer}
+.gl-sq{display:flex;gap:6px}.gl-sq input,.gl-nom input{flex:1;min-width:0;min-height:40px;padding:0 12px;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:inherit;font:inherit}
+.gl-nom{width:min(420px,100%)}.gl-nom div{display:flex;justify-content:flex-end;gap:6px}
+.gl-vb{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;color:#fff}
+.gl-vb button{background:rgba(255,255,255,.14);color:#fff}.gl-vb span{font:600 12px var(--font-mono,monospace);opacity:.7;padding:0 6px}
+.wpp-plus{border:0;color:inherit;cursor:pointer;font:inherit}
+@media (max-width:640px){.gl-g{grid-template-columns:repeat(3,1fr);gap:4px}.gl-b{padding:0 10px;font-size:12.5px}}
+
+/* ======== 18 déc. : Nexus Navigateur ======== */
+.nav-app{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--text-primary);background:var(--bg-primary)}
+.nav-tabs{display:flex;align-items:stretch;gap:2px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none;background:var(--bg-secondary,rgba(0,0,0,.15))}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{display:flex;align-items:center;flex:0 1 190px;min-width:90px;background:color-mix(in srgb,var(--text-primary) 5%,transparent);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nav-tab.on{background:var(--bg-primary)}
+.nav-tab button{border:0;background:none;color:inherit;cursor:pointer}
+.nav-tab>button:first-child{flex:1;min-width:0;padding:9px 10px;text-align:left;font:500 12.5px var(--font-body,inherit);white-space:nowrap;overflow:hidden;text-overflow:clip;mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.nav-tab .x{padding:0 8px;opacity:.6}
+.nav-plus{flex:none;width:34px;border:0;background:none;color:inherit;cursor:pointer}
+.nav-barre{display:flex;align-items:center;gap:4px;padding:8px}
+.nav-barre button{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}
+.nav-barre button:disabled{opacity:.3;cursor:default}
+.nav-barre input{flex:1;min-width:0;height:38px;padding:0 12px;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:inherit;font:400 14px var(--font-body,inherit);outline:none}
+.nav-corps{position:relative;flex:1;min-height:0;overflow:auto}
+.nav-acc{max-width:760px;margin:0 auto;padding:clamp(18px,6vh,64px) 16px 24px;display:flex;flex-direction:column;gap:14px}
+.nav-grand{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:54px;background:color-mix(in srgb,var(--text-primary) 8%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.nav-grand input{flex:1;min-width:0;border:0;background:none;color:inherit;font:400 17px var(--font-body,inherit);outline:none}
+.nav-moteurs{display:flex;flex-wrap:wrap;gap:5px}
+.nav-moteurs button,.nav-carte button,.nav-lect>button,.nav-sh button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:0;cursor:pointer;color:inherit;font:500 12.5px var(--font-body,inherit);background:color-mix(in srgb,var(--text-primary) 7%,transparent);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
+.nav-moteurs button.on,.nav-carte button.fort{background:var(--brand);color:var(--on-brand,#fff)}
+.nav-sh{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.nav-sh b{font:600 12px var(--font-mono,monospace);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.nav-sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.nav-s{position:relative}
+.nav-s>button:first-child{width:100%;display:grid;justify-items:center;gap:6px;padding:12px 4px;border:0;background:color-mix(in srgb,var(--text-primary) 5%,transparent);color:inherit;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.nav-l{width:42px;height:42px;display:grid;place-items:center;color:#fff;font:700 18px var(--font-display,inherit)}
+.nav-s small{font-size:12px;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.nav-s .x{position:absolute;top:2px;right:2px;width:26px;height:26px;border:0;background:var(--brand);color:var(--on-brand,#fff);cursor:pointer}
+.nav-web{position:absolute;inset:0;display:flex;flex-direction:column}
+.nav-web iframe,.nav-video iframe{flex:1;width:100%;border:0;background:#fff}
+.nav-note{margin:0;padding:6px 10px;font-size:12px;color:var(--text-secondary)}.nav-note button{border:0;background:none;color:var(--brand);cursor:pointer;font:inherit;padding:0}
+.nav-video{position:absolute;inset:0;display:flex;background:#000;min-height:220px}
+.nav-att{display:grid;place-items:center;gap:12px;padding:60px 16px;color:var(--text-secondary)}
+.nav-att i{width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--brand),transparent);background-size:200% 100%;animation:navCh 1.1s linear infinite}
+@keyframes navCh{from{background-position:100% 0}to{background-position:-100% 0}}
+html.nx-calme .nav-att i{animation:none}
+.nav-carte{max-width:560px;margin:clamp(16px,6vh,60px) auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--text-primary) 5%,transparent)}
+.nav-carte small{font:600 11px var(--font-mono,monospace);letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.nav-carte b{font:600 19px/1.3 var(--font-display,inherit)}.nav-carte p{margin:0;color:var(--text-secondary);line-height:1.5}
+.nav-carte div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.nav-ci{aspect-ratio:1.91/1;background:center/cover;margin:-20px -20px 4px}
+.nav-lect{max-width:680px;margin:0 auto;padding:24px 18px 40px;font:400 17px/1.7 var(--font-body,Georgia,serif)}
+.nav-lect small{font:600 11px var(--font-mono,monospace);letter-spacing:.16em;opacity:.6}
+.nav-lect h1{font:600 clamp(24px,4vw,34px)/1.2 var(--font-display,inherit);margin:8px 0 18px;text-wrap:balance}
+.nav-lect h2{font:600 21px/1.3 var(--font-display,inherit);margin:26px 0 8px}
+.nav-lect img{display:block;max-width:100%;margin:16px 0}
+.nav-lect blockquote{margin:16px 0;padding-left:14px;box-shadow:inset 3px 0 0 var(--brand);color:var(--text-secondary)}
+.nav-yt{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:12px}
+.nav-yt button{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.nav-th{position:relative;aspect-ratio:16/9;background:#111 center/cover}
+.nav-th i{position:absolute;right:6px;bottom:6px;padding:1px 6px;background:rgba(0,0,0,.8);color:#fff;font:600 11px var(--font-mono,monospace);font-style:normal}
+.nav-yt b{font:600 14px/1.35 var(--font-body,inherit)}.nav-yt small{color:var(--text-secondary);font-size:12px}
+.nav-sg{padding:12px;display:flex;flex-direction:column;gap:10px}
+.nav-sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.nav-sgg button{position:relative;padding:0;border:0;background:#111;cursor:pointer;overflow:hidden}
+.nav-sgg img{display:block;width:100%}
+.nav-sgg i{position:absolute;left:6px;bottom:6px;padding:3px 8px;background:rgba(0,0,0,.75);color:#fff;font:600 11px var(--font-body,inherit);font-style:normal}
+.nav-sgg button.on i{background:var(--brand)}
+@media (max-width:640px){.nav-barre button[aria-label="Accueil"],.nav-barre button[aria-label="Recharger"]{display:none}.nav-yt{grid-template-columns:1fr}}
+/* 18 déc. (Brichel) : la fenêtre Réglages prend les couleurs du thème du bureau (ambiance « comme Nexus OS », par défaut) */
+.nxos .rl.rl-os{--rl-bg:transparent;--rl-panel:transparent;--rl-card:color-mix(in srgb,var(--text-primary,#f1ebe0) 6%,transparent);--rl-card2:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);--rl-ink:var(--text-primary,#f1ebe0);--rl-on-ink:var(--bg-primary,#141618);--rl-mute:var(--text-secondary,rgba(241,235,224,.66));--rl-hair:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);--rl-hair2:color-mix(in srgb,var(--text-primary,#f1ebe0) 18%,transparent);background:transparent!important;color:var(--rl-ink)}
+.nxos .rl.rl-os :is(input,select,textarea){color:var(--rl-ink);background:var(--rl-card)}
+.nxos .rl.rl-inline .rl-top{position:absolute!important;top:8px!important;right:12px!important;left:auto!important;bottom:auto!important;display:flex!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;transform:none!important;z-index:6;grid-area:auto!important}
+.nxos .rl.rl-inline .rl-top::before,.nxos .rl.rl-inline .rl-top::after{display:none!important}
+.nxos .rl.rl-inline .rl-brand{display:none!important}
+
+/* ======== 19 déc. : Ma galerie, les onglets et les murs d'inspiration ======== */
+.gl-ong{display:flex;gap:18px}
+.gl-ong button{position:relative;display:flex;align-items:baseline;gap:7px;padding:4px 0 10px;border:0;background:none;color:var(--text-secondary);font:600 14px var(--font-display,inherit);cursor:pointer}
+.gl-ong button small{font:600 11px var(--font-mono,monospace);opacity:.7}
+.gl-ong button.on{color:var(--text-primary)}
+.gl-ong button.on::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--brand)}
+.gl-murs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gl-mc{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.gl-mc b{font:600 15px var(--font-display,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.gl-mc small{font-size:12.5px;color:var(--text-secondary)}
+.gl-mo{display:grid;gap:3px;aspect-ratio:4/3;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 6%,transparent);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.gl-mo i{display:block;background:center/cover;min-height:0}
+.gl-mo i.vide{display:grid;place-items:center;color:var(--text-secondary)}
+.gl-mo.n2{grid-template-columns:1fr 1fr}
+.gl-mo.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.gl-mo.n3 i:first-child{grid-row:span 2}
+.gl-mo.n4{grid-template-columns:2fr 1fr;grid-template-rows:repeat(3,1fr)}.gl-mo.n4 i:first-child{grid-row:span 3}
+.gl-mo.n5{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr}.gl-mo.n5 i:first-child{grid-row:span 2}
+.gl-mo.p{width:64px;height:48px;aspect-ratio:auto;flex:none;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
+.gl-mo.p.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.gl-mo.p.n4 i:first-child{grid-row:auto}
+.gl-mc.nouveau .gl-mo{background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.gl-mc.nouveau .gl-mo i.vide{color:var(--brand)}
+.gl-mc:hover .gl-mo i:not(.vide){filter:brightness(1.08)}
+.gl-mh2{font:600 11px var(--font-mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
+.gl-vm{width:min(480px,100%)}
+.gl-vm form{display:flex;gap:6px}
+.gl-vml{display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:50vh}
+.gl-vml>button{display:flex;align-items:center;gap:12px;padding:6px;border:0;background:color-mix(in srgb,var(--text-primary) 5%,transparent);color:inherit;text-align:left;cursor:pointer}
+.gl-vml>button:hover{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.gl-vml>button>span:not(.gl-mo){display:flex;flex-direction:column;min-width:0}
+.gl-vml>button b{font:600 14px var(--font-body,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-vml>button small{font-size:12px;color:var(--text-secondary)}
+.gl-mur{display:flex;flex-direction:column;gap:10px;min-height:0}
+.gl-mhd{display:flex;align-items:center;gap:12px}
+.gl-mhd div{display:flex;flex-direction:column;min-width:0}
+.gl-mhd small{font:600 10.5px var(--font-mono,monospace);letter-spacing:.16em;color:var(--brand)}
+.gl-mhd b{font:600 clamp(20px,3.2vw,28px)/1.15 var(--font-display,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-mhd span{font-size:12.5px;color:var(--text-secondary)}
+.gl-b:disabled{opacity:.45;cursor:default}
+.gl-b.dang{color:#ff6b6b}.gl-b.dang.fort2{background:#c62828;color:#fff}
+.gl-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:color-mix(in srgb,#c62828 14%,transparent)}
+.gl-conf span{flex:1 1 220px;font-size:13.5px}
+.gl-mm{columns:4 220px;column-gap:8px}
+.gl-mm figure{position:relative;margin:0 0 8px;break-inside:avoid;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+.gl-mm img{display:block;width:100%;height:auto;cursor:zoom-in;transition:filter .3s}
+.gl-mm img:hover{filter:brightness(1.07)}
+.gl-mm.edit img{cursor:default;filter:brightness(.8)}
+.gl-mt{position:absolute;top:6px;right:6px;display:flex;gap:4px}
+.gl-mt button{width:34px;height:34px;display:grid;place-items:center;border:0;background:rgba(10,10,12,.78);color:#fff;font-size:16px;cursor:pointer}
+.gl-mt button:disabled{opacity:.35}
+@media (max-width:560px){.gl-murs{grid-template-columns:1fr 1fr;gap:10px}.gl-mm{columns:2;column-gap:6px}.gl-mm figure{margin-bottom:6px}.gl-mc b{font-size:14px}}
+/* le widget qui suit un mur : son nom, et combien d'images de plus */
+.nxos .wp-mur{position:relative}
+.nxos .wp-mur span{position:relative}
+.nxos .wp-mur .wp-plus{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;font:600 18px var(--fm,monospace)}
+.nxos .wp-mur .wp-nom{position:absolute;left:0;bottom:0;max-width:70%;padding:4px 10px;background:rgba(10,10,12,.72);color:#fff;font:600 11px var(--fm,monospace);font-style:normal;letter-spacing:.08em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.wpp-murs{flex-wrap:wrap}.wpp-murs button{flex:1 1 auto;padding:0 12px}
+.hp-ouvrir{width:100%;min-height:44px;margin-top:6px;border:0;background:var(--brand);color:var(--on-brand,#fff);font:600 13.5px var(--fu,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+
+button.hp-fic{width:100%;border:0;margin-top:6px;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit}
+/* 19 déc. : glisser d une page à l autre sans à-coups */
+.nxos .nxo-pages{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.nxos .nxo-page{backface-visibility:hidden}

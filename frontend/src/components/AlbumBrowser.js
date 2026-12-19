@@ -4,7 +4,7 @@ import { IoChevronDown, IoPlay, IoPause, IoEyeOffOutline, IoEyeOutline, IoImageO
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { getSettings, updateSettings } from "@/lib/api";
-import { ALBUMS, albumCover, albumKeyOf, isAlbumId, fmtDur, loadMusicStatus, albumAvail, hasTrack, syncAlbumsMeta, albumForTheme, defaultAlbumForTheme } from "@/lib/albums";
+import { ALBUMS, ALBUMS_TOUS, albumCover, albumKeyOf, isAlbumId, fmtDur, loadMusicStatus, albumAvail, hasTrack, syncAlbumsMeta, albumForTheme, defaultAlbumForTheme } from "@/lib/albums";
 import { useThemeList, useThemeState, themeDef, saveTheme, isOsKey, isCustomKey } from "@/lib/themeStore";
 import AlbumCoverPicker from "@/components/AlbumCoverPicker";
 import AlbumImport from "@/components/AlbumImport";
@@ -42,7 +42,7 @@ export default function AlbumBrowser({ admin = false, compact = false }) {
   const live = (k) => cur === k && appPlaying && !muted && !muteMusic;
   const canPlay = (a) => albumAvail(a);
   const showAdmin = admin && isAdmin;
-  const list = ALBUMS.filter((a) => showAdmin || !hidden.includes(a.key)).filter((a) => showAdmin || canPlay(a));
+  const list = (showAdmin ? ALBUMS_TOUS : ALBUMS).filter((a) => showAdmin || !hidden.includes(a.key)).filter((a) => showAdmin || canPlay(a));
   const toggleHidden = async (k) => {
     const raw = st?.albums_hidden || []; const next = raw.includes(k) ? raw.filter((x) => x !== k) : [...raw, k];
     try { await updateSettings({ ...st, albums_hidden: next }); refetch(); toast.success(next.includes(k) ? "Album masqué de la Station" : "Album de retour sur la Station"); }

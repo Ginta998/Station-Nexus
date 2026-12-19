@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { raison } from "@/lib/raison";
 import { getCreationFull, updateCreation } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import EpisodeFiche from "@/components/nexus/EpisodeFiche";
@@ -50,7 +51,7 @@ export default function ChapterQuickEdit({ creationId, unitKey = "chapters", ind
       toast.success(isNew ? `${word} ajouté` : ms === "ok" ? `${word} enregistré, et le Manuscrit suit` : ms === "plusieurs" ? `${word} enregistré. Le Manuscrit a plusieurs scènes ici : il te propose la correction à la reprise` : `${word} enregistré`);
       onSaved?.(isNew ? units.length - 1 : index);
       onClose();
-    } catch (_) { toast.error("Enregistrement impossible (reconnecte-toi en admin)"); }
+    } catch (e) { toast.error("Enregistrement impossible : " + raison(e)); }
     setSaving(false);
   };
 
@@ -61,7 +62,7 @@ export default function ChapterQuickEdit({ creationId, unitKey = "chapters", ind
       const unit = { ...base, ...v }; if (isNew) units.push(unit); else units[index] = unit;
       await updateCreation(creationId, { ...full, episodes: units, serie_video: true }, true);
       toast.success(isNew ? "Épisode ajouté" : "Épisode enregistré"); onSaved?.(isNew ? units.length - 1 : index); onClose();
-    } catch (_) { toast.error("Enregistrement impossible (reconnecte-toi en admin)"); }
+    } catch (e) { toast.error("Enregistrement impossible : " + raison(e)); }
     setSaving(false);
   };
   if (!full) return null;

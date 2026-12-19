@@ -1,0 +1,60 @@
+/* le tiroir des notifications, la capture express, la feuille des raccourcis */
+.nxt-voile{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.28)}
+.nxt-voile.c{display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5)}
+.nxt{position:absolute;top:calc(44px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 70px);display:flex;flex-direction:column;background:var(--bg-primary,#101114);color:var(--text-primary,#f1ebe0);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);animation:nxtIn .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nxtIn{from{opacity:0;transform:translateY(-10px)}}
+.nxt header{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 18px 10px}
+.nxt header b{display:block;font:700 34px/1 "Doto","JetBrains Mono",monospace}
+.nxt header small{color:var(--text-secondary);font-size:13px;text-transform:capitalize}
+.nxt-x{border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.nxt-ctl{display:flex;gap:6px;padding:0 18px 12px}
+.nxt-ctl button{display:inline-flex;align-items:center;gap:7px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:600 13px var(--font-body);padding:9px 12px;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.nxt-ctl button.on{background:var(--brand,#e2453a);color:#fff}
+.nxt-l{overflow:auto;padding:0 10px 12px;display:flex;flex-direction:column;gap:4px}
+.nxt-n{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:start;padding:10px 8px;cursor:pointer}
+.nxt-n:hover{background:color-mix(in srgb,currentColor 5%,transparent)}
+.nxt-n.neuf{background:color-mix(in srgb,var(--brand,#e2453a) 9%,transparent)}
+.nxt-n i{display:grid;place-items:center;width:36px;height:36px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.nxt-n .nxt-v{width:36px;height:36px;object-fit:cover;image-rendering:pixelated}
+.nxt-n small{color:var(--text-secondary);font-size:11.5px}
+.nxt-n b{display:block;font:600 14px/1.3 var(--font-body)}
+.nxt-n p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--text-secondary)}
+.nxt-n>button{border:0;background:none;color:var(--text-secondary);cursor:pointer;padding:4px;opacity:.6}
+.nxt-vide{color:var(--text-secondary);padding:20px 8px;margin:0}
+.nxc{width:min(520px,100%);background:var(--bg-primary,#101114);color:var(--text-primary,#f1ebe0);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);animation:nxtIn .25s ease both}
+.nxc header{display:flex;flex-direction:column;gap:2px}
+.nxc header b{font:700 20px var(--font-display)}
+.nxc header small{color:var(--text-secondary);font-size:13px}
+.nxc textarea{min-height:120px;resize:vertical;border:0;outline:0;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:16px/1.5 var(--font-body);padding:12px}
+.nxc-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nxc-act span{flex:1}
+.nxc-act button{display:inline-flex;align-items:center;gap:6px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:600 13px var(--font-body);padding:10px 13px;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.nxc-act button.on{background:#e2453a;color:#fff}
+.nxc-act .go{background:var(--brand,#e2453a);color:#fff;padding:10px 20px}
+.nxc-ph{margin:0;font-size:13px;color:var(--text-secondary)}.nxc-ph button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer}
+.nxk header{flex-direction:row;justify-content:space-between;align-items:center}
+.nxk dl{margin:0;display:flex;flex-direction:column}
+.nxk dl div{display:grid;grid-template-columns:minmax(130px,auto) 1fr;gap:14px;padding:8px 0;align-items:center}
+.nxk dl div+div{box-shadow:0 -1px 0 color-mix(in srgb,currentColor 8%,transparent)}
+.nxk dt{display:flex;gap:4px;flex-wrap:wrap}.nxk dd{margin:0;font-size:14px;color:var(--text-secondary)}
+.nxk kbd{font:600 11px "JetBrains Mono",monospace;padding:4px 7px;background:color-mix(in srgb,currentColor 10%,transparent)}
+/* un badge sur l'heure quand des notifications attendent */
+.nxos .h-heure.bt{border:0;background:none;color:inherit;font:inherit;cursor:pointer;position:relative;padding:0 2px}
+.nxos .h-heure .pt{position:absolute;top:-2px;right:-6px;min-width:15px;height:15px;padding:0 4px;background:#e2453a;color:#fff;font:700 9.5px/15px var(--font-body);text-align:center}
+.nxos .h-heure .lune{position:absolute;top:-1px;left:-14px;opacity:.7}
+/* accessibilité */
+html.nx-txt .nxos .nxo-corps,html.nx-txt .nxos .wi,html.nx-txt .nxos .nxo-plein{zoom:var(--nx-txt,1)}
+html.nx-contraste .nxos{--text-secondary:var(--text-primary)}
+html.nx-contraste .nxos .wi,html.nx-contraste .nxos .nxo-fen{box-shadow:0 0 0 2px var(--text-primary)!important}
+html.nx-calme *,html.nx-calme *::before,html.nx-calme *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+/* téléphone : le bord qui ramène en arrière */
+.nxos .nxo-plein{transform:translateX(calc(var(--nx-retour,0) * 40px));opacity:calc(1 - var(--nx-retour,0) * .3)}
+/* fenêtres : elles naissent depuis leur icône */
+.nxos .nxo-fen.nait{transform-origin:var(--ox,50%) var(--oy,100%)}
+.nxos .nxo-fen.nait{opacity:0;transform:scale(.3)}
+@media (prefers-reduced-motion:reduce){.nxos .nxo-fen.nait{transform:none}}
+.nxk-n{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
+
+/* le mode Calme : rien ne bouge, rien ne surgit, les décors se taisent */
+html.nx-calme [data-testid=saison],html.nx-calme .nx-murmure,html.nx-calme .whfx,html.nx-calme .nxos .whk,html.nx-calme .nxos .whn,html.nx-calme .nxos .wg::after,html.nx-calme .nxos .nxo-suite{display:none!important}
+html.nx-calme .nxos .nxo-fond{filter:saturate(.7) brightness(.96)}

@@ -38,6 +38,22 @@ DOCS = [
     ("outils", "alexandrie-reliures", "Alexandrie — mises en page et reliures"),
     ("essais", "essais-v3", "Essais — liens et changements"),
     ("essais", "tests-artistes", "Test des trois artistes"),
+    ("vision", "mission", "La mission de la Station"),
+    ("vision", "test-nexus-os-profils", "Test de Nexus OS — deux profils (17 décembre)"),
+    ("vision", "sons-prives-hiver", "Sons privés et gamme Hiver — 1.47.0"),
+    ("vision", "radio-decisions", "La Radio — décisions"),
+    ("vision", "alexandrie-decisions", "Alexandrie — décisions (Nexus OS)"),
+    ("vision", "arcade-cinema-decisions", "Arcade et Cinéma — décisions (Nexus OS)"),
+    ("vision", "drive-decisions", "Nexus Drive — décisions"),
+    ("vision", "nexusos-integration", "Nexus OS dans l'Atelier — l'intégration"),
+    ("vision", "test-quatre-profils", "Test de la Station — quatre profils (18 décembre)"),
+    ("vision", "test-lou-yaro", "Lou revient, Yaro s'installe (18 décembre)"),
+    ("vision", "widgets-variantes", "Les widgets, leurs variantes et les éventails (18 décembre)"),
+    ("vision", "navigateur-galerie", "Nexus Navigateur et Ma galerie (18 décembre)"),
+    ("vision", "grand-test", "Le grand test — dix profils dans toute la Station (18 décembre)"),
+    ("vision", "finitions-alexandrie", "Les finitions et les livres-journaux d'Alexandrie (18 décembre)"),
+    ("vision", "reliures-etuis", "Reliures et étuis — un seul objet, partout (19 décembre)"),
+    ("vision", "voyage-idees", "Le mode Voyage — toutes les idées"),
 ]
 IDS = {d[1] for d in DOCS}
 SLUG = re.compile(r"^[a-z0-9-]{1,40}$")

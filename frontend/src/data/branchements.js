@@ -65,6 +65,9 @@ export const FAMILLES = [
   ] },
   { k: "transitions", t: "Transitions", m: [
     { k: "page", t: "Changer de page", d: "Une page remplace l’autre.", def: "s076", sug: ["s076", "s081", "o:crepuscule/nav1"] },
+    { k: "parametres_ouvrir", t: "Ouvrir les Paramètres", d: "La page des réglages de la Station s’ouvre.", def: "s081", sug: ["s081", "s076", "s079", "s038", "aucun"] },
+    { k: "fiche_ouvrir", t: "Ouvrir la fiche d’une œuvre", d: "L’éditeur « Modifier l’œuvre » s’ouvre.", def: "s077", sug: ["s077", "s081", "s076", "s038", "aucun"] },
+    { k: "monde_editeur", t: "Ouvrir l’éditeur de monde", d: "On entre dans l’édition d’un monde (couleurs, polices, disposition).", def: "s079", sug: ["s079", "s081", "s077", "s038", "aucun"] },
     { k: "tiroir", t: "Ouvrir un tiroir", d: "Un panneau glisse.", def: "s077", sug: ["s077", "s099", "o:crepuscule/open0"] },
     { k: "monde_monde", t: "D’un monde à l’autre", d: "Passer d’un monde à un autre.", def: "s079", sug: ["s079", "s081", "c04"] },
     { k: "ecran", t: "Un écran s’allume", d: "Un écran de machine s’allume.", def: "s082", sug: ["s082", "s083"] },

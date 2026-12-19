@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
 import { IoPencil, IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline, IoPartlySunnyOutline, IoRefreshOutline, IoBanOutline, IoFlowerOutline, IoRainyOutline, IoSnowOutline, IoFlameOutline, IoSparklesOutline, IoCloudOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import { raison } from "@/lib/raison";
+import { playUiSound } from "@/lib/sound";
 import { getSettings, updateSettings, createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import { JournalOeuvre } from "@/components/JournalOeuvre";
@@ -19,7 +21,8 @@ import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, readFmtOf } from "@/l
 import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
 import { atelierApi } from "@/lib/atelier";
 import { labPrompt } from "@/components/atelier/LabDialog";
-import { useWorldThemes, deleteWorldTheme, saveWorldTheme, newWorldKey, WT_BLANK, WT_FONTS } from "@/lib/worldThemes";
+import { useWorldThemes, deleteWorldTheme, saveWorldTheme, newWorldKey, WT_BLANK, WT_FONTS, overrideKey, worldOverrideOf } from "@/lib/worldThemes";
+import { CLW, MENU_DEF } from "@/components/nexus/NexusWorld";
 import WorldPreview from "@/components/nexus/WorldPreview";
 import WorldThemeLab from "@/components/nexus/WorldThemeLab";
 import "@/components/editor.css";
@@ -37,7 +40,7 @@ const readerSeg = (v) => (v === "vhs" ? "codex" : v === "vinyle" ? "livre" : v |
 const empty = {
   univers: "",
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
-  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
+  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", world_menu: "", win_imgs: {}, units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
   launch_type: "reader", launch_label: "Lancer",
   launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, acces: "", acces_palier: "", fiche: "ouverte", status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
@@ -47,12 +50,11 @@ const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet"
 const LEGACY = { manga: "hero", vinyle: "eve", roman: "yorha" };
 // Les mondes rangés par concept : on choisit d'abord une façon de naviguer, puis un monde, sur l'aperçu réel de l'œuvre
 const CONCEPTS = [
-  ["classique", "Classique", "La liste à gauche, comme la plupart des jeux", ["manifeste", "lacere", "fresque", "escadre", "cozy", "dossier"]],
-  ["centre", "Centré", "Le titre et le menu au milieu, l'image autour", ["veillee", "odyssee", "brume", "manoir"]],
-  ["grille", "Grille", "Des cartes ou des lames qu'on fait défiler au doigt", ["reliques", "eclats", "selection"]],
+  ["classique", "Classique", "La liste à gauche, comme la plupart des jeux", ["manifeste", "lacere", "fresque", "escadre", "cozy", "dossier", "console", "terminal"]],
+  ["centre", "Centré", "Le titre et le menu au milieu, l'image autour", ["veillee", "odyssee", "brume", "manoir", "arcade"]],
+  ["grille", "Grille", "Des cartes ou des lames qu'on fait défiler au doigt", ["reliques", "eclats", "selection", "base", "sillon"]],
   ["cadran", "Cadran", "Les rubriques posées sur un cercle", ["cadran", "grimoire"]],
 ];
-const conceptOf = (k) => (CONCEPTS.find((c) => c[3].includes(k)) || [null])[0];
 const STYLE_HINT = {
   cinema: "Bandes noires, grand titre, menu de DVD", vhs: "Écran cathodique, menus d'affichage",
   arcade: "Écran titre, police pixel, PRESS START", yorha: "Papier crème, menus carrés",
@@ -62,6 +64,7 @@ const STYLE_HINT = {
   survivance: "Tons sourds, notes scotchées, sobriété", cristal: "Verre, lumière, typographie fine",
   eclats: "Une lame par rubrique, l'affiche découpée", brume: "Centré, horreur : l'image noyée dans un brouillard qui dérive, un trait rouge sous le choix", manoir: "Centré, horreur : la machine à écrire du manoir, une lumière qui vacille", veillee: "Centré, façon conte : l'image dans un papier déchiré, un ovale orné", odyssee: "Centré, science-fiction : des crochets qui glissent, un écran à lignes",
   grimoire: "Le même barillet sur le côté, en mélancolie : l'image dans un médaillon d'argent, la pluie qui tombe", cadran: "L'image dans un cercle doré, les titres le long de l'anneau", escadre: "Panneaux inclinés, l'affiche comme une planète", manifeste: "Lettres géantes en diagonale, le choix sur une étoile rouge", reliques: "De hautes cartes encadrées qu'on fait tourner au doigt", cozy: "Un carnet à spirale, des cadres crème et bois, des lucioles", lacere: "Des bandes de papier noir déchiré, la choisie en crème", fresque: "De grandes capitales en cascade, la choisie sur un bandeau blanc", dossier: "La fiche du personnel : la photo agrafée, la feuille, le tampon", selection: "Le grand numéro, la carte choisie en grand, les autres en file",
+  console: "Un menu de jeu Nexus en clair : boutons numérotés, crochets aux coins, hachures", terminal: "Un menu de jeu Nexus dans le noir : rayures en biais, menu à droite, le choix allumé",
   base: "L'accueil d'un jeu : l'affiche en grand, la tuile Continuer, la mosaïque", sillon: "Pour la musique : la pochette, le disque, les titres",
 };
 const LAUNCH = [
@@ -289,6 +292,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [wsDel, setWsDel] = useState(null);
   const delWorld = async (k) => { try { const cur = await getSettings(); await updateSettings({ ...cur, worlds_deleted: [...new Set([...(cur.worlds_deleted || []), k])] }); setWsDel(null); setWsAsk(null); refetchSet(); if ((form.world_style || "") === k) set("world_style", ""); toast.success(`« ${WORLD_STYLES[k] || k} » est supprimé définitivement`); } catch (_) { toast.error("La suppression n'a pas marché (réservée à l'admin)"); } };
   const setHid = (l) => { setHidden(l); try { localStorage.setItem(HID_KEY, JSON.stringify(l)); } catch (_) {} };
+  // les anciens mondes (masqués d'office) peuvent être remis dans la liste : « +clé » dans la même liste
+  const masques = WORLD_MASKED.filter((k) => !hidden.includes("+" + k));
+  const estMasque = (k) => masques.includes(k) || hidden.includes(k);
   const [form, setForm] = useState(empty);
   const [sec, setSec] = useState("id");
   // dock : tout dans un même menu (comme avant). En bas, Contenu · Sortie · Objet · Vitrine · Journal ; on passe de l'un à l'autre et on enregistre une fois.
@@ -359,9 +365,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [typeAsk, setTypeAsk] = useState(null); // changer de type : { v, sens: "feuilleton" | "serie" }, l'écran qui dit ce qui change
   const [pvDev, setPvDev] = useState(() => (typeof window !== "undefined" && window.innerWidth <= 760 ? "phone" : "pc"));
   const [wsNew, setWsNew] = useState(false); const [wsName, setWsName] = useState(""); const [wsSaving, setWsSaving] = useState(false);
-  const [wsTab, setWsTab] = useState(() => conceptOf(LEGACY[form.world_style] || form.world_style) || "classique");
+  const [wsTab, setWsTab] = useState("tout"); // on voit d'abord tous les mondes, puis on filtre par façon de naviguer
   const [wsReplay, setWsReplay] = useState(0);
-  useEffect(() => { if (open) setWsTab(conceptOf(LEGACY[form.world_style] || form.world_style) || "classique"); }, [open, initial?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) setWsTab("tout"); }, [open, initial?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // dans la page de l'œuvre, l'éditeur sort comme il est entré (0,2 s)
   const [sortant, setSortant] = useState(false);
   const close = () => { onPeek?.(null); if (dock) { setSortant(true); setTimeout(onClose, 200); } else onClose(); };
@@ -502,6 +508,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const wsCur = LEGACY[form.world_style] || form.world_style || "";
   const wsMine = myThemes.find((d) => d.key === wsCur);
   const ws = wsMine ? (WORLD_STYLES[wsMine.base] ? wsMine.base : wsAuto) : WORLD_STYLES[wsCur] ? wsCur : wsAuto;
+  const wsOrig = !wsMine ? worldOverrideOf(ws) : null; // le monde d'origine, tel que l'artiste l'a modifié pour toute la Station
   const acc = form.accent || autoAccent || "var(--brand)";
   const units = form.launch_type === "chapters" ? form.chapters || [] : form.launch_type === "episodes" ? form.episodes || [] : null;
   const isAlb = form.launch_type === "album";
@@ -669,16 +676,25 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         {(() => {
           const look = form.world_look || {};
           const saveAs = async () => { const name = wsName.trim(); if (!name || wsSaving) return; setWsSaving(true);
-            try { const key = newWorldKey(); await saveWorldTheme({ ...WT_BLANK, key, name, base: ws, look: { ...((wsMine && wsMine.look) || {}), ...look } }); set("world_style", key); set("world_look", {}); setWsNew(false); setWsName(""); toast.success(`« ${name} » est dans tes mondes`); }
+            try { const key = newWorldKey(); await saveWorldTheme({ ...WT_BLANK, key, name, base: ws, look: { ...(((wsMine || wsOrig) && (wsMine || wsOrig).look) || {}), ...look } }); set("world_style", key); set("world_look", {}); setWsNew(false); setWsName(""); toast.success(`« ${name} » est dans tes mondes`); }
             catch (_) { toast.error("Le monde n'a pas pu être enregistré"); } finally { setWsSaving(false); } };
           const update = async () => { if (!wsMine || wsSaving) return; setWsSaving(true);
             try { await saveWorldTheme({ ...wsMine, look: { ...(wsMine.look || {}), ...look } }); set("world_look", {}); toast.success(`« ${wsMine.name} » est à jour`); }
             catch (_) { toast.error("Le monde n'a pas pu être enregistré"); } finally { setWsSaving(false); } };
+          // Modifier l'original : le monde d'origine change pour toutes les œuvres qui l'utilisent (rien n'est copié)
+          const saveOrig = async () => { if (wsMine || wsSaving) return; setWsSaving(true);
+            try { await saveWorldTheme({ ...WT_BLANK, ...(wsOrig || {}), key: overrideKey(ws), name: WORLD_STYLES[ws], base: ws, menu: form.world_menu || (wsOrig && wsOrig.menu) || "", look: { ...((wsOrig && wsOrig.look) || {}), ...look } }); set("world_look", {}); set("world_menu", ""); toast.success(`« ${WORLD_STYLES[ws]} » est modifié pour toute la Station`); }
+            catch (e) { toast.error("Le monde n'a pas pu être enregistré : " + raison(e)); } finally { setWsSaving(false); } };
+          const resetOrig = async () => { if (!wsOrig || wsSaving) return; setWsSaving(true);
+            try { await deleteWorldTheme(overrideKey(ws)); set("world_look", {}); toast.success(`« ${WORLD_STYLES[ws]} » est revenu à l'original`); }
+            catch (e) { toast.error("Impossible de revenir à l'original : " + raison(e)); } finally { setWsSaving(false); } };
           return (
             !wsNew && !wsName ? <div className="rl-wsave mini" data-testid="ws-save">
-              <span className="rl-wsave-t"><small>Ces réglages s'appliquent à cette œuvre.</small></span>
+              <span className="rl-wsave-t"><small>{wsMine ? "Ces réglages s'appliquent à cette œuvre." : `Tu modifies « ${WORLD_STYLES[ws]} ». Garde-le pour cette œuvre, modifie l'original pour toutes, ou fais-en une copie.`}</small></span>
               <span className="rl-wsave-f">
-                <button type="button" className="rl-btn" onClick={() => setWsName(" ")} data-testid="ws-save-open">Enregistrer comme nouveau monde…</button>
+                {!wsMine && <button type="button" className="rl-btn primary" onClick={saveOrig} disabled={wsSaving} data-testid="ws-save-orig">Modifier l'original</button>}
+                {!wsMine && wsOrig && <button type="button" className="rl-btn ghost" onClick={resetOrig} disabled={wsSaving} data-testid="ws-reset-orig">Revenir à l'original</button>}
+                <button type="button" className="rl-btn" onClick={() => setWsName(" ")} data-testid="ws-save-open">{wsMine ? "Enregistrer comme nouveau monde…" : "Faire une copie…"}</button>
                 {wsMine && <button type="button" className="rl-btn" onClick={update} disabled={wsSaving} data-testid="ws-save-update">Mettre à jour « {wsMine.name} »</button>}
               </span>
             </div> :
@@ -694,7 +710,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         })()}
         <div className="rl-wsed">
         <div className={"rl-wsreal dev-" + pvDev} data-testid="ws-real">
-          <WorldPreview key={ws + ":" + wsReplay + pvDev} t={{ ...WT_BLANK, base: ws, look: wsMine ? wsMine.look : undefined }} form={form} cover={cover} bg={bgPrev} replay={wsReplay} device={pvDev} />
+          <WorldPreview key={ws + ":" + wsReplay + pvDev} t={{ ...WT_BLANK, base: ws, look: wsMine ? wsMine.look : wsOrig ? wsOrig.look : undefined }} form={form} cover={cover} bg={bgPrev} replay={wsReplay} device={pvDev} />
           <div className="rl-wsreal-bar">
             <span><b>{wsMine ? wsMine.name : WORLD_STYLES[ws]}</b>{!wsCur && <em>automatique</em>}</span>
             <span className="rl-pvdev" role="radiogroup" aria-label="Aperçu sur">{[["phone", "Téléphone"], ["pc", "Ordinateur"]].map(([k, l]) => <button type="button" role="radio" key={k} aria-checked={pvDev === k} className={pvDev === k ? "on" : ""} onClick={() => setPvDev(k)} data-testid={"ws-dev-" + k}>{l}</button>)}</span><button type="button" onClick={() => setWsReplay((n) => n + 1)} data-testid="ws-replay">Rejouer l'entrée</button>
@@ -753,30 +769,26 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       <>
         <p className="rl-sub rl-sub-col"><b>Le monde de l'œuvre</b><span>Choisis ton monde, c'est appliqué tout de suite. Le crayon ouvre l'éditeur de monde (couleurs, polices, tailles, effets). Appui long : le retirer de la liste, ou le supprimer définitivement.</span></p>
         <div className="rl-concepts" role="tablist" aria-label="Façon de naviguer">
-          {CONCEPTS.map(([ck, cl, cd]) => (
+          {[["tout", "Tout", "Tous les mondes, et l'automatique"], ...CONCEPTS].map(([ck, cl, cd]) => (
             <button type="button" role="tab" key={ck} aria-selected={wsTab === ck} className={"rl-concept c-" + ck + (wsTab === ck ? " on" : "")} onClick={() => setWsTab(ck)} data-testid={`ws-concept-${ck}`}>
               <span className="rl-cpt-sch" aria-hidden="true"><i /><i /><i /><i /></span>
               <b>{cl}</b><small>{cd}</small>
             </button>
           ))}
-          <button type="button" role="tab" aria-selected={wsTab === "autres"} className={"rl-concept c-autres" + (wsTab === "autres" ? " on" : "")} onClick={() => setWsTab("autres")} data-testid="ws-concept-autres">
-            <span className="rl-cpt-sch" aria-hidden="true"><i /><i /><i /><i /></span>
-            <b>Autres</b><small>L'automatique et les mondes d'avant</small>
-          </button>
         </div>
         <div className="rl-ws rl-ws-real">
-          {wsTab === "autres" && (
+          {wsTab === "tout" && (
             <button type="button" className={"rl-wsc" + (!wsCur ? " on" : "")} onClick={() => set("world_style", "")} data-testid="wst-style-auto">
               <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: wsAuto }} form={form} cover={cover} bg={bgPrev} /></span>
               <strong>Automatique</strong><small>{WORLD_STYLES[wsAuto]}, d'après le type</small>
             </button>
           )}
-          {Object.entries(WORLD_STYLES).filter(([k]) => k !== "sillon" || form.launch_type === "album" || form.category === "musique" || wsCur === k).filter(([k]) => !gone.includes(k)).filter(([k]) => !(WORLD_MASKED.includes(k) || hidden.includes(k)) || wsCur === k)
-            .filter(([k]) => (wsTab === "autres" ? !conceptOf(k) : (CONCEPTS.find((c) => c[0] === wsTab) || [, , , []])[3].includes(k))).map(([k, label]) => (
-            <button type="button" key={k} className={"rl-wsc" + (wsCur === k ? " on" : "")} onClick={() => set("world_style", k)} {...longPress(() => setWsAsk(k))} data-testid={`wst-style-${k}`}>
+          {Object.entries(WORLD_STYLES).filter(([k]) => k !== "sillon" || form.launch_type === "album" || form.category === "musique" || wsCur === k).filter(([k]) => !gone.includes(k)).filter(([k]) => !estMasque(k) || wsCur === k)
+            .filter(([k]) => (wsTab === "tout" ? true : (CONCEPTS.find((c) => c[0] === wsTab) || [, , , []])[3].includes(k))).map(([k, label]) => (
+            <button type="button" key={k} className={"rl-wsc" + (wsCur === k ? " on" : "")} onClick={() => { playUiSound("select"); set("world_style", k); }} {...longPress(() => setWsAsk(k))} data-testid={`wst-style-${k}`}>
               {wsDel === k && <WsAsk label={`Supprimer « ${label} » définitivement ?`} sub="Il disparaît de l'éditeur pour toute la Station, sans retour. Les œuvres qui l'utilisaient repassent en automatique." ok="Supprimer" danger testid={`ws-del-${k}`} onOk={() => delWorld(k)} onNo={() => setWsDel(null)} />}
-              {wsAsk === k && <WsAsk alt="Supprimer définitivement" onAlt={() => { setWsAsk(null); setWsDel(k); }} label={`Retirer « ${label} » de la liste ?`} sub="Il reste disponible dans « Mondes masqués »." ok="Retirer" onOk={() => { setHid([...hidden, k]); setWsAsk(null); toast.success(`« ${label} » retiré de la liste`); }} onNo={() => setWsAsk(null)} />}
-              <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: k }} form={form} cover={cover} bg={bgPrev} /></span>
+              {wsAsk === k && <WsAsk alt="Supprimer définitivement" onAlt={() => { setWsAsk(null); setWsDel(k); }} label={`Retirer « ${label} » de la liste ?`} sub="Il reste disponible dans « Mondes masqués »." ok="Retirer" onOk={() => { setHid(WORLD_MASKED.includes(k) ? hidden.filter((x) => x !== "+" + k) : [...hidden, k]); setWsAsk(null); toast.success(`« ${label} » retiré de la liste`); }} onNo={() => setWsAsk(null)} />}
+              <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: k, look: worldOverrideOf(k)?.look }} form={form} cover={cover} bg={bgPrev} /></span>
               <strong>{label}{wsCur === k && <em className="rl-wsc-on">choisi</em>}</strong><small>{STYLE_HINT[k]}</small>
               <span role="button" tabIndex={0} className="rl-wsc-pen" aria-label={"Modifier " + label} title="Modifier ce monde" onClick={(e) => { e.stopPropagation(); set("world_style", k); setWsNew(false); setSec("wsedit"); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); set("world_style", k); setSec("wsedit"); } }} data-testid={"ws-edit-" + k}><IoPencil size={15} /></span>
             </button>
@@ -786,7 +798,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         <div className="rl-ws" data-testid="editor-my-themes">
           {myThemes.map((d) => (
             <button type="button" key={d.key} className={"rl-wsc" + (form.world_style === d.key ? " on" : "")} onClick={() => set("world_style", d.key)} {...longPress(() => setWsAsk(d.key))} data-testid={`wst-style-${d.key}`}>
-              {wsAsk === d.key && <WsAsk label={`Supprimer le monde « ${d.name} » ?`} sub="Les œuvres qui l'utilisent repassent en automatique." ok="Supprimer" danger testid={`wst-del-${d.key}`} onOk={async () => { setWsAsk(null); try { await deleteWorldTheme(d.key); if (form.world_style === d.key) set("world_style", ""); toast.success("Monde supprimé"); } catch (_) { toast.error("Suppression impossible (reconnecte-toi en admin)"); } }} onNo={() => setWsAsk(null)} />}
+              {wsAsk === d.key && <WsAsk label={`Supprimer le monde « ${d.name} » ?`} sub="Les œuvres qui l'utilisent repassent en automatique." ok="Supprimer" danger testid={`wst-del-${d.key}`} onOk={async () => { setWsAsk(null); try { await deleteWorldTheme(d.key); if (form.world_style === d.key) set("world_style", ""); toast.success("Monde supprimé"); } catch (e) { toast.error("Suppression impossible : " + raison(e)); } }} onNo={() => setWsAsk(null)} />}
               <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: WORLD_STYLES[d.base] ? d.base : wsAuto, look: d.look }} form={form} cover={cover} bg={bgPrev} /></span>
               <strong>{d.name}</strong><small>D'après {WORLD_STYLES[d.base] || d.base}</small>
               <span role="button" tabIndex={0} className="rl-wsc-pen" aria-label={"Modifier " + d.name} title="Modifier ce monde" onClick={(e) => { e.stopPropagation(); set("world_style", d.key); setWsNew(false); setSec("wsedit"); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); set("world_style", d.key); setWsNew(false); setSec("wsedit"); } }} data-testid={"ws-edit-" + d.key}><IoPencil size={15} /></span>
@@ -794,14 +806,19 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           ))}
           {<button type="button" className="rl-wsc rl-wsc-new" onClick={() => { setWsNew(true); setWsName(""); setSec("wsedit"); }} data-testid="editor-open-studio"><span className="rl-mini rl-mini-new">+</span><strong>Créer un monde</strong><small>Pars du monde choisi, règle tout, donne-lui un nom</small></button>}
         </div>
-        {[...WORLD_MASKED, ...hidden].some((k) => k !== wsCur && !gone.includes(k)) && (
+        {CLW.includes(ws) && (() => { const def = (wsOrig && wsOrig.menu) || MENU_DEF[ws] || "gauche"; const v = form.world_menu || def; return (
+          <div className="rl-modes" role="radiogroup" aria-label="Le côté du menu" data-testid="editor-world-menu">
+            {[["gauche", "Menu à gauche"], ["droite", "Menu à droite"]].map(([k, l]) => (
+              <button type="button" role="radio" aria-checked={v === k} key={k} className={v === k ? "on" : ""} onClick={() => set("world_menu", k === def ? "" : k)} data-testid={"editor-world-menu-" + k}>{l}{k === def ? " (le monde)" : ""}</button>))}
+          </div>); })()}
+        {[...masques, ...hidden.filter((x) => !x.startsWith("+"))].some((k) => k !== wsCur && !gone.includes(k)) && (
           <details className="rl-masked">
-            <summary>Mondes masqués ({[...new Set([...WORLD_MASKED, ...hidden])].filter((k) => k !== wsCur && !gone.includes(k)).length})</summary>
+            <summary>Mondes masqués ({[...new Set([...masques, ...hidden.filter((x) => !x.startsWith("+"))])].filter((k) => k !== wsCur && !gone.includes(k)).length})</summary>
             <div className="rl-ws">
-              {[...new Set([...WORLD_MASKED, ...hidden])].filter((k) => k !== wsCur && WORLD_STYLES[k] && !gone.includes(k)).map((k) => (
+              {[...new Set([...masques, ...hidden.filter((x) => !x.startsWith("+"))])].filter((k) => k !== wsCur && WORLD_STYLES[k] && !gone.includes(k)).map((k) => (
                 <button type="button" key={k} className="rl-wsc" onClick={() => set("world_style", k)} {...longPress(() => setWsAsk(k))} data-testid={`wst-style-${k}`}>
                   {wsDel === k && <WsAsk label={`Supprimer « ${WORLD_STYLES[k]} » définitivement ?`} sub="Il disparaît de l'éditeur pour toute la Station, sans retour." ok="Supprimer" danger testid={`ws-del-${k}`} onOk={() => delWorld(k)} onNo={() => setWsDel(null)} />}
-                  {wsAsk === k && (hidden.includes(k) ? <WsAsk label={`Remettre « ${WORLD_STYLES[k]} » dans la liste ?`} ok="Remettre" alt="Supprimer définitivement" onAlt={() => { setWsAsk(null); setWsDel(k); }} onOk={() => { setHid(hidden.filter((x) => x !== k)); setWsAsk(null); }} onNo={() => setWsAsk(null)} /> : <WsAsk label={`« ${WORLD_STYLES[k]} »`} sub="Un ancien monde, gardé à part." ok="Supprimer définitivement" danger onOk={() => { setWsAsk(null); setWsDel(k); }} onNo={() => setWsAsk(null)} />)}
+                  {wsAsk === k && <WsAsk label={`Remettre « ${WORLD_STYLES[k]} » dans la liste ?`} ok="Remettre" alt="Supprimer définitivement" onAlt={() => { setWsAsk(null); setWsDel(k); }} onOk={() => { setHid(hidden.includes(k) ? hidden.filter((x) => x !== k) : [...hidden, "+" + k]); setWsAsk(null); toast.success(`« ${WORLD_STYLES[k]} » est de retour dans la liste`); }} onNo={() => setWsAsk(null)} />}
                   <span className={"rl-mini m-" + k} style={{ "--a": acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined }}><b>{form.title || "Titre"}</b><i /><i /><i /></span>
                   <strong>{WORLD_STYLES[k]}</strong><small>{STYLE_HINT[k]}</small>
                 </button>

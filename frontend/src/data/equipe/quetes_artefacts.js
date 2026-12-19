@@ -66,7 +66,7 @@ export const QUETES_ARTEFACTS = [
           { me: "C'est publié.", go: "b", if: () => art("carnet", "publie") > 0 },
           { me: "Plus tard.", go: "@start" },
         ] },
-        b: { fin: true, who: "elise", expr: "sourire", say: "*La voix d'Élise, plus douce.*\nChaque artefact, pour moi, c'est une réparation. Avant, je fabriquais des machines qui faisaient voyager les œuvres sans leurs noms. Celui-là garde ton nom sur chaque page. *un temps* Merci de t'en servir.", next: "@start" },
+        b: { fin: true, who: "elise", expr: "sourire", say: "*La voix d'Élise, plus douce.*\nChaque artefact, pour moi, c'est une réparation. Avant, je fabriquais des machines qui faisaient voyager les œuvres sans leurs noms. Celui-là garde ton nom sur chaque page. Merci de t'en servir.", next: "@start" },
       } },
     ] },
 
@@ -102,7 +102,7 @@ export const QUETES_ARTEFACTS = [
           { me: "C'est commencé.", go: "b", if: () => art("pen", "cree") > 0 || art("pen", "ecrit") > 0 },
           { me: "Plus tard.", go: "@start" },
         ] },
-        b: { fin: true, who: "rei", expr: "heureuse", say: "*Rei lit par-dessus ⟨ton¦votre⟩ épaule, et fait semblant de ne pas lire.*\nJ'ai rien vu. *un temps* C'est bien. J'ai rien vu, mais c'est bien.", next: "@start" },
+        b: { fin: true, who: "rei", expr: "heureuse", say: "*Rei lit par-dessus ⟨ton¦votre⟩ épaule, et fait semblant de ne pas lire.*\nJ'ai rien vu. C'est bien. J'ai rien vu, mais c'est bien.", next: "@start" },
       } },
       { who: "rei", where: AT, nodes: {
         a: { who: "elise", expr: "serieuse", say: "Maintenant, ⟨écris¦écrivez⟩ un peu. Trois fois, à trois moments différents. Le Manuscrit garde chaque version : ⟨tu pourras¦vous pourrez⟩ revenir en arrière si ⟨tu regrettes¦vous regrettez⟩.", choices: [

@@ -242,7 +242,8 @@ details.plus .in-plus{display:flex;flex-direction:column;gap:18px;margin-top:16p
     <div class="seg glass" id="src" style="align-self:flex-start"><button data-s="h" class="on">Une hypothèse</button><button data-s="r">Mes vrais chiffres</button></div>
   </div>
   <div class="panel card" id="card"></div>
-  <p class="foot"><b>Tes chiffres, pas les nôtres.</b> Dans ta Station, « Mes vrais chiffres » part de tes ventes et de tes soutiens du mois ; ici, c'est la Station de démonstration. Part de Station Nexus : 12 %. Frais de paiement : 1,5 % + 0,25 € par paiement. Rien n'est gardé.</p>
+  <div class="panel card sims" id="sims"></div>
+  <p class="foot"><b>Tes chiffres, pas les nôtres.</b> Dans ta Station, « Mes vrais chiffres » part de tes ventes et de tes soutiens du mois ; ici, c'est la Station de démonstration. Part de Station Nexus : 12 %. Frais de paiement : 1,5 % + 0,25 € par paiement. Tes simulations enregistrées restent dans ta Station (ici, dans ce navigateur).</p>
 </div>
 <script src="../_nx/pont.js"></script><script>// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
 (() => {
@@ -470,8 +471,110 @@ $$("#src button").forEach((b) => (b.onclick = () => { src = b.dataset.s; $$("#sr
   if (src === "r" && m.vrai) { Object.assign(V[mod], m.vrai); toast("Les chiffres de ce mois-ci sont repris de ta Station."); } else [...m.main, ...m.plus].forEach((s) => { if (m.vrai && s[0] in m.vrai) V[mod][s[0]] = s[5]; }); render(); }));
 { const S = $("#modele"), o = S.querySelector('option[value="abo"]'); S.insertBefore(o, S.children[1]); }
 $("#modele").value = mod; $("#src").hidden = mod === "perso" || !M[mod].vrai;
-window.__S = { V, PS, mod: () => mod, setMod: (k) => { if (k === "perso" || M[k]) { mod = k; $("#modele").value = k; } }, render };
+window.__S = { V, PS, M, fmt, mod: () => mod, setMod: (k) => { if (k === "perso" || M[k]) { mod = k; $("#modele").value = k; $("#src").hidden = k === "perso" || !M[k].vrai; } }, render };
 render();
+})();
+</script>
+<script>
+// ===== v10 : mes simulations : les enregistrer, les rouvrir, y mettre des notes, les exporter (CSV, texte, Markdown, JSON, PDF) =====
+(() => {
+const S = window.__S; if (!S) return;
+const LSK = "nx-sim-sims";
+if (!S.sims) { try { S.sims = JSON.parse(localStorage.getItem(LSK) || "[]"); } catch (_) { S.sims = []; } }
+if (!S.notes) { try { S.notes = JSON.parse(localStorage.getItem(LSK + "-notes") || "{}"); } catch (_) { S.notes = {}; } }
+const garde = () => { try { localStorage.setItem(LSK, JSON.stringify(S.sims)); localStorage.setItem(LSK + "-notes", JSON.stringify(S.notes)); } catch (_) { /* rien */ } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const txt = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g, " ").trim(); };
+const quand = (t) => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+// l'état d'un calcul, figé : de quoi le rouvrir et l'exporter
+function fige(nom, note) {
+  const k = S.mod(), m = S.M[k], r = m.f(S.V[k] || {});
+  const reglages = k === "perso" ? S.PS.lignes.filter((l) => l.n || l.q || l.p).map((l) => [l.n || "Sans nom", `${l.s > 0 ? "+" : "−"} ${l.q} × ${l.p} €`]).concat([["Ce que je veux qu'il me reste", S.PS.obj + " €"]])
+    : [...m.main, ...m.plus].map((s) => [s[1], S.fmt(s, S.V[k][s[0]])]);
+  return { id: uid(), nom: nom || m.t, mod: k, titre: m.t, at: Date.now(), note: note || "", V: JSON.parse(JSON.stringify(S.V[k] || {})), PS: k === "perso" ? JSON.parse(JSON.stringify(S.PS)) : null,
+    phrase: txt(r.h), nums: r.nums.map(([l, x]) => [l, String(x)]), reglages, pistes: (r.pistes || []).map(txt) };
+}
+function rouvre(x) { S.setMod(x.mod); if (x.mod === "perso" && x.PS) Object.assign(S.PS, JSON.parse(JSON.stringify(x.PS))); else if (S.V[x.mod]) Object.assign(S.V[x.mod], x.V); S.render(); majNote(); toast(`« ${x.nom} » rouvert`); document.querySelector("#card")?.scrollIntoView({ behavior: "smooth" }); }
+// les exports
+const nomFic = (x, ext) => `simulation-${String(x.nom || "sans-nom").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "sans-nom"}.${ext}`;
+function telecharge(nom, contenu, type) {
+  try { const b = new Blob([contenu], { type }), u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = nom; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast(`« ${nom} » téléchargé`); }
+  catch (_) { toast("Ton navigateur refuse le téléchargement ici."); }
+}
+const csvC = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+function csv(L) { const lignes = [["Simulation", "Calcul", "Date", "Rubrique", "Libellé", "Valeur"].map(csvC).join(";")];
+  L.forEach((x) => { const base = [x.nom, x.titre, quand(x.at)];
+    lignes.push([...base, "Résultat", "Phrase", x.phrase].map(csvC).join(";"));
+    x.nums.forEach(([l, v]) => lignes.push([...base, "Résultat", l, v].map(csvC).join(";")));
+    x.reglages.forEach(([l, v]) => lignes.push([...base, "Réglage", l, v].map(csvC).join(";")));
+    x.pistes.forEach((p) => lignes.push([...base, "Pour y arriver", "", p].map(csvC).join(";")));
+    if (x.note) lignes.push([...base, "Notes", "", x.note].map(csvC).join(";")); });
+  return "\ufeff" + lignes.join("\r\n"); }
+const md = (x) => `# ${x.nom}\n\n*${x.titre} · ${quand(x.at)}*\n\n**${x.phrase}**\n\n## Le résultat\n${x.nums.map(([l, v]) => `- ${l} : **${v}**`).join("\n")}\n\n## Les réglages\n${x.reglages.map(([l, v]) => `- ${l} : ${v}`).join("\n")}\n${x.pistes.length ? `\n## Pour y arriver\n${x.pistes.map((p) => `- ${p}`).join("\n")}\n` : ""}${x.note ? `\n## Mes notes\n${x.note}\n` : ""}`;
+const texte = (x) => md(x).replace(/^#+ /gm, "").replace(/\*\*/g, "").replace(/\*/g, "");
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function pdf(L) { // un document propre, imprimé ou « Enregistrer en PDF »
+  const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(L.length === 1 ? L[0].nom : "Mes simulations")}</title><style>body{font:14px/1.5 system-ui,sans-serif;color:#1d1f24;margin:28px 34px}h1{font-size:24px;margin:0 0 2px}.m{color:#666;margin:0 0 14px}.p{font-size:17px;font-weight:700;margin:12px 0;padding:10px 14px;background:#f3f1ec}table{width:100%;border-collapse:collapse;margin:6px 0 16px}td{padding:6px 4px;border-bottom:1px solid #e2e0da}td:last-child{text-align:right;font-weight:600}h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c0392b;margin:16px 0 4px}.n{white-space:pre-wrap;background:#fffbe6;padding:10px 14px}section{page-break-after:always}section:last-child{page-break-after:auto}.f{color:#999;font-size:11px;margin-top:24px}</style>
+  ${L.map((x) => `<section><h1>${esc(x.nom)}</h1><p class="m">${esc(x.titre)} · ${esc(quand(x.at))}</p><p class="p">${esc(x.phrase)}</p><h2>Le résultat</h2><table>${x.nums.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join("")}</table><h2>Les réglages</h2><table>${x.reglages.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join("")}</table>${x.pistes.length ? `<h2>Pour y arriver</h2><ul>${x.pistes.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${x.note ? `<h2>Mes notes</h2><div class="n">${esc(x.note)}</div>` : ""}<p class="f">Station Nexus · le simulateur · part de la Station 12 %, paiement 1,5 % + 0,25 €</p></section>`).join("")}</html>`;
+  try { const f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.append(f); f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) { toast("L'impression est bloquée ici : prends le format texte ou Markdown."); } setTimeout(() => f.remove(), 60000); }, 300); }
+  catch (_) { toast("L'impression est bloquée ici."); }
+}
+function exporte(L, f) { const x = L[0], seul = L.length === 1, base = seul ? x : { nom: "mes-simulations" };
+  if (f === "csv") telecharge(nomFic(base, "csv"), csv(L), "text/csv;charset=utf-8");
+  else if (f === "md") telecharge(nomFic(base, "md"), L.map(md).join("\n\n---\n\n"), "text/markdown;charset=utf-8");
+  else if (f === "txt") telecharge(nomFic(base, "txt"), L.map(texte).join("\n\n----------\n\n"), "text/plain;charset=utf-8");
+  else if (f === "json") telecharge(nomFic(base, "json"), JSON.stringify({ station_nexus: "simulateur", v: 1, sims: L }, null, 2), "application/json");
+  else if (f === "pdf") pdf(L);
+  else if (f === "copie") { const t = L.map(texte).join("\n\n"); try { navigator.clipboard.writeText(t).then(() => toast("Copié."), () => toast("Ton navigateur refuse la copie ici.")); } catch (_) { toast("Ton navigateur refuse la copie ici."); } } }
+const FORMATS = [["pdf", "PDF (impression)"], ["csv", "Tableur (CSV)"], ["md", "Markdown"], ["txt", "Texte"], ["json", "JSON (à réimporter)"], ["copie", "Copier le texte"]];
+function menuExport(btn, L) { document.querySelector(".sx-menu")?.remove(); const r = btn.getBoundingClientRect(); const m = el("div", { className: "sx-menu panel", role: "menu" }, FORMATS.map(([k, l]) => el("button", { role: "menuitem", on: { click: () => { m.remove(); exporte(L, k); } } }, l)));
+  m.style.cssText = `left:${Math.min(r.left, innerWidth - 240)}px;top:${r.bottom + 6 + scrollY}px`; document.body.append(m); setTimeout(() => document.addEventListener("click", function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", f); } }), 0); }
+function importe() { const i = el("input", { type: "file", accept: ".json,application/json" }); i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); const L = (d.sims || []).filter((x) => x && x.mod && (S.M[x.mod] || x.mod === "perso")); if (!L.length) throw 0; L.forEach((x) => { x.id = uid(); }); S.sims.unshift(...L); garde(); maj(); toast(`${L.length} simulation${L.length > 1 ? "s" : ""} importée${L.length > 1 ? "s" : ""}`); } catch (_) { toast("Ce fichier n'est pas un export du simulateur."); } }; i.click(); }
+// la note du calcul en cours (gardée par calcul) et la liste
+const box = document.querySelector("#sims"); let noteEl = null, nomEl = null;
+function majNote() { if (noteEl) noteEl.value = S.notes[S.mod()] || ""; }
+function enregistre() { const nom = (nomEl.value || "").trim() || S.M[S.mod()].t, x = fige(nom, (noteEl.value || "").trim()); S.sims.unshift(x); garde(); nomEl.value = ""; maj(); toast(`« ${nom} » enregistrée`); }
+function carte(x) { const ed = { note: false };
+  const c = el("article", { className: "sx-c" });
+  const dessin = () => { c.innerHTML = "";
+    c.append(el("header", {}, el("div", {}, el("b", {}, x.nom), el("small", {}, `${x.titre} · ${quand(x.at)}`)),
+      el("div", { className: "sx-act" },
+        el("button", { className: "btn sm", on: { click: () => rouvre(x) } }, "Rouvrir"),
+        el("button", { className: "btn ghost sm", on: { click: (e) => menuExport(e.currentTarget, [x]) } }, "Exporter"),
+        el("button", { className: "btn ghost sm", "aria-label": "Plus", on: { click: (e) => plus(e.currentTarget) } }, "⋯"))),
+      el("p", { className: "sx-ph" }, x.phrase),
+      el("div", { className: "sx-nums" }, x.nums.map(([l, v]) => el("span", {}, el("small", {}, l), el("b", {}, v)))));
+    if (ed.note) { const t = el("textarea", { className: "in sx-note-in", rows: 4, value: x.note, placeholder: "Une note : ce que tu en penses, ce que tu vas tester…" }); t.value = x.note;
+      c.append(t, el("div", { className: "sx-act" }, el("button", { className: "btn sm", on: { click: () => { x.note = t.value.trim(); ed.note = false; garde(); dessin(); } } }, "Garder la note"), el("button", { className: "btn ghost sm", on: { click: () => { ed.note = false; dessin(); } } }, "Annuler"))); setTimeout(() => t.focus(), 20); }
+    else if (x.note) c.append(el("p", { className: "sx-note", on: { click: () => { ed.note = true; dessin(); } } }, x.note));
+    else c.append(el("button", { className: "sx-ajnote", on: { click: () => { ed.note = true; dessin(); } } }, "+ Ajouter une note")); };
+  const plus = (b) => { document.querySelector(".sx-menu")?.remove(); const r = b.getBoundingClientRect(); const it = (l, f, d) => el("button", { className: d ? "danger" : "", on: { click: () => { m.remove(); f(); } } }, l);
+    const m = el("div", { className: "sx-menu panel" }, it(x.note ? "Modifier la note" : "Ajouter une note", () => { ed.note = true; dessin(); }), it("Renommer", () => { const b = c.querySelector("header b"); const i = el("input", { className: "in", value: x.nom, "aria-label": "Nouveau nom" }); i.value = x.nom; const ok = () => { const n = i.value.trim(); if (n) { x.nom = n.slice(0, 80); garde(); } dessin(); }; i.onkeydown = (e) => { if (e.key === "Enter") ok(); if (e.key === "Escape") dessin(); }; i.onblur = ok; b.replaceWith(i); i.focus(); i.select(); }),
+      it("Dupliquer", () => { const y = { ...JSON.parse(JSON.stringify(x)), id: uid(), nom: x.nom + " (copie)", at: Date.now() }; S.sims.splice(S.sims.indexOf(x), 0, y); garde(); maj(); }),
+      it("Mettre à jour avec les réglages actuels", () => { if (S.mod() !== x.mod) { toast("Rouvre d'abord ce calcul pour le mettre à jour."); return; } const y = fige(x.nom, x.note); Object.assign(x, { ...y, id: x.id }); garde(); dessin(); toast("Mise à jour faite"); }),
+      it("Supprimer…", () => { const z = el("div", { className: "sx-sup" }, el("span", {}, `Supprimer « ${x.nom} » ?`), el("button", { className: "btn sm danger", on: { click: () => { S.sims = S.sims.filter((v) => v !== x); garde(); maj(); toast("Simulation supprimée"); } } }, "Supprimer"), el("button", { className: "btn ghost sm", on: { click: () => z.remove() } }, "Garder")); c.append(z); }, true));
+    m.style.cssText = `left:${Math.min(r.left - 160, innerWidth - 260)}px;top:${r.bottom + 6 + scrollY}px`; document.body.append(m); setTimeout(() => document.addEventListener("click", function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", f); } }), 0); };
+  dessin(); return c; }
+function maj() { box.innerHTML = "";
+  noteEl = el("textarea", { className: "in sx-note-in", rows: 3, placeholder: "Mes notes sur ce calcul (elles restent avec lui, et partent avec la simulation enregistrée)", "aria-label": "Mes notes", on: { input: (e) => { S.notes[S.mod()] = e.target.value; clearTimeout(maj.t); maj.t = setTimeout(garde, 500); } } });
+  nomEl = el("input", { className: "in", placeholder: "Un nom pour cette simulation (ex. « Loyer à Troyes »)", "aria-label": "Nom de la simulation", on: { keydown: (e) => { if (e.key === "Enter") enregistre(); } } });
+  box.append(el("p", { className: "k" }, "Mes notes"), noteEl,
+    el("div", { className: "sx-save" }, nomEl, el("button", { className: "btn", on: { click: enregistre } }, "Enregistrer"), el("button", { className: "btn ghost", on: { click: (e) => menuExport(e.currentTarget, [fige(nomEl.value.trim() || S.M[S.mod()].t, noteEl.value.trim())]) } }, "Exporter ce calcul")),
+    el("div", { className: "sx-h" }, el("p", { className: "k" }, `Mes simulations · ${S.sims.length}`), el("span", { className: "sp" }), S.sims.length > 1 ? el("button", { className: "btn ghost sm", on: { click: (e) => menuExport(e.currentTarget, S.sims) } }, "Tout exporter") : null, el("button", { className: "btn ghost sm", on: { click: importe } }, "Importer")),
+    S.sims.length ? el("div", { className: "sx-l" }, S.sims.map(carte)) : el("p", { className: "muted" }, "Enregistre un calcul pour le retrouver ici, avec tes notes."));
+  majNote(); }
+S.majSims = maj;
+document.querySelector("#modele")?.addEventListener("change", () => setTimeout(majNote, 0));
+const st = document.createElement("style");
+st.textContent = `.sims{margin-top:16px;display:flex;flex-direction:column;gap:12px}.sx-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sx-save .in{flex:1 1 240px;min-width:0}.sx-note-in{width:100%;min-height:76px;resize:vertical;font:15px/1.5 var(--fb)}
+.sx-h{display:flex;align-items:center;gap:8px;margin-top:8px}.sx-h .sp{flex:1}.sx-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.sx-c{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 5%,transparent)}.sx-c header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.sx-c header b{display:block;font:700 18px/1.2 var(--fd)}.sx-c header small{color:var(--ink2);font-size:12.5px}
+.sx-act{display:flex;gap:6px;flex-wrap:wrap}.sx-ph{margin:0;font-weight:600}.sx-nums{display:flex;flex-wrap:wrap;gap:8px 16px}.sx-nums span{display:flex;flex-direction:column}.sx-nums small{color:var(--ink2);font-size:11.5px}.sx-nums b{font:700 16px var(--fd);color:var(--acc)}
+.sx-note{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);white-space:pre-wrap;cursor:text}.sx-ajnote{align-self:flex-start;border:0;background:none;color:var(--acc);font:600 14px var(--fb);cursor:pointer;padding:4px 0}
+.sx-menu{position:absolute;z-index:50;min-width:220px;display:flex;flex-direction:column;padding:6px}.sx-menu button{text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 14.5px var(--fb);cursor:pointer}.sx-menu button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.sx-menu button.danger{color:#e0533d}.sx-sup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:10px;background:color-mix(in srgb,#e0533d 14%,transparent)}.sx-sup span{flex:1 1 160px;font-weight:600}.btn.danger{background:#e0533d;color:#fff}`;
+document.head.append(st);
+maj();
 })();
 </script>
 <script>aide("Le simulateur, en trois gestes", ["Choisis ce que tu veux savoir dans le menu.", "Bouge les curseurs : le résultat change juste en dessous.", "Lis la phrase en gros : elle te dit si ça marche, et quoi changer sinon.", "Ton cas n'est pas prévu ? « Mon propre calcul » : nomme tes réglages, dis s'ils rentrent ou sortent, bouge le curseur."]);</script>
@@ -479,9 +582,9 @@ render();
 // Dans la Station : tes réglages restent (toi seul) ; les « chiffres de ta Station » d'essai sont cachés tant qu'ils ne sont pas les vrais.
 (async () => { const P = window.NXPONT; if (!P || !P.dansStation) return; const S = window.__S; if (!S) return;
   const st = document.createElement("style"); st.textContent = "#src{display:none!important}"; document.head.append(st);
-  const snap = () => JSON.stringify({ v: 1, mod: S.mod(), V: S.V, PS: S.PS });
+  const snap = () => JSON.stringify({ v: 1, mod: S.mod(), V: S.V, PS: S.PS, sims: S.sims || [], notes: S.notes || {} });
   const d = await P.charger("simulateur");
-  if (d && d.v === 1) { Object.keys(d.V || {}).forEach((k) => { if (S.V[k]) Object.assign(S.V[k], d.V[k]); }); if (d.PS) Object.assign(S.PS, d.PS); if (d.mod) S.setMod(d.mod); try { S.render(); } catch (_) { /* rien */ } }
+  if (d && d.v === 1) { Object.keys(d.V || {}).forEach((k) => { if (S.V[k]) Object.assign(S.V[k], d.V[k]); }); if (d.PS) Object.assign(S.PS, d.PS); if (d.mod) S.setMod(d.mod); if (Array.isArray(d.sims)) S.sims = d.sims; if (d.notes) S.notes = d.notes; try { S.render(); S.majSims?.(); } catch (_) { /* rien */ } }
   let last = snap(); setInterval(() => { const n = snap(); if (n !== last) { last = n; P.garder("simulateur", JSON.parse(n)); } }, 1500);
 })();
 </script>

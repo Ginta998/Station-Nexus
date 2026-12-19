@@ -24,3 +24,8 @@ html[data-motion="reduced"] .nx-fog i{animation:none}
 .App>:is(.min-h-screen,.lg-page,main,[data-testid$="-page"]):not(.at-root):not(.nx-tlayer){position:relative}
 /* Voile sombre sur un décor (tableaux compris) : vraiment sombre, même sur un thème clair */
 .nx-tdim.sombre{background:linear-gradient(180deg,rgba(6,6,10,.85),#06060a 60%)}
+/* le choix du son du clavier */
+.clv{display:flex;flex-wrap:wrap;gap:6px}
+.clv button{display:inline-flex;align-items:baseline;gap:6px;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary);font:600 13px var(--font-body);padding:9px 12px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.clv button small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.clv button.on{background:var(--brand);color:#fff}

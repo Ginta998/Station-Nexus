@@ -1,6 +1,8 @@
+import { playMoment } from "@/lib/sound";
 import { useEffect, useState } from "react";
 import { IoArrowBack, IoAdd, IoCopyOutline, IoPencil, IoTrashOutline, IoCheckmark, IoExpandOutline, IoContractOutline, IoEyeOutline, IoRefresh } from "react-icons/io5";
 import { toast } from "sonner";
+import { raison } from "@/lib/raison";
 import { WORLD_STYLES } from "@/components/nexus/world";
 import CursorFx from "@/components/CursorFx";
 import WorldPreview from "@/components/nexus/WorldPreview";
@@ -79,6 +81,7 @@ export default function WorldThemeLab({ form, set, creationId, bg, cover, onPeek
   // le vrai monde suit le brouillon (visible avec « Voir dans le monde »)
   useEffect(() => { setWorldDraft(t && creationId ? { ...t, forId: creationId, replay } : null); }, [t, replay, creationId]);
   useEffect(() => () => setWorldDraft(null), []);
+  useEffect(() => { try { playMoment("monde_editeur"); } catch (_) { /* rien */ } }, []);
   const used = form.world_style;
   const title = form.title || "Titre de l'œuvre";
 
@@ -94,7 +97,7 @@ export default function WorldThemeLab({ form, set, creationId, bg, cover, onPeek
       setT((x) => ({ ...x, key }));
       if (use) { set("world_style", key); toast.success(`« ${t.name.trim()} » habille l'œuvre : enregistre l'œuvre pour le garder`); }
       else toast.success("Thème enregistré");
-    } catch (_) { toast.error("Enregistrement impossible (reconnecte-toi en admin)"); }
+    } catch (e) { toast.error("Enregistrement impossible : " + raison(e)); }
     setBusy(false);
   };
   const remove = async (k) => { try { await deleteWorldTheme(k); if (used === k) set("world_style", ""); toast.success("Thème supprimé"); } catch (_) { toast.error("Suppression impossible"); } setDel(null); };

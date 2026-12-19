@@ -12,7 +12,7 @@ import { THEMES } from "@/lib/themes";
 import { uploadJournalImage, listAmbiences } from "@/lib/api";
 import { SOUND_PACKS, playUiSound } from "@/lib/sound";
 import { AMBIENTS } from "@/lib/ambient";
-import { ALBUMS, albumCover, albumOf, isAlbumId, albumForTheme, defaultAlbumForTheme } from "@/lib/albums";
+import { ALBUMS_TOUS, albumCover, albumOf, isAlbumId, albumForTheme, defaultAlbumForTheme } from "@/lib/albums";
 import { useAlbumsMeta } from "@/components/AlbumBrowser";
 import { setDraft, HABILLAGES, applyHabillage, FONTS, FX, CURSORS, KEY_SOUNDS, PALETTES, GRADIENTS, keySound, fontHref } from "@/lib/themeStore";
 import { WT_CURSORS } from "@/lib/worldThemes";
@@ -374,7 +374,7 @@ function ThemeAlbum({ t, set }) {
     <div className="ts-alb">
       <button type="button" className={!id ? "on" : ""} onClick={() => pick("")} data-testid="theme-album-auto"><span className="ts-alb-c auto" style={def ? { backgroundImage: `url(${albumCover(albumOf(def))})` } : undefined}><em>Auto</em></span><small>{def ? albumOf(def)?.title : "Automatique"}</small></button>
       <button type="button" className={id === "-" ? "on" : ""} onClick={() => pick("-")} data-testid="theme-album-none"><span className="ts-alb-c none"><em>Aucun</em></span><small>Pas d'album</small></button>
-      {ALBUMS.map((a) => <button type="button" key={a.key} className={isAlbumId(id) && cur === a.key ? "on" : ""} onClick={() => pick("album:" + a.key)} data-testid={`theme-album-${a.key}`}><span className="ts-alb-c" style={{ backgroundImage: `url(${albumCover(a)})` }} /><small>{a.title}</small></button>)}
+      {ALBUMS_TOUS.map((a) => <button type="button" key={a.key} className={isAlbumId(id) && cur === a.key ? "on" : ""} onClick={() => pick("album:" + a.key)} data-testid={`theme-album-${a.key}`}><span className="ts-alb-c" style={{ backgroundImage: `url(${albumCover(a)})` }} /><small>{a.title}</small></button>)}
     </div>
     <p className="ts-hint">L'album part tout seul quand un visiteur choisit ce thème. « Auto » garde le lien d'origine.</p>
   </>);

@@ -61,11 +61,11 @@ export const INCURSIONS = [
     arrive: [{ who: "elise", say: "Il efface tout ce qui n'est pas parfait. Montre-lui quelque chose de raté. Exprès, et sans t'excuser." },
       { who: "elise", say: "Il fige tout pour que rien ne soit raté. Crée quelque chose qui bouge encore. Avec tes ratures." },
       { who: "elise", say: "Il veut le vide parfait. *Elle ne dit pas son nom.* Crée. Même faux. Surtout faux." }],
-    parle: ["Article 1. Born X Burn, chapitre trois. Une rature. Imparfait. Effacé. Ce qui n'est pas parfait ne devrait pas exister.", "La perfection, c'est ce qui ne change plus. Et rien ne change moins que le vide.", "Élise. *un temps* Imparfaite. Elle aussi."],
+    parle: ["Article 1. Born X Burn, chapitre trois. Une rature. Imparfait. Effacé. Ce qui n'est pas parfait ne devrait pas exister.", "La perfection, c'est ce qui ne change plus. Et rien ne change moins que le vide.", "Élise. Imparfaite. Elle aussi."],
     pique: "*Il lit. Il ne trouve rien à corriger : c'est raté exprès.* Non conforme. Non conforme.",
     repousse: [{ who: "elise", say: "Tes œuvres sont revenues. Même les brouillons. Surtout les brouillons." },
       { who: "elise", say: "Parti. *Elle referme un vieux registre qu'elle relisait.* Il était méticuleux. Pas comme ça." },
-      { who: "elise", say: "Il a dit mon prénom. *un temps* Il ne le disait jamais, avant. Tes œuvres sont là. Toutes." }] },
+      { who: "elise", say: "Il a dit mon prénom. Il ne le disait jamais, avant. Tes œuvres sont là. Toutes." }] },
   // Lazare : la légitimité. Le plus ambigu : on ne sait pas s'il veut t'aider ou te briser. Il ferme tes outils et te teste
   // (« Es-tu légitime ? assez bon ? assez digne ? »). On le bat en lui répondant (dans la bulle, à deux il faut s'accorder),
   // ou en créant sans attendre sa permission.
@@ -127,7 +127,7 @@ export const INCURSIONS = [
       "Rei. *Elle le dit tout doucement, comme un mot qu'on goûte.* Rei bricole encore, la nuit ? Ses machines ne ressemblent à aucune autre. C'est dangereux, ma petite."],
     pique: "*Elle regarde ⟨ta¦votre⟩ création longtemps.* Deux façons… côte à côte… et personne ne se bat ?",
     repousse: [{ who: "rei", say: "Elle n'est pas partie. Elle attend. *Elle renifle.* Je fais du café. Reste un peu, d'accord ?" },
-      { who: "rei", say: "Elle a dit « à bientôt ». Elle le dit toujours. *un temps* Et elle fredonnait. Ça me serre, là. Reste un peu." },
+      { who: "rei", say: "Elle a dit « à bientôt ». Elle le dit toujours. Et elle fredonnait. Ça me serre, là. Reste un peu." },
       { who: "rei", say: "*un long silence* Sa voix… ça m'a fait comme quand on rentre à la maison. C'est bête. ⟨Reste, s'il te plaît¦Restez, s'il vous plaît⟩." }] },
 ];
 // ses derniers mots, quand on l'a repoussé (dans la bulle de l'Effaceur, avant la fille)

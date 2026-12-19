@@ -543,3 +543,26 @@
 .vtm .ok-rond{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#3ddc84;color:#06210f}.vtm .ok-rond svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
 .vtm .apercu-aff{max-width:340px}
 .vtm .vh{display:inline-block;padding:4px 12px;border-radius:var(--r);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink)}
+
+/* 19 déc. : la Station de démonstration (après l'arrivée) */
+.vt-demo{position:fixed;inset:0;z-index:2147481000;overflow:auto;background:var(--da);color:#f4efe6;animation:dmIn .5s ease both}
+@keyframes dmIn{from{opacity:0}to{opacity:1}}
+.vt-demo .dm-ban{position:relative;height:min(46vh,420px);background-size:cover;background-position:center;overflow:hidden}
+.vt-demo .dm-kj{position:absolute;right:max(16px,6vw);bottom:-0.18em;font:700 clamp(140px,30vw,320px)/1 serif;color:var(--dc);opacity:.28}
+.vt-demo .dm-corps{max-width:960px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+.vt-demo .dm-k{margin:0;font:600 11px var(--font-mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--dc)}
+.vt-demo h1{margin:6px 0 4px;font:600 clamp(32px,7vw,58px)/1.05 var(--fd,var(--font-display,serif));text-wrap:balance}
+.vt-demo .dm-art{margin:0;opacity:.8;font-size:14px}
+.vt-demo .dm-acc{margin:16px 0 0;max-width:60ch;font-size:17px;line-height:1.55}
+.vt-demo h2{margin:30px 0 12px;font:600 13px var(--font-mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--dc)}
+.vt-demo .dm-oeuvres{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.vt-demo .dm-o{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;aspect-ratio:3/4;padding:14px;overflow:hidden;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.vt-demo .dm-okj{position:absolute;top:8px;right:10px;font:700 64px/1 serif;color:var(--dc);opacity:.35}
+.vt-demo .dm-o b{position:relative;font:600 17px/1.2 var(--fd,var(--font-display,serif))}
+.vt-demo .dm-o small{position:relative;font-size:12.5px;opacity:.8}
+.vt-demo .dm-ret{margin-top:28px;min-height:48px;padding:0 22px;background:var(--dc)!important;color:var(--da)!important;font-weight:700}
+@media (max-width:560px){.vt-demo .dm-oeuvres{grid-template-columns:1fr 1fr}}
+.vtm.vt-demo{position:fixed;inset:0;z-index:2147481000;overflow:auto;padding:0;margin:0;max-width:none}
+.vt-demo .dm-ban{background-color:var(--da)}
+.vt-demo .dm-o{background-size:cover;background-position:center}
+.vt-demo .dm-o.img b,.vt-demo .dm-o.img small{text-shadow:0 1px 6px rgba(0,0,0,.7)}

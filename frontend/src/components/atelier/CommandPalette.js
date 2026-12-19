@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IoSearch, IoAdd, IoClose } from "react-icons/io5";
 import { KINDS, stripHtml, isOeuvre } from "@/lib/atelier";
+import { PAGES, pageOn } from "@/components/atelier/groups";
 import { useApp } from "@/context/AppContext";
 import { archiveCodes, pad } from "@/lib/archive";
 import "@/components/atelier/labo.css";
@@ -22,8 +23,13 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
   const texts = useMemo(() => Object.fromEntries(at.items.map((i) => [i.id, `${i.title} ${(i.tags || []).join(" ")} ${stripHtml(i.content)}`.toLowerCase()])), [at.items]);
   // Codes d'archive stables : ordre de création
   const codes = useMemo(() => archiveCodes(at.items), [at.items]);
-  const needle = q.trim().toLowerCase();
+  // « + » pour créer, « > » pour aller quelque part (une appli de l'Atelier)
+  const mode = q.trimStart().startsWith("+") ? "plus" : q.trimStart().startsWith(">") ? "aller" : "";
+  const reste = mode ? q.trimStart().slice(1).trim() : q.trim();
+  const needle = mode ? "" : q.trim().toLowerCase();
 
+  const [biblio, setBiblio] = useState(null);
+  useEffect(() => { if (biblio || q.trim().length < 2) return; import("@/data/alexandrie").then((m) => setBiblio((m.BOOKS || []).map((b) => ({ id: b.id, title: b.title, author: b.author, room: b.room, blurb: String(b.blurb || b.about || b.summary || "").slice(0, 500) })))).catch(() => setBiblio([])); }, [q, biblio]);
   const results = useMemo(() => {
     const uname = (id) => at.universes.find((u) => u.id === id)?.name;
     const unis = at.universes.map((u, i) => ({ u, i })).filter(({ u }) => !needle || `${u.name} ${u.group || ""}`.toLowerCase().includes(needle)).slice(0, needle ? 10 : 6)
@@ -32,19 +38,31 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
       const t = texts[i.id]; const p = needle ? t.indexOf(needle) : -1;
       const snip = p > (i.title || "").length ? "…" + t.slice(Math.max(0, p - 30), p + 60) + "…" : "";
       const oe = isOeuvre(i);
-      const r = { key: "i" + i.id, cat: oe ? "o" : "e", code: codes[i.id], kj: KINDS[i.kind]?.kanji, title: i.title || "Sans titre", sub: oe ? "ŒUVRE" : (KINDS[i.kind]?.label || "").toUpperCase(), snip, type: oe ? "Œuvre" : KINDS[i.kind]?.label, where: uname(i.universe_id) || "Inbox", date: day(i.updated_at), run: () => open(i.id) };
+      const r = { prev: stripHtml(i.content || "").slice(0, 700), key: "i" + i.id, cat: oe ? "o" : "e", code: codes[i.id], kj: KINDS[i.kind]?.kanji, title: i.title || "Sans titre", sub: oe ? "ŒUVRE" : (KINDS[i.kind]?.label || "").toUpperCase(), snip, type: oe ? "Œuvre" : KINDS[i.kind]?.label, where: uname(i.universe_id) || "Inbox", date: day(i.updated_at), run: () => open(i.id) };
       // un livre d'Alexandrie s'ouvre dans Alexandrie, pas dans l'éditeur de documents
       if (i.fields?.vision) Object.assign(r, { sub: "VISION", type: "Vision", where: "Vision" });
       if (i.fields?.alexandrie) Object.assign(r, { sub: "LIVRE", type: "Livre", where: "Alexandrie", run: () => go({ name: "alexandrie", book: i.fields.alexandrie.of || "item:" + i.id }) });
       return r;
     });
-    return [...unis, ...items].filter((r) => tab === "all" || r.cat === tab);
-  }, [needle, at, texts, codes, go, open, tab]);
+    if (mode === "plus") return [];
+    if (mode === "aller") { const n = reste.toLowerCase(); return Object.entries(PAGES).filter(([k, P]) => !k.startsWith("@") && pageOn(k, at.config?.modules || []) && (!n || `${P.label} ${P.sub || ""}`.toLowerCase().includes(n))).slice(0, 20)
+      .map(([k, P]) => ({ key: "p" + k, cat: "p", code: "→", kj: P.kj || "門", title: P.label, sub: (P.sub || "").toUpperCase(), type: "Appli", where: "Atelier", date: "", run: () => { close(); go({ name: k }); } })); }
+    // les livres d'Alexandrie (titre, auteur, salle), chargés seulement quand on cherche
+    const livres = needle.length >= 2 ? (biblio || []).filter((b) => `${b.title} ${b.author || ""} ${b.room || ""}`.toLowerCase().includes(needle)).slice(0, 12)
+      .map((b) => ({ key: "b" + b.id, cat: "e", code: "AX", kj: "書", title: b.title, sub: (b.author || "").toUpperCase(), type: "Livre", where: "Alexandrie", date: "", prev: b.blurb || "", run: () => { close(); go({ name: "alexandrie", book: b.id }); } })) : [];
+    return [...unis, ...items, ...livres].filter((r) => tab === "all" || r.cat === tab);
+  }, [needle, at, texts, codes, go, open, tab, mode, reste, biblio]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const actions = useMemo(() => [
+  const actions = useMemo(() => mode === "aller" ? [] : mode === "plus" ? [
+    { key: "c-note", title: reste ? `Une idée dans l'Inbox : « ${reste} »` : "Une idée dans l'Inbox", run: async () => { const it = await at.createItem({ kind: "note", title: reste || "Idée" }); close(); open(it.id); } },
+    { key: "c-doc", title: reste ? `Un document : « ${reste} »` : "Un document", run: async () => { const it = await at.createItem({ kind: "document", title: reste || "Sans titre", content: "" }); close(); open(it.id); } },
+    { key: "c-ms", title: "Un manuscrit", run: () => { close(); go({ name: "manuscrit" }); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: "livre" })), 420); } },
+    { key: "c-sc", title: "Un scénario", run: () => { close(); go({ name: "manuscrit" }); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: "scenario" })), 420); } },
+    { key: "c-uni", title: "Un univers", run: newUniverse },
+  ] : [
     { key: "a-note", title: needle ? `Créer la note « ${q.trim()} »` : "Nouvelle note dans l'Inbox", run: async () => { const it = await at.createItem({ kind: "note", title: q.trim() }); open(it.id); } },
     { key: "a-uni", title: "Nouvel univers", run: newUniverse },
-  ], [needle, q, at, open, newUniverse]);
+  ], [needle, q, at, open, newUniverse, mode, reste]); // eslint-disable-line react-hooks/exhaustive-deps
   const all = [...results, ...actions];
 
   useEffect(() => setSel(0), [needle, tab]);
@@ -64,7 +82,7 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
         <h2 id="ai-t" className="ai-title">INDEX DES ARCHIVES</h2>
         <label className="ai-in">
           <IoSearch size={17} aria-hidden="true" />
-          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); }} onKeyDown={onKey} placeholder="Code, titre, mot dans un texte, univers…" aria-label="Rechercher dans les archives" data-testid="atelier-palette-input" />
+          <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); }} onKeyDown={onKey} placeholder="Chercher · « + » pour créer · « > » pour aller dans une appli" aria-label="Rechercher dans les archives" data-testid="atelier-palette-input" />
           <kbd>ÉCHAP</kbd>
         </label>
         <div className="ai-tabs" role="tablist" aria-label="Filtrer">
@@ -88,6 +106,7 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
             ); })}
           </div>
         </div>
+        {results[sel] && (results[sel].prev || results[sel].snip) && <aside className="ai-ap" aria-label="Aperçu" data-testid="atelier-palette-apercu"><small>{results[sel].type} · {results[sel].where}</small><b>{results[sel].title}</b><p>{results[sel].prev || results[sel].snip}</p></aside>}
         <div className="ai-foot"><span>{results.length} RÉSULTAT{results.length > 1 ? "S" : ""}</span><span className="keys">↑↓ NAVIGUER · TAB FILTRER · ENTRÉE OUVRIR</span><span className="db">BASE INTERNE <i /> CONNECTÉE</span></div>
       </div>
     </div>

@@ -54,7 +54,7 @@ export const EVENTS_PIQUES = [
       { me: "Avec plaisir, Mina.", lien: { mina: 1 }, act: "nav:/marketplace", go: null },
       { me: "Vous êtes payée à la commission ?", lien: { mina: -1 }, go: "b" },
     ] },
-    b: { who: "mina", expr: "serieuse", say: "« Je ne suis pas payée du tout. *un temps* Bonne visite. » *Elle coupe.*", next: "c" },
+    b: { who: "mina", expr: "serieuse", say: "« Je ne suis pas payée du tout. Bonne visite. » *Elle coupe.*", next: "c" },
     c: { who: "ines", expr: "sourire", say: "*Inès, très bas :* Elle va reclasser ses étiquettes toute la nuit. Bien joué.", next: "@start" },
   } },
   // Élise propose une pause ; Vesper écoute, quand on la connaît déjà

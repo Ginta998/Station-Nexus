@@ -1,11 +1,12 @@
 import MobileMenu from "@/components/MobileMenu";
+import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { IoHome, IoArrowBack, IoShareSocialOutline, IoCopyOutline, IoSparklesOutline } from "react-icons/io5";
 import { listCreations, listCategories, posterUrl, getCreation, getSettings, shareLink } from "@/lib/api";
-import { WT_BASE, worldThemeOf } from "@/lib/worldThemes";
+import { WT_BASE, worldThemeOf, worldOverrideOf } from "@/lib/worldThemes";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/pages/shelf.css";
 import { urlIci } from "@/lib/station";
@@ -15,7 +16,7 @@ import { urlIci } from "@/lib/station";
   Chaque carte se dessine aux couleurs du monde de l'œuvre ; le lien envoyé montre l'affiche dans WhatsApp, Messages, Discord…
 */
 const palOf = (c) => {
-  const ws = c?.world_style || ""; const t = worldThemeOf(ws);
+  const ws = c?.world_style || ""; const t = worldThemeOf(ws) || worldOverrideOf(ws);
   const b = t ? { paper: t.paper, ink: t.ink, hl: t.hl, ft: t.ft, fu: t.fu } : WT_BASE[ws];
   if (!b) return null;
   return { paper: b.paper || "#0b0c10", ink: b.ink || "#f1f2f5", hl: b.hl || "#d4b26a", ft: b.ft || "Playfair Display", fu: b.fu || "Space Grotesk", fb: b.fb || b.fu || "Georgia", ws };
@@ -51,8 +52,8 @@ export default function SharePage() {
       <section className="shp-station">
         <div><b>La station</b><span>Le lien à mettre dans ta bio Instagram, TikTok, YouTube…</span><code>{urlIci()}</code></div>
         <div className="shp-acts">
-          <button onClick={() => navigator.clipboard?.writeText(shareLink()).then(() => toast.success("Lien copié : dans WhatsApp, Discord ou Messages, il s'affiche avec le nom et la bannière de ta Station"))} data-testid="share-station-apercu"><IoCopyOutline size={15} /> Lien avec aperçu</button>
-          <button onClick={() => navigator.clipboard?.writeText(urlIci("/?utm_source=instagram")).then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
+          <button onClick={() => copierTexte(shareLink()).then(() => toast.success("Lien copié : dans WhatsApp, Discord ou Messages, il s'affiche avec le nom et la bannière de ta Station"))} data-testid="share-station-apercu"><IoCopyOutline size={15} /> Lien avec aperçu</button>
+          <button onClick={() => copierTexte(urlIci("/?utm_source=instagram")).then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
           <button className="main" onClick={() => setOpen({ item: station, poster: null, pal: null, catLabel: "La station" })} data-testid="share-station"><IoShareSocialOutline size={15} /> Carte de la station</button>
         </div>
       </section>
@@ -66,7 +67,7 @@ export default function SharePage() {
             <div className="shp-acts">
               <button className="main" onClick={() => work(c)}><IoShareSocialOutline size={14} /> L'œuvre</button>
               {(c.chapters_count || c.episodes?.length || c.launch_type) && <button onClick={() => latest(c)} data-testid={`share-latest-${c.id}`}><IoSparklesOutline size={14} /> Dernière sortie</button>}
-              <button onClick={() => navigator.clipboard?.writeText(shareLink(c.id)).then(() => toast.success("Lien copié (avec l'aperçu de l'affiche)"))} aria-label={`Copier le lien de ${c.title}`}><IoCopyOutline size={14} /></button>
+              <button onClick={() => copierTexte(shareLink(c.id)).then(() => toast.success("Lien copié (avec l'aperçu de l'affiche)"))} aria-label={`Copier le lien de ${c.title}`}><IoCopyOutline size={14} /></button>
             </div>
           </article>
         ))}

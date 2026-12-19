@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import { IoClose, IoPrintOutline, IoPlay, IoChevronBack, IoChevronForward, IoDownloadOutline, IoLinkOutline, IoChatbubbleOutline, IoListOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -82,7 +83,7 @@ export default function DocView({ it, eyebrow, onClose, shared, token, onEdit })
   const [mode, setMode] = useState(it.share_mode || "read");
   const [talk, setTalk] = useState(false);
   const url = link && `${urlIci()}/d/${link}`;
-  const share = async (m = mode) => { try { const { token: t } = await atelierApi.share(it.id, m); setLink(t); setMode(m); await navigator.clipboard?.writeText(`${urlIci()}/d/${t}`).catch(() => {}); toast.success(`Lien copié · ${MODES[m]}`); } catch (_) { toast.error("Partage impossible"); } };
+  const share = async (m = mode) => { try { const { token: t } = await atelierApi.share(it.id, m); setLink(t); setMode(m); await copierTexte(`${urlIci()}/d/${t}`).catch(() => {}); toast.success(`Lien copié · ${MODES[m]}`); } catch (_) { toast.error("Partage impossible"); } };
   const unshare = async () => { await atelierApi.unshare(it.id).catch(() => {}); setLink(""); toast("Lien coupé"); };
   const [format, setFormat] = useState(doc.format || "a4");
   const [show, setShow] = useState(-1);
@@ -123,7 +124,7 @@ export default function DocView({ it, eyebrow, onClose, shared, token, onEdit })
           <button className="at-btn ghost" onClick={() => atelierApi.downloadDocx(it.id, it.title).catch(() => toast.error("Export Word impossible"))} data-testid="doc-view-docx">W</button>
           {link ? <>
             <select className="dv-mode" value={mode} onChange={(e) => share(e.target.value)} data-testid="doc-view-share-mode">{Object.entries(MODES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-            <button className="at-btn" onClick={() => { navigator.clipboard?.writeText(url); toast.success("Lien copié"); }} title={url} data-testid="doc-view-copy-link"><IoLinkOutline size={15} /> Copier le lien</button>
+            <button className="at-btn" onClick={() => { copierTexte(url); toast.success("Lien copié"); }} title={url} data-testid="doc-view-copy-link"><IoLinkOutline size={15} /> Copier le lien</button>
             <button className="at-btn ghost" onClick={unshare} data-testid="doc-view-unshare">Couper le lien</button>
           </> : <button className="at-btn ghost" onClick={() => share()} data-testid="doc-view-share"><IoLinkOutline size={15} /> Partager</button>}
         </>}

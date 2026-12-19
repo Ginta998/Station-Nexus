@@ -44,7 +44,7 @@ export const EVENTS_CAPITAINE = [
   // ---------------- dans la Station publique (Inès) ----------------
   { id: "cap_ouvrir", capitaine: true, createur: true, titre: "Ouvrir les salles", host: "ines", where: ["station"], nodes: {
     a: { who: "ines", expr: "serieuse", say: "*Inès pousse une porte qui grince. Une salle vide, éclairée pour personne.*\nCapitaine. Une œuvre que personne ne voit n'existe qu'à moitié.", next: "b" },
-    b: { who: "ines", expr: "neutre", say: "Publie-la. Même imparfaite. On corrigera en marchant. *un temps* Dix ans à Alexandrie, Capitaine. J'ai vu trop d'œuvres attendre d'être prêtes et ne jamais sortir.", choices: [
+    b: { who: "ines", expr: "neutre", say: "Publie-la. Même imparfaite. On corrigera en marchant. Dix ans à Alexandrie, Capitaine. J'ai vu trop d'œuvres attendre d'être prêtes et ne jamais sortir.", choices: [
       { me: "Et si elle n'est pas prête ?", go: "c" },
       { me: "D'accord. On ouvre.", go: "d" }] },
     c: { who: "ines", expr: "sourire", say: "*Elle hausse un sourcil.*\nRien n'est jamais prêt. Mina vérifiera les détails derrière nous. C'est son rôle, pas le mien.", next: "@start" },
@@ -62,7 +62,7 @@ export const EVENTS_CAPITAINE = [
       { me: "C'est là que ça frotte.", go: "c" },
       { me: "Tu t'ennuies au guichet ?", go: "d" }] },
     c: { who: "ines", expr: "heureuse", say: "C'est là que ça prend vie. Un tueur qu'on commande comme un repas, dans Katana Kid. Un mort qui fait la queue. Continue.", next: "@start" },
-    d: { who: "ines", expr: "serieuse", say: "Jamais. Chaque visiteur qui passe est une histoire. *un temps* Mais je préfère quand ils repartent avec l'envie de créer.", next: "@start" },
+    d: { who: "ines", expr: "serieuse", say: "Jamais. Chaque visiteur qui passe est une histoire. Mais je préfère quand ils repartent avec l'envie de créer.", next: "@start" },
   } },
   { id: "cap_jeunesse", capitaine: true, createur: true, titre: "Les plus jeunes", host: "ines", where: ["station"], nodes: {
     a: { who: "ines", expr: "neutre", say: "*Un adolescent est planté devant une affiche depuis dix minutes. Inès le regarde de loin, sans s'approcher.*", next: "b" },

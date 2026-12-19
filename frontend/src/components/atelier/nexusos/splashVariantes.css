@@ -1,0 +1,17 @@
+.nxs2{position:fixed;inset:0;z-index:100;background:#050505;color:#f1ebe0;transition:opacity .8s ease;cursor:pointer}
+.nxs2.fin{opacity:0;transform:scale(1.015);pointer-events:none}
+.nxs2{transition:opacity .9s cubic-bezier(.4,0,.2,1),transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.nxs2 canvas{position:absolute;inset:0;width:100%;height:100%}
+.nxs2.m-accord{background:var(--s-bg,#0b0d12);color:var(--s-tx,#f1ebe0)}
+.nxs2.m-goutte{background:#06090d}
+.nxs2.m-trait{background:var(--s-bg,#0a0a0a);color:var(--s-tx,#f1ebe0)} /* 18 déc. : Trait suit le thème, clair ou sombre */
+.nxs2-sous{position:absolute;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom));text-align:center;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.42em;padding-left:.42em;opacity:0;animation:nxs2In .8s ease 1.8s forwards;color:inherit}
+.nxs2.m-accord .nxs2-sous{color:var(--s-acc)}
+.nxs2-passer{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));border:0;background:none;color:inherit;opacity:.5;font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;cursor:pointer;padding:10px}
+.nxs2-passer:hover{opacity:1}
+@keyframes nxs2In{to{opacity:.65}}
+@media (prefers-reduced-motion:reduce){.nxs2-sous{animation:none;opacity:.65}}
+/* 18 déc. : la fin du splash, plus tendre : il s'éclaircit, se dissout et laisse le bureau se lever dessous */
+/* 18 déc. : une seule chose bouge à la fin, l'opacité (le flou et l'échelle sur un canevas plein écran clignotaient) */
+.nxs2,.nxs2.fin{transition:opacity 1.2s ease;transform:none;filter:none}
+.nxs2.fin{opacity:0;pointer-events:none}

@@ -24,6 +24,14 @@ import { decorOf } from "@/lib/decors";
 
 const btn = { borderColor: "rgba(255,255,255,0.25)", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "rgba(0,0,0,0.25)" };
 
+// 18 déc. (grand test) : un petit menu ouvert se ferme avec Échap, et dès qu'une appli, le Focus ou une fenêtre s'ouvre
+// (il restait sinon par-dessus le mode Focus et les fenêtres de Nexus OS)
+function useFermeSeul(open, setOpen) {
+  useEffect(() => { if (!open) return undefined; const f = () => setOpen(false); const k = (e) => { if (e.key === "Escape") f(); };
+    window.addEventListener("keydown", k); window.addEventListener("nx-bulle-ranger", f); window.addEventListener("nx-menus-fermer", f);
+    return () => { window.removeEventListener("keydown", k); window.removeEventListener("nx-bulle-ranger", f); window.removeEventListener("nx-menus-fermer", f); }; }, [open, setOpen]);
+}
+
 /* Bouton Apparence : décor du thème + choix du thème, dans un seul menu (comme le menu musique) */
 export function ThemeBtn({ btn: bstyle = btn }) {
   const nav = useNavigate();
@@ -33,6 +41,7 @@ export function ThemeBtn({ btn: bstyle = btn }) {
   const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
   const decors = L && L.decorPublic !== false ? decorList(L) : [];
   const [open, setOpen] = useState(false);
+  useFermeSeul(open, setOpen);
   useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
   return (
     <div className="relative">
@@ -85,6 +94,7 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   useEffect(() => { musicReady().then(setAlbumsOn); }, []);
   const inAlbum = isAlbumId(ambienceId) ? albumKeyOf(ambienceId) : "";
   const [open, setOpen] = useState(false);
+  useFermeSeul(open, setOpen);
   const [, setTick] = useState(0);
   useEffect(() => { const h = () => setTick((t) => t + 1); window.addEventListener("sx-covers", h); return () => window.removeEventListener("sx-covers", h); }, []);
   const { data: ambiences = [] } = useQuery({ queryKey: ["ambiences"], queryFn: listAmbiences });
@@ -218,6 +228,11 @@ function extVars(p) {
   const v = (k, d) => (p && COUL.test(p[k] || "") ? p[k] : d);
   return { "--brand": v("acc", "#e2453a"), "--bg-primary": v("bg", "#0b0b0c"), "--bg-secondary": v("card", "#17171a"), "--border-c": v("line", "#2a2a2e"), "--text-primary": v("ink", "#f3eee5"), "--text-secondary": v("mute", "#a49d93"), "--on-media": v("ink", "#f3eee5"), "--on-media-2": v("mute", "#a49d93"), colorScheme: p && !p.dark ? "light" : "dark" };
 }
+// 19 déc. : sur un accent clair (lavande, or pâle…), le texte blanc devenait illisible ; on choisit l'encre selon la clarté de l'accent
+const encreSurAccent = (el) => { if (!el) return; try { const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g); if (!c) return; const [r, g, b] = c.map(Number);
+  const L = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const lum = 0.2126 * L(r) + 0.7152 * L(g) + 0.0722 * L(b);
+  el.style.setProperty("--sx-on-brand", lum > 0.4 ? "#14141a" : "#fff"); } catch (_) { /* rien */ } };
+
 export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const nav = useNavigate();
   const { isAdmin, realAdmin, spectator, setSpectator, sfx, profile, seenAnnouncements } = useApp();
@@ -227,6 +242,13 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Le menu défile : une petite flèche en bas tant qu'il reste des choses plus bas
   const listRef = useRef(null); const [more, setMore] = useState(false);
+  // 19 déc. (Brichel) : ni retour à la ligne, ni « … » : chaque titre et sous-titre réduit sa taille juste assez pour tenir en entier
+  useEffect(() => { if (!menuOpen) return undefined;
+    const ajuster = () => { document.querySelectorAll(".sx-menu-atelier b, .sx-menu-atelier small, .sx-menu-card .mc-t, .sx-menu-card .mc-s, .sx-menu-profile .nm, .sx-menu-profile .lb").forEach((el) => {
+      el.style.fontSize = ""; const base = parseFloat(getComputedStyle(el).fontSize) || 14; let f = base; const min = Math.max(6, base * 0.6);
+      while (el.scrollWidth > el.clientWidth + 1 && f > min) { f -= 0.5; el.style.fontSize = f + "px"; } }); };
+    const t = setTimeout(ajuster, 60); const t2 = setTimeout(ajuster, 600); window.addEventListener("resize", ajuster);
+    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener("resize", ajuster); }; });
   const checkMore = () => { const l = listRef.current; setMore(!!l && l.scrollHeight - l.scrollTop - l.clientHeight > 12); };
   useEffect(() => { if (!menuOpen) return undefined; const t = setTimeout(checkMore, 80); window.addEventListener("resize", checkMore); return () => { clearTimeout(t); window.removeEventListener("resize", checkMore); }; }, [menuOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nexus OS › Menu : « Ouvrir le menu pour voir » le tiroir avec ses réglages
@@ -306,6 +328,13 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
               </div>
               <span className="ar">→</span>
             </button>
+
+            {/* 18 déc. (Brichel) : entrer dans son Atelier d'un toucher, juste sous le profil, sans chercher dans la liste */}
+            {isAdmin && !edition && <button type="button" className="sx-menu-atelier" ref={encreSurAccent} onClick={() => go("/atelier")} data-testid="menu-atelier">
+              <IoColorPaletteOutline size={22} aria-hidden="true" />
+              <span><b>Entrer dans mon Atelier</b><small className="mono">TON ESPACE DE CRÉATION</small></span>
+              <i aria-hidden="true">→</i>
+            </button>}
 
             {!ext && <div className="sx-menu-org">
               <span className="mono">{edition ? "ORGANISE TON MENU" : `${visibles.length} PAGES${masques.length ? ` · ${masques.length} MASQUÉE${masques.length > 1 ? "S" : ""}` : ""}`}</span>

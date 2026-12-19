@@ -1,5 +1,7 @@
+import RadioNx from "@/components/atelier/RadioNx";
 import { useEffect, useRef, useState } from "react";
-import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoRadioOutline, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline } from "react-icons/io5";
+import { createPortal } from "react-dom";
+import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoAlbumsOutline, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline, IoChevronBack, IoChevronForward, IoStar } from "react-icons/io5";
 import { toast } from "sonner";
 import { uploadJournalImage } from "@/lib/api";
 import { imgSrc, useMediaClaim, atelierApi } from "@/lib/atelier";
@@ -229,30 +231,18 @@ export default function RadioView({ radio: r, at }) {
   const tri = (l) => [...l.filter((p) => p.fav), ...l.filter((p) => !p.fav)];
   return (
     <section className="at-view rd-view" style={{ "--rc": cur?.color || r.list[0]?.color || "var(--brand)" }} data-testid="radio-view">
-      <div className="rd-hero" style={{ "--art": hero ? `url(${hero})` : "none" }}>
-        <div className="rd-hero-bg" />
-        <div className="rd-hero-in">
-          <span className={"rd-hero-art rd-disc" + (r.playing ? " spin" : "")}>
-            {hero ? <span className={"rd-disc-art" + (/ytimg\.com/.test(hero) ? " yt" : "")} style={{ backgroundImage: `url(${hero})` }} /> : <IoRadioOutline size={64} />}
-            <span className="rd-disc-grooves" aria-hidden="true" /><span className="rd-disc-gloss" aria-hidden="true" /><span className="rd-disc-hole" aria-hidden="true" />
-          </span>
-          <div className="rd-hero-txt">
-            <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {cur ? (r.playing ? "EN ONDE" : "EN PAUSE") : "RADIO NEXUS"}{r.station ? " · MODE STATION" : ""}</p>
-            <h1 data-testid="radio-now-title">{cur ? i.title || cur.title : "Ta radio personnelle"}</h1>
-            <p className="rd-sub">{cur ? `${i.author ? i.author + " · " : ""}${cur.title}${i.n ? ` · ${(i.i || 0) + 1}/${i.n}` : ""}` : `${r.list.length} playlist${r.list.length > 1 ? "s" : ""} sur tes étagères · lance-en une ou laisse la Station choisir.`}</p>
-            {cur ? <><Controls r={r} /><Progress r={r} /><div className="rd-hero-x">
-              <button className="rd-btn sm ghost" onClick={() => setFull(true)} data-testid="radio-full"><IoExpandOutline size={15} /> Plein écran</button>
-              {!r.kept() && <button className="rd-btn sm ghost" onClick={r.keep} data-testid="radio-hero-keep"><IoAdd size={15} /> Ajouter à ma radio</button>}
-            </div></> : (
-              <div className="rd-hero-cta">
-                <button className="rd-btn" disabled={!r.list.length} onClick={() => r.play(r.list[0])} data-testid="radio-start"><IoPlay size={18} /> Écouter</button>
-                <button className="rd-btn ghost" disabled={!r.list.length} onClick={() => { r.setStation(true); r.setShuffle(true); r.play(r.list[Math.floor(Math.random() * r.list.length)]); }} data-testid="radio-start-station"><IoInfinite size={18} /> Mode Station</button>
-              </div>
-            )}
-          </div>
-          {cur && i.ids?.length > 1 && <aside className="rd-face" aria-label="La face en cours"><p className="rd-face-h mono"><span>{cur.forme === "cd" ? "LE CD" : "FACE A"}</span><span>{i.ids.length} TITRES</span></p><Queue r={r} compact /></aside>}
-        </div>
-      </div>
+      <RadioNx r={r} artOf={artOf} coverOf={coverOf} onFull={() => setFull(true)} onAdd={() => { setAdding(true); setTimeout(() => document.querySelector(".rd-add, .rd-view form")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80); }}
+        menuFor={(p) => () => ({ title: p.title, entries: [
+          { label: cur?.id === p.id ? "Dans le lecteur" : "Mettre dans le lecteur", onClick: () => r.play(p) },
+          { label: p.fav ? "Retirer du chargeur" : "Ajouter au chargeur", onClick: () => r.save(r.list.map((x) => (x.id === p.id ? { ...x, fav: !x.fav } : x))) },
+          { label: "Modifier (pochette, nom, catégorie…)", onClick: () => setEdit(p) },
+          "-",
+          { label: "Retirer", danger: true, onClick: async () => { if (await labConfirm(`Retirer « ${p.title} » ?`)) { if (cur?.id === p.id) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); } } },
+        ] })} />
+      {cur && (i.ids?.length > 1 || !r.kept()) && <div className="rd-sous">
+        {!r.kept() && <button className="rd-btn sm ghost" onClick={r.keep} data-testid="radio-hero-keep"><IoAdd size={15} /> Ajouter à ma radio</button>}
+        {i.ids?.length > 1 && <aside className="rd-face" aria-label="La face en cours"><p className="rd-face-h mono"><span>{cur.forme === "cd" ? "LE CD" : "FACE A"}</span><span>{i.ids.length} TITRES</span></p><Queue r={r} compact /></aside>}
+      </div>}
 
       <RadioYt r={r} q={q} setQ={setQ} />
       <div className="rd-sec-h"><h2>Tes étagères</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className="rd-btn sm ghost" onClick={() => setOrga(true)} data-testid="radio-orga"><IoListOutline size={15} /> Organiser</button><button className="rd-btn sm" onClick={() => setAdding((v) => !v)} data-testid="radio-add"><IoAdd size={15} /> Ajouter une playlist</button></div></div>
@@ -271,7 +261,7 @@ export default function RadioView({ radio: r, at }) {
       <AlbumsShelf radio={r} />
       {edit && <PlEditor p={edit} r={r} cats={cats} onClose={() => setEdit(null)} />}
       {orga && <Organiser r={r} cats={cats} save={saveCats} onClose={() => setOrga(false)} />}
-      {full && cur && <RadioFull r={r} art={hero} onClose={() => setFull(false)} />}
+      {full && cur && createPortal(<RadioFull r={r} art={hero} onClose={() => setFull(false)} />, document.querySelector(".at-root") || document.body)}
     </section>
   );
 }
@@ -331,26 +321,58 @@ function RadioYt({ r, q, setQ }) {
 
 // Plein écran : une platine. La pochette, le disque qui en sort et tourne, le bras qui se pose quand la musique joue.
 // L'essentiel seulement : lecture, précédent, suivant, aléatoire, volume, à suivre. Échap pour sortir.
+// le bord du plateau : deux rangées de points, réguliers comme sur une platine de DJ
+const D3_DOTS = [47.2, 45.9].flatMap((rr, j) => Array.from({ length: 96 }, (_, k) => { const a = ((k + j * 0.5) / 96) * Math.PI * 2; return <circle key={j + "-" + k} cx={(50 + rr * Math.cos(a)).toFixed(2)} cy={(50 + rr * Math.sin(a)).toFixed(2)} r=".42" fill="#1c1c1f" />; }));
 function RadioFull({ r, art, onClose }) {
-  const i = r.info; const box = useRef(null); const [q, setQ] = useState(false);
+  const i = r.info; const box = useRef(null); const sleeve = useRef(null); const [q, setQ] = useState(false); const [bac, setBac] = useState(false); const bacR = useRef(false); bacR.current = bac; const [bacF, setBacF] = useState("tout"); const bacRow = useRef(null); const [bord, setBord] = useState([false, false]);
+  const bacBord = () => { const e = bacRow.current; if (e) setBord([e.scrollLeft > 4, e.scrollLeft + e.clientWidth < e.scrollWidth - 4]); };
+  useEffect(() => { if (!bac) return; const t = setTimeout(bacBord, 60); const e = bacRow.current; if (e) e.scrollLeft = 0; window.addEventListener("resize", bacBord); return () => { clearTimeout(t); window.removeEventListener("resize", bacBord); }; }, [bac, bacF]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bacPas = (d) => { const e = bacRow.current; if (e) e.scrollBy({ left: d * e.clientWidth * 0.85, behavior: "smooth" }); }; const { t: tt = 0, d: dd = 0 } = r.info; const pr = dd ? Math.min(1, tt / dd) : 0;
   useEffect(() => {
-    const k = (e) => { if (e.key === "Escape") onClose(); if (e.key === " ") { e.preventDefault(); r.toggle(); } if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); };
-    window.addEventListener("keydown", k); try { box.current?.requestFullscreen?.().catch(() => {}); } catch (_) {}
+    const k = (e) => { if (e.key === "Escape") { if (bacR.current) { setBac(false); return; } onClose(); } if (e.key === " ") { e.preventDefault(); r.toggle(); } if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); };
+    // toute la page passe en plein écran (pas seulement la platine) : le lecteur YouTube reste ainsi visible
+    window.addEventListener("keydown", k); try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (_) {}
     return () => { window.removeEventListener("keydown", k); try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch (_) {} };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // YouTube demande que la vidéo reste visible pendant qu'elle joue : elle a sa place à elle, un écran à côté de la platine (au moins 200 de haut)
+  useEffect(() => {
+    const doc = document.documentElement; let raf = 0;
+    const place = () => { raf = 0; const b = sleeve.current?.getBoundingClientRect(); if (!b) return; doc.style.setProperty("--rfx", b.left + "px"); doc.style.setProperty("--rfy", b.top + "px"); doc.style.setProperty("--rfw", b.width + "px"); doc.style.setProperty("--rfh", b.height + "px"); };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(place); };
+    // la pochette peut bouger (titre plus long, liste « À suivre », plein écran) : le lecteur la suit
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(ask) : null; if (ro && box.current) { ro.observe(box.current); box.current.querySelectorAll(".rd-deck,.rd-full-txt,.d3-clip").forEach((e) => ro.observe(e)); }
+    document.body.classList.add("rd-fullyt"); place(); const t = setInterval(place, 700); window.addEventListener("resize", ask); document.addEventListener("fullscreenchange", ask);
+    return () => { document.body.classList.remove("rd-fullyt"); clearInterval(t); ro?.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", ask); document.removeEventListener("fullscreenchange", ask); };
+  }, []);
   const yt = art && /ytimg\.com/.test(art);
+  // en fond, l'image en grand : pour YouTube, la miniature en haute définition si elle existe (sinon celle de la liste)
+  const [bg, setBg] = useState(art);
+  useEffect(() => { setBg(art); if (!yt) return undefined; const hd = art.replace(/\/(hq|mq|sd)?default\.jpg.*$/, "/maxresdefault.jpg"); if (hd === art) return undefined;
+    let live = true; const im = new Image(); im.onload = () => { if (live && im.naturalWidth > 200) setBg(hd); }; im.src = hd; return () => { live = false; }; }, [art, yt]);
+  const hdBg = bg && bg !== art;
   return (
-    <div className={"rd-full rd-full2" + (r.playing ? " on" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
-      <div className="rd-full-bg" /><i className="rd-full-grain" aria-hidden="true" />
+    <div className={"rd-full rd-full2 rd-full3" + (r.playing ? " on" : "") + (yt && !hdBg ? " bg-yt" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--bg": bg ? `url(${bg})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
+      <div className="rd-full-bg" aria-hidden="true" /><div className="rd-full-glow" aria-hidden="true" /><i className="rd-full-light" aria-hidden="true" />
+      <span className="rd-motes" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ "--k": k }} />)}</span>
+      <i className="rd-full-grain" aria-hidden="true" />
       <button className="rd-full-x" onClick={onClose} aria-label="Quitter le plein écran" data-testid="radio-full-close"><IoClose size={22} /></button>
-      <div className="rd-deck" aria-hidden="true">
-        <span className="rd-plinth" />
-        <span className={"rd-full-disc rd-disc" + (r.playing ? " spin" : "")}>
-          {art && <span className={"rd-disc-art" + (yt ? " yt" : "")} style={{ backgroundImage: `url(${art})` }} />}
-          <span className="rd-disc-grooves" /><span className="rd-disc-gloss" /><span className="rd-disc-hole" />
+      <div className="d3-clip" ref={sleeve} aria-label="Le clip" />
+      <div className="rd-deck rd-deck4">
+        <span className="d4-body" aria-hidden="true" />
+        <span className="d4-platter" aria-hidden="true"><i className="d4-dots" /><i className="d4-dots d4-dots2" /><i className={"d4-lamp" + (r.playing ? " on" : "")} /></span>
+        <svg className="d4-prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.4" className="d4-prog-bg" /><circle cx="50" cy="50" r="49.4" className="d4-prog-on" style={{ strokeDasharray: `${(pr * 310.4).toFixed(1)} 400` }} /></svg>
+        <span className={"d4-disc" + (r.playing ? " spin" : "")} aria-hidden="true">
+          <span className={"d4-art" + (yt && !hdBg ? " yt" : "")} style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
+          <i className="d4-grooves" /><i className="d4-bands" /><i className="d4-gloss" /><i className="d4-spindle" />
         </span>
-        <span className="rd-sleeve" style={art ? { backgroundImage: `url(${art})` } : undefined}><i /></span>
-        <span className="rd-arm"><i className="rd-arm-base" /><i className="rd-arm-rod" /><i className="rd-arm-head" /></span>
+        <span className={"d4-arm" + (r.playing ? " on" : "")} aria-hidden="true"><i className="d4-weight" /><i className="d4-rod" /><i className="d4-head"><em /></i></span>
+        <span className="d4-base" aria-hidden="true"><i /></span>
+        <i className="d4-rest" aria-hidden="true" />
+        <p className="d4-meta" aria-hidden="true"><b>{i.author || r.pl?.title}</b><span>{i.title || ""}</span></p>
+        <button className={"d4-start" + (r.playing ? " on" : "")} onClick={r.toggle} aria-label={r.playing ? "Arrêter le disque" : "Lancer le disque"} data-testid="radio-full-start"><span>START<br />STOP</span></button>
+        <span className="d4-speed" aria-hidden="true"><i className="on">33</i><i>45</i></span>
+        <span className="d4-pitch" aria-hidden="true"><i className="d4-pitch-k" /><small>PITCH</small></span>
+        <b className="d4-brand" aria-hidden="true">NEXUS <span>DD-1</span></b>
       </div>
       <div className="rd-full-txt">
         <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {r.playing ? "EN ONDE" : "EN PAUSE"}{i.n ? ` · ${(i.i || 0) + 1} / ${i.n}` : ""}</p>
@@ -363,10 +385,30 @@ function RadioFull({ r, art, onClose }) {
           <button className="rd-full-play" onClick={r.toggle} data-testid="radio-full-toggle">{r.playing ? <IoPause size={34} /> : <IoPlay size={34} />}</button>
           <button className="rd-ic" onClick={r.next} title="Suivant"><IoPlaySkipForward size={24} /></button>
           <button className={"rd-ic" + (q ? " on" : "")} onClick={() => setQ(!q)} title="À suivre" data-testid="radio-full-queue"><IoListOutline size={21} /></button>
+          <button className={"rd-ic" + (bac ? " on" : "")} onClick={() => setBac(!bac)} title="Changer de disque" aria-label="Changer d'album ou de playlist" data-testid="radio-full-bac"><IoAlbumsOutline size={21} /></button>
         </div>
         <div className="rd-full-vol"><button className="rd-ic" onClick={r.mute}>{r.muted ? <IoVolumeMute size={18} /> : <IoVolumeHigh size={18} />}</button><input className="rd-vol" type="range" min="0" max="100" value={r.muted ? 0 : r.vol} onChange={(e) => r.setVol(+e.target.value)} style={{ "--p": (r.muted ? 0 : r.vol) + "%" }} /></div>
       </div>
       {q && <aside className="rd-full-q" data-testid="radio-full-queue-panel"><Queue r={r} /></aside>}
+      {/* le bac à disques : on feuillette ses albums et playlists sans quitter la platine ; un toucher pose le disque */}
+      {bac && <div className="rd-bac" role="dialog" aria-label="Changer de disque" data-testid="radio-full-bac-panel">
+        {(() => { const cats = [...new Set(r.list.map((p) => p.cat).filter(Boolean))]; const nf = r.list.filter((p) => p.fav).length;
+          const filtres = [["tout", "Tout"], ...(nf ? [["fav", "Favoris"]] : []), ...(r.list.some((p) => p.forme === "cd") ? [["vinyle", "Vinyles"], ["cd", "CD gravés"]] : []), ...cats.map((c) => ["c:" + c, c])];
+          const f = filtres.some(([k]) => k === bacF) ? bacF : "tout";
+          const vus = r.list.filter((p) => f === "tout" || (f === "fav" ? p.fav : f === "vinyle" ? p.forme !== "cd" : f === "cd" ? p.forme === "cd" : p.cat === f.slice(2)));
+          const liste = [...vus.filter((p) => p.fav), ...vus.filter((p) => !p.fav)];
+          return <>
+        <div className="rd-bac-h"><span className="mono">CHANGER DE DISQUE · {liste.length}</span><button className="rd-ic" onClick={() => setBac(false)} aria-label="Fermer le bac"><IoClose size={18} /></button></div>
+        {filtres.length > 1 && <nav className="rd-bac-f" aria-label="Filtrer les disques">{filtres.map(([k, l]) => <button key={k} className={f === k ? "on" : ""} aria-pressed={f === k} onClick={() => setBacF(k)} data-testid={`radio-full-bac-f-${k}`}>{k === "fav" && <IoStar size={11} />}{l}</button>)}</nav>}
+        <div className="rd-bac-wrap">
+        {bord[0] && <button className="rd-bac-fl g" onClick={() => bacPas(-1)} aria-label="Disques précédents" data-testid="radio-full-bac-prev"><IoChevronBack size={20} /></button>}
+        {bord[1] && <button className="rd-bac-fl d" onClick={() => bacPas(1)} aria-label="Disques suivants" data-testid="radio-full-bac-next"><IoChevronForward size={20} /></button>}
+        <div className="rd-bac-row" ref={bacRow} onScroll={bacBord}>{liste.map((p) => { const c = coverOf(p); const on = r.pl?.id === p.id; return (
+          <button key={p.id} className={"rd-bac-d" + (on ? " on" : "")} style={{ "--rc": p.color || "var(--brand)" }} onClick={() => { if (!on) r.play(p); setBac(false); }} aria-label={(on ? "Dans le lecteur : " : "Mettre ") + p.title} data-testid={`radio-full-bac-${p.id}`}>
+            <span className={"rd-bac-cov" + (c && /ytimg\.com/.test(c) ? " yt" : "")} style={c ? { backgroundImage: `url(${c})` } : undefined}>{!c && <b>{(p.title || "?").slice(0, 1)}</b>}</span>
+            <span className="rd-bac-t">{p.fav && <IoStar size={10} className="rd-bac-st" aria-label="Favori" />}{p.title}</span>{on && <small className="mono">DANS LE LECTEUR</small>}
+          </button>); })}{!liste.length && <p className="rd-bac-vide">Aucun disque ici.</p>}</div></div></>; })()}
+      </div>}
     </div>
   );
 }

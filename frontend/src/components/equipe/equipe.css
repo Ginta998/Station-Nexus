@@ -203,3 +203,32 @@
 .eq-quest-out{position:absolute;top:-13px;left:-13px;right:auto;z-index:3;pointer-events:none}
 /* dans le monde d'une œuvre, sur téléphone : le guide se fait petit et discret, pour ne pas couvrir les textes du bas */
 @media (max-width:760px){body:has(.nw) .eqh{bottom:calc(8px + env(safe-area-inset-bottom,0px));right:max(8px,env(safe-area-inset-right,0px))}body:has(.nw) .eqh-btn{width:44px;height:44px;opacity:.85}body:has(.nw) .eqh-btn:hover,body:has(.nw) .eqh-btn.on{opacity:1}}
+
+/* ===== 1.41 — la bulle : plus compacte, qui parle se voit, entrée et sortie en douceur ===== */
+.eq-head{padding:8px 10px 7px;gap:9px}
+.eq-head .eq-face{width:50px;height:50px}
+.eq-id small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
+.eq-log{padding:10px 12px 4px;gap:7px}
+.eq-say{font-size:14px;line-height:1.5}
+.eq-choices{gap:3px;padding:5px 9px 9px}
+.eq-choices button{padding:7px 9px;font-size:13.5px}
+.eq-say .eq-who,.eq-me .eq-who{display:block;font-size:8.5px;letter-spacing:.2em;margin-bottom:2px}
+.eq-sys{margin:2px 0;align-self:center;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-secondary,#999);opacity:.85;display:flex;align-items:center;gap:8px}
+.eq-sys::before,.eq-sys::after{content:"";width:18px;height:1px;background:currentColor;opacity:.5}
+.eq-log .eq-say:not(.old){animation:eqLigne .28s ease-out}
+@keyframes eqLigne{from{opacity:0;transform:translateY(4px)}}
+.eq-chut{opacity:.7}.eq-chut.off{opacity:1;color:var(--eqt)}
+.eq-fin{justify-content:flex-end}
+.eq-fin button{width:auto!important;padding:0 12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.eqh .eq-bulle{transform-origin:100% 100%;animation:eqBulleIn .26s cubic-bezier(.2,.9,.2,1) both}
+.eqh.ferme .eq-bulle{animation:eqBulleOut .2s ease-in forwards}
+@keyframes eqBulleIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes eqBulleOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@media (max-width:760px){.eq-head .eq-face{width:44px;height:44px}.eq-log .eq-sys{display:flex}}
+@media (prefers-reduced-motion:reduce){.eqh .eq-bulle,.eqh.ferme .eq-bulle,.eq-log .eq-say:not(.old){animation:none}}
+/* aucun cadre autour des boutons : une teinte, plus marquée au survol */
+.eq-ctl button{border:0;background:color-mix(in srgb,var(--eqt) 12%,transparent)}
+.eq-choices button,.eq-choices button:hover,.eq-choices button:focus-visible{border:0!important}
+.eq-choices button{background:color-mix(in srgb,var(--eqt) 7%,transparent)}
+.eq-choices button:hover,.eq-choices button:focus-visible{background:color-mix(in srgb,var(--eqt) 18%,transparent)}
+.eq-me{border:0;background:color-mix(in srgb,var(--eqt) 12%,transparent)}

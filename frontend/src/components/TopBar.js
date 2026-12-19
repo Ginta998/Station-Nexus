@@ -72,7 +72,7 @@ export default function TopBar({ onAdd, onProfile }) {
             {profile?.avatar
               ? <img src={profile.avatar} alt="" className="w-7 h-7 rounded-full object-cover" style={{ border: "1px solid var(--brand)" }} />
               : <NxIcon name="profil" size={24} style={{ color: profile ? "var(--brand)" : "var(--on-media-2)" }}><IoPersonCircle size={24} style={{ color: profile ? "var(--brand)" : "var(--on-media-2)" }} /></NxIcon>}
-            <span className="hidden sm:inline max-w-[90px] truncate">{profile?.name || "Profil"}</span>
+            <span className="hidden sm:inline max-w-[160px] truncate">{profile?.name || "Profil"}</span>
             <Dot n={unread} />
           </button>
         )}

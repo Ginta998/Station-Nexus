@@ -99,14 +99,14 @@
 .msx-gutter{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.28) 50%,rgba(0,0,0,.18));pointer-events:none;z-index:7}
 .msx.ms-one .msx-gutter{display:none}
 /* la feuille qui tourne */
-.msx .ms-leaf{position:absolute;top:0;height:100%;transform-style:preserve-3d;z-index:6;pointer-events:none}
+.msx .ms-leaf{position:absolute;top:0;height:100%;transform-style:preserve-3d;z-index:6;pointer-events:none;will-change:transform}
 .msx .ms-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .msx .ms-face.b{transform:rotateY(180deg)}
-.msx .ms-face::after{content:"";position:absolute;inset:0;z-index:9;background:linear-gradient(90deg,rgba(0,0,0,var(--sh,0)),rgba(0,0,0,calc(var(--sh,0)*.25)) 40%,rgba(255,255,255,calc(var(--sh,0)*.25)) 75%,rgba(0,0,0,calc(var(--sh,0)*.6)));pointer-events:none}
+.msx .ms-face::after{content:"";position:absolute;inset:0;z-index:9;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,.095) 40%,rgba(255,255,255,.095) 75%,rgba(0,0,0,.228));opacity:calc(var(--sh,0) / .38);will-change:opacity;pointer-events:none}
 .msx .ms-face .msx-inner{pointer-events:none}
 .msx .ms-under{position:absolute;top:0;height:100%;overflow:hidden;z-index:5;pointer-events:none}
 .msx .ms-under .ms-face{backface-visibility:visible}
-.msx .ms-cast{position:absolute;top:0;height:100%;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent);opacity:var(--cast,0)}
+.msx .ms-cast{position:absolute;top:0;height:100%;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent);opacity:var(--cast,0);will-change:opacity}
 /* les onglets des chapitres, au bord des pages */
 .msx-tabs{position:absolute;left:100%;top:7%;bottom:7%;width:var(--tabw,28px);display:flex;flex-direction:column;gap:3px;z-index:1}
 .msx-tab{flex:0 1 52px;min-height:22px;border-radius:0 7px 7px 0;background:color-mix(in srgb,var(--paper) 80%,#000 8%);color:var(--ink-2);font:600 11px/1 var(--lab-mono);display:grid;place-items:center;box-shadow:2px 1px 3px rgba(0,0,0,.22);transform:translateX(-3px);transition:transform .2s,background .2s;position:relative;border:1px solid rgba(0,0,0,.1);border-left:0;cursor:pointer;padding:0}
@@ -601,7 +601,7 @@
 .msb-next{margin-bottom:0}
 /* pas de pilules : des puces à coins nets */
 .msb .msx-chip,.msb .ax-chip,.msb .chip{border-radius:2px}
-.msb .jq-seg button,.msb .jq-seg{border-radius:2px}
+.msb .jq-seg button,.msb .jq-seg{border-radius:0}
 /* un repère musique dans la page : une ligne fine, une note, son titre (le lecteur le lance d'un toucher) */
 .msx-flow .sx-music-cue{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;font:600 .78em/1.2 "JetBrains Mono",monospace;letter-spacing:.04em;color:var(--acc,#b8452f);background:color-mix(in srgb,var(--acc,#b8452f) 10%,transparent);box-shadow:inset 2px 0 0 var(--acc,#b8452f);text-indent:0;user-select:none;cursor:default}
 .msx-flow .sx-music-cue::before{content:"♪"}
@@ -692,3 +692,43 @@ html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none
 .msx-reg-list>span{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 0;font-size:12px;color:var(--lab-ink);border-top:1px solid color-mix(in srgb,var(--lab-ink) 9%,transparent)}
 .msx-reg-list em{font-style:normal;color:var(--lab-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msx-modeb svg{flex:0 0 auto}
+/* ===== les post-its (Nexus OS) : accrochés à un paragraphe, ils suivent le texte ===== */
+.ms-posts{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.ms-post{position:absolute;pointer-events:auto;width:180px;min-height:120px;padding:22px 12px 12px;border-radius:2px 2px 14px 2px;background:#ffe27a;color:#3b2f12;box-shadow:0 14px 22px -12px rgba(0,0,0,.45),inset 0 -12px 18px -14px rgba(0,0,0,.25);transform:rotate(var(--r));font:500 14px/1.4 "Caveat","Comic Sans MS",cursive;animation:msPost .4s cubic-bezier(.2,.8,.2,1) both}
+.ms-post.c1{background:#a8e6cf}.ms-post.c2{background:#ffb3a7}.ms-post.c3{background:#a9d8ff}
+.ms-post.tient{transform:rotate(0) scale(1.04);z-index:6;box-shadow:0 24px 34px -14px rgba(0,0,0,.55);animation:none}
+.ms-post-h{display:flex;align-items:center;gap:4px;position:absolute;left:0;right:0;top:0;height:20px;padding:3px 6px;cursor:grab;touch-action:none;font:700 9px/1 var(--lab-mono,ui-monospace,monospace);letter-spacing:.14em;opacity:.7;background:linear-gradient(180deg,rgba(0,0,0,.06),transparent)}
+.ms-post-h span{flex:1}
+.ms-post-h button{border:0;background:none;color:inherit;cursor:pointer;padding:2px;line-height:1;font-size:12px}
+.ms-post-t{outline:0;min-height:80px;font-size:19px;white-space:pre-wrap;overflow-wrap:break-word}
+.ms-post-t:empty::before{content:"Une note…";opacity:.45}
+@keyframes msPost{from{opacity:0;transform:rotate(var(--r)) translateY(10px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.ms-post{animation:none}}
+/* 18 déc. : le premier manuscrit, deux couvertures à toucher */
+.msx-portes{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,4vw,48px);padding:clamp(20px,5vh,56px) 0}
+.msx-porte{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--text-primary);cursor:pointer;font:inherit}
+.msx-porte>b{font-size:17px;margin-top:10px}.msx-porte>small{font-size:13px;color:var(--text-secondary)}
+.msx-pc{position:relative;display:flex;flex-direction:column;width:clamp(140px,22vw,200px);aspect-ratio:2/3;box-shadow:0 26px 50px -22px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.msx-porte:hover .msx-pc{transform:translateY(-5px) rotate(-1.2deg)}
+.msx-pc.livre{justify-content:flex-end;padding:18px 16px;background:linear-gradient(160deg,#2a2622,#141210);color:#efe6d6;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.msx-pc.livre i{position:absolute;left:0;top:0;bottom:0;width:9%;background:rgba(255,255,255,.06)}
+.msx-pc.livre b{font:600 20px/1.1 var(--font-display,serif)}
+.msx-pc.scen{padding:20px 16px;gap:8px;background:#f6f3ec;color:#1a1a1a;font:600 11px "Courier Prime","Courier New",monospace}
+.msx-pc.scen b{font:inherit;letter-spacing:.06em}
+.msx-pc.scen i{display:block;height:5px;background:rgba(0,0,0,.12)}.msx-pc.scen i:nth-child(3){width:70%;margin-left:15%}.msx-pc.scen i:nth-child(4){width:85%}
+/* ===== 18 déc. : refonte du Manuscrit — plus aucun cadre, des surfaces pleines, des coins coupés, plus d'air ===== */
+:is(.msb,.msx-shelf,.msx-ed,.msx-notice,.msx-vpop,.msx-confirm) :is(.msb-pick>button,.msb-kind button,.msb-objs button,.msb-seg,.msb-seg button,.msb-tones button,.msb-texs button,.msb-binds button,.msb-rot button,.msb-gal>button,.msb-tir-h button,.msx-opt,.msx-chip,.msx-panel,.msx-fmt,.msx-size,.msx-tab,.msx-vbtn,.msx-modeb,.msx-looks button,.msx-amb button,.msx-els button,.msx-vers button,.pr-fmts button,.msx-structs button,.msx-wl,.msx-chrow,.msx-imgs .it,.mf-f,.mf-new,.mf-tpl,.mf-cmp,.b3-btns,.msx-vmini,.msx-vrow>button:first-child){border-color:transparent!important;box-shadow:none}
+:is(.msb,.msx-ed,.msx-notice) :is(.msb-kind button,.msb-objs button,.msb-tones button,.msb-texs button,.msb-binds button,.msb-rot button,.msb-gal>button,.msb-tir-h button,.msx-opt,.msx-chip,.msx-fmt,.msx-size,.msx-looks button,.msx-amb button,.msx-els button,.msx-vers button,.pr-fmts button,.msx-structs button,.mf-f,.mf-new,.mf-tpl,.mf-cmp,.msx-vbtn,.msx-modeb){background-color:color-mix(in srgb,currentColor 6%,transparent);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);border-radius:0!important}
+:is(.msb,.msx-ed) :is(.msb-kind button,.msb-objs button,.msb-tones button,.msb-texs button,.msb-binds button,.msb-rot button,.msx-opt,.msx-chip,.msx-looks button,.msx-amb button,.msx-els button,.pr-fmts button,.msx-structs button,.msb-seg button).on{background-color:color-mix(in srgb,var(--lab-acc,var(--brand)) 18%,transparent);box-shadow:inset 0 -2px 0 var(--lab-acc,var(--brand))}
+.msb-seg{background:color-mix(in srgb,currentColor 6%,transparent);padding:3px;gap:2px}
+.msb-pick>button,.msx-portes.msb-pick>button{background:none!important}
+.msb-pick>button:hover .msb-obj{transform:translateY(-4px)}
+.msb-obj{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.msx-portes.msb-pick{display:flex;justify-content:center;gap:clamp(20px,5vw,64px);padding:clamp(16px,4vh,48px) 0}
+.msx-rail,.msx-panel,.msx-tb,.msx-vpop{border-color:transparent!important}
+.msb-side{gap:18px}
+/* 18 déc. (vérification) : entre téléphone et ordinateur, la barre d'écriture passe sur deux lignes au lieu d'être coupée */
+@media (min-width:760px) and (max-width:1420px){.msx-fmt{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content;max-width:calc(100vw - 24px);row-gap:2px}}
+.msb-etui{height:min(420px,80%);width:auto;max-width:60vw;aspect-ratio:2/3;position:relative;box-shadow:0 40px 60px -24px rgba(0,0,0,.55)}
+.msb-etui-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1400px}
+.msb-etui-st .msb-etui{transform:rotateY(-14deg)}

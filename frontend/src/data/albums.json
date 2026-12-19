@@ -1900,6 +1900,42 @@
     }
    ],
    "dur": 4184
+  },
+  {
+   "key": "menus-consoles",
+   "prive": true,
+   "pack": "menus-consoles",
+   "title": "Musiques de menu",
+   "about": "Les menus des consoles et des voyages : PS2, GameCube, Ambient Travel (pour ta Station seulement)",
+   "by": "superfluid-cs, VortexisTV, ManVanIran (packs Steam Deck)",
+   "license": "Musiques de consoles : usage privé, jamais diffusées",
+   "url": "",
+   "themes": [],
+   "cover": "",
+   "dur": 732,
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Ambient Travel",
+     "file": "menu-ambient-travel/musique.mp3",
+     "dur": 389,
+     "src": "menu_music.mp3"
+    },
+    {
+     "n": 2,
+     "title": "PS2 · le menu",
+     "file": "menu-ps2/musique.mp3",
+     "dur": 227,
+     "src": "ps2-menu.mp3"
+    },
+    {
+     "n": 3,
+     "title": "GameCube · le menu",
+     "file": "menu-gamecube/musique.mp3",
+     "dur": 117,
+     "src": "gamecube-menu.mp3"
+    }
+   ]
   }
  ],
  "ambiances": [

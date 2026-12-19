@@ -1,4 +1,5 @@
 import { TYPES_QUETE } from "@/lib/questTypes";
+import { avecMission, avecAppel } from "@/data/equipe/mission";
 import { noterMission } from "@/lib/missions";
 import { incursionActive } from "@/lib/incursionEtat";
 import { envahir } from "@/components/equipe/envahir";
@@ -9,7 +10,7 @@ import { playVoix } from "@/lib/sound";
 import { mem, memSave, markSeen, compose, eqAct, adapt, appel, setReglagesQuetes } from "@/components/equipe/memoire";
 import { nomDe, SORTES } from "@/lib/recompenses";
 const LIEU = { mina: "MARKETPLACE", ines: "ANNEAU DES STATIONS", elise: "LABO D'ÉLISE", rei: "ATELIER", sayuri: "TOUR DE CONTRÔLE" };
-import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
+import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward, IoNotificationsOffOutline, IoNotificationsOutline } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
@@ -24,7 +25,7 @@ function LienBadge({ who }) {
   const L = lienDe(m0, who);
   const t = L.suivant ? `Votre lien : ${L.nom}. Encore ${L.prochain - L.points} pour « ${L.suivant} » (conversations, secrets, quêtes).` : `Votre lien : ${L.nom}. Le plus haut.`;
   const h = humeur(m0, who);
-  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}{h && <em className={"eq-hum " + h}> · {MOT_HUMEUR[h].toUpperCase()}</em>}</span></>;
+  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}{h && <em className={"eq-hum " + h}> · {String(MOT_HUMEUR[h] || h).toUpperCase()}</em>}</span></>;
 }
 
 /*
@@ -61,7 +62,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
   const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
   // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
-  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; return place && creator ? envahir(who, s0, ctx) : s0; });
+  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; return avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); });
   // un Effaceur dans la Station : la bulle est envahie (grise, un trou noir, les lignes qui glissent)
   const [inv, setInv] = useState(() => incursionActive());
   useEffect(() => { const f = () => setInv(incursionActive()); window.addEventListener("nx-incursion-etat", f); return () => window.removeEventListener("nx-incursion-etat", f); }, []);
@@ -83,7 +84,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
   const radio = spk !== who && !N.ici && spk !== "punk" && !EQUIPE[spk]?.ennemi; // Punk, lui, roule jusqu'ici
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "eco:on") { setEco(true); return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("appel:")) { const w = String(a).slice(6); setTimeout(() => { try { window.dispatchEvent(new CustomEvent("nx-parler", { detail: w })); } catch (_) { /* rien */ } }, 380); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "eco:on") { setEco(true); return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   // la voix : un petit son toutes les trois lettres pendant qu'elle parle (pas dans les gestes), un accent selon l'expression
   const vx = useRef({ n: 0, star: false, node: null });
@@ -101,6 +102,19 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
   const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); else if (typeof c.act === "string" && LIENS_CHOIX[c.act]) affecter(LIENS_CHOIX[c.act]); if (c.retour) envoyerRetour(c.retour); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
+  // plusieurs voix dans la même bulle : chaque réplique porte le nom de qui parle, et l'entrée / la sortie d'une autre se voit
+  const voix = useRef(new Set([who])); voix.current.add(spk); const aPlusieurs = voix.current.size > 1;
+  const spkAvant = useRef(who); // une scène qui commence par une autre (event) : son arrivée se voit aussi
+  useEffect(() => {
+    const av = spkAvant.current; if (av === spk) return; spkAvant.current = spk;
+    const nomCourt = (k) => (EQUIPE[k]?.nom || "").split(" ")[0];
+    const radioAv = av !== who && !N.ici && av !== "punk" && !EQUIPE[av]?.ennemi;
+    const note = spk !== who ? (radio ? `${nomCourt(spk)} prend l'oreillette` : `${nomCourt(spk)} entre dans la conversation`) : (radioAv ? `${nomCourt(av)} coupe l'oreillette` : `${nomCourt(av)} repart`);
+    setLog((l) => [...l, { from: "sys", text: note }].slice(-4));
+  }, [spk]); // eslint-disable-line react-hooks/exhaustive-deps
+  // « Elles parlent d'elles-mêmes » : le petit bouton de la bulle (le même réglage que Paramètres › Équipe)
+  const [seule, setSeule] = useState(() => { try { return localStorage.getItem("sx_eq_auto") !== "off"; } catch (_) { return true; } });
+  const basculeSeule = () => { const v = !seule; try { localStorage.setItem("sx_eq_auto", v ? "on" : "off"); window.dispatchEvent(new Event("nx-eq-auto")); } catch (_) { /* rien */ } setSeule(v); };
   // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » et la dernière (pour partir)
   const [deplie, setDeplie] = useState(false); const plie = choices.length > 5;
   useEffect(() => { setDeplie(false); }, [node, tick]);
@@ -114,6 +128,9 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const wait = readMs(line);
   useEffect(() => { if (!auto || paused) return undefined; const t = setTimeout(more, wait); return () => clearTimeout(t); }, [auto, node, paused, run]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = () => { if (paused) { setPaused(false); setRun((r) => r + 1); } else setPaused(true); };
+  // une réplique qui clôt la conversation (ni réponse ni suite) : la bulle se referme d'elle-même après le temps de lire
+  const fin = !me && done && !choices.length && !N.next && !N.carte;
+  useEffect(() => { if (!fin || paused || !onClose) return undefined; const t = setTimeout(() => onClose(), wait + 600); return () => clearTimeout(t); }, [fin, node, paused]); // eslint-disable-line react-hooks/exhaustive-deps
   const expr = fn(N.expr) || DEF_HUMEUR[spk] || "neutre";
   // l'accent d'une nouvelle réplique : une autre qui entre dans la bulle, une surprise, un sourire, une inquiétude, de la gêne
   const prevSpk = useRef(who);
@@ -133,13 +150,15 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
       <div className="eq-head">
         <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
         <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.ennemi ? <span className="eq-inconnu">{m.role.toUpperCase()} · HORS ÉQUIPE</span> : radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span>{lienVu(m) && <LienBadge who={m.id} />}</>}</small></div>
+        {!inline && !m.ennemi && <button className={"eq-x eq-chut" + (seule ? "" : " off")} onClick={basculeSeule} aria-pressed={!seule} aria-label={seule ? "Qu'elles ne parlent plus d'elles-mêmes" : "Qu'elles reparlent d'elles-mêmes"} title={seule ? "Elles parlent d'elles-mêmes (toucher pour couper)" : "Elles ne parlent plus d'elles-mêmes (toucher pour remettre)"} data-testid={`${testid}-chut`}>{seule ? <IoNotificationsOutline size={15} /> : <IoNotificationsOffOutline size={15} />}</button>}
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
-        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" ? <span className="mono">TOI</span> : x.spk && x.spk !== spk ? <span className="mono eq-who" style={{ color: EQUIPE[x.spk]?.couleur }}>{EQUIPE[x.spk]?.nom.split(" ")[0].toUpperCase()}</span> : null}<Txt t={x.text} elle={!EQUIPE[x.spk || spk]?.ennemi && (x.spk || spk) !== "punk"} /></p>)}
+        {log.map((x, i) => x.from === "sys" ? <p key={i} className="eq-sys mono" aria-hidden="true">{x.text}</p> : <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" ? <span className="mono">TOI</span> : x.spk && (aPlusieurs || x.spk !== spk) ? <span className="mono eq-who" style={{ color: EQUIPE[x.spk]?.couleur }}>{EQUIPE[x.spk]?.nom.split(" ")[0].toUpperCase()}</span> : null}<Txt t={x.text} elle={!EQUIPE[x.spk || spk]?.ennemi && (x.spk || spk) !== "punk"} /></p>)}
         {me ? <p className="eq-me" onClick={meSkip}><span className="mono">TOI</span>{meShown}<i className="eq-caret" /></p>
-          : <p className="eq-say" onClick={() => (done ? auto && toggle() : skip())}><Txt t={shown} elle={!EQUIPE[spk]?.ennemi && spk !== "punk"} />{!done && <i className="eq-caret" />}{auto && <i key={node + ":" + run} className={"eq-wait" + (paused ? " paused" : "")} style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
+          : <p className="eq-say" key={"l" + node + ":" + tick} onClick={() => (done ? auto && toggle() : skip())}>{aPlusieurs && <span className="mono eq-who" style={{ color: m.couleur }}>{m.nom.split(" ")[0].toUpperCase()}</span>}<Txt t={shown} elle={!EQUIPE[spk]?.ennemi && spk !== "punk"} />{!done && <i className="eq-caret" />}{auto && <i key={node + ":" + run} className={"eq-wait" + (paused ? " paused" : "")} style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
       </div>
+      {fin && onClose && <div className="eq-ctl eq-fin"><button onClick={onClose} data-testid={`${testid}-fin`}>Fermer</button></div>}
       {!me && (auto || (done && hist.current.length > 0 && choices.length > 0)) && <div className="eq-ctl" data-testid={`${testid}-ctl`}>
         <button onClick={back} disabled={!hist.current.length} aria-label="Réplique précédente" title="Réplique précédente"><IoPlaySkipBack size={13} /></button>
         {auto && <button onClick={toggle} aria-label={paused ? "Reprendre" : "Pause"} title={paused ? "Reprendre" : "Pause : prends ton temps"} data-testid={`${testid}-pause`}>{paused ? <IoPlay size={13} /> : <IoPause size={13} />}</button>}

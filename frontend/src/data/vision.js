@@ -25,10 +25,27 @@ export const BOUSSOLE = {
   test: "Est-ce que ça aide un fan à découvrir, acheter, s'abonner ou revenir ? Si non, ça attend.",
   pas: ["Une app SaaS de plus, pleine de fonctionnalités", "Un outil de worldbuilding", "Un Linktree plus joli"],
 };
+// LA MISSION (17 déc. 2026, dite par Brichel) : toujours en tête de la page Vision, et dans la bouche de chaque fille de l'Équipe.
+export const MISSION_STATION = {
+  titre: "Là où l'art prend vie",
+  phrase: "Station Nexus est le lieu où un artiste se sent chez lui, s'inspire et a envie de créer, puis de publier ; et où son public vient le rejoindre.",
+  points: [
+    ["S'inspirer", "Un lieu inspirant avant tout : les images, les décors, la musique, la Radio, YouTube, Alexandrie. C'est pour ça qu'il y en a autant."],
+    ["Créer, puis publier", "Chaque outil donne envie de faire, et se termine par une sortie sur la Station."],
+    ["Être chez soi", "On modèle sa Station et son Atelier comme des Lego, sans dépendre de personne."],
+    ["Respirer", "Le calme, la musique d'un monde, des objets qu'on a envie de toucher. Toujours lisible."],
+    ["Élégant et futuriste", "« 2000 ans dans le futur », avec son versant années 90. Jamais une SaaS de plus."],
+    ["Ne rien appauvrir", "Ce qui est construit reste entier, pour tous les créateurs, pas seulement pour un."],
+    ["Se rencontrer", "Le créateur et son public, au même endroit : le Steam de l'art."],
+  ],
+  nexusOS: "Nexus OS, c'est l'Atelier : un bureau à soi où chaque artefact devient une appli. Sa mission : donner envie de créer, et le rendre beau, simple et solide.",
+};
 // La Boussole en un seul texte, librement réécrit par Brichel (titre = ligne « # », liste = lignes « - », **gras**)
 export const BOUSSOLE_TXT = `# Le Steam de l'art
 
 Station Nexus n'est pas un outil de plus. C'est le lieu où des créateurs créent, publient et vivent de leur art, et où leur public les rejoint.
+
+**La mission.** Un lieu inspirant, où un artiste se sent chez lui, s'inspire et a envie de créer, puis de publier ; et où son public vient le rejoindre. S'inspirer (images, musique, Radio, YouTube, Alexandrie), créer puis publier, être chez soi, respirer, rester élégant et futuriste, ne rien appauvrir, se rencontrer. **Nexus OS**, l'Atelier, est le bureau à soi où chaque artefact est une appli : il donne envie de créer.
 
 **La poupée russe.** Station Nexus contient trois lieux. La **marketplace**, où le public découvre et achète des créations. Le **Nexus Shop**, hors de toute Station, où les créateurs viennent installer des modules, des configurations et des kits (thèmes, albums, ateliers). Et les **Stations** : chacune a sa face publique (A) et son Atelier (B).
 

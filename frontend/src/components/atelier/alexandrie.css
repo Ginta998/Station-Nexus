@@ -1230,3 +1230,36 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-fixbar .ax-fix-ok{background:#e2453a;color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em}
 .ax-fixbar .ax-fix-no{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
 @media (max-width:520px){.ax-fixbar{flex-wrap:nowrap;gap:5px;padding:7px 8px}.ax-fixbar .ax-fix-h{display:none}.ax-fixbar button{min-width:34px;height:36px;padding:0 8px}.ax-fixbar .ax-fix-no{padding:0 8px;font-size:11px}.ax-fixbar .ax-fix-ok{padding:0 12px;font-size:12px}}
+/* ===== le hall de Nexus OS : le carrousel des volumes (le centre de face, les voisins tournés) ===== */
+.ax-cr{position:relative;margin:8px 0 34px;outline:0;container-type:inline-size;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ax-cr-scene{position:relative;height:clamp(250px,34cqw,330px);perspective:1200px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.ax-cr-it{--z:.78;position:absolute;bottom:14px;left:50%;padding:0;border:0;background:none;cursor:pointer;transform:translateX(calc(-50% + var(--d) * clamp(110px,15cqw,170px))) translateZ(calc(var(--ad) * -120px)) rotateY(calc(var(--d) * -28deg)) scale(calc(1 - var(--ad) * .06));opacity:calc(1 - var(--ad) * .18);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s;filter:brightness(calc(1 - var(--ad) * .12));transform-style:preserve-3d}
+.ax-cr-it.on{filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+.ax-cr-it.on:hover{transform:translateX(-50%) translateY(-6px)}
+.ax-cr-it .ax-face{--z:.78}
+.ax-cr-tx{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin-top:6px;animation:axCrIn .5s cubic-bezier(.2,.8,.2,1) both}
+.ax-cr-tx small{font-size:10.5px;letter-spacing:.2em;color:var(--brand)}
+.ax-cr-tx b{font:700 clamp(22px,3.4cqw,34px)/1.1 var(--font-display);color:var(--text-primary);text-wrap:balance}
+.ax-cr-tx>span:not(.ax-cr-acts){color:var(--text-secondary);font-size:14px;max-width:60ch}
+.ax-cr-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.ax-cr-b{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary);font:600 14px var(--font-body);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.ax-cr-b.main{background:var(--text-primary);color:var(--bg-primary)}
+.ax-cr-b.ic{width:40px;padding:0;justify-content:center}
+@keyframes axCrIn{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.ax-cr-it,.ax-cr-tx{transition:none;animation:none}}
+/* 18 déc. (vérification) : la fenêtre Artwork suit les règles de la Station : pas de cadres, coins coupés */
+.ax-coverdlg{border:0!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.ax-coverdlg :is(button,a,input,select){border:0!important;border-radius:0!important}
+.ax-coverdlg :is(button,a):not([type=submit]):not(.on):not([aria-label=Fermer]){background:color-mix(in srgb,currentColor 7%,transparent)}
+.ax-coverdlg input{background:color-mix(in srgb,currentColor 6%,transparent)!important;box-shadow:inset 0 -1px 0 color-mix(in srgb,currentColor 25%,transparent)}
+.ax-coverdlg .ax-cd-prev{border:0!important;background-color:color-mix(in srgb,currentColor 7%,transparent)}
+.ax-coverdlg :is(hr,.ax-sep){border:0!important}
+/* 18 déc. (vérification) : le panneau Musique de lecture sans cadres, coins coupés */
+.ax-music{border:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.ax-ytq{border:0!important;background:color-mix(in srgb,currentColor 6%,transparent);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.ax-ytq input{border:0!important;background:none!important}
+
+/* 19 déc. : Ma galerie dans la page Artwork, ses collections et ses murs sur une ligne qui défile */
+.ax-gal-cols{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.ax-gal-cols::-webkit-scrollbar{display:none}
+.ax-gal-cols>button{flex:none}

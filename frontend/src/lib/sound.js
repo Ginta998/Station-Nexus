@@ -1,4 +1,5 @@
 import SFX_MAN from "@/assets/sfx/sfx.json";
+import { estPrive, urlPrive, chargerPrives, nomPrive, CLAVIERS } from "@/lib/sonsPrives";
 import SONS from "@/data/sons.json";
 import { MOMENTS, ANCIENS_DEFAUTS } from "@/data/branchements";
 // Sons d'interface synthétisés — un pack par thème (Monolithe, Abysse, Elysium).
@@ -382,11 +383,13 @@ SFX_MAN.forEach((p) => {
 const SON_BASE = (process.env.PUBLIC_URL || "") + "/sons/";
 const SON = Object.fromEntries(SONS.map((x) => [x.id, x]));
 let BRANCH = {};
-export const setBranchements = (m) => { BRANCH = m && typeof m === "object" ? m : {}; };
+export const setBranchements = (m) => { BRANCH = m && typeof m === "object" ? m : {};
+  // les sons privés branchés (packs de jeux) : on demande leurs liens d'écoute tout de suite, puis on les met en mémoire
+  const pv = Object.values(BRANCH).filter(estPrive).map((x) => x.slice(2)); if (pv.length) chargerPrives(pv).then(() => { const c = getCtx(); if (c) pv.forEach((f) => { const u = urlPrive(f); if (u) sfxGet(c, u); }); }); };
 export const sonDuMoment = (k) => { const b = BRANCH[k]; return (b && b !== ANCIENS_DEFAUTS[k] ? b : "") || MOMENTS[k]?.def || ""; };
-export const sonUrl = (id) => { if (!id || id === "aucun" || id === "none") return ""; if (id.startsWith("o:")) return sfxUrl(id.slice(2) + ".mp3"); const x = SON[id]; return x ? SON_BASE + x.f : ""; };
+export const sonUrl = (id) => { if (!id || id === "aucun" || id === "none") return ""; if (estPrive(id)) return urlPrive(id.slice(2)); if (id.startsWith("o:")) return sfxUrl(id.slice(2) + ".mp3"); const x = SON[id]; return x ? SON_BASE + x.f : ""; };
 const OLD_EV = { hover: "Survol", nav: "Naviguer", select: "Choisir", back: "Retour", open: "Ouvrir", close: "Fermer", grant: "Réussite", oops: "Oups" };
-export const sonNom = (id) => { if (!id || id === "aucun" || id === "none") return "Aucun son"; if (id === "labo") return "Laboratoire · le son d'origine"; if (id.startsWith("o:")) { const [pk, f] = id.slice(2).split("/"); const p = SFX_MAN.find((x) => x.key === pk); return `${p ? p.label : pk} · ${OLD_EV[(f || "").replace(/\d+$/, "")] || f}`; } return SON[id]?.n || id; };
+export const sonNom = (id) => { if (!id || id === "aucun" || id === "none") return "Aucun son"; if (estPrive(id)) return nomPrive(id); if (id === "labo") return "Laboratoire · le son d'origine"; if (id.startsWith("o:")) { const [pk, f] = id.slice(2).split("/"); const p = SFX_MAN.find((x) => x.key === pk); return `${p ? p.label : pk} · ${OLD_EV[(f || "").replace(/\d+$/, "")] || f}`; } return SON[id]?.n || id; };
 export const SONS_LISTE = SONS;
 const MOMENT_CAP = { survol: 0.14, onglet: 0.4, choisir: 0.45, clavier: 0.08 }; // un clic reste un clic
 const MOMENT_GAIN = { survol: 0.3, onglet: 0.55, choisir: 0.6, clavier: 0.5, ouvrir: 0.6, fermer: 0.6, revenir: 0.6, ajouter: 0.7, enregistrer: 0.7, erreur: 0.6 };
@@ -446,13 +449,29 @@ export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 
 export function playUiSound(event, forcePack) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
-  let key = forcePack || (settings.pack === "auto" ? packForTheme(settings.theme) : settings.pack);
-  if (key === "silence") return;
-  if (!PACKS[key]?.recorded) key = "nexus"; // un ancien réglage sur un son fabriqué par code : on passe aux sons de la Station
+  // un seul chemin : les sons de chaque moment (Paramètres › Son). Les anciens packs par thème ne décident plus des clics.
+  if (settings.pack === "silence" && !forcePack) return;
+  let key = forcePack || "nexus";
+  if (!PACKS[key]?.recorded) key = "nexus";
   const c = getCtx(); if (!c) return;
   (PACKS[key] || PACKS.nexus).play(c, event);
 }
 
+
+// Les claviers enregistrés (Lavender, Cozy Candy) : une prise au hasard, légèrement variée, coupée net comme une vraie touche
+const ROLE_TOUCHE = { " ": "espace", Enter: "entree", Backspace: "effacer", Delete: "effacer" };
+export function jouerClavierEnregistre(cle, touche = "", vol = 0.5) {
+  if (settings.muted || (settings.volume ?? 0.7) <= 0) return false;
+  const p = CLAVIERS.find((x) => x.key === cle); if (!p) return false;
+  const role = ROLE_TOUCHE[touche]; const l = (role && p.roles[role]?.length ? p.roles[role] : p.roles.touche) || []; if (!l.length) return false;
+  const f = l[Math.floor(Math.random() * l.length)]; const u = urlPrive(f); if (!u) { chargerPrives(l); return false; }
+  const c = getCtx(); if (!c) return false;
+  const b = sfxBufs.get(u); const go = (x) => { if (!x) return; const src = c.createBufferSource(); src.buffer = x; src.playbackRate.value = 0.96 + Math.random() * 0.08; const g = c.createGain(); g.gain.value = 0.9 * vol * sfxAnalyse(x).norm; src.connect(g); g.connect(out(c)); const t = c.currentTime; src.start(t, sfxAnalyse(x).onset); src.stop(t + 0.35); };
+  if (b) go(b); else sfxGet(c, u).then(go);
+  return true;
+}
+if (typeof window !== "undefined") window.__nxClavierEnr = jouerClavierEnregistre;
+export const prechargerClavier = (cle) => { const p = CLAVIERS.find((x) => x.key === cle); if (p) chargerPrives(Object.values(p.roles).flat()).then((us) => { const c = getCtx(); if (c) us.forEach((u) => u && sfxGet(c, u)); }); };
 
 // Frappe de clavier mécanique feutrée (indépendante du pack) : « thock » grave + clic doux
 function playKeyOn(c, dest, k = 1) {
@@ -466,6 +485,8 @@ export const PORTAL_KEYS = [
   { key: "machine", label: "Machine à écrire", hint: "Frappe sèche, ruban" },
   { key: "verre", label: "Touches de verre", hint: "Tapotement cristallin, doux" },
   { key: "goutte", label: "Gouttes", hint: "Petites gouttes d'eau" },
+  { key: "lavender", label: "Lavender", hint: "Clavier mécanique Akko, enregistré" },
+  { key: "cozy-candy", label: "Cozy Candy", hint: "Touches en verre « Cork Pop », enregistrées" },
 ];
 function keyVariant(c, dest, kind, k) {
   if (kind === "machine") { noise(c, dest, { dur: 0.022, gain: 0.11 * k, f: jitter(2400, 0.15), q: 1.4 }); tone(c, dest, { type: "square", f: jitter(900, 0.1), f2: 600, dur: 0.02, gain: 0.012 * k, lp: 2600 }); tone(c, dest, { f: 120, dur: 0.03, gain: 0.05 * k, lp: 400 }); }
@@ -480,6 +501,7 @@ export function playKey(k = 1, kind) {
   const c = getCtx(); if (!c) return;
   let v = kind; if (!v) { try { v = localStorage.getItem("nx-portal-key") || "nexus"; } catch (_) { v = "nexus"; } }
   if (v === "nexus") { playSon(sonDuMoment("clavier"), { gain: 0.5 * k, dur: 0.08 }); return; }
+  if ((v === "lavender" || v === "cozy-candy") && jouerClavierEnregistre(v, "", 0.5 * k)) return;
   keyVariant(c, out(c), v, k);
 }
 

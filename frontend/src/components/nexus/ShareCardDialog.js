@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { copierTexte } from "@/lib/copier";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoClose, IoDownloadOutline, IoShareSocialOutline, IoCopyOutline, IoLogoWhatsapp, IoMailOutline, IoChatbubbleOutline, IoPaperPlaneOutline, IoLogoFacebook, IoLogoTwitter, IoLinkOutline } from "react-icons/io5";
@@ -49,7 +50,7 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
     if (navigator.share) { try { await navigator.share({ title: item.title, text: msg, url: link }); } catch (_) { /* annulé */ } return; }
     download(); toast.info("Image téléchargée : ajoute-la à ta story ou ton message depuis ta galerie");
   };
-  const copy = (t, ok) => navigator.clipboard?.writeText(t).then(() => toast.success(ok), () => toast.info(t));
+  const copy = (t, ok) => copierTexte(t).then(() => toast.success(ok), () => toast.info(t));
   const open = (u) => window.open(u, "_blank", "noopener");
   const E = encodeURIComponent;
   const TARGETS = [

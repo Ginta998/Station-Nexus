@@ -1,6 +1,6 @@
 const book = {
   id: "nina-simone", title: "Nina Simone", sub: "La colère et la grâce", room: "musique", type: "pensee", cote: "MU-015", color: 15, emblem: "♩",
-  about: "Elle voulait être la première grande pianiste classique noire d'Amérique. On lui a fermé la porte. Alors elle a joué Bach dans des bars, elle a chanté du jazz, du blues, du gospel, de la chanson, et un jour de 1963, elle a écrit Mississippi Goddam. Nina Simone, née Eunice Waymon, parle de son piano, de sa colère, de son exil, et de ce que coûte une voix qui refuse de se taire.",
+  about: "Elle voulait être la première grande pianiste classique noire d'Amérique. On lui a fermé la porte. Alors elle a joué Bach dans des bars, elle a chanté du jazz, du blues, du gospel, de la chanson, et un jour de 1963, elle a écrit Mississippi Goddam. Nina Simone, née Eunice Waymon, parle de son piano, de sa colère, de son exil, et de ce que coûte une voix qui refuse de se taire. Édition approfondie : la première nuit au Midtown Bar & Grill, Carnegie Hall en 1964, Lorraine Hansberry et Montreux 1976. Les dialogues sont reconstruits à partir de son autobiographie et des enregistrements.",
   links: [
     { label: "Little Girl Blue (1958)", note: "Le premier album. I Loves You, Porgy, et un contrepoint de Bach glissé dans un standard." },
     { label: "Nina Simone in Concert (1964)", note: "Le concert de Carnegie Hall, où elle chante Mississippi Goddam." },
@@ -36,7 +36,31 @@ Après le lycée, j'ai passé un été à la Juilliard School, à New York, pour
 
 On ne m'a pas dit pourquoi. Je suis convaincue, et je l'ai été toute ma vie, que c'était parce que j'étais noire. D'autres ont dit plus tard que le niveau était très élevé, que beaucoup de candidats étaient refusés. Je ne sais pas. Je sais ce que j'ai ressenti : la porte s'est fermée devant moi, et derrière la porte, il y avait la vie que j'avais rêvée.
 
-Ma famille s'était installée à Philadelphie pour moi. Il fallait gagner de l'argent. J'ai donné des leçons de piano. Puis, en 1954, j'ai trouvé un engagement dans un bar d'Atlantic City, au bord de la mer. Le patron m'a dit qu'il fallait aussi chanter. Je n'avais jamais chanté. J'ai chanté.
+Ma famille s'était installée à Philadelphie pour moi. Il fallait gagner de l'argent. J'ai donné des leçons de piano. Puis, en 1954, j'ai trouvé un engagement dans un bar d'Atlantic City, au bord de la mer.
+
+# Le Midtown Bar & Grill
+
+C'était l'été 1954. Le Midtown Bar & Grill, sur Pacific Avenue. Une salle sombre, des tabourets, un comptoir, une odeur de bière et de cigarette, des marins, des joueurs, des filles. Un piano droit, au fond, un peu désaccordé. Le patron m'a fait jouer un morceau. J'ai joué du Bach, parce que c'est ce que je savais jouer de mieux.
+
+Il a écouté jusqu'au bout. Puis il a dit :
+
+— C'est joli. Mais il faudra chanter.
+
+— Je ne chante pas. Je suis pianiste.
+
+— Ici, les pianistes chantent. Sinon, ils ne sont pas payés. Je paie quatre-vingt-dix dollars la semaine.
+
+Quatre-vingt-dix dollars. Je gagnais à peine le tiers avec mes leçons de piano. Je suis rentrée dans ma chambre. Je me suis regardée dans le miroir. Je me suis dit : tu vas chanter, Eunice. Et personne ne saura que c'est toi.
+
+Le premier soir, je portais une robe en mousseline que ma mère m'avait cousue pour mon récital de fin d'études. Les clients parlaient fort. Je me suis assise, j'ai joué sept heures, de neuf heures du soir à quatre heures du matin, avec des pauses courtes. Je chantais par-dessus mes mains, comme je pouvais. Je ne savais pas ce que je faisais. Je savais que je ne devais pas m'arrêter.
+
+Vers deux heures du matin, j'ai remarqué que le bar était silencieux. Les gens avaient arrêté de parler. Ils écoutaient.
+
+Le lendemain, le patron m'a dit :
+
+— Reviens ce soir. Et ne change rien.
+
+Le bouche-à-oreille a fait le reste. Des étudiants sont venus, puis des gens de Philadelphie, puis des musiciens. J'ai joué dans ce bar tout l'été.
 
 # Nina Simone
 
@@ -78,6 +102,26 @@ C'est une chanson qui sonne comme un air de comédie musicale joyeux, rapide, pr
 
 À partir de ce jour, je n'ai plus chanté seulement pour divertir. J'ai chanté pour le mouvement.
 
+# Carnegie Hall
+
+Le 21 mars 1964, j'ai chanté *Mississippi Goddam* pour la première fois devant un grand public blanc. À Carnegie Hall, à New York. La salle la plus prestigieuse d'Amérique. Celle où j'avais rêvé, enfant, de jouer Bach en robe de soirée, comme pianiste classique.
+
+J'étais en robe de soirée. Il y avait Bach dans mes mains. Et j'allais chanter une chanson qui disait que tout le monde savait ce qui se passait au Mississippi et en Alabama, et que j'en avais assez qu'on me demande d'être patiente.
+
+Avant de commencer, je me suis tournée vers la salle. J'ai dit au public que le titre de la chanson était *Mississippi Goddam*, et que je le pensais, chaque mot. Puis j'ai dit, avec un sourire :
+
+— C'est un air de comédie musicale. Mais la comédie musicale n'a pas encore été écrite.
+
+Ils ont ri. Ils croyaient que c'était drôle. Ils ont ri pendant la moitié de la chanson, parce que le rythme était joyeux, rapide, comme un air de cabaret. Et puis, au milieu, ils ont arrêté de rire. Ils avaient compris ce que je chantais.
+
+Après le concert, quelqu'un de ma maison de disques est venu me voir dans la loge.
+
+— Nina, on ne peut pas sortir ça en disque. Les radios du Sud vont nous boycotter.
+
+— Alors on le sortira quand même.
+
+Le disque est sorti. Dans le Sud, des stations de radio ont reçu des cartons de disques. Elles les ont renvoyés cassés en deux. Je l'ai pris comme une critique musicale très favorable.
+
 # Le mouvement
 
 J'ai chanté à la fin de la marche de Selma à Montgomery, en 1965, devant les marcheurs épuisés. J'ai connu Martin Luther King, Malcolm X, Stokely Carmichael, James Baldwin. Mon amie la plus chère était Lorraine Hansberry, une dramaturge qui m'a ouvert les yeux sur la politique, sur l'histoire de l'Afrique, sur la fierté. Elle est morte jeune, d'un cancer, en 1965. J'ai écrit pour elle To Be Young, Gifted and Black, d'après le titre d'une de ses pièces : être jeune, doué et noir. C'est devenu un hymne.
@@ -87,6 +131,38 @@ J'ai chanté à la fin de la marche de Selma à Montgomery, en 1965, devant les 
 J'ai écrit Four Women, qui raconte quatre femmes noires, quatre couleurs de peau, quatre vies marquées par l'esclavage et le racisme. J'ai chanté Strange Fruit, la chanson de Billie Holiday sur les lynchages. Je n'étais pas pour la non-violence. Je l'ai dit à Martin Luther King lui-même. Je voulais que les choses changent, et vite.
 
 Quand King a été assassiné, en avril 1968, j'ai joué trois jours plus tard à un festival de musique, à Westbury. Mon bassiste avait écrit une chanson dans la nuit. Nous l'avons jouée. Je pleurais. Le public pleurait.
+
+# Lorraine
+
+Lorraine Hansberry habitait près de chez moi. Elle avait écrit *Un raisin au soleil*, la première pièce d'une femme noire jouée à Broadway. Elle avait mon âge, à peu près. Elle était drôle, brillante, et elle n'avait peur de rien.
+
+Elle venait chez nous, le soir. Elle s'asseyait dans la cuisine et elle parlait. De Marx, de Lénine, de l'Afrique, des femmes, de la littérature. Moi, je n'y connaissais rien. J'avais passé ma vie devant un piano. Elle s'est penchée vers moi un soir, très sérieuse.
+
+— Nina, qu'est-ce que tu fais pour le mouvement ?
+
+— Je chante.
+
+— Tu chantes des chansons d'amour à des gens qui ne savent rien de ce qui se passe dans le Sud. Tu pourrais faire autre chose avec ta voix.
+
+J'ai été vexée. Puis j'ai réfléchi. Puis j'ai lu les livres qu'elle me prêtait. Elle m'a fait découvrir qui j'étais. Pas seulement une pianiste noire. Une femme noire, avec une histoire, une généalogie, une colère légitime.
+
+Elle est morte en janvier 1965, d'un cancer. Elle avait trente-quatre ans. J'ai pleuré pendant des jours. Quelques années plus tard, quand j'ai écrit *To Be Young, Gifted and Black*, c'était le titre d'une pièce qu'on avait faite à partir de ses textes, après sa mort. Je voulais que des enfants noirs entendent, à la radio, qu'être jeune, doué et noir, c'était une chance, pas un fardeau. C'était sa phrase. Je l'ai seulement mise en musique.
+
+# Montreux
+
+En juillet 1976, je suis montée sur la scène du festival de jazz de Montreux, en Suisse. Je n'avais pas joué en public depuis longtemps. J'étais fatiguée, fragile, en colère contre tout. Les gens ne savaient pas ce qui allait se passer. Moi non plus.
+
+Le public applaudissait, parlait, bougeait. Une femme, au premier rang, s'est levée pour aller quelque part pendant que je jouais. Je me suis arrêtée net.
+
+— Asseyez-vous !
+
+Elle s'est assise. La salle s'est tue. J'ai repris. J'ai joué une heure. J'ai parlé entre les chansons, longtemps, de tout, de l'Amérique, de l'Afrique, de l'argent qu'on m'avait volé, de mes amis morts. J'ai chanté une chanson de Janis Ian, une de Bob Dylan, une à moi. J'ai fait chanter le public. J'ai rendu une partie des gens mal à l'aise. Je voulais qu'ils écoutent. Pas qu'ils consomment.
+
+On a dit, après, que c'était un des concerts les plus étranges et les plus beaux jamais donnés à Montreux. On l'a filmé. Tu peux le voir. Tu verras une femme qui n'allait pas bien, et qui jouait quand même. Je ne cache pas que j'étais malade, ce soir-là. Je ne cache pas non plus que j'étais vivante.
+
+— Pourquoi êtes-vous si dure avec le public ? m'a demandé un journaliste.
+
+— Parce que je le respecte. Je ne joue pas pour qu'on parle pendant que je joue. Je joue pour qu'on soit changé.
 
 # L'exil
 

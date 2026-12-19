@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { reagir } from "@/components/atelier/nexusos/systeme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline, IoBookOutline, IoFilmOutline, IoImageOutline, IoSparklesOutline, IoCreateOutline, IoDiscOutline, IoAdd } from "react-icons/io5";
@@ -80,7 +81,7 @@ export default function PublishView({ at, go, open }) {
   const linked = oeuvres.filter((o) => o.fields?.creation_id);
   const reload = () => { refetch(); qc.invalidateQueries({ queryKey: ["creation-atelier"] }); qc.invalidateQueries({ queryKey: ["journal"] }); };
 
-  const run = async (key, fn, ok) => { setBusy(key); try { await fn(); toast.success(ok); reload(); } catch (e) { toast.error(e?.response?.data?.detail || "Action impossible"); } setBusy(""); };
+  const run = async (key, fn, ok) => { setBusy(key); try { await fn(); toast.success(ok); reload(); if (/publi|en ligne/i.test(ok || "")) reagir("publie", { titre: ok, app: "publish" }); } catch (e) { toast.error(e?.response?.data?.detail || "Action impossible"); } setBusy(""); };
   const doRepublish = (x) => run(x.it.id + x.p.target, () => republish(at, x.it, x.p, isMs(x.it) ? msSaveNode(at, x.it.ms.id) : undefined), x.p.target === "journal" ? "Entrée du journal mise à jour" : `${x.p.unit === "episodes" ? "Épisode" : "Chapitre"} ${(x.p.index ?? 0) + 1} mis à jour`);
   const doPull = (x) => run(x.it.id + x.p.target, () => pullRemote(at, x.it, x.p), "Version en ligne récupérée dans le brouillon");
   const forget = (x) => (isMs(x.it) ? msSaveNode(at, x.it.ms.id) : at.saveItem)({ ...x.it, fields: { ...x.it.fields, [x.p.target === "journal" ? "published_j" : "published"]: null } }).then(() => toast.success("Lien oublié (rien n'a changé en ligne)"));

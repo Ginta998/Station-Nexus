@@ -56,3 +56,9 @@
 .dm-vid{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-primary);font-size:28px;opacity:.7}
 .dm-labo.at-root{position:fixed;inset:0;z-index:9800;background:var(--bg-primary,#0a0a0a)}
 .dm-mth{flex:0 0 auto;width:72px;aspect-ratio:16/10;background-color:#0a0a0a;background-repeat:no-repeat}
+
+.dm-nxos{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(16px,2.6vw,26px) "Doto","JetBrains Mono",monospace;letter-spacing:.08em;color:#f1ebe0;text-shadow:0 0 14px rgba(241,235,224,.45)}
+.dm-nxos.v-accord{font:600 clamp(14px,2.2vw,22px) "Space Grotesk",sans-serif;color:var(--text-primary)}
+.dm-nxos.v-accord::before{content:"";position:absolute;width:38%;aspect-ratio:1;border:2px dotted var(--brand);border-radius:50%;top:12%}
+.dm-nxos.v-goutte{font:600 clamp(14px,2.2vw,22px) "Space Grotesk",sans-serif;color:#eef6ff;background:radial-gradient(circle at 50% 50%,transparent 38%,rgba(190,220,255,.35) 39%,transparent 41%)}
+.dm-nxos.v-trait{font:600 clamp(14px,2.2vw,22px) "Space Grotesk",sans-serif;color:#f1ebe0;background:linear-gradient(rgba(241,235,224,.55),rgba(241,235,224,.55)) center 62%/50% 1px no-repeat}
