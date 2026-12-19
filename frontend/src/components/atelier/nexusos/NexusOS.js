@@ -13,6 +13,7 @@ import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import Habiller from "@/components/atelier/nexusos/Habiller";
 const ShopFen = lazy(() => import("@/pages/NexusShop"));
 const GalerieFen = lazy(() => import("@/components/atelier/nexusos/galerie"));
+const ChoisirGalerie = lazy(() => import("@/components/atelier/nexusos/galerie").then((m) => ({ default: m.ChoisirGalerie })));
 const NavFen = lazy(() => import("@/components/atelier/nexusos/Navigateur"));
 import { ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { playMoment } from "@/lib/sound";
@@ -264,7 +265,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     return () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const fCart = useRef(null); const cartK = useRef(null);
-  const choisirImage = (k) => { cartK.current = k; fCart.current?.click(); };
+  const choisirImage = (k) => { cartK.current = k; setPickImg({ cible: "cart" }); }; // 19 déc. : par ta galerie (tes fichiers y entrent d'abord)
   const onCartImg = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !cartK.current) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const kk = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * kk; c.height = im.height * kk; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); S.cart = S.cart || {}; S.cart[cartK.current] = c.toDataURL("image/jpeg", 0.82); save(); son("pose"); }; im.src = r.result; }; r.readAsDataURL(f); };
   const cartMenu = (e, k) => { e.preventDefault(); e.stopPropagation(); const L = dockL(), dans = L.includes(k);
     showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => ouvrirApp(k) }, { label: dans ? "Retirer du dock" : "Ajouter au dock", onClick: () => { if (dans) L.splice(L.indexOf(k), 1); else L.push(k); save(); } }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "cart", k, s: "s" }) }, "-",
@@ -509,7 +510,14 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useEffect(() => () => { document.getElementById("nx-acc-perso")?.remove(); }, []);
   const fImg = useRef(null);
   const cibleImg = useRef("d");
-  useEffect(() => { const f = (e) => { cibleImg.current = e.detail?.cible || "d"; if (fImg.current) { fImg.current.multiple = cibleImg.current === "ajout"; fImg.current.click(); } }; window.addEventListener("nx-os-image", f); return () => window.removeEventListener("nx-os-image", f); }, []);
+  // 19 déc. (Brichel) : les fonds se choisissent dans ta galerie, comme toute image (SteamGridDB et tes fichiers y passent)
+  const [pickImg, setPickImg] = useState(null);
+  useEffect(() => { const f = (e) => { cibleImg.current = e.detail?.cible || "d"; setPickImg({ cible: cibleImg.current }); }; window.addEventListener("nx-os-image", f); return () => window.removeEventListener("nx-os-image", f); }, []);
+  const pickFini = (C) => { const c = pickImg?.cible; setPickImg(null); if (!C?.length) return;
+    if (c === "cart") { if (cartK.current) { S.cart = S.cart || {}; S.cart[cartK.current] = C[0].src; save(); son("pose"); } return; }
+    if (c === "ajout") { S.imgs = S.imgs || []; C.forEach((x) => { if (S.imgs.length < 8 && !S.imgs.some((y) => y.src === x.src)) S.imgs.push({ src: x.src, acc: "" }); }); save(); return; }
+    if (c === "p") { S.imgP = C[0].src; S.accP = ""; } else { S.img = C[0].src; S.acc = ""; S.imgW = C[0].w || 0; S.imgPetite = !!C[0].w && C[0].w < 1600; S.imgs = []; }
+    save(); };
   useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else Object.assign(S, d); save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
   // une image de fond : réduite (2000 px, 1600 dans une collection) ; sa couleur dominante, assombrie pour rester lisible sous du blanc, devient l'accent
   const lireFond = (f, max) => new Promise((ok) => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
@@ -641,6 +649,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {dockEd && <DockEditeur apps={apps} L={L} save={save} onClose={() => setDockEd(false)} iconeDe={iconeDe} />}
       <input ref={fCart} type="file" accept="image/*" hidden onChange={onCartImg} />
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />
+      {pickImg && <Suspense fallback={null}><ChoisirGalerie multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
       {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={heure} />}
       {capture && <Capture at={at} onClose={() => setCapture(false)} />}
       <NexusSons S={S} />

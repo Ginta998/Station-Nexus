@@ -140,9 +140,8 @@ export function HoloPerso({ w, save, onClose, haut = null }) {
 export function HorlogePerso({ w, save, onClose, titre = "L'horloge", haut = null, police = "12:34", fond = true, effet = true }) {
   const [, maj] = useState(0); const [fam, setFam] = useState(w.fond && w.fond !== "theme" ? (DECORS.find((x) => x.id === w.fond)?.fam || "anime") : "anime");
   const set = (k, v) => { w[k] = v; save(); maj((n) => n + 1); };
+  const [gal, setGal] = useState(false); // 19 déc. : l'image derrière l'heure vient de ta galerie (ou de tes fichiers, qui y entrent)
   const list = DECORS.filter((x) => x.fam === fam);
-  // une image à toi (un dessin) derrière l'heure : réduite à 1200 px, envoyée si possible, sinon gardée sur l'appareil
-  const monImage = (f) => { if (!f || !f.type.startsWith("image/")) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = async () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL("image/jpeg", 0.85); w.fimg = d; set("fond", "img"); const up = await atelierApi.upload(f).catch(() => null); if (up?.url) { w.fimg = up.url; save(); maj((n) => n + 1); } }; im.src = r.result; }; r.readAsDataURL(f); };
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}>
     <div className="hp-p" role="dialog" aria-label={"Personnaliser : " + titre} data-testid="horloge-perso">
       <header><b>{titre}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
@@ -153,12 +152,13 @@ export function HorlogePerso({ w, save, onClose, titre = "L'horloge", haut = nul
       <div className="hp-fond">
         <button className={!w.fond ? "on" : ""} onClick={() => set("fond", "")}><span className="hp-vide" />Aucun</button>
         <button className={w.fond === "theme" ? "on" : ""} onClick={() => set("fond", "theme")}><span className="hp-th"><FondTheme /></span>Le thème</button>
-        <label className={"hp-moi" + (w.fond === "img" ? " on" : "")} data-testid="horloge-mon-image"><input type="file" accept="image/png,image/webp,image/jpeg,image/gif" hidden onChange={(e) => { monImage(e.target.files[0]); e.target.value = ""; }} /><span className="hp-th" style={w.fimg ? { backgroundImage: `url(${w.fimg})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />{w.fimg ? "Ton image" : "Une image à toi"}</label>
+        <button className={"hp-moi" + (w.fond === "img" ? " on" : "")} data-testid="horloge-mon-image" onClick={() => setGal(true)}><span className="hp-th" style={w.fimg ? { backgroundImage: `url(${w.fimg})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />{w.fimg ? "Ton image" : "Une image à toi"}</button>
         <select value={fam} onChange={(e) => setFam(e.target.value)} aria-label="Famille de décors">{FAMILLES.filter(([k]) => DECORS.some((x) => x.fam === k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       </div>
       <div className="hp-dec">{list.map((x) => <button key={x.id} className={w.fond === x.id ? "on" : ""} onClick={() => set("fond", x.id)} title={x.label} aria-label={x.label}><img src={x.thumb} alt="" loading="lazy" /></button>)}</div></>}
       {effet && <><small className="hp-h">EFFET</small>
       <div className="hp-eff">{EFFETS_H.map(([k, l]) => <button key={k} className={(w.effet || "") === k ? "on" : ""} onClick={() => set("effet", k)}>{l}</button>)}</div></>}
+      {gal && <ChoisirGalerie titre="Une image derrière l'heure" onClose={() => setGal(false)} onChoisir={(C) => { setGal(false); if (C[0]) { w.fimg = C[0].src; set("fond", "img"); } }} />}
     </div>
   </div>);
 }
