@@ -99,7 +99,10 @@ function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 export function choisirAccueil(who, info) {
   var A = ACCUEIL[who]; if (!A || !info.talks) return null;
   var now = info.now || new Date(), say = null;
-  var days = info.last ? (now.getTime() - info.last) / 864e5 : 0;
+  // 19 déc. (Brichel) : « ça faisait longtemps, comment vas-tu ? » à quelqu'un qu'elle ne connaît pas, c'est bizarre :
+  // l'absence ne compte qu'après quelques vraies conversations, et la question « ça va ? » seulement à un habitué
+  var connu = (info.talks || 0) >= 3;
+  var days = info.last && connu ? (now.getTime() - info.last) / 864e5 : 0;
   var md = String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
   var rentree = now.getMonth() === 8 && now.getDate() <= 5;
   var d = now.getDay();
@@ -111,7 +114,7 @@ export function choisirAccueil(who, info) {
   else if (info.last && now.getTime() - info.last < 3 * 36e5 && Math.random() < 0.6) say = pick(A.retour);
   else if (Math.random() < 0.3) say = d === 1 ? pick(A.lundi) : d === 5 ? pick(A.vendredi) : d === 0 || d === 6 ? pick(A.weekend) : null;
   // la question : parfois seulement (une fois sur cinq), plus souvent après une longue absence
-  var ask = Math.random() < (days >= 14 ? 0.6 : 0.2);
+  var ask = connu && Math.random() < (days >= 14 ? 0.6 : 0.2);
   var choix = CHOIX.map(function (c) { return { me: c.me, k: c.k, r: pick(A.cava[c.k]) }; });
   // de temps en temps, une réponse piquante est possible (une fois sur trois) ; elle froisse, sauf Inès, qui aime la franchise
   if (ask && PIQUE_CAVA[who] && Math.random() < 0.34) { var P = PIQUE_CAVA[who]; choix.push({ me: "Tu me demandes ça à chaque fois.", k: "pique", r: P.r, lien: P.lien }); }

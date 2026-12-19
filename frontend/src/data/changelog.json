@@ -70,7 +70,8 @@
           "Nexus OS sur PC : des pages comme sur le téléphone, qui glissent de l'une à l'autre (trackpad, flèches sur les côtés, molette, points en bas), chacune avec la grille aimantée du PC ; ou un seul bureau au choix (clic droit). Un widget qui ne tient pas dans l'écran passe tout seul à la page suivante : jamais coupé. Un widget s'envoie vers une autre page, ou une nouvelle, par son menu.",
           "Habiller › Profils : « Créer un profil » enregistre ton bureau tel qu'il est (thème, fonds, accent, widgets) comme un profil, à remettre d'un toucher.",
           "Les étagères de l'accueil en objets ou en cartes : chaque créateur choisit dans Paramètres › Apparence. Les cartes montrent l'affiche de chaque œuvre en grand (coin coupé, cote, format, « À paraître »), sur les mêmes étagères, avec la même notice ; le reste de la Station ne change pas.",
-          "Réglages › Démarrage : « Masquer » une scène (splash ou entrée de l'Atelier) qu'on ne veut plus voir ; elle sort du tirage et se réaffiche d'un toucher (« Masquées »)."
+          "Réglages › Démarrage : « Masquer » une scène (splash ou entrée de l'Atelier) qu'on ne veut plus voir ; elle sort du tirage et se réaffiche d'un toucher (« Masquées »).",
+          "Régler la une (bouton sous la une, pour l'admin) : l'ordre des œuvres, le temps de chacune ou « changer toutes les N secondes », et pour chaque œuvre son image ou une bande-annonce YouTube muette, en extrait (à partir de tel moment, le temps choisi) ou en entier. La vidéo reste visible, rien ne passe dessus."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -199,7 +200,11 @@
           "Paramètres › Son : « Les sons du thème » (par défaut) ou « Les sons de la Station ». Les clics retrouvent le pack de chaque thème (Bois pour Cozy, Piano pour Lanterne…), les grands moments gardent leurs sons.",
           "Paramètres › Son : « Importer les sons de jeux » directement dans la section des packs privés ; un pack pas encore importé est marqué « à importer ».",
           "Paramètres : ce qu'on lit est posé sur une feuille pleine, le quadrillage reste autour ; les textes secondaires sont plus contrastés.",
-          "Étagères en cartes : le choix est aussi rangé dans un réglage que le serveur garde déjà, pour marcher sans republier le serveur."
+          "Étagères en cartes : le choix est aussi rangé dans un réglage que le serveur garde déjà, pour marcher sans republier le serveur.",
+          "Paramètres › Son : les sons de jeux se replient en une ligne (« 12 packs · aucun importé ») ; dépliés, ce sont des tuiles serrées en grille, l'import en tête.",
+          "L'Équipe dit toujours bonjour ou bonsoir d'abord ; Inès accueille, propose de guider, et ses remarques attendent qu'on les demande. « Ça faisait longtemps, comment vas-tu ? » n'est plus dit qu'à un habitué.",
+          "Une annonce (nouveautés, module installé…) ne remplace plus l'accueil : elle attend dans une réplique à elle, marquée « ! » à sa couleur.",
+          "Un nouveau compte ne reprend plus la mémoire de l'Équipe d'un autre compte du même appareil."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

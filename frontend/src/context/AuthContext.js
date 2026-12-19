@@ -46,6 +46,7 @@ export function AuthProvider({ children }) {
   const applyAccountAndReload = (u) => {
     const hasData = (u.preferences && Object.keys(u.preferences).length) || (u.favorites && u.favorites.length);
     if (hasData) {
+      if (!(u.preferences || {}).sx_eq_mem) { try { localStorage.removeItem("sx_eq_mem"); } catch (_) { /* rien */ } } // sa propre mémoire, pas celle du compte d'avant
       applyPrefs(u.preferences);
       if (Array.isArray(u.favorites)) localStorage.setItem("sx_favorites", JSON.stringify(u.favorites));
       sessionStorage.setItem("sx_auth_applied", "1");
@@ -62,6 +63,9 @@ export function AuthProvider({ children }) {
     const u = res.user;
     const empty = !(u.preferences && Object.keys(u.preferences).length) && !(u.favorites && u.favorites.length);
     if (empty) {
+      // 19 déc. : un nouveau compte ne reprend pas la mémoire de l'Équipe d'un autre compte de cet appareil
+      // (sinon Inès lui dit « ça faisait longtemps » alors qu'elle ne l'a jamais vu)
+      try { localStorage.removeItem("sx_eq_mem"); } catch (_) { /* rien */ }
       // first time on account -> push this device's data up
       try {
         const up = await authSync({ favorites: readFavorites(), preferences: buildPrefs(), name: u.name, avatar: u.avatar });

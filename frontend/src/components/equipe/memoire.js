@@ -86,6 +86,9 @@ function merge(base, extra, prefix, ctx) {
 
 // Ce que dira la personne à l'ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale.
 // l'accueil : selon l'absence, la date, le jour ; parfois la question « ça va ? » (voir data/equipe/accueil.js)
+const SALUT = /\b(bonjour|bonsoir|bienvenue|salut|hello|re-?bonjour|coucou|bonne (nuit|soirée|journée)|te revoilà|vous revoilà|revoilà)\b/i;
+const saluer = (say, name) => { if (!say || SALUT.test(say)) return say; const h = new Date().getHours(); const mot = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
+  return `${mot}${name ? " " + name : ""}. ${say}`; };
 const EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
 export function withAccueil(who, s, ctx, before) {
   const b = s.nodes.bonjour; if (!b || s.start(ctx) !== "bonjour" || ctx.titre || ctx.nuke || ctx.sus || ctx.sig) return s;
@@ -100,8 +103,10 @@ export function withAccueil(who, s, ctx, before) {
     const say = pk(C) + (rq ? "\n" + rq : V && Math.random() < 0.45 ? "\n" + pk(V) : ""); // sinon, parfois, ce qu'elle sait de sa vision
     return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say } } };
   }
-  const a = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
-  if (!a) return s;
+  const a0 = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
+  if (!a0) return s;
+  // la base : bonjour ou bonsoir d'abord, toujours (19 déc.) ; une phrase d'accueil qui n'en a pas en reçoit un
+  const a = { ...a0, say: saluer(a0.say, name) };
   if (!a.ask) return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say: a.say } } };
   const nodes = { ...s.nodes, acc_q: { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map((c) => ({ me: c.me, go: "acc_" + c.k, lien: c.lien })) } };
   a.ask.choix.forEach((c) => { nodes["acc_" + c.k] = { expr: EXPR_R[c.k] || "serieuse", say: c.r, choices: b.choices }; });

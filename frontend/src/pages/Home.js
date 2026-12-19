@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense } fro
 import { useNavigate, useLocation } from "react-router-dom";
 import { versAtelier } from "@/lib/versAtelier";
 import { sansBrouillon } from "@/lib/versAtelier";
-import { useQuery } from "@tanstack/react-query";
-import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward } from "react-icons/io5";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward, IoOptionsOutline } from "react-icons/io5";
+import UneReglages, { lireUne, dureeDe, vidOf } from "@/components/nexus/UneReglages";
 import { toast } from "sonner";
 import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, bgUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
@@ -123,6 +124,7 @@ export default function Home() {
 
   const { data: all = [], refetch, isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
+  const qc = useQueryClient();
   // 19 déc. (Brichel, en visiteur : « Aucune création ») : une création en brouillon n'existe que pour toi ; on te le dit ici, avec un bouton
   const { data: brouillons = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: (l) => (l || []).filter((x) => x.brouillon), enabled: !!isAdmin });
   const [miseEnLigne, setMiseEnLigne] = useState(false);
@@ -228,11 +230,20 @@ export default function Home() {
   }, [all, featuredIds]);
 
   useEffect(() => { if (heroIdx >= heroes.length) setHeroIdx(0); }, [heroes.length, heroIdx]);
+  // 19 déc. : la une se règle comme un écran de cinéma (UneReglages) : chaque œuvre a son temps, son image ou sa bande-annonce
+  const une = useMemo(() => lireUne(settings), [settings]);
+  const [uneOpen, setUneOpen] = useState(false);
+  const ytDe = (h) => { const s = h && une.slides[h.id]; const v = s && vidOf(s.yt); return v && !window.__NX_PREVIEW ? { v, entier: s.mode === "entier", debut: +s.debut || 0, d: dureeDe(une, h.id) } : null; };
+  const heroYt = ytDe(heroes[heroIdx]);
   useEffect(() => {
-    if (heroes.length < 2) return;
-    const t = setInterval(() => setHeroIdx((i) => (i + 1) % heroes.length), 6000);
-    return () => clearInterval(t);
-  }, [heroes.length]);
+    if (heroes.length < 2) return undefined;
+    const h = heroes[heroIdx]; const y = ytDe(h); const suivant = () => setHeroIdx((i) => (i + 1) % heroes.length);
+    if (y && y.entier) { // en entier : on attend la fin de la bande-annonce (le lecteur YouTube le dit), 10 minutes au plus
+      const fin = (e) => { if (!/youtube/.test(e.origin || "")) return; let d = e.data; try { d = typeof d === "string" ? JSON.parse(d) : d; } catch (_) { return; } if ((d?.event === "onStateChange" && d.info === 0) || (d?.event === "infoDelivery" && d.info?.playerState === 0)) suivant(); };
+      window.addEventListener("message", fin); const t = setTimeout(suivant, 600000); return () => { window.removeEventListener("message", fin); clearTimeout(t); };
+    }
+    const t = setTimeout(suivant, (h ? dureeDe(une, h.id) : une.defaut) * 1000); return () => clearTimeout(t);
+  }, [heroes, heroIdx, une]); // eslint-disable-line react-hooks/exhaustive-deps
   const hero = heroes[heroIdx];
 
   // ARCADE : œuvres avec affiche, filtrées
@@ -366,6 +377,7 @@ export default function Home() {
               <div className="hero-admin">
                   <button onClick={(e) => { e.stopPropagation(); setFeaturedItem(hero); }}>{isFeatured(hero.id) ? <IoStar size={14} /> : <IoStarOutline size={14} />} {isFeatured(hero.id) ? "Retirer de la une" : "Mettre à la une"}</button>
                   <button onClick={(e) => { e.stopPropagation(); openEditItem(hero); }}><IoCreateOutline size={14} /> Modifier</button>
+                  <button onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} data-testid="une-regler"><IoOptionsOutline size={14} /> Régler la une</button>
                 </div>
   );
   const S = {
@@ -374,6 +386,7 @@ export default function Home() {
           <Banniere isAdmin={isAdmin} />
     </>),
     une: (<>
+          {uneOpen && isAdmin && <UneReglages settings={settings} heroes={heroes} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["site-settings"], n)} />}
           {/* LA UNE */}
           {hero && blocs.v.une === "affiche" && <UneAffiche hero={hero} all={all} cats={cats} catLabel={heroCat} onOpen={() => open(hero.id)} onAmbiance={() => ambiance(hero)} admin={isAdmin && heroAdmin} />}
           {hero && (blocs.v.une === "ecran" || blocs.v.une === "cadre") && (
@@ -389,7 +402,9 @@ export default function Home() {
                     </div>
                   ) : null;
                 })}
-                <div className="vp-shade" />
+                {heroYt && <div className="vp-yt" key={hero.id + heroYt.v} data-testid="une-video"><iframe title={`Bande-annonce · ${hero.title}`} allow="autoplay; encrypted-media" onLoad={(e) => { try { e.currentTarget.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (_) { /* rien */ } }}
+                  src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>}
+                {!heroYt && <><div className="vp-shade" />
                 <span className="idx mono">{String(heroIdx + 1).padStart(3, "0")} / {String(heroes.length).padStart(2, "0")}</span>
                 <span className="tick t1" /><span className="tick t2" />
                 {!heroImg && <div className="ring" />}
@@ -399,9 +414,10 @@ export default function Home() {
                   {heroes.map((_, i) => (
                     <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />
                   ))}
-                </div>
+                </div></>}
               </div>
               <div className="hmeta herofade" key={hero.id}>
+                {heroYt && heroes.length > 1 && <div className="hdots hdots-yt">{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
                 <div className="cat mono"><b>{catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>
                 <h1>{hero.title}</h1>
                 <p>{hero.tagline || hero.synopsis || ""}</p>

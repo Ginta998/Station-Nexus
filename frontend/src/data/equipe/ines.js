@@ -28,7 +28,7 @@ export const INES_VISITEUR = {
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. ⟨Tu¦Vous⟩ ⟨es¦êtes⟩ devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » ⟨t'intéresse¦vous intéresse⟩ ? Je peux ⟨t'en¦vous en⟩ dire un mot.`]
         : c.h < 6 ? [`*lève les yeux de son registre* Un visiteur, à cette heure-ci… Bienvenue. Je suis Inès, la conservatrice de ${nomSt(c)}.`]
-        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je ⟨te¦vous⟩ fais visiter ?`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à ⟨toi.¦vous.⟩`, `Bonjour. *ajuste ses lunettes* ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps : ici, rien ne presse.`]),
+        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je ⟨te¦vous⟩ fais visiter ?`, `${c.h >= 18 ? "Bonsoir" : "Bonjour"}, et bienvenue dans ${nomSt(c)}. Je suis Inès, la conservatrice. ⟨Prends¦Prenez⟩ le temps de visiter ; si une salle ⟨t'intrigue¦vous intrigue⟩, je suis là pour ⟨te¦vous⟩ guider.`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à ⟨toi.¦vous.⟩`, `Bonjour. *ajuste ses lunettes* ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps : ici, rien ne presse.`]),
       choices: [
         { me: "⟨Fais-moi¦Faites-moi⟩ visiter.", go: "visite", if: (c) => !c.titre },
         { me: "Que me ⟨conseilles-tu¦conseillez-vous⟩ ?", go: "conseille", if: (c) => !c.titre },
@@ -174,9 +174,15 @@ export const INES_CREATEUR = {
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",
-      say: (c) => (c.titre ? [`Bonjour. « ${c.titre} ». Je l'ai relue, si je puis dire.`, `Ah, ⟨te¦vous⟩ voilà. J'étais justement devant « ${c.titre} ».`]
-        : c.h < 6 ? ["⟨Tu¦Vous⟩ ne ⟨dors¦dormez⟩ pas non plus. *pose sa plume* Bien. ⟨Tes¦Vos⟩ salles sont calmes, à cette heure."]
-        : ["Bonjour. Je viens de faire le tour de ⟨tes¦vos⟩ salles.", "Ah, ⟨te¦vous⟩ voilà. ⟨Tes¦Vos⟩ œuvres sont en ordre ? Voyons cela ensemble.", ...(inv(c).length ? ["Bonjour. *referme un dossier* J'ai deux ou trois remarques. Rien de grave.", "Bonjour. *pose un doigt sur une ligne de son registre* Avant tout : quelques œuvres ne sont pas tout à fait prêtes."] : [])]),
+      // 19 déc. (Brichel : « dis-moi bonjour, bonsoir, la base ; un peu d'accueil, même brute ») : elle accueille d'abord,
+      // propose son aide ; les remarques attendent qu'on les demande
+      say: (c) => { const bj = c.h >= 18 || c.h < 5 ? "Bonsoir" : "Bonjour"; const nm = c.nom ? " " + String(c.nom).split(" ")[0] : "";
+        return c.titre ? [`${bj}${nm}. « ${c.titre} ». Je l'ai relue, si je puis dire.`, `${bj}. Ah, ⟨te¦vous⟩ voilà : j'étais justement devant « ${c.titre} ».`]
+        : c.h < 5 ? [`Bonsoir${nm}. ⟨Tu¦Vous⟩ ne ⟨dors¦dormez⟩ pas non plus. *pose sa plume* ⟨Tes¦Vos⟩ salles sont calmes, à cette heure. Je reste là.`]
+        : [`${bj}${nm}, et bienvenue chez ⟨toi¦vous⟩. *lève les yeux de son registre* Je suis là si ⟨tu as¦vous avez⟩ besoin de moi.`,
+          `${bj}${nm}. ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps : les salles ne bougent pas. Une question, et je suis là.`,
+          `${bj}. *ajuste ses lunettes* Contente de ⟨te¦vous⟩ voir. On regarde quelque chose ensemble, ou ⟨tu flânes¦vous flânez⟩ ?`,
+          ...(inv(c).length ? [`${bj}${nm}, bienvenue. *referme un dossier* J'aurai deux ou trois remarques, quand ⟨tu voudras¦vous voudrez⟩. Rien de pressé.`] : [])]; },
       choices: [
         { me: "Des remarques ?", go: "remarques", if: (c) => !c.titre && (c.manquants || []).length > 0 },
         { me: "⟨Fais¦Faites⟩ l'inventaire.", go: "inventaire", if: (c) => !c.titre },

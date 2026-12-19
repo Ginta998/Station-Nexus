@@ -3993,3 +3993,16 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .son-prives-h p{flex:1 1 320px;margin:0}
 .son-imp{padding:8px 14px;border:0;background:var(--brand);color:#fff;font-size:13px;font-weight:600;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
 .son-manque{opacity:.55}.son-manque small{font-size:11px;color:var(--text-secondary)}
+.son-prives{background:color-mix(in srgb,var(--text-primary) 5%,transparent);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.son-prives>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px;cursor:pointer;list-style:none}
+.son-prives>summary::-webkit-details-marker{display:none}
+.son-prives>summary b{font-size:14px;color:var(--text-primary)}.son-prives>summary small{flex:1;font-size:12px;color:var(--text-secondary)}
+.son-prives>summary i{font-style:normal;color:var(--text-secondary);transition:transform .2s}.son-prives[open]>summary i{transform:rotate(180deg)}
+.son-prives-in{padding:0 14px 14px}.son-prives-h p{font-size:12px;color:var(--text-secondary)}
+.son-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
+.son-tuile{display:flex;align-items:stretch;min-width:0;background:color-mix(in srgb,var(--text-primary) 6%,transparent)}
+.son-tuile>button:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:7px 9px;border:0;background:none;color:var(--text-primary);text-align:left;cursor:pointer}
+.son-tuile b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.son-tuile small{font-size:10.5px;color:var(--text-secondary)}
+.son-tuile .son-ec{flex:none;width:34px;border:0;background:none;color:var(--brand);cursor:pointer}.son-tuile .son-ec:disabled{opacity:.3;cursor:default}
+.son-tuile:hover{background:color-mix(in srgb,var(--text-primary) 10%,transparent)}
+.son-tuile.son-manque{opacity:1}.son-tuile.son-manque b{color:var(--text-secondary)}

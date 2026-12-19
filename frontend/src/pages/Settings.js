@@ -1287,16 +1287,21 @@ function BranchementsPick({ vol }) {
         <button type="button" role="radio" aria-checked={modeSon === "theme"} className={modeSon === "theme" ? "on" : ""} onClick={() => choisirMode("theme")} data-testid="sons-mode-theme"><b>Les sons du thème</b><small>{nomPackTheme ? `Les clics jouent « ${nomPackTheme} », le pack de ton thème ; les grands moments gardent leurs sons.` : "Ton thème n'a pas de pack : les clics jouent les sons de la Station."}</small></button>
         <button type="button" role="radio" aria-checked={modeSon === "station"} className={modeSon === "station" ? "on" : ""} onClick={() => choisirMode("station")} data-testid="sons-mode-station"><b>Les sons de la Station</b><small>Chaque clic joue le son choisi ci-dessous, quel que soit le thème.</small></button>
       </div>
-      <div className="mb-4" data-testid="sons-packs-prives">
-        <div className="son-prives-h"><p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Tes packs de jeux (privés, seulement sur ta Station) : un toucher les pose sur tous les moments qu'ils savent jouer. Écoute avec ▶.</p>
-          <button type="button" className="son-imp" onClick={() => setImp((v) => !v)} aria-expanded={imp} data-testid="sons-prives-importer">{imp ? "Fermer" : "Importer les sons de jeux"}</button></div>
-        {imp && <div className="mb-3"><AlbumImport sons /></div>}
-        <div className="flex flex-wrap gap-1">{PACKS_UI.map((p) => (
-          <span key={p.key} className="inline-flex" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>
-            <button type="button" onClick={() => (packLa(p) ? appliquerPack(p) : setImp(true))} className={"px-3 py-2 text-[13px]" + (packLa(p) ? "" : " son-manque")} style={{ color: "var(--text-primary)" }} title={packLa(p) ? "" : "Pas encore importé : importe ton archive de sons de jeux"} data-testid={`sons-prive-${p.key}`}>{p.label}{!packLa(p) && <small> · à importer</small>}</button>
-            <button type="button" onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`} className="px-2 text-[12px]" style={{ color: "var(--brand)" }}>▶</button>
-          </span>))}</div>
-      </div>
+      {/* 19 déc. (Brichel : « une avalanche de sons, et quand j'en aurai 50 ? ») : les sons de jeux se replient en une ligne ;
+          dépliés, ce sont des tuiles serrées en grille, avec l'import en tête */}
+      <details className="son-prives mb-4" data-testid="sons-packs-prives" open={imp || undefined}>
+        <summary><b>Sons de jeux</b><small>{PACKS_UI.length} packs · {PACKS_UI.filter(packLa).length ? `${PACKS_UI.filter(packLa).length} importés` : "aucun importé"} · privés, seulement sur ta Station</small><i aria-hidden="true">▾</i></summary>
+        <div className="son-prives-in">
+          <div className="son-prives-h"><p>Un toucher pose un pack sur tous les moments qu'il sait jouer. ▶ pour écouter.</p>
+            <button type="button" className="son-imp" onClick={() => setImp((v) => !v)} aria-expanded={imp} data-testid="sons-prives-importer">{imp ? "Fermer l'import" : "Importer les sons de jeux"}</button></div>
+          {imp && <div className="mb-3"><AlbumImport sons /></div>}
+          <div className="son-grille">{PACKS_UI.map((p) => (
+            <span key={p.key} className={"son-tuile" + (packLa(p) ? "" : " son-manque")}>
+              <button type="button" onClick={() => (packLa(p) ? appliquerPack(p) : setImp(true))} title={packLa(p) ? "Poser ce pack sur ses moments" : "Pas encore importé"} data-testid={`sons-prive-${p.key}`}><b>{p.label}</b><small>{packLa(p) ? "Poser" : "À importer"}</small></button>
+              <button type="button" className="son-ec" disabled={!packLa(p)} onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`}>▶</button>
+            </span>))}</div>
+        </div>
+      </details>
       <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Familles de moments">
         {FAMILLES.map((x) => (
           <button key={x.k} type="button" onClick={() => setFam(x.k)} aria-pressed={fam === x.k} className="px-3 py-2 text-[13px]"
