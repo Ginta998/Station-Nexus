@@ -193,7 +193,13 @@
           "Mises à jour : la mise en ligne se voit (une barre qui file), puis « ✓ En ligne pour tout le monde » s'allume, avec « Recharger ici » pour avoir la nouvelle version sur l'appareil qu'on tient.",
           "Démarrage : chaque scène, entrée de Station et le Shop proposent tous les sons de la Station (piano, Candy, Crépuscule, anciens packs, packs privés), ceux de la scène en premier ; Nexus OS n'est plus limité à son accord.",
           "Lancement d'une œuvre : la liste des objets (Livre, Codex, VHS, Vinyle, Jeu), chacun avec le son qu'on choisit et ▶ Écouter.",
-          "Tirage : ce qui est dans le tirage s'allume en couleur, le reste passe en gris ; les choix de Démarrage s'affichent tout de suite (l'enregistrement suit en arrière-plan) au lieu de faire attendre."
+          "Tirage : ce qui est dans le tirage s'allume en couleur, le reste passe en gris ; les choix de Démarrage s'affichent tout de suite (l'enregistrement suit en arrière-plan) au lieu de faire attendre.",
+          "Couleurs des objets : la vraie cause du voile trouvée et mesurée. Le grain des couvertures (accueil, VHS, livres, boîtes de jeu) ne se fondait pas dans l'image et se posait en gris clair : saturation divisée par deux. C'est maintenant une fine poussière sombre ; les couleurs sont entières.",
+          "La bulle de l'Équipe agrandie (A+) tient dans l'écran : le texte et la carte de quête défilent, les réponses restent visibles en bas.",
+          "Paramètres › Son : « Les sons du thème » (par défaut) ou « Les sons de la Station ». Les clics retrouvent le pack de chaque thème (Bois pour Cozy, Piano pour Lanterne…), les grands moments gardent leurs sons.",
+          "Paramètres › Son : « Importer les sons de jeux » directement dans la section des packs privés ; un pack pas encore importé est marqué « à importer ».",
+          "Paramètres : ce qu'on lit est posé sur une feuille pleine, le quadrillage reste autour ; les textes secondaires sont plus contrastés.",
+          "Étagères en cartes : le choix est aussi rangé dans un réglage que le serveur garde déjà, pour marcher sans republier le serveur."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

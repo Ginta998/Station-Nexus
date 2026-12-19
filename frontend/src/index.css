@@ -3984,3 +3984,12 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .lu-fait b{color:var(--brand);font-size:14px}.lu-fait small{flex:1 1 260px;color:var(--text-secondary);font-size:12px;line-height:1.45}
 @keyframes luFait{0%{opacity:0;transform:translateY(6px);box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}60%{opacity:1;transform:none;box-shadow:0 0 0 8px transparent}}
 @media (prefers-reduced-motion:reduce){.lu-barre i{animation-duration:3s}.lu-fait{animation:none}}
+/* 19 déc. — Paramètres › Son : les clics suivent le thème ou la Station ; importer les sons de jeux */
+.son-mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0 0 18px}
+.son-mode button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border:0;cursor:pointer;color:var(--text-primary);background:color-mix(in srgb,var(--text-primary) 6%,transparent);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.son-mode button b{font-size:14px}.son-mode button small{font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.son-mode button.on{background:var(--brand);color:#fff}.son-mode button.on small{color:rgba(255,255,255,.86)}
+.son-prives-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:8px}
+.son-prives-h p{flex:1 1 320px;margin:0}
+.son-imp{padding:8px 14px;border:0;background:var(--brand);color:#fff;font-size:13px;font-weight:600;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.son-manque{opacity:.55}.son-manque small{font-size:11px;color:var(--text-secondary)}

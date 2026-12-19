@@ -20,8 +20,10 @@ import { useThemeList, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
-import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE } from "@/lib/sound";
+import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE, SOUND_PACKS, configureSound } from "@/lib/sound";
 import { PACKS_UI, branchementsDuPack, precharger } from "@/lib/sonsPrives";
+import AlbumImport from "@/components/AlbumImport";
+import { loadMusicStatus, hasTrack } from "@/lib/albums";
 import ClavierChoix from "@/components/ClavierChoix";
 import { FAMILLES } from "@/data/branchements";
 import { SON_GROUPES } from "@/lib/sonGroupes";
@@ -831,9 +833,10 @@ function DecorsSaison({ fs }) {
 const ETAGERES = [["objets", "Objets", "本", "Tes œuvres deviennent des objets : livres, VHS, cassettes, vinyles, rangés sur leurs étagères."], ["cartes", "Cartes", "札", "Tes œuvres s'affichent en cartes : l'affiche de chacune en grand, sur les mêmes étagères."]];
 function EtageresChoix({ fs, sfx }) {
   const [v, setV] = useState(null);
-  useEffect(() => { getSettings().then((s) => setV(s?.etageres === "cartes" ? "cartes" : "objets")).catch(() => setV("objets")); }, []);
+  useEffect(() => { getSettings().then((s) => setV(((s?.demarrage || {}).etageres || s?.etageres) === "cartes" ? "cartes" : "objets")).catch(() => setV("objets")); }, []);
   const choisir = async (k) => { setV(k); sfx?.("select");
-    try { const s = await getSettings(); await updateSettings({ ...s, etageres: k, experience: "nexus" }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Étagères en cartes" : "Étagères en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
+    try { const s = await getSettings(); // rangé aussi dans « demarrage » (champ libre) : le serveur Emergent garde ce choix même s'il ne connaît pas encore « etageres »
+      await updateSettings({ ...s, etageres: k, experience: "nexus", demarrage: { ...(s?.demarrage || {}), etageres: k } }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Étagères en cartes" : "Étagères en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
   return (<Section title="Les étagères de l'accueil" extra="— pour tous tes visiteurs ; seules les étagères changent">
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="etageres-grid">
       {ETAGERES.map(([k, l, kj, d]) => (
@@ -1233,6 +1236,15 @@ const MOMENTS_DEF = Object.fromEntries(FAMILLES.flatMap((f) => f.m.map((m) => [m
 function BranchementsPick({ vol }) {
   const qc = useQueryClient();
   const settings = useLaunchSync();
+  const { theme } = useApp();
+  // 19 déc. : les clics suivent le thème (son pack : Bois pour Cozy, Piano pour Lanterne…) ou les sons de la Station
+  const packTheme = themeDef(theme)?.sfx_pack; const nomPackTheme = packTheme && packTheme !== "auto" ? (SOUND_PACKS.find((x) => x.key === packTheme)?.label || "") : "";
+  const modeSon = (settings?.demarrage || {}).ui_son === "station" ? "station" : "theme";
+  const choisirMode = async (m) => { const dm = { ...(settings?.demarrage || {}) }; if (m === "station") dm.ui_son = "station"; else delete dm.ui_son; configureSound({ uiTheme: m !== "station" });
+    qc.setQueryData(["settings"], { ...(settings || {}), demarrage: dm }); ecoute(m === "station" ? "s099" : ""); try { await updateSettings({ ...(settings || {}), demarrage: dm }); } catch (e) { toast.error("Réglage non enregistré : " + raison(e)); } };
+  const [imp, setImp] = useState(false); const [, majPacks] = useState(0);
+  useEffect(() => { loadMusicStatus().then(() => majPacks((n) => n + 1)).catch(() => {}); }, [imp]);
+  const packLa = (p) => p.files.some((f) => hasTrack(f));
   const [cur, setCur] = useState({});
   const [fam, setFam] = useState(FAMILLES[0].k);
   useEffect(() => { if (settings) setCur(settings.branchements || {}); }, [settings]);
@@ -1271,11 +1283,17 @@ function BranchementsPick({ vol }) {
         <button type="button" onClick={() => identite("candy")} className="px-3 py-2 text-[13px]" style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-candy">Tout en Candy</button>
         <button type="button" onClick={() => identite("propose")} className="px-3 py-2 text-[13px]" style={{ background: "color-mix(in srgb, var(--text-primary) 8%, transparent)", color: "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-propose">Les sons proposés (Candy et Next Gen UI)</button>
       </div>
+      <div className="son-mode" role="radiogroup" aria-label="Les sons des clics" data-testid="sons-mode">
+        <button type="button" role="radio" aria-checked={modeSon === "theme"} className={modeSon === "theme" ? "on" : ""} onClick={() => choisirMode("theme")} data-testid="sons-mode-theme"><b>Les sons du thème</b><small>{nomPackTheme ? `Les clics jouent « ${nomPackTheme} », le pack de ton thème ; les grands moments gardent leurs sons.` : "Ton thème n'a pas de pack : les clics jouent les sons de la Station."}</small></button>
+        <button type="button" role="radio" aria-checked={modeSon === "station"} className={modeSon === "station" ? "on" : ""} onClick={() => choisirMode("station")} data-testid="sons-mode-station"><b>Les sons de la Station</b><small>Chaque clic joue le son choisi ci-dessous, quel que soit le thème.</small></button>
+      </div>
       <div className="mb-4" data-testid="sons-packs-prives">
-        <p className="text-[12px] mb-2" style={{ color: "var(--text-secondary)" }}>Tes packs de jeux (privés, seulement sur ta Station) : un toucher les pose sur tous les moments qu'ils savent jouer. Écoute avec ▶.</p>
+        <div className="son-prives-h"><p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Tes packs de jeux (privés, seulement sur ta Station) : un toucher les pose sur tous les moments qu'ils savent jouer. Écoute avec ▶.</p>
+          <button type="button" className="son-imp" onClick={() => setImp((v) => !v)} aria-expanded={imp} data-testid="sons-prives-importer">{imp ? "Fermer" : "Importer les sons de jeux"}</button></div>
+        {imp && <div className="mb-3"><AlbumImport sons /></div>}
         <div className="flex flex-wrap gap-1">{PACKS_UI.map((p) => (
           <span key={p.key} className="inline-flex" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>
-            <button type="button" onClick={() => appliquerPack(p)} className="px-3 py-2 text-[13px]" style={{ color: "var(--text-primary)" }} data-testid={`sons-prive-${p.key}`}>{p.label}</button>
+            <button type="button" onClick={() => (packLa(p) ? appliquerPack(p) : setImp(true))} className={"px-3 py-2 text-[13px]" + (packLa(p) ? "" : " son-manque")} style={{ color: "var(--text-primary)" }} title={packLa(p) ? "" : "Pas encore importé : importe ton archive de sons de jeux"} data-testid={`sons-prive-${p.key}`}>{p.label}{!packLa(p) && <small> · à importer</small>}</button>
             <button type="button" onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`} className="px-2 text-[12px]" style={{ color: "var(--brand)" }}>▶</button>
           </span>))}</div>
       </div>

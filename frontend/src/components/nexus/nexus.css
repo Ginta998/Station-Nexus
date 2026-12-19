@@ -138,7 +138,8 @@ body:has(.nx-launchfx) :is(.cb-root,.nx-tools,.bn-fab){display:none}
 /* 0.24 · Un peu plus de physique sur les livres, sans toucher à la vitrine : la charnière près du dos et un léger grain.
    (pas de filtre sur les objets : il aplatissait la 3D et cassait la rotation du livre et de la cassette au lancement) */
 .nx-root .ax-cover.img .ax-wear{opacity:.7}
-.nx-root .ax-cover.img .ax-wear::after{opacity:.6}
+/* 19 déc. : ce grain à .6 était le voile blanc sur toutes les couvertures de l'accueil (il ne se mélangeait pas) ; poussière sombre à la place */
+.nx-root .ax-cover.img .ax-wear::after{opacity:.08;filter:brightness(0);mix-blend-mode:normal}
 .nx-root .ax-cover.f-livre.img .ax-cover-img::after{content:"";position:absolute;top:0;bottom:0;left:8px;width:5px;pointer-events:none;
   background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.16) 40%,rgba(0,0,0,.18))}
 

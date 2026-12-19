@@ -264,7 +264,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
       {view === "rails" && shelves.map((s, n) => {
         const mine = cur && cur.it.category === s.key;
         // 19 déc. (Brichel) : chaque créateur choisit ses étagères en objets ou en cartes ; seules les étagères changent
-        if (settings?.etageres === "cartes") return (
+        if (((settings?.demarrage || {}).etageres || settings?.etageres) === "cartes") return (
           <section key={s.key} className="nx-shelf nx-shelf-cartes" data-testid={`nx-shelf-${s.key}`}>
             <CartesRail code={`RAYON ${String(n + 1).padStart(2, "0")}`} label={s.label.toUpperCase()} list={s.list} kanji={s.kanji} covers={covers}
               selId={mine ? cur.id : null} onSel={pick} onOpen={(b) => (sel === b.id ? start(b) : pick(b.id))} menuFor={menuFor} />

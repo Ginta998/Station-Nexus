@@ -55,7 +55,7 @@ async function expand(items) {
   return out;
 }
 
-export default function AlbumImport() {
+export default function AlbumImport({ sons = false }) {
   const [plan, setPlan] = useState(null); // { ok: [{file, blob, have}], other: [noms] }
   const [busy, setBusy] = useState(false); const [done, setDone] = useState(0); const [drag, setDrag] = useState(false);
   const pick = useRef(null); const pickDir = useRef(null);
@@ -95,8 +95,8 @@ export default function AlbumImport() {
     <div className="aimp" data-testid="album-import">
       <div className={"aimp-drop" + (drag ? " on" : "")} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
         <IoCloudUploadOutline size={26} />
-        <b>Glisse ici tes dossiers d'albums, tes zips ou tes MP3</b>
-        <small>Les archives préparées (musique-cosmos.zip…) comme les packs d'origine : chaque morceau est rangé tout seul dans le bon album. Rien ne part sur GitHub : les fichiers vont sur le serveur{" "}(ou sur R2 s'il est branché).</small>
+        <b>{sons ? "Glisse ici ton archive de sons de jeux (sons-prives-station.zip)" : "Glisse ici tes dossiers d'albums, tes zips ou tes MP3"}</b>
+        {sons ? <small>Les packs d'interface (Final Fantasy, NieR, Zelda…), les claviers et les musiques de menu : chacun est reconnu et rangé tout seul. Ils restent privés, seulement sur ta Station, et ne partent jamais sur GitHub.</small> : <small>Les archives préparées (musique-cosmos.zip…) comme les packs d'origine : chaque morceau est rangé tout seul dans le bon album. Rien ne part sur GitHub : les fichiers vont sur le serveur{" "}(ou sur R2 s'il est branché).</small>}
         <span className="aimp-btns">
           <button type="button" onClick={() => pick.current?.click()} disabled={busy}>Choisir des fichiers ou des zips</button>
           <button type="button" onClick={() => pickDir.current?.click()} disabled={busy}>Choisir un dossier</button>

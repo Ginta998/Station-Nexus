@@ -449,9 +449,12 @@ export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 
 export function playUiSound(event, forcePack) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
-  // un seul chemin : les sons de chaque moment (Paramètres › Son). Les anciens packs par thème ne décident plus des clics.
   if (settings.pack === "silence" && !forcePack) return;
-  let key = forcePack || "nexus";
+  // 19 déc. (Brichel : « je n'ai plus les sons du thème ») : les clics (survol, onglet, choisir, revenir, ouvrir, fermer…) prennent
+  // le pack du thème quand il en a un (Piano, Cristal, Crépuscule…) et que « Les sons du thème » est choisi (par défaut) ;
+  // les grands moments (splash, quêtes, Équipe…) gardent leurs sons. Sinon, les sons de chaque moment (Paramètres › Son).
+  const duTheme = settings.uiTheme !== false && settings.pack && settings.pack !== "auto" && PACKS[settings.pack]?.recorded && settings.pack !== "nexus";
+  let key = forcePack || (duTheme ? settings.pack : "nexus");
   if (!PACKS[key]?.recorded) key = "nexus";
   const c = getCtx(); if (!c) return;
   (PACKS[key] || PACKS.nexus).play(c, event);

@@ -1286,3 +1286,10 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .f-livre .ax-wear::before{opacity:.18}
 .ax-cover-img{filter:saturate(1.1) contrast(1.05)}
 .ax-cover .ax-wear::before{opacity:.12}.ax-cover.f-livre .ax-wear::before{opacity:.08}
+/* 19 déc. (Brichel : « les couleurs sont encore délavées ») — la vraie cause, mesurée : le grain (::after, en « soft-light »)
+   ne se fondait jamais dans la couverture. .ax-wear forme son propre groupe (z-index, opacité), donc le mélange se faisait
+   sur du vide et le grain gris-blanc se posait tel quel : saturation divisée par deux, image éclaircie. Le grain est
+   maintenant fait de fines poussières sombres, sans éclaircir ni désaturer. */
+.ax-wear::after,.ax-cover .ax-wear::after,.ax-vol .ax-wear::after{mix-blend-mode:normal;filter:brightness(0);opacity:.09}
+.f-livre .ax-wear::after{opacity:.07}
+.ax-cover.f-vhs .ax-wear::after,.ax-vol.f-vhs .ax-wear::after{filter:brightness(0);opacity:.06}
