@@ -1,7 +1,7 @@
 import RadioNx from "@/components/atelier/RadioNx";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline } from "react-icons/io5";
+import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoAlbumsOutline, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { uploadJournalImage } from "@/lib/api";
 import { imgSrc, useMediaClaim, atelierApi } from "@/lib/atelier";
@@ -324,9 +324,9 @@ function RadioYt({ r, q, setQ }) {
 // le bord du plateau : deux rangées de points, réguliers comme sur une platine de DJ
 const D3_DOTS = [47.2, 45.9].flatMap((rr, j) => Array.from({ length: 96 }, (_, k) => { const a = ((k + j * 0.5) / 96) * Math.PI * 2; return <circle key={j + "-" + k} cx={(50 + rr * Math.cos(a)).toFixed(2)} cy={(50 + rr * Math.sin(a)).toFixed(2)} r=".42" fill="#1c1c1f" />; }));
 function RadioFull({ r, art, onClose }) {
-  const i = r.info; const box = useRef(null); const sleeve = useRef(null); const [q, setQ] = useState(false); const { t: tt = 0, d: dd = 0 } = r.info; const pr = dd ? Math.min(1, tt / dd) : 0;
+  const i = r.info; const box = useRef(null); const sleeve = useRef(null); const [q, setQ] = useState(false); const [bac, setBac] = useState(false); const bacR = useRef(false); bacR.current = bac; const { t: tt = 0, d: dd = 0 } = r.info; const pr = dd ? Math.min(1, tt / dd) : 0;
   useEffect(() => {
-    const k = (e) => { if (e.key === "Escape") onClose(); if (e.key === " ") { e.preventDefault(); r.toggle(); } if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); };
+    const k = (e) => { if (e.key === "Escape") { if (bacR.current) { setBac(false); return; } onClose(); } if (e.key === " ") { e.preventDefault(); r.toggle(); } if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); };
     // toute la page passe en plein écran (pas seulement la platine) : le lecteur YouTube reste ainsi visible
     window.addEventListener("keydown", k); try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (_) {}
     return () => { window.removeEventListener("keydown", k); try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch (_) {} };
@@ -382,10 +382,20 @@ function RadioFull({ r, art, onClose }) {
           <button className="rd-full-play" onClick={r.toggle} data-testid="radio-full-toggle">{r.playing ? <IoPause size={34} /> : <IoPlay size={34} />}</button>
           <button className="rd-ic" onClick={r.next} title="Suivant"><IoPlaySkipForward size={24} /></button>
           <button className={"rd-ic" + (q ? " on" : "")} onClick={() => setQ(!q)} title="À suivre" data-testid="radio-full-queue"><IoListOutline size={21} /></button>
+          <button className={"rd-ic" + (bac ? " on" : "")} onClick={() => setBac(!bac)} title="Changer de disque" aria-label="Changer d'album ou de playlist" data-testid="radio-full-bac"><IoAlbumsOutline size={21} /></button>
         </div>
         <div className="rd-full-vol"><button className="rd-ic" onClick={r.mute}>{r.muted ? <IoVolumeMute size={18} /> : <IoVolumeHigh size={18} />}</button><input className="rd-vol" type="range" min="0" max="100" value={r.muted ? 0 : r.vol} onChange={(e) => r.setVol(+e.target.value)} style={{ "--p": (r.muted ? 0 : r.vol) + "%" }} /></div>
       </div>
       {q && <aside className="rd-full-q" data-testid="radio-full-queue-panel"><Queue r={r} /></aside>}
+      {/* le bac à disques : on feuillette ses albums et playlists sans quitter la platine ; un toucher pose le disque */}
+      {bac && <div className="rd-bac" role="dialog" aria-label="Changer de disque" data-testid="radio-full-bac-panel">
+        <div className="rd-bac-h"><span className="mono">CHANGER DE DISQUE · {r.list.length}</span><button className="rd-ic" onClick={() => setBac(false)} aria-label="Fermer le bac"><IoClose size={18} /></button></div>
+        <div className="rd-bac-row">{r.list.map((p) => { const c = coverOf(p); const on = r.pl?.id === p.id; return (
+          <button key={p.id} className={"rd-bac-d" + (on ? " on" : "")} style={{ "--rc": p.color || "var(--brand)" }} onClick={() => { if (!on) r.play(p); setBac(false); }} aria-label={(on ? "Dans le lecteur : " : "Mettre ") + p.title} data-testid={`radio-full-bac-${p.id}`}>
+            <span className={"rd-bac-cov" + (c && /ytimg\.com/.test(c) ? " yt" : "")} style={c ? { backgroundImage: `url(${c})` } : undefined}>{!c && <b>{(p.title || "?").slice(0, 1)}</b>}</span>
+            <span className="rd-bac-t">{p.title}</span>{on && <small className="mono">DANS LE LECTEUR</small>}
+          </button>); })}</div>
+      </div>}
     </div>
   );
 }

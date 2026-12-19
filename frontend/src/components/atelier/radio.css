@@ -551,3 +551,19 @@
 @media (prefers-reduced-motion:reduce){.d4-disc.spin,.d4-disc.spin .d4-gloss{animation:none}.d4-arm{transition:none}}
 .d4-arm.on{transform:rotate(33deg)}
 .d4-rest{right:14.6cqw;top:55.5cqw}
+
+/* le bac à disques en plein écran : une rangée de pochettes à feuilleter, le disque en cours marqué */
+.rd-bac{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,6,10,.82) 28%,rgba(5,6,10,.94));animation:rdBacIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes rdBacIn{from{transform:translateY(30px);opacity:0}}
+.rd-bac-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.75)}
+.rd-bac-row{display:flex;gap:14px;overflow-x:auto;padding:10px 4px 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.rd-bac-d{flex:none;width:clamp(104px,11vw,150px);scroll-snap-align:start;border:0;padding:0;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:7px;text-align:left;transition:transform .2s}
+.rd-bac-d:hover,.rd-bac-d:focus-visible{transform:translateY(-6px)}
+.rd-bac-d:focus-visible{outline:2px solid var(--rc);outline-offset:4px}
+.rd-bac-cov{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#1c1c20 center/cover no-repeat;box-shadow:0 14px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+.rd-bac-cov.yt{background-size:auto 136%}
+.rd-bac-cov b{font:600 36px/1 var(--font-display,serif);color:var(--rc)}
+.rd-bac-d.on .rd-bac-cov{box-shadow:0 0 0 2px var(--rc),0 14px 26px rgba(0,0,0,.55)}
+.rd-bac-t{font:500 13px/1.25 Inter,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-bac-d small{font-size:9.5px;letter-spacing:.16em;color:var(--rc)}
+.rd-bac{padding-top:28px;background:linear-gradient(rgba(5,6,10,0),rgba(5,6,10,.93) 22px,rgba(5,6,10,.97))}

@@ -389,3 +389,20 @@
 .ed-etui.mx-velours::after,.ed-etui.mx-daim::after,.mx-velours .et3-book::after,.mx-daim .et3-book::after{background:none}
 .ed-motif .ed-cv.mx-velours .ed-pat,.ed-motif .ed-cv.mx-daim .ed-pat{background:radial-gradient(120% 100% at 50% 30%,rgba(255,255,255,.05),rgba(0,0,0,.3))}
 .et3 .et3-ba{font-size:min(15.5cqw,15px);letter-spacing:.02em}
+/* ===== Velours : sombre et profond de face, lumineux sur les bords (le poil accroche la lumière de biais), écrasé par endroits, un duvet très fin ; la dorure s'enfonce dans le poil ===== */
+.ed-mx.mx-velours{background:radial-gradient(130% 110% at 50% 46%,rgba(0,0,0,.42) 0 38%,rgba(0,0,0,.12) 62%,rgba(255,255,255,.16) 88%,rgba(255,255,255,.26) 100%),radial-gradient(90% 60% at var(--fx,30%) var(--fy,18%),rgba(255,255,255,.14),transparent 60%);box-shadow:inset 0 0 calc(18px * var(--z,1)) rgba(255,255,255,.10),inset 0 0 calc(40px * var(--z,1)) rgba(0,0,0,.25)}
+.ed-mx.mx-velours::before{content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.75;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .02' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23c)'/%3E%3C/svg%3E") 0 0/100% 100%}
+.ed-mx.mx-velours::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' seed='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E") 0 0/160px 160px}
+.ed-cv.mx-velours,.ed-etui.mx-velours,.et3 .et3-face.mx-velours{--velours:1}
+.ed-cv.mx-velours .ed-pat{filter:saturate(1.3)}
+.ed-etui.mx-velours{background-color:color-mix(in srgb,var(--et-c,var(--ed-base,#23395b)) 88%,#000)}
+.ed-cv.mx-velours .ed-mtf,.ed-etui.mx-velours .et-mtf{opacity:.9;filter:drop-shadow(0 1px 0 rgba(0,0,0,.55)) drop-shadow(0 -.6px 0 rgba(255,255,255,.22))}
+.mx-velours .et3-book{box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 0 0 calc(14px * var(--z,1)) rgba(255,255,255,.12),inset 0 0 calc(26px * var(--z,1)) rgba(0,0,0,.35)}
+/* velours, réglé : couleur riche (plus saturée), centre profond, bords lumineux plus fins, écrasé discret */
+.ed-mx.mx-velours{background:radial-gradient(140% 120% at 50% 45%,rgba(0,0,0,.34) 0 45%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.10) 90%,rgba(255,255,255,.2) 100%),radial-gradient(80% 50% at var(--fx,28%) var(--fy,16%),rgba(255,255,255,.1),transparent 60%)}
+.ed-mx.mx-velours::before{opacity:.28}
+.ed-mx.mx-velours::after{opacity:.22}
+.ed-etui.mx-velours,.ed-cv.mx-velours .ed-pat{filter:saturate(1.45) brightness(1.05)}
+.et3 .et3-l.mx-velours{filter:brightness(.9) saturate(1.45)}
+.et3 .et3-r.mx-velours,.et3 .et3-back.mx-velours,.et3 .et3-top.mx-velours{filter:brightness(.95) saturate(1.45)}
+.mx-velours .et3-book{filter:saturate(1.45)}
