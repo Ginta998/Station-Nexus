@@ -195,3 +195,30 @@ body:has(.nx-launchfx) :is(.cb-root,.nx-tools,.bn-fab){display:none}
 .nx-lic li i{font-style:normal;margin-right:6px;font-weight:700}
 .nx-lic li.n{opacity:.6}
 .nx-lic a{font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* 19 déc. — Les étagères en cartes (choix du créateur, Paramètres › Apparence) : l'affiche de chaque œuvre en grand,
+   coin coupé, cote et format en repères, la couleur entière ; la carte choisie s'avance, un trait d'accent dessous */
+.nx-cartes-r{flex:1;min-width:0;position:relative;z-index:1;align-items:flex-end;display:flex;gap:clamp(14px,1.4vw,24px);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:18px clamp(44px,4vw,64px) 22px;outline:0}
+.nx-cartes-r::-webkit-scrollbar{display:none}
+.nx-carte{flex:none;width:clamp(150px,12.5vw,230px);display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;color:var(--text-primary);text-align:left;cursor:pointer;scroll-snap-align:center;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),filter .32s;animation:nxCarteIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),12) * 45ms)}
+@keyframes nxCarteIn{from{opacity:0;transform:translateY(14px)}}
+.nx-carte-img{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;background:color-mix(in srgb,var(--brand) 26%,var(--bg-secondary,#15151a));
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:0 14px 28px -16px rgba(0,0,0,.7)}
+.nx-carte-img img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.08) contrast(1.04);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.nx-carte-img::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42),transparent 22%,transparent 72%,rgba(0,0,0,.35))}
+.nx-carte.nu .nx-carte-img{background:linear-gradient(155deg,color-mix(in srgb,var(--brand) 70%,#000),color-mix(in srgb,var(--brand) 22%,#0b0b0e))}
+.nx-carte.nu .nx-carte-img b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(54px,5vw,92px)/1 var(--font-display,serif);color:rgba(255,255,255,.88)}
+.nx-carte-img i,.nx-carte-img em{position:absolute;z-index:1;top:9px;font-style:normal;font-size:9.5px;letter-spacing:.16em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.nx-carte-img i{left:10px;opacity:.85}.nx-carte-img em{right:22px;font-weight:700}
+.nx-carte.up .nx-carte-img em{color:#fff;background:var(--brand);padding:2px 6px;text-shadow:none;top:7px}
+.nx-carte-tx{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0 2px}
+.nx-carte-tx strong{font:600 clamp(15px,1.05vw,18px)/1.2 var(--font-display,inherit);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx-carte-tx small{font-size:10px;letter-spacing:.12em;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-carte:hover{transform:translateY(-5px)}.nx-carte:hover .nx-carte-img img{transform:scale(1.04)}
+.nx-carte.sel{transform:translateY(-10px)}
+.nx-carte.sel .nx-carte-img{box-shadow:0 22px 34px -16px rgba(0,0,0,.8),0 0 0 0 transparent}
+.nx-carte.sel .nx-carte-tx{box-shadow:inset 0 3px 0 var(--brand);padding-top:9px}
+.nx-carte:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+@media (max-width:700px){.nx-cartes-r{padding:14px 16px 18px}.nx-carte{width:clamp(128px,38vw,170px)}.nx-cartes .ax-step{display:none}}
+@media (prefers-reduced-motion:reduce){.nx-carte{animation:none;transition:none}}

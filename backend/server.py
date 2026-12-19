@@ -589,6 +589,7 @@ class SiteSettings(BaseModel):
     albums_meta: Dict[str, Any] = Field(default_factory=dict)  # par album : pochette choisie par l'admin (decor:<id>, album:<clé> ou adresse)
     default_play_mode: str = "loop"           # loop | sequence | shuffle (jukebox)
     experience: str = "nexus"                  # expérience de la station publique, choisie par l'admin pour tout le monde
+    etageres: str = "objets"                   # 19 déc. : les étagères de l'accueil en objets (livres, VHS…) ou en cartes ; chaque créateur choisit, rien d'autre ne change
     univers_info: Dict[str, Any] = Field(default_factory=dict)  # Nexus OS : description de chaque univers (clé = nom), modifiable par l'admin
     default_theme: str = "abysse"
     theme_hasard: List[str] = Field(default_factory=list)

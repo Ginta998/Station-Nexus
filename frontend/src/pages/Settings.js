@@ -827,6 +827,25 @@ function DecorsSaison({ fs }) {
   );
 }
 
+// 19 déc. (Brichel) : chaque créateur choisit ses étagères d'accueil, en objets ou en cartes ; rien d'autre ne change
+const ETAGERES = [["objets", "Objets", "本", "Tes œuvres deviennent des objets : livres, VHS, cassettes, vinyles, rangés sur leurs étagères."], ["cartes", "Cartes", "札", "Tes œuvres s'affichent en cartes : l'affiche de chacune en grand, sur les mêmes étagères."]];
+function EtageresChoix({ fs, sfx }) {
+  const [v, setV] = useState(null);
+  useEffect(() => { getSettings().then((s) => setV(s?.etageres === "cartes" ? "cartes" : "objets")).catch(() => setV("objets")); }, []);
+  const choisir = async (k) => { setV(k); sfx?.("select");
+    try { const s = await getSettings(); await updateSettings({ ...s, etageres: k, experience: "nexus" }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Étagères en cartes" : "Étagères en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
+  return (<Section title="Les étagères de l'accueil" extra="— pour tous tes visiteurs ; seules les étagères changent">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="etageres-grid">
+      {ETAGERES.map(([k, l, kj, d]) => (
+        <button key={k} data-testid={`etageres-${k}`} onClick={() => choisir(k)} className="relative text-left p-4 transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: v === k ? "2px solid var(--brand)" : "none" }}>
+          <div className="flex items-baseline justify-between"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><span style={{ color: "var(--text-secondary)" }}>{kj}</span></div>
+          <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{d}</p>
+          {v === k && <span className="flex items-center gap-1 text-xs mt-2" style={{ color: "var(--brand)" }}><IoCheckmarkCircle /> Active</span>}
+        </button>))}
+    </div>
+  </Section>);
+}
+
 export default function Settings() {
   useEffect(() => { try { playMoment("parametres_ouvrir"); } catch (_) { /* rien */ } }, []);
   const THEMES = useThemeList();
@@ -899,7 +918,8 @@ export default function Settings() {
        <section className="rl-sec rl-set-sec">
         <header className="rl-sec-h"><i>{String(ti + 1).padStart(2, "0")}</i><h2>{tabs[ti]?.label}</h2></header>
         {tab === "apparence" && (<>
-        {isAdmin && <Section title="Expérience" extra="— la manière de parcourir la station, pour tous les visiteurs">
+        {isAdmin && <EtageresChoix fs={fs} sfx={sfx} />}
+        {false && isAdmin && <Section title="Expérience" extra="— la manière de parcourir la station, pour tous les visiteurs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="experience-grid">
             {EXPERIENCES.map((x) => (
               <button key={x.key} data-testid={`experience-${x.key}`} onClick={() => { setExperience(x.key); sfx("select"); toast.success(`Station ${x.label}`); }}
@@ -932,10 +952,7 @@ export default function Settings() {
             fams={siteSettings?.theme_fams || {}} onFam={async (k, f) => { await updateSettings({ ...siteSettings, theme_fams: { ...(siteSettings?.theme_fams || {}), [k]: f } }); toast.success("Thème rangé"); refetchSite(); }} />
         </Section>
 
-        <Section title="Saisons" extra="— les décors des fêtes">
-          {/* décors de saison : Marketplace seulement (19 déc.) */}
-        </Section>
-
+        {/* décors de saison : Marketplace seulement (19 déc.), plus de réglage ici */}
         <Section title="Accessibilité" extra="— confort de lecture">
           <p className="text-xs uppercase tracking-widest mb-2" style={{ color: "var(--text-secondary)" }}>Taille de l'interface</p>
           <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Agrandit ou réduit toute l'interface (textes, boutons, cartes, images), réglable séparément sur ordinateur et sur téléphone. « Écran géant » pour les très grands écrans.</p>

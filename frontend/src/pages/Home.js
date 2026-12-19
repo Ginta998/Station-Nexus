@@ -129,6 +129,7 @@ export default function Home() {
   const toutEnLigne = async () => { setMiseEnLigne(true); try { for (const c of brouillons) await api.put(`/creations/${c.id}/brouillon`, { brouillon: false }); toast.success(`${brouillons.length} création${brouillons.length > 1 ? "s" : ""} en ligne : tes visiteurs les voient.`); await refetch(); } catch (_) { toast.error("La mise en ligne n'a pas abouti."); } setMiseEnLigne(false); };
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings });
+  useEffect(() => { const on = () => refetchSettings(); window.addEventListener("sx-settings", on); return () => window.removeEventListener("sx-settings", on); }, [refetchSettings]);
   const { data: announcements = [] } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
   const { data: homeJournal = [] } = useQuery({ queryKey: ["journal", "home"], queryFn: () => listJournal({ home: 1, limit: 4 }).then((l) => l.filter((e) => e.published)) });
   const { data: journalCats = [] } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
