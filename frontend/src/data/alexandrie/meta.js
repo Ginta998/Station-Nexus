@@ -59,5 +59,6 @@ export const COFFRETS = [
   { id: "van-gogh", m: "eclat", c: "#c4943a", i: "#1f3157" },
   { id: "yayoi-kusama", m: "mosaique", c: "#a8302a", i: "#f6eee4" },
   { id: "nina-simone", m: "meridiens", c: "#1f1c1a", i: "#d9b25a", x: "velours" },
+  { id: "emmanuel-kant", m: "meridiens", c: "#16213d", i: "#d9c48a", x: "velours" },
   { id: "rumi", m: "plan", c: "#d6c4a0", i: "#3a2e22", x: "daim" },
 ];
