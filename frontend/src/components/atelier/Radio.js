@@ -1,4 +1,4 @@
-import RadioNx from "@/components/atelier/RadioNx";
+import RadioNexus from "@/components/atelier/RadioNexus";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoAlbumsOutline, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoTrashOutline, IoImageOutline, IoInfinite, IoListOutline, IoPencil, IoSearch, IoCheckmark, IoLogoYoutube, IoChevronDown, IoExpandOutline, IoChevronBack, IoChevronForward, IoStar } from "react-icons/io5";
@@ -232,38 +232,11 @@ export default function RadioView({ radio: r, at }) {
   const etageres = [...(favs.length ? [["@fav", "Favoris", favs]] : []), ...cats.map((c) => [c, c, r.list.filter((p) => p.cat === c && vis(p))]), ["", "Sans catégorie", r.list.filter((p) => !p.cat && vis(p))]].filter(([k, , l]) => l.length || (k && k !== "@fav" && !n));
   const tri = (l) => [...l.filter((p) => p.fav), ...l.filter((p) => !p.fav)];
   return (
-    <section className="at-view rd-view" style={{ "--rc": cur?.color || r.list[0]?.color || "var(--brand)" }} data-testid="radio-view">
-      <RadioNx r={r} artOf={artOf} coverOf={coverOf} onFull={() => setFull(true)} onAdd={() => { setAdding(true); setTimeout(() => document.querySelector(".rd-add, .rd-view form")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80); }}
-        menuFor={(p) => () => ({ title: p.title, entries: [
-          { label: cur?.id === p.id ? "Dans le lecteur" : "Mettre dans le lecteur", onClick: () => r.play(p) },
-          { label: p.fav ? "Retirer du chargeur" : "Ajouter au chargeur", onClick: () => r.save(r.list.map((x) => (x.id === p.id ? { ...x, fav: !x.fav } : x))) },
-          { label: "Modifier (pochette, nom, catégorie…)", onClick: () => setEdit(p) },
-          "-",
-          { label: "Retirer", danger: true, onClick: async () => { if (await labConfirm(`Retirer « ${p.title} » ?`)) { if (cur?.id === p.id) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); } } },
-        ] })} />
-      {cur && (i.ids?.length > 1 || !r.kept()) && <div className="rd-sous">
-        {!r.kept() && <button className="rd-btn sm ghost" onClick={r.keep} data-testid="radio-hero-keep"><IoAdd size={15} /> Ajouter à ma radio</button>}
-        {i.ids?.length > 1 && <aside className="rd-face" aria-label="La face en cours"><p className="rd-face-h mono"><span>{cur.forme === "cd" ? "LE CD" : "FACE A"}</span><span>{i.ids.length} TITRES</span></p><Queue r={r} compact /></aside>}
-      </div>}
-
-      <RadioYt r={r} q={q} setQ={setQ} />
-      <div className="rd-sec-h"><h2>Tes étagères</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className="rd-btn sm ghost" onClick={() => setOrga(true)} data-testid="radio-orga"><IoListOutline size={15} /> Organiser</button><button className="rd-btn sm" onClick={() => setAdding((v) => !v)} data-testid="radio-add"><IoAdd size={15} /> Ajouter une playlist</button></div></div>
-      {adding && <AddForm r={r} cats={cats} onDone={() => setAdding(false)} />}
-      {!r.list.length && !adding && <p className="rd-empty">Ajoute une playlist (un lien YouTube) : elle prendra sa place sur une étagère, en vinyle ou en CD gravé.</p>}
-      {etageres.map(([k, nom, l]) => (
-        <section key={k || "@sans"} className="rd-etag" data-testid={`radio-etag-${k || "sans"}`}>
-          <div className="rd-etag-h"><h3>{nom}</h3><small className="mono">{l.length} DISQUE{l.length > 1 ? "S" : ""}</small></div>
-          <div className="rd-rang">{tri(l).map((p, kk) => (p.forme === "cd" ? <CdCard key={p.id} p={p} k={kk} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} /> : <PlCard key={p.id} p={p} k={kk} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} />))}
-            {!l.length && <p className="rd-empty">Étagère vide : range un disque ici depuis sa fiche (clic droit).</p>}</div>
-        </section>))}
-      <BulkBar sel={sel} all={r.list.map((p) => p.id)}>
-        <button onClick={merge} data-testid="radio-bulk-merge"><IoInfinite size={14} /> Graver en un CD</button>
-        <button className="danger" onClick={delMany} data-testid="radio-bulk-delete"><IoTrashOutline size={14} /> Supprimer</button>
-      </BulkBar>
-      <AlbumsShelf radio={r} />
+    <section className="at-view rd-view rd-nexus" data-testid="radio-view">
+      {/* 19 déc. : la Radio validée par Brichel sur l'artefact « Radio Nexus » (l'appareil NX·RADIO, Accueil · Bibliothèque · Favoris, les disques, le plein écran) */}
+      <RadioNexus r={r} at={at} coverOf={coverOf} thumb={thumb} vidOf={vidOf} idsOf={idsOf} titles={titles} loadTitles={loadTitles}
+        onEdit={(p) => setEdit(p)} onRemove={async (p) => { if (await labConfirm(`Retirer « ${p.title} » de ta radio ?`)) { if (cur?.id === p.id) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); } }} />
       {edit && <PlEditor p={edit} r={r} cats={cats} onClose={() => setEdit(null)} />}
-      {orga && <Organiser r={r} cats={cats} save={saveCats} onClose={() => setOrga(false)} />}
-      {full && cur && createPortal(<RadioFull r={r} art={hero} onClose={() => setFull(false)} />, document.querySelector(".at-root") || document.body)}
     </section>
   );
 }
