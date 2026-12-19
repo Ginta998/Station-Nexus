@@ -32,10 +32,10 @@ export function phrase(qui, niv, cote) {
 }
 // les couleurs d'une Station (registre) : un dégradé pour sa vignette et sa bannière
 export const teintes = (s) => { const c = s?.couleurs?.length ? s.couleurs : ["#0b0d12", "#4a6078", "#c9d2dc"]; return { a: c[0], b: c[1] || c[0], c: c[2] || c[1] || c[0] }; };
-export const fondDe = (s) => { const t = teintes(s); return `radial-gradient(120% 90% at 80% 10%, ${t.c}55, transparent 60%), linear-gradient(135deg, ${t.a}, ${t.b})`; };
+export const fondDe = (s) => { const t = teintes(s); if (s?.bannUrl) return `linear-gradient(180deg, transparent 40%, ${t.a}cc), url(${JSON.stringify(s.bannUrl)})`; return `radial-gradient(120% 90% at 80% 10%, ${t.c}55, transparent 60%), linear-gradient(135deg, ${t.a}, ${t.b})`; };
 // l'affiche d'une Station au registre : sa bannière si elle en a posé une, sinon ses couleurs
 export const banniereUrl = (s) => (s?.banniere ? `${API}/voyage/banniere/${s.slug}?v=${s.banniere}` : "");
-export const fondAffiche = (s) => (s?.banniere ? `url(${banniereUrl(s)})` : fondDe(s));
+export const fondAffiche = (s) => (s?.banniere ? `url(${banniereUrl(s)})` : s?.bannUrl ? `url(${JSON.stringify(s.bannUrl)})` : fondDe(s));
 export const sansAccent = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 ]/g, " ").toUpperCase();
 export const portrait = (qui, e = "sourire") => faceUrl(qui, e);
 

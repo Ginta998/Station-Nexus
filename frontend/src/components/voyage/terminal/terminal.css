@@ -563,3 +563,6 @@
 .vt-demo .dm-ret{margin-top:28px;min-height:48px;padding:0 22px;background:var(--dc)!important;color:var(--da)!important;font-weight:700}
 @media (max-width:560px){.vt-demo .dm-oeuvres{grid-template-columns:1fr 1fr}}
 .vtm.vt-demo{position:fixed;inset:0;z-index:2147481000;overflow:auto;padding:0;margin:0;max-width:none}
+.vt-demo .dm-ban{background-color:var(--da)}
+.vt-demo .dm-o{background-size:cover;background-position:center}
+.vt-demo .dm-o.img b,.vt-demo .dm-o.img small{text-shadow:0 1px 6px rgba(0,0,0,.7)}

@@ -15,7 +15,8 @@ import Passeport, { Personnaliser } from "@/components/voyage/terminal/Passeport
 import Visite from "@/components/voyage/terminal/Visite";
 import Arrivees from "@/components/voyage/terminal/Arrivees";
 import Embarquement from "@/components/voyage/terminal/Embarquement";
-import { DEMOS, StationDemo } from "@/components/voyage/terminal/Demo";
+import { habillerDemos, StationDemo } from "@/components/voyage/terminal/Demo";
+import { useGalerie } from "@/components/atelier/nexusos/galerie";
 import { actif, resteMs, mot, porteDe } from "@/components/voyage/terminal/base";
 import "@/components/atelier/codex.css";
 import "@/components/voyage/terminal/terminal.css";
@@ -43,7 +44,8 @@ export default function Voyage() {
   const [neufPass, setNeufPass] = useState(false);
   const [ines, setInes] = useState({ t: "", e: "sourire" }); const dire = (t, e = "sourire") => setInes({ t, e });
   // 19 déc. : les Stations de démonstration s'ajoutent aux vraies, pour essayer le voyage en entier
-  const dest = useMemo(() => { const L = dq.data || []; return [...L, ...DEMOS.filter((d) => !L.some((x) => x.slug === d.slug))]; }, [dq.data]);
+  const G = useGalerie();
+  const dest = useMemo(() => { const L = dq.data || []; return [...L, ...habillerDemos(G).filter((d) => !L.some((x) => x.slug === d.slug))]; }, [dq.data, G]);
   const [demo, setDemo] = useState(null); const [retour, setRetour] = useState(false);
   const ici = dest.find((s) => s.ici);
   const att = (aq.data?.visas || []).filter((v) => v.statut === "demande").length;
