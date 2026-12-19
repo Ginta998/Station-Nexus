@@ -321,6 +321,8 @@ function RadioYt({ r, q, setQ }) {
 
 // Plein écran : une platine. La pochette, le disque qui en sort et tourne, le bras qui se pose quand la musique joue.
 // L'essentiel seulement : lecture, précédent, suivant, aléatoire, volume, à suivre. Échap pour sortir.
+// le bord du plateau : deux rangées de points, réguliers comme sur une platine de DJ
+const D3_DOTS = [47.2, 45.9].flatMap((rr, j) => Array.from({ length: 96 }, (_, k) => { const a = ((k + j * 0.5) / 96) * Math.PI * 2; return <circle key={j + "-" + k} cx={(50 + rr * Math.cos(a)).toFixed(2)} cy={(50 + rr * Math.sin(a)).toFixed(2)} r=".42" fill="#1c1c1f" />; }));
 function RadioFull({ r, art, onClose }) {
   const i = r.info; const box = useRef(null); const sleeve = useRef(null); const [q, setQ] = useState(false); const { t: tt = 0, d: dd = 0 } = r.info; const pr = dd ? Math.min(1, tt / dd) : 0;
   useEffect(() => {
@@ -352,19 +354,22 @@ function RadioFull({ r, art, onClose }) {
       <i className="rd-full-grain" aria-hidden="true" />
       <button className="rd-full-x" onClick={onClose} aria-label="Quitter le plein écran" data-testid="radio-full-close"><IoClose size={22} /></button>
       <div className="d3-clip" ref={sleeve} aria-label="Le clip" />
-      <div className="rd-deck rd-deck3">
-        <span className="d3-body" aria-hidden="true"><b className="d3-mark">NEXUS</b><i className="d3-spd">33⅓</i></span>
-        <span className="d3-platter" aria-hidden="true"><i className="d3-dots" /></span>
-        <svg className="d3-prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.6" className="d3-prog-bg" /><circle cx="50" cy="50" r="48.6" className="d3-prog-on" style={{ strokeDasharray: `${(pr * 305.4).toFixed(1)} 400` }} /></svg>
-        <span className={"d3-disc" + (r.playing ? " spin" : "")} aria-hidden="true">
-          <span className={"d3-art" + (yt && !hdBg ? " yt" : "")} style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
-          <i className="d3-grooves" /><i className="d3-gloss" /><i className="d3-spindle" />
+      <div className="rd-deck rd-deck4">
+        <span className="d4-body" aria-hidden="true" />
+        <span className="d4-platter" aria-hidden="true"><i className="d4-dots" /><i className="d4-dots d4-dots2" /><i className={"d4-lamp" + (r.playing ? " on" : "")} /></span>
+        <svg className="d4-prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.4" className="d4-prog-bg" /><circle cx="50" cy="50" r="49.4" className="d4-prog-on" style={{ strokeDasharray: `${(pr * 310.4).toFixed(1)} 400` }} /></svg>
+        <span className={"d4-disc" + (r.playing ? " spin" : "")} aria-hidden="true">
+          <span className={"d4-art" + (yt && !hdBg ? " yt" : "")} style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
+          <i className="d4-grooves" /><i className="d4-bands" /><i className="d4-gloss" /><i className="d4-spindle" />
         </span>
-        <span className={"d3-arm" + (r.playing ? " on" : "")} aria-hidden="true"><i className="d3-base" /><i className="d3-weight" /><i className="d3-rod" /><i className="d3-head"><em /></i></span>
-        <i className="d3-rest" aria-hidden="true" /><i className="d3-cue" aria-hidden="true" />
-        <p className="d3-meta" aria-hidden="true"><b>{i.author || r.pl?.title}</b><span>{i.title || ""}</span></p>
-        <button className="d3-play" onClick={r.toggle} aria-label={r.playing ? "Pause" : "Lecture"} data-testid="radio-full-start">{r.playing ? <IoPause size={18} /> : <IoPlay size={18} />}</button>
-        <span className="d3-skip"><button onClick={r.prev} aria-label="Précédent"><IoPlaySkipBack size={14} /></button><button onClick={r.next} aria-label="Suivant"><IoPlaySkipForward size={14} /></button></span>
+        <span className={"d4-arm" + (r.playing ? " on" : "")} aria-hidden="true"><i className="d4-weight" /><i className="d4-rod" /><i className="d4-head"><em /></i></span>
+        <span className="d4-base" aria-hidden="true"><i /></span>
+        <i className="d4-rest" aria-hidden="true" />
+        <p className="d4-meta" aria-hidden="true"><b>{i.author || r.pl?.title}</b><span>{i.title || ""}</span></p>
+        <button className={"d4-start" + (r.playing ? " on" : "")} onClick={r.toggle} aria-label={r.playing ? "Arrêter le disque" : "Lancer le disque"} data-testid="radio-full-start"><span>START<br />STOP</span></button>
+        <span className="d4-speed" aria-hidden="true"><i className="on">33</i><i>45</i></span>
+        <span className="d4-pitch" aria-hidden="true"><i className="d4-pitch-k" /><small>PITCH</small></span>
+        <b className="d4-brand" aria-hidden="true">NEXUS <span>DD-1</span></b>
       </div>
       <div className="rd-full-txt">
         <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {r.playing ? "EN ONDE" : "EN PAUSE"}{i.n ? ` · ${(i.i || 0) + 1} / ${i.n}` : ""}</p>

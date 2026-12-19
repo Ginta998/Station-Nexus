@@ -341,3 +341,4 @@
 /* à l'ouverture, l'étui se pose de côté (il ne disparaît pas) pendant que le livre sort */
 .ed-l-case:has(.et3){animation:edCase3 1.15s .35s cubic-bezier(.5,0,.2,1) both}
 @keyframes edCase3{0%{transform:none}55%{transform:translateX(-30%) rotateY(16deg)}100%{transform:translateX(-78%) translateZ(-60px) rotateY(34deg) scale(.92);opacity:.9}}
+.ed-etui .et-mtf{-webkit-mask-image:linear-gradient(to top,transparent 0 12%,#000 22%);mask-image:linear-gradient(to top,transparent 0 12%,#000 22%)}
