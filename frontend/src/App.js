@@ -184,6 +184,8 @@ function StationInconnue() {
 }
 
 function App() {
+  // 19 déc. : l'écran d'attente du HTML s'efface en fondu une fois la Station dessinée (le splash est alors déjà par-dessus)
+  useEffect(() => { const el = document.getElementById("nx-pre"); if (!el) return undefined; const t = setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 500); }, 120); return () => clearTimeout(t); }, []);
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
   // le Nexus Shop est un gros fichier : une fois la Station posée et au calme, le navigateur le met de côté, pour que son ouverture soit immédiate

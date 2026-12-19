@@ -16,7 +16,11 @@ const reparer = () => {
 export class Garde extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
-  componentDidCatch(err, info) { try { console.error("[garde]", err, info?.componentStack); } catch (_) { /* rien */ } }
+  componentDidCatch(err, info) { try { console.error("[garde]", err, info?.componentStack); } catch (_) { /* rien */ }
+    // 19 déc. (« Loading CSS chunk 962 failed ») : après une mise à jour, la page encore ouverte cherche des morceaux de l'ancienne
+    // version, qui n'existent plus. On recharge une seule fois, tout seul, pour prendre la nouvelle version (rien n'est perdu).
+    try { const m = String(err?.message || err || ""); if (/Loading (CSS )?chunk|ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed/i.test(m)) {
+      const k = "nx_chunk_reload", t = +sessionStorage.getItem(k) || 0; if (Date.now() - t > 60000) { sessionStorage.setItem(k, String(Date.now())); window.location.reload(); } } } catch (_) { /* rien */ } }
   render() {
     const { err } = this.state;
     if (!err) return this.props.children;

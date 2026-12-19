@@ -3972,3 +3972,5 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .sx-sound-menu .ssm-pause.on{background:color-mix(in srgb,var(--text-primary) 10%,transparent);color:var(--text-primary)}
 .sx-mute{position:relative}
 .sx-mute.coupe::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);pointer-events:none}
+.sx-brouillons{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 18px;padding:12px 16px;background:color-mix(in srgb,#ffcf4a 16%,var(--bg-secondary,transparent));color:var(--text-primary);font-size:14px}
+.sx-brouillons span{flex:1 1 260px}

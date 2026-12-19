@@ -12,6 +12,10 @@ import "@/themes-laboclair-atelier.css";
 import App from "@/App";
 import { Garde } from "@/components/garde/Garde";
 import { guardHost } from "@/lib/defense";
+
+// 19 déc. : un morceau de l'ancienne version introuvable après une mise à jour : on recharge une seule fois (voir Garde)
+try { window.addEventListener("unhandledrejection", (e) => { const m = String(e?.reason?.message || e?.reason || ""); if (/Loading (CSS )?chunk|ChunkLoadError|Failed to fetch dynamically imported module/i.test(m)) { const k = "nx_chunk_reload", t = +sessionStorage.getItem(k) || 0; if (Date.now() - t > 60000) { sessionStorage.setItem(k, String(Date.now())); window.location.reload(); } } }); } catch (_) { /* rien */ }
+
 chargerKusanagi(); // la police de la marque (Shop, Marketplace, artefacts)
 
 guardHost();

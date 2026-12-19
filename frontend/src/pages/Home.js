@@ -5,7 +5,7 @@ import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward } from "react-icons/io5";
 import { toast } from "sonner";
-import { listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, bgUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
+import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, bgUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
 import Banniere from "@/components/home/Banniere";
 import HomeVision from "@/components/HomeVision";
@@ -123,6 +123,10 @@ export default function Home() {
 
   const { data: all = [], refetch, isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
+  // 19 déc. (Brichel, en visiteur : « Aucune création ») : une création en brouillon n'existe que pour toi ; on te le dit ici, avec un bouton
+  const { data: brouillons = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: (l) => (l || []).filter((x) => x.brouillon), enabled: !!isAdmin });
+  const [miseEnLigne, setMiseEnLigne] = useState(false);
+  const toutEnLigne = async () => { setMiseEnLigne(true); try { for (const c of brouillons) await api.put(`/creations/${c.id}/brouillon`, { brouillon: false }); toast.success(`${brouillons.length} création${brouillons.length > 1 ? "s" : ""} en ligne : tes visiteurs les voient.`); await refetch(); } catch (_) { toast.error("La mise en ligne n'a pas abouti."); } setMiseEnLigne(false); };
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings });
   const { data: announcements = [] } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
@@ -453,6 +457,7 @@ export default function Home() {
             </section>
           )}
 
+          {isAdmin && brouillons.length > 0 && <div className="sx-brouillons" role="status" data-testid="home-brouillons"><span><b>{brouillons.length} création{brouillons.length > 1 ? "s" : ""} en brouillon</b> : tes visiteurs ne {brouillons.length > 1 ? "les" : "la"} voient pas ({brouillons.slice(0, 3).map((c) => c.title).join(", ")}{brouillons.length > 3 ? "…" : ""}).</span><button type="button" className="btn" disabled={miseEnLigne} onClick={toutEnLigne}>{miseEnLigne ? "Mise en ligne…" : "Tout mettre en ligne"}</button></div>}
           {/* NEXUS : accès rapide + rayons d'objets à la place de l'explorateur classique */}
           {experience === "nexus" && <NexusHome hideQuick={!blocs.off.has("rapide")} all={all} cats={cats} settings={settings} query={query} view={view} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
 

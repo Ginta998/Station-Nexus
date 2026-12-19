@@ -52,6 +52,7 @@ import "@/components/editor.css";
 import { EXPERIENCES, useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
 import { eco, setEco } from "@/lib/eco";
 import Demarrage from "@/components/settings/Demarrage";
+import { poserSaisons } from "@/components/Saison";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
@@ -816,7 +817,8 @@ function ModeEconome({ fs }) {
 // les décors de saison (neige, lucioles, pétales, Bonne année) : le même réglage que Paramètres › Équipe, là où on le cherche
 function DecorsSaison({ fs }) {
   const [on, setOn] = useState(() => { try { return localStorage.getItem("sx_saisons") !== "off"; } catch (_) { return true; } });
-  const set = (v) => { setOn(v); try { localStorage.setItem("sx_saisons", v ? "on" : "off"); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-saison")); };
+  const { isAdmin } = useApp();
+  const set = (v) => { setOn(v); poserSaisons(v, isAdmin); };
   return (
     <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer " style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-saisons">
       <span className="text-sm" style={{ color: "var(--text-primary)" }}>Décors de saison <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>La guirlande et la neige à Noël, les confettis du nouvel an, les lucioles d'Halloween, les pétales du printemps. Sur la Station et au Marketplace.</span></span>

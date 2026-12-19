@@ -27,7 +27,9 @@ export function createFeuilleteur(o) {
   /* --- son --- */
   // le papier (livre, carnet) ou le verre (Codex) : le même geste, aussi naturel qu'un livre. Le verre glisse un peu plus doux
   // et plus feutré (moins d'aigus, pas de froissement), et la lame se pose avec un son plus mat, sans tintement.
-  const GLASS = o.material === "glass"; const SS = GLASS ? { f: 1700, g: 0.75, q: 0.55 } : S;
+  // 19 déc. (Brichel : « le son des Codex ne me plaît pas, la page qui se tourne ») : le Codex tourne ses pages avec le son du papier,
+  // sans la note futuriste ; l'ancien son de verre reste possible (glassSound: true)
+  const GLASS = o.material === "glass" && o.glassSound === true; const SS = GLASS ? { f: 1700, g: 0.75, q: 0.55 } : S;
   // la touche futuriste, très douce : une note qui monte à peine pendant que la lame passe, un souffle qui se pose avec elle
   const hum = (f0, f1, d, v) => { if (!V.sound || !GLASS) return; const c = ac(); if (!c) return; const t = c.currentTime;
     const os = c.createOscillator(); os.type = "sine"; os.frequency.setValueAtTime(f0, t); os.frequency.exponentialRampToValueAtTime(f1, t + d);

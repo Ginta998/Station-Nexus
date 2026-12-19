@@ -171,7 +171,13 @@
           "Lecture : on tourne les pages à la souris en cliquant n'importe où à gauche ou à droite, même hors des pages.",
           "Étui : à l'ouverture, le livre sort de l'étui et passe devant ; l'étui, bien plein, se pose de côté.",
           "L'Équipe : un bouton A+ à côté de la cloche agrandit sa fenêtre (trois tailles, gardées sur l'appareil). Dans Nexus OS sur PC, la bulle de Rei s'ouvre juste au-dessus de son visage dans le dock.",
-          "Nexus Drive a sa propre icône (un dossier), qui ne se confond plus avec « Toutes les applis »."
+          "Nexus Drive a sa propre icône (un dossier), qui ne se confond plus avec « Toutes les applis ».",
+          "Ouverture de la Station : un écran d'attente s'affiche tout de suite et s'efface en fondu dans le splash (plus de pages qui clignotent avant).",
+          "Après une mise à jour, une page restée ouverte se recharge toute seule au lieu d'afficher « Loading CSS chunk… failed ».",
+          "Les décors de saison coupés par l'artiste le sont pour toute sa Station, visiteurs compris.",
+          "Accueil : si des créations sont en brouillon (donc invisibles des visiteurs), l'artiste le voit, avec « Tout mettre en ligne ».",
+          "Nexus OS : les Réglages tiennent sur une colonne dans leur fenêtre (sections en haut, sans second fil d'Ariane) ; une fenêtre en grand ne dépasse plus de l'écran quand l'interface est agrandie (ses « … » restent visibles).",
+          "Codex : les pages se tournent avec le son du papier, sans la note futuriste."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

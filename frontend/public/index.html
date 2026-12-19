@@ -28,6 +28,13 @@
     </head>
     <body>
         <noscript>Vous devez activer JavaScript pour utiliser Station Nexus.</noscript>
+        <!-- 19 déc. (Brichel : « l'ouverture n'est pas fluide, le splash arrive d'un coup après plusieurs pages ») : un écran d'attente
+             immédiat, sans attendre le code de la Station ; il s'efface en fondu dès que la Station (et son splash) est prête -->
+        <div id="nx-pre" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#04060d;transition:opacity .45s ease">
+          <img src="/api/site/icon?size=192" alt="" width="96" height="96" style="width:96px;height:96px;opacity:.92;animation:nxPre 1.6s ease-in-out infinite" onerror="this.style.display='none'" />
+          <style>@keyframes nxPre{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:1}}@media (prefers-reduced-motion:reduce){#nx-pre img{animation:none}}</style>
+        </div>
+        <script>setTimeout(function(){var e=document.getElementById("nx-pre");if(e)e.remove();},12000);</script>
         <div id="root"></div>
         <% if (!htmlWebpackPlugin.options.inject) { %>
         <script>
