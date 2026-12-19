@@ -28,7 +28,12 @@ export default function Habiller({ S, onClose }) {
   const [ecran, setEcran] = useState(() => (typeof window !== "undefined" && (window.innerWidth < 700 || window.innerHeight > window.innerWidth) ? "p" : "d"));
   // des profils tout faits (Yaro, Lou, Awa, Malik), quand l'aperçu en fournit (vitrine/profils.json) ; ailleurs, l'onglet n'existe pas
   const [profilsV, setProfils] = useState(null); const [gal, setGal] = useState(null);
-  const perso = lireProfilsPerso(); const profils = (perso.length || profilsV) ? [...perso, ...(profilsV || [])] : null;
+  const perso = lireProfilsPerso(); const profils = [...perso, ...(profilsV || [])];
+  // 19 déc. (Brichel : « pour en faire d'autres ? ») : garder le bureau tel qu'il est (thème, fonds, accent, widgets) comme un profil
+  const [nomP, setNomP] = useState(null);
+  const garderProfil = (nom) => { const K = ["img", "acc", "imgs", "imgP", "accP", "accPerso", "nu", "mise", "dock", "plq", "loupe", "imgTour", "pcMulti"]; const SS = {}; K.forEach((k) => { if (S[k] !== undefined) SS[k] = JSON.parse(JSON.stringify(S[k])); });
+    SS.pages = JSON.parse(JSON.stringify(S.pages || [[]])); const p = { id: "p-m" + Date.now().toString(36), nom: nom || "Mon profil", sous: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), theme, S: SS };
+    window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { profils: [p, ...lireProfilsPerso()] } })); setNomP(null); setTimeout(() => maj((n) => n + 1), 60); sfx?.("select"); };
   useEffect(() => { let vivant = true; fetch("vitrine/profils.json").then((r) => (r.ok ? r.json() : null)).then((x) => { if (vivant && Array.isArray(x)) { setProfils(x); setOng((o) => (o === "theme" ? "profils" : o)); } }).catch(() => {}); return () => { vivant = false; }; }, []);
   const appliquer = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
@@ -41,7 +46,7 @@ export default function Habiller({ S, onClose }) {
     <div className="hb" role="dialog" aria-label="Habiller le bureau" data-testid="nxos-habiller">
       <div className="hb-hd">
         <b>Habiller le bureau</b>
-        <nav className="hb-ong" role="tablist">{[...(profils ? [["profils", "Profils"]] : []), ...ONGLETS].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => setOng(k)}>{l}</button>)}</nav>
+        <nav className="hb-ong" role="tablist">{[["profils", "Profils"], ...ONGLETS].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => setOng(k)}>{l}</button>)}</nav>
         <button className="hb-ok" onClick={onClose} data-testid="nxos-habiller-ok">Terminé</button>
       </div>
       {ong === "fond" && <div className="hb-ecran" role="tablist" aria-label="Pour quel écran">
@@ -49,7 +54,9 @@ export default function Habiller({ S, onClose }) {
           <button role="tab" aria-selected={ecran === "p"} className={ecran === "p" ? "on" : ""} onClick={() => setEcran("p")} data-testid="hb-ecran-p">Fond du téléphone</button>
         </div>}
       <div className="hb-rang">
-        {ong === "profils" && profils && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; return T(false, () => appliquer(p), <><span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined} /><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></>, `hb-profil-${p.id}`); })}
+        {ong === "profils" && (nomP == null ? T(false, () => setNomP(""), <><span className="hb-img hb-plus">+</span><small><b style={{ color: "#f1ebe0" }}>Garder mon bureau</b> · comme un profil</small></>, "hb-garder-profil")
+          : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Le nom du profil : Cosmic Bunny, Nuit…" aria-label="Nom du profil" /><button type="submit">Garder</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>)}
+        {ong === "profils" && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; return T(false, () => appliquer(p), <><span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined} /><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></>, `hb-profil-${p.id}`); })}
         {ong === "theme" && <>
           {THEMES.map((t) => { const th = vignetteTheme(t.key, st); return T(t.key === theme, () => setTheme?.(t.key), <><span className="hb-img" style={th ? { backgroundImage: `url(${th})` } : { background: `linear-gradient(135deg, ${t.swatch?.[0]}, ${t.swatch?.[1]} 55%, ${t.swatch?.[2]})` }} /><small>{t.name}</small></>, `hb-theme-${t.key}`); })}
         </>}

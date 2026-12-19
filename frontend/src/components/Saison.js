@@ -35,7 +35,8 @@ export default function Saison() {
   const { data: reglages, refetch } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings, staleTime: 60000 });
   useEffect(() => { const f = () => refetch(); window.addEventListener("nx-saison", f); return () => window.removeEventListener("nx-saison", f); }, [refetch]);
   let off = false; try { off = reglages?.demarrage?.saisons === "off" || eco() || localStorage.getItem("sx_saisons") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { /* rien */ }
-  const sans = !s || off || /^\/(tour|nexus-shop|shop)/.test(pathname);
+  // 19 déc. (Brichel) : les décors de saison ne servent plus que pour le Marketplace ; les Stations n'en ont plus
+  const sans = !s || off || !pathname.startsWith("/marketplace");
   try { document.documentElement.classList.toggle("sx-guirlande", !sans && s === "neige"); } catch (_) { /* rien */ }
   if (sans) return null;
   const mkt = pathname.startsWith("/marketplace"); // le Marketplace aussi fête les saisons (par-dessus son cadre)

@@ -1524,3 +1524,7 @@ button.hp-fic{width:100%;border:0;margin-top:6px;background:color-mix(in srgb,cu
 .nxos .nxo-pages-pc .nxo-page{padding:0;overflow:hidden}
 .nxos .nxo-pages-pc .nxo-bureau{position:absolute;inset:0;overflow:hidden}
 .nxos .nxo-pages-pc .nxo-page{position:relative}
+.hb-plus{display:grid!important;place-items:center;font:300 34px/1 var(--fu,sans-serif);color:#f1ebe0;background:rgba(255,255,255,.08)!important}
+.hb-nomp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:260px;padding:6px}
+.hb-nomp input{flex:1 1 180px;min-height:38px;padding:0 10px;border:0;background:rgba(255,255,255,.1);color:#f1ebe0;font:inherit}
+.hb-nomp button{min-height:38px;padding:0 12px;border:0;background:rgba(255,255,255,.12);color:#f1ebe0;cursor:pointer}.hb-nomp button[type=submit]{background:var(--brand);color:#fff}

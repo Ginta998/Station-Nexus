@@ -198,7 +198,17 @@ function questScript(base, x, ctx) {
     choices: [{ me: "! J'accepte la quête.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
   if (!x.offre) nodes.reprise = { expr: "neutre", carte: { titre: x.q.titre, resume: x.q.resume, type: typeDe(x.q), etape: `ÉTAPE ${x.i + 1}/${x.q.steps.length}`, recompense: recompenseDe(x.q, reglages), temp: "" },
     say: `*Elle ⟨te¦vous⟩ fait signe.* « ${x.q.titre} », ⟨tu te souviens¦vous vous souvenez⟩ ? ${x.q.rappel ? x.q.rappel + " " : ""}Il reste ${x.q.steps.length - x.i} étape${x.q.steps.length - x.i > 1 ? "s" : ""}. On s'y remet ?`, choices: [{ me: "! On reprend la quête.", go: "a" }, { me: "Plus tard.", go: "@start" }] };
-  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "reprise"), _quete: x.q.id };
+  const s = merge(base, { nodes }, pre, ctx);
+  // 19 déc. (Brichel : « elle parle toujours de quête en premier ») : la conversation commence normalement ; la quête est une option
+  // (« ! Tu as une quête pour moi ? »), qui ouvre la proposition, puis on accepte ou on refuse
+  const cible = pre + (x.offre ? "offre" : "reprise"); const opt = { me: x.offre ? "! Tu as une quête pour moi ?" : `! On reprend « ${x.q.titre} » ?`, go: cible };
+  const depart = (c) => { const id = typeof s.start === "function" ? s.start(c) : s.start; if (!s.nodes?.[id]) return cible;
+    // la première réplique qui propose des réponses reçoit l'option (on suit les « next » simples depuis l'accueil)
+    let k = id; for (let i = 0; i < 6 && s.nodes[k] && !s.nodes[k].choices && typeof s.nodes[k].next === "string"; i++) k = s.nodes[k].next;
+    const n = s.nodes[k]; if (!n || !n.choices) return cible;
+    if (!n._avecQuete) { const ch = n.choices; n.choices = typeof ch === "function" ? (cc) => [opt, ...(ch(cc) || [])] : [opt, ...ch]; n._avecQuete = true; }
+    return id; };
+  return { ...s, start: depart, _quete: x.q.id };
 }
 // les poèmes de Rei, après « Le carnet noir » : un de plus toutes les trois conversations
 function avecPoemes(s, m) {

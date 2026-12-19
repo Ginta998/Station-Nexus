@@ -933,7 +933,7 @@ export default function Settings() {
         </Section>
 
         <Section title="Saisons" extra="— les décors des fêtes">
-          <DecorsSaison fs={fs} />
+          {/* décors de saison : Marketplace seulement (19 déc.) */}
         </Section>
 
         <Section title="Accessibilité" extra="— confort de lecture">

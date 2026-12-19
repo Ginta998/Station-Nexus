@@ -1310,3 +1310,8 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
    les objets restent nets, couleurs entières, avec seulement une ombre douce sur les arêtes */
 .ax-wear::before,.ax-wear::after,.ar-box-wear::before,.ar-box-wear::after,.cs-wear::before,.cs-wear::after,.ax-cover.img .ax-wear::after,.ax-vol.img .ax-wear::after{display:none!important}
 .ax-wear,.ar-box-wear,.cs-wear{opacity:.55!important}
+/* 19 déc. (Brichel : « subtil, mais là, pour sentir l'objet ») : sur les VHS, une trace très légère de boîtier manipulé
+   (quelques fines rayures sombres, presque invisibles) ; sur les livres, la charnière près du dos ; jamais de voile */
+.ax-cover.f-vhs .ax-wear::after,.ax-vol.f-vhs .ax-wear::after{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;background:var(--wr-scratch) calc(var(--r,1) * -21px) calc(var(--r,1) * -7px)/300px 600px;mix-blend-mode:multiply;opacity:.22}
+.ax-cover.f-vhs .ax-wear,.ax-vol.f-vhs .ax-wear{opacity:.8!important}
+.nx-root .ax-cover.f-livre.img .ax-cover-img::after,.ax-cover.f-livre.img .ax-cover-img::after{opacity:.4}

@@ -67,7 +67,8 @@
           "« Ma galerie » est une source de la page Artwork, en premier, à côté de Jeux, Affiches, Manga, Livres, Domaine public, Commons et Musique : partout où l'on choisit une image (Alexandrie, Créations, Manuscrit…) et désormais aussi dans Nexus OS (widgets Photo et Mur, hologramme, image derrière l'horloge, fonds, cartouches). On y filtre par collection ou par mur. Dans Nexus OS, ce qu'on prend ailleurs entre aussi dans ta galerie : c'est le Pinterest de Nexus.",
           "Voyage : cinq Stations de démonstration (Lanterne Rouge, Atelier Brume, Forge Noire, Orbite 9, Le Jardin d'Ys), chacune avec son arrivée. Le voyage se joue en entier : la demande de visa, le tampon « Visa accordé », la carte d'embarquement qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée, la Station, puis « Rentrer chez moi » et l'arrivée chez soi. Leurs images (bannière, arrivée, œuvres) viennent des collections de Ma galerie.",
           "Nexus OS sur PC : un seul bureau qui prend tout l'écran, comme macOS ou Windows (plus de pages ; le téléphone garde les siennes). Les widgets se posent sur une grille aimantée avec de l'air entre eux : en mode Modifier, on les glisse où l'on veut (la case visée s'éclaire, rouge si elle est prise ; deux widgets s'échangent si chacun tient à la place de l'autre) et on tire leur coin pour changer leur taille.",
-          "Nexus OS sur PC : des pages comme sur le téléphone, qui glissent de l'une à l'autre (trackpad, flèches sur les côtés, molette, points en bas), chacune avec la grille aimantée du PC ; ou un seul bureau au choix (clic droit). Un widget qui ne tient pas dans l'écran passe tout seul à la page suivante : jamais coupé. Un widget s'envoie vers une autre page, ou une nouvelle, par son menu."
+          "Nexus OS sur PC : des pages comme sur le téléphone, qui glissent de l'une à l'autre (trackpad, flèches sur les côtés, molette, points en bas), chacune avec la grille aimantée du PC ; ou un seul bureau au choix (clic droit). Un widget qui ne tient pas dans l'écran passe tout seul à la page suivante : jamais coupé. Un widget s'envoie vers une autre page, ou une nouvelle, par son menu.",
+          "Habiller › Profils : « Garder mon bureau » enregistre ton bureau tel qu'il est (thème, fonds, accent, widgets) comme un profil, à remettre d'un toucher."
         ],
         "Amélioré": [
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
@@ -175,7 +176,6 @@
           "Nexus Drive a sa propre icône (un dossier), qui ne se confond plus avec « Toutes les applis ».",
           "Ouverture de la Station : un écran d'attente s'affiche tout de suite et s'efface en fondu dans le splash (plus de pages qui clignotent avant).",
           "Après une mise à jour, une page restée ouverte se recharge toute seule au lieu d'afficher « Loading CSS chunk… failed ».",
-          "Les décors de saison coupés par l'artiste le sont pour toute sa Station, visiteurs compris.",
           "Accueil : si des créations sont en brouillon (donc invisibles des visiteurs), l'artiste le voit, avec « Tout mettre en ligne ».",
           "Nexus OS : les Réglages tiennent sur une colonne dans leur fenêtre (sections en haut, sans second fil d'Ariane) ; une fenêtre en grand ne dépasse plus de l'écran quand l'interface est agrandie (ses « … » restent visibles).",
           "Codex : les pages se tournent avec le son du papier, sans la note futuriste.",
@@ -183,7 +183,10 @@
           "Nexus OS sur PC : le fond d'écran reste net derrière le bureau ; les raccourcis sont lisibles (icônes à l'accent, noms plus grands) ; un repère en bas signale les widgets qui ne tiennent pas à l'écran.",
           "Les couvertures en image gardent leur contraste et des couleurs plus franches (plus de grain ni de reflet par-dessus).",
           "Les objets (livres, VHS, cassettes, boîtes de jeu) restent nets et gardent toutes leurs couleurs : plus de voile blanc ni d'effet abîmé, seulement une ombre douce sur les arêtes.",
-          "La fenêtre de l'Équipe se règle finement, de 70 % à 200 % (A− / A+ à côté de la cloche)."
+          "La fenêtre de l'Équipe se règle finement, de 70 % à 200 % (A− / A+ à côté de la cloche).",
+          "Les filles ne commencent plus par une quête : la conversation démarre normalement, et « Tu as une quête pour moi ? » ouvre la proposition, qu'on accepte ou qu'on refuse.",
+          "Les décors de saison (guirlande, neige…) sont retirés des Stations ; ils ne restent que sur le Marketplace.",
+          "VHS et livres : une trace très légère pour sentir l'objet (fines rayures sur les boîtiers, charnière des livres), sans voile."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
