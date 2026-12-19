@@ -3974,3 +3974,13 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 .sx-mute.coupe::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);pointer-events:none}
 .sx-brouillons{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 18px;padding:12px 16px;background:color-mix(in srgb,#ffcf4a 16%,var(--bg-secondary,transparent));color:var(--text-primary);font-size:14px}
 .sx-brouillons span{flex:1 1 260px}
+/* 19 déc. — Mises à jour : la mise en ligne se voit (barre qui file), puis sa confirmation s'allume */
+.lu-envoi{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.lu-envoi small{color:var(--text-secondary);font-size:12px}
+.lu-barre{position:relative;display:block;height:3px;overflow:hidden;background:color-mix(in srgb,var(--brand) 18%,transparent)}
+.lu-barre i{position:absolute;inset:0 auto 0 0;width:38%;background:var(--brand);animation:luFile 1.1s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes luFile{from{transform:translateX(-100%)}to{transform:translateX(270%)}}
+.lu-fait{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--brand) 12%,transparent);animation:luFait .7s cubic-bezier(.2,.8,.2,1) both}
+.lu-fait b{color:var(--brand);font-size:14px}.lu-fait small{flex:1 1 260px;color:var(--text-secondary);font-size:12px;line-height:1.45}
+@keyframes luFait{0%{opacity:0;transform:translateY(6px);box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}60%{opacity:1;transform:none;box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.lu-barre i{animation-duration:3s}.lu-fait{animation:none}}
