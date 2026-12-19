@@ -14,7 +14,7 @@ export const edOf = (b) => (b?.edition?.style ? b.edition : relOf(b?.spine));
 export const edCls = (b) => { const e = edOf(b); return e ? ` ed ed-${e.style}${e.reflet === false ? " ed-noreflet" : ""}` : ""; };
 // un motif au trait (toile à motif, étuis) : le dessin partagé, à la couleur de la dorure
 // le motif d'une toile : celui choisi, la vague par défaut, ou aucun (la toile nue)
-export const motifOf = (sp = {}) => (sp.relM === "aucun" ? "" : motifOk(sp.relM) ? sp.relM : "vague");
+export const motifOf = (sp = {}) => (sp.relM === "aucun" ? "" : motifOk(sp.relM) ? sp.relM : "plan");
 const mxCls = (v) => (MATIERE_KEYS.includes(v) ? " mx-" + v : "");
 // la couche de matière (velours, daim, toile mate…), la même pour la reliure et l'étui
 export const Matiere = ({ sp }) => (MATIERE_KEYS.includes(sp?.relX) ? <span className={"ed-mx mx-" + sp.relX} /> : null);

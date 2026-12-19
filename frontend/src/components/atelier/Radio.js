@@ -340,9 +340,16 @@ function RadioFull({ r, art, onClose }) {
     return () => { document.body.classList.remove("rd-fullyt"); clearInterval(t); ro?.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", ask); document.removeEventListener("fullscreenchange", ask); };
   }, []);
   const yt = art && /ytimg\.com/.test(art);
+  // en fond, l'image en grand : pour YouTube, la miniature en haute définition si elle existe (sinon celle de la liste)
+  const [bg, setBg] = useState(art);
+  useEffect(() => { setBg(art); if (!yt) return undefined; const hd = art.replace(/\/(hq|mq|sd)?default\.jpg.*$/, "/maxresdefault.jpg"); if (hd === art) return undefined;
+    let live = true; const im = new Image(); im.onload = () => { if (live && im.naturalWidth > 200) setBg(hd); }; im.src = hd; return () => { live = false; }; }, [art, yt]);
+  const hdBg = bg && bg !== art;
   return (
-    <div className={"rd-full rd-full2" + (r.playing ? " on" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
-      <div className="rd-full-bg" /><i className="rd-full-grain" aria-hidden="true" />
+    <div className={"rd-full rd-full2" + (r.playing ? " on" : "") + (yt && !hdBg ? " bg-yt" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--bg": bg ? `url(${bg})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
+      <div className="rd-full-bg" aria-hidden="true" /><div className="rd-full-glow" aria-hidden="true" /><i className="rd-full-light" aria-hidden="true" />
+      <span className="rd-motes" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ "--k": k }} />)}</span>
+      <i className="rd-full-grain" aria-hidden="true" />
       <button className="rd-full-x" onClick={onClose} aria-label="Quitter le plein écran" data-testid="radio-full-close"><IoClose size={22} /></button>
       <div className="rd-deck">
         <span className="rd-plinth" aria-hidden="true"><i className="rd-plate" /><b className="rd-brand mono">NEXUS · DD-1</b><i className="rd-feet" /></span>
@@ -356,7 +363,7 @@ function RadioFull({ r, art, onClose }) {
         <span className="rd-arm" aria-hidden="true"><i className="rd-arm-weight" /><i className="rd-arm-base" /><i className="rd-arm-rod" /><i className="rd-arm-head"><em /></i></span>
         <i className="rd-arm-rest" aria-hidden="true" />
         <i className={"rd-strobe-lamp" + (r.playing ? " on" : "")} aria-hidden="true" />
-        <button className={"rd-start" + (r.playing ? " on" : "")} onClick={r.toggle} aria-label={r.playing ? "Arrêter le disque" : "Lancer le disque"} data-testid="radio-full-start"><span className="mono">START · STOP</span></button>
+        <button className={"rd-start" + (r.playing ? " on" : "")} onClick={r.toggle} aria-label={r.playing ? "Arrêter le disque" : "Lancer le disque"} data-testid="radio-full-start"><span className="mono">START<br />STOP</span></button>
         <span className="rd-speeds mono" aria-hidden="true"><i className="on">33</i><i>45</i></span>
         <span className="rd-pitch" aria-hidden="true"><i className="rd-pitch-k" /><small className="mono">PITCH</small></span>
         <i className={"rd-power" + (r.playing ? " on" : "")} aria-hidden="true" />

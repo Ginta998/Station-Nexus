@@ -53,11 +53,11 @@ export const readingTime = (w) => { const m = Math.max(1, Math.round((w || 0) / 
 
 // Des livres-journaux en édition coffret : leur reliure et leur étui par défaut, dans toute la bibliothèque (salle des étuis comprise)
 export const COFFRETS = [
-  { id: "hokusai", m: "vague", c: "#23395b", i: "#e9dfc6" },
-  { id: "basho", m: "chemin", c: "#56633f", i: "#ece3c8" },
-  { id: "mahmoud-darwich", m: "branche", c: "#6b6a4e", i: "#efe8d2", x: "mat" },
-  { id: "van-gogh", m: "spirales", c: "#c4943a", i: "#1f3157" },
-  { id: "yayoi-kusama", m: "points", c: "#a8302a", i: "#f6eee4" },
-  { id: "nina-simone", m: "touches", c: "#1f1c1a", i: "#d9b25a", x: "velours" },
-  { id: "rumi", m: "roseaux", c: "#d6c4a0", i: "#3a2e22", x: "daim" },
+  { id: "hokusai", m: "onde", c: "#23395b", i: "#e9dfc6" },
+  { id: "basho", m: "pluie", c: "#56633f", i: "#ece3c8" },
+  { id: "mahmoud-darwich", m: "cernes", c: "#6b6a4e", i: "#efe8d2", x: "mat" },
+  { id: "van-gogh", m: "eclat", c: "#c4943a", i: "#1f3157" },
+  { id: "yayoi-kusama", m: "mosaique", c: "#a8302a", i: "#f6eee4" },
+  { id: "nina-simone", m: "meridiens", c: "#1f1c1a", i: "#d9b25a", x: "velours" },
+  { id: "rumi", m: "plan", c: "#d6c4a0", i: "#3a2e22", x: "daim" },
 ];
