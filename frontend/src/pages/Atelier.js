@@ -10,6 +10,8 @@ import NexusLoader from "@/components/atelier/nexusos/Splash";
 import NexusLoaderVariante, { VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
 import AtelierHangar from "@/components/atelier/AtelierHangar";
 import { urlDemarrage, jouerSonDem } from "@/lib/demarrage";
+// l'adresse de la scène d'entrée est figée pour une entrée : si le thème finit de charger, la scène ne repart pas de zéro (et son son ne rejoue pas)
+const demSrc = (dem, theme) => { const k = `${dem.tile}|${dem.son}`; const c = window.__nxDemSrc; if (c && c.k === k && Date.now() - c.t < 60000) return c.src; const src = urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme); window.__nxDemSrc = { k, src, t: Date.now() }; return src; };
 import { tirer } from "@/data/demarrage";
 import { configureSound, startPortalAmbience, PORTAL_AMBIENCES } from "@/lib/sound";
 
@@ -157,7 +159,8 @@ export default function Atelier() {
   useEffect(() => {
     if (!dem) return undefined;
     const h = (e) => { if (e.source !== demR.current?.contentWindow || e.origin !== window.location.origin) return; const d = e.data || {};
-      if (d.nx === "demarrage-son" && !muted && uiVolume > 0) jouerSonDem(d.id, uiVolume); if (d.nx === "demarrage-fini") setDemDone(true); };
+      if (d.nx === "demarrage-son" && !muted && uiVolume > 0) { // 20 déc. : le son de l'entrée ne joue qu'une fois, même si la scène se recharge
+        const n = Date.now(), p = window.__nxDemJoue || {}; if (p.id !== d.id || n - p.t > 6000) { window.__nxDemJoue = { id: d.id, t: n }; jouerSonDem(d.id, uiVolume); } } if (d.nx === "demarrage-fini") setDemDone(true); };
     window.addEventListener("message", h); const t = setTimeout(() => setDemDone(true), 9000);
     return () => { window.removeEventListener("message", h); clearTimeout(t); };
   }, [dem, muted, uiVolume]);
@@ -172,7 +175,7 @@ export default function Atelier() {
       {(phase !== "loading" || monte) && phase !== "error" && (
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
-      {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="atelier-dem" />}
+      {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={demSrc(dem, theme)} data-testid="atelier-dem" />}
       {dem && !(demDone && phase === "ready") && <button type="button" className="at-dem-passer" onClick={() => { setDemDone(true); skip(); }} data-testid="atelier-dem-passer">Passer ›</button>}
       {phase !== "ready" && !dem && (() => { if (VARIANTES.includes(reel) && phase !== "error") return <NexusLoaderVariante mode={reel} son={reelSon} leaving={phase === "arrive"} onSkip={phase === "loading" ? skip : undefined} />; const Splash = reel === "hangar" ? AtelierHangar : reel === "nexusos" && phase !== "error" ? NexusLoader : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>

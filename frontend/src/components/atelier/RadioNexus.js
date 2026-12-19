@@ -106,7 +106,9 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
     let hote = el.parentElement; while (hote && hote !== document.body) { const o = getComputedStyle(hote).overflowY; if (o === "auto" || o === "scroll") break; hote = hote.parentElement; }
     const mesure = () => { setTel(el.clientWidth < 900); const vrai = hote && hote !== document.body; const pad = vrai ? parseFloat(getComputedStyle(hote).paddingTop) || 0 : 0;
       const h = vrai ? hote.clientHeight - pad - (parseFloat(getComputedStyle(hote).paddingBottom) || 0) : window.innerHeight; el.style.setProperty("--rn-h", h + "px"); el.style.setProperty("--rn-top", -pad + "px"); };
-    const defil = () => { const y = hote && hote !== document.body ? hote.scrollTop : window.scrollY; el.classList.toggle("defile", y > 6); };
+    let dernierY = 0; // 20 déc. : la barre s'efface quand on descend, revient dès qu'on remonte
+    const defil = () => { const y = hote && hote !== document.body ? hote.scrollTop : window.scrollY; el.classList.toggle("defile", y > 6);
+      if (y > dernierY + 6 && y > 140) el.classList.add("cache-barre"); else if (y < dernierY - 6 || y < 60) el.classList.remove("cache-barre"); if (Math.abs(y - dernierY) > 6) dernierY = y; };
     (hote && hote !== document.body ? hote : window).addEventListener("scroll", defil, { passive: true }); defil();
     mesure(); const ro = new ResizeObserver(mesure); ro.observe(el); if (hote && hote !== document.body) ro.observe(hote); window.addEventListener("resize", mesure);
     return () => { ro.disconnect(); window.removeEventListener("resize", mesure); (hote && hote !== document.body ? hote : window).removeEventListener("scroll", defil); };

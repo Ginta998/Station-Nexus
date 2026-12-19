@@ -576,3 +576,9 @@ body.rn-ouverte .rd-bar{display:none!important}
 
 /* derrière la capsule : le fond de la page s'étend au-dessus d'elle, pour que rien ne dépasse pendant le défilement */
 .rn.defile .top{box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 12px 30px -14px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 -22px 0 16px var(--bg)!important}
+/* chaque pochette tient son image dans son cadre (l'image d'une pochette ne peut plus s'étaler sur toute la page) */
+.rn .poch{position:relative;overflow:hidden}
+.rn .reprise .poch{flex:none}
+/* la barre s'efface quand on descend, revient quand on remonte */
+.rn .top{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.rn.cache-barre .top{transform:translateY(calc(-100% - 40px));opacity:0;pointer-events:none!important}
