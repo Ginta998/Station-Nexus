@@ -1306,3 +1306,7 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .cs-wear::before,.cs-wear::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
 .cs-wear::before{background:var(--wr-fray) -20px -40px/260px 520px;-webkit-mask-image:linear-gradient(90deg,#000 0,transparent 6%,transparent 94%,#000 100%);mask-image:linear-gradient(90deg,#000 0,transparent 6%,transparent 94%,#000 100%);opacity:.8}
 .cs-wear::after{background:var(--wr-scratch) -30px 0/300px 600px,var(--wr-grime) -50px -20px/320px 320px;mix-blend-mode:multiply;opacity:.5}
+/* 19 déc. (Brichel : « le côté abîmé est trop moche ») : plus de carton effiloché, de rayures ni de crasse ;
+   les objets restent nets, couleurs entières, avec seulement une ombre douce sur les arêtes */
+.ax-wear::before,.ax-wear::after,.ar-box-wear::before,.ar-box-wear::after,.cs-wear::before,.cs-wear::after,.ax-cover.img .ax-wear::after,.ax-vol.img .ax-wear::after{display:none!important}
+.ax-wear,.ar-box-wear,.cs-wear{opacity:.55!important}
