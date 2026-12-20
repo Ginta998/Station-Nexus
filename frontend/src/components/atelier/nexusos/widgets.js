@@ -67,7 +67,8 @@ function Horloge({ s, w }) {
     <Habillage w={w} />
     <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 || document.documentElement.classList.contains("nx-calme") ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
-    {s !== "s" && <span className="whk" aria-hidden="true">{"日月火水木金土"[d.getDay()]}<small>曜日</small></span>}
+    {/* 19 déc. (Brichel) : le kanji du jour (土, le samedi) ressemblait à une croix ; à la place, le jour du mois en grand et le mois */}
+    {s !== "s" && <span className="whk whk-date" aria-hidden="true">{d.getDate()}<small>{MOIS[d.getMonth()].slice(0, 4).toUpperCase().replace(/\.$/, "")}</small></span>}
     {s !== "s" && <span className="whn mono" aria-hidden="true">N° {String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, "0")} · AN {d.getFullYear() + 2000}</span>}
     {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "currentColor", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
   </div>);
@@ -169,7 +170,7 @@ function Meteo({ s, D, w }) {
   if (!d) return <div className={"wi" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
   const mw = meteoOf(d.code, d.jour); const I = mw.Icon;
   return (<div className={"wi w-meteo" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>
-    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)", ...stylePolice(w) }}>{Math.round(d.t)}°</div><span className="ic"><I /></span></div>
+    <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 10 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)", ...stylePolice(w) }}>{Number.isFinite(d.temp ?? d.t) ? Math.round(d.temp ?? d.t) : "–"}°</div><span className="ic"><I /></span></div>
     <p className="muted">{mw.label}{s !== "s" && d.min != null ? ` · ${Math.round(d.min)}° / ${Math.round(d.max)}°` : ""}</p></div>);
 }
 function Mot({ s, D }) {
@@ -192,16 +193,24 @@ function Note({ s, D }) {
     <button className="bas" data-stop onClick={() => D.ouvrirApp("inbox")}><span className="k">箱</span><span className="t">Inbox · <b>{inbox.length}</b>{s === "m" && inbox[0] ? ` — ${inbox[0].title || "Sans titre"}` : ""}</span></button></div>);
 }
 // à la une : tes œuvres épinglées (ou tes créations publiées), qui défilent
-function Une({ s, D }) {
-  const cr = useCreations();
+// 19 déc. (Brichel) : « À la une » choisit ce qu'elle montre (tout, tes œuvres, tes mondes) et comment (diaporama, mosaïque, pellicule) ;
+// le diaporama avance avec un lent zoom, comme un plan de cinéma
+function Une({ s, D, w }) {
+  const cr = useCreations(); const quoi = w?.contenu || "tout"; const vue = w?.v || "";
   const L = useMemo(() => { const oe = (D.at.items || []).filter(isOeuvre); const pin = oe.filter((o) => o.pinned);
     const deO = (o) => ({ id: "o:" + o.id, t: o.title || "Sans titre", ty: oeuvreFmt(o).label, img: o.image ? imgSrc(o.image) : "", go: () => D.ouvrirVue({ name: "oeuvre", id: o.id }) });
     const deC = (c) => ({ id: "c:" + c.id, t: c.title, ty: c.kind || c.category || "Création", img: c.has_poster || c.poster ? posterUrl(c.id, c.updated_at, 900) : "", go: () => D.ouvrirVue({ name: "creations", fiche: c.id }) });
-    const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); }, [D.at.items, cr]); // eslint-disable-line react-hooks/exhaustive-deps
+    const deU = (u) => ({ id: "u:" + u.id, t: u.name || "Univers", ty: "Monde", img: u.cover ? imgSrc(u.cover) : "", kj: u.kanji || "界", go: () => D.ouvrirVue({ name: "universe", id: u.id }) });
+    const U = (D.at.universes || []); const mondes = [...U.filter((u) => u.pinned), ...U.filter((u) => !u.pinned)].slice(0, 8).map(deU);
+    const oeuvres = (() => { const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); })();
+    return quoi === "mondes" ? mondes : quoi === "oeuvres" ? oeuvres : [...oeuvres, ...mondes.slice(0, 4)]; }, [D.at.items, D.at.universes, cr, quoi]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
-  useEffect(() => { if (L.length < 2) return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 6500); return () => clearInterval(t); }, [L.length]);
-  if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>Épingle une œuvre : elle passe ici.</p></div>;
-  return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={{ backgroundImage: x.img ? `url(${JSON.stringify(x.img)})` : undefined, backgroundPosition: "50% 30%" }} data-stop onClick={x.go}>
+  useEffect(() => { if (L.length < 2 || vue === "mosaique") return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 7000); return () => clearInterval(t); }, [L.length, vue]);
+  if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>{quoi === "mondes" ? "Crée un monde : il passe ici." : "Épingle une œuvre : elle passe ici."}</p></div>;
+  const fond = (x) => (x.img ? { backgroundImage: `url(${JSON.stringify(x.img)})`, backgroundPosition: "50% 30%" } : undefined);
+  if (vue === "mosaique") return (<div className={"wi wdu wdu-mos " + s}>{L.slice(0, s === "xl" ? 6 : 4).map((x) => <button key={x.id} className="mo" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<span className="tx"><b>{x.t}</b></span></button>)}</div>);
+  if (vue === "pellicule") return (<div className={"wi wdu wdu-pel " + s}><Wt ic="creations">À LA UNE</Wt><div className="pel">{[...L, ...L].map((x, j) => <button key={x.id + j} className="pf" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<b>{x.t}</b></button>)}</div></div>);
+  return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={fond(x)} data-stop onClick={x.go}>
     <div className="tx"><span className="lb">À LA UNE · {String(x.ty).toUpperCase()}</span><b>{x.t}</b></div></div>)}
     {L.length > 1 && <span className="pts">{L.map((x, j) => <i key={x.id} className={j === i % L.length ? "on" : ""} />)}</span>}</div>);
 }
@@ -580,7 +589,8 @@ export const WIDGETS = {
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },
-  une: { n: "À la une", d: "Tes œuvres épinglées et tes créations, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une },
+  une: { n: "À la une", d: "Tes œuvres et tes mondes, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une,
+    vars: [{ v: "", n: "Diaporama", d: "Une image en grand, un lent zoom, la suivante en fondu", z: ["m", "l", "xl"] }, { v: "mosaique", n: "Mosaïque", d: "Quatre à six affiches d'un coup d'œil", z: ["m", "l", "xl"] }, { v: "pellicule", n: "Pellicule", d: "Les affiches défilent lentement, comme une bande de film", z: ["m", "l", "xl"] }] },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
   reprendre: { n: "Reprendre", d: "Ton manuscrit et tes fiches touchés récemment", z: ["m", "l"], app: "manuscrit", C: Reprendre },
   semaine: { n: "Ta semaine d'écriture", d: "Le temps passé en immersion, jour par jour", z: ["m", "l"], app: "manuscrit", C: Semaine },
@@ -640,7 +650,11 @@ function RaccourcisPerso({ w, save, onClose, haut, D }) {
 export function WidgetPerso({ w, save, onClose, D }) {
   const T = WIDGETS[w.t]; const [, maj] = useState(0); const v = w.v || "";
   const choisir = (nv) => { w.v = nv; const z = T.vars.find((x) => x.v === nv)?.z || T.z; if (!z.includes(w.s)) w.s = z[0]; save(); maj((n) => n + 1); };
-  const haut = T.vars ? <><small className="hp-h">LE STYLE</small><div className="hp-styles">{T.vars.map((V) => <button key={V.v || "base"} className={v === V.v ? "on" : ""} onClick={() => choisir(V.v)} data-testid={`style-${w.t}-${V.v || "base"}`}><ApercuStyle T={T} V={V} w={w} D={D} /><b>{V.n}</b></button>)}</div></> : null;
+  const haut0 = T.vars ? <><small className="hp-h">LE STYLE</small><div className="hp-styles">{T.vars.map((V) => <button key={V.v || "base"} className={v === V.v ? "on" : ""} onClick={() => choisir(V.v)} data-testid={`style-${w.t}-${V.v || "base"}`}><ApercuStyle T={T} V={V} w={w} D={D} /><b>{V.n}</b></button>)}</div></> : null;
+  // 19 déc. (Brichel : « pourquoi je ne peux pas modifier la taille ? ») : la taille, dans le crayon de chaque widget ;
+  // le bureau la fait toujours tenir dans l'écran (une case qui ne rentre pas rapetisse, elle ne déborde jamais)
+  const tailles = (T.vars?.find((x) => x.v === v)?.z || T.z || []); const NOMS_T = { b: "Bande", s: "Petit", m: "Moyen", l: "Grand", xl: "Très grand" };
+  const haut = <>{haut0}{tailles.length > 1 && <><small className="hp-h">LA TAILLE</small><div className="hp-eff hp-tailles">{tailles.map((z) => <button key={z} className={w.s === z ? "on" : ""} onClick={() => { w.s = z; save(); maj((n) => n + 1); }} data-testid={`taille-${z}`}>{NOMS_T[z] || z}</button>)}</div></>}</>;
   const p = { w, save, onClose, haut };
   if (w.t === "horloge") return <HorlogePerso {...p} titre="L'horloge" police={v === "aiguilles" ? null : v === "calendrier" ? "18" : "12:34"} />;
   if (w.t === "meteo") return <HorlogePerso {...p} titre="La météo" police="21°" />;
@@ -648,6 +662,11 @@ export function WidgetPerso({ w, save, onClose, D }) {
   if (w.t === "photo") return <PhotoPerso {...p} />;
   if (w.t === "holo") return <HoloPerso {...p} />;
   if (w.t === "raccourcis") return <RaccourcisPerso {...p} D={D} />;
+  if (w.t === "une") return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : À la une" data-testid="widget-perso">
+    <header><b>À la une</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}
+    <small className="hp-h">CE QU'ON Y VOIT</small>
+    <div className="hp-eff">{[["tout", "Tout"], ["oeuvres", "Mes œuvres"], ["mondes", "Mes mondes"]].map(([k, n]) => <button key={k} className={(w.contenu || "tout") === k ? "on" : ""} onClick={() => { w.contenu = k; save(); maj((x) => x + 1); }} data-testid={`une-${k}`}>{n}</button>)}</div>
+  </div></div>);
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label={"Personnaliser : " + T.n} data-testid="widget-perso">
     <header><b>{T.n}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}</div></div>);
 }

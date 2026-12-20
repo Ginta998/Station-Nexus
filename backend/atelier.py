@@ -2,6 +2,7 @@
 import io
 import json
 import re
+from urllib.parse import unquote
 import uuid
 import statistics
 from datetime import datetime, timezone
@@ -130,6 +131,7 @@ class ConfigIn(BaseModel):
     securite: Optional[Dict[str, Any]] = None  # la page Sécurité : ce que l'admin a coché (dépôt privé, dernière sauvegarde)
     observations: Optional[List[Dict[str, Any]]] = None  # les notes de l'admin sur les artefacts et prototypes (Nexus Shop)
     elise: Optional[Dict[str, Any]] = None  # ce qu'Élise a déjà proposé dans le Shop (pour ne pas se répéter)
+    nexusos: Optional[Dict[str, Any]] = None  # 20 déc. : le bureau Nexus OS (fond, widgets, galerie, profils, murs) suit le compte sur tous les appareils
     cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
 
@@ -623,12 +625,13 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
                         headers={"Content-Disposition": f'attachment; filename="{fname}.pptx"'})
 
     # Les applis de l'Atelier deviennent des artefacts (1.3.7) : une Station déjà construite les garde toutes installées.
-    ARTEFACTS_V2 = ["alex", "net", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
+    ARTEFACTS_V2 = ["alex", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
     ARTEFACTS_V3 = ["pen", "carnet", "alex"]
 
     async def get_config():
         c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0})
         c = c or {"code": "0874", "music_url": "", "music_title": ""}
+        c.pop("suivi", None)  # ce qui suit le compte a sa propre route (/atelier/suivi)
         if not c.get("modules_v2"):
             mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V2]))
             await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_v2": True}}, upsert=True)
@@ -809,12 +812,48 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if "elise" in patch:
             from shop import clean_elise
             patch["elise"] = clean_elise(patch["elise"])
+        if "nexusos" in patch:  # borné : des adresses d'images, jamais les images elles-mêmes
+            import json as _json
+            if len(_json.dumps(patch["nexusos"], ensure_ascii=False)) > 4_000_000:
+                raise HTTPException(413, "Bureau trop lourd")
         if "shop_prices" in patch:
             if len(patch["shop_prices"]) > 200 or any(not re.fullmatch(r"[a-z0-9-]{2,24}", k) or not (0 <= v < 1000) for k, v in patch["shop_prices"].items()):
                 raise HTTPException(400, "Prix invalide (entre 0 et 999 €)")
             patch["shop_prices"] = {k: round(v, 2) for k, v in patch["shop_prices"].items()}
         await db.atelier_config.update_one({"_id": "main"}, {"$set": {**(await get_config()), **patch}}, upsert=True)
         return await get_config()
+
+    # 20 déc. (Brichel : « tout est important ») : tout ce que le créateur règle sur un appareil (modes d'affichage, mémoire de l'Équipe,
+    # lectures, signets…) suit son compte. Une valeur texte par clé, avec l'heure de son changement ; la plus récente gagne.
+    @r.get("/suivi")
+    async def suivi_lire():
+        c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0, "suivi": 1})
+        return {"suivi": (c or {}).get("suivi") or {}}
+
+    @r.put("/suivi")
+    async def suivi_garder(body: Dict[str, Any]):
+        cles = body.get("cles") if isinstance(body, dict) else None
+        if not isinstance(cles, dict) or len(cles) > 400:
+            raise HTTPException(400, "Format invalide")
+        c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0, "suivi": 1})
+        S = (c or {}).get("suivi") or {}
+        sets = {}
+        for k, v in cles.items():
+            if not (isinstance(k, str) and re.fullmatch(r"[A-Za-z0-9_%:-]{2,400}", k) and isinstance(v, dict)):
+                continue
+            if re.search(r"(token|jeton|secret|passw|mot-?de-?passe|api.?key|[-_]key$|totp|2fa|otp|tour-h|sesame|bearer)", unquote(k), re.I):
+                continue  # jamais un secret, même si un appareil en envoyait un
+            val, t = v.get("v"), v.get("t")
+            if not isinstance(val, str) or len(val) > 200_000 or not isinstance(t, (int, float)):
+                continue
+            if k in S and (S[k] or {}).get("t", 0) >= t:
+                continue
+            sets[f"suivi.{k}"] = {"v": val, "t": t}
+        if len(S) + len(sets) > 3000:
+            raise HTTPException(413, "Trop de réglages")
+        if sets:
+            await db.atelier_config.update_one({"_id": "main"}, {"$set": sets}, upsert=True)
+        return {"ok": True, "n": len(sets)}
 
     @r.get("/bootstrap")
     async def bootstrap():

@@ -55,13 +55,37 @@ async function expand(items) {
   return out;
 }
 
-export default function AlbumImport() {
+// 20 déc. : une archive de sons importée d'ailleurs (Ma galerie) : tout ce qui est reconnu part sur le serveur, sans écran de choix
+export async function importerSonsArchive(file, onProg) {
+  const flat = await expand([{ path: file.name, blob: file }]); const ok = new Map();
+  flat.forEach((x) => { const name = x.path.split("/").pop(); if (!x.blob || !/\.mp3$/i.test(name)) return; const f = matchTrack(x.path); if (!f) return; if (!ok.has(f) || x.blob.size < ok.get(f).blob.size) ok.set(f, { file: f, blob: x.blob }); });
+  await loadMusicStatus(true).catch(() => {});
+  const L = [...ok.values()]; const todo = L.filter((x) => !hasTrack(x.file)); let n = 0, fail = 0;
+  const one = async (x) => { const fd = new FormData(); fd.append("key", x.file); fd.append("file", x.blob, x.file.split("/").pop()); try { await api.post("/music/upload", fd); } catch (_) { fail++; } onProg?.(++n, todo.length); };
+  const q = [...todo]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await one(q.shift()); }));
+  await loadMusicStatus(true).catch(() => {});
+  return { reconnus: L.length, envoyes: todo.length - fail, deja: L.length - todo.length, echecs: fail };
+}
+
+export default function AlbumImport({ sons = false }) {
   const [plan, setPlan] = useState(null); // { ok: [{file, blob, have}], other: [noms] }
   const [busy, setBusy] = useState(false); const [done, setDone] = useState(0); const [drag, setDrag] = useState(false);
   const pick = useRef(null); const pickDir = useRef(null);
   const analyse = async (items) => {
     setBusy(true);
     try {
+      // 20 déc. : une archive de galerie (images, galerie.json, profils.json) déposée ici est envoyée dans Ma galerie
+      const autres = [];
+      for (const it of items) {
+        if (!/\.zip$/i.test(it.path) || !it.blob) { autres.push(it); continue; }
+        const { genreArchive, importerArchive } = await import("@/components/atelier/nexusos/galerie");
+        if (genreArchive(new Uint8Array(await it.blob.arrayBuffer())) !== "galerie") { autres.push(it); continue; }
+        toast.info("C'est une archive de galerie : je l'envoie dans Ma galerie…");
+        const r = await importerArchive(it.blob);
+        toast.success(`Ma galerie : ${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.deja ? `, ${r.deja} déjà là` : ""}${r.profils ? `, ${r.profils} profils dans Habiller › Profils` : ""}.`);
+      }
+      if (!autres.length) { setPlan(null); return; }
+      items = autres;
       const flat = await expand(items); const ok = new Map(); const other = [];
       flat.forEach((x) => {
         const name = x.path.split("/").pop();
@@ -95,8 +119,8 @@ export default function AlbumImport() {
     <div className="aimp" data-testid="album-import">
       <div className={"aimp-drop" + (drag ? " on" : "")} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
         <IoCloudUploadOutline size={26} />
-        <b>Glisse ici tes dossiers d'albums, tes zips ou tes MP3</b>
-        <small>Les archives préparées (musique-cosmos.zip…) comme les packs d'origine : chaque morceau est rangé tout seul dans le bon album. Rien ne part sur GitHub : les fichiers vont sur le serveur{" "}(ou sur R2 s'il est branché).</small>
+        <b>{sons ? "Glisse ici ton archive de sons de jeux (sons-prives-station.zip)" : "Glisse ici tes dossiers d'albums, tes zips ou tes MP3"}</b>
+        {sons ? <small>Les packs d'interface (Final Fantasy, NieR, Zelda…), les claviers et les musiques de menu : chacun est reconnu et rangé tout seul. Ils restent privés, seulement sur ta Station, et ne partent jamais sur GitHub.</small> : <small>Les archives préparées (musique-cosmos.zip…) comme les packs d'origine : chaque morceau est rangé tout seul dans le bon album. Rien ne part sur GitHub : les fichiers vont sur le serveur{" "}(ou sur R2 s'il est branché).</small>}
         <span className="aimp-btns">
           <button type="button" onClick={() => pick.current?.click()} disabled={busy}>Choisir des fichiers ou des zips</button>
           <button type="button" onClick={() => pickDir.current?.click()} disabled={busy}>Choisir un dossier</button>

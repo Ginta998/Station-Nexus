@@ -232,3 +232,21 @@
 .eq-choices button{background:color-mix(in srgb,var(--eqt) 7%,transparent)}
 .eq-choices button:hover,.eq-choices button:focus-visible{background:color-mix(in srgb,var(--eqt) 18%,transparent)}
 .eq-me{border:0;background:color-mix(in srgb,var(--eqt) 12%,transparent)}
+/* 19 déc. : la taille choisie pour l'Équipe (bouton A+ à côté de la cloche) */
+.eq-taille{font:700 13px/1 var(--font-body,inherit)}.eq-taille sup{font-size:9px}
+.eqh.eqa.au-dock>.eqh-btn{display:none}
+:is(.eqh,.eqa){zoom:var(--eq-zoom,1)}
+/* 19 déc. : la quête, c'est sa réplique à elle — le « ! » et le texte dans la couleur du type de quête */
+.eq-choices button.eq-ch-elle{color:var(--eqq,var(--eqt));font-style:italic;font-weight:600}
+.eq-choices button.eq-ch-elle span{color:var(--eqq,var(--eqt));font-style:normal;font-weight:800}
+.eq-choices button.eq-ch-elle:hover,.eq-choices button.eq-ch-elle:focus-visible{border-color:color-mix(in srgb,var(--eqq) 50%,transparent);background:color-mix(in srgb,var(--eqq) 10%,transparent)}
+/* 19 déc. (Brichel : « impossible de descendre pour répondre ») : agrandie (A+), la bulle dépassait de l'écran et ses réponses
+   passaient dessous. Sa hauteur tient maintenant compte du zoom ; le texte et la carte de quête défilent, les réponses restent en bas, visibles. */
+.eq-bulle:not(.inline){max-height:calc(min(52vh,460px) / var(--eq-zoom,1))}
+:is(.eqh,.eqa) .eq-bulle:not(.inline){max-height:calc(min(100vh - 150px, 520px * var(--eq-zoom,1)) / var(--eq-zoom,1))}
+.eq-bulle:not(.inline):has(.eq-qcard) .eq-log{flex:1 1 auto;min-height:60px;overflow:auto}
+.eq-bulle:not(.inline):has(.eq-qcard) .eq-choices{flex:none;max-height:40%;overflow:auto}
+@media (max-width:760px){
+  .eq-bulle:not(.inline){max-height:calc(46vh / var(--eq-zoom,1))}
+  .eq-bulle:not(.inline):has(.eq-qcard){max-height:calc(66vh / var(--eq-zoom,1));overflow:hidden;display:flex}
+}

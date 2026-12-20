@@ -58,6 +58,13 @@ function useType(text, speed = 17) {
   return [text.slice(0, n), n >= text.length, () => setN(text.length)];
 }
 
+// 19 déc. (Brichel : « je ne peux pas correctement agrandir ou réduire, c'est trop limité ») : la fenêtre de l'Équipe se règle
+// finement, de 70 % à 200 %, par pas de 10 % (A− / A+), gardée sur l'appareil
+const lireTaille = () => { try { const v = parseFloat(localStorage.getItem("nx-eq-zoom")); return Number.isFinite(v) ? v : 1; } catch (_) { return 1; } };
+const poserTaille = (z) => { const v = Math.round(Math.max(0.7, Math.min(2, z)) * 10) / 10; try { localStorage.setItem("nx-eq-zoom", String(v)); document.documentElement.style.setProperty("--eq-zoom", String(v)); } catch (_) { /* rien */ } return v; };
+try { poserTaille(lireTaille()); } catch (_) { /* rien */ }
+const changerTaille = (d) => poserTaille(lireTaille() + d);
+
 export default function Dialogue({ who, script: base, ctx: ctx0, inline = false, onAction, onClose, onMood, testid = "eq-bulle", place = "", creator = false }) {
   // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
   const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
@@ -100,7 +107,9 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); else if (typeof c.act === "string" && LIENS_CHOIX[c.act]) affecter(LIENS_CHOIX[c.act]); if (c.retour) envoyerRetour(c.retour); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
+  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); else if (typeof c.act === "string" && LIENS_CHOIX[c.act]) affecter(LIENS_CHOIX[c.act]); if (c.retour) envoyerRetour(c.retour); // la quête (« ! ») est SA réplique : on ne la répète pas comme « Toi », elle la dit, puis la proposition s'ouvre
+    if (c.elle) { const g = fn(c.go); hist.current.push({ n: node, log }); setLog((l) => [...l, { from: "her", text: line, spk }, { from: "her", text: adapt(fn(c.me), who), spk }].slice(-3)); setNode(g); return; }
+    setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   // plusieurs voix dans la même bulle : chaque réplique porte le nom de qui parle, et l'entrée / la sortie d'une autre se voit
   const voix = useRef(new Set([who])); voix.current.add(spk); const aPlusieurs = voix.current.size > 1;
@@ -151,6 +160,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
         <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.ennemi ? <span className="eq-inconnu">{m.role.toUpperCase()} · HORS ÉQUIPE</span> : radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span>{lienVu(m) && <LienBadge who={m.id} />}</>}</small></div>
         {!inline && !m.ennemi && <button className={"eq-x eq-chut" + (seule ? "" : " off")} onClick={basculeSeule} aria-pressed={!seule} aria-label={seule ? "Qu'elles ne parlent plus d'elles-mêmes" : "Qu'elles reparlent d'elles-mêmes"} title={seule ? "Elles parlent d'elles-mêmes (toucher pour couper)" : "Elles ne parlent plus d'elles-mêmes (toucher pour remettre)"} data-testid={`${testid}-chut`}>{seule ? <IoNotificationsOutline size={15} /> : <IoNotificationsOffOutline size={15} />}</button>}
+        {!inline && <><button className="eq-x eq-taille" onClick={() => changerTaille(-0.1)} aria-label="Fenêtre de l'Équipe plus petite" title="Plus petit" data-testid="eq-taille-moins">A<sup>−</sup></button><button className="eq-x eq-taille" onClick={() => changerTaille(0.1)} aria-label="Fenêtre de l'Équipe plus grande" title="Plus grand" data-testid="eq-taille">A<sup>+</sup></button></>}
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
@@ -171,7 +181,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {N.carte.recompense && N.carte.recompense.type !== "aucune" && <div className="eq-qrec"><span>RÉCOMPENSE</span><em>{SORTES[N.carte.recompense.type]}</em><strong>{nomDe(N.carte.recompense)}</strong></div>}
       </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">
-        {choices.map((c, i) => (plie && !deplie && i >= 3 && i < choices.length - 1) ? null : <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{adapt(fn(c.me), who)}</button>).flatMap((b, i) => (plie && !deplie && i === choices.length - 1 ? [<button key="autre" className="eq-autre" onClick={() => setDeplie(true)} data-testid={`${testid}-autre`}><span aria-hidden="true">▸</span>Autre chose…</button>, b] : [b]))}
+        {choices.map((c, i) => (plie && !deplie && i >= 3 && i < choices.length - 1) ? null : <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`} className={c.elle ? "eq-ch-elle" : undefined} style={c.couleur ? { "--eqq": c.couleur } : undefined}><span aria-hidden="true">{c.elle ? "!" : "▸"}</span>{adapt(fn(c.me), who)}</button>).flatMap((b, i) => (plie && !deplie && i === choices.length - 1 ? [<button key="autre" className="eq-autre" onClick={() => setDeplie(true)} data-testid={`${testid}-autre`}><span aria-hidden="true">▸</span>Autre chose…</button>, b] : [b]))}
 
       </div>}
     </div>

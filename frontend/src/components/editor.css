@@ -807,3 +807,11 @@ html.eco .rl-only *{animation:none!important}
 .rl-wsask{background:var(--rl-card)!important;z-index:5!important;backdrop-filter:none}
 .rl-wsave.mini{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px}
 .rl-wsed-name small{display:none}
+
+/* 19 déc. (Brichel : « les textes gris écrits sur un grillage ne sont pas lisibles ») : le quadrillage reste la table du labo,
+   autour ; ce qu'on lit est posé sur une feuille pleine, de la couleur du panneau, coin coupé. Le gris secondaire est
+   remonté vers l'encre pour tenir sur cette feuille, en clair comme en sombre. */
+.rl.rl-set{--text-secondary:color-mix(in srgb,var(--rl-ink) 74%,var(--rl-panel))}
+.rl.rl-set .rl-sec{background:var(--rl-panel);padding:clamp(18px,2.2vw,34px) clamp(16px,2.6vw,40px) clamp(24px,3vw,44px);
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);box-shadow:0 0 0 1px var(--rl-hair)}
+@media (max-width:760px){.rl.rl-set .rl-sec{padding:16px 14px 28px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}}

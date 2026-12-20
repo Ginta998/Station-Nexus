@@ -223,8 +223,8 @@
 .es-f-meme h3{font:700 17px var(--font-display);margin:0 0 10px}
 @media (max-width:700px){.es-f{grid-template-columns:1fr}.es-ban{aspect-ratio:4/5;max-height:none}.es-ban::after{background:linear-gradient(0deg,rgba(0,0,0,.9) 10%,rgba(0,0,0,.2) 70%)}.es-q{flex-basis:100%;margin-left:0}.es-rang{grid-auto-columns:42vw}}
 /* les affiches dessinées, quand un jeu n'a pas de capture */
-.es-shot:not([style*="url"]),.es-f-img:not([style*="url"]),.es-ban-img.dessin{background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,radial-gradient(circle at 75% 20%,color-mix(in srgb,var(--pc) 85%,#fff) 0,transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 70%,#000),#08080c)}
-.es-shot:not([style*="url"]){place-items:end start;padding:12px}
+.es-shot.sans-img,.es-f-img.sans-img,.es-ban-img.dessin{background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,radial-gradient(circle at 75% 20%,color-mix(in srgb,var(--pc) 85%,#fff) 0,transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 70%,#000),#08080c)}
+.es-shot.sans-img{place-items:end start;padding:12px}
 .es-shot i,.es-f-img i{font:800 clamp(16px,1.7vw,22px)/1.05 var(--font-display);color:#fff;font-style:normal;text-align:left;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .es-f-img i{font-size:clamp(28px,4vw,48px);padding:24px;text-align:center}
 .es-shot u{position:absolute;left:12px;top:10px;text-decoration:none;font:700 10px var(--font-mono,monospace);letter-spacing:.18em;color:rgba(255,255,255,.75)}
@@ -250,7 +250,7 @@
 .es-page{gap:26px}
 .es-ph{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:end}
 .es-ph-art{aspect-ratio:10/9;background:color-mix(in srgb,var(--pc) 30%,#111) center/cover;image-rendering:pixelated;display:grid;place-items:center;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:0 30px 60px -30px var(--pc)}
-.es-ph-art:not([style*="url"]){background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,radial-gradient(circle at 75% 20%,color-mix(in srgb,var(--pc) 85%,#fff) 0,transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 70%,#000),#08080c)}
+.es-ph-art.sans-img{background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/8px 8px,radial-gradient(circle at 75% 20%,color-mix(in srgb,var(--pc) 85%,#fff) 0,transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 70%,#000),#08080c)}
 .es-ph-art i{font:800 clamp(30px,4vw,56px)/1 var(--font-display);color:#fff;font-style:normal;text-align:center;padding:20px}
 .es-ph-t{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding-bottom:8px}
 .es-ph-t small{font:700 11px var(--font-mono,monospace);letter-spacing:.2em;color:var(--pc);text-transform:uppercase}
@@ -303,3 +303,17 @@
 .sw-top{position:relative;z-index:4}
 .sw-me{border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .sw-time{color:var(--text-primary,#fff);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+/* 19 déc. (Brichel : « Arcade a toujours son cadre moche ») : l'image du jeu s'arrêtait net en bas et laissait une marge
+   sur les côtés : on voyait un cadre. Elle déborde maintenant jusqu'aux bords de la fenêtre et s'efface doucement sous les icônes. */
+.sw-zone>.sw-hero,.sw-zone::before{position:absolute;left:calc(-1*clamp(14px,3cqw,40px));right:calc(-1*clamp(14px,3cqw,40px));top:calc(-1*clamp(14px,3cqw,40px));bottom:-48px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%)}
+.sw-zone>.sw-hero{z-index:-2;overflow:hidden}
+.sw-zone::before{inset:auto;left:calc(-1*clamp(14px,3cqw,40px));right:calc(-1*clamp(14px,3cqw,40px));top:calc(-1*clamp(14px,3cqw,40px));bottom:-48px}
+/* 19 déc. (Brichel : « aucune image dans le Shop ») : sans capture, une vraie jaquette dessinée au lieu d'un carré vide */
+.es-shot.sans-img,.es-ban-img.dessin,.es-ph-art.sans-img{overflow:hidden;
+  background:radial-gradient(70% 60% at 78% 18%,hsl(calc(var(--h,200) + 40) 85% 62% / .55),transparent 60%),
+    linear-gradient(118deg,transparent 52%,rgba(255,255,255,.16) 52.5%,rgba(255,255,255,.04) 62%,transparent 62.5%),
+    linear-gradient(160deg,hsl(var(--h,200) 62% 42%),hsl(calc(var(--h,200) + 55) 58% 18%))!important}
+.es-shot.sans-img::before,.es-ban-img.dessin::before,.es-ph-art.sans-img::before{content:attr(data-kj);position:absolute;right:-6%;bottom:-10%;font:900 clamp(70px,9vw,150px)/1 var(--font-display,serif);color:rgba(255,255,255,.13);pointer-events:none}
+.es-ph-art.sans-img{display:grid;place-items:end start;padding:16px}
+.es-ph-art.sans-img i{font:800 clamp(20px,2.4vw,32px)/1.05 var(--font-display);color:#fff;font-style:normal;text-shadow:0 2px 14px rgba(0,0,0,.5)}

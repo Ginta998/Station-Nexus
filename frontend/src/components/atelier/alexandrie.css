@@ -767,7 +767,7 @@ button.ax-pd-file{background:none}
 .ax-vol.sp-cuir .ax-vol-t{color:var(--spg,#d9b45a);border-top:0!important;border-bottom:0!important;background:
   linear-gradient(180deg,transparent 0,rgba(0,0,0,.32) 1px,rgba(255,255,255,.16) 3px,rgba(0,0,0,.25) 6px,transparent 8px) top/100% 9px no-repeat,
   linear-gradient(0deg,transparent 0,rgba(0,0,0,.32) 1px,rgba(255,255,255,.16) 3px,rgba(0,0,0,.25) 6px,transparent 8px) bottom/100% 9px no-repeat}
-.ax-vol.sp-cuir[style*="--fg"] .ax-vol-t{color:var(--fg)}
+.ax-vol.sp-cuir .ax-vol-t{color:var(--fg,inherit)}
 .ax-vol.sp-cuir .ax-vol-hd{border-bottom:0;background:linear-gradient(180deg,transparent 70%,rgba(0,0,0,.3) 80%,rgba(255,255,255,.14) 90%,transparent)}
 .ax-vol.sp-cuir .ax-cote{background:#2a2118;color:#d9b45a;box-shadow:inset 0 0 0 1px #d9b45a55}
 /* Toile : tissage, pièce de titre */
@@ -908,8 +908,8 @@ button.ax-pd-file{background:none}
 .skin-vhs .ax-flow blockquote.ax-q-old::before{color:hsl(var(--h) 62% 62%)}
 .has-look .ax-flow blockquote.ax-q-old::before{color:var(--acc)}
 /* Lecture de nuit (et cassettes VHS, déjà sombres) : les illustrations s'illuminent comme une encre phosphorescente */
-:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs:not([class*="cf-bg-"])) .ax-fig img{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 46px -10px hsl(var(--h,150) 70% 55% / .5)}
-:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs:not([class*="cf-bg-"])) .ax-fig:is(.m-contour,.m-contour-g) img{mix-blend-mode:screen;filter:saturate(1.25) brightness(1.05) drop-shadow(0 0 16px hsl(var(--h,150) 75% 55% / .45));animation:axGlow 5s ease-in-out infinite alternate}
+:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs.cf-sans-fond) .ax-fig img{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 46px -10px hsl(var(--h,150) 70% 55% / .5)}
+:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs.cf-sans-fond) .ax-fig:is(.m-contour,.m-contour-g) img{mix-blend-mode:screen;filter:saturate(1.25) brightness(1.05) drop-shadow(0 0 16px hsl(var(--h,150) 75% 55% / .45));animation:axGlow 5s ease-in-out infinite alternate}
 @keyframes axGlow{to{filter:saturate(1.4) brightness(1.15) drop-shadow(0 0 26px hsl(var(--h,150) 80% 60% / .6))}}
 @media (prefers-reduced-motion:reduce){.ax-fig img{animation:none!important}}
 /* image qui ne répond pas : sa place reste, pour la changer */
@@ -1263,3 +1263,34 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-gal-cols{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 .ax-gal-cols::-webkit-scrollbar{display:none}
 .ax-gal-cols>button{flex:none}
+
+/* 19 déc. (Brichel : « un filtre blanc dégueulasse, les couleurs ne sont pas présentes ») : les objets à paraître
+   gardent toutes leurs couleurs ; seule leur étiquette dit qu'ils arrivent. Le reflet de la charnière est adouci. */
+.ax-door-strip i.up,.ax-vol.up,.ax-cover.up{filter:none}
+.ax-gc.up{opacity:1}
+.nx-root .ax-cover.f-livre.img .ax-cover-img::after{opacity:.45}
+.ax-cover.f-vhs.sp-clamshell::after{background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 22%,transparent 78%,rgba(255,255,255,.05))}
+.ax-cover.f-vhs.sp-boitier::after{background:linear-gradient(110deg,rgba(255,255,255,.07),transparent 26%)}
+/* 19 déc. : une règle générale (.ab en deux colonnes, ailleurs) écrasait le texte des notices dans une colonne de 300 px ;
+   la description prend maintenant toute la largeur disponible, en une seule colonne lisible */
+.ax-notice .ab{display:block!important;max-width:90ch;font-size:15.5px;line-height:1.65}
+@media (min-width:1400px){.ax-notice .ab{columns:auto}}
+
+/* 19 déc. (Brichel : « les objets ont perdu leur caractère : soit délavés, soit lisses ») : on garde l'usure d'origine,
+   grain, éraflures, charnière, coins, qui donnait du caractère, mais rien n'y est plus blanc : les éraflures et les arêtes
+   sont sombres (carton frotté, crasse des doigts), seuls les coins laissent voir un peu de papier. Les couleurs restent entières. */
+.ax-wear{background:linear-gradient(90deg,rgba(0,0,0,.26),transparent 2px),linear-gradient(270deg,rgba(0,0,0,.2),transparent 2px),linear-gradient(180deg,rgba(0,0,0,.28),transparent 3px),linear-gradient(0deg,rgba(0,0,0,.24),transparent 3px),
+    radial-gradient(circle at 0 0,rgba(236,226,204,.42),transparent 4px),radial-gradient(circle at 100% 0,rgba(236,226,204,.3),transparent 3px),radial-gradient(circle at 0 100%,rgba(236,226,204,.36),transparent 4px),radial-gradient(circle at 100% 100%,rgba(236,226,204,.36),transparent 3px),
+    linear-gradient(180deg,transparent calc(var(--c) * 1%),rgba(255,255,255,.16) calc(var(--c) * 1% + 1px),rgba(0,0,0,.26) calc(var(--c) * 1% + 2px),transparent calc(var(--c) * 1% + 3px))}
+.ax-wear::before{filter:brightness(0);mix-blend-mode:multiply;opacity:.3}
+.f-livre .ax-wear::before{opacity:.18}
+.ax-cover-img{filter:saturate(1.1) contrast(1.05)}
+.ax-cover .ax-wear::before{opacity:.12}.ax-cover.f-livre .ax-wear::before{opacity:.08}
+/* 19 déc. (Brichel : « les couleurs sont encore délavées ») — la vraie cause, mesurée : le grain (::after, en « soft-light »)
+   ne se fondait jamais dans la couverture. .ax-wear forme son propre groupe (z-index, opacité), donc le mélange se faisait
+   sur du vide et le grain gris-blanc se posait tel quel : saturation divisée par deux, image éclaircie. Le grain est
+   maintenant fait de fines poussières sombres, sans éclaircir ni désaturer. */
+.ax-wear::after,.ax-cover .ax-wear::after,.ax-vol .ax-wear::after{mix-blend-mode:normal;filter:brightness(0);opacity:.09}
+.f-livre .ax-wear::after{opacity:.07}
+.ax-cover.f-vhs .ax-wear::after,.ax-vol.f-vhs .ax-wear::after{filter:brightness(0);opacity:.06}
+

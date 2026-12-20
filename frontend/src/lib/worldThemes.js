@@ -83,7 +83,7 @@ export function wtLook(t) {
     t.grain && "wt-grain", t.scan && "wt-scan", t.vignette && "wt-vig", (t.bg_dim != null || t.bg_blur != null) && "wt-bgfx",
     t.pt === "none" && "wt-nopt",
     t.title_size && t.title_size !== "auto" && "wt-tz", t.title_fx && t.title_fx !== "none" && "wt-tfx-" + t.title_fx,
-    t.img && t.img !== "auto" && "wt-img-" + t.img, t.menu_style && t.menu_style !== "auto" && "wt-mn-" + t.menu_style].filter(Boolean).join(" ");
+    t.img && t.img !== "auto" && "wt-img-" + t.img, t.menu_style && t.menu_style !== "auto" && "wt-mn wt-mn-" + t.menu_style].filter(Boolean).join(" ");
   if (t.title_size && t.title_size !== "auto") style["--wt-tz"] = t.title_size;
   return { cls, style };
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
+  IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFolderOpenOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
-  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
+  IoMailOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
   IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
@@ -21,7 +21,7 @@ import "@/components/atelier/groups.css";
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
   creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "creer", Icon: IoShapesOutline, kj: "作" },
-  universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoGridOutline, kj: "界" , module: "drive" },
+  universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoFolderOpenOutline, kj: "界" , module: "drive" },
   inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
   templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
   tasks: { label: "Cockpit", sub: "MES TÂCHES", ic: "at-cockpit", Icon: IoCheckboxOutline, kj: "務" , module: "cock" },
@@ -34,7 +34,7 @@ export const PAGES = {
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },
-  salon: { label: "YouTube", tab: "YouTube", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" , module: "yt" },
+  salon: { label: "Vidéothèque", tab: "Vidéothèque", sub: "YOUTUBE, TES VIDÉOS, PLAYLISTS", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" , module: "yt" },
   arcade: { label: "Arcade", sub: "MA LUDOTHÈQUE", ic: "at-arcade", Icon: IoGameControllerOutline, kj: "遊" , module: "emu" },
   alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) , module: "alex" },
   manuscrit: { label: "Manuscrit", sub: "ROMAN · FEUILLETON · SCÉNARIO", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "稿" },
@@ -56,7 +56,6 @@ export const PAGES = {
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
   newsletter: { label: "Newsletter", sub: "LETTRE AUX ABONNÉS", ic: "partager", Icon: IoMailOutline, kj: "便" , module: "news" },
-  network: { label: "Réseau narratif", tab: "Réseau", sub: "QUI EST RELIÉ À QUOI", ic: "at-reseau", Icon: IoGitNetworkOutline, kj: "網" , module: "net" },
   settings: { label: "Réglages", sub: "COMPTE · THÈME", ic: "at-reglages", Icon: IoSettingsOutline, kj: "設" },
   devlog: { label: "Dev", sub: "BACKLOG · PATCH NOTES", ic: "at-dev", Icon: IoCodeSlashOutline, kj: "開" },
   securite: { label: "Sécurité", sub: "SAYURI · LA SENTINELLE", ic: "voir", Icon: IoShieldCheckmarkOutline, kj: "" },
@@ -83,7 +82,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
   { id: "carnet", label: "Carnets", pages: ["carnet", "storyboard"] },
-  { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
+  { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter"] },
   { id: "shop", pages: ["@shop"] },
   { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ", pages: ["settings", "securite"], foot: true },
 ] };

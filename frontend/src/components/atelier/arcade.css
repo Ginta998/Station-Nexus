@@ -559,3 +559,8 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 .ar-actbar button.main{height:44px;padding:0 20px;background:var(--pc,var(--brand))!important;color:#fff!important;font-size:14.5px}
 .ar-b,.ar-chips button,.ar-resume-go,.ar-add-x,.ar-rm,.ar-tags i,.ar-lvl,.ar-card-x{border-radius:0!important;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
 .ar-chips button,.ar-add-x{border:0!important;background:color-mix(in srgb,var(--text-primary) 8%,transparent)}
+/* 19 déc. : même patine que les livres et les VHS, sombre, jamais blanche */
+.ar-box-wear{background:linear-gradient(90deg,rgba(0,0,0,.26),transparent 2px),linear-gradient(270deg,rgba(0,0,0,.2),transparent 2px),linear-gradient(180deg,rgba(0,0,0,.28),transparent 3px),linear-gradient(0deg,rgba(0,0,0,.24),transparent 3px),radial-gradient(circle at 0 0,rgba(236,226,204,.4),transparent 4px),radial-gradient(circle at 100% 100%,rgba(236,226,204,.34),transparent 3px)}
+.ar-box-wear::before{filter:brightness(0);mix-blend-mode:multiply;opacity:.3}
+.ar-box.b-plastique .ar-box-wear,.ar-box.b-cd .ar-box-wear,.ar-box.b-ds .ar-box-wear{background:repeating-linear-gradient(calc(var(--r) * 9deg + 20deg),transparent 0 9px,rgba(255,255,255,.07) 9px 10px,transparent 10px 23px),radial-gradient(circle at 100% 0,rgba(255,255,255,.16),transparent 8px)}
+.ar-box-wear::after{mix-blend-mode:normal;filter:brightness(0);opacity:.09}

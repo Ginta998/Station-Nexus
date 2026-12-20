@@ -98,6 +98,16 @@ function PushClickNav() {
   return null;
 }
 
+// l'écran d'attente du HTML (index.html) : effacé en fondu
+export const preFin = () => { try { (window.__nxPreFin || (() => { document.getElementById("nx-pre")?.remove(); }))(); } catch (_) { /* rien */ } };
+const apresPeinture = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
+// l'Atelier a son propre splash, qui efface l'écran d'attente en se montrant (adresse /atelier, ou #atelier dans l'aperçu)
+const routeAtelier = () => { const L = window.location; const r = L.pathname === "/" || /index\.html$/.test(L.pathname) ? L.hash.replace(/^#\/?/, "/") : L.pathname; return r.startsWith("/atelier"); };
+// l'intro va-t-elle se jouer ? (les mêmes conditions qu'IntroGate, lues tout de suite)
+const introVa = () => { try {
+  if (sessionStorage.getItem("sx_intro_shown") === "1" || window.location.pathname !== "/" || localStorage.getItem("sx_intro_off") === "1" || sessionStorage.getItem("nx_entree")) return false;
+  if (startTarget() === "atelier" && !sessionStorage.getItem("sx_start_done")) return false; return true; } catch (_) { return false; } };
+
 function IntroGate() {
   const [show, setShow] = useState(false);
   const [config, setConfig] = useState(null);
@@ -106,8 +116,8 @@ function IntroGate() {
   useEffect(() => {
     // Un seul écran d'ouverture par entrée : l'intro ne se joue qu'une fois par visite, seulement sur l'accueil,
     // jamais quand l'Atelier (qui a son splash) ou une entrée de Station (sa matérialisation) prend le relais.
-    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } markEntered(); };
-    if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); return; }
+    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } markEntered(); if (!routeAtelier()) apresPeinture(preFin); };
+    if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); if (!routeAtelier()) apresPeinture(preFin); return; }
     if (window.location.pathname !== "/") { skip(); return; }
     if (localStorage.getItem("sx_intro_off") === "1") { skip(); return; }
     if (sessionStorage.getItem("nx_entree")) { skip(); return; }
@@ -132,7 +142,7 @@ function IntroGate() {
         setConfig({ video, dem: tirer(dm, "splash") || { tile: "velours", son: "s124" } });
         setShow(true);
       })
-      .catch(() => {});
+      .catch(() => { apresPeinture(preFin); });
     return () => window.removeEventListener("nx-entree", stop);
     // eslint-disable-next-line
   }, []);
@@ -184,6 +194,9 @@ function StationInconnue() {
 }
 
 function App() {
+  // 19 déc. : l'écran d'attente du HTML s'efface en fondu une fois la Station dessinée (le splash est alors déjà par-dessus)
+  // 20 déc. : sauf si une intro ou le splash de l'Atelier va s'afficher : ce sont eux qui l'effacent, une fois à l'écran (plus de Station visible avant le splash)
+  useEffect(() => { if (introVa() || routeAtelier()) return undefined; const t = setTimeout(preFin, 120); return () => clearTimeout(t); }, []);
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
   // le Nexus Shop est un gros fichier : une fois la Station posée et au calme, le navigateur le met de côté, pour que son ouverture soit immédiate

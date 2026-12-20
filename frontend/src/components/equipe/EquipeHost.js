@@ -26,6 +26,13 @@ const whoOf = (p) => (p.startsWith("/a-propos") ? "mina" : "ines"); // Inès acc
 
 // Paramètres › Équipe : « Elles parlent d'elles-mêmes ». Coupé, la bulle ne s'ouvre plus seule (bonjour, annonces) ; le bouton marche toujours.
 export const parleSeule = () => { try { return localStorage.getItem("sx_eq_auto") !== "off"; } catch (_) { return true; } };
+function avecAnnonce(s, d) {
+  const opt = { me: d.appel || "J'ai quelque chose à ⟨te¦vous⟩ dire.", elle: true, go: "annonce" };
+  const nodes = { ...s.nodes, annonce: { expr: "sourire", say: d.text, choices: [...(d.cta ? [{ me: d.cta.label, act: "cta", go: null }] : []), { me: d.cta ? "Plus tard." : "Merci.", go: null }] } };
+  // la première réplique à réponses (en suivant les « next » simples depuis l'accueil) reçoit l'annonce en tête
+  ["bonjour", "sortie", "menu"].forEach((k) => { const n = nodes[k]; if (n && n.choices) { const ch = n.choices; nodes[k] = { ...n, choices: typeof ch === "function" ? (c) => [opt, ...(ch(c) || [])] : [opt, ...ch] }; } });
+  return { ...s, nodes };
+}
 export default function EquipeHost() {
   const { pathname } = useLocation(); const nav = useNavigate();
   const { isAdmin, profile, sfx } = useApp();
@@ -56,7 +63,7 @@ export default function EquipeHost() {
   const quest = useQuest(who, "station", creator, open);
   const id = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; const cur = id ? all.find((x) => x.id === id) : null;
   const ctx = useMemo(() => ({
-    h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
+    h: new Date().getHours(), ici: pathname, station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
     lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
     titre: cur?.title || "", rating: cur?.rating || "",
@@ -66,9 +73,12 @@ export default function EquipeHost() {
       return { sorties: rec.slice(0, 3), sortie: rec.find((x) => !ann.includes(x.k)) || null, prochaine: sorties?.next || null }; })(),
     pick: (() => { const l = all.filter((x) => x.id !== id && x.title); if (!l.length) return null; const x = l[Math.floor(Math.random() * l.length)]; return { id: x.id, titre: x.title, accroche: String(x.tagline || "").slice(0, 140) }; })(),
     manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
-  }), [settings, profile, all, cur, sorties]);
-  const script = say ? { start: () => "a", nodes: { a: { say: say.text, choices: [...(say.cta ? [{ me: say.cta.label, act: "cta", go: null }] : []), { me: say.cta ? "Plus tard." : "Merci !", go: null }] } } }
-    : who === "mina" ? MINA_VISION : (creator ? INES_CREATEUR : INES_VISITEUR);
+  }), [settings, profile, all, cur, sorties, pathname]);
+  // 19 déc. (Brichel : « dis-moi bonjour, la base ; si tu as un truc important, une petite phrase d'une autre couleur ») :
+  // une annonce ne remplace plus l'accueil. Elle dit bonjour comme d'habitude, et l'annonce attend dans une réplique à elle,
+  // marquée « ! » à sa couleur ; un toucher la fait dire, avec son bouton (ouvrir les notifications…).
+  const base = who === "mina" ? MINA_VISION : (creator ? INES_CREATEUR : INES_VISITEUR);
+  const script = useMemo(() => (say ? avecAnnonce(base, say) : base), [base, say]);
   // un bonjour, une fois par visite, juste après l'entrée
   useEffect(() => {
     if (!entered || hidden || settings?.cosmic_bunny_enabled === false || (!isAdmin && !sortiesLues)) return undefined; // elle attend de savoir s'il y a du nouveau

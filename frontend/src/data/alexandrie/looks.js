@@ -110,6 +110,7 @@ const B = {
   "rumba-congolaise": ["presse", { d: "Playfair Display", p: "#efe2c6", p2: "#e0cfac", p3: "#c8b38a", acc: "#b5401f", orn: "♫" }],
   meroe: ["papyrus", { d: "Cinzel", acc: "#8a2d14", orn: "▲" }],
   musashi: ["washi", { orn: "二" }],
+  "art-de-la-guerre": ["washi", { d: "Shippori Mincho", acc: "#9e1b16", orn: "兵" }],
   ramanujan: ["didone", { acc: "#a0521c", orn: "∑" }],
   spinoza: ["didone", { d: "IM Fell English", p: "#f0ead9", p2: "#e1d9c5", p3: "#c9bfa6", acc: "#2f5f6f", orn: "◌", tex: "laid" }],
   moebius: ["peinture", { d: "Sora", p: "#efe2c8", p2: "#e2d0ae", p3: "#c9b48c", acc: "#c46a2a", orn: "∞", tex: "plain" }],

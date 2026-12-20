@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
+import { motIci } from "@/data/equipe/ici";
 import { ACCUEIL_CREATEUR, VISION_CREATEUR, remarqueCreateur } from "@/data/equipe/createur";
 import { estPlateforme } from "@/lib/plateforme";
 import { ajouterAppels } from "@/data/equipe/appels";
@@ -13,7 +14,7 @@ import { SCENES_LIEN } from "@/data/equipe/liens";
 import { lienDe, NIVEAUX } from "@/lib/lien";
 import { noterGeste, peutVenir } from "@/lib/vitalite";
 import { tempOuverte, tempMot } from "@/lib/tempQuetes";
-import { typeDe } from "@/lib/questTypes";
+import { typeDe, couleurDe } from "@/lib/questTypes";
 import { synchroniser } from "@/lib/quetesPerso";
 import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
@@ -86,6 +87,11 @@ function merge(base, extra, prefix, ctx) {
 
 // Ce que dira la personne à l'ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale.
 // l'accueil : selon l'absence, la date, le jour ; parfois la question « ça va ? » (voir data/equipe/accueil.js)
+const SALUT = /\b(bonjour|bonsoir|bienvenue|salut|hello|re-?bonjour|coucou|bonne (nuit|soirée|journée)|te revoilà|vous revoilà|revoilà)\b/i;
+// le nom une seule fois (20 déc. : « Bonjour Brichel Louzala. Déjà de retour, Brichel Louzala ? ») ; au bonjour, le prénom suffit
+const saluer = (say, name) => { if (!say || SALUT.test(say)) return say; const h = new Date().getHours(); const mot = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
+  const dejaNom = name && say.includes(name); const prenom = name ? String(name).split(" ")[0] : "";
+  return `${mot}${prenom && !dejaNom ? " " + prenom : ""}. ${say}`; };
 const EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
 export function withAccueil(who, s, ctx, before) {
   const b = s.nodes.bonjour; if (!b || s.start(ctx) !== "bonjour" || ctx.titre || ctx.nuke || ctx.sus || ctx.sig) return s;
@@ -100,12 +106,23 @@ export function withAccueil(who, s, ctx, before) {
     const say = pk(C) + (rq ? "\n" + rq : V && Math.random() < 0.45 ? "\n" + pk(V) : ""); // sinon, parfois, ce qu'elle sait de sa vision
     return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say } } };
   }
-  const a = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
-  if (!a) return s;
+  const a0 = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
+  if (!a0) return s;
+  // la base : bonjour ou bonsoir d'abord, toujours (19 déc.) ; une phrase d'accueil qui n'en a pas en reçoit un
+  const a = { ...a0, say: saluer(a0.say, name) };
   if (!a.ask) return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say: a.say } } };
   const nodes = { ...s.nodes, acc_q: { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map((c) => ({ me: c.me, go: "acc_" + c.k, lien: c.lien })) } };
   a.ask.choix.forEach((c) => { nodes["acc_" + c.k] = { expr: EXPR_R[c.k] || "serieuse", say: c.r, choices: b.choices }; });
   return { ...s, nodes, start: () => "acc_q" };
+}
+
+// 20 déc. (Brichel) : après le bonjour, souvent, un mot sur l'endroit où l'on est (l'appli devant soi, la page de la Station)
+function avecIci(who, s, ctx) {
+  const b = s.nodes?.bonjour; if (!b || s.start(ctx) !== "bonjour" || Math.random() > 0.75) return s;
+  const mot = motIci(who, ctx); if (!mot) return s;
+  const ajoute = (t) => (typeof t === "string" && t ? t + "\n" + mot : t);
+  const say = (c) => { const v = typeof b.say === "function" ? b.say(c) : b.say; return Array.isArray(v) ? v.map(ajoute) : ajoute(v); };
+  return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say } } };
 }
 
 // ---- les quêtes (façon FF14) ----
@@ -198,7 +215,20 @@ function questScript(base, x, ctx) {
     choices: [{ me: "! J'accepte la quête.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
   if (!x.offre) nodes.reprise = { expr: "neutre", carte: { titre: x.q.titre, resume: x.q.resume, type: typeDe(x.q), etape: `ÉTAPE ${x.i + 1}/${x.q.steps.length}`, recompense: recompenseDe(x.q, reglages), temp: "" },
     say: `*Elle ⟨te¦vous⟩ fait signe.* « ${x.q.titre} », ⟨tu te souviens¦vous vous souvenez⟩ ? ${x.q.rappel ? x.q.rappel + " " : ""}Il reste ${x.q.steps.length - x.i} étape${x.q.steps.length - x.i > 1 ? "s" : ""}. On s'y remet ?`, choices: [{ me: "! On reprend la quête.", go: "a" }, { me: "Plus tard.", go: "@start" }] };
-  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "reprise"), _quete: x.q.id };
+  const s = merge(base, { nodes }, pre, ctx);
+  // 19 déc. (Brichel : « elle parle toujours de quête en premier ») : la conversation commence normalement ; la quête est une option
+  // (sa réplique, marquée « ! »), qui ouvre la proposition, puis on accepte ou on refuse
+  // 19 déc. (2) : l'option, c'est SA réplique à elle (« J'ai besoin de ton aide… »), dans la couleur du type de quête, précédée du « ! »
+  const APPELS = { histoire: "Il se passe quelque chose. J'ai besoin de ⟨toi¦vous⟩.", secondaire: "J'ai besoin de ton aide, si ⟨tu as¦vous avez⟩ deux minutes.", artefact: "J'ai un truc à fabriquer, et il me faut ⟨tes¦vos⟩ mains.", tutoriel: "Je peux ⟨te¦vous⟩ montrer quelque chose ?", temporaire: "Ça ne durera pas : ⟨tu viens¦vous venez⟩ ?" };
+  const cible = pre + (x.offre ? "offre" : "reprise");
+  const opt = { me: x.offre ? (x.q.appel || APPELS[typeDe(x.q)] || APPELS.secondaire) : (x.q.appelReprise || `On n'a pas fini « ${x.q.titre} ».`), elle: true, couleur: couleurDe(x.q), go: cible };
+  const depart = (c) => { const id = typeof s.start === "function" ? s.start(c) : s.start; if (!s.nodes?.[id]) return cible;
+    // la première réplique qui propose des réponses reçoit l'option (on suit les « next » simples depuis l'accueil)
+    let k = id; for (let i = 0; i < 6 && s.nodes[k] && !s.nodes[k].choices && typeof s.nodes[k].next === "string"; i++) k = s.nodes[k].next;
+    const n = s.nodes[k]; if (!n || !n.choices) return cible;
+    if (!n._avecQuete) { const ch = n.choices; n.choices = typeof ch === "function" ? (cc) => [opt, ...(ch(cc) || [])] : [opt, ...ch]; n._avecQuete = true; }
+    return id; };
+  return { ...s, start: depart, _quete: x.q.id };
 }
 // les poèmes de Rei, après « Le carnet noir » : un de plus toutes les trois conversations
 function avecPoemes(s, m) {
@@ -308,7 +338,7 @@ export function compose(who, base0, ctx, place, creator) {
     const s = merge(base, e.ensemble ? { ...e, nodes: Object.fromEntries(Object.entries(e.nodes).map(([k, n]) => [k, { ...n, ici: true }])) } : e, `ev_${e.id}_`, ctx);
     return { ...s, start: () => `ev_${e.id}_${e.start || "a"}`, _event: e.id };
   }
-  return withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before);
+  return avecIci(who, withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before), ctx);
 }
 
 // à l'ouverture d'une bulle : le script composé une fois (il ne change pas pendant la conversation)

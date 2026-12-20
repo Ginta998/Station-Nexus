@@ -449,9 +449,18 @@ export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 
 export function playUiSound(event, forcePack) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
-  // un seul chemin : les sons de chaque moment (Paramètres › Son). Les anciens packs par thème ne décident plus des clics.
+  // 20 déc. (Brichel) : changer de page sur le bureau se fait en silence (plus de sons de survol pendant que les pages glissent)
+  if (typeof window !== "undefined" && Date.now() - (window.__nxPagesDefile || 0) < 500 && !forcePack) return;
   if (settings.pack === "silence" && !forcePack) return;
-  let key = forcePack || "nexus";
+  // 19 déc. (Brichel : « je n'ai plus les sons du thème ») : les clics (survol, onglet, choisir, revenir, ouvrir, fermer…) prennent
+  // le pack du thème quand il en a un (Piano, Cristal, Crépuscule…) et que « Les sons du thème » est choisi (par défaut) ;
+  // les grands moments (splash, quêtes, Équipe…) gardent leurs sons. Sinon, les sons de chaque moment (Paramètres › Son).
+  const duTheme = settings.uiTheme !== false && settings.pack && settings.pack !== "auto" && PACKS[settings.pack]?.recorded && settings.pack !== "nexus";
+  // un pack choisi dans la roulette des sons (Crépuscule, Bois…) joue sur tous les thèmes
+  const choisi = settings.uiPack && PACKS[settings.uiPack]?.recorded ? settings.uiPack : "";
+  // 19 déc. (Brichel : « dans Bois, en changeant de page, ça fait tac ») : le survol garde le son discret de la Station ;
+  // un pack de clics joué à chaque widget qui passe sous la souris pendant qu'on fait glisser les pages, c'était une rafale de « tac »
+  let key = forcePack || (event === "hover" ? "nexus" : choisi || (duTheme ? settings.pack : "nexus"));
   if (!PACKS[key]?.recorded) key = "nexus";
   const c = getCtx(); if (!c) return;
   (PACKS[key] || PACKS.nexus).play(c, event);

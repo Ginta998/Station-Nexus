@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { IoImagesOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
@@ -6,6 +7,8 @@ import { decorList, useDecorPick, setDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
 import { modeCalme } from "@/components/atelier/nexusos/systeme";
 import { ChoisirGalerie, lireProfilsPerso } from "@/components/atelier/nexusos/galerie";
+import { showMenu, pressMenu } from "@/components/atelier/ContextMenu";
+import { labPrompt } from "@/components/atelier/LabDialog";
 
 // 18 déc. (Brichel) : habiller le bureau en direct. On règle en bas, on voit tout de suite le bureau changer au-dessus :
 // le thème et son décor, le fond (ton image, tes images), la plaque, la couleur, la mise en page, le dock.
@@ -28,9 +31,34 @@ export default function Habiller({ S, onClose }) {
   const [ecran, setEcran] = useState(() => (typeof window !== "undefined" && (window.innerWidth < 700 || window.innerHeight > window.innerWidth) ? "p" : "d"));
   // des profils tout faits (Yaro, Lou, Awa, Malik), quand l'aperçu en fournit (vitrine/profils.json) ; ailleurs, l'onglet n'existe pas
   const [profilsV, setProfils] = useState(null); const [gal, setGal] = useState(null);
-  const perso = lireProfilsPerso(); const profils = (perso.length || profilsV) ? [...perso, ...(profilsV || [])] : null;
+  const perso = lireProfilsPerso(); const caches = Array.isArray(S.profilsCaches) ? S.profilsCaches : [];
+  const vitrine = (profilsV || []).filter((p) => !caches.includes(p.id)); const profils = [...perso, ...vitrine];
+  const [aSuppr, setASuppr] = useState(null);
+  // 19 déc. (Brichel : « pour en faire d'autres ? ») : garder le bureau tel qu'il est (thème, fonds, accent, widgets) comme un profil
+  const [nomP, setNomP] = useState(null);
+  // 20 déc. (Brichel : « si je modifie un profil, ça sauvegarde ? ») : un profil se met à jour avec le bureau, se renomme, se supprime ;
+  // les profils tout faits se masquent (et se réaffichent), ou se gardent en copie à soi. Avant d'appliquer un profil,
+  // le bureau du moment est gardé tout seul dans « Mon bureau d'avant » : rien ne se perd.
+  const instantane = (nom, id) => { const K = ["img", "acc", "imgs", "imgP", "accP", "accPerso", "nu", "mise", "dock", "plq", "loupe", "imgTour", "pcMulti", "cartT"]; const SS = {}; K.forEach((k) => { if (S[k] !== undefined) SS[k] = JSON.parse(JSON.stringify(S[k])); });
+    SS.pages = JSON.parse(JSON.stringify(S.pages || [[]])); return { id: id || "p-m" + Date.now().toString(36), nom: nom || "Mon profil", sous: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), theme, calme: !!S.acces?.calme, S: SS }; };
+  const ecrire = (L) => { window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { profils: L } })); setTimeout(() => maj((n) => n + 1), 60); };
+  const garderProfil = (nom) => { ecrire([instantane(nom), ...lireProfilsPerso()]); setNomP(null); sfx?.("select"); };
+  const estPerso = (p) => lireProfilsPerso().some((x) => x.id === p.id);
+  const mettreAJour = (p) => { ecrire(lireProfilsPerso().map((x) => (x.id === p.id ? instantane(x.nom, x.id) : x))); toast.success(`« ${p.nom} » reprend ton bureau`); };
+  const copieAMoi = (p) => { ecrire([instantane(`${p.nom} (à moi)`), ...lireProfilsPerso()]); toast.success(`Ton bureau est gardé dans « ${p.nom} (à moi) »`); };
+  const renommer = async (p) => { const n = await labPrompt("Le nom du profil", p.nom); if (!n || !n.trim()) return; ecrire(lireProfilsPerso().map((x) => (x.id === p.id ? { ...x, nom: n.trim().slice(0, 40) } : x))); };
+  const supprimer = (p) => { ecrire(lireProfilsPerso().filter((x) => x.id !== p.id)); setASuppr(null); toast(`« ${p.nom} » supprimé`); };
+  const masquer = (p) => { poser({ profilsCaches: [...caches.filter((x) => x !== p.id), p.id] }); setTimeout(() => maj((n) => n + 1), 60); };
+  const menuP = (p) => (estPerso(p) ? [
+    { label: "Appliquer", onClick: () => appliquer(p) }, { label: "Mettre à jour avec mon bureau", onClick: () => mettreAJour(p) },
+    { label: "Renommer…", onClick: () => renommer(p) }, "-", { label: "Supprimer", danger: true, onClick: () => setASuppr(p.id) },
+  ] : [
+    { label: "Appliquer", onClick: () => appliquer(p) }, { label: "Garder mon bureau comme ma version", onClick: () => copieAMoi(p) }, "-", { label: "Masquer ce profil", onClick: () => masquer(p) },
+  ]);
   useEffect(() => { let vivant = true; fetch("vitrine/profils.json").then((r) => (r.ok ? r.json() : null)).then((x) => { if (vivant && Array.isArray(x)) { setProfils(x); setOng((o) => (o === "theme" ? "profils" : o)); } }).catch(() => {}); return () => { vivant = false; }; }, []);
-  const appliquer = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
+  // 19 déc. : un profil garde ses pages sur PC aussi (plusieurs bureaux qui glissent, comme sur téléphone) : même mise en page partout
+  const appliquer = (p) => { const L = lireProfilsPerso().filter((x) => x.id !== "p-avant"); ecrire([{ ...instantane("Mon bureau d'avant", "p-avant"), sous: "gardé le " + new Date().toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }, ...L]); appliquerSeul(p); };
+  const appliquerSeul = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pcMulti: p.S.pcMulti !== false, compacter: window.matchMedia?.("(min-width: 900px)").matches || undefined, pagesMax3: true, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
@@ -41,7 +69,7 @@ export default function Habiller({ S, onClose }) {
     <div className="hb" role="dialog" aria-label="Habiller le bureau" data-testid="nxos-habiller">
       <div className="hb-hd">
         <b>Habiller le bureau</b>
-        <nav className="hb-ong" role="tablist">{[...(profils ? [["profils", "Profils"]] : []), ...ONGLETS].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => setOng(k)}>{l}</button>)}</nav>
+        <nav className="hb-ong" role="tablist">{[["profils", "Profils"], ...ONGLETS].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => setOng(k)}>{l}</button>)}</nav>
         <button className="hb-ok" onClick={onClose} data-testid="nxos-habiller-ok">Terminé</button>
       </div>
       {ong === "fond" && <div className="hb-ecran" role="tablist" aria-label="Pour quel écran">
@@ -49,7 +77,17 @@ export default function Habiller({ S, onClose }) {
           <button role="tab" aria-selected={ecran === "p"} className={ecran === "p" ? "on" : ""} onClick={() => setEcran("p")} data-testid="hb-ecran-p">Fond du téléphone</button>
         </div>}
       <div className="hb-rang">
-        {ong === "profils" && profils && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; return T(false, () => appliquer(p), <><span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined} /><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></>, `hb-profil-${p.id}`); })}
+        {ong === "profils" && (nomP == null ? T(false, () => setNomP(""), <><span className="hb-img hb-plus">+</span><small><b style={{ color: "#f1ebe0" }}>Créer un profil</b></small></>, "hb-garder-profil")
+          : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Nom du profil" aria-label="Nom du profil" /><button type="submit">Créer</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>)}
+        {ong === "profils" && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; const mien = estPerso(p);
+          return (
+            <span key={p.id} className={"hb-pw" + (aSuppr === p.id ? " suppr" : "")}>
+              <button className="hb-t" onClick={() => { sfx?.("select"); appliquer(p); }} {...pressMenu(() => ({ title: p.nom, entries: menuP(p) }))} data-testid={`hb-profil-${p.id}`}>
+                <span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined}>{mien && <i className="hb-mien">À TOI</i>}</span><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></button>
+              <button className="hb-pplus" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, menuP(p), p.nom); }} aria-label={`Options du profil ${p.nom}`} data-testid={`hb-profil-menu-${p.id}`}>⋯</button>
+              {aSuppr === p.id && <span className="hb-sup" role="alertdialog" aria-label="Supprimer ce profil"><b>Supprimer « {p.nom} » ?</b><span><button onClick={() => supprimer(p)} data-testid="hb-profil-oui">Supprimer</button><button onClick={() => setASuppr(null)}>Garder</button></span></span>}
+            </span>); })}
+        {ong === "profils" && caches.length > 0 && T(false, () => { poser({ profilsCaches: [] }); setTimeout(() => maj((n) => n + 1), 60); }, <><span className="hb-img hb-plus">↺</span><small><b style={{ color: "#f1ebe0" }}>Tout réafficher</b> · {caches.length} masqué{caches.length > 1 ? "s" : ""}</small></>, "hb-profils-reafficher")}
         {ong === "theme" && <>
           {THEMES.map((t) => { const th = vignetteTheme(t.key, st); return T(t.key === theme, () => setTheme?.(t.key), <><span className="hb-img" style={th ? { backgroundImage: `url(${th})` } : { background: `linear-gradient(135deg, ${t.swatch?.[0]}, ${t.swatch?.[1]} 55%, ${t.swatch?.[2]})` }} /><small>{t.name}</small></>, `hb-theme-${t.key}`); })}
         </>}

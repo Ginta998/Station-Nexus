@@ -23,6 +23,7 @@ const ytId = (u) => (u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) |
 
 import COZY_CURSOR from "@/assets/skins/cozy/curseur.png";
 import "@/components/nexus/skins.css";
+import { PANNEAUX_CSS } from "@/components/nexus/panneauxStyle";
 // Construit la valeur CSS d'un curseur de thème (les formes custom prennent la couleur d'accent).
 const cursorCss = (id, color) => {
   if (!id || id === "default") return "";
@@ -107,6 +108,10 @@ export default function ThemeRuntime() {
     const lk = { "a-propos": "lecture_a_propos", journal: "lecture_journal", planning: "lecture_planning", etagere: "lecture_etagere", partager: "lecture_partager" }[seg] || "lecture_autres";
     document.documentElement.setAttribute("data-pg-lecture", /^(accueil|atelier|oeuvre)$/.test(seg) ? "aucun" : pages[lk] || "verre");
   }, [loc.pathname, pages.lecture_a_propos, pages.lecture_journal, pages.lecture_planning, pages.lecture_etagere, pages.lecture_partager, pages.lecture_autres]); // eslint-disable-line react-hooks/exhaustive-deps
+  // les règles des panneaux (reconnus par leur style en ligne) : seulement hors de l'Atelier, où elles freinaient chaque geste
+  useEffect(() => { const seg = loc.pathname.split("/")[1] || "accueil"; let st = document.getElementById("nx-panneaux-css");
+    if (seg === "atelier") { st?.remove(); return; }
+    if (!st) { st = document.createElement("style"); st.id = "nx-panneaux-css"; st.textContent = PANNEAUX_CSS; document.head.appendChild(st); } }, [loc.pathname]);
   const first = useRef(true);
   useEffect(() => {
     const el = document.documentElement; const seg = loc.pathname.split("/")[1] || "accueil";

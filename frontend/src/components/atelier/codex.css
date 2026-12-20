@@ -175,11 +175,11 @@
 .nx-box-back.f-codex .nx-bk-t{font-family:var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.04em}
 .nx-box-back.f-codex .cx-spec{flex:1;font:500 .72em/1.5 "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--cxt)}
 /* le lancement : la lueur prend la teinte de la matière, et le reflet du studio passe sur le plat */
-.nx-launchfx:has(.nx-box.f-codex){--brand:var(--cxt-l,#8fd3bf)}
+.nx-launchfx.f-codex{--brand:var(--cxt-l,#8fd3bf)}
 .nx-launchfx:has(.cxt-fume){--cxt-l:#b0a6d8}.nx-launchfx:has(.cxt-cristal){--cxt-l:#9cc8f2}.nx-launchfx:has(.cxt-strates){--cxt-l:#e07a3c}
 .nx-launchfx:has(.cxt-ceram){--cxt-l:#c2643d}.nx-launchfx:has(.cxt-holo){--cxt-l:#b9a6ff}.nx-launchfx:has(.cxt-circuit){--cxt-l:#38d6ff}
-.nx-launchfx:has(.nx-box.f-codex) .nx-lf-t{font-family:var(--spf,"Chakra Petch","Space Grotesk",sans-serif)}
-.nx-launchfx:has(.nx-box.f-codex) .nx-lf-t span{color:var(--brand)}
+.nx-launchfx.f-codex .nx-lf-t{font-family:var(--spf,"Chakra Petch","Space Grotesk",sans-serif)}
+.nx-launchfx.f-codex .nx-lf-t span{color:var(--brand)}
 
 /* ---------- le lecteur : les pages de verre ---------- */
 .ax-reader.cx-r>*{--acc:var(--cxa)}

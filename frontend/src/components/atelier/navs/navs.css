@@ -615,7 +615,7 @@
 .nxv .nxv-week .bars span.on i{background:var(--acc)}
 .nxv .nxv-avenir .hv-ven button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:6px 0}
 .nxv .nxv-avenir.nxv-plat{background:none;padding:0;margin-bottom:14px;clip-path:none}
-.nxv .hv-new button[style] .im:not([style]){background:linear-gradient(135deg,color-mix(in srgb,var(--uc) 55%,#111),#111)}
+.nxv .hv-new button .im:not([style]){background:linear-gradient(135deg,color-mix(in srgb,var(--uc) 55%,#111),#111)}
 .nxv .hv-side>*{flex:0 0 auto}
 .nxv .hv-side .w-radio{min-height:116px}
 .at-app.nav-lay .at-scbar,.at-app.nav-lay .at-sc-tab{display:none!important}

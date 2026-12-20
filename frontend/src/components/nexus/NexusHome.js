@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLaunchSync } from "@/lib/launchSound";
 import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation, FORMAT_KEYS } from "@/lib/jaquette";
 import { useNavigate } from "react-router-dom";
-import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline, IoBookmark, IoBookmarkOutline } from "react-icons/io5";
+import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline, IoBookmark, IoBookmarkOutline, IoArrowBack, IoArrowForward } from "react-icons/io5";
 import { toast } from "sonner";
 import { raison } from "@/lib/raison";
 import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
@@ -48,6 +48,32 @@ function progressOf(it) {
 
 // Expérience Nexus : les créations en objets, avec les trois manières de regarder de l'accueil (rayons, carte, vitrine).
 // La barre d'outils (recherche, thèmes, choix de la vue) est celle de l'accueil, passée telle quelle.
+// Les étagères en cartes : la même étagère (rayon, flèches, clavier), mais chaque œuvre est une carte, son affiche en grand
+const FMT_CARTE = { livre: "LIVRE", vhs: "VHS", vinyle: "VINYLE", cassette: "CASSETTE", jeu: "JEU", bd: "BD", manga: "MANGA" };
+function CartesRail({ code, label, list, kanji, covers, selId, onSel, onOpen, menuFor }) {
+  const rail = useRef(null); const k = list.findIndex((b) => b.id === selId);
+  useEffect(() => { const box = rail.current; const el = box?.querySelector(".nx-carte.sel"); if (!el) return; box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: "smooth" }); }, [selId]);
+  const move = (d) => { const x = list[Math.max(0, Math.min(list.length - 1, (k < 0 ? 0 : k) + d))]; if (x) onSel(x.id); };
+  const page = (d) => rail.current?.scrollBy({ left: d * rail.current.clientWidth * 0.7, behavior: "smooth" });
+  return (
+    <div className="ax-rack nx-cartes">
+      <span className="ax-rack-k" aria-hidden="true">{kanji}</span>
+      <button className="ax-step l" onClick={() => (k < 0 ? page(-1) : move(-1))} aria-label="Précédent"><IoArrowBack size={17} /></button>
+      <div className="nx-cartes-r" ref={rail} tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); move(1); } if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); } if (e.key === "Enter" && k >= 0) onOpen(list[k]); }}>
+        {list.map((b, i) => { const cv = covers[b.id]; const pm = menuFor ? pressMenu(menuFor(b)) : {};
+          return (
+            <button key={b.id} type="button" className={"nx-carte" + (i === k ? " sel" : "") + (cv ? "" : " nu") + (b.up ? " up" : "")} style={{ "--i": i }} onClick={() => onOpen(b)} {...pm} data-testid={`nx-carte-${b.id}`} aria-label={b.title}>
+              <span className="nx-carte-img">{cv ? <img src={cv} alt="" loading="lazy" draggable={false} /> : <b aria-hidden="true">{b.emblem}</b>}
+                <i className="mono">{b.cote}</i><em className="mono">{b.up ? "À PARAÎTRE" : (FMT_CARTE[b.format] || String(b.format || "").toUpperCase())}</em></span>
+              <span className="nx-carte-tx"><strong>{b.title}</strong><small className="mono">{String(b.roomLabel || "").toUpperCase()}{b.sub ? " · " + b.sub : ""}</small></span>
+            </button>); })}
+      </div>
+      <button className="ax-step r" onClick={() => (k < 0 ? page(1) : move(1))} aria-label="Suivant"><IoArrowForward size={17} /></button>
+      <p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{list.length} ŒUVRE{list.length > 1 ? "S" : ""}</i></p>
+    </div>
+  );
+}
+
 export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, hideQuick = false }) {
   useLaunchSync();
   const nav = useNavigate();
@@ -237,6 +263,13 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
       {/* RAYONS : la première œuvre de chaque rayon est de face, les autres en tranche */}
       {view === "rails" && shelves.map((s, n) => {
         const mine = cur && cur.it.category === s.key;
+        // 19 déc. (Brichel) : chaque créateur choisit ses étagères en objets ou en cartes ; seules les étagères changent
+        if (((settings?.demarrage || {}).etageres || settings?.etageres) === "cartes") return (
+          <section key={s.key} className="nx-shelf nx-shelf-cartes" data-testid={`nx-shelf-${s.key}`}>
+            <CartesRail code={`RAYON ${String(n + 1).padStart(2, "0")}`} label={s.label.toUpperCase()} list={s.list} kanji={s.kanji} covers={covers}
+              selId={mine ? cur.id : null} onSel={pick} onOpen={(b) => (sel === b.id ? start(b) : pick(b.id))} menuFor={menuFor} />
+            {mine && notice(cur, false)}
+          </section>);
         return (
           <section key={s.key} className="nx-shelf" data-testid={`nx-shelf-${s.key}`}>
             <Rail code={`RAYON ${String(n + 1).padStart(2, "0")}`} label={s.label.toUpperCase()} list={s.list} upFrom={s.list.findIndex((x) => x.up) < 0 ? s.list.length : s.list.findIndex((x) => x.up)}

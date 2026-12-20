@@ -20,11 +20,13 @@ import { useThemeList, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
-import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE } from "@/lib/sound";
+import { playSon, playMoment, sonNom, setBranchements, SONS_LISTE, SOUND_PACKS, configureSound, playUiSound } from "@/lib/sound";
 import { PACKS_UI, branchementsDuPack, precharger } from "@/lib/sonsPrives";
+import AlbumImport from "@/components/AlbumImport";
+import { loadMusicStatus, hasTrack } from "@/lib/albums";
 import ClavierChoix from "@/components/ClavierChoix";
 import { FAMILLES } from "@/data/branchements";
-import SFX_MAN from "@/assets/sfx/sfx.json";
+import { SON_GROUPES } from "@/lib/sonGroupes";
 import { DEFAULT_WELCOME_MESSAGES } from "@/lib/social";
 import { useAmbient, setAmbientVol, setAmbientMuted } from "@/lib/ambient";
 import MobileMenu from "@/components/MobileMenu";
@@ -52,6 +54,7 @@ import "@/components/editor.css";
 import { EXPERIENCES, useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
 import { eco, setEco } from "@/lib/eco";
 import Demarrage from "@/components/settings/Demarrage";
+import { poserSaisons } from "@/components/Saison";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
@@ -816,13 +819,34 @@ function ModeEconome({ fs }) {
 // les décors de saison (neige, lucioles, pétales, Bonne année) : le même réglage que Paramètres › Équipe, là où on le cherche
 function DecorsSaison({ fs }) {
   const [on, setOn] = useState(() => { try { return localStorage.getItem("sx_saisons") !== "off"; } catch (_) { return true; } });
-  const set = (v) => { setOn(v); try { localStorage.setItem("sx_saisons", v ? "on" : "off"); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-saison")); };
+  const { isAdmin } = useApp();
+  const set = (v) => { setOn(v); poserSaisons(v, isAdmin); };
   return (
     <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer " style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-saisons">
       <span className="text-sm" style={{ color: "var(--text-primary)" }}>Décors de saison <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>La guirlande et la neige à Noël, les confettis du nouvel an, les lucioles d'Halloween, les pétales du printemps. Sur la Station et au Marketplace.</span></span>
       <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
     </label>
   );
+}
+
+// 19 déc. (Brichel) : chaque créateur choisit ses étagères d'accueil, en objets ou en cartes ; rien d'autre ne change
+const ETAGERES = [["objets", "Objets", "本", "Tes œuvres deviennent des objets : livres, VHS, cassettes, vinyles, rangés sur leurs étagères."], ["cartes", "Cartes", "札", "Tes œuvres s'affichent en cartes : l'affiche de chacune en grand, sur les mêmes étagères."]];
+function EtageresChoix({ fs, sfx }) {
+  const [v, setV] = useState(null);
+  useEffect(() => { getSettings().then((s) => setV(((s?.demarrage || {}).etageres || s?.etageres) === "cartes" ? "cartes" : "objets")).catch(() => setV("objets")); }, []);
+  const choisir = async (k) => { setV(k); sfx?.("select");
+    try { const s = await getSettings(); // rangé aussi dans « demarrage » (champ libre) : le serveur Emergent garde ce choix même s'il ne connaît pas encore « etageres »
+      await updateSettings({ ...s, etageres: k, experience: "nexus", demarrage: { ...(s?.demarrage || {}), etageres: k } }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Étagères en cartes" : "Étagères en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
+  return (<Section title="Les étagères de l'accueil" extra="— pour tous tes visiteurs ; seules les étagères changent">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="etageres-grid">
+      {ETAGERES.map(([k, l, kj, d]) => (
+        <button key={k} data-testid={`etageres-${k}`} onClick={() => choisir(k)} className="relative text-left p-4 transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: v === k ? "2px solid var(--brand)" : "none" }}>
+          <div className="flex items-baseline justify-between"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><span style={{ color: "var(--text-secondary)" }}>{kj}</span></div>
+          <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{d}</p>
+          {v === k && <span className="flex items-center gap-1 text-xs mt-2" style={{ color: "var(--brand)" }}><IoCheckmarkCircle /> Active</span>}
+        </button>))}
+    </div>
+  </Section>);
 }
 
 export default function Settings() {
@@ -897,7 +921,8 @@ export default function Settings() {
        <section className="rl-sec rl-set-sec">
         <header className="rl-sec-h"><i>{String(ti + 1).padStart(2, "0")}</i><h2>{tabs[ti]?.label}</h2></header>
         {tab === "apparence" && (<>
-        {isAdmin && <Section title="Expérience" extra="— la manière de parcourir la station, pour tous les visiteurs">
+        {isAdmin && <EtageresChoix fs={fs} sfx={sfx} />}
+        {false && isAdmin && <Section title="Expérience" extra="— la manière de parcourir la station, pour tous les visiteurs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="experience-grid">
             {EXPERIENCES.map((x) => (
               <button key={x.key} data-testid={`experience-${x.key}`} onClick={() => { setExperience(x.key); sfx("select"); toast.success(`Station ${x.label}`); }}
@@ -930,10 +955,7 @@ export default function Settings() {
             fams={siteSettings?.theme_fams || {}} onFam={async (k, f) => { await updateSettings({ ...siteSettings, theme_fams: { ...(siteSettings?.theme_fams || {}), [k]: f } }); toast.success("Thème rangé"); refetchSite(); }} />
         </Section>
 
-        <Section title="Saisons" extra="— les décors des fêtes">
-          <DecorsSaison fs={fs} />
-        </Section>
-
+        {/* décors de saison : Marketplace seulement (19 déc.), plus de réglage ici */}
         <Section title="Accessibilité" extra="— confort de lecture">
           <p className="text-xs uppercase tracking-widest mb-2" style={{ color: "var(--text-secondary)" }}>Taille de l'interface</p>
           <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Agrandit ou réduit toute l'interface (textes, boutons, cartes, images), réglable séparément sur ordinateur et sur téléphone. « Écran géant » pour les très grands écrans.</p>
@@ -986,6 +1008,7 @@ export default function Settings() {
         </>)}
 
         {tab === "son" && (<>
+        {isAdmin && <Section title="Le son de l'interface" extra="— pour toute ta Station"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
         {/* Une seule façon de régler chaque son : le volume ici, les sons de l'interface moment par moment, la musique à part */}
         <Section title="Volume" extra="— pour toi, sur cet appareil">
           <button data-testid="mute-all" onClick={() => { toggleMute(); }} className="flex items-center gap-2 px-4 py-2.5 border mb-5" style={{ ...fs, color: muted ? "var(--brand)" : "var(--text-primary)" }}>
@@ -998,7 +1021,6 @@ export default function Settings() {
           <AmbientVolume />
         </Section>
         <Section title="Le son du clavier" extra="— à ton goût, dans ce navigateur"><ClavierChoix /></Section>
-        {isAdmin && <Section title="Les sons de l'interface" extra="— clics, fenêtres, lancements"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
 
         <Section title="La musique" extra="— albums et ambiances">
           <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>Rien à voir avec les sons de l'interface : ici, ce sont des morceaux qui durent. Une seule musique joue à la fois.</p>
@@ -1210,18 +1232,25 @@ function AmbientVolume() {
 // Les branchements : le son de chaque moment de la Station (splash, entrer dans un univers, quêtes, Équipe, Effaceurs, tour, gestes…).
 // Réservé à l'admin, entendu par tous. Candy est l'identité, Next Gen UI les machines ; les compositions superposent plusieurs sons.
 const MOMENTS_DEF = Object.fromEntries(FAMILLES.flatMap((f) => f.m.map((m) => [m.k, m.def])));
-const OLD_EV_ORDRE = ["hover", "nav", "select", "back", "open", "close", "grant", "oops"];
-const SON_GROUPES = [
-  ["Compositions", SONS_LISTE.filter((x) => x.pack === "compo").map((x) => x.id)],
-  ["Candy", SONS_LISTE.filter((x) => x.pack === "candy").map((x) => x.id)],
-  ["Next Gen UI", SONS_LISTE.filter((x) => x.pack === "nextgen").map((x) => x.id)],
-  ...[...SFX_MAN].sort((a, b) => (b.key === "crepuscule") - (a.key === "crepuscule")).map((p) => [p.key === "crepuscule" ? "Crépuscule (proche de Candy)" : `Ancien pack · ${p.label}`, OLD_EV_ORDRE.flatMap((e) => (p.ev[e] || []).map((f) => `o:${p.key}/${f.replace(/\.mp3$/, "")}`))]),
-  // les packs privés (sons de jeux) : seulement sur ta Station, une fois l'archive importée (Paramètres › Son › Albums)
-  ...PACKS_UI.map((p) => [`Privé · ${p.label}`, p.files.map((f) => "p:" + f)]),
-];
+// la liste de tous les sons vit dans lib/sonGroupes (partagée avec Réglages › Démarrage)
+// où trouver l'image de chaque son de jeux : SteamGridDB pour les jeux, Wikipédia pour les consoles
+const IMG_PACK = { ffxiv: { sgdb: "Final Fantasy XIV Online" }, ff13: { sgdb: "Final Fantasy XIII" }, nier: { sgdb: "NieR:Automata" }, cyberpunk: { sgdb: "Cyberpunk 2077" },
+  "zelda-botw": { sgdb: "The Legend of Zelda: Breath of the Wild" }, persona5: { sgdb: "Persona 5 Royal" }, "pokemon-nb": { sgdb: "Pokémon Black Version" }, "animal-crossing": { sgdb: "Animal Crossing: New Horizons" },
+  pipboy: { sgdb: "Fallout 4" }, xbox360: { wiki: "Xbox 360" }, ps5: { wiki: "PlayStation 5" }, switch: { wiki: "Nintendo Switch" } };
+// la liste complète des sons, construite une fois (React la reconnaît d'un rendu à l'autre : pas de lenteur)
+let TOUS_OPTS = null; const tousLesSonsOpts = () => TOUS_OPTS || (TOUS_OPTS = SON_GROUPES.filter(([, ids]) => ids.length).map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((x) => <option key={g + x} value={x}>{sonNom(x)}</option>)}</optgroup>));
 function BranchementsPick({ vol }) {
   const qc = useQueryClient();
   const settings = useLaunchSync();
+  const { theme } = useApp();
+  // 19 déc. : les clics suivent le thème (son pack : Bois pour Cozy, Piano pour Lanterne…) ou les sons de la Station
+  const packTheme = themeDef(theme)?.sfx_pack; const nomPackTheme = packTheme && packTheme !== "auto" ? (SOUND_PACKS.find((x) => x.key === packTheme)?.label || "") : "";
+  const modeSon = (settings?.demarrage || {}).ui_son === "station" ? "station" : "theme";
+  const choisirMode = async (m) => { const dm = { ...(settings?.demarrage || {}) }; if (m === "station") dm.ui_son = "station"; else delete dm.ui_son; configureSound({ uiTheme: m !== "station" });
+    qc.setQueryData(["settings"], { ...(settings || {}), demarrage: dm }); ecoute(m === "station" ? "s099" : ""); try { await updateSettings({ ...(settings || {}), demarrage: dm }); } catch (e) { toast.error("Réglage non enregistré : " + raison(e)); } };
+  const [imp, setImp] = useState(false); const [, majPacks] = useState(0);
+  useEffect(() => { loadMusicStatus().then(() => majPacks((n) => n + 1)).catch(() => {}); }, [imp]);
+  const packLa = (p) => p.files.some((f) => hasTrack(f));
   const [cur, setCur] = useState({});
   const [fam, setFam] = useState(FAMILLES[0].k);
   useEffect(() => { if (settings) setCur(settings.branchements || {}); }, [settings]);
@@ -1253,44 +1282,87 @@ function BranchementsPick({ vol }) {
     try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(`${p.label} joue maintenant sur ${Object.keys(branchementsDuPack(p)).length} moments`); }
     catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
   };
+  // la roulette des sons : chaque carte s'applique partout (les clics et les moments qu'elle sait jouer)
+  const [roue, setRoue] = useState(false);
+  const dm0 = settings?.demarrage || {}; const choix = dm0.ui_pack || (dm0.ui_son === "station" ? "nexus" : "theme");
+  const teinte = (t) => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  const KJ_PACK = { cristal: "晶", crepuscule: "暮", sirene: "歌", grimoire: "書", piano: "琴", heros: "英", ames: "魂", sacre: "勇", minimal: "簡", moderne: "新", retro: "昔", bois: "木", scifi: "宙" };
+  const enregistrer = async (dm, br) => { const neuf = { ...(settings || {}), demarrage: dm, ...(br ? { branchements: br } : {}) }; qc.setQueryData(["settings"], neuf);
+    try { await updateSettings(neuf); } catch (e) { toast.error("Son non enregistré : " + raison(e)); } };
+  const choisirSon = (c) => { const dm = { ...dm0, ui_pack: c.k }; delete dm.ui_son; let br = null;
+    if (c.k === "theme") configureSound({ uiTheme: true, uiPack: "" });
+    else if (c.k.startsWith("s-")) configureSound({ uiTheme: false, uiPack: c.k });
+    else { configureSound({ uiTheme: false, uiPack: "" });
+      if (c.k === "candy") br = Object.fromEntries(tous.map((m) => [m.k, candyDe(m)]).filter(([mk, id]) => id && id !== MOMENTS_DEF[mk]));
+      else if (c.k === "nexus") br = {};
+      else if (c.pack) { br = { ...cur, ...branchementsDuPack(c.pack) }; precharger(c.pack); } }
+    if (br) { setCur(br); setBranchements(br); }
+    enregistrer(dm, br); c.ecoute(); toast.success(`Son de l'interface : ${c.nom}`); };
+  const GROUPES_SON = [
+    ["La Station", [
+      { k: "theme", nom: "Comme le thème", sous: nomPackTheme ? `Aujourd'hui : ${nomPackTheme}` : "Change avec le thème", kj: "景", h: 200, ecoute: () => packTheme && packTheme !== "auto" ? playUiSound("select", packTheme) : ecoute("s099") },
+      { k: "candy", nom: "Candy", sous: "Instruments doux, piano", kj: "飴", h: 330, ecoute: () => ecoute("s001") },
+      { k: "nexus", nom: "Le mélange Nexus", sous: "Candy et Next Gen UI", kj: "核", h: 10, ecoute: () => ecoute("s003") },
+    ]],
+    ["Ambiances", SOUND_PACKS.filter((x) => x.key.startsWith("s-")).map((x) => ({ k: x.key, nom: x.label, sous: "Enregistré", kj: KJ_PACK[x.key.slice(2)] || "音", h: teinte(x.key), ecoute: () => playUiSound("select", x.key) }))],
+    ["Sons de jeux", PACKS_UI.map((p) => ({ k: "p-" + p.key, pack: p, img: imgs[p.key] || "", nom: p.label, sous: "Privé", kj: "遊", h: teinte(p.key), manque: !packLa(p), ecoute: () => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); } }))],
+  ];
+  const actuel = GROUPES_SON.flatMap(([, L]) => L).find((c) => c.k === choix) || GROUPES_SON[0][1][0];
+  // 19 déc. : les sons de jeux illustrés par une vraie image, cherchée à l'ouverture (rien n'est rangé dans le dépôt) :
+  // la bannière du jeu sur SteamGridDB (par le serveur, avec sa clé), la photo de la console sur Wikipédia ; gardée sur l'appareil
+  const [imgs, setImgs] = useState(() => { try { return JSON.parse(localStorage.getItem("nx-pack-img") || "{}"); } catch (_) { return {}; } });
+  useEffect(() => { if (!roue) return undefined; let vivant = true;
+    PACKS_UI.forEach(async (p) => { if (imgs[p.key] !== undefined) return; const q = IMG_PACK[p.key]; if (!q) return; let u = "";
+      try { if (q.wiki) { const d = await (await fetch(`https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=480&titles=${encodeURIComponent(q.wiki)}`)).json(); u = Object.values(d.query?.pages || {})[0]?.thumbnail?.source || ""; }
+        else { const r = (await api.get("/atelier/sgdb/search", { params: { q: q.sgdb, kind: "heroes" } })).data; u = r.items?.[0]?.thumb || r.items?.[0]?.url || ""; } } catch (_) { return; }
+      if (!vivant || !u) return; setImgs((o) => { const n = { ...o, [p.key]: u }; try { localStorage.setItem("nx-pack-img", JSON.stringify(n)); } catch (_) { /* rien */ } return n; }); });
+    return () => { vivant = false; }; }, [roue]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div data-testid="branchements-pick">
-      <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>C'est le seul endroit où se choisissent les sons de l'interface. Chaque moment a son son : écoute-le, change-le, tous les visiteurs entendront ton choix. {nbCandy} moments sur {tous.length} jouent Candy.</p>
-      <div className="flex flex-wrap gap-2 mb-4" data-testid="sons-identite">
-        <button type="button" onClick={() => identite("candy")} className="px-3 py-2 text-[13px]" style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-candy">Tout en Candy</button>
-        <button type="button" onClick={() => identite("propose")} className="px-3 py-2 text-[13px]" style={{ background: "color-mix(in srgb, var(--text-primary) 8%, transparent)", color: "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }} data-testid="sons-propose">Les sons proposés (Candy et Next Gen UI)</button>
-      </div>
-      <div className="mb-4" data-testid="sons-packs-prives">
-        <p className="text-[12px] mb-2" style={{ color: "var(--text-secondary)" }}>Tes packs de jeux (privés, seulement sur ta Station) : un toucher les pose sur tous les moments qu'ils savent jouer. Écoute avec ▶.</p>
-        <div className="flex flex-wrap gap-1">{PACKS_UI.map((p) => (
-          <span key={p.key} className="inline-flex" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>
-            <button type="button" onClick={() => appliquerPack(p)} className="px-3 py-2 text-[13px]" style={{ color: "var(--text-primary)" }} data-testid={`sons-prive-${p.key}`}>{p.label}</button>
-            <button type="button" onClick={() => { precharger(p); const l = p.roles.ouvrir || p.roles.choisir || []; if (l[0]) setTimeout(() => ecoute("p:" + l[0]), 350); }} aria-label={`Écouter ${p.label}`} className="px-2 text-[12px]" style={{ color: "var(--brand)" }}>▶</button>
-          </span>))}</div>
-      </div>
+      {/* 19 déc. (Brichel : « c'est trop confus ; juste une roulette, plein de sons, tu choisis ») : un seul choix, le son de
+          l'interface, parmi tous : le thème, Candy, le mélange de la Station, les ambiances (Crépuscule, Bois, Piano…) et les
+          sons de jeux. Il s'applique partout, clics compris. Les tuiles des moments se retouchent ensuite, repliées. */}
+      <button type="button" className="son-actuel" onClick={() => setRoue(true)} data-testid="son-actuel">
+        <span className={"son-vis" + (actuel.img ? " img" : "")} style={{ "--h": actuel.h, ...(actuel.img ? { backgroundImage: `url("${actuel.img}")` } : {}) }}>{!actuel.img && actuel.kj}</span>
+        <span className="son-actuel-tx"><small>Son de l'interface</small><b>{actuel.nom}</b><em>{actuel.sous}</em></span><i aria-hidden="true">Changer ▾</i>
+      </button>
+      {roue && createPortal(<div className="son-roue" role="dialog" aria-label="Choisir le son de l'interface" onClick={() => setRoue(false)} data-testid="son-roue">
+        <div className="son-roue-p" onClick={(e) => e.stopPropagation()}>
+          <header><b>Le son de l'interface</b><button type="button" onClick={() => setRoue(false)} aria-label="Fermer">✕</button></header>
+          {GROUPES_SON.map(([g, L]) => L.length > 0 && <section key={g}><h4>{g}{g === "Sons de jeux" && <button type="button" className="son-imp" onClick={() => setImp((v) => !v)} data-testid="sons-prives-importer">{imp ? "Fermer l'import" : "Importer"}</button>}</h4>
+            {g === "Sons de jeux" && imp && <div className="mb-3"><AlbumImport sons /></div>}
+            <div className="son-cartes">{L.map((c) => (
+              <span key={c.k} className={"son-carte" + (choix === c.k ? " on" : "") + (c.manque ? " manque" : "")}>
+                <button type="button" onClick={() => (c.manque ? setImp(true) : choisirSon(c))} data-testid={`son-${c.k}`}>
+                  <span className={"son-vis" + (c.img ? " img" : "")} style={{ "--h": c.h, ...(c.img ? { backgroundImage: `url("${c.img}")` } : {}) }}>{!c.img && c.kj}</span><b>{c.nom}</b><small>{c.manque ? "À importer" : c.sous}</small></button>
+                {!c.manque && <button type="button" className="son-ec" onClick={() => c.ecoute()} aria-label={`Écouter ${c.nom}`}>▶</button>}
+              </span>))}</div></section>)}
+        </div></div>, document.body)}
+      <details className="son-prives son-retouche">
+        <summary><b>Retoucher un moment</b><small>Changer le son d'un moment précis : le splash, une quête, ouvrir un livre…</small><i aria-hidden="true">▾</i></summary>
+        <div className="son-prives-in">
       <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Familles de moments">
         {FAMILLES.map((x) => (
           <button key={x.k} type="button" onClick={() => setFam(x.k)} aria-pressed={fam === x.k} className="px-3 py-2 text-[13px]"
             style={{ background: fam === x.k ? "var(--text-primary)" : "color-mix(in srgb, var(--text-primary) 7%, transparent)", color: fam === x.k ? "var(--bg-primary)" : "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>{x.t}</button>
         ))}
       </div>
-      <div className="grid gap-1">
+      {/* 19 déc. (Brichel : « j'en ai marre de scroller ») : les moments en tuiles, comme les sons de jeux : le nom, le son, ▶ */}
+      <div className="son-grille son-moments">
         {f.m.map((m) => { const id = cur[m.k] || m.def; const mine = !!cur[m.k]; return (
-          <div key={m.k} className="grid gap-2 items-center py-2" style={{ gridTemplateColumns: "minmax(0,1fr) auto", borderTop: "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)" }}>
-            <div style={{ minWidth: 0 }}>
-              <p className="text-[14px] font-medium" style={{ color: "var(--text-primary)" }}>{m.t}{mine && <span className="ml-2 text-[10px] uppercase tracking-widest" style={{ color: "var(--brand)" }}>ton choix</span>}</p>
-              <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>{m.d}</p>
-              <select value={id} onChange={(e) => pick(m.k, e.target.value)} aria-label={`Son : ${m.t}`} className="mt-2 w-full text-[13px] px-2 py-2" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", color: "var(--text-primary)", border: 0, maxWidth: 520 }}>
+          <div key={m.k} className={"son-tuile son-mom" + (mine ? " mine" : "")} title={m.d}>
+            <div className="son-mom-tx"><b>{m.t}</b>
+              <select value={id} onChange={(e) => pick(m.k, e.target.value)} aria-label={`Son : ${m.t}`}>
                 <optgroup label="Proposés">{m.sug.map((x) => <option key={"p" + x} value={x}>{sonNom(x)}{x === m.def ? " · proposé" : ""}</option>)}</optgroup>
-                {SON_GROUPES.map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((x) => <option key={g + x} value={x}>{sonNom(x)}</option>)}</optgroup>)}
+                {tousLesSonsOpts()}
                 <option value="aucun">Aucun son</option>
-              </select>
-            </div>
-            <button type="button" onClick={() => ecoute(id)} disabled={id === "aucun"} aria-label={`Écouter : ${m.t}`} className="px-3 py-2 text-[12px] uppercase tracking-widest"
-              style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)", opacity: id === "aucun" ? 0.4 : 1 }}>▶ Écouter</button>
+              </select></div>
+            <button type="button" className="son-ec" onClick={() => ecoute(id)} disabled={id === "aucun"} aria-label={`Écouter : ${m.t}`}>▶</button>
           </div>
         ); })}
       </div>
+        </div>
+      </details>
     </div>
   );
 }

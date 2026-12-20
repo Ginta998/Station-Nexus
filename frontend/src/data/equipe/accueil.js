@@ -21,18 +21,18 @@ export var ACCUEIL = {
       passer: ["D'accord. *hoche la tête* Je suis là si jamais."] },
   },
   ines: {
-    retour: ["⟨Te¦Vous⟩ revoilà. ⟨Tu¦Vous⟩ ⟨avais¦aviez⟩ oublié une salle ?", "*lève les yeux du registre* Encore ⟨toi.¦vous.⟩ C'est un compliment, pour cette Station.", "Bon retour. Les œuvres n'ont pas bougé. Moi non plus."],
-    absent3: ["⟨Tu¦Vous⟩ ⟨reviens.¦revenez.⟩ *note quelque chose dans la marge* Bienvenue à nouveau.", "Quelques jours sans ⟨toi.¦vous.⟩ Les salles étaient plus calmes. Trop calmes."],
+    retour: ["⟨Te¦Vous⟩ revoilà. ⟨Tu¦Vous⟩ ⟨avais¦aviez⟩ oublié une œuvre ?", "*lève les yeux du registre* Encore ⟨toi.¦vous.⟩ C'est un compliment, pour cette Station.", "Bon retour. Les œuvres n'ont pas bougé. Moi non plus."],
+    absent3: ["⟨Tu¦Vous⟩ ⟨reviens.¦revenez.⟩ *note quelque chose dans la marge* Bienvenue à nouveau.", "Quelques jours sans ⟨toi.¦vous.⟩ La Station était plus calme. Trop calme."],
     absent14: ["*referme le registre* Cela faisait deux semaines. Il y a eu du nouveau, si ⟨tu¦vous⟩ ⟨veux¦voulez⟩ voir.", "⟨Te¦Vous⟩ voilà. J'avais gardé ⟨ta¦votre⟩ place, si je puis dire."],
     absent60: ["*elle se lève, ce qu'elle ne fait jamais* ⟨Tu¦Vous⟩ ⟨es¦êtes⟩ revenu·e. Je ne m'y attendais plus. Bienvenue, vraiment.", "Des mois. Je suis heureuse de ⟨te¦vous⟩ revoir. ⟨Laisse-moi¦Laissez-moi⟩ ⟨te¦vous⟩ montrer ce qui a changé."],
-    lundi: ["Lundi. Les salles sont presque vides. C'est le meilleur jour pour regarder lentement.", "Bonjour. Le lundi, Mina refait toutes les étiquettes. ⟨Fais¦Faites⟩ comme moi : ⟨regarde¦regardez⟩ les œuvres, pas les étiquettes."],
+    lundi: ["Lundi. La Station est presque vide. C'est le meilleur jour pour regarder lentement.", "Bonjour. Le lundi, Mina refait toutes les étiquettes. ⟨Fais¦Faites⟩ comme moi : ⟨regarde¦regardez⟩ les œuvres, pas les étiquettes."],
     vendredi: ["Vendredi. Les visiteurs se pressent un peu plus. Je ⟨te¦vous⟩ recommande une seule œuvre, comme toujours.", "Bonjour. Fin de semaine : une œuvre courte, peut-être ?"],
-    weekend: ["Bonjour. Le week-end, les Stations s'emplissent. ⟨Reste¦Restez⟩ près de moi, je connais les coins tranquilles.", "Un dimanche dans les salles. C'est ainsi qu'on lisait, avant l'Effacement."],
+    weekend: ["Bonjour. Le week-end, les Stations s'emplissent. ⟨Reste¦Restez⟩ près de moi, je connais les coins tranquilles.", "Un dimanche parmi les œuvres. C'est ainsi qu'on lisait, avant l'Effacement."],
     dates: { "01-01": "Bonne année. *referme son registre* J'en ai ouvert un neuf ce matin.", "04-01": "Premier avril. Si quelqu'un ⟨te¦vous⟩ dit qu'une œuvre a changé d'auteur aujourd'hui : c'est une blague. Ici, jamais.", "06-21": "La fête de la musique. Même ici, on l'entend à travers les murs. Bienvenue.", "09-01": "La rentrée. Je prête des livres à tous ceux qui me le demandent, cette semaine.", "10-31": "Bonsoir. Certaines œuvres sont plus inquiétantes ce soir. Je ⟨t'indiquerai¦vous indiquerai⟩ lesquelles.", "12-24": "Bonsoir. Un soir de réveillon dans une Station : ⟨tu¦vous⟩ ⟨as¦avez⟩ bon goût.", "12-25": "Joyeux Noël. *pose une petite carte sur le comptoir* Elle n'est pas signée. Je ne sais absolument pas qui l'a écrite.", "12-31": "Le dernier jour de l'année. Je fais le compte des œuvres qui ont gardé leur nom. Toutes." },
     cava: { q: ["Et ⟨toi,¦vous,⟩ comment ⟨vas-tu¦allez-vous⟩ ? Je ⟨te¦vous⟩ le demande sérieusement.", "Avant la visite : ⟨tu¦vous⟩ ⟨vas¦allez⟩ bien ?", "*pose sa plume* ⟨Tu¦Vous⟩ ⟨sembles¦semblez⟩ fatigué·e. Je me trompe ?"],
       bien: ["Bien. Cela se voit, d'ailleurs.", "J'en suis heureuse. Alors regardons."],
       bof: ["Je comprends. Une œuvre douce, alors. Je sais laquelle.", "Ces jours-là existent. On peut simplement s'asseoir devant une image. Cela suffit."],
-      fatigue: ["Alors une seule œuvre, et ⟨tu¦vous⟩ ⟨rentres.¦rentrez.⟩ Les salles seront encore là demain.", "⟨Va¦Allez⟩ dormir. Je surveille les salles. Les œuvres ne partiront pas."],
+      fatigue: ["Alors une seule œuvre, et ⟨tu¦vous⟩ ⟨rentres.¦rentrez.⟩ Les œuvres seront encore là demain.", "⟨Va¦Allez⟩ dormir. Je veille sur la Station. Les œuvres ne partiront pas."],
       passer: ["Entendu. Je ne poserai pas d'autres questions."] },
   },
   sayuri: {
@@ -99,7 +99,10 @@ function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 export function choisirAccueil(who, info) {
   var A = ACCUEIL[who]; if (!A || !info.talks) return null;
   var now = info.now || new Date(), say = null;
-  var days = info.last ? (now.getTime() - info.last) / 864e5 : 0;
+  // 19 déc. (Brichel) : « ça faisait longtemps, comment vas-tu ? » à quelqu'un qu'elle ne connaît pas, c'est bizarre :
+  // l'absence ne compte qu'après quelques vraies conversations, et la question « ça va ? » seulement à un habitué
+  var connu = (info.talks || 0) >= 3;
+  var days = info.last && connu ? (now.getTime() - info.last) / 864e5 : 0;
   var md = String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
   var rentree = now.getMonth() === 8 && now.getDate() <= 5;
   var d = now.getDay();
@@ -111,7 +114,7 @@ export function choisirAccueil(who, info) {
   else if (info.last && now.getTime() - info.last < 3 * 36e5 && Math.random() < 0.6) say = pick(A.retour);
   else if (Math.random() < 0.3) say = d === 1 ? pick(A.lundi) : d === 5 ? pick(A.vendredi) : d === 0 || d === 6 ? pick(A.weekend) : null;
   // la question : parfois seulement (une fois sur cinq), plus souvent après une longue absence
-  var ask = Math.random() < (days >= 14 ? 0.6 : 0.2);
+  var ask = connu && Math.random() < (days >= 14 ? 0.6 : 0.2);
   var choix = CHOIX.map(function (c) { return { me: c.me, k: c.k, r: pick(A.cava[c.k]) }; });
   // de temps en temps, une réponse piquante est possible (une fois sur trois) ; elle froisse, sauf Inès, qui aime la franchise
   if (ask && PIQUE_CAVA[who] && Math.random() < 0.34) { var P = PIQUE_CAVA[who]; choix.push({ me: "Tu me demandes ça à chaque fois.", k: "pique", r: P.r, lien: P.lien }); }

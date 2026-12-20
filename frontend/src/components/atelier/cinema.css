@@ -143,3 +143,10 @@ body:has(.at-appwin.cine-win) .nx-launcher:not(.open){display:none}
 .cr-floor{position:absolute;left:0;right:0;bottom:0;height:30vh;pointer-events:none;background:linear-gradient(0deg,color-mix(in srgb,var(--amb-b) 45%,transparent),transparent);opacity:calc(var(--li) * .9);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
 @media (max-width:760px){.cine.salle{--scrw:94vw}.cr-curt{width:3vw}@keyframes crOpen{from{width:50.5vw}to{width:3vw}}}
 @media (prefers-reduced-motion:reduce){.cine.salle{transition:none}}
+/* 20 déc. (Brichel : « beaucoup de gris ») : l'Ambiance se regarde dans le noir ; seule la lumière de l'image déborde autour de l'écran */
+.cine.salle.room-ambiance,.room-ambiance .cine-room{background:#000!important}
+.room-ambiance .cr-wall,.room-ambiance .cr-curt,.room-ambiance .cr-seats,.room-ambiance .cr-floor{display:none!important}
+.room-ambiance .cr-glow{opacity:.45!important}
+/* la fiche « Nouvelle cassette » : large sur PC, on voit tout */
+.vh-edit{width:min(920px,94vw)!important;max-width:none!important}
+@media (min-width:900px){.vh-edit .vh-more-g{grid-template-columns:1fr 1fr}.vh-edit .vh-cover{grid-template-columns:auto minmax(0,1fr)}}

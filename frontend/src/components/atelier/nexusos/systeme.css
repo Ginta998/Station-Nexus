@@ -48,7 +48,7 @@ html.nx-contraste .nxos{--text-secondary:var(--text-primary)}
 html.nx-contraste .nxos .wi,html.nx-contraste .nxos .nxo-fen{box-shadow:0 0 0 2px var(--text-primary)!important}
 html.nx-calme *,html.nx-calme *::before,html.nx-calme *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 /* téléphone : le bord qui ramène en arrière */
-.nxos .nxo-plein{transform:translateX(calc(var(--nx-retour,0) * 40px));opacity:calc(1 - var(--nx-retour,0) * .3)}
+/* le retour par le bord : l'appli suit le doigt (systeme.js, useGestesTel) */
 /* fenêtres : elles naissent depuis leur icône */
 .nxos .nxo-fen.nait{transform-origin:var(--ox,50%) var(--oy,100%)}
 .nxos .nxo-fen.nait{opacity:0;transform:scale(.3)}

@@ -558,6 +558,8 @@ function splitFlow(flow) {
 /* ---------- Le bureau : écrire dans le livre ---------- */
 const readUi = () => { try { const u = { mode: "livre", ...JSON.parse(localStorage.getItem("nx-ms-ui") || "{}") }; if (!MODES.some((m) => m[0] === u.mode)) u.mode = "livre"; return u; } catch (_) { return { mode: "livre" }; } };
 function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRead, onSwitch, exitLabel = "", musique = null }) {
+  // 20 déc. (gestes fluides) : le livre ouvert est signalé par une classe sur la page (la règle « html:has(.msx-book) … * » faisait tout recalculer au moindre changement)
+  useEffect(() => { if (hidden) return undefined; const h = document.documentElement; h.classList.add("msx-livre-ouvert"); return () => h.classList.remove("msx-livre-ouvert"); }, [hidden]);
   const msR = useRef(ms); msR.current = ms; const M = ms.fields.manuscrit; const storeR = useRef(store); storeR.current = store;
   const scr = M.kind === "scenario"; const SC = { ...DEF_SCRIPT, ...(M.script || {}) };
   const plan = useMemo(() => normPlan(M.plan), [M.plan]);

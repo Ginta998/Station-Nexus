@@ -62,3 +62,30 @@
 .dm-nxos.v-accord::before{content:"";position:absolute;width:38%;aspect-ratio:1;border:2px dotted var(--brand);border-radius:50%;top:12%}
 .dm-nxos.v-goutte{font:600 clamp(14px,2.2vw,22px) "Space Grotesk",sans-serif;color:#eef6ff;background:radial-gradient(circle at 50% 50%,transparent 38%,rgba(190,220,255,.35) 39%,transparent 41%)}
 .dm-nxos.v-trait{font:600 clamp(14px,2.2vw,22px) "Space Grotesk",sans-serif;color:#f1ebe0;background:linear-gradient(rgba(241,235,224,.55),rgba(241,235,224,.55)) center 62%/50% 1px no-repeat}
+/* 19 déc. (Brichel) : ce qui est choisi ou dans le tirage s'allume ; le reste est gris */
+.dm-act{background:color-mix(in srgb,var(--text-primary) 12%,transparent);color:var(--text-secondary)}
+.dm-act.ok{background:var(--brand);color:var(--bg-primary)}
+.dm-tile.hors .dm-th{filter:grayscale(1) brightness(.75);opacity:.6;transition:filter .3s,opacity .3s}
+.dm-tile.hors:hover .dm-th{filter:grayscale(.4);opacity:.85}
+.dm-tile.hors .dm-body b{color:var(--text-secondary)}
+.dm-son{display:flex;gap:6px;align-items:flex-end;margin-top:auto}.dm-son .dm-sel{flex:1 1 auto;min-width:0;margin-top:0}.dm-son .dm-sel select{width:100%;text-overflow:ellipsis}
+.dm-son .dm-mini{flex:none;width:40px;padding:0;min-height:40px}
+.dm-body .dm-two{display:flex;flex-direction:column;gap:2px;align-items:stretch;margin-top:0}
+.dm-act{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.dm-act.ok{color:#fff}
+.dm-masq{min-height:28px;line-height:28px;margin-top:2px;background:none!important;color:var(--text-secondary)!important;font-size:11.5px;letter-spacing:.08em;text-align:center;opacity:.8}
+.dm-masq:hover:not(:disabled){color:var(--text-primary)!important;opacity:1}.dm-masq:disabled{opacity:.3;cursor:not-allowed}
+.dm-caches{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;color:var(--text-secondary)}
+.dm-caches b{font:700 11px/1 "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-right:6px}
+[data-testid=dm-lancement] .dm-rows{grid-template-columns:minmax(0,1fr)!important}
+.dm-obj{display:grid!important;grid-template-columns:40px 120px minmax(0,1fr) auto;align-items:end;gap:10px}
+.dm-obj>b{align-self:center}.dm-obj .dm-kj{align-self:center}
+.dm-obj .dm-sel{width:100%;margin-top:0}.dm-obj .dm-sel select{width:100%}
+.dm-kj{display:grid;place-items:center;width:40px;height:40px;font:700 20px/1 var(--font-display,serif);color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+@media (max-width:620px){.dm-obj{grid-template-columns:40px minmax(0,1fr)}.dm-obj .dm-sel,.dm-obj .dm-mini{grid-column:1/-1}}
+/* 19 déc. : dans la fenêtre Réglages de Nexus OS, --bg-secondary vaut blanc (styles du labo) alors que le texte est clair :
+   les vignettes prennent un fond tiré de la couleur du texte, lisible en thème sombre comme en clair */
+.dm .dm-tile,.dm .dm-row{background:color-mix(in srgb,currentColor 7%,transparent)}
+.dm .dm-sel select{background-color:color-mix(in srgb,currentColor 10%,transparent);color:inherit}
+.dm select option,.dm select optgroup{background:var(--bg-primary,#111);color:var(--text-primary,#eee)}
+.dm-body .dm-act{font-size:11px;letter-spacing:.05em}

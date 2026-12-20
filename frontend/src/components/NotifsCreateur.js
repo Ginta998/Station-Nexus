@@ -62,7 +62,7 @@ export default function NotifsCreateur() {
       const text = nouv.length === 1
         ? `${tete}du nouveau sur ta Station : ${nouv[0].title}. Tu retrouves tout dans tes notifications.`
         : `${tete}${nouv.length} nouveautés t'attendent, dont celle-ci : ${nouv[0].title}. Je les ai rangées dans tes notifications.`;
-      window.dispatchEvent(new CustomEvent("sx-cb-say", { detail: { text, cta: { label: "Ouvrir mes notifications", event: "nx-notifs-ouvrir" } } }));
+      window.dispatchEvent(new CustomEvent("sx-cb-say", { detail: { text, appel: nouv.length === 1 ? "Il y a du nouveau sur ta Station." : `Tu as ${nouv.length} nouveautés.`, cta: { label: "Ouvrir mes notifications", event: "nx-notifs-ouvrir" } } }));
       try { localStorage.setItem(DIT_KEY, nouv[0].id); } catch (_) { /* rien */ }
     }, 2600);
     return () => clearTimeout(t);

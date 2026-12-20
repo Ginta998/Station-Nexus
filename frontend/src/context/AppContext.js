@@ -413,6 +413,9 @@ export function AppProvider({ children }) {
   const setPack = (p) => { setSoundPack(p); localStorage.setItem(LS.pack, p); };
   const setCustom = (obj) => { setCustomSounds(obj); localStorage.setItem(LS.custom, JSON.stringify(obj)); };
   const toggleMute = () => setMuted((m) => { const nv = !m; localStorage.setItem(LS.mute, nv ? "1" : "0"); return nv; });
+  // 19 déc. (Brichel : « je coupe le son, je le remets, ça ne marche pas ») : couper tout le son coupe aussi les lecteurs à part
+  // (albums, Radio, ambiances) et les prévient ; le remettre les prévient aussi.
+  useEffect(() => { try { window.dispatchEvent(new CustomEvent("nx-son-global", { detail: { coupe: muted } })); if (muted) window.dispatchEvent(new Event("nx-album-pause")); } catch (_) { /* rien */ } }, [muted]);
   const selectAmbience = (id) => { setAmbienceId(id); localStorage.setItem(LS.ambience, id || ""); };
 
   const setAccent = (v) => setAccentState(v || "");

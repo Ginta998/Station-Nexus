@@ -14,6 +14,7 @@ export default function LiveUpdates() {
   const [busy, setBusy] = useState("");
   const [ask, setAsk] = useState("");       // version en attente de confirmation
   const [open, setOpen] = useState({});
+  const [fait, setFait] = useState("");     // 19 déc. : la version qui vient de partir en ligne (animation de confirmation)
   const load = useCallback(() => {
     setErr("");
     api.get("/site/live-admin").then((r) => setD(r.data)).catch((e) => setErr(e?.response?.status === 404 ? "old" : "net"));
@@ -25,10 +26,11 @@ export default function LiveUpdates() {
   const appVer = changelog?.version || "";
 
   const publish = async (version) => {
-    setBusy(version || "socle"); setAsk("");
+    setBusy(version || "socle"); setAsk(""); setFait(""); const t0 = Date.now();
     try {
       const r = await api.put("/site/live-admin", { published: version });
-      setD((x) => ({ ...x, settings: r.data })); clearLocal();
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 1400 - (Date.now() - t0)))); // le temps de voir la mise en ligne se faire
+      setD((x) => ({ ...x, settings: r.data })); clearLocal(); setFait(version || "socle");
       toast.success(version ? `Version ${version} en ligne. Recharge la page pour l'utiliser ici aussi.` : "La station revient à la version Emergent");
     } catch (e) { toast.error(e?.response?.data?.detail || "Publication impossible"); }
     setBusy("");
@@ -59,7 +61,7 @@ export default function LiveUpdates() {
       {devancee && <p className="text-sm" style={{ color: "var(--brand)" }} data-testid="live-devancee">Ta dernière mise à jour Emergent ({new Date(socleAt).toLocaleString("fr-FR")}) est plus récente que la version GitHub choisie : c'est elle que tout le monde voit.</p>}
       {derniere && socleAt && derniere.built_at < socleAt && <p className="text-xs" style={muted} data-testid="live-rien-neuf">Aucune version GitHub plus récente que ta mise à jour Emergent pour l'instant. Une nouvelle version arrive ici quand Claude la publie sur la branche « site ».</p>}
       <div className="p-4 flex flex-wrap gap-x-8 gap-y-2" style={box}>
-        <div><div className="text-xs" style={muted}>Sur cet appareil</div><div className="font-semibold" data-testid="live-running">{running}</div><div className="text-xs" style={muted}>Interface {appVer}</div></div>
+        <div><div className="text-xs" style={muted}>Ce que tu vois sur cet appareil</div><div className="font-semibold" data-testid="live-running">{running}</div><div className="text-xs" style={muted}>Interface {appVer}</div></div>
         <div><div className="text-xs" style={muted}>En ligne pour tout le monde</div><div className="font-semibold" data-testid="live-published">{d.settings?.auto ? "La plus récente (automatique)" : pub ? pub : "Version Emergent"}</div>{d.settings?.published_at && <div className="text-xs" style={muted}>depuis le {fmt(d.settings.published_at)}</div>}</div>
         <div><div className="text-xs" style={muted}>Serveur</div><div className="font-semibold">Niveau {d.api_level}{d.private ? " · dépôt privé" : ""}</div>{d.error && <div className="text-xs" style={{ color: "var(--brand)" }}>GitHub ne répond pas : la station garde la dernière version connue.</div>}</div>
       </div>
@@ -82,9 +84,11 @@ export default function LiveUpdates() {
                 <span className="flex-1" />
                 {v.compatible && <button style={btn()} onClick={() => test(v.version)} data-testid={`live-test-${v.version}`}>Tester</button>}
                 {v.compatible && !isPub && (ask === v.version
-                  ? <><button style={btn(true)} disabled={!!busy} onClick={() => publish(v.version)} data-testid={`live-confirm-${v.version}`}>{busy === v.version ? "…" : "Confirmer"}</button><button style={btn()} onClick={() => setAsk("")}>Annuler</button></>
+                  ? <><button style={btn(true)} disabled={!!busy} onClick={() => publish(v.version)} data-testid={`live-confirm-${v.version}`}>{busy === v.version ? "Mise en ligne…" : "Confirmer"}</button><button style={btn()} onClick={() => setAsk("")}>Annuler</button></>
                   : <button style={btn(newer)} onClick={() => setAsk(v.version)} data-testid={`live-publish-${v.version}`}>{newer ? "Mettre en ligne" : "Revenir à celle-ci"}</button>)}
               </div>
+              {busy === v.version && <div className="lu-envoi" role="status" data-testid="live-envoi"><span className="lu-barre"><i /></span><small>Mise en ligne pour tous tes visiteurs…</small></div>}
+              {fait === v.version && <div className="lu-fait" role="status" data-testid="live-fait"><b>✓ En ligne pour tout le monde</b><small>Tous les appareils l'ont à leur prochaine ouverture de la Station. Ici, l'appareil garde l'ancienne tant que la page n'est pas rechargée.</small><button style={btn(true)} onClick={() => window.location.reload()} data-testid="live-recharger">Recharger ici</button></div>}
               {v.notes?.length > 0 && <>
                 <button className="text-xs mt-1" style={muted} onClick={() => setOpen((o) => ({ ...o, [v.version]: !o[v.version] }))}>{open[v.version] ? "Masquer les nouveautés" : `Nouveautés (${v.notes.length})`}</button>
                 {open[v.version] && <ul className="text-sm mt-1 pl-4" style={{ listStyle: "disc", color: "var(--text-primary)" }}>{v.notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}

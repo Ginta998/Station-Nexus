@@ -1,11 +1,8 @@
 /* Nexus OS · les autres pages (pas l'accueil, ni l'Atelier, ni les mondes des œuvres). */
-html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux] :is([style*="background: var(--bg-secondary)"],.jr-card){transition:background .3s}
-html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="verre"] :is([style*="background: var(--bg-secondary)"],.jr-card){
-  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-secondary) 78%,transparent),color-mix(in srgb,var(--bg-secondary) 62%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 24px 50px -34px rgba(0,0,0,.7)!important}
-html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="papier"] :is([style*="background: var(--bg-secondary)"],.jr-card){
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux] :is(.jr-card){transition:background .3s}html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="verre"] :is(.jr-card){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-secondary) 78%,transparent),color-mix(in srgb,var(--bg-secondary) 62%,transparent))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 24px 50px -34px rgba(0,0,0,.7)!important}html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="papier"] :is(.jr-card){
   --text-primary:#2b241d;--text-secondary:#6b5f52;--border-c:rgba(43,36,29,.18);color:#2b241d;
-  background:radial-gradient(rgba(43,36,29,.05) 1px,transparent 1.2px) 0 0/4px 4px,linear-gradient(180deg,#f7f1e6,#efe6d6)!important;box-shadow:0 26px 50px -34px rgba(0,0,0,.75)!important;border-color:rgba(43,36,29,.18)!important}
-html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="plein"] :is([style*="background: var(--bg-secondary)"],.jr-card){
+  background:radial-gradient(rgba(43,36,29,.05) 1px,transparent 1.2px) 0 0/4px 4px,linear-gradient(180deg,#f7f1e6,#efe6d6)!important;box-shadow:0 26px 50px -34px rgba(0,0,0,.75)!important;border-color:rgba(43,36,29,.18)!important}html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="plein"] :is(.jr-card){
   background:var(--bg-secondary)!important;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--border-c))!important;box-shadow:0 18px 40px -26px rgba(0,0,0,.8)!important}
 /* titres de page */
 html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-titres="geant"] #root h1:not(.sx-header *){font-size:clamp(44px,calc(9 * var(--vw,1vw)),110px)!important;line-height:.92!important;letter-spacing:-.015em}
@@ -48,9 +45,8 @@ html[data-pg-lecture="plein"] :is([data-testid="about-page"],[data-testid="journ
 html[data-pg-lecture="papier"] :is([data-testid="about-page"],[data-testid="journal-page"],[data-testid="journal-entry-page"],[data-testid="planning-page"],[data-testid="shelf-page"],[data-testid="share-page"],[data-testid="members-page"],[data-testid="library-page"],[data-testid="support-page"]){
   --text-primary:#2b241d;--text-secondary:#5d5145;--bg-secondary:#fffaf1;--border-c:rgba(60,45,30,.18);color:#2b241d!important;
   background:#f3ecdf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")!important}
-html:is([data-pg-lecture="verre"],[data-pg-lecture="plein"],[data-pg-lecture="papier"]) :is(main.sh){max-width:none;min-height:calc(100 * var(--vh,1vh));padding-left:max(16px,calc((calc(100 * var(--vw,1vw)) - 1180px)/2));padding-right:max(16px,calc((calc(100 * var(--vw,1vw)) - 1180px)/2))}
-/* Relief : interface douce, modelée par la lumière (inspirée des kits « soft UI ») — aucune bordure, deux ombres */
-html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="relief"] :is([style*="background: var(--bg-secondary)"],.jr-card){
+html:is([data-pg-lecture="verre"],[data-pg-lecture="plein"],[data-pg-lecture="papier"]) :is(main.sh){max-width:none;min-height:calc(100 * var(--vh,1vh));padding-left:max(16px,calc((calc(100 * var(--vw,1vw)) - 1180px)/2));padding-right:max(16px,calc((calc(100 * var(--vw,1vw)) - 1180px)/2))}/* Relief : interface douce,modelée par la lumière (inspirée des kits « soft UI ») — aucune bordure,deux ombres */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"])[data-pg-panneaux="relief"] :is(.jr-card){
   background:linear-gradient(145deg,color-mix(in srgb,var(--bg-secondary) 100%,#fff 4%),color-mix(in srgb,var(--bg-secondary) 100%,#000 10%))!important;border-color:transparent!important;
   box-shadow:-10px -10px 24px color-mix(in srgb,#fff 6%,transparent),12px 14px 30px rgba(0,0,0,.42)!important}
 html[data-pg-panneaux="relief"] .nxos .wi{background:linear-gradient(145deg,color-mix(in srgb,var(--bg-secondary) 100%,#fff 5%),color-mix(in srgb,var(--bg-secondary) 100%,#000 12%));box-shadow:-8px -8px 20px color-mix(in srgb,#fff 6%,transparent),10px 12px 26px rgba(0,0,0,.45)}

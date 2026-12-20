@@ -7,7 +7,7 @@ import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
 import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
-import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
+import { IoPlay, IoPause, IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { useChat } from "@/context/ChatContext";
@@ -101,7 +101,11 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   registerAmbiences(ambiences);
   const playing = appPlaying && !muted;
   const current = ambiences.find((a) => a.id === ambienceId);
-  const pick = (id) => { if (muted) toggleMute(); selectAmbience(id); sfx("select"); setOpen(false); };
+  // 19 déc. (Brichel) : choisir une piste la fait toujours entendre (même si la musique avait été coupée)
+  const pick = (id) => { if (muted) toggleMute(); if (muteMusic) toggleMusic(); selectAmbience(id); sfx("select"); setOpen(false); };
+  // une vraie pause : la musique s'arrête là où elle en est et reprend au même endroit
+  const enPause = muted || muteMusic || !appPlaying;
+  const pauseLecture = () => { if (muted) toggleMute(); toggleMusic(); sfx("select"); };
   return (
     <div className="relative">
       <button data-testid="sound-btn" onClick={() => { sfx("nav"); setOpen((o) => !o); }} title="Musique / ambiance"
@@ -131,6 +135,8 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
               </span>
             </div>
           )}
+          {ambienceId && <button className={"ssm-pause" + (enPause ? "" : " on")} onClick={pauseLecture} data-testid="sound-pause" aria-pressed={!enPause}>
+            {enPause ? <IoPlay size={18} /> : <IoPause size={18} />}<span>{enPause ? "Reprendre la musique" : "Mettre en pause"}</span></button>}
           <div className="ssm-modes" data-testid="sound-modes">
             {MODES.map(([k, l, Ic]) => (
               <button key={k} data-testid={`sound-mode-${k}`} className={playMode === k ? "on" : ""} onClick={() => { sfx("select"); setPlayMode(k); }} title={l}><Ic size={15} /> {l}</button>
@@ -159,8 +165,8 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
             ))}
           </div>
           <div className="ssm-h">AMBIANCE SONORE</div>
-          <button data-testid="sound-mute" className={"ssm-row" + (muted ? " on" : "")} onClick={() => { if (!muted) toggleMute(); setOpen(false); }}>
-            <span className="ic"><IoVolumeMute size={16} /></span> Couper tout le son
+          <button data-testid="sound-mute" className={"ssm-row" + (muted ? " on" : "")} aria-pressed={muted} onClick={() => { toggleMute(); }}>
+            <span className="ic">{muted ? <IoVolumeMute size={16} /> : <IoVolumeHigh size={16} />}</span> {muted ? "Tout le son est coupé · le remettre" : "Couper tout le son"}
           </button>
           {albumsOn && <>
             <div className="ssm-h">ALBUMS · TOUCHE UN ALBUM POUR VOIR SES TITRES</div>
@@ -183,9 +189,10 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
 function MuteBtn() {
   const { muted, toggleMute, sfx } = useApp();
   return (
-    <button data-testid="mute-toggle" onClick={() => { toggleMute(); sfx("nav"); }} title="Couper le son"
-      className="p-2.5 border transition-colors" style={{ ...btn, color: muted ? "var(--on-media-2)" : "var(--brand)" }}>
-      {muted ? <NxIcon name="muet"><IoVolumeMute size={18} /></NxIcon> : <NxIcon name="volume"><IoVolumeHigh size={18} /></NxIcon>}
+    <button data-testid="mute-toggle" onClick={() => { const allait = muted; toggleMute(); if (allait) setTimeout(() => sfx("nav"), 30); }} title={muted ? "Le son est coupé · le remettre" : "Couper tout le son"} aria-pressed={muted}
+      className={"p-2.5 border transition-colors sx-mute" + (muted ? " coupe" : "")} style={{ ...btn, color: muted ? "#ff6b6b" : "var(--brand)" }}>
+      {/* 19 déc. : l'état se voit toujours (barre rouge quand c'est coupé), même si le thème remplace les icônes */}
+      {muted ? <IoVolumeMute size={18} /> : <IoVolumeHigh size={18} />}
     </button>
   );
 }

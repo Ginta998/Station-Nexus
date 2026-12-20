@@ -202,7 +202,7 @@
 .nxos .nxo-cart:hover .crayon,.nxos .nxo-cart:focus-within .crayon{opacity:1}
 @media (hover:none){.nxos .nxo-cart .crayon{opacity:.85}}
 .nxos .tout-poi{display:none}
-@media (max-width:760px),(max-width:1100px) and (pointer:coarse){.nxos .nxo-tout{place-items:end stretch;padding:40px 0 0;background:rgba(0,0,0,calc(.42 * var(--vis,1)));opacity:1;transition:background .3s}.nxos .nxo-tout:not(.on):not(.nxo-drag){background:transparent}.nxos .tout-p{width:100%;max-height:100%;border-radius:22px 22px 0 0;opacity:1;transform:translateY(calc(100% + 20px));transition:transform .42s cubic-bezier(.2,.9,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}.nxos .nxo-tout.on .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.nxo-drag,.nxos .nxo-tout.nxo-drag .tout-p{transition:none}.nxos .nxo-tout.nxo-drag .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.nxo-drag .nxo-cart{opacity:1;transform:none;transition:none}.nxos .tout-poi{display:block;flex:none;height:26px;border:0;background:none;touch-action:none;position:relative;width:100%}.nxos .tout-poi::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:color-mix(in srgb,var(--ink) 35%,transparent)}.nxos .tout-hd{padding-top:0;touch-action:none}}
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){.nxos .nxo-tout{place-items:end stretch;padding:40px 0 0;background:rgba(0,0,0,calc(.42 * var(--vis,1)));opacity:1;transition:background .3s}.nxos .nxo-tout:not(.on):not(.drag){background:transparent}.nxos .tout-p{width:100%;max-height:100%;border-radius:22px 22px 0 0;opacity:1;transform:translateY(calc(100% + 20px));transition:transform .42s cubic-bezier(.2,.9,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}.nxos .nxo-tout.on .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.drag,.nxos .nxo-tout.drag .tout-p{transition:none}.nxos .nxo-tout.drag .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.drag .nxo-cart{opacity:1;transform:none;transition:none}.nxos .tout-poi{display:block;flex:none;height:26px;border:0;background:none;touch-action:none;position:relative;width:100%}.nxos .tout-poi::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:color-mix(in srgb,var(--ink) 35%,transparent)}.nxos .tout-hd{padding-top:0;touch-action:none}}
 @media (max-width:600px){.nxos .tout-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;padding:10px 14px 18px}.nxos .nxo-cart .bd b{font-size:10px;letter-spacing:.02em}.nxos .nxo-cart .bd{left:9px;right:9px;bottom:13px}}
 
 
@@ -1189,15 +1189,15 @@ html.nx-calme .nxos .wp-img{animation:none}
 .aq-pastille.libre input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media (max-width:640px){.aq-tuiles.q3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* le choix des thèmes, dans Nexus OS : au style du bureau (sombre, coins coupés, sans cadres ni arrondis) */
-body:has(.nxos.on) .sx-theme-menu{background:#141416!important;color:#f1ebe0;border:0!important;border-radius:0!important;box-shadow:0 30px 70px rgba(0,0,0,.5)!important;padding:16px!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
-body:has(.nxos.on) .sx-theme-menu .stm-h{color:rgba(241,235,224,.55);opacity:1}
-body:has(.nxos.on) .sx-theme-menu .stm-dec button{width:92px;height:58px;border:0!important;border-radius:0!important;background:#222;color:#f1ebe0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
-body:has(.nxos.on) .sx-theme-menu .stm-dec button.on{outline:0!important;box-shadow:inset 0 -3px 0 var(--brand)}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk{border:0!important;border-radius:0!important;background:rgba(241,235,224,.05)!important;color:#f1ebe0!important;min-height:44px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk:hover{background:rgba(241,235,224,.1)!important}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk.on{background:rgba(241,235,224,.92)!important;color:#141416!important}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk .sw{border-radius:0!important;border:0!important}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk .kj{opacity:.5}
+html.nxos-actif .sx-theme-menu{background:#141416!important;color:#f1ebe0;border:0!important;border-radius:0!important;box-shadow:0 30px 70px rgba(0,0,0,.5)!important;padding:16px!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+html.nxos-actif .sx-theme-menu .stm-h{color:rgba(241,235,224,.55);opacity:1}
+html.nxos-actif .sx-theme-menu .stm-dec button{width:92px;height:58px;border:0!important;border-radius:0!important;background:#222;color:#f1ebe0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+html.nxos-actif .sx-theme-menu .stm-dec button.on{outline:0!important;box-shadow:inset 0 -3px 0 var(--brand)}
+html.nxos-actif .sx-theme-menu .sx-tpk{border:0!important;border-radius:0!important;background:rgba(241,235,224,.05)!important;color:#f1ebe0!important;min-height:44px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+html.nxos-actif .sx-theme-menu .sx-tpk:hover{background:rgba(241,235,224,.1)!important}
+html.nxos-actif .sx-theme-menu .sx-tpk.on{background:rgba(241,235,224,.92)!important;color:#141416!important}
+html.nxos-actif .sx-theme-menu .sx-tpk .sw{border-radius:0!important;border:0!important}
+html.nxos-actif .sx-theme-menu .sx-tpk .kj{opacity:.5}
 
 /* en Calme, la pastille rouge des notifications se tait (le tiroir garde tout) */
 html.nx-calme .nxos .h-heure .pt{display:none}
@@ -1489,3 +1489,129 @@ button.hp-fic{width:100%;border:0;margin-top:6px;background:color-mix(in srgb,cu
 /* 19 déc. : glisser d une page à l autre sans à-coups */
 .nxos .nxo-pages{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .nxos .nxo-page{backface-visibility:hidden}
+
+/* ======== 19 déc. : le bureau du PC, un seul écran (plus de pages), une grille aimantée ======== */
+.nxos .nxo-bureau{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;padding:var(--gap);border-radius:inherit}
+.nxos .nxo-bureau::-webkit-scrollbar{display:none}
+.nxos .nxo-bureau-g{position:relative;display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-template-rows:repeat(var(--rows),var(--cell));gap:var(--gap);width:max-content;margin:0 auto}
+.nxos .nxo-cible{position:absolute;z-index:3;pointer-events:none;border-radius:var(--rw,18px);background:color-mix(in srgb,var(--acc,var(--brand)) 22%,transparent);outline:2px dashed var(--acc,var(--brand));outline-offset:-2px;transition:left .12s,top .12s,width .12s,height .12s}
+.nxos .nxo-cible.non{background:rgba(220,60,60,.18);outline-color:#e05555}
+.nxos .w-coin{position:absolute;right:4px;bottom:4px;z-index:6;width:26px;height:26px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--acc,var(--brand)) 50%);clip-path:polygon(100% 0,100% 100%,0 100%)}
+@media (min-width:900px){.nxos .nxo-plaque{width:100%}}
+.nxos.edit .nxo-bureau .wg,.nxos .nxo-bureau .wg.porte{-webkit-user-select:none;user-select:none}
+/* la barre du haut toujours lisible, quel que soit le fond (Brichel : « on ne voit rien ») ; plus grande sur les grands écrans */
+.nxos .nxo-haut{background:color-mix(in srgb,var(--w,rgba(12,12,16,.7)) 92%,transparent);color:var(--ink);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+@media (min-width:1600px){.nxos .nxo-haut{height:40px;font-size:14px}.nxos .nxo-haut button{height:32px}.nxos .nxo-haut .h-heure{font-size:14px}.nxos .nxo-zone{top:46px}}
+/* 19 déc. (Brichel, Réglages en grand : « Atelier sur le côté, un autre fil d'Ariane collé en haut ») : dans une fenêtre de Nexus OS,
+   les Réglages tiennent sur une seule colonne : les sections en haut, à gauche, puis le contenu. Le titre de la fenêtre suffit. */
+.nxos .rl-at{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+.nxos .rl-at .rl-top,.nxos .rl-at .rl-side{display:none!important}
+.nxos .rl-at .rl-nav{grid-row:1!important;grid-column:1!important;align-self:start;justify-content:flex-start}
+.nxos .rl-at .rl-main{grid-row:2!important;grid-column:1!important;width:100%;max-width:1200px;margin:0 auto}
+/* 19 déc. (Brichel : « le fond d'écran est complètement flou ») : sur le bureau du PC, la plaque ne floute plus tout l'écran ;
+   le fond se voit net, comme sur un vrai bureau (les widgets gardent leur propre verre) */
+@media (min-width:900px){.nxos.plq .nxo-plaque:has(.nxo-bureau){background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 19 déc. (Brichel : « les raccourcis tout noirs, illisibles ») : des touches franches, l'icône à la couleur d'accent, le nom bien lisible */
+.nxos .w-rac.noms button{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;color:var(--ink)!important}
+.nxos .w-rac.noms button svg{width:clamp(22px,calc(var(--cell)*.22),34px);height:clamp(22px,calc(var(--cell)*.22),34px);color:var(--acc,var(--brand))}
+.nxos .w-rac.noms button span{font:600 clamp(12px,calc(var(--cell)*.1),15px) var(--fu,var(--font-body));opacity:1}
+.nxos .w-rac.noms button:hover{background:color-mix(in srgb,var(--acc,var(--brand)) 18%,transparent)!important}
+.nxos .w-rac button svg{color:var(--acc,var(--brand))}
+/* le bureau du PC qui déborde : un indicateur en bas pour descendre voir le reste */
+.nxos .nxo-bureau-plus{position:absolute;left:50%;bottom:6px;z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 14px;border:0;background:color-mix(in srgb,var(--w,rgba(12,12,16,.7)) 92%,transparent);color:var(--ink);font:600 12.5px var(--fu,var(--font-body));cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .nxo-bureau-plus{position:sticky;left:auto;bottom:6px;transform:none;margin:10px auto 0;width:max-content}
+/* les pages du PC : elles glissent comme sur le téléphone, chacune avec sa grille aimantée */
+.nxos .nxo-pages-pc .nxo-page{padding:0;overflow:hidden}
+.nxos .nxo-pages-pc .nxo-bureau{position:absolute;inset:0;overflow:hidden}
+.nxos .nxo-pages-pc .nxo-page{position:relative}
+.hb-plus{display:grid!important;place-items:center;font:300 34px/1 var(--fu,sans-serif);color:#f1ebe0;background:rgba(255,255,255,.08)!important}
+.hb-nomp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:260px;padding:6px}
+.hb-nomp input{flex:1 1 180px;min-height:38px;padding:0 10px;border:0;background:rgba(255,255,255,.1);color:#f1ebe0;font:inherit}
+.hb-nomp button{min-height:38px;padding:0 12px;border:0;background:rgba(255,255,255,.12);color:#f1ebe0;cursor:pointer}.hb-nomp button[type=submit]{background:var(--brand);color:#fff}
+/* 19 déc. : « Passer » se voit (il était minuscule et à moitié transparent) */
+.nxos-splash .sp-passer,.at-dem-passer{min-height:40px;padding:0 18px;background:rgba(10,10,12,.55)!important;color:#f1ebe0!important;font:600 13px/40px "Space Grotesk",sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);cursor:pointer}
+.nxos-splash .sp-passer:hover,.at-dem-passer:hover{background:rgba(10,10,12,.8)!important}
+.at-dem-passer{position:fixed;z-index:10001;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));border:0}
+.nxos-splash canvas{position:absolute;inset:0;width:100%;height:100%}
+/* 19 déc. : la cloche des notifications, à côté de l'heure ; le compteur passe sur la cloche */
+.nxos .nxo-haut .h-cloche{position:relative;display:inline-grid;place-items:center;min-width:34px}
+.nxos .nxo-haut .h-cloche .pt{position:absolute;top:2px;right:0}
+.nxos .nxo-haut .h-heure .pt-heure{display:none}
+.nxos.edit .nxo-haut .h-cloche{display:none}
+html.nx-calme .nxos .h-cloche .pt{display:none}
+/* 19 déc. — À la une : le lent zoom du diaporama, la mosaïque, la pellicule */
+.nxos .wdu .sl.on{animation:wduZoom 8s ease-out both;transform-origin:60% 40%}
+@keyframes wduZoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+.wdu{overflow:hidden}
+html.nx-calme .wdu .sl.on{animation:none}
+@media (prefers-reduced-motion:reduce){.wdu .sl.on{animation:none}}
+.wdu-mos{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px!important}
+.wdu-mos.xl{grid-template-columns:repeat(3,1fr)}
+.wdu-mos .mo{position:relative;border:0;padding:0;cursor:pointer;background:color-mix(in srgb,var(--acc,#888) 30%,#111) center/cover;overflow:hidden;display:flex;align-items:flex-end;min-height:0}
+.wdu-mos .mo .tx{width:100%;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));text-align:left}
+.nxos .wdu-mos .mo b{color:#fff;font-size:12.5px!important;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdu-mos .mo .kj,.wdu-pel .pf .kj{position:absolute;inset:0;display:grid;place-items:center;font:800 32px/1 var(--fu,serif);color:rgba(255,255,255,.5)}
+.wdu-mos .mo:hover{filter:brightness(1.08)}
+.wdu-pel{display:flex;flex-direction:column;gap:8px}
+.wdu-pel .pel{flex:1;min-height:0;display:flex;gap:6px;width:max-content;animation:wduPel 40s linear infinite}
+.wdu-pel:hover .pel{animation-play-state:paused}
+@keyframes wduPel{to{transform:translateX(-50%)}}
+html.nx-calme .wdu-pel .pel{animation:none}
+.wdu-pel .pf{position:relative;flex:none;height:100%;aspect-ratio:2/3;border:0;padding:0;cursor:pointer;background:color-mix(in srgb,var(--acc,#888) 30%,#111) center/cover;display:flex;align-items:flex-end;overflow:hidden}
+.nxos .wdu-pel .pf b{font-size:11.5px!important;line-height:1.2;width:100%;padding:16px 6px 5px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 19 déc. : la date à la place du kanji du jour, dans la police d'affichage du thème */
+.nxos .whk.whk-date{font:800 calc(var(--cell)*.95)/.9 var(--fu,"Space Grotesk"),sans-serif;letter-spacing:-.02em}
+.nxos .whk.whk-date small{writing-mode:horizontal-tb;font:600 calc(var(--cell)*.13)/1 var(--fm,monospace);letter-spacing:.24em;margin-top:6px}
+/* 19 déc. : le mur vide lisible sur tous les thèmes (un fond de bande sombre venait d'ailleurs) */
+.nxos .wp-vide>span{background:none!important;color:var(--ink,#222)!important;font:700 15px var(--fu,sans-serif);padding:0;clip-path:none}
+.nxos .wp-vide>small{color:var(--ink2,#555)!important;opacity:1}
+.nxos .hp-tailles{display:flex;flex-wrap:wrap;gap:6px}
+/* 20 déc. : sur téléphone, la barre du haut tient sans se chevaucher (la cloche s'efface : l'heure ouvre le même tiroir) */
+.nxos .nxo-haut .nxo-marque{flex:none}
+@media (max-width:520px){.nxos .nxo-haut .h-cloche{display:none}.nxos .nxo-haut>*{min-width:0}}
+/* 20 déc. : au doigt, un appui long attrape le widget (il se soulève un peu) */
+.nxos .wg.pret{transform:scale(1.03);filter:drop-shadow(0 14px 24px rgba(0,0,0,.3));transition:transform .15s}
+/* 20 déc. (Brichel, thème Cozy : « écris en blanc ») : Toutes les applis est toujours un verre sombre, texte blanc, sur n'importe quel fond et n'importe quel thème */
+.nxos .tout-p{--ink:#f6f1e8;--ink2:rgba(246,241,232,.72);--w2:rgba(255,255,255,.1);background:rgba(16,15,14,.86)!important;color:#f6f1e8;-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08)}
+.nxos .tout-p .tout-hd b,.nxos .tout-p .tout-sep b,.nxos .tout-p .nx-wrap>b,.nxos .tout-p .dos-t b{color:#f6f1e8!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.nxos .tout-p .tout-hd small,.nxos .tout-p .tout-sep small,.nxos .tout-p .dos-t small{color:rgba(246,241,232,.68)!important}
+.nxos .tout-p .tout-q{background:rgba(255,255,255,.1)!important;color:#f6f1e8!important}
+.nxos .tout-p .tout-q::placeholder{color:rgba(246,241,232,.55)}
+.nxos .tout-p .tout-shop{background:#f6f1e8!important;color:#141312!important}
+html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,255,.1)!important;color:#f6f1e8!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+/* 20 déc. : les profils se modifient (⋯, clic droit) */
+.nxos .hb-pw{position:relative;flex:none;display:flex}
+.nxos .hb-pplus{position:absolute;top:4px;right:4px;width:28px;height:24px;border:0;border-radius:7px;background:rgba(10,10,12,.72);color:#f6f1e8;font:700 15px/1 var(--fu);cursor:pointer;display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nxos .hb-pplus:hover{background:rgba(10,10,12,.92)}
+.nxos .hb-mien{position:absolute;left:5px;bottom:5px;padding:2px 5px;font:700 8.5px/1 var(--fm);font-style:normal;letter-spacing:.14em;color:#141312;background:#f6f1e8}
+.nxos .hb-pw .hb-img{position:relative}
+.nxos .hb-sup{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;background:rgba(14,13,12,.94);color:#f6f1e8;font:600 12px/1.25 var(--fu);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .hb-sup span{display:flex;gap:6px}
+.nxos .hb-sup button{flex:1;height:28px;border:0;border-radius:6px;font:600 11.5px var(--fu);cursor:pointer;background:rgba(255,255,255,.12);color:#f6f1e8}
+.nxos .hb-sup button:first-child{background:#e2453a;color:#fff}
+
+/* 20 déc. (Brichel : « quand je monte sur téléphone pour avoir toutes les applis, ce n'est pas fluide ») :
+   le panneau suit le doigt (la classe posée par le geste est « drag »), et sur téléphone, pas de flou d'arrière-plan
+   (trop lourd à recalculer à chaque image) : un fond plein, sombre */
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){
+  .nxos .tout-p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(18,17,16,.98)!important;will-change:transform}
+  .nxos .nxo-tout.on .tout-p{transform:translate3d(0,0,0)}
+  .nxos .nxo-tout.drag .nx-wrap,.nxos .nxo-tout.drag .nxo-cart{transition:none!important}
+}
+
+/* 20 déc. — gestes fluides : le voile du tiroir est une couche à part (on change son opacité, rien d'autre ne se recalcule) */
+.nxos .tout-voile{display:none}
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){
+  .nxos .nxo-tout,.nxos .nxo-tout.on{background:none!important}
+  .nxos .tout-voile{display:block;position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .3s;pointer-events:none;will-change:opacity}
+  .nxos .nxo-tout.on .tout-voile{opacity:1}
+  .nxos .nxo-tout.drag .tout-voile{transition:none}
+  .nxos .nxo-tout .tout-p{position:relative;z-index:1;contain:layout paint}
+}
+
+/* 20 déc. : quand le thème arrive pendant le splash, le fond change en fondu (plus de saut sombre → clair) */
+.nxos-splash{transition:opacity 1.2s ease,background-color .6s ease}
+.nxos-splash .sp-sous{color:color-mix(in srgb,var(--text-primary,#f1ebe0) 70%,transparent)}
+
+/* 20 déc. (tablette en portrait, 761-899 px) : « Créer » garde son mot sans être coupé ; le plein écran reste à portée */
+@media (min-width:761px) and (max-width:899px){.nxos .nxo-haut .h-creer{width:auto;padding:0 14px}.nxos .nxo-haut .h-opt.h-fs{display:grid}}

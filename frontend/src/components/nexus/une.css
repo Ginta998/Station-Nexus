@@ -1,0 +1,33 @@
+/* 19 déc. — Régler la une : un panneau à droite, comme la régie d'un écran de cinéma */
+.une-r{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end;animation:uneF .25s ease both}
+@keyframes uneF{from{opacity:0}}
+.une-p{width:min(460px,100vw);height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-primary,#101014);color:var(--text-primary,#eee);padding:20px clamp(16px,2vw,24px) 40px;
+  box-shadow:-20px 0 60px rgba(0,0,0,.45);animation:uneP .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes uneP{from{transform:translateX(30px);opacity:0}}
+.une-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.une-h p{font-size:10px;letter-spacing:.18em;color:var(--brand);margin:0 0 4px}.une-h h2{font:700 22px/1.15 var(--font-display,inherit);margin:0}
+.une-x{width:40px;height:40px;display:grid;place-items:center;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:inherit;cursor:pointer}
+.une-g{padding:12px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--text-primary) 6%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.une-l{display:flex;flex-direction:column;gap:5px;margin-top:10px}.une-g .une-l{margin-top:0}
+.une-l span{font-size:9.5px;letter-spacing:.16em;color:var(--text-secondary)}
+.une-l select,.une-l input{min-height:40px;padding:0 10px;border:0;background:color-mix(in srgb,var(--text-primary) 9%,transparent);color:inherit;font:inherit;font-size:14px}
+.une-l select option{background:var(--bg-primary,#111);color:var(--text-primary,#eee)}
+.une-n{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
+.une-vide{color:var(--text-secondary);font-size:14px}
+.une-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.une-it{padding:12px;background:color-mix(in srgb,var(--text-primary) 5%,transparent);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.une-top{display:flex;align-items:center;gap:10px}
+.une-th{flex:none;width:64px;height:40px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 30%,#000) center/cover;color:#fff;font-weight:700}
+.une-ti{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.une-ti b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.une-ti small{font-size:9.5px;letter-spacing:.14em;color:var(--brand)}
+.une-mv{display:flex;gap:2px}.une-mv button{width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:var(--text-secondary);cursor:pointer}
+.une-mv button:hover:not(:disabled){color:var(--text-primary);background:color-mix(in srgb,var(--text-primary) 8%,transparent)}.une-mv button:disabled{opacity:.3}
+.une-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+.une-seg button{min-height:38px;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:var(--text-secondary);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.une-seg button.on{background:var(--brand);color:#fff}.une-seg.petit button{min-height:34px;font-size:12.5px}
+.une-yt{margin-top:2px}
+/* la bande-annonce sur l'écran de la une : visible, muette, rien par-dessus */
+.sx-exp .vp-yt{position:absolute;inset:0;display:grid;place-items:center;background:#000}
+.sx-exp .vp-yt iframe{width:100%;aspect-ratio:16/9;max-height:100%;border:0;display:block;min-width:200px;min-height:200px}
+.sx-exp .hdots-yt{position:static;display:flex;gap:6px;margin:0 0 12px}.sx-exp .hdots-yt i{background:color-mix(in srgb,var(--text-primary) 30%,transparent)}.sx-exp .hdots-yt i.on{background:var(--brand)}
+@media (max-width:620px){.une-p{width:100vw;padding-bottom:max(40px,env(safe-area-inset-bottom))}}

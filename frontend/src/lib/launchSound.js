@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
-import { playSon, setBranchements, sonDuMoment, sonNom } from "@/lib/sound";
+import { playSon, setBranchements, sonDuMoment, sonNom, configureSound } from "@/lib/sound";
 
 import { MOMENTS } from "@/data/branchements";
 import { setDemarrage } from "@/lib/demarrage";
@@ -32,7 +32,7 @@ export const launchFormatOf = (f) => (f === "codex" ? "codex" : f === "vhs" ? "v
 // à appeler là où une œuvre peut se lancer : garde le choix de la station à jour
 export function useLaunchSync() {
   const { data } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 });
-  useEffect(() => { setStationLaunchSounds(data?.launch_sounds); if (data) { setBranchements(data.branchements); setBranchesLancement(data.branchements); setDemarrage(data.demarrage); } }, [data]);
+  useEffect(() => { setStationLaunchSounds(data?.launch_sounds); if (data) { setBranchements(data.branchements); setBranchesLancement(data.branchements); setDemarrage(data.demarrage); { const d = data.demarrage || {}; const up = d.ui_pack || (d.ui_son === "station" ? "nexus" : "theme"); configureSound({ uiTheme: up === "theme", uiPack: up.startsWith("s-") ? up : "" }); } } }, [data]);
   return data;
 }
 export function playLaunch(vol = 0.7, k = getLaunchSound()) {

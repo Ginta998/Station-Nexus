@@ -27,10 +27,23 @@ export function useCartouches() {
 export const cartDe = (k) => ({ "@focus": "focus", "@shop": "shop", "@web": "web", "@galerie": "magal", bureau: "bureau", storyboard: "calques" })[k] || PAGES[k]?.module || k;
 const acc = () => { try { return getComputedStyle(document.documentElement).getPropertyValue("--nx-cart-acc").trim() || "#e2453a"; } catch (_) { return "#e2453a"; } };
 // 18 déc. : chaque cartouche garde la couleur de son artefact, comme dans le Nexus Shop (avant : toutes à l'accent du thème, toutes pareilles)
+// 20 déc. (fluidité) : les étiquettes se dessinent une par une, quand le navigateur est libre (et jamais pendant un splash) :
+// les 26 d'un coup gelaient l'écran pendant le fondu de l'entrée
+const fileLbl = []; let fileEnCours = false;
+const libre = () => !document.documentElement.dataset.splash && !document.querySelector(".nxos-splash:not(.fin),.nxs2,.at-dem");
+const suite = () => {
+  if (!fileLbl.length) { fileEnCours = false; return; } fileEnCours = true;
+  const go = (dl) => { if (!libre()) { setTimeout(suite, 300); return; } const job = fileLbl.shift(); if (!job) { fileEnCours = false; return; }
+    Promise.resolve(job()).catch(() => {}).finally(() => { if (fileLbl.length && dl && dl.timeRemaining && dl.timeRemaining() > 8) go(dl); else (window.requestIdleCallback || ((f) => setTimeout(f, 30)))(go, { timeout: 800 }); }); };
+  (window.requestIdleCallback || ((f) => setTimeout(f, 30)))(go, { timeout: 800 });
+};
+const enFile = (job) => { fileLbl.push(job); if (!fileEnCours) suite(); };
 function useLabel(id, pret) {
   const [u, setU] = useState(() => LBL.get(id) || "");
-  useEffect(() => { if (!pret || u || !window.NXCART) return undefined; let vivant = true; const a = window.NXCART.mod(id)?.c || acc();
-    window.NXCART.label(id, a).then((x) => { if (x) LBL.set(id, x); if (vivant) setU(x || ""); }).catch(() => {}); return () => { vivant = false; }; }, [id, pret, u]);
+  useEffect(() => { if (!pret || u || !window.NXCART) return undefined; let vivant = true;
+    enFile(() => { if (!vivant) return null; const deja = LBL.get(id); if (deja) { setU(deja); return null; } const a = window.NXCART.mod(id)?.c || acc();
+      return window.NXCART.label(id, a).then((x) => { if (x) LBL.set(id, x); if (vivant) setU(x || ""); }); });
+    return () => { vivant = false; }; }, [id, pret, u]);
   return u;
 }
 export function Cartouche({ k, i = 0, S, pret, nu, cible, ...rest }) {
