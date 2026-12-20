@@ -449,6 +449,8 @@ export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 
 export function playUiSound(event, forcePack) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
+  // 20 déc. (Brichel) : changer de page sur le bureau se fait en silence (plus de sons de survol pendant que les pages glissent)
+  if (typeof window !== "undefined" && Date.now() - (window.__nxPagesDefile || 0) < 500 && !forcePack) return;
   if (settings.pack === "silence" && !forcePack) return;
   // 19 déc. (Brichel : « je n'ai plus les sons du thème ») : les clics (survol, onglet, choisir, revenir, ouvrir, fermer…) prennent
   // le pack du thème quand il en a un (Piano, Cristal, Crépuscule…) et que « Les sons du thème » est choisi (par défaut) ;

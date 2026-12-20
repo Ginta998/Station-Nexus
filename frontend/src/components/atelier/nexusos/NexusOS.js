@@ -211,7 +211,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // 19 déc. (Brichel : « ça clignote, ça manque de fluidité ») : tout le bureau se redessinait au milieu du glissement,
   // quand la page passait la moitié. Les points suivent tout de suite (sans redessiner), la page change une fois arrêtée.
   const finScroll = useRef(0); const molette = useRef(0); // la molette tourne les pages du bureau (comme le Launchpad)
-  const onPagesScroll = (e) => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+  const onPagesScroll = (e) => { window.__nxPagesDefile = Date.now(); const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     const pts = el.closest(".nxos")?.querySelectorAll(".nxo-points > button"); if (pts) pts.forEach((b, k) => b.classList.toggle("on", k === i));
     clearTimeout(finScroll.current); finScroll.current = setTimeout(() => { const j = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); setPageI((x) => (x === j ? x : j)); }, 140); };
   useEffect(() => () => clearTimeout(finScroll.current), []);
@@ -230,8 +230,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const modifier = (on) => { editR.current = on; setEdit(on); if (!on) { S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); } son("clic"); };
   // déplacer un widget : on l'attrape, on le pose devant un autre (ou au bord, pour changer de page) ; appui long = mode Modifier
   const appuiLong = useRef(0);
-  const onWgDown = (e, wg) => { if (e.target.closest("button,textarea,input,form") && !e.target.closest(".wcart .nx-wrap")) return; // une cartouche posée s'attrape aussi
-    if (!edit) { appuiLong.current = setTimeout(() => { modifier(true); navigator.vibrate?.(10); }, 520); return; }
+  // 20 déc. (Brichel) : un widget se déplace comme sur un vrai bureau, sans passer par « Modifier » : à la souris on l'attrape et on le tire ;
+  // au doigt, on reste appuyé puis on glisse. Un appui long sans bouger ouvre toujours le mode Modifier.
+  const onWgDown = (e, wg) => {
+    if (!edit) { if (e.button > 0 || e.target.closest("textarea,input,select,[contenteditable=true],iframe,.wg-nodrag")) return;
+      if (e.pointerType === "mouse") { dragR.current = { id: wg.id, x: e.clientX, y: e.clientY, el: null, on: false, libre: true }; return; }
+      const x0 = e.clientX, y0 = e.clientY; appuiLong.current = setTimeout(() => { appuiLong.current = 0; dragR.current = { id: wg.id, x: x0, y: y0, el: null, on: false, libre: true, pret: true }; navigator.vibrate?.(10); root.current?.querySelector(`.wg[data-id="${wg.id}"]`)?.classList.add("pret"); }, 420); return; }
+    if (e.target.closest("button,textarea,input,form") && !e.target.closest(".wcart .nx-wrap")) return; // une cartouche posée s'attrape aussi
     dragR.current = { id: wg.id, x: e.clientX, y: e.clientY, el: null, on: false }; };
   useEffect(() => {
     const mv = (e) => {
@@ -275,7 +280,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         const pi = pageDe(d.id), pj = pageDe(sous.dataset.id); if (pi !== pj) return; const p = S.pages[pi], a = p.findIndex((x) => x.id === d.id), b = p.findIndex((x) => x.id === sous.dataset.id); const [x] = p.splice(a, 1); p.splice(b, 0, x); bump(); }
     };
     const fin = () => { const tr = tailleR.current; if (tr) { tailleR.current = null; cacherCible(); const wg = trouve(tr.id); if (wg && tr.s && tr.s !== wg.s) { const me = layoutPc().pos[tr.id]; if (me) { wg.px = me[0]; wg.py = me[1]; } wg.s = tr.s; save(); son("pose"); } return; }
-      clearTimeout(appuiLong.current); appuiLong.current = 0; root.current?.querySelectorAll(".nxo-fantome").forEach((x) => x.remove()); const d = dragR.current; if (!d) return; clearTimeout(d.bord); dragR.current = null;
+      clearTimeout(appuiLong.current); appuiLong.current = 0; root.current?.querySelectorAll(".nxo-fantome").forEach((x) => x.remove()); root.current?.querySelectorAll(".wg.pret").forEach((x) => x.classList.remove("pret")); const d = dragR.current; if (!d) return; clearTimeout(d.bord); dragR.current = null;
+      if (d.on) window.__nxGlisseFin = Date.now(); else if (d.pret) { modifier(true); return; }
       if (d.on && d.fus) { const tw = trouve(d.fus), dw = trouve(d.id); root.current?.querySelectorAll(".wg.fusion,.wg.porte").forEach((x) => x.classList.remove("fusion", "porte"));
         if (tw && dw) { if (tw.t === "cart") { const k0 = tw.k; delete tw.k; Object.assign(tw, { t: "dossier", s: "m", nom: "Ensemble", apps: [k0, dw.k].filter((v, i, a) => a.indexOf(v) === i) }); } else if (!tw.apps.includes(dw.k)) tw.apps.push(dw.k);
           const pi = pageDe(d.id); S.pages[pi] = S.pages[pi].filter((y) => y.id !== d.id); S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); son("pose"); } return; }
@@ -286,8 +292,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           Object.entries(Lp.pos).forEach(([id, [px, py]]) => { const y = trouve(id); if (y && y !== x && !(d.swap && id === d.swap) && !Number.isInteger(y.px)) { y.px = px; y.py = py; } }); }
         save(); son("pose"); return; }
       if (d.on) { const x = trouve(d.id); if (x) x.ps = 0; root.current?.querySelectorAll(".wg.porte").forEach((x) => x.classList.remove("porte")); S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); son("pose"); } };
+    const tm = (e) => { if (dragR.current?.pret || dragR.current?.on) e.preventDefault(); };
+    const clic = (e) => { if (Date.now() - (window.__nxGlisseFin || 0) < 350 && e.target.closest?.(".wg")) { e.stopPropagation(); e.preventDefault(); } };
+    window.addEventListener("touchmove", tm, { passive: false }); window.addEventListener("click", clic, true);
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", fin); window.addEventListener("pointercancel", fin); window.addEventListener("blur", fin);
-    return () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); window.removeEventListener("blur", fin); };
+    return () => { window.removeEventListener("touchmove", tm); window.removeEventListener("click", clic, true); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); window.removeEventListener("blur", fin); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const wgMenu = (e, wg) => { e.preventDefault(); e.stopPropagation(); const T = WIDGETS[wg.t]; const z = zDe(wg).filter((x) => pc() || x !== "xl");
     if (wg.t === "dossier") return showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: wg.nom, apps: wg.apps, wg }) }, { label: "Modifier le dossier…", onClick: () => dosMenu(wg, e.clientX, e.clientY) }, "-", { label: "Retirer du bureau", danger: true, onClick: () => retirer(wg.id) }], wg.nom);
@@ -335,8 +344,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       if (apps.includes(c)) { const deja = tdos.find((x) => x.apps.includes(c)); tdos.forEach((x) => { x.apps = x.apps.filter((a) => a !== d.k); });
         if (deja) { deja.apps.push(d.k); } else { const nd = { id: "td" + uid(), nom: "Dossier", apps: [c, d.k] }; tdos.push(nd); setTimeout(async () => { const v = await labPrompt("Le titre du dossier", "Dossier"); if (v) { nd.nom = String(v).slice(0, 40); save(); } }, 120); }
         S.tdos = tdos.filter((x) => x.apps.length); save(); son("pose"); } };
+    const tm = (e) => { if (dragR.current?.pret || dragR.current?.on) e.preventDefault(); };
+    const clic = (e) => { if (Date.now() - (window.__nxGlisseFin || 0) < 350 && e.target.closest?.(".wg")) { e.stopPropagation(); e.preventDefault(); } };
+    window.addEventListener("touchmove", tm, { passive: false }); window.addEventListener("click", clic, true);
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", fin); window.addEventListener("pointercancel", fin);
-    return () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); };
+    return () => { window.removeEventListener("touchmove", tm); window.removeEventListener("click", clic, true); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const fCart = useRef(null); const cartK = useRef(null);
   const choisirImage = (k) => { cartK.current = k; setPickImg({ cible: "cart" }); }; // 19 déc. : par ta galerie (tes fichiers y entrent d'abord)
