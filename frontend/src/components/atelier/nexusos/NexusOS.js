@@ -68,10 +68,17 @@ const PAGES_SIMPLE = () => [[{ id: uid(), t: "horloge", s: "m", police: "fine" }
 const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "meteo", s: "s" }, { id: uid(), t: "une", s: "m" }, { id: uid(), t: "reprendre", s: "m" }, { id: uid(), t: "radio", s: "s" }, { id: uid(), t: "mot", s: "m" }],
   [{ id: uid(), t: "note", s: "m" }, { id: uid(), t: "semaine", s: "m" }, { id: uid(), t: "avenir", s: "m" }, { id: uid(), t: "raccourcis", s: "m", noms: true }],
   [{ id: uid(), t: "photo", v: "mur", s: "l" }, { id: uid(), t: "horloge", v: "calendrier", s: "s" }, { id: uid(), t: "radio", v: "disque", s: "s" }]]; // 18 déc. : une troisième page, ton mur d'inspiration
+const FUSION = ["galerie", "profils", "murs"];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
 const lire = (cfg) => {
   let l = null; try { l = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { /* rien */ }
-  const s = cfg && (!l || (cfg.maj || 0) > (l.maj || 0)) ? { ...cfg, img: l?.img || "" } : l;
+  const s0 = cfg && (!l || (cfg.maj || 0) > (l.maj || 0)) ? { ...cfg, img: l?.img || cfg.img || "" } : l;
+  // 20 déc. (Brichel : « la galerie et les profils du téléphone, rien sur la tablette ») : la galerie, les profils et les murs
+  // se fusionnent entre l'appareil et le compte (on ne garde pas seulement le dernier qui a parlé) ; ce qui a été supprimé ne revient pas
+  const autre = s0 === l ? cfg : l; let s = s0;
+  if (s0 && autre) { const gone = [...new Set([...(l?.gone || []), ...(cfg?.gone || [])])].slice(-3000); const G = new Set(gone);
+    s = { ...s0, gone }; FUSION.forEach((k) => { const A = Array.isArray(s0[k]) ? s0[k] : [], B = Array.isArray(autre[k]) ? autre[k] : []; const ids = new Set(A.map((x) => x?.id));
+      s[k] = [...A, ...B.filter((x) => x?.id && !ids.has(x.id))].filter((x) => !(x?.id && G.has(x.id))); }); }
   const S = Object.assign(DEF(), s || {});
   const vu = new Set(); S.pages = (S.pages || []).map((p) => (p || []).filter((w) => w && w.t && WIDGETS[w.t] && !vu.has(w.id) && vu.add(w.id))).filter((p, i) => p.length || i === 0);
   if (!S.pages.length) S.pages = [[]];
@@ -188,7 +195,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       const R = Math.max(4, Math.round((ih + g2) / (128 + g2))); cell = Math.max(64, Math.min(140, (ih - g2 * (R - 1)) / R));
       cols = Math.max(4, Math.floor((in2 + g2) / (cell + g2))); rows = Math.max(3, Math.floor((ih + g2) / (cell + g2)));
       setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.gap === g2 ? g : { cols, cell, gap: g2, rows })); return; }
-    else { cols = 4; cell = (inner - gap * 3) / 4; rows = Math.max(2, Math.floor((pl.height - gap * 2 + gap) / (cell + gap))); }
+    else { cols = inner >= 600 ? 6 : 4; cell = (inner - gap * (cols - 1)) / cols; // 20 déc. (tablette en portrait) : 6 colonnes, les widgets ne sont plus étirés
+      rows = Math.max(2, Math.floor((pl.height - gap * 2 + gap) / (cell + gap))); }
     setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows ? g : { cols, cell, gap, rows })); }, []);
   useEffect(() => { mesurer(); const ro = new ResizeObserver(mesurer); if (plaqueEl.current) ro.observe(plaqueEl.current); return () => ro.disconnect(); }, [mesurer]);
   // un widget qui ne tient plus dans sa page passe à la suivante (jamais coupé), et revient dès qu'il y a de la place
@@ -399,11 +407,15 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // la première fois : Rei montre trois gestes, un par un, dans une petite carte au-dessus du dock (jamais une grande bulle)
   const [astuce, setAstuce] = useState(-1);
   useEffect(() => { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (fait) return undefined; const t = setTimeout(() => { try { if (localStorage.getItem("nx-os-astuces") === "1" || localStorage.getItem("nx-os-calme-q") === null) return; } catch (_) { /* rien */ } setAstuce(0); }, 3500); return () => clearTimeout(t); }, []);
-  const [qCalme, setQCalme] = useState(() => { try { return !localStorage.getItem("nx-os-calme-q"); } catch (_) { return false; } });
+  // 20 déc. (Brichel, tablette : « Rei revient à chaque fois ») : la réponse est gardée dans la configuration du compte, pas seulement sur l'appareil
+  const lsDit = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  if (S.calmeQ && !lsDit("nx-os-calme-q")) { try { localStorage.setItem("nx-os-calme-q", S.calmeQ); } catch (_) { /* rien */ } }
+  if (S.astucesVues && lsDit("nx-os-astuces") !== "1") { try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } }
+  const [qCalme, setQCalme] = useState(() => !S.calmeQ && !lsDit("nx-os-calme-q"));
   // 18 déc. (grand test) : la question attend, mais ne bloque pas : Échap ou ouvrir une appli la range pour cette fois (elle reviendra)
-  useEffect(() => { if (!qCalme) return undefined; const f = () => setQCalme(false); const k = (e) => { if (e.key === "Escape") f(); }; window.addEventListener("keydown", k); window.addEventListener("nx-bulle-ranger", f); return () => { window.removeEventListener("keydown", k); window.removeEventListener("nx-bulle-ranger", f); }; }, [qCalme]);
-  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } if (r !== "vivant") { modeCalme(true); setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } } else { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (!fait) setTimeout(() => setAstuce(0), 1600); } if (r === "simple") window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { simple: true } })); }; // en calme, rien ne surgit : pas d'astuces
-  const finAstuces = () => { setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } };
+  useEffect(() => { if (!qCalme) return undefined; const f = () => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", "vivant"); } catch (_) { /* rien */ } S.calmeQ = "vivant"; save(); }; const k = (e) => { if (e.key === "Escape") f(); }; window.addEventListener("keydown", k); window.addEventListener("nx-bulle-ranger", f); return () => { window.removeEventListener("keydown", k); window.removeEventListener("nx-bulle-ranger", f); }; }, [qCalme]);
+  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } S.calmeQ = r; if (r !== "vivant") S.astucesVues = true; save(); if (r !== "vivant") { modeCalme(true); setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } } else { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (!fait) setTimeout(() => setAstuce(0), 1600); } if (r === "simple") window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { simple: true } })); }; // en calme, rien ne surgit : pas d'astuces
+  const finAstuces = () => { setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } S.astucesVues = true; save(); };
   const ASTUCES = [
     pc() ? "Ton bureau a plusieurs pages : fais-le glisser de côté, ou touche les petits points en bas." : "Ton bureau a plusieurs pages : glisse-le de côté avec le doigt.",
     pc() ? "Clic droit sur un widget pour le changer de taille, le personnaliser ou le déplacer. Pareil sur le bureau." : "Garde le doigt sur un widget pour le modifier, le déplacer ou le personnaliser. « Terminé » en haut pour finir.",
@@ -604,9 +616,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // ce qui faisait un à-coup régulier pendant les gestes. Ici, un simple battement toutes les 5 minutes (la mise en page selon le moment)
   const [, setBattement] = useState(0);
   useEffect(() => { const i = setInterval(() => setBattement((x) => x + 1), 300000); return () => clearInterval(i); }, []);
-  const [fs, setFs] = useState(typeof document !== "undefined" && !!document.fullscreenElement);
-  useEffect(() => { const h = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", h); return () => document.removeEventListener("fullscreenchange", h); }, []);
-  const plein_ = () => { try { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.(); } catch (_) { /* rien */ } };
+  // 20 déc. (tablette) : Safari et les navigateurs d'iPad passent par les fonctions « webkit » ; le bouton n'apparaît que si l'appareil sait le faire (pas sur iPhone)
+  const fsEl = () => (typeof document !== "undefined" ? document.fullscreenElement || document.webkitFullscreenElement : null);
+  const fsOk = typeof document !== "undefined" && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const [fs, setFs] = useState(() => !!fsEl());
+  useEffect(() => { const h = () => setFs(!!fsEl()); document.addEventListener("fullscreenchange", h); document.addEventListener("webkitfullscreenchange", h); return () => { document.removeEventListener("fullscreenchange", h); document.removeEventListener("webkitfullscreenchange", h); }; }, []);
+  const plein_ = () => { const d = document, e = d.documentElement; try { if (fsEl()) (d.exitFullscreen || d.webkitExitFullscreen)?.call(d); else { const r = (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e); r?.catch?.(() => {}); } } catch (_) { /* rien */ } };
   // ton image de fond : réduite à 2000 px ; sa couleur dominante devient l'accent (comme Nothing)
   const etroit = useEtroit();
   const idxFond = useIndexFond(S.imgs?.length || 0, S.imgTour);
@@ -631,7 +646,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (c === "ajout") { S.imgs = S.imgs || []; C.forEach((x) => { if (S.imgs.length < 8 && !S.imgs.some((y) => y.src === x.src)) S.imgs.push({ src: x.src, acc: "" }); }); save(); return; }
     if (c === "p") { S.imgP = C[0].src; S.accP = ""; } else { S.img = C[0].src; S.acc = ""; S.imgW = C[0].w || 0; S.imgPetite = !!C[0].w && C[0].w < 1600; S.imgs = []; }
     save(); };
-  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else Object.assign(S, d); save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
+  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else { FUSION.forEach((k) => { if (Array.isArray(d[k]) && Array.isArray(S[k])) { const garde = new Set(d[k].map((x) => x?.id)); const parti = S[k].filter((x) => x?.id && !garde.has(x.id)).map((x) => x.id); if (parti.length) S.gone = [...(S.gone || []), ...parti].slice(-3000); } }); Object.assign(S, d); } save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
   // une image de fond : réduite (2000 px, 1600 dans une collection) ; sa couleur dominante, assombrie pour rester lisible sous du blanc, devient l'accent
   const lireFond = (f, max) => new Promise((ok) => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const s2 = document.createElement("canvas"); s2.width = s2.height = 24; const sx = s2.getContext("2d"); sx.drawImage(im, 0, 0, 24, 24); const dd = sx.getImageData(0, 0, 24, 24).data; let best = [226, 69, 58], bs = 0; for (let i = 0; i < dd.length; i += 4) { const rr = dd[i], gg = dd[i + 1], bb = dd[i + 2], mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb), sat = mx ? (mx - mn) / mx : 0, sc = sat * (mx / 255); if (sc > bs && mx > 60) { bs = sc; best = [rr, gg, bb]; } }
@@ -682,7 +697,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           <span className="h-theme"><ThemeBtn /></span>
           <button className="h-ic h-opt h-calme" onClick={() => setVeille(true)} title="Mettre en veille" aria-label="Mettre en veille" data-testid="nxos-veille"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg></button>
           <span className="h-opt"><TextSizeButton className="h-ic" /></span>
-          <button className="h-ic h-opt" onClick={plein_} title={fs ? "Quitter le plein écran" : "Plein écran"} aria-label="Plein écran">{fs ? <IoContractOutline /> : <IoExpandOutline />}</button>
+          {fsOk && <button className="h-ic h-opt h-fs" onClick={plein_} title={fs ? "Quitter le plein écran" : "Plein écran"} aria-label="Plein écran">{fs ? <IoContractOutline /> : <IoExpandOutline />}</button>}
           <button className="h-ic" onClick={() => setSortie("station")} title="Retour à ta Station" aria-label="Retour à ta Station" data-testid="nxos-station"><IoExitOutline /></button>
         </span>
       </header>

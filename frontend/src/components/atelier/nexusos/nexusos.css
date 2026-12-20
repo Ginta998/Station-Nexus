@@ -1612,3 +1612,6 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 /* 20 déc. : quand le thème arrive pendant le splash, le fond change en fondu (plus de saut sombre → clair) */
 .nxos-splash{transition:opacity 1.2s ease,background-color .6s ease}
 .nxos-splash .sp-sous{color:color-mix(in srgb,var(--text-primary,#f1ebe0) 70%,transparent)}
+
+/* 20 déc. (tablette en portrait, 761-899 px) : « Créer » garde son mot sans être coupé ; le plein écran reste à portée */
+@media (min-width:761px) and (max-width:899px){.nxos .nxo-haut .h-creer{width:auto;padding:0 14px}.nxos .nxo-haut .h-opt.h-fs{display:grid}}

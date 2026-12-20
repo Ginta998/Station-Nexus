@@ -130,6 +130,7 @@ class ConfigIn(BaseModel):
     securite: Optional[Dict[str, Any]] = None  # la page Sécurité : ce que l'admin a coché (dépôt privé, dernière sauvegarde)
     observations: Optional[List[Dict[str, Any]]] = None  # les notes de l'admin sur les artefacts et prototypes (Nexus Shop)
     elise: Optional[Dict[str, Any]] = None  # ce qu'Élise a déjà proposé dans le Shop (pour ne pas se répéter)
+    nexusos: Optional[Dict[str, Any]] = None  # 20 déc. : le bureau Nexus OS (fond, widgets, galerie, profils, murs) suit le compte sur tous les appareils
     cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
 
@@ -809,6 +810,10 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if "elise" in patch:
             from shop import clean_elise
             patch["elise"] = clean_elise(patch["elise"])
+        if "nexusos" in patch:  # borné : des adresses d'images, jamais les images elles-mêmes
+            import json as _json
+            if len(_json.dumps(patch["nexusos"], ensure_ascii=False)) > 4_000_000:
+                raise HTTPException(413, "Bureau trop lourd")
         if "shop_prices" in patch:
             if len(patch["shop_prices"]) > 200 or any(not re.fullmatch(r"[a-z0-9-]{2,24}", k) or not (0 <= v < 1000) for k, v in patch["shop_prices"].items()):
                 raise HTTPException(400, "Prix invalide (entre 0 et 999 €)")
