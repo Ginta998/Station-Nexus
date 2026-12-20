@@ -221,7 +221,10 @@
           "Chaque widget a « La taille » dans son crayon (Petit, Moyen, Grand, Très grand…).",
           "Horloge : le kanji du jour (土, qui ressemblait à une croix) est remplacé par la date et le mois.",
           "Mur d'inspiration vide : texte lisible sur tous les thèmes.",
-          "Paramètres › Son : « Le son de l'interface » est en haut de la page."
+          "Paramètres › Son : « Le son de l'interface » est en haut de la page.",
+          "Cinéma : la une et les bandes-annonces ne font plus qu'un, tout est plus grand (cassettes, titres, la scène qui tourne n'est plus coupée), lisible sur fond sombre.",
+          "Toutes les applis : un verre sombre et du texte blanc, lisible avec tous les thèmes (Cozy compris).",
+          "Profils de l'Atelier sur ordinateur : trois pages au maximum, les widgets se regroupent."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
