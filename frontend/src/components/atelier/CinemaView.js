@@ -128,9 +128,8 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
         <div className="cn-void"><b>La salle est vide</b><p>Ajoute un film ou une série : un lien YouTube, une playlist, ou un fichier vidéo. Une affiche, un résumé, et la séance peut commencer.</p><button type="button" className="cnx-btn prim" onClick={() => setEdit({ kind: "film", title: "", url: "", eps: [] })}><IoAdd /> Ajouter un film</button></div>
       ) : q ? (<><div className="cnx-tete"><h1>« {q} »</h1><p>{list.length} résultat{list.length > 1 ? "s" : ""} dans ton cinéma.</p></div><Grid items={list} empty="Rien ne correspond : « Ajouter » pour ranger une nouvelle cassette." /></>
       ) : tab === "accueil" ? (<>
-        {une.length > 0 && <Une items={une} onPlay={play} onOpen={ouvrir} onWatch={(r) => patch(r, { watch: !r.watch }, r.watch ? "Retiré de « À voir »" : "Ajouté à « À voir »")} pause={!!edit || !!going} />}
+        {une.length > 0 ? <Une at={at} items={une} gen={all.map(posterOf)} onPlay={play} onOpen={ouvrir} onTrailer={bandeAnnonce} onWatch={(r) => patch(r, { watch: !r.watch }, r.watch ? "Retiré de « À voir »" : "Ajouté à « À voir »")} pause={!!edit || !!going} /> : <Hall at={at} ctx="cin" gen={all.map(posterOf)} />}
         <Row t="Reprendre" kj="続" items={resume} wide id="cinema-row-resume" P={P} />
-        <Hall at={at} ctx="cin" gen={all.map(posterOf)} />
         <CinemaScene list={[...resume, ...favs.filter((r) => !resume.includes(r)), ...list.filter((r) => !resume.includes(r) && !favs.includes(r))].slice(0, 14)} Tape={(r) => P(r)} onPlay={play} onOpen={ouvrir} pause={!!fiche || !!edit} />
         <Row t="À voir" kj="待" items={watch} id="cinema-row-watch" P={P} voir={["Watchlist", () => allerTab("watchlist")]} />
         <Row t="Tes films" kj="映" items={films} id="cinema-row-films" P={P} voir={["Tout voir", () => allerTab("films")]} />
@@ -163,15 +162,18 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
   );
 }
 
-// la une : plein cadre, une œuvre après l'autre (8 s), des points et des flèches
-function Une({ items, onPlay, onOpen, onWatch, pause }) {
+// la une et les bandes-annonces ne font qu'un (20 déc., Brichel) : à gauche l'œuvre (titre, résumé, boutons), à droite l'écran.
+// L'écran passe la bande-annonce de l'œuvre (en sourdine, en boucle, visible, rien par-dessus) ; sans bande-annonce, il montre
+// « Sur l'écran » (ta playlist de bandes-annonces ou tes images, réglables d'un clic droit, comme avant).
+function Une({ at, items, gen, onPlay, onOpen, onWatch, onTrailer, pause }) {
   const [i, setI] = useState(0); const n = items.length; const r = items[Math.min(i, n - 1)];
-  useEffect(() => { if (pause || n < 2) return undefined; const t = setInterval(() => setI((x) => (x + 1) % n), 8000); return () => clearInterval(t); }, [pause, n, i]);
+  const v = r && !window.__NX_PREVIEW ? vidOf(r.trailer || "") : "";
+  useEffect(() => { if (pause || n < 2) return undefined; const t = setTimeout(() => setI((x) => (x + 1) % n), v ? 45000 : 9000); return () => clearTimeout(t); }, [pause, n, i, v]);
   if (!r) return null; const pr = progOf(r);
   return (
     <section className="cnx-une" data-testid="cinema-hero">
       <div className="cnx-une-fonds">{items.map((x, k) => <span key={x.id} className={k === i ? "on" : ""} style={{ backgroundImage: `url(${backOf(x)})` }} />)}</div>
-      <div className="cnx-une-tx">
+      <div className="cnx-une-tx" key={r.id}>
         <p className="mono cn-eye">{pr ? "REPRENDRE LA SÉANCE" : r.fav ? "COUP DE CŒUR" : r.kind === "serie" ? "SÉRIE À L'AFFICHE" : "À L'AFFICHE"}</p>
         <h1>{r.title}</h1>
         <p className="cnx-meta mono">{[r.year, r.kind === "serie" ? (r.eps?.length ? `${r.eps.length} épisodes` : "Série") : "Film", r.director && `de ${r.director}`].filter(Boolean).map((x, k) => <span key={k}>{x}</span>)}</p>
@@ -181,9 +183,16 @@ function Une({ items, onPlay, onOpen, onWatch, pause }) {
           <button type="button" className="cnx-btn verre" onClick={() => onOpen(r)}><IoInformationCircleOutline /> La fiche</button>
           <button type="button" className="cnx-btn verre ic" onClick={() => onWatch(r)} title="À voir" aria-label="À voir">{r.watch ? <IoCheckmark /> : <IoAdd />}</button>
         </div>
+        {n > 1 && <div className="cnx-nav"><button type="button" className="cnx-fl" onClick={() => setI((i - 1 + n) % n)} aria-label="Précédente"><IoChevronBack /></button>
+          <span className="cnx-points">{items.map((x, k) => <button key={x.id} type="button" className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={`Œuvre ${k + 1}`} />)}</span>
+          <button type="button" className="cnx-fl" onClick={() => setI((i + 1) % n)} aria-label="Suivante"><IoChevronForward /></button></div>}
       </div>
-      {n > 1 && <><div className="cnx-points">{items.map((x, k) => <button key={x.id} type="button" className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={`Œuvre ${k + 1}`} />)}</div>
-        <button type="button" className="cnx-fl g" onClick={() => setI((i - 1 + n) % n)} aria-label="Précédente"><IoChevronBack /></button><button type="button" className="cnx-fl d" onClick={() => setI((i + 1) % n)} aria-label="Suivante"><IoChevronForward /></button></>}
+      <div className="cnx-ecran">
+        {v ? <>
+          <div className="cnx-ecran-vid"><iframe key={v} src={`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&loop=1&playlist=${v}&playsinline=1&rel=0&modestbranding=1`} title={`${r.title} · bande-annonce`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div>
+          <div className="cnx-ecran-bar"><span className="mono">BANDE-ANNONCE</span><b>{r.title}</b><button type="button" onClick={() => onTrailer(r)}><IoPlay /> Avec le son</button></div>
+        </> : <Hall at={at} ctx="cin" gen={gen} />}
+      </div>
     </section>);
 }
 

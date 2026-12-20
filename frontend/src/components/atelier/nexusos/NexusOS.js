@@ -191,7 +191,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // 19 déc. (Brichel : « des widgets coupés, il faut une sécurité ») : sur PC, avec plusieurs bureaux, un widget qui ne tient pas
   // dans l'écran passe tout seul au bureau suivant (créé s'il le faut) ; jamais coupé, jamais caché sous le dock
   const rangerPc = () => { if (!pc() || S.pcMulti === false || dragR.current?.on) return false; let moved = false;
-    for (let pi = 0; pi < S.pages.length && pi < 12; pi++) { const Lp = layoutPcDe(S.pages[pi] || []); if (!Lp.trop.length || Lp.trop.length >= (S.pages[pi] || []).length || S.pages.length >= 12) continue;
+    // 20 déc. (Brichel : « pas 5 ou 6 pages sur PC, 3 maximum, sinon c'est trop vide ») : un profil posé sur PC se resserre :
+    // chaque widget va sur la première page où il tient, et le bureau garde au plus 3 pages
+    if (S.compacter) { delete S.compacter; const tous = S.pages.flat(); tous.forEach((w) => { delete w.px; delete w.py; }); const P = [[]];
+      tous.forEach((w) => { const pg = P.find((x) => !layoutPcDe([...x, w]).trop.length); if (pg) pg.push(w); else if (P.length < 3) P.push([w]); else P[P.length - 1].push(w); });
+      S.pages = P; return true; }
+    for (let pi = 0; pi < S.pages.length && pi < 12; pi++) { const Lp = layoutPcDe(S.pages[pi] || []); if (!Lp.trop.length || Lp.trop.length >= (S.pages[pi] || []).length || S.pages.length >= 12 || (!S.pages[pi + 1] && S.pages.length >= 3 && S.pagesMax3)) continue;
       const ids = new Set(Lp.trop.map((w) => w.id)); S.pages[pi] = S.pages[pi].filter((w) => !ids.has(w.id)); Lp.trop.forEach((w) => { delete w.px; delete w.py; });
       if (!S.pages[pi + 1]) S.pages.push([]); S.pages[pi + 1].unshift(...Lp.trop); moved = true; }
     return moved; };

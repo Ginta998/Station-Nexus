@@ -36,7 +36,7 @@ export default function Habiller({ S, onClose }) {
     window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { profils: [p, ...lireProfilsPerso()] } })); setNomP(null); setTimeout(() => maj((n) => n + 1), 60); sfx?.("select"); };
   useEffect(() => { let vivant = true; fetch("vitrine/profils.json").then((r) => (r.ok ? r.json() : null)).then((x) => { if (vivant && Array.isArray(x)) { setProfils(x); setOng((o) => (o === "theme" ? "profils" : o)); } }).catch(() => {}); return () => { vivant = false; }; }, []);
   // 19 déc. : un profil garde ses pages sur PC aussi (plusieurs bureaux qui glissent, comme sur téléphone) : même mise en page partout
-  const appliquer = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pcMulti: p.S.pcMulti !== false, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
+  const appliquer = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pcMulti: p.S.pcMulti !== false, compacter: window.matchMedia?.("(min-width: 900px)").matches || undefined, pagesMax3: true, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;

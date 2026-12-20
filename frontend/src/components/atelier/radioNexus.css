@@ -559,7 +559,7 @@ body.rn-ouverte .rd-bar{display:none!important}
 .rn .rx-crt .ph-c{inset:8%;aspect-ratio:1;margin:auto;max-width:84%;max-height:84%}
 /* le menu du haut (20 déc.) : une seule capsule, fixe en haut de la Radio : la navigation, la recherche, l'ajout. Rien qui déborde, pas de bande. */
 .rn main{container:rnmain/inline-size}
-.rn .top{position:sticky!important;top:calc(var(--rn-top,0px) + 12px)!important;z-index:20!important;display:flex!important;align-items:center;gap:8px!important;margin:12px 0 0!important;padding:6px!important;
+.rn .top{position:sticky!important;top:calc(var(--rn-top,0px) + 6px)!important;z-index:20!important;display:flex!important;align-items:center;gap:8px!important;margin:12px 0 0!important;padding:6px!important;
  background:var(--surf)!important;border-radius:20px;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 12px 30px -14px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important;pointer-events:auto!important}
 .rn .top .nav{flex:none;padding:0!important;background:none!important;box-shadow:none!important;gap:2px}
 .rn .top .nav button{height:46px!important;padding:0 14px!important;border-radius:14px!important}
@@ -574,8 +574,6 @@ body.rn-ouverte .rd-bar{display:none!important}
 .rn.tel .top{margin:10px 0 0!important;top:calc(var(--rn-top,0px) + 8px)!important}
 .rn.tel .top .nav{display:none}
 
-/* derrière la capsule : le fond de la page s'étend au-dessus d'elle, pour que rien ne dépasse pendant le défilement */
-.rn.defile .top{box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 12px 30px -14px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 -22px 0 16px var(--bg)!important}
 /* chaque pochette tient son image dans son cadre (l'image d'une pochette ne peut plus s'étaler sur toute la page) */
 .rn .poch{position:relative;overflow:hidden}
 .rn .reprise .poch{flex:none}

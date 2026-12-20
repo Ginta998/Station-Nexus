@@ -1571,3 +1571,11 @@ html.nx-calme .wdu-pel .pel{animation:none}
 @media (max-width:520px){.nxos .nxo-haut .h-cloche{display:none}.nxos .nxo-haut>*{min-width:0}}
 /* 20 déc. : au doigt, un appui long attrape le widget (il se soulève un peu) */
 .nxos .wg.pret{transform:scale(1.03);filter:drop-shadow(0 14px 24px rgba(0,0,0,.3));transition:transform .15s}
+/* 20 déc. (Brichel, thème Cozy : « écris en blanc ») : Toutes les applis est toujours un verre sombre, texte blanc, sur n'importe quel fond et n'importe quel thème */
+.nxos .tout-p{--ink:#f6f1e8;--ink2:rgba(246,241,232,.72);--w2:rgba(255,255,255,.1);background:rgba(16,15,14,.86)!important;color:#f6f1e8;-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08)}
+.nxos .tout-p .tout-hd b,.nxos .tout-p .tout-sep b,.nxos .tout-p .nx-wrap>b,.nxos .tout-p .dos-t b{color:#f6f1e8!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.nxos .tout-p .tout-hd small,.nxos .tout-p .tout-sep small,.nxos .tout-p .dos-t small{color:rgba(246,241,232,.68)!important}
+.nxos .tout-p .tout-q{background:rgba(255,255,255,.1)!important;color:#f6f1e8!important}
+.nxos .tout-p .tout-q::placeholder{color:rgba(246,241,232,.55)}
+.nxos .tout-p .tout-shop{background:#f6f1e8!important;color:#141312!important}
+html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,255,.1)!important;color:#f6f1e8!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
