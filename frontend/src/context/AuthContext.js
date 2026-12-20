@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { api, authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
 import DoubleCle from "@/components/DoubleCle";
 import { setPlateforme } from "@/lib/plateforme";
+import { demarrerSuivi } from "@/lib/suitCompte";
 import { SecoursQuestion } from "@/components/equipe/SayuriGarde";
 
 const AuthContext = createContext(null);
@@ -33,6 +34,7 @@ const snapshot = () => JSON.stringify({ p: buildPrefs(), f: readFavorites() });
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   useEffect(() => { setPlateforme(!!user?.plateforme); }, [user]); // la voix de l'Équipe pour son créateur
+  useEffect(() => { if (user?.plateforme) demarrerSuivi(); }, [user?.plateforme]); // 20 déc. : ce que le créateur fait sur un appareil suit son compte (lib/suitCompte.js)
   const [ready, setReady] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");

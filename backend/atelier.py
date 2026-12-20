@@ -130,6 +130,7 @@ class ConfigIn(BaseModel):
     securite: Optional[Dict[str, Any]] = None  # la page Sécurité : ce que l'admin a coché (dépôt privé, dernière sauvegarde)
     observations: Optional[List[Dict[str, Any]]] = None  # les notes de l'admin sur les artefacts et prototypes (Nexus Shop)
     elise: Optional[Dict[str, Any]] = None  # ce qu'Élise a déjà proposé dans le Shop (pour ne pas se répéter)
+    suivi: Optional[Dict[str, Any]] = None  # 20 déc. : ce que le créateur fait sur un appareil (Équipe, lectures, signets…) suit son compte : { clé: { v, t } }
     nexusos: Optional[Dict[str, Any]] = None  # 20 déc. : le bureau Nexus OS (fond, widgets, galerie, profils, murs) suit le compte sur tous les appareils
     cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
@@ -810,6 +811,11 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if "elise" in patch:
             from shop import clean_elise
             patch["elise"] = clean_elise(patch["elise"])
+        if "suivi" in patch:  # des petites valeurs texte, bornées
+            S = {k: v for k, v in patch["suivi"].items() if isinstance(k, str) and re.fullmatch(r"[a-zA-Z0-9_:-]{2,40}", k) and isinstance(v, dict) and isinstance(v.get("v"), str) and len(v["v"]) <= 200_000 and isinstance(v.get("t"), (int, float))}
+            if len(S) > 60:
+                raise HTTPException(413, "Trop de clés")
+            patch["suivi"] = {k: {"v": v["v"], "t": v["t"]} for k, v in S.items()}
         if "nexusos" in patch:  # borné : des adresses d'images, jamais les images elles-mêmes
             import json as _json
             if len(_json.dumps(patch["nexusos"], ensure_ascii=False)) > 4_000_000:
