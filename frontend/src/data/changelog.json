@@ -78,7 +78,8 @@
           "Régler la une (bouton sous la une, pour l'admin) : l'ordre des œuvres, le temps de chacune ou « changer toutes les N secondes », et pour chaque œuvre son image ou une bande-annonce YouTube muette, en extrait (à partir de tel moment, le temps choisi) ou en entier. La vidéo reste visible, rien ne passe dessus.",
           "Profils de l'Atelier : « ⋯ » ou clic droit pour mettre un profil à jour avec ton bureau, le renommer, le supprimer ; les profils tout faits se masquent ou se gardent en copie à toi. Avant d'appliquer un profil, ton bureau est gardé dans « Mon bureau d'avant ».",
           "Cinéma : Films et Séries en rayon, comme les salles d'Alexandrie (les tranches des cassettes, celle choisie sortie de face, sa notice au-dessus), ou en grille.",
-          "L'Équipe parle selon l'endroit : après le bonjour, Rei dit souvent un mot sur l'appli devant toi (Cinéma, Vidéothèque, Focus, Alexandrie…) et Inès sur la page de la Station où se trouve le visiteur."
+          "L'Équipe parle selon l'endroit : après le bonjour, Rei dit souvent un mot sur l'appli devant toi (Cinéma, Vidéothèque, Focus, Alexandrie…) et Inès sur la page de la Station où se trouve le visiteur.",
+          "Alexandrie : « L'Art de la guerre » de Sun Tzu, les treize chapitres expliqués un à un (salle Philosophie), en édition reliée : velours laque sombre, plan de bataille au fer doré, étui assorti."
         ],
         "Amélioré": [
           "La Radio : l'écran de l'appareil s'ouvre sur le clip, la touche PISTES change de musique depuis l'appareil, le temps passé s'affiche par défaut (un toucher pour le temps restant), et le plein écran devient une scène de cinéma qui tient aussi sur un écran ultra-large. Un seul défilement dans la page.",
@@ -250,7 +251,8 @@
           "Atelier : le splash ne réapparaît plus par-dessus le bureau 12 secondes après l'entrée (un minuteur de secours lisait une valeur figée) ; une entrée terminée ne se rejoue jamais.",
           "Atelier : le fondu du splash vers le bureau ne gèle plus (le bureau se dévoile sous le splash encore opaque, les étiquettes des cartouches se dessinent une à une, l'alerte de Sayuri attend la fin de l'entrée).",
           "Splashs lisibles sur les thèmes clairs : Bunny n'est plus blanc sur blanc (visage sombre, trait soutenu), le lettrage et les points de « NEXUS OS » restent contrastés, et le fond change en fondu quand le thème arrive.",
-          "Station publique, Shop et Marketplace : pendant qu'on fait défiler, les animations décoratives en boucle se mettent en pause et repartent à l'arrêt du doigt ; le Nexus Shop ne dessine plus les sections hors de l'écran (défilement bien plus fluide au téléphone)."
+          "Station publique, Shop et Marketplace : pendant qu'on fait défiler, les animations décoratives en boucle se mettent en pause et repartent à l'arrêt du doigt ; le Nexus Shop ne dessine plus les sections hors de l'écran (défilement bien plus fluide au téléphone).",
+          "Alexandrie : un encadré ou une citation qui passe à la page suivante ne laisse plus une boîte vide en bas de la page d'avant."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

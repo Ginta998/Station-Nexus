@@ -33,7 +33,11 @@ export function paginer(flow, { pw, padX }) {
       while (a < b) { const m = (a + b) >> 1; const c = colOfChar(prev, m); if (c != null && c >= k) b = m; else a = m + 1; }
       return { node: prev, offset: a }; } }
     if (lo >= units.length) return null;
-    const u = units[lo]; return u.nodeType === 3 ? { node: u, offset: 0 } : { before: u };
+    const u = units[lo];
+    // 20 déc. : une page qui commence au tout début d'un encadré, d'une citation ou d'un titre commence AVANT l'élément entier
+    // (sinon la page d'avant en gardait une copie vide : une boîte sans texte en bas de page)
+    if (u.nodeType === 3) { const blk = u.parentElement?.closest("aside,blockquote,h2,h3,h4,figure,li"); if (blk && flow.contains(blk)) { const t = document.createRange(); t.setStart(blk, 0); t.setEnd(u, Math.max(0, firstChar(u))); if (!t.toString().trim()) return { before: blk }; } }
+    return u.nodeType === 3 ? { node: u, offset: 0 } : { before: u };
   };
   return { units: units.length, startOf };
 }
@@ -51,6 +55,9 @@ export function pageNode(flow, starts, k, { cls }) {
   box.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
   box.querySelectorAll("iframe").forEach((f) => { const d = document.createElement("div"); d.className = "lb-vid"; f.replaceWith(d); });
   box.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
+  // 20 déc. : un bloc resté vide en fin de page (le début d'un encadré, d'une citation…) est retiré
+  const vide = (e) => !e.textContent.trim() && !e.querySelector(ATOM);
+  for (let l = box.lastElementChild; l; ) { let d = l; while (d.lastElementChild && !d.matches("aside,blockquote,p,h2,h3,h4,li,figure")) d = d.lastElementChild; if (d !== box && d.matches("aside,blockquote,p,h2,h3,h4,li") && vide(d)) { const par = d.parentElement; d.remove(); l = par === box ? box.lastElementChild : par; if (l === box) break; } else break; }
   // une page qui commence au milieu d'un paragraphe : pas d'alinéa ni de lettrine sur la suite
   const blockOf = (n) => (n.nodeType === 1 ? n : n.parentElement)?.closest("p,blockquote,li,aside,h3");
   if (a.node) { const blk = blockOf(a.node); if (blk) { const t = document.createRange(); t.setStart(blk, 0); t.setEnd(a.node, a.offset); if (t.toString().trim()) { let f = box.firstElementChild; while (f && !f.matches("p,blockquote,li,aside,h3")) f = f.firstElementChild; f?.classList.add("lb-cont"); } } }
