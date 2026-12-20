@@ -77,6 +77,8 @@ r=c.get("/api/carnets/..%2F..%2Fx");chk(f"identifiant de carnet piégé refusé 
 r=c.put("/api/atelier/config",json={"modules":["carnet"]});chk(f"installer un module sans compte refusé ({r.status_code})",r.status_code in (401,403))
 r=c.put("/api/atelier/config",json={"shop_prices":{"carnet":0}},headers={"Authorization":f"Bearer {tok}"});chk(f"changer un prix sans être admin refusé ({r.status_code})",r.status_code==403)
 r=c.get("/api/atelier/config",headers={"Authorization":f"Bearer {tok}"});chk(f"la config de l'Atelier (code compris) reste fermée ({r.status_code})",r.status_code==403)
+r=c.get("/api/atelier/suivi",headers={"Authorization":f"Bearer {tok}"});chk(f"les réglages qui suivent le créateur restent fermés ({r.status_code})",r.status_code==403)
+r=c.put("/api/atelier/suivi",json={"cles":{"sx_eq_mem":{"v":"{}","t":9e15}}});chk(f"écrire les réglages du créateur sans compte refusé ({r.status_code})",r.status_code in (401,403))
 async def mkadm(): await db.users.insert_one({"id":"adm1","email":"adm@b.fr","is_admin":True})
 anyio.run(mkadm)
 atok=server._mint_token("adm1","adm@b.fr")
