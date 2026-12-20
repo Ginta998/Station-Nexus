@@ -1170,6 +1170,17 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 .ctxm button.on i{background:#e2453a;opacity:1}
 .ctxm hr{border:0;height:1px;margin:4px 6px;background:rgba(241,235,224,.12)}
 .ctxm .ak{padding:8px 10px 4px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:#e2453a}
+
+/* 20 déc. (Brichel : « le plus fluide possible ») : les sections hors de l'écran ne sont ni dessinées ni animées */
+.ss,.obs-g,#lhd{content-visibility:auto;contain-intrinsic-size:auto 560px}
+/* l'étiquette « Nouveau » pulse en opacité (sur la carte graphique) au lieu de recalculer une ombre à chaque image */
+.tag.nw{animation:none!important}
+.tag.nw::after{content:"";position:absolute;inset:-4px;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent);opacity:0;animation:nwHalo 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes nwHalo{50%{opacity:1}}
+/* les étoiles du fond : chaque couche reste sur la carte graphique */
+.cosmic .l1,.cosmic .l2,.cosmic .l3{contain:strict}
+.cosmic .l1 i,.cosmic .l2 i,.cosmic .l3 i{will-change:transform}
+@media (prefers-reduced-motion:reduce){.tag.nw::after,.cosmic i{animation:none!important}}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
@@ -2544,3 +2555,9 @@ window.OBSX=(function(){
   #k .hd .srb{min-width:36px;width:auto}
 }
 </style>
+<script>/* 20 déc. (fluidité) : pendant qu'on fait défiler, les animations décoratives en boucle se mettent en pause (sans toucher aux styles),
+   puis repartent à l'arrêt du geste : le défilement garde toute la puissance du téléphone */
+(function(){var t=0,p=false;function boucle(a){try{return a.effect&&a.effect.getTiming().iterations===Infinity}catch(e){return false}}
+function pause(){if(!p){p=true;try{document.getAnimations().forEach(function(a){if(boucle(a)&&a.playState==='running'){a.pause();a.__nxp=1}})}catch(e){}}
+clearTimeout(t);t=setTimeout(function(){p=false;try{document.getAnimations().forEach(function(a){if(a.__nxp){a.__nxp=0;a.play()}})}catch(e){}},240)}
+addEventListener('scroll',pause,{passive:true,capture:true});addEventListener('touchmove',pause,{passive:true});addEventListener('wheel',pause,{passive:true})})();</script>

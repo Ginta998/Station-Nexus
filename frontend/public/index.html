@@ -39,6 +39,12 @@
            jusqu'à ce que l'intro (ou le splash de l'Atelier) soit à l'écran ; c'est elle qui l'efface (window.__nxPreFin) */
         window.__nxPreFin = function () { var e = document.getElementById("nx-pre"); if (!e || e.dataset.fin) return; e.dataset.fin = "1"; e.style.opacity = "0"; setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 480); };
         setTimeout(function () { window.__nxPreFin(); }, 9000);
+        /* 20 déc. (fluidité) : pendant qu'on fait défiler, les animations décoratives en boucle (fonds, étoiles, voyants) se mettent en pause
+           sans toucher aux styles, et repartent dès que le doigt s'arrête : le défilement garde toute la puissance du téléphone */
+        (function(){var t=0,p=false;function boucle(a){try{return a.effect&&a.effect.getTiming().iterations===Infinity}catch(e){return false}}
+          function pause(){if(!document.getAnimations)return;if(!p){p=true;try{document.getAnimations().forEach(function(a){if(boucle(a)&&a.playState==="running"){a.pause();a.__nxp=1}})}catch(e){}}
+            clearTimeout(t);t=setTimeout(function(){p=false;try{document.getAnimations().forEach(function(a){if(a.__nxp){a.__nxp=0;a.play()}})}catch(e){}},240)}
+          addEventListener("scroll",pause,{passive:true,capture:true});addEventListener("touchmove",pause,{passive:true})})();
         </script>
         <div id="root"></div>
         <% if (!htmlWebpackPlugin.options.inject) { %>
