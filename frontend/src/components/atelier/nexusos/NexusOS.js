@@ -133,6 +133,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     son("ouvre");
   }, [onShop, onFocus, onRei, onLeave, appOuvre]); // eslint-disable-line react-hooks/exhaustive-deps
   const fermer = (k) => { son("ferme"); setFens((L) => L.filter((x) => x.k !== k)); if (plein?.k === k) fermerPlein(); };
+  // l'appli qui est devant (la fenêtre du dessus, ou le plein écran au téléphone) : l'Équipe en tient compte pour parler (data/equipe/ici.js)
+  useEffect(() => { const f = plein || [...fens].filter((x) => !x.min).sort((x, y) => (y.z || 0) - (x.z || 0))[0]; try { document.documentElement.dataset.nxApp = f ? (typeof f.view === "string" && f.view ? f.view : f.k || "") : ""; } catch (_) { /* rien */ } }, [fens, plein]);
   const fermerPlein = () => { setPlein(null); try { if (window.history.state?.nxApp) window.history.back(); } catch (_) { /* rien */ } };
   useEffect(() => { const f = (e) => { if (!e.state?.nxApp) setPlein(null); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
   const patchF = (k, p) => setFens((L) => L.map((x) => (x.k === k ? { ...x, ...p } : x)));

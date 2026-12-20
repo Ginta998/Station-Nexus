@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
+import { motIci } from "@/data/equipe/ici";
 import { ACCUEIL_CREATEUR, VISION_CREATEUR, remarqueCreateur } from "@/data/equipe/createur";
 import { estPlateforme } from "@/lib/plateforme";
 import { ajouterAppels } from "@/data/equipe/appels";
@@ -87,8 +88,10 @@ function merge(base, extra, prefix, ctx) {
 // Ce que dira la personne à l'ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale.
 // l'accueil : selon l'absence, la date, le jour ; parfois la question « ça va ? » (voir data/equipe/accueil.js)
 const SALUT = /\b(bonjour|bonsoir|bienvenue|salut|hello|re-?bonjour|coucou|bonne (nuit|soirée|journée)|te revoilà|vous revoilà|revoilà)\b/i;
+// le nom une seule fois (20 déc. : « Bonjour Brichel Louzala. Déjà de retour, Brichel Louzala ? ») ; au bonjour, le prénom suffit
 const saluer = (say, name) => { if (!say || SALUT.test(say)) return say; const h = new Date().getHours(); const mot = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
-  return `${mot}${name ? " " + name : ""}. ${say}`; };
+  const dejaNom = name && say.includes(name); const prenom = name ? String(name).split(" ")[0] : "";
+  return `${mot}${prenom && !dejaNom ? " " + prenom : ""}. ${say}`; };
 const EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
 export function withAccueil(who, s, ctx, before) {
   const b = s.nodes.bonjour; if (!b || s.start(ctx) !== "bonjour" || ctx.titre || ctx.nuke || ctx.sus || ctx.sig) return s;
@@ -111,6 +114,15 @@ export function withAccueil(who, s, ctx, before) {
   const nodes = { ...s.nodes, acc_q: { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map((c) => ({ me: c.me, go: "acc_" + c.k, lien: c.lien })) } };
   a.ask.choix.forEach((c) => { nodes["acc_" + c.k] = { expr: EXPR_R[c.k] || "serieuse", say: c.r, choices: b.choices }; });
   return { ...s, nodes, start: () => "acc_q" };
+}
+
+// 20 déc. (Brichel) : après le bonjour, souvent, un mot sur l'endroit où l'on est (l'appli devant soi, la page de la Station)
+function avecIci(who, s, ctx) {
+  const b = s.nodes?.bonjour; if (!b || s.start(ctx) !== "bonjour" || Math.random() > 0.75) return s;
+  const mot = motIci(who, ctx); if (!mot) return s;
+  const ajoute = (t) => (typeof t === "string" && t ? t + "\n" + mot : t);
+  const say = (c) => { const v = typeof b.say === "function" ? b.say(c) : b.say; return Array.isArray(v) ? v.map(ajoute) : ajoute(v); };
+  return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say } } };
 }
 
 // ---- les quêtes (façon FF14) ----
@@ -326,7 +338,7 @@ export function compose(who, base0, ctx, place, creator) {
     const s = merge(base, e.ensemble ? { ...e, nodes: Object.fromEntries(Object.entries(e.nodes).map(([k, n]) => [k, { ...n, ici: true }])) } : e, `ev_${e.id}_`, ctx);
     return { ...s, start: () => `ev_${e.id}_${e.start || "a"}`, _event: e.id };
   }
-  return withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before);
+  return avecIci(who, withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before), ctx);
 }
 
 // à l'ouverture d'une bulle : le script composé une fois (il ne change pas pendant la conversation)

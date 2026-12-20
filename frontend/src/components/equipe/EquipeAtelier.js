@@ -19,7 +19,8 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
     h: new Date().getHours(), pseudo, lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     taches: (at?.tasks || []).filter((t) => !t.done).length,
     inbox: (at?.inbox || []).length, ms,
-  }), [at, pseudo, ms]);
+    ici: (typeof document !== "undefined" && document.documentElement.dataset.nxApp) || "", // l'appli devant toi, au moment où elle parle
+  }), [at, pseudo, ms, open]); // eslint-disable-line react-hooks/exhaustive-deps
   const quest = useQuest("rei", "atelier", true, open);
   const close = () => { setOpen(false); setMood({ expr: "neutre", talking: false }); };
   // une seule bulle à la fois, toujours la même : Rei parle ici, les autres à l'oreillette, au même endroit

@@ -77,7 +77,8 @@
           "Réglages › Démarrage : « Masquer » une scène (splash ou entrée de l'Atelier) qu'on ne veut plus voir ; elle sort du tirage et se réaffiche d'un toucher (« Masquées »).",
           "Régler la une (bouton sous la une, pour l'admin) : l'ordre des œuvres, le temps de chacune ou « changer toutes les N secondes », et pour chaque œuvre son image ou une bande-annonce YouTube muette, en extrait (à partir de tel moment, le temps choisi) ou en entier. La vidéo reste visible, rien ne passe dessus.",
           "Profils de l'Atelier : « ⋯ » ou clic droit pour mettre un profil à jour avec ton bureau, le renommer, le supprimer ; les profils tout faits se masquent ou se gardent en copie à toi. Avant d'appliquer un profil, ton bureau est gardé dans « Mon bureau d'avant ».",
-          "Cinéma : Films et Séries en rayon, comme les salles d'Alexandrie (les tranches des cassettes, celle choisie sortie de face, sa notice au-dessus), ou en grille."
+          "Cinéma : Films et Séries en rayon, comme les salles d'Alexandrie (les tranches des cassettes, celle choisie sortie de face, sa notice au-dessus), ou en grille.",
+          "L'Équipe parle selon l'endroit : après le bonjour, Rei dit souvent un mot sur l'appli devant toi (Cinéma, Vidéothèque, Focus, Alexandrie…) et Inès sur la page de la Station où se trouve le visiteur."
         ],
         "Amélioré": [
           "La Radio : l'écran de l'appareil s'ouvre sur le clip, la touche PISTES change de musique depuis l'appareil, le temps passé s'affiche par défaut (un toucher pour le temps restant), et le plein écran devient une scène de cinéma qui tient aussi sur un écran ultra-large. Un seul défilement dans la page.",
@@ -232,7 +233,10 @@
           "Téléphone : le panneau « Toutes les applis » suit le doigt sans à-coups quand on le monte ou le redescend (plus de flou lourd derrière, un fond sombre plein).",
           "Vidéothèque : l'en-tête devient plein dès qu'on fait défiler, il ne se mélange plus aux vignettes ; une couverture choisie passe avant la miniature YouTube.",
           "Le Réseau narratif est retiré de l'Atelier.",
-          "Vidéothèque, lisibilité : sur téléphone l'en-tête est plein (recherche et onglets lisibles), titres plus mesurés partout, boutons qui respirent et ne se coupent plus."
+          "Vidéothèque, lisibilité : sur téléphone l'en-tête est plein (recherche et onglets lisibles), titres plus mesurés partout, boutons qui respirent et ne se coupent plus.",
+          "Accueils plus variés : deux nouveaux bonjours de Rei pour chaque moment de la journée, et de nouveaux accueils d'Inès pour les visiteurs.",
+          "Le nom n'est plus dit deux fois dans le même bonjour ; au bonjour, le prénom suffit.",
+          "Vidéothèque sur PC : le titre de la une prend la largeur, il ne se tasse plus sur le côté."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
