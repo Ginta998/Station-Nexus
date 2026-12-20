@@ -83,6 +83,17 @@ export function ajouterAdresses(items, tag = "") {
   if (res.length) poserGalerie([...res, ...lireGalerie()]);
   return res.length;
 }
+// 20 déc. (Brichel : « que ça détecte la V3 directement ») : on regarde ce que contient une archive sans la décompresser.
+// « sons » : les sons privés (dossiers sfx-…, clavier-…, menu-…) ; « galerie » : des images ou un galerie.json ; « musique » : des MP3.
+export function genreArchive(u8) {
+  const noms = []; try { unzipSync(u8, { filter: (f) => { noms.push(f.name); return false; } }); } catch (_) { return null; }
+  const n = noms.filter((x) => !/__MACOSX|(^|\/)\._/.test(x));
+  if (n.some((x) => /(^|\/)(sfx|clavier|menu)-[^/]+\/[^/]+\.mp3$/i.test(x))) return "sons";
+  if (n.some((x) => /(^|\/)galerie\.json$/i.test(x)) || n.some((x) => /\.(jpe?g|png|webp|gif)$/i.test(x))) return "galerie";
+  if (n.some((x) => /\.mp3$/i.test(x))) return "musique";
+  return null;
+}
+const empreinte = async (u8) => { try { const h = await crypto.subtle.digest("SHA-1", u8); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""); } catch (_) { return ""; } };
 // une archive .zip : ses images, et s'il y en a, galerie.json (collections) et profils.json (profils tout faits)
 export async function importerArchive(file, onProg) {
   const zip = unzipSync(new Uint8Array(await file.arrayBuffer()));
@@ -90,15 +101,24 @@ export async function importerArchive(file, onProg) {
   const meta = lire("galerie.json"); const profils = lire("profils.json");
   const tags = {}; (meta?.images || []).forEach((i) => { tags[String(i.src).split("/").pop()] = i.t || []; });
   const imgs = Object.keys(zip).filter((k) => /\.(jpe?g|png|webp|gif)$/i.test(k) && !k.split("/").pop().startsWith("._"));
-  const adr = {}; const res = []; let n = 0, rate = 0;
+  // 20 déc. : une nouvelle version de la même galerie (la V3 après la V2) n'envoie que les images nouvelles.
+  // Chaque image importée garde son empreinte (fp) ; celles d'avant, sans empreinte, sont reconnues à leur taille et à leurs collections.
+  const G0 = lireGalerie(); const parFp = new Map(G0.filter((x) => x.fp).map((x) => [x.fp, x]));
+  const anciennes = {}; G0.filter((x) => !x.fp).forEach((x) => { const c = x.w + "x" + x.h + "|" + (x.t || []).join(","); (anciennes[c] = anciennes[c] || []).push(x); });
+  const adr = {}; const res = []; let n = 0, rate = 0, deja = 0; const maj = new Map();
   for (const k of imgs) {
     const nom = k.split("/").pop(); const type = /png$/i.test(nom) ? "image/png" : /webp$/i.test(nom) ? "image/webp" : /gif$/i.test(nom) ? "image/gif" : "image/jpeg";
-    const r = await reduire(new Blob([zip[k]], { type })); const url = r && await envoyer(r.blob, nom);
-    if (url) { adr[k] = url; adr["img/" + nom] = url; res.push({ id: uid(), src: url, w: r.w, h: r.h, t: tags[nom] || [] }); } else rate++;
+    const fp = await empreinte(zip[k]); const t = tags[nom] || [];
+    let vu = fp && parFp.get(fp);
+    const r = vu ? null : await reduire(new Blob([zip[k]], { type }));
+    if (!vu && r) { const L = anciennes[r.w + "x" + r.h + "|" + t.join(",")]; if (L?.length) { vu = L.shift(); if (fp) maj.set(vu.src, fp); } }
+    if (vu) { adr[k] = vu.src; adr["img/" + nom] = vu.src; deja++; onProg?.(++n, imgs.length); continue; }
+    const url = r && await envoyer(r.blob, nom);
+    if (url) { adr[k] = url; adr["img/" + nom] = url; const it = { id: uid(), src: url, w: r.w, h: r.h, t, fp }; res.push(it); if (fp) parFp.set(fp, it); } else rate++;
     onProg?.(++n, imgs.length);
   }
-  const deja = new Set(lireGalerie().map((x) => x.src));
-  poserGalerie([...res.filter((x) => !deja.has(x.src)), ...lireGalerie()]);
+  const avant = lireGalerie().map((x) => (maj.has(x.src) ? { ...x, fp: maj.get(x.src) } : x)); const dejaSrc = new Set(avant.map((x) => x.src));
+  poserGalerie([...res.filter((x) => !dejaSrc.has(x.src)), ...avant]);
   let nP = 0;
   if (Array.isArray(profils) && profils.length) {
     const remplace = (o) => (typeof o === "string" ? (adr[o] || o) : Array.isArray(o) ? o.map(remplace) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([a, b]) => [a, remplace(b)])) : o);
@@ -123,7 +143,7 @@ export async function importerArchive(file, onProg) {
     } catch (_) { /* le livre reste dans l'archive : on pourra le coller à la main */ }
   }
   if (nL) poser({ livresImportes: faits });
-  return { ajoutees: res.length, ratees: rate, profils: nP, livres: nL, docs };
+  return { ajoutees: res.length, deja, ratees: rate, profils: nP, livres: nL, docs };
 }
 
 // ---------- la grille, partagée par l'appli et le sélecteur ----------
@@ -180,7 +200,12 @@ export default function GalerieApp({ D }) {
   const retirer = () => { const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); if (!C.size) return dire("Les images de la galerie Nexus ne se retirent pas d'ici."); poserGalerie(lireGalerie().filter((x) => !C.has(x.src))); dire(`${C.size} image${C.size > 1 ? "s" : ""} retirée${C.size > 1 ? "s" : ""}.`); finir(); };
   const [nomCol, setNomCol] = useState(null);
   const ajout = async (files) => { if (!files?.length) return; setProg([0, files.length]); const r = await ajouterFichiers(files, { tag: col && col !== "@mine" ? col : "", onProg: (a, b) => setProg([a, b]) }); setProg(null); dire(r.ratees ? `${r.ajoutees} ajoutée${r.ajoutees > 1 ? "s" : ""}, ${r.ratees} n'ont pas pu être envoyées.` : `${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}.`); };
-  const archive = async (f) => { if (!f) return; setProg([0, 1]); try { const r = await importerArchive(f, (a, b) => setProg([a, b])); if (r.docs?.length) qc.setQueryData(["atelier"], (d) => (d ? { ...d, items: [...r.docs, ...(d.items || [])] } : d)); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.livres ? `, ${r.livres} livre${r.livres > 1 ? "s" : ""} dans Alexandrie` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
+  const archive = async (f) => { if (!f) return; setProg([0, 1]);
+    try { const g = genreArchive(new Uint8Array(await f.arrayBuffer()));
+      if (g === "sons" || g === "musique") { const { importerSonsArchive } = await import("@/components/AlbumImport"); const r = await importerSonsArchive(f, (a, b) => setProg([a, b])); setProg(null);
+        dire(r.reconnus ? `${g === "sons" ? "Sons privés" : "Musique"} : ${r.envoyes} fichier${r.envoyes > 1 ? "s" : ""} envoyé${r.envoyes > 1 ? "s" : ""}${r.deja ? `, ${r.deja} déjà là` : ""}${r.echecs ? `, ${r.echecs} en échec (relance : seuls les manquants repartiront)` : ""}. Ils jouent déjà sur la Station.` : "Cette archive ne contient pas de sons que la Station reconnaît."); return; }
+    } catch (_) { /* on tente l'import d'images */ }
+    try { const r = await importerArchive(f, (a, b) => setProg([a, b])); if (r.docs?.length) qc.setQueryData(["atelier"], (d) => (d ? { ...d, items: [...r.docs, ...(d.items || [])] } : d)); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.deja ? ` (${r.deja} déjà dans ta galerie)` : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.livres ? `, ${r.livres} livre${r.livres > 1 ? "s" : ""} dans Alexandrie` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
   const onglets = (<div className="gl-ong" role="tablist">{[["images", "Images", L.length], ["murs", "Murs d'inspiration", M.length]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => { setOng(k); setMur(null); finir(); }} data-testid={"gl-ong-" + k}>{l}<small>{n}</small></button>)}</div>);
   if (ong === "murs") return (<div className="gl-app" data-testid="galerie-app">{!mur && onglets}<Murs M={M} L={L} mur={mur} setMur={setMur} dire={dire} />{msg && <p className="gl-msg" role="status">{msg}</p>}</div>);
   return (<div className="gl-app" data-testid="galerie-app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const F = [...(e.dataTransfer?.files || [])]; const z = F.find((f) => /\.zip$/i.test(f.name)); if (z) archive(z); else ajout(F); }}>

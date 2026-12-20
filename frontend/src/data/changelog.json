@@ -242,7 +242,9 @@
           "Nexus OS ne se redessine plus en entier chaque seconde pour l'heure : seule l'horloge se met à jour, à la minute.",
           "Le défilement dans les applis n’attend plus le code du bureau : les gestes qui bloquent le défilement n'écoutent plus que le bureau, le tiroir et le dock.",
           "Alexandrie : le reflet doré des éditions ne fait plus recalculer toute la page (il ne suit plus le doigt pendant qu'on fait défiler ; au téléphone, c'est le gyroscope) ; les rayons hors de l'écran ne sont plus dessinés.",
-          "Un glissé sur un rayon n'ouvre plus par erreur le menu de l'appui long."
+          "Un glissé sur un rayon n'ouvre plus par erreur le menu de l'appui long.",
+          "Archives reconnues partout : un zip de sons privés déposé dans Ma galerie part dans les sons (ils jouent tout de suite), une archive de galerie déposée dans Paramètres › Son part dans Ma galerie.",
+          "Ma galerie : une nouvelle version de la même archive (la V3 après la V2) n'envoie que les images nouvelles ; les autres sont reconnues, et les profils pointent vers les images déjà là."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

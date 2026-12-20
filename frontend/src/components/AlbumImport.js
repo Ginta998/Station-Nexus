@@ -55,6 +55,18 @@ async function expand(items) {
   return out;
 }
 
+// 20 déc. : une archive de sons importée d'ailleurs (Ma galerie) : tout ce qui est reconnu part sur le serveur, sans écran de choix
+export async function importerSonsArchive(file, onProg) {
+  const flat = await expand([{ path: file.name, blob: file }]); const ok = new Map();
+  flat.forEach((x) => { const name = x.path.split("/").pop(); if (!x.blob || !/\.mp3$/i.test(name)) return; const f = matchTrack(x.path); if (!f) return; if (!ok.has(f) || x.blob.size < ok.get(f).blob.size) ok.set(f, { file: f, blob: x.blob }); });
+  await loadMusicStatus(true).catch(() => {});
+  const L = [...ok.values()]; const todo = L.filter((x) => !hasTrack(x.file)); let n = 0, fail = 0;
+  const one = async (x) => { const fd = new FormData(); fd.append("key", x.file); fd.append("file", x.blob, x.file.split("/").pop()); try { await api.post("/music/upload", fd); } catch (_) { fail++; } onProg?.(++n, todo.length); };
+  const q = [...todo]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await one(q.shift()); }));
+  await loadMusicStatus(true).catch(() => {});
+  return { reconnus: L.length, envoyes: todo.length - fail, deja: L.length - todo.length, echecs: fail };
+}
+
 export default function AlbumImport({ sons = false }) {
   const [plan, setPlan] = useState(null); // { ok: [{file, blob, have}], other: [noms] }
   const [busy, setBusy] = useState(false); const [done, setDone] = useState(0); const [drag, setDrag] = useState(false);
@@ -62,6 +74,18 @@ export default function AlbumImport({ sons = false }) {
   const analyse = async (items) => {
     setBusy(true);
     try {
+      // 20 déc. : une archive de galerie (images, galerie.json, profils.json) déposée ici est envoyée dans Ma galerie
+      const autres = [];
+      for (const it of items) {
+        if (!/\.zip$/i.test(it.path) || !it.blob) { autres.push(it); continue; }
+        const { genreArchive, importerArchive } = await import("@/components/atelier/nexusos/galerie");
+        if (genreArchive(new Uint8Array(await it.blob.arrayBuffer())) !== "galerie") { autres.push(it); continue; }
+        toast.info("C'est une archive de galerie : je l'envoie dans Ma galerie…");
+        const r = await importerArchive(it.blob);
+        toast.success(`Ma galerie : ${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.deja ? `, ${r.deja} déjà là` : ""}${r.profils ? `, ${r.profils} profils dans Habiller › Profils` : ""}.`);
+      }
+      if (!autres.length) { setPlan(null); return; }
+      items = autres;
       const flat = await expand(items); const ok = new Map(); const other = [];
       flat.forEach((x) => {
         const name = x.path.split("/").pop();
