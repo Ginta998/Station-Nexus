@@ -26,7 +26,8 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
   const [ui, setUi] = useState(true); const [panel, setPanel] = useState(false); const [rates, setRates] = useState(false);
   // La salle : l'écran au milieu d'une salle de cinéma (rideaux, fauteuils, lueur de l'image), puis « Plein écran » quand on veut.
   // Trois salles : le cinéma (rideaux, fauteuils), l'ambiance (la lumière de l'image déborde autour de l'écran, comme un Ambilight), l'écran seul
-  const [room, setRoom] = useState(() => { try { return localStorage.getItem("nx-cine-room") || (localStorage.getItem("nx-cine-salle") === "0" ? "ecran" : "cinema"); } catch (_) { return "cinema"; } });
+  // 20 déc. (Brichel) : plus de salle à rideaux ; il reste l'Ambiance (dans le noir) et l'écran seul
+  const [room, setRoom] = useState(() => { try { const v = localStorage.getItem("nx-cine-room") || (localStorage.getItem("nx-cine-salle") === "0" ? "ecran" : "ambiance"); return v === "cinema" ? "ambiance" : v; } catch (_) { return "ambiance"; } });
   const salle = room !== "ecran";
   const [lum, setLum] = useState(() => { try { const l = localStorage.getItem("nx-cine-lum") || "tamise"; return l === "ambiance" ? "tamise" : l; } catch (_) { return "tamise"; } });
   const [opts, setOpts] = useState(false);
@@ -169,9 +170,9 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
             <div className="cine-rate"><button className={"cine-ic" + (opts ? " on" : "")} onClick={() => setOpts(!opts)} title="La salle" data-testid="cinema-salle-opts"><b className="cine-n">SALLE</b></button>
               {opts && <div className="cine-menu cine-opts">
                 <small className="mono">LA SALLE</small>
-                {[["cinema", "Salle de cinéma"], ["ambiance", "Ambiance (la lumière de l'image)"], ["ecran", "Écran seul"]].map(([v, l]) => <button key={v} className={room === v ? "on" : ""} onClick={() => keepRoom(v)} data-testid={`cinema-room-${v}`}>{l}</button>)}
+                {[["ambiance", "Ambiance (la lumière de l'image, dans le noir)"], ["ecran", "Écran seul"]].map(([v, l]) => <button key={v} className={room === v ? "on" : ""} onClick={() => keepRoom(v)} data-testid={`cinema-room-${v}`}>{l}</button>)}
                 <small className="mono">LUMIÈRE</small>
-                {[["allumee", "Allumée"], ["tamise", "Tamisée"], ["noir", "Noir complet"]].map(([v, l]) => <button key={v} className={lum === v ? "on" : ""} onClick={() => { keepLum(v); if (!salle) keepRoom("cinema"); }} data-testid={`cinema-lum-${v}`}>{l}</button>)}
+                {[["allumee", "Allumée"], ["tamise", "Tamisée"], ["noir", "Noir complet"]].map(([v, l]) => <button key={v} className={lum === v ? "on" : ""} onClick={() => { keepLum(v); if (!salle) keepRoom("ambiance"); }} data-testid={`cinema-lum-${v}`}>{l}</button>)}
               </div>}</div>
             <button className="cine-ic" onClick={fs} title="Plein écran" data-testid="cinema-fullscreen">{full ? <IoContract size={20} /> : <IoExpand size={20} />}</button>
           </div>

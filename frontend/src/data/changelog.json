@@ -8,6 +8,7 @@
       "groups": {
         "Nouveau": [
           "La nouvelle Radio : l'appareil NX·RADIO reste toujours à l'écran (à gauche sur PC, une tranche en bas sur téléphone), avec un vrai vinyle noir et des CD argentés. Accueil · Bibliothèque · Favoris, une grande recherche (tes disques, tes titres, puis YouTube avec Entrée), « Ajouter une playlist » qui grave le disque devant toi, et l'intérieur d'un disque en une seule liste, même pour 100 titres. Touche une pochette pour l'ouvrir, le disque pour le charger : il vole jusqu'à la radio.",
+          "Le nouveau Cinéma, lumineux, façon Apple TV : une capsule en haut (Accueil · Films · Séries · Watchlist · Mes notes, la recherche, Ajouter) qui s'efface quand on descend, une une plein cadre qui défile, des rangées de cassettes VHS avec leurs flèches, et une vraie fiche par œuvre (la cassette sortie de sa boîte, les épisodes, ta note, ce qui t'inspire, la galerie d'affiches). Chaque film peut avoir sa bande-annonce.",
           "Tes packs de sons de jeux, pour ta Station seulement : Final Fantasy XIV et XIII, NieR, Cyberpunk 2077, Zelda Breath of the Wild, Persona 5, Pokémon Noir et Blanc, Animal Crossing, Pip-Boy, Xbox 360, PlayStation 5, Switch. Dans Paramètres › Son, un toucher pose un pack sur tous les moments qu'il sait jouer, et chaque son se choisit aussi moment par moment.",
           "Le son du clavier au choix de chacun (Paramètres › Son, et Réglages › Nexus OS) : « Comme le thème », ou un clavier précis. Deux vrais claviers enregistrés : Lavender (Akko) et Cozy Candy. Les thèmes Cozy jouent Lavender d'eux-mêmes.",
           "Les musiques de menu (PS2, GameCube, Ambient Travel), réunies dans un album privé « Musiques de menu », que toi seul vois.",
@@ -76,6 +77,7 @@
         ],
         "Amélioré": [
           "La Radio : l'écran de l'appareil s'ouvre sur le clip, la touche PISTES change de musique depuis l'appareil, le temps passé s'affiche par défaut (un toucher pour le temps restant), et le plein écran devient une scène de cinéma qui tient aussi sur un écran ultra-large. Un seul défilement dans la page.",
+          "Nexus OS : un widget se déplace sans passer par « Modifier » (à la souris, ou un appui long au doigt) ; changer de page se fait en silence. Le lecteur du Cinéma n'a plus de salle à rideaux : l'Ambiance se regarde dans le noir. La fiche « Nouvelle cassette » est large sur PC.",
           "Les sept nouveaux thèmes sont aussi proposés comme modèles.",
           "Nexus OS sur téléphone : la barre du haut est plus haute, avec des boutons de 40 px (Créer, Rechercher, Musique, Thème, Sortir). « Modifier le bureau » passe dans le menu NEXUS OS.",
           "Musique et thème toujours à portée de main dans Nexus OS, aussi sur téléphone : le bouton Musique (lecture, mode, volumes, albums) et le bouton Thème (décor et tous les thèmes).",

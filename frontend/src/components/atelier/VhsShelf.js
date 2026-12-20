@@ -183,11 +183,12 @@ export function VhsEdit({ at, r, links, onClose }) {
             <input value={d.cover || ""} onChange={(e) => set({ cover: e.target.value })} placeholder="ou le lien d'une image" />
           </div>
         </div>
-        <details className="vh-more" open={!!(d.poster || d.year || d.director || d.synopsis)}>
-          <summary>Pour la page Cinéma · affiche, année, réalisation, résumé</summary>
+        <details className="vh-more" open={!!(d.poster || d.year || d.director || d.synopsis || d.trailer)}>
+          <summary>Pour la page Cinéma · affiche, bande-annonce, année, réalisation, résumé</summary>
           <div className="vh-more-g">
             <label>Affiche (image verticale)<input value={d.poster || ""} onChange={(e) => set({ poster: e.target.value })} placeholder="Lien d'une affiche — sinon la jaquette" data-testid="vhs-poster" /></label>
             <ArtSearch term={d.title} label="Chercher une affiche" onPick={(u) => set({ poster: u })} />
+            <label className="wide">Bande-annonce (lien YouTube)<input value={d.trailer || ""} onChange={(e) => set({ trailer: e.target.value })} placeholder="https://www.youtube.com/watch?v=…" data-testid="vhs-trailer" /></label>
             <label>Année<input value={d.year || ""} onChange={(e) => set({ year: e.target.value })} placeholder="1988" inputMode="numeric" /></label>
             <label>Réalisation<input value={d.director || ""} onChange={(e) => set({ director: e.target.value })} placeholder="Katsuhiro Ōtomo" /></label>
             <label className="wide">Résumé<textarea rows={3} value={d.synopsis || ""} onChange={(e) => set({ synopsis: e.target.value })} placeholder="Néo-Tokyo, 2019…" /></label>
