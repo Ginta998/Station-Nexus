@@ -274,3 +274,16 @@
 /* l'objet calé à gauche, sous lui son titre ; les pastilles (cœur, vu) restent sur la cassette */
 .cnx .cnx-rc .cw{width:fit-content!important;max-width:100%}
 .cnx .cnx-obj{width:auto;place-items:end start;padding-right:10px}
+/* le rayon (Films, Séries), comme une salle d'Alexandrie */
+.cnx-tete-v{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cnx-vue{display:flex;gap:18px}
+.cnx-vue button{height:34px;padding:0 2px;border:0;background:none;font:600 14px var(--font-body);color:var(--text-secondary);cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.cnx-vue button.on{color:var(--text-primary);box-shadow:inset 0 -2px 0 var(--brand)}
+.cnx-salle{display:flex;flex-direction:column;gap:18px;margin-top:10px}
+.cnx-notice{max-width:760px;animation:cnxNotice .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes cnxNotice{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cnx-notice h2{margin:6px 0 8px;font:800 clamp(28px,3cqi,52px)/1.02 var(--font-display,var(--font-body));letter-spacing:-.015em;color:var(--text-primary)}
+.cnx-notice .cnx-syn{color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cnx-notice .cnx-btn{color:var(--text-primary)}
+.cnx-notice .cnx-btn.prim{color:#fff}
+.cnx-notice .cn-eye{color:var(--brand)!important;opacity:1}

@@ -169,3 +169,63 @@
 @media (max-width:900px){.fx-root .fx2-bas{flex-wrap:wrap;justify-content:center}.fx-root .fx2-bas .fx-semaine{margin-left:0}}
 .fx-root .fx2-bas select.fx-select:not(#fx-z):not(#fx-y){background:rgba(255,255,255,.07)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;clip-path:none!important;border-radius:999px!important}
 @media (max-width:720px){.c-anneau .fx2-cadran{width:min(56vw,40vh)}.fx2-pm{width:38px;height:38px}.fx2-temps{gap:8px}}
+
+/* ===== Le cadran Nexus : une carte sombre, un cercle de points, l'orange de la Station ===== */
+.fx2-c.c-nexus{gap:16px}
+.c-nexus .fx2-eye{display:none}
+.nxd{--o:var(--u,#ff5a36);position:relative;width:min(560px,92vw);padding:22px 24px 20px;border-radius:30px;background:linear-gradient(180deg,rgba(26,26,30,.86),rgba(14,14,17,.9));box-shadow:0 40px 90px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.05);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nxd-hd{display:flex;justify-content:space-between;align-items:center;font:600 11px var(--font-mono,monospace);letter-spacing:.2em;color:var(--ink2)}
+.nxd-etat{display:inline-flex;align-items:center;gap:8px}
+.nxd-etat i{width:7px;height:7px;border-radius:50%;background:var(--o);box-shadow:0 0 10px var(--o)}
+.nxd.run .nxd-etat i{animation:nxdPulse 1.6s ease-in-out infinite}
+@keyframes nxdPulse{50%{opacity:.25}}
+.nxd-cercle{position:relative;width:min(400px,78vw,50vh);aspect-ratio:1;margin:8px auto 4px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.nxd.tient .nxd-cercle{cursor:grabbing}
+.nxd.run .nxd-cercle{cursor:default}
+.nxd-cercle>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nxd .pt{fill:rgba(255,255,255,.16);transition:fill .25s,r .25s}
+.nxd .pt.cinq{fill:rgba(255,255,255,.3)}
+.nxd .pt.on{fill:var(--o);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--o) 70%,transparent))}
+.nxd .fin{fill:rgba(255,255,255,.1)}
+.nxd .tour{fill:rgba(255,255,255,.12)}
+.nxd .tour.on{fill:var(--o)}
+.nxd-bouton{transition:transform .12s linear}
+.nxd.run .nxd-bouton{transition:transform 1s linear}
+.nxd-bouton .halo{fill:color-mix(in srgb,var(--o) 22%,transparent);transition:r .2s}
+.nxd-bouton .coeur{fill:#fff;filter:drop-shadow(0 0 8px var(--o))}
+.nxd.tient .nxd-bouton .halo{r:22}
+.nxd.run .nxd-bouton .halo{animation:nxdHalo 2s ease-in-out infinite}
+@keyframes nxdHalo{50%{opacity:.35}}
+.nxd-centre{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:50%!important;color:var(--ink)!important;transition:background .25s}
+.nxd-centre:hover{background:rgba(255,255,255,.03)!important}
+.nxd-t{font:900 clamp(46px,min(9vh,11vw),78px)/1 "Doto",monospace;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.nxd-s{font:600 10px var(--font-mono,monospace);letter-spacing:.2em;color:var(--ink3)}
+.nxd-play{display:grid;place-items:center;width:40px;height:40px;margin-top:4px;border-radius:50%;background:var(--ink);color:#0b0b0d}
+.nxd-play svg{margin-left:2px}.nxd.run .nxd-play svg{margin-left:0}
+.nxd.run .nxd-play{background:rgba(255,255,255,.12);color:var(--ink)}
+.nxd-plus{display:flex;justify-content:center;gap:6px;margin:2px 0 14px}
+.nxd-plus button{min-width:48px;height:32px;padding:0 10px;border-radius:999px!important;background:rgba(255,255,255,.06)!important;color:var(--ink2)!important;font:600 12.5px var(--font-mono,monospace)!important;transition:background .2s,color .2s,transform .15s}
+.nxd-plus button:hover{background:rgba(255,255,255,.12)!important;color:var(--ink)!important}
+.nxd-plus button:active{transform:scale(.92)}
+.nxd-pied{display:grid;grid-template-columns:repeat(3,1fr);padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.nxd-pied span{display:flex;flex-direction:column;gap:5px;align-items:center}
+.nxd-pied span+span{border-left:1px solid rgba(255,255,255,.07)}
+.nxd-pied small{font:600 9.5px var(--font-mono,monospace);letter-spacing:.18em;color:var(--ink3)}
+.nxd-pied b{font:500 18px var(--font-mono,monospace);color:var(--ink)}
+.c-nexus .fx2-ctl{display:none}
+.c-nexus .fx2-durs{margin-top:-2px}
+.fx2-cd-v.c-nexus svg{display:block}
+.fx-root.fx-calme .nxd{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.fx-root.fx-calme :is(.nxd-hd,.nxd-pied,.nxd-plus){opacity:0;transition:opacity .8s}
+@media (max-width:720px){.nxd{padding:16px 14px 14px;border-radius:24px}.nxd-cercle{width:min(78vw,40vh)}.nxd-pied b{font-size:15px}}
+@media (max-height:820px){.nxd-cercle{width:min(340px,78vw,44vh)}.nxd{padding:16px 20px 14px}}
+
+.nxd-play svg{position:static!important;width:18px!important;height:18px!important}
+@media (max-width:720px){
+  .fx-root .fx-center{justify-content:flex-start;padding-top:10px;overflow:auto}
+  .c-nexus .fx2-durs{display:none}
+  .c-nexus .fx2-intent{height:36px;font-size:15px!important}
+  .nxd-cercle{width:min(70vw,36vh)}
+  .nxd-plus{margin-bottom:10px}
+}
+.nxd-t{white-space:nowrap}

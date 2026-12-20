@@ -11,7 +11,7 @@ import "@/components/nexus/launch.css";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { vidOf } from "@/components/atelier/Cinema";
 import { VhsEdit, VhsNotes, noteOf, vhsBox, vhsCover } from "@/components/atelier/VhsShelf";
-import { useSpineFont, CoverDialog, Face } from "@/components/atelier/AlexCore";
+import { useSpineFont, CoverDialog, Face, Rail } from "@/components/atelier/AlexCore";
 import "@/components/atelier/cinemaPage.css";
 import CinemaWatchlist from "@/components/atelier/CinemaWatchlist";
 import Hall from "@/components/atelier/Hall";
@@ -78,6 +78,10 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
   };
 
   const root = useRef(null); const [tirage, setTirage] = useState(0);
+  // 20 déc. (Brichel : « range comme Alexandrie, comme une bibliothèque ») : Films et Séries s'affichent en rayon (les tranches des cassettes,
+  // celle choisie de face), comme les salles d'Alexandrie ; « Grille » montre toutes les jaquettes d'un coup d'œil
+  const [vue, setVue] = useState(() => { try { return localStorage.getItem("nx-cine-vue") || "rayon"; } catch (_) { return "rayon"; } });
+  useEffect(() => { try { localStorage.setItem("nx-cine-vue", vue); } catch (_) { /* rien */ } }, [vue]);
   const enHaut = () => { let h = root.current?.parentElement; while (h && h !== document.body) { const o = getComputedStyle(h).overflowY; if (o === "auto" || o === "scroll") { h.scrollTo({ top: 0 }); return; } h = h.parentElement; } window.scrollTo({ top: 0 }); };
   const ouvrir = (r) => { setFiche(r); enHaut(); };
   const allerTab = (k) => { setTab(k); setFiche(null); setQ(""); enHaut(); };
@@ -151,7 +155,11 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
             <span className="cn-note-t"><small className="mono">{r.kind === "serie" ? "SÉRIE" : "FILM"}{r.year ? ` · ${r.year}` : ""}</small><b>{r.title}</b>{r.rating ? <span className="cnx-et">{"★".repeat(r.rating)}<i>{"★".repeat(5 - r.rating)}</i></span> : null}<p>{String(n.content || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220)}</p></span>
           </button>))}</div> : <p className="cn-empty">Tes notes d'inspiration apparaîtront ici : ouvre une fiche, puis « Ce qui m'inspire ».</p>}</>
       ) : (
-        <><div className="cnx-tete"><h1>{tab === "films" ? "Films" : "Séries"}</h1><p>{(tab === "films" ? films : series).length} sur tes étagères. La cassette ouvre la fiche, ▶ lance la lecture.</p></div><Grid items={tab === "films" ? films : series} empty="Rien ici pour l'instant." /></>
+        <><div className="cnx-tete cnx-tete-v"><div><h1>{tab === "films" ? "Films" : "Séries"}</h1><p>{(tab === "films" ? films : series).length} cassette{(tab === "films" ? films : series).length > 1 ? "s" : ""} sur le rayon.</p></div>
+          <span className="cnx-vue" role="tablist" aria-label="Afficher"><button type="button" role="tab" aria-selected={vue === "rayon"} className={vue === "rayon" ? "on" : ""} onClick={() => setVue("rayon")} data-testid="cinema-vue-rayon">Le rayon</button><button type="button" role="tab" aria-selected={vue === "grille"} className={vue === "grille" ? "on" : ""} onClick={() => setVue("grille")} data-testid="cinema-vue-grille">Grille</button></span></div>
+          {vue === "rayon" && (tab === "films" ? films : series).length
+            ? <Rayon key={tab} items={tab === "films" ? films : series} kj={tab === "films" ? "映" : "連"} code={tab === "films" ? "RAYON F" : "RAYON S"} label={tab === "films" ? "FILMS · A–Z" : "SÉRIES · A–Z"} onOpen={ouvrir} onPlay={play} onTrailer={bandeAnnonce} menuFor={menuFor} />
+            : <Grid items={tab === "films" ? films : series} empty="Rien ici pour l'instant." />}</>
       )}
 
       {edit && createPortal(<div className="cn-portal"><VhsEdit at={at} r={edit} links={links} onClose={() => setEdit(null)} /></div>, document.querySelector(".at-root") || document.body)}
@@ -266,6 +274,32 @@ function Cassette({ r, hasNote, onOpen, onPlay, menu }) { const pr = progOf(r); 
     <b>{r.title}</b>
     <small><i className="ln">{serie ? "連" : "映"}</i>{serie ? (r.eps?.length ? `${r.eps.length} épisode${r.eps.length > 1 ? "s" : ""}` : "Série") : [r.year, r.director].filter(Boolean).join(" · ") || "Film"}{pr?.d ? ` · ${fmtT(Math.max(0, pr.d - pr.p))} restantes` : ""}</small>
   </div>); }
+
+// le rayon d'une salle, comme dans Alexandrie : les tranches des cassettes côte à côte, celle choisie sortie de face,
+// et au-dessus sa notice (titre, résumé, Regarder, la fiche)
+function Rayon({ items, kj, code, label, onOpen, onPlay, onTrailer, menuFor }) {
+  const tri = useMemo(() => [...items].sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "fr")), [items]);
+  const [sel, setSel] = useState(tri[0]?.id);
+  const r = tri.find((x) => x.id === sel) || tri[0];
+  const L = useMemo(() => tri.map((x) => ({ ...vhsBox(x), room: "cinema", color: x.color })), [tri]);
+  const covers = useMemo(() => Object.fromEntries(tri.map((x) => [x.id, tapeCov(x)])), [tri]);
+  if (!r) return null; const pr = progOf(r); const de = (b) => tri.find((x) => x.id === b.id);
+  return (
+    <div className="cnx-salle" data-testid="cinema-rayon">
+      <div className="cnx-notice" key={r.id}>
+        <p className="mono cn-eye">{r.kind === "serie" ? "SÉRIE" : "FILM"}{r.year ? ` · ${r.year}` : ""}{r.director ? ` · ${String(r.director).toUpperCase()}` : ""}</p>
+        <h2>{r.title}</h2>
+        {r.synopsis ? <p className="cnx-syn">{r.synopsis}</p> : <p className="cnx-syn dim">Pas encore de résumé.</p>}
+        <div className="cnx-acts">
+          <button type="button" className="cnx-btn prim" onClick={() => onPlay(r)} data-testid="cinema-rayon-play"><IoPlay /> {pr ? "Reprendre" : "Regarder"}</button>
+          <button type="button" className="cnx-btn" onClick={() => onOpen(r)}><IoInformationCircleOutline /> La fiche</button>
+          <button type="button" className="cnx-btn" onClick={() => onTrailer(r)}><IoVideocamOutline /> {r.trailer ? "Bande-annonce" : "Ajouter une bande-annonce"}</button>
+        </div>
+      </div>
+      <Rail code={code} label={label} list={L} upFrom={L.length} selId={r.id} onSel={setSel} covers={covers} wish={[]} kanji={kj}
+        onOpen={(b) => { const x = de(b); if (x) onOpen(x); }} menuFor={(b) => { const x = de(b); return x ? menuFor(x) : null; }} />
+    </div>);
+}
 
 // une rangée, comme celles d'Alexandrie : le kanji, le titre, le lien, les flèches
 function Row({ t, kj, items, id, P, voir }) { const ref = useRef(null); if (!items.length) return null; const sc = (d) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.8, behavior: "smooth" }); return (

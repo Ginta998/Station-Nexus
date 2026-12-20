@@ -18,7 +18,7 @@ const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 const DURS = [["15", 15], ["25", 25], ["45", 45], ["60", 60], ["90", 90], ["Libre", 0]];
 // 20 déc. (Brichel : « le timer est moche et on ne peut pas le changer ») : cinq cadrans au choix, gardés d'une fois sur l'autre
-const CADRANS = [["anneau", "Anneau", "Un fin cercle qui se remplit"], ["geant", "Géant", "Les chiffres en très grand"], ["flip", "Flip", "Les cartes qui tombent"], ["pixels", "Pixels", "Un écran à points"], ["discret", "Discret", "Petit, pour la vidéo"]];
+const CADRANS = [["nexus", "Nexus", "Un cercle de points à tourner au doigt"], ["anneau", "Anneau", "Un fin cercle qui se remplit"], ["geant", "Géant", "Les chiffres en très grand"], ["flip", "Flip", "Les cartes qui tombent"], ["pixels", "Pixels", "Un écran à points"], ["discret", "Discret", "Petit, pour la vidéo"]];
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* rien */ } };
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -56,9 +56,9 @@ export default function FocusView({ at, onClose }) {
   const [mode, setMode] = useState("focus"); // focus | repos | immersion
   const [dur, setDur] = useState(() => { const n = parseInt(lsGet("nexus-focus-dur", "25"), 10); return Number.isFinite(n) && n >= 0 && n <= 240 ? n : 25; });
   const [left, setLeft] = useState(() => dur * 60);
-  const [cadran, setCadran] = useState(() => lsGet("nexus-focus-cadran", "anneau"));
+  const [cadran, setCadran] = useState(() => lsGet("nexus-focus-cadran2", "nexus"));
   const [cadrans, setCadrans] = useState(false); const [saisie, setSaisie] = useState(null);
-  useEffect(() => { lsSet("nexus-focus-cadran", cadran); }, [cadran]);
+  useEffect(() => { lsSet("nexus-focus-cadran2", cadran); }, [cadran]);
   useEffect(() => { lsSet("nexus-focus-dur", String(dur)); }, [dur]);
   const regler = (m) => { if (running) return; setDur(Math.max(1, Math.min(240, Math.round(m)))); try { sfx("nav"); } catch (_) { /* rien */ } };
   const [elapsed, setElapsed] = useState(0);
@@ -203,7 +203,7 @@ export default function FocusView({ at, onClose }) {
         </div>
         {cadrans && mode === "focus" && <div className="fx2-cadrans" role="listbox" aria-label="Le cadran" data-testid="atelier-focus-cadrans-p">{CADRANS.map(([k, l, d]) => (
           <button key={k} role="option" aria-selected={cadran === k} className={"fx2-cd" + (cadran === k ? " on" : "")} onClick={() => { setCadran(k); try { sfx("select"); } catch (_) { /* rien */ } }} data-testid={`atelier-focus-cadran-${k}`}>
-            <span className={"fx2-cd-v c-" + k}>{k === "flip" ? <><i>25</i><i>00</i></> : "25:00"}</span><b>{l}</b><small>{d}</small></button>))}</div>}
+            <span className={"fx2-cd-v c-" + k}>{k === "nexus" ? <NxMini /> : k === "flip" ? <><i>25</i><i>00</i></> : "25:00"}</span><b>{l}</b><small>{d}</small></button>))}</div>}
       </div>
 
       <div className="fx-center">
@@ -212,7 +212,9 @@ export default function FocusView({ at, onClose }) {
               <p className="fx2-eye mono">{target ? target.name.toUpperCase() : "SÉANCE"}{dur > 0 ? ` · ${dur} MIN` : " · LIBRE"}</p>
               {running && intention ? <p className="fx2-intent-on">{intention}</p>
                 : <input className="fx2-intent" value={intention} onChange={(e) => setIntention(e.target.value.slice(0, 120))} placeholder="Ce que je vais faire pendant cette séance" aria-label="Mon intention pour la séance" data-testid="atelier-focus-intention" />}
-              <div className="fx2-temps" onWheel={(e) => { if (!running && dur > 0) regler(dur + (e.deltaY < 0 ? 1 : -1)); }}>
+              {cadran === "nexus" ? <NexusCadran dur={dur} left={left} elapsed={elapsed} running={running} display={display} prog={prog} regler={regler} sfx={sfx}
+                  onToggle={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) { /* rien */ } }} jours={jours} streak={streak} cible={target?.name || ""} />
+              : <div className="fx2-temps" onWheel={(e) => { if (!running && dur > 0) regler(dur + (e.deltaY < 0 ? 1 : -1)); }}>
                 {!running && dur > 0 && <button className="fx2-pm" onClick={() => regler(dur - 5)} aria-label="Cinq minutes de moins" data-testid="atelier-focus-moins"><IoRemove size={22} /></button>}
                 <div className="fx2-cadran" data-testid="atelier-focus-cadran">
                   {cadran === "anneau" && <svg className="fx2-anneau" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" /><circle className="on" cx="100" cy="100" r="94" pathLength="1" style={{ strokeDasharray: `${prog} 1` }} /></svg>}
@@ -224,7 +226,8 @@ export default function FocusView({ at, onClose }) {
                 </div>
                 {!running && dur > 0 && <button className="fx2-pm" onClick={() => regler(dur + 5)} aria-label="Cinq minutes de plus" data-testid="atelier-focus-plus"><IoAdd size={22} /></button>}
               </div>
-              {!running && dur > 0 && !elapsed && <p className="fx2-aide mono">TOUCHE LE TEMPS POUR L'ÉCRIRE · − / + CINQ MINUTES · MOLETTE : UNE MINUTE</p>}
+              }
+              {cadran !== "nexus" && !running && dur > 0 && !elapsed && <p className="fx2-aide mono">TOUCHE LE TEMPS POUR L'ÉCRIRE · − / + CINQ MINUTES · MOLETTE : UNE MINUTE</p>}
               <div className="fx2-ctl">
                 <button className={"fx2-go" + (running ? " run" : "")} onClick={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) { /* rien */ } }} aria-label={running ? "Pause" : elapsed ? "Reprendre" : "Démarrer"} data-testid="atelier-focus-go">{running ? <IoPause size={26} /> : <IoPlay size={26} />}</button>
                 {(running || elapsed > 0) && <button className="fx2-fin" onClick={() => finish(false)}><IoStop size={14} /> Terminer</button>}
@@ -312,4 +315,59 @@ export default function FocusView({ at, onClose }) {
       </div></div>}
     </div>
   );
+}
+
+// ===== Le cadran Nexus (20 déc., Brichel : « un beau cercle, ajouter du temps de manière belle et ludique avec le doigt ») =====
+// Soixante points en cercle, comme un écran à points : on pose le doigt et on tourne, chaque point est une minute ;
+// un tour complet fait une heure, on peut continuer jusqu'à quatre (les tours s'allument à l'intérieur). Pendant la séance,
+// les points s'éteignent un à un. Au centre, le temps en chiffres à points, et l'heure de fin.
+const NX_R = 128;
+// au-delà d'une heure : 1:18:00 plutôt que 78:00
+const hms = (sec, d) => { if (sec < 3600) return d; const h = Math.floor(sec / 3600); const m = Math.floor((sec % 3600) / 60); const x = sec % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
+function NxMini() { return (<svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2 - Math.PI / 2; return <circle key={i} cx={30 + 24 * Math.cos(a)} cy={30 + 24 * Math.sin(a)} r={i % 5 ? 1.3 : 1.9} fill={i < 13 ? "var(--u)" : "rgba(255,255,255,.25)"} />; })}<circle cx={30 + 24 * Math.cos((13 / 30) * Math.PI * 2 - Math.PI / 2)} cy={30 + 24 * Math.sin((13 / 30) * Math.PI * 2 - Math.PI / 2)} r="3.6" fill="#fff" /></svg>); }
+function NexusCadran({ dur, left, elapsed, running, display, regler, onToggle, sfx, jours, streak, cible }) {
+  const ref = useRef(null); const glisse = useRef(null); const [tient, setTient] = useState(false);
+  const libre = dur === 0;
+  // ce que montre le cercle : la durée choisie (avant), ce qui reste (pendant)
+  const minutes = running || elapsed > 0 ? (libre ? (elapsed / 60) % 60 : left / 60) : dur;
+  const tours = Math.max(0, Math.ceil(minutes / 60) - 1);
+  const surTour = minutes <= 0 ? 0 : (minutes % 60 === 0 ? 60 : minutes % 60);
+  const allumes = Math.round(surTour);
+  const ang = (surTour / 60) * Math.PI * 2 - Math.PI / 2;
+  const fin = !libre ? new Date(Date.now() + (running || elapsed ? left : dur * 60) * 1000) : null;
+  const finTxt = fin ? `${String(fin.getHours()).padStart(2, "0")}:${String(fin.getMinutes()).padStart(2, "0")}` : "";
+  const auj = jours[(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })()] || 0;
+  const angleDe = (e) => { const b = ref.current.getBoundingClientRect(); const x = e.clientX - (b.left + b.width / 2); const y = e.clientY - (b.top + b.height / 2); let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += Math.PI * 2; return { m: Math.round((a / (Math.PI * 2)) * 60) % 60, d: Math.hypot(x, y) / (b.width / 2) }; };
+  const pose = (e) => {
+    if (running || elapsed > 0) return; const { m, d } = angleDe(e); if (d < 0.42) return; // le centre reste un bouton
+    e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId);
+    const tour = Math.floor(Math.max(dur - 1, 0) / 60); glisse.current = { prec: m, tour, dernier: dur }; setTient(true); bouge(e, true);
+  };
+  const bouge = (e, premier) => {
+    const g = glisse.current; if (!g) return; const { m } = angleDe(e);
+    if (!premier) { if (g.prec > 45 && m < 15) g.tour = Math.min(3, g.tour + 1); else if (g.prec < 15 && m > 45) g.tour = Math.max(0, g.tour - 1); }
+    g.prec = m; const v = Math.max(1, Math.min(240, g.tour * 60 + m || 60));
+    if (v !== g.dernier) { g.dernier = v; regler(v); if (v % 5 === 0) { try { navigator.vibrate?.(6); } catch (_) { /* rien */ } } }
+  };
+  const lache = () => { glisse.current = null; setTient(false); };
+  return (
+    <div className={"nxd" + (running ? " run" : "") + (tient ? " tient" : "")} data-testid="atelier-focus-nexus">
+      <div className="nxd-hd"><span className="mono">01 · SÉANCE{cible ? ` · ${cible.toUpperCase()}` : ""}</span><span className="mono nxd-etat"><i />{running ? "EN COURS" : elapsed > 0 ? "EN PAUSE" : "PRÊT"}</span></div>
+      <div className="nxd-cercle" ref={ref} onPointerDown={pose} onPointerMove={(e) => glisse.current && bouge(e)} onPointerUp={lache} onPointerCancel={lache}
+        onWheel={(e) => { if (!running && !elapsed && !libre) regler(dur + (e.deltaY < 0 ? 1 : -1)); }} data-testid="atelier-focus-cercle">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2 - Math.PI / 2; const on = i < allumes; return <circle key={i} className={"pt" + (on ? " on" : "") + (i % 5 ? "" : " cinq")} cx={150 + NX_R * Math.cos(a)} cy={150 + NX_R * Math.sin(a)} r={i % 5 ? 2.4 : 3.4} style={{ transitionDelay: `${on ? i * 4 : 0}ms` }} />; })}
+          {Array.from({ length: 120 }, (_, i) => { const a = (i / 120) * Math.PI * 2 - Math.PI / 2; return <circle key={"f" + i} className="fin" cx={150 + (NX_R + 14) * Math.cos(a)} cy={150 + (NX_R + 14) * Math.sin(a)} r="0.9" />; })}
+          {[0, 1, 2].map((k) => <circle key={"t" + k} className={"tour" + (k < tours ? " on" : "")} cx={150 - 14 + k * 14} cy={150 + 86} r="3.2" />)}
+          {!libre && allumes > 0 && <g className="nxd-bouton" style={{ transform: `translate(${150 + NX_R * Math.cos(ang)}px, ${150 + NX_R * Math.sin(ang)}px)` }}><circle r="15" className="halo" /><circle r="7.5" className="coeur" /></g>}
+        </svg>
+        <button type="button" className="nxd-centre" onClick={onToggle} aria-label={running ? "Pause" : "Démarrer"} data-testid="atelier-focus-centre">
+          <span className="nxd-t">{hms(running || elapsed > 0 ? (libre ? elapsed : left) : dur * 60, display)}</span>
+          <span className="mono nxd-s">{libre ? (running ? "LIBRE" : "TEMPS LIBRE") : running || elapsed ? `FIN À ${finTxt}` : tient ? `${dur} MIN · FIN À ${finTxt}` : "TOURNE LE CERCLE"}</span>
+          <span className="nxd-play" aria-hidden="true">{running ? <IoPause size={18} /> : <IoPlay size={18} />}</span>
+        </button>
+      </div>
+      {!running && !elapsed && !libre && <div className="nxd-plus">{[["−5", -5], ["+1", 1], ["+5", 5], ["+15", 15], ["+30", 30]].map(([l, d]) => <button key={l} type="button" onClick={() => regler(dur + d)} data-testid={`atelier-focus-${d > 0 ? "p" : "m"}${Math.abs(d)}`}>{l}</button>)}</div>}
+      <div className="nxd-pied">{[["AUJOURD'HUI", `${Math.floor(auj / 3600)}h${String(Math.floor((auj % 3600) / 60)).padStart(2, "0")}`], ["SÉANCES", streak.sessions], ["SEMAINE", `${Math.floor(streak.seconds / 3600)}h${String(Math.floor((streak.seconds % 3600) / 60)).padStart(2, "0")}`]].map(([k, v]) => <span key={k}><small className="mono">{k}</small><b className="mono">{v}</b></span>)}</div>
+    </div>);
 }
