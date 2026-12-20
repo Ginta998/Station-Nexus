@@ -176,6 +176,8 @@ export default function Atelier() {
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
       {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={demSrc(dem, theme)} data-testid="atelier-dem" />}
+      {/* 20 déc. (Brichel) : toucher ou cliquer n'importe où passe l'entrée, comme le bouton */}
+      {dem && !demDone && <div className="at-dem-toucher" onPointerDown={(e) => { e.preventDefault(); setDemDone(true); skip(); }} aria-hidden="true" data-testid="atelier-dem-toucher" />}
       {dem && !(demDone && phase === "ready") && <button type="button" className="at-dem-passer" onClick={() => { setDemDone(true); skip(); }} data-testid="atelier-dem-passer">Passer ›</button>}
       {phase !== "ready" && !dem && (() => { if (VARIANTES.includes(reel) && phase !== "error") return <NexusLoaderVariante mode={reel} son={reelSon} leaving={phase === "arrive"} onSkip={phase === "loading" ? skip : undefined} />; const Splash = reel === "hangar" ? AtelierHangar : reel === "nexusos" && phase !== "error" ? NexusLoader : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>

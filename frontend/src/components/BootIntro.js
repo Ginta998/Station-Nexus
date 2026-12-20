@@ -53,6 +53,8 @@ export default function BootIntro({ dem, video = false, onDone }) {
       ) : (
         <iframe ref={demR} className="boot-dem" title="Démarrage" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="boot-dem" />
       )}
+      {/* 20 déc. (Brichel) : toucher ou cliquer n'importe où passe le démarrage (la scène est une page intégrée : sans cette couche, le geste s'y perdait) */}
+      {!porte && <div className="boot-toucher" onPointerDown={(e) => { e.preventDefault(); finish(); }} aria-hidden="true" data-testid="boot-toucher" />}
       {!porte && <button className="boot-passer" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-skip">Passer ›</button>}
     </div>
   );
