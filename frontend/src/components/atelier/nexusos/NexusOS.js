@@ -73,11 +73,14 @@ const FUSION = ["galerie", "profils", "murs"];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
 const lire = (cfg) => {
   let l = null; try { l = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { /* rien */ }
-  const s0 = cfg && (!l || (cfg.maj || 0) > (l.maj || 0)) ? { ...cfg, img: cfg.img || (String(l?.img || "").startsWith("data:") ? l.img : "") } : l;
+  // 20 déc. (Brichel : « quand je reprendrai mon téléphone, je ne veux pas revoir les images que j'y avais mises ») : un appareil qui ne
+  // s'est encore jamais accordé avec le compte n'y ajoute rien ; le bureau du compte l'emporte. Ensuite seulement, les appareils s'additionnent.
+  let accorde = false; try { accorde = localStorage.getItem("nx-os-sync") === "1"; if (cfg) localStorage.setItem("nx-os-sync", "1"); } catch (_) { /* rien */ }
+  const s0 = cfg && (!accorde || !l || (cfg.maj || 0) > (l.maj || 0)) ? { ...cfg, img: cfg.img || (String(l?.img || "").startsWith("data:") ? l.img : "") } : l;
   // 20 déc. (Brichel : « la galerie et les profils du téléphone, rien sur la tablette ») : la galerie, les profils et les murs
   // se fusionnent entre l'appareil et le compte (on ne garde pas seulement le dernier qui a parlé) ; ce qui a été supprimé ne revient pas
   const autre = s0 === l ? cfg : l; let s = s0;
-  if (s0 && autre) { const gone = [...new Set([...(l?.gone || []), ...(cfg?.gone || [])])].slice(-3000); const G = new Set(gone);
+  if (s0 && autre && accorde) { const gone = [...new Set([...(l?.gone || []), ...(cfg?.gone || [])])].slice(-3000); const G = new Set(gone);
     s = { ...s0, gone }; FUSION.forEach((k) => { const A = Array.isArray(s0[k]) ? s0[k] : [], B = Array.isArray(autre[k]) ? autre[k] : []; const ids = new Set(A.map((x) => x?.id));
       s[k] = [...A, ...B.filter((x) => x?.id && !ids.has(x.id))].filter((x) => !(x?.id && G.has(x.id))); }); }
   const S = Object.assign(DEF(), s || {});
@@ -628,7 +631,10 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const fsOk = typeof document !== "undefined" && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const [fs, setFs] = useState(() => !!fsEl());
   useEffect(() => { const h = () => setFs(!!fsEl()); document.addEventListener("fullscreenchange", h); document.addEventListener("webkitfullscreenchange", h); return () => { document.removeEventListener("fullscreenchange", h); document.removeEventListener("webkitfullscreenchange", h); }; }, []);
-  const plein_ = () => { const d = document, e = d.documentElement; try { if (fsEl()) (d.exitFullscreen || d.webkitExitFullscreen)?.call(d); else { const r = (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e); r?.catch?.(() => {}); } } catch (_) { /* rien */ } };
+  // déjà en plein écran quand la Station est ouverte depuis l'écran d'accueil (application) : pas de bouton
+  const appli = typeof window !== "undefined" && (window.navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches);
+  const [reiFs, setReiFs] = useState(false); // Chrome ou Firefox sur iPad : la page ne peut pas passer en plein écran, Rei explique comment faire
+  const plein_ = () => { const d = document, e = d.documentElement; if (!fsOk) { son("clic"); setReiFs(true); return; } try { if (fsEl()) (d.exitFullscreen || d.webkitExitFullscreen)?.call(d); else { const r = (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e); r?.catch?.(() => {}); } } catch (_) { /* rien */ } };
   // ton image de fond : réduite à 2000 px ; sa couleur dominante devient l'accent (comme Nothing)
   const etroit = useEtroit();
   const idxFond = useIndexFond(S.imgs?.length || 0, S.imgTour);
@@ -704,7 +710,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           <span className="h-theme"><ThemeBtn /></span>
           <button className="h-ic h-opt h-calme" onClick={() => setVeille(true)} title="Mettre en veille" aria-label="Mettre en veille" data-testid="nxos-veille"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg></button>
           <span className="h-opt"><TextSizeButton className="h-ic" /></span>
-          {fsOk && <button className="h-ic h-opt h-fs" onClick={plein_} title={fs ? "Quitter le plein écran" : "Plein écran"} aria-label="Plein écran">{fs ? <IoContractOutline /> : <IoExpandOutline />}</button>}
+          {!appli && (fsOk || w >= 700) && <button className="h-ic h-opt h-fs" onClick={plein_} title={fs ? "Quitter le plein écran" : "Plein écran"} aria-label="Plein écran">{fs ? <IoContractOutline /> : <IoExpandOutline />}</button>}
           <button className="h-ic" onClick={() => setSortie("station")} title="Retour à ta Station" aria-label="Retour à ta Station" data-testid="nxos-station"><IoExitOutline /></button>
         </span>
       </header>
@@ -785,6 +791,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
       {sortie && <div className="nxo-astuce sortie" role="dialog" aria-label="Quitter Nexus OS" data-testid="nxos-sortie"><img src={faceUrl("rei", "neutre")} alt="" draggable="false" /><p>{sortie === "shop" ? "On passe au Nexus Shop ? Tes fenêtres t'attendront ici." : "On retourne sur ta Station ? Ton bureau t'attendra ici."}</p>
         <span><button onClick={() => setSortie(null)}>Rester</button><button className="on" onClick={() => { const q = sortie; setSortie(null); son("ferme"); if (q === "shop") onShop?.(); else onLeave?.(); }} data-testid="nxos-sortie-ok">{sortie === "shop" ? "Aller au Shop" : "Y aller"}</button></span></div>}
+      {reiFs && <div className="nxo-astuce" role="dialog" aria-label="Plein écran" data-testid="nxos-rei-fs"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Ton navigateur ne laisse pas une page passer en plein écran. Ajoute la Station à ton écran d'accueil : touche Partager, puis « Sur l'écran d'accueil ». Ouverte de là, elle prend tout l'écran, sans barre.</p>
+        <span><button className="on" onClick={() => setReiFs(false)}>Compris</button></span></div>}
       {qCalme && !boot && !creerOuv && !sortie && <div className="nxo-astuce calme-q" role="dialog" aria-label="Ton écran" data-testid="nxos-calme-q"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Avant de commencer : tu préfères un écran vivant, ou calme ? En calme, rien ne bouge et rien ne surgit. Tu pourras changer quand tu veux.</p>
         <span><button onClick={() => repCalme("vivant")} data-testid="nxos-calme-vivant">Vivant</button><button onClick={() => repCalme("calme")} data-testid="nxos-calme-oui">Calme</button><button className="on" onClick={() => repCalme("simple")} data-testid="nxos-calme-simple">Calme et simple</button></span></div>}
       {astuce >= 0 && !qCalme && !creerOuv && !sortie && !fens.length && !plein && <div className="nxo-astuce" role="status" data-testid="nxos-astuce"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p><small>{astuce + 1} / {ASTUCES.length}</small>{ASTUCES[astuce]}</p>
