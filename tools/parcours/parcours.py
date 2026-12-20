@@ -28,6 +28,8 @@ class Ctx:
         self.b = self.p.chromium.launch()
         pg = self.b.new_page(viewport={"width": self.W, "height": 844 if self.W < 600 else 860})
         pg.on("pageerror", lambda e: self.err.append(str(e)[:300]))
+        # l'alerte rouge de Sayuri (données de démonstration de l'aperçu) couvre l'écran : hors sujet pour ces parcours
+        pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='[data-testid=alerte-rouge]{display:none!important}';document.head.appendChild(s)})")
         if atelier:
             pg.add_init_script("try{sessionStorage.setItem('nx-at-view','creations')}catch(e){}")
             pg.goto(BASE + "#atelier"); pg.wait_for_selector("[data-testid=rapatriement-go]", timeout=60000)
@@ -47,6 +49,9 @@ class Ctx:
 
     def fiche(self, cid):
         pg = self.ouvrir(f"/oeuvre/{cid}")
+        # Monde de l'œuvre : sur téléphone, « Modifier l'œuvre » est rangé dans le menu du HUD
+        if not pg.locator("[data-testid=detail-edit]:visible").count() and pg.locator("[data-testid=nw-hudmenu]").count():
+            pg.click("[data-testid=nw-hudmenu]"); pg.wait_for_timeout(500)
         pg.click("[data-testid=detail-edit]"); pg.wait_for_timeout(2500)
         return pg
 
@@ -57,9 +62,26 @@ class Ctx:
         return pg
 
 
+CACHE_ALERTE = "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='[data-testid=alerte-rouge]{display:none!important}';document.head.appendChild(s)})"
+
+
+def editer(pg):
+    """« Modifier l'œuvre » : bouton direct sur PC, dans le menu du monde sur téléphone."""
+    if not pg.locator("[data-testid=detail-edit]:visible").count() and pg.locator("[data-testid=nw-hudmenu]").count():
+        pg.click("[data-testid=nw-hudmenu]"); pg.wait_for_timeout(500)
+    pg.click("[data-testid=detail-edit]")
+
+
+def ouvrir_ch1(pg):
+    """« Lire le chapitre 1 » (ancienne fiche) ou « Commencer » dans le menu du monde de l'œuvre."""
+    b = pg.locator("button:visible", has_text="Lire le chapitre 1")
+    if b.count(): b.first.click()
+    else: pg.click("[data-testid=nw-rq-go]")
+
+
 def lire_ch1(c):
     pg = c.ouvrir("/oeuvre/cr1")
-    pg.locator("button", has_text="Lire le chapitre 1").first.click(); pg.wait_for_timeout(2500)
+    ouvrir_ch1(pg); pg.wait_for_timeout(2500)
     if c.W >= 900: pg.mouse.click(497, 286); pg.wait_for_timeout(5000)
     else: pg.mouse.click(c.W // 2, 420); pg.wait_for_timeout(1500)
     return pg
@@ -163,7 +185,7 @@ def reecrire(c):
     pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(1500)
     if pg.locator("[data-testid=fiche-demande-oui]").count(): pg.click("[data-testid=fiche-demande-oui]"); pg.wait_for_timeout(4000)
     pg.click("[data-testid=chap-close]"); pg.wait_for_timeout(600); pg.click("[data-testid=fiche-close]"); pg.wait_for_timeout(800)
-    pg.locator("button", has_text="Lire le chapitre 1").first.click(); pg.wait_for_timeout(3500)
+    ouvrir_ch1(pg); pg.wait_for_timeout(3500)
     if c.W < 900: pg.mouse.click(195, 420); pg.wait_for_timeout(1500)
     else: pg.mouse.click(497, 286); pg.wait_for_timeout(5000)
     pg.evaluate("document.querySelector('[data-testid=alex-edit-chapter]').click()"); pg.wait_for_timeout(4000)
@@ -175,12 +197,13 @@ def feuilleton(c):
     """Cosmic Bunny : « feuilleton écrit », le texte passe dans le Manuscrit, l'apparence et les commentaires suivent, l'objet reste la cassette."""
     pg = c.ouvrir("/oeuvre/cr2")
     pg.evaluate("window.__NX_DB.comments.push({id:'cmx',creation_id:'cr2',name:'Lou',text:'Le terrier, quelle ambiance !',episode_index:0,episode_label:'Épisode 1 · Le Terrier',chapter_id:'cr2ep1',parent_id:'',created_at:new Date().toISOString()})")
-    pg.click("[data-testid=detail-edit]"); pg.wait_for_timeout(2500)
+    editer(pg); pg.wait_for_timeout(2500)
     pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(800)
     assert pg.locator("[data-testid=fiche-nature]").count() == 1, "la question feuilleton / série n'est pas posée"
+    ws0 = c.db("window.__NX_DB.creations.find(x=>x.id==='cr2').world_style") or "vhs"
     pg.click("[data-testid=nature-feuilleton]"); pg.wait_for_timeout(5000)
     lt, ws, of, ul = c.db("(()=>{const x=window.__NX_DB.creations.find(x=>x.id==='cr2'); return [x.launch_type,x.world_style,x.object_format,x.unit_label]})()")
-    assert lt == "chapters" and ws == "vhs" and of == "vhs" and ul == "Épisodes", f"passage : {lt} {ws} {of} {ul}"
+    assert lt == "chapters" and ws == ws0 and of == "vhs" and ul == "Épisodes", f"passage : {lt} {ws} {of} {ul}"
     assert pg.locator("[data-testid=fiche-chapitres]").count() == 1, "la liste des épisodes écrits ne s'ouvre pas"
     pg.click("[data-testid=chap-close]"); pg.wait_for_timeout(500)
     pg.click("[data-testid=fiche-objet]"); pg.wait_for_timeout(800)
@@ -192,10 +215,10 @@ def feuilleton(c):
 
 def feuilleton_commentaires(c):
     """Après le passage, le commentaire d'un épisode est toujours visible côté visiteur."""
-    b = c.p.chromium.launch(); pg = b.new_page(viewport={"width": c.W, "height": 844 if c.W < 600 else 860}); pg.on("pageerror", lambda e: c.err.append(str(e)[:300]))
+    b = c.p.chromium.launch(); pg = b.new_page(viewport={"width": c.W, "height": 844 if c.W < 600 else 860}); pg.on("pageerror", lambda e: c.err.append(str(e)[:300])); pg.add_init_script(CACHE_ALERTE)
     pg.add_init_script("window.__NX_START='/oeuvre/cr2'; const _t=setInterval(()=>{ if(window.__NX_DB){ clearInterval(_t); window.__NX_DB.comments.push({id:'cmx',creation_id:'cr2',name:'Lou',text:'Le terrier, quelle ambiance !',episode_index:0,episode_label:'Épisode 1 · Le Terrier',chapter_id:'cr2ep1',parent_id:'',created_at:new Date().toISOString()}); } },1);")
     pg.goto(BASE); pg.wait_for_timeout(6000)
-    pg.click("[data-testid=detail-edit]"); pg.wait_for_timeout(2500)
+    editer(pg); pg.wait_for_timeout(2500)
     pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(800); pg.click("[data-testid=nature-feuilleton]"); pg.wait_for_timeout(5000)
     pg.click("[data-testid=chap-close]"); pg.wait_for_timeout(500); pg.click("[data-testid=fiche-close]"); pg.wait_for_timeout(3000)
     pg.evaluate("[...document.querySelectorAll('button')].find(b=>/commentaires/i.test(b.textContent))?.click()"); pg.wait_for_timeout(1500)
