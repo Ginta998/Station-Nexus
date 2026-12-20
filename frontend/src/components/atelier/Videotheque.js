@@ -22,7 +22,8 @@ const NOMS = { watch: "À regarder", video: "Mes vidéos", listen: "À écouter"
 const loadPls = (f) => { try { const v = JSON.parse(localStorage.getItem(PL_KEY) || "null"); if (Array.isArray(v)) return v; } catch (_) { /* rien */ } return Array.isArray(f) ? f : []; };
 const loadOrder = () => { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || "null"); if (Array.isArray(v)) return [...v.filter((k) => ORDRE.includes(k)), ...ORDRE.filter((k) => !v.includes(k))]; } catch (_) { /* rien */ } return ORDRE; };
 const pos = (u) => { try { return [+localStorage.getItem("nx-pos:" + u) || 0, +localStorage.getItem("nx-dur:" + u) || 0]; } catch (_) { return [0, 0]; } };
-const vignette = (l, q = "hqdefault") => { const v = vidOf(l?.url || ""); if (v) return `https://i.ytimg.com/vi/${v}/${q}.jpg`; return l?.image ? imgSrc(l.image) : ""; };
+// une image choisie (couverture) passe avant la miniature YouTube
+const vignette = (l, q = "hqdefault") => { if (l?.image) return imgSrc(l.image); const v = vidOf(l?.url || ""); return v ? `https://i.ytimg.com/vi/${v}/${q}.jpg` : ""; };
 const source = (l) => (toEmbed(l.url)?.provider || "").replace(/^www\./, "");
 const estLien = (s) => /^(https?:\/\/|www\.)\S+$/i.test(s.trim()) || /(youtube\.com|youtu\.be|spotify\.com|twitch\.tv|vimeo\.com)\//i.test(s);
 // une teinte tirée du titre, pour les vignettes sans image
@@ -39,6 +40,12 @@ export default function Videotheque({ at, launch, mini, YtSync }) {
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [cherche, setCherche] = useState(false);
   const [openPl, setOpenPl] = useState(null); const [addTo, setAddTo] = useState(null); const [plus, setPlus] = useState(false);
   const [busy, setBusy] = useState(null); const [defile, setDefile] = useState(false);
+  // l'en-tête devient plein dès qu'on a fait défiler (quel que soit le parent qui défile : fenêtre Nexus OS, page, téléphone)
+  useEffect(() => {
+    const el = root.current; if (!el) return undefined;
+    const sur = (e) => { const t = e.target; if (t !== document && t !== el && !(t?.contains && t.contains(el))) return; const r = el.getBoundingClientRect(); const top = t === document || t === el ? (t === el ? el.scrollTop : window.scrollY) : t.getBoundingClientRect().top - r.top; setDefile(top > 40); };
+    document.addEventListener("scroll", sur, true); return () => document.removeEventListener("scroll", sur, true);
+  }, []);
   const sel = useSel(); const file = useRef(null); const root = useRef(null);
   const itemsDe = (p) => (p.ids || []).map((id) => links.find((l) => l.id === id)).filter(Boolean);
 
@@ -125,7 +132,7 @@ export default function Videotheque({ at, launch, mini, YtSync }) {
   return (
     <section className={"at-view vt" + (defile ? " defile" : "")} ref={root} data-testid="atelier-salon">
       {/* l'en-tête : la marque, les onglets, la barre (un lien ajoute, des mots cherchent), « + » */}
-      <header className="vt-haut">
+      <header className="vt-haut nx-noglass">
         <button type="button" className="vt-marque" onClick={() => allerTab("accueil")}><i aria-hidden="true">画</i>VIDÉOTHÈQUE</button>
         <nav className="vt-onglets" role="tablist">{ONGLETS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k && !pl && !res} className={tab === k && !pl && !res ? "on" : ""} onClick={() => allerTab(k)} data-testid={`atelier-salon-tab-${k}`}>{l}</button>)}</nav>
         <form className="vt-barre" onSubmit={soumettre}><IoSearch /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher sur YouTube, ou coller un lien" aria-label="Chercher ou ajouter" data-testid="atelier-salon-url" />{(q || res) && <button type="button" onClick={() => { setQ(""); setRes(null); }} aria-label="Effacer"><IoClose /></button>}</form>

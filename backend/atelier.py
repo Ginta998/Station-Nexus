@@ -623,7 +623,7 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
                         headers={"Content-Disposition": f'attachment; filename="{fname}.pptx"'})
 
     # Les applis de l'Atelier deviennent des artefacts (1.3.7) : une Station déjà construite les garde toutes installées.
-    ARTEFACTS_V2 = ["alex", "net", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
+    ARTEFACTS_V2 = ["alex", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
     ARTEFACTS_V3 = ["pen", "carnet", "alex"]
 
     async def get_config():

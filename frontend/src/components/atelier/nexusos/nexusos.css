@@ -202,7 +202,7 @@
 .nxos .nxo-cart:hover .crayon,.nxos .nxo-cart:focus-within .crayon{opacity:1}
 @media (hover:none){.nxos .nxo-cart .crayon{opacity:.85}}
 .nxos .tout-poi{display:none}
-@media (max-width:760px),(max-width:1100px) and (pointer:coarse){.nxos .nxo-tout{place-items:end stretch;padding:40px 0 0;background:rgba(0,0,0,calc(.42 * var(--vis,1)));opacity:1;transition:background .3s}.nxos .nxo-tout:not(.on):not(.nxo-drag){background:transparent}.nxos .tout-p{width:100%;max-height:100%;border-radius:22px 22px 0 0;opacity:1;transform:translateY(calc(100% + 20px));transition:transform .42s cubic-bezier(.2,.9,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}.nxos .nxo-tout.on .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.nxo-drag,.nxos .nxo-tout.nxo-drag .tout-p{transition:none}.nxos .nxo-tout.nxo-drag .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.nxo-drag .nxo-cart{opacity:1;transform:none;transition:none}.nxos .tout-poi{display:block;flex:none;height:26px;border:0;background:none;touch-action:none;position:relative;width:100%}.nxos .tout-poi::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:color-mix(in srgb,var(--ink) 35%,transparent)}.nxos .tout-hd{padding-top:0;touch-action:none}}
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){.nxos .nxo-tout{place-items:end stretch;padding:40px 0 0;background:rgba(0,0,0,calc(.42 * var(--vis,1)));opacity:1;transition:background .3s}.nxos .nxo-tout:not(.on):not(.drag){background:transparent}.nxos .tout-p{width:100%;max-height:100%;border-radius:22px 22px 0 0;opacity:1;transform:translateY(calc(100% + 20px));transition:transform .42s cubic-bezier(.2,.9,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}.nxos .nxo-tout.on .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.drag,.nxos .nxo-tout.drag .tout-p{transition:none}.nxos .nxo-tout.drag .tout-p{transform:translateY(var(--dy,0px))}.nxos .nxo-tout.drag .nxo-cart{opacity:1;transform:none;transition:none}.nxos .tout-poi{display:block;flex:none;height:26px;border:0;background:none;touch-action:none;position:relative;width:100%}.nxos .tout-poi::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:color-mix(in srgb,var(--ink) 35%,transparent)}.nxos .tout-hd{padding-top:0;touch-action:none}}
 @media (max-width:600px){.nxos .tout-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;padding:10px 14px 18px}.nxos .nxo-cart .bd b{font-size:10px;letter-spacing:.02em}.nxos .nxo-cart .bd{left:9px;right:9px;bottom:13px}}
 
 
@@ -1589,3 +1589,12 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .hb-sup span{display:flex;gap:6px}
 .nxos .hb-sup button{flex:1;height:28px;border:0;border-radius:6px;font:600 11.5px var(--fu);cursor:pointer;background:rgba(255,255,255,.12);color:#f6f1e8}
 .nxos .hb-sup button:first-child{background:#e2453a;color:#fff}
+
+/* 20 déc. (Brichel : « quand je monte sur téléphone pour avoir toutes les applis, ce n'est pas fluide ») :
+   le panneau suit le doigt (la classe posée par le geste est « drag »), et sur téléphone, pas de flou d'arrière-plan
+   (trop lourd à recalculer à chaque image) : un fond plein, sombre */
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){
+  .nxos .tout-p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(18,17,16,.98)!important;will-change:transform}
+  .nxos .nxo-tout.on .tout-p{transform:translate3d(0,0,0)}
+  .nxos .nxo-tout.drag .nx-wrap,.nxos .nxo-tout.drag .nxo-cart{transition:none!important}
+}

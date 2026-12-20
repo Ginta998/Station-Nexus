@@ -228,7 +228,10 @@
           "Paramètres › Son : « Le son de l'interface » est en haut de la page.",
           "Toutes les applis : un verre sombre et du texte blanc, lisible avec tous les thèmes (Cozy compris).",
           "Profils de l'Atelier sur ordinateur : trois pages au maximum, les widgets se regroupent.",
-          "Cinéma rangé comme Alexandrie : le même en-tête (la recherche, « Au hasard », les onglets à kanji), les vrais boîtiers VHS rangés de face sur leurs rangées, comme les livres, « Au hasard des rayons » et les salles en panneaux avec leurs cassettes en éventail. La une et les bandes-annonces ne font plus qu'un ; la scène des cassettes qui tournent est retirée."
+          "Cinéma rangé comme Alexandrie : le même en-tête (la recherche, « Au hasard », les onglets à kanji), les vrais boîtiers VHS rangés de face sur leurs rangées, comme les livres, « Au hasard des rayons » et les salles en panneaux avec leurs cassettes en éventail. La une et les bandes-annonces ne font plus qu'un ; la scène des cassettes qui tournent est retirée.",
+          "Téléphone : le panneau « Toutes les applis » suit le doigt sans à-coups quand on le monte ou le redescend (plus de flou lourd derrière, un fond sombre plein).",
+          "Vidéothèque : l'en-tête devient plein dès qu'on fait défiler, il ne se mélange plus aux vignettes ; une couverture choisie passe avant la miniature YouTube.",
+          "Le Réseau narratif est retiré de l'Atelier."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

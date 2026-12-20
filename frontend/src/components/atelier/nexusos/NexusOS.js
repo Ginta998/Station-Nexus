@@ -431,8 +431,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // téléphone : tirer du bas vers le haut ouvre le panneau ; on le redescend pour le fermer
   const toutEl = useRef(null);
   useEffect(() => { const T = toutEl.current; if (!T) return undefined; const tel = () => window.matchMedia("(max-width:760px),(max-width:1100px) and (pointer:coarse)").matches; let g = null; const P = () => T.querySelector(".tout-p");
-    const pose = (dy, h) => { T.style.setProperty("--dy", Math.max(0, dy) + "px"); T.style.setProperty("--vis", Math.max(0, Math.min(1, 1 - dy / h)).toFixed(3)); };
-    const finG = (ouvre) => { T.classList.remove("drag"); T.style.removeProperty("--dy"); T.style.removeProperty("--vis"); setTout(ouvre); g = null; };
+    // le panneau suit le doigt : on bouge seulement lui (transform en ligne) et le voile, une fois par image,
+    // sans variables CSS sur le conteneur (elles faisaient recalculer le style de toutes les cartouches à chaque mouvement)
+    let raf = 0, cible = null;
+    const pose = (dy, h) => { cible = [Math.max(0, dy), h]; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!cible) return; const [y, hh] = cible; const p = P(); if (p) p.style.transform = `translate3d(0,${y}px,0)`; T.style.backgroundColor = `rgba(0,0,0,${(0.42 * Math.max(0, Math.min(1, 1 - y / hh))).toFixed(3)})`; T.dataset.dy = y; }); };
+    const finG = (ouvre) => { cible = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } const p = P(); T.classList.remove("drag"); if (p) p.style.transform = ""; T.style.backgroundColor = ""; delete T.dataset.dy; setTout(ouvre); g = null; };
     const ts = (e) => { if (!tel() || e.touches.length !== 1 || cartDrag.current?.on) return; const y = e.touches[0].clientY;
       if (T.classList.contains("on")) { const surPoi = e.target.closest(".tout-poi,.tout-hd"); const G = T.querySelector(".tout-g"); if (surPoi || (e.target.closest(".tout-g") && G.scrollTop <= 0)) g = { m: "ferme", y0: y, h: P().offsetHeight, actif: !!surPoi, lp: y, lt: Date.now() }; return; }
       if (e.target.closest(".nxo-plein,.nxo-fen,.at-ctx-wrap,.nxo-feuille,.nxo-dock")) return;
@@ -441,7 +444,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       if (g.m === "ouvre") { if (!g.actif) { if (d < -10) { g.actif = true; T.classList.add("drag"); g.h = P().offsetHeight || window.innerHeight * 0.8; } else return; } e.preventDefault(); pose(g.h + d, g.h); }
       else { if (!g.actif) { if (d > 8) { g.actif = true; T.classList.add("drag"); } else if (d < -4) { g = null; return; } else return; } e.preventDefault(); pose(d, g.h); }
       g.v = (y - g.lp) / Math.max(1, Date.now() - g.lt); g.lp = y; g.lt = Date.now(); };
-    const te = () => { if (!g) return; if (!g.actif) { g = null; return; } const dy = parseFloat(T.style.getPropertyValue("--dy")) || 0, v = g.v || 0; if (g.m === "ouvre") finG(v < -0.35 || dy < g.h * 0.65); else finG(!(v > 0.35 || dy > g.h * 0.28)); };
+    const te = () => { if (!g) return; if (!g.actif) { g = null; return; } const dy = cible ? cible[0] : parseFloat(T.dataset.dy) || 0, v = g.v || 0; if (g.m === "ouvre") finG(v < -0.35 || dy < g.h * 0.65); else finG(!(v > 0.35 || dy > g.h * 0.28)); };
     window.addEventListener("touchstart", ts, { passive: true }); window.addEventListener("touchmove", tm, { passive: false }); window.addEventListener("touchend", te); window.addEventListener("touchcancel", te);
     return () => { window.removeEventListener("touchstart", ts); window.removeEventListener("touchmove", tm); window.removeEventListener("touchend", te); window.removeEventListener("touchcancel", te); }; }, []);
 

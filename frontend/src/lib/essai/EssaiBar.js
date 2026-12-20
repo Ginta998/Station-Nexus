@@ -6,8 +6,6 @@ import { ESSAI } from "@/lib/essai/boot";
 const INFO = {
   alex: { n: "Alexandrie", p: "Une bibliothèque de connaissances : du lore, de l'histoire, de la philosophie, de l'art, des mathématiques… à lire comme de vrais livres.",
     d: ["On a rangé quelques livres pour l'essai, dans des salles différentes (Philosophie, Art, Lore, Cinéma, Musique…).", "Entre dans une salle, touche un livre sur le rayon : sa fiche s'ouvre. Puis « Lire ».", "Tourne les pages au doigt (fais glisser le bord de la page) ou avec les flèches. Le livre a son épaisseur et un ruban garde ta page.", "« Aa » règle la taille du texte ; le sommaire et la musique de lecture sont en haut du livre."], s: "Dans la vraie Alexandrie, la bibliothèque compte bien plus de livres, et elle grandit." },
-  net: { n: "Réseau narratif", p: "La carte de ton univers : personnages, lieux, factions et leurs liens.",
-    d: ["Ouvre une fiche de personnage, relie-la à un lieu ou à une autre fiche.", "Range les fiches par univers, cherche-les en un geste.", "Vois tout ton monde en carte reliée."], s: "Un univers d'exemple est déjà rempli." },
   tpl: { n: "Templates", p: "Des documents prêts à remplir : synopsis, fiche personnage, bible de série.",
     d: ["Choisis un modèle et remplis-le directement.", "Exporte en PDF.", "Garde tes propres modèles."], s: "" },
   radio: { n: "Radio", p: "Tes albums et tes playlists, qui suivent tes visiteurs sur toute ta Station.",

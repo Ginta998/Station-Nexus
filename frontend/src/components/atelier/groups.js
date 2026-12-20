@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
   IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFolderOpenOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
-  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
+  IoMailOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
   IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
@@ -56,7 +56,6 @@ export const PAGES = {
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
   newsletter: { label: "Newsletter", sub: "LETTRE AUX ABONNÉS", ic: "partager", Icon: IoMailOutline, kj: "便" , module: "news" },
-  network: { label: "Réseau narratif", tab: "Réseau", sub: "QUI EST RELIÉ À QUOI", ic: "at-reseau", Icon: IoGitNetworkOutline, kj: "網" , module: "net" },
   settings: { label: "Réglages", sub: "COMPTE · THÈME", ic: "at-reglages", Icon: IoSettingsOutline, kj: "設" },
   devlog: { label: "Dev", sub: "BACKLOG · PATCH NOTES", ic: "at-dev", Icon: IoCodeSlashOutline, kj: "開" },
   securite: { label: "Sécurité", sub: "SAYURI · LA SENTINELLE", ic: "voir", Icon: IoShieldCheckmarkOutline, kj: "" },
@@ -83,7 +82,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
   { id: "carnet", label: "Carnets", pages: ["carnet", "storyboard"] },
-  { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
+  { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter"] },
   { id: "shop", pages: ["@shop"] },
   { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ", pages: ["settings", "securite"], foot: true },
 ] };

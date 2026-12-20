@@ -9,7 +9,7 @@ import ALBUMS from "@/data/albums.json";
 import DECORS_MAN from "@/assets/decors/decors.json";
 import { QUETES } from "@/data/equipe/quetes";
 
-export const ARTEFACTS = [["alex", "Alexandrie"], ["net", "Réseau narratif"], ["tpl", "Templates"], ["pen", "Manuscrit"], ["carnet", "Carnet"], ["radio", "Radio"],
+export const ARTEFACTS = [["alex", "Alexandrie"], ["tpl", "Templates"], ["pen", "Manuscrit"], ["carnet", "Carnet"], ["radio", "Radio"],
   ["cine", "Cinéma"], ["yt", "Vidéothèque"], ["news", "Newsletter"], ["stats", "Chiffres"], ["drive", "Drive"], ["inbox", "Inbox"], ["cock", "Cockpit"],
   ["vis", "Vision"], ["focus", "Focus"], ["emu", "Émulateur"]];
 // où retrouver une récompense gagnée
