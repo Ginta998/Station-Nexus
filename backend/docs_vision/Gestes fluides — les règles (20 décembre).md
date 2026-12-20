@@ -33,7 +33,12 @@ un glissé sur un rayon n'ouvre plus le menu de l'appui long.
 6. **`touchmove` non passif seulement là où un geste le demande** (bureau, tiroir, dock), jamais sur `window` : sinon tout défilement attend le JavaScript.
 7. **Lire toutes les positions, puis écrire** (jamais `getBoundingClientRect` entre deux écritures de style).
 8. **L'appui long s'annule si l'élément a bougé à l'écran** (la liste défile sous le doigt), pas seulement si le doigt bouge.
-9. Les longues listes au téléphone : `content-visibility:auto` sur les rangées (Alexandrie, Vidéothèque).
+9. Les longues listes au téléphone : `content-visibility:auto` sur les rangées (Alexandrie, Vidéothèque, sections du Nexus Shop).
+10. **Les animations décoratives en boucle se mettent en pause pendant le défilement** (index.html, Shop, Marketplace) : `document.getAnimations()`,
+    `pause()` puis `play()` 0,24 s après l'arrêt du doigt. Pas de classe sur la page (une classe sur `<html>` recalculerait tout).
+11. **Rien de lourd pendant un fondu** : ce qui attend la fin d'un splash (étiquettes dessinées, alertes) se fait quand le navigateur est libre,
+    et le gros recalcul de la page se fait sous un écran encore opaque.
+12. **Un minuteur lit l'état du moment** (une référence), jamais une valeur figée au montage.
 
 ## Comment mesurer
 Les scripts de test simulent des gestes au doigt (CDP `Input.dispatchTouchEvent`), processeur ralenti ×4, et comptent les images de plus de 25 ms ;
