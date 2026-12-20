@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
@@ -39,7 +39,13 @@ export default function Atelier() {
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState("loading");
-  useEffect(() => { const h = document.documentElement; if (phase === "loading") h.dataset.splash = "1"; else delete h.dataset.splash; return () => { delete h.dataset.splash; }; }, [phase]); // le bureau attend la fin du splash pour se révéler
+  // 20 déc. : le splash de l'Atelier est à l'écran : l'écran d'attente du HTML s'efface en fondu, sans rien laisser voir entre les deux
+  // (c'est le splash qui l'efface en se montrant ; ceci n'est qu'un filet si aucun splash ne vient)
+  useEffect(() => { const t = setTimeout(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } }, 2500); return () => clearTimeout(t); }, []);
+  // 20 déc. (fluidité) : le bureau se dévoile SOUS le splash encore opaque (le gros recalcul de la page se fait là, invisible),
+  // puis seulement le splash s'efface : le fondu ne saccade plus
+  const [devoile, setDevoile] = useState(false);
+  useEffect(() => { const h = document.documentElement; if (phase === "loading" && !devoile) h.dataset.splash = "1"; else delete h.dataset.splash; return () => { delete h.dataset.splash; }; }, [phase, devoile]); // le bureau attend la fin du splash pour se révéler
   const [granted, setGranted] = useState(false);
   const skipRef = useRef(false);
   const appReady = useRef(false);
@@ -51,9 +57,14 @@ export default function Atelier() {
   const direct = useRef(new URLSearchParams(window.location.search).has("direct") || !!window.history.state?.usr?.direct).current;
   const setReal = (v) => { real.current = Math.max(real.current, v); };
 
+  // 20 déc. (Brichel : « l'Atelier s'est très mal chargé ») : une fois entré, on ne rejoue jamais l'entrée. Si l'effet repart
+  // (une dépendance qui change après coup), il relançait l'ambiance et refaisait apparaître le splash par-dessus le bureau.
+  const entre = useRef(false);
+  useEffect(() => { if (phase === "ready" || phase === "arrive") entre.current = true; }, [phase]);
   useEffect(() => {
     if (!ready) return;
     if (!isAdmin) { nav("/", { replace: true }); return; }
+    if (entre.current) { qc.invalidateQueries({ queryKey: ["atelier"] }); return; } // déjà sur le bureau : les données se rafraîchissent en silence
     let alive = true;
     const t0 = Date.now(); window.__nxSplashFini = false;
     const release = () => { if (inMedia.current) { inMedia.current = false; exitMediaMode(); } };
@@ -67,10 +78,10 @@ export default function Atelier() {
     const osVite = !choisi && !(tir && ["labo", "hangar"].includes(tir.tile)); // Nexus OS : on entre vite (le chargement réel décide, pas un voyage minimum)
     if (!direct && ambKind) amb.current = startPortalAmbience(ambKind);
     finishRef.current = () => {
-      if (!alive) return; alive = false;
+      if (!alive || entre.current) return; alive = false;
       amb.current?.stop(900);
       if (audio.current) fadeOut(audio.current, 900, release); else release();
-      setMonte(true); setTimeout(() => { setPhase("arrive"); setTimeout(() => setPhase("ready"), 1500); }, 380); // le bureau se monte sous le splash, puis le splash se dissout
+      setMonte(true); setDevoile(true); setTimeout(() => { setPhase("arrive"); setTimeout(() => setPhase("ready"), 1500); }, 600); // le bureau se monte sous le splash, puis le splash se dissout
     };
     const cached = qc.getQueryData(["atelier"]);
     (async () => {
@@ -134,7 +145,7 @@ export default function Atelier() {
         // et seulement alors le splash se dissout. Monter le bureau pendant l'animation la faisait sauter (et la coupait).
         if (osVite) await new Promise((res) => { if (window.__nxSplashFini) return res(); const f = () => { window.removeEventListener("nx-splash-anim-fin", f); res(); }; window.addEventListener("nx-splash-anim-fin", f); setTimeout(f, 5200); });
         if (!alive) return;
-        setMonte(true); await new Promise((r) => setTimeout(r, 450));
+        setMonte(true); setDevoile(true); await new Promise((r) => setTimeout(r, 650));
         if (!alive) return;
         setTimeout(() => {
           if (!alive) return;
@@ -165,17 +176,23 @@ export default function Atelier() {
     return () => { window.removeEventListener("message", h); clearTimeout(t); };
   }, [dem, muted, uiVolume]);
   const leave = () => nav("/");
+  // 20 déc. (fluidité) : l'Atelier lui-même ne se redessine plus à chaque battement de l'entrée (progression, phase) : son élément est figé
+  const navR = useRef(nav); navR.current = nav;
+  const appEl = useMemo(() => <AtelierApp onLeave={() => navR.current("/")} />, []);
   // Passer le splash : dès que le code de l'Atelier est chargé (sinon dès qu'il l'est)
   // 19 déc. (Brichel : « je suis resté bloqué, et aucun moyen de passer ») : passer, c'est tout de suite ; le bureau finit de se charger dessous
   const skip = () => { skipRef.current = true; finishRef.current?.(); };
   // et jamais plus de 12 secondes sur l'entrée, quoi qu'il arrive (serveur lent, scène qui ne dit pas qu'elle a fini)
-  useEffect(() => { const t = setTimeout(() => { if (phase === "loading") skip(); setDemDone(true); }, 12000); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // le filet : au bout de 12 s, un chargement bloqué est forcé. 20 déc. : il lisait la phase figée à l'ouverture (« loading »)
+  // et rejouait la fin du splash par-dessus le bureau 12 s après chaque entrée ; il lit maintenant la phase du moment
+  const phaseR = useRef(phase); phaseR.current = phase;
+  useEffect(() => { const t = setTimeout(() => { if (phaseR.current === "loading") skip(); setDemDone(true); }, 12000); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="at-root" data-testid="atelier-page">
       {(phase !== "loading" || monte) && phase !== "error" && (
-        <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
+        <Suspense fallback={null}>{appEl}</Suspense>
       )}
-      {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={demSrc(dem, theme)} data-testid="atelier-dem" />}
+      {dem && !(demDone && phase === "ready") && <iframe ref={demR} onLoad={() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } }} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={demSrc(dem, theme)} data-testid="atelier-dem" />}
       {/* 20 déc. (Brichel) : toucher ou cliquer n'importe où passe l'entrée, comme le bouton */}
       {dem && !demDone && <div className="at-dem-toucher" onPointerDown={(e) => { e.preventDefault(); setDemDone(true); skip(); }} aria-hidden="true" data-testid="atelier-dem-toucher" />}
       {dem && !(demDone && phase === "ready") && <button type="button" className="at-dem-passer" onClick={() => { setDemDone(true); skip(); }} data-testid="atelier-dem-passer">Passer ›</button>}

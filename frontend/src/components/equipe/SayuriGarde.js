@@ -129,7 +129,11 @@ export function AlerteRouge() {
     tick(); const id = setInterval(tick, 90000);
     return () => { ok = false; clearInterval(id); };
   }, [user?.plateforme]);
-  if (!al) return null;
+  // 20 déc. (fluidité) : l'alerte attend que l'entrée soit finie (splash, intro) et un court instant : elle ne se monte plus pendant le fondu
+  const [pret, setPret] = useState(false);
+  useEffect(() => { if (!al || pret) return undefined; let t = 0; const libre = () => !document.documentElement.dataset.splash && !document.querySelector(".nxos-splash,.nxs2,.at-dem,.intro-root,#nx-pre");
+    const id = setInterval(() => { if (libre()) { clearInterval(id); t = setTimeout(() => setPret(true), 1200); } }, 400); return () => { clearInterval(id); clearTimeout(t); }; }, [al, pret]);
+  if (!al || !pret) return null;
   const items = al.items || []; const att = items.some((x) => x.kind === "attaque");
   const vu = async (ouvrir) => { try { await api.post("/admin/defense/alerte/vu"); } catch (_) { /* rien */ } setAl(null); if (ouvrir) openSecurite(); };
   return createPortal(

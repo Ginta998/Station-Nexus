@@ -34,7 +34,12 @@
           <img src="/api/site/icon?size=192" alt="" width="96" height="96" style="width:96px;height:96px;opacity:.92;animation:nxPre 1.6s ease-in-out infinite" onerror="this.style.display='none'" />
           <style>@keyframes nxPre{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:1}}@media (prefers-reduced-motion:reduce){#nx-pre img{animation:none}}</style>
         </div>
-        <script>setTimeout(function(){var e=document.getElementById("nx-pre");if(e)e.remove();},12000);</script>
+        <script>
+        /* 20 déc. (Brichel : « on a d'abord la Station qui se met en place, ensuite le splash ») : l'écran d'attente reste
+           jusqu'à ce que l'intro (ou le splash de l'Atelier) soit à l'écran ; c'est elle qui l'efface (window.__nxPreFin) */
+        window.__nxPreFin = function () { var e = document.getElementById("nx-pre"); if (!e || e.dataset.fin) return; e.dataset.fin = "1"; e.style.opacity = "0"; setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 480); };
+        setTimeout(function () { window.__nxPreFin(); }, 9000);
+        </script>
         <div id="root"></div>
         <% if (!htmlWebpackPlugin.options.inject) { %>
         <script>

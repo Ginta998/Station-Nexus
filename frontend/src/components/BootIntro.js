@@ -18,6 +18,8 @@ export default function BootIntro({ dem, video = false, onDone }) {
   const [ready, setReady] = useState(false);
   const [porte, setPorte] = useState(() => !video && !muted && uiVolume > 0 && !sonPermis());
 
+  // 20 déc. : l'intro est à l'écran : l'écran d'attente du HTML peut s'effacer (fondu enchaîné, jamais la Station entre les deux)
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } })); return () => cancelAnimationFrame(id); }, []);
   const finish = useCallback(() => {
     if (doneRef.current) return; doneRef.current = true;
     try { primeAudio(); } catch (_) { /* rien */ }

@@ -1608,3 +1608,7 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
   .nxos .nxo-tout.drag .tout-voile{transition:none}
   .nxos .nxo-tout .tout-p{position:relative;z-index:1;contain:layout paint}
 }
+
+/* 20 déc. : quand le thème arrive pendant le splash, le fond change en fondu (plus de saut sombre → clair) */
+.nxos-splash{transition:opacity 1.2s ease,background-color .6s ease}
+.nxos-splash .sp-sous{color:color-mix(in srgb,var(--text-primary,#f1ebe0) 70%,transparent)}

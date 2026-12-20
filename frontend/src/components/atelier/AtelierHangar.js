@@ -11,6 +11,7 @@ import "@/components/atelier/hangar.css";
 const pad = (n, k = 2) => String(n).padStart(k, "0");
 const barres = (code) => { let h = 0; for (const c of code) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: 34 }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0; return 1 + ((h >> (i % 7)) % 3); }); };
 export default function AtelierHangar({ progress, label, steps = [], step = 0, granted, error, leaving, onLeave, onSkip, son }) {
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } })); return () => cancelAnimationFrame(id); }, []); // 20 déc. : à l'écran, l'écran d'attente s'efface
   const { muted } = useApp();
   const [canSkip, setCanSkip] = useState(false);
   const [now, setNow] = useState(() => new Date());

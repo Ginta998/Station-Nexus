@@ -245,7 +245,11 @@
           "Un glissé sur un rayon n'ouvre plus par erreur le menu de l'appui long.",
           "Archives reconnues partout : un zip de sons privés déposé dans Ma galerie part dans les sons (ils jouent tout de suite), une archive de galerie déposée dans Paramètres › Son part dans Ma galerie.",
           "Ma galerie : une nouvelle version de la même archive (la V3 après la V2) n'envoie que les images nouvelles ; les autres sont reconnues, et les profils pointent vers les images déjà là.",
-          "Démarrage : toucher ou cliquer n'importe où passe l'entrée de la Station et celle de l'Atelier ; le bouton « Passer » de l'Atelier est visible dès la première image (son style arrivait trop tard)."
+          "Démarrage : toucher ou cliquer n'importe où passe l'entrée de la Station et celle de l'Atelier ; le bouton « Passer » de l'Atelier est visible dès la première image (son style arrivait trop tard).",
+          "Première arrivée : l'écran d'attente reste jusqu'à ce que l'intro (ou le splash de l'Atelier) soit à l'écran ; on ne voit plus la Station se monter avant le splash.",
+          "Atelier : le splash ne réapparaît plus par-dessus le bureau 12 secondes après l'entrée (un minuteur de secours lisait une valeur figée) ; une entrée terminée ne se rejoue jamais.",
+          "Atelier : le fondu du splash vers le bureau ne gèle plus (le bureau se dévoile sous le splash encore opaque, les étiquettes des cartouches se dessinent une à une, l'alerte de Sayuri attend la fin de l'entrée).",
+          "Splashs lisibles sur les thèmes clairs : Bunny n'est plus blanc sur blanc (visage sombre, trait soutenu), le lettrage et les points de « NEXUS OS » restent contrastés, et le fond change en fondu quand le thème arrive."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

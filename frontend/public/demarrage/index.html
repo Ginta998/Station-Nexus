@@ -532,7 +532,7 @@ const PW = (() => {
   function palette(k, P4, key) { if (cache.has(key)) return cache.get(key); const i = IM[k]; if (!i) return null; const c = cnv(i.width, i.height), x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
     for (let j = 0; j < p.length; j += 4) { if (!p[j + 3]) continue; let ws = 0, o0 = 0, o1 = 0, o2 = 0; for (let q = 0; q < 4; q++) { const R = REF[q], dd = (p[j] - R[0]) ** 2 + (p[j + 1] - R[1]) ** 2 + (p[j + 2] - R[2]) ** 2, w = Math.exp(-dd / 3200); ws += w; o0 += P4[q][0] * w; o1 += P4[q][1] * w; o2 += P4[q][2] * w; } if (ws < 1e-6) continue; p[j] = o0 / ws; p[j + 1] = o1 / ws; p[j + 2] = o2 / ws; }
     x.putImageData(d, 0, 0); cache.set(key, c); return c; }
-  function duo(k, th) { if (th.pal === "creme") return palette(k, [[241, 235, 224], [240, 168, 190], [16, 14, 14], [226, 69, 58]], k + "|creme");
+  function duo(k, th) { if (th.pal === "creme") return th.clair ? palette(k, [[24, 21, 20], [232, 140, 170], [252, 249, 242], [214, 48, 49]], k + "|creme-clair") : palette(k, [[241, 235, 224], [240, 168, 190], [16, 14, 14], [226, 69, 58]], k + "|creme");
     if (th.nexus) return IM[k]; const key = k + "|d|" + th.key; if (cache.has(key)) return cache.get(key); const i = IM[k]; if (!i) return null; const c = cnv(i.width, i.height), x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data; const A = th.acc, L = th.light; for (let j = 0; j < p.length; j += 4) { if (!p[j + 3]) continue; const l = (0.299 * p[j] + 0.587 * p[j + 1] + 0.114 * p[j + 2]) / 255, q = cl((l - 0.3) / 0.62); p[j] = A[0] + (L[0] - A[0]) * q; p[j + 1] = A[1] + (L[1] - A[1]) * q; p[j + 2] = A[2] + (L[2] - A[2]) * q; } x.putImageData(d, 0, 0); cache.set(key, c); return c; }
 
   function play(kind, host, o, done) {
@@ -542,9 +542,13 @@ const PW = (() => {
     const cs = getComputedStyle(host), gv = (n, d) => (cs.getPropertyValue(n) || d).trim() || d;
     const bg = hex(gv("--bg", "#0a0a0a")), paper = hex(gv("--paper", "#f1ebe0")), acc = hex(gv("--acc", "#e2453a")), ink = hex(gv("--ink", "#0a0a0a"));
     const dark = lum(bg) < 0.5, light = lum(bg) > lum(paper) ? bg : paper, deep = lum(bg) > lum(paper) ? paper : bg;
-    const th = { nexus: !!o.nexus, pal: o.pal || (o.nexus ? "creme" : "origine"), key: [acc, light].join(","), acc, light };
+    // 20 déc. (Brichel : « sur un thème blanc, Bunny est totalement blanc, illisible ») : sur fond clair, le visage prend la couleur sombre
+    // du thème et le trait un accent assez soutenu pour se voir ; la version crème s'inverse (contour sombre)
+    const clair = !dark, mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const accLu = clair && lum(acc) > 0.55 ? mix(acc, deep, 0.55) : acc, visage = clair ? (lum(deep) < 0.35 ? deep : [24, 21, 20]) : light;
+    const th = { nexus: !!o.nexus, clair, pal: o.pal || (o.nexus ? "creme" : "origine"), key: [accLu, visage, clair ? "c" : "f"].join(","), acc: accLu, light: visage };
     const P = (k) => duo(k, th), PC = paper.join(","), AC = acc.join(",");
-    const fg = rgba(paper, 1), ac = rgba(acc, 1), bgc = rgba(bg, 1);
+    const fg = rgba(clair && lum(paper) > 0.55 ? (lum(ink) < 0.45 ? ink : [24, 21, 20]) : paper, 1), ac = rgba(accLu, 1), bgc = rgba(bg, 1);
     const size = () => { const r = host.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); dp = Math.min(window.devicePixelRatio || 1, W < 820 ? 1.5 : W > 1800 ? 0.85 : 1.25); cv.width = Math.round(W * dp); cv.height = Math.round(H * dp); };
     size(); const ro = new ResizeObserver(size); ro.observe(host);
     // la mise en page : Bunny au centre, le lettrage dessous

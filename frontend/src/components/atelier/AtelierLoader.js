@@ -30,6 +30,7 @@ export function Decode({ text, speed = 34, tick, className, onDone }) {
 // Les couleurs et polices viennent du thème actif. Passable (bouton, Échap, Entrée, Espace).
 const ATELIER_WORDS = { word: "ATELIER NEXUS", sub: "ESPACE DE CRÉATION", os: "OS", osSub: "工房", checking: "VÉRIFICATION DES ACCÈS", granted: "ACCÈS AUTORISÉ", smallA: "認証 · SESSION EN COURS", smallB: "許可 · BIENVENUE AU PONT", done: "ACCÈS AUTORISÉ" };
 export default function AtelierLoader({ progress, label, steps = [], step = 0, granted, error, leaving, onLeave, onSkip, son }) {
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } })); return () => cancelAnimationFrame(id); }, []); // 20 déc. : à l'écran, l'écran d'attente s'efface
   const W = ATELIER_WORDS;
   const { muted } = useApp();
   const [canSkip, setCanSkip] = useState(false);

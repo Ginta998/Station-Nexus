@@ -29,6 +29,8 @@ const doux = (k) => { const x = Math.max(0, Math.min(1, k)); return x < 0.5 ? 4 
 const sortie = (k) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
 
 export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre = false, sortir = false, onPasser }) {
+  // 20 déc. : le splash est à l'écran : l'écran d'attente du HTML s'efface en fondu enchaîné
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } })); return () => cancelAnimationFrame(id); }, []);
   const cv = useRef(null); const [fin, setFin] = useState(false); const [th] = useState(() => lireTheme());
   const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 900); };
   const att = useRef(attendre); att.current = attendre;
