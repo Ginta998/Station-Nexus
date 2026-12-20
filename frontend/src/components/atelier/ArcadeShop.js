@@ -95,13 +95,13 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
       {e === "a" ? <><IoCheckmark size={15} /> Dans ta ludothèque</> : e === "e" ? <><IoCheckmark size={15} /> Installation…</> : <><IoDownloadOutline size={15} /> Gratuit · Installer</>}</button>; };
   const Tuile = ({ it }) => { const p = pf(it.platform);
     return (<button className="es-t" style={{ "--pc": p.color }} onClick={() => ouvrir(it)} {...pressMenu(() => ({ title: it.title, entries: [{ label: "Voir la fiche", onClick: () => ouvrir(it) }, { label: etat(it) ? "Déjà installé" : "Installer", onClick: () => !etat(it) && installer(it) }] }))}>
-      <span className="es-shot" style={it.shot ? { backgroundImage: `url("${it.shot}")` } : dessin(it)} data-kj={KJ[it.platform] || "遊"}>{!it.shot && <><i>{it.title}</i><u>{p.short}</u></>}{etat(it) && <em><IoCheckmark size={13} /></em>}</span>
+      <span className={"es-shot" + (it.shot ? "" : " sans-img")} style={it.shot ? { backgroundImage: `url("${it.shot}")` } : dessin(it)} data-kj={KJ[it.platform] || "遊"}>{!it.shot && <><i>{it.title}</i><u>{p.short}</u></>}{etat(it) && <em><IoCheckmark size={13} /></em>}</span>
       <b>{it.title}</b><small>{p.short} · Gratuit</small></button>); };
   const tuile = (it) => <Tuile key={it.slug} it={it} />;
   // un jeu ou une boutique hors de la Station : on y va, on prend le fichier, puis « Mes fichiers » ou « Depuis un lien »
   const dehors = (it) => { const p = pf(it.platform);
     return (<a key={it.slug} className="es-t es-dehors" href={it.url} target="_blank" rel="noreferrer" style={{ "--pc": p.color }} {...pressMenu(() => ({ title: it.title, entries: [{ label: "Ouvrir la page", onClick: () => window.open(it.url, "_blank", "noopener") }, { label: "J'ai le fichier : Mes fichiers", onClick: onFiles }, { label: "J'ai un lien : Depuis un lien", onClick: onLink }] }))}>
-      <span className="es-shot" style={dessin(it)} data-kj={KJ[it.platform] || "遊"}><i>{it.title}</i><u>{p.short}</u><em className="es-ext"><IoOpenOutline size={13} /></em></span>
+      <span className="es-shot sans-img" style={dessin(it)} data-kj={KJ[it.platform] || "遊"}><i>{it.title}</i><u>{p.short}</u><em className="es-ext"><IoOpenOutline size={13} /></em></span>
       <b>{it.title}</b><small>{it.by ? it.by + " · " : ""}{it.note}</small></a>); };
   const voir = (k, titre, items) => { setVue({ k, titre, items }); setTimeout(() => haut.current?.scrollIntoView({ block: "start" }), 20); };
 
@@ -115,7 +115,7 @@ export default function ArcadeShop({ all, onBack, onInstall, onCatalog, onLink, 
       <div className="es es-page" ref={haut} data-testid="arcade-shop-fiche" style={{ "--pc": p.color, "--gc": gc || p.color }}>
         <nav className="es-top"><button className="es-ret" onClick={() => setFiche(null)}><IoArrowBack size={17} /> {vue ? vue.titre : "Shop"}</button></nav>
         <header className="es-ph" style={shots[0] ? { "--im": `url("${shots[0]}")` } : undefined}>
-          <div className="es-ph-art" style={shots[0] ? { backgroundImage: `url("${shots[0]}")` } : dessin(fiche)} data-kj={KJ[fiche.platform] || "遊"}>{!shots[0] && <i>{fiche.title}</i>}</div>
+          <div className={"es-ph-art" + (shots[0] ? "" : " sans-img")} style={shots[0] ? { backgroundImage: `url("${shots[0]}")` } : dessin(fiche)} data-kj={KJ[fiche.platform] || "遊"}>{!shots[0] && <i>{fiche.title}</i>}</div>
           <div className="es-ph-t"><small>{p.label || p.short}{genre ? " · " + genre[1] : ""}</small><h1>{fiche.title}</h1>
             {fiche.dev && <p className="es-dev">{fiche.dev}</p>}
             <div className="es-ph-act"><Bouton it={fiche} grand />{fiche.url && <a className="es-dl" href={fiche.url} download={fiche.file || true} target="_blank" rel="noreferrer"><IoDownloadOutline size={15} /> Le fichier sur mon appareil</a>}</div>

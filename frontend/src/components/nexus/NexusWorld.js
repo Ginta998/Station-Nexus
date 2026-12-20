@@ -1234,7 +1234,7 @@ export default function NexusWorld(p) {
       {(ws === "lacere" || ws === "fresque" || ws === "veillee" || ws === "brume" || ws === "manoir" || ws === "grimoire") && <div className={"mx-world x-" + ws} aria-hidden="true"><span className="mx-hero" style={bgu(bg || cover)} /><span className="mx-veil" />{ws === "brume" && <><i className="mx-fog f1" /><i className="mx-fog f2" /></>}</div>}
       {wlVeil != null && <div className="nw-wlveil" aria-hidden="true" style={{ opacity: wlVeil, background: isHex(wl.bg) ? wl.bg : "#000" }} />}
       {wfx && !(typeof document !== "undefined" && document.documentElement.classList.contains("eco")) && <div className="nw-wfx" aria-hidden="true"><ThemeFx fx={wfx.fx} color={wfx.c} /></div>}
-      {ws === "manifeste" && <div className="mx-world" aria-hidden="true"><span className="mx-hero" style={bgu(bg || cover)} /><span className="mx-veil" /></div>}
+      {ws === "manifeste" && <div className="mx-world mx-manifeste" aria-hidden="true"><span className="mx-hero" style={bgu(bg || cover)} /><span className="mx-veil" /></div>}
       {ws === "manifeste" && <div className="mf-world" aria-hidden="true"><span className="mf-dots" /><span className="mf-band" /></div>}
       {ws === "base" && <div className="bs-world" aria-hidden="true"><span className="bs-beam b1" /><span className="bs-beam b2" /><span className="bs-grid" /></div>}
       <div className="nw-fx" aria-hidden="true" />

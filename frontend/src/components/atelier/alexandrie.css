@@ -767,7 +767,7 @@ button.ax-pd-file{background:none}
 .ax-vol.sp-cuir .ax-vol-t{color:var(--spg,#d9b45a);border-top:0!important;border-bottom:0!important;background:
   linear-gradient(180deg,transparent 0,rgba(0,0,0,.32) 1px,rgba(255,255,255,.16) 3px,rgba(0,0,0,.25) 6px,transparent 8px) top/100% 9px no-repeat,
   linear-gradient(0deg,transparent 0,rgba(0,0,0,.32) 1px,rgba(255,255,255,.16) 3px,rgba(0,0,0,.25) 6px,transparent 8px) bottom/100% 9px no-repeat}
-.ax-vol.sp-cuir[style*="--fg"] .ax-vol-t{color:var(--fg)}
+.ax-vol.sp-cuir .ax-vol-t{color:var(--fg,inherit)}
 .ax-vol.sp-cuir .ax-vol-hd{border-bottom:0;background:linear-gradient(180deg,transparent 70%,rgba(0,0,0,.3) 80%,rgba(255,255,255,.14) 90%,transparent)}
 .ax-vol.sp-cuir .ax-cote{background:#2a2118;color:#d9b45a;box-shadow:inset 0 0 0 1px #d9b45a55}
 /* Toile : tissage, pièce de titre */
@@ -908,8 +908,8 @@ button.ax-pd-file{background:none}
 .skin-vhs .ax-flow blockquote.ax-q-old::before{color:hsl(var(--h) 62% 62%)}
 .has-look .ax-flow blockquote.ax-q-old::before{color:var(--acc)}
 /* Lecture de nuit (et cassettes VHS, déjà sombres) : les illustrations s'illuminent comme une encre phosphorescente */
-:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs:not([class*="cf-bg-"])) .ax-fig img{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 46px -10px hsl(var(--h,150) 70% 55% / .5)}
-:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs:not([class*="cf-bg-"])) .ax-fig:is(.m-contour,.m-contour-g) img{mix-blend-mode:screen;filter:saturate(1.25) brightness(1.05) drop-shadow(0 0 16px hsl(var(--h,150) 75% 55% / .45));animation:axGlow 5s ease-in-out infinite alternate}
+:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs.cf-sans-fond) .ax-fig img{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 46px -10px hsl(var(--h,150) 70% 55% / .5)}
+:is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs.cf-sans-fond) .ax-fig:is(.m-contour,.m-contour-g) img{mix-blend-mode:screen;filter:saturate(1.25) brightness(1.05) drop-shadow(0 0 16px hsl(var(--h,150) 75% 55% / .45));animation:axGlow 5s ease-in-out infinite alternate}
 @keyframes axGlow{to{filter:saturate(1.4) brightness(1.15) drop-shadow(0 0 26px hsl(var(--h,150) 80% 60% / .6))}}
 @media (prefers-reduced-motion:reduce){.ax-fig img{animation:none!important}}
 /* image qui ne répond pas : sa place reste, pour la changer */

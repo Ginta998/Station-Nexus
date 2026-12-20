@@ -168,15 +168,29 @@ export function lireAVoixHaute(el) {
 /* ---------- téléphone : le bord gauche pour revenir, le bas pour le bureau ---------- */
 export function useGestesTel({ actif, onRetour, onBureau }) {
   useEffect(() => {
-    if (!actif) return undefined; let s = null;
-    const d = (e) => { const p = e.touches[0]; if (p.clientX < 22) s = { x: p.clientX, y: p.clientY, k: "bord" }; else if (p.clientY > window.innerHeight - 26) s = { x: p.clientX, y: p.clientY, k: "bas" }; else s = null; };
-    const m = (e) => { if (!s) return; const p = e.touches[0]; const dx = p.clientX - s.x, dy = p.clientY - s.y;
-      if (s.k === "bord") { document.documentElement.style.setProperty("--nx-retour", Math.max(0, Math.min(1, dx / 120)).toFixed(2)); }
-      if (s.k === "bord" && dx > 90 && Math.abs(dy) < 70) { s = null; document.documentElement.style.removeProperty("--nx-retour"); onRetour(); }
-      else if (s.k === "bas" && dy < -70) { s = null; onBureau(); } };
-    const u = () => { s = null; document.documentElement.style.removeProperty("--nx-retour"); };
-    window.addEventListener("touchstart", d, { passive: true }); window.addEventListener("touchmove", m, { passive: true }); window.addEventListener("touchend", u, { passive: true });
-    return () => { window.removeEventListener("touchstart", d); window.removeEventListener("touchmove", m); window.removeEventListener("touchend", u); };
+    // 20 déc. (gestes fluides) : l'appli suit le doigt elle-même (transform en ligne, une fois par image), sans variable posée sur
+    // toute la page (elle faisait recalculer le style de chaque élément à chaque mouvement). On lâche : elle part, ou elle revient.
+    if (!actif) return undefined; let s = null, raf = 0, but = null;
+    const app = () => document.querySelector(".nxos .nxo-plein");
+    const peindre = () => { raf = 0; const el = app(); if (!el || !but) return; el.style.transform = but; };
+    const poser = (t) => { but = t; if (!raf) raf = requestAnimationFrame(peindre); };
+    const lacher = (el, t, apres) => { if (raf) { cancelAnimationFrame(raf); raf = 0; } but = null; if (!el) { apres?.(); return; }
+      el.style.transition = "transform .24s cubic-bezier(.2,.8,.2,1), opacity .24s"; el.style.transform = t.tr; if (t.op != null) el.style.opacity = t.op;
+      const net = () => { el.style.transition = ""; el.style.transform = ""; el.style.opacity = ""; el.style.boxShadow = ""; el.style.willChange = ""; };
+      setTimeout(() => { if (apres) { apres(); setTimeout(() => { if (el.isConnected) net(); }, 80); } else net(); }, 250); };
+    const d = (e) => { const p = e.touches[0]; const t = Date.now();
+      if (p.clientX < 22) s = { x: p.clientX, y: p.clientY, k: "bord", t, lx: p.clientX, lt: t, v: 0 };
+      else if (p.clientY > window.innerHeight - 26) s = { x: p.clientX, y: p.clientY, k: "bas", t, ly: p.clientY, lt: t, v: 0 }; else s = null; };
+    const m = (e) => { if (!s) return; const p = e.touches[0]; const dx = p.clientX - s.x, dy = p.clientY - s.y; const now = Date.now();
+      if (!s.on) { if (s.k === "bord" && dx > 6 && Math.abs(dx) > Math.abs(dy)) s.on = true; else if (s.k === "bas" && dy < -6) s.on = true; else if (Math.hypot(dx, dy) > 14) { s = null; return; } else return;
+        const el = app(); if (el) { el.style.transition = "none"; el.style.willChange = "transform"; if (s.k === "bord") el.style.boxShadow = "-18px 0 40px rgba(0,0,0,.28)"; } }
+      if (s.k === "bord") { s.v = (p.clientX - s.lx) / Math.max(1, now - s.lt); s.lx = p.clientX; s.lt = now; poser(`translate3d(${Math.max(0, dx)}px,0,0)`); s.dx = dx; }
+      else { s.v = (p.clientY - s.ly) / Math.max(1, now - s.lt); s.ly = p.clientY; s.lt = now; const k = Math.min(1, Math.max(0, -dy) / 420); poser(`translate3d(0,${Math.min(0, dy) * 0.35}px,0) scale(${(1 - k * 0.18).toFixed(4)})`); s.dy = dy; } };
+    const u = () => { if (!s) return; const z = s; s = null; if (!z.on) return; const el = app();
+      if (z.k === "bord") { if ((z.dx || 0) > window.innerWidth * 0.33 || z.v > 0.5) lacher(el, { tr: "translate3d(100%,0,0)" }, onRetour); else lacher(el, { tr: "translate3d(0,0,0)" }); }
+      else if ((z.dy || 0) < -90 || z.v < -0.6) lacher(el, { tr: "translate3d(0,-6%,0) scale(.78)", op: 0 }, onBureau); else lacher(el, { tr: "translate3d(0,0,0) scale(1)" }); };
+    window.addEventListener("touchstart", d, { passive: true }); window.addEventListener("touchmove", m, { passive: true }); window.addEventListener("touchend", u, { passive: true }); window.addEventListener("touchcancel", u, { passive: true });
+    return () => { if (raf) cancelAnimationFrame(raf); window.removeEventListener("touchstart", d); window.removeEventListener("touchmove", m); window.removeEventListener("touchend", u); window.removeEventListener("touchcancel", u); };
   }, [actif, onRetour, onBureau]);
 }
 

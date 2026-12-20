@@ -236,7 +236,13 @@
           "Vidéothèque, lisibilité : sur téléphone l'en-tête est plein (recherche et onglets lisibles), titres plus mesurés partout, boutons qui respirent et ne se coupent plus.",
           "Accueils plus variés : deux nouveaux bonjours de Rei pour chaque moment de la journée, et de nouveaux accueils d'Inès pour les visiteurs.",
           "Le nom n'est plus dit deux fois dans le même bonjour ; au bonjour, le prénom suffit.",
-          "Vidéothèque sur PC : le titre de la une prend la largeur, il ne se tasse plus sur le côté."
+          "Vidéothèque sur PC : le titre de la une prend la largeur, il ne se tasse plus sur le côté.",
+          "Téléphone, gestes fluides : l'appli ouverte suit le doigt quand on revient par le bord gauche ou qu'on remonte du bas vers le bureau ; on lâche trop tôt, elle revient à sa place.",
+          "Téléphone : le tiroir des applis, le cadran du Focus, les rayons d'Alexandrie et du Cinéma, le Drive et les retours ne recalculent plus toute la page à chaque mouvement (des règles de style trop larges, réécrites).",
+          "Nexus OS ne se redessine plus en entier chaque seconde pour l'heure : seule l'horloge se met à jour, à la minute.",
+          "Le défilement dans les applis n’attend plus le code du bureau : les gestes qui bloquent le défilement n'écoutent plus que le bureau, le tiroir et le dock.",
+          "Alexandrie : le reflet doré des éditions ne fait plus recalculer toute la page (il ne suit plus le doigt pendant qu'on fait défiler ; au téléphone, c'est le gyroscope) ; les rayons hors de l'écran ne sont plus dessinés.",
+          "Un glissé sur un rayon n'ouvre plus par erreur le menu de l'appui long."
         ],
         "Sécurité": [
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",

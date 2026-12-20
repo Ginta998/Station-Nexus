@@ -1189,15 +1189,15 @@ html.nx-calme .nxos .wp-img{animation:none}
 .aq-pastille.libre input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media (max-width:640px){.aq-tuiles.q3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* le choix des thèmes, dans Nexus OS : au style du bureau (sombre, coins coupés, sans cadres ni arrondis) */
-body:has(.nxos.on) .sx-theme-menu{background:#141416!important;color:#f1ebe0;border:0!important;border-radius:0!important;box-shadow:0 30px 70px rgba(0,0,0,.5)!important;padding:16px!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
-body:has(.nxos.on) .sx-theme-menu .stm-h{color:rgba(241,235,224,.55);opacity:1}
-body:has(.nxos.on) .sx-theme-menu .stm-dec button{width:92px;height:58px;border:0!important;border-radius:0!important;background:#222;color:#f1ebe0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
-body:has(.nxos.on) .sx-theme-menu .stm-dec button.on{outline:0!important;box-shadow:inset 0 -3px 0 var(--brand)}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk{border:0!important;border-radius:0!important;background:rgba(241,235,224,.05)!important;color:#f1ebe0!important;min-height:44px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk:hover{background:rgba(241,235,224,.1)!important}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk.on{background:rgba(241,235,224,.92)!important;color:#141416!important}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk .sw{border-radius:0!important;border:0!important}
-body:has(.nxos.on) .sx-theme-menu .sx-tpk .kj{opacity:.5}
+html.nxos-actif .sx-theme-menu{background:#141416!important;color:#f1ebe0;border:0!important;border-radius:0!important;box-shadow:0 30px 70px rgba(0,0,0,.5)!important;padding:16px!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+html.nxos-actif .sx-theme-menu .stm-h{color:rgba(241,235,224,.55);opacity:1}
+html.nxos-actif .sx-theme-menu .stm-dec button{width:92px;height:58px;border:0!important;border-radius:0!important;background:#222;color:#f1ebe0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+html.nxos-actif .sx-theme-menu .stm-dec button.on{outline:0!important;box-shadow:inset 0 -3px 0 var(--brand)}
+html.nxos-actif .sx-theme-menu .sx-tpk{border:0!important;border-radius:0!important;background:rgba(241,235,224,.05)!important;color:#f1ebe0!important;min-height:44px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+html.nxos-actif .sx-theme-menu .sx-tpk:hover{background:rgba(241,235,224,.1)!important}
+html.nxos-actif .sx-theme-menu .sx-tpk.on{background:rgba(241,235,224,.92)!important;color:#141416!important}
+html.nxos-actif .sx-theme-menu .sx-tpk .sw{border-radius:0!important;border:0!important}
+html.nxos-actif .sx-theme-menu .sx-tpk .kj{opacity:.5}
 
 /* en Calme, la pastille rouge des notifications se tait (le tiroir garde tout) */
 html.nx-calme .nxos .h-heure .pt{display:none}
@@ -1597,4 +1597,14 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
   .nxos .tout-p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(18,17,16,.98)!important;will-change:transform}
   .nxos .nxo-tout.on .tout-p{transform:translate3d(0,0,0)}
   .nxos .nxo-tout.drag .nx-wrap,.nxos .nxo-tout.drag .nxo-cart{transition:none!important}
+}
+
+/* 20 déc. — gestes fluides : le voile du tiroir est une couche à part (on change son opacité, rien d'autre ne se recalcule) */
+.nxos .tout-voile{display:none}
+@media (max-width:760px),(max-width:1100px) and (pointer:coarse){
+  .nxos .nxo-tout,.nxos .nxo-tout.on{background:none!important}
+  .nxos .tout-voile{display:block;position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .3s;pointer-events:none;will-change:opacity}
+  .nxos .nxo-tout.on .tout-voile{opacity:1}
+  .nxos .nxo-tout.drag .tout-voile{transition:none}
+  .nxos .nxo-tout .tout-p{position:relative;z-index:1;contain:layout paint}
 }

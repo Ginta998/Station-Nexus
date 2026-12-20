@@ -1857,7 +1857,7 @@ html.eco .nw-wfx{display:none}
 .mx-it{opacity:1;text-shadow:0 2px 0 rgba(4,14,110,.6)}
 .mx-it.on{color:#fff;text-shadow:none;background:#e8202a;padding:0 .18em;box-shadow:6px 6px 0 rgba(4,10,80,.55)}
 .mx-it.on,.mx-it.on *{color:#fff!important;-webkit-text-stroke:0!important}
-.ws-manifeste .mx-world:not([class*="x-"]) .mx-veil{background:linear-gradient(100deg,rgba(8,26,190,.55) 0%,rgba(8,26,190,.82) 40%,rgba(10,60,220,.86) 100%)}
+.ws-manifeste /* (inactive depuis toujours, gardée pour mémoire) .mx-world.mx-manifeste .mx-veil{background:linear-gradient(100deg,rgba(8,26,190,.55) 0%,rgba(8,26,190,.82) 40%,rgba(10,60,220,.86) 100%)} */
 @media (max-width:860px){
   .h-cw.w-cadran,.h-cw.w-grimoire{--R:min(calc(30 * var(--vh,1vh)),calc(42 * var(--vw,1vw)))}
   .h-cw.w-cadran .cw-tx,.h-cw.w-grimoire .cw-tx{max-width:calc(calc(88 * var(--vw,1vw)) - var(--R) - 46px)}
@@ -1891,7 +1891,7 @@ body:has(.nw.nw-new) :is(.nx-tlayer,.nx-tfx,.nx-fog,.nx-tdim){display:none!impor
 /* Reliques : le reflet de la carte passe une fois à chaque choix, au lieu de tourner sans fin */
 .rq-c.on::after{animation-iteration-count:1!important}
 /* Manifeste : plus de mode de fusion sur l'image plein écran (il forçait à tout recomposer) ; même rendu en niveaux de gris */
-.ws-manifeste .mx-world:not([class*="x-"]) .mx-hero{mix-blend-mode:normal;filter:grayscale(1) contrast(1.05)}
+.ws-manifeste /* (inactive depuis toujours, gardée pour mémoire) .mx-world.mx-manifeste .mx-hero{mix-blend-mode:normal;filter:grayscale(1) contrast(1.05)} */
 .x-lacere .mx-hero,.x-fresque .mx-hero,.x-veillee .mx-hero,.x-brume .mx-hero,.x-manoir .mx-hero,.x-grimoire .mx-hero{mix-blend-mode:normal}
 /* Cozy : l'ombre portée en filtre sur tout le carnet se recalculait avec les lucioles ; une ombre simple suffit */
 .v-cozy.nw-home{filter:none!important}
@@ -2388,7 +2388,7 @@ body .eqh{transition:opacity .5s ease}
 
 /* ===== MANIFESTE et LACÉRÉ sur ordinateur : comme un menu de jeu — le menu à gauche, le personnage à droite ===== */
 @media (min-width:861px){
-  .ws-manifeste .mx-world:not([class*=" x-"]) .mx-hero,.x-lacere .mx-hero{left:auto!important;right:-3%!important;width:62%!important;top:-4%!important;bottom:-4%!important;opacity:1!important;background-position:center 18%!important;-webkit-mask-image:linear-gradient(270deg,#000 60%,transparent 100%)!important;mask-image:linear-gradient(270deg,#000 60%,transparent 100%)!important}
+  .ws-manifeste .mx-world.mx-manifeste .mx-hero,.x-lacere .mx-hero{left:auto!important;right:-3%!important;width:62%!important;top:-4%!important;bottom:-4%!important;opacity:1!important;background-position:center 18%!important;-webkit-mask-image:linear-gradient(270deg,#000 60%,transparent 100%)!important;mask-image:linear-gradient(270deg,#000 60%,transparent 100%)!important}
   .x-lacere .mx-veil{background:linear-gradient(90deg,rgba(11,11,11,.92) 0%,rgba(11,11,11,.7) 38%,rgba(11,11,11,.12) 70%,transparent 100%)!important}
   /* Manifeste : titre et menu empilés à gauche */
   .ws-manifeste .h-mx.lv-home{grid-template-columns:minmax(0,.95fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"head ." "list ." "desc .";gap:10px 20px;padding:calc(3 * var(--vh,1vh)) 0 calc(4 * var(--vh,1vh))}
@@ -2455,8 +2455,8 @@ body .eqh{transition:opacity .5s ease}
 .nw.wl-ts :is(.nw-home .nw-title,.nw-col-t){zoom:var(--wlt,1)}
 .nw.wl-ms :is(.nw-home nav,.nw-home .nw-menu,.nw-colmenu){zoom:var(--wlm,1)}
 @media (min-width:861px){
-  .ws-manifeste .mx-world:not([class*=" x-"]) .mx-hero{mix-blend-mode:normal!important;filter:contrast(1.05) saturate(1.05)!important}
-  .ws-manifeste .mx-world:not([class*=" x-"]) .mx-veil{background:linear-gradient(90deg,rgba(22,44,222,.96) 0%,rgba(22,44,222,.82) 34%,rgba(22,44,222,.25) 62%,rgba(22,44,222,.05) 100%)!important;mix-blend-mode:normal!important;opacity:1!important}
+  .ws-manifeste .mx-world.mx-manifeste .mx-hero{mix-blend-mode:normal!important;filter:contrast(1.05) saturate(1.05)!important}
+  .ws-manifeste .mx-world.mx-manifeste .mx-veil{background:linear-gradient(90deg,rgba(22,44,222,.96) 0%,rgba(22,44,222,.82) 34%,rgba(22,44,222,.25) 62%,rgba(22,44,222,.05) 100%)!important;mix-blend-mode:normal!important;opacity:1!important}
   .h-lc.lv-home .lc-block{min-width:min(560px,100%)}
   .h-lc.lv-home .lc-list{flex:1}
   .h-lc.lv-home .lc-it b{white-space:nowrap}

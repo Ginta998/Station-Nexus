@@ -216,3 +216,5 @@
 /* 20 déc. (Brichel) : sur PC le titre de la une prend la largeur, il ne se tasse plus sur le côté */
 .vt-une-tx h1{max-width:none;-webkit-line-clamp:2;text-wrap:pretty}
 @container vt (max-width:700px){.vt-une-tx{width:100%}}
+/* 20 déc. — gestes fluides : les rangées hors de l'écran ne sont pas dessinées */
+.vt-rangee{content-visibility:auto;contain-intrinsic-size:auto 300px}

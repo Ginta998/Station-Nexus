@@ -434,3 +434,8 @@ button.axe-ob:hover,button.axe-ob:focus-visible{outline:0;box-shadow:0 0 0 2px v
 .ax-so .spf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.3)),hsl(var(--h) 32% 30%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 14px rgba(0,0,0,.35);overflow:hidden}
 .ax-so .spf b{writing-mode:vertical-rl;transform:rotate(180deg);font:600 calc(var(--u)*12) var(--font-body);letter-spacing:.06em;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:86%}
 .ax-so .ob{--zv:calc(var(--z) * .86)}
+
+/* 20 déc. — gestes fluides au téléphone : les rayons hors de l'écran ne sont pas dessinés (les livres en 3D coûtent cher à peindre) */
+@media (max-width:760px),(pointer:coarse){
+  .ax-s{content-visibility:auto;contain-intrinsic-size:auto 360px}
+}

@@ -32,12 +32,17 @@ let foilOn = false;
 export function useFoil() {
   useEffect(() => {
     if (foilOn || typeof window === "undefined") return; foilOn = true;
-    const el = document.documentElement; let raf = 0; let x = 50; let y = 30;
-    const paint = () => { raf = 0; el.style.setProperty("--fx", x.toFixed(1) + "%"); el.style.setProperty("--fy", y.toFixed(1) + "%"); };
+    // 20 déc. (gestes fluides) : les variables vont sur les reflets eux-mêmes, pas sur toute la page. Posées sur <html>, elles faisaient
+    // recalculer chaque élément à chaque mouvement de souris et, au téléphone, en continu avec le gyroscope (même Alexandrie fermée).
+    let raf = 0; let x = 50; let y = 30; let px = "", py = "";
+    const paint = () => { raf = 0; const L = document.querySelectorAll(".ed-foil,.ed-mx.mx-velours"); if (!L.length) return; const fx = x.toFixed(0) + "%", fy = y.toFixed(0) + "%"; if (fx === px && fy === py) return; px = fx; py = fy;
+      // d'abord toutes les lectures (positions), ensuite les écritures : alterner les deux forçait une mise en page par livre
+      const vus = [...L].filter((f) => { const r = f.getBoundingClientRect(); return !(r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth); });
+      vus.forEach((f) => { f.style.setProperty("--fx", fx); f.style.setProperty("--fy", fy); }); };
     const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    window.addEventListener("pointermove", (e) => { x = (e.clientX / innerWidth) * 100; y = (e.clientY / innerHeight) * 100; ask(); }, { passive: true });
+    window.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; /* au doigt, c'est le gyroscope qui fait bouger le reflet (pas le défilement) */ x = (e.clientX / innerWidth) * 100; y = (e.clientY / innerHeight) * 100; ask(); }, { passive: true });
     window.addEventListener("deviceorientation", (e) => { if (e.gamma == null) return; x = 50 + Math.max(-45, Math.min(45, e.gamma)) * 1.1; y = 30 + Math.max(-40, Math.min(40, (e.beta || 45) - 45)) * 1.1; ask(); }, { passive: true });
-    paint();
+    requestAnimationFrame(paint);
   }, []);
 }
 

@@ -6,16 +6,24 @@ import { toCss } from "@/lib/uiScale";
 export const showMenu = (x, y, entries, title = "") => window.dispatchEvent(new CustomEvent("at-menu", { detail: { x, y, entries, title } }));
 
 export function pressMenu(build) {
-  let t = null; let sx = 0; let sy = 0;
+  // 20 déc. (gestes fluides) : l'appui long s'annule aussi quand la liste défile sous le doigt (l'élément bouge à l'écran),
+  // quand le geste est interrompu, ou quand le doigt a bougé entre-temps — avant, un glissé sur un rayon ouvrait parfois le menu
+  let t = null; let sx = 0; let sy = 0; let el = null; let r0 = null; let lx = 0; let ly = 0;
   const clear = () => { clearTimeout(t); t = null; };
   return {
-    onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); const b = build(); showMenu(e.clientX, e.clientY, b.entries, b.title); },
+    onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); if (t === "annule") { t = null; return; } const b = build(); showMenu(e.clientX, e.clientY, b.entries, b.title); },
     onTouchStart: (e) => {
-      const p = e.touches[0]; sx = p.clientX; sy = p.clientY;
-      t = setTimeout(() => { if (window.__nxTenu) { t = null; return; } /* l'élément est soulevé (gestes du Drive) : le menu viendra au lâcher, s'il n'a pas bougé */ t = "done"; navigator.vibrate?.(12); const b = build(); showMenu(sx, sy, b.entries, b.title); }, 520);
+      const p = e.touches[0]; sx = lx = p.clientX; sy = ly = p.clientY; el = e.currentTarget; try { r0 = el.getBoundingClientRect(); } catch (_) { r0 = null; }
+      t = setTimeout(() => {
+        if (window.__nxTenu) { t = null; return; } /* l'élément est soulevé (gestes du Drive) : le menu viendra au lâcher, s'il n'a pas bougé */
+        let bouge = Math.hypot(lx - sx, ly - sy) > 10;
+        if (!bouge && el && r0) { try { const r = el.getBoundingClientRect(); bouge = Math.hypot(r.left - r0.left, r.top - r0.top) > 6; } catch (_) { /* rien */ } }
+        if (bouge || !el?.isConnected) { t = "annule"; return; }
+        t = "done"; navigator.vibrate?.(12); const b = build(); showMenu(sx, sy, b.entries, b.title); }, 520);
     },
-    onTouchMove: (e) => { const p = e.touches[0]; if (t && t !== "done" && Math.hypot(p.clientX - sx, p.clientY - sy) > 10) clear(); },
-    onTouchEnd: (e) => { if (t === "done") e.preventDefault(); clear(); },
+    onTouchMove: (e) => { const p = e.touches[0]; lx = p.clientX; ly = p.clientY; if (t && t !== "done" && t !== "annule" && Math.hypot(lx - sx, ly - sy) > 10) { clear(); t = "annule"; } },
+    onTouchEnd: (e) => { if (t === "done") e.preventDefault(); clear(); setTimeout(() => { if (t === "annule") t = null; }, 400); },
+    onTouchCancel: () => { clear(); t = "annule"; setTimeout(() => { if (t === "annule") t = null; }, 400); },
   };
 }
 

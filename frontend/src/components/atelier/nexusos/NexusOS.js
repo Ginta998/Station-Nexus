@@ -42,6 +42,18 @@ export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
 const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@galerie", "@web", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
+// 20 déc. (gestes fluides) : les gestes qui doivent empêcher le défilement (déplacer un widget, une cartouche, tirer le tiroir)
+// commencent tous sur le bureau, le tiroir ou le dock. On n'écoute « touchmove » en mode bloquant que là : posé sur toute la fenêtre,
+// il obligeait chaque défilement (dans les applis aussi) à attendre le JavaScript avant de bouger.
+const zonesTactiles = (r) => (r ? [...r.querySelectorAll(":scope > .nxo-zone, :scope > .nxo-tout, :scope > .nxo-dockz")] : []);
+// l'heure et la date de la barre du haut : un petit composant qui se rafraîchit seul, à la minute (jamais tout le bureau)
+function Montre({ f }) {
+  const [d, setD] = useState(() => new Date());
+  useEffect(() => { let t = 0; const suite = () => { setD(new Date()); t = setTimeout(suite, 60000 - (Date.now() % 60000) + 30); }; t = setTimeout(suite, 60000 - (Date.now() % 60000) + 30); return () => clearTimeout(t); }, []);
+  if (f === "dateCourte") return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  if (f === "dateLongue") return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
 // le bureau Simple (18 déc., test « Lou ») : l'heure, et trois applis. Rien d'autre.
 // le téléphone (ou un écran en hauteur) : il prend l'image « téléphone » si tu en as mis une
 const useEtroit = () => { const q = () => typeof window !== "undefined" && (window.innerWidth < 700 || window.innerHeight > window.innerWidth * 1.25); const [e, setE] = useState(q); useEffect(() => { const f = () => setE(q()); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []); return e; };
@@ -301,9 +313,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       if (d.on) { const x = trouve(d.id); if (x) x.ps = 0; root.current?.querySelectorAll(".wg.porte").forEach((x) => x.classList.remove("porte")); S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); son("pose"); } };
     const tm = (e) => { if (dragR.current?.pret || dragR.current?.on) e.preventDefault(); };
     const clic = (e) => { if (Date.now() - (window.__nxGlisseFin || 0) < 350 && e.target.closest?.(".wg")) { e.stopPropagation(); e.preventDefault(); } };
-    window.addEventListener("touchmove", tm, { passive: false }); window.addEventListener("click", clic, true);
+    zonesTactiles(root.current).forEach((z) => z.addEventListener("touchmove", tm, { passive: false })); window.addEventListener("click", clic, true);
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", fin); window.addEventListener("pointercancel", fin); window.addEventListener("blur", fin);
-    return () => { window.removeEventListener("touchmove", tm); window.removeEventListener("click", clic, true); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); window.removeEventListener("blur", fin); };
+    return () => { zonesTactiles(root.current).forEach((z) => z.removeEventListener("touchmove", tm)); window.removeEventListener("click", clic, true); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); window.removeEventListener("blur", fin); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const wgMenu = (e, wg) => { e.preventDefault(); e.stopPropagation(); const T = WIDGETS[wg.t]; const z = zDe(wg).filter((x) => pc() || x !== "xl");
     if (wg.t === "dossier") return showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: wg.nom, apps: wg.apps, wg }) }, { label: "Modifier le dossier…", onClick: () => dosMenu(wg, e.clientX, e.clientY) }, "-", { label: "Retirer du bureau", danger: true, onClick: () => retirer(wg.id) }], wg.nom);
@@ -353,9 +365,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         S.tdos = tdos.filter((x) => x.apps.length); save(); son("pose"); } };
     const tm = (e) => { if (dragR.current?.pret || dragR.current?.on) e.preventDefault(); };
     const clic = (e) => { if (Date.now() - (window.__nxGlisseFin || 0) < 350 && e.target.closest?.(".wg")) { e.stopPropagation(); e.preventDefault(); } };
-    window.addEventListener("touchmove", tm, { passive: false }); window.addEventListener("click", clic, true);
+    zonesTactiles(root.current).forEach((z) => z.addEventListener("touchmove", tm, { passive: false })); window.addEventListener("click", clic, true);
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", fin); window.addEventListener("pointercancel", fin);
-    return () => { window.removeEventListener("touchmove", tm); window.removeEventListener("click", clic, true); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); };
+    return () => { zonesTactiles(root.current).forEach((z) => z.removeEventListener("touchmove", tm)); window.removeEventListener("click", clic, true); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", fin); window.removeEventListener("pointercancel", fin); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const fCart = useRef(null); const cartK = useRef(null);
   const choisirImage = (k) => { cartK.current = k; setPickImg({ cible: "cart" }); }; // 19 déc. : par ta galerie (tes fichiers y entrent d'abord)
@@ -435,9 +447,10 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useEffect(() => { const T = toutEl.current; if (!T) return undefined; const tel = () => window.matchMedia("(max-width:760px),(max-width:1100px) and (pointer:coarse)").matches; let g = null; const P = () => T.querySelector(".tout-p");
     // le panneau suit le doigt : on bouge seulement lui (transform en ligne) et le voile, une fois par image,
     // sans variables CSS sur le conteneur (elles faisaient recalculer le style de toutes les cartouches à chaque mouvement)
-    let raf = 0, cible = null;
-    const pose = (dy, h) => { cible = [Math.max(0, dy), h]; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!cible) return; const [y, hh] = cible; const p = P(); if (p) p.style.transform = `translate3d(0,${y}px,0)`; T.style.backgroundColor = `rgba(0,0,0,${(0.42 * Math.max(0, Math.min(1, 1 - y / hh))).toFixed(3)})`; T.dataset.dy = y; }); };
-    const finG = (ouvre) => { cible = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } const p = P(); T.classList.remove("drag"); if (p) p.style.transform = ""; T.style.backgroundColor = ""; delete T.dataset.dy; setTout(ouvre); g = null; };
+    let raf = 0, cible = null, dernier = 0;
+    const voile = () => T.querySelector(":scope > .tout-voile");
+    const pose = (dy, h) => { cible = [Math.max(0, dy), h]; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!cible) return; const [y, hh] = cible; const p = P(); if (p) p.style.transform = `translate3d(0,${y}px,0)`; const v = voile(); if (v) v.style.opacity = Math.max(0, Math.min(1, 1 - y / hh)).toFixed(3); dernier = y; }); };
+    const finG = (ouvre) => { cible = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } const p = P(); const v = voile(); T.classList.remove("drag"); if (p) p.style.transform = ""; if (v) v.style.opacity = ""; dernier = 0; setTout(ouvre); g = null; };
     const ts = (e) => { if (!tel() || e.touches.length !== 1 || cartDrag.current?.on) return; const y = e.touches[0].clientY;
       if (T.classList.contains("on")) { const surPoi = e.target.closest(".tout-poi,.tout-hd"); const G = T.querySelector(".tout-g"); if (surPoi || (e.target.closest(".tout-g") && G.scrollTop <= 0)) g = { m: "ferme", y0: y, h: P().offsetHeight, actif: !!surPoi, lp: y, lt: Date.now() }; return; }
       if (e.target.closest(".nxo-plein,.nxo-fen,.at-ctx-wrap,.nxo-feuille,.nxo-dock")) return;
@@ -446,9 +459,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       if (g.m === "ouvre") { if (!g.actif) { if (d < -10) { g.actif = true; T.classList.add("drag"); g.h = P().offsetHeight || window.innerHeight * 0.8; } else return; } e.preventDefault(); pose(g.h + d, g.h); }
       else { if (!g.actif) { if (d > 8) { g.actif = true; T.classList.add("drag"); } else if (d < -4) { g = null; return; } else return; } e.preventDefault(); pose(d, g.h); }
       g.v = (y - g.lp) / Math.max(1, Date.now() - g.lt); g.lp = y; g.lt = Date.now(); };
-    const te = () => { if (!g) return; if (!g.actif) { g = null; return; } const dy = cible ? cible[0] : parseFloat(T.dataset.dy) || 0, v = g.v || 0; if (g.m === "ouvre") finG(v < -0.35 || dy < g.h * 0.65); else finG(!(v > 0.35 || dy > g.h * 0.28)); };
-    window.addEventListener("touchstart", ts, { passive: true }); window.addEventListener("touchmove", tm, { passive: false }); window.addEventListener("touchend", te); window.addEventListener("touchcancel", te);
-    return () => { window.removeEventListener("touchstart", ts); window.removeEventListener("touchmove", tm); window.removeEventListener("touchend", te); window.removeEventListener("touchcancel", te); }; }, []);
+    const te = () => { if (!g) return; if (!g.actif) { g = null; return; } const dy = cible ? cible[0] : dernier, v = g.v || 0; if (g.m === "ouvre") finG(v < -0.35 || dy < g.h * 0.65); else finG(!(v > 0.35 || dy > g.h * 0.28)); };
+    window.addEventListener("touchstart", ts, { passive: true }); zonesTactiles(root.current).forEach((z) => z.addEventListener("touchmove", tm, { passive: false })); window.addEventListener("touchend", te); window.addEventListener("touchcancel", te);
+    return () => { window.removeEventListener("touchstart", ts); zonesTactiles(root.current).forEach((z) => z.removeEventListener("touchmove", tm)); window.removeEventListener("touchend", te); window.removeEventListener("touchcancel", te); }; }, []);
 
   /* ---------- le dock ---------- */
   const dockEl = useRef(null);
@@ -585,8 +598,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const ev = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]; ev.forEach((e) => window.addEventListener(e, arme, { passive: true })); arme();
     return () => { clearTimeout(tm); ev.forEach((e) => window.removeEventListener(e, arme)); }; }, [delaiVeille, veille, focusMode]);
   useEffect(() => { const f = () => setVeille(true); window.addEventListener("nx-veille", f); return () => window.removeEventListener("nx-veille", f); }, []);
-  const [heure, setHeure] = useState(new Date());
-  useEffect(() => { const i = setInterval(() => setHeure(new Date()), 1000); return () => clearInterval(i); }, []);
+  // la page sait que Nexus OS est là (classe sur <html>) : remplace « body:has(.nxos.on) », qui faisait recalculer toute la page au moindre changement
+  useEffect(() => { const h = document.documentElement; h.classList.add("nxos-actif"); return () => h.classList.remove("nxos-actif"); }, []);
+  // 20 déc. (gestes fluides) : l'heure se met à jour toute seule (<Montre />) ; avant, elle redessinait tout Nexus OS chaque seconde,
+  // ce qui faisait un à-coup régulier pendant les gestes. Ici, un simple battement toutes les 5 minutes (la mise en page selon le moment)
+  const [, setBattement] = useState(0);
+  useEffect(() => { const i = setInterval(() => setBattement((x) => x + 1), 300000); return () => clearInterval(i); }, []);
   const [fs, setFs] = useState(typeof document !== "undefined" && !!document.fullscreenElement);
   useEffect(() => { const h = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", h); return () => document.removeEventListener("fullscreenchange", h); }, []);
   const plein_ = () => { try { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.(); } catch (_) { /* rien */ } };
@@ -655,8 +672,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {edit && <button onClick={() => { son("clic"); setGalerie(true); }} data-testid="nxos-ajout-widget">+ Widget</button>}{edit && <button onClick={() => { son("clic"); setHabille(true); }} data-testid="nxos-habiller-btn">Habiller</button>}
         <button className={"h-mod" + (edit ? " on" : "")} onClick={() => modifier(!edit)} data-testid="nxos-modifier">{edit ? "Terminé" : "Modifier"}</button>
         {estPc && fens.filter((f) => !f.min).length > 1 && <button className={"h-ic h-apercu" + (apercu ? " on" : "")} onClick={() => { son("clic"); setApercu((a) => !a); }} title="Toutes les fenêtres" aria-label="Toutes les fenêtres" data-testid="nxos-apercu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" /><rect x="13" y="4" width="8" height="7" /><rect x="3" y="13" width="8" height="7" /><rect x="13" y="13" width="8" height="7" /></svg></button>}
-        <span className="h-date">{heure.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span>
-        <button className="h-heure bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-heure">{notifs.calme && <span className="lune" aria-hidden="true">☾</span>}{String(heure.getHours()).padStart(2, "0")}:{String(heure.getMinutes()).padStart(2, "0")}{notifs.nonLus > 0 && <span className="pt pt-heure">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
+        <span className="h-date"><Montre f="dateCourte" /></span>
+        <button className="h-heure bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-heure">{notifs.calme && <span className="lune" aria-hidden="true">☾</span>}<Montre />{notifs.nonLus > 0 && <span className="pt pt-heure">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
         {/* 19 déc. (Brichel) : une vraie cloche, à côté de l'heure (l'heure ouvre toujours le même tiroir) */}
         <button className="h-cloche bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-cloche"><IoNotificationsOutline size={18} />{notifs.nonLus > 0 && <span className="pt">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
         <span className="h-tools">
@@ -670,7 +687,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         </span>
       </header>
       <div className="nxo-zone">
-        {mise === "epure" && <div className="nxo-epure"><b className="nxo-dot">{String(heure.getHours()).padStart(2, "0")}:{String(heure.getMinutes()).padStart(2, "0")}</b><small>{heure.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</small>
+        {mise === "epure" && <div className="nxo-epure"><b className="nxo-dot"><Montre /></b><small><Montre f="dateLongue" /></small>
           <button className="nxo-epure-c" onClick={(e) => creerMenu(e.currentTarget)}><IoAdd size={16} />Créer</button></div>}
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
           <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
@@ -711,7 +728,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           {recents.map((k) => <button key={k} className={k === plein.k ? "on" : ""} onClick={() => { if (k !== plein.k) { son("ouvre"); setPlein({ k, view: { name: k } }); } }} aria-label={appLabel(k)}>{iconeDe(k, 18)}</button>)}
         </nav>}</div>}
 
-      <div ref={toutEl} className={"nxo-tout" + (tout ? " on" : "")} aria-hidden={!tout} onClick={(e) => { if (!e.target.closest(".tout-p")) setTout(false); }} data-testid="nxos-tout">
+      <div ref={toutEl} className={"nxo-tout" + (tout ? " on" : "")} aria-hidden={!tout} onClick={(e) => { if (!e.target.closest(".tout-p")) setTout(false); }} data-testid="nxos-tout"><i className="tout-voile" aria-hidden="true" />
         <div className="tout-p">
           <button className="tout-poi" aria-label="Fermer le panneau" onClick={() => setTout(false)} />
           <div className="tout-hd"><b>Toutes les applis</b><small>{apps.length} CARTOUCHE{apps.length > 1 ? "S" : ""}</small><input className="tout-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une appli" aria-label="Chercher une appli" /><button className="tout-shop" onClick={() => { setTout(false); setSortie("shop"); }}>Nexus Shop</button></div>
@@ -767,7 +784,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       <input ref={fCart} type="file" accept="image/*" hidden onChange={onCartImg} />
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />
       {pickImg && <Suspense fallback={null}><ChoisirGalerie wide={pickImg.cible === "d" || pickImg.cible === "ajout"} multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
-      {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={heure} />}
+      {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={new Date()} />}
       {capture && <Capture at={at} onClose={() => setCapture(false)} />}
       <NexusSons S={S} />
       {boot > 0 && !focusMode && <NexusSplash key={boot} onFin={() => setBoot(0)} />}
