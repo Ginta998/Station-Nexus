@@ -1566,3 +1566,6 @@ html.nx-calme .wdu-pel .pel{animation:none}
 .nxos .wp-vide>span{background:none!important;color:var(--ink,#222)!important;font:700 15px var(--fu,sans-serif);padding:0;clip-path:none}
 .nxos .wp-vide>small{color:var(--ink2,#555)!important;opacity:1}
 .nxos .hp-tailles{display:flex;flex-wrap:wrap;gap:6px}
+/* 20 déc. : sur téléphone, la barre du haut tient sans se chevaucher (la cloche s'efface : l'heure ouvre le même tiroir) */
+.nxos .nxo-haut .nxo-marque{flex:none}
+@media (max-width:520px){.nxos .nxo-haut .h-cloche{display:none}.nxos .nxo-haut>*{min-width:0}}

@@ -398,7 +398,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
         </main>
 
         <div className="pied">
-          <div className={"dock" + (joue ? " tourne" : "")} role="button" tabIndex={0} aria-label="Ouvrir la radio" onClick={(e) => { if (!e.target.closest(".lec")) setDevOuvert(true); }}>
+          <div className={"dock" + (joue ? " tourne" : "")} role="button" tabIndex={0} aria-label="Ouvrir la radio" onClick={(e) => { if (e.target.closest(".lec")) return; const h = hoteDefil(); const top = h ? Math.max(0, h.getBoundingClientRect().top) : 0; root.current?.style.setProperty("--rn-feuille", top + "px"); setDevOuvert(true); }}>
             <div className="baie"><div className={"rx-disc" + (cur?.f === "cd" ? " cd" : "")}><i className="tr" /><i className="lab" style={cur ? { background: fondLab(cur, art) } : undefined} /></div></div>
             <div className="ecr"><div><b>{titre}{auteur ? " · " + auteur : ""}</b><span>{tempsTxt}</span></div><div className="leds">{Array.from({ length: 24 }, (_, k) => <i key={k} className={k < ledsN ? "on" : ""} />)}</div></div>
             <button className="lec" onClick={basculer} aria-label={joue ? "Pause" : "Lecture"}><Ic d={joue ? P.pause : P.play} /></button>
