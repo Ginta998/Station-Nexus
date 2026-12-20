@@ -28,6 +28,19 @@ const CADRANS = [["anneau", "Anneau"], ["eclipse", "Éclipse"], ["orbite", "Orbi
 const AVEC_POIGNEE = ["anneau", "eclipse", "aiguille"];
 const ROND = ["anneau", "eclipse", "orbite", "aiguille"];
 const REPOS_MIN = 5;
+// les ambiances : de beaux dégradés, sombres et doux, qui bougent à peine (20 déc., Brichel)
+const AMBIANCES = [
+  ["aube", "Aube", "radial-gradient(120% 90% at 20% 10%,#f2b27a 0%,#a2566a 32%,#3a2140 62%,#120c18 100%)"],
+  ["ocean", "Océan", "radial-gradient(110% 90% at 80% 0%,#3d8ab3 0%,#16486e 38%,#0a1f36 70%,#050c16 100%)"],
+  ["aurore", "Aurore", "radial-gradient(90% 70% at 30% 20%,#3ed1a4 0%,#1b6f73 30%,#16244a 64%,#070a18 100%)"],
+  ["braise", "Braise", "radial-gradient(90% 80% at 50% 100%,#e8743a 0%,#8a2c1c 35%,#2b0f0c 70%,#0c0605 100%)"],
+  ["nebuleuse", "Nébuleuse", "radial-gradient(70% 60% at 70% 30%,#9b5de5 0%,#4b2a8a 30%,transparent 60%),radial-gradient(70% 60% at 20% 80%,#f15bb5 0%,#5a1f4e 30%,transparent 60%),#0b0716"],
+  ["foret", "Forêt", "radial-gradient(100% 80% at 50% 0%,#5f8f5a 0%,#25432c 38%,#0f1d14 70%,#060b08 100%)"],
+  ["minuit", "Minuit", "radial-gradient(90% 70% at 50% 20%,#2b3a67 0%,#141c38 45%,#070a16 100%)"],
+  ["rose", "Rose fané", "radial-gradient(110% 90% at 70% 10%,#e6a4b4 0%,#94566e 35%,#3b1f2e 70%,#140a10 100%)"],
+  ["sable", "Sable", "radial-gradient(110% 90% at 30% 0%,#d8b98a 0%,#8a6a46 38%,#33261a 72%,#0f0b07 100%)"],
+  ["encre", "Encre", "radial-gradient(90% 70% at 50% 30%,#3a3a40 0%,#1a1a1e 50%,#08080a 100%)"],
+];
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* rien */ } };
 const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
@@ -198,6 +211,7 @@ export default function FocusView({ at, onClose }) {
   const decorDe = (k) => { const d = themeDef(k, st); const id = d?.bg?.type === "compose" ? d.bg.layers?.decor : ""; const x = id ? decorOf(id) : null; return x ? { full: x.full || x.thumb, thumb: x.thumb || x.full } : null; };
   const autres = useMemo(() => THEMES.filter((t) => t.key !== theme).map((t) => ({ t, d: decorOf ? decorDe(t.key) : null })).filter((x) => x.d), [THEMES, theme, st]); // eslint-disable-line react-hooks/exhaustive-deps
   const fondImg = fond.startsWith("t:") ? decorDe(fond.slice(2))?.full : fond.startsWith("i:") ? fond.slice(2) : "";
+  const amb = fond.startsWith("a:") ? AMBIANCES.find((a) => a[0] === fond.slice(2)) : null;
   const fondNom = fond === "theme" ? "Ton thème" : fond.startsWith("t:") ? (THEMES.find((t) => t.key === fond.slice(2))?.name || "Un thème") : "Mon image";
   const monTheme = decorDe(theme)?.thumb || "";
   // ton thème tel que la Station le dessine (ses calques, son décor du moment), comme l'écran de veille
@@ -218,7 +232,7 @@ export default function FocusView({ at, onClose }) {
   return (
     <div className={`fx3 m-${mode}` + (vid ? " a-video" : "") + (calme && !bilan ? " calme" : "") + (bande ? " a-bande" : "") + (panneau ? " a-panneau" : "") + (cine ? " fx3-cine" : "")}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { geste.current = null; if (scene.current) { scene.current.style.transform = ""; scene.current.style.opacity = ""; } }} data-testid="atelier-focus">
-      <div className="fx3-fond" aria-hidden="true">{fondImg ? <div key={fondImg} className="fx3-img" style={{ backgroundImage: `url("${fondImg}")` }} /> : Lmoi ? <SceneCompose layers={{ ...Lmoi, decor: decorMoi || Lmoi.decor }} /> : <CosmicBackground />}</div>
+      <div className={"fx3-fond" + (amb ? " amb" : "")} aria-hidden="true">{amb ? <div key={amb[0]} className="fx3-amb" style={{ background: amb[2] }} /> : fondImg ? <div key={fondImg} className="fx3-img" style={{ backgroundImage: `url("${fondImg}")` }} /> : Lmoi ? <SceneCompose layers={{ ...Lmoi, decor: decorMoi || Lmoi.decor }} /> : <CosmicBackground />}</div>
       <i className="fx3-ombre" aria-hidden="true" />
       {cine && <><i className="fx3-bdc h" aria-hidden="true" /><i className="fx3-bdc b" aria-hidden="true" /></>}
 
@@ -248,14 +262,15 @@ export default function FocusView({ at, onClose }) {
       <div className="fx3-bas">
         <div className="fx3-modes" role="tablist" aria-label="Le mode">{MODES.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => glisserVers(k)} data-testid={`atelier-focus-mode-${k}`}>{l}</button>)}</div>
         <nav className="fx3-dock" aria-label="Image, vidéo et horloge">
-          <button type="button" className={bande === "image" ? "on" : ""} onClick={() => ouvrirBande("image")} data-testid="atelier-focus-image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M4 16l5-5 4 4 2.5-2.5L20 16.5" /><circle cx="15.5" cy="9" r="1.4" /></svg>Image<small>{fondNom}</small></button>
+          <button type="button" className={bande === "image" ? "on" : ""} onClick={() => ouvrirBande("image")} data-testid="atelier-focus-image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M4 16l5-5 4 4 2.5-2.5L20 16.5" /><circle cx="15.5" cy="9" r="1.4" /></svg>Image{!amb && <small>{fondNom}</small>}</button>
+          <button type="button" className={bande === "ambiance" ? "on" : ""} onClick={() => ouvrirBande("ambiance")} data-testid="atelier-focus-ambiance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" fillOpacity=".35" stroke="none" /></svg>Ambiance{amb && <small>{amb[1]}</small>}</button>
           <button type="button" className={bande === "video" ? "on" : ""} onClick={() => ouvrirBande("video")} data-testid="atelier-focus-youtube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3.5" /><path d="M10.5 9.5v5l4-2.5z" fill="currentColor" /></svg>YouTube{vid && <small>{vidTitre}</small>}</button>
           {mode === "focus" && <button type="button" className={bande === "horloge" ? "on" : ""} onClick={() => ouvrirBande("horloge")} data-testid="atelier-focus-horloge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>Horloge<small>{CADRANS.find((c) => c[0] === vue)?.[1]}</small></button>}
         </nav>
       </div>
 
       <div className={"fx3-bande" + (bande ? " vu" : "")} aria-hidden={!bande}>
-        <h3>{bande === "image" ? "L'image" : bande === "video" ? "La vidéo" : "L'horloge"}</h3>
+        <h3>{bande === "image" ? "L'image" : bande === "ambiance" ? "L'ambiance" : bande === "video" ? "La vidéo" : "L'horloge"}</h3>
         <div className="fx3-defile">
           {bande === "image" && <>
             <Vg on={fond === "theme"} bg={monTheme ? `url("${monTheme}")` : "var(--bg-primary)"} nom="Ton thème" onClick={() => setFond("theme")} t="theme" />
@@ -263,6 +278,7 @@ export default function FocusView({ at, onClose }) {
             {galerie.slice(0, 24).map((g) => <Vg key={g.id || g.src} on={fond === "i:" + g.src} bg={`url("${g.src}")`} nom="Ma galerie" onClick={() => setFond("i:" + g.src)} />)}
             <Vg plus nom="Une image" onClick={() => setChoixImg(true)} t="image-plus" />
           </>}
+          {bande === "ambiance" && AMBIANCES.map(([k, l, g]) => <Vg key={k} on={fond === "a:" + k} bg={g} nom={l} onClick={() => setFond("a:" + k)} t={"amb-" + k} />)}
           {bande === "video" && <>
             <Vg vid on={!vidUrl} nom="Aucune vidéo" onClick={() => choisirVideo("")} t="video-aucune" icone={<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M5 5l14 14" /><rect x="3" y="5.5" width="18" height="13" rx="3.5" /></svg>} />
             {target?.playlist && <Vg vid on={vidUrl === target.playlist} nom={`La playlist de ${target.name}`} onClick={() => choisirVideo(target.playlist)} bg={ytThumb(target.playlist) ? `url("${ytThumb(target.playlist)}")` : ""} />}
