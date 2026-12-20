@@ -1,3 +1,4 @@
+import { atelierApi } from "@/lib/atelier";
 import { createPortal } from "react-dom";
 import { Component, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
 import { IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline, IoNotificationsOutline } from "react-icons/io5";
@@ -72,7 +73,7 @@ const FUSION = ["galerie", "profils", "murs"];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
 const lire = (cfg) => {
   let l = null; try { l = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { /* rien */ }
-  const s0 = cfg && (!l || (cfg.maj || 0) > (l.maj || 0)) ? { ...cfg, img: l?.img || cfg.img || "" } : l;
+  const s0 = cfg && (!l || (cfg.maj || 0) > (l.maj || 0)) ? { ...cfg, img: cfg.img || (String(l?.img || "").startsWith("data:") ? l.img : "") } : l;
   // 20 déc. (Brichel : « la galerie et les profils du téléphone, rien sur la tablette ») : la galerie, les profils et les murs
   // se fusionnent entre l'appareil et le compte (on ne garde pas seulement le dernier qui a parlé) ; ce qui a été supprimé ne revient pas
   const autre = s0 === l ? cfg : l; let s = s0;
@@ -95,6 +96,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos);
   const S = Sref.current;
   const tSave = useRef(0);
+  // 20 déc. (Brichel : « 20 minutes à personnaliser, ça ne doit pas disparaître ») : quand on revient sur un appareil resté ouvert,
+  // il relit d'abord le bureau du compte ; il ne renvoie jamais un vieux bureau par-dessus celui qu'on vient de faire ailleurs
+  useEffect(() => { let enCours = false; const relire = async () => { if (document.hidden || enCours) return; enCours = true;
+    try { const cfg = await atelierApi.config(); const n = cfg?.nexusos; if (n && (n.maj || 0) > (S.maj || 0)) { clearTimeout(tSave.current); const T = lire(n); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, T); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) { /* rien */ } bump(); } } catch (_) { /* hors ligne : on garde l'appareil */ }
+    enCours = false; };
+    document.addEventListener("visibilitychange", relire); window.addEventListener("focus", relire); return () => { document.removeEventListener("visibilitychange", relire); window.removeEventListener("focus", relire); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const save = useCallback(() => {
     S.maj = Date.now();
     // 18 déc. (test « Malik ») : les médias embarqués (hologrammes hors ligne) ne partent jamais dans la configuration du serveur
