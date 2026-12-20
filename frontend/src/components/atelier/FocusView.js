@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { reagir } from "@/components/atelier/nexusos/systeme";
-import { IoClose, IoPlay, IoPause, IoStop, IoExpand, IoVideocamOutline, IoVolumeHigh, IoVolumeMute, IoMusicalNotes, IoChevronDown, IoChevronUp, IoAdd, IoTrashOutline, IoPlayBack, IoPlayForward, IoDesktopOutline } from "react-icons/io5";
+import { IoClose, IoPlay, IoPause, IoStop, IoExpand, IoVideocamOutline, IoVolumeHigh, IoVolumeMute, IoMusicalNotes, IoChevronDown, IoChevronUp, IoAdd, IoTrashOutline, IoPlayBack, IoPlayForward, IoDesktopOutline, IoRemove, IoTimerOutline, IoFilmOutline, IoMoonOutline, IoContractOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
@@ -12,10 +12,15 @@ import { SoundBtn } from "@/components/StationMenu";
 import { urlIci } from "@/lib/station";
 import { isOeuvre } from "@/lib/atelier";
 import "@/components/atelier/focusNx.css";
+import "@/components/atelier/focusNx2.css";
 import { Murmures } from "@/data/murmures";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
-const DURS = [["25", 25], ["50", 50], ["90", 90], ["Libre", 0]];
+const DURS = [["15", 15], ["25", 25], ["45", 45], ["60", 60], ["90", 90], ["Libre", 0]];
+// 20 déc. (Brichel : « le timer est moche et on ne peut pas le changer ») : cinq cadrans au choix, gardés d'une fois sur l'autre
+const CADRANS = [["anneau", "Anneau", "Un fin cercle qui se remplit"], ["geant", "Géant", "Les chiffres en très grand"], ["flip", "Flip", "Les cartes qui tombent"], ["pixels", "Pixels", "Un écran à points"], ["discret", "Discret", "Petit, pour la vidéo"]];
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* rien */ } };
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const JKEY = "nexus-focus-jours"; // les secondes de focus, jour par jour (les 7 derniers jours s'affichent en bas)
@@ -49,8 +54,13 @@ export default function FocusView({ at, onClose }) {
   const THEMES = useThemeList();
   const { sfx, theme, setTheme, enterMediaMode, exitMediaMode } = useApp();
   const [mode, setMode] = useState("focus"); // focus | repos | immersion
-  const [dur, setDur] = useState(25);
-  const [left, setLeft] = useState(25 * 60);
+  const [dur, setDur] = useState(() => { const n = parseInt(lsGet("nexus-focus-dur", "25"), 10); return Number.isFinite(n) && n >= 0 && n <= 240 ? n : 25; });
+  const [left, setLeft] = useState(() => dur * 60);
+  const [cadran, setCadran] = useState(() => lsGet("nexus-focus-cadran", "anneau"));
+  const [cadrans, setCadrans] = useState(false); const [saisie, setSaisie] = useState(null);
+  useEffect(() => { lsSet("nexus-focus-cadran", cadran); }, [cadran]);
+  useEffect(() => { lsSet("nexus-focus-dur", String(dur)); }, [dur]);
+  const regler = (m) => { if (running) return; setDur(Math.max(1, Math.min(240, Math.round(m)))); try { sfx("nav"); } catch (_) { /* rien */ } };
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [targetId, setTargetId] = useState("");
@@ -69,7 +79,7 @@ export default function FocusView({ at, onClose }) {
   const [calme, setCalme] = useState(false); const [veille, setVeille] = useState(false); const [vidOpen, setVidOpen] = useState(false);
   const [cine, setCine] = useState(() => { try { return localStorage.getItem("nexus-focus-cine") === "1"; } catch (_) { return false; } });
   useEffect(() => { try { localStorage.setItem("nexus-focus-cine", cine ? "1" : "0"); } catch (_) { /* rien */ } }, [cine]);
-  useEffect(() => { if (document.getElementById("fx-doto")) return; const l = document.createElement("link"); l.id = "fx-doto"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Doto:wght@700;900&display=swap"; document.head.append(l); }, []);
+  useEffect(() => { if (document.getElementById("fx-doto2")) return; const l = document.createElement("link"); l.id = "fx-doto2"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Bebas+Neue&family=Oswald:wght@500;600&family=Inter:wght@200;300;500&display=swap"; document.head.append(l); }, []);
   const [intention, setIntention] = useState(() => { try { return localStorage.getItem("nexus-focus-intention") || ""; } catch (_) { return ""; } });
   const [enchainer, setEnchainer] = useState(() => { try { return localStorage.getItem("nexus-focus-enchainer") === "1"; } catch (_) { return false; } });
   const [bilan, setBilan] = useState(null); // { secs } : la séance qui vient de finir, et ce qu'on y a fait
@@ -181,38 +191,48 @@ export default function FocusView({ at, onClose }) {
       <div className="fx-veil" aria-hidden="true" />
       {cine && <><i className="fx-bande h" aria-hidden="true" /><i className="fx-bande b" aria-hidden="true" /></>}
 
-      <div className="fx-top">
-        <button className="fx-icon" onClick={close} data-testid="atelier-focus-close"><IoClose size={18} /> Quitter</button>
-        <div className="fx-modes">
-          <button className={mode === "focus" ? "on" : ""} onClick={() => setMode("focus")}>Focus</button>
-          <button className={mode === "repos" ? "on" : ""} onClick={() => setMode("repos")}>Repos</button>
-          <button className={mode === "immersion" ? "on" : ""} onClick={() => setMode("immersion")}>Immersion</button>
+      <div className="fx2-top">
+        <button className="fx2-quit" onClick={close} data-testid="atelier-focus-close"><IoClose size={18} /><span>Quitter</span></button>
+        <div className="fx2-modes" role="tablist">{[["focus", "Focus"], ["repos", "Repos"], ["immersion", "Immersion"]].map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => setMode(k)}>{l}</button>)}</div>
+        <div className="fx2-ics">
+          {mode === "focus" && <button className={"fx2-ic" + (cadrans ? " on" : "")} onClick={() => setCadrans((c) => !c)} title="Changer de cadran" aria-label="Changer de cadran" data-testid="atelier-focus-cadrans"><IoTimerOutline size={18} /></button>}
+          <button className="fx2-ic" onClick={() => { toScreen(urlIci("/atelier#focus")); close(); }} title="Ouvrir le Focus sur l'autre écran" aria-label="Sur l'autre écran" data-testid="atelier-focus-screen2"><IoDesktopOutline size={17} /></button>
+          <button className={"fx2-ic" + (cine ? " on" : "")} onClick={() => setCine((c) => !c)} title="Bandes cinéma" aria-pressed={cine} aria-label="Bandes cinéma" data-testid="atelier-focus-cine"><IoFilmOutline size={17} /></button>
+          <button className="fx2-ic" onClick={() => setVeille(true)} title="Écran de veille" aria-label="Écran de veille" data-testid="atelier-focus-veille"><IoMoonOutline size={17} /></button>
+          <button className="fx2-ic" onClick={toggleFull} title="Plein écran (F)" aria-label="Plein écran"><IoExpand size={17} /></button>
         </div>
-        <button className="fx-icon" onClick={() => { toScreen(urlIci("/atelier#focus")); close(); }} title="Ouvrir le Focus sur l'autre écran" data-testid="atelier-focus-screen2"><IoDesktopOutline size={16} /></button>
-        <button className={"fx-icon" + (cine ? " on" : "")} onClick={() => setCine((c) => !c)} title="Bandes cinéma" aria-pressed={cine} data-testid="atelier-focus-cine">Cinéma</button>
-        <button className="fx-icon" onClick={() => setVeille(true)} title="Écran de veille" data-testid="atelier-focus-veille">Veille</button>
-        <button className="fx-icon" onClick={toggleFull} title="Plein écran"><IoExpand size={16} /></button>
+        {cadrans && mode === "focus" && <div className="fx2-cadrans" role="listbox" aria-label="Le cadran" data-testid="atelier-focus-cadrans-p">{CADRANS.map(([k, l, d]) => (
+          <button key={k} role="option" aria-selected={cadran === k} className={"fx2-cd" + (cadran === k ? " on" : "")} onClick={() => { setCadran(k); try { sfx("select"); } catch (_) { /* rien */ } }} data-testid={`atelier-focus-cadran-${k}`}>
+            <span className={"fx2-cd-v c-" + k}>{k === "flip" ? <><i>25</i><i>00</i></> : "25:00"}</span><b>{l}</b><small>{d}</small></button>))}</div>}
       </div>
 
       <div className="fx-center">
         {mode === "immersion" ? null : mode === "focus" ? (
-          <>
-              <div className="fx-eyebrow mono">// SÉANCE {target ? "· " + target.name.toUpperCase() : "· LE PONT EST À TOI"}</div>
-              {running && intention ? <p className="fx-intent-on">{intention}</p>
-                : <input className="fx-intent" value={intention} onChange={(e) => setIntention(e.target.value.slice(0, 120))} placeholder="Ce que je vais faire pendant cette séance" aria-label="Mon intention pour la séance" data-testid="atelier-focus-intention" />}
-              <div className="fx-dial" style={{ "--p": prog }} role="button" tabIndex={0} aria-label={running ? "Mettre en pause" : "Démarrer"} onClick={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) {} }}>
-                <svg className="fx-ticks" viewBox="0 0 200 200" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <line key={i} x1="100" y1="6" x2="100" y2={i % 5 ? 14 : 20} transform={`rotate(${i * 6} 100 100)`} className={i / 60 < prog ? "on" : ""} />)}</svg>
-                <div className="fx-time">{display}</div>
-                <div className="fx-state mono">{running ? "EN COURS" : dur > 0 ? dur + " MINUTES" : "LIBRE"}</div>
+          <div className={"fx2-c c-" + cadran + (running ? " run" : "")} style={{ "--p": prog }}>
+              <p className="fx2-eye mono">{target ? target.name.toUpperCase() : "SÉANCE"}{dur > 0 ? ` · ${dur} MIN` : " · LIBRE"}</p>
+              {running && intention ? <p className="fx2-intent-on">{intention}</p>
+                : <input className="fx2-intent" value={intention} onChange={(e) => setIntention(e.target.value.slice(0, 120))} placeholder="Ce que je vais faire pendant cette séance" aria-label="Mon intention pour la séance" data-testid="atelier-focus-intention" />}
+              <div className="fx2-temps" onWheel={(e) => { if (!running && dur > 0) regler(dur + (e.deltaY < 0 ? 1 : -1)); }}>
+                {!running && dur > 0 && <button className="fx2-pm" onClick={() => regler(dur - 5)} aria-label="Cinq minutes de moins" data-testid="atelier-focus-moins"><IoRemove size={22} /></button>}
+                <div className="fx2-cadran" data-testid="atelier-focus-cadran">
+                  {cadran === "anneau" && <svg className="fx2-anneau" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" /><circle className="on" cx="100" cy="100" r="94" pathLength="1" style={{ strokeDasharray: `${prog} 1` }} /></svg>}
+                  {saisie != null ? <form className="fx2-saisie" onSubmit={(e) => { e.preventDefault(); const n = parseInt(saisie, 10); if (n > 0) regler(n); setSaisie(null); }}>
+                      <input autoFocus inputMode="numeric" value={saisie} onChange={(e) => setSaisie(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={(e) => { const n = parseInt(e.target.value, 10); if (n > 0) regler(n); setSaisie(null); }} aria-label="Durée en minutes" data-testid="atelier-focus-saisie" /><span>min</span></form>
+                    : <button className="fx2-t" onClick={() => { if (running) { setRunning(false); return; } if (dur > 0 && !elapsed) setSaisie(String(dur)); else setRunning(true); }} title={running ? "Pause" : dur > 0 && !elapsed ? "Toucher pour changer la durée" : "Reprendre"} data-testid="atelier-focus-temps">
+                      {cadran === "flip" ? <span className="fx2-flip">{display.split(":").map((x, i) => <i key={i}>{x}</i>)}</span> : <span className="fx2-chiffres">{display}</span>}</button>}
+                  {cadran !== "anneau" && <i className="fx2-barre" aria-hidden="true"><b style={{ width: `${prog * 100}%` }} /></i>}
+                </div>
+                {!running && dur > 0 && <button className="fx2-pm" onClick={() => regler(dur + 5)} aria-label="Cinq minutes de plus" data-testid="atelier-focus-plus"><IoAdd size={22} /></button>}
               </div>
-              <div className="fx-controls">
-                {!running ? <button className="fx-go" onClick={() => { setRunning(true); try { sfx("select"); } catch (_) {} }}><IoPlay size={18} /> {elapsed ? "Reprendre" : "Démarrer"}</button>
-                  : <button className="fx-go ghost" onClick={() => setRunning(false)}><IoPause size={18} /> Pause</button>}
-                {(running || elapsed > 0) && <button className="fx-stop" onClick={() => finish(false)}><IoStop size={16} /> Terminer</button>}
+              {!running && dur > 0 && !elapsed && <p className="fx2-aide mono">TOUCHE LE TEMPS POUR L'ÉCRIRE · − / + CINQ MINUTES · MOLETTE : UNE MINUTE</p>}
+              <div className="fx2-ctl">
+                <button className={"fx2-go" + (running ? " run" : "")} onClick={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) { /* rien */ } }} aria-label={running ? "Pause" : elapsed ? "Reprendre" : "Démarrer"} data-testid="atelier-focus-go">{running ? <IoPause size={26} /> : <IoPlay size={26} />}</button>
+                {(running || elapsed > 0) && <button className="fx2-fin" onClick={() => finish(false)}><IoStop size={14} /> Terminer</button>}
               </div>
-              <div className="fx-durs">{DURS.map(([l, v]) => <button key={l} className={dur === v ? "on" : ""} onClick={() => setDur(v)}>{l}</button>)}
-                <button className={"fx-ench" + (enchainer ? " on" : "")} onClick={() => setEnchainer((v) => !v)} aria-pressed={enchainer} title="Après chaque séance, 5 minutes de repos, puis on reprend" data-testid="atelier-focus-enchainer">Enchaîner</button></div>
-            </>
+              <div className="fx2-durs">{DURS.map(([l, v]) => <button key={l} className={dur === v ? "on" : ""} onClick={() => { if (!running) setDur(v); }} disabled={running}>{l}{v ? <small> min</small> : null}</button>)}
+                {!DURS.some(([, v]) => v === dur) && <button className="on">{dur}<small> min</small></button>}
+                <button className={"fx2-ench" + (enchainer ? " on" : "")} onClick={() => setEnchainer((v) => !v)} aria-pressed={enchainer} title="Après chaque séance, 5 minutes de repos, puis on reprend" data-testid="atelier-focus-enchainer">Enchaîner</button></div>
+            </div>
           ) : (
             <div className="fx-repos">
               <div className="fx-breathe"><span /></div>
@@ -223,8 +243,9 @@ export default function FocusView({ at, onClose }) {
           )}
         </div>
 
-      <div className="fx-bottom">
-        <button className="fx-tab" onClick={() => setHideUi((h) => !h)} title={hideUi ? "Déplier le menu" : "Replier le menu"} data-testid="atelier-focus-hideui">{hideUi ? <IoChevronUp size={16} /> : <IoChevronDown size={16} />}</button>
+      {/* le menu se replie, mais son bouton reste toujours là pour le ramener (20 déc., Brichel) */}
+      <button className={"fx2-rappel" + (hideUi ? " replie" : "")} onClick={() => setHideUi((h) => !h)} title={hideUi ? "Ramener le menu (H)" : "Replier le menu (H)"} aria-expanded={!hideUi} data-testid="atelier-focus-hideui">{hideUi ? <><IoChevronUp size={15} /><span>Menu</span></> : <><IoContractOutline size={14} /><span>Replier</span></>}</button>
+      <div className="fx-bottom fx2-bas">
         <div className="fx-row">
           <span className="fx-lbl mono">CIBLE</span>
           <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="fx-select" data-testid="atelier-focus-target">

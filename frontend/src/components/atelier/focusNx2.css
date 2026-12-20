@@ -1,0 +1,171 @@
+/* ===== Le Focus, 20 déc. (Brichel : « le mode focus est moche, le timer est moche et on ne peut pas le changer ») =====
+   Un lieu calme et sombre : en haut la sortie, les trois modes et quelques icônes ; au centre le temps, dans le cadran choisi ;
+   en bas un dock de verre qui se replie, et dont le bouton reste toujours là pour le ramener. */
+.fx-root{--g:rgba(255,255,255,.07);--g2:rgba(255,255,255,.12);--ink:#f3efe8;--ink2:rgba(243,239,232,.62);--ink3:rgba(243,239,232,.38)}
+.fx-root .fx-top{display:none!important}
+
+/* --- en haut --- */
+.fx2-top{position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));transition:opacity .5s,transform .5s}
+.fx2-quit{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px!important;background:var(--g)!important;color:var(--ink)!important;font:500 14px var(--font-body)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.fx2-quit:hover{background:var(--g2)!important}
+.fx2-modes{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--g);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.fx2-modes button{height:34px;padding:0 18px;border-radius:999px!important;color:var(--ink2)!important;font:500 14px var(--font-body)!important;transition:background .25s,color .25s}
+.fx2-modes button:hover{color:var(--ink)!important}
+.fx2-modes button.on{background:var(--ink)!important;color:#0b0b0d!important}
+.fx2-ics{justify-self:end;display:flex;gap:6px}
+.fx2-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:999px!important;background:var(--g)!important;color:var(--ink2)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .2s,color .2s}
+.fx2-ic:hover{color:var(--ink)!important;background:var(--g2)!important}
+.fx2-ic.on{background:var(--ink)!important;color:#0b0b0d!important}
+
+/* le choix du cadran */
+.fx2-cadrans{position:absolute;right:max(18px,env(safe-area-inset-right,0px));top:calc(100% + 10px);display:grid;grid-template-columns:repeat(5,128px);gap:8px;padding:10px;border-radius:20px;background:rgba(16,16,19,.9);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:fx2In .25s cubic-bezier(.2,.9,.2,1)}
+@keyframes fx2In{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fx2-cd{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:14px!important;text-align:left;color:var(--ink)!important;transition:background .2s}
+.fx2-cd:hover{background:var(--g)!important}
+.fx2-cd.on{background:var(--g2)!important;box-shadow:inset 0 0 0 1.5px var(--u)}
+.fx2-cd b{font:600 13px var(--font-body);margin-top:6px}
+.fx2-cd small{font:400 11px/1.3 var(--font-body);color:var(--ink3)}
+.fx2-cd-v{display:grid;place-items:center;width:100%;height:58px;border-radius:10px;background:rgba(0,0,0,.35);color:var(--ink);font-size:24px;line-height:1;overflow:hidden}
+.fx2-cd-v.c-anneau{font:200 22px "Inter",var(--font-body);box-shadow:inset 0 0 0 2px var(--u);border-radius:999px;width:58px;margin:0 auto}
+.fx2-cd-v.c-geant{font:400 36px "Bebas Neue",var(--font-body)}
+.fx2-cd-v.c-flip{display:flex;gap:3px;justify-content:center}
+.fx2-cd-v.c-flip i{font:600 20px "Oswald",var(--font-body);font-style:normal;padding:5px 4px;border-radius:4px;background:#1d1d22;box-shadow:inset 0 -1px 0 rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);background-image:linear-gradient(transparent calc(50% - .5px),rgba(0,0,0,.7) calc(50% - .5px),rgba(0,0,0,.7) calc(50% + .5px),transparent calc(50% + .5px))}
+.fx2-cd-v.c-pixels{font:900 24px "Doto",monospace;color:var(--u)}
+.fx2-cd-v.c-discret{font:300 15px "Inter",var(--font-body);letter-spacing:.06em;color:var(--ink2)}
+
+/* --- le centre --- */
+.fx-root .fx-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.fx2-c{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);width:100%;max-width:1100px;padding:0 16px}
+.fx2-eye{margin:0;font:600 11px var(--font-mono,monospace);letter-spacing:.24em;color:var(--ink3)}
+.fx2-intent{width:min(560px,100%);height:42px;padding:0 8px;border:0!important;border-bottom:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;font:400 clamp(16px,1.5vw,20px) var(--font-body)!important;outline:0;transition:border-color .25s}
+.fx2-intent:focus{border-bottom-color:var(--u)!important}
+.fx2-intent::placeholder{color:var(--ink3)}
+.fx2-intent-on{margin:0;font:400 clamp(17px,1.6vw,22px) var(--font-body);color:var(--ink2);text-align:center;max-width:640px}
+.fx2-temps{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px)}
+.fx2-pm{display:grid;place-items:center;width:52px;height:52px;border-radius:999px!important;background:var(--g)!important;color:var(--ink)!important;flex:none;transition:background .2s,transform .2s}
+.fx2-pm:hover{background:var(--g2)!important}.fx2-pm:active{transform:scale(.94)}
+.fx2-cadran{position:relative;display:grid;place-items:center}
+.fx2-t{position:relative;z-index:1;display:block;color:var(--ink)!important;line-height:1;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.fx2-chiffres{display:block;white-space:nowrap}
+.fx2-barre{display:block;width:100%;height:3px;margin-top:clamp(10px,1.6vh,18px);border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.fx2-barre b{display:block;height:100%;background:var(--u);border-radius:3px;transition:width 1s linear}
+.fx2-aide{margin:-4px 0 0;font:500 10px var(--font-mono,monospace);letter-spacing:.16em;color:var(--ink3);text-align:center}
+.fx2-saisie{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px}
+.fx2-saisie input{width:3.2ch;border:0!important;border-bottom:2px solid var(--u)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;outline:0;padding:0!important;font:inherit!important;font-size:inherit!important;line-height:1}
+.fx2-saisie span{font:500 clamp(16px,1.6vw,22px) var(--font-body);color:var(--ink2)}
+
+/* Anneau : un fin cercle, des chiffres légers */
+.c-anneau .fx2-cadran{width:min(64vh,420px,78vw);aspect-ratio:1}
+.c-anneau .fx2-anneau{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.c-anneau .fx2-anneau circle{fill:none;stroke:rgba(255,255,255,.08);stroke-width:2.2}
+.c-anneau .fx2-anneau circle.on{stroke:var(--u);stroke-width:3.2;stroke-linecap:round;transition:stroke-dasharray 1s linear;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--u) 60%,transparent))}
+.c-anneau .fx2-t,.c-anneau .fx2-saisie{font:200 clamp(64px,10vh,120px) "Inter",var(--font-body);letter-spacing:-.02em}
+/* Géant : les chiffres plein écran */
+.c-geant .fx2-cadran{width:min(92vw,1000px)}
+.c-geant .fx2-t,.c-geant .fx2-saisie{font:400 clamp(120px,min(30vh,24vw),340px) "Bebas Neue","Oswald",var(--font-body);letter-spacing:.01em}
+/* Flip : des cartes qui tombent */
+.c-flip .fx2-flip{display:flex;gap:clamp(8px,1.2vw,16px)}
+.c-flip .fx2-flip i{position:relative;display:block;padding:.08em .12em;border-radius:clamp(8px,1vw,16px);background:linear-gradient(180deg,#232329,#18181c);font:600 clamp(96px,min(22vh,16vw),230px)/1 "Oswald",var(--font-body);font-style:normal;color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.c-flip .fx2-flip i::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(0,0,0,.75);box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.c-flip .fx2-saisie{font:600 clamp(96px,min(22vh,16vw),230px) "Oswald",var(--font-body)}
+.c-flip .fx2-barre{width:70%}
+/* Pixels : l'écran à points */
+.c-pixels .fx2-t,.c-pixels .fx2-saisie{font:900 clamp(96px,min(24vh,18vw),260px) "Doto",monospace;color:var(--u)!important;text-shadow:0 0 30px color-mix(in srgb,var(--u) 45%,transparent)}
+.c-pixels .fx2-saisie input{color:var(--u)!important}
+/* Discret : petit, pour laisser la place à la vidéo */
+.c-discret .fx2-t,.c-discret .fx2-saisie{font:300 clamp(40px,6vh,64px) "Inter",var(--font-body);letter-spacing:.04em;color:var(--ink2)!important}
+.c-discret .fx2-cadran{min-width:220px}
+.c-discret .fx2-pm{width:40px;height:40px}
+
+/* les commandes */
+.fx2-ctl{display:flex;align-items:center;gap:14px;min-height:72px}
+.fx2-go{display:grid;place-items:center;width:72px;height:72px;border-radius:999px!important;background:var(--ink)!important;color:#0b0b0d!important;box-shadow:0 18px 44px -14px color-mix(in srgb,var(--u) 75%,transparent);transition:transform .2s,background .2s}
+.fx2-go svg{margin-left:3px}.fx2-go.run svg{margin-left:0}
+.fx2-go:hover{transform:scale(1.05)}.fx2-go:active{transform:scale(.96)}
+.fx2-go.run{background:var(--g2)!important;color:var(--ink)!important;box-shadow:none}
+.fx2-fin{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px!important;background:var(--g)!important;color:var(--ink2)!important;font:500 13.5px var(--font-body)!important}
+.fx2-fin:hover{color:var(--ink)!important}
+.fx2-durs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.fx2-durs button{height:36px;padding:0 14px;border-radius:999px!important;background:var(--g)!important;color:var(--ink2)!important;font:500 13.5px var(--font-body)!important;transition:background .2s,color .2s}
+.fx2-durs button small{font-size:11px;opacity:.7}
+.fx2-durs button:hover:not(:disabled){color:var(--ink)!important;background:var(--g2)!important}
+.fx2-durs button.on{background:var(--ink)!important;color:#0b0b0d!important}
+.fx2-durs button:disabled:not(.on){opacity:.35;cursor:default}
+.fx2-durs .fx2-ench{margin-left:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.fx2-durs .fx2-ench.on{background:color-mix(in srgb,var(--u) 40%,#111)!important;color:var(--ink)!important}
+.fx2-c.run .fx2-durs{opacity:.4}
+
+/* --- en bas : un dock de verre --- */
+.fx-root .fx2-bas{position:relative;z-index:4;align-self:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;width:min(1100px,calc(100% - 24px));margin:0 auto max(58px,calc(env(safe-area-inset-bottom,0px) + 54px));padding:10px 16px;border-radius:22px;background:rgba(18,18,22,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 20px 50px -20px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .35s}
+.fx-root .fx2-bas .fx-row{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0}
+.fx-root .fx2-bas .fx-lbl{font:600 10px var(--font-mono,monospace)!important;letter-spacing:.18em;color:var(--ink3)!important;background:none!important;clip-path:none!important}
+.fx-root .fx2-bas .fx-ambtoggle{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px!important;border-radius:999px!important;background:var(--g)!important;color:var(--ink2)!important}
+.fx-root .fx2-bas .fx-ambtoggle:hover{color:var(--ink)!important}
+.fx-root .fx2-bas .fx-select{height:34px;max-width:220px;padding:0 10px;border:0!important;border-radius:999px!important;clip-path:none!important;background:var(--g)!important;color:var(--ink)!important;font:500 13px var(--font-body)}
+.fx-root .fx2-bas .fx-select option,.fx-root .fx2-bas .fx-select optgroup{background:#151518;color:#f3efe8}
+.fx-root .fx2-bas .fx-chip{height:32px;padding:0 12px;border-radius:999px!important;clip-path:none!important;background:var(--g)!important;color:var(--ink2)!important;border:0!important}
+.fx-root .fx2-bas .fx-chip.on,.fx-root .fx2-bas .fx-chip:hover{color:var(--ink)!important;background:var(--g2)!important}
+.fx-root .fx2-bas .fx-music button{border-radius:999px!important;clip-path:none!important}
+.fx-root .fx2-bas .fx-semaine{display:flex;align-items:flex-end;gap:5px;height:30px;margin:0;padding:0}
+.fx-root .fx2-bas .fx-semaine span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;width:12px;height:100%}
+.fx-root .fx2-bas .fx-semaine i{display:block;width:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.fx-root .fx2-bas .fx-semaine .auj i{background:var(--u)}
+.fx-root .fx2-bas .fx-semaine b{font:600 8px var(--font-mono,monospace);color:var(--ink3)}
+.fx-root .fx2-bas .fx-streak{margin:0;font:600 10px var(--font-mono,monospace);letter-spacing:.12em;color:var(--ink3)}
+/* les feuilles (vidéos, ambiances) s'ouvrent au-dessus du dock */
+.fx-root .fx2-bas .fx-sheet{position:absolute;left:0;right:0;bottom:calc(100% + 10px);max-height:min(52vh,460px);overflow:auto;padding:14px;border-radius:20px;background:rgba(16,16,19,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 30px 70px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:fx2In .25s cubic-bezier(.2,.9,.2,1)}
+.fx-root .fx2-bas .fx-amb{display:flex;flex-wrap:wrap;gap:6px}
+.fx-root .fx2-bas .fx-amb button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px!important;clip-path:none!important;background:var(--g)!important;color:var(--ink2)!important;font:500 13px var(--font-body)}
+.fx-root .fx2-bas .fx-amb button.on{background:var(--ink)!important;color:#0b0b0d!important}
+.fx-root .fx2-bas .fx-amb .sw{width:12px;height:12px;border-radius:50%}
+/* replié : le dock glisse sous l'écran */
+.fx-root.fx-hideui .fx2-bas{transform:translateY(calc(100% + 80px));opacity:0;pointer-events:none}
+
+/* le bouton du menu : toujours là, même replié */
+.fx2-rappel{position:absolute;z-index:8;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 10px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px!important;background:rgba(18,18,22,.7)!important;color:var(--ink2)!important;font:500 12.5px var(--font-body)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .4s,color .2s,background .2s}
+.fx2-rappel:hover{color:var(--ink)!important;background:rgba(30,30,36,.85)!important}
+.fx2-rappel.replie{color:var(--ink)!important;background:rgba(28,28,34,.85)!important}
+
+/* le calme : tout s'efface sauf le temps ; un geste ramène tout */
+.fx-root.fx-calme :is(.fx2-top,.fx2-bas,.fx2-durs,.fx2-intent,.fx2-eye,.fx2-aide,.fx2-fin){opacity:0!important;pointer-events:none}
+.fx-root.fx-calme .fx2-rappel{opacity:0}
+.fx-root.fx-calme .fx2-go{opacity:.0;transition:opacity 1s}
+
+/* téléphone */
+@media (max-width:720px){
+  .fx2-top{grid-template-columns:auto 1fr;row-gap:10px}
+  .fx2-quit span{display:none}.fx2-quit{width:40px;padding:0;justify-content:center}
+  .fx2-ics{gap:4px}.fx2-ic{width:36px;height:36px}
+  .fx2-modes{grid-column:1/-1;grid-row:2;justify-self:center}
+  .fx2-cadrans{left:12px;right:12px;grid-template-columns:repeat(3,1fr)}
+  .fx2-pm{width:42px;height:42px}
+  .fx2-temps{gap:10px}
+  .c-anneau .fx2-cadran{width:min(64vw,44vh)}
+  .c-anneau .fx2-t,.c-anneau .fx2-saisie{font-size:clamp(48px,14vw,70px)}
+  .c-geant .fx2-t,.c-geant .fx2-saisie{font-size:clamp(90px,26vw,140px)}
+  .c-flip .fx2-flip i,.c-flip .fx2-saisie{font-size:clamp(60px,17vw,100px)}
+  .c-pixels .fx2-t,.c-pixels .fx2-saisie{font-size:clamp(64px,17vw,100px)}
+  .fx2-aide{display:none}
+  .fx-root .fx2-bas{gap:8px;padding:10px 12px;border-radius:18px}
+  .fx-root .fx2-bas .fx-select{max-width:150px}
+  .fx-root .fx2-bas .fx-streak{width:100%;text-align:center}
+}
+/* corrections après essai */
+.fx-root button.fx2-rappel{position:absolute!important;left:50%!important;right:auto!important;width:auto!important;transform:translateX(-50%)!important;margin:0!important}
+.fx-root input.fx2-intent:not(#fx-z):not(#fx-y){background:none!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;clip-path:none!important;color:var(--ink)!important}
+.fx-root input.fx2-intent:not(#fx-z):focus{border-bottom-color:var(--u)!important}
+.fx-root .fx2-saisie input:not(#fx-z):not(#fx-y){background:none!important;border:0!important;border-bottom:2px solid var(--u)!important;box-shadow:none!important;clip-path:none!important;color:var(--ink)!important;font:inherit!important;width:3.2ch}
+.c-anneau .fx2-cadran{width:min(42vh,400px,74vw)}
+.c-anneau .fx2-t,.c-anneau .fx2-saisie{font-size:clamp(54px,8vh,108px)}
+.c-geant .fx2-t,.c-geant .fx2-saisie{font-size:clamp(110px,min(26vh,24vw),320px)}
+.c-flip .fx2-flip i,.c-flip .fx2-saisie{font-size:clamp(90px,min(19vh,16vw),220px)}
+.c-pixels .fx2-t,.c-pixels .fx2-saisie{font-size:clamp(90px,min(20vh,18vw),240px)}
+@media (max-height:860px){.fx2-aide{display:none}.fx2-c{gap:12px}}
+.fx-root .fx2-bas{flex-wrap:nowrap;justify-content:flex-start;margin-bottom:max(56px,calc(env(safe-area-inset-bottom,0px) + 54px))}
+.fx-root .fx2-bas>.fx-row{flex:none;width:auto!important;margin:0!important;position:static}
+.fx-root .fx2-bas .fx-ambrow{position:static}
+.fx-root .fx2-bas .fx-semaine{margin-left:auto}
+.fx-root .fx2-bas .fx-streak{max-width:180px;line-height:1.4}
+@media (max-width:900px){.fx-root .fx2-bas{flex-wrap:wrap;justify-content:center}.fx-root .fx2-bas .fx-semaine{margin-left:0}}
+.fx-root .fx2-bas select.fx-select:not(#fx-z):not(#fx-y){background:rgba(255,255,255,.07)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;clip-path:none!important;border-radius:999px!important}
+@media (max-width:720px){.c-anneau .fx2-cadran{width:min(56vw,40vh)}.fx2-pm{width:38px;height:38px}.fx2-temps{gap:8px}}

@@ -255,3 +255,22 @@
 .cnx-ax .ax-sp.c.im .ph{background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.5) 45%,rgba(0,0,0,.92)),var(--im) 50% 35%/cover!important}
 .cnx-ax .ax-sp .tx,.cnx-ax .ax-sp .tx *{color:#fff!important}
 .cnx-ax .ax-sp .ab,.cnx-ax .ax-sp .ct,.cnx-ax .ax-sp .hd small{opacity:.85}
+/* 20 déc. : les vrais boîtiers VHS, rangés comme les livres d'Alexandrie (de face, alignés, même taille, ombre au sol) */
+.cnx .cnx-rc .cw{perspective:900px}
+.cnx .cnx-obj{--z:.62;display:grid;place-items:end center;width:100%;height:calc(344px * var(--z) + 8px)}
+.cnx .cnx-obj .nx-box-in{transform:rotateX(-3deg) rotateY(-14deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.cnx .cnx-rc:hover .cnx-obj .nx-box-in,.cnx .cnx-rc:focus-visible .cnx-obj .nx-box-in{transform:translateY(-8px) rotateX(-4deg) rotateY(-30deg)}
+.cnx .cnx-obj .nx-box-front{filter:drop-shadow(0 14px 16px rgba(0,0,0,.45))}
+.cnx .cnx-rc:hover .cw{transform:none}
+@container (min-width:900px){.cnx .cnx-obj{--z:.7}}
+@container (min-width:1500px){.cnx .cnx-obj{--z:.82}}
+@container (min-width:2100px){.cnx .cnx-obj{--z:.96}}
+@container (max-width:520px){.cnx .cnx-obj{--z:.52}}
+.cnx-etag .cnx-obj{--z:.7}
+@container (min-width:1500px){.cnx-etag .cnx-obj{--z:.82}}
+@container (max-width:520px){.cnx-etag .cnx-obj{--z:.54}}
+/* les badges et ▶ restent sur la face de la cassette */
+.cnx .cnx-rc .cw{position:relative}
+/* l'objet calé à gauche, sous lui son titre ; les pastilles (cœur, vu) restent sur la cassette */
+.cnx .cnx-rc .cw{width:fit-content!important;max-width:100%}
+.cnx .cnx-obj{width:auto;place-items:end start;padding-right:10px}

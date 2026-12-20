@@ -11,7 +11,7 @@ import "@/components/nexus/launch.css";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { vidOf } from "@/components/atelier/Cinema";
 import { VhsEdit, VhsNotes, noteOf, vhsBox, vhsCover } from "@/components/atelier/VhsShelf";
-import { useSpineFont, CoverDialog } from "@/components/atelier/AlexCore";
+import { useSpineFont, CoverDialog, Face } from "@/components/atelier/AlexCore";
 import "@/components/atelier/cinemaPage.css";
 import CinemaWatchlist from "@/components/atelier/CinemaWatchlist";
 import Hall from "@/components/atelier/Hall";
@@ -104,7 +104,7 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
 
   // 20 déc. (Brichel : « fais exactement comme Alexandrie ») : les cassettes rangées de face, comme les livres d'Alexandrie
   const P = (r) => <Cassette key={r.id} r={r} hasNote={!!noteOf(at, r.id)} onOpen={() => ouvrir(r)} onPlay={() => play(r)} menu={menuFor(r)} />;
-  const Grid = ({ items, empty }) => items.length ? <div className="cnx-etag">{items.map((r) => P(r))}</div> : <p className="cn-empty">{empty}</p>;
+  const Grid = ({ items, empty }) => items.length ? <div className="cnx-etag cnx-rayon">{items.map((r) => P(r))}</div> : <p className="cn-empty">{empty}</p>;
   const ONG = [["accueil", "門", "Accueil"], ["films", "映", "Films"], ["series", "連", "Séries"], ["watchlist", "待", "Watchlist"], ["notes", "記", "Mes notes"]];
   const hasard = useMemo(() => { const L = [...all]; for (let k = L.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [L[k], L[j]] = [L[j], L[k]]; } return L.slice(0, 12); }, [all, tirage]); // eslint-disable-line react-hooks/exhaustive-deps
   const SALLES = [["films", "映", "Films", "Les films de tes étagères", films, "#e2453a"], ["series", "連", "Séries", "Épisode après épisode", series, "#4f7cff"], ["watchlist", "待", "À voir", "Ce que tu gardes pour plus tard", watch, "#e8a23a"], ["fav", "愛", "Coups de cœur", "Ceux qui t'ont marqué", favs, "#d24a8c"]].filter((x) => x[4].length);
@@ -139,7 +139,7 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
             <button key={k} type="button" className={"ax-sp c" + (im ? " im" : "")} onClick={() => allerTab(k === "fav" ? "films" : k)} style={{ "--sc": c, ...(im ? { "--im": `url("${im}")` } : {}) }} data-testid={`cinema-salle-${k}`}>
               <span className="ph" aria-hidden="true" /><span className="kj" aria-hidden="true">{kj}</span>
               <span className="tx"><span className="hd"><i className="ln">{kj}</i><small>SALLE {String(n + 1).padStart(2, "0")}</small></span><b>{l}</b><span className="ab">{ab}</span><small className="ct">{L.length} cassette{L.length > 1 ? "s" : ""}</small></span>
-              <span className="fan" aria-hidden="true">{L.slice(0, 3).map((r, j) => <span key={r.id} className="fb" style={{ "--j": j }}><Pochette r={r} /></span>)}</span>
+              <span className="fan" aria-hidden="true">{L.slice(0, 3).map((r, j) => <span key={r.id} className="fb" style={{ "--j": j }}><Face b={vhsBox(r)} cover={tapeCov(r)} /></span>)}</span>
             </button>); })}</div></section>}
       </>) : tab === "watchlist" ? (
         <><div className="cnx-tete"><h1>Watchlist</h1><p>Ce que tu veux voir, rangé en listes.</p></div><CinemaWatchlist at={at} salle={watch} Tape={(r) => P(r)} /></>
@@ -252,20 +252,11 @@ function FichePage({ r, at, all, de, onBack, onPlay, onTrailer, onEdit, onNote, 
     </div>);
 }
 
-// la jaquette d'une cassette, de face (comme une couverture d'Alexandrie) : l'affiche, la bande VHS en haut, la tranche à gauche.
-// Sans image : une jaquette dessinée (sa couleur, son titre, les bandes VHS).
-const teinte = (t) => { let h = 0; for (const c of String(t || "")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-function Pochette({ r }) { const im = tapeCov(r); return (
-  <span className={"cnx-vh" + (im ? " im" : "")} style={{ "--h": r.color ?? teinte(r.title) }}>
-    {/* la jaquette dessinée reste dessous : si l'image ne se charge pas, la cassette garde sa couleur et son titre */}
-    <span className="art"><small>{r.kind === "serie" ? "UNE SÉRIE" : "UN FILM"}{r.director ? ` DE ${String(r.director).toUpperCase()}` : ""}</small><b>{r.title}</b><span className="raies" aria-hidden="true"><i /><i /><i /></span>{r.year && <em>{r.year}</em>}</span>
-    {im && <span className="pic" style={{ backgroundImage: `url(${im})` }} />}
-    <span className="bd" aria-hidden="true"><b>VHS</b><small>{r.kind === "serie" ? "SÉRIE" : "FILM"}</small></span>
-    <span className="tr" aria-hidden="true" /><span className="lu" aria-hidden="true" />
-  </span>); }
+// 20 déc. (Brichel : « les objets ! rangés comme les livres d'Alexandrie ») : chaque cassette est le vrai boîtier VHS en volume,
+// toutes à la même taille, posées de face sur l'étagère comme les livres d'une bibliothèque.
 function Cassette({ r, hasNote, onOpen, onPlay, menu }) { const pr = progOf(r); const serie = r.kind === "serie"; return (
   <div className="ax-rc cnx-rc" style={{ "--sc": serie ? "#4f7cff" : "#e2453a" }} onClick={onOpen} {...pressMenu(menu)} data-testid={`cinema-post-${r.id}`} title={r.title} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(); }}>
-    <span className="cw"><Pochette r={r} />
+    <span className="cw"><span className="cnx-obj"><Box3D b={vhsBox(r)} cover={tapeCov(r)} /></span>
       {r.fav && <span className="cn-badge fav"><IoHeart size={11} /></span>}
       {r.status === "vu" && <span className="cn-badge vu"><IoCheckmark size={12} /></span>}
       {hasNote && <span className="cn-badge nt"><IoDocumentTextOutline size={11} /></span>}
@@ -281,7 +272,7 @@ function Row({ t, kj, items, id, P, voir }) { const ref = useRef(null); if (!ite
   <section className="ax-s ax-rg" data-testid={id}>
     <div className="ax-sh"><h3><i aria-hidden="true">{kj}</i>{t}</h3>
       <span className="ax-rgn">{voir && <button type="button" className="ax-lk" onClick={voir[1]}>{voir[0]}</button>}<span className="cn-row-nav"><button type="button" className="rp" onClick={() => sc(-1)} aria-label="Précédent"><IoChevronBack size={16} /></button><button type="button" className="rp" onClick={() => sc(1)} aria-label="Suivant"><IoChevronForward size={16} /></button></span></span></div>
-    <div className="ax-rgl" ref={ref}>{items.map((r) => P(r))}</div>
+    <div className="ax-rgl cnx-rayon" ref={ref}>{items.map((r) => P(r))}</div>
   </section>); }
 
 // La galerie d'affiches de la fiche : des images trouvées (SteamGridDB, Wikipédia, Pinterest, Google Images…) ou envoyées,
