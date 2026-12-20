@@ -2,6 +2,7 @@
 import io
 import json
 import re
+from urllib.parse import unquote
 import uuid
 import statistics
 from datetime import datetime, timezone
@@ -840,6 +841,8 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         for k, v in cles.items():
             if not (isinstance(k, str) and re.fullmatch(r"[A-Za-z0-9_%:-]{2,400}", k) and isinstance(v, dict)):
                 continue
+            if re.search(r"(token|jeton|secret|passw|mot-?de-?passe|api.?key|[-_]key$|totp|2fa|otp|tour-h|sesame|bearer)", unquote(k), re.I):
+                continue  # jamais un secret, même si un appareil en envoyait un
             val, t = v.get("v"), v.get("t")
             if not isinstance(val, str) or len(val) > 200_000 or not isinstance(t, (int, float)):
                 continue

@@ -259,6 +259,7 @@
           "Alexandrie : un encadré ou une citation qui passe à la page suivante ne laisse plus une boîte vide en bas de la page d'avant."
         ],
         "Sécurité": [
+          "Ce qui suit ton compte n'est lisible et modifiable que par toi ; rien dont le nom ressemble à un secret (jeton, mot de passe, clé, code) ne part jamais, vérifié sur l'appareil et sur le serveur ; quand tu te déconnectes d'un appareil, tes données y sont d'abord mises à l'abri sur ton compte, puis effacées de l'appareil.",
           "Garde-fous contre l'abus de l'Atelier :\n- 8 Go de fichiers par Station ;\n- 150 envois par 10 minutes ;\n- 4 gros fichiers lus à la fois, un fichier trop lourd arrêté dès que la limite est dépassée ;\n- 60 000 éléments par Station ;\n- un rythme maximum de créations et de modifications ;\n- des textes et des champs à taille raisonnable.",
           "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur.",
           "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages.",

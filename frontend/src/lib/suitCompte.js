@@ -10,6 +10,9 @@ import { api } from "@/lib/api";
 
 const SUIT = /^(nx-|nx_|sx_|nexus-|at_)/;
 const JAMAIS = /^(sx_token|sx_admin|sx_auth|sx_visitor_id|sx_profile|sx_favorites|nx-suivi-t|nx-os-1|nx-session|nx-tour-h|nx-portal-key|nx-guest|nx-yt-titles|nx-pack-img|nx-preview|nx-mock|nx-at-view|nexus-base-import)/;
+// et, quoi qu'il arrive (même une clé ajoutée plus tard) : rien dont le nom ressemble à un secret
+const SECRET = /(cache|token|jeton|secret|passw|mot-?de-?passe|api.?key|[-_]key$|totp|2fa|otp|tour-h|sesame|bearer)/i;
+const permis = (k) => SUIT.test(k) && !JAMAIS.test(k) && !SECRET.test(k);
 const META = "nx-suivi-t"; // l'heure du dernier changement de chaque clé sur cet appareil
 const MAX = 200000;
 const enc = (k) => encodeURIComponent(k).replace(/\./g, "%2E");
@@ -17,7 +20,7 @@ const dec = (k) => { try { return decodeURIComponent(k); } catch (_) { return k;
 const lit = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
 const lireMeta = () => { try { return JSON.parse(lit(META) || "{}") || {}; } catch (_) { return {}; } };
 const ecrireMeta = (m) => { try { localStorage.setItem(META, JSON.stringify(m)); } catch (_) { /* rien */ } };
-const cles = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && SUIT.test(k) && !JAMAIS.test(k)) L.push(k); } } catch (_) { /* rien */ } return L; };
+const cles = () => { const L = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && permis(k)) L.push(k); } } catch (_) { /* rien */ } return L; };
 const instantane = () => { const o = {}; cles().forEach((k) => { o[k] = lit(k); }); return o; };
 
 // les lectures d'Alexandrie : livre par livre, la plus récente (lire un livre sur la tablette n'efface pas celui lu sur le téléphone)
@@ -29,7 +32,7 @@ let vu = {}; let demarre = false; let tPousse = 0; let enCours = false; const en
 
 async function envoyer(L) {
   const M = lireMeta(); const C = {};
-  L.forEach((k) => { const v = lit(k); if (v == null || v.length > MAX || JAMAIS.test(k)) return; C[enc(k)] = { v, t: M[k] || 1 }; });
+  L.forEach((k) => { const v = lit(k); if (v == null || v.length > MAX || !permis(k)) return; C[enc(k)] = { v, t: M[k] || 1 }; });
   const ks = Object.keys(C); for (let i = 0; i < ks.length; i += 300) { const part = {}; ks.slice(i, i + 300).forEach((k) => { part[k] = C[k]; }); await api.put("/atelier/suivi", { cles: part }); }
 }
 
@@ -38,7 +41,7 @@ async function relire() {
   if (enCours) return; enCours = true; const auDemarrage = premiere; premiere = false; const changees = [];
   try {
     const S = (await api.get("/atelier/suivi")).data?.suivi || {}; const M = lireMeta(); let change = false; const aPousser = new Set();
-    Object.entries(S).forEach(([ke, srv]) => { const k = dec(ke); if (!SUIT.test(k) || JAMAIS.test(k) || !srv || typeof srv.v !== "string") return;
+    Object.entries(S).forEach(([ke, srv]) => { const k = dec(ke); if (!permis(k) || !srv || typeof srv.v !== "string") return;
       const loc = lit(k); if (srv.t > (M[k] || 0)) { const v = FUSION[k] && loc ? FUSION[k](loc, srv.v) : srv.v;
         if (v !== loc) { try { localStorage.setItem(k, v); change = true; changees.push(k); } catch (_) { /* plein : on garde l'appareil */ } }
         M[k] = srv.t; if (v !== srv.v) aPousser.add(k); } });
@@ -66,4 +69,13 @@ export function demarrerSuivi() {
   const retour = () => { if (document.hidden) veiller(); else relire(); };
   document.addEventListener("visibilitychange", retour); window.addEventListener("focus", retour);
   window.addEventListener("pagehide", veiller);
+}
+
+// à la déconnexion du créateur : ce qui n'est pas encore parti part, puis l'appareil oublie ses données personnelles
+// (un appareil prêté ne garde rien de lui) ; le thème et les tailles d'affichage restent, ils ne disent rien de personnel
+export async function quitterSuivi() {
+  if (!demarre) return;
+  try { veiller(); clearTimeout(tPousse); const L = [...enAttente, ...cles()]; enAttente.clear(); await envoyer(L); } catch (_) { /* hors ligne : on n'efface pas, pour ne rien perdre */ return; }
+  try { cles().filter((k) => !k.startsWith("sx_") || k === "sx_eq_mem").forEach((k) => localStorage.removeItem(k)); localStorage.removeItem(META); localStorage.removeItem("nx-os-1"); localStorage.removeItem("nx-session"); } catch (_) { /* rien */ }
+  demarre = false; vu = {};
 }

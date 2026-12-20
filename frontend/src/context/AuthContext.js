@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { api, authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
 import DoubleCle from "@/components/DoubleCle";
 import { setPlateforme } from "@/lib/plateforme";
-import { demarrerSuivi } from "@/lib/suitCompte";
+import { demarrerSuivi, quitterSuivi } from "@/lib/suitCompte";
 import { SecoursQuestion } from "@/components/equipe/SayuriGarde";
 
 const AuthContext = createContext(null);
@@ -113,13 +113,14 @@ export function AuthProvider({ children }) {
     window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirect)}`;
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    if (user?.plateforme) await quitterSuivi(); // 20 déc. : ses réglages partent sur son compte, puis l'appareil les oublie
     setToken(null); setUser(null); lastSync.current = "";
     // compte = profil : se déconnecter déconnecte aussi le profil
     localStorage.removeItem("sx_profile"); localStorage.removeItem("sx_visitor_id");
     window.dispatchEvent(new CustomEvent("sx-clear-profile"));
     toast.success("Déconnecté·e");
-  }, []);
+  }, [user?.plateforme]);
 
   const claimAdmin = useCallback(async (pin) => {
     const res = await authClaimAdmin(pin);
