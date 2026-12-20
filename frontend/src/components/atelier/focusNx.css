@@ -36,7 +36,8 @@
 .fx-bilan-a{display:flex;flex-wrap:wrap;gap:10px}
 @media (prefers-reduced-motion:reduce){.fx-ticks line{transition:none}.fx-bilan{animation:none}}
 /* le Focus reste un lieu sombre, quel que soit le thème : le texte est toujours lisible sur le fond */
-.fx-root{--bg-primary:#0b0c10;--bg-secondary:#14161c;--text-primary:#eef0f3;--text-secondary:#a7adb6;--line:rgba(238,240,243,.14);color:var(--text-primary);background:#07080b}
+/* 20 déc. : le Focus prend les couleurs du thème (plus de palette sombre imposée) */
+.fx-root{color:var(--text-primary);background:var(--bg-primary)}
 .fx-root .fx-center{gap:clamp(10px,2.2vh,20px);padding:8px 16px}
 .fx-root .fx-dial{width:min(70vw,300px,36vh)}
 .fx-root .fx-bottom{gap:10px 22px;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(5,6,9,.72) 30%);border-top:0}

@@ -1,10 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { reagir } from "@/components/atelier/nexusos/systeme";
-import { IoClose, IoPlay, IoPause, IoStop, IoExpand, IoVideocamOutline, IoVolumeHigh, IoVolumeMute, IoMusicalNotes, IoChevronDown, IoChevronUp, IoAdd, IoTrashOutline, IoPlayBack, IoPlayForward, IoDesktopOutline, IoRemove, IoTimerOutline, IoFilmOutline, IoMoonOutline, IoContractOutline } from "react-icons/io5";
+import { IoClose, IoPlay, IoPause, IoStop, IoExpand, IoVideocamOutline, IoVolumeHigh, IoVolumeMute, IoMusicalNotes, IoChevronDown, IoChevronUp, IoAdd, IoTrashOutline, IoPlayBack, IoPlayForward, IoDesktopOutline, IoRemove, IoTimerOutline, IoFilmOutline, IoMoonOutline, IoContractOutline, IoImageOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
-import { useThemeList } from "@/lib/themeStore";
+import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
+import { useDecorPick } from "@/lib/lumiere";
+import { decorOf } from "@/lib/decors";
+import { CoverDialog } from "@/components/atelier/AlexCore";
+import { showMenu } from "@/components/atelier/ContextMenu";
 import { getUniPlaylist } from "@/lib/atelier";
 import { toEmbed, toScreen } from "@/lib/embed";
 import CosmicBackground from "@/components/CosmicBackground";
@@ -18,7 +22,7 @@ const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 const DURS = [["15", 15], ["25", 25], ["45", 45], ["60", 60], ["90", 90], ["Libre", 0]];
 // 20 déc. (Brichel : « le timer est moche et on ne peut pas le changer ») : cinq cadrans au choix, gardés d'une fois sur l'autre
-const CADRANS = [["nexus", "Nexus", "Un cercle de points à tourner au doigt"], ["anneau", "Anneau", "Un fin cercle qui se remplit"], ["geant", "Géant", "Les chiffres en très grand"], ["flip", "Flip", "Les cartes qui tombent"], ["pixels", "Pixels", "Un écran à points"], ["discret", "Discret", "Petit, pour la vidéo"]];
+const CADRANS = [["nexus", "Cercle", "Soixante points à tourner au doigt"], ["orbite", "Orbite", "Les minutes, et les secondes dedans"], ["barres", "Onde", "Une onde de points à balayer"], ["grille", "Grille", "Soixante points en carré"], ["anneau", "Anneau", "Un fin cercle qui se remplit"], ["geant", "Géant", "Les chiffres en très grand"], ["flip", "Flip", "Les cartes qui tombent"], ["pixels", "Pixels", "Un écran à points"], ["discret", "Discret", "Petit, pour la vidéo"]];
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* rien */ } };
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -58,6 +62,16 @@ export default function FocusView({ at, onClose }) {
   const [left, setLeft] = useState(() => dur * 60);
   const [cadran, setCadran] = useState(() => lsGet("nexus-focus-cadran2", "nexus"));
   const [cadrans, setCadrans] = useState(false); const [saisie, setSaisie] = useState(null);
+  // 20 déc. (Brichel : « connecte bien au thème, mets le thème en fond, lisible, et la possibilité de changer l'image ») :
+  // le fond du Focus est celui du thème (son décor), ou l'image de ton bureau, ou une image choisie (la page Artwork, Ma galerie comprise)
+  const st = useThemeState(); const pick = useDecorPick(theme);
+  const [fondMode, setFondMode] = useState(() => lsGet("nexus-focus-fond", "theme")); const [fondImg, setFondImg] = useState(() => lsGet("nexus-focus-fond-img", ""));
+  const [fonds, setFonds] = useState(false); const [choixImg, setChoixImg] = useState(false);
+  useEffect(() => { lsSet("nexus-focus-fond", fondMode); lsSet("nexus-focus-fond-img", fondImg); }, [fondMode, fondImg]);
+  const fondTheme = (() => { const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null; const id = pick || L?.decor; const x = id ? decorOf(id) : null; return x?.full || x?.thumb || ""; })();
+  const fondBureau = (() => { try { const S = JSON.parse(localStorage.getItem("nx-os-1") || "{}"); return S.img || S.imgs?.[0]?.src || ""; } catch (_) { return ""; } })();
+  const fond = fondMode === "image" ? fondImg : fondMode === "bureau" ? fondBureau : fondMode === "aucun" ? "" : fondTheme;
+  const menuFond = () => [{ label: "Le fond du thème", onClick: () => setFondMode("theme") }, { label: "L'image de mon bureau", onClick: () => setFondMode("bureau") }, { label: "Choisir une image…", onClick: () => setChoixImg(true) }, "-", { label: "Sans image", onClick: () => setFondMode("aucun") }];
   useEffect(() => { lsSet("nexus-focus-cadran2", cadran); }, [cadran]);
   useEffect(() => { lsSet("nexus-focus-dur", String(dur)); }, [dur]);
   const regler = (m) => { if (running) return; setDur(Math.max(1, Math.min(240, Math.round(m)))); try { sfx("nav"); } catch (_) { /* rien */ } };
@@ -177,9 +191,9 @@ export default function FocusView({ at, onClose }) {
   const prog = dur > 0 ? 1 - left / (dur * 60) : (elapsed % 60) / 60;
 
   return (
-    <div className={"fx-root mode-" + mode + (hideUi ? " fx-hideui" : "") + (calme && !bilan && !adding ? " fx-calme" : "") + (cine ? " fx-cine" : "") + (vid ? " fx-avid" : "")} style={{ "--u": target?.color || "var(--brand)" }} data-testid="atelier-focus">
+    <div onContextMenu={(e) => { if (e.target.closest("button,input,select,textarea,a,.nxd,.fx2-bas,.fx2-top")) return; e.preventDefault(); showMenu(e.clientX, e.clientY, menuFond(), "Le fond du Focus"); }} className={"fx-root" + (fond ? " fx2-a-fond" : "") + " mode-" + mode + (hideUi ? " fx-hideui" : "") + (calme && !bilan && !adding ? " fx-calme" : "") + (cine ? " fx-cine" : "") + (vid ? " fx-avid" : "")} style={{ "--u": target?.color || "var(--brand)" }} data-testid="atelier-focus">
       <div className="fx-canvas" aria-hidden="true">
-        <div className="fx-cosmic"><CosmicBackground /></div>
+        {fond ? <div className="fx2-fond" style={{ backgroundImage: `url("${fond}")` }} /> : <div className="fx-cosmic"><CosmicBackground /></div>}
         {vid && (
           <div className="fx-video">
             {vid.yt ? <iframe ref={ytRef} src={vid.yt} onLoad={ytLoad} title="Ambiance" frameBorder="0" allow="autoplay; encrypted-media" allowFullScreen />
@@ -195,7 +209,8 @@ export default function FocusView({ at, onClose }) {
         <button className="fx2-quit" onClick={close} data-testid="atelier-focus-close"><IoClose size={18} /><span>Quitter</span></button>
         <div className="fx2-modes" role="tablist">{[["focus", "Focus"], ["repos", "Repos"], ["immersion", "Immersion"]].map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => setMode(k)}>{l}</button>)}</div>
         <div className="fx2-ics">
-          {mode === "focus" && <button className={"fx2-ic" + (cadrans ? " on" : "")} onClick={() => setCadrans((c) => !c)} title="Changer de cadran" aria-label="Changer de cadran" data-testid="atelier-focus-cadrans"><IoTimerOutline size={18} /></button>}
+          {mode === "focus" && <button className={"fx2-ic" + (cadrans ? " on" : "")} onClick={() => { setCadrans((c) => !c); setFonds(false); }} title="Changer de cadran" aria-label="Changer de cadran" data-testid="atelier-focus-cadrans"><IoTimerOutline size={18} /></button>}
+          <button className={"fx2-ic" + (fonds ? " on" : "")} onClick={() => { setFonds((f) => !f); setCadrans(false); }} title="Le fond" aria-label="Le fond" data-testid="atelier-focus-fonds"><IoImageOutline size={17} /></button>
           <button className="fx2-ic" onClick={() => { toScreen(urlIci("/atelier#focus")); close(); }} title="Ouvrir le Focus sur l'autre écran" aria-label="Sur l'autre écran" data-testid="atelier-focus-screen2"><IoDesktopOutline size={17} /></button>
           <button className={"fx2-ic" + (cine ? " on" : "")} onClick={() => setCine((c) => !c)} title="Bandes cinéma" aria-pressed={cine} aria-label="Bandes cinéma" data-testid="atelier-focus-cine"><IoFilmOutline size={17} /></button>
           <button className="fx2-ic" onClick={() => setVeille(true)} title="Écran de veille" aria-label="Écran de veille" data-testid="atelier-focus-veille"><IoMoonOutline size={17} /></button>
@@ -203,16 +218,20 @@ export default function FocusView({ at, onClose }) {
         </div>
         {cadrans && mode === "focus" && <div className="fx2-cadrans" role="listbox" aria-label="Le cadran" data-testid="atelier-focus-cadrans-p">{CADRANS.map(([k, l, d]) => (
           <button key={k} role="option" aria-selected={cadran === k} className={"fx2-cd" + (cadran === k ? " on" : "")} onClick={() => { setCadran(k); try { sfx("select"); } catch (_) { /* rien */ } }} data-testid={`atelier-focus-cadran-${k}`}>
-            <span className={"fx2-cd-v c-" + k}>{k === "nexus" ? <NxMini /> : k === "flip" ? <><i>25</i><i>00</i></> : "25:00"}</span><b>{l}</b><small>{d}</small></button>))}</div>}
+            <span className={"fx2-cd-v c-" + k}>{NXF.includes(k) ? <NxMini forme={k} /> : k === "flip" ? <><i>25</i><i>00</i></> : "25:00"}</span><b>{l}</b><small>{d}</small></button>))}</div>}
+        {fonds && <div className="fx2-cadrans fx2-fonds" role="listbox" aria-label="Le fond" data-testid="atelier-focus-fonds-p">{[["theme", "Le thème", fondTheme], ["bureau", "Mon bureau", fondBureau], ["image", fondImg ? "Mon image" : "Une image…", fondImg], ["aucun", "Sans image", ""]].map(([k, l, im]) => (
+          <button key={k} role="option" aria-selected={fondMode === k} className={"fx2-cd" + (fondMode === k ? " on" : "")} onClick={() => { if (k === "image" && (!fondImg || fondMode === "image")) setChoixImg(true); else setFondMode(k); try { sfx("select"); } catch (_) { /* rien */ } }} data-testid={`atelier-focus-fond-${k}`}>
+            <span className="fx2-cd-v fx2-fd" style={im ? { backgroundImage: `url("${im}")` } : undefined}>{!im && (k === "image" ? <IoAdd size={20} /> : k === "aucun" ? "" : "—")}</span><b>{l}</b></button>))}</div>}
       </div>
+      {choixImg && createPortal(<CoverDialog b={{ title: "Le fond du Focus", format: "livre", room: "art" }} current={fondImg} wide garder onSave={(u) => { setChoixImg(false); if (u) { setFondImg(u); setFondMode("image"); } }} onClose={() => setChoixImg(false)} root={document.body} />, document.body)}
 
       <div className="fx-center">
         {mode === "immersion" ? null : mode === "focus" ? (
-          <div className={"fx2-c c-" + cadran + (running ? " run" : "")} style={{ "--p": prog }}>
+          <div className={"fx2-c c-" + (NXF.includes(cadran) ? "nexus" : cadran) + (running ? " run" : "")} style={{ "--p": prog }}>
               <p className="fx2-eye mono">{target ? target.name.toUpperCase() : "SÉANCE"}{dur > 0 ? ` · ${dur} MIN` : " · LIBRE"}</p>
               {running && intention ? <p className="fx2-intent-on">{intention}</p>
                 : <input className="fx2-intent" value={intention} onChange={(e) => setIntention(e.target.value.slice(0, 120))} placeholder="Ce que je vais faire pendant cette séance" aria-label="Mon intention pour la séance" data-testid="atelier-focus-intention" />}
-              {cadran === "nexus" ? <NexusCadran dur={dur} left={left} elapsed={elapsed} running={running} display={display} prog={prog} regler={regler} sfx={sfx}
+              {NXF.includes(cadran) ? <NexusCadran forme={cadran === "nexus" ? "cercle" : cadran} dur={dur} left={left} elapsed={elapsed} running={running} display={display} prog={prog} regler={regler} sfx={sfx}
                   onToggle={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) { /* rien */ } }} jours={jours} streak={streak} cible={target?.name || ""} />
               : <div className="fx2-temps" onWheel={(e) => { if (!running && dur > 0) regler(dur + (e.deltaY < 0 ? 1 : -1)); }}>
                 {!running && dur > 0 && <button className="fx2-pm" onClick={() => regler(dur - 5)} aria-label="Cinq minutes de moins" data-testid="atelier-focus-moins"><IoRemove size={22} /></button>}
@@ -227,7 +246,7 @@ export default function FocusView({ at, onClose }) {
                 {!running && dur > 0 && <button className="fx2-pm" onClick={() => regler(dur + 5)} aria-label="Cinq minutes de plus" data-testid="atelier-focus-plus"><IoAdd size={22} /></button>}
               </div>
               }
-              {cadran !== "nexus" && !running && dur > 0 && !elapsed && <p className="fx2-aide mono">TOUCHE LE TEMPS POUR L'ÉCRIRE · − / + CINQ MINUTES · MOLETTE : UNE MINUTE</p>}
+              {!NXF.includes(cadran) && !running && dur > 0 && !elapsed && <p className="fx2-aide mono">TOUCHE LE TEMPS POUR L'ÉCRIRE · − / + CINQ MINUTES · MOLETTE : UNE MINUTE</p>}
               <div className="fx2-ctl">
                 <button className={"fx2-go" + (running ? " run" : "")} onClick={() => { setRunning((r) => !r); try { sfx("select"); } catch (_) { /* rien */ } }} aria-label={running ? "Pause" : elapsed ? "Reprendre" : "Démarrer"} data-testid="atelier-focus-go">{running ? <IoPause size={26} /> : <IoPlay size={26} />}</button>
                 {(running || elapsed > 0) && <button className="fx2-fin" onClick={() => finish(false)}><IoStop size={14} /> Terminer</button>}
@@ -322,10 +341,20 @@ export default function FocusView({ at, onClose }) {
 // un tour complet fait une heure, on peut continuer jusqu'à quatre (les tours s'allument à l'intérieur). Pendant la séance,
 // les points s'éteignent un à un. Au centre, le temps en chiffres à points, et l'heure de fin.
 const NX_R = 128;
+const NXF = ["nexus", "orbite", "barres", "grille"];
+// une onde fixe (60 colonnes), toujours la même pour que le dessin reste calme
+const ONDE = Array.from({ length: 60 }, (_, i) => 3 + Math.round(5 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11) + 0.35 * Math.sin(i * 1.3))));
 // au-delà d'une heure : 1:18:00 plutôt que 78:00
 const hms = (sec, d) => { if (sec < 3600) return d; const h = Math.floor(sec / 3600); const m = Math.floor((sec % 3600) / 60); const x = sec % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
-function NxMini() { return (<svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2 - Math.PI / 2; return <circle key={i} cx={30 + 24 * Math.cos(a)} cy={30 + 24 * Math.sin(a)} r={i % 5 ? 1.3 : 1.9} fill={i < 13 ? "var(--u)" : "rgba(255,255,255,.25)"} />; })}<circle cx={30 + 24 * Math.cos((13 / 30) * Math.PI * 2 - Math.PI / 2)} cy={30 + 24 * Math.sin((13 / 30) * Math.PI * 2 - Math.PI / 2)} r="3.6" fill="#fff" /></svg>); }
-function NexusCadran({ dur, left, elapsed, running, display, regler, onToggle, sfx, jours, streak, cible }) {
+function NxMini({ forme }) {
+  const O = "var(--u)", F = "color-mix(in srgb,currentColor 30%,transparent)";
+  if (forme === "barres") return (<svg viewBox="0 0 60 40" width="56" height="38" aria-hidden="true">{Array.from({ length: 15 }, (_, i) => Array.from({ length: ONDE[i * 4] - 2 }, (_, j) => <circle key={i + "-" + j} cx={4 + i * 3.7} cy={34 - j * 3.6} r="1.2" fill={i < 7 ? O : F} />))}</svg>);
+  if (forme === "grille") return (<svg viewBox="0 0 60 40" width="56" height="38" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <circle key={i} cx={8 + (i % 10) * 5} cy={8 + Math.floor(i / 10) * 12} r="1.8" fill={i < 13 ? O : F} />)}</svg>);
+  return (<svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2 - Math.PI / 2; return <circle key={i} cx={30 + 24 * Math.cos(a)} cy={30 + 24 * Math.sin(a)} r={i % 5 ? 1.3 : 1.9} fill={i < 13 ? O : F} />; })}
+    {forme === "orbite" && Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2 - Math.PI / 2; return <circle key={"o" + i} cx={30 + 15 * Math.cos(a)} cy={30 + 15 * Math.sin(a)} r="1" fill={i < 6 ? O : F} />; })}
+    {forme !== "orbite" && <circle cx={30 + 24 * Math.cos((13 / 30) * Math.PI * 2 - Math.PI / 2)} cy={30 + 24 * Math.sin((13 / 30) * Math.PI * 2 - Math.PI / 2)} r="3.6" fill="currentColor" />}</svg>);
+}
+function NexusCadran({ forme = "cercle", dur, left, elapsed, running, display, regler, onToggle, sfx, jours, streak, cible }) {
   const ref = useRef(null); const glisse = useRef(null); const [tient, setTient] = useState(false);
   const libre = dur === 0;
   // ce que montre le cercle : la durée choisie (avant), ce qui reste (pendant)
@@ -337,14 +366,23 @@ function NexusCadran({ dur, left, elapsed, running, display, regler, onToggle, s
   const fin = !libre ? new Date(Date.now() + (running || elapsed ? left : dur * 60) * 1000) : null;
   const finTxt = fin ? `${String(fin.getHours()).padStart(2, "0")}:${String(fin.getMinutes()).padStart(2, "0")}` : "";
   const auj = jours[(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })()] || 0;
+  const rond = forme === "cercle" || forme === "orbite";
+  const sec = running || elapsed > 0 ? Math.floor(libre ? elapsed : left) % 60 : 0;
+  // l'onde et la grille se balaient : la position du doigt donne la minute (du tour en cours)
+  const planDe = (e) => { const b = ref.current.getBoundingClientRect(); const x = Math.max(0, Math.min(0.9999, (e.clientX - b.left) / b.width)); const y = Math.max(0, Math.min(0.9999, (e.clientY - b.top) / b.height));
+    return forme === "grille" ? Math.floor(y * 6) * 10 + Math.floor(x * 10) + 1 : Math.floor(x * 60) + 1; };
   const angleDe = (e) => { const b = ref.current.getBoundingClientRect(); const x = e.clientX - (b.left + b.width / 2); const y = e.clientY - (b.top + b.height / 2); let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += Math.PI * 2; return { m: Math.round((a / (Math.PI * 2)) * 60) % 60, d: Math.hypot(x, y) / (b.width / 2) }; };
   const pose = (e) => {
-    if (running || elapsed > 0) return; const { m, d } = angleDe(e); if (d < 0.42) return; // le centre reste un bouton
+    if (running || elapsed > 0) return;
+    if (!rond) { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); glisse.current = { plan: true, tour: Math.floor(Math.max(dur - 1, 0) / 60), dernier: dur }; setTient(true); bouge(e, true); return; }
+    const { m, d } = angleDe(e); if (d < 0.42) return; // le centre reste un bouton
     e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId);
     const tour = Math.floor(Math.max(dur - 1, 0) / 60); glisse.current = { prec: m, tour, dernier: dur }; setTient(true); bouge(e, true);
   };
   const bouge = (e, premier) => {
-    const g = glisse.current; if (!g) return; const { m } = angleDe(e);
+    const g = glisse.current; if (!g) return;
+    if (g.plan) { const v = Math.max(1, Math.min(240, g.tour * 60 + planDe(e))); if (v !== g.dernier) { g.dernier = v; regler(v); if (v % 5 === 0) { try { navigator.vibrate?.(6); } catch (_) { /* rien */ } } } return; }
+    const { m } = angleDe(e);
     if (!premier) { if (g.prec > 45 && m < 15) g.tour = Math.min(3, g.tour + 1); else if (g.prec < 15 && m > 45) g.tour = Math.max(0, g.tour - 1); }
     g.prec = m; const v = Math.max(1, Math.min(240, g.tour * 60 + m || 60));
     if (v !== g.dernier) { g.dernier = v; regler(v); if (v % 5 === 0) { try { navigator.vibrate?.(6); } catch (_) { /* rien */ } } }
@@ -353,11 +391,12 @@ function NexusCadran({ dur, left, elapsed, running, display, regler, onToggle, s
   return (
     <div className={"nxd" + (running ? " run" : "") + (tient ? " tient" : "")} data-testid="atelier-focus-nexus">
       <div className="nxd-hd"><span className="mono">01 · SÉANCE{cible ? ` · ${cible.toUpperCase()}` : ""}</span><span className="mono nxd-etat"><i />{running ? "EN COURS" : elapsed > 0 ? "EN PAUSE" : "PRÊT"}</span></div>
-      <div className="nxd-cercle" ref={ref} onPointerDown={pose} onPointerMove={(e) => glisse.current && bouge(e)} onPointerUp={lache} onPointerCancel={lache}
+      {rond ? <div className="nxd-cercle" ref={ref} onPointerDown={pose} onPointerMove={(e) => glisse.current && bouge(e)} onPointerUp={lache} onPointerCancel={lache}
         onWheel={(e) => { if (!running && !elapsed && !libre) regler(dur + (e.deltaY < 0 ? 1 : -1)); }} data-testid="atelier-focus-cercle">
         <svg viewBox="0 0 300 300" aria-hidden="true">
           {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2 - Math.PI / 2; const on = i < allumes; return <circle key={i} className={"pt" + (on ? " on" : "") + (i % 5 ? "" : " cinq")} cx={150 + NX_R * Math.cos(a)} cy={150 + NX_R * Math.sin(a)} r={i % 5 ? 2.4 : 3.4} style={{ transitionDelay: `${on ? i * 4 : 0}ms` }} />; })}
           {Array.from({ length: 120 }, (_, i) => { const a = (i / 120) * Math.PI * 2 - Math.PI / 2; return <circle key={"f" + i} className="fin" cx={150 + (NX_R + 14) * Math.cos(a)} cy={150 + (NX_R + 14) * Math.sin(a)} r="0.9" />; })}
+          {forme === "orbite" && Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2 - Math.PI / 2; return <circle key={"s" + i} className={"pt sec" + (running && i < 60 - sec ? " on" : !running && !elapsed ? "" : "")} cx={150 + 98 * Math.cos(a)} cy={150 + 98 * Math.sin(a)} r="1.5" />; })}
           {[0, 1, 2].map((k) => <circle key={"t" + k} className={"tour" + (k < tours ? " on" : "")} cx={150 - 14 + k * 14} cy={150 + 86} r="3.2" />)}
           {!libre && allumes > 0 && <g className="nxd-bouton" style={{ transform: `translate(${150 + NX_R * Math.cos(ang)}px, ${150 + NX_R * Math.sin(ang)}px)` }}><circle r="15" className="halo" /><circle r="7.5" className="coeur" /></g>}
         </svg>
@@ -367,6 +406,19 @@ function NexusCadran({ dur, left, elapsed, running, display, regler, onToggle, s
           <span className="nxd-play" aria-hidden="true">{running ? <IoPause size={18} /> : <IoPlay size={18} />}</span>
         </button>
       </div>
+      : <div className={"nxd-plan p-" + forme}>
+        <button type="button" className="nxd-centre plat" onClick={onToggle} aria-label={running ? "Pause" : "Démarrer"} data-testid="atelier-focus-centre">
+          <span className="nxd-t">{hms(running || elapsed > 0 ? (libre ? elapsed : left) : dur * 60, display)}</span>
+          <span className="mono nxd-s">{libre ? (running ? "LIBRE" : "TEMPS LIBRE") : running || elapsed ? `FIN À ${finTxt}` : tient ? `${dur} MIN · FIN À ${finTxt}` : "TOURNE LE CERCLE"}</span>
+          <span className="nxd-play" aria-hidden="true">{running ? <IoPause size={18} /> : <IoPlay size={18} />}</span>
+        </button>
+        <div className={"nxd-graph g-" + forme} ref={ref} onPointerDown={pose} onPointerMove={(e) => glisse.current && bouge(e)} onPointerUp={lache} onPointerCancel={lache}
+        onWheel={(e) => { if (!running && !elapsed && !libre) regler(dur + (e.deltaY < 0 ? 1 : -1)); }} data-testid="atelier-focus-cercle">
+          {forme === "barres" ? <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">{ONDE.map((hh, i) => Array.from({ length: hh }, (_, j) => <circle key={i + "-" + j} className={"pt" + (i < allumes ? " on" : "")} cx={5 + i * 9.83} cy={114 - j * 12} r={i % 5 ? 2.6 : 3.2} style={{ transitionDelay: `${i < allumes ? i * 4 : 0}ms` }} />))}</svg>
+            : <svg viewBox="0 0 400 240" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <circle key={i} className={"pt" + (i < allumes ? " on" : "") + (i % 5 === 4 ? " cinq" : "")} cx={20 + (i % 10) * 40} cy={20 + Math.floor(i / 10) * 40} r={i < allumes ? 9 : 6} style={{ transitionDelay: `${i < allumes ? i * 5 : 0}ms` }} />)}</svg>}
+          {tours > 0 && <span className="nxd-tours mono">+{tours} H</span>}
+        </div>
+      </div>}
       {!running && !elapsed && !libre && <div className="nxd-plus">{[["−5", -5], ["+1", 1], ["+5", 5], ["+15", 15], ["+30", 30]].map(([l, d]) => <button key={l} type="button" onClick={() => regler(dur + d)} data-testid={`atelier-focus-${d > 0 ? "p" : "m"}${Math.abs(d)}`}>{l}</button>)}</div>}
       <div className="nxd-pied">{[["AUJOURD'HUI", `${Math.floor(auj / 3600)}h${String(Math.floor((auj % 3600) / 60)).padStart(2, "0")}`], ["SÉANCES", streak.sessions], ["SEMAINE", `${Math.floor(streak.seconds / 3600)}h${String(Math.floor((streak.seconds % 3600) / 60)).padStart(2, "0")}`]].map(([k, v]) => <span key={k}><small className="mono">{k}</small><b className="mono">{v}</b></span>)}</div>
     </div>);
