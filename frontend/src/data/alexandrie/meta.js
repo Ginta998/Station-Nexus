@@ -61,4 +61,6 @@ export const COFFRETS = [
   { id: "nina-simone", m: "meridiens", c: "#1f1c1a", i: "#d9b25a", x: "velours" },
   { id: "emmanuel-kant", m: "meridiens", c: "#16213d", i: "#d9c48a", x: "velours" },
   { id: "rumi", m: "plan", c: "#d6c4a0", i: "#3a2e22", x: "daim" },
+  // 20 déc. (Brichel : « un livre sur l'art de la guerre, avec une belle reliure ») : velours laque sombre, le plan de bataille au fer doré
+  { id: "art-de-la-guerre", m: "plan", c: "#4a1412", i: "#d9b25a", x: "velours" },
 ];

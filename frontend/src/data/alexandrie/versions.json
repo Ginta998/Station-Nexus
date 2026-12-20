@@ -69,6 +69,13 @@
 "maj": "2026-11-13T17:25:30+00:00",
 "nouveau": true
 },
+"art-de-la-guerre": {
+"car": 37218,
+"date": "2026-12-20T14:03+00:00",
+"hash": "69ab582b08",
+"maj": "2026-12-20T14:03+00:00",
+"nouveau": false
+},
 "arthur-russell": {
 "car": 13940,
 "date": "2026-12-06T07:10:48+01:00",
@@ -315,8 +322,11 @@
 "nouveau": false
 },
 "emmanuel-kant": {
-"date": "2026-12-19T04:42+00:00",
-"hash": "cf2bb13807"
+"car": 53933,
+"date": "2026-12-19T05:46:09+01:00",
+"hash": "cf2bb13807",
+"maj": "2026-12-19T05:46:09+01:00",
+"nouveau": true
 },
 "ergo-proxy": {
 "car": 7614,
