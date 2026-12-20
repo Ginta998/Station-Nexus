@@ -1579,3 +1579,13 @@ html.nx-calme .wdu-pel .pel{animation:none}
 .nxos .tout-p .tout-q::placeholder{color:rgba(246,241,232,.55)}
 .nxos .tout-p .tout-shop{background:#f6f1e8!important;color:#141312!important}
 html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,255,.1)!important;color:#f6f1e8!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+/* 20 déc. : les profils se modifient (⋯, clic droit) */
+.nxos .hb-pw{position:relative;flex:none;display:flex}
+.nxos .hb-pplus{position:absolute;top:4px;right:4px;width:28px;height:24px;border:0;border-radius:7px;background:rgba(10,10,12,.72);color:#f6f1e8;font:700 15px/1 var(--fu);cursor:pointer;display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nxos .hb-pplus:hover{background:rgba(10,10,12,.92)}
+.nxos .hb-mien{position:absolute;left:5px;bottom:5px;padding:2px 5px;font:700 8.5px/1 var(--fm);font-style:normal;letter-spacing:.14em;color:#141312;background:#f6f1e8}
+.nxos .hb-pw .hb-img{position:relative}
+.nxos .hb-sup{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;background:rgba(14,13,12,.94);color:#f6f1e8;font:600 12px/1.25 var(--fu);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nxos .hb-sup span{display:flex;gap:6px}
+.nxos .hb-sup button{flex:1;height:28px;border:0;border-radius:6px;font:600 11.5px var(--fu);cursor:pointer;background:rgba(255,255,255,.12);color:#f6f1e8}
+.nxos .hb-sup button:first-child{background:#e2453a;color:#fff}
