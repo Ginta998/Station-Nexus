@@ -94,3 +94,12 @@ Retour de Brichel sur l'Allumage du Cœur : pas assez fluide, et le cristal rend
   - des données (« // », N° de série, étiquettes espacées) et le grain argentique ;
   - le noir profond et le crème, avec une seule couleur qui claque ;
   - Bunny au pinceau, et une esthétique « élégant et futuriste, 2000 ans dans le futur ».
+
+## Trois de plus (21 décembre, minuit)
+
+- Brichel n'aime que le **début de la Beauté fantasy** : la fente de lumière qui s'ouvre dans le noir, puis les voiles qui s'écartent. Cette ouverture ne sert qu'à **un seul** splash, pas aux trois.
+- **Refusés avant d'être faits** : la mise au point avec réticule (« moche »), la fiche d'arrivée et la console.
+- **Les trois nouveaux** restent dans la famille de ce qui lui plaît : de la lumière dans l'espace, épurée, avec Bunny qui naît de la lumière.
+  - **Fente** : l'ouverture de la Beauté fantasy, sur l'espace de la Station (horizon, halo, éclat GlareFlare).
+  - **Aurore** : des voiles d'aurore glissent lentement dans un ciel étoilé, et Bunny apparaît dans leur lumière.
+  - **Éclipse** : un astre sombre passe devant une couronne de lumière. À la totalité, un éclat jaillit sur le bord, puis l'astre s'efface sur Bunny.
