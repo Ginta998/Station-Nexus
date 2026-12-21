@@ -69,6 +69,10 @@ const PAGES_SIMPLE = () => [[{ id: uid(), t: "horloge", s: "m", police: "fine" }
 const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "meteo", s: "s" }, { id: uid(), t: "une", s: "m" }, { id: uid(), t: "reprendre", s: "m" }, { id: uid(), t: "radio", s: "s" }, { id: uid(), t: "mot", s: "m" }],
   [{ id: uid(), t: "note", s: "m" }, { id: uid(), t: "semaine", s: "m" }, { id: uid(), t: "avenir", s: "m" }, { id: uid(), t: "raccourcis", s: "m", noms: true }],
   [{ id: uid(), t: "photo", v: "mur", s: "l" }, { id: uid(), t: "horloge", v: "calendrier", s: "s" }, { id: uid(), t: "radio", v: "disque", s: "s" }]]; // 18 déc. : une troisième page, ton mur d'inspiration
+// ce qui part au serveur : les adresses des images, jamais les images elles-mêmes (elles restent sur l'appareil le temps d'être envoyées)
+const sansImagesEntieres = (S) => { const o = JSON.parse(JSON.stringify(S, (k, v) => (typeof v === "string" && v.startsWith("data:") ? "" : v)));
+  (o.pages || []).forEach((p) => (p || []).forEach((w) => { if (w && Array.isArray(w.imgs)) w.imgs = w.imgs.filter((x) => x && (typeof x === "string" || x.src)); }));
+  if (o.cart) o.cart = Object.fromEntries(Object.entries(o.cart).filter(([, v]) => v)); if (Array.isArray(o.imgs)) o.imgs = o.imgs.filter((x) => x && x.src); return o; };
 const FUSION = ["galerie", "profils", "murs"];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
 const lire = (cfg) => {
@@ -99,9 +103,14 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos);
   const S = Sref.current;
   const tSave = useRef(0);
-  // 21 déc. : les images de cartouches posées avant (rangées entières dans le bureau) partent sur ton stockage, une fois
-  useEffect(() => { const L = Object.entries(S.cart || {}).filter(([, v]) => String(v).startsWith("data:")); if (!L.length) return;
-    (async () => { const { envoyer } = await import("./galerie"); let n = 0; for (const [k, v] of L) { try { const b = await (await fetch(v)).blob(); const url = await envoyer(b, "cartouche-" + k + ".jpg"); if (url && !url.startsWith("data:")) { S.cart[k] = url; n++; } } catch (_) { /* on réessaiera */ } } if (n) save(); })(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 21 déc. : toute image restée entière dans le bureau (cartouches, widgets Photo et Hologramme, fond) part sur ton stockage ;
+  // à chaque ouverture, tant qu'il en reste (un envoi raté hors ligne est retenté la fois suivante)
+  useEffect(() => { const estD = (v) => typeof v === "string" && v.startsWith("data:");
+    const refs = []; Object.entries(S.cart || {}).forEach(([k, v]) => { if (estD(v)) refs.push([S.cart, k, "cartouche-" + k]); });
+    (S.pages || []).forEach((p) => (p || []).forEach((w) => { if (!w) return; if (estD(w.src)) refs.push([w, "src", "widget"]); if (Array.isArray(w.imgs)) w.imgs.forEach((x, i) => { if (estD(x)) refs.push([w.imgs, i, "photo"]); else if (x && estD(x.src)) refs.push([x, "src", "photo"]); }); }));
+    ["img", "imgP"].forEach((k) => { if (estD(S[k])) refs.push([S, k, "fond"]); }); (S.imgs || []).forEach((x) => { if (x && estD(x.src)) refs.push([x, "src", "fond"]); });
+    if (!refs.length) return;
+    (async () => { const { envoyer } = await import("./galerie"); let n = 0; for (const [o, k, nom] of refs) { try { const v = o[k]; const b = await (await fetch(v)).blob(); const url = b.type.startsWith("image/") ? await envoyer(b, nom + ".jpg") : (await atelierApi.upload(new File([b], nom + "." + (b.type.split("/")[1] || "bin"), { type: b.type })).catch(() => null))?.url; if (url && !String(url).startsWith("data:") && o[k] === v) { o[k] = url; n++; } } catch (_) { /* on réessaiera */ } } if (n) save(); })(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 20 déc. (Brichel : « 20 minutes à personnaliser, ça ne doit pas disparaître ») : quand on revient sur un appareil resté ouvert,
   // il relit d'abord le bureau du compte ; il ne renvoie jamais un vieux bureau par-dessus celui qu'on vient de faire ailleurs
   useEffect(() => { let enCours = false; const relire = async () => { if (document.hidden || enCours) return; enCours = true;
@@ -113,7 +122,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     // 18 déc. (test « Malik ») : les médias embarqués (hologrammes hors ligne) ne partent jamais dans la configuration du serveur
     const allege = (o, max) => ({ ...o, img: (o.img || "").length > max ? "" : o.img, imgP: (o.imgP || "").length > max ? "" : o.imgP, imgs: (o.imgs || []).filter((x) => (x.src || "").length <= max), pages: (o.pages || []).map((p) => p.map((w) => ((w2) => (Array.isArray(w2.imgs) ? { ...w2, imgs: w2.imgs.filter((x) => !(String(x).startsWith("data:") && String(x).length > max)) } : w2))(w.src && String(w.src).startsWith("data:") && w.src.length > max ? { ...w, src: "", hs: 1 } : w.fimg && String(w.fimg).startsWith("data:") && w.fimg.length > max ? { ...w, fimg: "" } : w))) });
     try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) { try { localStorage.setItem(LS, JSON.stringify(allege(S, 0))); } catch (__) { /* rien */ } }
-    clearTimeout(tSave.current); tSave.current = setTimeout(() => { at.saveConfig?.({ nexusos: { ...allege(S, 250000), cart: Object.fromEntries(Object.entries(S.cart || {}).filter(([, v]) => !String(v).startsWith("data:"))) } }).catch?.(() => {}); }, 1500);
+    clearTimeout(tSave.current); tSave.current = setTimeout(() => { at.saveConfig?.({ nexusos: sansImagesEntieres(S) }).catch?.(() => {}); }, 1500);
     bump();
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   // les applis : les pages de l'Atelier installées (artefacts du Nexus Shop compris), le Shop et ta Station
