@@ -1,14 +1,9 @@
 // La touche NX (21 déc.) : la technologie d'Élise, la magie mécanisée qui fait tourner la Station.
 // « La magie n'est jamais seule, elle est toujours mécanisée. » Une couche par-dessus la Station, éteinte par défaut :
-// l'artefact « Station NX » l'allume (window.__NX_TOUCHE), et on peut l'essayer ici avec ?nx=1 (?nx=0 l'éteint).
-const K = "nx-touche";
+// seul l'artefact « Station NX » l'allume (window.__NX_TOUCHE) ; dans la vraie Station, elle ne s'allume pas.
 export function nxActif() {
-  try {
-    if (window.__NX_TOUCHE) return true;
-    const q = new URLSearchParams(window.location.search).get("nx");
-    if (q === "1" || q === "0") localStorage.setItem(K, q);
-    return localStorage.getItem(K) === "1";
-  } catch (_) { return false; }
+  // seulement dans l'artefact « Station NX » : la vraie Station ne l'allume jamais (pour l'instant)
+  try { return window.__NX_TOUCHE === true; } catch (_) { return false; }
 }
 // un moment scellé : une publication, un premier achat, une quête accomplie (la couche NX le scelle, sinon rien ne se passe)
 export function momentNX(quoi, detail = {}) { try { window.dispatchEvent(new CustomEvent("nx-moment", { detail: { quoi, ...detail } })); } catch (_) { /* rien */ } }
