@@ -23,7 +23,8 @@ Ce qui a été construit après la validation de Brichel (« d'accord pour tout,
 
 **Fonds et thème.**
 - Deux familles de fonds réservés : Espace (15, Wenrexa Space 10k) et Chaordic (11).
-- Un habillage Gothique (laque noire, double filet d'argent, capitales Cinzel), tout en CSS, et un thème qui le porte : Les Veilleurs (影), sur les fonds Chaordic.
+- Cinq thèmes, cinq décors au plus chacun : **Apogée** (昇, la Terre vue d'orbite, bleu, habillage Holo), **Nébuleuse** (雲, violet et turquoise, Verre), **Astre ardent** (陽, planètes en feu, orange), **Samhain** (灯, lanternes, crâne cornu, forêt rouge, Grimoire) et **Les Veilleurs** (影, l'orbe bleu et les ronces, avec le nouvel habillage Gothique : laque noire, double filet d'argent, capitales Cinzel, tout en CSS).
+- Un seul fond n'est dans aucun thème : Chaordic 04 (gris presque vide). Il reste au choix dans les fonds.
 - Les boules de Noël et les astéroïdes : retirés, comme demandé.
 
 **Les sorts des récompenses.** Chaque récompense de quête reçoit son icône de sort (toujours la même pour une même récompense ; l'arcane pour un artefact, le feu pour un thème, la nature pour un fond, les spirales pour un album). On la voit sur la fiche de récompense, dans le journal, et elle tourne derrière le sceau des Sentinelles à la fin d'une quête.
@@ -34,7 +35,7 @@ Ce qui a été construit après la validation de Brichel (« d'accord pour tout,
 
 ## La Station NX (artefact à part)
 
-La même Station, avec la touche NX allumée partout. Dans la vraie Station, la touche existe mais reste éteinte (on peut l'essayer avec `?nx=1`, et `?nx=0` l'éteint).
+Une vraie copie de la Station (un artefact à part), avec la touche NX allumée partout. Dans la vraie Station, la touche est dans le code mais ne s'allume jamais : seule la Station NX l'allume (décision de Brichel, 21 décembre : « pour l'instant, c'est que dans l'artefact »).
 
 « La magie n'est jamais seule, elle est toujours mécanisée. » Trois matières reviennent partout : le laiton, le verre du cristal, la lumière dedans.
 - **Chaque artefact est alimenté** : un cristal NX dans sa barre de titre (toujours le même pour un même artefact), qui bat plus vite quand la fenêtre est devant ; une veine d'énergie qui court le long du cadre ; une lumière qui respire à l'intérieur, montant du bas ; deux rivets de laiton.
