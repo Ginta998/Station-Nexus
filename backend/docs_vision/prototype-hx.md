@@ -1,4 +1,4 @@
-# Prototype HX — la magie de la Station (21 décembre 2026)
+# Prototype NX — la technologie NX (21 décembre 2026, d'abord appelé HX)
 
 Demande de Brichel (en regardant Arcane) : « le côté futuristique, check ; le côté mécanique, check ; il manque le côté magique ».
 Son texte sur l'émerveillement donne le principe : on s'émerveille parce qu'on sait qu'un humain a fait ça, sans savoir exactement comment.
