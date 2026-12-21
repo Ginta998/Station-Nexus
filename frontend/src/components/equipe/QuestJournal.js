@@ -8,7 +8,8 @@ import { getSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { useJournal, questPause, questOffre, MAX_EN_COURS } from "@/components/equipe/memoire";
 import { QUETES } from "@/data/equipe/quetes";
-import { recompenseDe, nomDe, SORTES, OU_REC } from "@/lib/recompenses";
+import { recompenseDe, nomDe, SORTES, OU_REC, sortDe } from "@/lib/recompenses";
+import { sortStyle } from "@/lib/prives";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { emprise, empriseMot, intervalleJours, gestesPourChasser } from "@/lib/vitalite";
@@ -26,7 +27,7 @@ export default function QuestJournal() {
   if (!realAdmin || !open) return null;
   const q = m.q || {}; const p = m.qp || {};
   const ec = QUETES.filter((x) => typeof q[x.id] === "number"); const fin = QUETES.filter((x) => q[x.id] === "fin"); const of = questOffre(m, true);
-  const rec = (x) => { const r = recompenseDe(x, settings); return r && r.type !== "aucune" ? <span className="qj-rec">{SORTES[r.type]} · {nomDe(r)}</span> : <span />; };
+  const rec = (x) => { const r = recompenseDe(x, settings); return r && r.type !== "aucune" ? <span className="qj-rec">{sortStyle(sortDe(r), 18) && <i className="qj-sort" style={sortStyle(sortDe(r), 18)} aria-hidden="true" />}{SORTES[r.type]} · {nomDe(r)}</span> : <span />; };
   const nom = (w) => EQUIPE[w]?.nom.split(" ")[0] || w;
   // au premier plan de tout (au-dessus du menu), où qu'on l'ouvre
   return createPortal(
@@ -39,7 +40,7 @@ export default function QuestJournal() {
         </details>
         <h3 id="qj-recompenses">MES RÉCOMPENSES</h3>
         {(() => { const L = fin.map((x) => [x, recompenseDe(x, settings)]).filter(([, r]) => r && r.type !== "aucune");
-          return L.length ? <div className="qj-recs" data-testid="qj-recompenses">{L.map(([x, r]) => <div key={x.id} className="qj-rc"><small>{SORTES[r.type]}</small><b>{nomDe(r)}</b><span>{OU_REC[r.type]}</span><em>de « {x.titre} »</em></div>)}</div>
+          return L.length ? <div className="qj-recs" data-testid="qj-recompenses">{L.map(([x, r]) => <div key={x.id} className="qj-rc">{sortStyle(sortDe(r), 44) && <i className="qj-rc-sort" style={sortStyle(sortDe(r), 44)} aria-hidden="true" />}<small>{SORTES[r.type]}</small><b>{nomDe(r)}</b><span>{OU_REC[r.type]}</span><em>de « {x.titre} »</em></div>)}</div>
             : <p className="qj-empty">Chaque quête finie te donne une récompense qu'on ne trouve pas au Nexus Shop. Elles s'afficheront ici, avec l'endroit où les retrouver.</p>; })()}
         <h3>LES LIENS</h3>
         <div className="qj-liens" data-testid="qj-liens">{["mina", "ines", "rei", "elise", "sayuri"].map((w) => { const L = lienDe(m, w); return (

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { momentNX } from "@/lib/nx";
 import { IoClose, IoCreateOutline, IoDocumentTextOutline, IoImageOutline, IoTimeOutline, IoCloudUploadOutline, IoCloudOfflineOutline, IoRefreshOutline, IoAlertCircleOutline, IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import { RatingFields, RatingBadge } from "@/components/Classement";
 import { chapitresDuManuscrit, etatChapitre, publierChapitre, depublierChapitre, oublierCorrection, masquerChapitre } from "@/lib/publierChapitre";
@@ -30,7 +31,8 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
       else if (quoi === "masquer" || quoi === "afficher") { await masquerChapitre(c.id, x.ch.node.published.chapter_id, quoi === "masquer"); toast.success(quoi === "masquer" ? "Masqué : tes lecteurs ne le voient plus, rien n'est supprimé" : "Réaffiché : il est de nouveau sur ta Station"); }
       else { const rel = quoi === "prog" ? new Date(opt.date || date).toISOString() : "";
         await publierChapitre(at, ms, x, { creation_id: c.id, release_at: rel, rating: opt.rating || null });
-        toast.success(quoi === "prog" ? `Programmé : il sort le ${jour(rel)}` : quoi === "maj" ? "Mis à jour sur ta Station" : "Publié : il est sur ta Station"); }
+        toast.success(quoi === "prog" ? `Programmé : il sort le ${jour(rel)}` : quoi === "maj" ? "Mis à jour sur ta Station" : "Publié : il est sur ta Station");
+        if (!quoi || quoi === "pub" || quoi === "publier") momentNX("publie", { titre: x?.ch?.node?.title || "" }); }
       try { sfx?.("save"); } catch (_) { /* rien */ }
       setAsk(null); await change();
     } catch (_) { toast.error("Ça n'est pas parti : réessaie dans un instant"); }

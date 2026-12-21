@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jouerEntree } from "@/lib/entree";
+import { nxActif } from "@/lib/nx";
+import CoeurNX from "@/components/nx/CoeurNX";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -260,6 +262,7 @@ export default function TourControle() {
       <nav className="tc-tabs tc-groupes" role="tablist">{GROUPES.map(({ k, t, I, p }, n) => <button key={k} role="tab" aria-selected={groupeDe(tab).k === k} className={groupeDe(tab).k === k ? "on" : ""} onClick={() => setTab(p[0])} data-testid={`tc-g-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} /><span>{t}</span></button>)}</nav>
       {groupeDe(tab).p.length > 1 && <nav className="nx-seg tc-sous" role="tablist">{groupeDe(tab).p.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}>{NOMS[k]}</button>)}</nav>}
       <div className="tc-body" key={tab}>
+        {tab === "vue" && nxActif() && <CoeurNX d={data} />}
         {tab === "vue" && <Accueil d={data} go={setTab} ctx={ctx} />}
         {tab === "remplir" && <TourARemplir go={setTab} />}
         {tab === "finances" && <TourFinances />}

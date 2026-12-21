@@ -20,6 +20,8 @@ export const MODULE_PAGES = {
   avantapres: { mod: "avap", dossier: "avantapres", n: "Avant / après" },
   gribouille: { mod: "grib", dossier: "grib", n: "Gribouille du jour" },
   ensemble: { mod: "ensemble", dossier: "ensemble", n: "Détente à plusieurs" },
+  mannequin: { mod: "mannequin", dossier: "mannequin", n: "Mannequin" },
+  jeux: { mod: "jeux", dossier: "jeux", n: "Salle de jeux" },
   storyboard: { mod: "calques", dossier: "carnet-sb", n: "Storyboard" },
 };
 

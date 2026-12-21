@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { momentNX } from "@/lib/nx";
 import { useApp } from "@/context/AppContext";
 import { holdAmbient } from "@/lib/ambient";
 import { useQueryClient } from "@tanstack/react-query";
@@ -123,7 +124,8 @@ export default function NexusShop({ fenetre = false, onFermer } = {}) {
       if (d.nx === "shop-obs" && cfg && Array.isArray(d.obs)) { const patch = { observations: d.obs.slice(0, 500) }; if (d.elise && typeof d.elise === "object") patch.elise = d.elise; save(e.source, patch); return; }
       if (!cfg || typeof d.id !== "string" || !/^[a-z0-9-]{2,24}$/.test(d.id)) return;
       const mods = cfg.modules || [];
-      if (d.nx === "shop-install" && !mods.includes(d.id)) { fresh.push(typeof d.n === "string" ? d.n.slice(0, 40) : d.id); save(e.source, { modules: [...mods, d.id] }); }
+      if (d.nx === "shop-install" && !mods.includes(d.id)) { fresh.push(typeof d.n === "string" ? d.n.slice(0, 40) : d.id); save(e.source, { modules: [...mods, d.id] });
+        try { if (!localStorage.getItem("nx-premier-achat")) { localStorage.setItem("nx-premier-achat", "1"); momentNX("achat", { titre: typeof d.n === "string" ? d.n.slice(0, 40) : "" }); } } catch (_) { /* rien */ } }
       if (d.nx === "shop-uninstall") save(e.source, { modules: mods.filter((m) => m !== d.id) });
       if (d.nx === "shop-price" && Number.isFinite(d.pr) && d.pr >= 0 && d.pr < 1000) save(e.source, { shop_prices: { ...(cfg.shop_prices || {}), [d.id]: Math.round(d.pr * 100) / 100 } });
     };

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mannequin · essai</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#efe9de;--bg2:#f8f4ec;--ink:#15130f;--ink2:#60594e;--acc:#c0532e;--hair:rgba(20,18,14,.14);--hair2:rgba(20,18,14,.3);--r:10px;--fd:"Michroma",system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c10;--bg2:#15161c;--ink:#efeae2;--ink2:#a39c91;--acc:#e3774b;--hair:rgba(255,255,255,.1);--hair2:rgba(255,255,255,.24);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0c10;--bg2:#15161c;--ink:#efeae2;--ink2:#a39c91;--acc:#e3774b;--hair:rgba(255,255,255,.1);--hair2:rgba(255,255,255,.24);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--fb);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:10px;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;height:calc(100vh - 20px);height:calc(100dvh - 20px)}
+.scene{position:relative;min-width:0;border:1px solid var(--hair2);border-radius:var(--r);overflow:hidden;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--bg2) 92%,var(--acc)),var(--bg) 75%);touch-action:none}
+.scene canvas{display:block;width:100%;height:100%;cursor:grab}
+.scene canvas.prise{cursor:grabbing}
+.hud{position:absolute;left:12px;top:10px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font:700 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--ink2);text-transform:uppercase}
+.hud b{color:var(--acc);font-weight:700}
+.astuce{position:absolute;left:12px;bottom:10px;right:12px;font-size:12px;color:var(--ink2);pointer-events:none;text-wrap:balance}
+.attente{position:absolute;inset:0;display:grid;place-items:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--ink2)}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-right:2px}
+.bloc{border:1px solid var(--hair2);border-radius:var(--r);background:color-mix(in srgb,var(--bg2) 88%,transparent);padding:12px}
+.k{font:700 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--acc);margin:0 0 8px;text-transform:uppercase}
+h1{font:400 20px/1.1 var(--fd);margin:0 0 4px;letter-spacing:.02em}
+.lead{margin:0;color:var(--ink2);font-size:12.5px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.btn{flex:1 1 auto;padding:8px 10px;border:1px solid var(--hair2);border-radius:calc(var(--r) - 3px);background:transparent;color:var(--ink);font:600 12.5px var(--fb);cursor:pointer;min-height:36px}
+.seg button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.btn.plein{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.poses button{padding:8px 4px;border:1px solid var(--hair);border-radius:calc(var(--r) - 3px);background:transparent;color:var(--ink);font:600 12px var(--fb);cursor:pointer;min-height:36px}
+.poses button:hover,.seg button:hover:not(.on),.btn:hover{border-color:var(--acc)}
+label.r{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin:4px 0}
+label.r output{font:600 11px "JetBrains Mono",monospace;color:var(--ink);text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.partie{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:4px}
+.partie b{font:600 14px var(--fb)}
+.partie small{color:var(--ink2);font-size:11px}
+.mes{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.mes div{display:flex;gap:4px}.mes div button:first-child{flex:1;text-align:left}
+.mes button{padding:7px 9px;border:1px solid var(--hair);border-radius:calc(var(--r) - 3px);background:transparent;color:var(--ink);font:500 12px var(--fb);cursor:pointer}
+.vide{font-size:12px;color:var(--ink2);margin:6px 0 0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.essai{font:700 9px/1 "JetBrains Mono",monospace;letter-spacing:.2em;padding:5px 7px;border:1px dashed var(--acc);color:var(--acc);border-radius:4px}
+html.nx-dans-station .essai{display:none}
+@media (max-width:760px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .scene{height:62vh;height:62dvh}
+  aside{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scene" id="vue3d">
+    <div class="hud"><span>Mannequin · <b id="h-mode">bois</b></span><span id="h-sel">touche une partie</span></div>
+    <div class="attente" id="attente">On installe le mannequin…</div>
+    <p class="astuce" id="astuce">Touche une partie du corps pour la plier · glisse dans le vide pour tourner autour · pince ou molette pour approcher</p>
+  </div>
+  <aside>
+    <div class="bloc">
+      <p class="k">Atelier · Pose <span class="essai">ESSAI</span></p>
+      <h1>Le Mannequin</h1>
+      <p class="lead">Une pose à dessiner, sous la lumière que tu veux. Rien ne remplace un modèle vivant : celui-ci attend aussi longtemps qu'il faut.</p>
+    </div>
+    <div class="bloc">
+      <p class="k">Corps</p>
+      <div class="seg" id="modes"><button data-m="bois" class="on">Bois</button><button data-m="squelette">Squelette</button></div>
+      <p class="vide" id="sq-info" hidden>Le squelette vient d'un pack réservé à ta Station : il s'affiche une fois l'artefact ouvert dans ta Station.</p>
+    </div>
+    <div class="bloc">
+      <p class="k">Poses</p>
+      <div class="poses" id="poses"></div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="miroir">Miroir</button><button class="btn" id="neutre">Remettre droit</button></div>
+    </div>
+    <div class="bloc" id="b-partie">
+      <div class="partie"><b id="p-nom">Aucune partie</b><small id="p-aide">touche le corps</small></div>
+      <label class="r">Plier<input type="range" id="rx" min="-180" max="180" value="0"><output id="o-rx">0°</output></label>
+      <label class="r">Tourner<input type="range" id="ry" min="-180" max="180" value="0"><output id="o-ry">0°</output></label>
+      <label class="r">Écarter<input type="range" id="rz" min="-180" max="180" value="0"><output id="o-rz">0°</output></label>
+    </div>
+    <div class="bloc">
+      <p class="k">Lumière et regard</p>
+      <label class="r">Côté<input type="range" id="l-az" min="-180" max="180" value="-40"><output id="o-laz">-40°</output></label>
+      <label class="r">Hauteur<input type="range" id="l-el" min="5" max="85" value="48"><output id="o-lel">48°</output></label>
+      <label class="r">Objectif<input type="range" id="focale" min="18" max="135" value="50"><output id="o-foc">50</output></label>
+      <div class="seg" id="vues" style="margin-top:6px"><button data-v="face">Face</button><button data-v="profil">Profil</button><button data-v="dos">Dos</button><button data-v="dessus">Plongée</button><button data-v="dessous">Contre-plongée</button></div>
+    </div>
+    <div class="bloc">
+      <p class="k">Mes poses</p>
+      <div class="row"><button class="btn plein" id="garder">Garder cette pose</button><button class="btn" id="image">Image</button></div>
+      <div class="mes" id="mes"></div>
+    </div>
+  </aside>
+</div>
+<script>window.NX_MODULE = { id: "mannequin", cles: [] };</script><script src="../_nx/pont.js"></script>
+<script src="../_nx/three.min.js"></script><!-- three.js r128 (MIT, © three.js authors) -->
+<script>
+(() => {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const PONT = window.NXPONT || { charger: async () => null, garder() {}, dansStation: false };
+if (!window.THREE) { $("#attente").textContent = "Le moteur 3D n'a pas pu se charger (connexion ?)."; return; }
+const T = THREE, D = Math.PI / 180;
+let sale = true; // une image à redessiner
+
+// ---------- les parties, leurs pivots (en cm, le mannequin mesure ~1,48 m) et leurs noms ----------
+const NOMS = { bassin: "Bassin", buste: "Buste", tete: "Tête", bras_d: "Bras droit", avbras_d: "Avant-bras droit", main_d: "Main droite", cuisse_d: "Cuisse droite", jambe_d: "Jambe droite", pied_d: "Pied droit",
+  bras_g: "Bras gauche", avbras_g: "Avant-bras gauche", main_g: "Main gauche", cuisse_g: "Cuisse gauche", jambe_g: "Jambe gauche", pied_g: "Pied gauche" };
+const PARENT = { bassin: null, buste: "bassin", tete: "buste", bras_d: "buste", avbras_d: "bras_d", main_d: "avbras_d", cuisse_d: "bassin", jambe_d: "cuisse_d", pied_d: "jambe_d",
+  bras_g: "buste", avbras_g: "bras_g", main_g: "avbras_g", cuisse_g: "bassin", jambe_g: "cuisse_g", pied_g: "jambe_g" };
+const PIV0 = { bassin: [0, 80, -8], buste: [0, 87.6, -7.9], tete: [0, 128.2, -5.3], bras_d: [-15.1, 116.8, -8.6], avbras_d: [-22, 92.8, -10.5], main_d: [-22.5, 72.3, -8.1], cuisse_d: [-8.2, 73.7, -7.6], jambe_d: [-7.2, 39.6, -8.9], pied_d: [-8.5, 3.9, -11],
+  bras_g: [13.7, 116.8, -8.7], avbras_g: [20.9, 92.8, -10.5], main_g: [21.6, 72.8, -8.5], cuisse_g: [9.3, 73.9, -6.7], jambe_g: [6.5, 39.4, -9.1], pied_g: [7.7, 4, -11] };
+const ORDRE = Object.keys(NOMS);
+
+// ---------- la scène ----------
+const box = $("#vue3d");
+const ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
+ren.outputEncoding = T.sRGBEncoding;
+box.prepend(ren.domElement);
+const scene = new T.Scene();
+const cam = new T.PerspectiveCamera(30, 1, 1, 3000);
+const hemi = new T.HemisphereLight(0xffffff, 0x404050, 0.55); scene.add(hemi);
+const sun = new T.DirectionalLight(0xffffff, 1.05); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 10, far: 900 }); sun.shadow.bias = -0.0005; scene.add(sun, sun.target);
+const rim = new T.DirectionalLight(0xffffff, 0.25); scene.add(rim);
+const sol = new T.Mesh(new T.CircleGeometry(160, 64), new T.ShadowMaterial({ opacity: 0.22 })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+const grille = new T.PolarGridHelper(150, 12, 6, 64, 0x888888, 0x888888); grille.material.transparent = true; grille.material.opacity = 0.18; grille.position.y = 0.05; scene.add(grille);
+
+// ---------- le corps : un groupe par articulation ----------
+const G = {}; const racine = new T.Group(); scene.add(racine);
+ORDRE.forEach((n) => { G[n] = new T.Group(); G[n].name = n; G[n].rotation.order = "YXZ"; });
+function placer(piv) {
+  ORDRE.forEach((n) => { const p = piv[n], q = PARENT[n] ? piv[PARENT[n]] : [0, 0, 0]; G[n].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (PARENT[n] ? G[PARENT[n]] : racine).add(G[n]); });
+}
+let PIV = PIV0; placer(PIV);
+const meshes = []; let mode = "bois", sel = null; const _b = new T.Box3();
+const matBois = new T.MeshStandardMaterial({ color: 0xc99a68, roughness: 0.62, metalness: 0.02 });
+const matOs = new T.MeshStandardMaterial({ color: 0xe9e1cf, roughness: 0.72, metalness: 0 });
+const matSel = new T.MeshStandardMaterial({ color: 0xe3774b, roughness: 0.5, emissive: 0x401808, emissiveIntensity: 0.6 });
+const corps = { bois: {}, squelette: {} };
+
+// le mannequin de bois : des ovoïdes taillés entre deux pivots, et des rotules aux articulations
+function ovoide(a, b, r0, r1) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const pts = [];
+  for (let i = 0; i <= 16; i++) { const t = i / 16, r = (r0 + (r1 - r0) * t) * Math.sin(Math.PI * (0.06 + 0.88 * t)) ** 0.55; pts.push(new T.Vector2(Math.max(0.01, r), -t * L)); }
+  const g = new T.LatheGeometry(pts, 28); const dir = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+  g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), dir))); g.translate(a[0], a[1], a[2]); return g;
+}
+function rotule(p, r) { const g = new T.SphereGeometry(r, 20, 14); g.translate(p[0], p[1], p[2]); return g; }
+function fusion(geos) { // fusion maison (pas de BufferGeometryUtils dans le bundle)
+  let nv = 0, ni = 0; geos.forEach((g) => { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; });
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni); let ov = 0, oi = 0;
+  geos.forEach((g) => { pos.set(g.attributes.position.array, ov * 3); nor.set(g.attributes.normal.array, ov * 3);
+    if (g.index) { for (let i = 0; i < g.index.count; i++) idx[oi++] = g.index.array[i] + ov; } else { for (let i = 0; i < g.attributes.position.count; i++) idx[oi++] = i + ov; }
+    ov += g.attributes.position.count; });
+  const m = new T.BufferGeometry(); m.setAttribute("position", new T.BufferAttribute(pos, 3)); m.setAttribute("normal", new T.BufferAttribute(nor, 3)); m.setIndex(new T.BufferAttribute(idx, 1)); return m;
+}
+function bois() {
+  const P = PIV0, M = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const geo = {
+    bassin: [ovoide([0, 92, -8], [0, 70, -8], 13, 11), rotule([-8.2, 74, -7.6], 4.6), rotule([9.3, 74, -6.7], 4.6)],
+    buste: [ovoide([0, 120, -8], [0, 88, -8], 16, 11), rotule([0, 88, -8], 6.5), ovoide([0, 128.5, -6], [0, 119, -7], 3.6, 4.2), rotule([-15.1, 116.8, -8.6], 4.6), rotule([13.7, 116.8, -8.7], 4.6)],
+    tete: [(() => { const g = new T.SphereGeometry(9.2, 32, 24); g.scale(0.86, 1.12, 1); g.translate(0, 137.5, -6); return g; })()],
+  };
+  ["d", "g"].forEach((s) => {
+    geo["bras_" + s] = [ovoide(P["bras_" + s], P["avbras_" + s], 4.4, 3.6), rotule(P["avbras_" + s], 3.4)];
+    geo["avbras_" + s] = [ovoide(P["avbras_" + s], P["main_" + s], 3.6, 2.8), rotule(P["main_" + s], 2.6)];
+    const w = P["main_" + s]; geo["main_" + s] = [(() => { const g = new T.SphereGeometry(4.2, 20, 14); g.scale(0.55, 1.5, 1); g.translate(w[0], w[1] - 7.5, w[2] + 1); return g; })()];
+    geo["cuisse_" + s] = [ovoide(P["cuisse_" + s], P["jambe_" + s], 6.8, 4.8), rotule(P["jambe_" + s], 4.4)];
+    geo["jambe_" + s] = [ovoide(P["jambe_" + s], P["pied_" + s], 4.9, 3.2), rotule(P["pied_" + s], 3.2)];
+    const a = P["pied_" + s]; geo["pied_" + s] = [(() => { const g = new T.SphereGeometry(5, 20, 14); g.scale(0.75, 0.55, 2); g.translate(a[0], a[1] - 2.2, a[2] + 6); return g; })()];
+  });
+  ORDRE.forEach((n) => { const g = fusion(geo[n].map((x) => (x.index ? x : x))); const p = PIV0[n]; g.translate(-p[0], -p[1], -p[2]); const m = new T.Mesh(g, matBois); m.castShadow = true; m.receiveShadow = true; m.userData.part = n; corps.bois[n] = m; });
+  void M;
+}
+bois();
+
+// le squelette : le pack réservé de la Station (lu par window.NX_PRIVES dans la Station)
+function urlSquelette() { try { const P = parent !== window && parent.NX_PRIVES; return P ? P.url("squelette.bin") : ""; } catch (_) { return ""; } }
+let sqPret = false, sqEnCours = null;
+async function squelette() {
+  if (sqPret) return true; if (sqEnCours) return sqEnCours;
+  const u = urlSquelette(); if (!u) return false;
+  sqEnCours = (async () => {
+    const buf = await (await fetch(u)).arrayBuffer(); const dv = new DataView(buf);
+    if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== "NXSQ") throw new Error("format");
+    const hl = dv.getUint32(4, true); const H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))); let o = 8 + hl;
+    const lo = H.lo, hi = H.hi;
+    H.parts.forEach((p) => {
+      const q = new Uint16Array(buf.slice(o, o + p.nv * 6)); o += p.nv * 6; const f = new Uint16Array(buf.slice(o, o + p.nf * 6)); o += p.nf * 6;
+      const pos = new Float32Array(p.nv * 3), pv = PIV0[p.n];
+      for (let i = 0; i < p.nv; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = lo[k] + (q[i * 3 + k] / 65535) * (hi[k] - lo[k]) - pv[k];
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(f, 1)); g.computeVertexNormals();
+      const m = new T.Mesh(g, matOs); m.castShadow = true; m.receiveShadow = true; m.userData.part = p.n; corps.squelette[p.n] = m;
+    });
+    sqPret = true; return true;
+  })().catch(() => false);
+  return sqEnCours;
+}
+function habiller(m) {
+  ORDRE.forEach((n) => { const g = G[n]; [...g.children].forEach((c) => { if (c.isMesh) g.remove(c); }); const me = corps[m][n]; if (me) g.add(me); });
+  meshes.length = 0; ORDRE.forEach((n) => corps[m][n] && meshes.push(corps[m][n])); mode = m; $("#h-mode").textContent = m === "bois" ? "bois" : "squelette";
+  marquer(); auSol();
+}
+habiller("bois");
+
+// ---------- les poses ----------
+// en degrés [plier, tourner, écarter] ; écrites pour la gauche, le miroir fait la droite (tourner et écarter changent de signe)
+const POSES = {
+  Debout: {},
+  Marche: { cuisse_g: [-22, 0, 0], jambe_g: [10, 0, 0], cuisse_d: [16, 0, 0], jambe_d: [28, 0, 0], pied_d: [-14, 0, 0], bras_g: [18, 0, 6], bras_d: [-22, 0, -6], avbras_g: [-14, 0, 0], avbras_d: [-22, 0, 0], buste: [3, 6, 0] },
+  Course: { cuisse_g: [-62, 0, 0], jambe_g: [78, 0, 0], cuisse_d: [28, 0, 0], jambe_d: [62, 0, 0], pied_d: [-20, 0, 0], bras_g: [42, 0, 10], avbras_g: [-80, 0, 0], bras_d: [-52, 0, -10], avbras_d: [-88, 0, 0], buste: [14, 10, 0], bassin: [8, -6, 0] },
+  Assis: { cuisse_g: [-88, 4, 4], cuisse_d: [-88, -4, -4], jambe_g: [86, 0, 0], jambe_d: [86, 0, 0], bras_g: [-18, 0, 8], bras_d: [-18, 0, -8], avbras_g: [-48, 0, 0], avbras_d: [-48, 0, 0], buste: [6, 0, 0] },
+  Garde: { bassin: [0, 28, 0], buste: [6, -18, 0], tete: [0, -14, 0], cuisse_g: [-34, 0, 14], jambe_g: [38, 0, 0], cuisse_d: [18, 0, -16], jambe_d: [30, 0, 0], bras_g: [-58, -30, 14], avbras_g: [-72, 0, 0], bras_d: [-48, 22, -10], avbras_d: [-96, 0, 0] },
+  Penseur: { cuisse_g: [-88, 0, 6], cuisse_d: [-88, 0, -6], jambe_g: [92, 0, 0], jambe_d: [92, 0, 0], buste: [32, 0, 0], tete: [22, 0, 0], bras_d: [-62, 0, -4], avbras_d: [-142, 0, 0], main_d: [-30, 0, 0], bras_g: [-30, 0, 10], avbras_g: [-70, 0, 0] },
+  Saut: { cuisse_g: [-96, 0, 10], jambe_g: [118, 0, 0], cuisse_d: [-40, 0, -8], jambe_d: [96, 0, 0], bras_g: [-160, 0, 18], bras_d: [-150, 0, -24], avbras_g: [-10, 0, 0], avbras_d: [-14, 0, 0], buste: [-10, 0, 0], tete: [-16, 0, 0] },
+  Envol: { bras_g: [0, 0, 92], bras_d: [0, 0, -92], avbras_g: [0, 0, 12], avbras_d: [0, 0, -12], tete: [-22, 0, 0], buste: [-12, 0, 0], cuisse_d: [22, 0, 0], jambe_d: [44, 0, 0], pied_g: [30, 0, 0], pied_d: [30, 0, 0] },
+  Accroupi: { bassin: [12, 0, 0], cuisse_g: [-128, 0, 16], cuisse_d: [-128, 0, -16], jambe_g: [148, 0, 0], jambe_d: [148, 0, 0], pied_g: [-24, 0, 0], pied_d: [-24, 0, 0], buste: [26, 0, 0], bras_g: [-58, 0, 6], bras_d: [-58, 0, -6], avbras_g: [-48, 0, 0], avbras_d: [-48, 0, 0] },
+};
+const nommer = (p) => p;
+function mirroirPose(p) { const o = {}; Object.entries(p).forEach(([k, v]) => { const m = k.endsWith("_g") ? k.slice(0, -2) + "_d" : k.endsWith("_d") ? k.slice(0, -2) + "_g" : k; o[m] = [v[0], -v[1], -v[2]]; }); return o; }
+function complete(p) { // une pose écrite pour un côté seulement : l'autre reste droit (rien n'est deviné)
+  const o = {}; ORDRE.forEach((n) => { o[n] = (p[n] || [0, 0, 0]).slice(); }); return o; }
+function poser(p, anime = true) {
+  const cible = complete(p); const debut = {}; ORDRE.forEach((n) => { const r = G[n].rotation; debut[n] = [r.x / D, r.y / D, r.z / D]; });
+  const t0 = performance.now(), dur = anime && !matchMedia("(prefers-reduced-motion:reduce)").matches ? 420 : 0;
+  const pas = (t) => { const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
+    ORDRE.forEach((n) => { const a = debut[n], b = cible[n]; G[n].rotation.set((a[0] + (b[0] - a[0]) * e) * D, (a[1] + (b[1] - a[1]) * e) * D, (a[2] + (b[2] - a[2]) * e) * D); });
+    auSol(); lireCurseurs(); if (k < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas);
+}
+function poseActuelle() { const o = {}; ORDRE.forEach((n) => { const r = G[n].rotation; const v = [r.x / D, r.y / D, r.z / D].map((x) => Math.round(x)); if (v.some((x) => x)) o[n] = v; }); return o; }
+// le mannequin touche toujours le sol (le point le plus bas, à chaque geste)
+function auSol() { racine.position.y = 0; racine.updateMatrixWorld(true); let min = Infinity; meshes.forEach((m) => { _b.setFromObject(m); if (_b.min.y < min) min = _b.min.y; }); if (isFinite(min)) racine.position.y = -min; sale = true; }
+
+const PZ = $("#poses");
+Object.keys(POSES).forEach((n) => { const b = document.createElement("button"); b.textContent = nommer(n); b.onclick = () => poser(POSES[n]); PZ.append(b); });
+// les poses gauchères : la moitié écrite à gauche, l'autre est son reflet ; « Miroir » échange les deux côtés
+$("#miroir").onclick = () => poser(mirroirPose(poseActuelle()));
+$("#neutre").onclick = () => poser({});
+
+// ---------- choisir une partie, la plier ----------
+function marquer() { meshes.forEach((m) => { m.material = m.userData.part === sel ? matSel : mode === "bois" ? matBois : matOs; }); sale = true; }
+function choisir(n) {
+  sel = n; marquer(); $("#p-nom").textContent = n ? NOMS[n] : "Aucune partie"; $("#p-aide").textContent = n ? "glisse sur elle ou règle ici" : "touche le corps";
+  $("#h-sel").textContent = n ? NOMS[n] : "touche une partie"; ["rx", "ry", "rz"].forEach((k) => { $("#" + k).disabled = !n; }); lireCurseurs();
+}
+function lireCurseurs() { if (!sel) return; const r = G[sel].rotation; [["rx", r.x], ["ry", r.y], ["rz", r.z]].forEach(([k, v]) => { const d = Math.round(((v / D + 540) % 360) - 180); $("#" + k).value = d; $("#o-" + k).textContent = d + "°"; }); }
+["rx", "ry", "rz"].forEach((k) => { $("#" + k).disabled = true; $("#" + k).oninput = (e) => { if (!sel) return; G[sel].rotation[k[1]] = +e.target.value * D; $("#o-" + k).textContent = e.target.value + "°"; auSol(); }; });
+
+// ---------- la caméra : orbite, zoom, vues ----------
+let az = 0.35, el = 0.08, dist = 420, foc = 50; const cible = new T.Vector3(0, 74, -6);
+function camera() {
+  const w = box.clientWidth, h = box.clientHeight; ren.setSize(w, h, false); cam.aspect = w / Math.max(1, h);
+  cam.fov = 2 * Math.atan(12 / foc) / D; // un objectif photo (plein format, 24 mm de haut)
+  const d = dist * (foc / 50); cam.position.set(cible.x + d * Math.sin(az) * Math.cos(el), cible.y + d * Math.sin(el), cible.z + d * Math.cos(az) * Math.cos(el));
+  cam.lookAt(cible); cam.updateProjectionMatrix(); sale = true;
+}
+function lumiere() { const a = +$("#l-az").value * D, e = +$("#l-el").value * D; sun.position.set(300 * Math.sin(a) * Math.cos(e), 300 * Math.sin(e), 300 * Math.cos(a) * Math.cos(e)); sun.target.position.set(0, 60, 0); rim.position.set(-sun.position.x, 120, -sun.position.z);
+  $("#o-laz").textContent = $("#l-az").value + "°"; $("#o-lel").textContent = $("#l-el").value + "°"; sale = true; }
+$("#l-az").oninput = lumiere; $("#l-el").oninput = lumiere; lumiere();
+$("#focale").oninput = (e) => { foc = +e.target.value; $("#o-foc").textContent = foc + " mm"; camera(); }; $("#o-foc").textContent = "50 mm";
+const VUES = { face: [0, 0.05], profil: [Math.PI / 2, 0.05], dos: [Math.PI, 0.05], dessus: [0.5, 0.95], dessous: [0.3, -0.32] };
+document.querySelectorAll("#vues button").forEach((b) => { b.onclick = () => { const [a, e] = VUES[b.dataset.v]; const a0 = az, e0 = el, t0 = performance.now();
+  const pas = (t) => { const k = Math.min(1, (t - t0) / 380), s = 1 - (1 - k) ** 3; az = a0 + (a - a0) * s; el = e0 + (e - e0) * s; camera(); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }; });
+
+const ray = new T.Raycaster(), ndc = new T.Vector2(); const pts = new Map(); let geste = null;
+function viser(e) { const r = ren.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(meshes, false)[0]; return h ? h.object.userData.part : null; }
+const cv = ren.domElement;
+cv.addEventListener("pointerdown", (e) => {
+  cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; geste = { t: "pince", d0: Math.hypot(a.x - b.x, a.y - b.y), dist0: dist }; return; }
+  const p = viser(e); geste = { t: p ? "plier" : "orbite", part: p, x: e.clientX, y: e.clientY, bouge: 0 };
+  if (p) { choisir(p); } cv.classList.add("prise");
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!pts.has(e.pointerId) || !geste) return; const prev = pts.get(e.pointerId); const dx = e.clientX - prev.x, dy = e.clientY - prev.y; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (geste.t === "pince" && pts.size === 2) { const [a, b] = [...pts.values()]; dist = Math.max(120, Math.min(900, geste.dist0 * geste.d0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)))); camera(); return; }
+  geste.bouge += Math.abs(dx) + Math.abs(dy);
+  if (geste.t === "orbite") { az -= dx * 0.008; el = Math.max(-1.2, Math.min(1.35, el + dy * 0.006)); camera(); }
+  if (geste.t === "plier" && sel) { const g = G[sel].rotation; const face = Math.cos(az) >= 0 ? 1 : -1; g.x += dy * 0.012 * face; if (e.shiftKey || e.altKey) g.y += dx * 0.012; else g.z -= dx * 0.012 * face; auSol(); lireCurseurs(); }
+});
+const lacher = (e) => { pts.delete(e.pointerId); if (!pts.size) { if (geste && geste.t === "orbite" && geste.bouge < 4) choisir(null); geste = null; cv.classList.remove("prise"); } };
+cv.addEventListener("pointerup", lacher); cv.addEventListener("pointercancel", lacher);
+cv.addEventListener("wheel", (e) => { e.preventDefault(); dist = Math.max(120, Math.min(900, dist * (1 + Math.sign(e.deltaY) * 0.08))); camera(); }, { passive: false });
+
+// ---------- corps : bois ou squelette ----------
+document.querySelectorAll("#modes button").forEach((b) => { b.onclick = async () => {
+  const m = b.dataset.m; if (m === mode) return;
+  if (m === "squelette") { b.textContent = "…"; const ok = await squelette(); b.textContent = "Squelette"; if (!ok) { $("#sq-info").hidden = false; return; } }
+  document.querySelectorAll("#modes button").forEach((x) => x.classList.toggle("on", x === b)); habiller(m);
+}; });
+if (!urlSquelette()) { const b = document.querySelector('#modes [data-m="squelette"]'); b.title = "Dans ta Station seulement"; }
+
+// ---------- mes poses : gardées sur la Station ----------
+let mes = [];
+function dessinerMes() {
+  const M = $("#mes"); M.innerHTML = "";
+  if (!mes.length) { const p = document.createElement("p"); p.className = "vide"; p.textContent = PONT.dansStation ? "Tes poses gardées reviennent ici, sur tous tes appareils." : "Dans l'essai, rien n'est gardé."; M.append(p); return; }
+  mes.forEach((x, i) => { const d = document.createElement("div"); const a = document.createElement("button"); a.textContent = x.nom; a.onclick = () => { poser(x.pose); if (x.corps && x.corps !== mode) document.querySelector(`#modes [data-m="${x.corps}"]`)?.click(); };
+    const s = document.createElement("button"); s.textContent = "✕"; s.title = "Oublier cette pose"; s.setAttribute("aria-label", "Oublier " + x.nom); s.onclick = () => { mes.splice(i, 1); PONT.garder("mannequin", { poses: mes }); dessinerMes(); };
+    d.append(a, s); M.append(d); });
+}
+$("#garder").onclick = () => { mes.unshift({ nom: `Pose ${mes.length + 1} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`, pose: poseActuelle(), corps: mode }); mes = mes.slice(0, 40); PONT.garder("mannequin", { poses: mes }); dessinerMes(); };
+$("#image").onclick = () => { ren.render(scene, cam); const a = document.createElement("a"); a.href = ren.domElement.toDataURL("image/png"); a.download = "mannequin.png"; a.click(); };
+(async () => { try { const d = await PONT.charger("mannequin"); if (d && Array.isArray(d.poses)) mes = d.poses.filter((x) => x && x.pose).slice(0, 40); } catch (_) { /* rien */ } dessinerMes(); })();
+
+// ---------- la boucle : on ne dessine que si quelque chose a bougé ----------
+new ResizeObserver(camera).observe(box); camera(); choisir(null);
+$("#attente").remove();
+(function boucle() { if (sale) { sale = false; ren.render(scene, cam); } requestAnimationFrame(boucle); })();
+})();
+</script>
+</body></html>

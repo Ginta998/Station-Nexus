@@ -247,3 +247,14 @@
 @keyframes qbxLustre{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.qbx-rayons,.qbx-eclat{display:none}}
 .qbx-hud{padding:0 24px 10px}
+/* 21 déc. : les sorts (pack de sorts) — sur la fiche de récompense, derrière le sceau des Sentinelles, dans le journal */
+.qbx-v.sort{display:block;flex:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--qa) 70%,transparent),0 0 22px -4px var(--qa);animation:qbx-sort-in .7s .9s both cubic-bezier(.2,1.4,.4,1)}
+.qbx-sort{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;border-radius:50%!important;opacity:.55;mix-blend-mode:screen;filter:saturate(1.2) blur(.3px);animation:qbx-sort-tourne 14s linear infinite,qbx-sort-in .9s .35s both ease-out;z-index:0;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 52%,transparent 71%);mask:radial-gradient(circle,#000 52%,transparent 71%)}
+.qbx-sceau .stx-mark{position:relative;z-index:1}
+@keyframes qbx-sort-in{from{opacity:0;scale:.6}}
+@keyframes qbx-sort-tourne{to{rotate:360deg}}
+.qj-sort{display:inline-block;vertical-align:-4px;margin-right:6px;box-shadow:0 0 0 1px rgba(224,180,83,.5)}
+.qj-rc{position:relative}.qj-rc:has(.qj-rc-sort){padding-left:66px}
+.qj-rc-sort{position:absolute;left:11px;top:50%;translate:0 -50%;box-shadow:0 0 0 1px rgba(245,199,106,.55),0 0 14px -4px #f5c76a}
+@media (prefers-reduced-motion:reduce){.qbx-sort{animation:none}.qbx-v.sort{animation:none}}
+html.eco .qbx-sort{animation:none}

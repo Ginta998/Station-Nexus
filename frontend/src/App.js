@@ -61,6 +61,7 @@ import CyberOverlay from "@/components/CyberOverlay";
 import CosmicBackground from "@/components/CosmicBackground";
 import ThemeRuntime from "@/components/ThemeRuntime";
 import LaunchHost from "@/components/nexus/LaunchHost";
+import NxCouche from "@/components/nx/NxCouche"; // 21 déc. : la touche NX (éteinte sauf dans la Station NX ou avec ?nx=1)
 import UniversHost from "@/components/nexus/UniversHost";
 import JaquetteHost from "@/components/nexus/JaquetteHost";
 import ObjectViewer from "@/components/nexus/ObjectViewer";
@@ -216,6 +217,7 @@ function App() {
           <CosmicBackground />
           <ThemeRuntime />
           <LaunchHost />
+          <NxCouche />
           <JaquetteHost />
           <UniversHost />
           <ObjectViewer />

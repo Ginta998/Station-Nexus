@@ -4,6 +4,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/lib/localFonts";
+import "@/lib/prives"; // 21 déc. : les packs achetés, exposés aux artefacts (window.NX_PRIVES)
 import { chargerKusanagi } from "@/lib/marque";
 import "@/index.css";
 import "@/themes-new.css";

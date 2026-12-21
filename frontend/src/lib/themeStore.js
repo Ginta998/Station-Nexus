@@ -28,6 +28,7 @@ export const HABILLAGES = [
   { key: "terminal", label: "Terminal", hint: "Phosphore vert, cadres ASCII, balayage", set: { pages: { panneaux: "terminal" }, menu: { mat: "terminal" }, fenetres: { mat: "plein" }, cursor: "default" } },
   { key: "relief", label: "Relief", hint: "Interface douce en relief : surfaces modelées par la lumière, sans un seul trait", set: { pages: { panneaux: "relief" }, menu: { mat: "verre" }, fenetres: { mat: "verre" }, cursor: "default" } },
   { key: "artiste", label: "Atelier d'artiste", hint: "Bois veiné, laiton, toile de lin", set: { pages: { panneaux: "artiste" }, menu: { mat: "artiste" }, fenetres: { mat: "papier" }, cursor: "default" } },
+  { key: "gothique", label: "Gothique", hint: "Laque noire, filets d'argent, capitales gravées", set: { pages: { panneaux: "gothique" }, menu: { mat: "gothique" }, fenetres: { mat: "plein" }, cursor: "default" } },
 ];
 export const applyHabillage = (t, key) => { const h = HABILLAGES.find((x) => x.key === key); if (!h?.set) return { ...t, habillage: "" };
   return { ...t, habillage: key, pages: { ...(t.pages || {}), ...h.set.pages }, menu: { ...(t.menu || {}), ...h.set.menu }, fenetres: { ...(t.fenetres || {}), ...h.set.fenetres }, ...(h.set.cursor != null ? { cursor: h.set.cursor } : {}) }; };
@@ -95,6 +96,14 @@ export const PRESETS = [
     fx: { embers: 30 }, fx_color: "#ff6a3a", key_sound: "mecanique",
     blocs: { v: { une: "affiche", rapide: "vitrines", univers: "accordeon", journal: "liste", vision: "citation" }, off: [], hab: hab({ entree: "fondu", titre: "kanji" }), repos: "incline", survol: "tourne", etagere: "metal" },
     menu: { pos: "cote", mat: "transparent", icones: "cyber" }, anim: { parallaxe: "forte", lancement: "plongee" } },
+  // 21 déc. : un thème gothique, sur les fonds Chaordic (décors réservés : masqués là où ils ne sont pas)
+  { key: "os-veilleurs", habillage: "gothique", name: "Les Veilleurs", kanji: "影", tagline: "Les flammes froides veillent sur ce qui dort", base: "neant", sfx_pack: "s-ames",
+    colors: { bg: "#07060a", bg2: "#100e15", brand: "#b9c3d6", brand2: "#7d5bd1", text: "#ebe8f1", text2: "#9a95a8", border: "rgba(185,195,214,.2)" },
+    font_display: "Cinzel", font_body: "Spectral", radius: 2, blur: 8, shadow: 60, souris: "profondeur",
+    bg: compose({ decor: "cha-07", decors: ["cha-02", "cha-11"], decorMode: "visite", teinte: 0, sat: 90, lum: 80, brume: 30, grain: 20, vignette: 80 }),
+    fx: { embers: 14 }, fx_color: "#9db4ff", key_sound: "mecanique",
+    blocs: { v: { une: "affiche", rapide: "vitrines", univers: "accordeon", journal: "liste", vision: "citation" }, off: [], hab: hab({ entree: "fondu", titre: "kanji" }), repos: "incline", survol: "tourne", etagere: "metal" },
+    menu: { pos: "cote", mat: "gothique", icones: "cyber" }, anim: { parallaxe: "forte", lancement: "plongee" }, pages: { panneaux: "gothique", titres: "centre", transition: "voile" } },
   { key: "os-seance", name: "Dernière séance", kanji: "映", tagline: "La salle s'éteint, l'affiche s'allume", base: "akira", sfx_pack: "s-moderne",
     colors: { bg: "#0d0d0d", bg2: "#171717", brand: "#e5432d", brand2: "#f0b51e", text: "#f6eee2", text2: "#a89f94", border: "rgba(246,238,226,.14)" },
     font_display: "Bebas Neue", font_body: "Inter", transform: "uppercase", radius: 0, blur: 6, shadow: 40, souris: "ondes",
