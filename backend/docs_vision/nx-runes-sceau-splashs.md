@@ -103,3 +103,18 @@ Retour de Brichel sur l'Allumage du Cœur : pas assez fluide, et le cristal rend
   - **Fente** : l'ouverture de la Beauté fantasy, sur l'espace de la Station (horizon, halo, éclat GlareFlare).
   - **Aurore** : des voiles d'aurore glissent lentement dans un ciel étoilé, et Bunny apparaît dans leur lumière.
   - **Éclipse** : un astre sombre passe devant une couronne de lumière. À la totalité, un éclat jaillit sur le bord, puis l'astre s'efface sur Bunny.
+
+## L'espace suit le thème (22 décembre, 0 h 40)
+
+Remarque de Brichel : avec une autre couleur de thème, l'espace disparaissait, surtout dans l'Allumage du Cœur. Il demande d'utiliser les autres fonds spatiaux, qui ont d'autres couleurs et d'autres formes.
+
+- **Gardés :** Allumage du Cœur, Constellation, Nébuleuse, Fente, Éclipse.
+- **Retirés :** Aurore, et Beauté fantasy (l'idée lui plaît, mais les ornements autour de Bunny ne sont pas la bonne DA).
+- **Le fond selon la couleur du thème.** Chaque splash a sa famille de fonds Espace, et on prend celui dont la teinte est la plus proche de la couleur du thème. Les teintes ont été mesurées sur chaque image.
+  - Horizons (Allumage du Cœur) : 12 soleil orange, 06 doré, 05 et 08 bleus.
+  - Nébuleuses (Nébuleuse, en trois couches ; Éclipse) : 13 rouge, 07 orange, 01 galaxie dorée, 02 violette, 03 bleue, 14 vert-bleu.
+  - Astres (Constellation, Fente) : 15 planète brune, 09 et 10 bleus, 11 galaxie turquoise.
+- **Ajustement de teinte :** au plus 45°, fixe et jamais animé, pour coller exactement à la couleur du thème. Il n'y en a pas pour un thème presque gris.
+- **Thème clair :** une inversion qui garde les couleurs (une version « jour » de l'espace) au lieu du gris. On garde les nébuleuses, les planètes et leurs teintes.
+- **L'espace plus présent :** moins assombri, et l'horizon du Cœur remonté.
+- Le sélecteur des Prototypes propose neuf thèmes pour vérifier chaque cas : Nexus rouge, Or, Sakura, Améthyste, Forêt, Océan, Nuit bleue, Clair, Papier.
