@@ -18,7 +18,7 @@ const M=[
  {id:'podcast',real:1,nw:'2026-12-10',n:'Podcasts',c:'#0f7f86',k:'son',j:'声',pr:3.99},
  {id:'avap',real:1,nw:'2026-12-10',n:'Avant / après',c:'#6b7a8f',k:'image',j:'比',pr:1.99},
  {id:'grib',real:1,nw:'2026-12-10',n:'Gribouille du jour',c:'#d6286f',k:'image',j:'描',pr:0.99},
- {id:'ensemble',real:1,nw:'2026-12-10',n:'Détente à plusieurs',c:'#2f7d86',k:'detente',j:'共',pr:2.99},
+ {id:'ensemble',real:1,nw:'2026-12-10',n:'Ciné Club',c:'#2f7d86',k:'detente',j:'共',pr:2.99},
  {id:'calques',real:1,nw:'2026-12-10',n:'Carnet · calques et storyboard',c:'#d6286f',k:'image',j:'層',pr:0},
  {id:'web',real:1,nw:'2026-12-18',n:'Navigateur',c:'#2f6fb0',k:'orga',j:'網',pr:0},
  {id:'magal',real:1,nw:'2026-12-18',n:'Ma galerie',c:'#b0532f',k:'image',j:'画',pr:0},
