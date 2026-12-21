@@ -84,3 +84,13 @@ Retour de Brichel sur l'Allumage du Cœur : pas assez fluide, et le cristal rend
   - **Pixel** : la ville de nuit en sept couches de pixels monte par paliers. Bunny se compose en mosaïque, de plus en plus net, dans un cadre de jeu aux couleurs du thème. Le nom arrive en Silkscreen, avec un curseur qui clignote.
   - **Art déco** : noir et or. Un éventail de dix-sept rayons s'ouvre, des gradins et des cercles se tracent, Bunny doré paraît dans un médaillon, et un reflet passe sur le nom (Poiret One).
   - **Beauté fantasy** : inspirée des images envoyées par Brichel, qui ne servent que d'inspiration et ne vont jamais dans le produit. Une fente de lumière s'ouvre dans le noir sur une lumière ambrée. Des fils d'or tracent un halo et des arabesques autour de Bunny, des feuilles d'or flottent, et le nom s'écrit en Cormorant Garamond italique.
+
+## Retour de Brichel (21 décembre, 23 h 48)
+
+- **Pixel et Art déco** : trop moches, et l'Art déco ne fait pas Station Nexus. Les deux sont retirés des Prototypes.
+- **Beauté fantasy** : ça passe, même si ça ne fait pas Station Nexus. On la garde pour l'instant.
+- **À retenir pour les prochains splashs** : partir du langage de la Station (voir « Direction visuelle Nexus » et la mission), plutôt que de styles extérieurs. Cela veut dire :
+  - des coins coupés, des crochets d'angle, un réticule et des graduations ;
+  - des données (« // », N° de série, étiquettes espacées) et le grain argentique ;
+  - le noir profond et le crème, avec une seule couleur qui claque ;
+  - Bunny au pinceau, et une esthétique « élégant et futuriste, 2000 ans dans le futur ».
