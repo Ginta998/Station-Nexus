@@ -44,3 +44,18 @@ Dans le Nexus Shop, l'artefact s'appelait encore « Détente à plusieurs », av
 - Affiner la cartouche Runes selon les retours de Brichel, puis la mettre partout : Shop, Atelier, étagères.
 - Brancher le Sceau dans la vraie installation du Shop.
 - Ajouter les trois splashs à la liste des démarrages (tour de contrôle) avec leurs sons.
+
+## Retours de Brichel (21 décembre, 23 h)
+
+- **Validés :** le design de la cartouche Runes et celui du Sceau.
+- **Splashs :** les scènes dessinées dans la salle de Bunny lui plaisent beaucoup moins que la première version ; elles sont retirées de la salle des splashs. Il ne garde qu'un splash, **Allumage du Cœur**, dans sa première version, avec Bunny, avec ses vrais assets, et plus d'élégance.
+
+## Allumage du Cœur, nouvelle version (Prototypes)
+
+- La base est la première version : quatre segments de laiton se referment en anneau, une ligne d'énergie part vers les bords, le nom en Michroma, les portes s'ouvrent sur la Station.
+- **Cristal :** un vrai cristal Wenrexa (pack Crystal, dessiné à la main), choisi automatiquement pour être le plus proche de la couleur du thème. Il est d'abord éteint, bat deux fois, puis s'allume.
+- **Éclat :** les versions grises de GlareFlare, teintées à la couleur du thème. Une étoile éclate sur le cristal, et une traînée horizontale suit la ligne d'énergie.
+- **Fond :** l'horizon de planète du pack Espace, tout en bas comme un lever de soleil sous le nom. La version froide (esp-08) ou chaude (esp-06) dépend de la couleur du thème ; sur thème clair, il devient un ciel pâle.
+- **Bunny :** le même Bunny que dans les splashs de la Station, aux couleurs du thème. Le cristal descend sous l'anneau comme un pendentif, Bunny apparaît dans sa lumière, endormi, puis ouvre les yeux.
+- La séquence dure environ 4,5 secondes avant que les portes s'ouvrent. Un toucher la passe.
+- Les assets restent hors de GitHub, seulement dans l'artefact Prototypes. Pour la vraie Station, ils iront dans les assets privés (stockage).
