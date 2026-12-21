@@ -11,6 +11,7 @@ const melanger = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = ale
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const Q = new URLSearchParams(location.search);
 if (Q.get("dans") === "arcade") document.documentElement.classList.add("arcade");
+if (Q.get("dans") === "arcade" && Q.get("jeu")) document.documentElement.classList.add("direct");
 
 // ---------- les packs réservés de la Station (pièces, cartes, plateaux, sorts) ; sans eux, un dessin à nous ----------
 const PR = (() => { try { return parent !== window && parent.NX_PRIVES ? parent.NX_PRIVES : null; } catch (_) { return null; } })();
@@ -74,7 +75,7 @@ function echecs() {
   const cfg = Object.assign({ adv: "station", niv: "2", camp: 0 }, (partie("echecs") || {}).cfg || {});
   let S, hist = [], sel = null, cibles = [], fini = false, pense = false, conseil = null, promoAttente = null, flip = false, idR = 0;
   // la réflexion dans un Worker (l'écran ne gèle pas) ; à défaut, sur la page
-  let W = null; try { W = new Worker("echecs-moteur.js"); } catch (_) { W = null; }
+  let W = null; try { W = new Worker(window.NX_ECHECS_URL || "echecs-moteur.js"); } catch (_) { W = null; }
   const reflechir = (s, opt) => new Promise((res) => {
     if (!W) { setTimeout(() => res(E.chercher(s, opt)), 30); return; }
     const id = ++idR; const f = (e) => { if (e.data.id !== id) return; W.removeEventListener("message", f); res(e.data.r); }; W.addEventListener("message", f); W.postMessage({ s, opt, id });

@@ -59,6 +59,7 @@ DOCS = [
     ("vision", "prototype-hx", "Prototype NX — la magie de la Station (21 décembre)"),
     ("vision", "assets-nx", "Les assets du 21 décembre et la touche NX"),
     ("vision", "station-nx-21-decembre", "Le soir du 21 décembre — Mannequin, Salle de jeux, Gothique, Station NX"),
+    ("vision", "jeux-cine-cartouches-nx", "Jeux de la Station, Ciné Club et cartouches NX (21 décembre)"),
 ]
 IDS = {d[1] for d in DOCS}
 SLUG = re.compile(r"^[a-z0-9-]{1,40}$")
