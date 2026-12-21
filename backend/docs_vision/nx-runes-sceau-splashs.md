@@ -59,3 +59,19 @@ Dans le Nexus Shop, l'artefact s'appelait encore « Détente à plusieurs », av
 - **Bunny :** le même Bunny que dans les splashs de la Station, aux couleurs du thème. Le cristal descend sous l'anneau comme un pendentif, Bunny apparaît dans sa lumière, endormi, puis ouvre les yeux.
 - La séquence dure environ 4,5 secondes avant que les portes s'ouvrent. Un toucher la passe.
 - Les assets restent hors de GitHub, seulement dans l'artefact Prototypes. Pour la vraie Station, ils iront dans les assets privés (stockage).
+
+## Six splashs (21 décembre, 23 h 30)
+
+Retour de Brichel sur l'Allumage du Cœur : pas assez fluide, et le cristal rend bizarre. Il demande 5 autres splashs.
+
+- **Fluidité :** seuls le mouvement, l'échelle et la transparence sont animés. Plus aucun flou, filtre ou lueur calculés pendant l'animation : les lueurs sont des dégradés prêts à l'avance, dont seule la transparence change.
+- **Cristal :** retiré du splash. Il est remplacé par un point de lumière qui bat deux fois, puis éclate.
+- **Les six scènes, dans les Prototypes :**
+  - **Allumage du Cœur**, corrigé.
+  - **Lever d'astre** : Bunny se lève derrière l'horizon d'une planète, en silhouette, et la traînée de lumière court sur l'horizon et l'allume.
+  - **Constellation** : des étoiles se relient et dessinent Bunny.
+  - **Nébuleuse** : on traverse des couches de nébuleuse jusqu'à Bunny.
+  - **Le Sceau** : le sceau validé frappe, l'onde part, il s'efface sur Bunny.
+  - **Runes** : la frise de la cartouche se grave en cercle autour de Bunny, puis le nom se grave.
+- **Assets :** les éclats GlareFlare (versions grises, teintées à la couleur du thème), les fonds Espace (horizons et nébuleuses, version froide ou chaude selon le thème) et le Bunny des splashs de la Station.
+- Chaque splash dure environ 4 secondes ; un toucher le passe ; les portes s'ouvrent sur la Station.
