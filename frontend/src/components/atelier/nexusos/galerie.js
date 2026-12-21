@@ -54,7 +54,7 @@ const reduire = (blob, max = 2000, q = 0.86) => new Promise((ok) => {
     c.toBlob((b) => ok(b ? { blob: b, w: c.width, h: c.height } : null), "image/jpeg", q); };
   im.src = url;
 });
-async function envoyer(blob, nom = "image.jpg") {
+export async function envoyer(blob, nom = "image.jpg") {
   const f = new File([blob], nom.replace(/\.[^.]+$/, "") + ".jpg", { type: blob.type || "image/jpeg" });
   const up = await atelierApi.upload(f).catch(() => null);
   if (up?.url && !String(up.url).startsWith("blob:")) return up.url;

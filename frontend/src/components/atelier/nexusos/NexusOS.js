@@ -99,6 +99,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos);
   const S = Sref.current;
   const tSave = useRef(0);
+  // 21 déc. : les images de cartouches posées avant (rangées entières dans le bureau) partent sur ton stockage, une fois
+  useEffect(() => { const L = Object.entries(S.cart || {}).filter(([, v]) => String(v).startsWith("data:")); if (!L.length) return;
+    (async () => { const { envoyer } = await import("./galerie"); let n = 0; for (const [k, v] of L) { try { const b = await (await fetch(v)).blob(); const url = await envoyer(b, "cartouche-" + k + ".jpg"); if (url && !url.startsWith("data:")) { S.cart[k] = url; n++; } } catch (_) { /* on réessaiera */ } } if (n) save(); })(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 20 déc. (Brichel : « 20 minutes à personnaliser, ça ne doit pas disparaître ») : quand on revient sur un appareil resté ouvert,
   // il relit d'abord le bureau du compte ; il ne renvoie jamais un vieux bureau par-dessus celui qu'on vient de faire ailleurs
   useEffect(() => { let enCours = false; const relire = async () => { if (document.hidden || enCours) return; enCours = true;
@@ -110,7 +113,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     // 18 déc. (test « Malik ») : les médias embarqués (hologrammes hors ligne) ne partent jamais dans la configuration du serveur
     const allege = (o, max) => ({ ...o, img: (o.img || "").length > max ? "" : o.img, imgP: (o.imgP || "").length > max ? "" : o.imgP, imgs: (o.imgs || []).filter((x) => (x.src || "").length <= max), pages: (o.pages || []).map((p) => p.map((w) => ((w2) => (Array.isArray(w2.imgs) ? { ...w2, imgs: w2.imgs.filter((x) => !(String(x).startsWith("data:") && String(x).length > max)) } : w2))(w.src && String(w.src).startsWith("data:") && w.src.length > max ? { ...w, src: "", hs: 1 } : w.fimg && String(w.fimg).startsWith("data:") && w.fimg.length > max ? { ...w, fimg: "" } : w))) });
     try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) { try { localStorage.setItem(LS, JSON.stringify(allege(S, 0))); } catch (__) { /* rien */ } }
-    clearTimeout(tSave.current); tSave.current = setTimeout(() => { at.saveConfig?.({ nexusos: allege(S, 250000) }).catch?.(() => {}); }, 1500);
+    clearTimeout(tSave.current); tSave.current = setTimeout(() => { at.saveConfig?.({ nexusos: { ...allege(S, 250000), cart: Object.fromEntries(Object.entries(S.cart || {}).filter(([, v]) => !String(v).startsWith("data:"))) } }).catch?.(() => {}); }, 1500);
     bump();
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   // les applis : les pages de l'Atelier installées (artefacts du Nexus Shop compris), le Shop et ta Station
@@ -389,7 +392,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const fCart = useRef(null); const cartK = useRef(null);
   const choisirImage = (k) => { cartK.current = k; setPickImg({ cible: "cart" }); }; // 19 déc. : par ta galerie (tes fichiers y entrent d'abord)
-  const onCartImg = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !cartK.current) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const kk = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * kk; c.height = im.height * kk; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); S.cart = S.cart || {}; S.cart[cartK.current] = c.toDataURL("image/jpeg", 0.82); save(); son("pose"); }; im.src = r.result; }; r.readAsDataURL(f); };
+  const onCartImg = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !cartK.current) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const kk = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * kk; c.height = im.height * kk; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const k = cartK.current;
+      // 21 déc. : l'image part sur ton stockage (seule son adresse reste dans le bureau, comme la galerie) ; hors ligne, elle reste sur l'appareil
+      c.toBlob(async (b) => { const { envoyer } = await import("./galerie"); const url = b ? await envoyer(b, "cartouche-" + k + ".jpg") : null; S.cart = S.cart || {}; S.cart[k] = url || c.toDataURL("image/jpeg", 0.82); save(); son("pose"); }, "image/jpeg", 0.82); }; im.src = r.result; }; r.readAsDataURL(f); };
   const cartMenu = (e, k) => { e.preventDefault(); e.stopPropagation(); const L = dockL(), dans = L.includes(k);
     showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => ouvrirApp(k) }, { label: dans ? "Retirer du dock" : "Ajouter au dock", onClick: () => { if (dans) L.splice(L.indexOf(k), 1); else L.push(k); save(); } }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "cart", k, s: "s" }) }, "-",
       ...tdos.map((d) => ({ label: `Ranger dans « ${d.nom} »`, onClick: () => { tdos.forEach((x) => { x.apps = x.apps.filter((a) => a !== k); }); d.apps.push(k); S.tdos = tdos.filter((x) => x.apps.length); save(); } })),
