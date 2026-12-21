@@ -75,3 +75,12 @@ Retour de Brichel sur l'Allumage du Cœur : pas assez fluide, et le cristal rend
   - **Runes** : la frise de la cartouche se grave en cercle autour de Bunny, puis le nom se grave.
 - **Assets :** les éclats GlareFlare (versions grises, teintées à la couleur du thème), les fonds Espace (horizons et nébuleuses, version froide ou chaude selon le thème) et le Bunny des splashs de la Station.
 - Chaque splash dure environ 4 secondes ; un toucher le passe ; les portes s'ouvrent sur la Station.
+
+## Choix de Brichel et trois nouveaux splashs (21 décembre, 23 h 45)
+
+- **Gardés :** Allumage du Cœur, Constellation, Nébuleuse.
+- **Retirés :** Lever d'astre, Le Sceau, Runes.
+- **Trois nouveaux**, pour explorer d'autres directions avec nos assets :
+  - **Pixel** : la ville de nuit en sept couches de pixels monte par paliers. Bunny se compose en mosaïque, de plus en plus net, dans un cadre de jeu aux couleurs du thème. Le nom arrive en Silkscreen, avec un curseur qui clignote.
+  - **Art déco** : noir et or. Un éventail de dix-sept rayons s'ouvre, des gradins et des cercles se tracent, Bunny doré paraît dans un médaillon, et un reflet passe sur le nom (Poiret One).
+  - **Beauté fantasy** : inspirée des images envoyées par Brichel, qui ne servent que d'inspiration et ne vont jamais dans le produit. Une fente de lumière s'ouvre dans le noir sur une lumière ambrée. Des fils d'or tracent un halo et des arabesques autour de Bunny, des feuilles d'or flottent, et le nom s'écrit en Cormorant Garamond italique.
