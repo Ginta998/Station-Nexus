@@ -3,15 +3,49 @@
    Tout est sous html[data-nx] : sans la touche, rien ne s'applique. */
 html[data-nx]{--nx-laiton:#c9a35b;--nx-laiton2:#7a5a26;--nx-lueur:#7fdcff;--nx-lueur2:#c79bff}
 
-/* ---------- 1. un objet touché s'éveille ---------- */
-.nx-eveil{position:fixed;z-index:10050;width:0;height:0;pointer-events:none;--c:#7fdcff}
-.nx-eveil::before,.nx-eveil::after{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--c);box-shadow:0 0 12px var(--c),inset 0 0 8px color-mix(in srgb,var(--c) 60%,transparent);animation:nx-anneau .7s cubic-bezier(.2,.8,.2,1) forwards}
-.nx-eveil::after{border-style:dashed;border-width:1px;animation:nx-anneau .7s .06s cubic-bezier(.2,.8,.2,1) forwards,nx-tourne .7s linear}
-.nx-eveil b{position:absolute;left:-6px;top:-8px;font:600 12px/1 serif;color:var(--c);text-shadow:0 0 6px var(--c);animation:nx-rune .72s ease-out forwards;transform:rotate(var(--a)) translateY(-4px)}
-.nx-eveil.calme::after{display:none}
-@keyframes nx-anneau{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
-@keyframes nx-tourne{to{rotate:120deg}}
-@keyframes nx-rune{to{transform:rotate(var(--a)) translateY(-38px);opacity:0}}
+/* ---------- 1. les objets de la Station : chacun alimenté par son cristal ----------
+   Un socle de laiton sous l'objet, un cristal dedans, un faisceau qui monte ; dans l'objet, une lumière qui respire
+   et une couture d'énergie le long du dos ; des équerres de laiton aux coins. Touché, il s'éveille : la lumière monte du socle. */
+html[data-nx] .hb-obj{--nx-t:#7fdcff}
+html[data-nx] .hb-obj:nth-child(4n+2){--nx-t:#c79bff}html[data-nx] .hb-obj:nth-child(4n+3){--nx-t:#ffcf6a}html[data-nx] .hb-obj:nth-child(4n+4){--nx-t:#6affc8}
+html[data-nx] .hb-obj-in{position:relative}
+html[data-nx] .nx-box{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--nx-t,#7fdcff) 38%,transparent))}
+/* la lumière dedans : elle respire, plus fort au centre, et une couture brille le long du dos */
+html[data-nx] .nx-box::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 55% 45% at 50% 55%,color-mix(in srgb,var(--nx-t,#7fdcff) 55%,transparent),transparent 70%),linear-gradient(90deg,color-mix(in srgb,var(--nx-t,#7fdcff) 85%,#fff) 0 2px,transparent 2px 8px);
+  animation:nx-obj-respire 4.8s ease-in-out infinite;opacity:.55}
+/* les équerres de laiton : la mécanique qui tient la magie */
+html[data-nx] .nx-box::before{content:"";position:absolute;inset:-3px;z-index:6;pointer-events:none;
+  background:linear-gradient(var(--nx-laiton),var(--nx-laiton)) top left/14px 2px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) top left/2px 14px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) bottom right/14px 2px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) bottom right/2px 14px,
+    linear-gradient(var(--nx-laiton),var(--nx-laiton)) top right/6px 2px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) bottom left/6px 2px;background-repeat:no-repeat;filter:drop-shadow(0 0 3px rgba(201,163,91,.6))}
+/* le socle : une plaque de laiton, le cristal qui brille, et le faisceau qui monte vers l'objet */
+html[data-nx] .hb-obj-in::after{content:"";position:absolute;left:50%;bottom:-20px;width:64%;max-width:120px;height:16px;translate:-50% 0;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse 18% 70% at 50% 50%,#fff 0 12%,var(--nx-t,#7fdcff) 30%,transparent 72%),radial-gradient(ellipse at 50% 50%,transparent 58%,var(--nx-laiton) 60% 66%,var(--nx-laiton2) 68% 72%,transparent 74%),radial-gradient(ellipse at 50% 50%,rgba(10,12,18,.9) 0 58%,transparent 60%);
+  box-shadow:0 0 22px 2px color-mix(in srgb,var(--nx-t,#7fdcff) 50%,transparent);animation:nx-socle 2.8s ease-in-out infinite}
+html[data-nx] .hb-obj-in::before{content:"";position:absolute;left:50%;bottom:-12px;width:30%;height:70%;translate:-50% 0;z-index:-1;pointer-events:none;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--nx-t,#7fdcff) 40%,transparent),transparent);filter:blur(6px);opacity:.55;animation:nx-obj-respire 4.8s ease-in-out infinite}
+/* éveillé (touché) : la lumière monte du socle et traverse l'objet */
+html[data-nx] .nx-eveille .nx-box::after,html[data-nx] .nx-box.nx-eveille::after{animation:nx-obj-eveil 1.3s cubic-bezier(.2,.8,.2,1)}
+html[data-nx] .nx-eveille.hb-obj .hb-obj-in::before{animation:nx-faisceau 1.3s cubic-bezier(.2,.8,.2,1)}
+html[data-nx] .hb-obj:hover .nx-box::after{opacity:.85}
+@keyframes nx-obj-respire{0%,100%{opacity:.4}50%{opacity:.7}}
+@keyframes nx-socle{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.25)}}
+@keyframes nx-obj-eveil{0%{opacity:.4;background-position:0 0}25%{opacity:1;filter:brightness(1.8)}100%{opacity:.55;filter:none}}
+@keyframes nx-faisceau{0%{height:0;opacity:1}40%{height:110%;opacity:1}100%{height:70%;opacity:.55}}
+/* les étagères : un conduit d'énergie court sous chaque rangée, avec des nœuds de laiton */
+html[data-nx] .nx-shelf{position:relative}
+html[data-nx] .nx-shelf::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:3px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--nx-lueur) 90%,#fff) 50%,transparent) 0 0/30% 100% no-repeat,linear-gradient(90deg,var(--nx-laiton2),var(--nx-laiton) 50%,var(--nx-laiton2));
+  box-shadow:0 0 10px -2px var(--nx-lueur);animation:nx-flux 4.5s linear infinite}
+@keyframes nx-flux{from{background-position:-40% 0,0 0}to{background-position:140% 0,0 0}}
+/* les livres et volumes des autres pages : une lueur et un filet de laiton */
+html[data-nx] .nx-bk-in,html[data-nx] .ax-vol{box-shadow:0 0 0 1px color-mix(in srgb,var(--nx-laiton) 55%,transparent),0 0 16px -6px var(--nx-lueur)}
+html[data-nx] .nx-eveille.nx-bk-in,html[data-nx] .nx-eveille.ax-vol{animation:nx-vol-eveil 1.3s ease-out}
+@keyframes nx-vol-eveil{30%{box-shadow:0 0 0 1px var(--nx-laiton),0 0 34px 2px var(--nx-lueur)}}
+/* l'en-tête de la Station : un filet de laiton et un flux d'énergie dessous */
+html[data-nx] .sx-header{box-shadow:0 1px 0 color-mix(in srgb,var(--nx-laiton) 70%,transparent),0 6px 22px -14px var(--nx-lueur)!important}
+/* les blocs de page : un filet de laiton intérieur */
+html[data-nx] .nb.nb-f-verre{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nx-laiton) 35%,transparent),0 0 30px -18px var(--nx-lueur)}
 
 /* ---------- 2. chaque artefact est alimenté : cristal, veine d'énergie, lumière intérieure ---------- */
 html[data-nx] .nxo-fen{--nx-teinte:var(--nx-lueur);box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px color-mix(in srgb,var(--nx-teinte) 26%,transparent),0 0 34px -14px var(--nx-teinte)}
@@ -103,9 +137,9 @@ html[data-nx] .qbx-sceau{box-shadow:0 0 0 3px color-mix(in srgb,var(--nx-laiton)
 @media (max-width:620px){.nx-coeur{grid-template-columns:1fr}.nx-coeur-reacteur{max-width:220px;margin:0 auto;width:100%}}
 
 /* ---------- calme : mode économe et « moins d'animations » ---------- */
-html.eco[data-nx] .nx-veine,html.eco[data-nx] .nxo-fen::after{animation:none}
+html.eco[data-nx] .nx-veine,html.eco[data-nx] .nxo-fen::after,html.eco[data-nx] .nx-box::after,html.eco[data-nx] .hb-obj-in::after,html.eco[data-nx] .hb-obj-in::before,html.eco[data-nx] .nx-shelf::after{animation:none}
 html.eco.nx-incursion body::after{animation:none}
 @media (prefers-reduced-motion:reduce){
-  .nx-veine,html[data-nx] .nxo-fen::after,.nx-cristal,html[data-nx] .nx-launchfx::before,.nx-coeur-reacteur .anneau,.nx-coeur-cristal,.nx-coeur-lueur,html.nx-incursion body::after{animation:none!important}
+  .nx-veine,html[data-nx] .nxo-fen::after,.nx-cristal,html[data-nx] .nx-box::after,html[data-nx] .hb-obj-in::after,html[data-nx] .hb-obj-in::before,html[data-nx] .nx-shelf::after,html[data-nx] .nx-launchfx::before,.nx-coeur-reacteur .anneau,.nx-coeur-cristal,.nx-coeur-lueur,html.nx-incursion body::after{animation:none!important}
   .nx-sc-roue,.nx-sc-runes,.nx-sc-glare,.nx-sc-noyau,.nx-sc-cristal{animation:none!important}
 }

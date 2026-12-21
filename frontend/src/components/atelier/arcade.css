@@ -564,3 +564,20 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 .ar-box-wear::before{filter:brightness(0);mix-blend-mode:multiply;opacity:.3}
 .ar-box.b-plastique .ar-box-wear,.ar-box.b-cd .ar-box-wear,.ar-box.b-ds .ar-box-wear{background:repeating-linear-gradient(calc(var(--r) * 9deg + 20deg),transparent 0 9px,rgba(255,255,255,.07) 9px 10px,transparent 10px 23px),radial-gradient(circle at 100% 0,rgba(255,255,255,.16),transparent 8px)}
 .ar-box-wear::after{mix-blend-mode:normal;filter:brightness(0);opacity:.09}
+/* 21 déc. : les jeux de la Station — une étagère de boîtes NX (cristal, filaments de lumière, liseré de laiton) */
+.ar-jst{margin:6px 0 22px}
+.ar-jst-tete h2{margin:2px 0 4px;font-size:clamp(18px,2.6vw,24px)}
+.ar-jst-rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:12px}
+.ar-jst-boite{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:inherit;cursor:pointer;text-align:left;font:inherit;transition:transform .2s}
+.ar-jst-boite:hover{transform:translateY(-3px)}
+.ar-jst-couv{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--g);box-shadow:0 12px 24px -14px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 0 0 4px rgba(0,0,0,.25),inset 0 0 0 5px rgba(201,163,91,.6)}
+.ar-jst-couv::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 18px,rgba(255,255,255,.07) 18px 19px),radial-gradient(ellipse 55% 50% at 50% 55%,rgba(255,255,255,.22),transparent 70%);mix-blend-mode:screen;animation:ar-jst-resp 4.5s ease-in-out infinite;pointer-events:none}
+.ar-jst-couv b{font-size:44px;line-height:1;color:#fff;font-weight:400;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
+.ar-jst-couv em{position:absolute;left:8px;bottom:7px;font:700 8px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.85);font-style:normal}
+.ar-jst-cr{position:absolute;left:50%;top:8px;width:10px;height:15px;translate:-50% 0;clip-path:polygon(50% 0,100% 38%,78% 100%,22% 100%,0 38%);background:linear-gradient(160deg,#fff,#7fdcff 45%,#3a5bd8);filter:drop-shadow(0 0 6px #7fdcff)}
+.ar-jst-nom{font-weight:600;font-size:13px}
+.ar-jst-ouvert{display:flex;flex-direction:column;gap:8px}
+.ar-jst-barre{display:flex;align-items:center;gap:12px}
+.ar-jst-ouvert iframe{width:100%;border:0;border-radius:12px;background:transparent}
+@keyframes ar-jst-resp{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ar-jst-couv::before{animation:none}}

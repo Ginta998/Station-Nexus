@@ -23,7 +23,7 @@ const TEINTES = ["#ff5fa2", "#4fd1a1", "#ffd54a", "#e9c14a", "#ff6a5a", "#4fd1b8
 export const teinteDe = (cle) => TEINTES[cristalDe(cle) % TEINTES.length];
 
 const MOTS = { publie: ["Scellé", "Publication"], achat: ["Scellé", "Premier achat"], quete: ["Scellé", "Quête accomplie"] };
-const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
+const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ"; // pour le sceau
 
 function Sceau({ m, fin }) {
   const [quoi, sous] = MOTS[m.quoi] || ["Scellé", ""];
@@ -61,15 +61,10 @@ export default function NxCouche() {
   useEffect(() => {
     if (!on) return undefined;
     const R = document.documentElement; R.setAttribute("data-nx", "1");
-    // 1. un objet touché s'éveille : un anneau mécanique et quelques runes partent du doigt
-    let der = 0;
+    // 1. un objet touché s'éveille : la lumière monte de son socle et le traverse (pas de particules)
     const eveil = (e) => {
-      const t = e.target && e.target.closest && e.target.closest("button,a,[role=button],[role=tab],[role=option],label,.nxo-fen,summary"); if (!t) return;
-      const n = performance.now(); if (n - der < 70) return; der = n;
-      const f = t.closest(".nxo-fen"); const c = f ? f.style.getPropertyValue("--nx-teinte") || "#7fdcff" : getComputedStyle(R).getPropertyValue("--brand").trim() || "#7fdcff";
-      const el = document.createElement("i"); el.className = "nx-eveil" + (calme() ? " calme" : ""); el.style.left = e.clientX + "px"; el.style.top = e.clientY + "px"; el.style.setProperty("--c", c);
-      if (!calme()) for (let k = 0; k < 6; k++) { const s = document.createElement("b"); s.textContent = RUNES[(Math.random() * RUNES.length) | 0]; s.style.setProperty("--a", k * 60 + Math.random() * 30 + "deg"); el.append(s); }
-      document.body.append(el); setTimeout(() => el.remove(), 760);
+      const o = e.target && e.target.closest && e.target.closest(".hb-obj,.nx-box,.nxo-fen,.nx-bk-in,.ax-vol"); if (!o) return;
+      o.classList.remove("nx-eveille"); void o.offsetWidth; o.classList.add("nx-eveille"); clearTimeout(o.__nxT); o.__nxT = setTimeout(() => o.classList.remove("nx-eveille"), 1400);
     };
     window.addEventListener("pointerdown", eveil, { passive: true, capture: true });
     // 2. chaque artefact (fenêtre de l'Atelier) reçoit son cristal, sa teinte et sa lumière intérieure ; les incursions et les lancements sont repérés
