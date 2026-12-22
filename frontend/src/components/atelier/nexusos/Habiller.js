@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorPick, setDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
-import { ChoisirGalerie, lireProfilsPerso } from "@/components/atelier/nexusos/galerie";
+import { ChoisirGalerie, lireProfilsPerso, lireMurs, MUR_MAX } from "@/components/atelier/nexusos/galerie";
 import { showMenu, pressMenu } from "@/components/atelier/ContextMenu";
 import { labPrompt } from "@/components/atelier/LabDialog";
 
@@ -68,14 +68,19 @@ export default function Habiller({ S, onClose }) {
     pw.forEach((w) => { if (w.fond === "img") ajoute(w.fimg); if (w.t === "holo" && w.mt !== "video") ajoute(w.src); });
     (Array.isArray(P.imgs) ? P.imgs : []).forEach((x) => ajoute(typeof x === "string" ? x : x?.src)); ajoute(P.img); ajoute(P.imgP);
     const photos = []; pw.forEach((w) => { if (w.t === "photo" && Array.isArray(w.imgs)) w.imgs.forEach((u) => { photos.push(u); ajoute(u); }); }); // les photos en dernier : les cadres prennent les photos, le reste les autres images
+    // 22 déc. (Brichel : « la seule chose qu'un profil peut rajouter, c'est le mur d'inspiration ») : le profil apporte son mur
+    // (ses images, ou celles qu'il a choisies), rangé avec tes murs dans Ma galerie. Réappliqué, il se met à jour, sans doublon.
+    const idMur = "mur-" + p.id; const imgsMur = (Array.isArray(P.mur?.imgs) && P.mur.imgs.length ? P.mur.imgs : pool).slice(0, MUR_MAX);
+    const murs = imgsMur.length ? [{ id: idMur, nom: P.mur?.nom || p.nom, imgs: imgsMur, profil: p.id }, ...lireMurs().filter((m) => m.id !== idMur)] : null;
     const ph = photos.length ? photos : pool; let ip = 0, ia = 0; const prendre = () => pool[ia++ % pool.length]; const prendreP = () => ph[ip++ % ph.length];
     const pages = pool.length ? (S.pages || [[]]).map((pg) => pg.map((w) => {
+      if (w.t === "photo" && w.v === "mur" && w.mur && murs) return { ...w, mur: idMur }; // un mur qui suivait un mur suit celui du profil
       if (w.t === "photo" && Array.isArray(w.imgs) && w.imgs.length) return { ...w, imgs: w.imgs.map(() => prendreP()) };
       if (w.t === "holo" && w.mt !== "video" && w.src) return { ...w, src: prendre() };
       if (w.fond === "img" && w.fimg) return { ...w, fimg: prendre() };
       return w;
     })) : S.pages;
-    poser({ ...look, ...(pages ? { pages } : {}) }); if (p.theme) setTheme?.(p.theme);
+    poser({ ...look, ...(pages ? { pages } : {}), ...(murs ? { murs } : {}) }); setTimeout(() => window.dispatchEvent(new Event("nx-galerie-maj")), 40); if (p.theme) setTheme?.(p.theme);
   };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
