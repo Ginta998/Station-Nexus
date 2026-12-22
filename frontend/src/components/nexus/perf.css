@@ -31,7 +31,8 @@ html[data-tblur] header:not(.sx-header){-webkit-backdrop-filter:none!important;b
 .sx-exp .vz-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .sx-exp .viewport .vp-blur{will-change:transform;contain:paint}
 /* les grands blocs hors de l'écran ne sont pas dessinés tant qu'on n'y arrive pas */
-.sx-exp .nb:not(.nb-entete){content-visibility:auto;contain-intrinsic-size:auto 600px}
+/* 22 déc. (Brichel : « tout pop d'un coup ») : seulement en mode éco. Ailleurs, le bloc est dessiné d'avance : mesuré, le défilement ne coûte pas plus cher. */
+html.eco .sx-exp .nb:not(.nb-entete){content-visibility:auto;contain-intrinsic-size:auto 600px}
 /* …sauf quand un menu ou une fenêtre s'ouvre depuis le bloc : sinon elle serait placée par rapport au bloc, pas à l'écran */
-.sx-exp .nb:has(:is(.at-ctx-wrap,[role=dialog],[aria-modal=true],.nx-ov,.ed-dlg-wrap,.ax-fiche-wrap)){content-visibility:visible;contain:none}
+html.eco .sx-exp .nb:has(:is(.at-ctx-wrap,[role=dialog],[aria-modal=true],.nx-ov,.ed-dlg-wrap,.ax-fiche-wrap)){content-visibility:visible;contain:none}
 

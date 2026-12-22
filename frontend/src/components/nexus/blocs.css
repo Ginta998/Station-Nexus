@@ -533,3 +533,9 @@ html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel .lt::af
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj .nx-box-front::after,
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-sh,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in::before{display:none}
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj:hover .hb-obj-in{filter:drop-shadow(0 10px 9px rgba(0,0,0,.22))}
+/* 22 déc. : à l'ouverture, le contenu de chaque bloc arrive en fondu léger (une seule fois, sans mouvement), à sa place déjà gardée */
+.sx-exp .nb>*{animation:nbArrive .5s ease backwards}
+@keyframes nbArrive{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sx-exp .nb>*{animation:none}}
+/* les rayons de l'Explorer arrivent en fondu quand les œuvres sont chargées (au lieu de surgir) */
+.sx-exp .nx-root .ax-rack{animation:nbArrive .55s ease backwards}
