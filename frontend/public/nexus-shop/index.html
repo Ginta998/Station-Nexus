@@ -679,6 +679,7 @@ body.pal-mono .vit::before{background:transparent;border:1px solid var(--ink);bo
 @keyframes rbRays{0%{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1.6) rotate(40deg);opacity:0}}
 @keyframes rbStamp{0%{transform:translateX(-50%) scale(1.8);opacity:0}18%{transform:translateX(-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translateX(-50%) translateY(-14px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rd-burst{display:none}}
+html.nx-ins .nxq{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 .sceau{position:fixed;z-index:2002;width:0;height:0;pointer-events:none;--sw2:min(212px,58vw)}
 .sceau svg{position:absolute;left:calc(var(--sw2)/-2);top:calc(var(--sw2)*-.382);width:var(--sw2);overflow:visible}
 .sceau .sc-k{font:500 7.4px 'JetBrains Mono',monospace;letter-spacing:1.3px;fill:#f3e9d6}
@@ -1664,7 +1665,7 @@ const INS=(()=>{let q=Promise.resolve();
  const mk=m=>{const t=document.createElement('div');t.innerHTML=nx(m);return t.firstElementChild};
  async function run(m,src,cb){const sw=Math.min(150,innerWidth*.34);$i('.ins-rd').style.setProperty('--sw',sw+'px');
   el.classList.remove('done','lock','show','post');bars.forEach(b=>b.classList.remove('on'));$i('#insk').textContent=code(m)+' · '+catOf(m.k).n.toUpperCase();$i('#insn').textContent=m.n.toUpperCase();$i('#inss').textContent='CONNEXION À TA STATION';$i('#inslog').textContent='EN ATTENTE';$i('#inspct').textContent='0%';$i('#insp img').src=LBL[m.id]||'';
-  el.classList.add('on');void el.offsetWidth;el.classList.add('show');MUS.duck(true);SND.open();await wait(560);
+  document.documentElement.classList.add('nx-ins');el.classList.add('on');void el.offsetWidth;el.classList.add('show');MUS.duck(true);SND.open();await wait(560);
   const mouth=$i('#insm'),mr=mouth.getBoundingClientRect(),cw=sw,ch=cw*1.25,tx=mr.left,ty=mr.top+(mr.height-ch)*.05-24;
   /* elle quitte la page, avec son poids */
   const f=mk(m);f.classList.add('fly');f.style.zIndex=1230;const r=src?src.getBoundingClientRect():{left:innerWidth/2-40,top:innerHeight*.3,width:80};if(src)src.style.visibility='hidden';
@@ -1688,7 +1689,7 @@ const INS=(()=>{let q=Promise.resolve();
   /* elle file vers l'Atelier */
   const P=$i('#insp'),tgt=($('.tabs [data-v=mine]')&&$('.tabs [data-v=mine]').offsetParent)?$('.tabs [data-v=mine]'):$('.hd .bag');
   if(tgt){const pr=P.getBoundingClientRect(),tr=tgt.getBoundingClientRect();await P.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${tr.left+tr.width/2-(pr.left+pr.width/2)}px),calc(-50% + ${tr.top+tr.height/2-(pr.top+pr.height/2)}px)) scale(.08)`,opacity:.4}],{duration:620,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'}).finished}
-  c.remove();cb&&cb();el.classList.remove('show');MUS.duck(false);await wait(450);el.classList.remove('on','done','lock','post');P.getAnimations().forEach(a=>a.cancel());src&&(src.style.visibility='')}
+  c.remove();cb&&cb();el.classList.remove('show');MUS.duck(false);await wait(450);el.classList.remove('on','done','lock','post');document.documentElement.classList.remove('nx-ins');P.getAnimations().forEach(a=>a.cancel());src&&(src.style.visibility='')}
  return{insert:(m,src,cb)=>{q=q.then(()=>run(m,src,cb));return q}}})();
 
 /* ---------- espace : le fond cosmique de Nexus OS (trois couches d'étoiles en parallaxe, comètes, halo, nébuleuses) ---------- */
