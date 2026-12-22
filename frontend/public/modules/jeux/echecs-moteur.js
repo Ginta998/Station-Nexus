@@ -3,7 +3,7 @@
    règle des 50 coups, matériel insuffisant. Adversaire : alpha-bêta en approfondissement progressif, recherche de
    calme sur les prises, table de transposition, tri des coups (prises d'abord, coups « tueurs »), tables de position.
    Le même fichier sert à la page (règles) et au Worker (réflexion, sans bloquer l'écran). */
-(function (G) {
+(function (M) { const G = typeof self !== "undefined" ? self : this; if (typeof document !== "undefined") (G.NX_MOTEURS = G.NX_MOTEURS || {}).echecs = "(" + M + ")(self)"; M(G); })(function (G) {
   "use strict";
   // pièces : 1 pion, 2 cavalier, 3 fou, 4 tour, 5 dame, 6 roi ; noir = +8. Cases 0..63, 0 = a8, 63 = h1.
   const P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6, NOIR = 8;
@@ -167,4 +167,4 @@
   if (typeof document === "undefined" && typeof G.addEventListener === "function") {
     G.addEventListener("message", (e) => { const { s, opt, id } = e.data || {}; try { const r = chercher(s, opt); G.postMessage({ id, r }); } catch (err) { G.postMessage({ id, err: String(err) }); } });
   }
-})(typeof self !== "undefined" ? self : this);
+});

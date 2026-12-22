@@ -615,9 +615,6 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
 /* sur ordinateur : il se pose à côté du dock, jamais sur une fenêtre agrandie */
 @media (min-width:761px){.nxos-on .eqh.eqa{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 /* téléphone : la bande des applis ouvertes, en bas ; glisser le doigt dessus passe à la suivante */
-.nxos .nxo-plein .nxo-bande{flex:none;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg-primary);box-shadow:0 -1px 0 color-mix(in srgb,var(--ink) 8%,transparent);touch-action:pan-y}
-.nxos .nxo-plein .nxo-bande button{display:grid;place-items:center;width:44px;height:38px;border:0;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);opacity:.6;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
-.nxos .nxo-plein .nxo-bande button.on{opacity:1;background:var(--ink);color:var(--bg-primary)}
 /* une appli qui se charge : un trait de lumière, pas un écran vide */
 .nxos .nx-charge{min-height:200px;position:relative}
 .nxos .nx-charge::after{content:"";position:absolute;left:20%;right:20%;top:50%;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:nxCharge 1.1s ease-in-out infinite}
@@ -1680,3 +1677,18 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .nxo-corps button[data-nx-fond]:not(.on,.actif,.active,.sel,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background-color:color-mix(in srgb,currentColor 6%,transparent)!important}
 /* la Vidéothèque va d'un bord à l'autre : plus de bande pâle autour, ni de filet au-dessus de sa barre */
 .nxos .nxo-corps.at-main:has(.at-view.vt){padding:0!important}
+
+/* 22 déc. : téléphone, les applis ouvertes : leur nombre en haut à droite, une liste où chacune se ferme */
+.nxos .nxo-plein .nxo-nb{flex:none;width:62px;height:40px;border:0;background:none;color:var(--ink);display:grid;justify-items:end;align-items:center;padding:0 6px 0 0;cursor:pointer}
+.nxos .nxo-plein .nxo-nb i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-shadow:inset 0 0 0 2px currentColor;border-radius:6px;font:700 14px/1 var(--fu);font-style:normal;font-variant-numeric:tabular-nums}
+.nxos .nxo-plein .nxo-nb[aria-expanded=true] i{background:var(--ink);color:var(--bg-primary)}
+.nxos .nxo-ouv{position:absolute;inset:calc(56px + env(safe-area-inset-top)) 0 0;z-index:80;background:rgba(0,0,0,.45);animation:nxoOuv .16s ease both}
+.nxos .nxo-ouv>div{background:var(--bg-primary);color:var(--ink);padding:4px 14px 16px;max-height:80%;overflow:auto;animation:nxoOuvL .2s cubic-bezier(.2,.8,.2,1) both}
+.nxos .nxo-ouv header{display:flex;align-items:center;justify-content:space-between;height:48px;font:600 15px var(--fu)}
+.nxos .nxo-ouv header button{height:44px;padding:0 4px 0 12px;border:0;background:none;color:var(--brand);font:600 14px var(--fu);cursor:pointer}
+.nxos .nxo-ouv .li{display:flex;align-items:stretch;height:56px;margin-bottom:4px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.nxos .nxo-ouv .li.on{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.nxos .nxo-ouv .go{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:0 14px;border:0;background:none;color:inherit;font:600 16px var(--fu);text-align:left;cursor:pointer}
+.nxos .nxo-ouv .ic{flex:none;display:grid;place-items:center;width:26px}.nxos .nxo-ouv .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxos .nxo-ouv .go small{font:500 13px var(--fu);opacity:.7}
+.nxos .nxo-ouv .x{flex:none;width:56px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}.nxos .nxo-ouv .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@keyframes nxoOuv{from{opacity:0}}@keyframes nxoOuvL{from{transform:translateY(-14px);opacity:0}}

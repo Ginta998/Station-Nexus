@@ -4,7 +4,7 @@
    fin de la rafle (on ne saute pas deux fois la même : « coup turc »). Dame volante : elle file sur toute la diagonale,
    prend de loin et s'arrête où elle veut derrière. Un pion qui ne fait que traverser la dernière rangée pendant une rafle
    ne devient pas dame. Nulle : 25 coups de dames de chaque côté sans prise ni mouvement de pion. */
-(function (G) {
+(function (M) { const G = typeof self !== "undefined" ? self : this; if (typeof document !== "undefined") (G.NX_MOTEURS = G.NX_MOTEURS || {}).dames = "(" + M + ")(self)"; M(G); })(function (G) {
   "use strict";
   // pièces : 1 pion blanc, 2 dame blanche, -1 pion noir, -2 dame noire ; les blancs jouent vers le haut (rangée 0)
   const D4 = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -97,5 +97,7 @@
       if (Math.abs(best) > 90000) break; }
     return choix;
   }
+  // dans un Worker : on réfléchit à la demande, l'écran ne gèle plus
+  if (typeof document === "undefined" && typeof G.addEventListener === "function") G.addEventListener("message", (e) => { const { s, opt, id } = e.data || {}; try { G.postMessage({ id, r: chercher(s, opt) }); } catch (err) { G.postMessage({ id, err: String(err) }); } });
   G.NXDames = { nouveau, coups, jouer, statut, chercher };
-})(typeof self !== "undefined" ? self : this);
+});

@@ -1,40 +1,56 @@
 import { useEffect, useRef, useState } from "react";
-import { IoArrowBack } from "react-icons/io5";
+import { IoArrowBack, IoChevronBack, IoChevronForward } from "react-icons/io5";
+import { prive, grille } from "@/lib/prives";
 
-/* Les jeux de la Station, dans l'Arcade (21 déc.) : une étagère de boîtes NX ; un jeu s'ouvre dans l'Arcade même.
+/* Les jeux de la Station, dans l'Arcade : une rangée qui glisse sur le côté (22 déc.) ; un jeu s'ouvre dans l'Arcade même.
    Les jeux vivent dans public/modules/jeux (échecs, dames, Duel de sorts, Mémoire, Puissance 4, Huit américain, Yams, morpion). */
-export const JEUX_STATION = [
-  ["echecs", "Échecs", "♞", "linear-gradient(135deg,#3b2a5a,#151027)"], ["dames", "Dames", "⛂", "linear-gradient(135deg,#7a4a2a,#2c170c)"],
-  ["duel", "Duel de sorts", "✦", "linear-gradient(135deg,#2b3d8c,#0b1238)"], ["memoire", "Mémoire des sorts", "◈", "linear-gradient(135deg,#1f6b6b,#082a2a)"],
-  ["p4", "Puissance 4", "●", "linear-gradient(135deg,#2c5a8c,#0f2440)"], ["huit", "Huit américain", "♠", "linear-gradient(135deg,#1e6b3c,#08250f)"],
-  ["yams", "Yams", "⚄", "linear-gradient(135deg,#9a5a12,#3a1d02)"], ["morpion", "Morpion", "✕", "linear-gradient(135deg,#8c2b3d,#2e0a12)"],
-];
+export const JEUX_STATION = [["echecs", "Échecs"], ["dames", "Dames"], ["duel", "Duel de sorts"], ["memoire", "Mémoire des sorts"], ["p4", "Puissance 4"], ["huit", "Huit américain"], ["yams", "Yams"], ["morpion", "Morpion"]];
+
+// la couverture d'un jeu : son vrai matériel, posé sur sa table (aucune image de plus)
+const img = (nom, i) => { const g = grille(nom), u = prive(nom + ".webp"); if (!g || !u) return undefined; const r = Math.ceil((g.n || 1) / g.cols); return { backgroundImage: `url(${u})`, backgroundSize: `${g.cols * 100}% ${r * 100}%`, backgroundPosition: `${(i % g.cols) / (g.cols - 1) * 100}% ${r > 1 ? Math.floor(i / g.cols) / (r - 1) * 100 : 0}%` }; };
+const planche = (k) => { const u = prive(`planche-${k}.webp`); return u ? { backgroundImage: `url(${u})` } : undefined; };
+const PIPS = { 5: [0, 2, 4, 6, 8], 3: [0, 4, 8] };
+const De = ({ n }) => <i className="cv-de">{Array.from({ length: 9 }, (_, k) => <s key={k} className={PIPS[n].includes(k) ? "p" : ""} />)}</i>;
+const COUV = {
+  echecs: () => <><i className="cv-pl" style={planche("noyer")} /><i className="cv-pc a" style={img("pieces", 7)} /><i className="cv-pc b" style={img("pieces", 3)} /></>,
+  dames: () => <><i className="cv-pl" style={planche("acajou")} /><i className="cv-pn a" style={img("pions", 1)} /><i className="cv-pn b" style={img("pions", 0)} /></>,
+  duel: () => <div className="cv-so"><i style={img("sorts", 11)} /><i style={img("sorts", 2)} /></div>,
+  memoire: () => <div className="cv-me">{[26, 0, 7, 0].map((n, i) => <i key={i} className={n ? "" : "dos"} style={n ? img("sorts", n) : undefined}>{n ? "" : "術"}</i>)}</div>,
+  p4: () => <div className="cv-p4">{[0, 0, 0, 0, 1, 2, 1, 2, 1, 1, 2, 1].map((n, i) => <i key={i} className={"j" + n} />)}</div>,
+  huit: () => <div className="cv-ca"><i className="r">8<s>♥</s></i><i>8<s>♠</s></i></div>,
+  yams: () => <div className="cv-ds"><De n={5} /><De n={3} /></div>,
+  morpion: () => <svg className="cv-mo" viewBox="0 0 90 90"><path className="g" d="M30 4v82M60 4v82M4 30h82M4 60h82" /><path className="x" d="M36 36l18 18M54 36 36 54M66 6l18 18M84 6 66 24M6 66l18 18M24 66 6 84" /><circle cx="15" cy="15" r="9" /><circle cx="75" cy="45" r="9" /></svg>,
+};
 
 export function ArcadeJeuxEtagere({ onOpen }) {
+  const rang = useRef(null); const [bord, setBord] = useState([true, false]);
+  const lire = () => { const e = rang.current; if (e) setBord([e.scrollLeft < 8, e.scrollLeft + e.clientWidth > e.scrollWidth - 8]); };
+  useEffect(() => { lire(); window.addEventListener("resize", lire); return () => window.removeEventListener("resize", lire); }, []);
+  const aller = (s) => rang.current?.scrollBy({ left: s * rang.current.clientWidth * 0.8, behavior: "smooth" });
   return (
     <section className="ar-jst" aria-label="Jeux de la Station" data-testid="arcade-jeux-station">
-      <div className="ar-jst-tete"><p className="ar-eyebrow mono">JEUX DE LA STATION · TOUJOURS LÀ</p><h2>Les jeux de la Station</h2><p className="ar-sub">Huit jeux pour jouer tout de suite, à deux sur le même écran ou contre la Station.</p></div>
-      <div className="ar-jst-rang">
-        {JEUX_STATION.map(([id, nom, ic, g]) => (
-          <button key={id} className="ar-jst-boite" style={{ "--g": g }} onClick={() => onOpen(id)} data-testid={`arcade-jeu-${id}`}>
-            <span className="ar-jst-couv"><i className="ar-jst-cr" aria-hidden="true" /><b aria-hidden="true">{ic}</b><em>STATION</em></span>
-            <span className="ar-jst-nom">{nom}</span>
-          </button>
-        ))}
+      <div className="ar-jst-tete"><h2>Les jeux de la Station</h2>
+        {!(bord[0] && bord[1]) && <span className="ar-jst-fl"><button onClick={() => aller(-1)} disabled={bord[0]} aria-label="Jeux précédents"><IoChevronBack size={18} /></button><button onClick={() => aller(1)} disabled={bord[1]} aria-label="Jeux suivants" data-testid="arcade-jeux-suivants"><IoChevronForward size={18} /></button></span>}</div>
+      <div className="ar-jst-rang" ref={rang} onScroll={lire}>
+        {JEUX_STATION.map(([id, nom]) => { const Couv = COUV[id]; return (
+          <button key={id} className="ar-jst-boite" onClick={() => onOpen(id)} data-testid={`arcade-jeu-${id}`}>
+            <span className={"ar-jst-couv " + id} aria-hidden="true"><Couv /></span><span className="ar-jst-nom">{nom}</span>
+          </button>); })}
       </div>
     </section>
   );
 }
 
 export function ArcadeJeu({ id, onClose }) {
-  const ref = useRef(null); const [h, setH] = useState(720);
-  useEffect(() => { const fit = () => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top; setH(Math.max(480, window.innerHeight - Math.max(0, top) - (window.innerWidth > 760 ? 20 : 80))); };
-    fit(); const t = setTimeout(fit, 250); window.addEventListener("resize", fit); return () => { clearTimeout(t); window.removeEventListener("resize", fit); }; }, []);
+  const ref = useRef(null); const sec = useRef(null); const [h, setH] = useState(640); const obs = useRef(null);
+  // le jeu prend toute la hauteur de son contenu : une seule barre de défilement, celle de l'appli
+  const suivre = () => { try { const d = ref.current.contentDocument, hote = ref.current.closest(".nxo-corps"); if (hote) d.documentElement.style.setProperty("--hv", `${hote.clientHeight - 250}px`); /* le plateau tient dans la fenêtre */ ref.current.style.colorScheme = d.documentElement.style.colorScheme || ""; /* sinon le navigateur peint un fond derrière le jeu */ obs.current?.disconnect(); const fit = () => setH(Math.max(320, Math.ceil(d.body.getBoundingClientRect().height))); obs.current = new ResizeObserver(fit); obs.current.observe(d.body); fit(); } catch (_) { setH(Math.max(480, window.innerHeight - 160)); } };
+  useEffect(() => { const hote = sec.current?.closest(".nxo-corps"); if (hote) hote.scrollTop = 0; return () => obs.current?.disconnect(); }, []);
   const nom = (JEUX_STATION.find((x) => x[0] === id) || [])[1] || "Jeu";
   return (
-    <section className="ar-jst-ouvert" data-testid={`arcade-jeu-ouvert-${id}`}>
-      <div className="ar-jst-barre"><button className="ar-b ghost" onClick={onClose}><IoArrowBack size={15} /> Arcade</button><b>{nom}</b></div>
-      <iframe ref={ref} title={nom} src={`${process.env.PUBLIC_URL || ""}/modules/jeux/index.html?mode=atelier&dans=arcade&jeu=${id}`} style={{ height: h }} />
+    <section className="ar-jst-ouvert" ref={sec} data-testid={`arcade-jeu-ouvert-${id}`}>
+      <div className="ar-jst-barre"><button onClick={onClose} data-testid="arcade-jeu-retour"><IoArrowBack size={18} /> Arcade</button><h2>{nom}</h2></div>
+      <iframe ref={ref} title={nom} onLoad={suivre} src={`${process.env.PUBLIC_URL || ""}/modules/jeux/index.html?mode=atelier&dans=arcade&jeu=${id}`} style={{ height: h }} />
     </section>
   );
 }
