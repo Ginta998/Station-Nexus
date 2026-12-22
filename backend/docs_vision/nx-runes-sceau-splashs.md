@@ -118,3 +118,7 @@ Remarque de Brichel : avec une autre couleur de thème, l'espace disparaissait, 
 - **Thème clair :** une inversion qui garde les couleurs (une version « jour » de l'espace) au lieu du gris. On garde les nébuleuses, les planètes et leurs teintes.
 - **L'espace plus présent :** moins assombri, et l'horizon du Cœur remonté.
 - Le sélecteur des Prototypes propose neuf thèmes pour vérifier chaque cas : Nexus rouge, Or, Sakura, Améthyste, Forêt, Océan, Nuit bleue, Clair, Papier.
+
+## Règle (22 décembre, 1 h 20)
+
+**Un splash reste toujours un espace sombre, même sur un thème clair.** Brichel a trouvé la version « jour » horrible : il ne faut jamais aller vers ça. Sur un thème clair, le splash garde un fond sombre et du texte crème, et ne reprend que la couleur d'accent du thème.
