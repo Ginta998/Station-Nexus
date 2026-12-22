@@ -13,6 +13,7 @@ import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
 import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
 import { ChoisirGalerie, useMurs, ouvrirMur } from "@/components/atelier/nexusos/galerie";
+import { Dalle, GalerieBoucles, useBoucles, bouclesDe } from "@/components/atelier/nexusos/boucles";
 import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
 import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
 import SceneCompose from "@/components/SceneCompose";
@@ -92,7 +93,10 @@ function Recadrer({ w, set }) {
     <label className="hp-zoom"><span>Approcher</span><input type="range" min="1" max="3" step="0.05" value={w.cz || 1} onChange={(e) => set({ cz: +e.target.value })} data-testid="holo-zoom" /></label>
     {(w.cx != null || w.cy != null || (w.cz || 1) > 1) && <button className="hp-ret" onClick={() => set({ cx: 50, cy: 50, cz: 1 })}>Recentrer</button>}</>);
 }
-function Holo({ s, w }) {
+// 22 déc. : la dalle joue toute seule (64 pixels, très léger) ; toucher passe à la boucle suivante
+function HoloDalle({ w }) { const L = useBoucles(); return <div className="wi wh dalle" data-stop><div className="wh-scene"><Dalle boucles={bouclesDe(w, L)} grain={w?.grain || 64} duree={w?.duree ?? 12} /></div></div>; }
+function Holo(p) { return p.w?.forme === "pixel" ? <HoloDalle {...p} /> : <HoloImage {...p} />; }
+function HoloImage({ s, w }) {
   const [joue, setJoue] = useState(false); const vid = w?.mt === "video";
   const ref = (v) => { if (!v) return; if (joue) v.play().catch(() => {}); else { v.pause(); try { v.currentTime = 0; } catch (_) { /* rien */ } } };
   const st = cadrage(w);
@@ -124,7 +128,15 @@ export function HoloPerso({ w, save, onClose, haut = null }) {
       <header><b>L'hologramme</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>
       {haut}
       <small className="hp-h">FORME</small>
-      <div className="hp-eff">{[["holo", "Hologramme"], ["pins", "Pins"]].map(([k, l]) => <button key={k} className={(w.forme || "holo") === k ? "on" : ""} onClick={() => set({ forme: k })}>{l}</button>)}</div>
+      <div className="hp-eff">{[["holo", "Hologramme"], ["pins", "Pins"], ["pixel", "Pixel"]].map(([k, l]) => <button key={k} className={(w.forme || "holo") === k ? "on" : ""} onClick={() => set({ forme: k })}>{l}</button>)}</div>
+      {w.forme === "pixel" ? <>
+        <small className="hp-h">TES BOUCLES</small>
+        <GalerieBoucles choix={w.boucles || []} onChoix={(L) => set({ boucles: L })} />
+        <small className="hp-h">TAILLE DES PIXELS</small>
+        <div className="hp-eff">{[[64, "Fins"], [40, "Moyens"], [24, "Gros"]].map(([k, l]) => <button key={k} className={(w.grain || 64) === k ? "on" : ""} onClick={() => set({ grain: k })}>{l}</button>)}</div>
+        {(w.boucles || []).length > 1 && <><small className="hp-h">CHANGER TOUTES LES</small>
+        <div className="hp-eff">{[[6, "6 s"], [12, "12 s"], [30, "30 s"], [0, "Jamais"]].map(([k, l]) => <button key={k} className={(w.duree ?? 12) === k ? "on" : ""} onClick={() => set({ duree: k })}>{l}</button>)}</div></>}
+      </> : <>
       <small className="hp-h">IMAGE, GIF OU VIDÉO</small>
       <label className="hp-fic"><input type="file" accept="image/png,image/webp,image/gif,image/jpeg,video/mp4,video/webm" onChange={(e) => { choisir(e.target.files[0]); e.target.value = ""; }} hidden />{busy ? "Envoi…" : w.src ? "Changer de fichier" : "Choisir un fichier"}</label>
       <button className="hp-fic" onClick={() => setGal(true)} data-testid="holo-galerie">Prendre dans ta galerie</button>
@@ -134,6 +146,7 @@ export function HoloPerso({ w, save, onClose, haut = null }) {
       {err && <p className="hp-err" role="alert">{err}</p>}
       {w.src && <Recadrer w={w} set={set} />}
       {w.src && <button className="hp-ret" onClick={() => set({ src: "", mt: "", poids: 0, nom: "" })}>Retirer le fichier</button>}
+      </>}
     </div>
   </div>);
 }
@@ -616,7 +629,7 @@ export const WIDGETS = {
   carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },
   univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },
   focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
-  holo: { n: "Hologramme", d: "Une image, un GIF ou une petite vidéo (2 Mo au plus), projetée ou dans un pins ; la vidéo joue au survol ou au toucher", z: ["s", "m", "l"], C: Holo, perso: HoloPerso },
+  holo: { n: "Hologramme", d: "Une image, un GIF ou une petite vidéo (2 Mo au plus), projetée, dans un pins, ou sur une dalle de pixels qui fait tourner tes boucles", z: ["s", "m", "l"], C: Holo, perso: HoloPerso },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
   notes: { n: "Notes", d: "Un mot à garder sous la main", z: ["s", "m", "l"], C: Notes },
   raccourcis: { n: "Raccourcis", d: "Tes applis dans un même carré, d'un toucher", z: ["s", "m", "l"], C: Raccourcis, perso: true,

@@ -95,7 +95,14 @@
           "L'Équipe parle selon l'endroit : après le bonjour, Rei dit souvent un mot sur l'appli devant toi (Cinéma, Vidéothèque, Focus, Alexandrie…) et Inès sur la page de la Station où se trouve le visiteur.",
           "Alexandrie : « L'Art de la guerre » de Sun Tzu, raconté par Sun Tzu lui-même, à la première personne, les treize chapitres un à un (salle Philosophie), en édition reliée : velours laque sombre, plan de bataille au fer doré, étui assorti.",
           "Le Mannequin a sa cartouche dans le Nexus Shop, avec son propre portrait.",
-          "Échecs et dames : seize planches au choix, six jeux de pions pour les dames, et de vraies pièces sculptées, ivoire et ébène, pour les échecs."
+          "Échecs et dames : seize planches au choix, six jeux de pions pour les dames, et de vraies pièces sculptées, ivoire et ébène, pour les échecs.",
+          "Widget Hologramme : une troisième forme, Pixel, une vraie dalle lumineuse qui fait tourner tes boucles ; sept boucles de la Station sont déjà là (pluie, feu de camp, neige, sakura, l'heure…).",
+          "Ma galerie : un onglet Boucles pour tes petites vidéos et tes GIF, à réutiliser sur chaque dalle.",
+          "Échecs : le Tournoi des Légendes, une histoire en vingt étages. Tu affrontes Mina, Rei, Élise, Inès, Sayuri et quinze autres champions, puis les trois sièges du Black Gate. Chaque étage a sa leçon, et chaque victoire te donne l'armée de l'adversaire.",
+          "Échecs : le mode Arcade (sept duels, trois cœurs, une partenaire et son don, un choix entre chaque manche), le Blitz, et le Duel libre avec ta pendule, ta couleur et des pièces en moins d'un côté ou de l'autre.",
+          "Échecs : une école de vingt leçons, 1 441 problèmes adaptés à ton niveau, une Tempête de trois minutes, et un Livre avec neuf parties célèbres et neuf ouvertures à deviner coup par coup.",
+          "Échecs : après chaque partie, les moments clés à rejouer. Tes erreurs reviennent dans « À revoir », de plus en plus espacées, jusqu'à ce que ce soit acquis.",
+          "Échecs : l'Armurerie, trente-deux armées à débloquer, seize échiquiers, et une vue en relief."
         ],
         "Amélioré": [
           "Accueil : la page s'ouvre directement sur le bon thème et dans le bon ordre, chaque bloc garde sa place pendant le chargement, et les étagères sont prêtes avant d'arriver à l'écran.",
@@ -290,7 +297,8 @@
           "Les huit jeux de la Station sont refaits : le plateau d'abord, les réglages rangés derrière un bouton, une vraie fin de partie avec « Rejouer ».",
           "Jeux de la Station : la Station ne reste plus bloquée sur « réfléchit », l'écran ne se fige plus, et relancer une partie pendant son tour ne mélange plus rien.",
           "Arcade : les jeux de la Station se parcourent sur le côté, avec une couverture faite de leur vrai matériel.",
-          "Atelier sur téléphone : un bouton en haut à droite montre les applis ouvertes ; on passe de l'une à l'autre, on en ferme une, ou tout d'un coup."
+          "Atelier sur téléphone : un bouton en haut à droite montre les applis ouvertes ; on passe de l'une à l'autre, on en ferme une, ou tout d'un coup.",
+          "Échecs : un nouveau moteur, bien plus fort, et onze niveaux mesurés. Les niveaux faciles ne jouent plus de coups au hasard : ils voient simplement moins loin."
         ],
         "Sécurité": [
           "Ce qui suit ton compte n'est lisible et modifiable que par toi ; rien dont le nom ressemble à un secret (jeton, mot de passe, clé, code) ne part jamais, vérifié sur l'appareil et sur le serveur ; quand tu te déconnectes d'un appareil, tes données y sont d'abord mises à l'abri sur ton compte, puis effacées de l'appareil.",

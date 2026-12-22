@@ -36,7 +36,7 @@ function bip(k) {
 // ---------- la mémoire : scores et parties en cours (sur la Station ; sur l'appareil en secours) ----------
 let MEM = { scores: {}, parties: {}, gouts: {} };
 const LK = "nx-jeux-memoire";
-try { const l = JSON.parse(localStorage.getItem(LK) || "null"); if (l) MEM = { scores: l.scores || {}, parties: l.parties || {}, gouts: l.gouts || {} }; } catch (_) { /* rien */ }
+try { const l = JSON.parse(localStorage.getItem(LK) || "null"); if (l) MEM = { ...l, scores: l.scores || {}, parties: l.parties || {}, gouts: l.gouts || {} }; } catch (_) { /* rien */ }
 function garder() { try { localStorage.setItem(LK, JSON.stringify(MEM)); } catch (_) { /* rien */ } PONT.garder("jeux", MEM); }
 function noter(jeu, qui) { const s = (MEM.scores[jeu] = MEM.scores[jeu] || {}); s[qui] = (s[qui] || 0) + 1; garder(); }
 function scoreTxt(jeu) { const s = MEM.scores[jeu]; if (!s) return "Aucune partie terminée."; const p = []; if (s.toi || s.station) p.push(`Toi ${s.toi || 0} · Station ${s.station || 0}`); if (s.nul) p.push(`${s.nul} nulle${s.nul > 1 ? "s" : ""}`); if (s.j1 || s.j2) p.push(`à deux : ${s.j1 || 0} – ${s.j2 || 0}`); if (s.record != null) p.push(`record : ${s.record}`); return p.join(" · ") || "Aucune partie terminée."; }
@@ -62,7 +62,7 @@ function quitter() { GEN++; if (fermer) fermer(); fermer = null; V.replaceChildr
 function accueil() { quitter(); V.className = ""; V.append(el("div", { className: "liste" }, JEUX.map(([id, n]) => el("button", { on: { click: () => ouvrir(id) } }, n)))); }
 function ouvrir(id) { quitter(); V.className = "jeu-" + id; const f = { echecs, dames, duel, memoire, p4, huit, yams, morpion }[id]; if (f) fermer = f() || null; }
 
-const IC = { reglages: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5", regles: "M5 4.5h10.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM9 9h6M9 13h6", annuler: "M9 6 4.5 10.5 9 15M5 10.5h9a5 5 0 0 1 0 10h-3", conseil: "M9 18h6M10 21h4M12 3a6 6 0 0 1 3.6 10.8c-.6.5-.9 1-.9 1.7H9.3c0-.7-.3-1.2-.9-1.7A6 6 0 0 1 12 3z", tourner: "M4.5 12a7.5 7.5 0 0 1 13-5l2 2M19.5 4v5h-5M19.5 12a7.5 7.5 0 0 1-13 5l-2-2M4.5 20v-5h5", neuf: "M12 5v14M5 12h14" };
+const IC = { reglages: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5", regles: "M5 4.5h10.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM9 9h6M9 13h6", annuler: "M9 6 4.5 10.5 9 15M5 10.5h9a5 5 0 0 1 0 10h-3", conseil: "M9 18h6M10 21h4M12 3a6 6 0 0 1 3.6 10.8c-.6.5-.9 1-.9 1.7H9.3c0-.7-.3-1.2-.9-1.7A6 6 0 0 1 12 3z", tourner: "M4.5 12a7.5 7.5 0 0 1 13-5l2 2M19.5 4v5h-5M19.5 12a7.5 7.5 0 0 1-13 5l-2-2M4.5 20v-5h5", neuf: "M12 5v14M5 12h14", plus: "M6 12h.01M12 12h.01M18 12h.01", retour: "M14.5 5.5 8 12l6.5 6.5", suite: "M9.5 5.5 16 12l-6.5 6.5", oeil: "M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z", etincelle: "M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z", debut: "M6 5v14M18 5.5 10.5 12 18 18.5", lecture: "M8 5.5v13l10-6.5z" };
 const icone = (k) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", IC[k]); s.append(p); return s; };
 const geste = (ic, nom, f, cls = "") => el("button", { className: "geste " + cls, on: { click: f } }, icone(ic), el("span", {}, nom));
 function choix(options, val, sur) { const s = el("div", { className: "choix" }); options.forEach(([k, t]) => s.append(el("button", { className: k === val ? "on" : "", "aria-pressed": String(k === val), on: { click: (e) => { s.querySelectorAll("button").forEach((b) => { const o = b === e.currentTarget; b.classList.toggle("on", o); b.setAttribute("aria-pressed", String(o)); }); sur(k); } } }, t))); return s; }
@@ -101,58 +101,10 @@ function choixPlanche(jeu, defaut, sur) { if (!PLANCHES.length) return null; con
 const glisser = (n, pas, ms = 210) => { try { n.animate(pas.map(([x, y]) => ({ transform: `translate(${x * 100}%,${y * 100}%)` })), { duration: ms * (pas.length - 1), easing: pas.length > 2 ? "ease-in-out" : "cubic-bezier(.2,.8,.2,1)" }); } catch (_) { /* rien */ } };
 
 // ====================== ÉCHECS ======================
+// le grand jeu d'échecs a ses propres fichiers (echecs-*.js) ; on lui prête la boîte à outils d'ici
 function echecs() {
-  const E = window.NXEchecs; if (!E) { V.append(el("p", {}, "Le moteur d'échecs n'a pas pu se charger.")); return null; }
-  const GL = { 6: "♚", 5: "♛", 4: "♜", 3: "♝", 2: "♞", 1: "♟" }, IDX = { 6: 0, 5: 1, 3: 2, 2: 3, 4: 4, 1: 5 }, VALP = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 }, NOMP = ["", "pion", "cavalier", "fou", "tour", "dame", "roi"];
-  const cfg = Object.assign({ adv: "station", niv: "2", camp: 0 }, (partie("echecs") || {}).cfg || {});
-  const OPT = { 1: { ms: 350, prof: 3, alea: 140 }, 2: { ms: 900, alea: 18 }, 3: { ms: 2600 } };
-  const P = penseur((window.NX_MOTEURS || {}).echecs);
-  const reflechir = (s, opt) => P.demander({ s, opt }, () => E.chercher(s, { ...opt, ms: Math.min(500, opt.ms) }), opt.ms * 3 + 2500);
-  let S, hist = [], sel = null, cibles = [], fini = false, conseil = null, promo = null, flip = false, occupe = false;
-  const pl = el("div", { className: "plateau", style: { gridTemplateColumns: "repeat(8,1fr)" } }), capH = el("div", { className: "capt" }), capB = el("div", { className: "capt" }), coups = el("div", { className: "coups" });
-  const pieceVue = (p) => { const s = sprite("pieces", IDX[p & 7] + (p & 8 ? 6 : 0)); return s ? el("i", { className: "pc", style: s }) : el("i", { className: "pc glyphe " + (p & 8 ? "n" : "b") }, GL[p & 7]); };
-  const rNiv = reglage("Force", choix(NIVEAUX, cfg.niv, (k) => { cfg.niv = k; sauver(); })), rCamp = reglage("Je joue", choix([["0", "Les blancs"], ["1", "Les noirs"]], String(cfg.camp), (k) => { cfg.camp = +k; nouvelle(); }));
-  const bConseil = geste("conseil", "Conseil", aider);
-  const C = cadre({ jeu: "echecs", scene: pl, gestes: [geste("annuler", "Annuler", annuler), bConseil, geste("tourner", "Tourner", () => { flip = !flip; dessin(); }), geste("neuf", "Nouvelle", nouvelle)],
-    regles: ["Touche une pièce, puis la case où elle va.", "Toutes les règles y sont : roque (déplace le roi de deux cases), prise en passant, promotion au choix.", "Nulle par pat, triple répétition, cinquante coups sans prise ni pion, ou matériel insuffisant."],
-    reglages: [choixPlanche("echecs", "noyer", (k) => poserPlanche(pl, k, 8)), reglage("Contre", choix(ADV, cfg.adv, (k) => { cfg.adv = k; voir(); nouvelle(); })), rNiv, rCamp], plus: [el("div", { className: "prises" }, capH, capB), coups] });
-  const voir = () => { rNiv.hidden = rCamp.hidden = bConseil.hidden = cfg.adv !== "station"; }; voir(); poserPlanche(pl, gout("planche-echecs", "noyer"), 8);
-  const tourStation = () => cfg.adv === "station" && S.t !== cfg.camp;
-  const retourne = () => ((cfg.adv === "station" ? cfg.camp : 0) === 1) !== flip;
-  function sauver() { garderPartie("echecs", { cfg, coups: fini ? [] : hist.map((h) => h.m) }); }
-  function dessin(anime) {
-    const st = E.statut(S), ech = st.echec || (st.fin && st.gagnant != null) ? S.b.indexOf(6 | (S.t ? 8 : 0)) : -1, der = hist.length ? hist[hist.length - 1].m : null, rt = retourne(), voirI = (i) => (rt ? 63 - i : i);
-    pl.replaceChildren(...Array.from({ length: 64 }, (_, k) => { const i = rt ? 63 - k : k, p = S.b[i], x = i & 7, y = i >> 3;
-      const c = el("button", { className: "case " + ((x + y) % 2 ? "fo" : "cl"), "aria-label": E.nom(i) + (p ? ` ${NOMP[p & 7]} ${p & 8 ? "noir" : "blanc"}` : ""), on: { click: () => clic(i) } });
-      if (i === sel) c.classList.add("sel"); if (der && (der.de === i || der.a === i)) c.classList.add("der"); if (i === ech) c.classList.add("echec"); if (conseil && (conseil.de === i || conseil.a === i)) c.classList.add("conseil");
-      const m = cibles.find((q) => q.a === i); if (m) c.classList.add(m.pris ? "prend" : "cible");
-      if (!(k & 7)) c.append(el("span", { className: "coord r" }, String(8 - y))); if (k >= 56) c.append(el("span", { className: "coord c" }, "abcdefgh"[x]));
-      if (p) { const pe = pieceVue(p); c.append(pe); if (anime && der && der.a === i) { const a = voirI(der.de), b = k; glisser(pe, [[(a & 7) - (b & 7), (a >> 3) - (b >> 3)], [0, 0]]); } }
-      return c; }));
-    if (promo) pl.append(el("div", { className: "promo" }, [5, 4, 3, 2].map((k) => el("button", { "aria-label": NOMP[k], on: { click: () => { const m = promo.find((q) => (q.pr & 7) === k); promo = null; if (m) faire(m); } } }, pieceVue(k | (S.t ? 8 : 0))))));
-    const cnt = {}; S.b.forEach((p) => { if (p) cnt[p] = (cnt[p] || 0) + 1; }); let mat = 0; capH.replaceChildren(); capB.replaceChildren();
-    for (const [k, n] of [[5, 1], [4, 2], [3, 2], [2, 2], [1, 8]]) { for (let i = cnt[k] || 0; i < n; i++) { capB.append(pieceVue(k)); mat -= VALP[k]; } for (let i = cnt[k | 8] || 0; i < n; i++) { capH.append(pieceVue(k | 8)); mat += VALP[k]; } }
-    if (mat) (mat > 0 ? capH : capB).append(el("small", {}, "+" + Math.abs(mat)));
-    coups.replaceChildren(...hist.flatMap((h, i) => [i % 2 ? null : el("span", { className: "n" }, i / 2 + 1 + "."), el("span", {}, h.san)]).filter(Boolean)); coups.scrollLeft = 1e6;
-  }
-  function statut() { const st = E.statut(S);
-    if (st.fin) { fini = true; sauver(); if (st.gagnant == null) return C.fin(`Partie nulle (${st.raison}).`, "nul", nouvelle);
-      if (cfg.adv === "station") { const moi = st.gagnant === cfg.camp; return C.fin(moi ? "Échec et mat. Tu gagnes !" : "Échec et mat. La Station gagne.", moi ? "toi" : "station", nouvelle); }
-      return C.fin(`Échec et mat. Les ${st.gagnant ? "noirs" : "blancs"} gagnent.`, st.gagnant ? "j2" : "j1", nouvelle); }
-    C.dire((st.echec ? "Échec ! " : "") + (cfg.adv === "station" ? (tourStation() ? "La Station réfléchit" : "À toi de jouer") : `Aux ${S.t ? "noirs" : "blancs"} de jouer`), tourStation()); }
-  function faire(m) { hist.push({ S, m: { de: m.de, a: m.a, pr: m.pr || 0 }, san: E.notation(S, m) }); bip(m.pris ? "prise" : "pose"); S = E.jouer(S, m); sel = null; cibles = []; conseil = null; C.replier(); dessin(true); statut(); if (!fini) { sauver(); if (tourStation()) station(); } }
-  async function station() { const g = GEN; const r = (await Promise.all([reflechir(S, OPT[cfg.niv]), pause(420)]))[0]; if (g !== GEN || fini || !tourStation()) return;
-    const L = E.legaux(S), m = (r && L.find((q) => q.de === r.coup.de && q.a === r.coup.a && (q.pr || 0) === (r.coup.pr || 0))) || L[0]; if (m) faire(m); }
-  async function aider() { if (occupe || fini || tourStation()) return; const g = GEN, n = hist.length; occupe = true; C.dire("La Station regarde", true); const r = await reflechir(S, { ms: 900 }); occupe = false; if (g !== GEN || n !== hist.length) return; if (r) conseil = r.coup; dessin(); statut(); }
-  function clic(i) { if (fini || promo || tourStation()) return; const p = S.b[i], ms = cibles.filter((q) => q.a === i);
-    if (sel != null && ms.length) { if (ms.length > 1) { promo = ms; return dessin(); } return faire(ms[0]); }
-    if (p && i !== sel && (p & 8 ? 1 : 0) === S.t) { sel = i; cibles = E.legaux(S).filter((q) => q.de === i); bip("carte"); } else { sel = null; cibles = []; } dessin(); }
-  function annuler() { if (!hist.length) return; C.commence(); do S = hist.pop().S; while (hist.length && tourStation()); fini = false; sel = null; cibles = []; conseil = promo = null; dessin(); statut(); sauver(); if (tourStation()) station(); }
-  function nouvelle() { C.commence(); S = E.nouveau(); hist = []; sel = conseil = promo = null; cibles = []; fini = false; dessin(); statut(); sauver(); if (tourStation()) station(); }
-  const sv = partie("echecs"); S = E.nouveau();
-  if (sv && Array.isArray(sv.coups)) for (const c of sv.coups) { const m = E.legaux(S).find((q) => q.de === c.de && q.a === c.a && (q.pr || 0) === (c.pr || 0)); if (!m) break; hist.push({ S, m: c, san: E.notation(S, m) }); S = E.jouer(S, m); }
-  dessin(); statut(); if (!fini && tourStation()) station();
-  return P.fin;
+  if (!window.NXEchecsJeu || !window.NXCerveau) { V.append(el("p", {}, "Les échecs n'ont pas pu se charger.")); return null; }
+  return window.NXEchecsJeu({ el, V, pause, choix, reglage, reglageSon, geste, icone, penseur, sprite, purl, pgrille, PLANCHES, poserPlanche, bip, sonOn: () => sonOn, mem: () => MEM, garder, nouvelle: () => { GEN++; }, bruit: null });
 }
 
 // ====================== DAMES (internationales) ======================
@@ -431,6 +383,6 @@ function morpion() {
 }
 
 // ---------- départ : la mémoire de la Station, puis le jeu demandé (?jeu=) ou la grille ----------
-(async () => { try { const d = await PONT.charger("jeux"); if (d && (d.scores || d.parties || d.gouts)) MEM = { scores: d.scores || {}, parties: d.parties || {}, gouts: d.gouts || {} }; } catch (_) { /* rien */ }
+(async () => { try { const d = await PONT.charger("jeux"); if (d && (d.scores || d.parties || d.gouts || d.echecs)) MEM = { ...d, scores: d.scores || {}, parties: d.parties || {}, gouts: d.gouts || {} }; } catch (_) { /* rien */ }
   const id = Q.get("jeu"); if (id && JEUX.some((x) => x[0] === id)) ouvrir(id); else accueil(); })();
 })();

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoChevronBack, IoChevronForward } from "react-icons/io5";
 import { prive, grille } from "@/lib/prives";
+import { useMediaClaim } from "@/lib/atelier";
+import "@/lib/jeuxPont";
 
 /* Les jeux de la Station, dans l'Arcade : une rangée qui glisse sur le côté (22 déc.) ; un jeu s'ouvre dans l'Arcade même.
    Les jeux vivent dans public/modules/jeux (échecs, dames, Duel de sorts, Mémoire, Puissance 4, Huit américain, Yams, morpion). */
@@ -12,7 +14,7 @@ const planche = (k) => { const u = prive(`planche-${k}.webp`); return u ? { back
 const PIPS = { 5: [0, 2, 4, 6, 8], 3: [0, 4, 8] };
 const De = ({ n }) => <i className="cv-de">{Array.from({ length: 9 }, (_, k) => <s key={k} className={PIPS[n].includes(k) ? "p" : ""} />)}</i>;
 const COUV = {
-  echecs: () => <><i className="cv-pl" style={planche("noyer")} /><i className="cv-pc a" style={img("pieces", 7)} /><i className="cv-pc b" style={img("pieces", 3)} /></>,
+  echecs: () => <><i className="cv-pl" style={planche("noyer")} /><i className="cv-pc a" style={img("armee-samourais", 7) || img("pieces", 7)} /><i className="cv-pc b" style={img("armee-feuglace", 3) || img("pieces", 3)} /></>,
   dames: () => <><i className="cv-pl" style={planche("acajou")} /><i className="cv-pn a" style={img("pions", 1)} /><i className="cv-pn b" style={img("pions", 0)} /></>,
   duel: () => <div className="cv-so"><i style={img("sorts", 11)} /><i style={img("sorts", 2)} /></div>,
   memoire: () => <div className="cv-me">{[26, 0, 7, 0].map((n, i) => <i key={i} className={n ? "" : "dos"} style={n ? img("sorts", n) : undefined}>{n ? "" : "術"}</i>)}</div>,
@@ -43,6 +45,9 @@ export function ArcadeJeuxEtagere({ onOpen }) {
 
 export function ArcadeJeu({ id, onClose }) {
   const ref = useRef(null); const sec = useRef(null); const [h, setH] = useState(640); const obs = useRef(null);
+  // un jeu joue sa propre musique : celle de la Station se tait pendant ce temps
+  const [mus, setMus] = useState(false); useMediaClaim(mus, true);
+  useEffect(() => { const f = (e) => setMus(!!e.detail); window.addEventListener("nx-jeu-musique", f); return () => window.removeEventListener("nx-jeu-musique", f); }, []);
   // le jeu prend toute la hauteur de son contenu : une seule barre de défilement, celle de l'appli
   const suivre = () => { try { const d = ref.current.contentDocument, hote = ref.current.closest(".nxo-corps"); if (hote) d.documentElement.style.setProperty("--hv", `${hote.clientHeight - 250}px`); /* le plateau tient dans la fenêtre */ ref.current.style.colorScheme = d.documentElement.style.colorScheme || ""; /* sinon le navigateur peint un fond derrière le jeu */ obs.current?.disconnect(); const fit = () => setH(Math.max(320, Math.ceil(d.body.getBoundingClientRect().height))); obs.current = new ResizeObserver(fit); obs.current.observe(d.body); fit(); } catch (_) { setH(Math.max(480, window.innerHeight - 160)); } };
   useEffect(() => { const hote = sec.current?.closest(".nxo-corps"); if (hote) hote.scrollTop = 0; return () => obs.current?.disconnect(); }, []);

@@ -73,7 +73,7 @@ const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "
 const sansImagesEntieres = (S) => { const o = JSON.parse(JSON.stringify(S, (k, v) => (typeof v === "string" && v.startsWith("data:") ? "" : v)));
   (o.pages || []).forEach((p) => (p || []).forEach((w) => { if (w && Array.isArray(w.imgs)) w.imgs = w.imgs.filter((x) => x && (typeof x === "string" || x.src)); }));
   if (o.cart) o.cart = Object.fromEntries(Object.entries(o.cart).filter(([, v]) => v)); if (Array.isArray(o.imgs)) o.imgs = o.imgs.filter((x) => x && x.src); return o; };
-const FUSION = ["galerie", "profils", "murs"];
+const FUSION = ["galerie", "profils", "murs", "boucles"];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
 const lire = (cfg) => {
   let l = null; try { l = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { /* rien */ }

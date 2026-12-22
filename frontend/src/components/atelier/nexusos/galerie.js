@@ -4,6 +4,7 @@ import { unzipSync } from "fflate";
 import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline, IoPlay, IoPause, IoSwapHorizontal, IoReorderTwo } from "react-icons/io5";
 import { atelierApi } from "@/lib/atelier";
 import { useQueryClient } from "@tanstack/react-query";
+import { GalerieBoucles, useBoucles } from "@/components/atelier/nexusos/boucles";
 import { parsePaste } from "@/data/alexandrie/paste";
 
 // 18 déc. (Brichel) : « Ma galerie ». Toutes tes images au même endroit : on les ajoute par lot (fichiers, archive .zip,
@@ -181,7 +182,7 @@ export default function GalerieApp({ D }) {
   const [vu, setVu] = useState(null); const [prog, setProg] = useState(null); const [msg, setMsg] = useState("");
   const [sgdb, setSgdb] = useState(false); const fic = useRef(null); const arc = useRef(null);
   const V = filtrer(L, col, q);
-  const M = useMurs(); const [ong, setOng] = useState(() => (window.__nxMurAOuvrir ? "murs" : "images")); const [mur, setMur] = useState(() => window.__nxMurAOuvrir || null); const [versMur, setVersMur] = useState(false);
+  const B = useBoucles(); const M = useMurs(); const [ong, setOng] = useState(() => (window.__nxMurAOuvrir ? "murs" : "images")); const [mur, setMur] = useState(() => window.__nxMurAOuvrir || null); const [versMur, setVersMur] = useState(false);
   useEffect(() => { window.__nxMurAOuvrir = null; const f = (e) => { setOng("murs"); setMur(e.detail); window.__nxMurAOuvrir = null; }; window.addEventListener("nx-galerie-mur", f); return () => window.removeEventListener("nx-galerie-mur", f); }, []);
   const dire = (t) => { setMsg(t); setTimeout(() => setMsg(""), 4200); };
   const tap = (x) => { if (choix) setSel((s) => { const n = new Set(s); if (n.has(x.src)) n.delete(x.src); else n.add(x.src); return n; }); else setVu(V.indexOf(x)); };
@@ -206,7 +207,8 @@ export default function GalerieApp({ D }) {
         dire(r.reconnus ? `${g === "sons" ? "Sons privés" : "Musique"} : ${r.envoyes} fichier${r.envoyes > 1 ? "s" : ""} envoyé${r.envoyes > 1 ? "s" : ""}${r.deja ? `, ${r.deja} déjà là` : ""}${r.echecs ? `, ${r.echecs} en échec (relance : seuls les manquants repartiront)` : ""}. Ils jouent déjà sur la Station.` : "Cette archive ne contient pas de sons que la Station reconnaît."); return; }
     } catch (_) { /* on tente l'import d'images */ }
     try { const r = await importerArchive(f, (a, b) => setProg([a, b])); if (r.docs?.length) qc.setQueryData(["atelier"], (d) => (d ? { ...d, items: [...r.docs, ...(d.items || [])] } : d)); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.deja ? ` (${r.deja} déjà dans ta galerie)` : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.livres ? `, ${r.livres} livre${r.livres > 1 ? "s" : ""} dans Alexandrie` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
-  const onglets = (<div className="gl-ong" role="tablist">{[["images", "Images", L.length], ["murs", "Murs d'inspiration", M.length]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => { setOng(k); setMur(null); finir(); }} data-testid={"gl-ong-" + k}>{l}<small>{n}</small></button>)}</div>);
+  const onglets = (<div className="gl-ong" role="tablist">{[["images", "Images", L.length], ["murs", "Murs d'inspiration", M.length], ["boucles", "Boucles", B.length]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => { setOng(k); setMur(null); finir(); }} data-testid={"gl-ong-" + k}>{l}<small>{n}</small></button>)}</div>);
+  if (ong === "boucles") return (<div className="gl-app" data-testid="galerie-app">{onglets}<GalerieBoucles /></div>);
   if (ong === "murs") return (<div className="gl-app" data-testid="galerie-app">{!mur && onglets}<Murs M={M} L={L} mur={mur} setMur={setMur} dire={dire} />{msg && <p className="gl-msg" role="status">{msg}</p>}</div>);
   return (<div className="gl-app" data-testid="galerie-app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const F = [...(e.dataTransfer?.files || [])]; const z = F.find((f) => /\.zip$/i.test(f.name)); if (z) archive(z); else ajout(F); }}>
     {onglets}
