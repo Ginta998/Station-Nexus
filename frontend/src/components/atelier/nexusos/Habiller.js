@@ -5,7 +5,6 @@ import { useApp } from "@/context/AppContext";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorPick, setDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
-import { modeCalme } from "@/components/atelier/nexusos/systeme";
 import { ChoisirGalerie, lireProfilsPerso } from "@/components/atelier/nexusos/galerie";
 import { showMenu, pressMenu } from "@/components/atelier/ContextMenu";
 import { labPrompt } from "@/components/atelier/LabDialog";
@@ -58,7 +57,26 @@ export default function Habiller({ S, onClose }) {
   useEffect(() => { let vivant = true; fetch("vitrine/profils.json").then((r) => (r.ok ? r.json() : null)).then((x) => { if (vivant && Array.isArray(x)) { setProfils(x); setOng((o) => (o === "theme" ? "profils" : o)); } }).catch(() => {}); return () => { vivant = false; }; }, []);
   // 19 déc. : un profil garde ses pages sur PC aussi (plusieurs bureaux qui glissent, comme sur téléphone) : même mise en page partout
   const appliquer = (p) => { const L = lireProfilsPerso().filter((x) => x.id !== "p-avant"); ecrire([{ ...instantane("Mon bureau d'avant", "p-avant"), sous: "gardé le " + new Date().toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }, ...L]); appliquerSeul(p); };
-  const appliquerSeul = (p) => { const uid = () => "w" + Math.random().toString(36).slice(2, 9); poser({ ...p.S, pcMulti: p.S.pcMulti !== false, compacter: window.matchMedia?.("(min-width: 900px)").matches || undefined, pagesMax3: true, pages: (p.S.pages || [[]]).map((pg) => pg.map((w) => ({ ...w, id: uid() }))) }); if (p.theme) setTheme?.(p.theme); modeCalme(!!p.calme); };
+  // 22 déc. (Brichel : « un profil, c'est juste un habillage ; il ne doit pas toucher aux widgets que j'ai mis ») :
+  // appliquer un profil change le thème, les fonds PC et téléphone, les couleurs et les images DANS tes widgets.
+  // Tes widgets restent où ils sont (pages, tailles, dock, dossiers, mise en page) : rien à réorganiser.
+  const appliquerSeul = (p) => {
+    const P = p.S || {}; const LOOK = ["img", "acc", "imgs", "imgP", "accP", "accPerso", "imgTour", "cartT", "plq"]; const look = {};
+    LOOK.forEach((k) => { if (P[k] !== undefined) look[k] = JSON.parse(JSON.stringify(P[k])); });
+    // les images du profil, par sorte, puis toutes ensemble pour ce qui manque
+    const pw = (P.pages || []).flat(); const vu = new Set(); const pool = []; const ajoute = (u) => { if (u && typeof u === "string" && !vu.has(u)) { vu.add(u); pool.push(u); } };
+    pw.forEach((w) => { if (w.fond === "img") ajoute(w.fimg); if (w.t === "holo" && w.mt !== "video") ajoute(w.src); });
+    (Array.isArray(P.imgs) ? P.imgs : []).forEach((x) => ajoute(typeof x === "string" ? x : x?.src)); ajoute(P.img); ajoute(P.imgP);
+    const photos = []; pw.forEach((w) => { if (w.t === "photo" && Array.isArray(w.imgs)) w.imgs.forEach((u) => { photos.push(u); ajoute(u); }); }); // les photos en dernier : les cadres prennent les photos, le reste les autres images
+    const ph = photos.length ? photos : pool; let ip = 0, ia = 0; const prendre = () => pool[ia++ % pool.length]; const prendreP = () => ph[ip++ % ph.length];
+    const pages = pool.length ? (S.pages || [[]]).map((pg) => pg.map((w) => {
+      if (w.t === "photo" && Array.isArray(w.imgs) && w.imgs.length) return { ...w, imgs: w.imgs.map(() => prendreP()) };
+      if (w.t === "holo" && w.mt !== "video" && w.src) return { ...w, src: prendre() };
+      if (w.fond === "img" && w.fimg) return { ...w, fimg: prendre() };
+      return w;
+    })) : S.pages;
+    poser({ ...look, ...(pages ? { pages } : {}) }); if (p.theme) setTheme?.(p.theme);
+  };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;

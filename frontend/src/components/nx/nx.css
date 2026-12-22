@@ -18,12 +18,9 @@ html[data-nx] .nx-box::after{content:"";position:absolute;inset:0;z-index:5;poin
 html[data-nx] .nx-box::before{content:"";position:absolute;inset:-3px;z-index:6;pointer-events:none;
   background:linear-gradient(var(--nx-laiton),var(--nx-laiton)) top left/14px 2px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) top left/2px 14px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) bottom right/14px 2px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) bottom right/2px 14px,
     linear-gradient(var(--nx-laiton),var(--nx-laiton)) top right/6px 2px,linear-gradient(var(--nx-laiton),var(--nx-laiton)) bottom left/6px 2px;background-repeat:no-repeat;filter:drop-shadow(0 0 3px rgba(201,163,91,.6))}
-/* le socle : une plaque de laiton, le cristal qui brille, et le faisceau qui monte vers l'objet */
-html[data-nx] .hb-obj-in::after{content:"";position:absolute;left:50%;bottom:-20px;width:64%;max-width:120px;height:16px;translate:-50% 0;z-index:-1;pointer-events:none;border-radius:50%;
-  background:radial-gradient(ellipse 18% 70% at 50% 50%,#fff 0 12%,var(--nx-t,#7fdcff) 30%,transparent 72%),radial-gradient(ellipse at 50% 50%,transparent 58%,var(--nx-laiton) 60% 66%,var(--nx-laiton2) 68% 72%,transparent 74%),radial-gradient(ellipse at 50% 50%,rgba(10,12,18,.9) 0 58%,transparent 60%);
-  box-shadow:0 0 22px 2px color-mix(in srgb,var(--nx-t,#7fdcff) 50%,transparent);animation:nx-socle 2.8s ease-in-out infinite}
+/* 22 déc. (Brichel) : plus de socle rond sous les objets. Il ne reste que le faisceau, invisible au repos, qui monte quand on touche l'objet. */
 html[data-nx] .hb-obj-in::before{content:"";position:absolute;left:50%;bottom:-12px;width:30%;height:70%;translate:-50% 0;z-index:-1;pointer-events:none;
-  background:linear-gradient(0deg,color-mix(in srgb,var(--nx-t,#7fdcff) 40%,transparent),transparent);filter:blur(6px);opacity:.55;animation:nx-obj-respire 4.8s ease-in-out infinite}
+  background:linear-gradient(0deg,color-mix(in srgb,var(--nx-t,#7fdcff) 40%,transparent),transparent);filter:blur(6px);opacity:0}
 /* éveillé (touché) : la lumière monte du socle et traverse l'objet */
 html[data-nx] .nx-eveille .nx-box::after,html[data-nx] .nx-box.nx-eveille::after{animation:nx-obj-eveil 1.3s cubic-bezier(.2,.8,.2,1)}
 html[data-nx] .nx-eveille.hb-obj .hb-obj-in::before{animation:nx-faisceau 1.3s cubic-bezier(.2,.8,.2,1)}
