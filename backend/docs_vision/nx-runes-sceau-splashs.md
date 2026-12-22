@@ -122,3 +122,12 @@ Remarque de Brichel : avec une autre couleur de thème, l'espace disparaissait, 
 ## Règle (22 décembre, 1 h 20)
 
 **Un splash reste toujours un espace sombre, même sur un thème clair.** Brichel a trouvé la version « jour » horrible : il ne faut jamais aller vers ça. Sur un thème clair, le splash garde un fond sombre et du texte crème, et ne reprend que la couleur d'accent du thème.
+
+## Intégré dans la Station (22 décembre, nuit)
+
+Brichel a validé les prototypes ; tout est passé dans la vraie Station.
+
+- **Cartouche Runes, partout.** La frise vit dans le Nexus Shop (bloc `/*FRISE*/`), seule source. Le générateur `tools/build_os_cartouches.py` la recopie dans `cartouches.js`, et Nexus OS l'affiche sur ses cartouches (bureau, dock, Toutes les applis, dossiers). Runes dans la couleur de l'artefact, construites sur une grille (fût, barres, coupe à 45°, parfois un point), plus de « brindilles ». Sous 100 px de large, la frise laisse place à un simple trait lumineux qui fait le tour.
+- **Le Sceau Nexus.** À la fin d'une installation dans le Shop, la plaque aux coins coupés (crochets, « // ARTEFACT ACTIF », numéro, kanji lumineux, nom, code-barres, date) frappe le lecteur ; l'onde part et les runes de la cartouche s'allument toutes. Il remplace les anneaux et le tampon rouge.
+- **Les splashs.** Les cinq splashs NX, Sakura et Nuancier sont dans la salle des splashs (rangée « La Station · NX ») et dans Paramètres › Démarrage. L'espace suit la teinte du thème et reste toujours sombre. On peut **supprimer un splash pour toujours** (confirmation dans la page) : il disparaît de la grille et du tirage.
+- **« Nouveau » dans l'Atelier** (demande de Brichel, 22 déc.). Dans Toutes les applis, une cartouche qu'on vient d'installer porte l'étiquette « Nouveau » (couleur de l'artefact, coins coupés), passe en tête et se **matérialise une fois** à la première ouverture du panneau : un trait de lumière la balaie, elle apparaît du blanc vers ses couleurs. L'étiquette part dès qu'on ouvre l'appli, ou au bout de 7 jours.
