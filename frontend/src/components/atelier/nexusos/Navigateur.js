@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoArrowForward, IoReload, IoOpenOutline, IoStar, IoStarOutline, IoAdd, IoClose, IoBookOutline, IoSearch, IoHomeOutline } from "react-icons/io5";
 import { atelierApi } from "@/lib/atelier";
+import { AccueilYT, PageChaine, PageVideo, VideosYT } from "@/components/atelier/nexusos/YouTube";
 import { ajouterAdresses } from "@/components/atelier/nexusos/galerie";
 
 // 18 déc. (Brichel) : Nexus Navigateur. Chercher sur Google, YouTube, Wikipédia, Pinterest, Canva… sans quitter l'Atelier.
@@ -34,10 +35,12 @@ const ytId = (u) => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?(?:.
 const toujoursCadre = (u) => /^https:\/\/www\.google\.com\/(search|webhp)\?(.*&)?igu=1/.test(u) || /^https:\/\/open\.spotify\.com\/embed\//.test(u) || /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(u);
 const couleur = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 42% 38%)`; };
 
-const nouvelOnglet = () => ({ id: Math.random().toString(36).slice(2, 8), hist: [{ p: "accueil" }], i: 0 });
+const nouvelOnglet = (p = "accueil") => ({ id: Math.random().toString(36).slice(2, 8), hist: [{ p }], i: 0 });
+const depart = () => { try { const p = localStorage.getItem("nx-nav-depart"); localStorage.removeItem("nx-nav-depart"); return p === "yta" ? p : "accueil"; } catch (_) { return "accueil"; } };
+const accueilYT = (u) => /^https?:\/\/(www\.|m\.)?youtube\.com\/?(feed\/subscriptions\/?)?([?#].*)?$/i.test(u);
 
 export default function Navigateur() {
-  const [onglets, setOnglets] = useState(() => [nouvelOnglet()]); const [act, setAct] = useState(0);
+  const [onglets, setOnglets] = useState(() => [nouvelOnglet(depart())]); const [act, setAct] = useState(0);
   const O = onglets[act] || onglets[0]; const page = O.hist[O.i];
   const [champ, setChamp] = useState(""); const [moteur, setMoteur] = useState(() => lireJ("nx-nav-moteur", "google"));
   const [signets, setSignets] = useState(() => lireJ("nx-nav-signets", SIGNETS_DEF.map(([n, u]) => ({ n, u }))));
@@ -46,7 +49,9 @@ export default function Navigateur() {
   useEffect(() => { ecrireJ("nx-nav-moteur", moteur); }, [moteur]);
   const maj = (f) => setOnglets((L) => L.map((o, j) => (j === act ? f(o) : o)));
   const aller = (p) => maj((o) => ({ ...o, hist: [...o.hist.slice(0, o.i + 1), p], i: o.i + 1 }));
-  const ouvrir = (u) => { const id = ytId(u); aller(id ? { p: "video", id, u } : { p: "web", u }); };
+  const video = (x) => aller({ p: "video", id: x.id, titre: x.title, auteur: x.author, ch: x.ch });
+  const chaine = (ch, nom) => ch && aller({ p: "ytc", ch, nom });
+  const ouvrir = (u) => { const id = ytId(u); aller(id ? { p: "video", id, u } : accueilYT(u) ? { p: "yta" } : { p: "web", u }); };
   const chercher = (t, m = moteur) => { t = t.trim(); if (!t) return; if (estUrl(t)) return ouvrir(/^https?:/i.test(t) ? t : "https://" + t);
     const M = MOTEURS.find((x) => x.k === m) || MOTEURS[0]; if (M.ici) return aller({ p: M.ici, q: t }); ouvrir(M.url(encodeURIComponent(t))); };
   const estSignet = page.p === "web" && signets.some((s) => s.u === page.u);
@@ -54,7 +59,7 @@ export default function Navigateur() {
   const dehors = (u) => { try { window.open(u, "_blank", "noopener"); } catch (_) { /* rien */ } };
   const urlCourante = page.p === "web" ? page.u : page.p === "video" ? `https://www.youtube.com/watch?v=${page.id}` : "";
   return (<div className="nav-app" data-testid="navigateur">
-    <div className="nav-tabs">{onglets.map((o, j) => { const p = o.hist[o.i]; const t = p.p === "accueil" ? "Nouvel onglet" : p.p === "web" ? (p.titre || hote(p.u)) : p.p === "video" ? "Vidéo" : p.q; return <div key={o.id} className={"nav-tab" + (j === act ? " on" : "")}><button onClick={() => setAct(j)} title={t}>{t}</button>{onglets.length > 1 && <button className="x" aria-label="Fermer l'onglet" onClick={() => { setOnglets((L) => L.filter((_, k) => k !== j)); setAct((a) => Math.max(0, a >= j ? a - 1 : a)); }}><IoClose size={13} /></button>}</div>; })}
+    <div className="nav-tabs">{onglets.map((o, j) => { const p = o.hist[o.i]; const t = p.p === "accueil" ? "Nouvel onglet" : p.p === "web" ? (p.titre || hote(p.u)) : p.p === "video" ? p.titre || "Vidéo" : p.p === "yta" ? "YouTube" : p.p === "ytc" ? p.nom : p.q; return <div key={o.id} className={"nav-tab" + (j === act ? " on" : "")}><button onClick={() => setAct(j)} title={t}>{t}</button>{onglets.length > 1 && <button className="x" aria-label="Fermer l'onglet" onClick={() => { setOnglets((L) => L.filter((_, k) => k !== j)); setAct((a) => Math.max(0, a >= j ? a - 1 : a)); }}><IoClose size={13} /></button>}</div>; })}
       <button className="nav-plus" onClick={() => { setOnglets((L) => [...L, nouvelOnglet()]); setAct(onglets.length); }} aria-label="Nouvel onglet" data-testid="nav-onglet"><IoAdd size={16} /></button></div>
     <form className="nav-barre" onSubmit={(e) => { e.preventDefault(); chercher(champ); }}>
       <button type="button" disabled={O.i === 0} onClick={() => maj((o) => ({ ...o, i: o.i - 1 }))} aria-label="Retour"><IoArrowBack size={17} /></button>
@@ -70,8 +75,10 @@ export default function Navigateur() {
         onRetirer={(u) => { const L = signets.filter((s) => s.u !== u); setSignets(L); ecrireJ("nx-nav-signets", L); }} />}
       {page.p === "web" && <PageWeb u={page.u} onTitre={(t) => maj((o) => ({ ...o, hist: o.hist.map((h, k) => (k === o.i ? { ...h, titre: t } : h)) }))} onDehors={dehors} onLire={() => aller({ p: "lire", u: page.u })} />}
       {page.p === "lire" && <Lecture u={page.u} onDehors={dehors} />}
-      {page.p === "video" && <div className="nav-video"><iframe title="Vidéo YouTube" src={`https://www.youtube-nocookie.com/embed/${page.id}?autoplay=1&rel=0`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>}
-      {page.p === "yt" && <ResultatsYT q={page.q} onVideo={(id) => aller({ p: "video", id })} />}
+      {page.p === "video" && <PageVideo page={page} onVideo={video} onChaine={chaine} />}
+      {page.p === "yta" && <AccueilYT onVideo={video} onChaine={chaine} />}
+      {page.p === "ytc" && <PageChaine page={page} onVideo={video} />}
+      {page.p === "yt" && <ResultatsYT q={page.q} onVideo={video} />}
       {page.p === "sgdb" && <ResultatsSGDB q={page.q} />}
     </div>
   </div>);
@@ -81,7 +88,7 @@ function Accueil({ moteur, setMoteur, signets, onChercher, onOuvrir, onRetirer }
   const [q, setQ] = useState(""); const [edit, setEdit] = useState(false);
   return (<div className="nav-acc">
     <form className="nav-grand" onSubmit={(e) => { e.preventDefault(); onChercher(q); }}><IoSearch size={20} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Chercher sur ${(MOTEURS.find((m) => m.k === moteur) || MOTEURS[0]).n}`} data-testid="nav-recherche" /></form>
-    <div className="nav-moteurs">{MOTEURS.map((m) => <button key={m.k} className={moteur === m.k ? "on" : ""} onClick={() => { setMoteur(m.k); if (q.trim()) onChercher(q, m.k); }} data-testid={`nav-m-${m.k}`}>{m.n}</button>)}</div>
+    <div className="nav-moteurs">{MOTEURS.map((m) => <button key={m.k} className={moteur === m.k ? "on" : ""} onClick={() => { setMoteur(m.k); if (q.trim()) onChercher(q, m.k); else if (m.k === "youtube") onOuvrir("https://www.youtube.com"); }} data-testid={`nav-m-${m.k}`}>{m.n}</button>)}</div>
     <div className="nav-sh"><b>Tes signets</b><button onClick={() => setEdit((e) => !e)}>{edit ? "Terminé" : "Modifier"}</button></div>
     <div className="nav-sig">{signets.map((s) => <div key={s.u} className="nav-s"><button onClick={() => (edit ? null : onOuvrir(s.u))} title={s.u}><span className="nav-l" style={{ background: couleur(s.n) }}>{s.n.slice(0, 1).toUpperCase()}</span><small>{s.n}</small></button>{edit && <button className="x" onClick={() => onRetirer(s.u)} aria-label={`Retirer ${s.n}`}><IoClose size={13} /></button>}</div>)}</div>
   </div>);
@@ -112,11 +119,11 @@ function Lecture({ u, onDehors }) {
 }
 
 function ResultatsYT({ q, onVideo }) {
-  const [L, setL] = useState(null);
-  useEffect(() => { let v = true; atelierApi.ytSearch(q).then((x) => v && setL(Array.isArray(x) ? x : []), () => v && setL([])); return () => { v = false; }; }, [q]);
+  const [L, setL] = useState(null); const [err, setErr] = useState("");
+  useEffect(() => { let v = true; atelierApi.ytSearch(q).then((x) => v && setL(Array.isArray(x) ? x : []), (e) => { if (v) { setErr(e?.response?.data?.detail || ""); setL([]); } }); return () => { v = false; }; }, [q]);
   if (!L) return <div className="nav-att"><i /><span>YouTube…</span></div>;
-  if (!L.length) return <div className="nav-carte"><b>Rien trouvé pour « {q} ».</b></div>;
-  return (<div className="nav-yt">{L.map((x) => <button key={x.id} onClick={() => onVideo(x.id)}><span className="nav-th" style={{ backgroundImage: `url(https://i.ytimg.com/vi/${x.id}/mqdefault.jpg)` }}>{x.length && <i>{x.length}</i>}</span><b>{x.title}</b><small>{[x.author, x.views, x.date].filter(Boolean).join(" · ")}</small></button>)}</div>);
+  if (!L.length) return <div className="nav-carte"><b>{err || `Rien trouvé pour « ${q} ».`}</b></div>;
+  return <VideosYT L={L} onVideo={onVideo} />;
 }
 
 function ResultatsSGDB({ q }) {

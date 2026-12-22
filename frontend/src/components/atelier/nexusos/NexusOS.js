@@ -1,3 +1,4 @@
+import { retourYouTube } from "@/components/atelier/nexusos/YouTube";
 import { atelierApi } from "@/lib/atelier";
 import { createPortal } from "react-dom";
 import { Component, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
@@ -195,6 +196,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     ouvrirApp(k, v, depuis);
   }, [ouvrirApp]);
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
+  useEffect(() => { retourYouTube(() => ouvrirApp("@web")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps, bureauAjout }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
   // la vue de chaque fenêtre ne bouge que par elle-même
   const naissent = fens.some((f) => f.nait); // une fenêtre qui vient de naître apparaît (même si « Tout fermer » vient d'en retirer une autre)

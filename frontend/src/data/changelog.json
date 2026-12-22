@@ -102,7 +102,10 @@
           "Échecs : le mode Arcade (sept duels, trois cœurs, une partenaire et son don, un choix entre chaque manche), le Blitz, et le Duel libre avec ta pendule, ta couleur et des pièces en moins d'un côté ou de l'autre.",
           "Échecs : une école de vingt leçons, 1 441 problèmes adaptés à ton niveau, une Tempête de trois minutes, et un Livre avec neuf parties célèbres et neuf ouvertures à deviner coup par coup.",
           "Échecs : après chaque partie, les moments clés à rejouer. Tes erreurs reviennent dans « À revoir », de plus en plus espacées, jusqu'à ce que ce soit acquis.",
-          "Échecs : l'Armurerie, trente-deux armées à débloquer, seize échiquiers, et une vue en relief."
+          "Échecs : l'Armurerie, trente-deux armées à débloquer, seize échiquiers, et une vue en relief.",
+          "Navigateur : YouTube a son accueil, avec les nouveautés des chaînes que tu suis. À côté d'une vidéo, tu trouves la même chaîne et d'autres créateurs sur le même sujet.",
+          "Navigateur : suis une chaîne d'un geste, ou retrouve tes abonnements YouTube en branchant ton compte.",
+          "Radio : « Du même artiste » et « Dans la même ambiance » pour chaque titre, et la radio continue toute seule après un titre lancé seul."
         ],
         "Amélioré": [
           "Accueil : la page s'ouvre directement sur le bon thème et dans le bon ordre, chaque bloc garde sa place pendant le chargement, et les étagères sont prêtes avant d'arriver à l'écran.",
@@ -306,7 +309,8 @@
           "Nexus OS : 12 fenêtres et 12 pages au plus. Les images embarquées (hologrammes hors ligne) ne partent plus dans la configuration du serveur.",
           "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages.",
           "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé.",
-          "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours)."
+          "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours).",
+          "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ]
       }
     },

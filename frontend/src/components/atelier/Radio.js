@@ -51,14 +51,22 @@ export function useRadio(at) {
   const playAt = (p, k) => { if (pl?.id === p.id) return cmd("playVideoAt", [k]); live.current.skipRand = true; try { localStorage.setItem("nx-radio:" + p.id, JSON.stringify({ i: k, t: 0 })); } catch (_) {} play(p); };
   const nextPl = () => { if (!list.length) return; const i = list.findIndex((x) => x.id === pl?.id); play(list[shuffle ? Math.floor(Math.random() * list.length) : (i + 1) % list.length]); };
   const live = useRef({});
-  const r = { pub: !!at.pub, live: live.current, list, pl, info, station, shuffle, vol, muted, fr, cmd, play, playAt, nextPl, setStation,
+  // 22 déc. (Brichel) : un titre lancé seul ne laisse plus le silence ; la suite vient du même artiste ou de la même ambiance (jamais deux fois le même titre)
+  const [suite, setSuiteE] = useState(() => { try { return localStorage.getItem("nx-radio-suite") !== "0"; } catch (_) { return true; } });
+  const setSuite = (v) => { setSuiteE(v); try { localStorage.setItem("nx-radio-suite", v ? "1" : "0"); } catch (_) { /* rien */ } };
+  const jouerVideo = (v) => play({ id: "yt" + v.id, url: `https://www.youtube.com/watch?v=${v.id}`, title: v.title, thumb: thumb(v.id) });
+  const enchainer = async () => { const c = live.current; const v = c.info.vid || vidOf(c.pl?.url); if (!v || c.pub || c.cherche) return false; c.cherche = true;
+    try { const d = await atelierApi.ytAutour({ v, titre: c.info.title, auteur: c.info.author, musique: 1 }); c.passes = [v, ...(c.passes || [])].slice(0, 40);
+      if ((live.current.info.vid || vidOf(live.current.pl?.url)) !== v) return true; // un autre titre est parti entre-temps
+      const L = [d?.chaine?.[0], ...(d?.esprit || []), ...(d?.chaine || []).slice(1)].filter((x) => x && !c.passes.includes(x.id)); const k = L.length && c.passes.length % 2 ? 1 : 0; const n = L[k] || L[0]; if (n) { jouerVideo(n); return true; } } catch (_) { /* pas de suite : la radio s'arrête là */ } finally { c.cherche = false; } return false; };
+  const r = { pub: !!at.pub, live: live.current, list, pl, info, station, shuffle, vol, muted, fr, cmd, play, playAt, nextPl, setStation, suite, setSuite, jouerVideo, enchainer,
     playing: info.state === 1,
     toggle: () => cmd(info.state === 1 ? "pauseVideo" : "playVideo"),
     pause: () => pl && cmd("pauseVideo"),
     // Un jeu se lance : la radio baisse doucement puis se met en pause ; elle reprend à la sortie si elle jouait
     duck: () => { if (!pl || info.state !== 1) return false; const v0 = muted ? 0 : vol; let k = 0; clearInterval(live.current.duckT); live.current.duckT = setInterval(() => { k++; cmd("setVolume", [Math.round(v0 * (1 - k / 8))]); if (k >= 8) { clearInterval(live.current.duckT); cmd("pauseVideo"); cmd("setVolume", [vol]); } }, 75); return true; },
     unduck: () => { clearInterval(live.current.duckT); if (!pl) return; cmd("setVolume", [0]); cmd("playVideo"); let k = 0; live.current.duckT = setInterval(() => { k++; cmd("setVolume", [Math.round(vol * k / 10)]); if (k >= 10) clearInterval(live.current.duckT); }, 90); },
-    next: () => (shuffle && info.n > 1 ? cmd("playVideoAt", [Math.floor(Math.random() * info.n)]) : cmd("nextVideo")),
+    next: () => (shuffle && info.n > 1 ? cmd("playVideoAt", [Math.floor(Math.random() * info.n)]) : !(info.n > 1) && suite && !at.pub ? enchainer().then((ok) => { if (!ok) cmd("nextVideo"); }) : cmd("nextVideo")),
     prev: () => (info.t > 4 ? cmd("seekTo", [0, true]) : cmd("previousVideo")),
     jump: (k) => cmd("playVideoAt", [k]),
     seek: (t) => cmd("seekTo", [t, true]),
@@ -98,6 +106,7 @@ export function useRadio(at) {
       if (Array.isArray(x.playlist) && c.shuffle && c.randOnce !== c.pl?.src && x.playlist.length > 1) { c.randOnce = c.pl.src; if (c.skipRand) c.skipRand = false; else c.cmd("playVideoAt", [Math.floor(Math.random() * x.playlist.length)]); }
       if (x.playerState === 0 && c.shuffle && !c.station && (c.info.n || 0) > 1) { c.cmd("playVideoAt", [Math.floor(Math.random() * c.info.n)]); return; }
       if (x.playerState === 0 && c.station && (c.info.i == null || c.info.i >= (c.info.n || 1) - 1)) { try { localStorage.removeItem("nx-radio:" + c.pl.id); } catch (_) {} c.nextPl(); }
+      else if (x.playerState === 0 && c.suite && !c.station && !((c.info.n || 1) > 1)) { try { localStorage.removeItem("nx-radio:" + c.pl.id); } catch (_) {} c.enchainer(); }
     };
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, []);

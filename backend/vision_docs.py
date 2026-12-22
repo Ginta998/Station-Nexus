@@ -43,6 +43,7 @@ DOCS = [
     ("vision", "sons-prives-hiver", "Sons privés et gamme Hiver — 1.47.0"),
     ("vision", "radio-decisions", "La Radio — décisions"),
     ("vision", "alexandrie-decisions", "Alexandrie — décisions (Nexus OS)"),
+    ("vision", "youtube-et-radio-suggestions", "YouTube et Radio : les suggestions (22 décembre)"),
     ("vision", "echecs-tournoi-des-legendes", "Les échecs : le Tournoi des Légendes (22 décembre)"),
     ("vision", "jeux-refaits-22-decembre", "Les jeux de la Station refaits (22 décembre)"),
     ("vision", "arcade-cinema-decisions", "Arcade et Cinéma — décisions (Nexus OS)"),

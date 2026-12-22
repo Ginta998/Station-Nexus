@@ -208,7 +208,11 @@ def split_by_headings(html: str, fallback_title: str):
 
 
 
-async def yt_search_core(q: str):
+async def yt_search_core(q: str, qui: str = "artiste"):
+    # 22 déc. : l'accès officiel dès que la clé YOUTUBE_API_KEY est là (voir youtube_api.py) ; la lecture de la page ne reste qu'en attendant
+    import youtube_api
+    if youtube_api.cle():
+        return await youtube_api.rechercher(q, qui)
     import httpx
     import json as _json
     async with httpx.AsyncClient(timeout=10, headers={"Accept-Language": "fr-FR,fr;q=0.9", "User-Agent": "Mozilla/5.0"}) as c:
@@ -222,6 +226,7 @@ async def yt_search_core(q: str):
                 if v and v.get("videoId"):
                     out.append({"id": v["videoId"], "title": "".join(x.get("text", "") for x in v.get("title", {}).get("runs", [])),
                                 "author": "".join(x.get("text", "") for x in v.get("ownerText", {}).get("runs", [])),
+                                "ch": next((x.get("navigationEndpoint", {}).get("browseEndpoint", {}).get("browseId", "") for x in v.get("ownerText", {}).get("runs", [])), ""),
                                 "length": v.get("lengthText", {}).get("simpleText", ""), "views": v.get("shortViewCountText", {}).get("simpleText", ""),
                                 "date": v.get("publishedTimeText", {}).get("simpleText", "")})
                 for x in o.values():
@@ -714,6 +719,23 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         import httpx
         import json as _json
         items, name = {}, ""
+        import youtube_api
+        if youtube_api.cle():  # l'accès officiel : 1 unité par page de 50
+            try:
+                d = await youtube_api._api("playlists", {"part": "snippet", "id": lst}); name = d["items"][0]["snippet"]["title"] if d.get("items") else ""
+                page = ""
+                for _ in range(10):
+                    d = await youtube_api._api("playlistItems", {"part": "snippet", "playlistId": lst, "maxResults": 50, **({"pageToken": page} if page else {})})
+                    for x in d.get("items", []):
+                        sn = x["snippet"]; v = sn.get("resourceId", {}).get("videoId", "")
+                        if v and sn.get("videoOwnerChannelId"):
+                            items.setdefault(v, {"title": sn.get("title", ""), "author": sn.get("videoOwnerChannelTitle", "")})
+                    page = d.get("nextPageToken", "")
+                    if not page:
+                        break
+                return name, items
+            except HTTPException:
+                items, name = {}, ""
         async with httpx.AsyncClient(timeout=12, headers={"Accept-Language": "fr-FR,fr;q=0.9", "User-Agent": "Mozilla/5.0"}, follow_redirects=True) as c:
             try:
                 html = (await c.get("https://www.youtube.com/playlist", params={"list": lst})).text

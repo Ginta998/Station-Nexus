@@ -224,6 +224,11 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
     setCherche(true); try { setRes(await atelierApi.ytSearch(v)); } catch (_) { toast("Recherche YouTube impossible"); } setCherche(false); };
   const ajouterYt = (v) => { if (r.list.some((x) => vidOf(x.url) === v.id && !/list=/.test(x.url || ""))) return; r.save([...r.list, { id: Date.now().toString(36), url: `https://www.youtube.com/watch?v=${v.id}`, title: v.title, thumb: thumb(v.id) }]); toast("Gravé sur un vinyle, dans ta bibliothèque"); };
 
+  /* ——— 22 déc. : ce qui va avec le titre en cours (même artiste, même ambiance) ——— */
+  const vidCur = r.pl ? r.info.vid || "" : ""; const [autour, setAutour] = useState(null);
+  useEffect(() => { setAutour(null); if (!vidCur || !r.info.title) return undefined; let v = true; const t0 = setTimeout(() => atelierApi.ytAutour({ v: vidCur, titre: r.info.title, auteur: r.info.author, musique: 1 }).then((x) => v && setAutour(x?.chaine ? x : null), () => {}), 1500); return () => { v = false; clearTimeout(t0); }; }, [vidCur, r.info.title]); // eslint-disable-line
+  const videos = (L) => <div className="rn-vids">{L.map((v) => { const fait = r.list.some((x) => vidOf(x.url) === v.id); return <div key={v.id}><button className="v" onClick={() => r.jouerVideo(v)} aria-label={`Écouter ${v.title}`}><img src={v.img || thumb(v.id)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /><Ic d={P.play} /></button><b>{v.title}</b><small>{v.author}</small><button className="a" disabled={fait} onClick={() => ajouterYt(v)}>{fait ? "Dans ta radio" : "Ajouter"}</button></div>; })}</div>;
+
   /* ——— ajouter une playlist ——— */
   const lienOk = (v) => /^(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(v || "") && (/[?&]list=/.test(v) || !!vidOf(v));
   const graver = () => { const a = ajout; if (!a || !lienOk(a.lien)) return; const d = { id: Date.now().toString(36), url: a.lien.trim(), title: a.nom.trim() || "Ma playlist", forme: a.f, cat: "" };
@@ -316,6 +321,9 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
       {cur && <section className="reprise" style={{ "--dc": cur.color || "var(--brand)" }}>{poch(cur, () => ouvrir(cur))}
         <div style={{ minWidth: 0 }}><div className="sur">{joue ? "EN CE MOMENT DANS LA RADIO" : "PRÊT DANS LA RADIO"}</div><h2>{cur.t}</h2><div className="par">{titre}{auteur ? " · " + auteur : ""}</div>
           <div className="acts"><button className="btn prim" onClick={basculer}><Ic d={joue ? P.pause : P.play} />{joue ? "Pause" : "Reprendre"}</button><button className="btn" onClick={() => ouvrir(cur)}>Voir les titres</button></div></div></section>}
+      {autour?.chaine?.length > 0 && bloc("Du même artiste", null, videos(autour.chaine.slice(0, 10)))}
+      {autour?.esprit?.length > 0 && bloc("Dans la même ambiance", null, videos(autour.esprit.slice(0, 10)))}
+      {(autour?.chaine?.length > 0 || autour?.esprit?.length > 0) && <button className="rn-suite" role="switch" aria-checked={r.suite} onClick={() => r.setSuite(!r.suite)} data-testid="rn-suite"><i />La radio continue toute seule après un titre</button>}
       {rc.length > 0 && bloc("Écoutés récemment", null, rangee(rc.slice(0, 8)))}
       {L_fav.length > 0 && bloc("Tes favoris", ["Tout voir", () => aller("favoris")], rangee(L_fav))}
       {ytDiscs.length > 0 ? bloc("Tes playlists YouTube", ["Bibliothèque", () => aller("biblio")], rangee(ytDiscs))

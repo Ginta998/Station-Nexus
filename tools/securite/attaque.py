@@ -43,7 +43,7 @@ for i in range(9):
 chk(f"spam de commentaires bloqué ({codes})",429 in codes)
 r=c.post("/api/comments",json={"creation_id":"nope","name":"x","text":"y"},headers={"x-forwarded-for":"8.8.8.1, 10.0.0.4"});chk(f"commentaire sur une œuvre inexistante refusé ({r.status_code})",r.status_code==404)
 # 6 recherche YouTube
-async def fake_yt(q): return [{"q":q}]
+async def fake_yt(q,qui=""): return [{"q":q,"qui":qui}]
 server.yt_search_core=fake_yt
 codes=[c.get("/api/yt-search?q=a",headers={"x-forwarded-for":"6.6.6.6, 10.0.0.5"}).status_code for _ in range(22)]
 chk(f"recherche YouTube limitée ({codes[-1]})",codes[-1]==429)
@@ -788,6 +788,53 @@ j=c.get("/api/creations/fer1",headers=H41).json()
 chk(f"Accès : fiche fermée, le visiteur ne voit que l'aperçu ({len(j['chapters'])} chapitre, {j['caches']} cachés)",len(j["chapters"])==1 and j["caches"]==3 and "Ch 2" not in str(j))
 j=c.get("/api/creations/fer1",headers=TK).json();chk("Accès : fiche fermée, l'abonné voit tout",j["acces_ok"] and len(j["chapters"])==4)
 r=c.get("/api/creations/abo1/planches/c2/0",headers=H41) if False else None
+
+# 43 YouTube : chaînes suivies, nouveautés, « dans le même esprit », abonnements Google (rien ne sort vers Internet : tout est simulé)
+import youtube_api as YT
+for m,p in [("get","/api/atelier/yt/etat"),("get","/api/atelier/yt/suivis"),("post","/api/atelier/yt/suivis"),("get","/api/atelier/yt/nouveautes"),("get","/api/atelier/yt/autour?v=aaaaaaaaaaa"),("get","/api/atelier/yt/brancher"),("post","/api/atelier/yt/finir"),("post","/api/atelier/yt/importer"),("delete","/api/atelier/yt/compte")]:
+    r=getattr(c,m)(p,json={}) if m=="post" else getattr(c,m)(p);chk(f"YouTube : {m.upper()} {p.split('?')[0]} fermé sans l'artiste ({r.status_code})",r.status_code in (401,403))
+if atok:
+    os.environ.update(YOUTUBE_API_KEY="YT-SECRET-CLE",GOOGLE_CLIENT_ID="gid",GOOGLE_CLIENT_SECRET="gsecret")
+    CA,CB="UC"+"a"*22,"UC"+"b"*22; appels=[]
+    def vid(i,ch,n,t):return {"id":i,"snippet":{"title":t,"channelTitle":n,"channelId":ch,"publishedAt":"2026-12-20T10:00:00Z","categoryId":"1","tags":["court metrage","lumiere"]},"contentDetails":{"duration":"PT1H2M3S"},"statistics":{"viewCount":"1250000"},"status":{"embeddable":True}}
+    VS={"a"*11:vid("a"*11,CA,"Alice","Filmer la lumière du matin"),"b"*11:vid("b"*11,CB,"Bob","La lumière du matin au cinéma"),"c"*11:vid("c"*11,CA,"Alice","Mon matériel")}
+    async def faux(chemin,params,jeton=""):
+        appels.append(chemin)
+        if chemin=="search":return {"items":[{"id":{"videoId":k}} for k in VS]}
+        if chemin=="videos":return {"items":list(VS.values()) if "chart" in params else [VS[i] for i in params["id"].split(",") if i in VS]}
+        if chemin=="playlistItems":return {"items":[{"contentDetails":{"videoId":k}} for k,v in VS.items() if v["snippet"]["channelId"][2:]==params["playlistId"][2:]]}
+        if chemin=="subscriptions":return {"items":[{"snippet":{"title":"Bob","resourceId":{"channelId":CB}}}]} if jeton=="acces" else {}
+        return {"items":[]}
+    vrai,YT._api=YT._api,faux; vraihttp=YT.httpx.AsyncClient
+    class R0:
+        status_code=200;content=b"x";text=""
+        def json(self):return {"access_token":"acces","refresh_token":"RT-TRES-SECRET"}
+    class H0:
+        def __init__(s,*a,**k):pass
+        async def __aenter__(s):return s
+        async def __aexit__(s,*a):return False
+        async def get(s,*a,**k):return R0()
+        async def post(s,*a,**k):return R0()
+    YT.httpx.AsyncClient=H0
+    r=c.get("/api/atelier/yt/etat",headers=A);chk("YouTube : l'état ne montre aucune clé",r.status_code==200 and r.json()["cle"] and "SECRET" not in r.text and "gsecret" not in r.text)
+    j=c.get("/api/atelier/yt/autour?v="+"a"*11,headers=A).json();chk("YouTube : même chaîne d'un côté, autres créateurs de l'autre",[x["id"] for x in j["chaine"]]==["c"*11] and [x["id"] for x in j["esprit"]]==["b"*11] and j["chaine"][0]["length"]=="1:02:03" and j["chaine"][0]["views"]=="1,2 M de vues")
+    n=len(appels);c.get("/api/atelier/yt/autour?v="+"a"*11,headers=A);chk("YouTube : une réponse déjà connue ne coûte rien",len(appels)==n)
+    r=c.post("/api/atelier/yt/suivis",json={"ch":"../../x"},headers=A);chk(f"YouTube : chaîne piégée refusée ({r.status_code})",r.status_code==400)
+    r=c.post("/api/atelier/yt/suivis",json={"ch":CA,"nom":"Alice"},headers=A);j=c.get("/api/atelier/yt/nouveautes",headers=A).json();chk("YouTube : suivre une chaîne remplit les nouveautés",r.status_code==200 and {x["id"] for x in j}=={"a"*11,"c"*11})
+    n=appels.count("search");L=[c.get(f"/api/atelier/yt-search?q=sujet{i}",headers=A).status_code for i in range(32)];chk(f"YouTube : une Station ne vide pas le budget de recherches ({L.count(200)} passées)",L[-1]==429 and appels.count("search")-n<=30)
+    # le branchement Google : le lien d'un artiste ouvert par quelqu'un d'autre ne branche rien
+    u=c.get("/api/atelier/yt/brancher",headers=A).json()["url"];import urllib.parse as up;st=up.parse_qs(up.urlparse(u).query)["state"][0];chk("YouTube : lecture seule demandée à Google",up.parse_qs(up.urlparse(u).query)["scope"][0].endswith("youtube.readonly"))
+    r=c.get("/api/yt/callback?code=x&state=faux",follow_redirects=False);chk("YouTube : un retour inconnu ne branche rien","yt=erreur" in r.headers["location"])
+    r=c.get(f"/api/yt/callback?code=x&state={st}",follow_redirects=False);tk=r.headers["location"].split("yt=")[1]
+    async def compte():return await db.yt_compte.find_one({"_id":"main"})
+    chk("YouTube : le retour de Google seul ne branche rien",anyio.run(compte) is None)
+    r=c.get(f"/api/yt/callback?code=x&state={st}",follow_redirects=False);chk("YouTube : le même retour ne sert pas deux fois","yt=erreur" in r.headers["location"])
+    r=c.post("/api/atelier/yt/finir",json={"ticket":tk});chk(f"YouTube : un ticket ne vaut rien sans l'artiste ({r.status_code})",r.status_code in (401,403))
+    r=c.post("/api/atelier/yt/finir",json={"ticket":tk},headers=A);chk("YouTube : l'artiste valide, ses abonnements arrivent",r.status_code==200 and r.json()["n"]==1)
+    chk("YouTube : la clé Google dort chiffrée","RT-TRES-SECRET" not in str(anyio.run(compte)))
+    r=c.post("/api/atelier/yt/finir",json={"ticket":tk},headers=A);chk(f"YouTube : un ticket ne sert qu'une fois ({r.status_code})",r.status_code==400)
+    c.delete("/api/atelier/yt/compte",headers=A);j=c.get("/api/atelier/yt/suivis",headers=A).json();chk("YouTube : débrancher efface les abonnements Google, garde les chaînes suivies à la main",[x["ch"] for x in j]==[CA] and anyio.run(compte) is None)
+    YT._api=vrai;YT.httpx.AsyncClient=vraihttp;[os.environ.pop(k,None) for k in ("YOUTUBE_API_KEY","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET")]
 
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
