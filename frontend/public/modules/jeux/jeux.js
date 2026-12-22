@@ -104,7 +104,7 @@ const glisser = (n, pas, ms = 210) => { try { n.animate(pas.map(([x, y]) => ({ t
 // le grand jeu d'échecs a ses propres fichiers (echecs-*.js) ; on lui prête la boîte à outils d'ici
 function echecs() {
   if (!window.NXEchecsJeu || !window.NXCerveau) { V.append(el("p", {}, "Les échecs n'ont pas pu se charger.")); return null; }
-  return window.NXEchecsJeu({ el, V, pause, choix, reglage, reglageSon, geste, icone, penseur, sprite, purl, pgrille, PLANCHES, poserPlanche, bip, sonOn: () => sonOn, mem: () => MEM, garder, nouvelle: () => { GEN++; }, bruit: null });
+  return window.NXEchecsJeu({ el, V, pause, choix, reglage, reglageSon, geste, icone, penseur, sprite, purl, pgrille, PLANCHES, poserPlanche, bip, sonOn: () => sonOn, mem: () => MEM, garder, vers: Q.get("vers") || "", nouvelle: () => { GEN++; }, bruit: null });
 }
 
 // ====================== DAMES (internationales) ======================

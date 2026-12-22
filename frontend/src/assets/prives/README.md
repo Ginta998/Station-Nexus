@@ -7,6 +7,7 @@ Packs achetés par Brichel : leur licence interdit de redistribuer les fichiers.
 - `cartes.webp` : cartes (Pixel Fantasy Playing Cards).
 - `planche-*.webp`, `pions.webp` : seize planches et six jeux de pions (Wenrexa Chess Board), faits par `tools/jeux/planches.py`.
 - `armee-*.webp` : trente-deux armées d'échecs (Chess Piece Mega Pack, Out of Tokens Studio), 6 colonnes (roi, dame, fou, cavalier, tour, pion) sur 2 lignes (blancs, noirs), faites par `tools/jeux/armees.py`. Les croix des rois sont remplacées par un losange.
+- `couv-echecs.webp`, `couv-echecs-large.webp` (la couverture du jeu) et `affiche-tournoi.webp` (le mode Tournoi) : assemblées par `tools/jeux/couverture_echecs.py`.
 - `glare-*.webp` : lueurs (GlareFlare) ; `glare-etoile` et `glare-trainee` servent aux splashs NX.
 - `squelette.bin` : le squelette du Mannequin (Full Human Skeleton), allégé et découpé en 15 parties.
 - `index.json` : la grille de chaque planche.

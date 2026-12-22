@@ -591,3 +591,14 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 .ar-jst-barre button{justify-self:start;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 12px 0 2px;border:0;background:none;color:var(--text-primary);font:600 15px var(--font-body);cursor:pointer}
 .ar-jst-barre h2{margin:0;font-size:19px;text-align:center}
 .ar-jst-ouvert iframe{display:block;width:100%;border:0;background:transparent}
+
+/* 22 déc. : l'affiche des échecs, et le mini splash « Nexus Games » (toujours sombre) */
+.cv-af{position:absolute;inset:0;background:#0b0a10 50% 50%/cover}
+.ar-jst-ouvert{position:relative}
+.ar-spl{position:absolute;left:0;right:0;top:0;z-index:20;height:max(420px,min(100vh,calc(var(--hs,760px))));display:grid;place-items:center;overflow:hidden;padding:0;border:0;background:#08080b;color:#fff;cursor:pointer;animation:arSplFin .3s 1.7s ease-in both}
+.ar-spl-nx{grid-area:1/1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;width:min(92%,640px);animation:arSplPart .32s 1s ease-in both}.ar-spl-nx b{overflow:hidden;color:#fff;font:400 clamp(23px,6.6vw,46px)/1.2 "Kusanagi Nexus",Michroma,var(--font-display,sans-serif);letter-spacing:.03em;text-transform:uppercase}.ar-spl-nx b:first-child{text-align:right}.ar-spl-nx b:last-child{text-align:left}.ar-spl-nx em{display:block;font-style:normal;animation:arSplG .5s .3s cubic-bezier(.1,.9,.2,1) both}.ar-spl-nx b:last-child em{animation-name:arSplD}
+.ar-spl-nx i{width:3px;height:clamp(52px,14vw,92px);background:var(--brand);animation:arSplT .38s cubic-bezier(.2,.9,.2,1) both}
+.ar-spl-im,.ar-spl-co{grid-area:1/1;animation:arSplIm .8s 1.12s cubic-bezier(.1,.8,.2,1) both}.ar-spl-im{width:100%;height:100%;background:50% 50%/contain no-repeat}.ar-spl-co{width:min(56vw,230px)}.ar-spl-co .ar-jst-couv{display:grid;width:100%}
+.ar-spl strong{position:absolute;left:0;right:0;bottom:12%;color:#fff;font:400 22px/1.2 "Kusanagi Nexus",Michroma,var(--font-display,sans-serif);letter-spacing:.03em;animation:arSplIm .5s 1.2s both}
+@keyframes arSplT{from{transform:scaleY(0)}}@keyframes arSplG{from{transform:translateX(105%)}}@keyframes arSplD{from{transform:translateX(-105%)}}@keyframes arSplPart{to{opacity:0;transform:scale(1.12)}}@keyframes arSplIm{from{opacity:0;transform:scale(1.14)}}@keyframes arSplFin{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ar-spl *,.ar-spl{animation:none!important}.ar-spl-im,.ar-spl-co,.ar-spl strong{display:none}}

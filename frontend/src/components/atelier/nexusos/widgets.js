@@ -7,7 +7,7 @@ import { isOeuvre, oeuvreFmt, imgSrc, stripHtml, atelierApi } from "@/lib/atelie
 import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
 import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
-import { arcadeApi } from "@/lib/arcade";
+import { ArcadeV, ARCADE_VARS } from "@/components/atelier/nexusos/arcadeWidgets";
 import { useAlexCatalog } from "@/lib/alexLive";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
@@ -314,16 +314,6 @@ function Lecture({ s, D }) {
     <span style={{ flex: "none", width: "38%", maxWidth: 110, aspectRatio: "2/3", alignSelf: "center", background: `hsl(${b.color ?? 30} 40% 22%) center/cover`, backgroundImage: covers[b.id] ? `url(${JSON.stringify(covers[b.id])})` : undefined, display: "grid", placeItems: "center", color: "#f1ebe0", font: "600 26px var(--ft)", clipPath: "polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)" }}>{!covers[b.id] && (b.emblem || "書")}</span>
     <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-alexandrie">{p?.page > 0 ? "REPRENDRE" : "À LIRE"}</Wt><b style={{ marginTop: "auto", font: "600 16px/1.2 var(--ft)" }}>{b.title}</b>{s !== "s" && <small className="muted">{p?.page > 0 ? `Page ${p.page + 1} / ${p.pages}` : b.sub}</small>}</span></div>);
 }
-// l'Arcade : la dernière partie, prête à reprendre
-function Arcade({ s, D }) {
-  const { data: L = [] } = useQuery({ queryKey: ["arcade", "games"], queryFn: () => arcadeApi.list(), staleTime: 60000 });
-  const j = [...L].filter((g) => g.last_played || g.played_at).sort((a, b) => String(b.last_played || b.played_at).localeCompare(String(a.last_played || a.played_at)))[0] || L[0];
-  if (!j) return <div className="wi"><Wt ic="at-arcade">ARCADE</Wt><p className="w-vide">Ta ludothèque attend ses jeux.</p></div>;
-  const cov = j.cover || j.boxart || "";
-  return (<div className="wi" data-stop style={{ flexDirection: "row", gap: 12, cursor: "pointer" }} onClick={() => D.ouvrirVue({ name: "arcade", play: j.id, resume: true })}>
-    <span style={{ flex: "none", width: "40%", maxWidth: 120, aspectRatio: "3/4", alignSelf: "center", background: "#111 center/cover", backgroundImage: cov ? `url(${JSON.stringify(imgSrc(cov))})` : undefined }} />
-    <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}><Wt ic="at-arcade">{s === "s" ? "" : "REPRENDRE"}</Wt><b style={{ marginTop: "auto", font: "600 15px/1.2 var(--ft)" }}>{j.title}</b>{s !== "s" && <small className="muted">{ago(j.last_played || j.played_at)}</small>}</span></div>);
-}
 // le Cinéma : la séance du soir
 // La séance du soir : la vraie cassette (sa boîte), ou l'étagère de tes cassettes
 const useCassettes = (D) => (D.at.records || []).filter((r) => r.rk === "vhs").sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -617,7 +607,7 @@ export const WIDGETS = {
     vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres côte à côte, les commencés d'abord", z: ["m", "l"] }] },
   photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso, fam: "images",
     vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Jusqu'à six images, en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
-  arcade: { n: "Arcade", d: "Ta dernière partie, prête à reprendre", z: ["s", "m"], app: "arcade", C: Arcade },
+  arcade: { n: "Arcade", d: "Tes jeux, le Tournoi des Légendes, le problème du jour…", z: ["s", "m", "l", "xl"], app: "arcade", C: ArcadeV, vars: ARCADE_VARS },
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: CinemaV,
     vars: [{ v: "", n: "La séance", d: "La cassette du soir, sa boîte", z: ["m", "l"] }, { v: "etagere", n: "Étagère", d: "Tes cassettes rangées côte à côte", z: ["m", "l", "xl"] }] },
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },

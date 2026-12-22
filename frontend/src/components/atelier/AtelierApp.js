@@ -186,7 +186,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
           {vn === "radio" && <RadioView radio={radio} at={at} />}
           {vn === "alexandrie" && <Alexandrie {...ctx} radio={radio} room={view.room} book={view.book} />}
-          {vn === "arcade" && <ArcadeView at={at} start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
+          {vn === "arcade" && <ArcadeView at={at} start={view.play || view.jeu ? { id: view.play, jeu: view.jeu, vers: view.vers, resume: view.resume, t: view.t } : null} />}
           {vn === "newsletter" && <NewsletterView />}
           {vn === "stats" && <StatsView />}
           {vn === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}

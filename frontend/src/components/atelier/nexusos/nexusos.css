@@ -1290,11 +1290,11 @@ html[data-clair] .at-root .nxos .hb .hb-pas input:not([type=range]):not([type=ch
 .nxos .wob-t{display:flex;flex-direction:column;min-width:0;flex:1}
 .nxos .wob-t b{margin-top:auto;font:600 16px/1.2 var(--ft);overflow-wrap:anywhere}
 .nxos .wl-c.wob-c .wl-c-t{position:static;background:none;padding:0;color:inherit}
-.nxos .wob-et{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-top:6px}
-.nxos .wob-r{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 6px}
+.nxos .wob-et{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-top:6px}
+.nxos .wob-r{flex:none;margin-top:auto;display:flex;align-items:flex-end;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:20px 6px 0}
 .nxos .wob-r::-webkit-scrollbar{display:none}
 .nxos .wob-v{position:relative;flex:none;display:flex}
-.nxos .wob-v .ax-vol{animation:none}
+.nxos .wob-v .ax-vol{animation:none;color:var(--fg)!important}
 .nxos .wob-p{position:absolute;left:0;bottom:0;height:6px;background:var(--acc);pointer-events:none}
 .nxos .wob-planche{flex:none;height:8px;background:linear-gradient(#6b4a2e,#3a2716);box-shadow:0 6px 10px rgba(0,0,0,.35)}
 .nxos .hp-cad,.hp-cad{position:relative;height:170px;margin:6px 0;overflow:hidden;background:#0b0b0d;cursor:grab;touch-action:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}

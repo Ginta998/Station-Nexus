@@ -50,6 +50,7 @@ export const CREDITS = [
   { cat: "apparence", what: "Habillages Musée (or martelé), Grimoire, Washi, Terminal, Atelier d'artiste, tampon du Grand Tour", pack: "Textures générées pour la Station (tools/build_skins.py)", by: "Station Nexus", license: "Libre", url: "" },
   { cat: "apparence", what: "Jeux de la Station : planches et pions", pack: "Assets Chess Board 2048", by: "Wenrexa", license: "Licence achetée", url: "https://wenrexa.itch.io" },
   { cat: "apparence", what: "Échecs de la Station : les armées", pack: "Chess Piece Mega Pack et Starter Templates", by: "Out of Tokens Studio", license: "Licence du pack : utilisable dans un jeu, fichiers non redistribués", url: "", note: "Dessins réalisés avec l'aide de l'IA, selon leur auteur ; croix des rois retirées." },
+  { cat: "apparence", what: "Échecs de la Station : la police des grands titres", pack: "Cinzel", by: "Natanael Gama", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Cinzel" },
   { cat: "arcade", what: "Échecs de la Station : les problèmes", pack: "Lichess open database", by: "Lichess et ses joueurs", license: "CC0", url: "https://database.lichess.org" },
   { cat: "apparence", what: "Jeux de la Station : sorts du Duel et de la Mémoire", pack: "Skill Icon Pack 1 et 2", by: "Wenrexa", license: "Licence achetée", url: "https://wenrexa.itch.io" },
   { cat: "apparence", what: "Habillage Holo (cartes, barre, boutons holographiques)", pack: "Free UI Hologram Interface", by: "Wenrexa", license: "CC0", url: "https://wenrexa.itch.io/holoui" },

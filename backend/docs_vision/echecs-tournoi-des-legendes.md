@@ -33,3 +33,12 @@ Stockfish a servi à mesurer les niveaux, il n'est pas dans la Station. Les arm�
 ## La dalle Pixel (même jour)
 
 Widget Hologramme : troisième forme, « Pixel », une dalle lumineuse qui fait tourner de petites boucles. Sept boucles de la Station, et l'onglet « Boucles » de Ma galerie pour les vidéos et GIF de l'artiste (60 au plus, 2 Mo chacun).
+
+## La mise en scène, l'affiche et les widgets (22 décembre, 22 h 30)
+
+- **La couverture du jeu** : les pièces seules, l'armée de glace contre l'armée de feu, et le mot « Échecs ». Brichel : la couverture représente les échecs, jamais un mode du jeu.
+- **L'affiche du Tournoi** : les cinq filles en lames. Elle ne sert qu'à l'entrée du Tournoi, dans le jeu.
+- **« Nexus Games »** : deux secondes avant chaque jeu de la Station, toujours sombre, un toucher le passe.
+- **Les cinématiques** (`echecs-cine.js`) : l'ouverture en cinq plans, à revoir depuis la tour ; l'entrée de chaque acte ; le sommet, où deux noms reviennent à Blanc-Seing puis s'effacent. En partie : les armées descendent sur l'échiquier, une réplique traverse le plateau aux grands moments (quatre au plus), la caméra va chercher le roi au mat. Pas de réplique en Blitz. Réglage « Mise en scène ».
+- **Les polices** : Brichel ne veut pas de police générique. Kusanagi pour « Nexus Games » (la marque), Cinzel pour les grands moments des échecs, le thème pour le reste.
+- **Le widget Arcade, huit styles** : Reprendre, Vitrine, Étagère, Jeux de la Station, Tournoi des Légendes, Problème du jour, À quoi jouer ?, Temps de jeu.

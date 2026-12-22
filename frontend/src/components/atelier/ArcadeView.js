@@ -118,6 +118,7 @@ export default function ArcadeView({ start = null, at = null }) {
   const launch = (g, resume = null) => { if (isWish(g)) { setDlg({ card: g }); return; } setPlay({ game: g, resume }); };
   // Venu du Pont (« Reprendre ma partie ») : le jeu se lance dès que la ludothèque est chargée
   const started = useRef(null);
+  useEffect(() => { if (start?.jeu) setJeuStation({ id: start.jeu, vers: start.vers || "", t: start.t }); }, [start?.jeu, start?.vers, start?.t]);
   useEffect(() => { if (!start || !games || started.current === start.t) return; started.current = start.t; const g = games.find((x) => x.id === start.id); if (g) launch(g, start.resume); }, [start, games]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = async (g, p) => { try { upd(await arcadeApi.patch(g.id, p)); } catch (_) { toast.error("Modification impossible."); } };
   const rename = async (g) => { const t = await labPrompt("Nom du jeu", g.title); if (t && t.trim() && t.trim() !== g.title) patch(g, { title: t.trim() }); };
@@ -166,7 +167,7 @@ export default function ArcadeView({ start = null, at = null }) {
       {page === "album" && <ArcadeAlbum all={all} onBack={() => setPage("accueil")} onPlay={launch} />}
       {page === "accueil" && !jeuStation && games !== null && <ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
         onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />}
-      {jeuStation && <ArcadeJeu id={jeuStation} onClose={() => setJeuStation(null)} />}
+      {jeuStation && <ArcadeJeu key={jeuStation.id + (jeuStation.t || "")} id={jeuStation.id} vers={jeuStation.vers} onClose={() => setJeuStation(null)} />}
       {page === "accueil" && !jeuStation && <>
       {at && all.length > 0 && <Hall at={at} ctx="arc" gen={all.map((g) => g.prefs?.hero || g.cover).filter(Boolean)} />}
       <header className="ar-hero" ref={libRef}>
@@ -182,7 +183,7 @@ export default function ArcadeView({ start = null, at = null }) {
         </div>
       </header>
 
-      <ArcadeJeuxEtagere onOpen={setJeuStation} />
+      <ArcadeJeuxEtagere onOpen={(id) => setJeuStation({ id })} />
       <div className="ar-tools">
         <label className="ar-search"><IoSearch size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans ta ludothèque" data-testid="arcade-search" />{q && <button onClick={() => setQ("")} aria-label="Effacer"><IoClose size={14} /></button>}</label>
         <div className="ar-chips">{FILTERS.map(([k, l]) => <button key={k} className={filt === k ? "on" : ""} onClick={() => setFilt(k)}>{l}</button>)}</div>

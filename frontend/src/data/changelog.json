@@ -105,7 +105,10 @@
           "Échecs : l'Armurerie, trente-deux armées à débloquer, seize échiquiers, et une vue en relief.",
           "Navigateur : YouTube a son accueil, avec les nouveautés des chaînes que tu suis. À côté d'une vidéo, tu trouves la même chaîne et d'autres créateurs sur le même sujet.",
           "Navigateur : suis une chaîne d'un geste, ou retrouve tes abonnements YouTube en branchant ton compte.",
-          "Radio : « Du même artiste » et « Dans la même ambiance » pour chaque titre, et la radio continue toute seule après un titre lancé seul."
+          "Radio : « Du même artiste » et « Dans la même ambiance » pour chaque titre, et la radio continue toute seule après un titre lancé seul.",
+          "Arcade : sept nouveaux styles de widget. La vitrine, l'étagère de tes boîtes, les jeux de la Station, le Tournoi des Légendes, le problème d'échecs du jour, « À quoi jouer ? » et ton temps de jeu.",
+          "Échecs : une mise en scène. L'ouverture du Tournoi, l'entrée de chaque acte, les armées qui se déploient, les répliques en travers du plateau, le roi qui tombe de près, et une dernière scène au sommet. Tout se passe d'un toucher, et se coupe dans les réglages.",
+          "Les jeux de la Station s'ouvrent sur un court écran « Nexus Games », et les échecs ont leur couverture : glace contre feu."
         ],
         "Amélioré": [
           "Accueil : la page s'ouvre directement sur le bon thème et dans le bon ordre, chaque bloc garde sa place pendant le chargement, et les étagères sont prêtes avant d'arriver à l'écran.",
@@ -301,7 +304,9 @@
           "Jeux de la Station : la Station ne reste plus bloquée sur « réfléchit », l'écran ne se fige plus, et relancer une partie pendant son tour ne mélange plus rien.",
           "Arcade : les jeux de la Station se parcourent sur le côté, avec une couverture faite de leur vrai matériel.",
           "Atelier sur téléphone : un bouton en haut à droite montre les applis ouvertes ; on passe de l'une à l'autre, on en ferme une, ou tout d'un coup.",
-          "Échecs : un nouveau moteur, bien plus fort, et onze niveaux mesurés. Les niveaux faciles ne jouent plus de coups au hasard : ils voient simplement moins loin."
+          "Échecs : un nouveau moteur, bien plus fort, et onze niveaux mesurés. Les niveaux faciles ne jouent plus de coups au hasard : ils voient simplement moins loin.",
+          "Widgets Cassettes et Étagère : plus rien n'est coupé en haut, et les titres restent lisibles sur un thème clair.",
+          "Widget Arcade : la dernière partie jouée est de nouveau la bonne, dans sa vraie boîte."
         ],
         "Sécurité": [
           "Ce qui suit ton compte n'est lisible et modifiable que par toi ; rien dont le nom ressemble à un secret (jeton, mot de passe, clé, code) ne part jamais, vérifié sur l'appareil et sur le serveur ; quand tu te déconnectes d'un appareil, tes données y sont d'abord mises à l'abri sur ton compte, puis effacées de l'appareil.",
