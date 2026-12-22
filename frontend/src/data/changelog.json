@@ -316,6 +316,9 @@
           "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé.",
           "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours).",
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
+        ],
+        "Corrections": [
+          "Apogée, Nébuleuse, Astre ardent, Samhain et Les Veilleurs retrouvent leur image de fond après une mise à jour d'Emergent, comme les armées et les planches des échecs."
         ]
       }
     },

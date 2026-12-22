@@ -1,6 +1,6 @@
 # Ressources réservées
 
-Packs achetés par Brichel : leur licence interdit de redistribuer les fichiers. Ils ne vont jamais dans le dépôt public : seul ce README y est.
+Packs achetés par Brichel : leur licence interdit de redistribuer les fichiers. Ils sont dans le dépôt depuis le 22 décembre (décision de Brichel : la version construite par Emergent en a besoin) ; le dépôt doit passer en privé.
 
 - `sorts.webp` : icônes de sorts (Skill Icon Pack Wenrexa #1 et #2), planche de 10 colonnes.
 - `cristaux.webp` : cristaux (AssetsUIResourceIcons Crystal, Wenrexa).
