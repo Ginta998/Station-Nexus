@@ -1298,6 +1298,7 @@ function BranchementsPick({ vol }) {
       else if (c.pack) { br = { ...cur, ...branchementsDuPack(c.pack) }; precharger(c.pack); } }
     if (br) { setCur(br); setBranchements(br); }
     enregistrer(dm, br); c.ecoute(); toast.success(`Son de l'interface : ${c.nom}`); };
+  const [imgs, setImgs] = useState(() => { try { return JSON.parse(localStorage.getItem("nx-pack-img") || "{}"); } catch (_) { return {}; } });
   const GROUPES_SON = [
     ["La Station", [
       { k: "theme", nom: "Comme le thème", sous: nomPackTheme ? `Aujourd'hui : ${nomPackTheme}` : "Change avec le thème", kj: "景", h: 200, ecoute: () => packTheme && packTheme !== "auto" ? playUiSound("select", packTheme) : ecoute("s099") },
@@ -1310,7 +1311,6 @@ function BranchementsPick({ vol }) {
   const actuel = GROUPES_SON.flatMap(([, L]) => L).find((c) => c.k === choix) || GROUPES_SON[0][1][0];
   // 19 déc. : les sons de jeux illustrés par une vraie image, cherchée à l'ouverture (rien n'est rangé dans le dépôt) :
   // la bannière du jeu sur SteamGridDB (par le serveur, avec sa clé), la photo de la console sur Wikipédia ; gardée sur l'appareil
-  const [imgs, setImgs] = useState(() => { try { return JSON.parse(localStorage.getItem("nx-pack-img") || "{}"); } catch (_) { return {}; } });
   useEffect(() => { if (!roue) return undefined; let vivant = true;
     PACKS_UI.forEach(async (p) => { if (imgs[p.key] !== undefined) return; const q = IMG_PACK[p.key]; if (!q) return; let u = "";
       try { if (q.wiki) { const d = await (await fetch(`https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=480&titles=${encodeURIComponent(q.wiki)}`)).json(); u = Object.values(d.query?.pages || {})[0]?.thumbnail?.source || ""; }

@@ -329,7 +329,44 @@ def lisibilite(c):
     assert not p, "trop pâle sur son fond : " + ", ".join(p[:6])
 
 
-PARCOURS = [modifier_livre, fiche_oeuvre, masquer, manuscrit_marge, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
+PLANTE = "() => /a calé ici/.test(document.body.innerText)"
+
+
+def parametres(c):
+    """Paramètres : chaque onglet s'ouvre sans planter (la page Son plantait du 19 au 22 décembre sans qu'on le voie)."""
+    pg = c.ouvrir("/parametres"); ko = []
+    for k in "apparence son demarrage bunny compte securite legal admin maj".split():
+        pg.evaluate("k => sessionStorage.setItem('nx_set_tab', k)", k); pg.reload(); pg.wait_for_timeout(4500)
+        if pg.evaluate(PLANTE) or not pg.locator(f"[data-testid=settings-tab-{k}].on").count(): ko.append(k)
+        if k == "son":
+            c.capture("parametres_son")
+            if not ko: pg.click("[data-testid=son-actuel]"); pg.wait_for_timeout(800); c.capture("parametres_son_roue"); ko += ["la roue des sons"] if pg.evaluate(PLANTE) else []
+    assert not ko, "onglets plantés : " + ", ".join(ko)
+
+
+def pages(c):
+    """Toutes les pages de la Station s'ouvrent sans planter."""
+    ko = []
+    for r in ("/", "/univers/USF", "/contact", "/membres", "/journal", "/journal/nouveau", "/planning", "/etagere", "/partager", "/soutien", "/a-propos",
+              "/revenus", "/tour", "/salon", "/legal/cgu", "/resiliation", "/retractation", "/shop", "/marketplace", "/voyage"):
+        pg = c.ouvrir(r)
+        if pg.evaluate(PLANTE): ko.append(r)
+    assert not ko, "pages plantées : " + ", ".join(ko)
+
+
+def applis(c):
+    """Atelier : chaque appli s'ouvre sans planter."""
+    c.b and c.b.close(); c.b = c.p.chromium.launch(); pg = c.pg = c.b.new_page(viewport={"width": c.W, "height": 860})
+    pg.on("pageerror", lambda e: c.err.append(str(e)[:300])); pg.goto(BASE + "#atelier"); pg.wait_for_function("() => window.__nxos?.apps", timeout=60000); pg.wait_for_timeout(2500)
+    L = pg.evaluate("() => { const a = window.__nxos.apps(); return (Array.isArray(a) ? a.map((x) => x.k || x.key || x[0] || x) : Object.keys(a)).filter((x) => typeof x === 'string'); }"); ko = []
+    assert len(L) > 5, f"liste d'applis introuvable ({len(L)})"
+    for k in L:
+        pg.evaluate("k => { window.__nxos.toutFermer(); window.__nxos.ouvrirApp(k); }", k); pg.wait_for_timeout(1800)
+        if pg.evaluate(PLANTE): ko.append(k); pg.reload(); pg.wait_for_function("() => window.__nxos?.apps", timeout=60000); pg.wait_for_timeout(2500)
+    print(f"      {len(L)} applis ouvertes"); assert not ko, "applis plantées : " + ", ".join(ko)
+
+
+PARCOURS = [parametres, pages, applis, modifier_livre, fiche_oeuvre, masquer, manuscrit_marge, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
 
 if __name__ == "__main__":
     noms = [a for a in sys.argv[1:] if not a.isdigit()]; tailles = [int(a) for a in sys.argv[1:] if a.isdigit()] or [390, 1280]

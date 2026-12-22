@@ -317,8 +317,9 @@
           "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours).",
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
-        "Corrections": [
-          "Apogée, Nébuleuse, Astre ardent, Samhain et Les Veilleurs retrouvent leur image de fond après une mise à jour d'Emergent, comme les armées et les planches des échecs."
+        "Corrigé": [
+          "Apogée, Nébuleuse, Astre ardent, Samhain et Les Veilleurs retrouvent leur image de fond après une mise à jour d'Emergent, comme les armées et les planches des échecs.",
+          "Paramètres › Son : la page s'ouvre de nouveau (elle plantait à chaque ouverture)."
         ]
       }
     },

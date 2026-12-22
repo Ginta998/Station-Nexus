@@ -62,6 +62,9 @@ def build():
         (app / "node_modules").symlink_to(nm)
     else:
         sh("yarn install --frozen-lockfile --network-timeout 600000", cwd=app)
+    # garde-fou : une constante lue avant sa définition plante la page en ligne (Paramètres › Son, 22 décembre)
+    sh("npx eslint --no-eslintrc --no-inline-config --rulesdir " + str(ROOT / "tools/regles") + " --parser-options=ecmaVersion:2022 --parser-options=sourceType:module"
+       " --parser-options=ecmaFeatures:{jsx:true} --rule avant-definition:error --env browser,es2022,node src --ext .js", cwd=app, env={**os.environ, "ESLINT_USE_FLAT_CONFIG": "false"})
     env = {**os.environ, "GENERATE_SOURCEMAP": "false", "DISABLE_ESLINT_PLUGIN": "true", "PUBLIC_URL": "",
            "REACT_APP_BACKEND_URL": "", "NODE_OPTIONS": "--max-old-space-size=6144", "CI": "false"}
     sh("npx craco build", cwd=app, env=env)
