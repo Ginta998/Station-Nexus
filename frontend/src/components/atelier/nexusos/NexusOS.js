@@ -205,6 +205,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [edit, setEdit] = useState(false); const editR = useRef(false);
   const [galerie, setGalerie] = useState(false);
   const [tout, setTout] = useState(false);
+  // 22 déc. (Brichel) : les cartouches qu'on vient d'installer. « Nouveau » jusqu'à la première ouverture de l'appli (ou 7 jours),
+  // et une matérialisation, une seule fois, la première fois qu'on ouvre « Toutes les applis » après l'installation.
+  const [nouveaux, setNouveaux] = useState(() => { try { const v = JSON.parse(localStorage.getItem("nx-os-nouveaux") || "{}"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } });
+  const [enMat, setEnMat] = useState([]);
+  const garderNouveaux = (v) => { setNouveaux(v); try { localStorage.setItem("nx-os-nouveaux", JSON.stringify(v)); } catch (_) { /* rien */ } };
+  const appVue = (k) => { if (nouveaux[k]) { const v = { ...nouveaux }; delete v[k]; garderNouveaux(v); } };
   const pagesEl = useRef(null); const plaqueEl = useRef(null);
   const [grille, setGrille] = useState({ cols: 4, cell: 120, gap: 12, rows: 4 });
   // 19 déc. (Brichel : « un widget XXL coupé, il faut une sécurité ») : on mesure la plaque en pixels de mise en page (offsetWidth),
@@ -477,7 +483,21 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const installer = async (k) => { const m = modDe(k); if (!m || mods.includes(m)) return; try { await at.saveConfig({ modules: [...mods, m] }); son("pose"); setTout(false);
     setTimeout(() => { const cle = pc() ? "dockP" : "dockT"; const D0 = Array.isArray(S[cle]) ? S[cle] : null; if (D0 && !D0.includes(k) && D0.length < (pc() ? 14 : 5)) { S[cle] = [...D0, k]; save(); } ouvrirApp(k); }, 700); } catch (_) { /* rien */ } };
   const desinstaller = async (k) => { const m = modDe(k); if (!m) return; if (!(await labConfirm(`Désinstaller « ${appLabel(k)} » ? Ses données restent sur ta Station : tu le retrouves en le réinstallant.`))) return; fermer(k); const L = dockL(); if (L.includes(k)) { L.splice(L.indexOf(k), 1); save(); } try { await at.saveConfig({ modules: mods.filter((x) => x !== m) }); son("range"); } catch (_) { /* rien */ } };
-  const tousLesApps = apps.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase()));
+  useEffect(() => {
+    let vus = null; try { vus = JSON.parse(localStorage.getItem("nx-os-vus") || "null"); } catch (_) { vus = null; }
+    const now = Date.now(), v = {};
+    Object.entries(nouveaux).forEach(([k, x]) => { if (apps.includes(k) && x && now - (x.t || 0) < 7 * 864e5) v[k] = x; });
+    if (Array.isArray(vus)) apps.forEach((k) => { if (!vus.includes(k) && k !== "station") v[k] = { t: now, m: 0 }; });
+    try { localStorage.setItem("nx-os-vus", JSON.stringify(apps)); } catch (_) { /* rien */ }
+    if (JSON.stringify(v) !== JSON.stringify(nouveaux)) garderNouveaux(v);
+  }, [apps.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!tout) return undefined;
+    const a = Object.keys(nouveaux).filter((k) => !nouveaux[k].m); if (!a.length) return undefined;
+    setEnMat(a); const v = { ...nouveaux }; a.forEach((k) => { v[k] = { ...v[k], m: 1 }; }); garderNouveaux(v);
+    const t = setTimeout(() => setEnMat([]), 2200); return () => clearTimeout(t);
+  }, [tout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tousLesApps = apps.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).sort((a, b) => (nouveaux[b]?.t || 0) - (nouveaux[a]?.t || 0)); // les nouvelles en tête
   // téléphone : tirer du bas vers le haut ouvre le panneau ; on le redescend pour le fermer
   const toutEl = useRef(null);
   useEffect(() => { const T = toutEl.current; if (!T) return undefined; const tel = () => window.matchMedia("(max-width:760px),(max-width:1100px) and (pointer:coarse)").matches; let g = null; const P = () => T.querySelector(".tout-p");
@@ -732,7 +752,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {mise === "epure" && <div className="nxo-epure"><b className="nxo-dot"><Montre /></b><small><Montre f="dateLongue" /></small>
           <button className="nxo-epure-c" onClick={(e) => creerMenu(e.currentTarget)}><IoAdd size={16} />Créer</button></div>}
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
-          <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
+          <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); appVue(k); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
         <div className="nxo-plaque" ref={plaqueEl} hidden={mise === "epure" || mise === "grille"}>
           {estPc && (S.pcMulti !== false) ? <>
           {/* 19 déc. (Brichel : « des pages comme sur téléphone ») : sur PC aussi, les bureaux glissent d'une page à l'autre ;
@@ -779,7 +799,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
               <button key={d.id} className={"dos-t" + (cible === "d:" + d.id ? " cible" : "")} data-tdos={d.id} style={{ "--i": i }} onClick={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} aria-label={"Dossier " + d.nom}>
                 <Eventail apps={d.apps} S={S} pret={pret} /><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></button>))}
             {tousLesApps.filter((k) => q || !ranges.has(k)).map((k, i) => (
-              <Cartouche key={k} k={k} i={i + tdos.length} S={S} pret={pret} cible={cible === k} onClick={() => { if (cartDrag.current?.on) return; son("clic"); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />))}
+              <Cartouche key={k} k={k} i={i + tdos.length} S={S} pret={pret} cible={cible === k} neuf={!!nouveaux[k]} mat={enMat.includes(k)} onClick={() => { if (cartDrag.current?.on) return; son("clic"); appVue(k); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />))}
             {q && aInstaller.filter((k) => appLabel(k).toLowerCase().includes(q.toLowerCase())).length > 0 && <> {/* 18 déc. (Brichel) : les artefacts à installer restent dans le Nexus Shop ; ici, seulement quand on les cherche */}
               <div className="tout-sep"><b>Dans le Nexus Shop</b><small>À INSTALLER</small></div>
               {aInstaller.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).map((k, i) => (

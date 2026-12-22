@@ -13,6 +13,8 @@ function charger() {
   const s = document.createElement("script"); s.src = `${process.env.PUBLIC_URL || ""}/nexus-shop/cartouches.js`; s.async = true;
   s.onload = () => { try { const st = document.createElement("style"); st.dataset.nxcart = "1";
     st.textContent = String(window.NXCART.css || "").replace(/(^|\})\s*([^{}@]+)\{/g, (m, a, sel) => `${a}${sel.split(",").map((x) => ".nxos " + x.trim()).join(",")}{`); document.head.append(st); } catch (_) { /* rien */ }
+    // 22 déc. : la frise de runes (ses sélecteurs .nx.rn sont déjà précis : ni préfixe, ni @keyframes cassés)
+    try { if (window.NXCART.cssFrise && !document.querySelector("style[data-nxfrise]")) { const sf = document.createElement("style"); sf.dataset.nxfrise = "1"; sf.textContent = window.NXCART.cssFrise; document.head.append(sf); } } catch (_) { /* rien */ }
     subs.forEach((f) => f()); };
   document.head.append(s);
   // les polices de l'étiquette (comme dans le Shop)
@@ -46,22 +48,27 @@ function useLabel(id, pret) {
     return () => { vivant = false; }; }, [id, pret, u]);
   return u;
 }
-export function Cartouche({ k, i = 0, S, pret, nu, cible, ...rest }) {
+export function Cartouche({ k, i = 0, S, pret, nu, cible, neuf, mat, ...rest }) {
   const id = cartDe(k); const u = useLabel(id, pret); const perso = S?.cart?.[k];
   const m = pret && window.NXCART ? window.NXCART.mod(id) : null; const P = PAGES[k];
   const nom = k === "station" ? "Ma Station" : P?.label || m?.n || k;
   const code = m && pret ? window.NXCART.code(m) : "NX";
+  // 22 déc. : la cartouche Runes (la frise vient du Shop, comme le reste du boîtier)
+  const frise = pret && window.NXCART && window.NXCART.frise ? window.NXCART.frise(id) : "";
   const body = (
-    <div className="nx on" data-nx={id}>
+    <div className={"nx on" + (frise ? " rn" : "")} data-nx={id} style={frise ? { "--rc": m?.c || "#e2453a" } : undefined}>
       <i className="nx-sd" /><i className="nx-bd" /><span className="nx-top"><i />NX</span><span className="nx-led" />
       <div className="nx-lb">{perso ? <img className="nx-perso" src={perso} alt="" draggable="false" /> : u ? <img src={u} alt="" draggable="false" /> : null}</div>
       <i className="nx-gl" />
+      {frise && <i className="rn-w" style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: frise }} />}
       <div className="nx-bk"><b>{m?.j || P?.kj || "工"}</b><small>STATION NEXUS<br />{code} · V0</small><span className="pins"><i /><i /><i /><i /><i /><i /></span></div>
     </div>);
   if (nu) return body;
   return (
-    <button type="button" className={"nx-wrap" + (cible ? " cible" : "")} data-k={k} style={{ "--i": i }} aria-label={nom} {...rest}>
-      {body}<b>{nom}</b>
+    <button type="button" className={"nx-wrap" + (cible ? " cible" : "") + (neuf ? " neuf" : "") + (mat ? " mat" : "")} data-k={k} style={{ "--i": i, ...(neuf ? { "--rc": m?.c || "#e2453a" } : null) }} aria-label={neuf ? nom + ", nouveau" : nom} {...rest}>
+      {/* 22 déc. (Brichel) : ce qu'on vient d'installer porte « Nouveau » et se matérialise une fois, à la première ouverture du panneau */}
+      {mat && <i className="nx-mat" aria-hidden="true"><i /></i>}
+      {body}{neuf && <span className="nx-neuf">Nouveau</span>}<b>{nom}</b>
     </button>);
 }
 

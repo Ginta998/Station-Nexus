@@ -679,6 +679,15 @@ body.pal-mono .vit::before{background:transparent;border:1px solid var(--ink);bo
 @keyframes rbRays{0%{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1.6) rotate(40deg);opacity:0}}
 @keyframes rbStamp{0%{transform:translateX(-50%) scale(1.8);opacity:0}18%{transform:translateX(-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translateX(-50%) translateY(-14px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rd-burst{display:none}}
+.sceau{position:fixed;z-index:2002;width:0;height:0;pointer-events:none;--sw2:min(212px,58vw)}
+.sceau svg{position:absolute;left:calc(var(--sw2)/-2);top:calc(var(--sw2)*-.382);width:var(--sw2);overflow:visible}
+.sceau .sc-k{font:500 7.4px 'JetBrains Mono',monospace;letter-spacing:1.3px;fill:#f3e9d6}
+.sceau .sc-n{font:700 13px 'Archivo Black',sans-serif;letter-spacing:.4px;fill:#f3e9d6}
+.sceau .sc-j{font:900 52px 'Zen Kaku Gothic New',sans-serif}
+.sceau .sc-on{opacity:0}
+.sceau .sc-lu{position:absolute;left:-160px;top:-130px;width:320px;height:260px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 50%,transparent),transparent);opacity:0}
+@media (prefers-reduced-motion:reduce){.sceau .sc-on,.sceau .sc-lu{display:none}}
+
 .cx-e.b{background:linear-gradient(#1b1c20,#111215)!important}
 .cx-e.l,.cx-e.r{width:1.04em!important;left:4.48em!important}
 /* ===== espace : le fond cosmique de Nexus OS ===== */
@@ -1510,7 +1519,45 @@ async function makeArt(m){if(ART2[m.id])return ART2[m.id];const S=520,cv=documen
  ART2[m.id]=cv.toDataURL();return ART2[m.id]}
 
 /* la cartouche Nexus */
-function nx(m,cls=''){const u=LBL[m.id]||'';return `<div class="nx ${cls} ${m.soon?'soon':''} ${st(m)==='on'?'on':''}" data-nx="${m.id}"><i class="nx-sd"></i><i class="nx-bd"></i><span class="nx-top"><i></i>NX</span><span class="nx-led"></span><div class="nx-lb">${u?`<img src="${u}" alt="" draggable="false">`:''}</div><i class="nx-gl"></i><div class="nx-bk"><b>${m.j}</b><small>STATION NEXUS<br>${code(m)} · V0</small><span class="pins"><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>`}
+/*FRISE*/
+// 22 déc. (validé par Brichel dans les Prototypes) : la cartouche Runes. Une frise de runes Nexus gravée sur le pourtour du boîtier,
+// dans la couleur de l'artefact ; au repos la lumière fait un tour lent, sous le doigt elle accélère et tout s'allume.
+// Chaque artefact a ses propres runes (tirées de son identifiant), construites sur une grille : un fût, des barres, une coupe à 45°, parfois un point.
+const NX_FRISE_CSS=`.nx.rn .nx-lb{left:12%;right:12%;top:11.5%;bottom:17.8%}
+.nx.rn{--lap:7s;--base:.14;container-type:inline-size}
+.nx.rn .rn-w{position:absolute;inset:0;pointer-events:none;z-index:2}
+.nx.rn .rn-f{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nx.rn .rn-rail{fill:none;stroke:rgba(0,0,0,.5);stroke-width:.45}
+.nx.rn .rn-g path{fill:none;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4}
+.nx.rn .rn-e path{stroke:rgba(0,0,0,.6);stroke-width:.95}
+.nx.rn .rn-h path{stroke:rgba(255,255,255,.12);stroke-width:.55;transform:translate(-.2px,-.3px)}
+.nx.rn .rn-l{opacity:var(--base);animation:rnLap var(--lap) linear infinite;animation-delay:calc(var(--lap) / var(--n) * var(--i) - var(--lap))}
+.nx.rn .rn-l path{stroke:color-mix(in srgb,var(--rc,#e2453a) 72%,#fff);stroke-width:.75}
+.nx.rn .rn-l path+path{stroke:var(--rc,#e2453a);stroke-width:2.2;opacity:.3}
+.nx.rn .rn-pin{fill:url(#nx-laiton)}
+.nx.rn:hover,.nx.rn.ev{--lap:1.7s;--base:.5}
+.nx.rn:hover .rn-pin,.nx.rn.ev .rn-pin{filter:drop-shadow(0 0 1.2px var(--rc,#e2453a))}
+.nx.rn .rn-tour{display:none;fill:none;stroke:var(--rc,#e2453a);stroke-width:1.6;stroke-dasharray:22 400;animation:rnTour var(--lap) linear infinite;opacity:.85}
+.nx.rn.flash .rn-l{animation:none;opacity:1}
+@container (max-width:99px){.nx.rn .rn-g,.nx.rn .rn-pin{display:none}.nx.rn .rn-tour{display:block}}
+@keyframes rnLap{0%{opacity:var(--base)}4%{opacity:1}22%{opacity:calc(var(--base) + .12)}100%{opacity:var(--base)}}
+@keyframes rnTour{to{stroke-dashoffset:-422}}
+@media (prefers-reduced-motion:reduce){.nx.rn .rn-l,.nx.rn .rn-tour{animation:none}}`;
+const nxFrise=(()=>{const FR={};
+const rng=s=>()=>{s|=0;s=(s+0x6d2b79f5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+const graine=id=>[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+function rune(r,cx,cy){const X=[cx-1.5,cx,cx+1.5],Y=[cy-2.7,cy-.9,cy+.9,cy+2.7],f=v=>v.toFixed(2),d=[];const g=r()<.5?0:2,o=2-g;const haut=r()<.78?0:1,bas=r()<.78?3:2,coupe=r()<.5;
+ if(coupe&&haut===0)d.push(`M${f(X[g])} ${f(Y[bas])}V${f(Y[0]+1.5)}L${f(X[1])} ${f(Y[0])}`);else d.push(`M${f(X[g])} ${f(Y[bas])}V${f(Y[haut])}`);
+ const rangs=[0,1,2,3].filter(y=>y>=haut&&y<=bas&&!(coupe&&haut===0&&y===0)),nb=1+(r()<.55?1:0),pris=[];
+ for(let i=0;i<nb&&rangs.length;i++){const y=rangs.splice(Math.floor(r()*rangs.length),1)[0];pris.push(y);const loin=r()<.7?o:1;d.push(`M${f(X[g])} ${f(Y[y])}H${f(X[loin])}`);if(loin===o&&r()<.4){const y2=y+(y<2?1:-1);d.push(`M${f(X[o])} ${f(Y[y])}V${f(Y[y2])}`)}}
+ const libres=[0,1,2,3].filter(y=>!pris.includes(y));if(libres.length&&r()<.34){const y=libres[Math.floor(r()*libres.length)];d.push(`M${f(X[o])} ${f(Y[y])}h.01`)}return d.join('')}
+return id=>{if(FR[id])return FR[id];const r=rng(graine(id)),P=[];for(let y=21;y<=98;y+=7)P.push([7.4,y]);[16.5,23.5,30.5,37.5,62.5,69.5,76.5,83.5].forEach(x=>P.push([x,105.6]));for(let y=98;y>=24;y-=7)P.push([92.6,y]);
+ const D=P.map(([x,y])=>rune(r,x,y)),all=D.join(''),rail='M4.2 17V108.8H38.6M61.4 108.8H95.8V22M10.6 17V102.6H38.6M61.4 102.6H89.4V24M4.2 116.4H95.8';
+ const pins=Array.from({length:6},(_,i)=>`<rect class="rn-pin" x="${(42.6+i*2.6).toFixed(1)}" y="109.6" width="1.6" height="6" rx=".3"/>`).join('');
+ return(FR[id]=`<i class="rn-w"><svg class="rn-f" viewBox="0 0 100 125" aria-hidden="true" style="--n:${P.length}"><defs><linearGradient id="nx-laiton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d58f"/><stop offset=".55" stop-color="#c9a35b"/><stop offset="1" stop-color="#7a5a24"/></linearGradient></defs><path class="rn-rail" d="${rail}"/><g class="rn-g rn-e"><path d="${all}"/></g><g class="rn-g rn-h"><path d="${all}"/></g>${D.map((d,i)=>`<g class="rn-g rn-l" style="--i:${i}"><path d="${d}"/><path d="${d}"/></g>`).join('')}${pins}<path class="rn-tour" d="M7.4 15V105.6H92.6V24L84 15Z" pathLength="422"/></svg></i>`)}})();
+/*/FRISE*/
+try{const st=document.createElement('style');st.textContent=NX_FRISE_CSS;document.head.append(st)}catch(e){}
+function nx(m,cls=''){const u=LBL[m.id]||'';return `<div class="nx rn ${cls} ${m.soon?'soon':''} ${st(m)==='on'?'on':''}" data-nx="${m.id}" style="--rc:${m.c||'#e2453a'}"><i class="nx-sd"></i><i class="nx-bd"></i><span class="nx-top"><i></i>NX</span><span class="nx-led"></span><div class="nx-lb">${u?`<img src="${u}" alt="" draggable="false">`:''}</div><i class="nx-gl"></i>${nxFrise(m.id)}<div class="nx-bk"><b>${m.j}</b><small>STATION NEXUS<br>${code(m)} · V0</small><span class="pins"><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>`}
 function fillLabels(){$$('.nx').forEach(e=>{const id=e.dataset.nx,l=e.querySelector('.nx-lb');if(LBL[id]&&!l.firstChild)l.innerHTML=`<img src="${LBL[id]}" alt="" draggable="false">`})}
 
 
@@ -1635,7 +1682,7 @@ const INS=(()=>{let q=Promise.resolve();
   const L=['VÉRIFICATION','LECTURE DES DONNÉES','LIAISON À TA STATION','ARTEFACT ACTIF'];$i('#inss').textContent='TRANSFERT';
   for(let p=0;p<=100;p+=4){const n=Math.round(p/100*bars.length);bars.forEach((b,i)=>b.classList.toggle('on',i<n));$i('#inspct').textContent=p+'%';$i('#inslog').textContent=L[Math.min(3,p/34|0)];if(p%25===0&&p&&p<100)SND.tick();await wait(36)}
   /* l'affiche du module se révèle : c'est le moment fort */
-  el.classList.add('done');$i('#inss').textContent='ARTEFACT ACTIF';$i('#inspct').textContent='OK';SND.grant();setTimeout(()=>SND.aurore(),140);LOCK.swell();insBurst(mr.left+mr.width/2,mr.top+mr.height*.45,mr.bottom);await wait(380);
+  el.classList.add('done');$i('#inss').textContent='ARTEFACT ACTIF';$i('#inspct').textContent='OK';SND.grant();setTimeout(()=>SND.aurore(),140);LOCK.swell();insSceau(m,mr.left+mr.width/2,mr.top+mr.height*.45,c);await wait(330);$i('.ins-rd').animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,8px)'},{transform:'translate(-50%,-2px)'},{transform:'translate(-50%,0)'}],{duration:300,easing:'ease-out'});await wait(1250);
   c.animate([{transform:`translateY(${inn}px)`},{transform:`translateY(${mr.height+10}px)`}],{duration:700,delay:200,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});
   el.classList.add('post');await wait(1900);
   /* elle file vers l'Atelier */
@@ -1687,6 +1734,21 @@ function applyPal(){document.body.classList.remove('pal-rouge','pal-mono','pal-b
 async function regenLabels(){for(const k in LBL)delete LBL[k];for(const m of M){await makeLabel(m);$$(`.nx[data-nx="${m.id}"] .nx-lb`).forEach(l=>l.innerHTML=`<img src="${LBL[m.id]}" alt="" draggable="false">`)}}
 
 /* le moment où le module devient actif : anneaux, rayons, étincelles, tampon et le son Aurore */
+/* 22 déc. (validé par Brichel) : le Sceau Nexus, à la fin de l'installation. Une plaque aux coins coupés frappe le lecteur :
+   crochets, « // ARTEFACT ACTIF », numéro de l'artefact, kanji lumineux, nom, code-barres et date, dans la couleur de l'artefact ;
+   l'onde part, les runes de la cartouche s'allument toutes. Il remplace les anneaux et le tampon rouge. */
+function insSceau(m,x,y,cart){const c=m.c||'#e2453a',esc=t=>String(t).replace(/[&<>"]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[k]);
+ const h=[...String(m.id)].reduce((a,k)=>(a*31+k.charCodeAt(0))|0,7);let bx=18,cb='';for(let i=0;i<26;i++){const w=.8+((h>>(i%24))&3)*.7;if(i%2===0)cb+=`<rect x="${bx.toFixed(1)}" y="122" width="${w.toFixed(1)}" height="12" fill="#f3e9d6"/>`;bx+=w+.9}
+ const d=new Date(),dt=`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getFullYear()).slice(2)}`,bord='M0 0H180L200 18V150H18L0 132Z',cr=(x0,y0,sx,sy)=>`<path d="M${x0} ${y0+sy*12}V${y0}H${x0+sx*12}" fill="none" stroke="#f3e9d6" stroke-width="1.4"/>`;
+ const pl=`<svg class="sc-pl" viewBox="-6 -6 212 162" aria-hidden="true"><defs><filter id="sc-gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter></defs><path d="${bord}" fill="#0d0e11"/><path d="${bord}" fill="#fff" filter="url(#sc-gr)" opacity=".5"/><path d="${bord}" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M6 6H177.5L194 22.5V144H20.5L6 129.5Z" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width=".6"/>${cr(12,12,1,1)}${cr(188,138,-1,-1)}<text x="18" y="30" class="sc-k">// ARTEFACT ACTIF</text><text x="182" y="30" class="sc-k" text-anchor="end" fill="${c}">${code(m)}</text><line x1="18" y1="38" x2="182" y2="38" stroke="#f3e9d6" stroke-opacity=".25" stroke-width=".6"/><text x="58" y="88" class="sc-j" text-anchor="middle" fill="${c}" style="filter:drop-shadow(0 0 5px ${c})">${esc(m.j||'')}</text><text x="104" y="68" class="sc-n">${esc(String(m.n||'').toUpperCase())}</text><text x="104" y="84" class="sc-k">STATION NEXUS</text><text x="104" y="98" class="sc-k" fill="${c}">EN LIGNE</text>${cb}<text x="182" y="133" class="sc-k" text-anchor="end">V0 · ${dt}</text></svg>`;
+ const s=document.createElement('div');s.className='sceau';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--acc',c);
+ s.innerHTML=`<i class="sc-lu"></i><svg class="sc-on" viewBox="-6 -6 212 162" aria-hidden="true"><path d="${bord}" fill="none" stroke="${c}" stroke-width="2"/></svg>${pl}`;document.body.append(s);const p=s.querySelector('.sc-pl');
+ p.animate([{transform:'scale(2.3) rotate(-10deg)',opacity:0},{transform:'scale(.98) rotate(-2.5deg)',opacity:1,offset:.8},{transform:'scale(1) rotate(-3deg)',opacity:1}],{duration:320,easing:'cubic-bezier(.6,0,.9,.6)',fill:'forwards'});
+ setTimeout(()=>{cart&&cart.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([18,30,10])}catch(e){}
+  s.querySelector('.sc-on').animate([{transform:'rotate(-3deg) scale(1)',opacity:1},{transform:'rotate(-3deg) scale(1.9)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'});
+  s.querySelector('.sc-lu').animate([{opacity:0},{opacity:1,offset:.15},{opacity:.3}],{duration:1300,fill:'forwards'});
+  for(let i=0;i<14;i++){const k=document.createElement('i');k.className='spark';k.style.left=x+'px';k.style.top=y+'px';k.style.zIndex=2003;k.style.background=c;document.body.append(k);const a=Math.random()*Math.PI*2,dd=40+Math.random()*90;k.animate([{transform:'translate(0,0) rotate(45deg)',opacity:1},{transform:`translate(${Math.cos(a)*dd}px,${Math.sin(a)*dd}px) rotate(45deg) scale(.4)`,opacity:0}],{duration:500+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>k.remove()}},310);
+ setTimeout(()=>p.animate([{transform:'scale(1) rotate(-3deg)',opacity:1},{transform:'translateY(-22px) scale(.96) rotate(-3deg)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}),1550);setTimeout(()=>s.remove(),2050)}
 function insBurst(x,y,bot){const b=document.createElement('div');b.className='rd-burst';b.style.left=x+'px';b.style.top=y+'px';b.innerHTML='<i class="rb-ring"></i><i class="rb-ring r2"></i><i class="rb-rays"></i><b class="rb-stamp">ARTEFACT ACTIF</b>';document.body.append(b);setTimeout(()=>b.remove(),1700);
  const sp=(yy)=>{for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spark';s.style.left=x+'px';s.style.top=yy+'px';s.style.zIndex=2001;document.body.append(s);const a=Math.PI*(1.05+Math.random()*.9),d=30+Math.random()*70;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(45deg)`,opacity:0}],{duration:500+Math.random()*350,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>s.remove()}};
  sp(bot||y);setTimeout(()=>sp(bot||y),150);try{navigator.vibrate&&navigator.vibrate([12,40,18])}catch(e){}}
