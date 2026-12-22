@@ -14,3 +14,5 @@ Packs achetés par Brichel : leur licence interdit de redistribuer les fichiers.
 
 Lu par `lib/prives.js`, qui les expose aux artefacts (`window.NX_PRIVES`). Si le dossier est vide, chaque artefact garde son dessin à lui.
 Aucun de ces packs n'est fait avec l'IA (vérifié le 21 décembre), sauf les armées d'échecs : leur auteur l'annonce, et Brichel les a acceptées pour ce jeu seulement (22 décembre).
+
+Dans la version en ligne, ces fichiers sont servis par `/api/prives` : `tools/publier_site.py` les retire de la branche `site` (publique) et prépare `images-reservees.zip`, à déposer dans la tour de contrôle.

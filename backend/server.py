@@ -4703,6 +4703,8 @@ async def _vision_put(path, data, ct):  # renvoie le chemin réel (celui d'une S
     await _storage_put(path, data, ct)
     return path if STATION.get() == DEFAULT_STATION else f"stations/{STATION.get()}/{path}"
 api_router.include_router(build_vision_docs(db, require_plateforme, _vision_put, _storage_get))
+from prives_api import build_prives_router  # noqa: E402
+api_router.include_router(build_prives_router(db, require_plateforme, _vision_put, _storage_get))
 from retours_equipe import build_retours_equipe  # noqa: E402
 api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limit))
 from voyage import build_voyage  # noqa: E402

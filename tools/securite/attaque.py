@@ -836,6 +836,27 @@ if atok:
     c.delete("/api/atelier/yt/compte",headers=A);j=c.get("/api/atelier/yt/suivis",headers=A).json();chk("YouTube : débrancher efface les abonnements Google, garde les chaînes suivies à la main",[x["ch"] for x in j]==[CA] and anyio.run(compte) is None)
     YT._api=vrai;YT.httpx.AsyncClient=vraihttp;[os.environ.pop(k,None) for k in ("YOUTUBE_API_KEY","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET")]
 
+# 44 les images réservées : un paquet .zip déposé par la plateforme seulement, vérifié fichier par fichier
+import io as _io, zipfile as _zf
+def paq(L):
+    b=_io.BytesIO();z=_zf.ZipFile(b,"w",_zf.ZIP_DEFLATED);[z.writestr(n,d) for n,d in L];z.close();return b.getvalue()
+W0=b"RIFF\x10\x00\x00\x00WEBPVP8 "+b"0"*20
+r=c.post("/api/admin/prives",files={"file":("a.zip",paq([("x.webp",W0)]),"application/zip")});chk(f"Images réservées : dépôt refusé sans la plateforme ({r.status_code})",r.status_code in (401,403))
+if atok:
+    rang={}
+    async def put0(p,d,ct):rang[p]=d;return p
+    async def get0(p):return rang[p],"image/webp"
+    import prives_api as PA
+    app2=server.FastAPI();app2.include_router(PA.build_prives_router(server.db,lambda:{"ok":1},put0,get0),prefix="/api");c2=TestClient(app2)
+    env=lambda L:c2.post("/api/admin/prives",files={"file":("a.zip",paq(L),"application/zip")})
+    for nom,L in [("chemin piégé",[("../../server.py",W0)]),("page web",[("x.html",b"<script>")]),("fausse image",[("x.webp",b"<svg onload=1>")]),("archive qui gonfle",[("x.webp",b"\0"*5_000_000)]),("page web en .bin",[("x.bin",b"<html>")])]:
+        r=env(L);chk(f"Images réservées : {nom} refusé ({r.status_code})",r.status_code==400)
+    chk("Images réservées : rien n'est gardé d'un paquet refusé",not rang)
+    r=env([("full.0a1b2c.webp",W0),("squelette.99.bin",b"\x01\x02")]);chk("Images réservées : un bon paquet passe",r.status_code==200 and r.json()=={"neufs":2,"n":2})
+    r=env([("full.0a1b2c.webp",W0)]);chk("Images réservées : le même paquet ne double rien",r.json()=={"neufs":0,"n":2})
+    r=c2.get("/api/prives/full.0a1b2c.webp");chk("Images réservées : servies au site, sans exécution possible",r.content==W0 and r.headers["x-content-type-options"]=="nosniff" and r.headers["content-type"]=="image/webp")
+    r=c2.get("/api/prives/..%2f..%2fetc%2fpasswd");chk(f"Images réservées : lecture hors du rayon refusée ({r.status_code})",r.status_code==404)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
