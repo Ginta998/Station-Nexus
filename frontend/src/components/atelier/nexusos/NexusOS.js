@@ -616,7 +616,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useEffect(() => {
     // 18 déc. (fluidité) : on ne regarde plus tout le bureau à chaque changement, seulement ce qui vient d'apparaître dans une fenêtre, quand le navigateur respire
     const el = root.current; if (!el) return undefined; let att = 0; const file = new Set();
-    const SEL = "button,div,article,section,label,li,input,select,textarea";
+    const SEL = "button,div,article,section,label,li,input,select,textarea"; const CHOISI = '.on,.actif,.active,.sel,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]';
     const un = (e) => {
       if (e.dataset.nxCadre) return; e.dataset.nxCadre = "1";
       if (e.closest("[contenteditable],.msb-stage,.b3,.msx-page,.nxo-garde-cadre") || /^(range|checkbox|radio|color)$/.test(e.type || "")) return;
@@ -624,7 +624,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       if (b < 1 || l < 1 || b > 2 || cs.borderTopStyle === "none" || cs.borderLeftStyle === "none" || cs.borderTopColor === "rgba(0, 0, 0, 0)") return;
       const fond = cs.backgroundColor; const vide = fond === "transparent" || /rgba\([^)]*,\s*0\)$/.test(fond);
       e.style.setProperty("border-color", "transparent", "important");
-      if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 6%, transparent)", "important"); };
+      if (e.tagName === "BUTTON") { if (vide || e.matches(CHOISI)) e.dataset.nxFond = "1"; } // 22 déc. : ce fond s'efface quand le bouton est choisi (règle dans nexusos.css)
+      else if (vide) e.style.setProperty("background-color", "color-mix(in srgb, currentColor 6%, transparent)", "important"); };
     const passe = () => { att = 0; const L = [...file]; file.clear(); L.forEach((r) => { if (!r.isConnected) return; if (r.matches(SEL)) un(r); r.querySelectorAll(SEL).forEach(un); }); };
     const plus = (n) => { if (n.nodeType !== 1) return; if (n.closest(".nxo-corps")) file.add(n); else n.querySelectorAll?.(".nxo-corps").forEach((c) => file.add(c)); };
     const plan = () => { if (att) return; att = window.requestIdleCallback ? window.requestIdleCallback(passe, { timeout: 600 }) : setTimeout(passe, 300); };
@@ -784,7 +785,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       </div>
 
       {estPc && <div className={"nx-fenetres" + (apercu ? " apercu" : "")} onPointerDown={(e) => { if (apercu && e.target === e.currentTarget) setApercu(false); }}>{(() => { const G = apercu ? grilleApercu() : {}; return fens.map((f) => <Fenetre key={f.k} grille={G[f.k]} choisir={() => { setApercu(false); devant(f.k); son("clic"); }} f={f} df={df} espace={espace} patchF={patchF} devant={devant} fermer={fermer} cote={cote} fenMenu={fenMenu} son={son} titre={appLabel(f.k)}>{pause(f.k) ? renderPage({ name: "@pause", k: f.k }, f.k) : corps(f.k, f.view)}</Fenetre>); })()}</div>}
-      {!estPc && plein && <div className="nxo-plein on" data-testid="nxos-plein"><div className="nxo-titre"><button className="nxo-retour" onClick={fermerPlein} data-testid="nxos-retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Bureau</button><b>{appLabel(plein.k)}</b><span style={{ width: 70 }} /></div><div className="nxo-corps at-main">{pause(plein.k) ? renderPage({ name: "@pause", k: plein.k }, plein.k) : corps(plein.k, plein.view)}</div>
+      {!estPc && plein && <div className="nxo-plein on" data-testid="nxos-plein"><div className="nxo-titre"><button className="nxo-retour" onClick={fermerPlein} data-testid="nxos-retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Bureau</button><b>{appLabel(plein.k)}</b><span style={{ width: 70 }} /></div><div className="nxo-corps at-main" key={plein.k /* 22 déc. : chaque appli s'ouvre en haut (elle gardait le défilement de la précédente) */}>{pause(plein.k) ? renderPage({ name: "@pause", k: plein.k }, plein.k) : corps(plein.k, plein.view)}</div>
         {recents.length > 1 && <nav className="nxo-bande" aria-label="Applis ouvertes" data-testid="nxos-bande"
           onPointerDown={(e) => { bandeDown.current = e.clientX; }} onPointerUp={(e) => { const d = e.clientX - (bandeDown.current ?? e.clientX); bandeDown.current = null; if (Math.abs(d) < 50) return; const i = recents.indexOf(plein.k); const n = recents[(i + (d < 0 ? 1 : -1) + recents.length) % recents.length]; if (n && n !== plein.k) { son("ouvre"); setPlein({ k: n, view: { name: n } }); } }}>
           {recents.map((k) => <button key={k} className={k === plein.k ? "on" : ""} onClick={() => { if (k !== plein.k) { son("ouvre"); setPlein({ k, view: { name: k } }); } }} aria-label={appLabel(k)}>{iconeDe(k, 18)}</button>)}

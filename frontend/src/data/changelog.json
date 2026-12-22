@@ -93,7 +93,8 @@
           "Profils de l'Atelier : « ⋯ » ou clic droit pour mettre un profil à jour avec ton bureau, le renommer, le supprimer ; les profils tout faits se masquent ou se gardent en copie à toi. Avant d'appliquer un profil, ton bureau est gardé dans « Mon bureau d'avant ».",
           "Cinéma : Films et Séries en rayon, comme les salles d'Alexandrie (les tranches des cassettes, celle choisie sortie de face, sa notice au-dessus), ou en grille.",
           "L'Équipe parle selon l'endroit : après le bonjour, Rei dit souvent un mot sur l'appli devant toi (Cinéma, Vidéothèque, Focus, Alexandrie…) et Inès sur la page de la Station où se trouve le visiteur.",
-          "Alexandrie : « L'Art de la guerre » de Sun Tzu, raconté par Sun Tzu lui-même, à la première personne, les treize chapitres un à un (salle Philosophie), en édition reliée : velours laque sombre, plan de bataille au fer doré, étui assorti."
+          "Alexandrie : « L'Art de la guerre » de Sun Tzu, raconté par Sun Tzu lui-même, à la première personne, les treize chapitres un à un (salle Philosophie), en édition reliée : velours laque sombre, plan de bataille au fer doré, étui assorti.",
+          "Le Mannequin a sa cartouche dans le Nexus Shop, avec son propre portrait."
         ],
         "Amélioré": [
           "Accueil : la page s'ouvre directement sur le bon thème et dans le bon ordre, chaque bloc garde sa place pendant le chargement, et les étagères sont prêtes avant d'arriver à l'écran.",
@@ -279,7 +280,12 @@
           "Atelier : le fondu du splash vers le bureau ne gèle plus (le bureau se dévoile sous le splash encore opaque, les étiquettes des cartouches se dessinent une à une, l'alerte de Sayuri attend la fin de l'entrée).",
           "Splashs lisibles sur les thèmes clairs : Bunny n'est plus blanc sur blanc (visage sombre, trait soutenu), le lettrage et les points de « NEXUS OS » restent contrastés, et le fond change en fondu quand le thème arrive.",
           "Station publique, Shop et Marketplace : pendant qu'on fait défiler, les animations décoratives en boucle se mettent en pause et repartent à l'arrêt du doigt ; le Nexus Shop ne dessine plus les sections hors de l'écran (défilement bien plus fluide au téléphone).",
-          "Alexandrie : un encadré ou une citation qui passe à la page suivante ne laisse plus une boîte vide en bas de la page d'avant."
+          "Alexandrie : un encadré ou une citation qui passe à la page suivante ne laisse plus une boîte vide en bas de la page d'avant.",
+          "Le Nexus Shop s'ouvre bien plus vite sur téléphone, directement aux couleurs du thème, et ne saccade plus.",
+          "Le mannequin en bois est refait : volumes pleins, veinage, mains et pieds ; le squelette s'affiche partout.",
+          "Le Cinéma et la Vidéothèque ont un menu de sections sur téléphone ; les cassettes ne sont plus coupées ni entourées d'un halo.",
+          "La barre de la Vidéothèque s'efface quand on descend et revient quand on remonte.",
+          "Dans les artefacts, le bouton choisi garde toujours sa couleur."
         ],
         "Sécurité": [
           "Ce qui suit ton compte n'est lisible et modifiable que par toi ; rien dont le nom ressemble à un secret (jeton, mot de passe, clé, code) ne part jamais, vérifié sur l'appareil et sur le serveur ; quand tu te déconnectes d'un appareil, tes données y sont d'abord mises à l'abri sur ton compte, puis effacées de l'appareil.",

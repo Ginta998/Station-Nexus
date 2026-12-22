@@ -1675,3 +1675,8 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .nxo-haut .h-mod{display:inline-flex;align-items:center;gap:6px}
 .nxos .nxo-haut .h-mod-ic{display:none}
 @media (max-width:599px){.nxos .nxo-haut .h-mod:not(.on) .h-mod-ic{display:block}.nxos .nxo-haut .h-mod:not(.on) .h-mod-t{display:none}.nxos .nxo-haut .h-mod:not(.on){width:40px;justify-content:center;padding:0}}
+
+/* 22 déc. : le fond léger qui remplace un trait ; il s'efface quand le bouton est choisi */
+.nxos .nxo-corps button[data-nx-fond]:not(.on,.actif,.active,.sel,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background-color:color-mix(in srgb,currentColor 6%,transparent)!important}
+/* la Vidéothèque va d'un bord à l'autre : plus de bande pâle autour, ni de filet au-dessus de sa barre */
+.nxos .nxo-corps.at-main:has(.at-view.vt){padding:0!important}

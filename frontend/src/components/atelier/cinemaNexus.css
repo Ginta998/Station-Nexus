@@ -287,3 +287,25 @@
 .cnx-notice .cnx-btn{color:var(--text-primary)}
 .cnx-notice .cnx-btn.prim{color:#fff}
 .cnx-notice .cn-eye{color:var(--brand)!important;opacity:1}
+
+/* ===== 22 déc. (Brichel : « une lumière derrière les cassettes, les cassettes coupées, le haut trop serré ») ===== */
+/* une cassette nette : plus de halo, de tache lumineuse sur la jaquette, de coins ni d'ombres superposées ; une seule ombre courte */
+html[data-nx] .cnx .nx-box,.cnx .cnx-obj .nx-box{filter:none}
+html[data-nx] .cnx .nx-box::before,html[data-nx] .cnx .nx-box::after,.cnx .nx-box-front::after{display:none!important}
+.cnx .cnx-obj .nx-box-front{filter:none}
+.cnx .cnx-obj{filter:drop-shadow(0 7px 8px rgba(0,0,0,.28));padding-left:8px;padding-right:12px}
+/* les rangées vont jusqu'au bord de la page : la première cassette n'est plus rognée */
+.cnx .ax-rgl.cnx-rayon{margin-inline:-14px;padding-inline:14px;scroll-padding-inline:14px}
+/* le bouton lecture tient en entier sur la jaquette */
+.cnx .cnx-rc .cnx-lire{right:22px;top:auto;bottom:12px;z-index:7}
+/* étroit : un menu à la place des onglets, et de l'air. Une ligne : le menu, au hasard, ajouter. Une ligne : la recherche. */
+@container (max-width:760px){
+  .cnx-ax .ax-hd{gap:12px;margin-bottom:22px}
+  .cnx-ax .ax-hd .mns{display:block;margin-right:auto}
+  .cnx-ax .ax-hd .ax-mk{display:none}
+  .cnx-ax .cnx-rail{display:none}
+  .cnx-ax .ax-hd .cnx-qb{order:9;flex:1 1 100%;width:100%;max-width:none;margin:0;height:48px;padding:0 14px}
+  .cnx-ax .ax-hd .cnx-qb input:not(#cnx-z):not(#cnx-y){font:500 15.5px var(--font-body)}
+  .cnx-ax .ax-hd .ax-perdre,.cnx-ax .ax-hd .ax-outils>button{height:46px;width:46px;padding:0;justify-content:center}
+  .cnx-ax .ax-hd .ax-perdre span{display:none}
+}

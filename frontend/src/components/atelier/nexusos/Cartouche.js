@@ -4,7 +4,9 @@ import { PAGES } from "@/components/atelier/groups";
 // Les cartouches de Nexus OS : celles du Nexus Shop, à l'identique (même boîtier, même étiquette tramée au rond rouge).
 // Leur dessin vient de public/nexus-shop/cartouches.js (fabriqué depuis le Shop par tools/build_os_cartouches.py).
 // Tu installes un artefact dans le Shop : tu retrouves la même cartouche dans « Toutes les applis ». L'image se change (crayon, clic droit).
-const LBL = new Map(); let charge = null;
+const LBL = new Map();
+try { window.__nxEtiquettes = LBL; } catch (_) { /* rien */ } // 22 déc. : le Shop en fenêtre réutilise ces étiquettes au lieu de les redessiner
+let charge = null;
 const subs = new Set();
 const prete = () => typeof window !== "undefined" && !!window.NXCART;
 function charger() {

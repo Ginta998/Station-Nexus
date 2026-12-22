@@ -218,3 +218,34 @@
 @container vt (max-width:700px){.vt-une-tx{width:100%}}
 /* 20 déc. — gestes fluides : les rangées hors de l'écran ne sont pas dessinées */
 .vt-rangee{content-visibility:auto;contain-intrinsic-size:auto 300px}
+
+/* ===== 22 déc. (Brichel : « la barre prend trop de place, elle descend avec le reste ») ===== */
+.vt-haut{transition:background .35s,transform .28s cubic-bezier(.3,.7,.2,1)}
+.vt.sans-barre .vt-haut{transform:translateY(-105%);pointer-events:none}
+.vt.sans-barre .vt-haut:focus-within{transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.vt-haut{transition:none}}
+/* étroit : une seule ligne (le menu des sections, la recherche, « + ») au lieu de trois */
+@container vt (max-width:700px){
+  .vt-haut,.vt.defile .vt-haut{flex-wrap:nowrap;gap:10px;padding:10px 14px}
+  .vt-haut .vt-marque,.vt-haut .vt-onglets{display:none}
+  .vt-haut .mns{display:block}
+  .vt-haut .mns-b{height:44px;background:rgba(255,255,255,.1);color:var(--vt-ink)!important;font:650 15.5px/1 var(--font-body);padding:0 12px 0 14px;max-width:46cqi}
+  .vt-haut .mns-l{background:#17171a;color:var(--vt-ink);border-color:rgba(255,255,255,.14)}
+  .vt-haut .mns-l button{padding:0 14px;font:550 16px/1 var(--font-body)}
+  .vt-haut .mns-l button.on{background:rgba(255,255,255,.1)}
+  .vt-haut .vt-barre{flex:1 1 0;min-width:0;padding:0 10px 0 12px}
+  .vt-haut .vt-plus{flex:none}
+}
+/* tablette et fenêtre moyenne : les six onglets ne tiennent pas à côté de la recherche, le menu les remplace aussi */
+@container vt (min-width:700.02px) and (max-width:1120px){
+  .vt-haut .vt-onglets{display:none}
+  .vt-haut .mns{display:block}
+  .vt-haut .mns-b{height:42px;background:rgba(255,255,255,.12);color:var(--vt-ink)!important;font:650 15px/1 var(--font-body);padding:0 12px 0 14px}
+  .vt-haut .mns-l{background:#17171a;color:var(--vt-ink);border-color:rgba(255,255,255,.14)}
+  .vt-haut .mns-l button{padding:0 14px;font:550 16px/1 var(--font-body)}
+  .vt-haut .mns-l button.on{background:rgba(255,255,255,.1)}
+  .vt-haut .vt-barre{margin-left:auto}
+}
+/* l'espace entre les blocs (28 px) décalait la grande image : elle passait à mi-hauteur de la barre */
+.vt .vt-une,.vt .vt-plhero{margin-top:-92px}
+@container vt (max-width:700px){.vt .vt-une,.vt .vt-plhero{margin-top:-28px}}

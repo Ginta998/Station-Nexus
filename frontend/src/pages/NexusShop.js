@@ -26,10 +26,10 @@ import { prechargerSon } from "@/lib/sound";
 // (modules installés, prix réglés par l'admin). Sans compte admin, le Shop reste une vitrine.
 // le Shop en fenêtre prend les couleurs du thème de la Station (fond, encre, accent), sans rien changer d'autre
 function habillerShop(fr) {
-  try { const d = fr.contentDocument; if (!d || !d.body) return; const cs = getComputedStyle(document.documentElement); const g = (k, x) => (cs.getPropertyValue(k) || "").trim() || x;
+  try { const d = fr.contentDocument; if (!d || !d.head) return; const cs = getComputedStyle(document.documentElement); const g = (k, x) => (cs.getPropertyValue(k) || "").trim() || x;
     const bg = g("--bg-primary", "#0a0a0a"), bg2 = g("--bg-secondary", "#121212"), ink = g("--text-primary", "#f1ebe0"), ink2 = g("--text-secondary", "#9c968c"), acc = g("--brand", "#e2453a");
     const lum = (() => { const c = d.createElement("canvas").getContext("2d"); c.fillStyle = bg; const h = c.fillStyle; const n = parseInt(h.slice(1), 16); return isNaN(n) ? 0 : (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; })();
-    let st = d.getElementById("nx-theme-station"); if (!st) { st = d.createElement("style"); st.id = "nx-theme-station"; d.head.append(st); }
+    let st = d.getElementById("nx-theme-station"); if (!st) { st = d.createElement("style"); st.id = "nx-theme-station"; } d.head.append(st); /* toujours en dernier */
     st.textContent = `body,body.clair{background:${bg}!important}body #k,body.clair #k,body[class*=pal-] #k{--bg:${bg};--bg2:${bg2};--bg3:color-mix(in srgb,${bg2} 80%,${ink} 8%);--ink:${ink};--ink2:${ink2};--acc:${acc};--acc2:${ink};--on-acc:#fff;--hair:color-mix(in srgb,${ink} 10%,transparent);--hair2:color-mix(in srgb,${ink} 26%,transparent)}`;
     d.documentElement.style.colorScheme = lum > 0.55 ? "light" : "dark";
   } catch (_) { /* rien */ }
@@ -37,6 +37,9 @@ function habillerShop(fr) {
 // 18 déc. : le même Shop peut s'ouvrir en fenêtre dans Nexus OS (fenetre) : sans cinématique, sans quitter l'Atelier, aux couleurs du thème
 export default function NexusShop({ fenetre = false, onFermer } = {}) {
   const ferR = useRef(onFermer); ferR.current = onFermer;
+  // 22 déc. : la page du Shop s'habille elle-même dès sa première ligne (voir <body> dans public/nexus-shop)
+  useState(() => { if (fenetre) window.__nxShopFen = (doc) => habillerShop({ contentDocument: doc }); return 0; });
+  useEffect(() => { if (!fenetre) return undefined; const f = (doc) => habillerShop({ contentDocument: doc }); window.__nxShopFen = f; return () => { if (window.__nxShopFen === f) delete window.__nxShopFen; }; }, [fenetre]);
   const nav = useNavigate(); const loc = useLocation();
   const { enterMediaMode, exitMediaMode } = useApp();
   const qc = useQueryClient();
