@@ -315,8 +315,7 @@
           "La Station de Brichel n'a ni quota, ni rythme, ni limite de fenêtres ou de pages.",
           "Tour de contrôle › Dev › Backlog : chaque étiquette de priorité devenait un calque plein écran (nom de classe partagé avec un panneau), ce qui figeait le téléphone. Corrigé.",
           "Copier un lien ne laisse plus d'erreur quand le presse-papiers est refusé (une seule fonction sûre partout, avec l'ancienne méthode en secours).",
-          "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte.",
-          "Les images achetées de la Station ne passent plus par GitHub : elles se déposent une fois dans la tour de contrôle, et le serveur les sert lui-même."
+          "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ]
       }
     },

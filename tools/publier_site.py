@@ -129,7 +129,8 @@ def main():
     vers = [v for v in man.get("versions", []) if v.get("version") != version]
     dest = site / "v" / version
     shutil.copytree(out / "static", dest / "static")
-    retirer_prives(dest / "static")
+    if "--sans-reservees" in sys.argv:  # par défaut, les images des packs restent dans la version (décision de Brichel, 22 décembre)
+        retirer_prives(dest / "static")
     vers.insert(0, {"version": version, "built_at": datetime.now(timezone.utc).isoformat(), "base_commit": base_commit,
                     "requires_api": api_level(), "js": js, "css": css, "notes": nts})
     vers = vers[:KEEP]
