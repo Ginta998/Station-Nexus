@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { momentNX } from "@/lib/nx";
 import { IoClose, IoMicOutline, IoCameraOutline, IoLinkOutline, IoMoonOutline, IoNotificationsOutline, IoTrashOutline, IoVolumeHighOutline } from "react-icons/io5";
 import Visage from "@/components/equipe/Visage";
 import { atelierApi, mediaFromUpload } from "@/lib/atelier";
@@ -119,6 +120,7 @@ const LIGNES = {
   livre: [["Élise", "Un livre de plus dans ta carte de lecteur."], ["Rei", "Terminé ! Note-toi ce que tu en gardes."]],
 };
 export function reagir(quoi, extra = {}) {
+  if (quoi === "publie") momentNX("publie", { titre: extra.titre || "" }); // la touche NX scelle la publication (sans elle, rien)
   const L = LIGNES[quoi]; if (!L) return; const [qui, texte] = L[Math.floor(Math.random() * L.length)];
   notifier({ qui, texte, titre: extra.titre || "", visage: VISAGES[qui], ...extra });
 }

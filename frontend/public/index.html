@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="fr">
     <head>
+    <script>/* 22 déc. : l'apparence retenue (menu, cadre, pages) posée avant le chargement, pour que rien ne saute à l'ouverture */
+      try { var A = JSON.parse(localStorage.getItem("nx_html_attrs") || "{}"); for (var k in A) { if (/^data-[a-z-]+$/.test(k) && typeof A[k] === "string" && /^[\w-]{1,40}$/.test(A[k])) document.documentElement.setAttribute(k, A[k]); } } catch (e) {}
+    </script>
         <meta name="robots" content="noai, noimageai" />
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

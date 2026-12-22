@@ -1,0 +1,59 @@
+/* Le plateau d'échecs (22 déc.) : à plat ou en relief (la planche se couche, les pièces se lèvent), une armée par camp,
+   on touche ou on glisse, des flèches, des éclats à la prise, le roi qui tombe au mat. Rien que transform et opacity. */
+(function () {
+  const E = window.NXEchecs, IDX = { 6: 0, 5: 1, 3: 2, 2: 3, 4: 4, 1: 5 }, GL = { 6: "♚", 5: "♛", 4: "♜", 3: "♝", 2: "♞", 1: "♟" }, NOM = ["", "pion", "cavalier", "fou", "tour", "dame", "roi"];
+  const calme = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
+  // une position écrite (FEN, complète ou abrégée) → l'état du moteur
+  function fen(f) { let [b, t, c, e, h, n] = f.split(" "); const o = E.nouveau(); o.b = []; for (const x of b.replace(/\//g, "")) { if (/\d/.test(x)) for (let i = 0; i < +x; i++) o.b.push(0); else o.b.push(("pnbrqk".indexOf(x.toLowerCase()) + 1) | (x === x.toLowerCase() ? 8 : 0)); }
+    c = c || "-"; o.t = t === "b" ? 1 : 0; o.c = (c.includes("K") ? 1 : 0) | (c.includes("Q") ? 2 : 0) | (c.includes("k") ? 4 : 0) | (c.includes("q") ? 8 : 0); o.ep = !e || e === "-" ? -1 : (8 - +e[1]) * 8 + "abcdefgh".indexOf(e[0]); o.demi = +h || 0; o.num = +n || 1; o.cles = ["depart"]; return o; }
+  const lire = (s, u) => { const q = (x) => (8 - +x[1]) * 8 + "abcdefgh".indexOf(x[0]), d = q(u), a = q(u.slice(2)), p = u[4] ? "  nbrq".indexOf(u[4]) : 0; return E.legaux(s).find((m) => m.de === d && m.a === a && (m.pr ? (m.pr & 7) === p : true)) || null; };
+  const ecrire = (m) => E.nom(m.de) + E.nom(m.a) + (m.pr ? "  nbrq"[m.pr & 7] : "");
+  const retrouver = (s, m) => m && (E.legaux(s).find((q) => q.de === m.de && q.a === m.a && ((q.pr || 0) & 7) === ((m.pr || 0) & 7)) || null);
+  const cle = (s) => s.b.join("") + s.t + s.c + (s.ep >= 0 ? s.ep : "");
+
+  function Plateau(K, { sur = null, peut = () => false, planche = "noyer", armees = ["noyer", "noyer"], vue = "plat", coord = true, inerte = false } = {}) {
+    const { el, sprite, poserPlanche } = K, NS = "http://www.w3.org/2000/svg";
+    const fond = el("div", { className: "ep-fond" }), couche = el("div", { className: "ep-pcs", "aria-hidden": "true" }), fl = document.createElementNS(NS, "svg"); fl.setAttribute("viewBox", "0 0 8 8"); fl.setAttribute("class", "ep-fl"); fl.setAttribute("aria-hidden", "true");
+    const pl = el("div", { className: "ep-pl" }, fond, fl, couche), boite = el("div", { className: "ep " + vue + (inerte ? " inerte" : "") }, pl);
+    let S = E.nouveau(), ret = false, P = {}, sel = null, L = [], marques = {}, fleches = [], glisse = null, promo = null; const cases = [];
+    for (let k = 0; k < 64; k++) { const c = el(inerte ? "i" : "button", { className: "ep-c" }); if (!inerte) c.addEventListener("click", () => clic(at(k))); cases.push(c); fond.append(c); }
+    const at = (k) => (ret ? 63 - k : k), pos = (i) => { const k = at(i); return [k & 7, k >> 3]; };
+    const poser = (n, i) => { const [x, y] = pos(i); n.style.transform = `translate(${x * 100}%,${y * 100}%)`; n.style.zIndex = y + 1; };
+    function image(p) { const a = armees[p & 8 ? 1 : 0], s = (a === "ivoire" ? null : sprite("armee-" + a, IDX[p & 7] + (p & 8 ? 6 : 0))) || sprite("pieces", IDX[p & 7] + (p & 8 ? 6 : 0)); return s ? el("em", { style: s }) : el("em", { className: "glyphe " + (p & 8 ? "n" : "b") }, GL[p & 7]); }
+    const piece = (p, i) => { const n = el("i", { className: "ep-p k" + (p & 7) }, el("s", {}), image(p)); n.p = p; poser(n, i); couche.append(n); return n; };
+    function montrer(s, sec) { S = s; if (sec) couche.classList.add("sec"); couche.replaceChildren(); P = {}; s.b.forEach((p, i) => { if (p) P[i] = piece(p, i); }); sel = null; L = []; promo = null; marquer(); if (sec) { void couche.offsetWidth; couche.classList.remove("sec"); } }
+    function marquer() { cases.forEach((c, k) => { const i = at(k), p = S.b[i], x = i & 7, y = i >> 3; let n = "ep-c " + ((x + y) % 2 ? "fo" : "cl");
+        if (i === sel) n += " sel"; if (marques.der && (marques.der.de === i || marques.der.a === i)) n += " der"; if (i === marques.echec) n += " echec"; if (marques.vert && marques.vert.includes(i)) n += " vert"; if (marques.rouge && marques.rouge.includes(i)) n += " rouge"; if (marques.etoiles && marques.etoiles.includes(i)) n += " etoile";
+        const m = L.find((q) => q.a === i); if (m) n += m.pris || p ? " prend" : " cible"; if (!inerte && p && peut(p, i)) n += " mien"; c.className = n; if (!inerte) c.setAttribute("aria-label", E.nom(i) + (p ? ` ${NOM[p & 7]} ${p & 8 ? "noir" : "blanc"}` : ""));
+        c.dataset.r = coord && !(k & 7) ? 8 - y : ""; c.dataset.c = coord && k >= 56 ? "abcdefgh"[x] : ""; });
+      fl.replaceChildren(...fleches.map(([d, a, t]) => { const [x1, y1] = pos(d), [x2, y2] = pos(a), g = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / g, uy = (y2 - y1) / g, X = x2 + 0.5 - ux * 0.12, Y = y2 + 0.5 - uy * 0.12, bx = X - ux * 0.42, by = Y - uy * 0.42, w = 0.085, h = 0.24, sx = x1 + 0.5 + ux * 0.28, sy = y1 + 0.5 + uy * 0.28;
+        const q = document.createElementNS(NS, "path"); q.setAttribute("class", t || "bon"); q.setAttribute("d", `M${sx - uy * w} ${sy + ux * w}L${bx - uy * w} ${by + ux * w}L${bx - uy * h} ${by + ux * h}L${X} ${Y}L${bx + uy * h} ${by - ux * h}L${bx + uy * w} ${by - ux * w}L${sx + uy * w} ${sy - ux * w}Z`); return q; })); }
+    const signes = (o = {}) => { marques = { ...marques, ...o }; if (o.fleches !== undefined) fleches = o.fleches || []; marquer(); };
+    // des éclats de la couleur de la case, là où une pièce tombe
+    function eclats(i, coul = "#ffd37a", n = 9) { if (calme()) return; const [x, y] = pos(i), g = el("div", { className: "ep-ecl", style: { transform: `translate(${x * 100}%,${y * 100}%)` } }); for (let k = 0; k < n; k++) { const b = el("b", { style: { background: k % 3 ? coul : "#fff" } }), a = (k / n) * 6.28 + Math.random() * 0.6, d = 60 + Math.random() * 90; g.append(b); b.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}%,${Math.sin(a) * d - 30}%) rotate(${140 * (k % 2 ? 1 : -1)}deg) scale(.2)`, opacity: 0 }].map((f) => ({ ...f, transform: f.transform.replace(/translate\(([-\d.]+)%,([-\d.]+)%\)/, (_, p, q) => `translate(${p * 4}%,${q * 4}%)`) })), { duration: 520 + Math.random() * 220, easing: "cubic-bezier(.1,.7,.3,1)", fill: "both" }); } couche.append(g); setTimeout(() => g.remove(), 800); }
+    // jouer un coup à l'écran : m est un coup du moteur, s2 la position d'après
+    function jouer(m, s2, { sansGlisse } = {}) { const n = P[m.de]; if (!n) { montrer(s2); return; } const mort = m.ep || (m.pris && !P[m.a]) ? (m.a & 7) + (m.de >> 3) * 8 : m.a, v = P[mort]; const y = S;
+      if (v && mort !== m.de && y.b[mort]) { delete P[mort]; v.classList.add("morte"); eclats(mort); setTimeout(() => v.remove(), 420); }
+      delete P[m.de]; P[m.a] = n; if (sansGlisse) { n.style.transition = "none"; } poser(n, m.a); if (sansGlisse) { void n.offsetWidth; n.style.transition = ""; }
+      if (m.roque) { const r = (m.a >> 3) * 8, d = m.roque === "K" ? r + 7 : r, a = m.roque === "K" ? r + 5 : r + 3, t = P[d]; if (t) { delete P[d]; P[a] = t; poser(t, a); } }
+      if (s2.b[m.a] !== n.p) { const q = s2.b[m.a]; setTimeout(() => { if (!n.isConnected) return; n.p = q; n.className = "ep-p k" + (q & 7); n.lastChild.replaceWith(image(q)); eclats(m.a, "#fff", 14); }, 190); }
+      S = s2; sel = null; L = []; promo = null; const e = E.enEchec(s2) ? s2.b.indexOf(6 | (s2.t ? 8 : 0)) : -1; signes({ der: m, echec: e, fleches: [], vert: null, rouge: null }); }
+    function clic(i) { if (promo) { return; } const p = S.b[i], ms = L.filter((q) => q.a === i);
+      if (sel != null && ms.length) { const s0 = sel; if (ms.length > 1) return demander(ms); sel = null; L = []; marquer(); return sur && sur(ms[0], { de: s0 }); }
+      if (p && i !== sel && peut(p, i)) { sel = i; L = (K_legaux || E.legaux)(S).filter((q) => q.de === i); if (K.bruit) K.bruit("prendre"); } else { sel = null; L = []; } marquer(); }
+    let K_legaux = null;
+    function demander(ms, sansGlisse) { promo = ms; const v = el("div", { className: "ep-promo" }, [5, 4, 3, 2].map((k) => el("button", { "aria-label": NOM[k], on: { click: (e) => { e.stopPropagation(); v.remove(); promo = null; sel = null; L = []; marquer(); const m = ms.find((q) => (q.pr & 7) === k); if (m && sur) sur(m, { sansGlisse }); } } }, image(k | (S.t ? 8 : 0))))); v.addEventListener("click", (e) => { if (e.target === v) { v.remove(); promo = null; sel = null; L = []; marquer(); } }); boite.append(v); }
+    // glisser : une copie suit le doigt, la vraie pièce pâlit
+    if (!inerte) { pl.addEventListener("pointerdown", (e) => { const c = e.target.closest(".ep-c"); if (!c || !c.classList.contains("mien") || e.button > 0 || promo) return; const i = at(cases.indexOf(c)); if (!P[i]) return; glisse = { i, x: e.clientX, y: e.clientY, id: e.pointerId, n: null }; });
+      const bouge = (e) => { if (!glisse || e.pointerId !== glisse.id) return; if (!glisse.n) { if (Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 7) return; if (sel !== glisse.i) { sel = null; clic(glisse.i); } const w = cases[0].getBoundingClientRect().width; glisse.w = w * (e.pointerType === "touch" ? 1.5 : 1.12); glisse.haut = e.pointerType === "touch" ? 0.95 : 0.62; glisse.n = el("div", { className: "ep-vol", style: { width: glisse.w + "px", height: glisse.w + "px" } }, image(S.b[glisse.i])); document.body.append(glisse.n); P[glisse.i].classList.add("levee"); }
+        glisse.n.style.transform = `translate(${e.clientX - glisse.w / 2}px,${e.clientY + (window.scrollY || 0) - glisse.w * glisse.haut}px)`; };
+      const lache = (e) => { if (!glisse || e.pointerId !== glisse.id) return; const g = glisse; glisse = null; if (!g.n) return; g.n.remove(); if (P[g.i]) P[g.i].classList.remove("levee"); etouffe = Date.now(); if (e.type === "pointercancel") return; const c = document.elementFromPoint(e.clientX, e.clientY), k = c ? cases.indexOf(c.closest(".ep-c")) : -1; if (k < 0) { return; } const i = at(k), ms = L.filter((q) => q.a === i); if (i === g.i) return; if (!ms.length) { sel = null; L = []; marquer(); return; } if (ms.length > 1) return demander(ms, true); sel = null; L = []; marquer(); if (sur) sur(ms[0], { sansGlisse: true }); };
+      let etouffe = 0; pl.addEventListener("click", (e) => { if (Date.now() - etouffe < 60) { e.stopPropagation(); e.preventDefault(); } }, true);
+      window.addEventListener("pointermove", bouge); window.addEventListener("pointerup", lache); window.addEventListener("pointercancel", lache); boite.nettoyer = () => { window.removeEventListener("pointermove", bouge); window.removeEventListener("pointerup", lache); window.removeEventListener("pointercancel", lache); }; }
+    poserPlanche(fond, planche, 8);
+    return { boite, montrer, jouer, signes, eclats, image, etat: () => S, retourner: (v) => { ret = v == null ? !ret : v; boite.classList.toggle("ret", ret); Object.entries(P).forEach(([i, n]) => poser(n, +i)); marquer(); }, retourne: () => ret,
+      planche: (k) => poserPlanche(fond, k, 8), armees: (a) => { armees = a; Object.values(P).forEach((n) => n.lastChild.replaceWith(image(n.p))); }, vue: (v) => { boite.classList.toggle("relief", v === "relief"); boite.classList.toggle("plat", v !== "relief"); },
+      legaux: (f) => { K_legaux = f; }, tomber: (camp) => { const i = S.b.indexOf(6 | (camp ? 8 : 0)); if (P[i]) P[i].classList.add("tombe"); }, secouer: () => { try { boite.animate([{ transform: "none" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], { duration: 220 }); } catch (_) { /* rien */ } }, lacher: () => { sel = null; L = []; marquer(); }, fin: () => boite.nettoyer && boite.nettoyer() };
+  }
+  window.NXPlateau = { Plateau, fen, lire, ecrire, retrouver, cle, NOM, IDX, calme };
+})();

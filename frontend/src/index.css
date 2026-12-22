@@ -4054,3 +4054,12 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 /* le bouton « Passer » de l'entrée de l'Atelier : son style est ici (la feuille de Nexus OS arrive plus tard, le bouton restait invisible jusque-là) */
 .at-dem-passer{position:fixed;z-index:10001;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));border:0;min-height:40px;padding:0 18px;background:rgba(10,10,12,.55);color:#f1ebe0;font:600 13px/40px "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:none;opacity:1}
 .at-dem-passer:hover{background:rgba(10,10,12,.8)}
+
+/* 20 déc. (tablette en portrait) : Bunny ne se fait plus écraser par les boutons de droite ; entre 768 et 1023 px, le profil montre son visage sans son nom */
+.sx-header .sx-logo{flex-shrink:0}
+@media (min-width:768px) and (max-width:1023px){
+  .sx-header{padding-left:20px;padding-right:20px}
+  .sx-header > div{gap:8px;min-width:0}
+  .sx-header [data-testid="profile-btn"] .truncate{display:none}
+  .sx-header [data-testid="profile-btn"]{padding-right:6px}
+}

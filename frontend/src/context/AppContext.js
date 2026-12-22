@@ -46,7 +46,14 @@ function fadeTo(audio, target, ms, onDone) {
 export function AppProvider({ children }) {
   const rawTheme = localStorage.getItem(LS.theme);
   const storedTheme = THEMES.some((t) => t.key === rawTheme) || isCustomKey(rawTheme) || isOsKey(rawTheme) ? rawTheme : null;
-  const [stationTheme, setThemeState] = useState(() => storedTheme || "abysse");
+  // 22 déc. (Brichel : « tout pop d'un coup à l'ouverture ») : sans choix du visiteur, on démarre tout de suite sur le thème
+  // de la Station retenu à la dernière visite (ou un des thèmes « au hasard »), au lieu d'Abysse puis d'une bascule à l'arrivée des réglages.
+  const [stationTheme, setThemeState] = useState(() => {
+    if (storedTheme) return storedTheme;
+    try { const c = JSON.parse(localStorage.getItem("sx_theme_srv") || "null"); const ok = (k) => THEMES.some((t) => t.key === k) || isCustomKey(k) || isOsKey(k);
+      const pool = (c?.pool || []).filter(ok); if (pool.length > 1) return pool[Math.floor(Math.random() * pool.length)]; if (ok(c?.def)) return c.def; } catch (_) { /* rien */ }
+    return "abysse";
+  });
   // Dans l'Atelier, son thème à soi peut remplacer celui de la Station (voir lib/atTheme)
   const atOverride = useThemeOverride();
   const theme = atOverride || stationTheme;
@@ -293,7 +300,8 @@ export function AppProvider({ children }) {
       // Mode « au hasard » : à chaque visite, un des thèmes choisis par l'admin (tant que le visiteur n'en a pas choisi un lui-même)
       const okT = (k) => THEMES.some((t) => t.key === k) || isCustomKey(k) || isOsKey(k);
       const pool = (s?.theme_hasard || []).filter(okT);
-      if (needTheme && pool.length > 1) setThemeState(pool[Math.floor(Math.random() * pool.length)]);
+      try { localStorage.setItem("sx_theme_srv", JSON.stringify({ def: s?.default_theme || "", pool })); } catch (_) { /* rien */ }
+      if (needTheme && pool.length > 1) setThemeState((cur) => (pool.includes(cur) ? cur : pool[Math.floor(Math.random() * pool.length)]));
       else if (needTheme && okT(s?.default_theme)) setThemeState(s.default_theme);
       if (needPosterD && s?.default_poster_desktop) { setPosterDesktopState(s.default_poster_desktop); if (!isPhoneNow()) setPosterSizeState(s.default_poster_desktop); }
       if (needPosterM && s?.default_poster_mobile) { setPosterMobileState(s.default_poster_mobile); if (isPhoneNow()) setPosterSizeState(s.default_poster_mobile); }

@@ -1250,10 +1250,11 @@ const PW = (() => {
     cv.__at = (t) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = bgc; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(dp, 0, 0, dp, 0, 0); S.draw(t); };
     return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); cv.remove(); gr.remove(); };
   }
-  return { play, charger };
+  return { play, charger, SRC };
 })();
 
 </script>
+<script src="nx-splashs.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id), root = $("p13"), scene = $("p13-scene"), box = $("p13-box");
@@ -1365,6 +1366,8 @@ const PW = (() => {
 
   /* ----- la Station · Puissance : scènes dessinées image par image, Bunny en pièces ----- */
   const puiss = (k, HIT) => (son) => { scene.innerHTML = ""; const p = son ? pic(son) : HIT; const dS = Math.max(0, HIT - p), dI = Math.max(0, p - HIT); if (son) later(() => jouerSon(son), dS); endM = PW.play(k, scene, { delay: dI, nexus: theme === "nexus" || QS.get("nexus") === "1" }, () => busy(false)); };
+  // les splashs NX (nx-splashs.js) : même calage sur le son que les scènes de Puissance
+  const dom = (k, HIT) => (son) => { scene.innerHTML = ""; if (!window.NXD) { toast("Ce splash n'a pas pu se charger."); return; } const p = son ? pic(son) : HIT; const dS = Math.max(0, HIT - p), dI = Math.max(0, p - HIT); if (son) later(() => jouerSon(son), dS); endM = window.NXD.play(k, scene, { delay: dI }, () => busy(false)); };
   const SP = (id, n, d, run, sons, th) => ({ id, n, d, run, sons, th: th || id });
   const ROWS = [
     { t: "La Station · Puissance", p: "Dix scènes où Bunny pilote quelque chose de plus grand que lui. Chacune a sa composition, calée image par image.", items: [
@@ -1376,6 +1379,14 @@ const PW = (() => {
       SP("lune", "Apesanteur", "Bunny arrive d’un grand bond lent, comme sur la Lune, les lettres se posent en flottant", puiss("lune", 1900), ["c51", "c68"]),
       SP("holo", "Hologramme", "Un socle projette Bunny en lumière, il grésille, se stabilise et devient solide d’un coup", puiss("holo", 1700), ["c74", "c52"]),
       SP("orbite", "Orbite", "La caméra tourne autour de Bunny, des anneaux gravitent, elle se fige quand ses yeux s’allument", puiss("orbite", 2000), ["c54", "c77"]) ] },
+    { t: "La Station · NX", p: "L’espace de la Station, choisi selon la couleur de ton thème ; Bunny naît de la lumière.", items: [
+      SP("nxcoeur", "Allumage du Cœur", "L’anneau de laiton se referme, une lumière bat deux fois puis éclate le long de la ligne d’énergie ; Bunny apparaît dans l’anneau", dom("coeur", 1700), ["c74", "c52"]),
+      SP("nxconst", "Constellation", "Des étoiles s’allument une à une et se relient en fils de lumière : elles dessinent Bunny, qui s’éveille", dom("const", 2850), ["c43", "s127"]),
+      SP("nxneb", "Nébuleuse", "On traverse les couches d’une nébuleuse ; au cœur, quand le voile se dissipe, Bunny apparaît", dom("neb", 2300), ["c54", "c77"]),
+      SP("nxfente", "Fente", "Une fente de lumière s’ouvre dans le noir, les voiles s’écartent sur l’espace ; Bunny naît de la lumière", dom("fente", 1900), ["c20", "c58"]),
+      SP("nxeclipse", "Éclipse", "Un astre sombre passe devant une couronne de lumière ; à la totalité, un éclat jaillit, puis l’astre s’efface sur Bunny", dom("eclipse", 1750), ["c52", "c74"]),
+      SP("sakura", "Sakura", "Un pétale de cerisier tombe, Bunny le suit des yeux, il se pose sur son nez… atchoum !", dom("sakura", 1950), ["s130", "s124"]),
+      SP("nuancier", "Nuancier", "Bunny traverse les couleurs de tous les thèmes de la Station, de plus en plus vite, une expression à chaque fois", dom("nuancier", 3650), ["s127", "c03"]) ] },
     { t: "La Station · Bunny", p: "Une tuile par splash. Touche un son sous la tuile : l’animation se cale sur lui.", items: [
       SP("velours", "Velours", "Bunny sort du flou, dans la lumière. La référence.", station("C", "d", 1, false), ["s124", "s070", "s132", "c03"]),
       SP("refletb", "Reflet", "Bunny dans le noir : un éclat de lumière glisse sur lui et l’allume par derrière", refletB, ["s127", "s124"], "velours"),

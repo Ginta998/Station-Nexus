@@ -9,6 +9,7 @@ import { useSel, BulkBar } from "@/components/atelier/Bulk";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { vidOf } from "@/components/atelier/Cinema";
+import MenuSections, { useBarreQuiSEfface } from "@/components/atelier/MenuSections";
 import "@/components/atelier/videotheque.css";
 
 /* La Vidéothèque (20 déc., Brichel : « mon Canal+ personnel avec YouTube et toutes mes autres vidéos ») :
@@ -129,12 +130,14 @@ export default function Videotheque({ at, launch, mini, YtSync }) {
     const items = { watch, video, listen }[k]; return items.length ? <Rangee key={k} k={k} titre={NOMS[k]} menu={menuRang(k)}>{items.map((l) => carte(l, items))}</Rangee> : null;
   };
 
+  const barreCachee = useBarreQuiSEfface(root); // 22 déc. (Brichel) : la barre s'efface en descendant, revient en remontant
   return (
-    <section className={"at-view vt" + (defile ? " defile" : "")} ref={root} data-testid="atelier-salon">
+    <section className={"at-view vt" + (defile ? " defile" : "") + (barreCachee && !plus ? " sans-barre" : "")} ref={root} data-testid="atelier-salon">
       {/* l'en-tête : la marque, les onglets, la barre (un lien ajoute, des mots cherchent), « + » */}
       <header className="vt-haut nx-noglass">
         <button type="button" className="vt-marque" onClick={() => allerTab("accueil")}><i aria-hidden="true">画</i>VIDÉOTHÈQUE</button>
         <nav className="vt-onglets" role="tablist">{ONGLETS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k && !pl && !res} className={tab === k && !pl && !res ? "on" : ""} onClick={() => allerTab(k)} data-testid={`atelier-salon-tab-${k}`}>{l}</button>)}</nav>
+        <MenuSections items={ONGLETS} value={tab} onChange={allerTab} label="La Vidéothèque" testid="atelier-salon-menu" />
         <form className="vt-barre" onSubmit={soumettre}><IoSearch /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher sur YouTube, ou coller un lien" aria-label="Chercher ou ajouter" data-testid="atelier-salon-url" />{(q || res) && <button type="button" onClick={() => { setQ(""); setRes(null); }} aria-label="Effacer"><IoClose /></button>}</form>
         <button type="button" className={"vt-plus" + (plus ? " on" : "")} onClick={() => setPlus((x) => !x)} aria-label="Importer, créer une playlist, suivre une playlist YouTube" data-testid="atelier-salon-plus"><IoAdd /></button>
       </header>

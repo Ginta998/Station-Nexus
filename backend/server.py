@@ -4659,9 +4659,11 @@ async def public_yt_search(q: str, request: Request):
     q = (q or "").strip()[:100]
     if not q:
         raise HTTPException(400, "Recherche vide")
-    return await yt_search_core(q)
+    return await yt_search_core(q, "visiteur")
 
 api_router.include_router(build_calendar_router(db, require_admin))
+from youtube_api import build_youtube_router  # noqa: E402
+api_router.include_router(build_youtube_router(db, require_admin))
 from live_site import build_live_router  # noqa: E402
 api_router.include_router(build_live_router(db, require_admin, get_current_user))
 from music import build_music_router
@@ -4701,6 +4703,8 @@ async def _vision_put(path, data, ct):  # renvoie le chemin réel (celui d'une S
     await _storage_put(path, data, ct)
     return path if STATION.get() == DEFAULT_STATION else f"stations/{STATION.get()}/{path}"
 api_router.include_router(build_vision_docs(db, require_plateforme, _vision_put, _storage_get))
+from prives_api import build_prives_router  # noqa: E402
+api_router.include_router(build_prives_router(db, require_plateforme, _vision_put, _storage_get))
 from retours_equipe import build_retours_equipe  # noqa: E402
 api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limit))
 from voyage import build_voyage  # noqa: E402
@@ -4802,6 +4806,8 @@ async def _chat_tune():
     """Index du salon et des messages privés, et anciens messages allégés (photos en adresse, plus en base64)."""
     try:
         await db.chat_messages.create_index([("channel_id", 1), ("created_at", 1)])
+        await db.yt_cache.create_index("at", expireAfterSeconds=30 * 86400)  # YouTube : rien n'est gardé plus de 30 jours
+        await db.yt_etats.create_index("at", expireAfterSeconds=3600); await db.yt_compteur.create_index("at", expireAfterSeconds=7 * 86400)
         await db.chat_messages.create_index([("pinned", 1), ("channel_id", 1)])
         await db.chat_dms.create_index([("from_id", 1), ("to_id", 1), ("created_at", 1)])
         await db.chat_dms.create_index([("to_id", 1), ("from_id", 1), ("created_at", 1)])

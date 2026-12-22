@@ -90,3 +90,11 @@ html[data-clair] .at-root .at-search{background:color-mix(in srgb,var(--bg-secon
 html[data-clair] .at-root :is(.rd-btn.ghost,.at-btn.ghost,.at-meteo){color:var(--text-primary)!important;background:color-mix(in srgb,var(--bg-secondary) 72%,transparent)!important;border:1px solid var(--border-c)!important}
 html[data-clair] .at-root .rd-btn:not(.ghost){background:var(--brand);color:var(--bg-primary)}
 html[data-clair] .at-root .rd-cats button{border-color:var(--border-c)}
+
+/* ===== Gothique (21 déc.) : laque noire, double filet d'argent, coins gravés, capitales ; tout en CSS (aucune image) ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="gothique"] :is(div,section,article)[style*="background: var(--bg-secondary)"]{
+  border:1px solid transparent!important;border-radius:2px!important;
+  background:linear-gradient(180deg,#141119,#0b0a0f) padding-box,linear-gradient(135deg,#e9edf5,#6f7686 22%,#d5dbe6 48%,#5a6070 70%,#cfd6e2) border-box!important;
+  box-shadow:inset 0 0 0 4px #0b0a0f,inset 0 0 0 5px rgba(201,209,224,.28),inset 0 18px 40px rgba(0,0,0,.45),0 24px 44px -20px rgba(0,0,0,.85)!important}
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="gothique"] :is(h1,h2,h3){font-family:"Cinzel",serif!important;letter-spacing:.08em}
+html[data-menu-mat="gothique"] .sx-header{background:linear-gradient(180deg,#120f17,#09080c);border-bottom:1px solid rgba(201,209,224,.35);box-shadow:0 1px 0 #000,0 4px 0 -3px rgba(201,209,224,.18),0 18px 30px -20px rgba(0,0,0,.9);--on-media:#ebe8f1;--on-media-2:#a7a2b5}

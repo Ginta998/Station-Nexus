@@ -1,0 +1,5 @@
+// Les problèmes du widget « Problème du jour » : 60 mats en deux coups, la position juste avant de jouer. node tools/jeux/probleme_du_jour.js
+globalThis.self = globalThis; globalThis.window = globalThis; const F = __dirname + "/../../frontend/", D = F + "public/modules/jeux/"; require(D + "echecs-moteur.js"); globalThis.NXEchecs = globalThis.NXEchecs || require(D + "echecs-moteur.js"); globalThis.matchMedia = () => ({}); require(D + "echecs-problemes.js"); require(D + "echecs-plateau.js"); const E = NXEchecs, { fen, lire } = window.NXPlateau;
+const L = window.NXProblemes.filter((p) => p[3] > 650 && p[3] < 1350 && p[4].match(/../g).includes("m2")), pas = L.length / 60;
+const R = Array.from({ length: 60 }, (_, i) => L[Math.floor(((i * 37) % 60) * pas)]).map((p) => { const s = fen(p[1]), q = E.jouer(s, lire(s, p[2].split(" ")[0])); return [p[0], q.b.map((x) => x.toString(16)).join(""), q.t]; });
+require("fs").writeFileSync(F + "src/data/echecs-jour.json", JSON.stringify(R)); console.log(R.length, new Set(R.map((x) => x[0])).size);

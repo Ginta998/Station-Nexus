@@ -23,7 +23,7 @@ from pydantic import BaseModel
 
 # Niveau du serveur : à augmenter quand le serveur gagne une fonction dont l'interface a besoin.
 # Une version de l'interface qui demande un niveau plus élevé ne se lance pas (elle attend la mise à jour Emergent).
-API_LEVEL = 2
+API_LEVEL = 3  # 3 : les images réservées servies par /api/prives (22 décembre)
 
 REPO = os.environ.get("SITE_REPO", "Ginta998/Station-Nexus").strip()
 BRANCH = os.environ.get("SITE_BRANCH", "site").strip()

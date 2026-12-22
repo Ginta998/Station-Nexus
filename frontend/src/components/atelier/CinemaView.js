@@ -17,6 +17,7 @@ import CinemaWatchlist from "@/components/atelier/CinemaWatchlist";
 import Hall from "@/components/atelier/Hall";
 import { labPrompt } from "@/components/atelier/LabDialog";
 import "@/components/atelier/alexLieux.css";
+import MenuSections from "@/components/atelier/MenuSections";
 import "@/components/atelier/cinemaNexus.css";
 
 // ============ Le Cinéma : films et séries de l'Atelier, en affiches ============
@@ -119,6 +120,7 @@ export default function CinemaView({ at, launch, links = [], sub, rec }) {
       {/* 20 déc. : l'en-tête d'Alexandrie (la marque, la recherche, « Au hasard », les onglets à kanji) */}
       <header className="ax-hd">
         <button type="button" className="ax-mk" onClick={() => allerTab("accueil")} aria-label="Le Cinéma — l'accueil"><span className="lg" aria-hidden="true">映</span><span className="nm"><b>CINÉMA</b><small className="mono">映画館 · {all.length} CASSETTE{all.length > 1 ? "S" : ""}</small></span></button>
+        <MenuSections items={ONG.map(([k, kj, l]) => [k, l, kj])} value={tab} onChange={allerTab} label="Le Cinéma" testid="cinema-menu" />
         <label className="ax-qb cnx-qb"><IoSearch size={18} /><input value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value && fiche) setFiche(null); }} placeholder="Un film, une série, un réalisateur…" aria-label="Chercher" data-testid="cinema-search" />{q && <button type="button" onClick={() => setQ("")} aria-label="Effacer"><IoClose /></button>}</label>
         <button type="button" className="ax-perdre" onClick={() => { if (all.length) ouvrir(all[Math.floor(Math.random() * all.length)]); }} aria-label="Une séance au hasard" data-testid="cinema-hasard"><i aria-hidden="true">迷</i><span>Au hasard</span></button>
         <div className="ax-outils"><button type="button" onClick={() => setEdit({ kind: "film", title: "", url: "", eps: [] })} aria-label="Ajouter un film ou une série" title="Ajouter un film ou une série" data-testid="cinema-add"><IoAdd size={20} /></button></div>

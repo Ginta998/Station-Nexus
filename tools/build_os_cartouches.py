@@ -82,6 +82,9 @@ for k, (n, j, c, ka, v, cx, cy) in BASE.items():
     LBI[k] = {"img": b64(trame(v, cx, cy)), "ico": b64(icone(k))}
 
 # le CSS de la cartouche (.nx), tel que dans le Shop (les règles génériques, pas celles des rayons)
+# 22 déc. : la frise de runes (bloc /*FRISE*/ du Shop), copiée telle quelle
+m_fr = re.search(r"/\*FRISE\*/(.*?)/\*/FRISE\*/", s, flags=re.S)
+FRISE = m_fr.group(1) if m_fr else "const NX_FRISE_CSS='';const nxFrise=()=>'';"
 css = re.sub(r"/\*.*?\*/", "", "".join(re.findall(r"<style[^>]*>(.*?)</style>", s, flags=re.S)), flags=re.S)
 regles = [f"{a.strip()}{{{b}}}" for a, b in re.findall(r"([^{}]+)\{([^{}]*)\}", css) if re.match(r"^\.nx(\b|-|\.| |:|,)", a.strip())]
 anim = re.findall(r"@keyframes (?:flip|bk|vcTurn)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", css)
@@ -105,7 +108,8 @@ const P_PAPER='#f1ebe0',P_INK='#121212';
 async function loadImg(u){{const i=new Image();i.src=u;try{{await i.decode()}}catch(e){{}}return i}}
 {LAB}
 const mod=id=>M.find(m=>m.id===id)||BASE[id]||null;
-window.NXCART={{M,BASE,CATS,KATA,mod,code,css:{json.dumps(CSS)},
+{FRISE}
+window.NXCART={{M,BASE,CATS,KATA,mod,code,frise:nxFrise,cssFrise:NX_FRISE_CSS,css:{json.dumps(CSS)},
  label:async(id,acc)=>{{const m=mod(id);if(!m)return '';if(acc&&acc!==ACC){{ACC=acc;for(const k in LBL)delete LBL[k]}}try{{if(document.fonts)await Promise.all(['700 12px "JetBrains Mono"','78px "Archivo Black"','900 13px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f).catch(()=>0)))}}catch(e){{}}return makeLabel(m)}}}};
 window.dispatchEvent(new Event('nx-cartouches'));
 }})();

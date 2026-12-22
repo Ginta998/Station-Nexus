@@ -43,6 +43,9 @@ DOCS = [
     ("vision", "sons-prives-hiver", "Sons privés et gamme Hiver — 1.47.0"),
     ("vision", "radio-decisions", "La Radio — décisions"),
     ("vision", "alexandrie-decisions", "Alexandrie — décisions (Nexus OS)"),
+    ("vision", "youtube-et-radio-suggestions", "YouTube et Radio : les suggestions (22 décembre)"),
+    ("vision", "echecs-tournoi-des-legendes", "Les échecs : le Tournoi des Légendes (22 décembre)"),
+    ("vision", "jeux-refaits-22-decembre", "Les jeux de la Station refaits (22 décembre)"),
     ("vision", "arcade-cinema-decisions", "Arcade et Cinéma — décisions (Nexus OS)"),
     ("vision", "drive-decisions", "Nexus Drive — décisions"),
     ("vision", "nexusos-integration", "Nexus OS dans l'Atelier — l'intégration"),
@@ -54,6 +57,13 @@ DOCS = [
     ("vision", "finitions-alexandrie", "Les finitions et les livres-journaux d'Alexandrie (18 décembre)"),
     ("vision", "reliures-etuis", "Reliures et étuis — un seul objet, partout (19 décembre)"),
     ("vision", "voyage-idees", "Le mode Voyage — toutes les idées"),
+    ("vision", "gestes-fluides", "Gestes fluides — les règles (20 décembre)"),
+    ("vision", "week-end-20-decembre", "Week-end du 20 décembre — entrée, fluidité, Art de la guerre"),
+    ("vision", "prototype-hx", "Prototype NX — la magie de la Station (21 décembre)"),
+    ("vision", "assets-nx", "Les assets du 21 décembre et la touche NX"),
+    ("vision", "station-nx-21-decembre", "Le soir du 21 décembre — Mannequin, Salle de jeux, Gothique, Station NX"),
+    ("vision", "jeux-cine-cartouches-nx", "Jeux de la Station, Ciné Club et cartouches NX (21 décembre)"),
+    ("vision", "nx-runes-sceau-splashs", "NX : cartouche Runes, Sceau et splashs de Bunny (21 décembre)"),
 ]
 IDS = {d[1] for d in DOCS}
 SLUG = re.compile(r"^[a-z0-9-]{1,40}$")

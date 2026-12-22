@@ -15,6 +15,20 @@ function useEchelle(base, min = 0.18, max = 1) {
   return [r, z];
 }
 
+// 22 déc. : l'échelle se règle sur ce que la place contient vraiment (une cassette plus haute que prévu était coupée en haut) :
+// on part grand, puis on réduit tant que le contenu dépasse. Marche pareil sur tous les navigateurs, iPhone compris.
+export function useTient(max = 0.9, dep = 0) {
+  const r = useRef(null); const [z, setZ] = useState(max);
+  useLayoutEffect(() => {
+    const n = r.current; if (!n) return undefined; let der = "";
+    const f = () => { const c = [...n.children].find((x) => x.style && "zoom" in x.style && x.tagName !== "I"); if (!c || n.clientHeight < 8) return; const cle = n.clientHeight + "x" + n.clientWidth; if (cle === der) return; der = cle;
+      let k = max; c.style.zoom = k; for (let i = 0; i < 9; i++) { const h = n.clientHeight / Math.max(1, n.scrollHeight), w = c.scrollWidth > c.clientWidth + 1 || n.classList.contains("wob-et") ? 1 : n.clientWidth / Math.max(1, n.scrollWidth); const q = Math.min(h, w); if (q > 0.995) break; k = Math.max(0.1, k * q * 0.985); c.style.zoom = k; } setZ(k); };
+    f(); const t = setTimeout(() => { der = ""; f(); }, 450); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null; ro?.observe(n);
+    return () => { clearTimeout(t); ro?.disconnect(); };
+  }, [max, dep]);
+  return [r, z];
+}
+
 // un objet de face (couverture du livre, boîte de la cassette), à la hauteur de sa place (--z est hérité par .ax-face)
 export function ObjetFace({ b, cover, className = "" }) {
   const [r, z] = useEchelle(350);
@@ -23,7 +37,7 @@ export function ObjetFace({ b, cover, className = "" }) {
 
 // l'étagère : les tranches côte à côte, posées sur la planche
 export function ObjetsEtagere({ livres, covers = {}, onOpen, prog = {} }) {
-  const [r, z] = useEchelle(352, 0.18, 0.9);
+  const [r, z] = useTient(1.35, livres.length);
   return (<div className="wob-et" ref={r}>
     <div className="wob-r" style={{ zoom: z }}>{livres.map((b) => <span key={b.id} className="wob-v" data-stop>
       <Volume b={b} cover={covers[b.id]} onPick={() => onOpen(b)} st={null} />

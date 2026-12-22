@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { unzipSync } from "fflate";
-import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline } from "react-icons/io5";
+import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline, IoPlay, IoPause, IoSwapHorizontal, IoReorderTwo } from "react-icons/io5";
 import { atelierApi } from "@/lib/atelier";
 import { useQueryClient } from "@tanstack/react-query";
+import { GalerieBoucles, useBoucles } from "@/components/atelier/nexusos/boucles";
 import { parsePaste } from "@/data/alexandrie/paste";
 
 // 18 déc. (Brichel) : « Ma galerie ». Toutes tes images au même endroit : on les ajoute par lot (fichiers, archive .zip,
@@ -54,7 +55,7 @@ const reduire = (blob, max = 2000, q = 0.86) => new Promise((ok) => {
     c.toBlob((b) => ok(b ? { blob: b, w: c.width, h: c.height } : null), "image/jpeg", q); };
   im.src = url;
 });
-async function envoyer(blob, nom = "image.jpg") {
+export async function envoyer(blob, nom = "image.jpg") {
   const f = new File([blob], nom.replace(/\.[^.]+$/, "") + ".jpg", { type: blob.type || "image/jpeg" });
   const up = await atelierApi.upload(f).catch(() => null);
   if (up?.url && !String(up.url).startsWith("blob:")) return up.url;
@@ -181,7 +182,7 @@ export default function GalerieApp({ D }) {
   const [vu, setVu] = useState(null); const [prog, setProg] = useState(null); const [msg, setMsg] = useState("");
   const [sgdb, setSgdb] = useState(false); const fic = useRef(null); const arc = useRef(null);
   const V = filtrer(L, col, q);
-  const M = useMurs(); const [ong, setOng] = useState(() => (window.__nxMurAOuvrir ? "murs" : "images")); const [mur, setMur] = useState(() => window.__nxMurAOuvrir || null); const [versMur, setVersMur] = useState(false);
+  const B = useBoucles(); const M = useMurs(); const [ong, setOng] = useState(() => (window.__nxMurAOuvrir ? "murs" : "images")); const [mur, setMur] = useState(() => window.__nxMurAOuvrir || null); const [versMur, setVersMur] = useState(false);
   useEffect(() => { window.__nxMurAOuvrir = null; const f = (e) => { setOng("murs"); setMur(e.detail); window.__nxMurAOuvrir = null; }; window.addEventListener("nx-galerie-mur", f); return () => window.removeEventListener("nx-galerie-mur", f); }, []);
   const dire = (t) => { setMsg(t); setTimeout(() => setMsg(""), 4200); };
   const tap = (x) => { if (choix) setSel((s) => { const n = new Set(s); if (n.has(x.src)) n.delete(x.src); else n.add(x.src); return n; }); else setVu(V.indexOf(x)); };
@@ -206,7 +207,8 @@ export default function GalerieApp({ D }) {
         dire(r.reconnus ? `${g === "sons" ? "Sons privés" : "Musique"} : ${r.envoyes} fichier${r.envoyes > 1 ? "s" : ""} envoyé${r.envoyes > 1 ? "s" : ""}${r.deja ? `, ${r.deja} déjà là` : ""}${r.echecs ? `, ${r.echecs} en échec (relance : seuls les manquants repartiront)` : ""}. Ils jouent déjà sur la Station.` : "Cette archive ne contient pas de sons que la Station reconnaît."); return; }
     } catch (_) { /* on tente l'import d'images */ }
     try { const r = await importerArchive(f, (a, b) => setProg([a, b])); if (r.docs?.length) qc.setQueryData(["atelier"], (d) => (d ? { ...d, items: [...r.docs, ...(d.items || [])] } : d)); dire(`${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}${r.deja ? ` (${r.deja} déjà dans ta galerie)` : ""}${r.profils ? `, ${r.profils} profil${r.profils > 1 ? "s" : ""} dans Habiller › Profils` : ""}${r.livres ? `, ${r.livres} livre${r.livres > 1 ? "s" : ""} dans Alexandrie` : ""}${r.ratees ? ` (${r.ratees} ratée${r.ratees > 1 ? "s" : ""})` : ""}.`); } catch (_) { dire("Cette archive n'a pas pu être ouverte."); } setProg(null); };
-  const onglets = (<div className="gl-ong" role="tablist">{[["images", "Images", L.length], ["murs", "Murs d'inspiration", M.length]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => { setOng(k); setMur(null); finir(); }} data-testid={"gl-ong-" + k}>{l}<small>{n}</small></button>)}</div>);
+  const onglets = (<div className="gl-ong" role="tablist">{[["images", "Images", L.length], ["murs", "Murs d'inspiration", M.length], ["boucles", "Boucles", B.length]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={ong === k} className={ong === k ? "on" : ""} onClick={() => { setOng(k); setMur(null); finir(); }} data-testid={"gl-ong-" + k}>{l}<small>{n}</small></button>)}</div>);
+  if (ong === "boucles") return (<div className="gl-app" data-testid="galerie-app">{onglets}<GalerieBoucles /></div>);
   if (ong === "murs") return (<div className="gl-app" data-testid="galerie-app">{!mur && onglets}<Murs M={M} L={L} mur={mur} setMur={setMur} dire={dire} />{msg && <p className="gl-msg" role="status">{msg}</p>}</div>);
   return (<div className="gl-app" data-testid="galerie-app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const F = [...(e.dataTransfer?.files || [])]; const z = F.find((f) => /\.zip$/i.test(f.name)); if (z) archive(z); else ajout(F); }}>
     {onglets}
@@ -279,9 +281,8 @@ function Murs({ M, L, mur, setMur, dire }) {
 }
 
 function MurOuvert({ m, L, onBack, dire }) {
-  const [gal, setGal] = useState(false); const [edit, setEdit] = useState(false); const [vu, setVu] = useState(null); const [nom, setNom] = useState(null); const [suppr, setSuppr] = useState(false);
-  useEffect(() => { const k = (e) => { if (e.key === "Escape" && !gal && vu == null && nom == null) { e.stopImmediatePropagation(); if (suppr) setSuppr(false); else if (edit) setEdit(false); else onBack(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); });
-  const bouge = (j, d) => { const I = [...m.imgs]; const k = j + d; if (k < 0 || k >= I.length) return; [I[j], I[k]] = [I[k], I[j]]; majMur(m.id, { imgs: I }); };
+  const [gal, setGal] = useState(false); const [edit, setEdit] = useState(false); const [vu, setVu] = useState(null); const [rempl, setRempl] = useState(null); const [diapo, setDiapo] = useState(null); const [nom, setNom] = useState(null); const [suppr, setSuppr] = useState(false);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape" && !gal && vu == null && nom == null && rempl == null && diapo == null) { e.stopImmediatePropagation(); if (suppr) setSuppr(false); else if (edit) setEdit(false); else onBack(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); });
   const poserBureau = () => { window.__nxos?.bureauAjout?.({ t: "photo", v: "mur", s: "l", mur: m.id, imgs: m.imgs.slice(0, 6) }); dire(`Le mur « ${m.nom} » est sur ton bureau. Il suivra tes changements.`); };
   const V = m.imgs.map((src) => ({ id: src, src }));
   return (<div className="gl-mur" data-testid="gl-mur-ouvert">
@@ -291,21 +292,101 @@ function MurOuvert({ m, L, onBack, dire }) {
     </header>
     <div className="gl-barre">
       <button className="gl-b fort" onClick={() => setGal(true)} disabled={m.imgs.length >= MUR_MAX} data-testid="gl-mur-ajout"><IoAdd size={17} /> Ajouter des images</button>
+      <button className="gl-b" onClick={() => setDiapo(0)} disabled={!m.imgs.length} data-testid="gl-mur-diapo"><IoPlay size={15} /> Diaporama</button>
       <button className="gl-b" onClick={poserBureau} disabled={!m.imgs.length} data-testid="gl-mur-bureau">Poser sur le bureau</button>
       <span className="gl-sp" />
       <button className={"gl-b" + (edit ? " on" : "")} onClick={() => setEdit((x) => !x)} data-testid="gl-mur-edit">{edit ? "Terminé" : "Arranger"}</button>
     </div>
     {edit && <div className="gl-barre gl-mrg"><button className="gl-b" onClick={() => setNom(m.nom)}>Renommer</button><button className="gl-b dang" onClick={() => setSuppr(true)}><IoTrashOutline size={16} /> Supprimer le mur</button></div>}
     {suppr && <div className="gl-conf" role="alertdialog"><span>Supprimer « {m.nom} » ? Les images restent dans ta galerie.</span><button className="gl-b" onClick={() => setSuppr(false)}>Garder</button><button className="gl-b dang fort2" onClick={() => { poserMurs(lireMurs().filter((x) => x.id !== m.id)); onBack(); dire(`Le mur « ${m.nom} » est supprimé.`); }} data-testid="gl-mur-suppr-ok">Supprimer</button></div>}
-    {m.imgs.length ? <div className={"gl-mm" + (edit ? " edit" : "")}>{m.imgs.map((x, j) => <figure key={x + j}>
-        <img src={x} alt="" loading="lazy" decoding="async" draggable="false" onClick={() => !edit && setVu(j)} />
-        {edit && <span className="gl-mt"><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === m.imgs.length - 1} aria-label="Plus tard">›</button><button onClick={() => majMur(m.id, { imgs: m.imgs.filter((_, k) => k !== j) })} aria-label="Retirer du mur"><IoClose size={15} /></button></span>}
-      </figure>)}</div>
+    {m.imgs.length ? <MurGrille m={m} edit={edit} onVoir={setVu} onRemplacer={setRempl} />
       : <div className="gl-vide"><IoGridOutline size={30} /><p>Ce mur est vide. Ajoute des images de ta galerie.</p></div>}
     {gal && <ChoisirGalerie multi max={MUR_MAX - m.imgs.length} titre={`Sur le mur « ${m.nom} »`} onClose={() => setGal(false)} onChoisir={(C) => { const n = ajouterAuMur(m.id, C.map((x) => x.src)); setGal(false); dire(`${n} image${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}.`); }} />}
+    {rempl != null && <ChoisirGalerie titre="L'image qui prend sa place" onClose={() => setRempl(null)} onChoisir={(C) => { const j = rempl; setRempl(null); if (!C[0]) return; const src = C[0].src; const I = m.imgs.map((x, k) => (k === j ? src : x)).filter((x, k, a) => a.indexOf(x) === k); majMur(m.id, { imgs: I }); dire("L'image est remplacée."); }} />}
+    {diapo != null && <Diaporama imgs={m.imgs} i0={diapo} titre={m.nom} onClose={() => setDiapo(null)} />}
     {nom != null && <div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) setNom(null); }}><form className="gl-nom" onSubmit={(e) => { e.preventDefault(); if (nom.trim()) majMur(m.id, { nom: nom.trim() }); setNom(null); }}><b>Renommer le mur</b><input autoFocus value={nom} onChange={(e) => setNom(e.target.value)} /><div><button type="button" onClick={() => setNom(null)}>Annuler</button><button type="submit" className="gl-go">Renommer</button></div></form></div>}
     {vu != null && V[vu] && <Visionneuse L={V} i0={vu} onClose={() => setVu(null)} onFond={(x, c) => { poser(c === "p" ? { imgP: x.src } : { img: x.src, imgs: [] }); dire(c === "p" ? "C'est le fond du téléphone." : "C'est le fond de l'ordinateur."); }} />}
   </div>);
+}
+
+// 22 déc. (Brichel : « que je réorganise vite, que je puisse remplacer une image, fluide sur téléphone, tablette ou PC ») :
+// en mode Arranger, des vignettes carrées en ordre de lecture. On prend une image par sa poignée (au doigt) ou n'importe où (à la souris),
+// on la glisse : les autres s'écartent ; on lâche, c'est rangé. Sur chaque image : plus tôt, plus tard, remplacer, retirer.
+function MurGrille({ m, edit, onVoir, onRemplacer }) {
+  const [L, setL] = useState(m.imgs); const [drag, setDrag] = useState(null); const ghost = useRef(null); const st = useRef(null);
+  useEffect(() => { if (!st.current) setL(m.imgs); }, [m.imgs]);
+  const bouge = (j, d) => { const I = [...m.imgs]; const k = j + d; if (k < 0 || k >= I.length) return; [I[j], I[k]] = [I[k], I[j]]; majMur(m.id, { imgs: I }); };
+  const vers = (j, k) => { const I = [...m.imgs]; const [x] = I.splice(j, 1); I.splice(k, 0, x); majMur(m.id, { imgs: I }); };
+  const prendre = (e, j, src) => {
+    if (!edit || e.button > 0) return; if (e.target.closest(".gl-mt")) return;
+    const poignee = !!e.target.closest(".gl-poi"); if (e.pointerType !== "mouse" && !poignee) return;
+    const fig = e.currentTarget; const r = fig.getBoundingClientRect();
+    st.current = { src, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, on: false, L: [...m.imgs] };
+    try { fig.setPointerCapture(e.pointerId); } catch (_) { /* rien */ }
+    if (poignee) e.preventDefault();
+  };
+  const glisser = (e) => {
+    const S = st.current; if (!S) return;
+    if (!S.on) { if (Math.hypot(e.clientX - S.x0, e.clientY - S.y0) < 6) return; S.on = true; setDrag(S.src); try { navigator.vibrate?.(8); } catch (_) { /* rien */ } }
+    if (ghost.current) ghost.current.style.transform = `translate3d(${e.clientX - S.dx}px,${e.clientY - S.dy}px,0) scale(1.06)`;
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-gl-j]"); if (!el) return;
+    const k = +el.dataset.glJ; const j = S.L.indexOf(S.src); if (k === j || isNaN(k)) return;
+    const I = [...S.L]; I.splice(j, 1); I.splice(k, 0, S.src); S.L = I; setL(I);
+  };
+  const lacher = () => { const S = st.current; st.current = null; setDrag(null); if (S?.on && S.L.join("|") !== m.imgs.join("|")) majMur(m.id, { imgs: S.L }); else setL(m.imgs); };
+  const S = st.current;
+  return (<div className={"gl-mm" + (edit ? " edit" : "") + (drag ? " glisse" : "")} data-testid="gl-mur-grille">
+    {(edit ? L : m.imgs).map((x, j) => <figure key={x} data-gl-j={j} className={drag === x ? "place" : ""} onPointerDown={(e) => prendre(e, j, x)} onPointerMove={glisser} onPointerUp={lacher} onPointerCancel={lacher}>
+      <img src={x} alt="" loading="lazy" decoding="async" draggable="false" onClick={() => !edit && onVoir(j)} />
+      {edit && <>
+        <span className="gl-poi" aria-label="Glisser pour déplacer" title="Glisser pour déplacer"><IoReorderTwo size={18} /></span>
+        <span className="gl-num">{j + 1}</span>
+        <span className="gl-mt">
+          <button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button>
+          <button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button>
+          <button onClick={() => onRemplacer(j)} aria-label="Remplacer cette image" title="Remplacer"><IoSwapHorizontal size={15} /></button>
+          <button onClick={() => majMur(m.id, { imgs: m.imgs.filter((_, k) => k !== j) })} aria-label="Retirer du mur"><IoClose size={15} /></button>
+        </span>
+        {j > 0 && <button className="gl-debut" onClick={() => vers(j, 0)} aria-label="Mettre en premier">En premier</button>}
+      </>}
+    </figure>)}
+    {drag && S && createPortal(<img ref={ghost} className="gl-ghost" src={drag} alt="" style={{ width: S.w, height: S.h, transform: `translate3d(${S.x0 - S.dx}px,${S.y0 - S.dy}px,0) scale(1.06)` }} />, document.body)}
+  </div>);
+}
+
+// 22 déc. : le diaporama d'un mur. Plein écran, défilement tout seul (durée au choix, gardée), fondu doux et lent travelling ;
+// glisser ou flèches pour passer, espace pour la pause, un toucher pour montrer ou cacher les commandes.
+const DUREES = [3, 5, 8, 12];
+function Diaporama({ imgs, i0 = 0, titre, onClose }) {
+  const n = imgs.length; const [i, setI] = useState(i0); const [prev, setPrev] = useState(-1); const [joue, setJoue] = useState(true);
+  const [dur, setDur] = useState(() => { try { const v = +localStorage.getItem("nx-diapo-dur"); return DUREES.includes(v) ? v : 5; } catch (_) { return 5; } });
+  const [cmd, setCmd] = useState(true); const tCmd = useRef(0); const x0 = useRef(null); const root = useRef(null);
+  const va = (d) => { setI((x) => { setPrev(x); return (x + d + n) % n; }); };
+  const montrer = () => { setCmd(true); clearTimeout(tCmd.current); tCmd.current = setTimeout(() => setCmd(false), 2600); };
+  useEffect(() => { montrer(); return () => clearTimeout(tCmd.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!joue || n < 2) return undefined; const t = setTimeout(() => va(1), dur * 1000); return () => clearTimeout(t); }, [i, joue, dur, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (prev < 0) return undefined; const t = setTimeout(() => setPrev(-1), 1300); return () => clearTimeout(t); }, [prev]);
+  useEffect(() => { try { localStorage.setItem("nx-diapo-dur", String(dur)); } catch (_) { /* rien */ } }, [dur]);
+  useEffect(() => { let lock = null; try { navigator.wakeLock?.request("screen").then((l) => { lock = l; }).catch(() => {}); } catch (_) { /* rien */ }
+    try { root.current?.requestFullscreen?.().catch(() => {}); } catch (_) { /* rien */ }
+    const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } else if (e.key === "ArrowRight") { va(1); montrer(); } else if (e.key === "ArrowLeft") { va(-1); montrer(); } else if (e.key === " ") { e.preventDefault(); setJoue((j) => !j); montrer(); } };
+    window.addEventListener("keydown", k, true);
+    return () => { window.removeEventListener("keydown", k, true); try { lock?.release?.(); } catch (_) { /* rien */ } try { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); } catch (_) { /* rien */ } };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const im = (k, cl) => <img key={imgs[k] + cl} className={"dp-img " + cl} src={imgs[k]} alt="" draggable="false" style={{ "--dp": dur + 1.4 + "s" }} />;
+  return createPortal(<div ref={root} className={"dp-ov" + (cmd ? " cmd" : "")} role="dialog" aria-label={`Diaporama ${titre || ""}`} data-testid="gl-diaporama"
+    onPointerDown={(e) => { x0.current = e.clientX; }} onPointerUp={(e) => { if (e.target.closest(".dp-bar")) return; const d = x0.current == null ? 0 : e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 50) { va(d < 0 ? 1 : -1); montrer(); } else if (cmd) setCmd(false); else montrer(); }} onPointerMove={(e) => { if (e.pointerType === "mouse") montrer(); }}>
+    {prev >= 0 && im(prev, "sort")}{im(i, "entre")}
+    <div className="dp-haut"><b>{titre}</b><span>{i + 1} / {n}</span><button className="dp-x" onClick={onClose} aria-label="Fermer le diaporama">✕</button></div>
+    {n > 1 && <i className="dp-prog" key={i + (joue ? "j" : "p") + dur} style={{ "--d": dur + "s", animationPlayState: joue ? "running" : "paused" }} />}
+    <div className="dp-bar" onPointerDown={(e) => e.stopPropagation()}>
+      <button onClick={() => { va(-1); montrer(); }} aria-label="Précédente">‹</button>
+      <button className="dp-play" onClick={() => { setJoue((j) => !j); montrer(); }} aria-label={joue ? "Pause" : "Lecture"}>{joue ? <IoPause size={18} /> : <IoPlay size={18} />}</button>
+      <button onClick={() => { va(1); montrer(); }} aria-label="Suivante">›</button>
+      <span className="dp-sep" />
+      {DUREES.map((d) => <button key={d} className={"dp-d" + (dur === d ? " on" : "")} onClick={() => { setDur(d); montrer(); }} aria-label={`${d} secondes par image`}>{d} s</button>)}
+    </div>
+  </div>, document.body);
 }
 
 function Visionneuse({ L, i0, onClose, onFond }) {

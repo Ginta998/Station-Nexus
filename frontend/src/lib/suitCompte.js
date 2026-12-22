@@ -9,7 +9,7 @@
 import { api } from "@/lib/api";
 
 const SUIT = /^(nx-|nx_|sx_|nexus-|at_)/;
-const JAMAIS = /^(sx_token|sx_admin|sx_auth|sx_visitor_id|sx_profile|sx_favorites|nx-suivi-t|nx-os-1|nx-session|nx-tour-h|nx-portal-key|nx-guest|nx-yt-titles|nx-pack-img|nx-preview|nx-mock|nx-at-view|nexus-base-import)/;
+const JAMAIS = /^(sx_token|sx_admin|sx_auth|sx_visitor_id|sx_profile|sx_favorites|nx-suivi-t|nx-os-1|nx-os-sync|nx-session|nx-tour-h|nx-portal-key|nx-guest|nx-yt-titles|nx-pack-img|nx-preview|nx-mock|nx-at-view|nexus-base-import)/;
 // et, quoi qu'il arrive (même une clé ajoutée plus tard) : rien dont le nom ressemble à un secret
 const SECRET = /(cache|token|jeton|secret|passw|mot-?de-?passe|api.?key|[-_]key$|totp|2fa|otp|tour-h|sesame|bearer)/i;
 const permis = (k) => SUIT.test(k) && !JAMAIS.test(k) && !SECRET.test(k);
@@ -76,6 +76,6 @@ export function demarrerSuivi() {
 export async function quitterSuivi() {
   if (!demarre) return;
   try { veiller(); clearTimeout(tPousse); const L = [...enAttente, ...cles()]; enAttente.clear(); await envoyer(L); } catch (_) { /* hors ligne : on n'efface pas, pour ne rien perdre */ return; }
-  try { cles().filter((k) => !k.startsWith("sx_") || k === "sx_eq_mem").forEach((k) => localStorage.removeItem(k)); localStorage.removeItem(META); localStorage.removeItem("nx-os-1"); localStorage.removeItem("nx-session"); } catch (_) { /* rien */ }
+  try { cles().filter((k) => !k.startsWith("sx_") || k === "sx_eq_mem").forEach((k) => localStorage.removeItem(k)); localStorage.removeItem(META); localStorage.removeItem("nx-os-1"); localStorage.removeItem("nx-os-sync"); localStorage.removeItem("nx-session"); } catch (_) { /* rien */ }
   demarre = false; vu = {};
 }

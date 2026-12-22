@@ -162,7 +162,8 @@ export default function Home() {
   const sxRef = useRef(null);
   // Blocs déjà apparus (.vu) et blocs à l'écran (.ecran) : gardés ici pour que React ne les efface pas quand le thème change en direct
   const seenRef = useRef(new Set()); const visRef = useRef(new Set());
-  // Entrées au défilement : chaque bloc reçoit .vu quand il arrive à l'écran
+  // Entrées au défilement : chaque bloc reçoit .vu juste AVANT d'arriver à l'écran (22 déc. : avant, il fallait 5 % de sa hauteur
+  // visible, soit ~150 px de vide pour l'Explorer, puis les étagères surgissaient d'un coup)
   const habKey = JSON.stringify([blocs.order, [...blocs.off], blocs.hab]);
   // (l'accueil peut s'afficher après coup, au retour d'un monde : on attend qu'il soit là, et un filet montre ce qui est déjà à l'écran)
   useEffect(() => {
@@ -172,7 +173,7 @@ export default function Home() {
       const root = sxRef.current; if (!root) { if (tries++ < 30) t = setTimeout(arm, 250); return; }
       const els = [...root.querySelectorAll('.nb[class*="nb-in-"]:not(.vu)')]; if (!els.length) return;
       if (!("IntersectionObserver" in window)) { els.forEach(show); return; }
-      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: "0px 0px 12% 0px", threshold: 0 });
       els.forEach((e) => io.observe(e));
       safe = setTimeout(() => els.forEach((e) => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) show(e); }), 1800);
     };
@@ -633,6 +634,20 @@ export default function Home() {
     </>),
   };
   const shownBlocs = blocs.order.filter((k) => !blocs.off.has(k));
+  // 22 déc. (Brichel : « des étagères qui pop d'un coup, pas très agréable ») : chaque bloc retient sa hauteur.
+  // Tant que les œuvres et les réglages arrivent, il garde sa place ; il se remplit ensuite sans rien pousser.
+  const pret = !isLoading && !!settings;
+  const ecranT = typeof window !== "undefined" && window.innerWidth < 600 ? "t" : "p";
+  const hRef = useRef(null);
+  if (hRef.current === null) { try { hRef.current = JSON.parse(localStorage.getItem("nx_nb_h") || "{}") || {}; } catch (_) { hRef.current = {}; } }
+  useEffect(() => {
+    if (!pret) return undefined;
+    const t = setTimeout(() => { const root = sxRef.current; if (!root) return; const m = {};
+      root.querySelectorAll(".nb[data-bloc]").forEach((e) => { const h = Math.round(e.getBoundingClientRect().height); if (h > 0) m[e.dataset.bloc] = h; });
+      try { localStorage.setItem("nx_nb_h", JSON.stringify({ ...hRef.current, [ecranT]: m })); } catch (_) { /* rien */ } }, 2500);
+    return () => clearTimeout(t);
+  }, [pret, habKey, ecranT]);
+  const garde = (k) => { const h = !pret && hRef.current?.[ecranT]?.[k]; return h ? { minHeight: h } : undefined; };
   // Habillage du bloc : présentation, largeur, fond, titre, entrée, espace
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
   const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
@@ -646,7 +661,7 @@ export default function Home() {
       <HomeCountdown />
 
       <div className={sxCls} ref={sxRef}>
-        {shownBlocs.map((k) => <div key={k} className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label}>{S[k]}</div>)}
+        {shownBlocs.map((k) => <div key={k} className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>)}
       </div>
       <SectionRail blocs={shownBlocs} root={sxRef} />
 

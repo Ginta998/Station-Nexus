@@ -51,3 +51,12 @@ export async function donner(r) {
   }
   // un fond : rien à écrire, il se déverrouille de lui-même (la quête est finie)
 }
+
+// 21 déc. : le sort de chaque récompense (une icône du pack de sorts, toujours la même pour une même récompense).
+// Chaque sorte puise dans sa famille : l'arcane pour un artefact, le feu pour un thème, la nature pour un fond, les spirales pour un album.
+const FAMILLES = { artefact: [0, 1, 2, 4, 5, 16, 26, 27, 30, 31, 32, 33, 41, 42, 44, 45, 87, 88, 89, 99], theme: [9, 10, 11, 12, 20, 22, 28, 29, 60, 73, 74, 77, 78, 79],
+  fond: [6, 7, 8, 13, 23, 49, 60, 61, 63, 76, 84], album: [34, 35, 36, 37, 38, 83, 84, 85, 86, 74], aucune: [93, 94, 95] };
+export function sortDe(r) {
+  if (!r || !r.type) return 0; const f = FAMILLES[r.type] || FAMILLES.aucune;
+  const h = [...`${r.type}:${r.id || ""}`].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5381); return f[h % f.length];
+}

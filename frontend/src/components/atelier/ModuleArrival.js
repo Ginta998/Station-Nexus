@@ -19,7 +19,8 @@ export const MODULES = {
   avap: { n: "Avant / après", page: "avantapres", text: "Le chemin de ton œuvre, étape par étape.", try: "On essaie ?" },
   grib: { n: "Gribouille du jour", page: "gribouille", text: "Un petit défi par jour, dix minutes, pas plus.", try: "On en fait une ?" },
   calques: { n: "Calques et storyboard", page: "storyboard", text: "La mise à jour du Carnet est là : des calques, et un storyboard en cases. Je l'ai rangée avec tes carnets.", try: "On fait une planche ?" },
-  ensemble: { n: "Détente à plusieurs", page: "ensemble", text: "Une salle pour regarder ensemble et parler. Je l'ai rangée avec le Salon.", try: "On entre ?" },
+  ensemble: { n: "Ciné Club", page: "ensemble", text: "Ta salle pour regarder des films avec tes amis. Je l'ai rangée avec le Salon.", try: "On entre ?" },
+  mannequin: { n: "Mannequin", page: "mannequin", text: "Un modèle qui garde la pose aussi longtemps qu'il faut. Bois ou squelette, et la lumière où tu veux.", try: "On pose ?" },
   simu: { n: "Simulateur", page: "simulateur", text: "Tu bouges un curseur, le résultat change juste en dessous. Rien ne part nulle part.", try: "On l'essaie ?" },
 };
 const KEY = "nx-at-mods-seen";

@@ -593,3 +593,12 @@ body.rn-ouverte .rd-bar{display:none!important}
 .rn.tel .reprise .acts{gap:8px}.rn.tel .reprise .acts .btn{height:44px;padding:0 14px}
 /* l'écran de l'appareil est opaque : rien de la ligne d'infos ne transparaît dessous */
 .rn .rx-holo{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 14%,#05090c),#04080b)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* 22 déc. : ce qui va avec le titre en cours */
+.rn .rn-vids{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.rn .rn-vids::-webkit-scrollbar{display:none}
+.rn .rn-vids>div{flex:none;width:clamp(170px,22cqi,230px);display:grid;gap:3px;align-content:start}
+.rn .rn-vids .v{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#111;overflow:hidden;cursor:pointer;margin-bottom:6px}.rn .rn-vids .v img{width:100%;height:100%;object-fit:cover;display:block}
+.rn .rn-vids .v svg{position:absolute;left:8px;bottom:8px;width:34px;height:34px;padding:8px;background:rgba(0,0,0,.72);fill:#fff}
+.rn .rn-vids b{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rn .rn-vids small{color:var(--ink2);font-size:13px}
+.rn .rn-vids .a{justify-self:start;min-height:40px;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-weight:600;font-size:14px;cursor:pointer}.rn .rn-vids .a:disabled{color:var(--ink2);cursor:default}
+.rn .rn-suite{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.rn .rn-suite i{flex:none;position:relative;width:42px;height:22px;background:var(--surf);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 25%,transparent)}.rn .rn-suite i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;background:currentColor;opacity:.5;transition:transform .2s}.rn .rn-suite[aria-checked=true] i{background:var(--brand)}.rn .rn-suite[aria-checked=true] i::after{transform:translateX(20px);background:#fff;opacity:1}

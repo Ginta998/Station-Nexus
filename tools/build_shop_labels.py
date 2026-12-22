@@ -13,14 +13,18 @@ D = "/home/claude/station-nexus/frontend/src/assets/decors"
 # (décor, centre du cadrage x, y)
 SRC = {"comptes": ("vienne-017", .5, .5), "simu": ("nostalgie-008", .5, .5), "commandes": ("ete-maison", .5, .55), "stand": ("vienne-002", .45, .6), "sorties": ("vienne-027", .5, .5),
        "presse": ("vienne-013", .5, .6), "kit": ("estampe-021", .5, .5), "candid": ("sommet", .5, .5), "podcast": ("ocean-nuit", .5, .45), "galerie": ("vienne-035", .5, .4),
-       "avap": ("hiver-sapins-aube", .55, .55), "grib": ("feony-champignons", .45, .6), "ensemble": ("vienne-033", .5, .5), "calques": ("ete-pic", .5, .5)}
+       "avap": ("hiver-sapins-aube", .55, .55), "grib": ("feony-champignons", .45, .6), "ensemble": ("vienne-033", .5, .5), "calques": ("ete-pic", .5, .5),
+       # le Mannequin : son propre portrait, rendu par l'artefact (tools/etiquettes/mannequin.png), détouré
+       "mannequin": ("@mannequin", .5, .36)}
 def source(v):
     import os
+    if v[0] == "@": return f"/home/claude/station-nexus/tools/etiquettes/{v[1:]}.png"
     for f in ("full.webp", "thumb.webp", "0.webp"):
         if os.path.exists(f"{D}/{v}/{f}"): return f"{D}/{v}/{f}"
     raise FileNotFoundError(v)
 def trame(src):
     v, cx, cy = src
+    if v[0] == "@": return portrait(source(v))
     im = Image.open(source(v)).convert("RGBA"); bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg.convert("L"); W, H = 180, 154
     im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(cx, cy)); im = ImageOps.autocontrast(im, cutoff=1)
     im = im.point(lambda v: int(255 * (v / 255) ** .62))  # clair et aéré, comme les étiquettes d'origine
@@ -34,6 +38,14 @@ def trame(src):
     for y in range(H):
         for x in range(W):
             if bp[x, y] == 0: o[x, y] = (0, 255)
+    return out
+def portrait(f):  # une figure détourée, tramée en 1 bit sur le papier de l'étiquette
+    W, H = 180, 154; im = Image.open(f).convert("RGBA"); im = im.crop((0, 0, im.width, int(im.height * .74))); k = (H - 4) / im.height; im = im.resize((round(im.width * k), H - 4), Image.LANCZOS)
+    bg = Image.new("RGBA", (W, H), (255, 255, 255, 255)); bg.alpha_composite(im, ((W - im.width) // 2, 4)); g = ImageOps.autocontrast(bg.convert("L"), cutoff=1).point(lambda v: int(255 * (v / 255) ** .8))
+    b = g.convert("1").load(); al = im.getchannel("A"); out = Image.new("LA", (W, H), (0, 0)); o = out.load()
+    for y in range(H):
+        for x in range(W):
+            if b[x, y] == 0: o[x, y] = (0, 255)
     return out
 def icone(k):
     S = 64; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); w = (255, 255, 255, 255)
@@ -50,6 +62,7 @@ def icone(k):
     elif k == "avap": d.rectangle([8, 12, 56, 52], outline=w, width=5); d.rectangle([32, 12, 56, 52], fill=w); d.line([32, 6, 32, 58], fill=w, width=4)
     elif k == "grib": d.line([12, 50, 22, 30, 32, 44, 42, 22, 52, 34], fill=w, width=5, joint="curve")
     elif k == "ensemble": [d.ellipse([x - 9, 12, x + 9, 30], fill=w) for x in (22, 42)]; [d.pieslice([x - 15, 34, x + 15, 64], 180, 360, fill=w) for x in (22, 42)]
+    elif k == "mannequin": d.ellipse([25, 4, 39, 20], fill=w); d.polygon([(20, 23), (44, 23), (40, 42), (24, 42)], fill=w); [d.line(L, fill=w, width=5) for L in ([18, 26, 10, 44], [46, 26, 54, 44], [28, 44, 24, 60], [36, 44, 40, 60])]
     elif k == "calques": [d.polygon([(32, y), (56, y + 10), (32, y + 20), (8, y + 10)], outline=w, width=4) for y in (8, 20, 32)]
     return im
 def b64(im):

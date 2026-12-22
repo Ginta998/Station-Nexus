@@ -517,3 +517,25 @@ html,body{overflow-x:clip}
 html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel :is(h2,.kj){color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 22px rgba(0,0,0,.4)}
 html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel > .all{color:rgba(255,255,255,.88)!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel .lt::after{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.15))!important}
+
+/* 22 déc. (Brichel) : Accès rapide lisible. L'étiquette est pleine, passe au-dessus des ombres, et le titre est plus net. */
+.sx-exp .hb-comptoir .hb-obj-l,.uvw-shelf .hb-obj-l{position:relative;z-index:4;background:var(--surface,#fff);background:color-mix(in srgb,var(--surface,#fff) 100%,transparent);opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 2px 6px -3px rgba(0,0,0,.28),0 0 0 1px color-mix(in srgb,var(--text-primary) 12%,transparent);font-size:10.5px;letter-spacing:.06em;line-height:1.45}
+.sx-exp .hb-comptoir .hb-obj-l b,.uvw-shelf .hb-obj-l b{display:block;font-size:14.5px;font-weight:700;letter-spacing:0;line-height:1.25;color:var(--text-primary);text-shadow:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sx-exp .hb-comptoir .hb-obj-l i,.uvw-shelf .hb-obj-l i{color:var(--text-secondary);opacity:1}
+.sx-exp .hb-comptoir .hb-obj-sh,.uvw-shelf .hb-obj-sh{z-index:1;bottom:78px;height:10px;opacity:.6}
+/* 22 déc. (Brichel : « les ombrages mal coupés, c'est trop moche ») : Accès rapide net. Plus de grande ombre floue, de halo NX,
+   de tache lumineuse au milieu de la couverture ni de bande sombre sur la tranche : une seule ombre courte et propre. */
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in{filter:drop-shadow(0 6px 7px rgba(0,0,0,.2))}
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in .nx-box,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box{filter:none}
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box-front{filter:none}
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box::after,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box::after,
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj .nx-box-front::after,
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-sh,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in::before{display:none}
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj:hover .hb-obj-in{filter:drop-shadow(0 10px 9px rgba(0,0,0,.22))}
+/* 22 déc. : à l'ouverture, le contenu de chaque bloc arrive en fondu léger (une seule fois, sans mouvement), à sa place déjà gardée */
+.sx-exp .nb>*{animation:nbArrive .5s ease backwards}
+@keyframes nbArrive{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sx-exp .nb>*{animation:none}}
+/* les rayons de l'Explorer arrivent en fondu quand les œuvres sont chargées (au lieu de surgir) */
+.sx-exp .nx-root .ax-rack{animation:nbArrive .55s ease backwards}

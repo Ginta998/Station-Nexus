@@ -89,3 +89,9 @@
 .dm .dm-sel select{background-color:color-mix(in srgb,currentColor 10%,transparent);color:inherit}
 .dm select option,.dm select optgroup{background:var(--bg-primary,#111);color:var(--text-primary,#eee)}
 .dm-body .dm-act{font-size:11px;letter-spacing:.05em}
+/* 22 déc. : supprimer définitivement une scène (confirmation dans la tuile, jamais de fenêtre du navigateur) */
+.dm-suppr{min-height:28px;line-height:28px;margin-top:2px;background:none!important;color:var(--text-secondary)!important;font-size:11.5px;letter-spacing:.08em;text-align:center;opacity:.8}
+.dm-suppr:hover,.dm-suppr[aria-expanded="true"]{color:#e2453a!important;opacity:1}
+.dm-conf{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#e2453a 12%,var(--bg-secondary,transparent))}
+.dm-conf p{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--text-primary)}
+.dm-conf .dm-danger{background:#c8241c!important;color:#fff!important}

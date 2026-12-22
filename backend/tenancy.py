@@ -22,11 +22,12 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
 GLOBALES = {
     "users", "deleted_accounts", "stations", "push_subscriptions",
     "defense_hits", "defense_blocks", "admin_devices", "admin_journal",
-    "licences", "licences_preuves", "filigranes", "vision_docs", "vision_medias",
+    "licences", "licences_preuves", "filigranes", "vision_docs", "vision_medias", "prives",
     "passeports",  # le passeport du Voyage : un par compte, valable partout
     "bannieres", "billets",  # l'affiche de chaque Station au registre ; les billets d'embarquement d'une Station à l'autre
     "legal_info", "tour_checklist",  # l'identité légale de la plateforme (une seule) ; la liste « À remplir » de la tour
     "eq_retours",  # ce qu'on nous dit à travers l'Équipe (anonyme, compté par jour)
+    "yt_cache", "yt_compteur", "yt_etats",  # YouTube : réponses publiques gardées, recherches du jour, branchements en cours (jetons à usage unique)
     "revenus", "finances_config", "finances_alertes",  # les revenus de la plateforme (toutes Stations), ses réglages et ses alertes
 }
 

@@ -15,9 +15,11 @@ Variables utiles :
 import json
 import os
 import re
+import hashlib
 import shutil
 import subprocess
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -68,6 +70,41 @@ def build():
     return app / "build", [e for e in entry if e.endswith(".js")], [e for e in entry if e.endswith(".css")]
 
 
+def retirer_prives(static):
+    """La branche `site` est publique : les images réservées (packs achetés) en sont retirées et rassemblées dans un paquet .zip.
+    Le site les demande au serveur (/api/prives/<nom>), où Brichel dépose le paquet une fois (tour de contrôle, « Déposer »)."""
+    src = [f for d in ("prives", "decors-prives") for f in (ROOT / "frontend/src/assets" / d).rglob("*") if f.suffix in (".webp", ".bin", ".png", ".jpg")]
+    if not src:
+        print("Aucune image réservée sur cette machine : la version n'en demandera pas.")
+        return None
+    sha = {hashlib.sha256(f.read_bytes()).hexdigest(): f for f in src}
+    pris = {}
+    for f in (static / "media").iterdir():
+        h = hashlib.sha256(f.read_bytes()).hexdigest()
+        if h in sha:
+            pris[f.name] = (f, h)
+    manque = [str(sha[h].name) for h in sha if h not in {x[1] for x in pris.values()}]
+    if manque:
+        sys.exit(f"ARRÊT : {len(manque)} images réservées introuvables dans la version (peut-être glissées dans le code) : {manque[:5]}")
+    js = re.compile(r'[A-Za-z_$][\w$]{0,3}\.p\+"static/media/([^"]+)"'); css = re.compile(r'(?:\.\./|/)*static/media/([\w.-]+)')
+    for f in [*static.rglob("*.js"), *static.rglob("*.css")]:
+        t = f.read_text(encoding="utf-8")
+        n = js.sub(lambda m: f'"/api/prives/{m[1]}"' if m[1] in pris else m[0], t)
+        if f.suffix == ".css":
+            n = css.sub(lambda m: f"/api/prives/{m[1]}" if m[1] in pris else m[0], n)
+        if any(("static/media/" + k) in n for k in pris):
+            sys.exit(f"ARRÊT : une image réservée est encore demandée à GitHub dans {f.name}")
+        if n != t:
+            f.write_text(n, encoding="utf-8")
+    z = WORK / "images-reservees.zip"
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_STORED) as a:
+        for k, (f, _) in sorted(pris.items()):
+            a.write(f, k)
+            f.unlink()
+    print(f"{len(pris)} images réservées retirées de la version ; paquet : {z} ({z.stat().st_size // 1024} Ko)")
+    return z
+
+
 def main():
     send = "--envoyer" in sys.argv
     base_commit = sh(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture=True)
@@ -92,6 +129,8 @@ def main():
     vers = [v for v in man.get("versions", []) if v.get("version") != version]
     dest = site / "v" / version
     shutil.copytree(out / "static", dest / "static")
+    if "--sans-reservees" in sys.argv:  # par défaut, les images des packs restent dans la version (décision de Brichel, 22 décembre)
+        retirer_prives(dest / "static")
     vers.insert(0, {"version": version, "built_at": datetime.now(timezone.utc).isoformat(), "base_commit": base_commit,
                     "requires_api": api_level(), "js": js, "css": css, "notes": nts})
     vers = vers[:KEEP]

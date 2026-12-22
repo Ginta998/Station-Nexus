@@ -4,7 +4,7 @@ import {
   IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFolderOpenOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoBodyOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -51,7 +51,8 @@ export const PAGES = {
   storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "c-calques", Icon: IoLayersOutline, kj: "層", module: "calques" },
   avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "c-retablir", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
   gribouille: { label: "Gribouille du jour", tab: "Gribouille", sub: "UN PETIT DÉFI PAR JOUR", ic: "c-couleur", Icon: IoColorPaletteOutline, kj: "描", module: "grib" },
-  ensemble: { label: "Détente à plusieurs", tab: "À plusieurs", sub: "LA SALLE PARTAGÉE", ic: "membres", Icon: IoPeopleOutline, kj: "共", module: "ensemble" },
+  mannequin: { label: "Mannequin", sub: "UNE POSE À DESSINER", ic: "c-couleur", Icon: IoBodyOutline, kj: "形", module: "mannequin" },
+  ensemble: { label: "Ciné Club", tab: "Ciné Club", sub: "REGARDER ENSEMBLE", ic: "membres", Icon: IoPeopleOutline, kj: "共", module: "ensemble" },
   journal: { label: "Journal de bord", tab: "Journal", sub: "MES COULISSES PUBLIQUES", ic: "at-journal", Icon: IoJournalOutline, kj: "誌" },
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
@@ -77,7 +78,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "comptes", label: "Comptes", sub: "COMPTES · SIMULATEUR · CANDIDATURES", pages: ["comptes", "simulateur", "candidatures"] },
   { id: "boutique", label: "Boutique", sub: "COMMANDES · STAND · SORTIES", pages: ["commandes", "stand", "sorties"] },
   { id: "promo", label: "Faire connaître", sub: "PRESSE · KIT · PODCASTS", pages: ["presse", "kit", "podcasts"] },
-  { id: "images", label: "Images", sub: "AVANT / APRÈS · GRIBOUILLE", pages: ["avantapres", "gribouille"] },
+  { id: "images", label: "Images", sub: "AVANT / APRÈS · GRIBOUILLE · MANNEQUIN", pages: ["avantapres", "gribouille", "mannequin"] },
   { id: "bunny", pages: ["@bunny"] },
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
