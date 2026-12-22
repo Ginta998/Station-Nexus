@@ -5,7 +5,7 @@ Packs achetés par Brichel : leur licence interdit de redistribuer les fichiers.
 - `sorts.webp` : icônes de sorts (Skill Icon Pack Wenrexa #1 et #2), planche de 10 colonnes.
 - `cristaux.webp` : cristaux (AssetsUIResourceIcons Crystal, Wenrexa).
 - `pieces.webp`, `cartes.webp`, `plateau-*.webp` : pièces d'échecs (Ultimate Game Component Pack, CC0), cartes (Pixel Fantasy Playing Cards), plateaux (Wenrexa Chess Board).
-- `glare-*.webp` : lueurs (GlareFlare).
+- `glare-*.webp` : lueurs (GlareFlare) ; `glare-etoile` et `glare-trainee` servent aux splashs NX.
 - `squelette.bin` : le squelette du Mannequin (Full Human Skeleton), allégé et découpé en 15 parties.
 - `index.json` : la grille de chaque planche.
 

@@ -9,7 +9,8 @@ import { sonNom, playSon, sonDuMoment } from "@/lib/sound";
 import { SON_GROUPES } from "@/lib/sonGroupes";
 import { jouerDemarrage, LANCE_MOMENTS, sonUnivers } from "@/lib/demarrage";
 import { jouerEntree } from "@/lib/entree";
-import { SPLASHS, ATELIERS, SHOP_SONS, UNIVERS, LANCEMENT_SONS, vignette } from "@/data/demarrage";
+import { SPLASHS, ATELIERS, SHOP_SONS, UNIVERS, LANCEMENT_SONS, vignette, espacePour } from "@/data/demarrage";
+import { decorOf } from "@/lib/decors";
 import "@/components/settings/demarrage.css";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { NexusSplashVariante, VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
@@ -49,6 +50,12 @@ function LaboApercu({ onClose, hangar, son }) {
 // - part="atelier" (Réglages de l'Atelier, chaque créateur) : l'entrée de sa Station (les matérialisations des univers),
 //   l'entrée de son Atelier, le son du lancement d'une œuvre, et ce qui s'ouvre au lancement de l'app sur cet appareil.
 
+// 22 déc. : la vignette d'un splash NX, composée à la volée (le fond Espace choisi pour ce thème, la lueur de l'accent) :
+// aucune image dérivée des décors réservés ne va dans le dépôt
+function vigNX(x) { let acc = "#e2453a"; try { acc = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() || acc; } catch (_) { /* rien */ }
+  const d = decorOf(espacePour(x.esp, acc));
+  return { background: `radial-gradient(42% 55% at 50% 44%,color-mix(in srgb,${acc} 50%,transparent),transparent 72%),${d ? `url(${d.full}) center/cover,` : ""}#06070a` }; }
+
 export default function Demarrage({ part = "atelier" }) {
   const { theme, muted, uiVolume } = useApp();
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -56,6 +63,7 @@ export default function Demarrage({ part = "atelier" }) {
   const [labo, setLabo] = useState(false); const [osAp, setOsAp] = useState(false); const [off, setOff] = useState(() => { try { return localStorage.getItem("sx_intro_off") === "1"; } catch (_) { return false; } });
 
   const [sel, setSel] = useState({});
+  const [aSuppr, setASuppr] = useState(""); // 22 déc. : la scène dont on confirme la suppression définitive
   if (!settings) return <p className="dm-wait">Chargement…</p>;
   const dm = settings.demarrage || {}, br = settings.branchements || {};
   // 19 déc. (Brichel : « ça met 10 secondes à réagir ») : le choix s'affiche tout de suite, l'enregistrement suit en arrière-plan
@@ -72,7 +80,10 @@ export default function Demarrage({ part = "atelier" }) {
     const pre = quoi === "splash" ? "pool_" : "apool_", hasard = dm[quoi + "_mode"] === "aleatoire", br_k = quoi === "splash" ? "splash" : "atelier_entrer";
     const nb = Object.keys(dm).filter((k) => k.startsWith(pre)).length;
     // 19 déc. (Brichel) : masquer une scène qu'on ne veut plus voir ; elle sort aussi du tirage, et se réaffiche d'un toucher
-    const cle = (x) => "cache_" + quoi + "_" + x.id; const caches = list.filter((x) => dm[cle(x)]);
+    // 22 déc. (Brichel) : supprimer définitivement une scène ; elle sort de la liste et du tirage, pour toute la Station
+    const sup = (x) => "suppr_" + quoi + "_" + x.id;
+    const cle = (x) => "cache_" + quoi + "_" + x.id; const caches = list.filter((x) => dm[cle(x)] && !dm[sup(x)]);
+    const supprimer = (x) => { setASuppr(""); save(({ dm: d, br: b, ls }) => { d[sup(x)] = 1; delete d[cle(x)]; delete d[pre + x.id]; if (d[quoi] === x.id) { delete d[quoi]; delete d[quoi + "_son"]; } return { dm: d, br: b, ls }; }, `${x.n} supprimé pour toujours`); };
     const masquer = (x, oui) => save(({ dm: d, br: b, ls }) => { if (oui) { d[cle(x)] = 1; delete d[pre + x.id]; } else delete d[cle(x)]; return { dm: d, br: b, ls }; }, oui ? `${x.n} masqué` : `${x.n} réaffiché`);
     const sonDe = (x) => sel[quoi + x.id] || (dm[pre + x.id]) || (dm[quoi] === x.id && dm[quoi + "_son"]) || x.sons[0];
     const choisir = (x) => save(({ dm: d, br: b, ls }) => { d[quoi] = x.id; d[quoi + "_son"] = sonDe(x); b[br_k] = sonDe(x); return { dm: d, br: b, ls }; }, `${x.n} : ${quoi === "splash" ? "le splash de la Station" : "l'entrée de l'Atelier"}`, quoi === "splash" ? { intro_type: "scene" } : {});
@@ -87,17 +98,20 @@ export default function Demarrage({ part = "atelier" }) {
           <button role="radio" aria-checked={hasard} className={hasard ? "on" : ""} onClick={() => !hasard && mode(true)} data-testid={`dm-${quoi}-hasard`}><b>Au hasard</b><small>{hasard ? `${nb} scène${nb > 1 ? "s" : ""} dans le tirage` : "Parmi celles que tu coches"}</small></button>
         </div>
         <div className="dm-grid">
-          {list.filter((x) => !dm[cle(x)]).map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "nexusos") || (quoi === "splash" && x.id === "velours"))));
+          {list.filter((x) => !dm[cle(x)] && !dm[sup(x)]).map((x) => { const s = sonDe(x), on = !(quoi === "splash" && video) && (hasard ? !!dm[pre + x.id] : dm[quoi] === x.id || (!dm[quoi] && ((quoi === "atelier" && x.id === "nexusos") || (quoi === "splash" && x.id === "velours"))));
             return (
               <article key={x.id} className={"dm-tile" + (on ? " on" : "") + (hasard && !on ? " hors" : "")} data-testid={`dm-tile-${x.id}`}>
-                <button className="dm-th" style={x.id === "nexusos" || VARIANTES.includes(x.id) ? { background: { accord: "radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--brand) 40%,var(--bg-primary)),var(--bg-primary))", goutte: "radial-gradient(70% 50% at 50% 55%,#16263a,#04070b)", trait: "var(--bg-primary)", reflet: "linear-gradient(100deg,#050505 40%,#2a2f3a 50%,#050505 60%)" }[x.id] || "var(--bg-primary)" } : vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
+                <button className="dm-th" style={x.esp ? vigNX(x) : x.id === "nexusos" || VARIANTES.includes(x.id) ? { background: { accord: "radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--brand) 40%,var(--bg-primary)),var(--bg-primary))", goutte: "radial-gradient(70% 50% at 50% 55%,#16263a,#04070b)", trait: "var(--bg-primary)", reflet: "linear-gradient(100deg,#050505 40%,#2a2f3a 50%,#050505 60%)" }[x.id] || "var(--bg-primary)" } : vignette(x.id)} onClick={() => apercu(x.id, s)} aria-label={`Aperçu de ${x.n}`}>
                   {(x.id === "nexusos" || VARIANTES.includes(x.id)) && <span className={"dm-nxos v-" + x.id} aria-hidden="true">NEXUS OS</span>}<span className="dm-play">▶ Aperçu</span>{on && <i className="dm-badge">{hasard ? "DANS LE TIRAGE" : "CHOISI"}</i>}{x.g && <i className="dm-g">{x.g}</i>}
                 </button>
                 <div className="dm-body"><b>{x.n}</b><small>{x.d}</small>
                   <div className="dm-son"><ChoixSon value={s} onChange={(v) => changeSon(x, v)} sug={x.sons} scene={x.n} base={!x.sons.length ? "La composition de Nexus OS" : ""} />
                     <button className="dm-mini" onClick={() => apercu(x.id, s)} aria-label={`Écouter ${x.n}`}>▶</button></div>
                   <div className="dm-two"><button className={"dm-act" + (on ? " ok" : "")} onClick={() => (hasard ? tirage(x) : !on && choisir(x))} data-testid={`dm-act-${x.id}`}>{hasard ? (on ? "✓ Dans le tirage" : "＋ Au tirage") : on ? "✓ Choisi" : "Choisir"}</button>
-                    <button className="dm-mini dm-masq" disabled={!hasard && on} title={!hasard && on ? "C'est la scène choisie : choisis-en une autre pour la masquer" : "Masquer cette scène"} onClick={() => masquer(x, true)} data-testid={`dm-masquer-${x.id}`}>Masquer</button></div>
+                    <button className="dm-mini dm-masq" disabled={!hasard && on} title={!hasard && on ? "C'est la scène choisie : choisis-en une autre pour la masquer" : "Masquer cette scène"} onClick={() => masquer(x, true)} data-testid={`dm-masquer-${x.id}`}>Masquer</button>
+                    <button className="dm-mini dm-suppr" onClick={() => setASuppr(aSuppr === quoi + x.id ? "" : quoi + x.id)} aria-expanded={aSuppr === quoi + x.id} data-testid={`dm-supprimer-${x.id}`}>Supprimer</button></div>
+                  {aSuppr === quoi + x.id && <div className="dm-conf" role="alert" data-testid={`dm-conf-${x.id}`}><p>Supprimer « {x.n} » pour toujours ? Il disparaît de la liste et du tirage, et ne revient pas.</p>
+                    <div className="dm-two"><button className="dm-act dm-danger" onClick={() => supprimer(x)} data-testid={`dm-confirmer-${x.id}`}>Supprimer pour toujours</button><button className="dm-mini" onClick={() => setASuppr("")}>Annuler</button></div></div>}
                 </div>
               </article>); })}
           {caches.length > 0 && <div className="dm-caches" data-testid={`dm-caches-${quoi}`}><b>Masquées</b>{caches.map((x) => <button key={x.id} className="dm-mini" onClick={() => masquer(x, false)} data-testid={`dm-reafficher-${x.id}`}>↺ {x.n}</button>)}</div>}

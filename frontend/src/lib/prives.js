@@ -1,6 +1,8 @@
 // 21 déc. : les ressources achetées (sorts, cristaux, jeux, lueurs, squelette du Mannequin), hors du dépôt public.
 // Elles restent dans src/assets/prives (ignoré par git) et partent seulement dans le site construit. Les artefacts
 // (public/modules/*) les lisent par window.NX_PRIVES ; si le dossier est vide, chacun garde son propre dessin.
+import { DECORS } from "./decors";
+
 const ctx = require.context("@/assets/prives", false, /\.(webp|bin|json)$/);
 const urls = {}; let index = {};
 // une adresse complète : les artefacts vivent dans public/modules/<dossier>/, une adresse relative s'y perdrait
@@ -19,3 +21,5 @@ export function sortStyle(n, taille = 40) {
 }
 
 try { window.NX_PRIVES = Object.freeze({ url: prive, grille, liste: Object.keys(urls) }); } catch (_) { /* rien */ }
+// 22 déc. : les fonds Espace (décors réservés) prêtés à la salle des splashs pour les splashs NX ; vide si le dossier est absent
+try { const E = {}; DECORS.filter((d) => /^esp-\d+$/.test(d.id) && d.full).forEach((d) => { E[d.id] = complete(d.full); }); window.NX_ESPACE = Object.freeze(E); } catch (_) { /* rien */ }

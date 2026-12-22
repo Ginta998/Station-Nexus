@@ -14,7 +14,21 @@ export const SPLASHS = [
   { id: "refletb", n: "Reflet", g: "Station", d: "Bunny dans le noir : un éclat de lumière glisse sur lui et l'allume par derrière", sons: ["s127", "s124"] },
   { id: "verre", n: "Verre", g: "Station", d: "Une vitre dépolie s'efface en biais, Bunny apparaît net", sons: ["s126", "s066"] },
   { id: "aube", n: "Aube", g: "Station", d: "La ligne s'ouvre, l'étoile file jusqu'au nez", sons: ["s062"] },
+  // 22 déc. : les splashs NX, validés dans les Prototypes ; l'espace est choisi selon la couleur du thème, le splash reste sombre
+  { id: "nxcoeur", n: "Allumage du Cœur", g: "NX", d: "L'anneau de laiton se referme, une lumière bat deux fois puis éclate ; Bunny apparaît dans l'anneau", sons: ["c74", "c52"], esp: "horizon" },
+  { id: "nxconst", n: "Constellation", g: "NX", d: "Les étoiles se relient en fils de lumière et dessinent Bunny, qui s'éveille", sons: ["c43", "s127"], esp: "astre" },
+  { id: "nxneb", n: "Nébuleuse", g: "NX", d: "On traverse une nébuleuse ; au cœur, quand le voile se dissipe, Bunny apparaît", sons: ["c54", "c77"], esp: "nebuleuse" },
+  { id: "nxfente", n: "Fente", g: "NX", d: "Une fente de lumière s'ouvre dans le noir, les voiles s'écartent sur l'espace", sons: ["c20", "c58"], esp: "astre" },
+  { id: "nxeclipse", n: "Éclipse", g: "NX", d: "Un astre sombre passe devant une couronne de lumière, puis s'efface sur Bunny", sons: ["c52", "c74"], esp: "nebuleuse" },
+  // 22 déc. : deux anciens splashs de Bunny revenus à la demande de Brichel, refaits dans la salle (toujours sombres)
+  { id: "sakura", n: "Sakura", g: "Bunny", d: "Un pétale de cerisier tombe, Bunny le suit des yeux, il se pose sur son nez… atchoum !", sons: ["s130", "s124"], esp: "astre" },
+  { id: "nuancier", n: "Nuancier", g: "Bunny", d: "Bunny traverse les couleurs de tous les thèmes de la Station, une expression à chaque fois", sons: ["s127", "c03"], esp: "nebuleuse" },
 ];
+// le fond Espace d'un splash NX selon la couleur du thème (mêmes teintes mesurées que public/demarrage/nx-splashs.js)
+const FONDS_NX = { horizon: { "esp-12": 16, "esp-06": 37, "esp-05": 198, "esp-08": 202 }, nebuleuse: { "esp-13": 15, "esp-07": 30, "esp-01": 27, "esp-02": 261, "esp-03": 201, "esp-14": 180 }, astre: { "esp-15": 33, "esp-09": 192, "esp-10": 191, "esp-11": 167 } };
+const teinteHex = (h) => { const n = parseInt(String(h || "").replace("#", "").slice(0, 6), 16) || 0, R = (n >> 16) / 255, G = ((n >> 8) & 255) / 255, B = (n & 255) / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn; if (!d) return 0; let t = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; return (t * 60 + 360) % 360; };
+export function espacePour(fam, acc) { const F = FONDS_NX[fam]; if (!F) return ""; const h = teinteHex(acc); let best = "", bd = 999;
+  Object.entries(F).forEach(([id, fh]) => { let d = Math.abs(h - fh) % 360; d = Math.min(d, 360 - d); if (d < bd) { bd = d; best = id; } }); return best; }
 export const ATELIERS = [
   { id: "nexusos", n: "Nexus OS", d: "« NEXUS OS » se compose en points lumineux, un accord doux, puis ton bureau", sons: [] },
   { id: "reflet", n: "Reflet", d: "Un éclat de lumière glisse sur le nom et l'allume derrière lui", sons: ["s127", "s069", "s070"] },,
@@ -41,8 +55,8 @@ export const LANCEMENT_SONS = ["c37", "c08", "s069", "s003", "s126", "s017", "s1
 const RETIRES = ["combat", "pinceau", "eclats", "accord", "hangar"];
 export function tirer(dm = {}, quoi = "splash") {
   const pre = quoi === "splash" ? "pool_" : "apool_", mode = dm[quoi + "_mode"];
-  if (RETIRES.includes(dm[quoi])) dm = { ...dm, [quoi]: "" };
-  if (mode === "aleatoire") { const pool = Object.keys(dm).filter((k) => k.startsWith(pre) && !RETIRES.includes(k.slice(pre.length))).map((k) => ({ tile: k.slice(pre.length), son: dm[k] })); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
+  if (RETIRES.includes(dm[quoi]) || dm["suppr_" + quoi + "_" + dm[quoi]]) dm = { ...dm, [quoi]: "" };
+  if (mode === "aleatoire") { const pool = Object.keys(dm).filter((k) => k.startsWith(pre) && !RETIRES.includes(k.slice(pre.length)) && !dm["suppr_" + quoi + "_" + k.slice(pre.length)]).map((k) => ({ tile: k.slice(pre.length), son: dm[k] })); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
   return dm[quoi] ? { tile: dm[quoi], son: dm[quoi + "_son"] || "" } : null;
 }
 
