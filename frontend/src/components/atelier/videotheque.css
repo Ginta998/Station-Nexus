@@ -249,3 +249,8 @@
 /* l'espace entre les blocs (28 px) décalait la grande image : elle passait à mi-hauteur de la barre */
 .vt .vt-une,.vt .vt-plhero{margin-top:-92px}
 @container vt (max-width:700px){.vt .vt-une,.vt .vt-plhero{margin-top:-28px}}
+/* la recherche, le menu et « + » restent lisibles posés sur l'image */
+@container vt (min-width:700.02px){
+  .vt:not(.defile) .vt-haut .vt-barre,.vt:not(.defile) .vt-haut .vt-plus,.vt:not(.defile) .vt-haut .mns-b{background:rgba(12,12,14,.74)!important}
+  .vt-haut .vt-barre input::placeholder{color:rgba(245,242,236,.72)!important}
+}
