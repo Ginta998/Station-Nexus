@@ -12,6 +12,7 @@ import { faceUrl } from "@/data/equipe";
 import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso } from "@/components/atelier/nexusos/widgets";
 import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
+import { ouvrirFicheShop } from "@/lib/shopFiche";
 import Habiller from "@/components/atelier/nexusos/Habiller";
 const ShopFen = lazy(() => import("@/pages/NexusShop"));
 const GalerieFen = lazy(() => import("@/components/atelier/nexusos/galerie"));
@@ -809,8 +810,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
               <div className="tout-sep"><b>Dans le Nexus Shop</b><small>À INSTALLER</small></div>
               {aInstaller.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).map((k, i) => (
                 <Cartouche key={"i-" + k} k={k} i={i} S={S} pret={pret} className="nx-wrap a-inst" data-testid={`nxos-inst-${k}`}
-                  onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.top + 40, [{ label: `Installer « ${appLabel(k)} »`, onClick: () => installer(k) }, { label: "Voir dans le Nexus Shop", onClick: () => ouvrirApp("@shop") }], appLabel(k)); }}
-                  onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: `Installer « ${appLabel(k)} »`, onClick: () => installer(k) }, { label: "Voir dans le Nexus Shop", onClick: () => ouvrirApp("@shop") }], appLabel(k)); }} />))}
+                  onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.top + 40, [{ label: `Installer « ${appLabel(k)} »`, onClick: () => installer(k) }, { label: "Voir dans le Nexus Shop", onClick: () => ouvrirFicheShop(modDe(k)) }], appLabel(k)); }}
+                  onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: `Installer « ${appLabel(k)} »`, onClick: () => installer(k) }, { label: "Voir dans le Nexus Shop", onClick: () => ouvrirFicheShop(modDe(k)) }], appLabel(k)); }} />))}
             </>}
           </div>
         </div>

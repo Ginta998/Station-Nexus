@@ -2029,7 +2029,7 @@ function fromHash(){if(skipH){skipH=false;return}const h=location.hash.slice(1);
  if(h.startsWith('modules-')){const c=h.slice(8);V.v='mods';V.cat=c==='all'||catOf(c)?c:'all'}else if(h==='themes')V.v='themes';else if(h.startsWith('lot-')&&PACKS.find(p=>p.id===h.slice(4))){if(V.lot!==h.slice(4))V.slide=0;V.v='lot';V.lot=h.slice(4)}else if(h==='atelier')V.v='mine';else if(h==='apparence')V.v='apparence';else if(SHX.views[h])V.v=h;else V.v='home';
  render(!!was)}
 addEventListener('hashchange',fromHash);
-function openSheet(id){V.sheet=id;SND.open();setHash('fiche-'+id);render(1)}
+function openSheet(id){const deja=V.sheet&&location.hash.startsWith('#fiche-');V.sheet=id;SND.open();if(deja)history.replaceState(null,'','#fiche-'+id);else setHash('fiche-'+id);render(1)}
 function closeSheet(){if(!V.sheet)return;SND.close();if(location.hash.startsWith('#fiche-'))history.back();else{V.sheet=null;render(1)}}
 function bump(){const b=$('.hd .bag');b&&(b.classList.remove('bump'),b.offsetWidth,b.classList.add('bump'))}
 function swapHero(dir,quiet){if(!quiet)SND.nav();V.f=dir==null?V.f:(V.f+dir+FEAT.length)%FEAT.length;const old=$('#hero');if(!old)return;const tmp=document.createElement('div');tmp.innerHTML=hero();const n=tmp.firstElementChild;n.classList.add('in','sw');old.replaceWith(n);fillLabels();spinAll()}
@@ -2391,7 +2391,7 @@ function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear'
  function after(){$$('.rail').forEach(r=>{const upd=()=>{const a=$$(`[data-rt="${r.id}"]`);a.forEach(b=>{const d=+b.dataset.rail;b.disabled=d<0?r.scrollLeft<8:r.scrollLeft+r.clientWidth>=r.scrollWidth-8})};if(!r._w){r._w=1;r.addEventListener('scroll',upd,{passive:true})}upd()});counts()}
  return {card:vcard,lotV,buyBox,pt,wish,cart,heart,cartBtn,saleTag,sale,net,ver,fil,filtBar,noRes,extra,cSheet,onSheet,after,views:{panier:vCart,envies:vWish,gerer:vAdmin},get cfg(){return cfg}}})();
 
-(async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
+(async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.startsWith('#fiche-')&&byId(location.hash.slice(7))){const fi=location.hash.slice(7);history.replaceState(null,'','#accueil');history.pushState(null,'','#fiche-'+fi);V.sheet=fi;render()}else if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
  /* les étiquettes déjà dessinées par l'Atelier servent telles quelles ; les autres se dessinent une par une, en laissant respirer l'écran */
  const PL=(()=>{try{return window.parent!==window&&window.parent.__nxEtiquettes||null}catch(e){return null}})();
  if(PL)M.forEach(m=>{const u=PL.get(m.id);if(u&&!LBL[m.id])LBL[m.id]=u});fillLabels();

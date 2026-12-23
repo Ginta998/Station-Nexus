@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoSaveOutline } from "react-icons/io5";
@@ -14,6 +14,7 @@ import { atelierApi } from "@/lib/atelier";
 import { WEARS } from "@/components/journal/TapeObject";
 import MicRecorder from "@/components/journal/MicRecorder";
 import LabHead from "@/components/LabHead";
+import { ouvrirFicheShop, attenteDe, garderAttente, oublierAttente } from "@/lib/shopFiche";
 
 // Les artefacts installés : Livret et Présentation s'ouvrent à ceux qui les ont, les autres sont menés au Nexus Shop
 function useInstalles() {
@@ -25,7 +26,7 @@ function SortePick({ f, set, mods, versShop }) {
   return (
     <div className="jr-sortes" role="radiogroup" aria-label="Ce que c'est" data-testid="journal-sorte">
       {SORTES.map((o) => { const A = ARTEFACT_DE[o.k], manque = A && mods && !mods.includes(A.mod); return (
-        <button key={o.k} type="button" role="radio" aria-checked={cur === o.k} className={"jr-sorte" + (cur === o.k ? " on" : "")} onClick={() => (manque && cur !== o.k ? versShop() : cur !== o.k && set(o.init(f)))} data-testid={`journal-sorte-${o.k}`}>
+        <button key={o.k} type="button" role="radio" aria-checked={cur === o.k} className={"jr-sorte" + (cur === o.k ? " on" : "")} onClick={() => (manque && cur !== o.k ? versShop(A.mod) : cur !== o.k && set(o.init(f)))} data-testid={`journal-sorte-${o.k}`}>
           <o.I size={24} /><b>{o.t}</b><small>{manque ? "À prendre dans le Nexus Shop" : o.d}</small>
         </button>); })}
     </div>
@@ -76,14 +77,17 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
   const nav = useNavigate(); const qc = useQueryClient(); const loc = useLocation();
   const { sfx, isAdmin } = useApp();
   // une entrée écrite depuis l'œuvre (/journal/nouveau?creation=…) lui est rattachée d'office
-  const [f, setF] = useState(() => { let b = blank; try { const c = creation || new URLSearchParams(loc.search).get("creation"); if (c) b = { ...b, creation_id: c }; } catch (_) { /* rien */ } const R = window.__nxJournalDoc; if (R && !id) { window.__nxJournalDoc = null; return { ...b, format: R.art, doc: R.doc, title: R.titre || "", cover: versCouv(R.couv) }; } return sorte ? { ...b, ...SORTES.find((x) => x.k === sorte)?.init?.(b) } : b; }); const [saving, setSaving] = useState(false); const [showCats, setShowCats] = useState(false);
+  const repris = useRef(attenteDe(id)); // de retour du Shop : l'entrée en cours, telle qu'on l'avait laissée
+  const [f, setF] = useState(() => { if (repris.current) return repris.current; let b = blank; try { const c = creation || new URLSearchParams(loc.search).get("creation"); if (c) b = { ...b, creation_id: c }; } catch (_) { /* rien */ } const R = window.__nxJournalDoc; if (R && !id) { window.__nxJournalDoc = null; return { ...b, format: R.art, doc: R.doc, title: R.titre || "", cover: versCouv(R.couv) }; } return sorte ? { ...b, ...SORTES.find((x) => x.k === sorte)?.init?.(b) } : b; }); const [saving, setSaving] = useState(false); const [showCats, setShowCats] = useState(false);
   const { data: entry } = useQuery({ queryKey: ["journal-entry", id], queryFn: () => getJournalEntry(id), enabled: !!id });
   const { data: cats = [], refetch: refetchCats } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
   const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
-  useEffect(() => { if (entry) setF({ ...blank, ...entry, blocks: (entry.blocks || []).map((b, i) => ({ ...b, _k: `b${i}` })) }); }, [entry]);
+  useEffect(() => { if (entry && !repris.current) setF({ ...blank, ...entry, blocks: (entry.blocks || []).map((b, i) => ({ ...b, _k: `b${i}` })) }); }, [entry]);
   const set = (p) => setF((o) => ({ ...o, ...p }));
   const mods = useInstalles(); const doc = ARTEFACT_DE[f.format]; const [art, setArt] = useState(null); // null, ou { doc } : l'artefact est ouvert pour choisir
-  const versShop = () => { sfx("nav"); if (window.__nxos) window.__nxos.ouvrirApp("@shop"); else nav("/shop"); };
+  const auShop = useRef(false), fR = useRef(f); fR.current = f;
+  useEffect(() => { oublierAttente(); return () => { if (auShop.current) garderAttente(id, fR.current); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const versShop = (mod) => { sfx("nav"); auShop.current = true; ouvrirFicheShop(mod, nav); };
   const recu = (m) => { sfx("select"); setF((o) => ({ ...o, doc: m.doc, title: o.title.trim() ? o.title : m.titre || "", cover: versCouv(m.couv) || o.cover })); setArt(null); toast.success(f.format === "livret" ? "Le livret est dans l'entrée" : "La présentation est dans l'entrée"); };
 
   if (!isAdmin) return <div className="min-h-screen grid place-items-center jr-page"><p className="jr-empty">Réservé à l'administrateur.</p></div>;
@@ -98,7 +102,7 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
       const r = id ? await updateJournalEntry(id, payload) : await createJournalEntry(payload);
       qc.invalidateQueries({ queryKey: ["journal"] }); qc.invalidateQueries({ queryKey: ["journal-entry", r.id] });
       toast.success(id ? "Entrée mise à jour" : f.published ? "Entrée publiée — les abonnés sont notifiés" : "Brouillon enregistré");
-      sfx("select"); if (onDone) onDone(r); else nav(`/journal/${r.id}`);
+      auShop.current = false; sfx("select"); if (onDone) onDone(r); else nav(`/journal/${r.id}`);
     } catch (e) { toast.error(e?.response?.data?.detail || "Enregistrement impossible"); }
     setSaving(false);
   };
@@ -107,7 +111,7 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
     <div className={"relative w-full jr-page" + (onDone ? " jr-embed" : " min-h-screen")} data-testid="journal-editor">
       <div className="max-w-3xl mx-auto px-5 md:px-8 py-8">
         <div className="flex items-center justify-between gap-2 mb-8">
-          <button onClick={() => { sfx("back"); if (onDone) onDone(null); else nav(id ? `/journal/${id}` : "/journal"); }} className="jr-btn" aria-label="Retour" data-testid="journal-editor-back"><IoArrowBack /></button>
+          <button onClick={() => { auShop.current = false; sfx("back"); if (onDone) onDone(null); else nav(id ? `/journal/${id}` : "/journal"); }} className="jr-btn" aria-label="Retour" data-testid="journal-editor-back"><IoArrowBack /></button>
           <button onClick={save} disabled={saving} className="jr-btn jr-btn-brand" data-testid="journal-save"><IoSaveOutline /> {saving ? "Enregistrement…" : id ? "Enregistrer" : "Publier"}</button>
         </div>
         <LabHead label="JOURNAL DE BORD" code={id ? "J-MOD" : "J-NEW"} title={id ? "Modifier l'entrée" : "Nouvelle entrée"} />

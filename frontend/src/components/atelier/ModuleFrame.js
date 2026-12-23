@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import "@/lib/api"; // pose window.__NX_API, que le module lit
 import { api } from "@/lib/api";
 import Visage from "@/components/equipe/Visage";
+import { ouvrirFicheShop } from "@/lib/shopFiche";
 
 /* Les artefacts du Nexus Shop qui vivent dans leur propre page (public/modules/<dossier>) : Comptes, Simulateur…
    L'en-tête est celui de l'Atelier ; le module lit le thème de la Station (public/modules/_nx/pont.js), n'a pas de fond à lui,
@@ -26,7 +27,7 @@ export const MODULE_PAGES = {
 };
 
 // 19 déc. : un artefact pas encore installé ne laisse plus une fenêtre vide : Rei le dit, et mène au Shop
-export function ArtefactAInstaller({ nom }) {
+export function ArtefactAInstaller({ nom, mod }) {
   return (
     <section className="at-view at-pause" data-testid="artefact-a-installer">
       <div className="at-pause-box">
@@ -35,7 +36,7 @@ export function ArtefactAInstaller({ nom }) {
           <p className="at-eyebrow mono">// PAS ENCORE INSTALLÉ</p>
           <h1>{nom}</h1>
           <p>{nom} n'est pas encore dans ton Atelier. Il s'installe en un geste depuis le Nexus Shop, et tes données seront gardées sur ta Station.</p>
-          <button className="at-btn" onClick={() => window.__nxos?.ouvrirApp?.("@shop")} data-testid="artefact-installer">Voir dans le Nexus Shop</button>
+          <button className="at-btn" onClick={() => ouvrirFicheShop(mod)} data-testid="artefact-installer">Voir dans le Nexus Shop</button>
         </div>
       </div>
     </section>

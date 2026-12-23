@@ -69,7 +69,7 @@ export default function NexusShop({ fenetre = false, onFermer } = {}) {
       books: cfg ? (alexCatalog().books || []).map((b) => ({ id: b.id, t: String(b.title || "").slice(0, 60), r: b.room || "" })) : undefined,
       shop, obs: cfg ? cfg.observations || [] : undefined, elise: cfg ? cfg.elise || { vu: {} } : undefined, user: userR.current ? { name: (() => { const n = String(userR.current.name || "").split(" ")[0].slice(0, 30); return n && !pseudoInterdit(n) ? n : "Créateur"; })() } : null }, window.location.origin); };
     const save = async (src, patch) => {
-      try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }
+      try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); qc.setQueryData(["atelier-config-mods"], cfg); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }
       reply(src);
     };
     const onMsg = async (e) => {
@@ -142,7 +142,7 @@ export default function NexusShop({ fenetre = false, onFermer } = {}) {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // un essai depuis la tour peut ouvrir le Shop directement sur une vue (ex. « gerer », l'atelier d'Élise)
-  const [vue] = useState(() => { try { const v = sessionStorage.getItem("nx-shop-vue"); sessionStorage.removeItem("nx-shop-vue"); return /^[a-z-]{2,30}$/.test(v || "") ? v : ""; } catch (_) { return ""; } });
+  const [vue] = useState(() => { try { const v = sessionStorage.getItem("nx-shop-vue"); sessionStorage.removeItem("nx-shop-vue"); return /^[a-z0-9-]{2,30}$/.test(v || "") ? v : ""; } catch (_) { return ""; } });
   const src = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html${vue ? "#" + vue : ""}`;
   // le Shop (un gros fichier) se construit sur le même fil que la cinématique : on le charge une fois la matérialisation lancée,
   // pour qu'elle démarre tout de suite et reste fluide (elle attend de toute façon que le Shop soit prêt pour s'ouvrir)

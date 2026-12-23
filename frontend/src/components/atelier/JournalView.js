@@ -9,6 +9,7 @@ import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { sorteDe, sorteInfo } from "@/lib/journalSortes";
 import { Cassette } from "@/components/journal/TapeObject";
 import JournalEditor from "@/pages/JournalEditor";
+import { attenteId } from "@/lib/shopFiche";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import "@/components/atelier/journal.css";
 
@@ -21,7 +22,7 @@ const dateFr = (d) => { try { return new Date(d).toLocaleDateString("fr-FR", { d
 export default function JournalView({ initialEdit = null }) {
   const { sfx } = useApp();
   const nav = useNavigate(); const qc = useQueryClient();
-  const [edit, setEdit] = useState(initialEdit); // null = liste ; "" = nouvelle entrée ; id = modification
+  const [edit, setEdit] = useState(() => initialEdit ?? attenteId()); // null = liste ; "" = nouvelle entrée ; id = modification
   const [filter, setFilter] = useState("all");
   const [reading, setReading] = useState("");
   const [confirmDel, setConfirmDel] = useState("");
