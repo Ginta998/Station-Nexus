@@ -5,14 +5,14 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 R = "/home/claude/station-nexus/frontend/public"
 # Les images viennent des décors de la Station (src/assets/decors), choisies une à une, sans reprendre celles des autres artefacts :
 # le palais des administrations pour les comptes, le chemin qui part devant (on essaie où il mène) pour le simulateur, la maison où arrivent les commandes,
-# le marché aux parasols pour le stand, le bal d'un soir de première pour les sorties, la place et sa foule pour la presse,
+# le marché aux parasols pour le stand, le bal d'un soir de première pour les sorties, la place et sa foule pour la présentation, le grand cèdre du Fuji pour le livret,
 # le Fuji dans son reflet, l'affiche qu'on retient, pour le kit, le sommet qu'on vise pour les candidatures, la mer sous la lune pour les podcasts,
 # un portrait peint pour la galerie, la forêt à l'aube pour avant / après, le petit monde aux champignons pour la gribouille,
 # la grande salle où l'on se retrouve pour « à plusieurs », et un décor en quatre calques (le pic) pour les calques.
 D = "/home/claude/station-nexus/frontend/src/assets/decors"
 # (décor, centre du cadrage x, y)
 SRC = {"comptes": ("vienne-017", .5, .5), "simu": ("nostalgie-008", .5, .5), "commandes": ("ete-maison", .5, .55), "stand": ("vienne-002", .45, .6), "sorties": ("vienne-027", .5, .5),
-       "presse": ("vienne-013", .5, .6), "kit": ("estampe-021", .5, .5), "candid": ("sommet", .5, .5), "podcast": ("ocean-nuit", .5, .45), "galerie": ("vienne-035", .5, .4),
+       "presse": ("vienne-013", .5, .6), "livret": ("estampe-009", .6, .5), "kit": ("estampe-021", .5, .5), "candid": ("sommet", .5, .5), "podcast": ("ocean-nuit", .5, .45), "galerie": ("vienne-035", .5, .4),
        "avap": ("hiver-sapins-aube", .55, .55), "grib": ("feony-champignons", .45, .6), "ensemble": ("vienne-033", .5, .5), "calques": ("ete-pic", .5, .5),
        # le Mannequin : son propre portrait, rendu par l'artefact (tools/etiquettes/mannequin.png), détouré
        "mannequin": ("@mannequin", .5, .36)}
@@ -54,7 +54,8 @@ def icone(k):
     elif k == "commandes": d.rectangle([10, 20, 54, 54], outline=w, width=5); d.line([10, 32, 54, 32], fill=w, width=5); d.line([32, 20, 32, 54], fill=w, width=5)
     elif k == "stand": d.polygon([(8, 26), (16, 10), (48, 10), (56, 26)], fill=w); d.rectangle([14, 26, 50, 54], outline=w, width=5)
     elif k == "sorties": d.rectangle([8, 10, 56, 54], outline=w, width=5); d.polygon([(26, 22), (44, 32), (26, 42)], fill=w)
-    elif k == "presse": d.rectangle([12, 8, 52, 56], outline=w, width=5); d.rectangle([20, 16, 44, 28], fill=w); [d.line([20, y, 44, y], fill=w, width=4) for y in (36, 46)]
+    elif k == "presse": d.rectangle([6, 10, 58, 42], outline=w, width=5); d.polygon([(27, 18), (27, 34), (40, 26)], fill=w); d.line([32, 42, 32, 54], fill=w, width=5); d.line([20, 56, 44, 56], fill=w, width=5)
+    elif k == "livret": d.polygon([(6, 12), (30, 18), (30, 56), (6, 50)], outline=w, width=5); d.polygon([(58, 12), (34, 18), (34, 56), (58, 50)], fill=w)
     elif k == "kit": d.polygon([(10, 26), (44, 10), (44, 54), (10, 38)], fill=w); d.rectangle([46, 24, 54, 40], fill=w)
     elif k == "candid": d.rectangle([8, 16, 56, 48], outline=w, width=5); d.line([8, 16, 32, 34, 56, 16], fill=w, width=5)
     elif k == "podcast": d.rounded_rectangle([22, 6, 42, 38], radius=10, fill=w); d.arc([14, 18, 50, 48], 0, 180, fill=w, width=5); d.line([32, 48, 32, 58], fill=w, width=5)

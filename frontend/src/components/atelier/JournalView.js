@@ -6,7 +6,7 @@ import { IoAdd, IoCreateOutline, IoEyeOutline, IoTrashOutline, IoPlay, IoHomeOut
 import { listJournal, getJournalEntry, updateJournalEntry, deleteJournalEntry, listJournalCategories, mediaUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
-import { Face } from "@/components/atelier/AlexCore";
+import { sorteDe, sorteInfo } from "@/lib/journalSortes";
 import { Cassette } from "@/components/journal/TapeObject";
 import JournalEditor from "@/pages/JournalEditor";
 import JournalOverlay from "@/components/journal/JournalOverlay";
@@ -16,7 +16,6 @@ import "@/components/atelier/journal.css";
   Le journal de bord, depuis l'atelier : toutes les entrées (brouillons compris) rangées comme leurs objets,
   on écrit et on modifie sans quitter l'atelier, et un clic droit donne tout le reste (publier, accueil, voir sur la station…).
 */
-const FMT = { livre: "LIVRE", vhs: "VHS", vinyle: "VINYLE", cassette: "CASSETTE" };
 const dateFr = (d) => { try { return new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch { return d; } };
 
 export default function JournalView({ initialEdit = null }) {
@@ -48,7 +47,7 @@ export default function JournalView({ initialEdit = null }) {
     title: e.title,
     entries: [
       { label: "Modifier", icon: <IoCreateOutline />, onClick: () => { sfx("select"); setEdit(e.id); } },
-      { label: e.format === "cassette" ? "Écouter" : "Lire", icon: <IoPlay />, onClick: () => { sfx("select"); setReading(e.id); } },
+      { label: { cassette: "Écouter", livret: "Feuilleter", presentation: "Présenter" }[e.format] || "Lire", icon: <IoPlay />, onClick: () => { sfx("select"); setReading(e.id); } },
       { label: "Voir sur la station", icon: <IoEyeOutline />, onClick: () => nav(`/journal/${e.id}`) },
       e.published ? { label: "Repasser en brouillon", icon: <IoCloudOfflineOutline />, onClick: () => patch(e, { published: false }, "Entrée repassée en brouillon") }
         : { label: "Publier", icon: <IoCloudUploadOutline />, onClick: () => patch(e, { published: true }, "Entrée publiée") },
@@ -68,7 +67,6 @@ export default function JournalView({ initialEdit = null }) {
       <header className="at-head">
         <p className="at-eyebrow mono">// MES COULISSES PUBLIQUES</p>
         <h1>Journal de bord</h1>
-        <p className="at-sub">Ce que tu racontes aux visiteurs de ta station : avancées, making-of, enregistrements. Une entrée s'ouvre comme le public la voit, avec « Modifier » pour l'éditer. Clic droit (appui long sur téléphone) pour la publier, la mettre à l'accueil ou la voir sur la station.</p>
       </header>
       <div className="at-jr-bar">
         <div className="at-jr-tabs" role="tablist">
@@ -83,11 +81,11 @@ export default function JournalView({ initialEdit = null }) {
       ) : (
         <div className="at-jr-grid">
           {shown.map((e) => {
-            const fmt = e.format || "livre"; const cat = catOf(e.category_id);
+            const S = sorteInfo(e), k = sorteDe(e); const cat = catOf(e.category_id);
             return (
               <article key={e.id} className={"at-jr-card" + (e.published ? "" : " draft")} role="button" tabIndex={0} onClick={() => { sfx("select"); setReading(e.id); }} onKeyDown={(ev) => ev.key === "Enter" && setReading(e.id)} data-testid={`atelier-journal-${e.id}`} {...pressMenu(() => menu(e))}>
-                <span className="at-jr-obj">{fmt === "cassette" ? <Cassette title={e.tape_label || e.title} small img={e.cover} wear={e.tape_wear} /> : <Face b={{ id: e.id, title: e.title, format: fmt, room: "lore" }} cover={e.cover ? mediaUrl(e.cover) : ""} />}</span>
-                <span className="at-jr-meta mono"><b>{FMT[fmt]}</b>{cat && <i>{cat.name}</i>}<span>{dateFr(e.date)}</span></span>
+                <span className="at-jr-obj">{k === "cassette" ? <Cassette title={e.tape_label || e.title} small img={e.cover} wear={e.tape_wear} /> : <i className={"jr-vig " + k} style={e.cover ? { backgroundImage: `url(${mediaUrl(e.cover)})` } : undefined}>{!e.cover && <S.I size={34} />}</i>}</span>
+                <span className="at-jr-meta mono"><b>{S.t.toUpperCase()}</b>{cat && <i>{cat.name}</i>}<span>{dateFr(e.date)}</span></span>
                 <h3>{e.title}</h3>
                 {e.subtitle && <p className="at-jr-sub">{e.subtitle}</p>}
                 <span className="at-jr-state mono">

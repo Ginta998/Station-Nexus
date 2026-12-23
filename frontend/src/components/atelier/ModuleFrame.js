@@ -13,7 +13,8 @@ export const MODULE_PAGES = {
   commandes: { mod: "commandes", dossier: "commandes", n: "Commandes" },
   stand: { mod: "stand", dossier: "stand", n: "Stand" },
   sorties: { mod: "sorties", dossier: "sorties", n: "Sorties" },
-  presse: { mod: "presse", dossier: "presse", n: "Dossier de presse" },
+  presse: { mod: "presse", dossier: "presse", n: "Présentation" },
+  livret: { mod: "livret", dossier: "livret", n: "Livret" },
   kit: { mod: "kit", dossier: "kit", n: "Kit de promotion" },
   candidatures: { mod: "candid", dossier: "candidatures", n: "Candidatures" },
   podcasts: { mod: "podcast", dossier: "podcasts", n: "Podcasts" },
@@ -71,6 +72,10 @@ export default function ModuleFrame({ page }) {
     const fit = () => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top; setH(Math.max(480, window.innerHeight - Math.max(0, top) - (window.innerWidth > 760 ? 24 : 90))); };
     fit(); const t = setTimeout(fit, 300); window.addEventListener("resize", fit); return () => { clearTimeout(t); window.removeEventListener("resize", fit); };
   }, []);
+  // « Mettre dans le journal » (Livret, Présentation) : la copie du document attend l'éditeur du journal, qui s'ouvre dessus
+  useEffect(() => { const m = (e) => { if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow || e.data?.nx !== "module" || e.data.type !== "journal" || !e.data.doc) return;
+      window.__nxJournalDoc = { art: e.data.art, doc: e.data.doc, titre: e.data.titre, couv: e.data.couv }; window.__nxos?.ouvrirApp?.("journal", { name: "journal", edit: "", n: Date.now() }); };
+    window.addEventListener("message", m); return () => window.removeEventListener("message", m); }, []);
   if (!P) return null;
   if (etat) return <ArtefactEnPause nom={P.n} etat={etat} />;
   return (

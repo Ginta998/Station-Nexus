@@ -1,0 +1,63 @@
+/* Mes vinyles : une pochette, un disque qui en dépasse */
+.nxos .wi.vy{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--cell)*.22);padding:calc(var(--cell)*.16);overflow:hidden;container-type:size}
+.nxos .vy-scene{flex:none;display:block;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y;animation:vyArr .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vyArr{from{opacity:0;transform:translateX(calc(var(--sens,1)*26px))}}
+.vy-obj{--c:min(66cqw,88cqh);position:relative;display:block;width:calc(var(--c)*1.36);height:var(--c)}
+.nxos .vy.m .vy-obj{--c:min(40cqw,92cqh)}.nxos .wi.vy.l{flex-direction:column;gap:14px}.nxos .vy.l .vy-obj{--c:min(66cqw,70cqh)}
+.vy-poch{position:absolute;left:0;top:0;z-index:2;display:block;width:var(--c);height:var(--c);background:#1b1b1d center/cover;box-shadow:3px 0 7px -2px rgba(0,0,0,.55),0 10px 18px -10px rgba(0,0,0,.6)}
+.vy-poch::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.14) 1.6%,transparent 4%,transparent 96%,rgba(0,0,0,.22)),linear-gradient(118deg,rgba(255,255,255,.16),transparent 34%)}
+.vy-poch.nu{display:grid;place-items:center;padding:10%;background:color-mix(in srgb,var(--acc,var(--brand)) 70%,#16161a);color:#fff}.vy-poch.nu b{font:700 calc(var(--c)*.12)/1.15 var(--font-display,inherit);text-align:center;overflow-wrap:anywhere}
+.vy-disque{position:absolute;right:0;top:3%;z-index:1;width:calc(var(--c)*.94);height:calc(var(--c)*.94);border-radius:50%;background:conic-gradient(from 40deg,transparent 0 8%,rgba(255,255,255,.17) 12%,transparent 17% 50%,rgba(255,255,255,.13) 58%,transparent 64%),repeating-radial-gradient(circle,#0f0f10 0 1.5px,#1d1d1f 1.5px 3px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.vy-rond{position:absolute;inset:32%;border-radius:50%;background:var(--acc,var(--brand)) center/cover}.vy-rond::after{content:"";position:absolute;left:50%;top:50%;width:12%;height:12%;margin:-6%;border-radius:50%;background:#0c0c0c}
+@media (hover:hover){.nxos .vy-scene:hover .vy-disque{transform:translateX(-5%) rotate(50deg)}}
+.nxos .vy-t{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;text-align:left}.nxos .vy.l .vy-t{flex:none;width:100%;text-align:center}
+.nxos .vy-t b{font:700 calc(var(--cell)*.24)/1.15 var(--ft,var(--font-display));overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.nxos .vy.l .vy-t b{-webkit-line-clamp:1}
+.nxos .vy-t small{font-size:max(12px,calc(var(--cell)*.17));color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxos .vy-t em{font-style:normal;font-size:12px;color:var(--ink2);opacity:.75;font-variant-numeric:tabular-nums}
+.nxos .wi.vy-vide{width:100%;height:100%;border:0;flex-direction:column;color:inherit;cursor:pointer;gap:10px}.nxos .vy-vide span{font-size:13px;color:var(--ink2)}
+.vy-disque.seul{--c:min(58cqw,62cqh);position:relative;top:0}
+.vy-q{display:flex;gap:6px}.vy-q input,.vy-main input{flex:1;min-width:0;width:100%;height:44px;padding:0 12px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font-size:16px}
+.vy-q button{width:48px;height:44px;border:0;display:grid;place-items:center;background:var(--acc,var(--brand));color:#fff;cursor:pointer}
+.vy-etat{margin:10px 0 0;font-size:13.5px;opacity:.8}
+.vy-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;margin-top:12px}
+.hp-p .vy-g button{display:block;padding:0;border:0;background:none!important;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.vy-g span{position:relative;display:block;aspect-ratio:1;background:#222 center/cover}.vy-g button.on span::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.vy-g i{position:absolute;right:6px;top:6px;width:26px;height:26px;display:grid;place-items:center;background:var(--acc,var(--brand));color:#fff}
+.vy-g b,.vy-g small{display:block;margin-top:5px;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vy-g small{margin-top:1px;font-size:12px;opacity:.7}
+.vy-main{display:flex;gap:10px;margin-top:12px}.vy-main>span{flex:1;display:flex;flex-direction:column;gap:6px}.vy-main button{height:44px;border:0;background:var(--acc,var(--brand));color:#fff;font-weight:700;cursor:pointer}.vy-main button:disabled{opacity:.4}
+.vy-im{flex:none;width:112px;height:112px;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,currentColor 10%,transparent) center/cover;cursor:pointer}
+.vy-l{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.vy-l li{display:flex;align-items:center;gap:4px}
+.vy-l i{flex:none;width:44px;height:44px;margin-right:6px;background:#222 center/cover}.vy-l span{flex:1;min-width:0}.vy-l b,.vy-l small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.vy-l small{font-size:12.5px;opacity:.7}
+.vy-l button{flex:none;width:40px;height:44px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer}.vy-l button:disabled{opacity:.25}
+/* Posé : aucun fond, juste l'objet et son petit socle */
+.nxos .wg:has(>.wi.vy.pose){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+.nxos .wg:has(>.wi.vy.pose)::after{display:none}
+.nxos .wi.vy.pose{flex-direction:column;justify-content:flex-end;gap:0;padding:0 0 2cqh;overflow:visible}
+.nxos .vy.pose .vy-scene{position:relative;z-index:2;margin-bottom:calc(var(--s)*-.35)}
+.nxos .vy.pose{--s:min(9cqh,9cqw)}.nxos .vy.pose>*{--s:min(9cqh,9cqw)}
+.nxos .vy.pose .vy-obj{--c:min(70cqw,86cqh)}.nxos .vy.pose.disque .vy-obj{--c:min(94cqw,90cqh);width:calc(var(--c)*.94);height:calc(var(--c)*.94)}
+.nxos .vy.pose.socle .vy-disque{top:auto;bottom:0}.nxos .vy.pose .vy-obj.seulement .vy-disque{top:0}
+.nxos .vy.pose .vy-poch{box-shadow:3px 0 0 -1px rgba(0,0,0,.35)}
+.nxos .vy-socle{position:relative;z-index:3;flex:none;display:block;width:min(99cqw,122cqh);height:var(--s);background:linear-gradient(#c99a68 0 14%,#9a6b41 14% 20%,#7f5432 20% 100%)}
+.nxos .vy-socle::after{content:"";position:absolute;left:0;right:0;top:20%;bottom:0;background:repeating-linear-gradient(1.2deg,rgba(0,0,0,.13) 0 1px,transparent 1px 5px)}
+.nxos .vy.pose.disque .vy-socle{width:min(54cqw,52cqh)}
+.nxos .vy-vide.pose .vy-disque.seul{--c:min(94cqw,88cqh);z-index:2;margin-bottom:calc(var(--s)*-.35)}.nxos .vy-vide.pose .vy-socle{width:min(54cqw,52cqh)}
+/* la matière du socle */
+.vy-socle.noyer{background:linear-gradient(#8a5a3c 0 14%,#5a3421 14% 20%,#472817 20%)}
+.vy-socle.noir{background:linear-gradient(#4a4a4d 0 14%,#1d1d20 14% 20%,#121214 20%)}
+.nxos .vy-socle:is(.verre,.fume){background:linear-gradient(rgba(255,255,255,.95) 0 7%,rgba(214,240,240,.62) 7% 20%,rgba(255,255,255,.5) 20% 25%,rgba(150,205,208,.42) 25% 82%,rgba(235,255,255,.8) 82% 90%,rgba(90,150,155,.6) 90%)}
+.nxos .vy-socle.fume{background:linear-gradient(rgba(255,255,255,.7) 0 7%,rgba(90,94,104,.8) 7% 20%,rgba(255,255,255,.28) 20% 25%,rgba(24,26,32,.72) 25% 82%,rgba(255,255,255,.3) 82% 90%,rgba(10,11,14,.85) 90%)}
+.nxos .vy-socle:is(.verre,.fume)::after{top:25%;background:linear-gradient(112deg,transparent 8%,rgba(255,255,255,.55) 8.4% 13%,transparent 13.4% 16%,rgba(255,255,255,.35) 16.4% 18%,transparent 18.4% 71%,rgba(255,255,255,.4) 71.4% 80%,transparent 80.4%)}
+.nxos .vy-socle.acier{background:linear-gradient(#f4f6f8 0 14%,#7d838b 14% 20%,#aeb4bb 20% 60%,#8c9299)}
+.nxos .vy-socle.laiton{background:linear-gradient(#fbe7ab 0 14%,#8f6a22 14% 20%,#cda14a 20% 60%,#a67c2d)}
+.nxos .vy-socle:is(.acier,.laiton)::after{background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 10% 24%,rgba(255,255,255,.5) 34%,transparent 46% 70%,rgba(255,255,255,.3) 80%,transparent 88%,rgba(0,0,0,.22))}
+.nxos .vy-socle.marbre{background:linear-gradient(#fff 0 14%,#c9c6c1 14% 20%,#eeece8 20%)}
+.nxos .vy-socle.marbre::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%2355555f' vector-effect='non-scaling-stroke'%3E%3Cpath d='M0 6C30 4 40 13 78 12S120 3 160 7s52 11 92 7 30-8 48-7' stroke-width='.9' opacity='.42'/%3E%3Cpath d='M46 11c12 5 20 6 34 9M160 7c10-3 18-5 26-7M214 15c9-4 17-8 30-9' stroke-width='.6' opacity='.36'/%3E%3Cpath d='M0 16c40-3 66 4 104 1s60 3 84 2' stroke-width='2.2' opacity='.1'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%}
+.nxos .vy-socle.beton{background:linear-gradient(#c6c4bf 0 14%,#7b7974 14% 20%,#9d9b96 20%)}
+.nxos .vy-socle.beton::after{background:radial-gradient(circle,rgba(0,0,0,.26) 0 .8px,transparent 1px) 0 0/11px 7px,radial-gradient(circle,rgba(255,255,255,.3) 0 .7px,transparent 1px) 5px 3px/17px 9px}
+.nxos .vy-socle.theme{background:linear-gradient(color-mix(in srgb,var(--acc) 62%,#fff) 0 14%,color-mix(in srgb,var(--acc) 62%,#000) 14% 20%,var(--acc) 20%)}
+.nxos .vy-socle.theme::after{display:none}
+.nxos .vy-so{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.hp-p .vy-so button{display:block;min-height:64px;padding:12px 8px 8px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;cursor:pointer;text-align:center}
+.hp-p .vy-so button.on{outline:2px solid var(--acc);outline-offset:-2px}
+.vy-so span{display:grid;align-items:center;height:18px}.nxos .vy-so .vy-socle{width:100%;height:14px}.vy-so b{display:block;margin-top:8px;font-size:13px;font-weight:600;white-space:nowrap}

@@ -1,65 +1,56 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoArrowBack, IoSaveOutline, IoNewspaperOutline, IoMicOutline, IoImagesOutline, IoBookOutline } from "react-icons/io5";
+import { IoArrowBack, IoSaveOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
-import { getJournalEntry, createJournalEntry, updateJournalEntry, listJournalCategories, listCreations, mediaUrl,
+import { getJournalEntry, createJournalEntry, updateJournalEntry, listJournalCategories, listCreations, mediaUrl, API,
   createJournalCategory, updateJournalCategory, deleteJournalCategory } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { BlocksEditor, ImagePick, ArtSearch, FilePick } from "@/components/journal/BlocksEditor";
 import { IoMusicalNotes } from "react-icons/io5";
-import { Face } from "@/components/atelier/AlexCore";
-import { Cassette, WEARS } from "@/components/journal/TapeObject";
+import ArtefactLecteur from "@/components/journal/ArtefactLecteur";
+import { SORTES, sorteDe, ARTEFACT_DE } from "@/lib/journalSortes";
+import { atelierApi } from "@/lib/atelier";
+import { WEARS } from "@/components/journal/TapeObject";
 import MicRecorder from "@/components/journal/MicRecorder";
 import LabHead from "@/components/LabHead";
 
-// Le format de l'entrée, choisi en voyant l'objet : livre, VHS, vinyle (on la lit) ou cassette audio (on l'écoute).
-const FORMATS = [
-  { k: "livre", t: "Livre", d: "Des pages qu'on tourne" },
-  { k: "codex", t: "Codex", d: "Des pages de verre, un écrin usiné" },
-  { k: "vhs", t: "VHS", d: "Une bande vidéo, écran cathodique" },
-  { k: "vinyle", t: "Vinyle", d: "Un disque, sa pochette" },
-  { k: "cassette", t: "Enregistreur", d: "Une cassette audio à écouter" },
-];
-function FormatPick({ f, set }) {
-  const title = f.title || "Sans titre"; const cover = f.cover ? mediaUrl(f.cover) : "";
-  return (
-    <div className="jr-fmts" role="radiogroup" aria-label="Format de l'entrée" data-testid="journal-format-pick">
-      {FORMATS.filter((o) => o.k !== "cassette").map((o) => (
-        <button key={o.k} type="button" role="radio" aria-checked={(f.format || "livre") === o.k} className={"jr-fmt" + ((f.format || "livre") === o.k ? " on" : "")} onClick={() => set({ format: o.k })} data-testid={`journal-format-${o.k}`}>
-          <span className="jr-fmt-obj">{o.k === "cassette" ? <Cassette title={f.tape_label || title} small img={f.cover} wear={f.tape_wear} /> : <Face b={{ id: "jr", title, format: o.k, room: "lore" }} cover={cover} />}</span>
-          <b>{o.t}</b><small>{o.d}</small>
-        </button>
-      ))}
-    </div>
-  );
+// Les artefacts installés : Livret et Présentation s'ouvrent à ceux qui les ont, les autres sont menés au Nexus Shop
+function useInstalles() {
+  const { data } = useQuery({ queryKey: ["atelier-config-mods"], queryFn: () => atelierApi.config(), staleTime: 60000 });
+  return data ? data.modules || [] : null;
 }
-
-// Ce que c'est, d'abord : un article (comme d'habitude), une cassette (un enregistrement), une galerie (plein d'images), un livret.
-// L'objet sur l'étagère (livre, codex, VHS, vinyle) n'est qu'un habillage, facultatif, rangé plus bas.
-export const SORTES = [
-  { k: "article", t: "Article", d: "Du texte et des images, comme d'habitude", I: IoNewspaperOutline, init: (f) => ({ format: f.format === "cassette" ? "livre" : f.format || "livre" }) },
-  { k: "cassette", t: "Cassette", d: "Tu enregistres ta voix, un son, une maquette", I: IoMicOutline, init: () => ({ format: "cassette" }) },
-  { k: "galerie", t: "Galerie", d: "Un moodboard : plein d'images", I: IoImagesOutline, init: (f) => ({ format: f.format === "cassette" ? "livre" : f.format || "livre", blocks: (f.blocks || []).some((b) => b.type === "gallery") ? f.blocks : [{ type: "gallery", urls: [], caption: "", _k: "g0" }, ...(f.blocks || []).filter((b) => b.type !== "text" || b.text)] }) },
-  { k: "livret", t: "Livret", d: "Bientôt : avec l'artefact Livret", I: IoBookOutline, off: true },
-];
-export const sorteDe = (f) => (f.format === "cassette" ? "cassette" : (f.blocks || [])[0]?.type === "gallery" ? "galerie" : "article");
-function SortePick({ f, set }) {
+function SortePick({ f, set, mods, versShop }) {
   const cur = sorteDe(f);
   return (
     <div className="jr-sortes" role="radiogroup" aria-label="Ce que c'est" data-testid="journal-sorte">
-      {SORTES.map((o) => (
-        <button key={o.k} type="button" role="radio" aria-checked={cur === o.k} disabled={o.off} className={"jr-sorte" + (cur === o.k ? " on" : "")} onClick={() => !o.off && set(o.init(f))} data-testid={`journal-sorte-${o.k}`}>
-          <o.I size={24} /><b>{o.t}</b><small>{o.d}</small>
-        </button>
-      ))}
+      {SORTES.map((o) => { const A = ARTEFACT_DE[o.k], manque = A && mods && !mods.includes(A.mod); return (
+        <button key={o.k} type="button" role="radio" aria-checked={cur === o.k} className={"jr-sorte" + (cur === o.k ? " on" : "")} onClick={() => (manque && cur !== o.k ? versShop() : cur !== o.k && set(o.init(f)))} data-testid={`journal-sorte-${o.k}`}>
+          <o.I size={24} /><b>{o.t}</b><small>{manque ? "À prendre dans le Nexus Shop" : o.d}</small>
+        </button>); })}
+    </div>
+  );
+}
+// Le livret ou la présentation de l'entrée : on le choisit (ou on le crée) dans son artefact, une copie vient ici
+function DocPick({ f, onOuvrir }) {
+  const A = ARTEFACT_DE[f.format], L = f.doc ? f.doc.pages || f.doc.slides || [] : [];
+  return (
+    <div className={"jr-doc " + f.format} data-testid="journal-doc">
+      <i style={f.doc && f.cover ? { backgroundImage: `url(${mediaUrl(f.cover)})` } : undefined} aria-hidden="true" />
+      <div><b>{f.doc ? f.doc.pages ? f.doc.pages[0]?.t?.titre || A.n : f.doc.titre || f.doc.slides[0]?.titre || A.n : `Choisis ${A.un}, ou crée-le`}</b>
+        {f.doc && <small>{L.length} page{L.length > 1 ? "s" : ""}</small>}
+        <span className="jr-doc-b" style={f.doc ? undefined : { marginTop: 14 }}>
+          <button type="button" className="jr-pick on" onClick={() => onOuvrir(f.doc)} data-testid="journal-doc-ouvrir">{f.doc ? `Modifier ${f.format === "livret" ? "le livret" : "la présentation"}` : `Ouvrir ${A.n}`}</button>
+          {f.doc && <button type="button" className="jr-pick" onClick={() => onOuvrir(null)} data-testid="journal-doc-autre">En prendre {f.format === "livret" ? "un autre" : "une autre"}</button>}
+        </span></div>
     </div>
   );
 }
 
+const BACKEND_URL = API.replace(/\/api(\/.*)?$/, "");
+const versCouv = (u) => (typeof u !== "string" ? "" : BACKEND_URL && u.startsWith(BACKEND_URL + "/api/") ? u.slice(BACKEND_URL.length) : /^(\/api\/|https:\/\/)/.test(u) ? u : "");
 const today = () => new Date().toISOString().slice(0, 10);
-const blank = { title: "", subtitle: "", category_id: "", creation_id: "", date: today(), cover: "", blocks: [{ type: "text", _k: "t0" }], show_home: false, published: true, format: "livre", look: "presse", tape_url: "", tape_label: "", tape_voice: "", tape_wear: "usee" };
+const blank = { title: "", subtitle: "", category_id: "", creation_id: "", date: today(), cover: "", blocks: [{ type: "text", _k: "t0" }], show_home: false, published: true, format: "livre", look: "presse", tape_url: "", tape_label: "", tape_voice: "", tape_wear: "usee", doc: null };
 
 function CategoryManager({ cats, refetch }) {
   const [name, setName] = useState(""); const [color, setColor] = useState("#3f86ff");
@@ -85,17 +76,21 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
   const nav = useNavigate(); const qc = useQueryClient(); const loc = useLocation();
   const { sfx, isAdmin } = useApp();
   // une entrée écrite depuis l'œuvre (/journal/nouveau?creation=…) lui est rattachée d'office
-  const [f, setF] = useState(() => { let b = blank; try { const c = creation || new URLSearchParams(loc.search).get("creation"); if (c) b = { ...b, creation_id: c }; } catch (_) { /* rien */ } return sorte ? { ...b, ...SORTES.find((x) => x.k === sorte)?.init?.(b) } : b; }); const [saving, setSaving] = useState(false); const [showCats, setShowCats] = useState(false);
+  const [f, setF] = useState(() => { let b = blank; try { const c = creation || new URLSearchParams(loc.search).get("creation"); if (c) b = { ...b, creation_id: c }; } catch (_) { /* rien */ } const R = window.__nxJournalDoc; if (R && !id) { window.__nxJournalDoc = null; return { ...b, format: R.art, doc: R.doc, title: R.titre || "", cover: versCouv(R.couv) }; } return sorte ? { ...b, ...SORTES.find((x) => x.k === sorte)?.init?.(b) } : b; }); const [saving, setSaving] = useState(false); const [showCats, setShowCats] = useState(false);
   const { data: entry } = useQuery({ queryKey: ["journal-entry", id], queryFn: () => getJournalEntry(id), enabled: !!id });
   const { data: cats = [], refetch: refetchCats } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
   const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
   useEffect(() => { if (entry) setF({ ...blank, ...entry, blocks: (entry.blocks || []).map((b, i) => ({ ...b, _k: `b${i}` })) }); }, [entry]);
   const set = (p) => setF((o) => ({ ...o, ...p }));
+  const mods = useInstalles(); const doc = ARTEFACT_DE[f.format]; const [art, setArt] = useState(null); // null, ou { doc } : l'artefact est ouvert pour choisir
+  const versShop = () => { sfx("nav"); if (window.__nxos) window.__nxos.ouvrirApp("@shop"); else nav("/shop"); };
+  const recu = (m) => { sfx("select"); setF((o) => ({ ...o, doc: m.doc, title: o.title.trim() ? o.title : m.titre || "", cover: versCouv(m.couv) || o.cover })); setArt(null); toast.success(f.format === "livret" ? "Le livret est dans l'entrée" : "La présentation est dans l'entrée"); };
 
   if (!isAdmin) return <div className="min-h-screen grid place-items-center jr-page"><p className="jr-empty">Réservé à l'administrateur.</p></div>;
 
   const save = async () => {
     if (!f.title.trim()) return toast.error("Donne un titre à l'entrée");
+    if (doc && !f.doc) return toast.error(`Choisis d'abord ${doc.un}`);
     setSaving(true);
     try {
       const payload = { ...f, blocks: f.blocks.map(({ _k, ...b }) => b) };
@@ -129,8 +124,9 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
         <input className="jr-in" placeholder="Sous-titre / chapeau (facultatif)" value={f.subtitle} onChange={(e) => set({ subtitle: e.target.value })} data-testid="journal-subtitle-input" />
 
         <p className="jr-sec mono"><b>03</b> CE QUE C'EST</p>
-        <SortePick f={f} set={set} />
-        {f.format !== "cassette" && <details className="jr-objet"><summary>L'objet sur l'étagère (facultatif) : {FORMATS.find((o) => o.k === (f.format || "livre"))?.t}</summary><FormatPick f={f} set={set} /></details>}
+        <SortePick f={f} set={(p) => set({ ...p, ...(p.format !== f.format && ARTEFACT_DE[p.format] ? { doc: null } : {}) })} mods={mods} versShop={versShop} />
+        {doc && <DocPick f={f} onOuvrir={(d) => { sfx("select"); setArt({ doc: d }); }} />}
+        {art && doc && <ArtefactLecteur key={art.doc ? "m" : "n"} format={f.format} doc={art.doc} choix onClose={() => setArt(null)} onDoc={recu} />}
         {f.format === "cassette" && (
           <div className="jr-tape-ed" data-testid="journal-tape">
             <p className="jr-sec mono"><b>03·B</b> L'ENREGISTREMENT</p>
@@ -161,11 +157,6 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
               <option value="">Aucune</option>{creations.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
           </label>
-          {f.format !== "cassette" && <label>Page du lecteur
-            <select className="jr-in" value={f.look || "presse"} onChange={(e) => set({ look: e.target.value })} data-testid="journal-look-select">
-              {Object.keys(BOOK_LOOKS).map((k) => <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)}{BOOK_LOOK_INFO[k] ? ` · ${BOOK_LOOK_INFO[k]}` : ""}</option>)}
-            </select>
-          </label>}
         </div>
         {showCats && <CategoryManager cats={cats} refetch={refetchCats} />}
         <div className="jr-toggles">
@@ -174,8 +165,8 @@ export default function JournalEditor({ id: idProp, onDone, creation = "", sorte
         </div>
         {f.creation_id && <p className="jr-hint">Elle apparaîtra aussi sur la fiche de la création.</p>}
 
-        <p className="jr-sec mono"><b>05</b> CONTENU{f.format === "cassette" ? <> <i>/</i> TRANSCRIPTION, FACULTATIVE</> : null}</p>
-        <BlocksEditor blocks={f.blocks} onChange={(blocks) => set({ blocks })} />
+        {!doc && <><p className="jr-sec mono"><b>05</b> CONTENU{f.format === "cassette" ? <> <i>/</i> TRANSCRIPTION, FACULTATIVE</> : null}</p>
+          <BlocksEditor blocks={f.blocks} onChange={(blocks) => set({ blocks })} /></>}
       </div>
     </div>
   );

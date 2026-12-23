@@ -458,7 +458,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [creerOuv, setCreerOuv] = useState(null);
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
   const [sortie, setSortie] = useState(null);
-  useEffect(() => { const f = (e) => setSortie(e.detail); window.addEventListener("nx-os-sortie", f); return () => window.removeEventListener("nx-os-sortie", f); }, []);
+  useEffect(() => { const f = (e) => (e.detail === "shop" ? ouvrirApp("@shop") : setSortie(e.detail)); window.addEventListener("nx-os-sortie", f); return () => window.removeEventListener("nx-os-sortie", f); }, []);
   // la vue d'ensemble (comme Exposé) : toutes les fenêtres rangées en grille, on choisit d'un clic
   const [apercu, setApercu] = useState(false);
   const grilleApercu = () => { const V = fens.filter((f) => !f.min); const n = V.length; if (!n) return {}; const E = espace(); const c = Math.ceil(Math.sqrt(n * (E.w / E.h) / 1.4)), r = Math.ceil(n / c); const g = 24, cw = (E.w - g * (c + 1)) / c, ch = (E.h - g * (r + 1)) / r;
@@ -798,7 +798,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       <div ref={toutEl} className={"nxo-tout" + (tout ? " on" : "")} aria-hidden={!tout} onClick={(e) => { if (!e.target.closest(".tout-p")) setTout(false); }} data-testid="nxos-tout"><i className="tout-voile" aria-hidden="true" />
         <div className="tout-p">
           <button className="tout-poi" aria-label="Fermer le panneau" onClick={() => setTout(false)} />
-          <div className="tout-hd"><b>Toutes les applis</b><small>{apps.length} CARTOUCHE{apps.length > 1 ? "S" : ""}</small><input className="tout-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une appli" aria-label="Chercher une appli" /><button className="tout-shop" onClick={() => { setTout(false); setSortie("shop"); }}>Nexus Shop</button></div>
+          <div className="tout-hd"><b>Toutes les applis</b><small>{apps.length} CARTOUCHE{apps.length > 1 ? "S" : ""}</small><input className="tout-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une appli" aria-label="Chercher une appli" /><button className="tout-shop" onClick={() => ouvrirApp("@shop")} data-testid="nxos-tout-shop">Nexus Shop</button></div>
           <div className="tout-g">
             {!q && tdos.map((d, i) => (
               <button key={d.id} className={"dos-t" + (cible === "d:" + d.id ? " cible" : "")} data-tdos={d.id} style={{ "--i": i }} onClick={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} aria-label={"Dossier " + d.nom}>

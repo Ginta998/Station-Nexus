@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Livret</title>
+<style>@font-face{font-family:"Oswald";src:url(fonts/oswald-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Oswald";src:url(fonts/oswald-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Shippori Mincho";src:url(fonts/shippori-mincho-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Shippori Mincho";src:url(fonts/shippori-mincho-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Anton";src:url(fonts/anton-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Lexend";src:url(fonts/lexend-300.woff2) format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Lexend";src:url(fonts/lexend-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Lexend";src:url(fonts/lexend-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Bebas Neue";src:url(fonts/bebas-neue-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Cinzel";src:url(fonts/cinzel-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Cinzel";src:url(fonts/cinzel-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Silkscreen";src:url(fonts/silkscreen-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Michroma";src:url(fonts/michroma-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Permanent Marker";src:url(fonts/permanent-marker-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+</style>
+<style>
+#p04{position:fixed;inset:0;background:var(--nxf);color:var(--nxi);overflow:hidden}
+#p04.on{display:block}
+.lb-top{position:absolute;z-index:20;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lb-b{min-height:40px;padding:9px 12px;font:700 11px var(--nxt);letter-spacing:.12em;color:var(--nxi);background:var(--nxf);border:1px solid color-mix(in srgb,var(--nxi) 28%,transparent);cursor:pointer}
+.lb-titre{font:700 11px var(--nxt);letter-spacing:.18em;color:var(--nxa);text-align:right}
+.lb-titre b{display:block;color:var(--nxi);font:400 13px var(--nxd);letter-spacing:.06em;margin-top:2px}
+.lb-scene{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:var(--dock,150px);display:grid;place-items:center;padding:8px 8px 52px}
+.lb-hote{position:relative}
+.lb-nav{position:absolute;z-index:15;bottom:calc(var(--dock,150px) + 6px);left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:center;pointer-events:none}
+.lb-nav>*{pointer-events:auto}
+.lb-n{font:700 11px var(--nxt);letter-spacing:.16em;min-width:64px;text-align:center;color:color-mix(in srgb,var(--nxi) 70%,transparent)}
+/* le tiroir des réglages : toujours visible, jamais de défilement vertical */
+.lb-dock{position:absolute;z-index:20;left:0;right:0;bottom:0;height:var(--dock,150px);background:var(--nxf);border-top:1px solid color-mix(in srgb,var(--nxi) 10%,transparent);padding:0 0 env(safe-area-inset-bottom,0px);display:flex;flex-direction:column}
+.lb-tabs{display:flex;gap:2px;padding:0 max(10px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.lb-tabs button{padding:12px 12px 10px;font:700 10.5px var(--nxt);letter-spacing:.14em;color:color-mix(in srgb,var(--nxi) 55%,transparent);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.lb-tabs button.on{color:var(--nxi);border-bottom-color:var(--nxa)}
+.lb-pan{flex:1;display:flex;gap:8px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px max(10px,env(safe-area-inset-left,0px));scrollbar-width:thin}
+.lb-pan button{flex-shrink:0;cursor:pointer}
+.lb-mod{width:72px;display:flex;flex-direction:column;gap:5px;align-items:center;background:none;border:0;color:color-mix(in srgb,var(--nxi) 75%,transparent);font:600 11px var(--nxt);padding:0}
+.lb-mod i{display:block;width:58px;height:74px;background:var(--v);border:2px solid transparent;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.lb-mod.on{color:var(--nxi)}.lb-mod.on i{border-color:var(--nxi)}
+.lb-chip{min-height:40px;padding:8px 14px;font:600 12.5px var(--nxt);color:color-mix(in srgb,var(--nxi) 85%,transparent);background:transparent;border:1px solid color-mix(in srgb,var(--nxi) 22%,transparent)}
+.lb-chip.on{color:var(--nxf);background:var(--nxi);border-color:var(--nxi)}
+.lb-sw{width:42px;height:42px;padding:0;border:2px solid transparent;background:var(--c)}.lb-sw.on{border-color:var(--nxi)}
+/* ---- les pages ---- */
+.page{background:var(--paper,#f3eee2);color:var(--ink,#141414);overflow:hidden}
+.pgc{position:absolute;inset:0;container-type:size;overflow:hidden;font-family:"Lexend",sans-serif}
+.pgc *{box-sizing:border-box}
+.cq{position:absolute;inset:0}.img{position:absolute;inset:0;background:center/cover no-repeat}
+.pix{image-rendering:pixelated}
+.pap-grain .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.pap-glace .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.22) 42%,transparent 54%)}
+.pap-washi .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:repeating-linear-gradient(83deg,transparent 0 9px,rgba(120,100,70,.12) 9px 10px),repeating-linear-gradient(-7deg,transparent 0 23px,rgba(120,100,70,.08) 23px 24px)}
+.folio{position:absolute;bottom:3.2cqh;left:0;right:0;text-align:center;font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.55}
+.bc{display:inline-flex;gap:.3cqw;height:4.5cqh;align-items:stretch}.bc i{width:.45cqw;background:currentColor}.bc i:nth-child(3n){width:1cqw}.bc i:nth-child(5n){width:.25cqw}
+.sceau{display:block;aspect-ratio:430/570}
+/* == CODEX (Alexandrie) : métal brossé, verre, lames, diodes == */
+.m-codex{--paper:#16181c;--ink:#dfe6ea;--acc:#8fd3bf}
+.m-codex .pgc{background:linear-gradient(165deg,#2a2f35,#14171b 45%,#0d0f12);color:#dfe6ea}
+.m-codex .lame{position:absolute;inset:6cqh 7cqw;border:1px solid rgba(143,211,191,.35);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 40%,rgba(143,211,191,.05));box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 30px 60px rgba(255,255,255,.03)}
+.m-codex .brosse{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.m-codex .dio{position:absolute;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--acc);box-shadow:0 0 2cqw var(--acc)}
+.m-codex h1{position:absolute;left:12cqw;right:12cqw;top:34cqh;margin:0;text-align:center;font:400 9cqw/1.15 "Michroma",sans-serif;letter-spacing:.14em;background:linear-gradient(100deg,#9aa4ab,#f2f7f8 40%,#9aa4ab 60%,#dfe6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.m-codex .k{font:700 2.21cqh "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--acc)}
+.m-codex .holo{position:absolute;left:12cqw;right:12cqw;height:.6cqh;background:linear-gradient(90deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff)}
+.m-codex .onglets{position:absolute;right:0;top:14cqh;display:flex;flex-direction:column;gap:1cqh}
+.m-codex .onglets span{display:block;padding:1.4cqh 2.4cqw 1.4cqh 3cqw;background:#23282e;border-left:3px solid var(--acc);font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:#b9c4c9}
+.m-codex .txt{position:absolute;left:12cqw;right:18cqw;font-size:2.5cqh;line-height:1.6;color:#c8d1d5}
+.m-codex .txt h2{font:400 3.4cqh/1.2 "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8;margin:0 0 2cqh}
+.m-codex .fenetre{position:absolute;left:12cqw;right:12cqw;border:1px solid rgba(143,211,191,.4);overflow:hidden}
+.m-codex .fenetre::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 35%,transparent 70%,rgba(143,211,191,.15))}
+.m-codex .liste{list-style:none;margin:0;padding:0}.m-codex .liste li{display:flex;justify-content:space-between;padding:1.5cqh 0;border-bottom:1px solid rgba(143,211,191,.18);font-size:2.5cqh}.m-codex .liste li b{font:400 2.47cqh "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8}.m-codex .liste li span{font:700 2cqh "JetBrains Mono",monospace;color:var(--acc)}
+/* == GARDIENNES (fiches de personnages) : papier gris, courbes de niveau, grande diagonale == */
+.m-gardiennes{--paper:#e9e8e6;--ink:#191a1f;--acc:#e2453a}
+.m-gardiennes .pgc{background:#e9e8e6}
+.m-gardiennes .topo{position:absolute;inset:0;opacity:.5}
+.m-gardiennes .slash{position:absolute;left:-10%;right:-10%;top:30cqh;height:30cqh;background:var(--c,var(--acc));transform:rotate(-24deg)}
+.m-gardiennes .slash2{position:absolute;left:30%;right:-20%;top:48cqh;height:9cqh;background:#191a1f;transform:rotate(-24deg);opacity:.92}
+.m-gardiennes .por{position:absolute;right:6cqw;bottom:13cqh;width:52cqw;aspect-ratio:240/288;background:center/cover;image-rendering:pixelated;clip-path:polygon(0 0,100% 0,100% 88%,86% 100%,0 100%);box-shadow:1.2cqw 1.2cqw 0 #191a1f}
+.m-gardiennes .nom{position:absolute;left:7cqw;bottom:4.5cqh;font:400 11cqh/0.8 "Anton",sans-serif;letter-spacing:.01em;color:#191a1f;text-transform:uppercase}
+.m-gardiennes .nom small{display:block;font:700 2.21cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));margin-top:1.2cqh}
+.m-gardiennes .fct{position:absolute;z-index:2;left:5cqw;top:5cqh;max-width:50cqw;padding:1.6cqh 2.4cqw;background:rgba(233,232,230,.94)}
+.m-gardiennes .fct p{margin:0}.m-gardiennes .fct .r{font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--c,var(--acc))}
+.m-gardiennes .fct h3{margin:.6cqh 0 1.4cqh;font:400 4.4cqh/1 "Anton",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.m-gardiennes .fct h3 em{font-style:normal;display:inline-block;width:3.6cqh;height:3.6cqh;margin-left:1cqw;background:var(--c,var(--acc));clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%);vertical-align:-.3cqh}
+.m-gardiennes .fct .bio{font-size:2.41cqh;line-height:1.55;color:#33343a}
+.m-gardiennes .num{position:absolute;right:5cqw;top:4.5cqh;font:400 3cqh "Anton",sans-serif;color:var(--c,var(--acc))}
+.m-gardiennes .ico{position:absolute;right:6cqw;bottom:7cqh;display:flex;gap:1cqw}.m-gardiennes .ico i{width:2.6cqh;height:2.6cqh;border:1.5px solid #191a1f;border-radius:50%}
+.m-gardiennes .couv-t{position:absolute;left:7cqw;right:7cqw;top:38cqh;font:400 13.5cqw/0.85 "Anton",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.m-gardiennes .couv-t em{font-style:normal;color:var(--acc)}
+/* == POWER-UP (artbook rétro) : noir, lignes de couleur, boîtes de jeu == */
+.m-power{--paper:#121214;--ink:#f2efe8;--acc:#ffcc33}
+.m-power .pgc{background:#121214;color:#f2efe8}
+.m-power svg.lignes{position:absolute;inset:0;width:100%;height:100%}
+.m-power .cont{position:absolute;right:5cqw;bottom:6cqh;text-align:right;padding:2cqh 3cqw;background:rgba(18,18,20,.92)}
+.m-power .cont h2{margin:0 0 1.6cqh;font:400 6cqh/1 "Anton",sans-serif;letter-spacing:.06em}
+.m-power .cont ol{margin:0;padding:0;list-style:none;font:500 2.08cqh/2 "Space Grotesk",sans-serif}
+.m-power .cont ol span{font-family:"JetBrains Mono",monospace;color:var(--acc);margin-right:1.5cqw}
+.m-power .boite{position:absolute;left:10cqw;right:10cqw;top:9cqh;aspect-ratio:1;background:center/cover;box-shadow:0 2cqh 4cqh rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);border-radius:.6cqw}
+.m-power .boite::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.22),transparent 30%)}
+.m-power .fiche{position:absolute;left:10cqw;right:10cqw;bottom:9cqh}
+.m-power .fiche h3{margin:0;font:400 5.4cqh/0.95 "Anton",sans-serif;text-transform:uppercase;color:var(--c,var(--acc))}
+.m-power .fiche p{margin:1.2cqh 0 0;font-size:2.34cqh;line-height:1.55;color:#cfcac0}
+.m-power .fiche .meta{font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:#8c877e;margin-top:1cqh}
+.m-power .trio{position:absolute;right:8cqw;top:8cqh;bottom:8cqh;width:38cqw;display:flex;flex-direction:column;gap:2cqh}
+.m-power .trio i{flex:1;background:center/cover;outline:.8cqw solid var(--acc)}
+/* == INDIE (magazine) : violet nuit, grand titre, encadrés == */
+.m-indie{--paper:#191428;--ink:#efeaf7;--acc:#b9a6ff}
+.m-indie .pgc{background:radial-gradient(circle at 70% 20%,#3a2c63,#191428 60%);color:#efeaf7}
+.m-indie .onglet{position:absolute;left:0;top:6cqh;padding:1cqh 1.4cqw;background:#efeaf7;color:#191428;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.2em;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 6px 6px 0}
+.m-indie h1{position:absolute;left:8cqw;top:6cqh;margin:0;font:400 15cqh/0.82 "Bebas Neue",sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 1cqh 4cqh rgba(0,0,0,.5)}
+.m-indie .chap{position:absolute;left:8cqw;top:33cqh;font:700 2.5cqh "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.m-indie .enc{position:absolute;left:8cqw;width:40cqw;padding:1.6cqh 2cqw;background:rgba(10,8,18,.72);border-left:.6cqw solid var(--acc)}
+.m-indie .enc b{display:block;font:700 2.47cqh "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:.6cqh}
+.m-indie .enc p{margin:0;font-size:2.08cqh;line-height:1.5}
+.m-indie .col{position:absolute;left:8cqw;right:8cqw;font-size:2.27cqh;line-height:1.55}
+.m-indie .col h3{margin:0 0 .8cqh;font:700 2.5cqh "Space Grotesk",sans-serif;color:var(--acc)}
+.m-indie .play{display:inline-flex;align-items:center;gap:1cqw;margin-top:1.2cqh;padding:.9cqh 2.2cqw;border-radius:99px;background:#efeaf7;color:#191428;font:700 2.08cqh "Space Grotesk",sans-serif;border:0;cursor:pointer}
+.m-indie .ou{display:flex;flex-direction:column;gap:1.2cqh}.m-indie .ou span{display:flex;align-items:center;justify-content:space-between;padding:1cqh 1.6cqw;background:rgba(255,255,255,.08);border-radius:99px;font-size:2.08cqh}.m-indie .ou span b{padding:.4cqh 1.6cqw;border-radius:99px;background:#efeaf7;color:#191428;font-size:2cqh}
+.m-indie .vig{position:absolute;background:center/cover;border-radius:1cqw;box-shadow:0 1.5cqh 3cqh rgba(0,0,0,.5)}
+/* == ENCRE (dossier de présentation) : noir, bandes de papier déchirées, marqueur == */
+.m-encre{--paper:#0e0e0f;--ink:#f4f1ea;--acc:#e8322b}
+.m-encre .pgc{background:#0e0e0f;color:#f4f1ea}
+.m-encre .rayures{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2.4cqw,transparent 2.4cqw 4.8cqw)}
+.m-encre .bande{position:absolute;padding:1.2cqh 4cqw 1.4cqh;background:#f4f1ea;color:#0e0e0f;font:400 5cqh/1 "Permanent Marker",cursive;text-transform:uppercase;clip-path:polygon(0 8%,4% 0,18% 6%,33% 1%,52% 7%,70% 0,86% 5%,100% 2%,99% 92%,88% 100%,70% 94%,51% 100%,30% 93%,12% 100%,1% 95%);transform:rotate(-3deg)}
+.m-encre .tampon{position:absolute;padding:1cqh 2.4cqw;border:.5cqh solid var(--acc);color:var(--acc);font:400 2.4cqh "Permanent Marker",cursive;transform:rotate(8deg)}
+.m-encre .puce{list-style:none;margin:0;padding:0}.m-encre .puce li{position:relative;padding-left:4cqw;margin:0 0 1.8cqh;font-size:2.47cqh;line-height:1.45}.m-encre .puce li::before{content:"";position:absolute;left:0;top:.6cqh;width:2cqw;height:2cqw;background:var(--acc);transform:rotate(45deg)}
+.m-encre .puce b{display:block;font:400 2.5cqh "Permanent Marker",cursive;color:var(--acc)}
+.m-encre .photo{position:absolute;background:center/cover;border:1.2cqw solid #f4f1ea;box-shadow:0 1.5cqh 3cqh rgba(0,0,0,.6);transform:rotate(-2deg)}
+.m-encre .route{position:absolute;left:6cqw;right:6cqw;top:42cqh;height:20cqh}
+.m-encre .route::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5cqh dashed rgba(244,241,234,.6)}
+.m-encre .route span{position:absolute;top:50%;transform:translate(-50%,-50%);padding:.8cqh 1.6cqw;background:#f4f1ea;color:#0e0e0f;font:400 2.21cqh "Permanent Marker",cursive;white-space:nowrap}
+.m-encre .route span:nth-child(odd){top:15%}.m-encre .route span:nth-child(even){top:85%}
+.m-encre .route i{position:absolute;top:50%;width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%)}
+/* == ARCADE : rouge et blanc, pixels == */
+.m-arcade{--paper:#f5f3ef;--ink:#151515;--acc:#e3281e}
+.m-arcade .pgc{background:#f5f3ef}
+.m-arcade .rouge{background:var(--acc);color:#fff}
+.m-arcade h1{margin:0;font:400 11cqw/0.95 "Silkscreen",monospace;color:var(--acc)}
+.m-arcade h2{margin:0;font:400 5cqw/1 "Silkscreen",monospace}
+.m-arcade p{font:400 2.34cqh/1.5 "Space Grotesk",sans-serif;margin:0}
+.m-arcade .k{font:400 2.08cqh "Silkscreen",monospace;letter-spacing:.06em}
+.m-arcade .ecran{position:absolute;background:center/cover;image-rendering:pixelated;border:1cqw solid #151515}
+.m-arcade .ecran::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px)}
+.m-arcade .pts{position:absolute;display:flex;justify-content:space-between;font:400 2cqh "Silkscreen",monospace}
+.m-arcade .carre{position:absolute;background:var(--acc)}
+/* == ORBITE (dossier technique rétro-futur) == */
+.m-orbite{--paper:#141b2d;--ink:#ece3cc;--acc:#b8433a}
+.m-orbite .pgc{background:radial-gradient(circle at 80% 90%,#23304d,#141b2d 60%);color:#ece3cc}
+.m-orbite svg.orb{position:absolute;inset:0;width:100%;height:100%}
+.m-orbite h1{position:absolute;left:8cqw;top:7cqh;margin:0;font:700 8cqh/0.9 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.m-orbite .pts{position:absolute;left:8cqw;top:5cqh;display:flex;gap:.8cqw}.m-orbite .pts i{width:1.3cqh;height:1.3cqh;border-radius:50%;background:#ece3cc}
+.m-orbite .soustitre{position:absolute;left:8cqw;right:24cqw;top:25cqh;font:500 2.08cqh "Space Grotesk",sans-serif;opacity:.85}
+.m-orbite .tri{position:absolute;right:9cqw;top:0;bottom:0;width:6cqw;display:flex}.m-orbite .tri i{flex:1}
+.m-orbite .leg{position:absolute;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
+.m-orbite .txt{position:absolute;left:8cqw;right:8cqw;font:400 2.34cqh/1.55 "Space Grotesk",sans-serif}
+.m-orbite .txt h2{margin:0 0 1.4cqh;font:700 3.4cqh "Space Grotesk",sans-serif}
+/* == HÉROS (fiches de personnages, l'esprit des fiches de jeux de combat) == */
+.m-heros{--paper:#efeeec;--ink:#17181d;--acc:#ff5a1f}
+.m-heros .pgc{background:#efeeec}
+.m-heros .topo{position:absolute;inset:0;opacity:.45}
+.m-heros .bandeau{position:absolute;top:0;bottom:0;left:52cqw;width:30cqw;background:var(--c,var(--acc));transform:skewX(-14deg)}
+.m-heros .bandeau2{position:absolute;top:0;bottom:0;left:84cqw;width:5cqw;background:#17181d;transform:skewX(-14deg)}
+.m-heros .perso{position:absolute;z-index:1;right:-6cqw;bottom:6cqh;height:86cqh;aspect-ratio:var(--r,.62);background:center bottom/contain no-repeat;mix-blend-mode:multiply}
+.m-heros .perso.plein{mix-blend-mode:normal;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+.m-heros .gros{position:absolute;left:4cqw;top:12cqh;font:400 30cqh/0.8 "Anton",sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(23,24,29,.18);writing-mode:vertical-rl;transform:rotate(180deg)}
+.m-heros .bloc{position:absolute;z-index:3;left:5cqw;top:6cqh;width:50cqw;padding:2cqh 3cqw;background:rgba(239,238,236,.94)}
+.m-heros .bloc .r{margin:0;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--c,var(--acc))}
+.m-heros .bloc h3{margin:.4cqh 0 1.6cqh;font:400 5cqh/0.95 "Anton",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#17181d}
+.m-heros .bloc .x{display:inline-block;width:3.2cqh;height:3.2cqh;margin-left:1cqw;background:var(--c,var(--acc));clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%);vertical-align:-.2cqh}
+.m-heros .bloc p{font-size:2.34cqh;line-height:1.55;color:#33343a;margin:0 0 1.4cqh}
+.m-heros .stat{display:grid;grid-template-columns:auto 1fr;gap:.6cqh 2cqw;align-items:center;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.12em}
+.m-heros .stat i{height:.9cqh;background:linear-gradient(90deg,var(--c,var(--acc)) var(--v),rgba(23,24,29,.12) var(--v))}
+.m-heros .nom{position:absolute;left:5cqw;bottom:5cqh;z-index:3;padding:1.4cqh 3cqw 1.2cqh;background:#17181d;font:400 7cqh/0.9 "Anton",sans-serif;text-transform:uppercase;color:#efeeec}
+.m-heros .nom small{display:block;font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));text-shadow:none;margin-top:1cqh}
+.m-heros .no{position:absolute;right:5cqw;bottom:5cqh;z-index:2;font:400 4cqh "Anton",sans-serif;color:#efeeec;text-shadow:0 0 1px #17181d}
+/* == MANGA (magazine de prépublication) : rouge, trame, texte vertical == */
+.m-manga{--paper:#f7f3ea;--ink:#111;--acc:#e0261b}
+.m-manga .pgc{background:#f7f3ea;color:#111}
+.m-manga .trame{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.18) .45cqw,transparent .5cqw);background-size:2.2cqw 2.2cqw}
+.m-manga .mast{position:absolute;left:0;right:0;top:0;height:16cqh;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw}
+.m-manga .mast b{font:400 9cqh/1 "Anton",sans-serif;letter-spacing:.02em}
+.m-manga .mast span{font:700 2cqh/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-align:right}
+.m-manga .cover{position:absolute;left:0;right:0;top:16cqh;bottom:10cqh;background:center/cover}
+.m-manga .bulle{position:absolute;padding:1.4cqh 2.4cqw;background:#fff;border:.5cqw solid #111;box-shadow:.9cqw .9cqw 0 #111;text-align:left!important;font:700 2.34cqh/1.25 "Space Grotesk",sans-serif;text-align:center}
+.m-manga .vjp{position:absolute;writing-mode:vertical-rl;font:700 3.4cqh/1.1 "Shippori Mincho",serif;color:#fff;background:#111;padding:1.4cqh .8cqw}
+.m-manga .bas{position:absolute;left:0;right:0;bottom:0;height:10cqh;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw;font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.12em}
+.m-manga .case{position:absolute;background:center/cover;border:.6cqw solid #111;overflow:hidden}
+.m-manga .chap{position:absolute;font:400 6cqh/0.9 "Anton",sans-serif;text-transform:uppercase}
+/* == ESTAMPE : washi, texte vertical, sceau rouge == */
+.m-estampe{--paper:#efe6d2;--ink:#2a221a;--acc:#b8342a}
+.m-estampe .pgc{background:#efe6d2;color:#2a221a;font-family:"Shippori Mincho",serif}
+.m-estampe .vert{position:absolute;writing-mode:vertical-rl;font:700 6cqh/1.1 "Shippori Mincho",serif;letter-spacing:.2em}
+.m-estampe .hanko{position:absolute;width:9cqw;aspect-ratio:1;background:var(--acc);color:#efe6d2;display:grid;place-items:center;font:700 5cqw "Shippori Mincho",serif;border-radius:.6cqw;box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.08)}
+.m-estampe .cadre{position:absolute;inset:6cqh 7cqw;border:1px solid rgba(42,34,26,.45)}
+.m-estampe .gravure{position:absolute;background:center/cover;filter:sepia(.15) saturate(.9);box-shadow:inset 0 0 0 1px rgba(42,34,26,.3)}
+.m-estampe p{margin:0 0 1.6cqh;font-size:2.5cqh;line-height:1.8}
+.m-estampe .k{font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--acc)}
+/* ===== créer son livret ===== */
+.m-codex{--ft:"Michroma",sans-serif}.m-gardiennes,.m-power,.m-heros,.m-manga{--ft:"Anton",sans-serif}.m-indie{--ft:"Bebas Neue",sans-serif}.m-encre{--ft:"Permanent Marker",cursive}.m-arcade{--ft:"Silkscreen",monospace}.m-orbite{--ft:"Space Grotesk",sans-serif}.m-estampe{--ft:"Shippori Mincho",serif}
+.lv-ecran{position:absolute;z-index:22;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:0;display:none;background:var(--nxf)}
+.lv-ecran.on{display:block}
+.lv-defile{position:absolute;inset:0;overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 28px;box-sizing:border-box}
+.lv-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px}
+.lv-defile h3{margin:0 0 4px;font:400 18px var(--nxd);letter-spacing:.03em}
+.lv-defile .sous{margin:0 0 14px;font-size:13.5px;color:color-mix(in srgb,var(--nxi) 65%,transparent);line-height:1.5}
+.lv-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:20px 14px;margin-bottom:26px}
+.lv-liv{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:var(--nxi);text-align:left;cursor:pointer;font:600 13px var(--nxt)}
+.lv-mini{position:relative;display:block;aspect-ratio:420/594;box-shadow:4px 5px 0 -1px #1d1d23,0 10px 22px rgba(0,0,0,.5);overflow:hidden;flex-shrink:0}
+.lv-mini .page{position:absolute;inset:0}
+.lv-liv small{font:700 10px var(--nxt);letter-spacing:.1em;color:color-mix(in srgb,var(--nxi) 55%,transparent)}
+.lv-nouv .lv-mini{box-shadow:none;border:2px dashed color-mix(in srgb,var(--nxa) 70%,transparent);display:grid;place-items:center;font:400 40px var(--nxd);color:var(--nxa)}
+.lv-btn{display:inline-flex;align-items:center;min-height:42px;padding:10px 16px;font:700 11px var(--nxt);letter-spacing:.12em;color:var(--nxf);background:var(--nxa);border:0;cursor:pointer;white-space:nowrap}
+.lv-btn.creux{color:var(--nxi);background:transparent;border:1px solid color-mix(in srgb,var(--nxi) 35%,transparent)}
+.lv-etat{font-size:13px;color:color-mix(in srgb,var(--nxi) 75%,transparent);margin:10px 0 0;line-height:1.5}
+/* l'assistant : étapes en haut, aperçu, choix en une rangée, boutons en bas */
+#lv-wiz{display:none;flex-direction:column}#lv-wiz.on{display:flex}
+.lv-wsteps{display:flex;gap:2px;padding:4px max(12px,env(safe-area-inset-left,0px)) 8px;border-bottom:1px solid color-mix(in srgb,var(--nxi) 8%,transparent);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.lv-wsteps button{display:flex;align-items:center;gap:7px;padding:6px 10px 8px 4px;font:600 13.5px "Space Grotesk",sans-serif;color:color-mix(in srgb,var(--nxi) 50%,transparent);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.lv-wsteps b{display:grid;place-items:center;width:22px;height:22px;font:700 11px var(--nxt);border:1px solid currentColor}
+.lv-wsteps .on{color:var(--nxi);border-bottom-color:var(--nxa)}.lv-wsteps .on b{background:var(--nxa);border-color:var(--nxa);color:var(--nxi)}.lv-wsteps .fait{color:var(--nxi)}
+.lv-wprev{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:0}
+.lv-car{display:flex;gap:16px;width:100%;height:100%;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;box-sizing:border-box}
+.lv-car::-webkit-scrollbar{display:none}
+.lv-car .lv-pv{scroll-snap-align:center}
+.lv-pn{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font:700 10px var(--nxt);letter-spacing:.14em;color:color-mix(in srgb,var(--nxi) 50%,transparent)}
+.lv-glisse{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 10px var(--nxt);letter-spacing:.14em;color:color-mix(in srgb,var(--nxi) 55%,transparent);pointer-events:none}
+.lv-duo{display:flex;gap:14px;height:100%;max-height:100%;align-items:center;justify-content:center}
+.lv-pv{position:relative;flex-shrink:0;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.lv-pv .page{position:absolute;inset:0}
+.lv-pdfz{max-width:440px;text-align:center;padding:10px}.lv-pdfz b{display:block;font:400 17px var(--nxd);margin-bottom:8px}.lv-pdfz p{font-size:13.5px;line-height:1.55;color:color-mix(in srgb,var(--nxi) 75%,transparent);margin:0 0 14px}
+.lv-wopts{flex-shrink:0;padding:10px 0 4px;border-top:1px solid color-mix(in srgb,var(--nxi) 8%,transparent);background:#0e0e13}
+.lv-q{margin:0 max(14px,env(safe-area-inset-left,0px)) 8px;font-size:13px;color:color-mix(in srgb,var(--nxi) 70%,transparent)}
+.lv-rang{display:flex;gap:12px;overflow-x:auto;padding:2px max(14px,env(safe-area-inset-left,0px)) 8px;scrollbar-width:thin;align-items:flex-start}
+.lv-noms{padding-top:6px;padding-bottom:6px;gap:8px}.lv-noms .lb-chip{flex-shrink:0;min-height:42px}
+.lv-sc{position:absolute;left:0;top:0;width:420px;height:594px;transform-origin:0 0;display:block}
+.lv-sc>.page{position:absolute;inset:0}
+.lv-tuile{flex-shrink:0;width:92px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:color-mix(in srgb,var(--nxi) 75%,transparent);text-align:left;cursor:pointer}
+.lv-tuile .lv-mini{width:84px;outline:2px solid transparent;outline-offset:3px}
+.lv-tuile.petite{width:84px}.lv-tuile.petite .lv-mini{width:72px}
+.lv-tuile b{font:600 12.5px var(--nxt);color:var(--nxi)}
+.lv-tuile small{font-size:11px;line-height:1.35;color:color-mix(in srgb,var(--nxi) 55%,transparent);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lv-tuile.on .lv-mini{outline-color:var(--nxa)}
+.lv-pdfi{display:grid!important;place-items:center;background:var(--nxi);color:#b8342a;font:700 16px var(--nxt)}
+.lv-in{min-height:44px;padding:8px 12px;font:500 15px var(--nxt);color:var(--nxi);background:color-mix(in srgb,var(--nxi) 6%,transparent);border:1px solid color-mix(in srgb,var(--nxi) 25%,transparent);width:min(80vw,300px)}
+.lv-wfoot{flex-shrink:0;display:flex;gap:10px;justify-content:space-between;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0e0e13}
+.lv-wfoot .lv-btn{flex:1;justify-content:center}
+/* le mode édition */
+#lv-at{bottom:var(--dockl,170px)}
+#lv-dock .lb-tabs{padding:0 max(10px,env(safe-area-inset-left,0px));overflow:visible;flex-direction:column;align-items:stretch}
+#lv-dock .lb-pan{padding-top:4px;padding-bottom:8px}
+.lv-scene{position:absolute;inset:0;display:grid;place-items:center;padding:10px}
+.lv-feuille{position:relative;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.lv-feuille>.page{position:absolute;inset:0}
+.lv-num{display:none;position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 10px var(--nxt);letter-spacing:.14em;color:color-mix(in srgb,var(--nxi) 55%,transparent)}
+.lv-aidef{position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:var(--nxi);color:var(--nxf);font:600 13px/1.4 var(--nxt);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.lv-aidef.on{opacity:1}
+.lv-dock{position:absolute;z-index:24;left:0;right:0;bottom:0;height:var(--dockl,170px);background:var(--nxf);border-top:1px solid color-mix(in srgb,var(--nxi) 10%,transparent);display:none;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#lv-at.on~.lv-dock{display:flex}
+.lv-th{flex-shrink:0;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;border:0;color:color-mix(in srgb,var(--nxi) 70%,transparent);font:700 9.5px var(--nxt);cursor:pointer;white-space:nowrap}
+.lv-th i{position:relative;display:block;width:58px;height:82px;overflow:hidden;border:2px solid transparent;background:#1a1a20}
+.lv-th i .page{position:absolute;inset:0}
+.lv-th.on{color:var(--nxi)}.lv-th.on i{border-color:var(--nxa)}
+.lv-th.plus i{display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--nxa) 70%,transparent);background:none;font:400 24px var(--nxd);color:var(--nxa)}
+.lv-outils{display:flex;align-items:center;gap:6px;width:100%;padding:6px 0}
+.lv-outils button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 10px;font:600 12.5px var(--nxt);color:var(--nxi);background:color-mix(in srgb,var(--nxi) 6%,transparent);border:1px solid color-mix(in srgb,var(--nxi) 18%,transparent);cursor:pointer}
+.lv-outils button:disabled{opacity:.3;cursor:default}
+.lv-outils .lv-fl{min-width:40px;width:40px;min-height:44px;justify-content:center;padding:0}
+.lv-outils .lv-fl svg{width:20px;height:20px}
+.lv-outils .lv-pgs{flex-direction:column;gap:1px;min-height:44px;min-width:64px;padding:3px 6px;justify-content:center}
+.lv-outils .lv-pgs b{font:700 15px var(--nxt);line-height:1}.lv-outils .lv-pgs b small{font-size:11px;opacity:.6}
+.lv-outils .lv-pgs span{display:block!important;font:600 9.5px var(--nxt);letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.lv-outils .lv-pgs.on{background:color-mix(in srgb,var(--nxa) 16%,transparent);box-shadow:inset 0 -2px 0 var(--nxa)}
+.lv-outils2{display:flex;align-items:center;gap:6px;width:100%;padding:2px 0 6px;font:700 10px var(--nxt);letter-spacing:.12em;color:color-mix(in srgb,var(--nxi) 55%,transparent)}
+.lv-outils2 button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 8px;font:600 11.5px var(--nxt);white-space:nowrap;color:var(--nxi);background:color-mix(in srgb,var(--nxi) 5%,transparent);border:0;cursor:pointer}
+.lv-outils2 button:disabled{opacity:.3}
+@media (max-width:440px){.lv-outils [data-lire] span{display:none}.lv-outils{gap:5px}.lv-outils button{padding:6px 7px}.lv-outils [data-pol],.lv-outils [data-reg],.lv-outils [data-lire]{min-width:38px;justify-content:center}.lv-outils2{gap:4px}}
+.lv-outils button.plusp{border-color:var(--nxa);color:#ff8a7f;font-weight:700}
+.lv-outils button.fort{background:var(--nxa);border-color:var(--nxa);color:var(--nxf)}
+.lv-fmods{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}.lv-fmods .lb-chip{flex-shrink:0;min-height:38px}
+.lv-pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.lv-pch{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:var(--nxi);font:600 13px var(--nxt);text-align:left;cursor:pointer}
+@media (max-width:520px){.lv-pgr{grid-template-columns:1fr 1fr}}
+.lv-feuil{position:absolute;z-index:40;inset:0;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
+.lv-feuil.on{display:flex}
+.lv-fc{width:100%;max-height:78%;overflow-y:auto;background:var(--nxf);border-top:1px solid color-mix(in srgb,var(--nxi) 12%,transparent);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:lvMonte .25s ease-out}
+@keyframes lvMonte{from{transform:translateY(30px);opacity:0}}
+.lv-fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.lv-fh b{font:400 15px var(--nxd)}
+.lv-igr{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.lv-ig{aspect-ratio:3/4;padding:0;border:2px solid transparent;background:center/cover #222;cursor:pointer}.lv-ig.on{border-color:var(--nxa)}
+/* les gabarits : des cases ; le texte a toujours son propre fond */
+.gb{position:absolute;inset:0;color:var(--ink);font-family:"Lexend",sans-serif}
+.gb>*{z-index:1}
+.gb .gbc{position:absolute;background:center/cover no-repeat #00000014;overflow:hidden}
+.gb .gbc.gbv{display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(128,128,128,.12) 0 8px,transparent 8px 16px);outline:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);outline-offset:-1px}
+.gb .gbc.gbv::after{content:"+ IMAGE";font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.6}
+.gb .gbb{position:absolute;background:var(--paper);padding:2.4cqh 5cqw}
+.gb .gbk{display:block;font:700 2.5cqh "JetBrains Mono",monospace;letter-spacing:.1em;overflow-wrap:anywhere;color:var(--acc);margin:0 0 1cqh}
+.gb .gbt1{display:block;font:400 6.6cqh/1.02 var(--ft,"Anton"),sans-serif;letter-spacing:.01em;margin:0 0 1.2cqh;overflow-wrap:anywhere}
+.gb .gbt2{display:block;font:400 4.2cqh/1.05 var(--ft,"Anton"),sans-serif;margin:0 0 1.4cqh;overflow-wrap:anywhere}
+.gb .gbp{display:block;font:400 2.9cqh/1.45 "Lexend",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.gb .gbl{display:grid;grid-template-columns:34% 1fr;gap:1cqh 4cqw;padding:1.3cqh 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:2.8cqh}
+.gb .gbl.gbn{grid-template-columns:7cqw 1fr auto}.gb .gbl.gbn b{font:700 2.5cqh "JetBrains Mono",monospace;color:var(--acc);align-self:center}.gb .gbl .gbd{font:700 2.4cqh "JetBrains Mono",monospace;opacity:.7;align-self:center}
+.gb .gbl .gbk{margin:0;align-self:center}
+.gb .gbq{display:block;margin-top:1.4cqh;font:italic 500 2.7cqh/1.4 "Lexend",sans-serif;opacity:.8}
+.gb .gbq:not(:empty)::before{content:"« "}.gb .gbq:not(:empty)::after{content:" »"}
+.gb .gbf{display:grid;grid-template-columns:40% 1fr;gap:3cqw;align-items:center;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.1em;margin-top:1.2cqh}
+.gb .gbf i{height:1.2cqh;background:linear-gradient(90deg,var(--acc) var(--v),color-mix(in srgb,var(--ink) 15%,transparent) var(--v))}
+.gb .gbs{position:absolute;width:16cqw;aspect-ratio:430/570;color:var(--acc)}
+.gb .gbpdf{position:absolute;inset:0;background:center/contain no-repeat #fff}
+.gb [contenteditable]{outline:none;cursor:text;min-width:2em}
+.gb [contenteditable]:focus{box-shadow:0 0 0 2px var(--acc)}
+.gb [contenteditable]:empty::before{content:attr(data-ph);opacity:.45}
+.lv-feuille .gb .gbc{cursor:pointer}
+.lv-feuille .gb .gbc::before{content:"✎ IMAGE";z-index:2;position:absolute;right:1.4cqw;top:1.2cqh;padding:.6cqh 1.4cqw;font:700 1.5cqh var(--nxt);letter-spacing:.1em;background:rgba(0,0,0,.6);color:var(--nxi);opacity:0;transition:opacity .2s}
+.lv-feuille .gb .gbc::before{content:"✎ IMAGE";opacity:1}
+.lv-feuille .gb [contenteditable]{background-image:linear-gradient(90deg,color-mix(in srgb,var(--acc) 70%,transparent) 50%,transparent 50%);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
+/* chaque style habille les cases à sa façon : décor, titres, cadres (jamais sous le texte) */
+.m-codex .gb .gbb{background:linear-gradient(165deg,#22272d,#14171b);border:1px solid rgba(143,211,191,.3)}.m-codex .gb .gbt1,.m-codex .gb .gbt2{letter-spacing:.08em;text-transform:uppercase;font-size:4.6cqh}.m-codex .gb .gbt2{font-size:3.2cqh}.m-codex .gb .gbc{border:1px solid rgba(143,211,191,.45)}
+.m-codex .gb::before{content:"";position:absolute;left:6cqw;right:6cqw;top:2cqh;height:.6cqh;z-index:2;background:linear-gradient(90deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7)}
+.m-gardiennes .gb::before{content:"";position:absolute;left:-20%;right:-20%;top:44%;height:16%;z-index:0;background:var(--acc);transform:rotate(-22deg)}.m-gardiennes .gb .gbt1,.m-gardiennes .gb .gbt2{text-transform:uppercase}.m-gardiennes .gb .gbc{clip-path:polygon(0 0,100% 0,100% 90%,90% 100%,0 100%);box-shadow:1cqw 1cqw 0 #191a1f}
+.m-gardiennes .gb .gbb{background:rgba(233,232,230,.96)}
+.m-power .gb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4cqw;z-index:2;background:linear-gradient(90deg,#ffcc33 0 25%,#e2453a 25% 50%,#3b8fd9 50% 75%,#3fb56b 75%)}.m-power .gb .gbt1,.m-power .gb .gbt2{text-transform:uppercase;color:var(--acc)}.m-power .gb .gbb{padding-left:8cqw}.m-power .gb .gbc{box-shadow:0 1.6cqh 3cqh rgba(0,0,0,.6)}
+.m-indie .gb .gbb{background:rgba(25,20,40,.94)}.m-indie .gb .gbt1{font-size:9cqh;line-height:.9}.m-indie .gb .gbt2{font-size:5.4cqh}.m-indie .gb .gbk{display:inline-block;padding:.5cqh 1.6cqw;background:var(--ink);color:var(--paper)}.m-indie .gb .gbc{border-radius:1.4cqw}
+.m-encre .gb::before{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2.4cqw,transparent 2.4cqw 4.8cqw)}.m-encre .gb .gbt1,.m-encre .gb .gbt2{display:inline-block;padding:.8cqh 3cqw 1cqh;background:#f4f1ea;color:#0e0e0f;transform:rotate(-2deg);clip-path:polygon(0 8%,4% 0,18% 6%,33% 1%,52% 7%,70% 0,86% 5%,100% 2%,99% 92%,88% 100%,70% 94%,51% 100%,30% 93%,12% 100%,1% 95%)}.m-encre .gb .gbc{border:1.2cqw solid #f4f1ea;transform:rotate(-1deg)}.m-encre .gb .gbk{display:inline-block;border:.4cqh solid var(--acc);padding:.3cqh 1.4cqw;transform:rotate(-2deg)}
+.m-arcade .gb .gbb{border:1cqw solid var(--ink)}.m-arcade .gb .gbt1{font-size:5.4cqh;color:var(--acc)}.m-arcade .gb .gbt2{font-size:3.6cqh}.m-arcade .gb .gbc{border:1cqw solid var(--ink);image-rendering:pixelated}.m-arcade .gb::before{content:"";position:absolute;right:3cqw;top:2cqh;width:5cqw;height:5cqw;z-index:2;background:var(--acc);box-shadow:-6cqw 0 0 var(--acc),-12cqw 0 0 var(--acc)}
+.m-orbite .gb::before{content:"";position:absolute;right:-30cqw;bottom:-20cqh;width:90cqw;height:90cqw;z-index:0;border-radius:50%;border:1px solid rgba(236,227,204,.25);box-shadow:0 0 0 8cqw transparent,0 0 0 calc(8cqw + 1px) rgba(236,227,204,.18),0 0 0 16cqw transparent,0 0 0 calc(16cqw + 1px) rgba(236,227,204,.12)}.m-orbite .gb .gbb{background:rgba(20,27,45,.94)}.m-orbite .gb .gbt1{font-weight:700;letter-spacing:-.02em}.m-orbite .gb .gbc{border-radius:2cqw}
+.m-heros .gb::before{content:"";position:absolute;top:0;bottom:0;left:62cqw;width:24cqw;z-index:0;background:var(--acc);transform:skewX(-14deg)}.m-heros .gb .gbt1,.m-heros .gb .gbt2{text-transform:uppercase}.m-heros .gb .gbb{background:rgba(239,238,236,.96)}.m-heros .gb .g-couv .gbb,.m-heros .g-couv .gbb{background:#17181d;color:#efeeec}
+.m-manga .gb::before{content:"";position:absolute;inset:0;z-index:0;background-image:radial-gradient(circle,rgba(0,0,0,.16) .45cqw,transparent .5cqw);background-size:2.2cqw 2.2cqw}.m-manga .gb .gbt1,.m-manga .gb .gbt2{display:inline-block;padding:.6cqh 2.4cqw;background:var(--acc);color:#fff;text-transform:uppercase}.m-manga .gb .gbc{border:.7cqw solid #111}.m-manga .gb .gbb{border-top:.7cqw solid #111}
+.m-estampe .gb::after{content:"";position:absolute;inset:2.4cqh 3cqw;z-index:3;border:1px solid rgba(42,34,26,.45);pointer-events:none}.m-estampe .gb .gbc{filter:sepia(.15)}.m-estampe .gb .gbk{display:inline-block;padding:.5cqh 1.4cqw;background:var(--acc);color:#efe6d2}.m-estampe .gb .gbp{line-height:1.8}
+
+/* ===== les styles Nexus : l'interface autour des cases, jamais sous le texte ===== */
+.gb .gbb{z-index:3}
+.hud{display:none;position:absolute;inset:0;z-index:2;pointer-events:none;color:var(--acc)}
+.m-interface .hud,.m-terminal .hud,.m-signal .hud,.mat-codex .hud{display:block}
+.hud .hc{position:absolute;width:4.4cqw;height:4.4cqw;border:2px solid currentColor}
+.hud .hc.tl{left:1.6cqw;top:1.2cqh;border-right:0;border-bottom:0}.hud .hc.tr{right:1.6cqw;top:1.2cqh;border-left:0;border-bottom:0}.hud .hc.bl{left:1.6cqw;bottom:1.2cqh;border-right:0;border-top:0}.hud .hc.br{right:1.6cqw;bottom:1.2cqh;border-left:0;border-top:0}
+.hud .hcode{position:absolute;left:8cqw;top:1.3cqh;font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.16em;opacity:.85}
+.hud .hv{position:absolute;right:.9cqw;top:24%;writing-mode:vertical-rl;font:700 1.3cqh "JetBrains Mono",monospace;letter-spacing:.3em;opacity:.7}
+.hud .hradar{position:absolute;right:7cqw;top:7cqh;width:10cqw;height:10cqw;border:1px solid currentColor;border-radius:50%;background:conic-gradient(color-mix(in srgb,currentColor 55%,transparent) 0 14%,transparent 14%);opacity:.9}
+.hud .hradar::before,.hud .hradar::after{content:"";position:absolute;background:currentColor;opacity:.6}.hud .hradar::before{left:50%;top:-20%;bottom:-20%;width:1px}.hud .hradar::after{top:50%;left:-20%;right:-20%;height:1px}
+.hud .hdots{position:absolute;right:7cqw;top:19cqh;display:flex;gap:1cqw}.hud .hdots i{width:1.4cqw;height:1.4cqw;background:currentColor}
+.hud .hholo{display:none;position:absolute;left:38%;top:0;width:20cqw;height:2.4cqh;background:linear-gradient(100deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff);background-size:200% 100%;opacity:.85;box-shadow:0 0 1.4cqh rgba(255,255,255,.4)}
+.mat-codex .hud .hholo{display:block;animation:lvHolo 3s linear infinite}
+/* les nouvelles mises en page */
+.gb .gbtag{position:absolute;z-index:4;left:8cqw;top:8cqh;display:flex;flex-direction:column;align-items:flex-start;padding:.8cqh 2.4cqw 1cqh;background:var(--paper);border:2px solid var(--acc);font:400 7cqh/.9 var(--ft,"Anton"),sans-serif;color:var(--ink)}
+.gb .gbtag small{font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc);margin-top:.4cqh}
+.gb .gbx{font-size:8.4cqh;line-height:.92;text-transform:uppercase}
+.gb .gbpied{display:flex;align-items:center;gap:2cqw;padding:2cqh 5cqw}.gb .gbpied .bc{margin-left:auto;height:5cqh;color:var(--ink)}
+.gb .gbchip{display:inline-block;padding:.6cqh 1.8cqw;border:1px solid var(--acc);font:700 2.2cqh "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--acc)}
+.gb .gbnum{display:flex;flex-direction:column;align-items:flex-start;margin:.6cqh 0 1.6cqh;padding:1cqh 2.4cqw;border:2px solid var(--acc);font:400 9cqh/.9 var(--ft,"Anton"),sans-serif}
+.gb .gbnum .gbnl{font:700 2.1cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc);margin-top:.6cqh}
+.gb .gbmini{display:flex;flex-direction:column;gap:.3cqh;padding:1cqh 0;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);font-size:2.6cqh}.gb .gbmini .gbk{margin:0;font-size:2.1cqh}
+.gb .gbguil{font:400 16cqh/.6 Georgia,serif;color:var(--acc);height:7cqh}
+.gb .gbcit{display:block;font:400 5cqh/1.12 var(--ft,"Anton"),sans-serif;margin:0 0 2cqh;overflow-wrap:anywhere}
+/* Interface : noir, jaune, rose ; grille, cadres d'écran (Outlaw Star) */
+.m-interface{--paper:#0b0b0d;--ink:#f3eee2;--acc:#ffb000;--acc2:#ff3d8b;--ft:"Anton",sans-serif}
+.m-interface .pgc{background:#0b0b0d;background-image:linear-gradient(rgba(255,176,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,176,0,.07) 1px,transparent 1px);background-size:6cqw 6cqw;color:#f3eee2}
+.m-interface .gb .gbb{background:rgba(11,11,13,.96)}
+.m-interface .gb .gbc{outline:1px solid var(--acc);box-shadow:0 0 0 1cqw #0b0b0d,0 0 0 calc(1cqw + 1px) rgba(255,176,0,.45)}
+.m-interface .gb .gbt1,.m-interface .gb .gbt2,.m-interface .gb .gbcit{text-transform:uppercase;color:var(--acc);text-shadow:none;border-left:1cqw solid var(--acc2);padding-left:2cqw}
+.m-interface .gb .gbk{color:var(--acc2)}.m-interface .gb .gbtag{background:#0b0b0d;color:var(--acc)}
+.m-interface .gb .gbc:not(.gbv)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,61,139,.18),rgba(255,176,0,.12));}
+/* Terminal : panneaux, coins coupés, rouge (Zenless) */
+.m-terminal{--paper:#141416;--ink:#f1f1ee;--acc:#ff2b2b;--ft:"Michroma",sans-serif}
+.m-terminal .pgc{background:#e5e5e1;color:#f1f1ee}
+.m-terminal .gb .gbb{background:#141416;clip-path:polygon(0 0,calc(100% - 5cqw) 0,100% 3.4cqh,100% 100%,0 100%)}
+.m-terminal .gb .gbt1{font-size:5cqh;line-height:1.1;text-transform:uppercase;color:var(--acc);text-shadow:0 0 2cqh rgba(255,43,43,.45)}
+.m-terminal .gb .gbx{font-size:5.6cqh}
+.m-terminal .gb .gbt2,.m-terminal .gb .gbcit{text-transform:uppercase;font-size:3.2cqh;line-height:1.2}
+.m-terminal .gb .gbc{border:1cqw solid #141416;border-radius:2.4cqw}
+.m-terminal .gb .gbnum,.m-terminal .gb .gbtag{font-size:6cqh;border-radius:1.4cqw}
+.m-terminal .hud{color:#141416}.m-terminal .hud .hradar{color:var(--acc)}
+/* Signal : noir, orange, grain, gros titres (affiche) */
+.m-signal{--paper:#0e0c0a;--ink:#f3e9dc;--acc:#ff7a1a;--ft:"Anton",sans-serif}
+.m-signal .pgc{background:#0e0c0a;color:#f3e9dc}
+.m-signal .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.m-signal .gb .gbb{background:#0e0c0a;border-top:2px solid var(--acc)}
+.m-signal .gb .gbt1,.m-signal .gb .gbcit{text-transform:uppercase;color:var(--acc);line-height:.92}
+.m-signal .gb .gbx{font-size:9.4cqh}
+.m-signal .gb .gbt2{text-transform:uppercase}
+.m-signal .gb .gbc{border:1px solid rgba(255,122,26,.6);filter:sepia(.35) saturate(1.25) contrast(1.08)}
+.m-signal .gb .gbc:not(.gbv)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,122,26,.28),rgba(14,12,10,.3));}
+/* Codex : le livret vivant ; reflet holographique, lignes d'écran, radar qui tourne, voyants */
+@keyframes lvHolo{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes lvSpin{to{transform:rotate(360deg)}}
+@keyframes lvBlink{0%,60%{opacity:1}61%,100%{opacity:.15}}
+@keyframes lvScan{from{background-position:0 0}to{background-position:0 6cqh}}
+@keyframes lvGlow{0%,100%{opacity:1}50%{opacity:.86}}
+.mat-codex .gb .gbc:not(.gbv)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 44%,rgba(127,224,214,.16) 50%,rgba(201,167,255,.16) 56%,transparent 65%);background-size:300% 100%;animation:lvHolo 4s linear infinite}
+.mat-codex .pgc::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px);animation:lvScan 3s linear infinite;}
+.mat-codex .gb .gbt1,.mat-codex .gb .gbx,.mat-codex .gb .gbtag,.mat-codex .gb .gbnum{animation:lvGlow 3.2s ease-in-out infinite}
+.mat-codex .hud .hradar{animation:lvSpin 3.6s linear infinite}
+.mat-codex .hud .hdots i{animation:lvBlink 1.4s steps(1) infinite}.mat-codex .hud .hdots i:nth-child(2){animation-delay:.3s}.mat-codex .hud .hdots i:nth-child(3){animation-delay:.6s}
+.mat-codex .hud .hc{animation:lvBlink 2.6s steps(1) infinite}
+.lv-feuille .mat-codex .pgc::after{animation:none}
+.lv-feuille .mat-codex .gb .gbc:not(.gbv)::before{content:"✎ IMAGE";inset:auto;right:1.4cqw;top:1.2cqh;padding:.6cqh 1.4cqw;background:rgba(0,0,0,.65);animation:none;font:700 1.5cqh var(--nxt);letter-spacing:.1em;color:var(--nxi);z-index:3}
+
+/* ===== quatre styles de plus, chacun avec sa matière ===== */
+.m-neon .hud,.m-holo .hud,.m-crt .hud,.m-atelier .hud{display:block}
+.gb .gbdisque{position:absolute;z-index:1;left:-22cqw;top:9cqh;width:78cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0b0b0d 0 3.4%,transparent 3.6%),radial-gradient(circle,transparent 0 17%,#0b0b0d 17.4%),repeating-radial-gradient(circle,#101014 0 2px,#1b1b22 2px 3px);box-shadow:0 2cqh 5cqh rgba(0,0,0,.6)}
+.gb .gbdisque i{position:absolute;inset:32%;border-radius:50%;background:var(--im) center/cover;box-shadow:0 0 0 .4cqw rgba(255,255,255,.2)}
+.gb .gbdisque::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent,rgba(255,255,255,.12) 8%,transparent 16%,transparent 50%,rgba(255,255,255,.1) 58%,transparent 66%)}
+.mat-codex .gb .gbdisque{animation:lvSpin 6s linear infinite}
+.gb .gbcarte{position:absolute;z-index:1;inset:5cqh 6cqw;background:var(--paper);border:2px solid var(--acc);border-radius:3cqw;box-shadow:0 2cqh 4cqh rgba(0,0,0,.25)}
+.gb .gbidn{display:block;margin-top:1.4cqh;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.gb .gbidbc{position:absolute;z-index:3;left:11cqw;bottom:8cqh;height:4cqh;color:var(--ink)}
+.gb .gbno{position:absolute;z-index:3;padding:.4cqh 1.4cqw;background:var(--paper);color:var(--acc);font:700 1.8cqh "JetBrains Mono",monospace;letter-spacing:.1em}
+.gb .gbtouche{display:flex;align-items:center;gap:4cqw;padding:1.6cqh 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:3cqh}
+.gb .gbcap{display:inline-grid;place-items:center;min-width:8cqw;height:5.4cqh;padding:0 1.6cqw;border:2px solid var(--acc);border-radius:1.4cqw;box-shadow:0 .6cqh 0 color-mix(in srgb,var(--acc) 60%,transparent);font:700 2.4cqh "JetBrains Mono",monospace;color:var(--acc)}
+/* Néon : violet profond, cyan et rose, tout brille */
+.m-neon{--paper:#140c22;--ink:#f3ecff;--acc:#5ff2ff;--acc2:#ff4fd8;--ft:"Bebas Neue",sans-serif}
+.m-neon .pgc{background:radial-gradient(circle at 80% 10%,#3a1d5e,#140c22 60%);color:#f3ecff}
+.m-neon .gb .gbb{background:rgba(20,12,34,.95);border-left:2px solid var(--acc2)}
+.m-neon .gb .gbt1,.m-neon .gb .gbt2,.m-neon .gb .gbcit{color:#fff;text-shadow:0 0 1.4cqh var(--acc2),0 0 3cqh var(--acc2);text-transform:uppercase}
+.m-neon .gb .gbx{font-size:10cqh}
+.m-neon .gb .gbc{border-radius:2cqw;box-shadow:0 0 0 2px var(--acc),0 0 2.4cqh var(--acc)}
+.m-neon .gb .gbk{color:var(--acc)}
+/* Holo : nacre, bords irisés, cartes d'identité */
+.m-holo{--paper:#f6f4fa;--ink:#1b1a22;--acc:#7a5cff;--ft:"Michroma",sans-serif}
+.m-holo .pgc{background:linear-gradient(135deg,#eef0fb,#f8eef6 40%,#eef8f6 70%,#f6f2ea);color:#1b1a22}
+.m-holo .gb .gbb{background:rgba(246,244,250,.9)}
+.m-holo .gb .gbt1{font-size:4.8cqh;line-height:1.15;text-transform:uppercase}.m-holo .gb .gbnum,.m-holo .gb .gbtag{font-size:6.4cqh}.m-holo .gb .gbt2{font-size:3.4cqh;text-transform:uppercase}
+.m-holo .gb .gbc{border-radius:2.4cqw;box-shadow:0 0 0 1cqw #fff,0 1cqh 3cqh rgba(60,40,120,.25)}
+.m-holo .gb .gbcarte,.m-holo .gb .gbtag,.m-holo .gb .gbnum{border:3px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(100deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff) border-box;background-size:auto,200% 100%}
+.mat-codex.m-holo .gb .gbcarte,.mat-codex.m-holo .gb .gbtag,.mat-codex.m-holo .gb .gbnum{animation:lvHolo2 4s linear infinite}
+@keyframes lvHolo2{to{background-position:0 0,-200% 0}}
+.m-holo .hud{color:#8f84c4}
+/* Atelier : papier crème, encre, repères d'imprimeur, tirages encadrés de blanc */
+.m-atelier{--paper:#f1ece0;--ink:#1d1b18;--acc:#c8402a;--ft:"Cormorant Garamond",serif}
+.m-atelier .pgc{background:#f1ece0;color:#1d1b18}
+.m-atelier .gb .gbt1,.m-atelier .gb .gbt2,.m-atelier .gb .gbcit{font-style:italic;font-weight:600;letter-spacing:0}
+.m-atelier .gb .gbt1{font-size:8cqh;line-height:.95}.m-atelier .gb .gbx{font-size:9cqh}
+.m-atelier .gb .gbc{box-shadow:0 0 0 1.2cqw #fff,0 0 0 calc(1.2cqw + 1px) #1d1b18,0 1.4cqh 2cqh rgba(0,0,0,.15)}
+.m-atelier .hud{color:#1d1b18}.m-atelier .hud .hradar,.m-atelier .hud .hdots,.m-atelier .hud .hholo{display:none}
+.m-atelier .hud .hc{width:3cqw;height:3cqw;border-width:1px}
+/* CRT : l'écran d'une vieille console, phosphore vert, lignes */
+.m-crt{--paper:#07130d;--ink:#b8ffcf;--acc:#3dff8a;--ft:"Silkscreen",monospace}
+.m-crt .pgc{background:radial-gradient(ellipse at 50% 45%,#0d2418,#050d09 80%);color:#b8ffcf}
+.m-crt .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.m-crt .gb .gbb{background:rgba(7,19,13,.94);border:1px solid rgba(61,255,138,.35)}
+.m-crt .gb .gbt1,.m-crt .gb .gbt2,.m-crt .gb .gbcit,.m-crt .gb .gbk,.m-crt .gb .gbp{text-shadow:0 0 1cqh rgba(61,255,138,.6)}
+.m-crt .gb .gbt1{font-size:5.4cqh;line-height:1.1}.m-crt .gb .gbx{font-size:6cqh}.m-crt .gb .gbt2{font-size:3.6cqh}.m-crt .gb .gbcit{font-size:3.6cqh;line-height:1.3}
+.m-crt .gb .gbc{border:1cqw solid #0d2418;outline:1px solid var(--acc);image-rendering:pixelated;filter:saturate(.8) contrast(1.1)}
+.m-crt .gb .gbtag,.m-crt .gb .gbnum{font-size:5.4cqh}
+@keyframes lvFlick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.82}94%{opacity:1}}
+.mat-codex.m-crt .pgc{animation:lvFlick 4s infinite}
+
+.m-codex .gb .gbt1,.m-codex .gb .gbx,.m-holo .gb .gbt1,.m-holo .gb .gbx{line-height:1.22}.m-codex .gb .gbx{font-size:5cqh}.m-codex .gb .gbnum,.m-codex .gb .gbtag{font-size:6.2cqh}
+.m-arcade .gb .gbnum,.m-arcade .gb .gbtag{font-size:5.6cqh}
+/* ===== deux familles. PAPIER : imprimé, rien ne brille, rien ne bouge. CODEX : vivant ===== */
+.page:not(.mat-codex) .hud{display:none!important}
+.page.m-atelier:not(.mat-codex) .hud{display:block!important}
+.page:not(.mat-codex) .hud .hholo{display:none}
+/* Années 80 : papier jauni, trame, deux encres qui ne tombent pas tout à fait juste */
+.m-annees80{--paper:#f0e4cc;--ink:#2a1f3d;--acc:#e4572e;--acc2:#f3a712;--ft:"Bebas Neue",sans-serif}
+.m-annees80 .pgc{background:#f0e4cc;color:#2a1f3d}
+.m-annees80 .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.35;background-image:radial-gradient(rgba(120,90,40,.25) .5px,transparent .6px);background-size:3px 3px}
+.m-annees80 .gb::before{content:"";position:absolute;right:0;top:0;width:38cqw;height:22cqh;z-index:0;background:repeating-linear-gradient(180deg,#e4572e 0 1.6cqh,transparent 1.6cqh 2.4cqh,#f3a712 2.4cqh 3.6cqh,transparent 3.6cqh 4.4cqh);-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+.m-annees80 .gb .gbb{background:#f0e4cc}
+.m-annees80 .gb .gbt1,.m-annees80 .gb .gbt2,.m-annees80 .gb .gbcit{text-transform:uppercase;color:#2a1f3d;text-shadow:.45cqw .35cqw 0 var(--acc2)}
+.m-annees80 .gb .gbx{font-size:9cqh}
+.m-annees80 .gb .gbk{color:var(--acc)}
+.m-annees80 .gb .gbc{border:1cqw solid #2a1f3d;filter:saturate(.8) contrast(1.05)}
+.m-annees80 .gb .gbc:not(.gbv)::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(42,31,61,.17) .55cqw,transparent .6cqw) 0 0/1.6cqw 1.6cqw,linear-gradient(180deg,rgba(243,167,18,.18),rgba(228,87,46,.18))}
+.m-annees80 .gb .gbtag,.m-annees80 .gb .gbnum{background:#2a1f3d;color:#f0e4cc;border-color:#2a1f3d}.m-annees80 .gb .gbtag small,.m-annees80 .gb .gbnum .gbnl{color:var(--acc2)}
+.m-annees80 .gb .gbchip{border-color:#2a1f3d;color:#2a1f3d}
+/* Fanzine : photocopie, noir sur blanc, bandes de titre collées, scotch */
+.m-fanzine{--paper:#f4f2ee;--ink:#111;--acc:#111;--ft:"Anton",sans-serif}
+.m-fanzine .pgc{background:#f4f2ee;color:#111}
+.m-fanzine .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.28;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.m-fanzine .gb .gbb{background:#f4f2ee}
+.m-fanzine .gb .gbt1,.m-fanzine .gb .gbt2{display:inline;padding:.2cqh 1.6cqw;background:#111;color:#f4f2ee;text-transform:uppercase;line-height:1.25;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.m-fanzine .gb .gbx{font-size:7.4cqh}
+.m-fanzine .gb .gbt1+.gbp,.m-fanzine .gb .gbt2+.gbp{margin-top:1.4cqh}
+.m-fanzine .gb .gbcit{text-transform:uppercase}
+.m-fanzine .gb .gbk{font-family:"JetBrains Mono",monospace;letter-spacing:.14em;text-decoration:underline}
+.m-fanzine .gb .gbc{border:.8cqw solid #111;filter:grayscale(1) contrast(1.45) brightness(1.05)}
+.m-fanzine .gb .gbc:not(.gbv)::after{content:"";position:absolute;left:30%;top:-1.4cqh;width:26cqw;height:3.4cqh;rotate:-3deg;background:rgba(236,226,196,.75);box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+.m-fanzine .gb .gbtag,.m-fanzine .gb .gbnum{background:#111;color:#f4f2ee;border-color:#111;rotate:-2deg}.m-fanzine .gb .gbtag small,.m-fanzine .gb .gbnum .gbnl{color:#f4f2ee}
+.m-fanzine .gb .gbguil{color:#111}.m-fanzine .gb .gbdisque i{filter:grayscale(1) contrast(1.3)}
+/* Néon : le titre de l'affiche tient en deux lignes, le nom de l'artiste reste lisible */
+.m-neon .g-affiche .gbx{font-size:7.6cqh}
+.m-neon .gb .gbp{color:#e9e0ff}
+.lv-fam{display:flex;gap:8px;padding:4px max(14px,env(safe-area-inset-left,0px)) 8px}
+.lv-fam button{flex:1;min-height:52px;padding:8px 10px;text-align:left;font:600 14px var(--nxt);color:var(--nxi);background:color-mix(in srgb,var(--nxi) 5%,transparent);border:1px solid color-mix(in srgb,var(--nxi) 20%,transparent);cursor:pointer}
+.lv-fam button small{display:block;margin-top:2px;font:500 11.5px var(--nxt);color:color-mix(in srgb,var(--nxi) 60%,transparent)}
+.lv-fam button.on{border-color:var(--nxa);background:color-mix(in srgb,var(--nxa) 16%,transparent)}
+
+/* ---- les étapes : une ligne de progression, sans cases numérotées ---- */
+.lv-wsteps{display:flex;gap:8px;padding:12px max(16px,env(safe-area-inset-left,0px)) 14px;border-bottom:0;overflow:visible}
+.lv-wsteps button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:0;background:none;border:0;font:600 10.5px var(--nxt);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--nxi) 35%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.lv-wsteps button::before{content:"";display:block;width:100%;height:3px;border-radius:2px;background:color-mix(in srgb,var(--nxi) 13%,transparent);transition:background .4s}
+.lv-wsteps button.on::before,.lv-wsteps button.fait::before{background:var(--nxa)}
+.lv-wsteps button.on{color:var(--nxi)}.lv-wsteps button.fait{color:color-mix(in srgb,var(--nxi) 55%,transparent)}
+.lv-wsteps button b{display:none}.lv-wsteps button:disabled{opacity:1;cursor:default}
+
+/* ---- la police du livret, et la barre du bas qui se replie ---- */
+.lvp-t .gbt1,.lvp-t .gbt2{font-family:var(--polt)!important}
+.lvp-p .gbp,.lvp-p .gbq,.lvp-p .gbcit{font-family:var(--polp)!important}
+.lv-dock{transition:height .3s cubic-bezier(.2,.8,.2,1)}
+#lv-at{transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
+.lv-dock.ferme .lb-pan{display:none}
+.lv-dock.ferme .lb-tabs{flex:1;align-items:center}
+.lv-outils [data-pages].on{color:var(--nxi);border-color:var(--nxa)}
+#p04.lv-ecrit .lv-dock{display:none!important}#p04.lv-ecrit #lv-at{bottom:0}
+.lv-pols{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.lv-pols button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:10px 12px;background:color-mix(in srgb,var(--nxi) 3%,transparent);border:1px solid color-mix(in srgb,var(--nxi) 14%,transparent);color:var(--nxi);cursor:pointer;text-align:left;overflow:hidden}
+.lv-pols b{font-size:19px;font-weight:400;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lv-pols small{font:600 10px var(--nxt);letter-spacing:.1em;color:color-mix(in srgb,var(--nxi) 50%,transparent);text-transform:uppercase}
+.lv-pols button.on{border-color:var(--nxa);background:color-mix(in srgb,var(--nxa) 10%,transparent)}
+.lv-outils{overflow-x:auto;scrollbar-width:none}.lv-outils>*{flex-shrink:0}
+/* les pages des livrets riches */
+.gb .gbchn{display:block;font:400 12cqh/.9 var(--ft,"Anton"),sans-serif;color:var(--acc);margin-bottom:1.6cqh}
+.gb .gbcol{column-count:2;column-gap:5cqw;font-size:2.55cqh;line-height:1.5}
+.gb .gbfrise{position:relative;margin-top:1cqh;padding-left:6cqw}
+.gb .gbfrise::before{content:"";position:absolute;left:1.2cqw;top:1cqh;bottom:1cqh;width:.5cqw;background:var(--acc);opacity:.6}
+.gb .gbev{position:relative;padding:1cqh 0 1.6cqh}
+.gb .gbev::before{content:"";position:absolute;left:-6cqw;top:1.9cqh;width:3cqw;height:3cqw;background:var(--acc)}
+.gb .gbev .gban{display:block;font:700 2.5cqh "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc)}
+.gb .gbev .gbp{font-size:2.6cqh}
+.gb .gbmot{padding:1.3cqh 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.gb .gbmot .gbterme{display:block;font:700 2.9cqh var(--ft,"Anton"),sans-serif;letter-spacing:.02em;margin-bottom:.5cqh}
+.gb .gbmot .gbp{font-size:2.55cqh;opacity:.85}
+.gb .gbpin{position:absolute;z-index:4;display:grid;place-items:center;width:5.4cqw;height:5.4cqw;background:var(--acc);color:#fff;font:700 2.4cqh "JetBrains Mono",monospace;box-shadow:0 0 0 .6cqw var(--paper)}
+.gb .gbx{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:min(8.4cqh,calc(150cqw / var(--lw,8)))}
+
+:is(.ck-b,.ck-chip,.ck-nouv .bxd,.ck-go.creux,.ck-in,.ck-nouvc,.ck-vch,.lb-b,.lb-chip,.lv-nouv .lv-mini,.lv-btn.creux,.lv-in,.lv-th.plus i,.lv-outils button,.lv-fam button,.lv-pols button,.fc-b,.fc-seg,.fc-menu .th,.fc-win,.cp-chips button,.cp-mods button,.cp-go.creux,.au-proto,.au-etat,.au-vers button,.au-titres li,.au-ecrire input,.au-fin,.au-b2,.au-mini,.p7-b,.es-b,.bx-b,.bx-seg,.bx-mods button,.bx-go.creux,.ci-x,.ci-srcs button,.ci-q input,.ci-vide,.ci-mini,.ci-up,.ci-ret,.proto,.hud button,.go.ghost,.nc-b,.nc-go.creux,.nc-tuile .p,.nc-tuile.nouv .p,.nc-dup,.nc-type,.nc-src,.nc-drop,.nc-rang,.nc-msb,.nc-in,.nc-aff .plus,.nc-sou,.nc-check,.nc-acc,.nc-prix button,.nc-chip,.nc-u,.nc-cr input,.em-b,.em-go.creux,.em-chip,.em-in,.em-tuile .p,.em-tuile.nouv .p,.em-carte,.em-qc,.em-qc i,.em-drop,.em-bilan,.em-nt textarea,.em-pubr,.em-ins,.em-vide,.em-chsel,.em-etat,.em-bandeau,.em-th.ajout i,.em-chliste button,.em-zoomb,.em-livrecard,.em-ajm,.em-tome.nouv .c,.em-notice,.em-forme,.em-dep){border:0!important}
+:is(.ck-b,.ck-chip,.ck-go.creux,.ck-vch,.lb-b,.lb-chip,.lv-btn.creux,.lv-outils button,.lv-fam button,.lv-pols button,.fc-b,.fc-seg,.cp-chips button,.cp-mods button,.cp-go.creux,.au-vers button,.au-b2,.au-etat,.p7-b,.es-b,.bx-b,.bx-seg,.bx-mods button,.bx-go.creux,.ci-x,.ci-srcs button,.ci-up,.ci-ret,.hud button,.go.ghost,.nc-b,.nc-go.creux,.nc-dup,.nc-src,.nc-prix button,.nc-chip,.em-b,.em-go.creux,.em-chip,.em-ins,.em-chsel,.em-etat,.em-zoomb,.em-chliste button,.em-forme,.em-dep,.em-carte,.nc-type){background-color:color-mix(in srgb,var(--nxi) 7%,transparent)}
+:is(.ck-b,.ck-chip,.ck-go.creux,.ck-vch,.lb-b,.lb-chip,.lv-btn.creux,.lv-outils button,.lv-fam button,.lv-pols button,.fc-b,.fc-seg,.cp-chips button,.cp-mods button,.cp-go.creux,.au-vers button,.au-b2,.au-etat,.p7-b,.es-b,.bx-b,.bx-seg,.bx-mods button,.bx-go.creux,.ci-x,.ci-srcs button,.ci-up,.ci-ret,.hud button,.go.ghost,.nc-b,.nc-go.creux,.nc-dup,.nc-src,.nc-prix button,.nc-chip,.em-b,.em-go.creux,.em-chip,.em-ins,.em-chsel,.em-etat,.em-zoomb,.em-chliste button,.em-forme,.em-dep,.em-carte,.nc-type):is(.on,[aria-pressed="true"]){background-color:color-mix(in srgb,var(--acc,#3b7ddd) 22%,transparent)!important;box-shadow:inset 0 -2px 0 var(--acc,#3b7ddd);color:var(--nxi)!important}
+:is(.ck-in,.lv-in,.au-ecrire input,.ci-q input,.nc-in,.nc-cr input,.em-in,.em-nt textarea){background-color:color-mix(in srgb,var(--nxi) 6%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--nxi) 20%,transparent)}
+:is(.ck-in,.lv-in,.au-ecrire input,.ci-q input,.nc-in,.nc-cr input,.em-in,.em-nt textarea):focus{box-shadow:inset 0 -2px 0 var(--acc,#3b7ddd);outline:0}
+:is(.ck-nouv .bxd,.lv-nouv .lv-mini,.lv-th.plus i,.nc-tuile.nouv .p,.nc-drop,.nc-aff .plus,.em-tuile.nouv .p,.em-drop,.em-th.ajout i,.em-tome.nouv .c,.ci-vide,.ck-nouvc){background-color:color-mix(in srgb,var(--acc,#3b7ddd) 10%,transparent)}
+:is(.em-bandeau,.em-livrecard,.em-notice,.au-fin,.cv-info){box-shadow:inset 3px 0 0 var(--acc,#c8323c)}
+
+.ci{position:fixed;inset:0;z-index:500;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7)}
+.ci.on{display:flex}
+.ci-c{width:100%;max-width:760px;height:min(88dvh,780px);display:flex;flex-direction:column;background:var(--nxf);border-top:1px solid color-mix(in srgb,var(--nxi) 14%,transparent);color:var(--nxi);font-family:var(--nxt);animation:ciMonte .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes ciMonte{from{transform:translateY(40px);opacity:0}}
+.ci-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px)) 10px}
+.ci-h small{display:block;font:700 10px var(--nxt);letter-spacing:.2em;color:var(--nxa)}
+.ci-h b{font:400 15px var(--nxd)}
+.ci-x{min-height:40px;padding:8px 12px;font:700 11px var(--nxt);letter-spacing:.14em;color:var(--nxi);background:none;border:1px solid color-mix(in srgb,var(--nxi) 25%,transparent);cursor:pointer}
+.ci-srcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 max(16px,env(safe-area-inset-left,0px)) 10px;flex-shrink:0}
+.ci-srcs button{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px var(--nxt);color:color-mix(in srgb,var(--nxi) 80%,transparent);background:color-mix(in srgb,var(--nxi) 5%,transparent);border:1px solid color-mix(in srgb,var(--nxi) 18%,transparent);cursor:pointer}
+.ci-srcs button.on{color:var(--nxf);background:var(--nxi);border-color:var(--nxi)}
+.ci-q{display:flex;gap:6px;padding:0 max(16px,env(safe-area-inset-left,0px)) 10px}
+.ci-q input{flex:1;min-width:0;min-height:42px;padding:8px 12px;font:500 15px var(--nxt);color:var(--nxi);background:color-mix(in srgb,var(--nxi) 7%,transparent);border:1px solid color-mix(in srgb,var(--nxi) 16%,transparent)}
+.ci-q button{min-height:42px;padding:8px 14px;font:700 11px var(--nxt);letter-spacing:.12em;color:var(--nxf);background:var(--nxi);border:0;cursor:pointer}
+.ci-corps{flex:1;min-height:0;overflow-y:auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 12px}
+.ci-l{margin:2px 0 8px;font:700 10px var(--nxt);letter-spacing:.18em;color:color-mix(in srgb,var(--nxi) 55%,transparent)}
+.ci-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.ci-gr button{aspect-ratio:3/4;padding:0;border:2px solid transparent;background:center/cover #222;cursor:pointer}
+.ci-gr button.on{border-color:var(--nxa);box-shadow:0 0 0 2px var(--nxf) inset}
+.ci-vide{padding:14px;font-size:13.5px;line-height:1.55;color:color-mix(in srgb,var(--nxi) 70%,transparent);border:1px dashed color-mix(in srgb,var(--nxi) 20%,transparent)}
+.ci-bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid color-mix(in srgb,var(--nxi) 10%,transparent);flex-shrink:0}
+.ci-mini{width:42px;height:56px;flex-shrink:0;background:center/cover #222;border:1px solid color-mix(in srgb,var(--nxi) 20%,transparent)}
+.ci-bar span{flex:1;min-width:0;font:700 10.5px var(--nxt);letter-spacing:.12em;color:color-mix(in srgb,var(--nxi) 70%,transparent)}
+.ci-up{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;font:700 11px var(--nxt);letter-spacing:.1em;color:var(--nxi);border:1px solid color-mix(in srgb,var(--nxi) 30%,transparent);cursor:pointer}
+.ci-ok{min-height:44px;padding:8px 14px;font:700 11px var(--nxt);letter-spacing:.12em;color:var(--nxf);background:var(--nxa);border:0;cursor:pointer}
+.ci-ok:disabled{opacity:.35;cursor:default}
+.ci-ret{min-height:36px;margin-top:12px;padding:6px 12px;font:600 12.5px var(--nxt);color:color-mix(in srgb,var(--nxi) 75%,transparent);background:none;border:1px solid color-mix(in srgb,var(--nxi) 20%,transparent);cursor:pointer}
+@media (max-width:420px){.ci-up{font-size:0;padding:8px 10px}.ci-up::before{content:"⤒ FICHIER";font-size:11px}}
+
+
+:root{--nxi:var(--ink,#f1ebe0);--nxa:var(--acc,#e2453a);--nxf:var(--bg2,#0d0c0f);--nxo:var(--on,#fff);--nxt:var(--fb,"Lexend",sans-serif);--nxd:var(--fd,"Michroma",sans-serif)}
+html:not(.nx-dans-station) body{background:#0d0c0f}
+.lv-ecran,.lv-dock{background:transparent!important}
+html,body{margin:0;height:100%;color:var(--nxi);font-family:var(--nxt);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{font:inherit;color:inherit}[hidden]{display:none!important}
+#p04{background:transparent!important;color:var(--nxi)!important;--dock:0px}
+.lb-scene,.lb-nav{visibility:hidden}#p04.lit .lb-scene,#p04.lit .lb-nav{visibility:visible}#p04.lit .lv-dock{display:none!important}
+.lb-nav{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.lb-top .lv-btn{min-height:40px;white-space:nowrap;margin-left:auto}.lb-titre{order:3;min-width:0;overflow:hidden}.lb-titre b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-top .lb-titre:nth-child(2){margin-left:0}
+.lv-btn:not(.creux),.ci-ok{background:var(--nxa)!important;color:var(--nxo)!important}
+.lv-menu{position:fixed;z-index:90;min-width:210px;padding:6px;background:var(--nxf);display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.lv-menu button{min-height:44px;padding:10px 12px;border:0;background:none;text-align:left;font:600 14.5px var(--nxt);color:var(--nxi);cursor:pointer}.lv-menu button:hover{background:color-mix(in srgb,var(--nxi) 8%,transparent)}
+.ci-c{background:var(--bg2,#121217)}
+@media (max-width:560px){.lb-titre{display:none}#p04.lit .lb-titre{display:block}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+<script>window.NX_MODULE = { id: "livret", cles: ["nx-livrets"] };</script><script src="../_nx/pont.js"></script>
+<style>
+/* le moteur de pages du Carnet, en petit : des feuilles recto verso qui tournent autour du dos, en deux morceaux pour que le papier plie.
+   Sur téléphone, comme le Carnet : le livret reste ouvert en double page, l'écran montre une page et glisse vers l'autre. */
+.lv-cadre{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.lv-cadre.etroit{overflow:hidden}
+.lv{position:absolute;top:0;left:0;perspective:2400px}
+.lv-livre{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.lv-livre.vite{transition:none}
+.lv-f{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform}
+.lv-s{position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d}
+.lv-s.out{left:50%;transform-origin:0 50%}
+.lv-s:not(.out){width:calc(50% + 1px)}
+.lv-c{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lv-c.dos{transform:rotateY(180deg)}
+.lv-c>.page{position:absolute;top:0;height:100%}
+.lv-c::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--o,0)}
+.lv-s:not(.out) .lv-c:not(.dos)::after{background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 40%)}
+.lv-s.out .lv-c:not(.dos)::after{background:linear-gradient(90deg,rgba(0,0,0,.12),rgba(255,255,255,.18) 60%,rgba(0,0,0,.25))}
+.lv-s:not(.out) .lv-c.dos::after{background:linear-gradient(270deg,rgba(0,0,0,.35),transparent 40%)}
+.lv-s.out .lv-c.dos::after{background:linear-gradient(270deg,rgba(0,0,0,.12),rgba(255,255,255,.18) 60%,rgba(0,0,0,.25))}
+.lv-ombre{position:absolute;top:2%;bottom:-2%;left:4%;right:4%;background:rgba(0,0,0,.5);filter:blur(18px);transform:translateZ(-2px)}
+.lv-pli{position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.22) 48%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.22) 52%,transparent);transform:translateZ(1px)}
+.lv-papier{background:var(--paper,#f3eee2)}
+/* sens japonais : le livre entier est retourné en miroir, le contenu des pages est remis à l'endroit */
+.lv-cadre.rtl .lv{transform:scaleX(-1)}
+.lv-cadre.rtl .page>.pgc{position:absolute;inset:0;transform:scaleX(-1)}
+</style>
+<script>
+// Livre(hôte, pages, options) : pages = [{html, cls, acc}] ; options = {pw, ph, deux, rigide, rtl, depart}
+// rtl : un manga, qui s'ouvre et se tourne de droite à gauche. depart : la page (indice) où s'ouvrir.
+window.Livre = function (hote, pages, o) {
+  const pw = o.pw, ph = o.ph, deux = o.deux, spine = pw, n = Math.ceil(pages.length / 2);
+  const cadre = document.createElement("div"); cadre.className = "lv-cadre" + (deux ? "" : " etroit") + (o.rtl ? " rtl" : ""); cadre.style.width = (deux ? 2 * pw : pw) + "px"; cadre.style.height = ph + "px";
+  const lv = document.createElement("div"); lv.className = "lv"; lv.style.width = 2 * pw + "px"; lv.style.height = ph + "px"; cadre.appendChild(lv);
+  if (o.rtl) lv.style.transformOrigin = (deux ? pw : pw / 2) + "px 50%"; // le miroir tourne autour du milieu de ce qu'on voit
+  const livre = document.createElement("div"); livre.className = "lv-livre"; lv.appendChild(livre);
+  const ombre = document.createElement("div"); ombre.className = "lv-ombre"; livre.appendChild(ombre);
+  const pli = document.createElement("div"); pli.className = "lv-pli"; pli.style.left = spine + "px"; livre.appendChild(pli);
+  hote.innerHTML = ""; hote.appendChild(cadre);
+  const page = (p, decal) => { const d = document.createElement("div"); d.className = "page " + (p ? p.cls : "lv-papier"); d.style.width = pw + "px"; d.style.left = -decal + "px"; if (p && p.acc) d.style.setProperty("--acc", p.acc); d.innerHTML = p && p.html ? `<div class="pgc">${p.html}</div>` : ""; return d; };
+  const face = (p, dos, decal) => { const c = document.createElement("div"); c.className = "lv-c" + (dos ? " dos" : ""); c.appendChild(page(p, decal)); return c; };
+  const F = [];
+  for (let i = 0; i < n; i++) {
+    const recto = pages[2 * i], verso = pages[2 * i + 1] || { html: "", cls: recto.cls };
+    const el = document.createElement("div"); el.className = "lv-f"; el.style.left = spine + "px"; el.style.width = pw + "px";
+    const sIn = document.createElement("div"); sIn.className = "lv-s"; sIn.style.left = "0";
+    const sOut = document.createElement("div"); sOut.className = "lv-s out";
+    sIn.append(face(recto, false, 0), face(verso, true, pw / 2));
+    sOut.append(face(recto, false, pw / 2), face(verso, true, 0));
+    el.append(sIn, sOut); livre.appendChild(el);
+    F.push({ el, sOut, ombres: el.querySelectorAll(".lv-c"), p: 0, dur: o.rigide && (i === 0 || i === n - 1), aVerso: !!pages[2 * i + 1] });
+  }
+  const S = o.rtl ? -1 : 1, bordX = (r, cx) => (o.rtl ? r.right - cx : cx - r.left);
+  let tourne = Math.min(n, Math.ceil((o.depart || 0) / 2)), focus = o.depart && o.depart % 2 ? "L" : "R", anim = null, glisse = null, change = () => {};
+  // où se place le livre : sur ordinateur, centré (fermé, il ne montre qu'une moitié) ; sur téléphone, la page regardée remplit l'écran
+  const xRepos = () => deux ? (tourne === 0 ? -pw / 2 : tourne === n ? pw / 2 : 0) : (focus === "R" ? -pw : 0);
+  function place(x, vite) { livre.classList.toggle("vite", !!vite); livre.style.transform = `translateX(${x}px)`; if (deux) { ombre.style.left = (x < 0 ? 52 : 4) + "%"; ombre.style.right = (x > 0 ? 52 : 4) + "%"; pli.style.opacity = x ? 0 : 1; } }
+  function pose(f, p, sens) {
+    f.p = p; const s = Math.sin(p * Math.PI);
+    const pli2 = f.dur ? 0 : s * (glisse && glisse.f === f ? 34 : 24) * (sens < 0 ? -1 : 1);
+    f.el.style.transform = `rotateY(${-180 * p}deg)`; f.sOut.style.transform = `rotateY(${-pli2}deg)`;
+    f.ombres.forEach((c) => c.style.setProperty("--o", (s * .9).toFixed(3)));
+  }
+  function suit(f, p) { // pendant qu'une feuille tourne, le livre glisse pour qu'elle reste sous les yeux
+    if (!deux) return place(-pw * (1 - p), true);
+    const i = F.indexOf(f); let x = 0;
+    if (i === 0 && tourne <= 1) x = -pw / 2 * (1 - p); else if (i === n - 1 && tourne >= n - 1) x = pw / 2 * p;
+    place(x, true);
+  }
+  const zs = () => F.forEach((f, i) => (f.el.style.zIndex = i < tourne ? 10 + i : 10 + 2 * n - i));
+  function repos(animer) { zs(); F.forEach((f, i) => pose(f, i < tourne ? 1 : 0, 1)); place(xRepos(), !animer); change(info()); }
+  function info() { const N = pages.length; if (!deux) return { a: focus === "R" ? Math.min(N, 2 * tourne + 1) : 2 * tourne, N }; const g = 2 * tourne, d = g + 1; return { a: tourne === 0 ? 1 : g, b: tourne === 0 || tourne === n || d > N ? null : d, N }; }
+  function vers(f, de, a, sens, fin) {
+    cancelAnimationFrame(anim); const t0 = performance.now(), d = (300 + 520 * Math.abs(a - de)) * (f.dur ? 1.15 : 1);
+    f.el.style.zIndex = 100;
+    const pas = (t) => { const k = Math.min(1, (t - t0) / d), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, p = de + (a - de) * e; pose(f, p, sens); suit(f, p); if (k < 1) anim = requestAnimationFrame(pas); else { anim = null; fin(); } };
+    anim = requestAnimationFrame(pas);
+  }
+  const peutAvancer = () => deux ? tourne < n : (focus === "L" && tourne < n) || (focus === "R" && tourne < n && F[tourne].aVerso);
+  const peutReculer = () => tourne > 0;
+  function suivante() {
+    if (anim || glisse || !peutAvancer()) return;
+    if (!deux && focus === "L") { focus = "R"; place(xRepos()); return change(info()); }
+    const f = F[tourne]; vers(f, f.p, 1, 1, () => { tourne++; focus = "L"; repos(); });
+  }
+  function precedente() {
+    if (anim || glisse || !peutReculer()) return;
+    if (!deux && focus === "R") { focus = "L"; place(xRepos()); return change(info()); }
+    const f = F[tourne - 1]; vers(f, f.p, 0, -1, () => { tourne--; focus = "R"; repos(); });
+  }
+  // le doigt
+  cadre.addEventListener("pointerdown", (e) => {
+    if (anim || e.button > 0 || e.target.closest("button,a,[data-play]")) return;
+    glisse = { id: e.pointerId, x0: e.clientX, t0: performance.now(), mode: null, vx: 0, lx: e.clientX, lt: performance.now() };
+    cadre.setPointerCapture(e.pointerId);
+  });
+  cadre.addEventListener("pointermove", (e) => {
+    const g = glisse; if (!g || e.pointerId !== g.id) return;
+    const dx = S * (e.clientX - g.x0), now = performance.now(); g.vx = S * (e.clientX - g.lx) / Math.max(1, now - g.lt); g.lx = e.clientX; g.lt = now;
+    if (!g.mode) {
+      if (Math.abs(dx) < 8) return;
+      const r = cadre.getBoundingClientRect(), x = bordX(r, g.x0);
+      if (deux) { const s = x >= pw ? 1 : -1; g.mode = s > 0 && tourne < n ? "av" : s < 0 && tourne > 0 ? "ar" : "rien"; }
+      else if (dx < 0) g.mode = focus === "R" ? (tourne < n && F[tourne].aVerso ? "av" : "rien") : (tourne < n ? "glR" : "rien");
+      else g.mode = focus === "L" ? (tourne > 0 ? "ar" : "rien") : (tourne > 0 ? "glL" : "rien");
+      if (g.mode === "av") g.f = F[tourne]; if (g.mode === "ar") g.f = F[tourne - 1]; if (g.f) g.f.el.style.zIndex = 100;
+    }
+    const span = deux ? pw * 1.7 : pw * .95;
+    if (g.mode === "av") { const p = Math.min(1, Math.max(0, -dx / span)); pose(g.f, p, 1); suit(g.f, p); }
+    if (g.mode === "ar") { const p = Math.min(1, Math.max(0, 1 - dx / span)); pose(g.f, p, -1); suit(g.f, p); }
+    if (g.mode === "glR") place(Math.max(-pw, Math.min(0, dx)), true);
+    if (g.mode === "glL") place(Math.max(-pw, Math.min(0, -pw + dx)), true);
+  });
+  const lache = (e) => {
+    const g = glisse; if (!g || e.pointerId !== g.id) return; glisse = null;
+    if (!g.mode) { if (performance.now() - g.t0 < 500) { const r = cadre.getBoundingClientRect(), x = bordX(r, e.clientX); (x > r.width / 2 ? suivante : precedente)(); } return; }
+    const dx = S * (e.clientX - g.x0), vite = Math.abs(g.vx) > .35;
+    if (g.mode === "rien") return repos(true);
+    if (g.mode === "glR" || g.mode === "glL") { if (Math.abs(dx) > pw * .25 || vite) focus = g.mode === "glR" ? "R" : "L"; place(xRepos()); return change(info()); }
+    const p = g.f.p, fini = g.mode === "av" ? (p > .3 || g.vx < -.35) && g.vx < .35 : (p < .7 || g.vx > .35) && g.vx > -.35;
+    vers(g.f, p, g.mode === "av" ? (fini ? 1 : 0) : (fini ? 0 : 1), g.mode === "av" ? 1 : -1, () => { if (fini) { if (g.mode === "av") { tourne++; focus = "L"; } else { tourne--; focus = "R"; } } repos(); });
+  };
+  cadre.addEventListener("pointerup", lache); cadre.addEventListener("pointercancel", lache);
+  repos();
+  // la couverture se soulève un instant pour dire « tourne-moi »
+  let fini = false;
+  setTimeout(() => { if (1 || fini || tourne || anim || glisse || o.depart) return; const f = F[0]; const a = (to, done) => { const t0 = performance.now(), de = f.p; const st = (t) => { const k = Math.min(1, (t - t0) / 380); pose(f, de + (to - de) * k, 1); if (k < 1) anim = requestAnimationFrame(st); else { anim = null; done && done(); } }; anim = requestAnimationFrame(st); }; a(.07, () => a(0, () => repos())); }, o.attente || 700);
+  return { suivante, precedente, set onchange(fn) { change = fn; fn(info()); }, detruire() { fini = true; cancelAnimationFrame(anim); hote.innerHTML = ""; } };
+};
+</script>
+
+<script>
+// Bunny, l'emblème des Sentinelles : le vrai logo de la Station (tracés du pack Stationexus), jamais redessiné
+window.BUNNY = {"body": "M470.6 625.6 C468.6 625.2 466.6 624.6 466.2 624.4 C465.8 624.2 463.8 623.7 461.8 623.2 C459.8 622.7 457.4 621.9 456.3 621.4 C454.5 620.5 452.2 619.8 449.5 619.4 C446.6 619 441.7 618 440.8 617.7 C440.2 617.5 438.4 617.1 436.8 616.8 C434.9 616.5 432.6 615.7 430.6 614.7 C428.8 613.8 425.9 612.6 424 611.9 C420.5 610.7 409.5 605.2 406.6 603.2 C387.7 590.3 380.5 584 369.4 570.8 C366.2 566.9 358.5 555 356.4 550.7 C355.3 548.4 354.4 546.3 354.4 546.2 C354.4 546 353.7 544.8 352.8 543.5 C351.9 542.2 351.2 541 351.2 540.8 C351.2 540.7 350.3 539.2 349.1 537.6 C348 535.9 346.7 533.8 346.3 532.8 L345.5 531 L345.1 533.7 C344.8 536.6 343.1 540.4 342.2 540.4 C341.9 540.4 341.1 541 340.5 541.8 C338.9 543.5 338.4 543.8 334.7 544.6 C331.6 545.2 327.5 545 321.8 544 C317.4 543.1 311.4 537.8 306.6 530.7 C303.8 526.4 303.5 525.8 303.1 523.1 C302.9 521.5 302.3 519.3 301.8 518.2 C301.3 517.1 300.7 515.4 300.4 514.4 C300.1 513.4 299.8 512.4 299.6 512.2 C299.4 512 299.1 510.5 298.8 509 C298.5 507.5 298.1 505.8 297.9 505.2 C297.7 504.7 297.2 502.9 296.8 501.2 C296.3 499.6 295.7 497.9 295.4 497.6 C294 496 294.7 489.6 296.8 485.4 C298 483.1 298.4 480.7 297.7 480.2 C297.2 479.9 296.7 475.6 296.2 466.2 C296.1 464.4 295.9 462.5 295.7 461.8 C295.1 460 295.4 456.6 296.3 455.2 C296.6 454.5 297.1 454 297.2 454 C297.5 454 298.1 451.9 298.2 450.4 C298.4 449 299.3 446.8 300.1 445.9 C301.6 444.3 303.2 442.1 303.2 441.6 C303.2 440.4 305.8 437.2 306.8 437.2 C307.1 437.2 307.7 437 307.9 436.7 C308.2 436.4 308.9 436.2 309.5 436.2 C310.7 436.2 312.4 435.3 312.9 434.6 C313.2 434 315.3 433.5 320.3 432.8 C323.3 432.4 325.8 432.7 329.6 433.9 C332.5 434.8 336.4 438.4 337.6 441.2 L338.4 443.3 L339.2 442.3 C339.9 441.4 341 438.7 341.5 436.9 C341.6 436.4 342 435.7 342.4 435.4 C342.8 435 343.6 433.2 344.2 431.3 C345.1 428.5 345.2 427.4 345.1 424.3 C345 421.9 345.1 420.1 345.4 419.2 C345.7 418.4 345.9 417.5 345.9 417.2 C345.8 416.2 347.7 411.6 348.1 411.8 C348.3 412 348.4 411.8 348.3 411.5 C348.2 410.8 348.7 409.5 350.4 405.9 C351.3 404.1 352 402.1 352.1 401.2 C352.2 400.4 352.6 399.2 352.9 398.6 C353.2 397.9 353.4 397.2 353.3 396.9 C353.2 396.6 353.4 396.4 353.7 396.4 C354 396.4 354.5 395.9 354.8 395.2 C355.1 394.5 355.4 394 355.6 394 C355.8 394 356.9 392.6 358.1 390.8 C359.2 389.1 360.3 387.7 360.4 387.8 C360.5 387.9 361.1 387.1 361.9 386 C362.6 384.9 363.4 384 363.6 384 C364.2 384 368 379.9 368 379.1 C368 378.7 369.3 377.1 371 375.5 C372.6 373.9 374 372.3 374 372 C374 371.6 374.7 370.7 375.6 369.8 C376.5 368.9 377.2 368.4 377.2 368.6 C377.2 368.8 379 367.2 381.2 365 C383.4 362.8 385.1 361 385.1 360.8 C385 360.6 388.2 357.6 390.9 355.4 C392 354.6 392.7 353.8 392.6 353.7 C392.5 353.6 392.9 353.1 393.6 352.6 C394.3 352.1 394.7 351.6 394.6 351.5 C394.5 351.3 394.5 351.3 394.7 351.4 C394.8 351.5 395.2 351.1 395.6 350.6 C396.1 350.1 397.3 349.1 398.4 348.4 C399.5 347.7 400.4 346.9 400.4 346.6 C400.4 346.3 398.3 342.8 395.6 338.9 C393 335 389.8 329.7 388.5 327.2 C385.2 320.7 379.5 312.2 375.8 308 C373.9 305.9 370.8 301.5 370.8 301 C370.8 300.9 370.4 300.1 369.9 299.3 C369.4 298.5 368.4 296.8 367.7 295.6 C367.1 294.4 365.8 292.2 365 290.8 C364.2 289.4 362.1 285.5 360.4 282.2 C357.1 275.7 356.8 275.2 354 271 C353 269.5 351.6 267.2 351 266 C350.4 264.8 349.4 263.2 348.8 262.4 C348.2 261.6 347.1 259.9 346.4 258.6 C345.7 257.3 344.9 256.1 344.8 256 C344.6 255.9 343.8 254.4 342.9 252.7 C342 251 340.3 248.2 339 246.4 C337.8 244.7 336.8 243.1 336.8 242.8 C336.8 242.5 336.5 241.7 336 241 C335.6 240.4 334.8 238.4 334.3 236.6 C333.1 232.9 331.4 229.5 328.3 224.8 C326.1 221.3 324.3 217.9 321.8 212 C321 210.1 320.1 208.3 319.8 208 C319.2 207.4 317.9 204.4 318.2 204.4 C318.3 204.4 317.8 203.2 317.2 201.7 C314.8 196.5 313.3 191.9 312.8 188.4 C312.6 187.1 312.2 185.5 311.9 184.8 C311.5 184 310.8 182.2 310.2 180.8 C309.6 179.4 308.9 177.7 308.6 177 C306.5 172.2 306.3 171.5 305.3 165.2 C305.1 164.2 305.1 162.5 305.3 161.4 C306 156.8 305 152.4 301.6 145 C301.4 144.6 301.1 142.9 301 141.4 C300.8 139.3 300.4 138.1 299.6 136.8 C298.9 135.8 298.4 134.8 298.4 134.6 C298.4 134.5 298 133.6 297.6 132.6 C296.9 131.2 296.8 130.3 297 127.3 C297.2 123 297.5 122.3 299.4 120.3 C300.7 119 300.9 118.6 300.9 116.9 C300.8 115 301.5 112.1 302.1 111.4 C302.3 111.2 302.4 110.6 302.4 110.1 C302.4 109.6 302.9 108.2 303.4 107 C304.3 105.2 304.4 104.5 304.2 102.9 C303.8 99.7 303.7 98.8 304 98.8 C304.2 98.8 304.5 98.3 304.8 97.6 C305.1 96.9 305.5 96.4 305.6 96.4 C306 96.4 307.2 94.2 307.1 93.7 C307.1 93.5 307.2 93 307.3 92.4 C307.5 91.8 307.7 90.8 307.8 90 C308.1 87.7 308.2 87.4 309 86.4 C310.1 85.1 311.4 84.4 312.7 84.4 C313.3 84.4 314.5 84 315.3 83.6 C316.1 83.2 316.9 82.8 317 82.8 C317.1 82.8 317.2 82.8 317.3 82.8 C317.4 82.8 318.7 82.7 320.2 82.6 C321.7 82.6 323.1 82.5 323.3 82.4 C323.5 82.4 324.3 81.8 325.1 81 C327.8 78.2 330.4 77 334.8 76.4 C340.3 75.6 342.5 75.5 344.6 76 C345.7 76.2 347.1 76.5 347.6 76.6 C353.6 77.7 353.8 77.8 359 81.3 C367.6 87.1 373 91.6 378.6 97.8 C381.8 101.4 388.8 110.7 388.8 111.4 C388.8 111.5 389.4 112.6 390.2 113.7 C390.9 114.9 392 117.2 392.6 118.9 C393.4 121.6 395.6 125.7 397.1 127.4 C397.6 128 398.7 130 400.2 133.2 C400.9 134.8 402.4 137.6 403.4 139.4 C404.4 141.2 405.6 143.8 406 145.2 C406.5 146.6 407.2 148.6 407.6 149.6 C408 150.6 408.5 152 408.8 152.8 C409.3 154.6 413.6 161 414.9 162 C416.6 163.3 419 169 420.4 174.8 C421.9 181.3 422.8 184.5 423.1 184.8 C423.8 185.3 425.2 188.8 425.6 190.8 C425.9 192 426.3 193.6 426.6 194.4 C426.9 195.2 427.3 196.6 427.6 197.6 C427.9 198.6 428.3 199.6 428.4 199.8 C428.8 200.5 430.7 205.7 431 207 C431.3 208.3 434.1 215.6 435 217.2 C435.3 217.8 435.6 219 435.8 220 C436 221.6 437.3 224.2 438 224.8 C438.2 225 438.7 226 440.8 230.5 C441.2 231.6 441.7 233.1 441.8 233.9 C441.9 234.7 442.1 236 442.2 236.7 C442.3 237.5 442.8 239 443.3 240.1 C443.9 241.3 444.4 243 444.6 244 C445 246.9 446.4 250.4 448 252.8 C448.8 254 449.6 255.4 449.8 255.9 C449.9 256.4 451 258.3 452.1 260.1 C454.9 264.6 456.4 269.5 456.6 274.6 C456.8 280.9 457.2 282.8 458.6 285.8 C461.5 292 462 293.2 462.8 296 C463.4 298.1 463.6 300.2 463.6 303.2 C463.6 307.6 464.4 311 466.5 316.2 C467.1 317.5 467.6 318.9 467.8 319.3 C468 320 468.3 320 469.9 319.8 C470.9 319.6 473.4 319.4 475.4 319.4 C479.3 319.3 479.3 319.3 483.2 317.4 C485.7 316.3 486 316.2 490.1 316.3 C492.4 316.3 495.5 316.6 497 317 C499.8 317.6 503.2 317.8 503.2 317.3 C503.2 317.1 503.3 316.3 503.3 315.4 C503.4 313.9 504.6 311.6 505.2 311.6 C505.7 311.6 506.4 307.9 506.2 307 C506.1 306.5 506.1 304.9 506.3 303.4 C506.5 301.8 506.5 299.9 506.3 299.1 C506.1 298 506.2 297 506.6 295.6 C507.2 294 507.2 293.2 506.8 290.8 C506.5 288.4 506.5 287.2 507.2 282.9 C507.7 280.1 508.2 277.6 508.4 277.4 C508.6 277.2 508.8 276.7 508.8 276.3 C508.8 275.9 509 275.6 509.1 275.6 C509.3 275.6 509.6 274.7 509.7 273.6 C509.9 272.5 510.3 271.1 510.7 270.5 C512.1 268.5 513.1 266.2 513.4 264.3 C513.6 263.3 513.8 262.4 514 262.4 C514.6 262.4 514.7 260.2 514.2 258.9 C513.9 258.1 513.6 257.4 513.7 257.3 C513.7 257.1 513.5 256.3 513.3 255.5 C513 254.5 513 253.5 513.2 252.6 C513.4 251.9 513.6 249.7 513.6 247.7 C513.5 239.6 514.4 236.2 517.5 233.3 C518 232.8 518.4 232.2 518.4 232 C518.4 231.8 518.6 231.6 518.8 231.6 C519 231.6 519.2 231.3 519.2 231 C519.2 230.6 519.4 230.5 519.6 230.6 C519.8 230.7 520.1 230.3 520.2 229.6 C520.3 228.9 520.6 228.4 520.7 228.4 C521.2 228.4 522.4 223.5 522.2 222.4 C522.1 221.8 521.9 220.7 521.8 219.8 C521.7 218.9 521.5 217.7 521.4 217 C521.1 215.1 520.8 213.5 520.6 213.2 C520.4 212.9 521.2 210.3 521.6 210 C522 209.7 522.8 208.2 523.1 207.5 C523.2 207.1 523.4 206.8 523.6 206.8 C523.8 206.8 524.1 206.2 524.4 205.4 C524.7 204.6 525 204 525.2 204 C525.4 204 525.6 203.8 525.6 203.6 C525.6 203.3 526.2 202.5 526.9 201.8 C527.7 201.1 528.4 200 528.6 199.4 C528.7 198.7 529.5 196.9 530.2 195.4 C532.1 191.4 533.5 187.6 533.3 186.4 C532.9 181.7 532.9 181.2 533.4 180.9 C533.6 180.7 534.3 179.5 534.8 178.2 C535.3 176.9 536 175.6 536.3 175.4 C537 174.7 537.6 172.9 537.8 170.8 C537.9 169.8 538.4 168.7 538.8 168.2 C539.2 167.7 539.6 167.2 539.6 166.9 C539.6 166.5 541 164.9 544.8 160.9 C546.2 159.5 546.8 158.5 546.6 158.1 C546.5 157.8 546.6 157.2 546.9 156.9 C547.1 156.6 547.2 156.3 547.1 156.1 C546.9 156 547.3 155 547.8 154 C548.4 152.9 548.8 151.9 548.8 151.7 C548.6 150.6 548.7 150.4 552.6 146.9 C553.5 146 554 144 553.6 142.3 C553.6 142.1 553.8 141.7 554 141.4 C554.2 141.1 554.4 140.7 554.4 140.5 C554.3 140.4 554.4 139.9 554.5 139.6 C554.6 139.3 555 138 555.4 136.7 C555.8 135.4 556.3 134.4 556.5 134.4 C557 134.4 559 131.6 559 130.9 C559.2 129.1 560.9 125.6 561.6 125.6 C562.5 125.6 568.1 120.1 569.1 118.3 C569.4 117.6 571.1 115.6 572.9 113.8 C574.6 112.1 576 110.5 576 110.3 C576 109.8 578.9 106.8 579.2 107 C579.4 107.1 579.8 106.8 580.2 106.4 C580.6 106 581.1 105.7 581.3 105.8 C581.4 106 581.6 105.9 581.6 105.6 C581.6 105.4 581.8 105.2 582.1 105.2 C582.4 105.2 583.2 104.7 583.8 104 C584.4 103.4 585.1 102.9 585.3 102.9 C585.5 103 585.9 102.6 586.2 102.1 C586.5 101.6 587 100.8 587.4 100.4 C587.8 100 588 99.6 587.8 99.6 C587.6 99.6 587.8 99.2 588.3 98.8 C588.8 98.4 589.2 98 589.1 97.9 C588.9 97.7 593.6 92.1 594.8 91.4 C595.4 91 596 90.5 596 90.3 C596 90.2 596.6 89.4 597.4 88.7 C598.2 88 599.5 86.8 600.2 86.1 C601 85.4 601.8 84.8 602 84.8 C602.3 84.8 602.4 84.7 602.2 84.5 C602.1 84.3 603.2 83.5 604.6 82.8 C606 82 607.2 81.3 607.2 81.1 C607.2 80.3 609.1 79.9 616.8 79.1 C618.5 78.9 620.9 77.9 622.2 77 C623.3 76.2 626.4 75.3 630 74.6 C630.8 74.4 631.6 74.2 631.8 74 C632 73.8 633.3 73.3 634.6 72.8 C636.4 72.1 637.5 72 638.9 72.2 C640 72.3 641.1 72.2 641.5 72 C642.1 71.6 642.8 71.7 644.8 72.2 C646.2 72.6 649.4 73.3 651.8 73.9 C654.2 74.4 656.7 75.1 657.4 75.4 C659 76.1 660.9 76.5 663.4 76.6 C667.2 76.8 669.7 77.3 674.5 78.9 C679.7 80.6 680.7 81.1 686.4 85.4 C694.1 91.1 697.6 95.2 701.5 102.9 C702.5 104.9 703.4 106.7 703.6 106.8 C703.7 106.9 704.2 108.1 704.7 109.4 C705.2 110.7 705.8 112.1 706.1 112.6 C706.3 113 706.5 114.5 706.4 115.9 C706.4 117.3 706.6 118.7 706.8 119 C707.4 119.7 706.6 122.2 705.3 123.8 C704.6 124.6 704 125.6 704 125.9 C704 126.2 703.8 126.3 703.6 126.2 C703.4 126.1 703.2 126.2 703.2 126.4 C703.2 127.3 701.5 130.8 701 130.8 C700.8 130.8 700.1 131.7 699.6 132.7 C698.8 134.4 695 138.7 690.8 142.5 C689.3 143.9 685.5 145.8 682.4 146.8 C681.8 147 680.9 147.3 680.5 147.5 C680.1 147.8 678 148.1 675.9 148.2 C673.5 148.3 671.1 148.7 669.6 149.2 C667.8 149.9 665.9 150.1 662.5 150.2 C657.5 150.3 656.3 150.5 652.8 151.1 C651.6 151.4 649.6 151.7 648.4 151.8 C644.1 152.3 642.7 153 639.1 156.5 C638.1 157.5 637 158.4 636.7 158.4 C636.4 158.4 635.7 158.8 635.2 159.4 C634.7 159.9 634.1 160.3 634 160.2 C633.6 159.9 631.2 161.9 631.2 162.5 C631.2 163.1 628.1 166.4 627.6 166.4 C627.1 166.4 624.3 170.4 624.5 170.7 C624.7 170.8 624.6 171.1 624.4 171.4 C624.2 171.6 623.9 172.7 623.8 173.8 C623.6 174.9 623.5 176.2 623.4 176.6 C623.3 177.9 622 180.1 621.6 179.8 C621.4 179.7 621.2 179.8 621.2 180 C621.2 180.3 621.1 180.4 621 180.3 C620.7 180 620.1 180.4 618 182.4 C617.1 183.2 616.3 183.8 616.3 183.7 C616 183.5 614.8 187.2 615 187.6 C615.1 187.7 614.9 188.7 614.6 189.6 C614.3 190.6 614.1 192.3 614.1 193.4 C614 194.4 613.7 196.3 613.4 197.4 C612.8 199.4 612.8 199.7 613.4 201.3 C613.8 202.2 614.1 204.3 614.1 205.8 C614.1 208.8 613.7 211.8 613.3 211.4 C613.2 211.3 612.8 211.4 612.5 211.7 C612.2 211.9 612 212 612 211.8 C612 211.7 611.8 211.8 611.5 212.1 C610.7 212.8 610 215.2 609.8 217.5 C609.7 218.5 609.4 219.5 609.1 219.6 C608.9 219.8 608.8 220.1 609 220.4 C609.1 220.6 609.1 220.8 608.8 220.8 C608.6 220.8 608.5 221.1 608.7 221.5 C608.9 221.9 608.8 222 608.4 221.8 C608.1 221.6 608 221.6 608.2 221.9 C608.3 222.2 607.9 223 607.2 223.7 C606.6 224.4 606 225.2 606 225.5 C606 225.8 605.8 226 605.6 226 C605.4 226 605.2 226.2 605.2 226.5 C605.2 227.1 603.5 230.5 602.9 231.1 C602.6 231.4 602.4 231.9 602.4 232.2 C602.4 232.5 602.2 232.8 602 232.9 C601.4 233.1 601.1 236.6 601.6 237.8 C601.8 238.3 601.8 238.8 601.6 238.8 C601.4 238.8 601.3 239 601.3 239.3 C601.4 240.7 601.2 241.2 600.7 241 C600.4 240.8 600.3 240.9 600.5 241.3 C600.6 241.6 600.6 242 600.5 242.2 C600.4 242.3 600.2 243.6 600.2 245 C600.1 247 599.8 248.1 598.7 250.5 C597.9 252.1 596.8 255.5 596.1 258 C595.5 260.5 594.8 262.8 594.5 263.1 C594.2 263.4 594 263.9 594 264.1 C594 264.4 593.5 264.9 593 265.4 C592.5 265.8 592 266.4 592 266.7 C592 267 591.8 267.2 591.6 267.2 C591.4 267.2 591.1 267.8 591 268.5 C590.7 270 590.7 277 591 278 C591.1 278.4 591 279.8 590.6 281.2 C590.3 282.5 590.1 283.8 590.2 284 C590.3 284.2 590.5 285.9 590.6 287.9 C590.6 289.8 590.9 291.9 591.1 292.4 C591.6 293.7 591.2 295.7 590 297.7 C589.2 299 589.1 299.9 589 302.9 C589 304.9 588.8 307 588.5 307.4 C588.3 307.8 587.8 308.9 587.3 309.7 C586.9 310.6 586.3 311.5 585.9 311.9 C585.5 312.2 585.2 312.8 585.2 313 C585.2 313.3 585 313.6 584.7 313.7 C584.5 313.8 584.3 314.8 584.2 316 C584.1 319 583.6 322.1 583.1 322.6 C582.5 323.4 581.9 326.9 581.7 330.2 C581.6 332 581.5 333.8 581.5 334.4 C581.4 335.1 581.7 335.5 582.6 336 C587.9 338.7 595.8 343.3 598.3 345.1 C607.6 351.8 620.4 363.1 628.5 372 C632.5 376.4 633.5 377.7 636.4 382.6 C637.6 384.5 639.6 387.7 640.9 389.5 C642.2 391.4 643.2 393.1 643.2 393.3 C643.2 393.6 646.8 400.9 648.4 404 C649.6 406.1 650.5 408.7 651.3 412.5 C651.6 413.8 651.9 414.3 652.2 414.1 C652.6 414 652.8 413.7 652.8 413.3 C652.8 413 653 412.9 653.2 413 C653.4 413.1 653.6 412.9 653.6 412.6 C653.6 412.2 653.7 412 653.8 412.1 C654.1 412.4 655.6 411 655.6 410.5 C655.6 410.2 659.1 407.4 659.6 407.4 C660.1 407.3 662.4 405.7 662.2 405.5 C662 405.4 662.4 405.1 662.9 405 C663.4 404.8 663.9 404.6 664 404.4 C664.1 404.3 664.9 403.8 665.8 403.4 C668.2 402.2 672.6 402.3 676.5 403.7 C681.7 405.6 686.8 408.8 689.9 412.1 C691.7 414.1 694.8 418.5 694.8 419.2 C694.8 419.4 694.9 419.6 695.1 419.6 C696 419.6 698.2 424.6 698.6 427.7 C698.7 428.9 699.1 430.5 699.4 431.4 C699.7 432.3 700 434.4 700.1 436.1 C700.3 437.8 700.5 439.5 700.7 439.9 C701.8 441.9 702.1 442.8 701.9 443.1 C701.5 443.7 703.5 455.3 705 461.2 C705.5 463.5 705.9 467.1 706.1 471.4 C706.2 473.2 705.1 478.8 704.7 478.8 C704.5 478.8 704.4 479 704.4 479.2 C704.4 479.7 702.7 483.3 702.4 483.6 C702 483.9 700.5 488.1 699.6 491.4 C699 493.7 698.8 495 699.1 496.4 C699.2 497.4 699.4 498.5 699.4 498.8 C699.4 499.6 697.6 503.3 697.3 503 C697 502.8 694.8 505.6 694.8 506.2 C694.8 506.5 693.8 507.6 692.6 508.8 C689.9 511.3 685.4 513.5 682.4 513.8 C681.2 513.9 679.5 514.1 678.6 514.2 C677.7 514.3 676.5 514.3 675.9 514 C675.4 513.8 673.5 513.6 671.8 513.4 C670.1 513.3 668.3 512.9 667.7 512.6 C666 511.7 664.1 509.6 662.8 506.9 C662.1 505.5 661.5 504.4 661.5 504.4 C661.4 504.4 661.4 505 661.3 505.8 C661.3 506.5 660.8 507.8 660.3 508.7 C659.8 509.5 659.1 510.7 658.8 511.4 C658.5 512.1 657.9 512.9 657.5 513.2 C657.1 513.6 656.8 514 656.8 514.2 C656.8 514.4 656.5 514.9 656.1 515.3 C655.5 515.9 655.4 516.8 655.5 520.1 C655.5 522.4 655.5 525 655.6 526.1 C655.7 527.4 655.5 528.3 655 529.1 C653.9 530.7 650.9 537.4 650.6 538.9 C650.4 539.6 649.8 541.2 649.2 542.5 C648.5 543.7 648 545.1 648 545.5 C648 545.9 647.4 546.9 646.6 547.8 C645.8 548.6 645.1 549.7 645 550.1 C644.9 550.5 644.5 550.8 644.2 550.8 C643.9 550.8 643.6 551 643.6 551.2 C643.6 551.4 642.9 551.9 642.1 552.4 C639.5 554 635.3 558.9 635.2 560.5 C635.2 560.8 634.7 561.7 634.2 562.6 C632.4 565.8 630.4 570.1 630.4 570.9 C630.4 571.2 629.7 572.1 628.8 573 C627.9 573.8 627.3 574.7 627.5 574.9 C627.7 575.4 616.9 586 616.2 586 C615.9 586 615 586.3 614.3 586.8 C613.5 587.2 612.8 587.4 612.6 587.3 C612.5 587.2 612.1 587.3 611.8 587.6 C611.5 587.9 611.2 588 611.2 587.8 C611.2 587.6 610.9 587.7 610.6 588 C610.3 588.2 609.9 588.4 609.7 588.3 C609.2 588.2 606.8 590.1 606.8 590.6 C606.8 590.9 606.5 591.2 606.2 591.4 C605.8 591.5 605.7 591.8 605.8 592 C605.9 592.2 605.8 592.5 605.4 592.6 C605.1 592.8 604.8 593.1 604.8 593.4 C604.8 593.7 603.9 594.5 602.9 595.1 C601.9 595.8 600.6 596.9 600.2 597.6 C599.4 598.9 597 600.6 596 600.6 C595.3 600.7 592.2 602.6 591.1 603.7 C589.7 605.1 587.3 606 585.3 605.9 C583.9 605.8 582.9 606 581.5 606.7 C580.5 607.2 579.3 607.6 579 607.6 C578.6 607.6 577.8 607.9 577.1 608.3 C575.8 609 574.9 609.1 572.2 609.4 C569.6 609.6 568.9 609.9 567.9 611.5 C566.8 613.3 566.1 613.9 562.2 616 C560.7 616.8 559.4 616.9 555.8 616.7 C554.8 616.7 552.3 617.2 551.8 617.6 C551.2 618.1 543.8 620.1 543.1 619.9 C541.6 619.7 539.1 620.6 537 622.2 C534.1 624.4 530.9 625.6 528.2 625.6 C527.1 625.5 525.1 625.7 523.8 626 C521.5 626.4 518.1 626.3 515.2 625.7 C514.4 625.6 513.5 625.5 513.1 625.5 C512.7 625.6 511.2 625.3 509.8 624.8 C506.2 623.7 501.7 623.7 498.1 624.9 C495.5 625.7 489.3 626.2 484.6 626 C481.5 625.8 479.8 625.9 477 626.1 C474.9 626.3 473.3 626.2 470.6 625.6 Z", "inner": "M426.9 332.4 C426.6 331.8 425.8 330.3 425 329 C424.2 327.8 423.6 326.6 423.6 326.5 C423.6 326 419.5 319.1 417.6 316.4 C416.8 315.2 415.6 313.2 414.9 312 C413.3 309 411.3 305.7 410 303.8 C408.2 301.2 405 295.6 403.4 292.4 C402.6 290.8 401.4 288.3 400.7 287 C400 285.7 398 282.3 396.1 279.5 C394.3 276.7 392.2 273.2 391.4 271.7 C390.6 270.3 389.8 268.9 389.6 268.6 C387.3 265.8 385.4 262.8 382.3 256.8 C381.4 255.2 380.5 253.5 380.2 253.2 C379.9 252.9 379 251.1 378.3 249.3 C376.9 246.2 374.2 241.6 373.5 241.3 C373.3 241.2 373.2 240.9 373.2 240.7 C373.2 240.5 372.7 239.6 372 238.8 C370.7 237.2 366 228.6 365.8 227.5 C365.7 227.1 365 225.7 364.1 224.5 C362.4 221.9 359.2 215 359.2 213.8 C359.2 212.3 357.6 207.8 355.8 204.2 C354.8 202.2 353.9 200.2 353.8 199.8 C353.7 199.3 353.1 197.9 352.3 196.6 C350.6 193.6 350.2 192.4 349.4 187.2 C349.1 184.9 348.6 182.1 348.4 181 C348.2 179.9 347.9 178.2 347.8 177.2 C347.3 174 345.8 170.1 343.6 166.8 C342.9 165.7 342.3 164 342 162.5 C341.8 161.1 341.5 159.7 341.3 159.5 C340.3 158.2 340.2 157.5 339.8 145 C339.5 135.2 339.6 134.7 342.8 131.7 C344.6 130 344.8 129.6 344.9 127.8 C345 125.3 345.7 122.7 346.8 121.2 C347.2 120.6 347.6 119.8 347.6 119.5 C347.6 118.9 348.2 118.3 349 118.1 C349.2 118.1 349.8 118 350.3 117.8 C350.9 117.7 351.5 117.4 351.8 117.2 C352.1 117 352.5 116.8 352.7 116.9 C352.8 116.9 353.7 116.7 354.6 116.5 C357.3 115.7 362.9 115.4 364.6 116 C368.3 117.2 374.4 122.3 378.5 127.6 C379.6 129 381.4 131.1 382.4 132.2 C383.6 133.4 385.4 136.3 387.2 139.6 C388.8 142.6 390.4 145.4 390.8 146 C391.9 147.6 393.8 152.2 395.6 157.9 C396.5 160.8 397.5 163.4 397.8 163.6 C398.1 163.9 398.6 164.9 398.9 165.9 C399.3 167 400.6 170.2 401.9 173.2 C403.2 176.2 404.4 179.1 404.6 179.8 C405.3 182.9 409 191.2 412.9 198.4 C413.6 199.8 414.9 202.2 415.6 203.6 C416.4 205 417.1 206.3 417.3 206.4 C417.4 206.5 417.9 208 418.3 209.8 C419.8 215.5 420.3 217.3 421.5 220.8 C422.2 222.7 422.8 224.7 423 225.4 C423.1 226 423.9 227.6 424.7 229 C425.5 230.3 426.2 232.3 426.4 233.4 C426.8 236.3 428.7 243.1 429.6 245 C430 245.9 430.5 247.2 430.6 248 C431 249.9 431.6 251.5 432.8 253.6 C433.4 254.6 434.1 256.2 434.4 257.2 C434.6 258.2 435.4 260.1 436.1 261.5 C436.7 262.9 437.5 265.4 437.8 267.1 C438.1 268.8 438.6 271.1 439 272.2 C439.3 273.4 439.7 276 439.8 278.1 C439.9 282.3 440.7 284.9 442.4 287.2 C444.2 289.7 444.8 290.7 445.2 292.7 C445.5 293.7 445.9 295 446.2 295.5 C446.5 295.9 447 297.5 447.2 298.9 C447.4 300.3 447.8 302 448 302.8 C448.5 304.2 449.3 309.6 449.3 310.9 C449.2 311.8 451 316.3 452 318.2 C452.7 319.4 453.2 321.2 453.4 323.1 C453.5 323.5 453.6 324.5 453.8 325.2 C454.1 326.7 453.6 327.4 451.6 328.3 C450.3 328.8 449.6 329 446.9 329.4 C446.5 329.5 445.8 329.7 445.3 329.9 C444.9 330.1 443.8 330.4 442.8 330.5 C441.7 330.6 440.5 330.9 440.1 331.2 C439.6 331.4 439.1 331.6 438.9 331.5 C438.6 331.3 433.4 332.2 431.4 332.8 C430.7 333 429.5 333.2 428.7 333.4 C427.4 333.6 427.3 333.5 426.9 332.4 Z M562.4 324.3 C558.3 322.9 557 322.7 550.6 322.8 C546.4 322.8 543.3 322.6 541.6 322.2 C540.2 321.9 537.4 321.4 535.4 321.2 C533.4 320.9 531.4 320.5 530.8 320.3 C528.7 319.5 524.1 318.9 521.5 319.1 C517.8 319.4 517.6 319.2 518 317.2 C518.2 316.2 518.2 314.9 518 314.3 C517.7 313.4 517.9 311.2 518.4 307.6 C518.8 304.6 519.1 301.8 519.1 301.2 C519.1 300.2 519.7 298.1 520.5 296.6 C520.7 296.2 521 294.6 521 293 C521.2 289.5 521.9 286 522.4 285.4 C522.6 285.2 522.8 284.6 522.8 284.1 C522.8 283.7 523 283.1 523.2 283 C523.4 282.9 523.6 282.4 523.6 282 C523.6 281.5 523.8 281.2 524 281.2 C524.2 281.2 524.4 281 524.4 280.8 C524.4 280.6 525 279.8 525.7 279 C527 277.7 527.1 277 528.6 269.9 C529.4 265.7 530.4 261.7 530.7 261 C531 260.3 531.3 259 531.4 258 C531.5 257 531.7 255.4 531.9 254.4 C532.2 253.4 532.3 252.3 532.3 252 C532.2 250.9 532.9 248 533.2 248 C533.4 248 533.6 247.8 533.6 247.6 C533.6 247.3 534 246.6 534.4 246 C534.9 245.4 535.2 244.7 535.1 244.5 C535 243.9 535.7 241.6 536 241.6 C536.2 241.6 536.4 241.2 536.4 240.8 C536.4 240.4 536.6 240 536.7 240 C536.9 240 537.4 239 537.7 237.7 C538.4 235.3 538.4 230.9 537.7 227.7 C537.5 226.8 537.4 225.4 537.6 224.5 C538 222.5 539.2 219.6 539.6 219.6 C540 219.6 540.3 217.9 540.6 214 C540.7 212.3 540.8 210.9 540.8 210.7 C540.8 210.5 541 210.5 541.2 210.6 C541.4 210.7 541.7 210.4 541.8 210 C541.9 209.6 542.2 209.2 542.3 209.2 C542.5 209.2 543.4 208.5 544.3 207.7 C545.6 206.5 546.1 205.7 546.4 204.2 C546.7 203.1 547.3 200.9 547.9 199.4 C548.4 197.9 548.8 196 548.8 195.2 C548.7 194.4 548.7 193.5 548.7 193.1 C548.8 192.7 548.8 192.1 548.8 191.7 C548.8 191.3 549.6 189.1 550.5 186.8 C551.4 184.5 552.1 182.5 552.1 182.3 C551.9 181.7 553.6 178.5 554.8 177.3 C555.4 176.5 556 175.9 556 175.8 C556 175.7 556.3 175.3 556.7 174.8 C557.1 174.4 557.8 173.6 558.2 173 C558.6 172.4 559.7 171.2 560.5 170.4 C561.8 169.1 565.1 163.2 564.6 163.2 C564.5 163.2 564.6 162.8 564.8 162.3 C565.1 161.8 565.3 161.2 565.4 160.8 C565.5 159.5 566.1 157.7 566.9 156.4 C567.5 155.5 567.8 154.2 567.8 152.3 C567.9 150.7 568.2 149.1 568.4 148.6 C568.6 148.2 570 147.3 571.3 146.6 C572.7 145.9 574 145.2 574.2 144.9 C574.4 144.7 575.5 143.8 576.6 143 C579.4 140.9 580.6 138.1 580.4 134.2 C580.4 132.4 580.9 131.1 582.5 129.3 C583.3 128.5 584 127.5 584.1 127.2 C585.6 124.2 587.6 122.2 589.8 121.8 C590 121.8 590.3 121.7 590.5 121.6 C590.7 121.5 590.9 121.5 591.1 121.4 C591.3 121.4 591.8 121.2 592.2 120.9 C592.6 120.7 593.8 120.3 594.8 120 C595.8 119.8 597.3 119.1 598.1 118.6 C598.9 118 599.8 117.6 600.1 117.6 C600.7 117.6 605 115.2 605.8 114.5 C606.7 113.6 607.5 112.5 607.3 112.2 C607.2 112.1 607.4 112 607.7 112 C608.1 112 608.6 111.8 608.9 111.5 C609.2 111.2 609.7 110.9 610 110.9 C610.3 110.9 612.2 110.3 614.1 109.7 C617 108.7 617.9 108.6 619.3 108.8 C627.3 110.4 627.8 110.4 630.9 109.8 C635.1 108.9 636.2 108.9 640.1 109.7 C643.8 110.4 647.9 112.3 650.4 114.4 C652 115.7 651.8 116.6 649.7 117.5 C648.9 117.8 647.8 118.5 647.3 119 C646.8 119.5 645 120.6 643.4 121.4 C641.7 122.2 640.4 123 640.4 123.2 C640.4 123.6 638.4 125.9 636.4 128 C635.7 128.8 635 129.5 635 129.6 C634.9 130.4 633.1 133.6 632.8 133.6 C632.6 133.6 632.3 133.9 632.1 134.3 C631.9 134.9 630.4 136.7 626.7 140.7 C626.2 141.3 625.2 141.9 624.5 142.2 C623.8 142.5 623.1 143 623 143.2 C622.9 143.4 622.6 143.5 622.5 143.4 C622.3 143.3 621.8 143.8 621.4 144.4 C621 145.1 620.4 145.6 620.2 145.6 C619.7 145.6 617.9 148.2 617.7 149.1 C617.6 149.5 617.5 150.8 617.5 152 C617.4 153.8 617 154.8 615.7 157 C614.8 158.6 614 160.1 614 160.4 C614 160.9 612.4 162.6 610.8 163.6 C609.1 164.7 606 168.2 606 169.1 C606 169.4 605.8 169.6 605.6 169.6 C605.4 169.6 605.3 169.9 605.5 170.3 C605.6 170.7 605.6 170.9 605.4 170.7 C605.2 170.5 603.6 171.7 603.6 172.2 C603.6 172.3 603.2 172.8 602.8 173.3 C602.4 173.7 602.1 174.3 602.2 174.5 C602.4 174.6 602.3 174.8 602.1 174.8 C601.9 174.8 601.8 175.5 601.7 176.3 C601.7 178.4 601.4 180.1 601 180.8 C600.7 181.3 600.6 181.9 600.2 193.1 C600 196.7 599.7 199.6 599.5 199.6 C599.4 199.6 599.2 200 599.2 200.4 C599.2 200.8 599 201.2 598.8 201.2 C598.6 201.2 598.4 201.5 598.4 201.8 C598.4 202.1 598.2 202.4 598 202.4 C597.8 202.4 597.6 202.6 597.6 202.9 C597.6 203.7 595.3 208 595.1 207.7 C594.9 207.6 594.8 207.8 594.8 208.1 C594.8 208.5 594.6 208.8 594.4 208.8 C594.2 208.8 594 209.1 594 209.4 C594 209.7 593.8 210 593.6 210 C593.2 210 592.7 213.1 592.6 216.3 C592.6 217.7 592.4 219 592.1 219.1 C591.9 219.3 591.7 220.7 591.6 222.5 C591.6 224.3 591.5 225.9 591.4 226.1 C591.2 226.3 591.1 228.1 591 230.1 C590.9 232.9 590.7 234.3 590.1 235.7 C589.3 237.4 588.6 242.1 588.8 244.9 C588.8 245.5 588.7 246 588.5 246 C588.3 246 587.9 247.3 587.6 248.8 C587.4 250.3 587 251.7 586.8 251.8 C586.6 251.9 586.4 252.3 586.4 252.6 C586.4 253 586.1 253.6 585.6 254.1 C584.8 254.9 584 258.7 584 261.4 C584 264.5 583.4 266.4 580.6 272.2 C579.8 273.7 579.2 275.3 579.2 275.6 C579.2 276 579.1 276.4 578.9 276.6 C578.8 276.7 578.6 278.2 578.5 279.9 C578.5 281.6 578.4 284.2 578.3 285.6 C578.1 287.5 578.3 288.7 578.9 290.2 C579.3 291.3 579.6 292.5 579.5 292.9 C579.4 293.2 579.4 293.6 579.6 293.7 C579.7 293.7 579.6 294.9 579.3 296.2 C578.1 301.5 578.1 302 578.8 304.2 C579.7 306.5 579.4 308.6 578 310.1 C577.1 311 576.8 312.4 577 315 C577.2 317.8 576.4 324 575.8 324.6 C575.5 325 573.7 325.1 570 325.1 C565.6 325.1 564.2 325 562.4 324.3 Z", "visor": "M478.8 598 C478.5 597.8 477.6 597.6 476.8 597.6 C475.5 597.6 470.7 596.6 469 596 C468.1 595.7 463.9 595 458 594.4 C455.9 594.2 452 593.4 449.4 592.7 C446.8 592.1 444 591.4 443.2 591.2 C439.5 590.5 428 585.1 418.5 579.6 C404.5 571.6 393.4 560.5 382 543.4 C380.6 541.2 379 537.8 377.2 532.4 C376.5 530.6 375.8 528.7 375.5 528.2 C375.2 527.8 374.6 526.4 374.2 525.2 C373.8 524 372.9 521.6 372.1 520 C370.2 516 369.6 513.9 369.4 510.6 C369.3 509.1 369.1 507.4 369 507 C368.9 506.6 368.6 504.3 368.2 501.9 C367.5 497.1 367.5 494.8 367.8 479.6 C368 473.8 368.1 467.4 368.1 465.4 C368.1 463.4 368.3 460.3 368.6 458.4 C369.5 453.8 371.6 445.5 372.1 444.8 C372.8 444 375.2 437.3 375.6 435.4 C375.7 434.5 376.2 433.2 376.5 432.5 C376.9 431.8 377.2 430.8 377.2 430.4 C377.2 429.2 381.1 421.8 382.4 420.5 C383 419.9 384.5 417.9 385.7 416 C388.5 411.8 393.7 405.3 394.7 404.6 C396.4 403.7 406.8 394.2 406.8 393.7 C406.8 393.3 409.1 391 412 388.2 C414.4 386 418.3 383.2 419.1 383.2 C419.4 383.2 420.3 382.7 421.2 382.1 C422.1 381.6 422.9 381.2 423.1 381.3 C423.2 381.5 424.1 381.1 425 380.6 C425.9 380 426.9 379.6 427.1 379.7 C427.5 379.8 434.8 376 434.8 375.6 C434.8 375.4 435.4 375.1 436.1 374.8 C436.8 374.5 437.5 374.1 437.6 373.9 C438.4 372.8 446.4 369 448 369.1 C448.3 369.1 450.8 368.4 453.5 367.6 C456.2 366.7 458.7 366.1 459 366.3 C459.3 366.4 460 366.2 460.5 365.9 C461.5 365.2 468.7 363.5 469.1 363.7 C469.4 363.9 474.1 363.1 475.8 362.5 C477.2 362 480.2 361.3 483 360.8 C484.1 360.6 488.6 360.6 493.1 360.7 C499.4 360.9 501.3 360.8 501.8 360.4 C502.2 360 504.2 359.9 508.6 359.8 C512 359.7 514.9 359.6 515.1 359.5 C515.6 359.2 522.7 359.9 525.8 360.6 C527.3 361 530.6 361.6 533 362 C535.4 362.5 538.4 363.1 539.6 363.4 C540.8 363.7 543.4 364.4 545.4 364.8 C558.5 368 574.3 374.8 583.6 381.3 C597.2 390.8 605.7 399.1 612.9 409.7 C613.9 411.1 615.5 413.4 616.5 414.8 C617.5 416.2 619.2 419.2 620.4 421.3 C622.4 425.1 623.1 426.8 624.8 431.7 C625.2 432.9 626 435 626.6 436.2 C629.8 443.1 632.8 456.3 633 464.5 C633.1 467.6 633.4 470.8 633.6 471.7 C633.8 472.6 634 474.2 634 475.2 C634 476.2 634.2 477.2 634.4 477.4 C634.6 477.6 634.9 480 635.2 482.6 C635.7 487.6 635.5 492.3 634.4 495.8 C634.1 496.7 633.8 497.9 633.7 498.6 C633.6 499.3 633.4 499.9 633.2 500 C632.9 500.2 631.9 505.6 631.8 507.8 C631.6 511.1 627.9 523.4 626.6 524.8 C626.2 525.2 626 525.7 626.1 525.9 C626.4 526.3 621.8 536 621.3 536 C620.8 536 618.8 539.3 618.8 540 C618.8 540.8 614.8 546.8 614.2 546.8 C613.6 546.8 608.8 552.9 608.2 554.4 C608.1 554.7 607.6 555.5 607.2 556.2 C606.8 556.9 606.3 557.7 606.1 558 C606 558.3 605.6 558.9 605.3 559.3 C604.9 559.7 604.8 560 605 560 C605.2 560 604.5 560.9 603.4 562 C602.3 563.1 601.3 563.9 601.1 563.7 C600.9 563.6 600.5 563.8 600.1 564 C599.4 564.6 598.1 565.5 597.2 565.8 C596.9 565.9 596.3 566.2 595.9 566.4 C595.5 566.6 595 566.8 594.8 566.8 C594.2 566.8 591.6 568.8 589.7 570.6 C586 574.2 582.8 576.5 582.1 576.3 C581.7 576.2 574.7 580 574.5 580.5 C574.2 581 571.1 582.5 569.8 582.7 C569.1 582.7 568.1 583.2 567.6 583.6 C567 584 566 584.7 565.3 585 C564.5 585.3 563.5 585.9 563 586.3 C562.5 586.7 561.2 587.3 560.1 587.6 C559.1 587.9 557.7 588.3 557 588.6 C554.9 589.6 551.8 590.5 550.6 590.6 C549.9 590.7 547.6 591.2 545.4 591.7 C543.2 592.3 540.3 592.9 539 593.2 C537.7 593.4 534.8 593.9 532.6 594.4 C530.4 594.9 526.8 595.3 524.6 595.4 C519.7 595.5 516.1 596 515.8 596.4 C515.7 596.6 514.9 596.8 514 596.8 C513.1 596.8 512.4 597 512.2 597.1 C512.1 597.3 509.1 597.5 505.5 597.5 C501.9 597.5 498.4 597.6 497.6 597.7 C495 598.2 479.4 598.4 478.8 598 Z", "nose": "M500 515 C502.52 533.48 502.52 533.48 521 536 C502.52 538.52 502.52 538.52 500 557 C497.48 538.52 497.48 538.52 479 536 C497.48 533.48 497.48 533.48 500 515Z", "eyes": "M425.6 535.8 C418.9 533.5 415.2 531.1 409.3 525.2 C405.4 521.3 402.3 517.1 401.2 514 C400.8 513 400.3 511.7 400.1 511.1 C399.8 510.5 399.7 510 399.8 510 C399.9 510 399.8 509.6 399.6 509 C399.4 508.5 399.2 506.7 399 505 C398.9 503.3 398.6 500.9 398.2 499.5 C396.5 492.2 396.3 480 397.9 480 C398.1 480 399 479.3 399.9 478.6 C400.9 477.8 401.7 477.2 401.9 477.3 C402 477.5 402.7 477.1 403.5 476.5 C404.2 476 404.9 475.6 405.1 475.7 C405.2 475.9 405.8 475.6 406.4 475.2 C407.8 474.2 411.9 472.2 413.7 471.6 C414.5 471.4 415.3 470.9 415.6 470.6 C415.8 470.3 416.6 469.9 417.3 469.8 C418 469.6 419 469.3 419.5 468.9 C420.6 468.3 423.8 467.9 428.9 468 C430.9 468 432.7 467.8 433 467.6 C433.3 467.3 434.9 467.3 437.8 467.6 C440.2 467.8 443.4 468.1 444.8 468.2 C447.6 468.5 448.4 468.6 450.2 469.4 C450.9 469.7 452.8 470.5 454.6 471.2 C461.8 474.1 467.6 477.6 472.5 482.1 L474.4 483.8 L474.7 488.1 C474.8 491 474.8 492.5 474.5 492.9 C474.2 493.2 474 495.9 473.8 499.5 C473.7 505.7 473 509.3 471.2 513.5 C470.7 514.5 470.4 515.6 470.4 516 C470.4 517.1 468.7 519.9 467 521.8 C466.2 522.6 465.6 523.5 465.6 523.7 C465.6 523.9 465.3 524 465 524 C464.7 524 464 524.5 463.5 525.2 C463 525.9 462.5 526.4 462.3 526.4 C462 526.4 458.2 529.5 455.9 531.7 C455.3 532.2 453.9 533.1 452.8 533.6 C451.7 534.2 450.8 534.7 450.8 534.9 C450.8 535 449.9 535.4 448.9 535.8 C447.4 536.3 445.1 536.5 437.8 536.6 C428.8 536.8 428.5 536.7 425.6 535.8 Z M561.6 525.5 C561.5 525.4 560.4 525.2 559.2 525.1 C555.4 524.8 551.5 523.4 547.7 520.8 C544 518.4 539 513.6 536.6 510.2 C535.1 508.2 533.6 505.2 533.6 504.4 C533.6 503.6 531.7 498.4 531 497.5 C530.7 497 530.4 496.4 530.4 496.1 C530.4 495.8 530.1 495 529.8 494.3 C529.5 493.6 528.9 491.5 528.4 489.6 C526.4 481.9 526.3 479.8 527.8 478.1 C528.3 477.5 529 476.4 529.3 475.6 C529.9 474.1 535.8 468.2 536.3 468.6 C536.5 468.7 537.3 468.3 538 467.6 C542.6 463.9 551 459.6 557.6 457.6 C562 456.3 566.7 455.8 577 455.8 C584.5 455.8 588.6 456.7 595.1 459.6 C600.1 461.9 601.4 462.9 602.5 465.7 C603.5 467.9 603.9 469.5 605.2 476 C605.8 479.2 606.3 486.5 605.9 488.8 C605.7 490 605.3 491.6 605 492.4 C604.3 494.3 602.7 500 602.7 500.9 C602.6 501.3 602.5 501.6 602.3 501.6 C602.1 501.6 602.1 501.8 602.2 502 C602.6 502.7 599.1 508.9 596.9 511.1 C595.8 512.2 594.7 513.2 594.6 513.2 C594.4 513.2 593.1 514.3 591.6 515.7 C589.9 517.4 587.8 518.8 585.2 520.1 C583.1 521.2 581.2 522.3 581 522.5 C580.4 523.3 575.9 524.9 573.9 525 C569.6 525.4 561.8 525.7 561.6 525.5 Z"};
+window.bunnySvg = (c = {}) => `<svg viewBox="286 64 430 570" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:100%;height:100%;display:block"><path d="${BUNNY.body}" fill="${c.body || "currentColor"}" fill-rule="evenodd"/><path d="${BUNNY.inner}" fill="${c.inner || "transparent"}" fill-rule="evenodd"/><path d="${BUNNY.visor}" fill="${c.visor || "transparent"}" fill-rule="evenodd"/>${c.eyes ? `<path d="${BUNNY.eyes}" fill="${c.eyes}" fill-rule="evenodd"/>` : ""}${c.nose ? `<path d="${BUNNY.nose}" fill="${c.nose}"/>` : ""}</svg>`;
+</script>
+<!-- Le choix d'image : le même partout, comme dans la Station (Alexandrie, éditeur d'œuvre) -->
+<div class="ci" id="ci" role="dialog" aria-modal="true" aria-label="Choisir une image">
+
+<div class="ci-c">
+  <div class="ci-h"><span><b id="ci-t">Choisir une image</b></span><button type="button" class="ci-x" data-cifer="1">FERMER</button></div>
+  <div class="ci-srcs" id="ci-srcs"></div>
+  <div class="ci-q" id="ci-q"></div>
+  <div class="ci-corps" id="ci-corps"></div>
+  <div class="ci-bar"><span class="ci-mini" id="ci-mini"></span><span id="ci-etat">CHOISIS UNE IMAGE</span><label class="ci-up">DEPUIS TON APPAREIL<input type="file" accept="image/*" id="ci-fic" hidden></label><button type="button" class="ci-ok" id="ci-ok" disabled>UTILISER</button></div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const SRC = [["station", "Tes œuvres"], ["sgdb", "Jeux"]];
+  const OEV = window.NXPONT ? NXPONT.oeuvres() : [], VU = new Set(), STATION = OEV.filter((o) => !VU.has(o.img) && VU.add(o.img)).map((o) => o.img);
+  const API = window.NXPONT && NXPONT.api, B = API ? API.replace(/\/api$/, "") : "";
+  let O = null, src = "station", choix = "", q = "", res = null, occupe = false;
+  const sur = (u) => String(u || "").replace(/[()'"\\\s<>]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+  const url = (v) => (v[0] === "@" ? (OEV[(+v.slice(1) || 0) % OEV.length] || {}).img || "" : v.startsWith("data:") ? v : sur(v.startsWith("/api/") ? B + v : v));
+  const grille = (L) => `<div class="ci-gr">${L.map((f) => `<button type="button" class="${choix === f ? "on" : ""}" data-ciimg="${String(f).replace(/["<>]/g, "")}" style="background-image:url(${url(f)})" aria-label="Image"></button>`).join("")}</div>`;
+  function rendu() {
+    $("ci-srcs").innerHTML = SRC.map(([k, l]) => `<button type="button" class="${k === src ? "on" : ""}" data-cisrc="${k}">${l}</button>`).join("");
+    $("ci-q").innerHTML = src === "station" ? "" : `<input id="ci-qi" value="${(q || "").replace(/["<>&]/g, "")}" placeholder="Nom du jeu, en anglais de préférence" aria-label="Recherche"><button type="button" data-cichercher="1">CHERCHER</button>`;
+    $("ci-corps").innerHTML = src === "station" ? grille(STATION) + (O && O.actuelle ? `<button type="button" class="ci-ret" data-civider="1">Retirer l'image</button>` : "") : occupe ? `<p class="ci-l">RECHERCHE…</p>` : res ? (res.length ? grille(res) : `<p class="ci-l">RIEN DE CE NOM</p>`) : "";
+    $("ci-mini").style.backgroundImage = choix ? `url(${url(choix)})` : "";
+    $("ci-etat").textContent = choix ? "IMAGE CHOISIE" : "CHOISIS UNE IMAGE";
+    $("ci-ok").disabled = !choix;
+  }
+  window.choixImage = (opts) => { O = opts || {}; choix = O.actuelle || ""; src = "station"; $("ci-t").textContent = O.titre || "Choisir une image"; rendu(); $("ci").classList.add("on"); };
+  const fermer = () => { $("ci").classList.remove("on"); O = null; };
+  $("ci").addEventListener("click", (e) => {
+    if (e.target === $("ci") || e.target.closest("[data-cifer]")) return fermer();
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.cisrc) { src = b.dataset.cisrc; return rendu(); }
+    if (b.dataset.cichercher) { q = $("ci-qi").value.trim(); if (!q || !API) return; occupe = true; rendu(); const t = localStorage.getItem("sx_token"); fetch(`${API}/atelier/sgdb/search?q=${encodeURIComponent(q)}&kind=heroes`, { headers: t ? { Authorization: "Bearer " + t } : {} }).then((r) => (r.ok ? r.json() : { items: [] })).then((d) => { res = (d.items || []).map((x) => x.url || x.thumb).filter((u) => /^https:\/\//.test(u)).slice(0, 40); }).catch(() => { res = []; }).then(() => { occupe = false; rendu(); }); return; }
+    if (b.dataset.ciimg) { choix = b.dataset.ciimg; rendu(); return; }
+    if (b.dataset.civider) { const f = O.onChoix; fermer(); return f && f(""); }
+    if (b.id === "ci-ok" && choix) { const f = O.onChoix; fermer(); return f && f(choix); }
+  });
+  $("ci").addEventListener("dblclick", (e) => { const b = e.target.closest("[data-ciimg]"); if (b && O) { const f = O.onChoix; fermer(); f && f(b.dataset.ciimg); } });
+  $("ci-fic").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !/^image\//.test(f.type) || f.size > 15e6) return;
+    const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); choix = c.toDataURL("image/jpeg", .85); rendu(); }; im.src = r.result; }; r.readAsDataURL(f); });
+})();
+</script>
+</div>
+
+<section id="p04" class="vue" aria-label="Livrets">
+<div class="lb-top"><button type="button" class="lb-b" id="lb-ret">‹ RETOUR</button><span class="lb-titre">LIVRET<b id="lb-nom"></b></span><button type="button" class="lv-btn" id="lb-jr" hidden>METTRE DANS LE JOURNAL</button></div>
+<div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
+<div class="lb-nav"><button class="lb-b" type="button" id="lb-av" aria-label="Page précédente">‹</button><button class="lb-b" type="button" id="lb-debut">DÉBUT</button><span class="lb-n" id="lb-n"></span><button class="lb-b" type="button" id="lb-ap" aria-label="Page suivante">›</button></div>
+<div class="lv-ecran" id="lv-table"><div class="lv-defile" id="lv-tablec"></div></div>
+<div class="lv-ecran" id="lv-wiz"><div class="lv-wsteps" id="lv-wsteps"></div><div class="lv-wprev" id="lv-wprev"></div><div class="lv-wopts" id="lv-wopts"></div><div class="lv-wfoot" id="lv-wfoot"></div></div>
+<div class="lv-ecran" id="lv-at"><div class="lv-scene" id="lv-scene"></div><div class="lv-num" id="lv-num"></div><div class="lv-aidef" id="lv-aidef"></div></div>
+<div class="lv-dock" id="lv-dock"><div class="lb-tabs" id="lv-tabs"></div><div class="lb-pan" id="lv-pan"></div></div>
+<div class="lv-feuil" id="lv-feuil"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id);
+const bc = "<i></i>".repeat(30);
+const B = (c = "currentColor", v = "#000") => bunnySvg({ body: c, inner: "rgba(0,0,0,.2)", visor: v, eyes: c });
+const OEV = window.NXPONT ? NXPONT.oeuvres() : [];
+const BASE_API = window.NXPONT && NXPONT.api ? NXPONT.api.replace(/\/api$/, "") : "";
+// une image : « @3 » = une œuvre de la Station (dans un modèle), « /api/… » = envoyée depuis l'Atelier, sinon une adresse
+const url1 = (u) => String(u || "").replace(/[()'"\\\s<>]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+const img = (n) => { if (n[0] === "@") return OEV.length ? (OEV[(+n.slice(1) || 0) % OEV.length] || {}).img || "" : ""; return url1(n.startsWith("/api/") ? BASE_API + n : n); };
+// des lignes de niveau (topographie), dessinées une fois
+const topo = (() => { let s = ""; for (let i = 0; i < 14; i++) { const r = 30 + i * 22; s += `<ellipse cx="${300 + Math.sin(i) * 30}" cy="${260 + Math.cos(i * .7) * 20}" rx="${r * 1.25}" ry="${r}" fill="none" stroke="#9c9a95" stroke-width="1"/>`; } return `<svg class="topo" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice">${s}</svg>`; })();
+const MODELES = {};
+const PAPIERS = [["", "Lisse"], ["pap-grain", "Grain"], ["pap-glace", "Glacé"], ["pap-washi", "Washi"]];
+const FORMATS = { a5: [420, 594, "A5"], poche: [380, 600, "Poche"], carre: [500, 500, "Carré"] };
+const COUL = ["", "#e2453a", "#3b8fd9", "#e3b23c", "#7a4fc4", "#3f9a3a", "#8fd3bf"];
+const O = { mod: "gardiennes", papier: "pap-grain", couv: "soft", fmt: "a5", acc: "", src: "exemple" };
+let pf = null, onglet = "mod";
+const hote = $("lb-hote"), scene = $("lb-scene");
+
+function taille() {
+  const [w, h] = FORMATS[O.fmt], sw = scene.clientWidth - 16, sh = scene.clientHeight - 54, deux = innerWidth >= 820;
+  let pw = deux ? sw / 2 : sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
+  return [Math.floor(pw), Math.floor(ph), deux];
+}
+function construire() {
+  if (pf) { pf.detruire(); pf = null; }
+  const ex = O.src !== "livret", M = MODELES[O.mod];
+  $("lb-nom").textContent = ex ? M.nom : ttl(LIV);
+  let html = ex ? M.pages.map((f) => f()) : LIV.pages.map((pg) => gab(pg, false));
+  const [pw, ph, deux] = taille();
+  if (deux && html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
+  if (!ex) polVars(LIV);
+  const pages = html.map((h) => ({ html: h, cls: ex ? `m-${O.mod} ${O.papier}` : `m-${LIV.style} ${LIV.papier} ${LIV.mat || ""} ${polCls(LIV)}`, acc: ex ? O.acc : "" }));
+  pf = Livre(hote, pages, { pw, ph, deux, rigide: O.couv === "hard" });
+  pf.onchange = (i) => { $("lb-n").textContent = i.b ? `${i.a}-${i.b} / ${i.N}` : `${i.a} / ${i.N}`; };
+}
+$("lb-av").onclick = () => pf && pf.precedente(); $("lb-ap").onclick = () => pf && pf.suivante();
+const GABS = { vinyle: "Vinyle et titres", identite: "Carte d'identité", galerie: "Galerie", manette: "Commandes", affiche: "Affiche", ecran: "Écran", citation: "Citation", dos: "Dos du livret", couv: "Couverture", texte: "Texte et image", perso: "Personnage", pleine: "Pleine page", planche: "Planche", liste: "Liste", fiche: "Fiche technique", fin: "Dernière page", chap: "Ouverture de chapitre", long: "Texte long", chrono: "Chronologie", glos: "Glossaire", carte: "Carte et légende" };
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const srcImg = (v) => (!v ? "" : /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : v.startsWith("data:") ? "" : img(v));
+function gab(pg, ed) {
+  const html = corps(pg, ed); if (pg.g === "pdf") return html;
+  const T = pg.t || {}, code = String(((T.titre || "").length * 37 + (pg.g || "").length * 11) % 900 + 100);
+  const hud = `<div class="hud" aria-hidden="true"><i class="hc tl"></i><i class="hc tr"></i><i class="hc bl"></i><i class="hc br"></i><span class="hcode">SN-${code} · ${(pg.g || "").toUpperCase()}</span><span class="hv">STATION NEXUS · LIVRET · ${code}</span><span class="hradar"></span><span class="hdots"><i></i><i></i><i></i></span><span class="hholo"></span></div>`;
+  return html.replace(/^<div class="gb([^"]*)">/, (m) => m + hud);
+}
+function corps(pg, ed) {
+  const T = pg.t || {}, M = pg.im || {};
+  const tx = (k, cls, ph) => `<span class="${cls}"${ed ? ` contenteditable="true" spellcheck="false" data-k="${k}" data-ph="${esc(ph)}"` : ""}>${esc(T[k] ?? "")}</span>`;
+  const im = (k, st) => { const v = M[k]; return `<div class="gbc${v ? "" : " gbv"}" data-im="${k}" style="${st}${v ? `;background-image:url(${srcImg(v)})` : ""}"></div>`; };
+  switch (pg.g) {
+    case "couv": return `<div class="gb g-couv">${im("a", "left:0;right:0;top:0;height:64%")}<div class="gbb" style="left:0;right:0;bottom:0;height:36%">${tx("k", "gbk", "CE QUE C'EST")}${tx("titre", "gbt1", "Titre")}${tx("sous", "gbp", "Sous-titre")}</div></div>`;
+    case "texte": return `<div class="gb"><div class="gbb" style="left:0;right:0;top:0;bottom:42%">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${tx("p", "gbp", "Ton texte.")}</div>${im("a", "left:6cqw;right:6cqw;bottom:5cqh;height:35%")}</div>`;
+    case "perso": return `<div class="gb g-perso">${im("a", "left:0;right:0;top:0;height:57%")}<div class="gbb" style="left:0;right:0;bottom:0;height:43%">${tx("k", "gbk", "SON RÔLE")}${tx("titre", "gbt1", "Son nom")}${tx("p", "gbp", "Son histoire, en deux phrases.")}${tx("q", "gbq", "Une phrase à lui.")}</div></div>`;
+    case "pleine": return `<div class="gb">${im("a", "left:0;right:0;top:0;bottom:13cqh")}<div class="gbb" style="left:0;right:0;bottom:0;height:13cqh;padding-top:2cqh">${tx("p", "gbp", "Une légende.")}</div></div>`;
+    case "planche": return `<div class="gb">${im("a", "left:6cqw;right:6cqw;top:5cqh;height:43%")}${im("b", "left:6cqw;width:42cqw;top:51%;height:32%")}${im("c", "right:6cqw;width:42cqw;top:51%;height:32%")}<div class="gbb" style="left:0;right:0;bottom:0;height:13%;padding-top:1.6cqh">${tx("p", "gbp", "Une légende.")}</div></div>`;
+    case "liste": return `<div class="gb"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbl gbn"><b>${String(i + 1).padStart(2, "0")}</b>${tx("l" + (i + 1), "", "Élément")}${tx("v" + (i + 1), "gbd", "")}</div>`).join("")}</div></div>`;
+    case "fiche": return `<div class="gb"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "EN BREF")}${tx("titre", "gbt2", "Fiche technique")}${[1, 2, 3, 4, 5].map((n) => `<div class="gbl">${tx("l" + n, "gbk", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div></div>`;
+    case "fin": return `<div class="gb"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "MERCI")}${tx("titre", "gbt2", "Crédits")}${tx("p", "gbp", "Les noms, les remerciements.")}</div><div class="gbs" style="left:42cqw;bottom:7cqh">${B("currentColor", "var(--paper)")}</div></div>`;
+    case "dos": return `<div class="gb">${im("a", "left:6cqw;width:42cqw;top:5cqh;height:26%")}${im("b", "right:6cqw;width:42cqw;top:5cqh;height:26%")}<div class="gbb" style="left:0;right:0;top:33%;bottom:14cqh">${tx("k", "gbk", "L'HISTOIRE")}${tx("titre", "gbt2", "Accroche")}${tx("p", "gbp", "Le texte du dos.")}</div><div class="gbb" style="left:0;right:0;bottom:0;height:14cqh;display:flex;justify-content:space-between;align-items:center">${tx("m", "gbk", "MENTIONS")}<span class="bc" style="height:6cqh">${"<i></i>".repeat(26)}</span></div></div>`;
+    case "affiche": { const lw = Math.max(5, ...String(T.titre || "Titre").split(/\s+/).map((w) => w.length)); return `<div class="gb g-affiche">${im("a", "left:5cqw;right:5cqw;top:5cqh;height:54%")}<span class="gbtag">${tx("num", "", "08")}<small>${tx("numl", "", "NUMÉRO")}</small></span><div class="gbb" style="left:0;right:0;top:61%;bottom:11cqh;padding-top:1.4cqh">${tx("k", "gbk", "CE QUE C'EST")}${tx("titre", "gbt1 gbx", "Titre")}${tx("sous", "gbp", "Sous-titre")}</div><div class="gbb gbpied" style="left:0;right:0;bottom:0;height:11cqh">${tx("c1", "gbchip", "TAG")}${tx("c2", "gbchip", "TAG")}<span class="bc">${"<i></i>".repeat(22)}</span></div></div>`.replace('class="gbt1 gbx"', `class="gbt1 gbx" style="--lw:${lw}"`); }
+    case "ecran": return `<div class="gb g-ecran">${im("a", "left:5cqw;top:4cqh;width:53cqw;height:53%")}<div class="gbb" style="right:0;top:2cqh;width:40cqw;height:56%;padding:2cqh 4cqw 2cqh 3cqw">${tx("k", "gbk", "DONNÉES")}<div class="gbnum">${tx("num", "", "08")}${tx("numl", "gbnl", "LIBELLÉ")}</div>${[1, 2, 3].map((n) => `<div class="gbmini">${tx("l" + n, "gbk", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div><div class="gbb" style="left:0;right:0;bottom:0;height:39%">${tx("titre", "gbt2", "Titre")}${tx("p", "gbp", "Ton texte.")}</div></div>`;
+    case "citation": return `<div class="gb g-cit"><div class="gbb" style="left:0;right:0;top:0;height:60%;padding:7cqh 8cqw;display:flex;flex-direction:column;justify-content:center"><span class="gbguil">“</span>${tx("q", "gbcit", "Une phrase forte.")}${tx("sig", "gbk", "— QUI L'A DITE")}</div>${im("a", "left:0;right:0;bottom:0;height:40%")}</div>`;
+    case "vinyle": return `<div class="gb g-vinyle"><div class="gbdisque" style="--im:url(${srcImg(M.a || "")})"><i></i></div>${ed ? im("a", "left:4cqw;top:30%;width:26cqw;height:18%;z-index:4") : ""}<div class="gbb" style="right:0;top:4cqh;width:56cqw;bottom:4cqh;padding:3cqh 5cqw">${tx("k", "gbk", "LES TITRES")}${tx("titre", "gbt2", "Tracklist")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbl gbn"><b>${String(i + 1).padStart(2, "0")}</b>${tx("l" + (i + 1), "", "Titre")}${tx("v" + (i + 1), "gbd", "")}</div>`).join("")}</div></div>`;
+    case "identite": return `<div class="gb g-id"><div class="gbcarte"></div>${im("a", "left:11cqw;top:13cqh;width:40cqw;height:42%")}<div class="gbb" style="left:54cqw;right:10cqw;top:12cqh;height:44%;padding:0;background:transparent">${tx("k", "gbk", "RÔLE")}${tx("titre", "gbt2", "Son nom")}<span class="gbidn">ID · ${tx("num", "", "0001")}</span></div><div class="gbb" style="left:11cqw;right:10cqw;top:58%;bottom:13cqh;padding:0;background:transparent">${tx("p", "gbp", "Son histoire, en deux phrases.")}${tx("q", "gbq", "Une phrase à lui.")}</div><span class="bc gbidbc">${"<i></i>".repeat(24)}</span></div>`;
+    case "galerie": return `<div class="gb g-gal">${im("a", "left:6cqw;top:5cqh;width:52cqw;height:45%")}${im("b", "right:6cqw;top:5cqh;width:30cqw;height:21.5%")}${im("c", "right:6cqw;top:calc(5cqh + 23.5%);width:30cqw;height:21.5%")}${im("d", "left:6cqw;right:6cqw;top:calc(5cqh + 47%);height:24%")}${["01", "02", "03", "04"].map((n, i) => `<span class="gbno" style="${["left:7cqw;top:6cqh", "right:7cqw;top:6cqh", "right:7cqw;top:calc(6cqh + 23.5%)", "left:7cqw;top:calc(6cqh + 47%)"][i]}">${n}</span>`).join("")}<div class="gbb" style="left:0;right:0;bottom:0;height:20%;padding-top:2cqh">${tx("titre", "gbt2", "Titre de la série")}${tx("p", "gbp", "Une ligne sur ces images.")}</div></div>`;
+    case "manette": return `<div class="gb g-man"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "LES COMMANDES")}${tx("titre", "gbt2", "Comment jouer")}${Array.from({ length: T.n || 5 }, (_, i) => `<div class="gbtouche">${tx("l" + (i + 1), "gbcap", "A")}${tx("v" + (i + 1), "", "Action")}</div>`).join("")}</div></div>`;
+    case "pdf": return `<div class="gb"><div class="gbpdf" style="background-image:url(${srcImg(pg.src)})"></div></div>`;
+    // pour les livrets riches (lore, encyclopédie, guide) : un chapitre qui s'ouvre, du texte long, une chronologie, un glossaire, une carte
+    case "chap": return `<div class="gb g-chap">${im("a", "left:0;right:0;bottom:0;height:46%")}<div class="gbb" style="left:0;right:0;top:0;height:54%;padding:6cqh 7cqw 3cqh">${tx("num", "gbchn", "I")}${tx("k", "gbk", "CHAPITRE")}${tx("titre", "gbt2", "Titre du chapitre")}${tx("p", "gbp", "Deux lignes qui ouvrent le chapitre.")}</div></div>`;
+    case "long": return `<div class="gb g-long"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${tx("p", "gbp gbcol", "Ton texte, aussi long qu'il le faut.")}</div></div>`;
+    case "chrono": return `<div class="gb g-chrono"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "CHRONOLOGIE")}${tx("titre", "gbt2", "Les grandes dates")}<div class="gbfrise">${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbev">${tx("l" + (i + 1), "gban", "An 0")}${tx("v" + (i + 1), "gbp", "Ce qui s'est passé.")}</div>`).join("")}</div></div></div>`;
+    case "glos": return `<div class="gb g-glos"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "GLOSSAIRE")}${tx("titre", "gbt2", "Les mots du monde")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbmot">${tx("l" + (i + 1), "gbterme", "Mot")}${tx("v" + (i + 1), "gbp", "Sa définition.")}</div>`).join("")}</div></div>`;
+    case "carte": return `<div class="gb g-carte">${im("a", "left:5cqw;right:5cqw;top:5cqh;height:56%")}${[[22, 30], [64, 22], [40, 52], [76, 58]].map(([x, y], i) => `<span class="gbpin" style="left:calc(5cqw + ${x}% * .9);top:calc(5cqh + ${y}% * .56)">${i + 1}</span>`).join("")}<div class="gbb" style="left:0;right:0;bottom:0;height:39%;padding:2.4cqh 7cqw">${tx("titre", "gbt2", "La carte")}${[1, 2, 3, 4].map((n) => `<div class="gbl gbn"><b>${n}</b>${tx("l" + n, "", "Lieu")}${tx("v" + n, "gbd", "")}</div>`).join("")}</div></div>`;
+  }
+  return "";
+}
+// les modèles : un genre de livret, déjà écrit et illustré ; tu remplaces par les tiens
+const P = (g, t, im = {}) => ({ g, t, im });
+const MODS = {
+  album: { nom: "Livret d'album", style: "neon", mat: "mat-codex", pap: "annees80", cod: "neon", pages: [
+    P("affiche", { num: "07", numl: "TITRES", k: "ALBUM · 2026", titre: "Le nom de ton album", sous: "Ton nom d'artiste", c1: "VINYLE", c2: "NUMÉRIQUE" }, { a: "@0" }),
+    P("citation", { q: "Je l'ai écrit la nuit, fenêtre ouverte.", sig: "— LE MOT DE L'ARTISTE" }, { a: "@3" }),
+    P("vinyle", { k: "LES TITRES", titre: "Tracklist", n: 6, l1: "Premier morceau", v1: "3:12", l2: "Deuxième", v2: "2:48", l3: "Troisième", v3: "4:05", l4: "Quatrième", v4: "3:30", l5: "Cinquième", v5: "2:59", l6: "Le dernier", v6: "5:10" }, { a: "@0" }),
+    P("ecran", { k: "TITRE 01", num: "3:12", numl: "DURÉE", l1: "TEMPO", v1: "84 BPM", l2: "ÉCRIT", v2: "Une nuit d'août", l3: "AVEC", v3: "Personne", titre: "Premier morceau", p: "L'histoire du morceau : où tu l'as écrit, ce qu'il raconte." }, { a: "@4" }),
+    P("pleine", { p: "Une photo de studio, ou la pochette en grand." }, { a: "@5" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Écrit et composé par …\nMixé par …\nPochette : …" }),
+    P("dos", { k: "L'ALBUM", titre: "Sept titres pour la nuit", p: "Une phrase qui donne envie d'écouter, comme au dos d'un disque.", m: "© 2026 · TON LABEL" }, { a: "@4", b: "@5" })] },
+  dossier: { nom: "Dossier de présentation", style: "atelier", mat: "", pap: "atelier", cod: "terminal", pages: [
+    P("affiche", { num: "01", numl: "DOSSIER", k: "DOSSIER DE PRÉSENTATION", titre: "Le nom du projet", sous: "Une phrase qui donne envie d'en savoir plus.", c1: "SÉRIE", c2: "2026" }, { a: "@12" }),
+    P("ecran", { k: "LE PROJET", num: "12", numl: "ÉPISODES", l1: "FORMAT", v1: "Vertical, 3 min", l2: "PUBLIC", v2: "15-35 ans", l3: "SORTIE", v3: "Printemps", titre: "En quelques mots", p: "De quoi parle le projet, pour qui, et pourquoi maintenant." }, { a: "@4" }),
+    P("citation", { q: "On meurt, puis on fait la queue.", sig: "— LA PHRASE DU PROJET" }, { a: "@9" }),
+    P("planche", { p: "L'univers du projet, en trois images." }, { a: "@9", b: "@13", c: "@5" }),
+    P("perso", { k: "L'ÉQUIPE", titre: "Ton nom", p: "Ton rôle dans le projet, et ton parcours en deux phrases.", q: "Pourquoi tu fais ce projet." }, { a: "@13" }),
+    P("fin", { k: "CONTACT", titre: "Nous écrire", p: "Ton e-mail\nTon site\nTa Station" })] },
+  persos: { nom: "Fiches personnages", style: "gardiennes", mat: "", pap: "gardiennes", cod: "holo", pages: [
+    P("affiche", { num: "03", numl: "PERSONNAGES", k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Ceux qui le font vivre.", c1: "FICHES", c2: "2026" }, { a: "@21" }),
+    P("identite", { k: "LA GARDIENNE", titre: "Son nom", num: "0001", p: "D'où elle vient, ce qu'elle protège, et ce qu'elle a perdu pour ça.", q: "Je dis bonjour d'abord. Je vérifie ensuite." }, { a: "@21" }),
+    P("identite", { k: "L'APPRENTIE", titre: "Son nom", num: "0002", p: "Ce qu'elle veut prouver, et à qui.", q: "Encore cinq minutes, et ça marche." }, { a: "@22" }),
+    P("identite", { k: "LA RIVALE", titre: "Son nom", num: "0003", p: "Pourquoi elle se dresse sur la route des autres.", q: "Viens, viens, viens." }, { a: "@25" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Personnages : …\nIllustrations : …" })] },
+  artbook: { nom: "Artbook", style: "atelier", mat: "", pap: "atelier", cod: "orbite", pages: [
+    P("affiche", { num: "24", numl: "PLANCHES", k: "ARTBOOK", titre: "Le nom de ton artbook", sous: "Dessins, décors et recherches.", c1: "DÉCORS", c2: "2026" }, { a: "@2" }),
+    P("galerie", { titre: "Les villes", p: "Quatre versions de la même rue, du jour à la nuit." }, { a: "@3", b: "@26", c: "@4", d: "@27" }),
+    P("pleine", { p: "« Le sommet », 2026. La première image de la série." }, { a: "@6" }),
+    P("citation", { q: "Je dessine les lieux avant les gens.", sig: "— L'ARTISTE" }, { a: "@28" }),
+    P("galerie", { titre: "La mer", p: "Recherches de lumière, du couchant à la nuit." }, { a: "@8", b: "@29", c: "@30", d: "@7" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Images : …\nTextes : …" })] },
+  jeu: { nom: "Livret de jeu", style: "crt", mat: "mat-codex", pap: "arcade", cod: "crt", pages: [
+    P("affiche", { num: "1-2", numl: "JOUEURS", k: "MANUEL DE JEU", titre: "Le nom de ton jeu", sous: "Une aventure en quatre niveaux.", c1: "PLATES-FORMES", c2: "PIXEL" }, { a: "@3" }),
+    P("manette", { k: "LES COMMANDES", titre: "Comment jouer", n: 5, l1: "A", v1: "Sauter", l2: "B", v2: "Attaquer", l3: "B+", v3: "Courir", l4: "▶", v4: "Pause", l5: "◀", v5: "La carte" }),
+    P("ecran", { k: "PERSONNAGE", num: "01", numl: "LE HÉROS", l1: "VITESSE", v1: "Très rapide", l2: "FORCE", v2: "Moyenne", l3: "SPÉCIAL", v3: "Double saut", titre: "Le héros", p: "Ce qu'il sait faire, et ce qui le rend unique." }, { a: "@25" }),
+    P("ecran", { k: "PERSONNAGE", num: "02", numl: "LE RIVAL", l1: "VITESSE", v1: "Moyenne", l2: "FORCE", v2: "Énorme", l3: "SPÉCIAL", v3: "Charge", titre: "Le rival", p: "Pourquoi il te barre la route." }, { a: "@22" }),
+    P("fiche", { k: "ASTUCES", titre: "Bon à savoir", l1: "VIES", v1: "Trois au départ", l2: "SAUVEGARDE", v2: "À chaque niveau", l3: "SECRET", v3: "Derrière la cascade", l4: "NIVEAUX", v4: "Quatre", l5: "OÙ JOUER", v5: "Dans la Station" }),
+    P("dos", { k: "L'HISTOIRE", titre: "La ville s'est éteinte.", p: "Ce qui est arrivé, qui tu incarnes, et ce qu'il faut sauver.", m: "1-2 JOUEURS · PEGI 7" }, { a: "@6", b: "@7" })] },
+  magazine: { nom: "Magazine", style: "interface", mat: "mat-codex", pap: "heros", cod: "interface", pages: [
+    P("affiche", { num: "08", numl: "N° DÉCEMBRE", k: "LE MAGAZINE DE LA STATION", titre: "Le nom du magazine", sous: "Au sommaire : ta nouvelle série, une interview, les sorties.", c1: "SÉRIE", c2: "INTERVIEW" }, { a: "@15" }),
+    P("ecran", { k: "SÉRIE · CHAPITRE 1", num: "52", numl: "PAGES", l1: "AUTEUR", v1: "Ton nom", l2: "GENRE", v2: "Science-fiction", l3: "RYTHME", v3: "Chaque dimanche", titre: "La nouvelle série", p: "Ce qu'elle raconte, en deux phrases qui donnent envie." }, { a: "@16" }),
+    P("planche", { p: "Les premières cases du chapitre 1." }, { a: "@16", b: "@15", c: "@19" }),
+    P("citation", { q: "Je dessine la ville comme si elle allait exploser.", sig: "— L'INTERVIEW, PAGE 4" }, { a: "@17" }),
+    P("texte", { k: "INTERVIEW", titre: "Trois questions à…", p: "D'où vient l'idée ?\n…\nCe qui arrive ensuite ?\n…" }, { a: "@17" }),
+    P("pleine", { p: "À suivre dans le prochain numéro." }, { a: "@19" })] },
+  spectacle: { nom: "Programme de spectacle", style: "signal", mat: "", pap: "signal", cod: "neon", pages: [
+    P("affiche", { num: "40", numl: "MINUTES", k: "PROGRAMME", titre: "Le nom du spectacle", sous: "Lieu · date · heure", c1: "MUSIQUE", c2: "IMMERSIF" }, { a: "@10" }),
+    P("citation", { q: "Descendez avec nous sous la surface.", sig: "— L'ÉQUIPE DU SPECTACLE" }, { a: "@8" }),
+    P("ecran", { k: "LE SPECTACLE", num: "07", numl: "MOUVEMENTS", l1: "DURÉE", v1: "40 minutes", l2: "PUBLIC", v2: "Dès 8 ans", l3: "LANGUES", v3: "Trois", titre: "Ce que vous allez vivre", p: "Une description courte, sans tout dévoiler." }, { a: "@6" }),
+    P("liste", { k: "DISTRIBUTION", titre: "Sur scène", n: 4, l1: "Prénom Nom", v1: "Chant", l2: "Prénom Nom", v2: "Danse", l3: "Prénom Nom", v3: "Musique", l4: "Prénom Nom", v4: "Lumière" }),
+    P("liste", { k: "LE DÉROULÉ", titre: "Les mouvements", n: 5, l1: "Ouverture", v1: "5 min", l2: "La descente", v2: "10 min", l3: "Le silence", v3: "3 min", l4: "La remontée", v4: "12 min", l5: "Final", v5: "5 min" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Mise en scène : …\nProduction : …" })] },
+  lore: { nom: "Bible d'univers", style: "estampe", mat: "", pap: "estampe", cod: "codex", pages: [
+    P("affiche", { num: "I", numl: "TOME", k: "BIBLE D'UNIVERS", titre: "Le nom de ton univers", sous: "Tout ce qu'il faut savoir pour entrer dans ton monde.", c1: "LORE", c2: "2026" }, { a: "@9" }),
+    P("liste", { k: "SOMMAIRE", titre: "Dans ce livret", n: 7, l1: "Le monde", v1: "p. 3", l2: "Les grandes dates", v2: "p. 5", l3: "La carte", v3: "p. 6", l4: "Les lieux", v4: "p. 7", l5: "Les personnages", v5: "p. 9", l6: "Ce qui menace", v6: "p. 11", l7: "Le glossaire", v7: "p. 12" }),
+    P("chap", { num: "I", k: "CHAPITRE PREMIER", titre: "Le monde", p: "En une phrase : ce qui rend ton monde différent du nôtre." }, { a: "@4" }),
+    P("long", { k: "LE MONDE", titre: "Comment il tient", p: "Raconte ici ce qu'un nouveau venu doit savoir avant tout le reste.\n\nQui vit là, et comment ? Qu'est-ce qui a changé, un jour, et pourquoi on en parle encore ?\n\nGarde le mystère pour plus tard : ici, on pose seulement le décor." }),
+    P("chrono", { k: "CHRONOLOGIE", titre: "Les grandes dates", n: 5, l1: "An 0", v1: "Le commencement.", l2: "An 40", v2: "Ce qui a tout changé.", l3: "An 112", v3: "Une guerre, une fête, une rencontre.", l4: "Il y a dix ans", v4: "Ce dont tes héros se souviennent.", l5: "Aujourd'hui", v5: "Là où commence ton histoire." }),
+    P("carte", { titre: "La carte", l1: "Le point de départ", v1: "Le foyer", l2: "La capitale", v2: "Le pouvoir", l3: "La frontière", v3: "Le danger", l4: "Plus loin", v4: "Inconnu" }, { a: "@6" }),
+    P("chap", { num: "II", k: "CHAPITRE DEUX", titre: "Les lieux", p: "Les endroits où ton histoire se passe, et ce qu'on y ressent." }, { a: "@10" }),
+    P("ecran", { k: "LIEU", num: "01", numl: "LE FOYER", l1: "CLIMAT", v1: "Toujours la pluie", l2: "HABITANTS", v2: "Quelques centaines", l3: "ON Y VIENT", v3: "Pour se cacher", titre: "Le nom du lieu", p: "Ce qu'on voit en arrivant, ce qu'on entend, ce qu'on ne dit pas." }, { a: "@26" }),
+    P("identite", { k: "PERSONNAGE", titre: "Son nom", num: "0001", p: "Ce qu'il veut, ce qu'il cache, et ce qu'il est prêt à perdre.", q: "Une phrase qu'il dit souvent." }, { a: "@21" }),
+    P("identite", { k: "PERSONNAGE", titre: "Son nom", num: "0002", p: "D'où il vient, et pourquoi il croise la route du premier.", q: "Une autre phrase, avec sa voix." }, { a: "@22" }),
+    P("ecran", { k: "MENACE", num: "?", numl: "CE QUI MENACE", l1: "ASPECT", v1: "Ce qu'on en voit", l2: "CE QU'IL VEUT", v2: "Son but", l3: "FAIBLESSE", v3: "Ce qui l'arrête", titre: "Le nom de la menace", p: "Ce qui met ton monde en danger, et pourquoi personne ne l'a encore arrêté." }, { a: "@9" }),
+    P("glos", { k: "GLOSSAIRE", titre: "Les mots du monde", n: 4, l1: "Un mot", v1: "Ce qu'il veut dire chez toi.", l2: "Un lieu", v2: "Ce qu'on y fait.", l3: "Un titre", v3: "Qui le porte.", l4: "Une fête", v4: "Ce qu'on célèbre." }),
+    P("citation", { q: "Une phrase que tout le monde connaît, dans ton monde.", sig: "— UN DICTON" }, { a: "@8" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Univers : …\nTextes : …\nIllustrations : …" })] },
+  bestiaire: { nom: "Bestiaire", style: "codex", mat: "mat-codex", pap: "manga", cod: "codex", pages: [
+    P("affiche", { num: "12", numl: "CRÉATURES", k: "BESTIAIRE", titre: "Les créatures de ton monde", sous: "Où les trouver, comment les reconnaître, et ce qu'il ne faut jamais faire.", c1: "ENCYCLOPÉDIE", c2: "2026" }, { a: "@28" }),
+    P("long", { k: "AVANT DE PARTIR", titre: "Comment lire ce bestiaire", p: "Chaque créature a sa fiche : son habitat, sa taille, son danger, et une note de terrain.\n\nLe danger va de 1 (on peut l'approcher) à 5 (on change de route).\n\nLes notes de terrain sont celles des voyageurs qui sont revenus. Les autres n'ont rien écrit." }),
+    P("ecran", { k: "CRÉATURE N° 01", num: "2", numl: "DANGER", l1: "HABITAT", v1: "Forêts humides", l2: "TAILLE", v2: "Comme un chat", l3: "ACTIVE", v3: "La nuit", titre: "La lanterne", p: "Elle suit les voyageurs à distance et éclaire leur chemin. Ne la nourrissez pas : elle ne repart plus." }, { a: "@10" }),
+    P("ecran", { k: "CRÉATURE N° 02", num: "4", numl: "DANGER", l1: "HABITAT", v1: "Dunes", l2: "TAILLE", v2: "Un bus", l3: "ACTIVE", v3: "À midi", titre: "Le dormeur des sables", p: "Il dort sous la dune pendant des années. Quand le sable chante, il faut courir." }, { a: "@7" }),
+    P("ecran", { k: "CRÉATURE N° 03", num: "1", numl: "DANGER", l1: "HABITAT", v1: "Falaises", l2: "TAILLE", v2: "Une main", l3: "ACTIVE", v3: "À l'aube", titre: "La plume-vent", p: "Elle vit dans les courants d'air et imite les voix. Les marins l'aiment, les menteurs la craignent." }, { a: "@29" }),
+    P("galerie", { titre: "Croquis de terrain", p: "Pattes, empreintes, silhouettes : ce qu'on a pu dessiner avant de fuir." }, { a: "@28", b: "@7", c: "@30", d: "@6" }),
+    P("glos", { k: "LEXIQUE", titre: "Les mots des chasseurs", n: 4, l1: "Chant", v1: "Le bruit du sable avant le réveil.", l2: "Lueur", v2: "Ce que laisse une lanterne sur la peau.", l3: "Mue", v3: "Quand une créature change de forme.", l4: "Retour", v4: "Le seul but d'une expédition." }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Créatures : …\nNotes de terrain : …" })] },
+  guide: { nom: "Guide des lieux", style: "signal", mat: "", pap: "atelier", cod: "orbite", pages: [
+    P("affiche", { num: "06", numl: "LIEUX", k: "GUIDE DE VOYAGE", titre: "Le nom de ta ville", sous: "Le guide pour ceux qui y arrivent pour la première fois.", c1: "GUIDE", c2: "CARTE" }, { a: "@26" }),
+    P("carte", { titre: "Le plan", l1: "La gare", v1: "Arrivée", l2: "Le marché", v2: "Le matin", l3: "Le phare", v3: "La nuit", l4: "Les toits", v4: "Interdits" }, { a: "@3" }),
+    P("chap", { num: "01", k: "QUARTIER", titre: "Le port", p: "Là où tout arrive, et d'où personne ne repart pareil." }, { a: "@8" }),
+    P("ecran", { k: "LIEU À VOIR", num: "★3", numl: "INCONTOURNABLE", l1: "QUAND", v1: "Au coucher", l2: "PRIX", v2: "Gratuit", l3: "ATTENTION", v3: "Aux mouettes", titre: "Le phare", p: "Montez les 214 marches. En haut, le gardien raconte la ville à qui l'écoute." }, { a: "@29" }),
+    P("ecran", { k: "OÙ MANGER", num: "★2", numl: "BONNE ADRESSE", l1: "QUAND", v1: "Midi", l2: "PRIX", v2: "Petit", l3: "À GOÛTER", v3: "La soupe noire", titre: "Chez Ama", p: "Six places au comptoir, une seule soupe, et la meilleure de la ville." }, { a: "@4" }),
+    P("fiche", { k: "PRATIQUE", titre: "Bon à savoir", l1: "MONNAIE", v1: "Le jeton", l2: "LANGUE", v2: "On parle vite", l3: "SAISON", v3: "L'automne", l4: "TRANSPORT", v4: "Les funiculaires", l5: "À ÉVITER", v5: "Les toits la nuit" }),
+    P("citation", { q: "On n'arrive jamais vraiment ici. On finit par y être.", sig: "— UN HABITANT" }, { a: "@9" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Textes : …\nPhotos et dessins : …" })] },
+  pdf: { nom: "Importer un PDF", dit: "Tu as déjà un document : chaque page du PDF devient une page du livret.", style: "codex", pages: [] },
+};
+const FAM = { papier: ["annees80", "fanzine", "atelier", "signal", "estampe", "manga", "gardiennes", "heros", "arcade", "power", "indie"], codex: ["neon", "holo", "crt", "interface", "terminal", "codex", "orbite"] };
+const famDe = (mat) => (mat ? "codex" : "papier");
+const STYLE_NOMS = { annees80: "Années 80", fanzine: "Fanzine", neon: "Néon", holo: "Holo", atelier: "Atelier", crt: "CRT", interface: "Interface", terminal: "Terminal", signal: "Signal", codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const Q = new URLSearchParams(location.search), CHOIX = Q.get("choix") === "1", LECTEUR = Q.get("mode") === "lecteur";
+const MES = LECTEUR ? [] : (() => { try { const L = JSON.parse(localStorage.getItem("nx-livrets") || "null"); return Array.isArray(L) ? L.filter((l) => l && Array.isArray(l.pages) && l.pages.length) : []; } catch (_) { return []; } })();
+let tG = 0, dernier = ""; const garde = () => { if (LECTEUR || Q.get("mode") === "essai") return; clearTimeout(tG); tG = setTimeout(() => { const t = JSON.stringify(MES); if (t !== dernier) { dernier = t; try { localStorage.setItem("nx-livrets", t); } catch (_) { /* rien */ } } }, 500); };
+const neufId = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); MES.forEach((l) => { if (!l.id) l.id = neufId(); });
+// une image choisie dans l'appareil part dans les fichiers de la Station : le livret garde son adresse, pas son poids
+const envoie = async (d) => { if (!window.NXPONT || !NXPONT.dansStation || !NXPONT.api) return d; const b = await (await fetch(d)).blob(); const f = new FormData(); f.append("file", b, "livret." + (b.type.split("/")[1] || "jpg")); const t = localStorage.getItem("sx_token");
+  const r = await fetch(NXPONT.api + "/journal-files", { method: "POST", headers: t ? { Authorization: "Bearer " + t } : {}, body: f }); if (!r.ok) throw new Error("envoi"); return (await r.json()).url; };
+let LIV = null, cur = 0, ecran = "table", W = null, retourLecture = "table";
+const ttl = (l) => l.pages[0]?.t?.titre || "Sans titre";
+const polCls = (l) => `${l.polT ? "lvp-t" : ""} ${l.polP ? "lvp-p" : ""}`;
+const polVars = (l) => { const r = $("p04"); r.style.setProperty("--polt", l.polT ? `"${l.polT}"` : "inherit"); r.style.setProperty("--polp", l.polP ? `"${l.polP}"` : "inherit"); };
+const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier} ${l.mat || ""} ${polCls(l)}"><div class="pgc">${gab(pg, ed)}</div></div>`;
+// une page se dessine toujours en grand (420 px de large), puis se réduit : les petits textes ne sont jamais grossis par le téléphone
+const boite = (l, pg, ed) => `<span class="lv-sc">${pageHtml(l, pg, ed)}</span>`;
+const mini = (l, pg) => `<span class="lv-mini">${boite(l, pg, false)}</span>`;
+function ech(r) { (r || $("p04")).querySelectorAll(".lv-sc").forEach((sc) => { const w = sc.parentElement.clientWidth; if (w) { sc.style.transform = `scale(${w / 420})`; ajuste(sc); } }); }
+// rien ne dépasse : un titre trop large ou un texte trop long rapetisse jusqu'à tenir dans la page
+const TITRES = ".gbt1,.gbx,.gbt2,.gbnum,.gbtag,h1,h2,h3", TEXTES = ".gbp,.gbcol,.gban,.gbmot,.gbk,.gbcit,li,p";
+function ajuste(sc) {
+  if (!sc.clientHeight) return;
+  sc.querySelectorAll(TITRES).forEach((el) => { if (!/block|flex|grid/.test(getComputedStyle(el).display) || /inline/.test(getComputedStyle(el).display)) return; let n = 0; const P = el.parentElement; while (el.clientWidth && el.scrollWidth > el.clientWidth + 2 && P && el.scrollWidth > P.clientWidth + 2 && n++ < 16) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * .92 + "px"; });
+  const H = sc.clientHeight;
+  sc.querySelectorAll(".gbb").forEach((b) => {
+    const txt = [...b.querySelectorAll(TITRES + "," + TEXTES)].filter((e) => !e.closest(".gbb") || e.closest(".gbb") === b);
+    const bas = () => { let y = 0, e = b; while (e && e !== sc) { y += e.offsetTop; e = e.offsetParent; } return y; };
+    const trop = () => b.scrollHeight > b.clientHeight + 2 || bas() + b.offsetHeight > H + 2;
+    let n = 0; while (trop() && n++ < 14) txt.forEach((e) => { e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * .93 + "px"; });
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { if (LIV) { dessine(); dockLv(); } } catch (_) {} });
+function montreLv(e) {
+  ecran = e; ["table", "wiz", "at"].forEach((k) => $("lv-" + k).classList.toggle("on", k === e));
+  $("p04").classList.remove("lit"); $("lb-ret").hidden = e === "table"; $("lb-ret").textContent = e === "table" ? "" : e === "wiz" ? "‹ ANNULER" : "‹ MES LIVRETS";
+  $("lb-nom").textContent = e === "table" ? "Mes livrets" : e === "wiz" ? (W.nouveau ? "Nouveau livret" : "Style du livret") : ttl(LIV);
+  if (e === "table") tableLv(); if (e === "wiz") wiz(); if (e === "at") atelier();
+}
+// la table : « Nouveau livret » en premier, en haut
+function tableLv() {
+  $("lv-tablec").innerHTML = `<div class="lv-tete"><h3>Mes livrets</h3><button type="button" class="lv-btn" data-nouv="1">+ NOUVEAU LIVRET</button></div>
+  <div class="lv-grille"><button type="button" class="lv-liv lv-nouv" data-nouv="1"><span class="lv-mini">+</span>Nouveau livret<small>MODÈLE, STYLE, TITRE</small></button>${MES.map((l, i) => `<button type="button" class="lv-liv" data-l="${i}">${mini(l, l.pages[0])}${esc(ttl(l))}<small>${MODS[l.mod].nom.toUpperCase()} · ${l.pages.length} P.</small></button>`).join("")}</div>
+`;
+  ech($("lv-tablec")); $("lb-jr").hidden = true;
+}
+function menuLv(l, x, y) {
+  document.querySelector(".lv-menu")?.remove(); const m = document.createElement("div"); m.className = "lv-menu"; m.setAttribute("role", "menu");
+  const A = [["Ouvrir", () => { LIV = l; cur = 0; montreLv("at"); }], ["Feuilleter", () => { LIV = l; O.src = "livret"; lire(); }], ["Mettre dans le journal", () => { LIV = l; journal(); }], ["Dupliquer", () => { const c = clone(l); c.id = neufId(); if (c.pages[0].t) c.pages[0].t.titre = ttl(l) + " (copie)"; MES.splice(MES.indexOf(l) + 1, 0, c); garde(); tableLv(); }], ["Exporter en PDF", () => { LIV = l; polVars(l); exportPdf(l, ttl(l)); }], ["Supprimer", (b) => { if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = "Supprimer pour de bon ?"; return true; } MES.splice(MES.indexOf(l), 1); garde(); tableLv(); }]];
+  A.forEach(([t, f]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { if (!f(b)) m.remove(); }; m.append(b); });
+  $("p04").append(m); const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px"; m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
+  setTimeout(() => addEventListener("pointerdown", function f(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener("pointerdown", f); } }), 0);
+}
+{ let t = 0, xy = null; const T = $("lv-tablec"); T.addEventListener("contextmenu", (e) => { const l = e.target.closest("[data-l]"); if (l) { e.preventDefault(); menuLv(MES[+l.dataset.l], e.clientX, e.clientY); } });
+  T.addEventListener("touchstart", (e) => { const l = e.target.closest("[data-l]"); if (!l) return; xy = e.touches[0]; t = setTimeout(() => { T._long = Date.now(); menuLv(MES[+l.dataset.l], xy.clientX, xy.clientY); }, 520); }, { passive: true });
+  ["touchend", "touchmove", "touchcancel"].forEach((k) => T.addEventListener(k, () => clearTimeout(t), { passive: true })); T.addEventListener("click", (e) => { if (T._long && Date.now() - T._long < 900) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
+$("lv-tablec").addEventListener("click", (e) => {
+  if (e.target.closest("[data-nouv]")) { W = { nouveau: true, etape: 0, mod: "album", style: MODS.album.style, mat: MODS.album.mat || "", papier: "pap-grain", titre: "", auteur: "" }; return montreLv("wiz"); }
+  const l = e.target.closest("[data-l]"); if (l) { LIV = MES[+l.dataset.l]; cur = 0; return montreLv("at"); }
+});
+// l'assistant, comme l'atelier de reliure du Carnet : 1 Modèle, 2 Style, 3 Titre ; l'aperçu montre le vrai résultat
+const ETAPES = ["Modèle", "Style", "Titre"];
+function brouillon() { // le livret tel qu'il sera créé
+  if (!W.nouveau) return LIV;
+  const pages = clone(MODS[W.mod].pages); if (pages[0]) { if (W.titre) pages[0].t.titre = W.titre; if (W.auteur) pages[0].t.sous = W.auteur; }
+  return { mod: W.mod, style: W.style, papier: W.papier, pages };
+}
+function wiz() {
+  const n = W.nouveau ? 3 : 2, et = Math.min(W.etape, n - 1), L = brouillon(), pdf = W.mod === "pdf";
+  const vis = W.nouveau ? { ...L, style: W.style, papier: W.papier, mat: W.mat } : { ...LIV, style: W.style, papier: W.papier, mat: W.mat };
+  $("lv-wsteps").innerHTML = ETAPES.slice(0, n).map((t, k) => `<button type="button" data-go="${k}" class="${k === et ? "on" : k < et ? "fait" : ""}"><b>${k + 1}</b>${W.nouveau ? t : ["Style", "Papier"][k]}</button>`).join("");
+  // l'aperçu : la couverture et une page intérieure
+  $("lv-wprev").innerHTML = pdf ? `<div class="lv-pdfz"><b>Importer un PDF</b><p>Chaque page devient une page du livret. Le PDF est changé en images : rien de ce qu'il contient ne s'exécute, et son texte ne se modifie pas. Jusqu'à 40 pages et 25 Mo.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="lv-btn">CHOISIR UN PDF<input type="file" accept="application/pdf" id="lv-pdf" hidden></label></div><p class="lv-etat" id="lv-etat"></p></div>`
+    : `<div class="lv-car" id="lv-car">${vis.pages.map((pg) => `<div class="lv-pv">${boite(vis, pg, false)}</div>`).join("")}</div>`;
+  // les choix de l'étape, en une rangée
+  const O2 = $("lv-wopts");
+  if (W.nouveau && et === 0) O2.innerHTML = `<div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain", mat: m.mat || "" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>${pdf ? "" : `<div class="lv-rang lv-noms"><button type="button" class="lb-chip" data-pdfmod="1">↓ Ce modèle en PDF</button></div>`}`;
+  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) { const fm = famDe(W.mat); O2.innerHTML = `<div class="lv-fam"><button type="button" class="${fm === "papier" ? "on" : ""}" data-fam="papier">Papier<small>Imprimé, sans effet</small></button><button type="button" class="${fm === "codex" ? "on" : ""}" data-fam="codex">Codex<small>Vivant : lumière, animation</small></button></div><div class="lv-rang">${FAM[fm].map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier, mat: W.mat }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div>`; }
+  if (!W.nouveau && et === 1) O2.innerHTML = `<p class="lv-q">Quel papier ?</p><div class="lv-rang">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">${l}</button>`).join("")}</div>`;
+  if (W.nouveau && et === 2) O2.innerHTML = `<p class="lv-q">Comment s'appelle-t-il ? Tu pourras tout réécrire ensuite.</p><div class="lv-rang" style="flex-wrap:wrap"><input class="lv-in" id="lv-titre" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.titre || "Titre")}" value="${esc(W.titre)}" aria-label="Titre"><input class="lv-in" id="lv-auteur" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.sous || "Sous-titre")}" value="${esc(W.auteur)}" aria-label="Sous-titre"></div><div class="lv-rang" style="margin-top:6px">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">Papier ${l.toLowerCase()}</button>`).join("")}</div>`;
+  requestAnimationFrame(() => { const z = $("lv-wprev"), pv = z.querySelectorAll(".lv-pv"); if (!pv.length) return; const H = z.clientHeight - 40; let h = Math.min(H, 560), w = h * 420 / 594; if (w > z.clientWidth * .8) { w = z.clientWidth * .8; h = w * 594 / 420; } pv.forEach((e) => { e.style.width = w + "px"; e.style.height = h + "px"; }); ech(z); const car = $("lv-car"); if (car) { car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); } });
+  const dern = et === n - 1;
+  $("lv-wfoot").innerHTML = pdf ? `<button type="button" class="lv-btn creux" data-rec="1">${et ? "RETOUR" : "ANNULER"}</button>` : `<button type="button" class="lv-btn creux" data-rec="1">${et ? "RETOUR" : "ANNULER"}</button><button type="button" class="lv-btn" data-av="1">${dern ? (W.nouveau ? "CRÉER LE LIVRET ✓" : "ENREGISTRER ✓") : "SUIVANT : " + (W.nouveau ? ETAPES[et + 1] : "Papier").toUpperCase()}</button>`;
+  ech(O2); const on = O2.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+}
+$("lv-wiz").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) { W.etape = +b.dataset.go; W.scroll = 0; }
+  else if (b.dataset.mod2) { W.mod = b.dataset.mod2; W.style = MODS[W.mod].style; W.mat = MODS[W.mod].mat || ""; W.scroll = 0; }
+  else if (b.dataset.fam) { W.mat = b.dataset.fam === "codex" ? "mat-codex" : ""; if (!FAM[b.dataset.fam].includes(W.style)) { const md = MODS[W.nouveau ? W.mod : LIV.mod] || {}; W.style = (b.dataset.fam === "codex" ? md.cod : md.pap) || FAM[b.dataset.fam][0]; } }
+  else if (b.dataset.sty) W.style = b.dataset.sty;
+  else if (b.dataset.pap2 != null) W.papier = b.dataset.pap2;
+  else if (b.dataset.rec) { W.scroll = 0; if (W.etape) W.etape--; else return montreLv(W.nouveau ? "table" : "at"); }
+  else if (b.dataset.av) { W.scroll = 0; const n = W.nouveau ? 3 : 2; if (W.etape < n - 1) W.etape++; else return finWiz(); }
+  else if (b.dataset.pdfmod) { const L = brouillon(); return exportPdf({ ...L, style: W.style, papier: W.papier, mat: W.mat }, "modele-" + MODS[W.mod].nom); }
+  else return;
+  wiz();
+});
+$("lv-wiz").addEventListener("input", (e) => { if (e.target.id === "lv-titre") W.titre = e.target.value; else if (e.target.id === "lv-auteur") W.auteur = e.target.value; else return; const L = brouillon(); const pv = $("lv-wprev").querySelector(".lv-pv"); if (pv) pv.innerHTML = pageHtml({ ...L, style: W.style, papier: W.papier }, L.pages[0], false); });
+$("lv-wiz").addEventListener("change", (e) => { if (e.target.id !== "lv-pdf") return; const f = e.target.files[0]; if (!f) return; if (f.size > 25e6) return etat("Ce PDF dépasse 25 Mo."); f.arrayBuffer().then(importePdf); });
+function finWiz() {
+  if (W.nouveau) { const L = brouillon(); L.style = W.style; L.papier = W.papier; L.mat = W.mat; L.id = neufId(); MES.unshift(L); LIV = L; cur = 0; premiere = true; }
+  else { LIV.style = W.style; LIV.papier = W.papier; LIV.mat = W.mat; }
+  montreLv("at");
+}
+const etat = (t) => { const el = $("lv-etat"); if (el) el.textContent = t; };
+let pdfjsP = null;
+function pdfjs() { // pdf.js (Mozilla, Apache 2.0), chargé seulement quand on importe
+  if (pdfjsP) return pdfjsP;
+  const s = (u) => new Promise((ok, ko) => { const el = document.createElement("script"); el.src = u; el.onload = ok; el.onerror = ko; document.head.appendChild(el); });
+  const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  pdfjsP = s(base + "pdf.min.js").then(() => s(base + "pdf.worker.min.js")).then(() => window.pdfjsLib);
+  pdfjsP.catch(() => { pdfjsP = null; });
+  return pdfjsP;
+}
+async function importePdf(buf) {
+  try {
+    etat("Lecture du PDF…");
+    const L = await pdfjs();
+    const doc = await L.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableAutoFetch: true }).promise;
+    const n = Math.min(40, doc.numPages), pages = [];
+    for (let i = 1; i <= n; i++) {
+      etat(`Page ${i} / ${n}…`);
+      const p = await doc.getPage(i), v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(2, 900 / v0.width) });
+      const c = document.createElement("canvas"); c.width = v.width; c.height = v.height;
+      await p.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
+      pages.push({ g: "pdf", src: await envoie(c.toDataURL("image/jpeg", .82)) });
+    }
+    pages.push(P("fin", { k: "MERCI", titre: "Crédits", p: "Tu peux réécrire cette page, ou la retirer." }));
+    const L2 = { id: neufId(), mod: "pdf", style: "codex", papier: "", pages }; MES.unshift(L2); LIV = L2; cur = 0; premiere = true; montreLv("at");
+  } catch (err) { etat("Ce PDF n'a pas pu être lu. Essaie un autre fichier, ou vérifie la connexion."); }
+}
+// le mode édition : la page, rien d'autre ; on touche pour remplacer
+let premiere = false, caseSel = null;
+function atelier() { $("lb-jr").hidden = !(window.NXPONT && NXPONT.dansStation); $("lb-jr").textContent = CHOIX ? "UTILISER CE LIVRET" : "METTRE DANS LE JOURNAL"; dessine(); dockLv(); if (premiere) { premiere = false; aide("Touche un texte pour l'écrire. Touche une image pour la remplacer."); } }
+function aide(t) { const a = $("lv-aidef"); a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 4200); }
+function dessine() {
+  garde();
+  polVars(LIV); $("lv-dock").classList.toggle("ferme", !dockOuvert); $("p04").style.setProperty("--dockl", dockOuvert ? "222px" : "64px");
+  const sc = $("lv-scene"), [w, h] = FORMATS.a5, sw = sc.clientWidth - 20, sh = sc.clientHeight - 30;
+  let pw = sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
+  sc.innerHTML = `<div class="lv-feuille" style="width:${Math.floor(pw)}px;height:${Math.floor(ph)}px">${boite(LIV, LIV.pages[cur], true)}</div>`; ech(sc);
+  $("lv-num").textContent = `PAGE ${cur + 1} / ${LIV.pages.length}`;
+  $("lb-nom").textContent = ttl(LIV);
+}
+// changer de page : les flèches, ou glisser la page du doigt
+function va(d) {
+  const j = cur + d; if (j < 0 || j >= LIV.pages.length) return;
+  cur = j; dessine(); dockLv();
+  const f = $("lv-scene").querySelector(".lv-feuille"); if (f) f.animate([{ transform: `translateX(${d * 36}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+(() => {
+  const sc = $("lv-scene"); let x0 = null, y0 = 0;
+  sc.addEventListener("touchstart", (e) => { if ($("p04").classList.contains("lv-ecrit") || e.touches.length > 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  sc.addEventListener("touchend", (e) => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { sc._glisse = Date.now(); va(dx < 0 ? 1 : -1); } }, { passive: true });
+  sc.addEventListener("click", (e) => { if (sc._glisse && Date.now() - sc._glisse < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
+$("lv-scene").addEventListener("focusin", (e) => { if (e.target.isContentEditable) $("p04").classList.add("lv-ecrit"); });
+$("lv-scene").addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || !document.activeElement.isContentEditable) $("p04").classList.remove("lv-ecrit"); }, 120));
+$("lv-scene").addEventListener("click", (e) => { const c = e.target.closest("[data-im]"); if (!c) return; caseSel = c.dataset.im; feuilleImages(); });
+$("lv-scene").addEventListener("input", (e) => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; const pg = LIV.pages[cur]; pg.t = pg.t || {}; pg.t[k] = e.target.innerText.replace(/\n$/, ""); garde(); if (cur === 0) $("lb-nom").textContent = ttl(LIV); });
+$("lv-scene").addEventListener("focusout", () => { const th = $("lv-pan").querySelector(".lv-th.on i"); if (th) { th.innerHTML = boite(LIV, LIV.pages[cur], false); ech(th); } });
+$("lv-scene").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.target.classList.contains("gbp")) { e.preventDefault(); e.target.blur(); } });
+$("lv-scene").addEventListener("paste", (e) => { if (!e.target.dataset?.k) return; e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
+// la fenêtre « remplacer l'image », comme dans Alexandrie
+function feuilleImages() {
+  const pg = LIV.pages[cur];
+  window.choixImage({ titre: "Image de la page " + (cur + 1), actuelle: (pg.im || {})[caseSel] || "", onChoix: async (v) => { pg.im = pg.im || {}; if (v && v.startsWith("data:")) { aide("Envoi de l'image…"); try { v = await envoie(v); } catch (_) { return aide("L'image n'a pas pu partir. Réessaie."); } } if (v) pg.im[caseSel] = v; else delete pg.im[caseSel]; dessine(); dockLv(); } });
+}
+$("lv-feuil").addEventListener("click", (e) => {
+  if (e.target === $("lv-feuil") || e.target.closest("[data-ferme]")) return $("lv-feuil").classList.remove("on");
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.polt !== undefined || b.dataset.polp !== undefined) { if (b.dataset.polt !== undefined) LIV.polT = b.dataset.polt; else LIV.polP = b.dataset.polp; dessine(); dockLv(); return feuillePolices(); }
+  if (b.dataset.pdfsave) { const P = $("lv-feuil")._pdf, u = URL.createObjectURL(P.blob), l = document.createElement("a"); l.href = u; l.download = P.fic; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); $("lv-pdfm").textContent = "Enregistré."; return; }
+  if (b.dataset.fmod) { fpMod = b.dataset.fmod; const sc = $("lv-feuil").querySelector(".lv-fmods").scrollLeft; feuillePages(); $("lv-feuil").querySelector(".lv-fmods").scrollLeft = sc; return; }
+  if (b.dataset.add) { LIV.pages.splice(cur + 1, 0, clone($("lv-feuil")._props[+b.dataset.add])); cur++; $("lv-feuil").classList.remove("on"); dessine(); dockLv(); return aide("Page ajoutée. Touche ses textes et ses images pour les remplacer."); }
+  const pg = LIV.pages[cur]; pg.im = pg.im || {};
+  if (b.dataset.img) pg.im[caseSel] = b.dataset.img; else if (b.dataset.vider) delete pg.im[caseSel]; else return;
+  $("lv-feuil").classList.remove("on"); dessine(); dockLv();
+});
+$("lv-feuil").addEventListener("change", (e) => { if (e.target.id !== "lv-upimg") return; const f = e.target.files[0]; if (!f || !/^image\//.test(f.type) || f.size > 15e6) return;
+  const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const pg = LIV.pages[cur]; pg.im = pg.im || {}; pg.im[caseSel] = c.toDataURL("image/jpeg", .85); $("lv-feuil").classList.remove("on"); dessine(); dockLv(); }; im.src = r.result; }; r.readAsDataURL(f); });
+// le tiroir de l'édition : les pages ; et « ajouter une page » propose les pages du modèle
+const ICO = { av: '<path d="M10 3 5 8l5 5"/>', ap: '<path d="m6 3 5 5-5 5"/>', sup: '<path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5"/>', sty: '<circle cx="8" cy="8" r="5.5"/><circle cx="6" cy="6.5" r="1"/><circle cx="10" cy="6.5" r="1"/><circle cx="6.5" cy="10" r="1"/>', lire: '<path d="M2 3.5c2-1 4-1 6 .5v9c-2-1.5-4-1.5-6-.5zM14 3.5c-2-1-4-1-6 .5v9c2-1.5 4-1.5 6-.5z"/>' };
+const ico = (k) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+function dockLv() {
+  const n = LIV.pages.length;
+  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" class="lv-fl" data-va="-1" ${cur ? "" : "disabled"} aria-label="Page précédente">${ico("av")}</button><button type="button" class="lv-pgs ${dockOuvert ? "on" : ""}" data-pages="1" aria-label="Toutes les pages"><b>${cur + 1}<small> / ${n}</small></b><span>${dockOuvert ? "Fermer" : "Les pages"}</span></button><button type="button" class="lv-fl" data-va="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Page suivante">${ico("ap")}</button><span style="flex:1"></span><button type="button" data-ajout="1" class="plusp" aria-label="Ajouter une page">+ <span>Page</span></button><button type="button" data-pol="1" aria-label="Police"><b style="font:600 15px 'Cormorant Garamond',serif">Aa</b></button><button type="button" data-reg="1" aria-label="Style">${ico("sty")}</button><button type="button" data-lire="1" class="fort" aria-label="Feuilleter">${ico("lire")}<span>Feuilleter</span></button></div>${dockOuvert ? `<div class="lv-outils2"><button type="button" data-mv="-1" ${cur ? "" : "disabled"}>${ico("av")} Avancer</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"}>Reculer ${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")} Retirer</button><span style="flex:1"></span><button type="button" data-pdf="1">PDF</button></div>` : ""}`;
+  $("lv-pan").innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${boite(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-ajout="1"><i>+</i>AJOUTER</button>`;
+  ech($("lv-pan")); const on = $("lv-pan").querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+}
+let fpMod = null, dockOuvert = false;
+// la police : celle des titres, celle du texte ; chaque choix montre son allure
+const POLS = [["", "Celle du modèle"], ["Anton", "Anton"], ["Bebas Neue", "Bebas Neue"], ["Oswald", "Oswald"], ["Michroma", "Michroma"], ["Space Grotesk", "Space Grotesk"], ["Lexend", "Lexend"], ["Cinzel", "Cinzel"], ["Cormorant Garamond", "Cormorant"], ["Shippori Mincho", "Shippori Mincho"], ["Permanent Marker", "Marker"], ["JetBrains Mono", "Mono"], ["Silkscreen", "Pixel"]];
+function feuillePolices() {
+  const t = ttl(LIV) || "Titre";
+  $("lv-feuil").innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>La police</b><button type="button" class="lb-b" data-ferme="1">OK</button></div>
+    <p class="lv-q" style="margin:0 0 8px">Les titres</p><div class="lv-pols">${POLS.map(([k, l]) => `<button type="button" class="${(LIV.polT || "") === k ? "on" : ""}" data-polt="${k}"><b style="${k ? `font-family:'${k}'` : ""}">${esc(t.slice(0, 14))}</b><small>${l}</small></button>`).join("")}</div>
+    <p class="lv-q" style="margin:14px 0 8px">Le texte</p><div class="lv-pols">${POLS.filter(([k]) => !["Anton", "Bebas Neue", "Michroma", "Permanent Marker", "Silkscreen"].includes(k)).map(([k, l]) => `<button type="button" class="${(LIV.polP || "") === k ? "on" : ""}" data-polp="${k}"><b style="${k ? `font-family:'${k}'` : ""};font-size:14px;font-weight:400">Il était une fois…</b><small>${l}</small></button>`).join("")}</div></div>`;
+  $("lv-feuil").classList.add("on");
+}
+function feuillePages() {
+  if (!fpMod || !MODS[fpMod] || !MODS[fpMod].pages.length) fpMod = MODS[LIV.mod] && MODS[LIV.mod].pages.length ? LIV.mod : "dossier";
+  const vus = new Set(), props = MODS[fpMod].pages.filter((p) => !vus.has(p.g) && vus.add(p.g));
+  const onglets = [LIV.mod, ...Object.keys(MODS).filter((k) => k !== LIV.mod)].filter((k) => MODS[k] && MODS[k].pages.length);
+  $("lv-feuil").innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>Ajouter une page</b><button type="button" class="lb-b" data-ferme="1">FERMER</button></div><div class="lv-fmods">${onglets.map((k) => `<button type="button" class="lb-chip ${k === fpMod ? "on" : ""}" data-fmod="${k}">${k === LIV.mod ? "Ce livret" : MODS[k].nom}</button>`).join("")}</div><p class="lv-q" style="margin:0 0 12px">Elle prend ton style et arrive après la page ${cur + 1}.</p><div class="lv-pgr">${props.map((p, i) => `<button type="button" class="lv-pch" data-add="${i}"><span class="lv-mini">${boite(LIV, p, false)}</span><b>${GABS[p.g]}</b></button>`).join("")}</div></div>`;
+  $("lv-feuil")._props = props; $("lv-feuil").classList.add("on"); ech($("lv-feuil"));
+}
+$("lv-dock").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.lire) { O.src = "livret"; return lire(); }
+  if (b.dataset.reg) { W = { nouveau: false, etape: 0, style: LIV.style, papier: LIV.papier, mat: LIV.mat || "", scroll: 0 }; return montreLv("wiz"); }
+  if (b.dataset.ajout) { fpMod = null; return feuillePages(); }
+  if (b.dataset.pages) { dockOuvert = !dockOuvert; dessine(); return dockLv(); }
+  if (b.dataset.pol) return feuillePolices();
+  if (b.dataset.pdf) return exportPdf(LIV, ttl(LIV));
+  if (b.dataset.pg) cur = +b.dataset.pg;
+  else if (b.dataset.va) return va(+b.dataset.va);
+  else if (b.dataset.mv) { const j = cur + +b.dataset.mv; if (j < 0 || j >= LIV.pages.length) return; [LIV.pages[cur], LIV.pages[j]] = [LIV.pages[j], LIV.pages[cur]]; cur = j; }
+  else if (b.dataset.suppr) { LIV.pages.splice(cur, 1); cur = Math.max(0, cur - 1); }
+  else return;
+  dessine(); dockLv();
+});
+// exporter en PDF : chaque page est photographiée en grand, puis reliée en A5
+let libsP = null;
+const charge = (u) => new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+function libsPdf() { return libsP || (libsP = charge("../_nx/html-to-image.js").then(() => charge("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"))); }
+async function exportPdf(L, nom) {
+  const F = $("lv-feuil"), msg = (t) => { F.innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>Exporter en PDF</b><button type="button" class="lb-b" data-ferme="1">FERMER</button></div>${t}</div>`; F.classList.add("on"); };
+  msg(`<p class="lv-q" id="lv-pdfm" style="margin:0">Préparation… 0 / ${L.pages.length}</p>`);
+  try {
+    await libsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a5" });
+    const hote = document.createElement("div"); hote.style.cssText = "position:fixed;left:-5000px;top:0;width:420px;height:594px;overflow:hidden"; $("p04").appendChild(hote);
+    for (let k = 0; k < L.pages.length; k++) {
+      hote.innerHTML = `<span class="lv-sc" style="transform:none">${pageHtml(L, L.pages[k], false)}</span>`;
+      await new Promise((r) => setTimeout(r, 60));
+      const pg1 = hote.firstElementChild, opt = { quality: .92, backgroundColor: "#ffffff", width: 420, height: 594 }; await htmlToImage.toJpeg(pg1, { ...opt, pixelRatio: .2 }).catch(() => {}); const cv = await htmlToImage.toJpeg(pg1, { ...opt, pixelRatio: 2 });
+      if (k) doc.addPage(); doc.addImage(cv, "JPEG", 0, 0, 148, 210);
+      const m = $("lv-pdfm"); if (m) m.textContent = `Préparation… ${k + 1} / ${L.pages.length}`;
+    }
+    hote.remove();
+    const blob = doc.output("blob");
+    const fic = "Livret " + (nom || "").replace(/[^\p{L}\p{N}\- ]+/gu, "").trim() + ".pdf";
+    F._pdf = { blob, fic };
+    msg(`<p class="lv-q" style="margin:0 0 12px">${L.pages.length} pages, format A5, ${(blob.size / 1e6).toFixed(1).replace(".", ",")} Mo. Les animations du codex sont figées sur papier.</p><button type="button" class="lv-btn" data-pdfsave="1">TÉLÉCHARGER LE PDF</button><p class="lv-q" id="lv-pdfm" style="margin:10px 0 0;font-size:12px"></p>`);
+  } catch (e) { console.error("pdf", e); msg(`<p class="lv-q" style="margin:0">L'export n'a pas pu se faire ici.</p>`); }
+}
+const fige = (l) => { const c = clone(l), f = (v) => (typeof v === "string" && v[0] === "@" ? img(v) : v); c.pages.forEach((p) => { if (p.src) p.src = f(p.src); Object.keys(p.im || {}).forEach((k) => { p.im[k] = f(p.im[k]); }); }); return c; };
+function journal() { const d = fige(LIV); const couv = Object.values((d.pages[0] || {}).im || {})[0] || d.pages[0].src || ""; NXPONT.dire({ type: "journal", art: "livret", titre: ttl(LIV), couv, doc: d }); }
+$("lb-jr").onclick = journal;
+// la lecture : le moteur du Carnet, sur un exemple ou sur ton livret
+function lire() { retourLecture = ecran; ["table", "wiz", "at"].forEach((k) => $("lv-" + k).classList.remove("on")); ecran = "lecture"; $("p04").classList.add("lit"); $("lb-ret").textContent = LECTEUR ? "‹ JOURNAL" : "‹ RETOUR"; $("lb-ret").hidden = false; $("lb-jr").hidden = !(LECTEUR && Q.get("modif")); if (LECTEUR) { $("lb-jr").textContent = "MODIFIER"; $("lb-jr").onclick = () => NXPONT.dire({ type: "modifier" }); } $("lb-nom").textContent = ttl(LIV); requestAnimationFrame(construire); }
+$("lb-ret").onclick = () => { if (LECTEUR) return NXPONT.dire({ type: "fermer" }); if (ecran === "lecture") { if (pf) { pf.detruire(); pf = null; } $("p04").classList.remove("lit"); return montreLv(retourLecture === "at" ? "at" : "table"); } if (ecran === "wiz") return montreLv(W.nouveau ? "table" : "at"); const v = document.activeElement; if (v && v.blur) v.blur(); montreLv("table"); };
+let rt = 0; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => (ecran === "lecture" ? construire() : ecran === "at" ? dessine() : ecran === "table" ? ech($("lv-tablec")) : 0), 200); });
+addEventListener("keydown", (e) => { if (ecran !== "lecture") return; if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); pf && pf.suivante(); } if (e.key === "ArrowLeft") pf && pf.precedente(); if (e.key === "Escape") $("lb-ret").click(); });
+$("lb-debut").onclick = () => construire();
+// le livret à ouvrir : celui de l'entrée du journal (lecture, ou « Modifier le livret »)
+const recu = (() => { try { const d = window.parent !== window && window.parent.__NX_DOC; return d && d.art === "livret" && d.doc && Array.isArray(d.doc.pages) && d.doc.pages.length ? clone(d.doc) : null; } catch (_) { return null; } })();
+$("p04").classList.add("on");
+if (LECTEUR) { if (recu) { LIV = recu; O.src = "livret"; const go = () => lire(); document.fonts && document.fonts.ready ? document.fonts.ready.then(go) : go(); } else $("lb-nom").textContent = "Ce livret est vide."; }
+else if (CHOIX && recu) { const l = MES.find((x) => x.id === recu.id); if (!l) { if (!recu.id) recu.id = neufId(); MES.unshift(recu); } LIV = l || recu; cur = 0; montreLv("at"); }
+else montreLv("table");
+})();
+</script>
+</section>
+
+</body></html>

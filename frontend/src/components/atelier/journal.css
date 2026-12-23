@@ -13,6 +13,7 @@
 .at-jr-obj{height:150px;display:grid;place-items:center;margin-bottom:6px;pointer-events:none}
 .at-jr-obj .ax-face{--z:.4;--zv:.36}
 .at-jr-obj .cs{width:170px}
+.jr-vig{display:grid;place-items:center;height:140px;aspect-ratio:16/10;max-width:100%;background:center/cover color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand)}.jr-vig.livret{aspect-ratio:.707}.jr-vig.presentation{aspect-ratio:16/9}
 .at-jr-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:9.5px;letter-spacing:.16em;color:var(--lab-mute);text-transform:uppercase}
 .at-jr-meta b{font-weight:500;color:var(--lab-acc)}
 .at-jr-meta i{font-style:normal}

@@ -366,7 +366,32 @@ def applis(c):
     print(f"      {len(L)} applis ouvertes"); assert not ko, "applis plantées : " + ", ".join(ko)
 
 
-PARCOURS = [parametres, pages, applis, modifier_livre, fiche_oeuvre, masquer, manuscrit_marge, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
+def journal(c):
+    """Journal : l'article défile (jamais en livre), un livret et une présentation entrent dans une entrée et s'ouvrent."""
+    pg = c.ouvrir("/journal"); pg.click("[data-testid=journal-card-j3]"); pg.wait_for_timeout(1500)
+    L = pg.locator("[data-testid=journal-lecture]"); assert L.count() == 1, "l'article n'a pas ouvert son calque"
+    assert "à compléter" not in L.inner_text().lower(), "« À compléter » sur un article"
+    pg.evaluate("document.querySelector('[data-testid=journal-lecture]').scrollTo(0, 99999)"); pg.wait_for_timeout(1600)
+    assert pg.evaluate("document.querySelector('[data-testid=journal-lecture]').scrollTop") > 300, "l'article ne défile pas"
+    c.b.close(); c.b = c.p.chromium.launch(); pg = c.pg = c.b.new_page(viewport={"width": c.W, "height": 860})
+    pg.on("pageerror", lambda e: c.err.append(str(e)[:300])); pg.add_init_script(CACHE_ALERTE); pg.goto(BASE + "#atelier"); pg.wait_for_function("() => window.__nxos?.apps", timeout=60000); pg.wait_for_timeout(5000)
+    for sorte, titre in (("livret", "Indigo"), ("presentation", "Born X Burn")):
+        pg.evaluate("window.__nxos.toutFermer(); window.__nxos.ouvrirApp('journal', { name: 'journal', edit: '', n: Date.now() })"); pg.wait_for_timeout(2500)
+        pg.evaluate("k => document.querySelector(`[data-testid=journal-sorte-${k}]`).click()", sorte); pg.wait_for_timeout(400)
+        pg.evaluate("document.querySelector('[data-testid=journal-doc-ouvrir]').click()"); pg.wait_for_timeout(2500)
+        f = next(x for x in pg.frames if "choix=1" in x.url); J = lambda s: (f.evaluate("s => document.querySelector(s).click()", s), pg.wait_for_timeout(700))
+        if sorte == "livret":
+            J(".lv-tete [data-nouv]"); J("[data-av]"); J("[data-av]"); f.fill("#lv-titre", titre); J("[data-av]"); J("#lb-jr")
+        else:
+            J(".tab3"); J("#versJr")
+        pg.wait_for_timeout(900); assert pg.input_value("[data-testid=journal-title-input]") == titre, f"{sorte} : le titre n'est pas venu"
+        pg.evaluate("document.querySelector('[data-testid=journal-save]').click()"); pg.wait_for_timeout(1500)
+        pg.evaluate("t => [...document.querySelectorAll('.at-jr-card')].find(x => x.textContent.includes(t)).click()", titre); pg.wait_for_timeout(3000)
+        f = next((x for x in pg.frames if "mode=lecteur" in x.url), None); assert f, f"{sorte} : le lecteur ne s'ouvre pas"
+        c.capture("journal_" + sorte); J("#lb-ret" if sorte == "livret" else ".show-b [aria-label=Fermer]"); assert pg.locator(".jr-artefact").count() == 0, f"{sorte} : le lecteur ne se ferme pas"
+
+
+PARCOURS = [parametres, pages, applis, journal, modifier_livre, fiche_oeuvre, masquer, manuscrit_marge, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
 
 if __name__ == "__main__":
     noms = [a for a in sys.argv[1:] if not a.isdigit()]; tailles = [int(a) for a in sys.argv[1:] if a.isdigit()] or [390, 1280]

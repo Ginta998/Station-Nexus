@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { reagir } from "@/components/atelier/nexusos/systeme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline, IoBookOutline, IoFilmOutline, IoImageOutline, IoSparklesOutline, IoCreateOutline, IoDiscOutline, IoAdd } from "react-icons/io5";
+import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline, IoBookOutline, IoFilmOutline, IoImageOutline, IoSparklesOutline, IoCreateOutline, IoAdd } from "react-icons/io5";
 import { getCreation, getJournalEntry, listJournal, listCreations, listCategories } from "@/lib/api";
 import { Face } from "@/components/atelier/AlexCore";
 import { useObjs } from "@/components/nexus/HomeBlocs";
 import ChapterQuickEdit from "@/components/nexus/ChapterQuickEdit";
+import { sorteInfo } from "@/lib/journalSortes";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import { isOeuvre, stripHtml } from "@/lib/atelier";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
@@ -35,7 +36,6 @@ const Led = ({ l, big }) => <i className={"pbx-lamp l-" + l + (big ? " big" : ""
 // la petite plaque gravée sous un témoin
 const Plate = ({ children, l }) => <span className={"pbx-plate mono" + (l ? " l-" + l : "")}>{children}</span>;
 const FIC = { serie: IoFilmOutline, film: IoFilmOutline, court: IoFilmOutline, livre: IoBookOutline, bd: IoImageOutline, autre: IoSparklesOutline };
-const JIC = { vhs: IoFilmOutline, cassette: IoFilmOutline, vinyle: IoDiscOutline, codex: IoSparklesOutline };
 const norm = (t) => String(t || "").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const OEF = { serie: "vhs", film: "vhs", court: "vhs", livre: "livre", bd: "livre", autre: "livre" };
 const where = (p, cTitle) => (p.target === "journal" ? "JOURNAL DE BORD" : `${p.unit === "episodes" ? "ÉP." : "CH."} ${(p.index ?? 0) + 1}${cTitle ? ` · ${cTitle.toUpperCase()}` : ""}${p.release_at && new Date(p.release_at) > new Date() ? ` · SORTIE ${relLabel(p.release_at).toUpperCase()}` : ""}`);
@@ -261,11 +261,11 @@ export default function PublishView({ at, go, open }) {
         ))}
         {stJ.length > 0 && <div className="pb-group pbx-journal">
           <p className="pb-gt mono">JOURNAL DE BORD</p>
-          <div className="pbx-log">{(allJ ? stJ : stJ.slice(0, 8)).map((e) => { const d = new Date(e.date); const Ic = JIC[e.format] || IoBookOutline; return (
+          <div className="pbx-log">{(allJ ? stJ : stJ.slice(0, 8)).map((e) => { const d = new Date(e.date); const { I: Ic, t: sorte } = sorteInfo(e); return (
             <div key={e.id} className={"pbx-entry" + (e.published ? "" : " draft")} {...pressMenu(() => jMenu(e))} data-testid={`pub-st-j-${e.id}`}>
               <span className="pbx-stamp mono"><b>{String(d.getDate()).padStart(2, "0")}</b><small>{d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "").toUpperCase()} {d.getFullYear()}</small></span>
               <span className="pbx-thumb">{e.cover ? <img src={e.cover} alt="" loading="lazy" /> : <Ic size={18} />}</span>
-              <button className="pbx-etxt" onClick={() => setReadJ(e.id)}><b>{e.title}</b><small className="mono">{({ livre: "Livre", codex: "Codex", vhs: "Cassette", cassette: "Cassette", vinyle: "Vinyle" })[e.format || "livre"] || e.format}</small></button>
+              <button className="pbx-etxt" onClick={() => setReadJ(e.id)}><b>{e.title}</b><small className="mono">{sorte}</small></button>
               <span className="pbx-eacts"><span className="pbx-lp"><Led l={e.published ? "ok" : "idle"} /><Plate l={e.published ? "ok" : "idle"}>{e.published ? "Publiée" : "Brouillon"}</Plate></span>
                 <button className="at-btn ghost" onClick={() => setReadJ(e.id)}><IoEyeOutline size={14} /> Lire</button>
                 <button className="at-btn ghost" onClick={() => go({ name: "journal", edit: e.id })}><IoCreateOutline size={14} /> Modifier</button>

@@ -14,6 +14,7 @@ import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
 import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
 import { ChoisirGalerie, useMurs, ouvrirMur } from "@/components/atelier/nexusos/galerie";
 import { Dalle, GalerieBoucles, useBoucles, bouclesDe } from "@/components/atelier/nexusos/boucles";
+import { Vinyles, VinylesPerso, EX_DISQUES } from "@/components/atelier/nexusos/disques";
 import { scInfo, runShortcut } from "@/components/atelier/Shortcuts";
 import { Cartouche, Eventail } from "@/components/atelier/nexusos/Cartouche";
 import SceneCompose from "@/components/SceneCompose";
@@ -29,7 +30,7 @@ export const SZ = { b: [4, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
 export const SZN = { b: "Bande", s: "S", m: "M", l: "L", xl: "XL" };
 // les familles de la page des widgets
 export const FAM_W = [["tout", "Tout"], ["temps", "L'heure et le jour"], ["musique", "Musique"], ["loisirs", "Lire, jouer, regarder"], ["creer", "Créer"], ["images", "Images"], ["cartouches", "Cartouches"], ["infos", "Tes chiffres"]];
-export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", une: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
+export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", vinyles: "musique", une: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
 const pad = (n) => String(n).padStart(2, "0");
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOTS = [["Le cinéma, c'est l'écriture moderne dont l'encre est la lumière.", "Jean Cocteau"], ["On ne voit bien qu'avec le cœur.", "Antoine de Saint-Exupéry"], ["Tout ce qui vaut la peine d'être fait vaut la peine d'être mal fait d'abord.", "G. K. Chesterton"],
@@ -603,6 +604,8 @@ export const WIDGETS = {
   taches: { n: "Tâches", d: "Tes tâches à faire, à cocher d'ici", z: ["s", "m", "l"], app: "tasks", C: Taches },
   radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant, avec ta police et ton fond", z: ["s", "m", "l", "b"], app: "radio", C: RadioV, perso: (p) => <HorlogePerso {...p} titre="La radio" />, fam: "musique",
     vars: [{ v: "", n: "Radio", d: "Le disque en cours, lecture et suivant", z: ["s", "m"] }, { v: "bande", n: "En écoute", d: "Une bande : la pochette, le titre, les commandes", z: ["b"] }, { v: "disque", n: "Disque", d: "Le vinyle qui tourne, la pochette au centre", z: ["s", "m"] }, { v: "platine", n: "Platine", d: "Un écran pour la pochette, une platine et son bras", z: ["m", "l"] }] },
+  vinyles: { n: "Mes vinyles", d: "Tes albums préférés, un vinyle à la fois : glisse pour passer au suivant", z: ["s", "m", "l"], C: Vinyles,
+    vars: [{ v: "", n: "Carte", d: "La pochette, le disque et le titre", z: ["s", "m", "l"] }, { v: "socle", n: "Posé", d: "Le vinyle sur son socle, sans fond, comme chez toi", z: ["s", "m", "l"] }, { v: "disque", n: "Disque", d: "Le disque seul sur son socle, sans fond", z: ["s", "m", "l"] }], perso: (p) => <VinylesPerso {...p} />, exemple: { ex: EX_DISQUES } },
   lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m", "l"], app: "alexandrie", C: LectureV, fam: "loisirs",
     vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres côte à côte, les commencés d'abord", z: ["m", "l"] }] },
   photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso, fam: "images",
@@ -663,6 +666,7 @@ export function WidgetPerso({ w, save, onClose, D }) {
   if (w.t === "meteo") return <HorlogePerso {...p} titre="La météo" police="21°" />;
   if (w.t === "radio") return <HorlogePerso {...p} titre="La radio" police="Aa" fond={v === ""} effet={v === ""} />;
   if (w.t === "photo") return <PhotoPerso {...p} />;
+  if (w.t === "vinyles") return <VinylesPerso {...p} />;
   if (w.t === "holo") return <HoloPerso {...p} />;
   if (w.t === "raccourcis") return <RaccourcisPerso {...p} D={D} />;
   if (w.t === "une") return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : À la une" data-testid="widget-perso">

@@ -1,26 +1,22 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoHome, IoArrowBack, IoCreateOutline, IoTrashOutline, IoClose, IoBookOutline, IoRadioOutline } from "react-icons/io5";
+import { IoHome, IoArrowBack, IoCreateOutline, IoTrashOutline, IoRadioOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { getJournalEntry, listJournal, listJournalCategories, listCreations, deleteJournalEntry, mediaUrl, posterUrl } from "@/lib/api";
+import { getJournalEntry, listJournal, listJournalCategories, listCreations, deleteJournalEntry, mediaUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import MobileMenu from "@/components/MobileMenu";
-import WorkReader from "@/components/nexus/WorkReader";
+import Article from "@/components/journal/Article";
+import ArtefactLecteur from "@/components/journal/ArtefactLecteur";
+import { ARTEFACT_DE } from "@/lib/journalSortes";
 import TapePlayer from "@/components/journal/TapePlayer";
-import { useExperience } from "@/lib/experience";
-import { JournalBlocks, CategoryTag, fmtDate } from "@/components/journal/JournalParts";
 
 export default function JournalEntry() {
   const { id } = useParams();
   const nav = useNavigate();
   const qc = useQueryClient();
-  const { sfx, isAdmin, toggleReadingUrl, playingId, isPlaying } = useApp();
-  const onMusic = (url, title) => { sfx("select"); toggleReadingUrl(url, "cue:" + url, { loop: false, title }); };
-  const playingUrl = isPlaying && playingId?.startsWith("cue:") ? playingId.slice(4) : "";
-  const [lightbox, setLightbox] = useState("");
-  const nexus = useExperience() === "nexus";
-  const [reading, setReading] = useState(false); // Nexus : l'entrée se lit dans le lecteur d'Alexandrie (livre, VHS ou vinyle)
+  const { sfx, isAdmin } = useApp();
+  const [reading, setReading] = useState(false);
   const { data: e, isError } = useQuery({ queryKey: ["journal-entry", id], queryFn: () => getJournalEntry(id) });
   const { data: all = [] } = useQuery({ queryKey: ["journal", isAdmin], queryFn: () => listJournal() });
   const { data: cats = [] } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
@@ -29,6 +25,7 @@ export default function JournalEntry() {
   const crea = creations.find((c) => c.id === e?.creation_id);
   const { prev, next } = useMemo(() => { const i = all.findIndex((x) => x.id === id); return { prev: all[i + 1], next: i > 0 ? all[i - 1] : null }; }, [all, id]);
 
+  const A = ARTEFACT_DE[e?.format];
   const del = async () => {
     if (!window.confirm("Supprimer cette entrée du journal ?")) return;
     await deleteJournalEntry(id); qc.invalidateQueries({ queryKey: ["journal"] }); toast.success("Entrée supprimée"); nav("/journal");
@@ -39,8 +36,7 @@ export default function JournalEntry() {
 
   return (
     <div className="relative min-h-screen w-full jr-page" data-testid="journal-entry-page">
-      <div className={"jr-hero" + (e.cover ? "" : " nocover")} style={e.cover ? { backgroundImage: `url(${mediaUrl(e.cover)})` } : { "--jc": cat?.color || "var(--brand)" }}>
-        <div className="jr-hero-top max-w-6xl mx-auto px-5 md:px-10">
+        <div className="jr-hero-top jr-dessus max-w-6xl mx-auto px-5 md:px-10">
           <button data-testid="journal-entry-back" onClick={() => { sfx("back"); nav("/journal"); }} className="jr-btn" aria-label="Retour au journal"><IoArrowBack /></button>
           <button data-testid="journal-entry-home" onClick={() => { sfx("nav"); nav("/"); }} className="jr-btn" aria-label="Accueil"><IoHome /></button>
           <div className="flex items-center gap-2">
@@ -49,38 +45,15 @@ export default function JournalEntry() {
             <MobileMenu />
           </div>
         </div>
-      </div>
-
-      <article className="jr-article">
-        <p className="lab-kick jr-kick">STATION NEXUS <i>/</i> JOURNAL DE BORD <b>{e.format === "cassette" ? "CASSETTE" : e.format === "vhs" ? "VHS" : e.format === "vinyle" ? "VINYLE" : e.format === "codex" ? "CODEX" : "LIVRE"}</b></p>
-        <div className="jr-meta"><CategoryTag cat={cat} /><span className="mono" data-testid="journal-entry-date">{fmtDate(e.date)}</span>{!e.published && <span className="jr-draft static">Brouillon</span>}</div>
-        <h1 className="jr-title font-display" data-testid="journal-entry-title">{e.title}</h1>
-        {e.subtitle && <p className="jr-sub">{e.subtitle}</p>}
-        {crea && (
-          <button className="jr-crea" onClick={() => { window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: crea.id } })); }} data-testid="journal-entry-creation">
-            {crea.has_poster && <img src={posterUrl(crea.id, crea.updated_at, 160)} alt="" />}
-            <span><small className="mono">CRÉATION LIÉE</small>{crea.title}</span>
-          </button>
-        )}
-        {e.format === "cassette" && <button className="jr-read" onClick={() => { sfx("select"); setReading(true); }} data-testid="journal-entry-listen"><IoRadioOutline /> Écouter la cassette</button>}
-        {nexus && e.format !== "cassette" && <button className="jr-read" onClick={() => { sfx("select"); setReading(true); }} data-testid="journal-entry-read"><IoBookOutline /> Lire {e.format === "vhs" ? "en cassette" : e.format === "vinyle" ? "sur le disque" : "comme un livre"}</button>}
-        <div className="jr-rule" />
-        <div className="jr-body"><JournalBlocks blocks={e.blocks} onImage={setLightbox} onMusic={onMusic} playingUrl={playingUrl} /></div>
-
-        <nav className="jr-pn">
+      <Article e={e} cat={cat} crea={crea} onCrea={() => window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: crea.id } }))}
+        avant={e.format === "cassette" ? <button className="jr-read" onClick={() => { sfx("select"); setReading(true); }} data-testid="journal-entry-listen"><IoRadioOutline /> Écouter la cassette</button>
+          : A && e.doc ? <button className={"jr-ouvrir " + e.format} onClick={() => { sfx("select"); setReading(true); }} data-testid="journal-entry-read"><i style={e.cover ? { backgroundImage: `url(${mediaUrl(e.cover)})` } : undefined} /><span><b>{A.lire}</b><small>{(e.doc.pages || e.doc.slides || []).length} pages</small></span></button> : null}
+        apres={<nav className="jr-pn">
           {prev ? <button onClick={() => nav(`/journal/${prev.id}`)} data-testid="journal-prev"><small className="mono">← ENTRÉE PRÉCÉDENTE</small>{prev.title}</button> : <span />}
           {next ? <button className="r" onClick={() => nav(`/journal/${next.id}`)} data-testid="journal-next"><small className="mono">ENTRÉE SUIVANTE →</small>{next.title}</button> : <span />}
-        </nav>
-      </article>
-
-      {lightbox && (
-        <div className="jr-lightbox" onClick={() => setLightbox("")} data-testid="journal-lightbox">
-          <button aria-label="Fermer"><IoClose size={22} /></button>
-          <img src={lightbox} alt="" />
-        </div>
-      )}
+        </nav>} />
       {e.format === "cassette" && reading && <TapePlayer entry={e} onClose={() => setReading(false)} />}
-      {reading && e.format !== "cassette" && <WorkReader entry={e} onClose={() => setReading(false)} noPdf={!isAdmin} />}
+      {A && e.doc && reading && <ArtefactLecteur format={e.format} doc={e.doc} onClose={() => setReading(false)} />}
     </div>
   );
 }

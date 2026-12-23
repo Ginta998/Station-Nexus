@@ -189,7 +189,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "arcade" && <ArcadeView at={at} start={view.play || view.jeu ? { id: view.play, jeu: view.jeu, vers: view.vers, resume: view.resume, t: view.t } : null} />}
           {vn === "newsletter" && <NewsletterView />}
           {vn === "stats" && <StatsView />}
-          {vn === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
+          {vn === "journal" && <JournalView key={(view.edit || "j") + (view.n || "")} initialEdit={view.edit ?? null} />}
           {vn === "manuscrit" && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
           {vn === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
           {vn === "publish" && <PublishView {...ctx} />}

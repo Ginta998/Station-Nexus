@@ -3982,6 +3982,7 @@ class JournalEntryInput(BaseModel):
     tape_label: str = ""      # étiquette de la cassette (ex. « Enregistrement n°3 »)
     tape_voice: str = ""      # qui parle (ex. « Brichel »)
     tape_wear: str = "usee"   # grain de la cassette : neuve | usee | tres
+    doc: Optional[Dict[str, Any]] = None  # formats « livret » et « presentation » : la copie du document fait dans l'artefact (voir journal_doc.py)
 
 
 class JournalEntry(JournalEntryInput):
@@ -4003,6 +4004,13 @@ def _clean_blocks(blocks):
         if isinstance(b, dict) and b.get("type") in JOURNAL_BLOCK_TYPES:
             out.append({k: v for k, v in b.items() if k in ("type", "text", "url", "urls", "caption", "author", "wide")})
     return out
+
+
+def _clean_journal(payload) -> Dict[str, Any]:
+    """Les champs d'une entrée, nettoyés : le document d'un livret ou d'une présentation ne garde rien d'actif."""
+    fmt = payload.format if payload.format in JOURNAL_FORMATS else ""
+    return {"title": payload.title.strip(), "blocks": _clean_blocks(payload.blocks), "format": fmt,
+            "doc": clean_doc(payload.doc, fmt) if fmt in DOC_FORMATS and payload.doc else None}
 
 
 async def _journal_push(entry: dict):
@@ -4066,7 +4074,9 @@ async def journal_list(category: str = "", creation_id: str = "", home: int = 0,
         first = next((b.get("text", "") for b in d.get("blocks", []) if b.get("type") == "text" and b.get("text")), "")
         d["excerpt"] = first[:220]
         d["block_count"] = len(d.get("blocks", []))
+        d["galerie"] = bool(d.get("blocks")) and d["blocks"][0].get("type") == "gallery"
         d.pop("blocks", None)
+        d.pop("doc", None)  # le document entier ne part qu'avec l'entrée ouverte
     return docs
 
 
@@ -4086,7 +4096,7 @@ async def journal_get(eid: str, authorization: Optional[str] = Header(None)):
 async def journal_create(payload: JournalEntryInput, background_tasks: BackgroundTasks, _admin=Depends(require_admin)):
     if not payload.title.strip():
         raise HTTPException(400, "Titre requis")
-    obj = JournalEntry(**{**payload.model_dump(), "title": payload.title.strip(), "blocks": _clean_blocks(payload.blocks),
+    obj = JournalEntry(**{**payload.model_dump(), **_clean_journal(payload),
                           "date": payload.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")})
     await db.journal_entries.insert_one(obj.model_dump())
     if obj.published:
@@ -4099,7 +4109,7 @@ async def journal_update(eid: str, payload: JournalEntryInput, background_tasks:
     old = await db.journal_entries.find_one({"id": eid}, {"_id": 0})
     if not old:
         raise HTTPException(404, "Entrée introuvable")
-    patch = {**payload.model_dump(), "title": payload.title.strip(), "blocks": _clean_blocks(payload.blocks), "updated_at": now_iso()}
+    patch = {**payload.model_dump(), **_clean_journal(payload), "updated_at": now_iso()}
     await db.journal_entries.update_one({"id": eid}, {"$set": patch})
     doc = await db.journal_entries.find_one({"id": eid}, {"_id": 0})
     if doc.get("published") and not old.get("published"):
@@ -4662,6 +4672,7 @@ async def public_yt_search(q: str, request: Request):
     return await yt_search_core(q, "visiteur")
 
 api_router.include_router(build_calendar_router(db, require_admin))
+from journal_doc import DOC_FORMATS, JOURNAL_FORMATS, clean_doc
 from youtube_api import build_youtube_router  # noqa: E402
 api_router.include_router(build_youtube_router(db, require_admin))
 from live_site import build_live_router  # noqa: E402

@@ -646,6 +646,11 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
             mods = list(dict.fromkeys([*(c.get("modules") or []), "mannequin"]))
             await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_dec21": True}}, upsert=True)
             c = {**c, "modules": mods, "modules_dec21": True}
+        # 23 déc. : Livret et Présentation arrivent installés (une fois), le journal de bord s'en sert
+        if not c.get("modules_dec23"):
+            mods = list(dict.fromkeys([*(c.get("modules") or []), "livret", "presse"]))
+            await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_dec23": True}}, upsert=True)
+            c = {**c, "modules": mods, "modules_dec23": True}
         # 1.4.1 : les nouveaux artefacts (Manuscrit, Carnet, Alexandrie) arrivent installés sur la Station
         if not c.get("modules_v3"):
             mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V3]))

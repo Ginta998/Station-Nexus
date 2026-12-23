@@ -857,6 +857,21 @@ if atok:
     r=c2.get("/api/prives/full.0a1b2c.webp");chk("Images réservées : servies au site, sans exécution possible",r.content==W0 and r.headers["x-content-type-options"]=="nosniff" and r.headers["content-type"]=="image/webp")
     r=c2.get("/api/prives/..%2f..%2fetc%2fpasswd");chk(f"Images réservées : lecture hors du rayon refusée ({r.status_code})",r.status_code==404)
 
+import json, re
+# 45 le journal de bord : un livret ou une présentation s'ouvre chez les visiteurs, rien d'actif ne passe
+P0={"id":"l1","style":"neon","pages":[{"g":"affiche","src":"java\nscript:alert(1)","t":{"titre":"<img src=x onerror=alert(1)>","p":'a" onmouseover="b'},"im":{"a":"/api/journal-files/x","b":"data:text/html;base64,AAAA","c":"data:image/png;base64,AAAA"}}]}
+r=c.post("/api/journal",json={"title":"L","format":"livret","doc":P0});chk(f"Journal : un livret refusé sans l'artiste ({r.status_code})",r.status_code in (401,403))
+r=c.post("/api/journal",json={"title":"L","format":"livret","doc":P0,"published":True},headers=A);chk("Journal : l'artiste pose un livret",r.status_code==201);JL=r.json();TX=json.dumps(JL["doc"],ensure_ascii=False)
+chk("Journal : ni balise, ni guillemet, ni script dans le document",not re.search(r"<|>|javascript:|text/html|onmouseover=\\\\\"",TX.replace("\\n","")) and JL["doc"]["pages"][0]["im"]["a"]=="/api/journal-files/x")
+r=c.get("/api/journal");chk("Journal : la liste ne porte pas les documents",all("doc" not in x for x in r.json()))
+r=c.get("/api/journal/"+JL["id"]);chk("Journal : un visiteur ouvre le livret publié",r.status_code==200 and len(r.json()["doc"]["pages"])==1)
+r=c.post("/api/journal",json={"title":"P","format":"presentation","doc":{"slides":[{"t":"cover","btn":{"on":True,"u":" JavaScript:alert(1)"}}]},"published":False},headers=A);JP=r.json();chk("Journal : le lien piégé d'une présentation est vidé",r.status_code==201 and JP["doc"]["slides"][0]["btn"]["u"]=="")
+r=c.get("/api/journal/"+JP["id"]);chk(f"Journal : une présentation en brouillon reste privée ({r.status_code})",r.status_code==404)
+for nom,D,code in [("vide",{"pages":[]},400),("trop de pages",{"pages":[{}]*121},413),("trop lourd",{"pages":[{"t":{f"k{i}":"x"*12000 for i in range(80)}} for _ in range(5)]},413)]:
+    r=c.post("/api/journal",json={"title":"L","format":"livret","doc":D},headers=A);chk(f"Journal : un livret {nom} est refusé ({r.status_code})",r.status_code==code)
+r=c.post("/api/journal",json={"title":"X","format":"article<script>","doc":P0},headers=A);chk("Journal : un format inconnu ne garde aucun document",r.status_code==201 and r.json()["format"]=="" and r.json()["doc"] is None)
+[c.delete("/api/journal/"+x["id"],headers=A) for x in (JL,JP,r.json())]
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
