@@ -46,6 +46,7 @@ DOCS = [
     ("vision", "youtube-et-radio-suggestions", "YouTube et Radio : les suggestions (22 décembre)"),
     ("vision", "journal-trois-lectures", "Le journal de bord : article, livret, présentation (23 décembre)"),
     ("vision", "fonds-vivants", "Les fonds vivants : planètes, nébuleuses, ombres (23 décembre)"),
+    ("vision", "profil-depuis-galerie", "En faire un profil, depuis Ma galerie (23 décembre)"),
     ("vision", "echecs-tournoi-des-legendes", "Les échecs : le Tournoi des Légendes (22 décembre)"),
     ("vision", "jeux-refaits-22-decembre", "Les jeux de la Station refaits (22 décembre)"),
     ("vision", "arcade-cinema-decisions", "Arcade et Cinéma — décisions (Nexus OS)"),

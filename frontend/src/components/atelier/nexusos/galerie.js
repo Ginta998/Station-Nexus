@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { unzipSync } from "fflate";
-import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline, IoPlay, IoPause, IoSwapHorizontal, IoReorderTwo } from "react-icons/io5";
+import { IoAdd, IoClose, IoCheckmark, IoSearch, IoCloudUploadOutline, IoArchiveOutline, IoGameControllerOutline, IoTrashOutline, IoImagesOutline, IoChevronBack, IoGridOutline, IoPlay, IoPause, IoSwapHorizontal, IoReorderTwo, IoColorWandOutline } from "react-icons/io5";
 import { atelierApi } from "@/lib/atelier";
 import { useQueryClient } from "@tanstack/react-query";
 import { GalerieBoucles, useBoucles } from "@/components/atelier/nexusos/boucles";
@@ -167,6 +167,7 @@ const filtrer = (L, col, q) => L.filter((x) => (!col || (col === "@mine" ? !x.pr
 // ---------- le sélecteur : partout où l'on pose une image (fonds, widgets, hologramme, cartouches, murs).
 // 19 déc. (Brichel) : c'est la même page « Artwork » que partout (Alexandrie, Créations…), avec « Ma galerie » en premier.
 // Ce qu'on y prend ailleurs (SteamGridDB, affiches, fichiers…) entre aussi dans ta galerie : c'est le Pinterest de Nexus.
+const ProfilFabrique = lazy(() => import("@/components/atelier/nexusos/profilFabrique"));
 const CoverDialog = lazy(() => import("@/components/atelier/AlexCore").then((m) => ({ default: m.CoverDialog })));
 export function ChoisirGalerie({ multi = false, max = 12, titre = "Ta galerie", onChoisir, onClose, wide = false }) {
   // un portail transmet quand même les clics à ses parents React (le panneau du widget se fermait) : on les arrête ici
@@ -201,7 +202,7 @@ export default function GalerieApp({ D }) {
     if (id) { n = ajouterAuMur(id, C); m = lireMurs().find((x) => x.id === id); } else { m = nouveauMur(nom, C); n = m.imgs.length; }
     setVersMur(false); finir(); dire(n ? `${n} image${n > 1 ? "s" : ""} sur le mur « ${m?.nom} ».` : `Elles étaient déjà sur « ${m?.nom} ».`); };
   const retirer = () => { const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); if (!C.size) return dire("Les images de la galerie Nexus ne se retirent pas d'ici."); poserGalerie(lireGalerie().filter((x) => !C.has(x.src))); dire(`${C.size} image${C.size > 1 ? "s" : ""} retirée${C.size > 1 ? "s" : ""}.`); finir(); };
-  const [nomCol, setNomCol] = useState(null);
+  const [nomCol, setNomCol] = useState(null); const [fab, setFab] = useState(null); // « En faire un profil » : les images et le nom de départ
   const ajout = async (files) => { if (!files?.length) return; setProg([0, files.length]); const r = await ajouterFichiers(files, { tag: col && col !== "@mine" ? col : "", onProg: (a, b) => setProg([a, b]) }); setProg(null); dire(r.ratees ? `${r.ajoutees} ajoutée${r.ajoutees > 1 ? "s" : ""}, ${r.ratees} n'ont pas pu être envoyées.` : `${r.ajoutees} image${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""}.`); };
   const archive = async (f) => { if (!f) return; setProg([0, 1]);
     try { const g = genreArchive(new Uint8Array(await f.arrayBuffer()));
@@ -219,6 +220,7 @@ export default function GalerieApp({ D }) {
       <button className="gl-b" onClick={() => arc.current?.click()} data-testid="gl-archive"><IoArchiveOutline size={17} /> Une archive .zip</button>
       <button className="gl-b" onClick={() => setSgdb(true)} data-testid="gl-sgdb"><IoGameControllerOutline size={17} /> SteamGridDB</button>
       <span className="gl-sp" />
+      {!choix && col && col !== "@mine" && V.length > 0 && <button className="gl-b" onClick={() => setFab({ L: V, nom: col })} data-testid="gl-profil"><IoColorWandOutline size={17} /> En faire un profil</button>}
       <button className={"gl-b" + (choix ? " on" : "")} onClick={() => (choix ? finir() : setChoix(true))} data-testid="gl-choisir">{choix ? "Annuler" : "Choisir"}</button>
       <input ref={fic} type="file" accept="image/*" multiple hidden onChange={(e) => { ajout([...e.target.files]); e.target.value = ""; }} />
       <input ref={arc} type="file" accept=".zip,application/zip" hidden onChange={(e) => { archive(e.target.files[0]); e.target.value = ""; }} />
@@ -234,10 +236,12 @@ export default function GalerieApp({ D }) {
       <button onClick={enWidget}>{sel.size > 1 ? "Un diaporama" : "Un widget Photo"}</button>
       <button onClick={enMur} data-testid="gl-vers-mur">Sur un mur</button>
       <button onClick={() => setNomCol("")}>Une collection</button>
+      <button onClick={() => { setFab({ L: choisis(), nom: col && col !== "@mine" ? col : "" }); finir(); }} data-testid="gl-profil-choix">Un profil</button>
       <button className="dang" onClick={retirer} aria-label="Retirer"><IoTrashOutline size={16} /></button>
     </div>}
     {nomCol != null && <div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) setNomCol(null); }}><form className="gl-nom" onSubmit={(e) => { e.preventDefault(); const t = nomCol.trim(); if (!t) return; const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); poserGalerie(lireGalerie().map((x) => (C.has(x.src) ? { ...x, t: [...new Set([...(x.t || []), t])] } : x))); setNomCol(null); finir(); dire(`Rangées dans « ${t} ».`); }}>
       <b>Ranger dans une collection</b><input autoFocus value={nomCol} onChange={(e) => setNomCol(e.target.value)} placeholder="Ghibli, références, couleurs…" /><div><button type="button" onClick={() => setNomCol(null)}>Annuler</button><button type="submit" className="gl-go">Ranger</button></div></form></div>}
+    {fab && <Suspense fallback={null}><ProfilFabrique L={fab.L} nom0={fab.nom} dire={dire} onClose={() => setFab(null)} /></Suspense>}
     {versMur && <VersMur M={M} n={sel.size} onClose={() => setVersMur(false)} onChoisir={verserMur} />}
     {msg && <p className="gl-msg" role="status">{msg}</p>}
     {vu != null && V[vu] && <Visionneuse L={V} i0={vu} onClose={() => setVu(null)} onFond={(x, c) => { poser(c === "p" ? { imgP: x.src } : { img: x.src, imgs: [] }); dire(c === "p" ? "C'est le fond du téléphone." : "C'est le fond de l'ordinateur."); }} />}

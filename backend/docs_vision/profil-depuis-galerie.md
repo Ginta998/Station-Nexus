@@ -1,0 +1,27 @@
+# En faire un profil (23 décembre)
+
+Demande de Brichel : pouvoir créer un profil sans importer d'archive.
+
+## Le parcours
+- **Ma galerie** : ouvrir une collection, toucher « En faire un profil ». Ou choisir des images, puis « Un profil ».
+- La Station lit les images et propose quatre fonds larges, un fond de téléphone et huit thèmes proches de la couleur dominante.
+- Toucher un fond l'ouvre à part : mise en page, couleur, kanji, tourner l'image, retirer.
+- « Créer le profil » : il arrive dans Habiller › Profils, avec un mur d'inspiration du même nom.
+
+## Les trois mises en page
+- **Découpé** : un personnage sur fond uni est découpé et posé sur un aplat, avec un grand kanji.
+- **En volet** : l'image nette à droite, sa couleur en aplat à gauche.
+- **Image seule** : pour les images déjà larges.
+
+Couleur et kanji ne se répètent pas d'un fond à l'autre. Le kanji suit la couleur (rouge : flamme, bleu : ciel, vert : forêt…).
+
+## Les règles
+- Le dessin n'est jamais retouché : on découpe, on place, on tourne.
+- Rien n'est mis en double dans la galerie : seuls les fonds composés sont envoyés sur le stockage.
+- Un profil reste un habillage : l'appliquer ne déplace pas les widgets.
+
+## Les profils de décembre
+Dragon Ball Z, Naruto · Akatsuki, Naruto (revu), One Piece, Bleach, No Rules Just Punk, Héros. Aucune image en commun entre les profils. Livrés en archive privée, jamais dans GitHub. Une archive marque « hors » les images déjà données : elles servent au profil sans revenir dans la galerie.
+
+## Où c'est
+`frontend/src/lib/fondProfil.js` (lecture des couleurs, découpe, composition) et `frontend/src/components/atelier/nexusos/profilFabrique.js` (l'écran).

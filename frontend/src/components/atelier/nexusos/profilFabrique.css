@@ -1,0 +1,37 @@
+/* « En faire un profil » : les images d'abord, une seule zone qui défile, aucun cadre */
+.pf-ov{padding:16px}
+.pf{width:min(980px,100%);max-height:min(90dvh,900px);display:flex;flex-direction:column;background:var(--bg-primary,#101012);color:var(--text-primary,#f1ebe0);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.pf button{font:inherit;color:inherit;border:0;cursor:pointer}
+.pf header{flex:none;display:flex;align-items:center;gap:10px;padding:14px 20px 10px}
+.pf header button{flex:none;min-width:40px;height:40px;display:grid;place-items:center;background:transparent}.pf header .txt{padding:0 10px;font-size:14px;color:#ff6b6b}
+.pf header b{flex:1;font:600 20px var(--font-display,inherit)}
+.pf header input{flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:transparent;color:inherit;font:600 24px var(--font-display,inherit)}.pf header input::placeholder{color:color-mix(in srgb,currentColor 45%,transparent)}
+.pf header input:focus-visible{box-shadow:0 2px 0 var(--brand)}
+.pf-corps{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:18px}
+.pf footer{flex:none;padding:12px 20px 18px}.pf footer .gl-go{width:100%;justify-content:center;min-height:48px;font-size:15px;background:var(--brand);color:var(--on-brand,#fff)}.pf footer .gl-prog{height:48px}.pf footer .gl-prog span{line-height:48px;font-size:13px}
+.pf-fonds{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.pf-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pf-g.haut{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.pf-g.haut .pf-t{aspect-ratio:9/16}
+.pf-t{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 7%,transparent)}
+.pf-t img{width:100%;height:100%;object-fit:cover;display:block}
+button.pf-t:hover img{filter:brightness(1.08)}.pf-t.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--brand)}
+.pf-t.plus{display:grid;place-items:center}.pf-t.tel{width:auto;height:100%;min-height:170px;max-height:260px;aspect-ratio:9/16}.pf-t.tel svg{position:absolute;left:6px;bottom:6px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.pf-t.grand{flex:none}
+.pf-reg{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (min-width:860px){.pf-corps.ed{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.pf-att{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--text-primary) 10%,transparent) 50%,transparent 70%);animation:pf-att 1.4s linear infinite}
+@keyframes pf-att{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.pf-att{animation:none}}
+.pf-th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pf-th button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;background:var(--a,#111);color:var(--c,#fff);text-align:left;opacity:.72}
+.pf-th i{font:700 22px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;font-style:normal;color:var(--b)}.pf-th span{min-width:0;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.pf-th button.on{opacity:1;box-shadow:inset 0 -4px 0 var(--brand)}
+.pf-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pf-st button{padding:0 0 8px;background:color-mix(in srgb,var(--text-primary) 7%,transparent);font-size:13px}.pf-st span{display:block;aspect-ratio:16/9;margin-bottom:8px;overflow:hidden}.pf-st img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-st .on,.pf-ka .on{box-shadow:inset 0 -4px 0 var(--brand)}
+.pf-co{display:flex;flex-wrap:wrap;gap:8px}.pf-co button,.pf-co label{position:relative;width:46px;height:46px;padding:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}.pf-co button.on::after{content:"";position:absolute;left:9px;right:9px;bottom:8px;height:4px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.pf-co label{display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--text-primary) 10%,transparent)}.pf-co input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pf-ka{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.pf-ka button{min-height:62px;padding:8px 2px 6px;background:color-mix(in srgb,var(--text-primary) 7%,transparent)}.pf-ka i{display:block;font:700 24px/1.1 "Shippori Mincho","Hiragino Mincho ProN",serif;font-style:normal}.pf-ka small{font-size:11px;opacity:.75}.pf-ka .txt{font-size:13px}
+.pf-mot{min-height:44px;padding:0 12px;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:inherit;font:inherit;font-size:16px}
+.pf-err{margin:0;color:#ff8a80;font-size:14px}
+@media (max-width:640px){.pf-ov{padding:0}.pf{height:100dvh;max-height:none;clip-path:none}.pf header{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px}.pf-corps{padding:4px 16px 20px}.pf footer{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.pf-fonds{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-fonds>.pf-g{display:contents}.pf-t.tel{width:100%;height:auto;max-height:none}.pf-th{grid-template-columns:repeat(2,minmax(0,1fr))}}

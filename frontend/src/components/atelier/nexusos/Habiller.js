@@ -25,7 +25,7 @@ function vignetteTheme(key, st) {
 export default function Habiller({ S, onClose }) {
   const { theme, setTheme, sfx } = useApp() || {};
   const THEMES = useThemeList(); const st = useThemeState();
-  const [ong, setOng] = useState("theme"); const [, maj] = useState(0);
+  const [ong, setOng] = useState(() => { const o = window.__nxHabOng || "theme"; window.__nxHabOng = null; return o; }); const [, maj] = useState(0);
   // le fond se règle écran par écran : on choisit d'abord pour quel écran (celui qu'on tient, par défaut)
   const [ecran, setEcran] = useState(() => (typeof window !== "undefined" && (window.innerWidth < 700 || window.innerHeight > window.innerWidth) ? "p" : "d"));
   // des profils tout faits (Yaro, Lou, Awa, Malik), quand l'aperçu en fournit (vitrine/profils.json) ; ailleurs, l'onglet n'existe pas
@@ -102,6 +102,7 @@ export default function Habiller({ S, onClose }) {
       <div className="hb-rang">
         {ong === "profils" && (nomP == null ? T(false, () => setNomP(""), <><span className="hb-img hb-plus">+</span><small><b style={{ color: "#f1ebe0" }}>Créer un profil</b></small></>, "hb-garder-profil")
           : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Nom du profil" aria-label="Nom du profil" /><button type="submit">Créer</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>)}
+        {ong === "profils" && nomP == null && T(false, () => { onClose(); window.__nxos?.ouvrirApp?.("@galerie"); }, <><span className="hb-img hb-plus"><IoImagesOutline size={20} /></span><small><b style={{ color: "#f1ebe0" }}>Depuis ta galerie</b></small></>, "hb-profil-galerie")}
         {ong === "profils" && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; const mien = estPerso(p);
           return (
             <span key={p.id} className={"hb-pw" + (aSuppr === p.id ? " suppr" : "")}>
