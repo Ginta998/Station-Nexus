@@ -1,0 +1,31 @@
+/* les lames : une seule chose bouge, leur place */
+.acc{position:relative;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-height:120px}
+.acc::-webkit-scrollbar{display:none}
+.acc-r{position:relative;height:100%;overflow:hidden}
+.acc-l{position:absolute;left:0;top:0;height:100%;background:var(--a);overflow:hidden;transition:transform .46s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.acc-l+.acc-l::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(0,0,0,.45);z-index:3}
+.acc-b{position:absolute!important;inset:0;width:100%;height:100%;padding:0;border:0;background:none;color:#fff;cursor:pointer;text-align:left;font:inherit;display:block}
+.acc-i{position:absolute;inset:0;display:block;transition:transform .46s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.acc-i img{width:100%;height:100%;object-fit:cover;display:block}
+.acc-i i{display:grid;place-items:center;width:100%;height:100%;font:800 150px/1 "Shippori Mincho","Hiragino Mincho ProN",serif;font-style:normal;color:var(--b);background:linear-gradient(160deg,var(--a),color-mix(in srgb,var(--a) 70%,#000))}
+.acc.petit .acc-i i{font-size:96px}
+/* fermée : son nom, debout */
+.acc-n{position:absolute;left:0;top:0;bottom:0;width:var(--w);display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:0 0 12px;justify-content:flex-start;font:600 14px/1.1 var(--font-body,sans-serif);white-space:nowrap;color:#fff;background:linear-gradient(0deg,transparent 20%,rgba(0,0,0,.12) 45%,rgba(0,0,0,.72));transition:opacity .25s;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.acc.petit .acc-n{font-size:13px}
+.acc-l.on .acc-n{opacity:0}
+/* ouverte : l'image entière, son nom en bas */
+.acc-g{position:absolute;left:0;right:0;bottom:0;padding:44px 118px 14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.74));opacity:0;transition:opacity .25s;pointer-events:none}
+.acc .acc-g b,.acc .acc-g small{color:#fff}.acc-g b{display:block;font:700 21px/1.15 var(--font-display,sans-serif)}.acc-g small{display:block;margin-top:3px;font:500 13px/1.3 var(--font-body,sans-serif);opacity:.86}
+.acc.petit .acc-g{padding:30px 96px 12px 12px}.acc.petit .acc-g b{font-size:16px}
+.acc-b em{position:absolute;right:12px;bottom:12px;padding:0 14px;min-height:34px;display:grid;place-items:center;font:600 13px var(--font-body,sans-serif);font-style:normal;color:var(--on-acc,#fff);background:var(--acc,var(--brand));opacity:0;transition:opacity .25s;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
+.acc-l.on .acc-g,.acc-l.on .acc-b em{opacity:1;transition-delay:.12s}
+.acc-l.la .acc-b em{background:rgba(0,0,0,.55);color:#fff}
+.acc-l.la::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--acc,var(--brand));z-index:4;pointer-events:none}
+.acc-b:focus-visible{outline:none}.acc-b:focus-visible em{box-shadow:inset 0 -3px 0 #fff}
+html.nx-calme .acc *,html.nx-calme .acc{transition:none!important;scroll-behavior:auto}
+@media (prefers-reduced-motion:reduce){.acc *{transition:none!important}}
+@media (max-width:640px){.acc-n{font-size:13px}.acc-g{padding:36px 104px 12px 12px}.acc-g b{font-size:18px}.acc-g small{display:none}}
+/* dans Habiller */
+.nxos .hb-outils{display:flex;gap:6px;flex-wrap:wrap}.nxos .hb-outils>button{min-height:38px;padding:0 13px;border:0;display:inline-flex;align-items:center;gap:7px;background:rgba(241,235,224,.08);color:#f1ebe0;font:600 13px var(--fu);cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.nxos .acc-l .hb-pplus{z-index:5;top:10px;right:10px;width:38px;height:34px;opacity:0;pointer-events:none;transition:opacity .25s;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}.nxos .acc-l.on .hb-pplus{opacity:1;pointer-events:auto}
+.nxos .acc-l .hb-sup{z-index:6;clip-path:none;align-items:center;font-size:16px}.nxos .acc-l .hb-sup button{flex:none;height:40px;padding:0 16px;font-size:14px;border-radius:0}

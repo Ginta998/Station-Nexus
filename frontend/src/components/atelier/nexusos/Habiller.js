@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { IoImagesOutline } from "react-icons/io5";
+import { IoAdd, IoImagesOutline } from "react-icons/io5";
+import { decorTheme } from "@/lib/decorTheme";
+import Accordeon from "@/components/atelier/nexusos/Accordeon";
 import { useApp } from "@/context/AppContext";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorPick, setDecorPick } from "@/lib/lumiere";
@@ -80,7 +82,7 @@ export default function Habiller({ S, onClose }) {
       if (w.fond === "img" && w.fimg) return { ...w, fimg: prendre() };
       return w;
     })) : S.pages;
-    poser({ ...look, ...(pages ? { pages } : {}), ...(murs ? { murs } : {}) }); setTimeout(() => window.dispatchEvent(new Event("nx-galerie-maj")), 40); if (p.theme) setTheme?.(p.theme);
+    poser({ ...look, profilMis: p.id, ...(pages ? { pages } : {}), ...(murs ? { murs } : {}) }); setTimeout(() => window.dispatchEvent(new Event("nx-galerie-maj")), 40); if (p.theme) setTheme?.(p.theme);
   };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
@@ -99,22 +101,17 @@ export default function Habiller({ S, onClose }) {
           <button role="tab" aria-selected={ecran === "d"} className={ecran === "d" ? "on" : ""} onClick={() => setEcran("d")} data-testid="hb-ecran-d">Fond de l'ordinateur</button>
           <button role="tab" aria-selected={ecran === "p"} className={ecran === "p" ? "on" : ""} onClick={() => setEcran("p")} data-testid="hb-ecran-p">Fond du téléphone</button>
         </div>}
-      <div className="hb-rang">
-        {ong === "profils" && (nomP == null ? T(false, () => setNomP(""), <><span className="hb-img hb-plus">+</span><small><b style={{ color: "#f1ebe0" }}>Créer un profil</b></small></>, "hb-garder-profil")
-          : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Nom du profil" aria-label="Nom du profil" /><button type="submit">Créer</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>)}
-        {ong === "profils" && nomP == null && T(false, () => { onClose(); window.__nxos?.ouvrirApp?.("@galerie"); }, <><span className="hb-img hb-plus"><IoImagesOutline size={20} /></span><small><b style={{ color: "#f1ebe0" }}>Depuis ta galerie</b></small></>, "hb-profil-galerie")}
-        {ong === "profils" && profils.map((p) => { const im = p.S.img || p.S.imgs?.[0]?.src || ""; const mien = estPerso(p);
-          return (
-            <span key={p.id} className={"hb-pw" + (aSuppr === p.id ? " suppr" : "")}>
-              <button className="hb-t" onClick={() => { sfx?.("select"); appliquer(p); }} {...pressMenu(() => ({ title: p.nom, entries: menuP(p) }))} data-testid={`hb-profil-${p.id}`}>
-                <span className="hb-img" style={im ? { backgroundImage: `url(${im})` } : undefined}>{mien && <i className="hb-mien">À TOI</i>}</span><small><b style={{ color: "#f1ebe0" }}>{p.nom}</b> · {p.sous}</small></button>
-              <button className="hb-pplus" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, menuP(p), p.nom); }} aria-label={`Options du profil ${p.nom}`} data-testid={`hb-profil-menu-${p.id}`}>⋯</button>
-              {aSuppr === p.id && <span className="hb-sup" role="alertdialog" aria-label="Supprimer ce profil"><b>Supprimer « {p.nom} » ?</b><span><button onClick={() => supprimer(p)} data-testid="hb-profil-oui">Supprimer</button><button onClick={() => setASuppr(null)}>Garder</button></span></span>}
-            </span>); })}
-        {ong === "profils" && caches.length > 0 && T(false, () => { poser({ profilsCaches: [] }); setTimeout(() => maj((n) => n + 1), 60); }, <><span className="hb-img hb-plus">↺</span><small><b style={{ color: "#f1ebe0" }}>Tout réafficher</b> · {caches.length} masqué{caches.length > 1 ? "s" : ""}</small></>, "hb-profils-reafficher")}
-        {ong === "theme" && <>
-          {THEMES.map((t) => { const th = vignetteTheme(t.key, st); return T(t.key === theme, () => setTheme?.(t.key), <><span className="hb-img" style={th ? { backgroundImage: `url(${th})` } : { background: `linear-gradient(135deg, ${t.swatch?.[0]}, ${t.swatch?.[1]} 55%, ${t.swatch?.[2]})` }} /><small>{t.name}</small></>, `hb-theme-${t.key}`); })}
-        </>}
+      {ong === "profils" && <>
+        {profils.length > 0 && <Accordeon key={profils.length} testid="hb-profil" items={profils.map((p) => ({ id: p.id, img: p.S.img || p.S.imgs?.[0]?.src || "", nom: p.nom, sous: p.sous, kanji: [...p.nom][0], testid: `hb-profil-${p.id}` }))} actif={S.profilMis || ""} onChoisir={(x) => { sfx?.("select"); const p = profils.find((y) => y.id === x.id); if (p) appliquer(p); }}
+          options={(x) => { const p = profils.find((y) => y.id === x.id); return pressMenu(() => ({ title: p.nom, entries: menuP(p) })); }}
+          dessus={(x, on) => { const p = profils.find((y) => y.id === x.id); return <><button className="hb-pplus" tabIndex={on ? 0 : -1} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, menuP(p), p.nom); }} aria-label={`Options du profil ${p.nom}`} data-testid={`hb-profil-menu-${p.id}`}>⋯</button>
+            {aSuppr === p.id && <span className="hb-sup" role="alertdialog" aria-label="Supprimer ce profil"><b>Supprimer « {p.nom} » ?</b><span><button onClick={() => supprimer(p)} data-testid="hb-profil-oui">Supprimer</button><button onClick={() => setASuppr(null)}>Garder</button></span></span>}</>; }} />}
+        {nomP == null ? <div className="hb-outils"><button onClick={() => setNomP("")} data-testid="hb-garder-profil"><IoAdd size={17} /> Créer un profil</button><button onClick={() => { onClose(); window.__nxos?.ouvrirApp?.("@galerie"); }} data-testid="hb-profil-galerie"><IoImagesOutline size={16} /> Depuis ta galerie</button>
+          {caches.length > 0 && <button onClick={() => { poser({ profilsCaches: [] }); setTimeout(() => maj((n) => n + 1), 60); }} data-testid="hb-profils-reafficher">Tout réafficher ({caches.length})</button>}</div>
+          : <form className="hb-nomp" onSubmit={(e) => { e.preventDefault(); garderProfil(nomP.trim()); }}><input autoFocus value={nomP} onChange={(e) => setNomP(e.target.value.slice(0, 40))} placeholder="Nom du profil" aria-label="Nom du profil" /><button type="submit">Créer</button><button type="button" onClick={() => setNomP(null)}>Annuler</button></form>}
+      </>}
+      {ong === "theme" && <Accordeon key="themes" testid="hb-themes" mot="Mettre" actif={theme} items={THEMES.map((t) => { const x = decorTheme(t.key, st); return { id: t.key, img: x?.thumb || "", grand: x?.full || "", nom: t.name, sous: t.tagline, kanji: t.kanji, coul: t.swatch, testid: `hb-theme-${t.key}` }; })} onChoisir={(x) => { sfx?.("select"); setTheme?.(x.id); }} />}
+      {ong !== "profils" && ong !== "theme" && <div className="hb-rang">
         {ong === "fond" && ecran === "d" && <>
           {T(!S.img && !S.imgs?.length && !picked, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, ""); }, <><span className="hb-img" style={vignetteTheme(theme, st) ? { backgroundImage: `url(${vignetteTheme(theme, st)})` } : undefined} /><small>Le décor du thème</small></>)}
           {decors.length > 1 && decors.map((id) => { const x = decorOf(id); return x && T(!S.img && !S.imgs?.length && picked === id, () => { poser({ img: "", acc: "", imgs: [] }); setDecorPick(theme, id); }, <><span className="hb-img" style={{ backgroundImage: `url(${x.thumb})` }} /><small>{x.label}</small></>); })}
@@ -143,7 +140,7 @@ export default function Habiller({ S, onClose }) {
           {[["p", "Petit"], ["n", "Normal"], ["g", "Grand"]].map(([k, l]) => T(v("dock", "n") === k, () => poser({ dock: k }), <><span className="hb-mot">{l}</span><small>Le dock</small></>))}
           {T(v("loupe", true), () => poser({ loupe: !v("loupe", true) }), <><span className="hb-mot">{v("loupe", true) ? "Loupe : oui" : "Loupe : non"}</span><small>Les icônes grossissent sous la souris</small></>)}
         </>}
-      </div>
+      </div>}
       {gal && <ChoisirGalerie multi={gal === "d"} max={8} titre={gal === "p" ? "Le fond du téléphone" : "Le fond de l'ordinateur (une ou plusieurs)"} onClose={() => setGal(null)}
         onChoisir={(C) => { const c = gal; setGal(null); if (!C.length) return; if (c === "p") poser({ imgP: C[0].src, accP: "" }); else if (C.length === 1) poser({ img: C[0].src, imgs: [], acc: "" }); else poser({ img: "", imgs: C.map((x) => ({ src: x.src, acc: "" })), acc: "" }); }} />}
     </div>

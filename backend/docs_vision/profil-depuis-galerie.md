@@ -25,3 +25,6 @@ Dragon Ball Z, Naruto · Akatsuki, Naruto (revu), One Piece, Bleach, No Rules Ju
 
 ## Où c'est
 `frontend/src/lib/fondProfil.js` (lecture des couleurs, découpe, composition) et `frontend/src/components/atelier/nexusos/profilFabrique.js` (l'écran).
+
+## Choisir en accordéon (23 décembre, 20 h)
+Demande de Brichel : un choix plus stylé, où l'on voit bien les images. Dans Habiller, les profils et les thèmes sont des lames posées les unes sur les autres. À la souris, une lame s'ouvre en passant dessus ; au téléphone, en la touchant. Un deuxième toucher l'applique. Le même accordéon sert à choisir le thème dans « En faire un profil ». Une seule chose bouge : la place des lames (`nexusos/Accordeon.js`).

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose, IoChevronBack, IoAdd, IoPhonePortraitOutline, IoRefresh } from "react-icons/io5";
-import { useThemeList } from "@/lib/themeStore";
-import { ouvrir, lire, composer, enFichier, kanjiPour, KANJI, accent, proches, loin, clair } from "@/lib/fondProfil";
+import { useThemeList, useThemeState } from "@/lib/themeStore";
+import { decorTheme } from "@/lib/decorTheme";
+import Accordeon from "@/components/atelier/nexusos/Accordeon";
+import { ouvrir, lire, composer, enFichier, kanjiPour, KANJI, accent, proches, loin } from "@/lib/fondProfil";
 import { envoyer, lireProfilsPerso, MUR_MAX } from "@/components/atelier/nexusos/galerie";
 import "@/components/atelier/nexusos/profilFabrique.css";
 
@@ -24,7 +26,7 @@ function Fond({ f, tel = false }) {
 export default function ProfilFabrique({ L, nom0 = "", onClose, dire }) {
   const [nom, setNom] = useState(nom0); const [F, setF] = useState(null); const [lus, setLus] = useState({}); const [ed, setEd] = useState(null); const [pick, setPick] = useState(null); const [iTel, setITel] = useState(0);
   const [th, setTh] = useState(""); const [prog, setProg] = useState(null); const [err, setErr] = useState(""); const vivant = useRef(true);
-  const THEMES = useThemeList();
+  const THEMES = useThemeList(); const st = useThemeState();
   useEffect(() => { vivant.current = true; return () => { vivant.current = false; }; }, []);
   useEffect(() => { const k = (e) => { if (e.key !== "Escape") return; e.stopImmediatePropagation(); if (pick) setPick(null); else if (ed != null) setEd(null); else if (!prog) onClose(); }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose, pick, ed, prog]);
   const defaut = (info, pris) => { const coul = info.coul.find((c) => pris.every((p) => loin(p.o.coul, c))) || info.coul[0]; return { style: info.style, coul, mot: kanjiPour(coul, pris.map((p) => p.o.mot)) }; };
@@ -71,7 +73,7 @@ export default function ProfilFabrique({ L, nom0 = "", onClose, dire }) {
                 : <div className="pf-fonds"><div className="pf-g">{F.map((f) => <button key={f.id} className="pf-t" onClick={() => setEd(f.id)} aria-label="Modifier ce fond" data-testid="pf-fond"><Fond f={f} /></button>)}
                   {F.length < 8 && L.length > F.length && <button className="pf-t plus" onClick={() => setPick("fond")} aria-label="Ajouter un fond" data-testid="pf-plus"><IoAdd size={26} /></button>}</div>
                   {tel && <button className="pf-t tel" onClick={() => setPick("tel")} aria-label="Le fond du téléphone" data-testid="pf-tel"><Fond f={tel} tel /><IoPhonePortraitOutline size={16} /></button>}</div>}
-              {choixT.length > 0 && <div className="pf-th" role="radiogroup" aria-label="Le thème">{choixT.map((t) => { const [a, b] = t.swatch || []; return <button key={t.key} role="radio" aria-checked={theme === t.key} className={theme === t.key ? "on" : ""} style={{ "--a": a, "--b": b, "--c": clair(a || "#111111") ? "#15151a" : "#f3efe6" }} onClick={() => setTh(t.key)} data-testid="pf-theme"><i>{t.kanji}</i><span>{t.name}</span></button>; })}</div>}
+              {choixT.length > 0 && <Accordeon petit mot="Choisir" testid="pf-themes" actif={theme} items={choixT.map((t) => { const x = decorTheme(t.key, st); return { id: t.key, img: x?.thumb || "", grand: x?.full || "", nom: t.name, kanji: t.kanji, coul: t.swatch }; })} onChoisir={(x) => setTh(x.id)} />}
               {err && <p className="pf-err" role="alert">{err}</p>}
             </div>
             <footer>{prog ? <div className="gl-prog"><i style={{ width: Math.round((prog[0] / prog[1]) * 100) + "%" }} /><span>{prog[0]} / {prog[1]}</span></div> : <button className="gl-go" onClick={creer} disabled={!F?.length} data-testid="pf-creer">Créer le profil</button>}</footer></>}
