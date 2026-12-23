@@ -17,7 +17,7 @@ Six styles composés pour chacun. Les dix premiers modèles restent, rangés à 
 Tout vient de la fiche de l'œuvre : titre, sous-titre, phrase d'accroche, genre, générique. Rien d'inventé.
 
 ## Les décors
-Vingt images des packs achetés (espace, matières). Elles donnent aussi la couleur et la direction de la lumière sur le personnage. À vérifier avant d'ouvrir aux autres créateurs : la licence des packs autorise-t-elle qu'ils les mettent dans leurs propres affiches ?
+Vingt images des packs achetés (espace, matières). Depuis le 24 décembre, un décor choisi marche sur les 21 modèles : il remplace le fond uni, le texte passe au clair pour rester lisible, et on le garde en changeant de modèle. Seule exception : une image entière qui couvre toute la case le cache. Elles donnent aussi la couleur et la direction de la lumière sur le personnage. À vérifier avant d'ouvrir aux autres créateurs : la licence des packs autorise-t-elle qu'ils les mettent dans leurs propres affiches ?
 
 ## Enregistrer
 Image (JPEG), vidéo avec entrée, vidéo en boucle : 8 secondes, 30 images par seconde, fabriquées sur l'appareil. La boucle n'a pas de couture (vérifié sur les 21 modèles).
