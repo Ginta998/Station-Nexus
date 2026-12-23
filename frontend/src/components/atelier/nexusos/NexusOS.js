@@ -28,6 +28,7 @@ import { toScreen } from "@/lib/embed";
 import { urlIci } from "@/lib/station";
 import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli, modeCalme, estCalme } from "@/components/atelier/nexusos/systeme";
 import "@/components/atelier/nexusos/nexusos.css";
+import FondVideo from "@/components/atelier/nexusos/FondVideo";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 // ============ Nexus OS : l'Atelier, pensé comme un système ============
@@ -730,7 +731,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
     <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
-      <div className="nxo-fond" key={fondC?.src?.slice(-40) || "t"} style={fondC ? { backgroundImage: `url(${fondC.src})` } : undefined} />
+      <div className="nxo-fond" key={fondC?.src?.slice(-40) || "t"} style={fondC ? { backgroundImage: `url(${fondC.src})` } : undefined}>{fondC && <FondVideo src={(S.galerie || []).find((x) => x.src === fondC.src)?.vid} />}</div>
       <header className="nxo-haut">
         <button className="nxo-marque" onClick={(e) => marqueMenu(e.currentTarget)} aria-haspopup="menu" data-testid="nxos-marque"><i />NEXUS OS</button>
         <button className="appnom" onClick={(e) => df && fenMenu(df.k, e.currentTarget)}>{df ? appLabel(df.k) : "Bureau"}</button>

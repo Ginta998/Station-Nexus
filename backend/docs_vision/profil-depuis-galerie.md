@@ -28,3 +28,6 @@ Dragon Ball Z, Naruto · Akatsuki, Naruto (revu), One Piece, Bleach, No Rules Ju
 
 ## Choisir en accordéon (23 décembre, 20 h)
 Demande de Brichel : un choix plus stylé, où l'on voit bien les images. Dans Habiller, les profils et les thèmes sont des lames posées les unes sur les autres. À la souris, une lame s'ouvre en passant dessus ; au téléphone, en la touchant. Un deuxième toucher l'applique. Le même accordéon sert à choisir le thème dans « En faire un profil ». Une seule chose bouge : la place des lames (`nexusos/Accordeon.js`).
+
+## Les fonds qui bougent (23 décembre, 22 h)
+Demande de Brichel : ses affiches animées en image de profil, sans l'entrée. Une vidéo ajoutée à Ma galerie y entre avec son image fixe : c'est elle qu'on voit dans les vignettes, l'accordéon et les profils. En fond (ordinateur ou téléphone), la vidéo tourne par-dessus, sans son. Elle s'arrête en mode Calme, si l'appareil demande moins de mouvement, ou quand l'Atelier n'est plus visible. 20 Mo au plus. « En faire un profil » compose des images fixes : pour garder le mouvement, on pose la vidéo en fond, puis on enregistre le profil dans Habiller.

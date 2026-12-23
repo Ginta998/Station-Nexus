@@ -66,10 +66,21 @@ export async function envoyer(blob, nom = "image.jpg") {
   if (blob.size < 450000) return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(blob); });
   return null;
 }
+// 23 déc. (Brichel : « mettre les affiches animées en image de profil ») : une vidéo courte entre dans la galerie comme une image.
+// Son image fixe sert partout (vignettes, profils) ; en fond, c'est la vidéo qui tourne, sans son.
+export const VIDEO_MAX = 20 * 1024 * 1024;
+const arretImage = (f) => new Promise((ok) => { const url = URL.createObjectURL(f); const v = document.createElement("video"); let fait = false; const fin = (x) => { if (fait) return; fait = true; clearTimeout(garde); v.removeAttribute("src"); v.load(); URL.revokeObjectURL(url); ok(x); }; const garde = setTimeout(() => fin(null), 15000);
+  v.muted = v.playsInline = true; v.preload = "auto"; v.onerror = () => fin(null); v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 1) / 3); };
+  v.onseeked = () => { try { const k = Math.min(1, 2000 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement("canvas"); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); c.toBlob((b) => fin(b ? { blob: b, w: c.width, h: c.height } : null), "image/jpeg", 0.86); } catch (_) { fin(null); } }; v.src = url; });
+const envoyerVideo = async (f) => { const up = await atelierApi.upload(f).catch(() => null); if (up?.url && !String(up.url).startsWith("blob:")) return up.url;
+  try { const as = window.claude?.use ? await window.claude.use("assets") : null; if (as) { const r = await as.upload(f); if (r?.url) return r.url; } } catch (_) { /* rien */ } return up?.url || null; };
+export const videoDe = (src, L = lireGalerie()) => (src && L.find((x) => x.src === src)?.vid) || "";
 // des fichiers d'image → la galerie (avec une collection, si on en donne une)
 export async function ajouterFichiers(files, { tag = "", onProg } = {}) {
-  const L = [...files].filter((f) => f.type?.startsWith("image/")); const res = []; let n = 0, rate = 0;
+  const L = [...files].filter((f) => /^image\/|^video\/(mp4|webm|quicktime)$/.test(f.type || "")); const res = []; let n = 0, rate = 0;
   for (const f of L) {
+    if (f.type.startsWith("video/")) { const r = f.size <= VIDEO_MAX ? await arretImage(f) : null; const src = r && await envoyer(r.blob, f.name); const vid = src && await envoyerVideo(f);
+      if (vid) res.push({ id: uid(), src, vid, w: r.w, h: r.h, t: tag ? [tag] : [] }); else rate++; onProg?.(++n, L.length); continue; }
     const r = await reduire(f); const url = r && await envoyer(r.blob, f.name);
     if (url) res.push({ id: uid(), src: url, w: r.w, h: r.h, t: tag ? [tag] : [] }); else rate++;
     onProg?.(++n, L.length);
@@ -222,7 +233,7 @@ export default function GalerieApp({ D }) {
       <span className="gl-sp" />
       {!choix && col && col !== "@mine" && V.length > 0 && <button className="gl-b" onClick={() => setFab({ L: V, nom: col })} data-testid="gl-profil"><IoColorWandOutline size={17} /> En faire un profil</button>}
       <button className={"gl-b" + (choix ? " on" : "")} onClick={() => (choix ? finir() : setChoix(true))} data-testid="gl-choisir">{choix ? "Annuler" : "Choisir"}</button>
-      <input ref={fic} type="file" accept="image/*" multiple hidden onChange={(e) => { ajout([...e.target.files]); e.target.value = ""; }} />
+      <input ref={fic} type="file" accept="image/*,video/mp4,video/webm" multiple hidden onChange={(e) => { ajout([...e.target.files]); e.target.value = ""; }} />
       <input ref={arc} type="file" accept=".zip,application/zip" hidden onChange={(e) => { archive(e.target.files[0]); e.target.value = ""; }} />
     </div>
     <Filtres L={L} col={col} setCol={setCol} q={q} setQ={setQ} />
