@@ -1,21 +1,29 @@
 # Affiche, l'artefact (prototype, 23 décembre)
 
-Demande de Brichel : faire des affiches qui claquent pour ses œuvres, en vertical, en 16/9 et ainsi de suite, sans IA, avec la vidéo.
+Demande de Brichel : faire des affiches qui claquent pour ses œuvres, en vertical, en 16/9 et ainsi de suite, sans IA, avec la vidéo. Puis : de bien meilleurs modèles, inspirés de sa planche, de meilleures animations et une meilleure présentation.
 
 ## Le parcours
-L'œuvre, le modèle, le style, puis l'affiche. Régler se fait à part : Texte, Image, Couleur, Vie. On change de format sur l'affiche finie, et elle se recompose.
+L'œuvre, le modèle, le style, puis l'affiche. À chaque étape, une salle : une grande affiche vivante au milieu, on fait glisser, les petites en dessous y mènent. Régler se fait à part : Texte, Image, Couleur, Vie. On change de format sur l'affiche finie, et elle se recompose.
 
-## Les dix modèles
-Le signe, Le titre géant, Les rayons, Les échos, L'épure, Les volets, La sérigraphie, Le livre, L'image entière, La lame. Un modèle n'apparaît que s'il marche avec l'image : personnage découpé, image entière, ou aucun visuel (cinq modèles marchent avec le titre seul).
+## Les onze grands modèles
+Chacun reprend un principe du métier, jamais une affiche existante.
+- **Cinéma** : Orbite (le titre passe derrière le personnage, la lumière du décor le découpe), Contre-jour, La brèche (une porte s'ouvre dans l'aplat), Le silence.
+- **Imprimé** : La photocopie (trois tirages qui alternent, image par image), La planche (manga), Papier déchiré, Le billet, La planche-contact.
+- **Graphique** : Le refrain (le titre défile devant et derrière), La console (le langage Nexus).
 
-## Les huit styles
-D'origine (la couleur de l'image), Nuit, Papier, Rouge, Neige, Soleil, Fête, Printemps. Un style règle le fond, la police et ce qui passe dans l'air.
+Six styles composés pour chacun. Les dix premiers modèles restent, rangés à la suite.
+
+## Ce qui est écrit
+Tout vient de la fiche de l'œuvre : titre, sous-titre, phrase d'accroche, genre, générique. Rien d'inventé.
+
+## Les décors
+Vingt images des packs achetés (espace, matières). Elles donnent aussi la couleur et la direction de la lumière sur le personnage. À vérifier avant d'ouvrir aux autres créateurs : la licence des packs autorise-t-elle qu'ils les mettent dans leurs propres affiches ?
 
 ## Enregistrer
-Image (JPEG), vidéo avec entrée, vidéo en boucle : 8 secondes, 30 images par seconde, fabriquées sur l'appareil. La boucle n'a pas de couture : tout y tourne un nombre entier de fois.
+Image (JPEG), vidéo avec entrée, vidéo en boucle : 8 secondes, 30 images par seconde, fabriquées sur l'appareil. La boucle n'a pas de couture (vérifié sur les 21 modèles).
 
 ## Technique
-Une affiche est une fonction du temps (`peindre(x, W, H, S, t)`), la même pour l'image, l'aperçu et la vidéo. Le personnage respire grâce à un petit shader : ses bords flottent, son corps non. Encodage par WebCodecs, sinon par enregistrement direct. Polices libres (OFL), icônes Ionicons (MIT), mp4-muxer (MIT).
+Une affiche est une fonction du temps (`peindre(x, W, H, S, t)`), la même pour l'image, l'aperçu et la vidéo. `moteur.js` (couleurs, découpe, titre, shader), `modeles.js` (les onze), `film.js`, `affiche.js` (l'écran). Polices libres (OFL), icônes Ionicons (MIT), mp4-muxer (MIT). La qualité de l'aperçu baisse toute seule si l'appareil peine.
 
 ## La suite
 - Partager : une affiche rapide avec le même moteur.
