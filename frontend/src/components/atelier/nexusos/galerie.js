@@ -100,11 +100,12 @@ export async function importerArchive(file, onProg) {
   const zip = unzipSync(new Uint8Array(await file.arrayBuffer()));
   const lire = (k) => { const e = Object.keys(zip).find((x) => x.split("/").pop() === k); try { return e ? JSON.parse(new TextDecoder().decode(zip[e])) : null; } catch (_) { return null; } };
   const meta = lire("galerie.json"); const profils = lire("profils.json");
-  const tags = {}; (meta?.images || []).forEach((i) => { tags[String(i.src).split("/").pop()] = i.t || []; });
+  const tags = {}; const horsG = new Set(); // hors (23 déc., Brichel) : une image qu'un profil réutilise ; elle sert au profil, sans revenir en double dans la galerie
+  (meta?.images || []).forEach((i) => { const n = String(i.src).split("/").pop(); tags[n] = i.t || []; if (i.hors) horsG.add(n); });
   const imgs = Object.keys(zip).filter((k) => /\.(jpe?g|png|webp|gif)$/i.test(k) && !k.split("/").pop().startsWith("._"));
   // 20 déc. : une nouvelle version de la même galerie (la V3 après la V2) n'envoie que les images nouvelles.
   // Chaque image importée garde son empreinte (fp) ; celles d'avant, sans empreinte, sont reconnues à leur taille et à leurs collections.
-  const G0 = lireGalerie(); const parFp = new Map(G0.filter((x) => x.fp).map((x) => [x.fp, x]));
+  const G0 = lireGalerie(); const horsFp = { ...(lireS().horsFp || {}) }; const parFp = new Map([...Object.entries(horsFp).map(([k, src]) => [k, { src }]), ...G0.filter((x) => x.fp).map((x) => [x.fp, x])]);
   const anciennes = {}; G0.filter((x) => !x.fp).forEach((x) => { const c = x.w + "x" + x.h + "|" + (x.t || []).join(","); (anciennes[c] = anciennes[c] || []).push(x); });
   const adr = {}; const res = []; let n = 0, rate = 0, deja = 0; const maj = new Map();
   for (const k of imgs) {
@@ -112,14 +113,15 @@ export async function importerArchive(file, onProg) {
     const fp = await empreinte(zip[k]); const t = tags[nom] || [];
     let vu = fp && parFp.get(fp);
     const r = vu ? null : await reduire(new Blob([zip[k]], { type }));
-    if (!vu && r) { const L = anciennes[r.w + "x" + r.h + "|" + t.join(",")]; if (L?.length) { vu = L.shift(); if (fp) maj.set(vu.src, fp); } }
+    if (!vu && r && !horsG.has(nom)) { const L = anciennes[r.w + "x" + r.h + "|" + t.join(",")]; if (L?.length) { vu = L.shift(); if (fp) maj.set(vu.src, fp); } }
     if (vu) { adr[k] = vu.src; adr["img/" + nom] = vu.src; deja++; onProg?.(++n, imgs.length); continue; }
     const url = r && await envoyer(r.blob, nom);
-    if (url) { adr[k] = url; adr["img/" + nom] = url; const it = { id: uid(), src: url, w: r.w, h: r.h, t, fp }; res.push(it); if (fp) parFp.set(fp, it); } else rate++;
+    if (url) { adr[k] = url; adr["img/" + nom] = url; const it = { id: uid(), src: url, w: r.w, h: r.h, t, fp }; if (!horsG.has(nom)) res.push(it); else if (fp) horsFp[fp] = url; if (fp) parFp.set(fp, it); } else rate++;
     onProg?.(++n, imgs.length);
   }
   const avant = lireGalerie().map((x) => (maj.has(x.src) ? { ...x, fp: maj.get(x.src) } : x)); const dejaSrc = new Set(avant.map((x) => x.src));
   poserGalerie([...res.filter((x) => !dejaSrc.has(x.src)), ...avant]);
+  if (horsG.size) poser({ horsFp });
   let nP = 0;
   if (Array.isArray(profils) && profils.length) {
     const remplace = (o) => (typeof o === "string" ? (adr[o] || o) : Array.isArray(o) ? o.map(remplace) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([a, b]) => [a, remplace(b)])) : o);
