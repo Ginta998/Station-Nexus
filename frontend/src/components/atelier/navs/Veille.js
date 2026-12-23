@@ -12,7 +12,7 @@ const DecorVeille = memo(function DecorVeille({ img }) {
   const { theme } = useApp() || {}; const st = useThemeState(); const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
   const cur = useDecorCourant(theme, L);
   if (img) return <div className="vl-decor" aria-hidden="true"><div className="scx vl-img" style={{ backgroundImage: `url(${img})` }} /></div>; // ton image de fond, si tu en as mis une
-  return <div className="vl-decor" aria-hidden="true">{L ? <SceneCompose layers={{ ...L, decor: cur || L.decor }} /> : <div className="vl-uni" />}</div>;
+  return <div className="vl-decor" aria-hidden="true">{L ? <SceneCompose layers={{ ...L, decor: cur || L.decor }} vivant /> : <div className="vl-uni" />}</div>;
 }); // memo : le décor ne se redessine pas à chaque seconde (c'était la cause des clignotements)
 
 // L'écran de veille de l'Atelier : cinq cadrans aux couleurs du thème. Les flèches (ou glisser) changent de cadran,

@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import { decorOf } from "@/lib/decors";
+import { useApp } from "@/context/AppContext";
+import { vieDe } from "@/lib/decorsVivants";
+import DecorVivant from "@/components/DecorVivant";
 import "@/components/sceneCompose.css";
 
 // Nexus OS : la scène de fond. Un décor à calques (peint à la main, qui bouge en profondeur) ou un ciel en dégradé,
@@ -13,7 +16,7 @@ export const DEFAULT_LAYERS = { decor: "ete-pic", ciel: ["#0b1530", "#3b4a7a", "
 const FINE = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
 // Le réglage lumière/saturation va sur chaque image, pas sur le conteneur : sinon tout le décor est recalculé
 // à chaque image dès qu'un calque bouge (souris, dérive), ce qui alourdit le défilement.
-function Decor({ d, mouse, f }) {
+function Decor({ d, mouse, f, L, vivant }) {
   const el = useRef(null);
   const layered = mouse && FINE && d.layers.length > 1 && !window.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
   useEffect(() => {
@@ -25,7 +28,11 @@ function Decor({ d, mouse, f }) {
     return () => { window.removeEventListener("pointermove", onP); if (raf) cancelAnimationFrame(raf); };
   }, [layered]);
   const cls = "scx-decor" + (d.pixel ? " px" : "") + (d.fam === "tableaux" ? " toile" : "");
-  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", filter: f || undefined }}><div className="scx-flat" style={{ backgroundImage: `url("${d.full}")` }} /></div>;
+  const { reduceMotion } = useApp() || {};
+  const vie = vieDe(d.id), force = (L.vie ?? 100) / 100;
+  // les fonds de l'espace et des ombres : l'image fixe, et par-dessus la même qui vit (la teinte y est faite dans le dessin)
+  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: `url("${d.full}")`, filter: f || undefined }} />
+    {vie && vivant && !reduceMotion && force > 0 && <DecorVivant src={d.full} vie={vie} force={force} sat={L.sat ?? 100} lum={L.lum ?? 100} teinte={L.teinte || 0} mouse={mouse} />}</div>;
   const n = d.layers.length;
   return (
     <div className={cls + " deep"} ref={el} style={{ "--ar": d.w / d.h }}>
@@ -38,7 +45,7 @@ function Decor({ d, mouse, f }) {
   );
 }
 
-export default function SceneCompose({ layers, mouse = false }) {
+export default function SceneCompose({ layers, mouse = false, vivant = false }) {
   const L = { ...DEFAULT_LAYERS, ...(layers || {}) };
   const a = { ...DEFAULT_LAYERS.astre, ...(L.astre || {}) };
   const sky = (L.ciel || DEFAULT_LAYERS.ciel).filter(Boolean);
@@ -46,7 +53,7 @@ export default function SceneCompose({ layers, mouse = false }) {
   const f = [L.teinte ? `hue-rotate(${L.teinte}deg)` : "", L.sat != null && L.sat !== 100 ? `saturate(${L.sat}%)` : "", L.lum != null && L.lum !== 100 ? `brightness(${L.lum}%)` : ""].filter(Boolean).join(" ");
   return (
     <div className="scx" aria-hidden="true" data-testid="scene-compose" style={{ "--sky": `linear-gradient(180deg,${sky.join(",")})`, "--hz": sky[sky.length - 1] }}>
-      {d ? <Decor key={d.id} d={d} mouse={mouse} f={f} /> : <div className="scx-sky" />}
+      {d ? <Decor key={d.id} d={d} mouse={mouse} f={f} L={L} vivant={vivant} /> : <div className="scx-sky" />}
       {a.f && (
         <div className={"scx-astre a-" + a.f} style={{ left: `${a.x}%`, top: `${a.y}%`, width: a.t, height: a.t, "--ac": a.c, "--ah": (a.h ?? 60) / 100 }}>
           <i />

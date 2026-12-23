@@ -48,14 +48,19 @@
 }
 
 
+/* le fond vivant : posé sur l'image fixe, il paraît en douceur une fois prêt */
+.scx-vie{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}
+.scx-vie.la{opacity:1}
+@media (max-aspect-ratio:4/5){.scx-flat.foyer{background-position:var(--foyer,50%) bottom}}
+
 /* Lumière du décor (jour, aube, heure dorée, nuit) : un étalonnage sur l'image et un voile coloré, sans mode de fusion (fluide) */
 .scx-decor>:is(.scx-flat,.scx-dl){transition:filter 1.6s ease}
 .scx-decor::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease,background 1.6s ease}
-html[data-lumiere="aube"] .scx-decor>:is(.scx-flat,.scx-dl){filter:saturate(.85) brightness(.95) hue-rotate(-8deg)}
+html[data-lumiere="aube"] .scx-decor>:is(.scx-flat,.scx-dl,.scx-vie){filter:saturate(.85) brightness(.95) hue-rotate(-8deg)}
 html[data-lumiere="aube"] .scx-decor::after{opacity:1;background:linear-gradient(180deg,rgba(255,150,170,.28),rgba(140,110,200,.16) 55%,rgba(60,50,110,.22))}
-html[data-lumiere="or"] .scx-decor>:is(.scx-flat,.scx-dl){filter:saturate(1.15) brightness(1.02) sepia(.18)}
+html[data-lumiere="or"] .scx-decor>:is(.scx-flat,.scx-dl,.scx-vie){filter:saturate(1.15) brightness(1.02) sepia(.18)}
 html[data-lumiere="or"] .scx-decor::after{opacity:1;background:linear-gradient(180deg,rgba(255,190,90,.26),rgba(255,120,40,.14) 60%,rgba(90,40,20,.2))}
-html[data-lumiere="nuit"] .scx-decor>:is(.scx-flat,.scx-dl){filter:brightness(.42) saturate(.65) hue-rotate(8deg)}
+html[data-lumiere="nuit"] .scx-decor>:is(.scx-flat,.scx-dl,.scx-vie){filter:brightness(.42) saturate(.65) hue-rotate(8deg)}
 html[data-lumiere="nuit"] .scx-decor::after{opacity:1;background:linear-gradient(180deg,rgba(10,20,70,.42),rgba(20,30,80,.28) 60%,rgba(4,6,20,.4))}
 html[data-lumiere="nuit"] .scx-decor{background:#0b1030}
 html[data-lumiere="aube"] .scx-decor{background-color:color-mix(in srgb,var(--top,#000) 70%,#e7a0b0)}

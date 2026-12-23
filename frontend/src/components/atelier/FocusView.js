@@ -232,7 +232,7 @@ export default function FocusView({ at, onClose }) {
   return (
     <div className={`fx3 m-${mode}` + (vid ? " a-video" : "") + (calme && !bilan ? " calme" : "") + (bande ? " a-bande" : "") + (panneau ? " a-panneau" : "") + (cine ? " fx3-cine" : "")}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { geste.current = null; if (scene.current) { scene.current.style.transform = ""; scene.current.style.opacity = ""; } }} data-testid="atelier-focus">
-      <div className={"fx3-fond" + (amb ? " amb" : "")} aria-hidden="true">{amb ? <div key={amb[0]} className="fx3-amb" style={{ background: amb[2] }} /> : fondImg ? <div key={fondImg} className="fx3-img" style={{ backgroundImage: `url("${fondImg}")` }} /> : Lmoi ? <SceneCompose layers={{ ...Lmoi, decor: decorMoi || Lmoi.decor }} /> : <CosmicBackground />}</div>
+      <div className={"fx3-fond" + (amb ? " amb" : "")} aria-hidden="true">{amb ? <div key={amb[0]} className="fx3-amb" style={{ background: amb[2] }} /> : fondImg ? <div key={fondImg} className="fx3-img" style={{ backgroundImage: `url("${fondImg}")` }} /> : Lmoi ? <SceneCompose layers={{ ...Lmoi, decor: decorMoi || Lmoi.decor }} vivant /> : <CosmicBackground />}</div>
       <i className="fx3-ombre" aria-hidden="true" />
       {cine && <><i className="fx3-bdc h" aria-hidden="true" /><i className="fx3-bdc b" aria-hidden="true" /></>}
 

@@ -199,7 +199,7 @@ export default function ThemeRuntime() {
   return (<>
     <div className="nx-tlayer" aria-hidden="true" data-testid="theme-runtime-layer">
       {cfx}
-      {b.type === "compose" && <SceneCompose layers={decorNow ? { ...b.layers, decor: decorNow } : b.layers} mouse={d.souris === "profondeur"} />}
+      {b.type === "compose" && <SceneCompose layers={decorNow ? { ...b.layers, decor: decorNow } : b.layers} mouse={d.souris === "profondeur"} vivant />}
       {b.type === "gradient" && <div className="nx-tbg" style={{ background: `linear-gradient(${b.angle ?? 160}deg,${(b.g || []).join(",")})` }} />}
       {b.type === "image" && b.url && <div className="nx-tbg" style={{ backgroundImage: `url(${imgSrc(b.url)})`, filter: b.blur ? `blur(${b.blur}px)` : undefined }} />}
       {b.type === "video" && b.url && (yt

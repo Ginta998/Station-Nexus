@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { OBJ_REPOS, OBJ_SURVOL, ETAGERES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
+import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
 import { SOURIS } from "@/components/MouseFx";
@@ -290,6 +291,7 @@ function ComposeEditor({ L, put }) {
       <Range label="Taille" min={30} max={420} value={a.t} onChange={(v) => put({ astre: { ...a, t: v } })} unit="px" />
       <Range label="Halo" value={a.h} onChange={(v) => put({ astre: { ...a, h: v } })} unit="%" /></>}
     <h4 className="ts-sub">Atmosphère</h4>
+    {[L.decor, ...(L.decors || [])].some(vieDe) && <Range label="Mouvement du décor" value={L.vie ?? 100} onChange={(v) => put({ vie: v })} unit="%" />}
     {[["nuages", "Nuages qui passent"], ["brume", "Brume"], ["rayons", "Rayons de lumière"], ["grain", "Grain"], ["vignette", "Vignette"]].map(([k, l]) => <Range key={k} label={l} value={L[k] ?? 0} onChange={(v) => put({ [k]: v })} unit="%" />)}
   </>);
 }
