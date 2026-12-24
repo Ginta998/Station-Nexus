@@ -61,3 +61,14 @@ html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::before,html[data-nx
 @media(prefers-reduced-motion:reduce){.eqh>.eqh-btn,.eqh>.eq-quest-out{transition:none}}
 /* un CD, une BD ou un vinyle sont plus larges qu'un livre : ils tiennent dans leur place */
 .so-v .ax-face.f-cd{zoom:.74}.so-v .ax-face:is(.f-bd,.f-manga,.f-tableau){zoom:.88}
+/* en grand : une affiche debout est posée sur ses propres couleurs, jamais sur du noir ; une affiche composée garde son titre, le texte passe dessous */
+.so-g-fd{position:absolute;inset:-40px;background:center/cover;filter:blur(26px) brightness(.6)}
+.so-g-im.debout{inset:0 6% 0 auto;width:40%}
+.so-g.aff{aspect-ratio:auto;max-height:none;flex-direction:column;align-items:stretch;max-width:1000px;background:var(--surface,#0b0b0e)}
+.so-g.aff .so-g-im{position:relative;inset:auto;aspect-ratio:16/9}.so-g.aff::after{display:none}
+.so-g.aff .so-tx :is(time,span){color:var(--text-secondary)}.so-g.aff .so-tx b{color:var(--text-primary)}
+/* sans fond choisi pour la section, un panneau garde le texte lisible sur un décor */
+.sx-exp .nb.nb-sorties:not(.nb-f-verre,.nb-f-plein,.nb-f-couleur,.nb-f-papier) .so-r .so-c{background:var(--surface,var(--bg-secondary));padding:12px;box-sizing:content-box}
+.sx-exp .nb.nb-sorties:not(.nb-f-verre,.nb-f-plein,.nb-f-couleur,.nb-f-papier) .so-liste .so-c{box-sizing:border-box}
+.so-an{white-space:nowrap}
+@media(max-width:620px){.so-liste .so-c>button:first-child{flex:1 0 100%}.so-liste .so-an{margin-left:84px}}
