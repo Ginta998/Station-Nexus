@@ -39,3 +39,7 @@ Vingt décors des packs achetés. À vérifier avant d'ouvrir aux autres créate
 ## Limites
 - La découpe automatique demande un fond uni ou transparent.
 - Pas encore essayé sur un vrai téléphone : le temps de fabrication et la fluidité restent à mesurer.
+
+## La suite
+- Deck : les cartes ; l'animation pour les cartes rares.
+- Autocollants : un export du personnage découpé, plus tard.
