@@ -577,6 +577,7 @@ class SiteSettings(BaseModel):
     site_description: str = DEFAULT_SITE_DESCRIPTION
     launch_sounds: Dict[str, str] = Field(default_factory=dict)
     demarrage: Dict[str, str] = Field(default_factory=dict)  # Paramètres › Apparence › Démarrage : le splash de la Station et celui de l'Atelier (scène + son), le son du Shop, de chaque univers, du lancement d'une œuvre
+    une: Dict[str, Any] = Field(default_factory=dict)  # l'écran de la une : temps, passage, ordre, présentation, et les réglages de chaque œuvre (_clean_une)
     branchements: Dict[str, str] = Field(default_factory=dict)  # le son de chaque moment de la Station (splash, quêtes, Effaceurs…) : choisi par l'admin, entendu par tous
     release_mail_all: bool = False  # à chaque sortie, prévenir aussi tous les abonnés de la newsletter (pas seulement « Me prévenir »)  # son du lancement par format (livre, vhs, vinyle) : choisi par l'admin, entendu par tous
     name: str = "Brichel Louzala"
@@ -2398,6 +2399,31 @@ def _clean_branchements(d):
     return out
 
 
+_UNE_CHOIX = {"passage": ("glisse", "zoom", "coupe"), "ordre": ("hasard",), "forme": ("ecran", "cadre", "affiche")}
+_UNE_YT = re.compile(r"^https://([a-z]+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)/[\w\-/?=&.%]{0,200}$")
+
+
+def _clean_une(d):
+    """Les réglages de la une : des choix connus, des durées bornées, des textes courts sans balise ; rien d'autre."""
+    if not isinstance(d, dict):
+        return {}
+    nb = lambda v, a, b: max(a, min(b, int(v))) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) < 1e9 else 0  # noqa: E731
+    tx = lambda v, n: re.sub(r"[<>]", "", v).strip()[:n] if isinstance(v, str) else ""  # noqa: E731
+    out = {k: d[k] for k, c in _UNE_CHOIX.items() if isinstance(d.get(k), str) and d[k] in c}
+    if d.get("defaut"):
+        out["defaut"] = nb(d["defaut"], 3, 120) or 6
+    out["slides"] = {}
+    for i, s in list((d.get("slides") if isinstance(d.get("slides"), dict) else {}).items())[:40]:
+        if not isinstance(i, str) or not re.fullmatch(r"[\w-]{1,64}", i) or not isinstance(s, dict):
+            continue
+        yt = s.get("yt") if isinstance(s.get("yt"), str) and _UNE_YT.match(s["yt"]) else ""
+        jours = {k: s[k] for k in ("du", "au") if isinstance(s.get(k), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", s[k])}
+        y = {"d": nb(s.get("d"), 3, 300), "yt": yt, "mode": s.get("mode") if yt and s.get("mode") in ("extrait", "entier") else "", "debut": nb(s.get("debut"), 0, 36000),
+             "vue": "image" if s.get("vue") == "image" else "", "titre": "non" if s.get("titre") == "non" else "", "phrase": tx(s.get("phrase"), 140), "bouton": tx(s.get("bouton"), 32), **jours}
+        out["slides"][i] = {k: v for k, v in y.items() if v}
+    return out
+
+
 _CHR_TXT = {"titre": 160, "date": 60, "pourquoi": 2000, "texte": 4000, "t": 120, "d": 60, "x": 600}
 _CHR_ID = re.compile(r"^(ch:)?[a-z0-9-]{2,40}$")
 
@@ -2433,6 +2459,7 @@ async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data["branchements"] = _clean_branchements(data.get("branchements"))
     data["launch_sounds"] = _clean_branchements(data.get("launch_sounds"))
     data["demarrage"] = _clean_branchements(data.get("demarrage"))
+    data["une"] = _clean_une(data.get("une"))
     data["chrono_edits"], data["chrono_ajouts"] = _clean_chrono(data.get("chrono_edits"), data.get("chrono_ajouts"))
     # la bannière : du texte court, et une image seulement si elle a été envoyée sur la Station
     data["banniere_titre"] = str(data.get("banniere_titre") or "").strip()[:60]

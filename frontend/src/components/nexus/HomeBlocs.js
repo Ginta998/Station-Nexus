@@ -201,7 +201,7 @@ export default function HomeBloc({ k, v, all = [], cats = [], featured = [] }) {
 }
 
 /* ---------- La une en affiche (Séance) : plein écran ---------- */
-export function UneAffiche({ hero, all, cats, catLabel, onOpen, onAmbiance, admin }) {
+export function UneAffiche({ hero, phrase, bouton, all, cats, catLabel, onOpen, onAmbiance, admin }) {
   const objs = useObjs(all, cats);
   const o = objs.find((x) => x.id === hero.id);
   const img = hero.has_poster ? posterUrl(hero.id, hero.updated_at, 900) : hero.has_bg ? bgUrl(hero.id, hero.updated_at) : "";
@@ -216,9 +216,9 @@ export function UneAffiche({ hero, all, cats, catLabel, onOpen, onAmbiance, admi
           <button type="button" className="af-img" onClick={onOpen} aria-label={hero.title}>{img && <img src={img} alt="" />}<AfficheVive it={hero} entree /></button>
         </div>
         <div className="af-foot">
-          {(hero.tagline || hero.synopsis) && <p>{hero.tagline || hero.synopsis}</p>}
+          {(phrase || hero.tagline || hero.synopsis) && <p>{phrase || hero.tagline || hero.synopsis}</p>}
           <div className="af-btns">
-            <button type="button" className="af-btn f" onClick={onOpen}>Entrer dans l'univers</button>
+            <button type="button" className="af-btn f" onClick={onOpen}>{bouton || "Entrer dans l'univers"}</button>
             <button type="button" className="af-btn o" onClick={onAmbiance}>▷ Ambiance</button>
           </div>
           {admin}

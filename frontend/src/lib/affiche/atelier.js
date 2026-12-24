@@ -1,6 +1,6 @@
 // L'affiche d'une œuvre : lire ses images, préparer ce que le moteur attend, en sortir des images et des vidéos.
 import "./polices.css";
-import { TOUR, palette, preparer, peindre, MODELES, ORDRE, stylesDe, CAM, OUTILS, toile } from "./moteur";
+import { TOUR, POLICES, palette, preparer, peindre, MODELES, ORDRE, stylesDe, CAM, OUTILS, toile } from "./moteur";
 import Mp4Muxer from "./mp4-muxer";
 
 const ctx = require.context("@/assets/decors-prives/affiche", false, /\.webp$/);
@@ -22,11 +22,12 @@ const LUES = new Map();
 export const lue = (src) => { if (!LUES.has(src)) { if (LUES.size > 24) LUES.delete(LUES.keys().next().value); LUES.set(src, image(src).then((i) => { if (!i) return null; try { return { ...preparer(i), im: i }; } catch (_) { return null; } })); } return LUES.get(src); }; // une image d'un autre site peut refuser d'être relue
 
 let outils = null;
-export const pretMoteur = () => outils || (outils = Promise.all([...[...document.fonts].filter((f) => /^["']?Nx(?!Kus)/.test(f.family)).map((f) => f.load().catch(() => 0)), ...["glare-01", "glare-trainee"].map((n) => image(decorSrc(n)).then((i) => { if (i) OUTILS[n] = i; }))]));
+export const pretMoteur = () => outils || (outils = Promise.all([...[...document.fonts].filter((f) => /^["']?Nx(?!Kus)/.test(f.family) && !/^["']?NxSigne[MD]K/.test(f.family)).map((f) => f.load().catch(() => 0)), ...["glare-01", "glare-trainee"].map((n) => image(decorSrc(n)).then((i) => { if (i) OUTILS[n] = i; }))]));
 
+export const SIGNES = [..."月炎魂龍光森海空夜夢花影星風雷雪刀武鬼王心絆旅街音彩兎拳剣桜道"];
 // o : { titre, sous, accroche, genre, credits, signe, images: [adresses] } ; a : les réglages gardés
 export async function pret(a, o) {
-  await pretMoteur();
+  await pretMoteur(); const sg = a.signe ?? o.signe ?? ""; if (sg) await Promise.all([document.fonts.load('40px "NxSigneM"', sg), document.fonts.load('40px "NxSigneD"', sg), ...([...sg].every((c) => SIGNES.includes(c)) ? [] : [document.fonts.load('40px "NxSigneMK"', sg), document.fonts.load('40px "NxSigneDK"', sg)])]).catch(() => 0); // les kanji hors de la liste : un fichier à part, chargé seulement s'il en faut
   const T = await Promise.all(o.images.map(lue)), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
   const i = a.img ?? (iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier ? null : L?.fig || null;
   if (fig) photo = iPho >= 0 && iPho !== i ? T[iPho].photo : null;
@@ -34,6 +35,23 @@ export async function pret(a, o) {
   const c = palette(a.fond, L?.coul || []); if (a.vif) c.vif = a.vif;
   return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? o.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 ? tous : null, i0: i, decor: dk, decorIm: dk ? await decor(dk) : null,
     modele: a.modele, police: a.police, amb: a.amb, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, fig, photo, coul: L?.coul || [], couv: false };
+}
+
+// ---------- le fichier modifiable : les réglages et les images d'origine, pour reprendre l'affiche ailleurs ----------
+const CLES = { modele: "t", police: "t", amb: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", entier: "n" };
+const propre = (r) => Object.fromEntries(Object.entries(CLES).filter(([k, t]) => (t === "t" ? typeof r?.[k] === "string" && r[k].length < 200 : t === "c" ? /^#[0-9a-f]{6}$/i.test(r?.[k] || "") : Number.isFinite(r?.[k]))).map(([k]) => [k, r[k]]));
+export const enFichier = (a, o, sources) => new Blob([JSON.stringify({ nx: "affiche", version: 1, oeuvre: { titre: o.titre || "", sous: o.sous || "", accroche: o.accroche || "", genre: o.genre || "", credits: o.credits || "", signe: o.signe || "" }, reglages: propre(a), sources })], { type: "application/json" });
+export async function lireFichier(f) {
+  if (f.size > 14e6) return null; let d; try { d = JSON.parse(await f.text()); } catch (_) { return null; } if (d?.nx !== "affiche") return null;
+  const a = propre(d.reglages); if (!MODELES[a.modele] || a.modele === "derriere" || !a.fond) return null; if (!POLICES.some((p) => p.id === a.police)) a.police = "dela"; if (a.decor && !decorSrc(a.decor)) a.decor = "";
+  const sources = (Array.isArray(d.sources) ? d.sources : []).filter((s) => typeof s === "string" && /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(s)).slice(0, 8);
+  return { a, sources, oeuvre: Object.fromEntries(["sous", "accroche", "genre", "credits", "signe"].map((k) => [k, typeof d.oeuvre?.[k] === "string" ? d.oeuvre[k].slice(0, 200) : ""])) };
+}
+// enregistrer sur l'appareil : le partage du téléphone d'abord (il propose « Enregistrer l'image »), sinon un téléchargement
+export async function surAppareil(b, nom) {
+  if (window.claude?.use) { const d = await Promise.race([window.claude.use("downloads").catch(() => null), new Promise((r) => setTimeout(r, 4000))]); if (!d) return false; await d.save({ filename: nom, data: b }); return true; }
+  const f = new File([b], nom, { type: b.type }); if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e?.name === "AbortError") return null; } }
+  const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = nom; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 3e4); return true;
 }
 
 // six modèles d'abord, selon ce qu'on a : un personnage détouré, une image pleine, ou rien

@@ -5,7 +5,8 @@ import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward, IoOptionsOutline } from "react-icons/io5";
 import AfficheVive from "@/components/affiche/AfficheVive";
-import UneReglages, { lireUne, dureeDe, vidOf, enAffiche, imageUne } from "@/components/nexus/UneReglages";
+import UneReglages from "@/components/nexus/UneReglages";
+import { lireUne, dureeDe, vidOf, enAffiche, imageUne, dansLesDates } from "@/lib/une";
 import { toast } from "sonner";
 import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
@@ -225,15 +226,16 @@ export default function Home() {
   }, [cats, filtered]);
 
   // LA UNE : SEULEMENT les créations étoilées, dans l'ordre d'ajout de l'étoile.
+  const une = useMemo(() => lireUne(settings), [settings]); const de = useRef({}); // le hasard : tiré une fois par visite
   const heroes = useMemo(() => {
     if (!featuredIds.length) return [];
     const byId = Object.fromEntries(all.map((x) => [x.id, x]));
-    return featuredIds.map((id) => byId[id]).filter(Boolean).slice(0, 8);
-  }, [all, featuredIds]);
+    const L = featuredIds.map((id) => byId[id]).filter((x) => x && dansLesDates(une.slides[x.id])).slice(0, 12);
+    return une.ordre === "hasard" ? [...L].sort((a, b) => (de.current[a.id] ??= Math.random()) - (de.current[b.id] ??= Math.random())) : L;
+  }, [all, featuredIds, une]);
 
   useEffect(() => { if (heroIdx >= heroes.length) setHeroIdx(0); }, [heroes.length, heroIdx]);
   // 19 déc. : la une se règle comme un écran de cinéma (UneReglages) : chaque œuvre a son temps, son image ou sa bande-annonce
-  const une = useMemo(() => lireUne(settings), [settings]);
   const [uneOpen, setUneOpen] = useState(false);
   const ytDe = (h) => { const s = h && une.slides[h.id]; const v = s && vidOf(s.yt); return v && !window.__NX_PREVIEW ? { v, entier: s.mode === "entier", debut: +s.debut || 0, d: dureeDe(une, h.id) } : null; };
   const heroYt = ytDe(heroes[heroIdx]);
@@ -247,6 +249,9 @@ export default function Home() {
     const t = setTimeout(suivant, (h ? dureeDe(une, h.id) : une.defaut) * 1000); return () => clearTimeout(t);
   }, [heroes, heroIdx, une]); // eslint-disable-line react-hooks/exhaustive-deps
   const hero = heroes[heroIdx];
+  const tr = useRef({ la: 0, sort: -1 }); if (tr.current.la !== heroIdx) tr.current = { la: heroIdx, sort: tr.current.la }; // celle qui part, pour le passage
+  const uneS = (hero && une.slides[hero.id]) || {}; const glisseR = useRef(null);
+  const doigt = { onTouchStart: (e) => { glisseR.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, onTouchEnd: (e) => { const g = glisseR.current; if (!g || heroes.length < 2) return; const dx = e.changedTouches[0].clientX - g.x, dy = e.changedTouches[0].clientY - g.y; if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return; g.fait = true; setHeroIdx((i) => (i + (dx < 0 ? 1 : heroes.length - 1)) % heroes.length); } };
 
   // ARCADE : œuvres avec affiche, filtrées
   const arcItems = useMemo(() => {
@@ -342,7 +347,7 @@ export default function Home() {
     body: a.body || a.text || a.message || a.content || a.description || "",
   })), [announcements]);
 
-  const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const formeUne = une.forme || blocs.v.une; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   let gi = 0; // compteur d'index global pour les affiches
 
@@ -388,17 +393,18 @@ export default function Home() {
           <Banniere isAdmin={isAdmin} />
     </>),
     une: (<>
-          {uneOpen && isAdmin && <UneReglages settings={settings} heroes={heroes} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["site-settings"], n)} />}
+          {uneOpen && isAdmin && <UneReglages settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["site-settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
+          {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
-          {hero && blocs.v.une === "affiche" && <UneAffiche hero={hero} all={all} cats={cats} catLabel={heroCat} onOpen={() => open(hero.id)} onAmbiance={() => ambiance(hero)} admin={isAdmin && heroAdmin} />}
-          {hero && (blocs.v.une === "ecran" || blocs.v.une === "cadre") && (
-            <section className={"hero" + (blocs.v.une === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "")}>
-              <div className={"viewport" + (heroImg ? " himg" : "")} onClick={() => open(hero.id)}
+          {hero && formeUne === "affiche" && <UneAffiche phrase={uneS.phrase} bouton={uneS.bouton} hero={hero} all={all} cats={cats} catLabel={heroCat} onOpen={() => open(hero.id)} onAmbiance={() => ambiance(hero)} admin={isAdmin && heroAdmin} />}
+          {hero && (formeUne === "ecran" || formeUne === "cadre") && (
+            <section className={"hero p-" + (une.passage || "fondu") + (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "") + (uneS.titre === "non" ? " sans-titre" : "")}>
+              <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } open(hero.id); }}
                 style={{ background: `radial-gradient(85% 120% at 74% 6%, var(--glow), transparent 55%), linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))` }}>
                 {heroes.map((h, i) => {
                   const im = imageUne(h, une, 900);
                   return im ? (
-                    <div key={h.id} className="vp-slot" style={{ opacity: i === heroIdx ? 1 : 0 }}>
+                    <div key={h.id} className={"vp-slot" + (i === heroIdx ? " la" : i === tr.current.sort ? " sort" : "")}>
                       <div className="vp-blur" style={{ backgroundImage: `url(${im})` }} />
                       <div className="vp-img" style={{ backgroundImage: `url(${im})` }} />
                       {i === heroIdx && !heroYt && enAffiche(h, une) && <AfficheVive it={h} kind="une" ajuste="contain" />}
@@ -420,12 +426,12 @@ export default function Home() {
                 </div></>}
               </div>
               <div className="hmeta herofade" key={hero.id}>
-                {heroYt && heroes.length > 1 && <div className="hdots hdots-yt">{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
+                {heroes.length > 1 && <div className={"hdots hdots-yt" + (heroYt ? "" : " hdots-aff")}>{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
                 <div className="cat mono"><b>{catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>
-                <h1>{hero.title}</h1>
-                <p>{hero.tagline || hero.synopsis || ""}</p>
+                {uneS.titre !== "non" && <h1>{hero.title}</h1>}
+                <p>{uneS.phrase || hero.tagline || hero.synopsis || ""}</p>
                 <div className="herobtns">
-                  <span className="btn p" onClick={() => open(hero.id)}>Entrer dans l'univers <span className="ar">→</span></span>
+                  <span className="btn p" onClick={() => open(hero.id)}>{uneS.bouton || "Entrer dans l'univers"} <span className="ar">→</span></span>
                   <span className="btn s" onClick={() => ambiance(hero)}><span className="ar">▷</span> Ambiance</span>
                 </div>
                 {memberPlan?.enabled && !membershipActive && (

@@ -14,6 +14,15 @@ Décision de Brichel, le 24 décembre : l'affiche n'est pas un artefact à insta
 - **La page de l'œuvre** : l'affiche debout s'anime une fois à l'arrivée, puis vit doucement. Derrière le monde, le même univers sans un mot, couché ou debout selon l'écran, parce que le monde écrit déjà le titre.
 - **Partager** : « En mouvement ». L'artiste a trois formats, fabriqués sur son appareil ; un visiteur partage la vidéo de la page.
 
+## Régler la une
+- La liste, « Ajouter des créations », puis une page par création : ce qu'on voit, son temps, sa phrase, son bouton, son titre montré ou caché, ses dates. L'affiche se compose aussi depuis là.
+- Pour toute la une : présentation, passage, ordre. On la fait défiler du doigt.
+- Sur une affiche, rien ne se pose : ni numéro, ni points, ni lampe.
+- Rangé dans `settings.une`, vérifié par `_clean_une`. Avant le 24 décembre, le serveur refusait ces réglages.
+
+## L'emporter
+Bouton « Enregistrer » de l'atelier : debout, 16/9, fond de téléphone fixe ou animé, ou fichier modifiable (`.json` : réglages et images d'origine). « Ouvrir » le reprend, décor compris. Le signe s'écrit librement (un à quatre caractères) et le titre peut être vide.
+
 ## Les règles
 - Rien n'attend la vidéo : les images partent d'abord, les quatre films se fabriquent derrière. Page fermée trop tôt : ils se refont quand l'artiste rouvre l'œuvre.
 - La bande-annonce reste à part.

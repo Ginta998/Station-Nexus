@@ -896,6 +896,12 @@ fu=c.get(ca+"?media=1",headers=A).json();c.put(ca,json={**fu,"tagline":"x"},head
 c.put(ca,json={**fu,"poster":JPG[:-4]+"AAA="},headers=A);chk("Affiche : une autre image la retire, avec ses vidéos",not c.get(ca).json()["affiche"] and c.get(ca+"/video?kind=affiche").status_code==404 and c.get(ca+"/une").status_code==404)
 c.delete(ca,headers=A);server._storage_put=_vp
 
+# 47 la une : ses réglages se gardent, et rien d'actif n'y passe
+st=c.get("/api/settings").json();st["une"]={"defaut":900,"passage":"glisse","ordre":"<x>","pirate":{"a":1},"slides":{"free1":{"d":15,"yt":"javascript:alert(1)","mode":"entier","phrase":"<img src=x>Bonjour","bouton":"B"*90,"au":"2026-12-31","du":"demain","$set":1},"../x":{"d":9},"o2":{"yt":"https://youtu.be/abcdefghijk","mode":"extrait","debut":12,"vue":"image","titre":"non"}}}
+r=c.put("/api/settings",json=st,headers=A);U=c.get("/api/settings").json().get("une",{});s1=U.get("slides",{}).get("free1",{})
+chk(f"Une : les réglages de l'artiste sont gardés ({r.status_code})",r.status_code==200 and U["passage"]=="glisse" and U["defaut"]==120 and s1["d"]==15 and s1["au"]=="2026-12-31" and U["slides"]["o2"]=={"yt":"https://youtu.be/abcdefghijk","mode":"extrait","debut":12,"vue":"image","titre":"non"})
+chk("Une : ni script, ni balise, ni champ inconnu","ordre" not in U and "pirate" not in U and "../x" not in U["slides"] and "yt" not in s1 and "du" not in s1 and "$set" not in s1 and "<" not in s1["phrase"] and len(s1["bouton"])==32)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
