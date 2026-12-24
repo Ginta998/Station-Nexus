@@ -850,7 +850,7 @@ def _serve_image(data: Optional[str]):
                             headers={"Cache-Control": "public, max-age=86400"})
         except Exception:
             raise HTTPException(404, "Image invalide")
-    if data.startswith("http"):
+    if data.startswith("http") or re.fullmatch(r"/api/(journal|atelier)-files/[0-9a-f-]{36}", data):  # une image envoyée sur la Station (avant le 24 décembre : introuvable)
         return RedirectResponse(data)
     raise HTTPException(404, "Image introuvable")
 

@@ -14,6 +14,15 @@ Décision de Brichel, le 24 décembre : l'affiche n'est pas un artefact à insta
 - **La page de l'œuvre** : l'affiche debout s'anime une fois à l'arrivée, puis vit doucement. Derrière le monde, le même univers sans un mot, couché ou debout selon l'écran, parce que le monde écrit déjà le titre.
 - **Partager** : « En mouvement ». L'artiste a trois formats, fabriqués sur son appareil ; un visiteur partage la vidéo de la page.
 
+## Choisir une image
+Un seul écran partout (création, page de l'œuvre, La vitrine › Identité, atelier de l'affiche, fonds, moodboard) : Ma galerie, Pinterest, Tout (huit sources d'un coup), chaque source, une adresse collée, ou l'appareil.
+- **Pinterest** n'ouvre pas sa recherche aux autres sites. On cherche chez lui, on copie le lien d'une épingle ou d'un tableau public, on le colle : la Station montre ses images (50 au plus pour un tableau). Les huit derniers tableaux sont gardés sur l'appareil.
+- Une image prise ailleurs est rapportée sur la Station (réduite à 2000 px, réécrite), sinon l'affiche ne pourrait pas la relire.
+- Les droits restent à l'artiste : une image trouvée n'est pas forcément libre.
+
+## Les lettrages
+Cinquante-neuf, tous libres (OFL ou Apache) et accentués, en sept familles : Affiche, Manga, Élégant, Fantastique, Futur, Rétro, À la main. Chacun se charge seulement quand on s'en sert.
+
 ## Régler la une
 - La liste, « Ajouter des créations », puis une page par création : ce qu'on voit, son temps, sa phrase, son bouton, son titre montré ou caché, ses dates. L'affiche se compose aussi depuis là.
 - Pour toute la une : présentation, passage, ordre. On la fait défiler du doigt.

@@ -264,6 +264,9 @@ export const deleteJournalCategory = (id) => api.delete(`/journal/categories/${i
 // la bêta-lecture côté lecteur : un lien privé (32 caractères), rien d'autre
 export const betaRead = (token) => api.get(`/beta/${encodeURIComponent(token)}`).then((r) => r.data);
 export const betaPost = (token, body) => api.post(`/beta/${encodeURIComponent(token)}/retours`, body).then((r) => r.data);
+// une image trouvée ailleurs vient sur la Station (l'atelier de l'affiche peut alors la relire) ; un lien Pinterest donne ses images
+export const prendreImage = (url) => api.post("/atelier/images/prendre", { url }, { timeout: 60000 }).then((r) => r.data);
+export const pinterestDe = (u) => api.get("/atelier/images/pinterest", { params: { u }, timeout: 40000 }).then((r) => r.data.items || []);
 export const uploadJournalImage = (file) => { const fd = new FormData(); fd.append("file", file); return api.post("/journal-files", fd, { timeout: 120000 }).then((r) => r.data); };
 // les URLs d'images du journal sont relatives (/api/...) : on les rend absolues
 export const mediaUrl = (u) => (u && u.startsWith("/api/") ? `${BACKEND_URL}${u}` : u || "");

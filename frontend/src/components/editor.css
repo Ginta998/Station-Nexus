@@ -815,3 +815,8 @@ html.eco .rl-only *{animation:none!important}
 .rl.rl-set .rl-sec{background:var(--rl-panel);padding:clamp(18px,2.2vw,34px) clamp(16px,2.6vw,40px) clamp(24px,3vw,44px);
   clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);box-shadow:0 0 0 1px var(--rl-hair)}
 @media (max-width:760px){.rl.rl-set .rl-sec{padding:16px 14px 28px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}}
+
+/* 24 déc. : l'affiche, dans La vitrine › Identité : la composer, ou choisir une image */
+.rl-aff{display:grid;gap:12px;align-content:start}.rl-aff-v{position:relative;aspect-ratio:2/3;width:100%;padding:0;border:0;background:var(--rl-card);overflow:hidden;cursor:pointer;display:grid;place-items:center}.rl-aff-v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rl-aff-v b{font-size:64px;color:var(--rl-mute)}
+.rl-aff>div{display:grid;gap:8px;align-content:start}.rl-aff>div button{display:flex;align-items:center;gap:11px;min-height:48px;padding:6px 14px;border:0;background:var(--rl-card);color:var(--rl-ink);font:600 14.5px/1.2 "Lexend",sans-serif;text-align:left;cursor:pointer}.rl-aff>div svg{flex:none}.rl-aff>div .go{background:var(--rl-acc);color:#fff}
+@media(max-width:760px){.rl-two>.rl-aff{grid-template-columns:minmax(110px,38%) minmax(0,1fr);align-items:center}}

@@ -57,6 +57,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const [objetOuvert, setObjetOuvert] = useState(false); // l'atelier du livre (l'objet d'une œuvre écrite), par-dessus la page // { id, ch } : le Manuscrit ouvert par-dessus la page
   const [sombre, setSombre] = useState(() => ficheSombre());
   const { sfx } = useApp();
+  const majAffiche = () => { setSub((s) => (s && !s.c ? { ...s, c } : s)); /* l'éditeur ouvert garde ce que tu es en train d'écrire */ getCreation(c.id).then((x) => setC((y) => ({ ...y, affiche: x.affiche, has_poster: x.has_poster, updated_at: x.updated_at }))).catch(() => {}); qc.invalidateQueries({ queryKey: ["creations"] }); qc.invalidateQueries({ queryKey: ["creation", c.id] }); }; // l'affiche composée a changé, ou ses films viennent d'arriver
   // un seul système de mouvement : chaque couche sort comme elle est entrée (0,2 s), puis se ferme
   const [sortant, setSortant] = useState("");
   const sortir = (k, fn) => { setSortant(k); setTimeout(() => { setSortant(""); fn(); }, 200); };
@@ -242,7 +243,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             </button>
           </div>
         </section>
-        <OeuvreIdentite c={c} img={img} sfx={sfx} onAffiche={() => { getCreation(c.id).then((x) => setC((y) => ({ ...y, affiche: x.affiche, has_poster: x.has_poster, updated_at: x.updated_at }))).catch(() => {}); qc.invalidateQueries({ queryKey: ["creations"] }); qc.invalidateQueries({ queryKey: ["creation", c.id] }); }} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
+        <OeuvreIdentite c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
 
         {/* Rei à son poste (comme Sayuri dans la tour) : sa console, ses voyants, ce qui manque ; repliée sur téléphone */}
         <section className={"of-rei" + (reiOuvert ? " open" : "")} data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
@@ -322,7 +323,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         toutMs={() => ecrire()} versEnLigne={() => { setChap(false); ouvre(ecranDe("content")); }} sfx={sfx} change={async () => { await qc.invalidateQueries({ queryKey: ["atelier"] }); if (at?.refresh) await at.refresh(); await recharge(); }} />}
       {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
       {objetOuvert && ms && <Suspense fallback={null}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}
-      {sub && <Suspense fallback={null}><EditorDialog objetLivre={texte && ms && livreish ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} enFeuilleton={() => { setSub(null); choisirFeuilleton(); }} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
+      {sub && <Suspense fallback={null}><EditorDialog onAffiche={majAffiche} objetLivre={texte && ms && livreish ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} enFeuilleton={() => { setSub(null); choisirFeuilleton(); }} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
   // dans l'Atelier, la page vit dans sa racine : le Manuscrit et le lecteur (qui s'y ouvrent) passent bien par-dessus

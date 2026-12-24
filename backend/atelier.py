@@ -252,7 +252,7 @@ def _hote_public(host):
         return False
 
 
-async def _get_public(url, timeout=8, headers=None, max_redir=4):
+async def _get_public(url, timeout=8, headers=None, max_redir=4, max_octets=8 * 1024 * 1024):
     import httpx
     from urllib.parse import urlparse, urljoin
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, headers=headers or {}) as c:
@@ -260,12 +260,104 @@ async def _get_public(url, timeout=8, headers=None, max_redir=4):
             u = urlparse(url)
             if u.scheme not in ("http", "https") or not u.hostname or not _hote_public(u.hostname):
                 raise ValueError("adresse interne refusée")
-            res = await c.get(url)
+            async with c.stream("GET", url) as res:  # on s'arrête dès que c'est trop lourd
+                n, bouts = 0, []
+                async for b in res.aiter_bytes():
+                    n += len(b)
+                    if n > max_octets:
+                        raise ValueError("réponse trop lourde")
+                    bouts.append(b)
+                res._content = b"".join(bouts)
             if res.is_redirect and res.headers.get("location"):
                 url = urljoin(url, res.headers["location"])
                 continue
             return res
     raise ValueError("trop de redirections")
+
+
+class ImageAilleurs(BaseModel):
+    url: str
+
+
+def _image_propre(brut: bytes, cote: int = 2000):
+    """L'image décodée puis réécrite : rien d'autre que ses pixels n'entre sur la Station."""
+    import io
+    from PIL import Image, ImageOps
+    try:
+        im = Image.open(io.BytesIO(brut))
+        if im.width * im.height > 60_000_000:
+            return None, ""
+        im = ImageOps.exif_transpose(im)
+        alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+        im = im.convert("RGBA" if alpha else "RGB")
+        im.thumbnail((cote, cote))
+        out = io.BytesIO()
+        im.save(out, "WEBP" if alpha else "JPEG", quality=90)
+        return out.getvalue(), "webp" if alpha else "jpeg"
+    except Exception:  # noqa: BLE001
+        return None, ""
+
+
+_PIN_HOTE = re.compile(r"^(?:[a-z-]+\.)?pinterest\.(?:[a-z]{2,3}|co\.uk|com\.au|com\.mx)$")
+_PIN_IMG = re.compile(r"https://i\.pinimg\.com/[\w./-]+?\.(?:jpe?g|png|webp)", re.I)
+_PIN_TETE = {"User-Agent": "Mozilla/5.0 (compatible; StationNexus)", "Accept-Language": "fr"}
+
+
+def _pin_item(u: str, titre: str = "") -> dict:
+    grand = re.sub(r"pinimg\.com/(?:\d+x\d*(?:_RS)?|originals)/", "pinimg.com/736x/", u)
+    return {"id": grand.rsplit("/", 1)[-1], "url": grand, "thumb": re.sub(r"/736x/", "/236x/", grand), "title": re.sub(r"\s+", " ", titre or "")[:120]}
+
+
+async def _pinterest(lien: str) -> list:
+    """Une épingle : son image. Un tableau public : ses dernières épingles (50 au plus), par le widget et le flux que Pinterest propose aux sites."""
+    from html import unescape
+    from urllib.parse import urlparse, quote
+    m = re.search(r"https?://\S+", lien or "")
+    url = (m.group(0) if m else "https://" + (lien or "").strip())[:600]
+    h = (urlparse(url).hostname or "").lower()
+    if h == "i.pinimg.com" and _PIN_IMG.match(url):
+        return [_pin_item(url)]
+    try:
+        if h == "pin.it":  # le lien court que donne l'application
+            r = await _get_public(url, timeout=12, headers=_PIN_TETE)
+            url = str(r.url)
+            h = (urlparse(url).hostname or "").lower()
+        if not _PIN_HOTE.match(h):
+            raise HTTPException(400, "Colle le lien d'une épingle ou d'un tableau Pinterest")
+        bouts = [b for b in urlparse(url).path.split("/") if b]
+        if len(bouts) >= 2 and bouts[0] == "pin":
+            num = re.sub(r"\D", "", bouts[1].rsplit("--", 1)[-1])
+            r = await _get_public(f"https://www.pinterest.com/oembed.json?url={quote(f'https://www.pinterest.com/pin/{num}/', safe='')}", timeout=12, headers=_PIN_TETE)
+            d = r.json() if r.status_code == 200 else {}
+            v = d.get("thumbnail_url") or ""
+            if not _PIN_IMG.match(v):
+                r = await _get_public(f"https://www.pinterest.com/pin/{num}/", timeout=12, headers=_PIN_TETE)
+                x = _PIN_IMG.search(r.text)
+                v = x.group(0) if x else ""
+            return [_pin_item(v, d.get("title") or "")] if v else []
+        if len(bouts) >= 2 and not bouts[0].startswith("_") and bouts[0] not in ("search", "ideas", "today", "settings"):
+            qui, tab = quote(bouts[0], safe=""), quote(bouts[1], safe="")
+            out = []
+            try:
+                r = await _get_public(f"https://widgets.pinterest.com/v3/pidgets/boards/{qui}/{tab}/pins/", timeout=12, headers=_PIN_TETE)
+                for x in ((r.json().get("data") or {}).get("pins") or []) if r.status_code == 200 else []:
+                    im = next((i.get("url") for i in sorted((x.get("images") or {}).values(), key=lambda i: -(i.get("width") or 0)) if _PIN_IMG.match(i.get("url") or "")), "")
+                    if im:
+                        out.append(_pin_item(im, x.get("description") or ""))
+            except Exception:  # noqa: BLE001
+                out = []
+            if not out:
+                r = await _get_public(f"https://www.pinterest.com/{qui}/{tab}.rss", timeout=12, headers=_PIN_TETE)
+                out = [_pin_item(x) for x in dict.fromkeys(_PIN_IMG.findall(unescape(r.text)))] if r.status_code == 200 else []
+            vus = {}
+            for x in out:
+                vus.setdefault(x["id"], x)
+            return list(vus.values())[:50]
+    except HTTPException:
+        raise
+    except Exception:  # noqa: BLE001
+        raise HTTPException(502, "Pinterest ne répond pas pour l'instant")
+    raise HTTPException(400, "Colle le lien d'une épingle ou d'un tableau Pinterest")
 
 
 def build_public_files_router(db, storage_get) -> APIRouter:
@@ -476,6 +568,28 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
     @r.get("/yt-search")
     async def yt_search(q: str):
         return await yt_search_core(q)
+
+    # Prendre une image trouvée ailleurs : elle vient sur la Station (réduite, réécrite), sinon l'atelier de l'affiche ne peut pas la relire
+    @r.post("/images/prendre")
+    async def prendre_image(p: ImageAilleurs):
+        _rythme("image", 120, 600)
+        try:
+            res = await _get_public(p.url.strip()[:2000], timeout=20, max_octets=25 * 1024 * 1024, headers={"User-Agent": "Mozilla/5.0 (StationNexus)", "Accept": "image/*"})
+        except Exception:
+            raise HTTPException(400, "Cette adresse ne répond pas")
+        if res.status_code != 200:
+            raise HTTPException(400, "Cette image ne se laisse pas prendre")
+        data, ext = await _asyncio.to_thread(_image_propre, res.content)
+        if not data:
+            raise HTTPException(400, "Ce n'est pas une image")
+        await _quota(len(data))
+        return await store(data, f"image/{ext}", f"image.{ext}")
+
+    # Pinterest n'ouvre pas sa recherche aux autres sites : on part du lien d'une épingle ou d'un tableau public
+    @r.get("/images/pinterest")
+    async def pinterest(u: str):
+        _rythme("pinterest", 60, 600)
+        return {"items": await _pinterest(u)}
 
     # SteamGridDB : artworks pour Alexandrie. La clé reste côté serveur (variable STEAMGRIDDB_API_KEY).
     @r.get("/sgdb/search")

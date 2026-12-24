@@ -4,17 +4,18 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { IoArrowBack, IoCloudUploadOutline, IoColorWandOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
-import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage, getCreationFull } from "@/lib/api";
+import { IoArrowBack, IoColorWandOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoImageOutline } from "react-icons/io5";
+import { listCreations, listCategories, getCreation, createCreation, posterUrl, getCreationFull } from "@/lib/api";
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
-import { CoverDialog } from "@/components/atelier/AlexCore";
+import { enDonnees } from "@/lib/enDonnees";
 import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte, naturePasDite } from "@/lib/oeuvreManuscrit";
 import { deAuteur } from "@/lib/affiche/texte";
 import OeuvreFiche from "@/components/OeuvreFiche";
 import Visage from "@/components/equipe/Visage";
 import "@/components/atelier/creations.css";
 
+const ChoisirImage = lazy(() => import("@/components/image/ChoisirImage"));
 const AfficheStudio = lazy(() => import("@/components/affiche/AfficheStudio"));
 
 
@@ -196,8 +197,7 @@ export function NouvelleCreation({ at, go }) {
   const [busy, setBusy] = useState(false);
   const [cherche, setCherche] = useState(false);
   const [compose, setCompose] = useState(false); const { user } = useAuth();
-  const file = useRef(null);
-  const set = (k, v) => setW((w) => ({ ...w, [k]: v }));
+    const set = (k, v) => setW((w) => ({ ...w, [k]: v }));
   const ty = TYPES.find((t) => t.k === W.type);
   const docs = at.items.filter((i) => i.kind === "document" && !isOeuvre(i) && !isFolder(i) && !i.fields?.alexandrie && !i.fields?.oeuvre_id).slice(0, 30);
   const starts = !ty ? [] : [
@@ -208,7 +208,7 @@ export function NouvelleCreation({ at, go }) {
   ];
   useEffect(() => { if (e === 1 && starts.length === 1 && W.start !== starts[0][0]) set("start", starts[0][0]); }, [e, W.type]); // eslint-disable-line react-hooks/exhaustive-deps
   const peut = e === 0 ? !!ty : e === 1 ? !!W.start && (W.start !== "liens" || !!W.liens.trim()) && (W.start !== "drive" || W.docs.length > 0) : e === 2 ? !!W.univers && (W.univers !== "+" || !!W.nouvU.trim()) : !!W.titre.trim();
-  const envoie = async (f) => { if (!f) return; try { const u = (await uploadJournalImage(f)).url; setW((w) => ({ ...w, poster: u, affiche: null })); } catch (_) { toast.error("Image refusée"); } };
+  const envoie = async (x) => { const d = await enDonnees(x); if (!d && typeof x !== "string") { toast.error("Image illisible"); return; } setCherche(false); setW((w) => ({ ...w, poster: d || x, affiche: null })); };
 
   const creer = async () => {
     if (busy) return; setBusy(true);
@@ -276,19 +276,17 @@ export function NouvelleCreation({ at, go }) {
             {W.poster && <span className="ow-aff-v"><img src={imgSrc(W.poster)} alt="L'affiche" /></span>}
             <div className="ow-starts">
               <button className="ow-start" onClick={() => setCompose(true)} data-testid="nouvelle-composer"><i><IoColorWandOutline /></i><span><b>{W.affiche ? "Retoucher l'affiche" : "Composer une affiche"}</b><small>Un modèle, un style. Elle bouge sur sa page et à la une.</small></span></button>
-              <button className="ow-start" onClick={() => file.current?.click()} data-testid="nouvelle-image"><i><IoCloudUploadOutline /></i><span><b>Mettre une image</b><small>Celle que tu as déjà.</small></span></button>
-              <button className="ow-start" onClick={() => setCherche(true)}><i><IoSearch /></i><span><b>Chercher une image</b><small>Parmi les images libres.</small></span></button>
+              <button className="ow-start" onClick={() => setCherche(true)} data-testid="nouvelle-image"><i><IoImageOutline /></i><span><b>Mettre une image</b><small>De ton appareil, de ta galerie, de Pinterest, ou cherche-la.</small></span></button>
               {W.poster && <button className="ow-aff-x" onClick={() => setW((w) => ({ ...w, poster: "", affiche: null }))}>Retirer</button>}
             </div>
           </div>
-          <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => envoie(ev.target.files?.[0])} />
         </>}
       </div>
       <div className="ow-pied">
         <button className="ow-go creux" onClick={() => (e ? setE(e - 1) : go({ name: "creations" }))}>{e ? "Retour" : "Annuler"}</button>
         <button className="ow-go" disabled={!peut || busy} onClick={() => (e < 4 ? setE(e + 1) : creer())} data-testid="nouvelle-suivant">{e === 4 ? (busy ? "Création…" : "Créer l'œuvre ✓") : `Suivant : ${ETAPES[e + 1]}`}</button>
       </div>
-      {cherche && <CoverDialog b={{ id: "nouvelle", title: W.titre || "Affiche", room: ty?.k === "bd" ? "manga" : "cinema", format: "livre" }} current="" onSave={(u) => { if (u) setW((w) => ({ ...w, poster: u, affiche: null })); setCherche(false); }} onClose={() => setCherche(false)} />}
+      {cherche && <Suspense fallback={null}><ChoisirImage titre="Son affiche" onPrendre={envoie} onClose={() => setCherche(false)} /></Suspense>}
       {compose && <Suspense fallback={null}><AfficheStudio depart={W.affiche?.reglages || null} onClose={() => setCompose(false)}
         oeuvre={W.affiche ? { ...W.affiche.oeuvre, titre: W.titre.trim(), accroche: W.phrase.trim() || W.affiche.oeuvre.accroche, images: W.affiche.sources } : { titre: W.titre.trim(), sous: deAuteur(user?.name), accroche: W.phrase.trim(), genre: ty?.l || "", credits: "", signe: "", images: W.poster ? [imgSrc(W.poster)] : [] }}
         onGarder={async (r) => { setW((w) => ({ ...w, poster: r.poster, affiche: r })); setCompose(false); }} /></Suspense>}

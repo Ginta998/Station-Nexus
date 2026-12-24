@@ -1,22 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
-import { IoPencil, IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline, IoPartlySunnyOutline, IoRefreshOutline, IoBanOutline, IoFlowerOutline, IoRainyOutline, IoSnowOutline, IoFlameOutline, IoSparklesOutline, IoCloudOutline } from "react-icons/io5";
+import { IoPencil, IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoColorWandOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline, IoPartlySunnyOutline, IoRefreshOutline, IoBanOutline, IoFlowerOutline, IoRainyOutline, IoSnowOutline, IoFlameOutline, IoSparklesOutline, IoCloudOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { raison } from "@/lib/raison";
 import { playUiSound } from "@/lib/sound";
-import { getSettings, updateSettings, createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
+import { posterUrl, getSettings, updateSettings, createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import { JournalOeuvre } from "@/components/JournalOeuvre";
+import { enDonnees } from "@/lib/enDonnees";
 import { ficheMode, setFicheMode, nextFicheMode } from "@/lib/ficheTheme";
 import { useCouche } from "@/lib/couches";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
-import { CoverDialog, SpineDialog, JaquetteFields, JaqPreview } from "@/components/atelier/AlexCore";
+import { SpineDialog, JaquetteFields, JaqPreview } from "@/components/atelier/AlexCore";
 import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, readFmtOf } from "@/lib/jaquette";
 import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
 import { atelierApi } from "@/lib/atelier";
@@ -198,6 +199,7 @@ function SortieFields({ form, set }) {
 const Seg = ({ value, onChange, options, testid }) => (
   <div className="rl-seg" role="radiogroup" data-testid={testid}>{options.map(([v, l]) => <button type="button" key={v} role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{l}</button>)}</div>
 );
+const ChoisirImage = lazy(() => import("@/components/image/ChoisirImage")); const ComposerAffiche = lazy(() => import("@/components/affiche/ComposerAffiche"));
 const Drop = ({ img, ratio = "2/3", label, onFile, onClear, testid, multiple, onSearch }) => {
   const [over, setOver] = useState(false);
   return (
@@ -210,7 +212,7 @@ const Drop = ({ img, ratio = "2/3", label, onFile, onClear, testid, multiple, on
         <input type="file" accept="image/*" multiple={multiple} hidden onChange={(e) => { const fl = [...(e.target.files || [])]; e.target.value = ""; if (fl.length) multiple ? onFile(fl) : onFile(fl[0]); }} />
       </label>
       {img && onClear && <button type="button" className="rl-drop-x" onClick={onClear} aria-label="Retirer"><IoTrashOutline size={14} /></button>}
-      {onSearch && <button type="button" className="rl-drop-s" onClick={onSearch} title="Chercher une image : SteamGridDB, affiches, manga, livres, domaine public, Pinterest…" data-testid={testid ? testid + "-search" : undefined}><IoSearch size={14} /> Chercher un artwork</button>}
+      {onSearch && <button type="button" className="rl-drop-s" onClick={onSearch} title="Ta galerie, Pinterest, films, manga, jeux, livres, photos libres" data-testid={testid ? testid + "-search" : undefined}><IoSearch size={14} /> Chercher une image</button>}
     </div>
   );
 };
@@ -276,7 +278,7 @@ function longPress(fn) {
 }
 
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null, listeEpisodes = null, enFeuilleton = null }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null, listeEpisodes = null, enFeuilleton = null, onAffiche }) {
   const myThemes = useWorldThemes();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
@@ -320,6 +322,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [intentionFile, setIntentionFile] = useState(null);
   const [videoProg, setVideoProg] = useState({ film: 0, trailer: 0 });
   const [writing, setWriting] = useState(null); // { key: "chapters" | "episodes", i }
+  const [composer, setComposer] = useState(false); const [affComposee, setAffComposee] = useState(initial?.affiche?.v ? initial.affiche : null); const [sansAffiche, setSansAffiche] = useState(false);
+  const choisirAffiche = () => setPick({ label: "Son affiche", donnees: 1400, put: (d) => { set("poster", d); setSansAffiche(false); setAffComposee(null); } });
   const [pick, setPick] = useState(null); // recherche d'image façon Alexandrie : { label, cur, put }
   const autoAccent = usePosterAccent(!open ? null : form.poster && form.poster.length > 4 ? form.poster : coverHint || null);
   const keyRef = useRef(null);
@@ -353,6 +357,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   keyRef.current = (e) => {
     if (!open || writing) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+    else if (e.key === "Escape" && document.querySelector(".afx,.chx")) return; // l'affiche ou le choix d'image est par-dessus
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (peek) setPeek(false); else tryClose(); }
   };
   useEffect(() => { const h = (e) => keyRef.current?.(e); window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true); }, []);
@@ -518,7 +523,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     ["Fond du monde", !!(form.bg_image && form.bg_image.length > 4) || !!form.has_bg, "world"],
   ];
   const count = { credits: (form.credits || []).filter((c) => c.name?.trim()).length || null, content: isAlb ? (form.tracks || []).length || null : units ? units.length : null, media: (form.gallery || []).length + (form.embeds || []).length + (form.trailer_url || form.has_trailer || trailerFile ? 1 : 0) };
-  const cover = form.poster && form.poster.length > 4 ? form.poster : coverHint || null;
+  const cover = form.poster && form.poster.length > 4 ? form.poster : sansAffiche ? null : isEdit && initial?.has_poster ? posterUrl(initial.id, initial.updated_at) : coverHint || null;
   const bgPrev = form.bg_image && form.bg_image.length > 4 ? form.bg_image : cover;
 
   // les titres d'un album
@@ -652,7 +657,14 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     id: (
       <>
         <div className="rl-two">
-          <Drop img={cover} label="Affiche" onFile={(f) => takeImage(f, (d) => set("poster", d), 1400)} onClear={form.poster ? () => set("poster", "") : null} testid="editor-poster-upload" onSearch={() => setPick({ label: "Affiche", cur: form.poster, put: (u) => set("poster", u) })} />
+          <div className="rl-aff" data-testid="editor-affiche">
+            <button type="button" className={"rl-aff-v" + (cover ? "" : " vide")} onClick={() => (isEdit ? setComposer(true) : choisirAffiche())} aria-label={isEdit ? "Composer l'affiche" : "Choisir une image"}>{cover ? <img src={cover} alt="L'affiche" /> : <b>{form.kanji || (form.title || "·")[0]}</b>}</button>
+            <div>
+              {isEdit && <button type="button" className="go" onClick={() => setComposer(true)} data-testid="editor-composer"><IoColorWandOutline size={20} /> {affComposee ? "Retoucher l'affiche" : "Composer l'affiche"}</button>}
+              <button type="button" onClick={choisirAffiche} data-testid="editor-poster-upload"><IoImageOutline size={20} /> Choisir une image</button>
+              {cover && <button type="button" onClick={() => { set("poster", ""); setSansAffiche(true); }} data-testid="editor-poster-x"><IoTrashOutline size={20} /> Retirer</button>}
+            </div>
+          </div>
           <div className="rl-stack">
             <Field label="Titre"><input className="rl-in big" data-testid="editor-title" value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Le nom de l'œuvre" autoFocus={!isEdit} /></Field>
             <Field label="Accroche" hint="Une ligne sous le titre (auteur, slogan, sous-titre)."><input className="rl-in" data-testid="editor-tagline" value={form.tagline} onChange={(e) => set("tagline", e.target.value)} /></Field>
@@ -1133,8 +1145,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         </div>
       )}
 
-      {pick && <CoverDialog b={{ id: "sn-" + (form.id || "new"), title: form.title || pick.label, room: /manga|anime/i.test(catLabel) ? "manga" : form.launch_type === "game" ? "jeux" : "cinema", format: form.launch_type === "game" || form.launch_type === "episodes" ? "vhs" : /musique|music|album/i.test(catLabel) ? "vinyle" : "livre" }}
-        current={pick.cur && pick.cur.length > 4 && !/^data:/.test(pick.cur) ? pick.cur : ""} onSave={(u) => { if (u) pick.put(u); setPick(null); }} onClose={() => setPick(null)} wide={!!pick.wide} />}
+      {pick && <Suspense fallback={null}><ChoisirImage titre={pick.label} onClose={() => setPick(null)} onPrendre={async (x) => { const p = pick; if (p.donnees || typeof x !== "string") { const d = await enDonnees(x, p.donnees || 1600); if (d) p.put(d); else if (typeof x === "string") p.put(x); else { toast.error("Image illisible"); return; } } else p.put(x); setPick(null); }} /></Suspense>}
+      {composer && isEdit && <Suspense fallback={null}><ComposerAffiche c={{ ...initial, title: form.title || initial.title, tagline: form.tagline, kanji: form.kanji, univers: form.univers, affiche: affComposee || initial.affiche }} onClose={() => setComposer(false)} onFait={(a, poster) => { if (a) { setAffComposee(a); setSansAffiche(false); } if (poster) setForm((f) => ({ ...f, poster })); onAffiche?.(); }} /></Suspense>}
       {jaqOpen && <SpineDialog b={{ id: "jaq-" + (form.id || "nouveau"), title: form.title || "Sans titre", sub: form.tagline || "", format: fmtOfCreation(form, catLabel), kind: kindOfCreation(form, fmtOfCreation(form, catLabel)), roomLabel: catLabel || "Station", cote: "SN-000", house: "STATION NEXUS", emblem: form.kanji, spine: mergeJaq(jaqDef, form.jaquette) }}
         cover={cover} current={form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : null} heading="JAQUETTE DE L'ŒUVRE" note="Ce que tu changes ici ne vaut que pour cette œuvre ; le reste suit le style commun de la Station." resetLabel="Revenir au style de la Station"
         onSave={(v) => { set("jaquette", v || {}); setJaqOpen(false); }} onClose={() => setJaqOpen(false)} />}

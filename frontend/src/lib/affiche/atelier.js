@@ -16,18 +16,19 @@ export const FOND_V = { w: 900, h: 1600, film: { w: 720, h: 1280, debit: 1.3e6, 
 export const derriere = (S) => ({ ...S, modele: "derriere", couv: false });
 export const PARTAGE = { story: { w: 1080, h: 1920 }, post: { w: 1080, h: 1350 }, carre: { w: 1080, h: 1080 } };
 
-const image = (src) => new Promise((ok) => { if (!src) { ok(null); return; } const i = new Image(); if (/^https?:/.test(src) && !src.startsWith(window.location.origin)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const image = (src) => new Promise((ok) => { if (!src) { ok(null); return; } const i = new Image(); if (/^(https?:|\/\/)/.test(src) && !src.startsWith(window.location.origin)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 const DEC = {}; const decor = (id) => DEC[id] || (DEC[id] = image(decorSrc(id)));
 const LUES = new Map();
 export const lue = (src) => { if (!LUES.has(src)) { if (LUES.size > 24) LUES.delete(LUES.keys().next().value); LUES.set(src, image(src).then((i) => { if (!i) return null; try { return { ...preparer(i), im: i }; } catch (_) { return null; } })); } return LUES.get(src); }; // une image d'un autre site peut refuser d'être relue
 
 let outils = null;
-export const pretMoteur = () => outils || (outils = Promise.all([...[...document.fonts].filter((f) => /^["']?Nx(?!Kus)/.test(f.family) && !/^["']?NxSigne[MD]K/.test(f.family)).map((f) => f.load().catch(() => 0)), ...["glare-01", "glare-trainee"].map((n) => image(decorSrc(n)).then((i) => { if (i) OUTILS[n] = i; }))]));
+export const pretMoteur = () => outils || (outils = Promise.all([...[...document.fonts].filter((f) => /^["']?Nx(?!Kus)/.test(f.family) && !/^["']?Nx(Signe[MD]K|P[a-z])/.test(f.family)).map((f) => f.load().catch(() => 0)), ...["glare-01", "glare-trainee"].map((n) => image(decorSrc(n)).then((i) => { if (i) OUTILS[n] = i; }))]));
 
 export const SIGNES = [..."月炎魂龍光森海空夜夢花影星風雷雪刀武鬼王心絆旅街音彩兎拳剣桜道"];
 // o : { titre, sous, accroche, genre, credits, signe, images: [adresses] } ; a : les réglages gardés
 export async function pret(a, o) {
-  await pretMoteur(); const sg = a.signe ?? o.signe ?? ""; if (sg) await Promise.all([document.fonts.load('40px "NxSigneM"', sg), document.fonts.load('40px "NxSigneD"', sg), ...([...sg].every((c) => SIGNES.includes(c)) ? [] : [document.fonts.load('40px "NxSigneMK"', sg), document.fonts.load('40px "NxSigneDK"', sg)])]).catch(() => 0); // les kanji hors de la liste : un fichier à part, chargé seulement s'il en faut
+  await pretMoteur(); const po = POLICES.find((p) => p.id === a.police); if (po?.f.startsWith('"NxP')) await document.fonts.load(`40px ${po.f}`, "Aé").catch(() => 0); // chaque lettrage se charge quand on s'en sert
+  const sg = a.signe ?? o.signe ?? ""; if (sg) await Promise.all([document.fonts.load('40px "NxSigneM"', sg), document.fonts.load('40px "NxSigneD"', sg), ...([...sg].every((c) => SIGNES.includes(c)) ? [] : [document.fonts.load('40px "NxSigneMK"', sg), document.fonts.load('40px "NxSigneDK"', sg)])]).catch(() => 0); // les kanji hors de la liste : un fichier à part, chargé seulement s'il en faut
   const T = await Promise.all(o.images.map(lue)), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
   const i = a.img ?? (iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier ? null : L?.fig || null;
   if (fig) photo = iPho >= 0 && iPho !== i ? T[iPho].photo : null;

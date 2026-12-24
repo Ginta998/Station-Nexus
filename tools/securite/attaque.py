@@ -902,6 +902,30 @@ r=c.put("/api/settings",json=st,headers=A);U=c.get("/api/settings").json().get("
 chk(f"Une : les réglages de l'artiste sont gardés ({r.status_code})",r.status_code==200 and U["passage"]=="glisse" and U["defaut"]==120 and s1["d"]==15 and s1["au"]=="2026-12-31" and U["slides"]["o2"]=={"yt":"https://youtu.be/abcdefghijk","mode":"extrait","debut":12,"vue":"image","titre":"non"})
 chk("Une : ni script, ni balise, ni champ inconnu","ordre" not in U and "pirate" not in U and "../x" not in U["slides"] and "yt" not in s1 and "du" not in s1 and "$set" not in s1 and "<" not in s1["phrase"] and len(s1["bouton"])==32)
 
+# 48 les images prises ailleurs et Pinterest : l'artiste seul, jamais le réseau interne, et seulement des pixels
+import atelier as AT, io as _io, httpx as _hx
+from PIL import Image as _Im
+for m,u,k in (("post","/api/atelier/images/prendre",{"json":{"url":"https://example.com/x.png"}}),("get","/api/atelier/images/pinterest?u=https://pin.it/x",{})):
+    r=getattr(c,m)(u,**k);chk(f"Images : {u[12:30]} refusé sans l'artiste ({r.status_code})",r.status_code in (401,403))
+for u in ("http://127.0.0.1/x.png","http://169.254.169.254/latest/meta-data","file:///etc/passwd","http://localhost:8001/api"):
+    r=c.post("/api/atelier/images/prendre",json={"url":u},headers=A);chk(f"Images : adresse interne refusée {u[:24]} ({r.status_code})",r.status_code==400)
+for u in ("https://pinterest.com.pirate.fr/pin/1/","https://pirate.fr/pinterest.com/a/b","javascript:alert(1)","https://www.pinterest.fr/search/pins/?q=x"):
+    r=c.get("/api/atelier/images/pinterest",params={"u":u},headers=A);chk(f"Pinterest : lien refusé {u[:34]} ({r.status_code})",r.status_code==400)
+_b=_io.BytesIO();_Im.new("RGB",(3000,1500),"red").save(_b,"PNG");VU=[]
+async def _faux(url,**k):
+    VU.append(url);q=_hx.Request("GET",url)
+    if "oembed" in url: return _hx.Response(200,json={"title":"<b>Lune</b>","thumbnail_url":"https://i.pinimg.com/236x/aa/bb/cc.jpg"},request=q)
+    if "pidgets" in url: return _hx.Response(200,json={"data":{"pins":[{"description":"un","images":{"237x":{"url":"https://i.pinimg.com/237x/1/2/a.jpg","width":237},"564x":{"url":"https://i.pinimg.com/564x/1/2/a.jpg","width":564}}},{"images":{"237x":{"url":"https://pirate.fr/x.jpg","width":237}}}]}},request=q)
+    if "pin.it" in url: return _hx.Response(200,text="",request=_hx.Request("GET","https://www.pinterest.fr/pin/123/sent/"))
+    if "page" in url: return _hx.Response(200,content=b"<script>",request=q)
+    return _hx.Response(200,content=_b.getvalue(),request=q)
+_gp=AT._get_public;AT._get_public=_faux
+r=c.get("/api/atelier/images/pinterest",params={"u":"Regarde https://pin.it/abc"},headers=A).json()["items"];chk("Pinterest : le lien court de l'application donne l'image en grand",len(r)==1 and r[0]["url"]=="https://i.pinimg.com/736x/aa/bb/cc.jpg")
+r=c.get("/api/atelier/images/pinterest",params={"u":"https://www.pinterest.fr/lou/mes-idees/"},headers=A).json()["items"];chk("Pinterest : un tableau donne ses épingles, rien d'un autre site",[x["url"] for x in r]==["https://i.pinimg.com/736x/1/2/a.jpg"])
+r=c.post("/api/atelier/images/prendre",json={"url":"https://ex.fr/page"},headers=A);chk(f"Images : une page web n'est pas une image ({r.status_code})",r.status_code==400)
+d,e=AT._image_propre(_b.getvalue());chk("Images : l'image est réduite et réécrite",e=="jpeg" and _Im.open(_io.BytesIO(d)).size==(2000,1000))
+AT._get_public=_gp
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
