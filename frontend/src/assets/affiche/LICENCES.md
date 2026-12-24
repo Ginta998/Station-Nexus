@@ -1,0 +1,2 @@
+# Les lettrages de l'affiche
+Polices de Google Fonts, réduites aux caractères utiles, chacune à ses auteurs. Presque toutes sont sous SIL Open Font License 1.1 (https://openfontlicense.org) ; Permanent Marker, Rock Salt, Creepster et Special Elite, selon leur dépôt, sous OFL ou Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Auteurs et textes complets : https://fonts.google.com et https://github.com/google/fonts.
