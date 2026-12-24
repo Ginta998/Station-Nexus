@@ -10,6 +10,7 @@ import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, 
 import { toast } from "sonner";
 import { raison } from "@/lib/raison";
 import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
+import EtatListe from "./EtatListe";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
 import { Face, Rail } from "@/components/atelier/AlexCore";
@@ -74,7 +75,7 @@ function CartesRail({ code, label, list, kanji, covers, selId, onSel, onOpen, me
   );
 }
 
-export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, hideQuick = false }) {
+export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, hideQuick = false, etat }) {
   useLaunchSync();
   const nav = useNavigate();
   const { sfx, playAmbient, isAdmin, favorites = [], uiVolume = 0.6, muted, wishlist = [], toggleWish, isWished } = useApp();
@@ -258,7 +259,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
 
       <div className="nx-sep" aria-hidden="true" />
       <div className="nx-toolbar">{toolbar}</div>
-      {!shown.length && <div className="empty">Aucune création{query ? " pour cette recherche." : "."}</div>}
+      {!shown.length && <EtatListe etat={etat} query={query} />}
 
       {/* RAYONS : la première œuvre de chaque rayon est de face, les autres en tranche */}
       {view === "rails" && shelves.map((s, n) => {
