@@ -26,3 +26,11 @@ html.nx-calme .nxos .mv .mv-t,.nxos.edit .mv .mv-t{animation-play-state:paused}
 .nxos .wg.wg-img>.wi{z-index:1;background:none!important;box-shadow:none!important;color:#fff;--ink:#fff}
 .nxos .wg.wg-img>.wi :is(.muted,.wt,small){color:rgba(255,255,255,.94)}
 .nxos .wa-cal.w-img .wa-cal-m,.nxos .wa-cal.w-img .wa-cal-j{color:#fff}
+/* le widget Dernières sorties */
+.nxos .wso-l{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;margin-top:8px}
+.nxos .wso button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nxos .wso-i{flex:none;width:calc(var(--cell)*.42);aspect-ratio:2/3;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 40%,#111) center/cover;color:#fff;font-weight:700}
+.nxos .wso-t{display:grid;min-width:0;line-height:1.25}.nxos .wso-t :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxos .wso-t b{font-size:14px}.nxos .wso-t small{font-size:12px;opacity:.85}
+.nxos .wso.m .wso-l{flex-direction:row;align-items:stretch;gap:12px}.nxos .wso.m button{flex:1 1 0;flex-direction:column;align-items:flex-start;gap:6px}.nxos .wso.m .wso-i{width:100%;aspect-ratio:auto;flex:1;min-height:0;background-position:50% 25%}.nxos .wso.m .wso-t{width:100%}.nxos .wso.m .wso-t small:last-child{display:none}
+.nxos .wso.s .wso-i{width:calc(var(--cell)*.5)}
+.nxos .wso.l .wso-l{justify-content:flex-start;gap:12px;margin-top:14px}

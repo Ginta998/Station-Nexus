@@ -1,3 +1,4 @@
+import { useSorties, quoiSortie, ilYa, cleSortie } from "@/lib/sorties";
 import { MurDefile, MurRelais } from "@/components/atelier/nexusos/MurVivant";
 import { fondGenerique } from "@/components/atelier/nexusos/profilPose";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +33,7 @@ export const SZ = { b: [4, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
 export const SZN = { b: "Bande", s: "S", m: "M", l: "L", xl: "XL" };
 // les familles de la page des widgets
 export const FAM_W = [["tout", "Tout"], ["temps", "L'heure et le jour"], ["musique", "Musique"], ["loisirs", "Lire, jouer, regarder"], ["creer", "Créer"], ["images", "Images"], ["cartouches", "Cartouches"], ["infos", "Tes chiffres"]];
-export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", vinyles: "musique", une: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
+export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", vinyles: "musique", une: "infos", sorties: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
 const pad = (n) => String(n).padStart(2, "0");
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOTS = [["Le cinéma, c'est l'écriture moderne dont l'encre est la lumière.", "Jean Cocteau"], ["On ne voit bien qu'avec le cœur.", "Antoine de Saint-Exupéry"], ["Tout ce qui vaut la peine d'être fait vaut la peine d'être mal fait d'abord.", "G. K. Chesterton"],
@@ -231,6 +232,13 @@ function Une({ s, D, w }) {
     {L.length > 1 && <span className="pts">{L.map((x, j) => <i key={x.id} className={j === i % L.length ? "on" : ""} />)}</span>}</div>);
 }
 // prochaine sortie : le compte à rebours de ta prochaine publication programmée
+// 24 déc. : les dernières sorties, comme sur l'accueil ; toucher ouvre la page de l'œuvre
+function Sorties({ s, D }) {
+  const cr = useCreations(); const L = useSorties(cr); const n = s === "l" ? 5 : s === "m" ? 3 : 1; const va = (x) => D.ouvrirVue({ name: "creations", fiche: x.id });
+  if (!L.length) return <div className="wi"><Wt ic="ic:planning">DERNIÈRES SORTIES</Wt><p className="muted" style={{ marginTop: "auto" }}>Rien depuis 30 jours. Ta prochaine sortie viendra ici.</p></div>;
+  return (<div className={"wi wso " + s}><Wt ic="ic:planning">DERNIÈRES SORTIES</Wt><div className="wso-l">{L.slice(0, n).map((x) => <button key={cleSortie(x)} data-stop onClick={() => va(x)}>
+    <span className="wso-i" style={x.it.has_poster ? { backgroundImage: `url(${JSON.stringify(posterUrl(x.id, x.it.updated_at, 360))})` } : undefined}>{!x.it.has_poster && (x.it.kanji || x.titre[0])}</span><span className="wso-t"><b>{x.titre}</b><small>{quoiSortie(x)}</small><small>{ilYa(x.at)}</small></span></button>)}</div></div>);
+}
 function Sortie({ s, D }) {
   const cr = useCreations(); const d = useHeure(60000);
   const n = useMemo(() => cr.map((c) => ({ c, r: c.next_release })).filter((x) => x.r && (x.r.at || x.r.date)).map((x) => ({ ...x, t: new Date(x.r.at || x.r.date) })).filter((x) => x.t > d).sort((a, b) => a.t - b.t)[0], [cr, d]);
@@ -601,6 +609,7 @@ export const WIDGETS = {
   une: { n: "À la une", d: "Tes œuvres et tes mondes, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une,
     vars: [{ v: "", n: "Diaporama", d: "Une image en grand, un lent zoom, la suivante en fondu", z: ["m", "l", "xl"] }, { v: "mosaique", n: "Mosaïque", d: "Quatre à six affiches d'un coup d'œil", z: ["m", "l", "xl"] }, { v: "pellicule", n: "Pellicule", d: "Les affiches défilent lentement, comme une bande de film", z: ["m", "l", "xl"] }] },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
+  sorties: { n: "Dernières sorties", d: "Ce qui vient de sortir sur ta Station : chapitres, épisodes, musiques", z: ["s", "m", "l"], app: "creations", C: Sorties },
   reprendre: { n: "Reprendre", d: "Ton manuscrit et tes fiches touchés récemment", z: ["m", "l"], app: "manuscrit", C: Reprendre },
   semaine: { n: "Ta semaine d'écriture", d: "Le temps passé en immersion, jour par jour", z: ["m", "l"], app: "manuscrit", C: Semaine },
   note: { n: "Note rapide", d: "Capturer une idée en deux secondes, rangée dans l'Inbox", z: ["s", "m"], app: "inbox", C: Note },

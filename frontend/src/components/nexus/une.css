@@ -52,3 +52,12 @@
 .sx-exp .hero.une-cadre.une-aff .viewport::before,.sx-exp .hero.une-cadre.une-aff .viewport::after{display:none}
 .sx-exp .hdots-yt i{position:relative}.sx-exp .hdots-yt i::after{content:"";position:absolute;inset:-14px -4px}
 .sx-exp .viewport{touch-action:pan-y}
+/* 24 déc. : les annonces et les sorties à annoncer */
+.une-champ textarea{width:100%;min-width:0;padding:12px;border:0;border-radius:0;background:color-mix(in srgb,var(--text-primary) 9%,transparent);color:inherit;font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.une-champ textarea::placeholder{color:var(--text-secondary);opacity:1}
+.une-plus.deux{background:color-mix(in srgb,var(--text-primary) 10%,transparent);color:inherit}
+.une-frais{margin:0 0 20px}.une-frais h3{margin:0 0 8px;font:600 15px/1.3 var(--font-body,inherit);color:var(--text-secondary)}
+.une-frais div{display:flex;align-items:stretch;margin-top:6px;background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.une-frais div>button:first-child{flex:1;min-width:0;display:grid;gap:2px;min-height:56px;align-content:center;padding:8px 14px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.une-frais b{font-size:16px;overflow-wrap:anywhere}.une-frais small{font-size:13px;color:var(--text-secondary)}
+.une-frais div>button:last-child{flex:none;width:48px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}

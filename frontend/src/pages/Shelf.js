@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { IoHome, IoArrowBack, IoCheckmarkCircle, IoTrashOutline } from "react-icons/io5";
 import { listCreations, listCategories, posterUrl } from "@/lib/api";
 import { shelfState, unmarkDone, markDone } from "@/lib/shelf";
-import { Face } from "@/components/atelier/AlexCore";
+import Vignette from "@/components/nexus/Vignette";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { useApp } from "@/context/AppContext";
 import "@/components/atelier/alexandrie.css";
@@ -29,7 +29,7 @@ export default function Shelf() {
   const open = (c) => { window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: c.id } })); };
   const Obj = ({ x, children }) => (
     <div className="sh-obj">
-      <button className="sh-face" onClick={() => open(x.c)} title={`Ouvrir ${x.c.title}`}><Face b={book(x.c, x.cat)} cover={x.c.has_poster ? posterUrl(x.c.id, x.c.updated_at, 480) : null} /></button>
+      <button className="sh-face" onClick={() => open(x.c)} title={`Ouvrir ${x.c.title}`}><Vignette b={book(x.c, x.cat)} cover={x.c.has_poster ? posterUrl(x.c.id, x.c.updated_at, 480) : null} /></button>
       <b>{x.c.title}</b>{children}
     </div>
   );

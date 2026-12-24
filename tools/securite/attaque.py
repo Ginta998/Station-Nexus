@@ -897,6 +897,13 @@ c.put(ca,json={**fu,"poster":JPG[:-4]+"AAA="},headers=A);chk("Affiche : une autr
 c.delete(ca,headers=A);server._storage_put=_vp
 
 # 47 la une : ses réglages se gardent, et rien d'actif n'y passe
+# 24 déc. : les annonces de la une sont nettoyées, et les sorties ne disent rien d'un brouillon
+st=c.get("/api/settings",headers=A).json();st["une"]={"annonces":[{"id":"an-abcd","titre":"<b>Concert</b>","message":"x"*900,"lien":"javascript:alert(1)","image":"https://pirate.example/x.png","oeuvre":"../x"},{"id":"an-efgh","titre":"Ok","lien":"https://exemple.fr/a"},{"id":"an-ijkl","lien":"//pirate.example"},{"id":"<x>"}],"rang":["an-efgh","<script>"]}
+c.put("/api/settings",json=st,headers=A);U=c.get("/api/settings").json()["une"];a1=U["annonces"][0]
+chk("annonces : ni balise, ni lien piégé, ni image d'ailleurs",len(U["annonces"])==3 and a1["titre"]=="bConcert/b" and len(a1["message"])==240 and not {"lien","image","oeuvre"}&set(a1) and "lien" not in U["annonces"][2] and U["annonces"][1]["lien"]=="https://exemple.fr/a" and U["rang"]==["an-efgh"])
+w=c.post("/api/creations",json={"title":"Sortie test","category":"series","launch_type":"episodes","episodes":[{"id":"e1","title":"Un"}]},headers=A).json();w["episodes"]=[{"id":"e1","title":"Un"},{"id":"e2","title":"Deux"}];c.put(f"/api/creations/{w['id']}",json=w,headers=A)
+R=[x for x in c.get("/api/sorties").json()["recent"] if x["id"]==w["id"]];chk("sorties : l'épisode ajouté est daté, l'ancien non",any(x["uid"]=="e2" and x["index"]==2 for x in R) and not any(x["uid"]=="e1" for x in R))
+c.put(f"/api/creations/{w['id']}/brouillon",json={"brouillon":True},headers=A);chk("sorties : un brouillon reste secret",not [x for x in c.get("/api/sorties").json()["recent"] if x["id"]==w["id"]]);c.delete(f"/api/creations/{w['id']}",headers=A)
 # 24 déc. : les albums privés (titres, fichiers) ne sortent que pour l'admin, et ses réglages les gardent
 st=c.get("/api/settings",headers=A).json();st["albums_meta"]={"perso-abc":{"prive":True,"title":"Secret","pistes":[{"file":"perso-abc/x.mp3"}]},"cosmos":{"cover":"decor:desert"},"menus-consoles":{"cover":"decor:desert","pistes":[{"file":"perso-z/y.mp3"}]}}
 c.put("/api/settings",json=st,headers=A);pub=c.get("/api/settings").json()["albums_meta"];mien=c.get("/api/settings",headers=A).json()["albums_meta"]

@@ -1,11 +1,11 @@
 /* la dalle de pixels : un cadre noir fin, de vrais gros pixels séparés d'un trait, et rien d'autre */
-.dl{display:block;width:100%;height:100%;padding:clamp(5px,3.2%,11px);background:#0b0b0d;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 18px -10px rgba(0,0,0,.6);cursor:pointer;box-sizing:border-box}
-.dl.mini{padding:4px;border-radius:5px;box-shadow:none}
+span.dl{display:block;width:100%;height:100%;padding:clamp(5px,3.2%,11px);background:#0b0b0d;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 18px -10px rgba(0,0,0,.6);cursor:pointer;box-sizing:border-box}
+span.dl.mini{padding:4px;border-radius:5px;box-shadow:none}
 .dl-in{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;min-width:0;min-height:0}
 .dl-px{position:relative;display:block;flex:none}
 .dl-px canvas{display:block;width:100%;height:100%;image-rendering:pixelated;filter:saturate(1.28) contrast(1.08)}
 .dl-px::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,9,.62) 1px,transparent 1px) 0 0/var(--c) var(--c),linear-gradient(rgba(6,6,9,.62) 1px,transparent 1px) 0 0/var(--c) var(--c)}
-.dl.mini .dl-px::after{opacity:.5}
+span.dl.mini .dl-px::after{opacity:.5}
 .nxos .wh.dalle{padding:0}.nxos .wh.dalle .wh-scene{inset:0}
 /* la galerie de boucles */
 .bcs{display:grid;gap:8px}

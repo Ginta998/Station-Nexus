@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { IoPlay, IoArrowForward } from "react-icons/io5";
 import { posterUrl, bgUrl, videoUrl } from "@/lib/api";
 import AfficheVive from "@/components/affiche/AfficheVive";
-import { Face } from "@/components/atelier/AlexCore";
+import Vignette, { Carte, useCartes } from "@/components/nexus/Vignette";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation } from "@/lib/jaquette";
@@ -16,6 +16,7 @@ import { urlIci } from "@/lib/station";
 // Les blocs de Nexus OS qui n'existaient pas dans l'accueil d'origine (accès rapide en objets, univers, une en affiche ou en cinéma).
 // Ils utilisent les VRAIS objets de la Station (la face d'Alexandrie : livre, VHS, vinyle) et prennent
 // les couleurs et les polices du thème. Entrer dans une œuvre passe par le lancement Nexus (nx-start).
+const FINE_PTR = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const launch = (id, quick = false) => window.dispatchEvent(new CustomEvent("nx-start", { detail: { id, quick } }));
 const FMT = { livre: "Livre", codex: "Codex", vhs: "VHS", vinyle: "Vinyle", bd: "BD", manga: "Manga", tableau: "Tableau", cd: "CD" };
@@ -59,9 +60,10 @@ const objMenu = (o) => () => ({ title: o.title, entries: [
 
 // Un objet de la Station, debout, avec son ombre et son étiquette
 export function Obj({ o, z = 0.6, label = true, line, quick = false }) {
+  const cartes = useCartes();
   return (
-    <button type="button" className={"hb-obj f-" + o.format} onClick={() => launch(o.id, quick)} {...pressMenu(objMenu(o))} aria-label={o.title}>
-      <span className="hb-obj-in" style={{ "--z": z, "--zv": z * 0.62 }}><Box3D b={o} cover={o.cover} /></span>
+    <button type="button" className={"hb-obj f-" + o.format + (cartes ? " hb-carte" : "")} onClick={() => launch(o.id, quick)} {...pressMenu(objMenu(o))} aria-label={o.title}>
+      <span className="hb-obj-in" style={{ "--z": z, "--zv": z * 0.62 }}>{cartes ? <Carte b={o} cover={o.cover} /> : <Box3D b={o} cover={o.cover} />}</span>
       <span className="hb-obj-sh" aria-hidden="true" />
       {label && <span className="hb-obj-l"><b>{o.title}</b><i>{FMT[o.format]} · {o.roomLabel}</i>{line && <i>{line}</i>}</span>}
     </button>
@@ -96,7 +98,7 @@ function Cartes({ objs, featured }) {
       <Head title="Accès rapide" kj="続" />
       <div className="nx-qrow">{l.map((o) => { const p = progressOf(o.it); return (
         <button key={o.id} className="nx-qcard" onClick={() => launch(o.id, true)} {...pressMenu(objMenu(o))}>
-          <span className="nx-qart"><Face b={o} cover={o.cover} upcoming={o.up} /><em><IoPlay size={16} /></em></span>
+          <span className="nx-qart"><Vignette b={o} cover={o.cover} upcoming={o.up} /><em><IoPlay size={16} /></em></span>
           <span className="nx-qtx"><small className="mono">{String(FMT[o.format] || o.format || "").toUpperCase()} · {String(o.roomLabel || "").toUpperCase()}</small><b>{o.title}</b><small className="mono nx-qp">{p ? p.label : o.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
         </button>); })}
       </div>
@@ -117,7 +119,7 @@ function Vitrines({ objs, featured }) {
   const p = quickOf(objs, featured, true).slice(0, 4);
   return (
     <section className="hb hb-vitrines" data-testid="bloc-rapide-vitrines">
-      <Head title="Accès rapide" kj="続" sub="SURVOLE : LA LAMPE S'ALLUME" />
+      <Head title="Accès rapide" kj="続" sub={FINE_PTR ? "SURVOLE : LA LAMPE S'ALLUME" : ""} />
       <div className="hb-cases">{p.map((o, i) => (
         <article key={o.id} className="hb-case">
           <div className="glass"><span className="lamp" aria-hidden="true" /><div className="stage"><Obj o={o} label={false} quick /></div><span className="num mono">{String(i + 1).padStart(3, "0")}</span></div>
@@ -154,7 +156,6 @@ export function useUnivers(objs) {
     return [...m.entries()].map(([name, list]) => ({ name, list, bg: (list.find((o) => o.it.has_bg) || list.find((o) => o.bg) || {}).bg || "", kj: list[0].emblem }));
   }, [objs]);
 }
-const FINE_PTR = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
 function Accordeon({ objs, car = false }) {
   const u = useUnivers(objs).slice(0, 8);
   const [open, setOpen] = useState(0);
@@ -184,7 +185,7 @@ function Galerie({ objs }) {
       <div className="hb-gal">{u.map((w) => (
         <button type="button" key={w.name} className="hb-uc" {...pressMenu(univMenu(w))} onClick={() => openUnivers(w.name)} aria-label={w.name}>
           <span className="bg" style={{ backgroundImage: w.bg ? `url("${w.bg}")` : undefined }} />
-          <span className="fan" aria-hidden="true">{w.list.slice(0, 3).map((o, i) => <span key={o.id} className={"f" + i} style={{ "--z": 0.5, "--zv": 0.31 }}><Face b={o} cover={o.cover} upcoming={o.up} /></span>)}</span>
+          <span className="fan" aria-hidden="true">{w.list.slice(0, 3).map((o, i) => <span key={o.id} className={"f" + i} style={{ "--z": 0.5, "--zv": 0.31 }}><Vignette b={o} cover={o.cover} upcoming={o.up} /></span>)}</span>
           <span className="lab"><b>{w.name}</b><span className="mono">{w.list.length} œuvre{w.list.length > 1 ? "s" : ""} · entrer →</span></span>
         </button>))}
       </div>
@@ -201,25 +202,25 @@ export default function HomeBloc({ k, v, all = [], cats = [], featured = [] }) {
 }
 
 /* ---------- La une en affiche (Séance) : plein écran ---------- */
-export function UneAffiche({ hero, phrase, bouton, all, cats, catLabel, onOpen, onAmbiance, admin }) {
+export function UneAffiche({ hero, image, va = true, phrase, bouton, all, cats, catLabel, onOpen, onAmbiance, admin }) {
   const objs = useObjs(all, cats);
-  const o = objs.find((x) => x.id === hero.id);
-  const img = hero.has_poster ? posterUrl(hero.id, hero.updated_at, 900) : hero.has_bg ? bgUrl(hero.id, hero.updated_at) : "";
+  const cartes = useCartes(); const an = !!hero.annonce; const o = !an && !cartes && objs.find((x) => x.id === hero.id); // en cartes, l'affiche suffit
+  const img = an ? image : hero.has_poster ? posterUrl(hero.id, hero.updated_at, 900) : hero.has_bg ? bgUrl(hero.id, hero.updated_at) : "";
   return (
     <section className="hb-affiche" data-testid="bloc-une-affiche">
       <div className="af-in">
         <div className="af-meta mono">{catLabel}</div>
         <span className="af-kj" aria-hidden="true">{hero.kanji || o?.emblem}</span>
         <h1 className="af-title">{hero.title}</h1>
-        <div className="af-stage">
+        {(img || o) && <div className="af-stage">
           {o && <div className="af-obj"><Obj o={o} z={0.8} label={false} /></div>}
-          <button type="button" className="af-img" onClick={onOpen} aria-label={hero.title}>{img && <img src={img} alt="" />}<AfficheVive it={hero} entree /></button>
-        </div>
+          <button type="button" className={"af-img" + (an ? " an" : "")} onClick={onOpen} aria-label={hero.title}>{img && <img src={img} alt="" />}{!an && <AfficheVive it={hero} entree />}</button>
+        </div>}
         <div className="af-foot">
           {(phrase || hero.tagline || hero.synopsis) && <p>{phrase || hero.tagline || hero.synopsis}</p>}
           <div className="af-btns">
-            <button type="button" className="af-btn f" onClick={onOpen}>{bouton || "Entrer dans l'univers"}</button>
-            <button type="button" className="af-btn o" onClick={onAmbiance}>▷ Ambiance</button>
+            {va && <button type="button" className="af-btn f" onClick={onOpen}>{bouton || (an ? "Découvrir" : "Entrer dans l'univers")}</button>}
+            {!an && <button type="button" className="af-btn o" onClick={onAmbiance}>▷ Ambiance</button>}
           </div>
           {admin}
         </div>

@@ -163,8 +163,9 @@ export default function Detail() {
 
   // essai depuis la Tour : on ouvre directement la lecture du chapitre demandé (planches)
   useEffect(() => {
-    if (location.state?.lire != null && item && item.launch_type === "chapters") {
-      setWorkRead({ unitKey: "chapters", start: location.state.lire });
+    if (location.state?.lire != null && item && /^(chapters|episodes)$/.test(item.launch_type)) {
+      const S = location.state, L = item[item.launch_type] || [], k = S.lireId ? L.findIndex((u) => u.id === S.lireId) : -1, i = k >= 0 ? k : Math.min(S.lire, L.length - 1); // le numéro peut bouger, pas l'identifiant
+      if (i >= 0) { if (item.launch_type === "chapters") setWorkRead({ unitKey: "chapters", start: i }); else openEpisode(i); }
       nav(location.pathname, { replace: true, state: {} });
     }
     // eslint-disable-next-line

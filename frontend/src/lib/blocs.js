@@ -9,7 +9,8 @@ export const BLOCS = [
   { key: "entete", label: "En-tête", kj: "頭", v: [["titre", "Titre", "Le nom du thème et sa devise"], ["geant", "Géant", "Le nom du thème en très grand, sur toute la largeur"], ["discret", "Discret", "Une ligne fine, alignée à gauche"]] },
   { key: "une", label: "La une", kj: "一", v: [["ecran", "Écran", "L'image et le texte côte à côte, comme aujourd'hui"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"], ["affiche", "Affiche", "Plein écran : bande de couleur, titre géant, l'objet appuyé contre l'affiche"]] },
   { key: "sortie", label: "Compte à rebours", kj: "次", v: [["carte", "Carte", "L'affiche et le compte à rebours"], ["geant", "Géant", "Les chiffres en très grand, comme au cinéma"], ["bandeau", "Bandeau", "Une ligne fine qui ne prend pas de place"]] },
-  { key: "rapide", label: "Accès rapide", kj: "続", v: [["cartes", "Cartes", "Les œuvres commencées, en cartes"], ["comptoir", "Comptoir", "Posées comme des objets, avec leur étiquette"], ["vitrines", "Vitrines", "Chaque œuvre tourne sous sa lampe, avec sa fiche"], ["carnet", "Carnet", "Une liste douce, avec la progression de chaque œuvre"]] },
+  { key: "sorties", label: "Dernières sorties", kj: "新", v: [["rangee", "Rangée", "Ce qui vient de sortir, côte à côte"], ["grande", "En grand", "La dernière sortie en grand, les autres dessous"], ["liste", "Liste", "Une ligne par sortie, avec sa date"]] },
+  { key: "rapide", label: "Accès rapide", kj: "続", off: true, v: [["cartes", "Cartes", "Les œuvres commencées, en cartes"], ["comptoir", "Comptoir", "Posées comme des objets, avec leur étiquette"], ["vitrines", "Vitrines", "Chaque œuvre tourne sous sa lampe, avec sa fiche"], ["carnet", "Carnet", "Une liste douce, avec la progression de chaque œuvre"]] },
   { key: "explorer", label: "Explorer et rayons", kj: "探", v: [["rayons", "Rayons", "Recherche, coups de cœur, rayons, carte et arcade"]] },
   { key: "univers", label: "Les univers", kj: "世界", off: true, v: [["accordeon", "Accordéon", "Des panneaux côte à côte qui s'ouvrent, chacun mène à son univers"], ["galerie", "Galerie", "Une carte par univers, ses œuvres en éventail"], ["carrousel", "Carrousel", "De grandes cartes qu'on fait glisser, une par univers"]] },
   { key: "journal", label: "Journal de bord", kj: "録", v: [["cartes", "Cartes", "Les derniers billets en cartes"], ["liste", "Liste", "Une ligne par billet, avec sa date"], ["polaroids", "Polaroïds", "Des photos posées de travers, comme sur un bureau"]] },
@@ -69,9 +70,12 @@ export const blocOf = (k) => BLOCS.find((b) => b.key === k);
 
 // Réglage complet (avec les valeurs par défaut) à partir de ce qui est stocké dans le thème
 export function resolveBlocs(raw = {}) {
-  const known = (raw.order || []).filter((k) => blocOf(k));
+  // 24 déc. (Brichel) : « Dernières sorties » prend la place d'« Accès rapide », qui vit maintenant dans « Ta pile » (onglet En cours).
+  // Un thème enregistré avant ne connaît pas la section : elle prend la place de l'autre. Ensuite, ce que l'éditeur choisit est respecté.
+  const avant = !(raw.order || []).includes("sorties"); const known = (raw.order || []).filter((k) => blocOf(k));
+  if (avant && known.length) { const i = known.indexOf("rapide"); known.splice(i < 0 ? Math.min(known.length, known.indexOf("une") + 1) : i, 0, "sorties"); }
   const order = [...known, ...DEFAULT_ORDER.filter((k) => !known.includes(k))];
-  const off = new Set((raw.off || BLOCS.filter((b) => b.off).map((b) => b.key)).filter((k) => blocOf(k)));
+  const off = new Set((raw.off || BLOCS.filter((b) => b.off).map((b) => b.key)).filter((k) => blocOf(k))); if (avant) off.add("rapide");
   const v = Object.fromEntries(BLOCS.map((b) => [b.key, b.v.some(([k]) => k === raw.v?.[b.key]) ? raw.v[b.key] : b.v[0][0]]));
   // anciens réglages lourds retirés : rideau → glisse, flou → fondu
   const OLD = { rideau: "glisse", flou: "fondu" };

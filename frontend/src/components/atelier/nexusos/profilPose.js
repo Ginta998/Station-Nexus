@@ -1,7 +1,7 @@
 // 24 déc. (Brichel : « les profils sont assez faibles, je dois tout mettre à la main ») : ce qu'un profil pose sur le bureau.
 // 1. les fonds, le thème, les couleurs ; 2. une image du profil dans CHAQUE widget qui sait en porter une, même s'il n'en avait pas ;
 // 3. son mur d'inspiration, un hologramme et un pins, s'il n'y en a pas déjà. Aucun de tes widgets ne bouge ni ne disparaît.
-const FOND = { horloge: () => true, meteo: () => true, radio: (w) => !w.v || w.v === "disque", vinyles: (w) => !w.v, mot: () => true, sortie: () => true, focus: () => true, carnets: () => true, chiffres: () => true, publication: () => true };
+const FOND = { horloge: () => true, meteo: () => true, radio: (w) => !w.v || w.v === "disque", vinyles: (w) => !w.v, mot: () => true, sortie: () => true, sorties: () => true, focus: () => true, carnets: () => true, chiffres: () => true, publication: () => true };
 // ceux qui dessinent eux-mêmes leur fond ; pour les autres, le bureau le pose derrière (NexusOS, rendWg)
 export const fondGenerique = (w) => !!FOND[w.t]?.(w) && !(w.t === "horloge" || w.t === "meteo" || (w.t === "radio" && !w.v));
 export const porteFond = (w) => !!FOND[w?.t]?.(w);

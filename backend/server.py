@@ -1123,25 +1123,27 @@ async def recent_releases(days: int = 30):
     est passée depuis moins de `days` jours, les œuvres ajoutées récemment, et la prochaine sortie à venir.
     Lecture seule, rien d'autre que des titres et des dates publiques."""
     now = datetime.now(timezone.utc); since = now - timedelta(days=max(1, min(int(days or 30), 90)))
-    proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "chapters.id": 1, "chapters.title": 1, "chapters.release_at": 1, "chapters.masque": 1,
-            "episodes.id": 1, "episodes.title": 1, "episodes.release_at": 1, "episodes.masque": 1}
+    kinds = (("chapters", "chapter"), ("episodes", "episode"), ("tracks", "track"))
+    proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "parutions": 1, **{f"{k}.{f}": 1 for k, _ in kinds for f in ("id", "title", "release_at", "masque")}}
     out, nxt = [], None
-    async for d in db.creations.find({}, proj):
-        for key, unit in (("chapters", "chapter"), ("episodes", "episode")):
+    async for d in db.creations.find({"brouillon": {"$ne": True}}, proj):
+        par = d.get("parutions") or {}
+        for key, unit in kinds:
             for i, u in enumerate(d.get(key) or []):
-                t = _parse_iso(u.get("release_at"))
+                # la date programmée, sinon le jour où l'unité a été mise en ligne (_parutions)
+                t = _parse_iso(u.get("release_at")) or _parse_iso(par.get(u.get("id")))
                 if not t or u.get("masque"):
                     continue
-                item = {"id": d["id"], "titre": d.get("title") or "", "unit": unit, "index": i + 1, "title": (u.get("title") or "")[:120], "at": t.isoformat()}
+                item = {"id": d["id"], "titre": d.get("title") or "", "unit": unit, "index": i + 1, "uid": u.get("id") or "", "title": (u.get("title") or "")[:120], "at": t.isoformat()}
                 if since <= t <= now:
                     out.append(item)
                 elif t > now and (not nxt or t < _parse_iso(nxt["at"])):
                     nxt = item
-        c = _parse_iso(d.get("created_at"))
-        if c and c >= since:
-            out.append({"id": d["id"], "titre": d.get("title") or "", "unit": "oeuvre", "index": 0, "title": "", "at": c.isoformat()})
+        c = _parse_iso(par.get("oeuvre")) or _parse_iso(d.get("created_at"))
+        if c and since <= c <= now:
+            out.append({"id": d["id"], "titre": d.get("title") or "", "unit": "oeuvre", "index": 0, "uid": "", "title": "", "at": c.isoformat()})
     out.sort(key=lambda x: x["at"], reverse=True)
-    return {"recent": out[:12], "next": nxt}
+    return {"recent": out[:24], "next": nxt}
 
 
 @api_router.get("/creations/{cid}", response_model=Creation)
@@ -1311,6 +1313,27 @@ async def restore_creation_version(cid: str, vid: str, _admin=Depends(require_ad
     return Creation(**await db.creations.find_one({"id": cid}, {"_id": 0}))
 
 
+def _parutions(old: dict, data: dict) -> dict:
+    """Le jour où chaque chapitre, épisode ou titre est arrivé en ligne (et l'œuvre, à sa sortie du brouillon) : pour « Dernières sorties »."""
+    par = dict(old.get("parutions") or {})
+    if data.get("brouillon"):
+        return par
+    now = now_iso()
+    if old.get("brouillon"):  # l'œuvre entière sort : une seule nouvelle, pas une par chapitre
+        par.setdefault("oeuvre", now)
+        return par
+    for k in ("chapters", "episodes", "tracks"):
+        av = {u.get("id"): u for u in old.get(k) or []}
+        titres = {(u.get("title") or "").strip().lower() for u in av.values()}
+        for u in data.get(k) or []:
+            a = av.get(u.get("id"))
+            if u.get("release_at") or u.get("masque") or not u.get("id"):
+                continue
+            if (a is None and (u.get("title") or "").strip().lower() not in titres) or (a and _parse_iso(a.get("release_at")) and _parse_iso(a["release_at"]) > datetime.now(timezone.utc)):
+                par[u["id"]] = now
+    return dict(list(par.items())[-600:])
+
+
 @api_router.put("/creations/{cid}", response_model=Creation)
 async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0, _admin=Depends(require_admin)):
     old = await db.creations.find_one({"id": cid}, {"_id": 0})
@@ -1338,6 +1361,7 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
     if (old.get("affiche") or {}).get("v") and (data.get("poster") or "") != (old.get("poster") or ""):  # une autre image à la place de l'affiche composée
         data["affiche"] = {}
         await affiche_api.oublier(db, cid)
+    data["parutions"] = _parutions(old, data)
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     return Creation(**doc)
@@ -1355,7 +1379,7 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
         raise HTTPException(404, "Création introuvable")
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
-    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso()}})
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
     return {"ok": True, "brouillon": bool(payload.brouillon)}
 
 
@@ -2422,6 +2446,25 @@ def _clean_une(d):
     out = {k: d[k] for k, c in _UNE_CHOIX.items() if isinstance(d.get(k), str) and d[k] in c}
     if d.get("defaut"):
         out["defaut"] = nb(d["defaut"], 3, 120) or 6
+    # les annonces : un message à soi (une sortie, un concert, une pause…) ; l'image vient de la Station, le lien est une page d'ici ou une adresse https
+    A = []
+    for a in (d.get("annonces") if isinstance(d.get("annonces"), list) else [])[:12]:
+        if not isinstance(a, dict) or not re.fullmatch(r"an-[a-z0-9]{4,24}", str(a.get("id") or "")) or a["id"] in [x["id"] for x in A]:
+            continue
+        lien = str(a.get("lien") or "").strip()[:400]
+        img = str(a.get("image") or "").strip()
+        jours = {k: a[k] for k in ("du", "au") if isinstance(a.get(k), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", a[k])}
+        y = {"id": a["id"], "sur": tx(a.get("sur"), 40), "titre": tx(a.get("titre"), 90), "message": tx(a.get("message"), 240), "bouton": tx(a.get("bouton"), 32),
+             "image": img if re.fullmatch(r"/api/(?:journal|atelier)-files/[A-Za-z0-9_-]{8,64}", img) else "",
+             "lien": lien if re.fullmatch(r"https://[^\s\"'<>\\]+|/(?![/\\])[^\s\"'<>\\]*", lien) else "",
+             "oeuvre": a["oeuvre"] if re.fullmatch(r"[\w-]{1,64}", str(a.get("oeuvre") or "")) else "", "unite": a.get("unite") if a.get("unite") in ("chapter", "episode", "track") else "",
+             "uid": a["uid"] if re.fullmatch(r"[\w-]{1,64}", str(a.get("uid") or "")) else "", "index": nb(a.get("index"), 0, 9999), "d": nb(a.get("d"), 3, 300), **jours}
+        A.append({k: v for k, v in y.items() if v})
+    out["annonces"] = A
+    if isinstance(d.get("rang"), list):
+        out["rang"] = [x for x in d["rang"] if isinstance(x, str) and re.fullmatch(r"[\w-]{1,64}", x)][:24]
+    if isinstance(d.get("vues"), list):  # les sorties déjà proposées, et laissées de côté
+        out["vues"] = [x for x in d["vues"] if isinstance(x, str) and re.fullmatch(r"[\w:-]{1,90}", x)][-60:]
     out["slides"] = {}
     for i, s in list((d.get("slides") if isinstance(d.get("slides"), dict) else {}).items())[:40]:
         if not isinstance(i, str) or not re.fullmatch(r"[\w-]{1,64}", i) or not isinstance(s, dict):

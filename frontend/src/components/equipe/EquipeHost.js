@@ -87,11 +87,14 @@ export default function EquipeHost() {
     const t = setTimeout(() => setOpen(true), 900); return () => clearTimeout(t);
   }, [entered, hidden, !!settings, sortiesLues]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setOpen(false); setSay(null); }, [who]);
+  // sur téléphone, en descendant la page, elle se range à moitié au bord : elle ne couvre plus ce qu'on lit ; en remontant, elle revient
+  const [rangee, setRangee] = useState(false);
+  useEffect(() => { let y0 = window.scrollY; const f = () => { const y = window.scrollY, d = y - y0; if (Math.abs(d) < 24) return; y0 = y; setRangee(d > 0 && y > 200 && window.innerWidth <= 760); }; window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
   if (!entered || hidden || settings?.cosmic_bunny_enabled === false || HIDE.some((p) => pathname.startsWith(p)) || !m) return null;
   // la bulle se referme en douceur (un fondu court), jamais d'un coup
   const close = () => { if (fermeR.current) return; fermeR.current = true; setFerme(true); setTimeout(() => { fermeR.current = false; setFerme(false); setOpen(false); setSay(null); }, 220); };
   return (
-    <div className={"eqh" + (ferme ? " ferme" : "")} data-testid="equipe-host" style={{ "--eq": m.couleur }}>
+    <div className={"eqh" + (ferme ? " ferme" : "") + (rangee && !open ? " rangee" : "")} data-testid="equipe-host" style={{ "--eq": m.couleur }}>
       {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.event) { try { window.dispatchEvent(new CustomEvent(say.cta.event)); } catch (_) { /* rien */ } close(); } else if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       {/* le point d'exclamation d'une quête : posé à l'extérieur du portrait, jamais rogné par son cadre */}

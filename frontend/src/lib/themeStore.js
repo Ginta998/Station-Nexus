@@ -57,7 +57,7 @@ const BLANK = {
 const pal = (n) => PALETTES.find((p) => p[0] === n)[1];
 const col = (c) => ({ bg: c[0], bg2: c[1], brand: c[2], brand2: c[3], text: c[4], text2: c[5], border: "rgba(255,255,255,.12)" });
 // Modèles Nexus OS : des univers complets (scène composée, blocs, menu, mouvement, polices, sons), pas seulement des couleurs.
-const KEYS = ["entete", "une", "sortie", "rapide", "explorer", "univers", "journal", "vision", "embarquement", "soutien"];
+const KEYS = ["entete", "une", "sortie", "sorties", "rapide", "explorer", "univers", "journal", "vision", "embarquement", "soutien"];
 const hab = (all = {}, per = {}) => Object.fromEntries(KEYS.map((k) => [k, { ...all, ...(per[k] || {}) }]));
 const compose = (layers) => ({ type: "compose", layers, g: layers.ciel || ["#0b1530", "#3b4a7a", "#e9a37a"], angle: 180, dim: 0 });
 export const PRESETS = [

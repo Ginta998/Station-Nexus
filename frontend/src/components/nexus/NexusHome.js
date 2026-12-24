@@ -13,7 +13,8 @@ import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
 import EtatListe from "./EtatListe";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
-import { Face, Rail } from "@/components/atelier/AlexCore";
+import Vignette, { enCartes } from "./Vignette";
+import { Rail } from "@/components/atelier/AlexCore";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import Box3D from "@/components/nexus/Box3D";
 import "@/components/atelier/alexandrie.css";
@@ -75,7 +76,7 @@ function CartesRail({ code, label, list, kanji, covers, selId, onSel, onOpen, me
   );
 }
 
-export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, hideQuick = false, etat }) {
+export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, etat }) {
   useLaunchSync();
   const nav = useNavigate();
   const { sfx, playAmbient, isAdmin, favorites = [], uiVolume = 0.6, muted, wishlist = [], toggleWish, isWished } = useApp();
@@ -97,17 +98,16 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   const mapList = useMemo(() => (mapCat === "__all__" ? shown : shown.filter((x) => x.it.category === mapCat)), [shown, mapCat]);
   const arcList = useMemo(() => (arcCat === "__all__" ? shown : shown.filter((x) => x.it.category === arcCat)), [shown, arcCat]);
 
-  // Accès rapide : ce qu'on a commencé d'abord, puis ce qu'on a ouvert récemment, puis la une
+  // En cours : ce qu'on a commencé d'abord, puis ce qu'on a ouvert récemment
   const quick = useMemo(() => {
     const byId = Object.fromEntries(books.map((x) => [x.id, x]));
-    const feat = Array.isArray(settings?.featured_ids) ? settings.featured_ids : [];
-    return [...new Set([...books.filter((x) => progressOf(x.it)).map((x) => x.id), ...(readJ("sx_recent") || []), ...feat])].map((id) => byId[id]).filter(Boolean).slice(0, 6);
-  }, [books, settings]);
+    return [...new Set([...books.filter((x) => progressOf(x.it)).map((x) => x.id), ...(readJ("sx_recent") || [])])].map((id) => byId[id]).filter(Boolean).slice(0, 8);
+  }, [books]);
 
   // Coups de cœur : les œuvres marquées d'un cœur, de la plus récente à la plus ancienne
   const favs = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return [...favorites].reverse().map((id) => byId[id]).filter(Boolean); }, [books, favorites]);
-  const [pile, setPile] = useState(() => { try { return localStorage.getItem("nx-pile") || "wish"; } catch (_) { return "wish"; } });
-  useEffect(() => { try { localStorage.setItem("nx-pile", pile); } catch (_) {} }, [pile]);
+  const [pile, setPile] = useState(() => { try { return localStorage.getItem("nx-pile2") || "cours"; } catch (_) { return "cours"; } });
+  useEffect(() => { try { localStorage.setItem("nx-pile2", pile); } catch (_) {} }, [pile]);
   // Ma liste : les œuvres attendues ; une nouvelle du journal de bord (publiée après l'ajout) les marque « NOUVEAU »
   const wished = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return [...wishlist].reverse().map((id) => byId[id]).filter(Boolean); }, [books, wishlist]);
   const [news, setNews] = useState({}); // id → dernière entrée nouvelle
@@ -189,7 +189,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   // La notice de l'œuvre choisie (sous son rayon, ou au-dessus de la grille de la carte)
   const notice = (x, withCover) => (
     <div className={"ax-notice nx-notice" + (withCover ? " cv" : "")} key={x.id} data-testid="nx-sheet">
-      {withCover && <span className="ax-notice-cv"><Face b={x} cover={covers[x.id]} upcoming={x.up} /></span>}
+      {withCover && <span className="ax-notice-cv"><Vignette b={x} cover={covers[x.id]} upcoming={x.up} /></span>}
       <p className="mono meta">{x.cote} · {String(x.roomLabel || "").toUpperCase()} · {FMT_LABEL[x.format]}{UNIT[x.it.launch_type] && x.it[x.it.launch_type]?.length ? ` · ${x.it[x.it.launch_type].length} ${UNIT[x.it.launch_type].toUpperCase()}${x.it[x.it.launch_type].length > 1 ? "S" : ""}` : ""}</p>
       <h3>{x.title}</h3>
       {x.sub && <p className="sub">{x.sub}</p>}
@@ -207,7 +207,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
     <div className="ax-grid nx-xgrid">
       {list.map((x, i) => (
         <button key={x.id} className={"ax-gc" + (x.id === sel ? " on" : "") + (x.up ? " up" : "")} style={{ animationDelay: `${Math.min(i, 30) * 22}ms` }} onClick={() => (x.id === sel ? start(x) : pick(x.id))} onDoubleClick={() => start(x)} {...pressMenu(menuFor(x))} data-testid={`nx-gc-${x.id}`}>
-          <Face b={x} cover={covers[x.id]} upcoming={x.up} />
+          <Vignette b={x} cover={covers[x.id]} upcoming={x.up} />
           <b>{x.title}</b>{x.sub && <small>{x.sub}</small>}
         </button>
       ))}
@@ -216,45 +216,19 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
 
   return (
     <div className="nx-root ax-view" data-testid="nexus-home">
-      {!hideQuick && quick.length > 0 && !query && (
-        <section className="nx-quick" data-testid="nx-quick">
-          <div className="seclabel"><div className="lt"><h2>Accès rapide</h2><span className="kj">続</span></div></div>
-          <div className="nx-qrow">
-            {quick.map((x) => { const p = progressOf(x.it); return (
-              <button key={x.id} className="nx-qcard" onClick={() => start(x, true)} {...pressMenu(menuFor(x))} data-testid={`nx-quick-${x.id}`}>
-                <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} /><em><IoPlay size={16} /></em></span>
-                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{p ? p.label : x.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
-              </button>
-            ); })}
-          </div>
-        </section>
-      )}
-
-      {(wished.length > 0 || favs.length > 0) && !query && (() => { const t = pile === "favs" && favs.length ? "favs" : wished.length ? "wish" : "favs"; return (
+      {/* Ta pile : ce qui est à toi. « En cours » a remplacé la section Accès rapide (24 déc.) */}
+      {(quick.length > 0 || wished.length > 0 || favs.length > 0) && !query && (() => { const D = { cours: quick, wish: wished, favs }; const t = D[pile]?.length ? pile : ["cours", "wish", "favs"].find((k) => D[k].length);
+        const ligne = (x, k) => { const p = k === "cours" && progressOf(x.it), nv = k === "wish" && news[x.id]; return (
+          <button key={x.id} className="nx-qcard" onClick={() => { if (nv) { markSeen(x.id); nav(`/journal/${nv.id}`); } else start(x, k === "cours"); }} {...pressMenu(menuFor(x))} data-testid={`nx-${{ cours: "quick", wish: "wish", favs: "fav" }[k]}-${x.id}`}>
+            <span className="nx-qart"><Vignette b={x} cover={covers[x.id]} upcoming={x.up} />{nv ? <i className="nx-wish-new mono">NOUVEAU</i> : <em><IoPlay size={16} /></em>}</span>
+            <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{k === "cours" ? (p ? p.label : "OUVERT RÉCEMMENT") : k === "wish" ? (nv ? `✦ ${nv.title || "JOURNAL DE BORD"}` : "DANS TA LISTE") : "♥ COUP DE CŒUR"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
+          </button>); };
+        return (
         <section className="nx-quick nx-favs nx-pile" data-testid="nx-pile">
-          <div className="seclabel"><div className="lt"><h2>Ta pile</h2><span className="kj">{t === "wish" ? "待" : "愛"}</span></div>
-            <div className="nx-pile-tabs" role="tablist">
-              {wished.length > 0 && <button type="button" role="tab" aria-selected={t === "wish"} className={t === "wish" ? "on" : ""} onClick={() => setPile("wish")} data-testid="nx-pile-wish">Ma liste <i>{wished.length}</i></button>}
-              {favs.length > 0 && <button type="button" role="tab" aria-selected={t === "favs"} className={t === "favs" ? "on" : ""} onClick={() => setPile("favs")} data-testid="nx-pile-favs">Coups de cœur <i>{favs.length}</i></button>}
-            </div>
+          <div className="seclabel"><div className="lt"><h2>Ta pile</h2><span className="kj" aria-hidden="true">{{ cours: "続", wish: "待", favs: "愛" }[t]}</span></div>
+            <div className="nx-pile-tabs" role="tablist">{[["cours", "En cours"], ["wish", "Ma liste"], ["favs", "Coups de cœur"]].filter(([k]) => D[k].length).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={t === k} className={t === k ? "on" : ""} onClick={() => setPile(k)} data-testid={`nx-pile-${k}`}>{l} <i>{D[k].length}</i></button>)}</div>
           </div>
-          <div className="nx-qrow">
-            {t === "wish" ? <>
-              {wished.map((x) => (
-              <button key={x.id} className="nx-qcard" onClick={() => { if (news[x.id]) { markSeen(x.id); nav(`/journal/${news[x.id].id}`); } else start(x); }} {...pressMenu(menuFor(x))} data-testid={`nx-wish-${x.id}`}>
-                <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} />{news[x.id] && <i className="nx-wish-new mono">NOUVEAU</i>}</span>
-                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{news[x.id] ? `✦ ${news[x.id].title || "JOURNAL DE BORD"}` : "◷ DANS TA LISTE"}</small></span>
-              </button>
-            ))}
-            </> : <>
-            {favs.map((x) => (
-              <button key={x.id} className="nx-qcard" onClick={() => start(x)} {...pressMenu(menuFor(x))} data-testid={`nx-fav-${x.id}`}>
-                <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} /><em><IoPlay size={16} /></em></span>
-                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">♥ COUP DE CŒUR</small></span>
-              </button>
-            ))}
-            </>}
-          </div>
+          <div className="nx-qrow">{D[t].map((x) => ligne(x, t))}</div>
         </section>); })()}
 
       <div className="nx-sep" aria-hidden="true" />
@@ -264,8 +238,8 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
       {/* RAYONS : la première œuvre de chaque rayon est de face, les autres en tranche */}
       {view === "rails" && shelves.map((s, n) => {
         const mine = cur && cur.it.category === s.key;
-        // 19 déc. (Brichel) : chaque créateur choisit ses étagères en objets ou en cartes ; seules les étagères changent
-        if (((settings?.demarrage || {}).etageres || settings?.etageres) === "cartes") return (
+        // 19 déc. (Brichel) : chaque créateur choisit objets ou cartes ; depuis le 24 déc., le choix vaut partout (Vignette)
+        if (enCartes(settings)) return (
           <section key={s.key} className="nx-shelf nx-shelf-cartes" data-testid={`nx-shelf-${s.key}`}>
             <CartesRail code={`RAYON ${String(n + 1).padStart(2, "0")}`} label={s.label.toUpperCase()} list={s.list} kanji={s.kanji} covers={covers}
               selId={mine ? cur.id : null} onSel={pick} onOpen={(b) => (sel === b.id ? start(b) : pick(b.id))} menuFor={menuFor} />
@@ -310,7 +284,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
           {arcCur && (
             <div className="nx-arc-stage" key={arcCur.id}>
               {covers[arcCur.id] && <div className="nx-arc-bg" style={{ backgroundImage: `url(${covers[arcCur.id]})` }} />}
-              <div className="nx-arc-obj" onClick={() => start(arcCur)}><Face b={arcCur} cover={covers[arcCur.id]} upcoming={arcCur.up} /></div>
+              <div className="nx-arc-obj" onClick={() => start(arcCur)}><Vignette b={arcCur} cover={covers[arcCur.id]} upcoming={arcCur.up} /></div>
               <div className="nx-arc-info">
                 <p className="mono meta">◆ {arcCur.cote} · {arcCur.roomLabel.toUpperCase()} · {FMT_LABEL[arcCur.format]}</p>
                 <h2>{arcCur.title}</h2>
@@ -324,7 +298,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
           <div className="arc-railwrap">
             <button className="arc-nav prev" aria-label="Précédent" onClick={() => { const i = arcList.indexOf(arcCur); if (i > 0) pick(arcList[i - 1].id); }}>‹</button>
             <div className="arc-rail nx-arc-rail" ref={arcRail}>
-              {arcList.map((x) => <button key={x.id} className={"nx-arc-tile" + (x === arcCur ? " on" : "")} onClick={() => (x === arcCur ? start(x) : pick(x.id))} {...pressMenu(menuFor(x))} data-testid={`nx-arc-${x.id}`}><Face b={x} cover={covers[x.id]} upcoming={x.up} /></button>)}
+              {arcList.map((x) => <button key={x.id} className={"nx-arc-tile" + (x === arcCur ? " on" : "")} onClick={() => (x === arcCur ? start(x) : pick(x.id))} {...pressMenu(menuFor(x))} data-testid={`nx-arc-${x.id}`}><Vignette b={x} cover={covers[x.id]} upcoming={x.up} /></button>)}
             </div>
             <button className="arc-nav next" aria-label="Suivant" onClick={() => { const i = arcList.indexOf(arcCur); if (arcList[i + 1]) pick(arcList[i + 1].id); }}>›</button>
           </div>

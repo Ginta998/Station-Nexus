@@ -859,7 +859,7 @@ button.ax-pd-file{background:none}
 .ax-cover.f-vhs.sp-clamshell::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.35),transparent 24%,transparent 70%,rgba(255,255,255,.12))}
 /* Location : l'étiquette du vidéoclub et un numéro de cassette */
 .ax-vol.f-vhs.sp-location .ax-vol-f::before{content:"LOC";display:block;width:calc(100% - 8px);padding:3px 0;background:#ffe14d;color:#111;font:700 9px/1 "Space Mono",monospace;letter-spacing:.12em;text-align:center;transform:rotate(-3deg)}
-.ax-cover.f-vhs.sp-location::before{content:"À LOUER · 48 H";position:absolute;z-index:6;top:52px;right:-6px;padding:4px 10px;background:#ffe14d;color:#111;font:700 10px/1 "Space Mono",monospace;letter-spacing:.1em;transform:rotate(6deg);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.ax-cover.f-vhs.sp-location::before{content:"À LOUER · 48 H";position:absolute;z-index:6;top:52px;right:12px;padding:4px 10px;background:#ffe14d;color:#111;font:700 10px/1 "Space Mono",monospace;letter-spacing:.1em;transform:rotate(6deg);box-shadow:0 3px 6px rgba(0,0,0,.35)}
 /* Collector : bande métallisée, titre en relief */
 .ax-vol.f-vhs.sp-collector{background:linear-gradient(90deg,#6d5a2e,#e8d394 30%,#b8a06a 52%,#f3e2b0 70%,#7a6533)}
 .ax-vol.f-vhs.sp-collector .ax-vol-t{color:var(--fg,#1a1712);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.3);border:0!important}

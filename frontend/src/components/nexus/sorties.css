@@ -1,0 +1,63 @@
+/* une œuvre en carte : son affiche, à la taille qu'aurait eue son objet */
+.vg{position:relative;display:block;width:calc(226px*var(--z,.6));aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--brand) 26%,var(--bg-secondary,#15151a))}
+.vg img{width:100%;height:100%;object-fit:cover;display:block}
+.vg.nu{display:grid;place-items:center;color:var(--text-primary);font:700 calc(110px*var(--z,.6))/1 var(--font-display,serif)}
+.nx-lf-obj .vg{animation:vgVient .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vgVient{from{opacity:0;transform:scale(.86)}}
+/* Dernières sorties */
+.so-r{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}.so-r::-webkit-scrollbar{display:none}
+.so-c{--z:.66;--zv:.44;flex:0 0 auto;width:calc(226px*var(--z));scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.so-c>button:first-child{display:flex;flex-direction:column;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:1}
+.so-v{display:flex;align-items:flex-end;height:calc(344px*var(--z));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.so-c>button:first-child:is(:hover,:focus-visible) .so-v{transform:translateY(-5px)}
+.so-tx{display:grid;gap:4px;min-width:0}
+.so-tx time{font-size:13px;color:var(--accent,var(--brand))}
+.so-tx b{font:700 18px/1.15 var(--fontd,var(--font-display,inherit));color:var(--ink,var(--text-primary));overflow-wrap:anywhere}
+.so-tx>span{font-size:14px;line-height:1.35;color:var(--text-secondary);overflow-wrap:anywhere}
+.so-an{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 10px;border:0;background:color-mix(in srgb,var(--text-primary) 9%,transparent);color:var(--text-primary);font:600 13px var(--font-body,inherit);cursor:pointer}
+.so-an:hover{background:color-mix(in srgb,var(--brand) 24%,transparent)}
+/* une grande, puis la rangée */
+.so-une{display:grid;gap:10px;justify-items:start;margin-bottom:22px}
+.so-g{position:relative;display:flex;align-items:flex-end;width:100%;aspect-ratio:16/9;max-height:440px;padding:0;border:0;overflow:hidden;background:#0b0b0e;color:#fff;text-align:left;cursor:pointer}
+.so-g-im{position:absolute;inset:0;background:center/cover}.so-g-im.debout{background-size:contain;background-repeat:no-repeat;background-position:right center}
+.so-g::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.8))}
+.so-g .so-tx{position:relative;z-index:1;padding:20px}.so-g .so-tx :is(time,span){color:rgba(255,255,255,.9)}.so-g .so-tx b{color:#fff;font-size:clamp(24px,3vw,38px)}
+/* en liste */
+.so-liste .so-r{flex-direction:column;gap:0;overflow:visible}
+.so-liste .so-c{--z:.3;--zv:.2;width:100%;flex-direction:row;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line,var(--border-c))}
+.so-liste .so-c>button:first-child{flex-direction:row;align-items:center;gap:16px}.so-liste .so-v{flex:0 0 68px}.so-liste .so-an{flex:none}
+@media(min-width:900px){.so-c{--z:.8;--zv:.54}.so-r{gap:26px}}
+@media(max-width:620px){.so-liste .so-c{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.so-v{transition:none}.nx-lf-obj .vg{animation:none}}
+
+/* 24 déc. : les captures de Brichel. Rien ne se pose de travers ni ne se coupe sur l'accueil */
+.sx-exp .nb:empty{display:none}
+/* les repères de laiton entouraient la place de l'objet, pas l'objet quand il est tourné ou qu'il tourne */
+html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::before,html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::after{display:none}
+/* la vitrine montre l'objet en entier, sur téléphone aussi */
+.sx-exp .hb-case .stage{top:22px;bottom:18px;align-items:flex-end}
+@media(max-width:899px){.sx-exp .hb-case .hb-obj-in{zoom:.8}}
+.sx-exp .hb-case dl{column-gap:0}.sx-exp .hb-case dd{padding-left:14px}
+/* la une en affiche : les accents ne touchent plus la ligne du dessus, la phrase ne passe plus sous l'objet, le point se voit sur la couleur */
+.sx-exp .hb-affiche .af-title{line-height:1.02}
+.sx-exp .hb-affiche .af-meta::before{background:currentColor;box-shadow:none}
+.sx-exp .hb-affiche .af-foot{margin-top:34px}
+.sx-exp .hb-affiche .af-img.an{aspect-ratio:auto;width:min(100%,520px)}.sx-exp .hb-affiche .af-img.an img{height:auto;object-fit:contain}
+/* tous les titres de section partent de la même ligne ; le kanji reste entier derrière */
+.sx-exp .nx-root .nx-pile .seclabel{padding-inline:0}
+.sx-exp .nb.nb-t-kanji .seclabel .kj{left:-4px}
+.sx-exp .nb.nb-t-kanji :is(.hb,.nx-pile) .seclabel{margin-top:44px;margin-bottom:26px}
+/* Ta pile : ses onglets sous le titre, en texte, sans gélule ni cadre */
+.sx-exp .nx-pile .seclabel{display:block}
+.sx-exp .nx-pile-tabs{position:relative;z-index:1;justify-content:flex-start;gap:22px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.sx-exp .nx-pile-tabs button{flex:none;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--text-secondary);opacity:1;font-size:16px;box-shadow:none}
+.sx-exp .nx-pile-tabs button.on{background:none;color:var(--text-primary);box-shadow:inset 0 -2px 0 var(--brand)}
+.sx-exp .nx-pile .nx-qrow{grid-auto-columns:minmax(260px,420px)}
+@media(max-width:760px){.sx-exp .nx-pile .nx-qrow{grid-auto-columns:minmax(240px,88%)}}
+.sx-exp .nb.nb-t-kanji .nx-pile .seclabel .kj{top:14px}
+.sx-exp .nx-toolbar :is(.sx-explore-head,.sx-search){padding-inline:0;margin-inline:0}
+.eqh>.eqh-btn,.eqh>.eq-quest-out{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.eqh.rangee>.eqh-btn{transform:translateX(62%)}.eqh.rangee>.eq-quest-out{transform:translateX(26px)}
+@media(prefers-reduced-motion:reduce){.eqh>.eqh-btn,.eqh>.eq-quest-out{transition:none}}
+/* un CD, une BD ou un vinyle sont plus larges qu'un livre : ils tiennent dans leur place */
+.so-v .ax-face.f-cd{zoom:.74}.so-v .ax-face:is(.f-bd,.f-manga,.f-tableau){zoom:.88}
