@@ -1,0 +1,28 @@
+.nxos .mv{position:absolute;inset:0;display:flex;overflow:hidden}
+.nxos .mv-c{flex:1 1 0;min-width:0;overflow:hidden;position:relative}
+.nxos .mv-t{display:flex;flex-direction:column;animation:mvMonte 60s linear infinite paused;will-change:transform}
+.nxos .mv.vu .mv-t{animation-play-state:running}
+.nxos .mv-c.inv .mv-t{animation-direction:reverse}
+.nxos .wp-mur .mv-i{flex:none;display:block;box-sizing:border-box;padding:2px;background:none;cursor:zoom-in}
+.nxos .mv-i img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.nxos .mv.couche{flex-direction:column}
+.nxos .mv.couche .mv-c{min-height:0}
+.nxos .mv.couche .mv-t{flex-direction:row;width:max-content;height:100%;animation-name:mvGlisse}
+.nxos .wp-mur .couche .mv-i{height:100%}
+@keyframes mvMonte{to{transform:translate3d(0,-50%,0)}}
+@keyframes mvGlisse{to{transform:translate3d(-50%,0,0)}}
+html.nx-calme .nxos .mv .mv-t,.nxos.edit .mv .mv-t{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.nxos .mv .mv-t{animation-play-state:paused!important}}
+.nxos .mr{position:absolute;inset:0;display:grid;gap:4px;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.nxos .mr.n1{grid-template-columns:1fr}.nxos .mr.n2,.nxos .mr.n4{grid-template-columns:1fr 1fr}
+.nxos .mr.n5 span:first-child{grid-column:span 2}.nxos .mr.n3 span:first-child{grid-column:1/-1}.nxos .mr.n3{grid-template-columns:1fr 1fr}
+.nxos .wp-mur .mr>span{position:relative;overflow:hidden;cursor:zoom-in;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.nxos .mr i{position:absolute;inset:0;background:center/cover}
+.nxos .mr i.vient{animation:mrVient 1.1s ease both}
+@keyframes mrVient{from{opacity:0;transform:scale(1.06)}}
+/* une image derrière un widget qui n'en dessine pas lui-même (le mot du jour, Focus, Carnets, le disque…) */
+.nxos .wg.wg-img{overflow:hidden}
+.nxos .wg.wg-img>.whf{border-radius:inherit}
+.nxos .wg.wg-img>.wi{z-index:1;background:none!important;box-shadow:none!important;color:#fff;--ink:#fff}
+.nxos .wg.wg-img>.wi :is(.muted,.wt,small){color:rgba(255,255,255,.94)}
+.nxos .wa-cal.w-img .wa-cal-m,.nxos .wa-cal.w-img .wa-cal-j{color:#fff}

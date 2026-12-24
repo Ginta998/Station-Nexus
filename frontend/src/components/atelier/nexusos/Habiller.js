@@ -7,7 +7,8 @@ import { useApp } from "@/context/AppContext";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorPick, setDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
-import { ChoisirGalerie, lireProfilsPerso, lireMurs, MUR_MAX } from "@/components/atelier/nexusos/galerie";
+import { poserProfil } from "@/components/atelier/nexusos/profilPose";
+import { ChoisirGalerie, lireProfilsPerso, lireMurs, lireGalerie, MUR_MAX } from "@/components/atelier/nexusos/galerie";
 import { showMenu, pressMenu } from "@/components/atelier/ContextMenu";
 import { labPrompt } from "@/components/atelier/LabDialog";
 
@@ -40,8 +41,9 @@ export default function Habiller({ S, onClose }) {
   // 20 déc. (Brichel : « si je modifie un profil, ça sauvegarde ? ») : un profil se met à jour avec le bureau, se renomme, se supprime ;
   // les profils tout faits se masquent (et se réaffichent), ou se gardent en copie à soi. Avant d'appliquer un profil,
   // le bureau du moment est gardé tout seul dans « Mon bureau d'avant » : rien ne se perd.
-  const instantane = (nom, id) => { const K = ["img", "acc", "imgs", "imgP", "accP", "accPerso", "nu", "mise", "dock", "plq", "loupe", "imgTour", "pcMulti", "cartT"]; const SS = {}; K.forEach((k) => { if (S[k] !== undefined) SS[k] = JSON.parse(JSON.stringify(S[k])); });
-    SS.pages = JSON.parse(JSON.stringify(S.pages || [[]])); return { id: id || "p-m" + Date.now().toString(36), nom: nom || "Mon profil", sous: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), theme, calme: !!S.acces?.calme, S: SS }; };
+  const instantane = (nom, id) => { const K = ["img", "acc", "imgs", "imgP", "accP", "accPerso", "nu", "mise", "dock", "plq", "loupe", "imgTour", "pcMulti", "cartT", "prPoses", "profilMis"]; const SS = {}; K.forEach((k) => { if (S[k] !== undefined) SS[k] = JSON.parse(JSON.stringify(S[k])); });
+    SS.pages = JSON.parse(JSON.stringify(S.pages || [[]])); const wm = SS.pages.flat().find((w) => w.t === "photo" && w.v === "mur" && w.mur); const mu = wm && lireMurs().find((m) => m.id === wm.mur); // le mur du bureau part avec le profil
+    return { id: id || "p-m" + Date.now().toString(36), nom: nom || "Mon profil", sous: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), theme, calme: !!S.acces?.calme, ...(mu ? { mur: { nom: nom || mu.nom, imgs: mu.imgs } } : {}), S: SS }; };
   const ecrire = (L) => { window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { profils: L } })); setTimeout(() => maj((n) => n + 1), 60); };
   const garderProfil = (nom) => { ecrire([instantane(nom), ...lireProfilsPerso()]); setNomP(null); sfx?.("select"); };
   const estPerso = (p) => lireProfilsPerso().some((x) => x.id === p.id);
@@ -62,27 +64,14 @@ export default function Habiller({ S, onClose }) {
   // 22 déc. (Brichel : « un profil, c'est juste un habillage ; il ne doit pas toucher aux widgets que j'ai mis ») :
   // appliquer un profil change le thème, les fonds PC et téléphone, les couleurs et les images DANS tes widgets.
   // Tes widgets restent où ils sont (pages, tailles, dock, dossiers, mise en page) : rien à réorganiser.
+  // 24 déc. (Brichel : « ils ne changent pas tant de choses, je dois tout faire à la main ») : le profil met aussi une image dans chaque
+  // widget qui peut en porter une, et pose son mur, un hologramme et un pins s'il n'y en a pas (profilPose.js).
   const appliquerSeul = (p) => {
-    const P = p.S || {}; const LOOK = ["img", "acc", "imgs", "imgP", "accP", "accPerso", "imgTour", "cartT", "plq"]; const look = {};
-    LOOK.forEach((k) => { if (P[k] !== undefined) look[k] = JSON.parse(JSON.stringify(P[k])); });
-    // les images du profil, par sorte, puis toutes ensemble pour ce qui manque
-    const pw = (P.pages || []).flat(); const vu = new Set(); const pool = []; const ajoute = (u) => { if (u && typeof u === "string" && !vu.has(u)) { vu.add(u); pool.push(u); } };
-    pw.forEach((w) => { if (w.fond === "img") ajoute(w.fimg); if (w.t === "holo" && w.mt !== "video") ajoute(w.src); });
-    (Array.isArray(P.imgs) ? P.imgs : []).forEach((x) => ajoute(typeof x === "string" ? x : x?.src)); ajoute(P.img); ajoute(P.imgP);
-    const photos = []; pw.forEach((w) => { if (w.t === "photo" && Array.isArray(w.imgs)) w.imgs.forEach((u) => { photos.push(u); ajoute(u); }); }); // les photos en dernier : les cadres prennent les photos, le reste les autres images
-    // 22 déc. (Brichel : « la seule chose qu'un profil peut rajouter, c'est le mur d'inspiration ») : le profil apporte son mur
-    // (ses images, ou celles qu'il a choisies), rangé avec tes murs dans Ma galerie. Réappliqué, il se met à jour, sans doublon.
-    const idMur = "mur-" + p.id; const imgsMur = (Array.isArray(P.mur?.imgs) && P.mur.imgs.length ? P.mur.imgs : pool).slice(0, MUR_MAX);
-    const murs = imgsMur.length ? [{ id: idMur, nom: P.mur?.nom || p.nom, imgs: imgsMur, profil: p.id }, ...lireMurs().filter((m) => m.id !== idMur)] : null;
-    const ph = photos.length ? photos : pool; let ip = 0, ia = 0; const prendre = () => pool[ia++ % pool.length]; const prendreP = () => ph[ip++ % ph.length];
-    const pages = pool.length ? (S.pages || [[]]).map((pg) => pg.map((w) => {
-      if (w.t === "photo" && w.v === "mur" && w.mur && murs) return { ...w, mur: idMur }; // un mur qui suivait un mur suit celui du profil
-      if (w.t === "photo" && Array.isArray(w.imgs) && w.imgs.length) return { ...w, imgs: w.imgs.map(() => prendreP()) };
-      if (w.t === "holo" && w.mt !== "video" && w.src) return { ...w, src: prendre() };
-      if (w.fond === "img" && w.fimg) return { ...w, fimg: prendre() };
-      return w;
-    })) : S.pages;
-    poser({ ...look, profilMis: p.id, ...(pages ? { pages } : {}), ...(murs ? { murs } : {}) }); setTimeout(() => window.dispatchEvent(new Event("nx-galerie-maj")), 40); if (p.theme) setTheme?.(p.theme);
+    // « Mon bureau d'avant » est remis exactement comme il était, widgets compris
+    if (p.id === "p-avant") { const P = JSON.parse(JSON.stringify(p.S || {})); poser({ img: "", acc: "", imgs: [], imgP: "", accP: "", accPerso: "", prPoses: [], profilMis: "", ...P }); if (p.theme) setTheme?.(p.theme); toast.success("Ton bureau d'avant est revenu"); return; }
+    poser(poserProfil(p, S, { murs: lireMurs(), gal: lireGalerie(), murMax: MUR_MAX, uid: () => "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }));
+    setTimeout(() => window.dispatchEvent(new Event("nx-galerie-maj")), 40); if (p.theme) setTheme?.(p.theme);
+    toast.success(`« ${p.nom} » habille ton bureau`, { id: "nx-profil", description: "Touche-le encore pour un autre mélange d'images.", duration: 7000, action: { label: "Revenir avant", onClick: () => { const a = lireProfilsPerso().find((x) => x.id === "p-avant"); if (a) appliquerSeul(a); } } });
   };
   useEffect(() => { const t = setInterval(() => maj((n) => n + 1), 700); return () => clearInterval(t); }, []); // S change ailleurs (images)
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);

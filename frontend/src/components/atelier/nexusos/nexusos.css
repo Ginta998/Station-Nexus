@@ -718,7 +718,7 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
 .nxos .wg[data-t="horloge"] .wi>:is(.whk,.whn){z-index:2}
 .nxos .whf{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .nxos .whf .scx{position:absolute!important;inset:0}
-.nxos .whf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.55))}
+.nxos .whf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.36),rgba(0,0,0,.32) 40%,rgba(0,0,0,.7))}
 .nxos .whf-t{position:absolute;inset:0;background:var(--acc)}
 .nxos .wi.w-img{color:#fff}
 .nxos .wi.w-img .muted,.nxos .wi.w-img .whn,.nxos .wi.w-img .whk small{color:rgba(255,255,255,.82)}
@@ -967,7 +967,7 @@ body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
 .nxos .wg.vient{animation:nxo-vient 1.6s ease}
 @keyframes nxo-vient{0%{transform:scale(.92);opacity:.2}30%{transform:scale(1.03);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.nxos .wg.vient{animation:none;outline:2px solid var(--acc)}}
-.nxos .whf .whf-img{position:absolute;inset:0;background-size:cover;background-position:center}
+.nxos .whf .whf-img{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
 .hp-fond>.hp-moi{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;font:500 13px var(--fu,var(--font-body));background:color-mix(in srgb,currentColor 7%,transparent);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 .hp-p .hp-moi.on{background:var(--acc,var(--brand));color:#fff}
 .hp-fond{flex-wrap:wrap}.hp-fond select{min-width:120px}

@@ -1,3 +1,5 @@
+import { MurDefile, MurRelais } from "@/components/atelier/nexusos/MurVivant";
+import { fondGenerique } from "@/components/atelier/nexusos/profilPose";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -516,7 +518,7 @@ function LectureEtagere({ s, D }) {
 function LectureV(p) { const v = p.w?.v; return v === "couverture" ? <LectureCouv {...p} /> : v === "etagere" ? <LectureEtagere {...p} /> : <Lecture {...p} />; }
 
 // ============ Photo : tes images (une, un diaporama, un mur d'inspiration, ou dans un petit appareil) ============
-export const PHOTO_MAX = { photo: 12, mur: 6, appareil: 12 };
+export const PHOTO_MAX = { photo: 12, mur: 40, appareil: 12 };
 // une image réduite (1000 px), gardée sur l'appareil ; envoyée au serveur si possible (l'adresse remplace alors l'image)
 export const reduireImage = (f, max = 1000, q = 0.82) => new Promise((ok) => { if (!f || !f.type.startsWith("image/")) return ok(null);
   const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok({ src: f.type === "image/gif" ? r.result : c.toDataURL("image/jpeg", q), w: im.width, h: im.height }); }; im.src = r.result; }; r.readAsDataURL(f); });
@@ -552,7 +554,8 @@ function Photo({ s, w }) {
   useEffect(() => { if (lastI.current === i) return undefined; setPrevI(lastI.current); lastI.current = i; const t = setTimeout(() => setPrevI(-1), 2700); return () => clearTimeout(t); }, [i]);
   const vis = vu != null && L.length ? <Visionneuse L={L} i0={vu} onClose={() => setVu(null)} /> : null;
   const vide = !L.length && <button className="wp-vide" data-stop onClick={() => demanderPerso(w)}><IoImagesOutline size={22} /><span>{v === "mur" ? "Ton mur d'inspiration" : "Tes images"}</span><small>Toucher pour les choisir</small></button>;
-  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || L.slice(0, 6).map((x, j) => <span key={j} data-stop role="button" aria-label="Voir en grand" onClick={() => ouvrir(j)} style={{ backgroundImage: `url(${JSON.stringify(x)})`, cursor: "zoom-in" }}>{j === 5 && L.length > 6 && <b className="wp-plus">+{L.length - 6}</b>}</span>)}{lie && L.length > 0 && <em className="wp-nom">{lie.nom}</em>}{vis}</div>);
+  const mv = w?.mv || (L.length > 3 ? "defile" : "fixe");
+  if (v === "mur") return (<div className={"wi wp-mur n" + Math.min(6, L.length) + " " + s}>{vide || (mv === "defile" && L.length > 1 ? <MurDefile L={L} s={s} ouvrir={ouvrir} /> : mv === "relais" ? <MurRelais L={L} ouvrir={ouvrir} /> : L.slice(0, 6).map((x, j) => <span key={j} data-stop role="button" aria-label="Voir en grand" onClick={() => ouvrir(j)} style={{ backgroundImage: `url(${JSON.stringify(x)})`, cursor: "zoom-in" }}>{j === 5 && L.length > 6 && <b className="wp-plus">+{L.length - 6}</b>}</span>))}{lie && L.length > 0 && <em className="wp-nom">{lie.nom}</em>}{vis}</div>);
   // diaporama doux : toutes les images posées l'une sur l'autre, la suivante apparaît en fondu, et l'image avance lentement (pas en mode Calme)
   const img = !L.length ? null : w?.tour === "diapo" && L.length > 1
     ? <span className="wp-diapo" data-stop onClick={() => ouvrir(i)}>{L.map((x, j) => <span key={j} className={"wp-img" + (j === i ? " on" : j === prevI ? " prev" : "")} style={{ backgroundImage: `url(${JSON.stringify(x)})`, backgroundSize: fit }} />)}</span>
@@ -579,6 +582,8 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
       <div className="wpp-g">{L.map((x, j) => <span key={j} className="wpp-t" style={{ backgroundImage: `url(${JSON.stringify(x)})` }}><button onClick={() => { L.splice(j, 1); set({}); }} aria-label="Retirer">✕</button><span><button onClick={() => bouge(j, -1)} disabled={!j} aria-label="Plus tôt">‹</button><button onClick={() => bouge(j, 1)} disabled={j === L.length - 1} aria-label="Plus tard">›</button></span></span>)}
         {L.length < max && <button className="wpp-plus" onClick={() => setGal(true)} data-testid="photo-galerie"><IoImagesOutline size={22} /><small>Ta galerie</small></button>}
         {L.length < max && <label className="wpp-plus" data-testid="photo-ajout"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} /><IoAdd size={22} /><small>{busy ? "Un instant…" : "Ajouter"}</small></label>}</div></>}
+      {v === "mur" && <><small className="hp-h">LE MOUVEMENT</small>
+        <div className="hp-eff">{[["defile", "Défile"], ["relais", "Se relaie"], ["fixe", "Immobile"]].map(([k, l]) => <button key={k} className={(w.mv || "defile") === k ? "on" : ""} onClick={() => set({ mv: k })} data-testid={`mur-mv-${k}`}>{l}</button>)}</div></>}
       {v !== "mur" && <><small className="hp-h">QUAND ELLES CHANGENT</small>
         <div className="hp-eff wpp-tour">{[["fixe", "Jamais"], ["diapo", "Diaporama doux"], ["visite", "À chaque visite"], ["heure", "Selon l'heure"], ["10min", "Toutes les 10 min"], ["1h", "Toutes les heures"]].map(([k, l]) => <button key={k} className={(w.tour || "fixe") === k ? "on" : ""} onClick={() => set({ tour: k })}>{l}</button>)}</div>
         <small className="hp-h">CADRAGE</small>
@@ -609,7 +614,7 @@ export const WIDGETS = {
   lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m", "l"], app: "alexandrie", C: LectureV, fam: "loisirs",
     vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres côte à côte, les commencés d'abord", z: ["m", "l"] }] },
   photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso, fam: "images",
-    vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Jusqu'à six images, en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
+    vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Tes images défilent, se relaient, ou restent en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
   arcade: { n: "Arcade", d: "Tes jeux, le Tournoi des Légendes, le problème du jour…", z: ["s", "m", "l", "xl"], app: "arcade", C: ArcadeV, vars: ARCADE_VARS },
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: CinemaV,
     vars: [{ v: "", n: "La séance", d: "La cassette du soir, sa boîte", z: ["m", "l"] }, { v: "etagere", n: "Étagère", d: "Tes cassettes rangées côte à côte", z: ["m", "l", "xl"] }] },
@@ -664,7 +669,8 @@ export function WidgetPerso({ w, save, onClose, D }) {
   const p = { w, save, onClose, haut };
   if (w.t === "horloge") return <HorlogePerso {...p} titre="L'horloge" police={v === "aiguilles" ? null : v === "calendrier" ? "18" : "12:34"} />;
   if (w.t === "meteo") return <HorlogePerso {...p} titre="La météo" police="21°" />;
-  if (w.t === "radio") return <HorlogePerso {...p} titre="La radio" police="Aa" fond={v === ""} effet={v === ""} />;
+  if (w.t === "radio") return <HorlogePerso {...p} titre="La radio" police="Aa" fond={v === "" || v === "disque"} effet={v === ""} />;
+  if (fondGenerique({ ...w, v }) && w.t !== "radio" && w.t !== "vinyles") return <HorlogePerso {...p} titre={T.n} police={null} effet={false} />;
   if (w.t === "photo") return <PhotoPerso {...p} />;
   if (w.t === "vinyles") return <VinylesPerso {...p} />;
   if (w.t === "holo") return <HoloPerso {...p} />;

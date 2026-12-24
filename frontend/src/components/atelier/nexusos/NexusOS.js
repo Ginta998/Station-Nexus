@@ -1,3 +1,4 @@
+import { habilleNouveau, fondGenerique, porteFond } from "@/components/atelier/nexusos/profilPose";
 import { retourYouTube } from "@/components/atelier/nexusos/YouTube";
 import { atelierApi } from "@/lib/atelier";
 import { createPortal } from "react-dom";
@@ -9,7 +10,7 @@ import { labPrompt, labConfirm } from "@/components/atelier/LabDialog";
 import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { faceUrl } from "@/data/equipe";
-import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso } from "@/components/atelier/nexusos/widgets";
+import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso, FondHorloge } from "@/components/atelier/nexusos/widgets";
 import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ouvrirFicheShop } from "@/lib/shopFiche";
@@ -700,7 +701,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (c === "ajout") { S.imgs = S.imgs || []; C.forEach((x) => { if (S.imgs.length < 8 && !S.imgs.some((y) => y.src === x.src)) S.imgs.push({ src: x.src, acc: "" }); }); save(); return; }
     if (c === "p") { S.imgP = C[0].src; S.accP = ""; } else { S.img = C[0].src; S.acc = ""; S.imgW = C[0].w || 0; S.imgPetite = !!C[0].w && C[0].w < 1600; S.imgs = []; }
     save(); };
-  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else { FUSION.forEach((k) => { if (Array.isArray(d[k]) && Array.isArray(S[k])) { const garde = new Set(d[k].map((x) => x?.id)); const parti = S[k].filter((x) => x?.id && !garde.has(x.id)).map((x) => x.id); if (parti.length) S.gone = [...(S.gone || []), ...parti].slice(-3000); } }); Object.assign(S, d); } save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
+  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else { FUSION.forEach((k) => { if (Array.isArray(d[k]) && Array.isArray(S[k])) { const garde = new Set(d[k].map((x) => x?.id)); const parti = S[k].filter((x) => x?.id && !garde.has(x.id)).map((x) => x.id); if (parti.length) S.gone = [...(S.gone || []), ...parti].slice(-3000); } }); const { aPoser, ...reste } = d; Object.assign(S, reste);
+    // les widgets qu'un profil apporte : la première page où il y a la place, sinon une page de plus ; les tiens ne bougent pas
+    (aPoser || []).forEach((x) => { let i = S.pages.findIndex((pg) => (pc() ? !layoutPcDe([...pg, x]).trop.length : !tropDe([...pg, x]).length)); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); }); } save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
   // une image de fond : réduite (2000 px, 1600 dans une collection) ; sa couleur dominante, assombrie pour rester lisible sous du blanc, devient l'accent
   const lireFond = (f, max) => new Promise((ok) => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const s2 = document.createElement("canvas"); s2.width = s2.height = 24; const sx = s2.getContext("2d"); sx.drawImage(im, 0, 0, 24, 24); const dd = sx.getImageData(0, 0, 24, 24).data; let best = [226, 69, 58], bs = 0; for (let i = 0; i < dd.length; i += 4) { const rr = dd[i], gg = dd[i + 1], bb = dd[i + 2], mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb), sat = mx ? (mx - mn) / mx : 0, sc = sat * (mx / 255); if (sc > bs && mx > 60) { bs = sc; best = [rr, gg, bb]; } }
@@ -714,11 +717,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
   const rendWg = (wg, style) => { const T = WIDGETS[wg.t]; if (!T) return null; let sz = wg.s; if (!T.z.includes(sz)) sz = T.z[0]; const sp = span(wg) || [2, 2]; const C = T.C;
                   return (
-                    <div key={wg.id} className="wg" data-id={wg.id} data-t={wg.t} style={style || { gridColumn: `span ${sp[0]}`, gridRow: `span ${sp[1]}` }} tabIndex={0} aria-label={T.n}
+                    <div key={wg.id} className={"wg" + (wg.fond && fondGenerique(wg) ? " wg-img" : "")} data-id={wg.id} data-t={wg.t} style={style || { gridColumn: `span ${sp[0]}`, gridRow: `span ${sp[1]}` }} tabIndex={0} aria-label={T.n}
                       onPointerDown={(e) => onWgDown(e, wg)} onContextMenu={(e) => wgMenu(e, wg)}
                       onClick={(e) => { if (edit || e.target.closest("button,textarea,input,form,a,[data-stop]")) return; if (wg.t === "cart") return ouvrirApp(wg.k); if (wg.t === "dossier") return setDossier({ nom: wg.nom, apps: wg.apps, wg }); if (T.app && apps.includes(T.app)) { son("clic"); ouvrirApp(T.app); } }}>
+                      {wg.fond && fondGenerique(wg) && <FondHorloge w={wg} />}
                       <WgSafe C={C} s={sz} w={wg} D={D} n={T.n} />
-                      <div className="w-ed"><button onClick={() => retirer(wg.id)} aria-label="Retirer">✕</button>{(T.perso || T.vars) && <button onClick={() => setPersoWg(wg)} aria-label="Personnaliser" data-testid={`wg-perso-${wg.t}`}>✎</button>}{zDe(wg).length > 1 && <button onClick={() => { const z = zDe(wg).filter((x) => pc() || x !== "xl"); wg.s = z[(z.indexOf(wg.s) + 1) % z.length]; son("pose"); save(); }} aria-label="Changer la taille">{SZN[sz]}</button>}</div>
+                      <div className="w-ed"><button onClick={() => retirer(wg.id)} aria-label="Retirer">✕</button>{(T.perso || T.vars || porteFond(wg)) && <button onClick={() => setPersoWg(wg)} aria-label="Personnaliser" data-testid={`wg-perso-${wg.t}`}>✎</button>}{zDe(wg).length > 1 && <button onClick={() => { const z = zDe(wg).filter((x) => pc() || x !== "xl"); wg.s = z[(z.indexOf(wg.s) + 1) % z.length]; son("pose"); save(); }} aria-label="Changer la taille">{SZN[sz]}</button>}</div>
                       {style && edit && zDe(wg).length > 1 && <span className="w-coin" onPointerDown={(e) => onTailleDown(e, wg)} role="slider" aria-label="Tirer pour changer la taille" aria-valuetext={SZN[sz]} />}
                     </div>); };
   const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret };
@@ -848,7 +852,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {habille && <Habiller S={S} onClose={() => setHabille(false)} />}
       {veille && createPortal(<Suspense fallback={null}><Veille onClose={() => setVeille(false)} pseudo={pseudo} img={fondC?.src || ""} /></Suspense>, document.body)}
       {persoWg && (WIDGETS[persoWg.t]?.perso || WIDGETS[persoWg.t]?.vars) && <WidgetPerso w={persoWg} save={save} D={D} onClose={() => setPersoWg(null)} />}
-      {galerie && <Galerie D={D} onClose={() => setGalerie(false)} ajouter={(t, s, extra) => { let i = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); S.pages[i] = S.pages[i] || []; const id = uid(); const x = { id, t, s, ...(extra || {}) };
+      {galerie && <Galerie D={D} onClose={() => setGalerie(false)} ajouter={(t, s, extra) => { let i = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); S.pages[i] = S.pages[i] || []; const id = uid(); const x = habilleNouveau({ id, t, s, ...(extra || {}) }, S); // le profil en place donne son image
         // la page visible est pleine : le widget va sur la première page où il tient (ou une nouvelle), au lieu d'être caché
         if (tropDe([...S.pages[i], x]).length) { i = S.pages.findIndex((pg) => !tropDe([...pg, x]).length); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } } S.pages[i].push(x); save(); setGalerie(false); son("pose"); setTimeout(() => { const el = root.current?.querySelector(`.wg[data-id="${id}"]`); if (!el) return; const pg = el.closest(".nxo-page"); if (pg) allerPage(+pg.dataset.p || 0); el.classList.add("vient"); setTimeout(() => el.classList.remove("vient"), 1800); }, 160); }} apps={apps} />}
       {dockEd && <DockEditeur apps={apps} L={L} save={save} onClose={() => setDockEd(false)} iconeDe={iconeDe} />}
