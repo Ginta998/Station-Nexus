@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoClose, IoArrowUp, IoArrowDown, IoTrashOutline } from "react-icons/io5";
-import { posterUrl, bgUrl, updateSettings } from "@/lib/api";
+import { posterUrl, bgUrl, uneUrl, updateSettings } from "@/lib/api";
 import "@/components/nexus/une.css";
 
 // La une, réglée comme un écran de cinéma (19 déc., Brichel) : pour chaque œuvre à la une, son temps à l'écran
@@ -15,6 +15,10 @@ export const dureeDe = (une, id) => { const s = une.slides[id] || {}; return s.d
 const mmss = (s) => `${Math.floor((+s || 0) / 60)}:${String(Math.floor((+s || 0) % 60)).padStart(2, "0")}`;
 const enSec = (t = "") => { const m = String(t).trim().match(/^(\d+)(?::(\d{1,2}))?$/); if (!m) return 0; return m[2] != null ? (+m[1]) * 60 + (+m[2]) : +m[1]; };
 const DUREES = [5, 6, 8, 10, 12, 15, 20, 30, 45, 60];
+
+// ce que montre la une : l'affiche composée si l'œuvre en a une, sinon son image (ou si l'artiste préfère l'image)
+export const enAffiche = (it, une) => !!it?.affiche?.une && une?.slides?.[it.id]?.vue !== "image";
+export const imageUne = (it, une, w) => (!it ? "" : enAffiche(it, une) ? uneUrl(it.id, it.affiche.v) : it.has_bg ? bgUrl(it.id, it.updated_at) : it.has_poster ? posterUrl(it.id, it.updated_at, w) : "");
 
 export default function UneReglages({ settings, heroes, onClose, onChange }) {
   const [une, setUne] = useState(() => lireUne(settings));
@@ -40,15 +44,16 @@ export default function UneReglages({ settings, heroes, onClose, onChange }) {
           <p className="une-n">Chaque œuvre peut avoir son propre temps. Un tour complet : {mmss(total)}{ordre.some((id) => une.slides[id]?.mode === "entier" && une.slides[id]?.yt) ? ", plus les bandes-annonces en entier" : ""}.</p>
         </section>
         {!ordre.length && <p className="une-vide">Aucune œuvre à la une. Mets une étoile sur une œuvre pour l'ajouter.</p>}
-        <ol className="une-list">{ordre.map((id, i) => { const h = byId[id]; if (!h) return null; const s = une.slides[id] || {}; const img = h.has_bg ? bgUrl(h.id, h.updated_at) : h.has_poster ? posterUrl(h.id, h.updated_at, 360) : "";
+        <ol className="une-list">{ordre.map((id, i) => { const h = byId[id]; if (!h) return null; const s = une.slides[id] || {}; const img = imageUne(h, une, 360), aff = enAffiche(h, une);
           const v = vidOf(s.yt);
           return (
             <li key={id} className="une-it" data-testid={`une-it-${id}`}>
               <div className="une-top"><span className="une-th" style={img ? { backgroundImage: `url("${img}")` } : undefined}>{!img && (h.kanji || "核")}</span>
-                <div className="une-ti"><b>{h.title}</b><small className="mono">{String(i + 1).padStart(2, "0")} · {v ? (s.mode === "entier" ? "BANDE-ANNONCE EN ENTIER" : `EXTRAIT · ${dureeDe(une, id)} S`) : `IMAGE · ${dureeDe(une, id)} S`}</small></div>
+                <div className="une-ti"><b>{h.title}</b><small className="mono">{String(i + 1).padStart(2, "0")} · {v ? (s.mode === "entier" ? "BANDE-ANNONCE EN ENTIER" : `EXTRAIT · ${dureeDe(une, id)} S`) : `${aff ? "AFFICHE" : "IMAGE"} · ${dureeDe(une, id)} S`}</small></div>
                 <span className="une-mv"><button type="button" onClick={() => bouger(i, -1)} disabled={!i} aria-label="Monter"><IoArrowUp /></button><button type="button" onClick={() => bouger(i, 1)} disabled={i === ordre.length - 1} aria-label="Descendre"><IoArrowDown /></button><button type="button" onClick={() => retirer(id)} aria-label="Retirer de la une" title="Retirer de la une"><IoTrashOutline /></button></span></div>
               <div className="une-seg" role="radiogroup" aria-label="Ce qu'on voit">
-                <button type="button" role="radio" aria-checked={!s.yt} className={!s.yt ? "on" : ""} onClick={() => poser(id, { yt: "", mode: "", debut: "" })}>Son image</button>
+                {h.affiche?.une && <button type="button" role="radio" aria-checked={!s.yt && aff} className={!s.yt && aff ? "on" : ""} onClick={() => poser(id, { yt: "", mode: "", debut: "", vue: "" })} data-testid={`une-affiche-${id}`}>Son affiche</button>}
+                <button type="button" role="radio" aria-checked={!s.yt && !aff} className={!s.yt && !aff ? "on" : ""} onClick={() => poser(id, { yt: "", mode: "", debut: "", vue: h.affiche?.une ? "image" : "" })}>Son image</button>
                 <button type="button" role="radio" aria-checked={!!s.yt} className={s.yt ? "on" : ""} onClick={() => !s.yt && poser(id, { yt: h.trailer_url && vidOf(h.trailer_url) ? h.trailer_url : "https://youtu.be/", mode: "extrait" })} data-testid={`une-yt-${id}`}>Une bande-annonce</button>
               </div>
               {!!s.yt && <div className="une-yt">

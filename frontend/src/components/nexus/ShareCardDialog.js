@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copierTexte } from "@/lib/copier";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoClose, IoDownloadOutline, IoShareSocialOutline, IoCopyOutline, IoLogoWhatsapp, IoMailOutline, IoChatbubbleOutline, IoPaperPlaneOutline, IoLogoFacebook, IoLogoTwitter, IoLinkOutline } from "react-icons/io5";
 import { shareCardBlob, worldPalette, CARD_SIZES, CARD_LAYOUTS } from "@/lib/shareCard";
-import { shareLink } from "@/lib/api";
+import { shareLink, getAffiche, videoUrl } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
+import { bougePage } from "@/components/affiche/AfficheVive";
 import { urlIci } from "@/lib/station";
 
 /*
@@ -18,7 +20,9 @@ const readPref = () => { try { return JSON.parse(localStorage.getItem(PREF) || "
 export default function ShareCardDialog({ item, unit, onClose, poster, catLabel, pal: palIn }) {
   const future = unit?.release_at && new Date(unit.release_at) > new Date();
   const pref = readPref();
-  const [layout, setLayout] = useState(future ? "compte" : pref.layout || "affiche");
+  const { isAdmin } = useApp(); const anime = !unit && bougePage(item); // l'affiche composée se partage aussi en vidéo
+  const [layout, setLayout] = useState(future ? "compte" : (pref.layout !== "vive" && pref.layout) || "affiche"); const vive = layout === "vive";
+  const films = useRef({}); const [pct, setPct] = useState(0); const [rate, setRate] = useState(false);
   const [size, setSize] = useState(pref.size || "story");
   const [mode, setMode] = useState(future ? "date" : "now");
   const [quote, setQuote] = useState(() => { const first = (item.synopsis || "").split(/(?<=[.!?…])\s/)[0] || ""; return first.length > 20 ? first : item.tagline || first; });
@@ -35,26 +39,38 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
   const full = `${msg} ${link}`;
 
   useEffect(() => {
-    let alive = true; let made = null; setUrl(null);
+    let alive = true; let made = null; setUrl(null); setBlob(null); setRate(false);
+    if (vive) { // l'artiste a tous les formats, fabriqués sur son appareil ; un visiteur partage le film de la page
+      const k = isAdmin ? size : "page"; setPct(0);
+      (async () => {
+        try {
+          let b = films.current[k];
+          if (!b && isAdmin) { const [A, g] = await Promise.all([import("@/lib/affiche/atelier"), getAffiche(item.id)]); const S = await A.pret(g.reglages, { ...(g.reglages._o || {}), titre: item.title, images: g.sources }); b = await A.enFilm(S, { ...A.PARTAGE[size], debit: 6e6, t0: 0, tours: 1 }, (n) => alive && setPct(Math.round(n * 100)), () => !alive); }
+          else if (!b) { const r = await fetch(videoUrl(item.id, "affiche", item.affiche.v)); if (!r.ok) throw new Error("film"); b = await r.blob(); }
+          if (!b || !alive) return; films.current[k] = b; made = URL.createObjectURL(b); setBlob(b); setUrl(made);
+        } catch (_) { if (alive) setRate(true); }
+      })();
+      return () => { alive = false; if (made) URL.revokeObjectURL(made); };
+    }
     try { localStorage.setItem(PREF, JSON.stringify({ layout, size })); } catch (_) { /* rien */ }
     const pal = palIn || worldPalette(document.querySelector('[data-testid="nexus-world"]'));
     const t = setTimeout(() => shareCardBlob({ layout, size, title: item.title, kicker, when, url: pretty, poster, pal, quote, days }).then((b) => { if (!alive || !b) return; made = URL.createObjectURL(b); setBlob(b); setUrl(made); }), 120);
     return () => { alive = false; clearTimeout(t); if (made) URL.revokeObjectURL(made); };
   }, [layout, size, mode, quote]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const fname = `${item.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}${unit ? "-" + unit.index : ""}-${layout}-${size}.png`;
+  const fname = `${item.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}${unit ? "-" + unit.index : ""}-${vive ? "animee" : layout}-${size}.${vive ? (blob?.type.includes("webm") ? "webm" : "mp4") : "png"}`;
   const download = () => { if (!url) return; const a = document.createElement("a"); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); };
   const native = async () => {
-    const f = blob && new File([blob], fname, { type: "image/png" });
+    const f = blob && new File([blob], fname, { type: blob.type || "image/png" });
     if (f && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: item.title, text: full }); } catch (_) { /* annulé */ } return; }
     if (navigator.share) { try { await navigator.share({ title: item.title, text: msg, url: link }); } catch (_) { /* annulé */ } return; }
-    download(); toast.info("Image téléchargée : ajoute-la à ta story ou ton message depuis ta galerie");
+    download(); toast.info(vive ? "Vidéo téléchargée : ajoute-la à ton Reel ou ta story depuis ta galerie" : "Image téléchargée : ajoute-la à ta story ou ton message depuis ta galerie");
   };
   const copy = (t, ok) => copierTexte(t).then(() => toast.success(ok), () => toast.info(t));
   const open = (u) => window.open(u, "_blank", "noopener");
   const E = encodeURIComponent;
   const TARGETS = [
-    { k: "native", t: "Partager l'image", sub: "Instagram, WhatsApp, Snap…", ic: <IoShareSocialOutline size={18} />, go: native, main: true },
+    { k: "native", t: vive ? "Partager la vidéo" : "Partager l'image", sub: "Instagram, WhatsApp, Snap…", ic: <IoShareSocialOutline size={18} />, go: native, main: true },
     { k: "wa", t: "WhatsApp", ic: <IoLogoWhatsapp size={18} />, go: () => open(`https://wa.me/?text=${E(full)}`) },
     { k: "sms", t: "Messages", ic: <IoChatbubbleOutline size={18} />, go: () => { window.location.href = `sms:?&body=${E(full)}`; } },
     { k: "tg", t: "Telegram", ic: <IoPaperPlaneOutline size={18} />, go: () => open(`https://t.me/share/url?url=${E(link)}&text=${E(msg)}`) },
@@ -64,7 +80,7 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
     { k: "link", t: "Copier le lien", ic: <IoLinkOutline size={18} />, go: () => copy(link, "Lien copié") },
     { k: "text", t: "Copier le message", ic: <IoCopyOutline size={18} />, go: () => copy(full, "Message copié : colle-le où tu veux") },
   ];
-  const ratio = size === "story" ? "9/16" : size === "post" ? "4/5" : "1/1";
+  const ratio = vive && !isAdmin ? "2/3" : size === "story" ? "9/16" : size === "post" ? "4/5" : "1/1";
   return createPortal(
     <div className="sc-wrap" onClick={onClose} data-testid="share-card">
       <div className="sc-box" onClick={(e) => e.stopPropagation()}>
@@ -72,14 +88,14 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
         <div className="sc-link" data-testid="share-link-top"><span title={link}>{String(link).replace(/^https?:\/\//, "")}</span><button type="button" onClick={() => copy(link, "Lien copié")} data-testid="share-copy-top"><IoLinkOutline size={16} /> Copier le lien</button></div>
         <div className="sc-cols">
           <div className="sc-left">
-            <div className="sc-prev" style={{ aspectRatio: ratio }}>{url ? <img src={url} alt={`Carte ${layout} de ${item.title}`} /> : <span className="sc-wait">Dessin de la carte…</span>}</div>
-            <div className="sc-dl"><button onClick={download} disabled={!url} data-testid="share-card-dl"><IoDownloadOutline size={15} /> Télécharger l'image</button></div>
+            <div className="sc-prev" style={{ aspectRatio: ratio }}>{url ? (vive ? <video src={url} autoPlay muted loop playsInline data-testid="share-film" /> : <img src={url} alt={`Carte ${layout} de ${item.title}`} />) : <span className="sc-wait">{rate ? "La vidéo ne se fait pas sur cet appareil. Les images, elles, marchent." : vive ? (isAdmin ? `Ta vidéo se fabrique · ${pct} %` : "La vidéo arrive…") : "Dessin de la carte…"}</span>}</div>
+            <div className="sc-dl"><button onClick={download} disabled={!url} data-testid="share-card-dl"><IoDownloadOutline size={15} /> {vive ? "Télécharger la vidéo" : "Télécharger l'image"}</button></div>
           </div>
           <div className="sc-right">
             <p className="sc-lbl">DESSIN</p>
-            <div className="sc-lay">{CARD_LAYOUTS.map(([k, t, d]) => <button key={k} className={layout === k ? "on" : ""} onClick={() => setLayout(k)} title={d} data-testid={`card-layout-${k}`}><b>{t}</b><small>{d}</small></button>)}</div>
-            <p className="sc-lbl">FORMAT</p>
-            <div className="sc-seg">{CARD_SIZES.map(([k, t, w, h]) => <button key={k} className={size === k ? "on" : ""} onClick={() => setSize(k)} data-testid={`card-size-${k}`}>{t}<small>{w}×{h}</small></button>)}</div>
+            <div className="sc-lay">{anime && <button className={vive ? "on" : ""} onClick={() => setLayout("vive")} data-testid="card-layout-vive"><b>En mouvement</b><small>Ton affiche, en vidéo</small></button>}{CARD_LAYOUTS.map(([k, t, d]) => <button key={k} className={layout === k ? "on" : ""} onClick={() => setLayout(k)} title={d} data-testid={`card-layout-${k}`}><b>{t}</b><small>{d}</small></button>)}</div>
+            {(!vive || isAdmin) && <><p className="sc-lbl">FORMAT</p>
+            <div className="sc-seg">{CARD_SIZES.map(([k, t, w, h]) => <button key={k} className={size === k ? "on" : ""} onClick={() => setSize(k)} data-testid={`card-size-${k}`}>{t}<small>{w}×{h}</small></button>)}</div></>}
             {unit?.release_at && <><p className="sc-lbl">ANNONCE</p><div className="sc-seg">
               <button className={mode === "now" ? "on" : ""} onClick={() => setMode("now")}>« Disponible maintenant »</button>
               <button className={mode === "date" ? "on" : ""} onClick={() => setMode("date")}>La date de sortie</button></div></>}
@@ -88,7 +104,7 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
             <textarea className="sc-in" rows={2} value={msg} onChange={(e) => setMsg(e.target.value)} data-testid="card-msg" />
             <p className="sc-lbl">ENVOYER</p>
             <div className="sc-tg">{TARGETS.map((x) => <button key={x.k} className={x.main ? "main" : ""} onClick={x.go} disabled={x.k === "native" && !url} data-testid={`share-${x.k}`}>{x.ic}<span><b>{x.t}</b>{x.sub && <small>{x.sub}</small>}</span></button>)}</div>
-            <p className="sc-note">Pour une story Instagram : « Partager l'image » sur ton téléphone, choisis Instagram, puis pose un sticker « Lien » sur le cadre du lien.</p>
+            <p className="sc-note">Pour une story Instagram : « {vive ? "Partager la vidéo" : "Partager l'image"} » sur ton téléphone, choisis Instagram, puis pose un sticker « Lien » sur le cadre du lien.</p>
           </div>
         </div>
       </div>

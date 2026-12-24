@@ -1,0 +1,80 @@
+// L'affiche d'une œuvre : lire ses images, préparer ce que le moteur attend, en sortir des images et des vidéos.
+import "./polices.css";
+import { TOUR, palette, preparer, peindre, MODELES, ORDRE, stylesDe, CAM, OUTILS, toile } from "./moteur";
+import Mp4Muxer from "./mp4-muxer";
+
+const ctx = require.context("@/assets/decors-prives/affiche", false, /\.webp$/);
+const URLD = Object.fromEntries(ctx.keys().map((k) => { const m = ctx(k); return [k.slice(2, -5), m.default || m]; }));
+export const decorSrc = (id) => URLD[id] || "";
+export const FIXE = 14; // l'instant de l'affiche fixe
+// l'image de l'étagère, l'image de la une, et leurs films (peu de poids : elles se chargent chez les visiteurs)
+export const DEBOUT = { w: 1200, h: 1800, film: { w: 720, h: 1080, debit: 1.5e6, t0: 0, tours: 2 } }; // l'entrée, puis un tour qui se répète
+export const UNE = { w: 1600, h: 900, film: { w: 1600, h: 900, debit: 2.6e6, t0: TOUR, tours: 1 } };
+// sans texte, derrière la page de l'œuvre : couché pour les écrans larges, debout pour le téléphone
+export const FOND = { w: 1600, h: 900, film: { w: 1280, h: 720, debit: 1.3e6, t0: TOUR, tours: 1 } };
+export const FOND_V = { w: 900, h: 1600, film: { w: 720, h: 1280, debit: 1.3e6, t0: TOUR, tours: 1 } };
+export const derriere = (S) => ({ ...S, modele: "derriere", couv: false });
+export const PARTAGE = { story: { w: 1080, h: 1920 }, post: { w: 1080, h: 1350 }, carre: { w: 1080, h: 1080 } };
+
+const image = (src) => new Promise((ok) => { if (!src) { ok(null); return; } const i = new Image(); if (/^https?:/.test(src) && !src.startsWith(window.location.origin)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const DEC = {}; const decor = (id) => DEC[id] || (DEC[id] = image(decorSrc(id)));
+const LUES = new Map();
+export const lue = (src) => { if (!LUES.has(src)) { if (LUES.size > 24) LUES.delete(LUES.keys().next().value); LUES.set(src, image(src).then((i) => { if (!i) return null; try { return { ...preparer(i), im: i }; } catch (_) { return null; } })); } return LUES.get(src); }; // une image d'un autre site peut refuser d'être relue
+
+let outils = null;
+export const pretMoteur = () => outils || (outils = Promise.all([...[...document.fonts].filter((f) => /^["']?Nx(?!Kus)/.test(f.family)).map((f) => f.load().catch(() => 0)), ...["glare-01", "glare-trainee"].map((n) => image(decorSrc(n)).then((i) => { if (i) OUTILS[n] = i; }))]));
+
+// o : { titre, sous, accroche, genre, credits, signe, images: [adresses] } ; a : les réglages gardés
+export async function pret(a, o) {
+  await pretMoteur();
+  const T = await Promise.all(o.images.map(lue)), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
+  const i = a.img ?? (iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier ? null : L?.fig || null;
+  if (fig) photo = iPho >= 0 && iPho !== i ? T[iPho].photo : null;
+  const tous = T.filter((x) => x && (x.fig || x.photo)), dk = a.decor && (fig || !photo || a.decorChoisi) ? a.decor : "";
+  const c = palette(a.fond, L?.coul || []); if (a.vif) c.vif = a.vif;
+  return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? o.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 ? tous : null, i0: i, decor: dk, decorIm: dk ? await decor(dk) : null,
+    modele: a.modele, police: a.police, amb: a.amb, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, fig, photo, coul: L?.coul || [], couv: false };
+}
+
+// six modèles d'abord, selon ce qu'on a : un personnage détouré, une image pleine, ou rien
+const PREMIERS = { fig: ["orbite", "contrejour", "breche", "refrain", "xerox", "echos"], photo: ["plein", "breche", "contrejour", "volets", "refrain", "billet"], rien: ["orbite", "contrejour", "billet", "livre", "coupe", "signe"] };
+export function modeles(S, tout) {
+  const ok = ORDRE.filter((m) => MODELES[m].ok(S)), k = S.fig ? "fig" : S.photo ? "photo" : "rien";
+  const p = PREMIERS[k].filter((m) => ok.includes(m)); const L = tout ? [...p, ...ok.filter((m) => !p.includes(m))] : p;
+  return { reste: ok.length - p.length, L: L.map((m) => { const s = stylesDe(m, S.coul)[0]; return { cle: m, nom: MODELES[m].nom, a: { modele: m, fond: s.fond, vif: s.vif, police: s.police, amb: s.amb, decor: s.decor } }; }) };
+}
+
+const blobUrl = (b) => new Promise((ok, non) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = non; r.readAsDataURL(b); });
+export function enImage(S, f, t = FIXE) { const c = toile(f.w, f.h), av = [CAM.x, CAM.y]; CAM.x = CAM.y = 0; try { peindre(c.getContext("2d"), f.w, f.h, S, t); } finally { [CAM.x, CAM.y] = av; }
+  return new Promise((ok, non) => c.toBlob((b) => (b ? blobUrl(b).then(ok, non) : non(new Error("image"))), "image/jpeg", 0.88)); }
+// les images d'origine, gardées avec l'affiche pour la retoucher (la transparence est conservée)
+export async function origines(srcs) { const out = []; for (const s of srcs.slice(0, 8)) { const L = await lue(s); if (!L) continue; const i = L.im, k = Math.min(1, 1100 / Math.max(i.naturalWidth, i.naturalHeight)), c = toile(i.naturalWidth * k, i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL("image/webp", 0.86); if (!u.startsWith("data:image/webp")) u = L.photo ? c.toDataURL("image/jpeg", 0.88) : u; out.push(u); } return out; }
+
+// ---------- le film : fabriqué ici, image par image, sans bloquer la Station ----------
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+async function codec(w, h, debit) {
+  if (!window.VideoEncoder || !window.VideoFrame) return null;
+  for (const [c, m] of [["avc1.640028", "avc"], ["avc1.4d0028", "avc"], ["avc1.42e028", "avc"], ["avc1.42e01f", "avc"], ["vp09.00.40.08", "vp9"]]) {
+    const cfg = { codec: c, width: w, height: h, bitrate: debit, framerate: 30, ...(m === "avc" ? { avc: { format: "avc" } } : {}) };
+    try { if ((await window.VideoEncoder.isConfigSupported(cfg)).supported) return { cfg, m }; } catch (_) { /* au suivant */ }
+  }
+  return null;
+}
+export async function enFilm(S, { w, h, debit, t0 = 0, tours = 1 }, prog = () => {}, arret = () => false) {
+  const D = TOUR * tours, N = D * 30, c = toile(w, h), x = c.getContext("2d", { alpha: false }), cod = await codec(w, h, debit);
+  const peins = (t) => { const av = [CAM.x, CAM.y]; CAM.x = CAM.y = 0; try { peindre(x, w, h, S, t); } finally { [CAM.x, CAM.y] = av; } };
+  if (cod) {
+    const M = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: cod.m, width: w, height: h, frameRate: 30 }, fastStart: "in-memory" }); let err = null;
+    const E = new window.VideoEncoder({ output: (k, m) => M.addVideoChunk(k, m), error: (e) => { err = e; } }); E.configure(cod.cfg);
+    try {
+      for (let i = 0; i < N; i++) { if (arret()) return null; if (err) throw err; peins(t0 + i / 30); const v = new window.VideoFrame(c, { timestamp: Math.round((i * 1e6) / 30), duration: Math.round(1e6 / 30) }); E.encode(v, { keyFrame: i % 120 === 0 }); v.close(); prog((i + 1) / N); while (E.encodeQueueSize > 4 && !err) await pause(4); await pause(0); }
+      await E.flush(); if (err) throw err; M.finalize(); return new Blob([M.target.buffer], { type: "video/mp4" });
+    } finally { try { E.close(); } catch (_) { /* déjà fermé */ } }
+  }
+  // pas d'encodeur : on filme l'affiche en direct, le temps qu'elle dure
+  if (!window.MediaRecorder || !c.captureStream) throw new Error("video");
+  const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)); if (!mime) throw new Error("video");
+  peins(t0); const R = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: debit }), P = []; R.ondataavailable = (e) => e.data.size && P.push(e.data); const fin = new Promise((r) => { R.onstop = r; }); R.start(); const d = performance.now(); let stop = false;
+  await new Promise((r) => { const tour = () => { const t = (performance.now() - d) / 1000; if (arret()) { stop = true; r(); return; } if (t >= D) { r(); return; } peins(t0 + t); prog(t / D); requestAnimationFrame(tour); }; tour(); });
+  R.stop(); await fin; return stop ? null : new Blob(P, { type: mime.split(";")[0] });
+}

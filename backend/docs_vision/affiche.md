@@ -1,35 +1,41 @@
-# Affiche, l'artefact (prototype, 23 décembre)
+# L'affiche, dans la publication (24 décembre)
 
-Demande de Brichel : faire des affiches qui claquent pour ses œuvres, en vertical, en 16/9 et ainsi de suite, sans IA, avec la vidéo. Puis : de bien meilleurs modèles, inspirés de sa planche, de meilleures animations et une meilleure présentation.
+Décision de Brichel, le 24 décembre : l'affiche n'est pas un artefact à installer. C'est une étape de la publication, pour tout le monde. On met une image, ou on va plus loin et on compose une affiche, qui bouge en 16/9 à la une. L'atelier d'essai « Affiche » du 23 décembre a servi de prototype.
 
 ## Le parcours
-L'œuvre, le modèle, le style, puis l'affiche. À chaque étape, une salle : une grande affiche vivante au milieu, on fait glisser, les petites en dessous y mènent. Régler se fait à part : Texte, Image, Couleur, Vie. On change de format sur l'affiche finie, et elle se recompose.
+- **Nouvelle création**, cinquième étape, « L'affiche » : Composer une affiche, Mettre une image, Chercher une image. On peut la passer.
+- **Composer** : un modèle, un style, et l'affiche est prête, montrée à la une et debout. « Modifier » ouvre les réglages à part : Texte, Image, Couleur, Vie.
+- Six modèles d'abord, choisis selon l'image (personnage détouré, image pleine, ou rien). « Voir tout » montre les autres.
+- **Page de l'œuvre**, L'identité : « Composer » ou « Retoucher », et « Image ». Si le titre a changé depuis, une ligne propose de la refaire.
 
-## Les onze grands modèles
-Chacun reprend un principe du métier, jamais une affiche existante.
-- **Cinéma** : Orbite (le titre passe derrière le personnage, la lumière du décor le découpe), Contre-jour, La brèche (une porte s'ouvre dans l'aplat), Le silence.
-- **Imprimé** : La photocopie (trois tirages qui alternent, image par image), La planche (manga), Papier déchiré, Le billet, La planche-contact.
-- **Graphique** : Le refrain (le titre défile devant et derrière), La console (le langage Nexus).
+## Une composition, quatre usages
+- **L'étagère et partout ailleurs** : l'image debout, qui devient l'affiche de l'œuvre.
+- **La une** : l'image 16/9 et sa vidéo. L'écran passe en 16/9 dès qu'une œuvre à la une a son affiche. Dans Régler la une : son affiche, son image, ou une bande-annonce.
+- **La page de l'œuvre** : l'affiche debout s'anime une fois à l'arrivée, puis vit doucement. Derrière le monde, le même univers sans un mot, couché ou debout selon l'écran, parce que le monde écrit déjà le titre.
+- **Partager** : « En mouvement ». L'artiste a trois formats, fabriqués sur son appareil ; un visiteur partage la vidéo de la page.
 
-Six styles composés pour chacun. Les dix premiers modèles restent, rangés à la suite.
+## Les règles
+- Rien n'attend la vidéo : les images partent d'abord, les quatre films se fabriquent derrière. Page fermée trop tôt : ils se refont quand l'artiste rouvre l'œuvre.
+- La bande-annonce reste à part.
+- Léger : environ 3 Mo pour la une et pour l'affiche debout, 1,4 Mo pour le fond. Une vidéo ne se charge ni en mode Calme, ni en mode économe, ni si l'appareil demande moins de mouvement ou de données.
+- Mettre une simple image à la place retire les vidéos de l'ancienne affiche.
+- On n'anime pas les couvertures de livres ni de codex.
+- Les mondes au fond flou gardent une image fixe.
 
-## Ce qui est écrit
-Tout vient de la fiche de l'œuvre : titre, sous-titre, phrase d'accroche, genre, générique. Rien d'inventé.
+## Les modèles
+Vingt et un, chacun avec ses styles.
+- **Cinéma** : Orbite, Contre-jour, La brèche, Le silence.
+- **Imprimé** : La photocopie, La planche, Papier déchiré, Le billet, La planche-contact.
+- **Graphique** : Le refrain, La console. Puis les dix premiers.
 
-## Les décors
-Vingt images des packs achetés (espace, matières). Depuis le 24 décembre, un décor choisi marche sur les 21 modèles : il remplace le fond uni, le texte passe au clair pour rester lisible, et on le garde en changeant de modèle. Seule exception : une image entière qui couvre toute la case le cache. Elles donnent aussi la couleur et la direction de la lumière sur le personnage. À vérifier avant d'ouvrir aux autres créateurs : la licence des packs autorise-t-elle qu'ils les mettent dans leurs propres affiches ?
-
-## Enregistrer
-Image (JPEG), vidéo avec entrée, vidéo en boucle : 8 secondes, 30 images par seconde, fabriquées sur l'appareil. La boucle n'a pas de couture (vérifié sur les 21 modèles).
+Vingt décors des packs achetés. À vérifier avant d'ouvrir aux autres créateurs : la licence des packs leur permet-elle de les mettre dans leurs propres affiches ?
 
 ## Technique
-Une affiche est une fonction du temps (`peindre(x, W, H, S, t)`), la même pour l'image, l'aperçu et la vidéo. `moteur.js` (couleurs, découpe, titre, shader), `modeles.js` (les onze), `film.js`, `affiche.js` (l'écran). Polices libres (OFL), icônes Ionicons (MIT), mp4-muxer (MIT). La qualité de l'aperçu baisse toute seule si l'appareil peine.
-
-## La suite
-- Partager : une affiche rapide avec le même moteur.
-- Deck : les cartes ; l'animation pour les cartes rares.
-- Autocollants : un export du personnage découpé, plus tard.
-- Brancher les vraies œuvres de la Station, leurs couvertures et la galerie.
+- Serveur : `affiche_api.py`, niveau 5. `creations.affiche` ne porte que ce que les visiteurs doivent savoir. Les réglages et les images d'origine sont dans la collection `affiches`, lus par l'artiste seul. Une vidéo ne se pose que sur la version pour laquelle elle a été faite.
+- Station : `lib/affiche/` (`moteur.js` peint une affiche comme une fonction du temps, `atelier.js` prépare et exporte, `fabrique.js` fait les films derrière), `components/affiche/` (l'atelier, la vidéo posée sur l'image, le monde vivant). Le moteur ne se charge que quand on compose.
+- Un serveur pas encore à jour garde l'image debout, sans mouvement.
+- Polices libres (OFL), Ionicons (MIT), mp4-muxer (MIT).
 
 ## Limites
-La découpe automatique demande un fond uni. Sur un décor chargé, l'artefact propose les modèles qui gardent l'image entière.
+- La découpe automatique demande un fond uni ou transparent.
+- Pas encore essayé sur un vrai téléphone : le temps de fabrication et la fluidité restent à mesurer.

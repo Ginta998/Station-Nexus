@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { IoChevronDown, IoImageOutline, IoCheckmark } from "react-icons/io5";
+import { IoChevronDown, IoImageOutline, IoCheckmark, IoColorWandOutline } from "react-icons/io5";
 import { getCreationFull, updateCreation } from "@/lib/api";
+import AfficheVive from "@/components/affiche/AfficheVive";
+
+const ComposerAffiche = lazy(() => import("@/components/affiche/ComposerAffiche"));
 
 // L'identité de l'œuvre, sur la première page : l'affiche, le titre, l'accroche, l'univers, l'emblème, le résumé.
 // Un bloc qu'on plie et qu'on déplie (l'état est gardé). On modifie sur place ; « Enregistrer » envoie, rien ne part tout seul.
@@ -18,13 +21,16 @@ const reduire = (file, max = 1400) => new Promise((res, rej) => {
 });
 const CHAMPS = ["title", "tagline", "univers", "kanji", "synopsis"];
 
-export default function OeuvreIdentite({ c, img, onSaved, sfx }) {
+export default function OeuvreIdentite({ c, img, onSaved, onAffiche, sfx }) {
   const [ouvert, setOuvert] = useState(lirePli);
   const depart = () => Object.fromEntries(CHAMPS.map((k) => [k, c[k] || ""]));
   const [f, setF] = useState(depart);
   const [affiche, setAffiche] = useState(""); // une nouvelle affiche, pas encore envoyée
   const [busy, setBusy] = useState(false);
+  const [compose, setCompose] = useState(false);
   const file = useRef(null);
+  // les films de l'affiche manquent (page fermée trop tôt) : on les refait, sans rien demander
+  useEffect(() => { const a = c.affiche; if (a?.v && !(a.film && a.film_une && a.film_fond && a.film_fond_v)) import("@/lib/affiche/fabrique").then((m) => m.reprendre(c.id, a, () => onAffiche?.())); }, [c.id, c.affiche?.v]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setF(depart()); setAffiche(""); }, [c.id, c.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps
   const sale = affiche || CHAMPS.some((k) => (f[k] || "") !== (c[k] || ""));
   const plier = () => { const v = !ouvert; setOuvert(v); try { localStorage.setItem(PLI, v ? "1" : "0"); } catch (_) { /* rien */ } try { sfx?.("select"); } catch (_) { /* rien */ } };
@@ -49,9 +55,13 @@ export default function OeuvreIdentite({ c, img, onSaved, sfx }) {
         {sale && <i className="of-led att" aria-label="Pas encore enregistré" />}<IoChevronDown className="ch" />
       </button>
       {ouvert && <div className="of-idt-c">
-        <button type="button" className="of-idt-aff" onClick={() => file.current?.click()} aria-label="Changer l'affiche" data-testid="fiche-identite-affiche">
-          <span style={{ backgroundImage: `url(${affiche || img})` }} /><em><IoImageOutline /> {affiche ? "Nouvelle affiche" : "Changer"}</em>
-        </button>
+        <div className="of-idt-affs">
+          <button type="button" className="of-idt-aff" onClick={() => (affiche ? file.current?.click() : setCompose(true))} aria-label="Composer l'affiche" data-testid="fiche-identite-affiche"><span style={{ backgroundImage: `url(${affiche || img})` }} />{!affiche && <AfficheVive it={c} />}</button>
+          <button type="button" className="of-idt-ac" onClick={() => setCompose(true)} data-testid="fiche-composer"><IoColorWandOutline /> {c.affiche?.v ? "Retoucher" : "Composer"}</button>
+          <button type="button" className="of-idt-ac" onClick={() => file.current?.click()} data-testid="fiche-image"><IoImageOutline /> Image</button>
+          {c.affiche?.titre && c.affiche.titre !== c.title && <button type="button" className="of-idt-ac att" onClick={() => setCompose(true)}>Le titre a changé : la refaire</button>}
+        </div>
+        {compose && <Suspense fallback={null}><ComposerAffiche c={c} onClose={() => setCompose(false)} onFait={() => { setAffiche(""); onAffiche?.(); }} /></Suspense>}
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (fl) reduire(fl).then(setAffiche).catch(() => toast.error("Image illisible")); }} />
         <div className="of-idt-f">
           <label><span>// TITRE</span><input value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={120} data-testid="fiche-identite-titre" /></label>

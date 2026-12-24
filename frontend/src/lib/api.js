@@ -91,6 +91,12 @@ export const getCreation = (id) => api.get(`/creations/${id}`).then((r) => r.dat
 export const getCreationFull = (id) => api.get(`/creations/${id}`, { params: { media: 1 }, timeout: 120000 }).then((r) => r.data);
 export const posterUrl = (id, v, w) => `${API}/creations/${id}/poster?${v ? `v=${encodeURIComponent(v)}` : ""}${w ? `&w=${w}` : ""}`;
 export const bgUrl = (id, v) => `${API}/creations/${id}/bg${v ? `?v=${encodeURIComponent(v)}` : ""}`;
+// l'affiche composée (24 déc.) : son image 16/9 pour la une, et sa fiche (réglages, images d'origine) pour l'artiste
+export const uneUrl = (id, v) => `${API}/creations/${id}/une${v ? `?v=${encodeURIComponent(v)}` : ""}`;
+// le même univers, sans texte, derrière la page de l'œuvre (« fond » couché, « fond_v » debout)
+export const derriereUrl = (id, f, v) => `${API}/creations/${id}/une?f=${f}${v ? `&v=${encodeURIComponent(v)}` : ""}`;
+export const getAffiche = (id) => api.get(`/creations/${id}/affiche`, { timeout: 120000 }).then((r) => r.data);
+export const saveAffiche = (id, p) => api.put(`/creations/${id}/affiche`, p, { timeout: 120000 }).then((r) => r.data);
 export const createCreation = (p) => api.post("/creations", p).then((r) => r.data);
 // allowClear : uniquement quand l'éditeur a chargé la version complète (on peut alors vraiment vider une liste)
 export const setBrouillon = (id, v) => api.put(`/creations/${id}/brouillon`, { brouillon: !!v }).then((r) => r.data);
@@ -110,9 +116,9 @@ export const uploadReadingAudio = (id, file) => {
 export const deleteReadingAudio = (id) => api.delete(`/creations/${id}/reading-audio`).then((r) => r.data);
 export const readingAudioUrl = (id) => `${API}/creations/${id}/reading-audio`;
 
-// film / trailer video uploads (object storage). kind = "film" | "trailer"
-export const uploadVideo = (id, kind, file, onProgress) => {
-  const fd = new FormData(); fd.append("kind", kind); fd.append("file", file);
+// film / trailer video uploads (object storage). kind = "film" | "trailer" ; "affiche" | "une" : l'affiche animée, liée à sa version (v)
+export const uploadVideo = (id, kind, file, onProgress, v = "") => {
+  const fd = new FormData(); fd.append("kind", kind); if (v) fd.append("v", v); fd.append("file", file);
   return api.post(`/creations/${id}/video`, fd, {
     onUploadProgress: (e) => { if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100)); },
   }).then((r) => r.data);

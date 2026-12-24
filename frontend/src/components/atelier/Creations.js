@@ -1,17 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
+import { IoArrowBack, IoCloudUploadOutline, IoColorWandOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
 import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage, getCreationFull } from "@/lib/api";
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte, naturePasDite } from "@/lib/oeuvreManuscrit";
+import { deAuteur } from "@/lib/affiche/texte";
 import OeuvreFiche from "@/components/OeuvreFiche";
 import Visage from "@/components/equipe/Visage";
 import "@/components/atelier/creations.css";
+
+const AfficheStudio = lazy(() => import("@/components/affiche/AfficheStudio"));
 
 
 /*
@@ -183,7 +187,7 @@ function ReiDit({ children }) {
 }
 
 // ---------------------------------------------------------------- nouvelle création : 4 étapes
-const ETAPES = ["Quoi", "Comment", "Univers", "Titre"];
+const ETAPES = ["Quoi", "Comment", "Univers", "Titre", "L'affiche"];
 export function NouvelleCreation({ at, go }) {
   const qc = useQueryClient();
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
@@ -191,6 +195,7 @@ export function NouvelleCreation({ at, go }) {
   const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers: "", nouvU: "", titre: "", phrase: "", poster: "", visible: "brouillon" });
   const [busy, setBusy] = useState(false);
   const [cherche, setCherche] = useState(false);
+  const [compose, setCompose] = useState(false); const { user } = useAuth();
   const file = useRef(null);
   const set = (k, v) => setW((w) => ({ ...w, [k]: v }));
   const ty = TYPES.find((t) => t.k === W.type);
@@ -203,7 +208,7 @@ export function NouvelleCreation({ at, go }) {
   ];
   useEffect(() => { if (e === 1 && starts.length === 1 && W.start !== starts[0][0]) set("start", starts[0][0]); }, [e, W.type]); // eslint-disable-line react-hooks/exhaustive-deps
   const peut = e === 0 ? !!ty : e === 1 ? !!W.start && (W.start !== "liens" || !!W.liens.trim()) && (W.start !== "drive" || W.docs.length > 0) : e === 2 ? !!W.univers && (W.univers !== "+" || !!W.nouvU.trim()) : !!W.titre.trim();
-  const envoie = async (f) => { if (!f) return; try { set("poster", (await uploadJournalImage(f)).url); } catch (_) { toast.error("Image refusée"); } };
+  const envoie = async (f) => { if (!f) return; try { const u = (await uploadJournalImage(f)).url; setW((w) => ({ ...w, poster: u, affiche: null })); } catch (_) { toast.error("Image refusée"); } };
 
   const creer = async () => {
     if (busy) return; setBusy(true);
@@ -213,11 +218,12 @@ export function NouvelleCreation({ at, go }) {
       else if (W.univers !== "-") u = at.universes.find((x) => x.id === W.univers) || null;
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
+      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.affiche?.poster || W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
         sens_lecture: ty.planches ? "rtl" : "", serie_video: ty.launch === "episodes", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
-      const o = await at.createItem({ kind: "document", title: p.title, universe_id: u?.id || null, image: W.poster || posterUrl(c.id, c.updated_at),
+      if (W.affiche) { try { const { envoyerAffiche } = await import("@/components/affiche/ComposerAffiche"); await envoyerAffiche(c.id, { ...W.affiche, oeuvre: { ...W.affiche.oeuvre, titre: p.title } }, () => qc.invalidateQueries({ queryKey: ["creations"] })); } catch (_) { toast.info("L'affiche est posée, mais elle ne bouge pas encore : rouvre-la depuis la page de l'œuvre."); } }
+      const o = await at.createItem({ kind: "document", title: p.title, universe_id: u?.id || null, image: (!W.affiche && W.poster) || posterUrl(c.id, c.updated_at),
         fields: { oeuvre: true, format: ty.fmt, status: "en cours", color: u?.color || "#e2453a", kanji: "", desc: p.tagline, playlist: "", creation_id: c.id } });
       for (const id of W.docs) { const d = at.items.find((x) => x.id === id); if (d) await at.saveItem({ ...d, universe_id: d.universe_id || u?.id || null, fields: { ...d.fields, oeuvre_id: o.id } }); }
       qc.invalidateQueries({ queryKey: ["creations"] });
@@ -261,18 +267,31 @@ export function NouvelleCreation({ at, go }) {
           <div className="ow-titre"><span className="p" style={W.poster ? { backgroundImage: `url(${imgSrc(W.poster)})` } : undefined}>{!W.poster && <b>{(W.titre || "·")[0]}</b>}</span><div><p className="mono">{ty.l.toUpperCase()}</p><h2>{W.titre || "Sans titre"}</h2></div></div>
           <p className="ow-k mono">LE TITRE</p><input className="ow-in" value={W.titre} maxLength={80} onChange={(ev) => set("titre", ev.target.value)} placeholder="Le titre de ton œuvre" data-testid="nouvelle-titre" />
           <p className="ow-k mono">EN UNE PHRASE · TU PEUX LE FAIRE PLUS TARD</p><input className="ow-in" value={W.phrase} maxLength={160} onChange={(ev) => set("phrase", ev.target.value)} placeholder="Ce qui donne envie d'ouvrir" />
-          <p className="ow-k mono">L'AFFICHE · TU PEUX LA CHANGER PLUS TARD</p>
-          <div className="ow-affs"><button onClick={() => file.current?.click()}><IoCloudUploadOutline /> Envoyer une image</button><button onClick={() => setCherche(true)}><IoSearch /> Chercher une image</button>{W.poster && <button onClick={() => set("poster", "")}>Retirer</button>}</div>
-          <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => envoie(ev.target.files?.[0])} />
           <p className="ow-k mono">SUR TA STATION</p>
           <div className="ow-vis" role="radiogroup" aria-label="Sur ta Station">{[["brouillon", "Garder en brouillon", "Toi seul la vois. Tu la mets en ligne quand elle est prête."], ["maintenant", "Publier maintenant", ty?.texte ? "Sa fiche apparaît tout de suite ; chaque chapitre se publie ensuite, un par un." : "Elle apparaît tout de suite sur ta Station."]].map(([k, l, d]) => <button key={k} role="radio" aria-checked={W.visible === k} className={"ow-start" + (W.visible === k ? " on" : "")} onClick={() => set("visible", k)} data-testid={`nouvelle-vis-${k}`}><i className={"ow-vled " + k} /><span><b>{l}</b><small>{d}</small></span></button>)}</div>
+        </>}
+        {e === 4 && <>
+          <h1 className="ow-q">Son affiche</h1>
+          <div className={"ow-aff" + (W.poster ? " pleine" : "")}>
+            {W.poster && <span className="ow-aff-v"><img src={imgSrc(W.poster)} alt="L'affiche" /></span>}
+            <div className="ow-starts">
+              <button className="ow-start" onClick={() => setCompose(true)} data-testid="nouvelle-composer"><i><IoColorWandOutline /></i><span><b>{W.affiche ? "Retoucher l'affiche" : "Composer une affiche"}</b><small>Un modèle, un style. Elle bouge sur sa page et à la une.</small></span></button>
+              <button className="ow-start" onClick={() => file.current?.click()} data-testid="nouvelle-image"><i><IoCloudUploadOutline /></i><span><b>Mettre une image</b><small>Celle que tu as déjà.</small></span></button>
+              <button className="ow-start" onClick={() => setCherche(true)}><i><IoSearch /></i><span><b>Chercher une image</b><small>Parmi les images libres.</small></span></button>
+              {W.poster && <button className="ow-aff-x" onClick={() => setW((w) => ({ ...w, poster: "", affiche: null }))}>Retirer</button>}
+            </div>
+          </div>
+          <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => envoie(ev.target.files?.[0])} />
         </>}
       </div>
       <div className="ow-pied">
         <button className="ow-go creux" onClick={() => (e ? setE(e - 1) : go({ name: "creations" }))}>{e ? "Retour" : "Annuler"}</button>
-        <button className="ow-go" disabled={!peut || busy} onClick={() => (e < 3 ? setE(e + 1) : creer())} data-testid="nouvelle-suivant">{e === 3 ? (busy ? "Création…" : "Créer l'œuvre ✓") : `Suivant : ${ETAPES[e + 1]}`}</button>
+        <button className="ow-go" disabled={!peut || busy} onClick={() => (e < 4 ? setE(e + 1) : creer())} data-testid="nouvelle-suivant">{e === 4 ? (busy ? "Création…" : "Créer l'œuvre ✓") : `Suivant : ${ETAPES[e + 1]}`}</button>
       </div>
-      {cherche && <CoverDialog b={{ id: "nouvelle", title: W.titre || "Affiche", room: ty?.k === "bd" ? "manga" : "cinema", format: "livre" }} current="" onSave={(u) => { if (u) set("poster", u); setCherche(false); }} onClose={() => setCherche(false)} />}
+      {cherche && <CoverDialog b={{ id: "nouvelle", title: W.titre || "Affiche", room: ty?.k === "bd" ? "manga" : "cinema", format: "livre" }} current="" onSave={(u) => { if (u) setW((w) => ({ ...w, poster: u, affiche: null })); setCherche(false); }} onClose={() => setCherche(false)} />}
+      {compose && <Suspense fallback={null}><AfficheStudio depart={W.affiche?.reglages || null} onClose={() => setCompose(false)}
+        oeuvre={W.affiche ? { ...W.affiche.oeuvre, titre: W.titre.trim(), accroche: W.phrase.trim() || W.affiche.oeuvre.accroche, images: W.affiche.sources } : { titre: W.titre.trim(), sous: deAuteur(user?.name), accroche: W.phrase.trim(), genre: ty?.l || "", credits: "", signe: "", images: W.poster ? [imgSrc(W.poster)] : [] }}
+        onGarder={async (r) => { setW((w) => ({ ...w, poster: r.poster, affiche: r })); setCompose(false); }} /></Suspense>}
     </section>
   );
 }

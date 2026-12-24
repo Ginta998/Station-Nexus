@@ -1,0 +1,39 @@
+/* L'atelier de l'affiche (24 déc.) : couleurs et lettres du thème de la Station */
+.afx{--vif:var(--brand);--survif:#fff;--sur:color-mix(in srgb,var(--text-primary) 11%,var(--bg-primary));position:fixed;inset:0;z-index:4200;display:flex;flex-direction:column;background:var(--bg-primary);color:var(--text-primary);font:500 16px/1.4 var(--font-body,sans-serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+.afx *{box-sizing:border-box;min-width:0}.afx [hidden]{display:none!important}
+.afx button,.afx input{font:inherit;color:inherit;border:0;background:none;border-radius:0;margin:0}.afx button{cursor:pointer;padding:0}.afx button:disabled{opacity:.55;cursor:default}
+.afx svg{display:block}.afx .ic{display:block;font-style:normal}.afx :is(button,input,.rail):focus-visible{outline:3px solid var(--vif);outline-offset:-3px}
+.afx header{flex:none;display:flex;align-items:center;gap:10px;min-height:60px;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+.afx h2{margin:0 auto 0 0;font:600 22px/1.1 var(--font-display,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.afx .rond{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.afx .fort,.afx .calme{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;font-weight:700}
+.afx .fort{background:var(--vif);color:var(--survif)}.afx .calme{background:var(--sur);padding:0 18px}.afx header :is(.calme,.fort){min-height:44px;padding:0 14px;font-size:14.5px}
+.afx main{flex:1;min-height:0;display:flex;flex-direction:column}
+.afx .bas{flex:none;display:flex;align-items:center;justify-content:center;gap:24px;padding:4px max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.afx .bas b{font:600 21px/1.15 var(--font-display,inherit)}
+/* choisir */
+.afx .salle{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+.afx .rail{display:flex;align-items:center;gap:clamp(16px,3vw,48px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0;container-type:size}.afx .rail::before,.afx .rail::after{content:"";flex:none;width:50cqw}.afx :is(.rail,.fil)::-webkit-scrollbar{display:none}
+.afx .vue{flex:none;scroll-snap-align:center;height:min(96cqh,117cqw);aspect-ratio:2/3;transform:scale(.86);opacity:.5;transition:transform .35s,opacity .35s}.afx .vue.la{transform:none;opacity:1}.afx .vue canvas{display:block;width:100%;height:100%;background:var(--sur)}
+.afx .fil{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 18px 12px}.afx .fil::before,.afx .fil::after{content:"";margin:auto}.afx .fil button{flex:none;width:44px;height:66px;opacity:.5;transition:opacity .2s,transform .2s}.afx .fil canvas{width:100%;height:100%;display:block;background:var(--sur)}.afx .fil [aria-current=true]{opacity:1;transform:translateY(-6px)}
+@media(max-width:600px){.afx .bas{justify-content:space-between}}@media(max-height:560px){.afx .fil{display:none}}
+/* l'affiche finie : à la une, et debout */
+.afx .toile{display:block;position:relative;background:var(--sur);cursor:pointer}.afx .toile canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.afx .debout{aspect-ratio:2/3}.afx .large{aspect-ratio:16/9}
+.afx .vues{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center;gap:28px;padding:6px 18px 18px}
+.afx .vues .debout{height:min(100cqh,calc((100cqw - 64px)*.41))}.afx .vues .large{height:min(100cqh,calc((100cqw - 64px)*.41))}
+.afx .vues :is(.debout,.large){flex:none}
+@media(max-aspect-ratio:1/1){.afx .vues{flex-direction:column;gap:14px;padding:0 16px 14px}.afx .vues .large{height:auto;width:min(100cqw - 32px,70cqh)}.afx .vues .debout{height:auto;flex:1;min-height:0;max-width:100%}}
+.afx .e-fini .bas .fort{flex:0 1 auto}
+/* régler */
+.afx .e-regler{display:grid;grid-template-columns:minmax(0,1fr) min(420px,40%);gap:32px;padding:0 max(18px,env(safe-area-inset-right)) 0 18px}
+.afx .scene{min-height:0;container-type:size;display:flex;align-items:center;justify-content:center;gap:20px;padding-bottom:18px}.afx .scene .toile{flex:none;cursor:default;height:min(100cqh - 18px,calc((100cqw - 20px)*.41))}
+.afx .outils{min-height:0;overflow-y:auto;padding-bottom:max(30px,env(safe-area-inset-bottom));scrollbar-width:thin}
+.afx .onglets{position:sticky;top:0;z-index:2;background:var(--bg-primary);display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:18px}.afx .onglets button{display:grid;justify-items:center;gap:4px;padding:10px 0 9px;font-size:13px;color:var(--text-secondary);box-shadow:inset 0 -3px transparent}.afx .onglets [aria-selected=true]{color:var(--text-primary);font-weight:700;box-shadow:inset 0 -3px var(--vif)}
+.afx .bloc{display:grid;gap:20px}.afx .bloc label{display:grid;gap:7px;font-size:14px;color:var(--text-secondary)}.afx .bloc input[type=text]{background:var(--sur);height:50px;padding:0 14px;color:var(--text-primary);font-size:17px;width:100%}.afx .bloc p{margin:0 0 8px;font-size:14px;color:var(--text-secondary)}
+.afx input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;touch-action:pan-y}.afx input[type=range]::-webkit-slider-runnable-track{height:4px;background:color-mix(in srgb,var(--text-primary) 26%,transparent)}.afx input[type=range]::-moz-range-track{height:4px;background:color-mix(in srgb,var(--text-primary) 26%,transparent)}.afx input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:30px;margin-top:-13px;background:var(--vif)}.afx input[type=range]::-moz-range-thumb{width:14px;height:30px;background:var(--vif);border:0;border-radius:0}
+.afx .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.afx .cases :is(button,label){height:52px;display:grid;place-items:center;background:var(--sur);position:relative;font-size:26px;color:var(--text-primary);overflow:hidden}.afx .cases [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--vif)}.afx .teintes [aria-pressed=true]::after{background:var(--m,#fff);height:7px}.afx .cases input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.afx .cases:is(.mots,.lettres){grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.afx .mots button{font-size:15px}.afx .lettres button{font-size:19px}.afx .lettres [data-v=six]{font-size:30px}
+.afx .cases:is(.images,.decors){grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.afx .images button{height:100px}.afx .images img{width:100%;height:100%;object-fit:contain}.afx .decors img{width:100%;height:100%;object-fit:cover}
+@media(max-width:820px){.afx .e-regler{display:flex;gap:0;padding:0 16px}.afx .scene{flex:none;height:42dvh;gap:0;padding-bottom:10px}.afx .scene .debout{height:calc(42dvh - 10px)}.afx .scene .large{display:none}.afx .outils{flex:1}}
+@media(prefers-reduced-motion:reduce){.afx *{transition:none!important}}

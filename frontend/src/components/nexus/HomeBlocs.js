@@ -3,6 +3,7 @@ import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { IoPlay, IoArrowForward } from "react-icons/io5";
 import { posterUrl, bgUrl, videoUrl } from "@/lib/api";
+import AfficheVive from "@/components/affiche/AfficheVive";
 import { Face } from "@/components/atelier/AlexCore";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
@@ -212,7 +213,7 @@ export function UneAffiche({ hero, all, cats, catLabel, onOpen, onAmbiance, admi
         <h1 className="af-title">{hero.title}</h1>
         <div className="af-stage">
           {o && <div className="af-obj"><Obj o={o} z={0.8} label={false} /></div>}
-          <button type="button" className="af-img" onClick={onOpen} aria-label={hero.title}>{img && <img src={img} alt="" />}</button>
+          <button type="button" className="af-img" onClick={onOpen} aria-label={hero.title}>{img && <img src={img} alt="" />}<AfficheVive it={hero} entree /></button>
         </div>
         <div className="af-foot">
           {(hero.tagline || hero.synopsis) && <p>{hero.tagline || hero.synopsis}</p>}

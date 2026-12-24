@@ -57,6 +57,7 @@ import { licenseOf } from "@/lib/licenses";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
+import MondeVivant from "@/components/affiche/MondeVivant";
 import { getJournalEntry, mediaUrl, uploadJournalImage, getCreationFull, updateCreation } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { JournalBlocks, fmtDate } from "@/components/journal/JournalParts";
@@ -1257,6 +1258,7 @@ export default function NexusWorld(p) {
           <button className={top.k === "comments" ? "on" : ""} onClick={() => goWorldHome("cm")}><IoChatbubbleOutline /><span>Commentaires</span></button>
         </nav>
       )}
+      <MondeVivant racine={rootR} it={item} cover={cover} bg={bg} />
       {card && <ShareCardDialog item={item} unit={card.unit} poster={cover} catLabel={catLabel} onClose={() => setCard(null)} />}
       {top.k === "home" && item.next_release && <ReleaseNext item={item} onSupport={() => push({ k: "support" })} />}
       <header className="nw-hud">

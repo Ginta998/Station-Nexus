@@ -31,3 +31,9 @@
 .sx-exp .vp-yt iframe{width:100%;aspect-ratio:16/9;max-height:100%;border:0;display:block;min-width:200px;min-height:200px}
 .sx-exp .hdots-yt{position:static;display:flex;gap:6px;margin:0 0 12px}.sx-exp .hdots-yt i{background:color-mix(in srgb,var(--text-primary) 30%,transparent)}.sx-exp .hdots-yt i.on{background:var(--brand)}
 @media (max-width:620px){.une-p{width:100vw;padding-bottom:max(40px,env(safe-area-inset-bottom))}}
+
+/* 24 déc. : une affiche composée est en 16/9 ; l'écran prend sa forme, rien n'est coupé */
+.sx-exp .hero.une-large .viewport{aspect-ratio:16/9;height:auto;min-height:0;align-self:center}
+.sx-exp .hero.une-large .viewport .vp-img{background-size:contain}
+.sx-exp .hero.une-large .viewport .vp-shade{background:none}
+@media(min-width:768px){.sx-exp .hero.une-large{grid-template-columns:minmax(0,2fr) minmax(240px,.8fr)}}

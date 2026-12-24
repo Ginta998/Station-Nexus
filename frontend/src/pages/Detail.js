@@ -6,7 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoLockClosed, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import useVideoLink from "@/lib/useVideoLink";
-import { getCreation, getCreationFull, updateCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
+import AfficheVive, { portrait } from "@/components/affiche/AfficheVive";
+import { getCreation, getCreationFull, updateCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, derriereUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
 import { markSeen } from "@/lib/shelf";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -196,7 +197,7 @@ export default function Detail() {
   if (item.rating === "18" && !ok18) return <AgeGate title={item.title} onOk={() => setOk18(true)} onBack={() => nav(-1)} />;
   const hasImg = item.has_poster || (item.poster && item.poster.length > 4);
   const posterSrc = item.poster && item.poster.length > 4 ? item.poster : posterUrl(item.id, item.updated_at);
-  const bgSrc = item.has_bg ? bgUrl(item.id, item.updated_at) : (hasImg ? posterSrc : null);
+  const bgSrc = item.has_bg ? bgUrl(item.id, item.updated_at) : item.affiche?.fond_im ? derriereUrl(item.id, portrait() ? "fond_v" : "fond", item.affiche.v) : (hasImg ? posterSrc : null); // l'affiche composée a son propre fond, sans texte
   const thisPlaying = isPlaying && playingId === item.id;
   const catLabel = cats.find((c) => c.key === item.category)?.label || item.category;
   const savedProgress = item.launch_type === "chapters" ? (() => { try { return JSON.parse(localStorage.getItem("sx_progress_" + item.id) || "null"); } catch (_) { return null; } })() : null;
@@ -206,7 +207,7 @@ export default function Detail() {
   const wsNow = wtNow?.base || worldStyleOf(view, catLabel);
   const accNow = view.accent || accent;
   const viewCover = view.poster && view.poster.length > 4 ? view.poster : hasImg ? posterSrc : null;
-  const viewBg = view.bg_image && view.bg_image.length > 4 ? view.bg_image : (item.has_bg ? bgSrc : viewCover);
+  const viewBg = view.bg_image && view.bg_image.length > 4 ? view.bg_image : (item.has_bg || (item.affiche?.fond_im && !(view.poster && view.poster.length > 4)) ? bgSrc : viewCover);
   const canResume = savedProgress && (savedProgress.opened || (savedProgress.chapter || 0) > 0 || (savedProgress.ratio || 0) > 0.02);
 
   // Prochain à regarder (reprise de lecture) — affiché en haut de la fiche
@@ -490,6 +491,7 @@ export default function Detail() {
                 <span className="font-display text-8xl" style={{ color: "var(--brand)" }}>{item.kanji || item.title[0]}</span>
               </div>
             )}
+            <AfficheVive it={item} entree />
             <span className="fxl" aria-hidden="true" data-testid="detail-poster-fx" />
             {/* Cadre HUD — coins façon station */}
             <span style={{ position: "absolute", top: 10, left: 10, width: 18, height: 18, borderTop: "1.5px solid var(--brand)", borderLeft: "1.5px solid var(--brand)", opacity: 0.85, zIndex: 2, pointerEvents: "none" }} />

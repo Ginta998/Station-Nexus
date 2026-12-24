@@ -215,3 +215,8 @@ html.nx-bulle-ouverte .ow-pied{bottom:var(--nx-bulle-h,0px)}
   .ow-rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 28px}
   .ow-rl li i{background-color:color-mix(in srgb,var(--brand) 18%,transparent)}
 }
+
+/* 24 déc. : l'étape « L'affiche » */
+.ow-aff{margin-top:14px}.ow-aff.pleine{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr);gap:22px;align-items:center}.ow-aff-v{display:grid;place-items:center}.ow-aff-v img{display:block;max-width:100%;max-height:46vh}
+.ow-aff-x{min-height:44px;border:0;background:none;color:var(--text-secondary);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;justify-self:start}
+@media(max-width:560px){.ow-aff.pleine{grid-template-columns:1fr}.ow-aff-v img{max-height:24vh}.ow-aff.pleine{gap:14px;padding-bottom:80px}}

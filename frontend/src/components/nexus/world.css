@@ -1517,7 +1517,7 @@ body:has(.ax-reader) [data-testid="page-writer"],body:has(.nw) [data-testid="pag
 .sc-cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
 .sc-left{position:sticky;top:0;display:flex;flex-direction:column;gap:10px}
 .sc-prev{width:100%;max-height:calc(70 * var(--vh,1vh));margin:0 auto;display:grid;place-items:center;background:#000;border:1px solid rgba(255,255,255,.1)}
-.sc-prev img{width:100%;height:100%;object-fit:contain;display:block}
+.sc-prev :is(img,video){width:100%;height:100%;object-fit:contain;display:block}
 .sc-wait{font-size:13px;opacity:.6;padding:40px}
 .sc-dl button{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px solid rgba(255,255,255,.2);background:none;color:inherit;font-size:13px;cursor:pointer}
 .sc-right{display:flex;flex-direction:column;gap:8px;min-width:0}

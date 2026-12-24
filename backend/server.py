@@ -28,6 +28,7 @@ from planches import build_planches  # noqa: E402
 from remparts import build_remparts, sign_link, check_link, watermark_html
 from tour import build_tour
 import garde
+import affiche_api  # l'affiche composée d'une œuvre
 from legal_api import build_legal_router, check_birthdate, is_minor as _bd_is_minor
 from pywebpush import webpush, WebPushException
 
@@ -244,6 +245,7 @@ class Creation(BaseModel):
     trailer_url: Optional[str] = ""       # trailer link
     has_film: bool = False                # an uploaded main film exists in object storage
     has_trailer: bool = False             # an uploaded trailer exists in object storage
+    affiche: Dict[str, Any] = Field(default_factory=dict)  # l'affiche composée : v, titre, fond, une, film, film_une (affiche_api.py) ; jamais reçue par le formulaire
     buy_url: Optional[str] = ""
     chapter_display: str = "button"  # button | image — how chapters show on the detail page
     unit_display: str = "movix"      # movix (menu déroulant + grande affiche) | list (liste complète)
@@ -1301,6 +1303,9 @@ async def restore_creation_version(cid: str, vid: str, _admin=Depends(require_ad
     snap = {k: val for k, val in v["snapshot"].items() if k != "id"}
     snap["brouillon"] = bool(snap.get("brouillon"))  # une version d'avant le brouillon était en ligne : elle le redevient
     snap["updated_at"] = now_iso()
+    if (snap.get("affiche") or {}).get("v") != (cur.get("affiche") or {}).get("v"):  # ses vidéos ont été remplacées depuis : l'image revient, sans elles
+        snap["affiche"] = {}
+        await affiche_api.oublier(db, cid)
     await db.creations.update_one({"id": cid}, {"$set": snap})
     return Creation(**await db.creations.find_one({"id": cid}, {"_id": 0}))
 
@@ -1329,6 +1334,9 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
         if not t.get("audio_id") and old_au.get(t.get("id")):
             t["audio_id"] = old_au[t["id"]]
     data["updated_at"] = now_iso()
+    if (old.get("affiche") or {}).get("v") and (data.get("poster") or "") != (old.get("poster") or ""):  # une autre image à la place de l'affiche composée
+        data["affiche"] = {}
+        await affiche_api.oublier(db, cid)
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     return Creation(**doc)
@@ -1360,6 +1368,7 @@ async def delete_creation(cid: str, _admin=Depends(require_admin)):
     await db.chapter_media.delete_many({"creation_id": cid})
     await db.media_assets.delete_many({"creation_id": cid})
     await db.film_media.delete_many({"creation_id": cid})
+    await db.affiches.delete_many({"creation_id": cid})
     await db.planches.delete_many({"creation_id": cid})
     await db.comments.delete_many({"creation_id": cid})
     return {"ok": True}
@@ -1395,20 +1404,32 @@ async def delete_audio(cid: str, _admin=Depends(require_admin)):
 
 
 @api_router.post("/creations/{cid}/video")
-async def upload_video(cid: str, kind: str = Form("film"), file: UploadFile = File(...), _admin=Depends(require_admin)):
-    if kind not in ("film", "trailer"):
+async def upload_video(cid: str, kind: str = Form("film"), file: UploadFile = File(...), v: str = Form(""), _admin=Depends(require_admin)):
+    anime = kind in affiche_api.GENRES  # l'affiche qui bouge (sa page, la une) : petite, muette, liée à une version de l'affiche
+    if kind not in ("film", "trailer") and not anime:
         raise HTTPException(400, "Type de vidéo invalide")
-    if not await db.creations.find_one({"id": cid}):
+    cr = await db.creations.find_one({"id": cid}, {"_id": 0, "affiche": 1})
+    if cr is None:
         raise HTTPException(404, "Création introuvable")
-    data = await file.read()
+    if anime:
+        if (file.content_type or "").split(";")[0] not in affiche_api.FILMS:
+            raise HTTPException(400, "L'affiche animée doit être une vidéo MP4 ou WebM")
+        if not v or ((cr.get("affiche") or {}).get("v") != v):
+            raise HTTPException(409, "L'affiche a changé entre-temps")
+    data = await file.read(affiche_api.MAX_FILM + 1) if anime else await file.read()
+    if anime and len(data) > affiche_api.MAX_FILM:
+        raise HTTPException(413, "Affiche animée trop lourde")
     if len(data) > MAX_VIDEO_BYTES:
         raise HTTPException(413, "Vidéo trop volumineuse (max 200 Mo). Utilise plutôt un lien.")
-    ext = (file.filename.rsplit(".", 1)[-1] if file.filename and "." in file.filename else "mp4").lower()
+    ext = affiche_api.FILMS[file.content_type.split(";")[0]] if anime else (file.filename.rsplit(".", 1)[-1] if file.filename and "." in file.filename else "mp4").lower()
     path = f"{OBJ_APP_NAME}/videos/{cid}/{kind}-{uuid.uuid4()}.{ext}"
-    ct = file.content_type or "video/mp4"
+    ct = (file.content_type or "video/mp4").split(";")[0] if anime else file.content_type or "video/mp4"
     result = await _storage_put(path, data, ct)
     await db.film_media.update_one({"creation_id": cid, "kind": kind},
         {"$set": {"creation_id": cid, "kind": kind, "storage_path": result["path"], "content_type": ct, "size": len(data)}}, upsert=True)
+    if anime:  # la version ne change pas : si l'affiche a été refaite pendant l'envoi, ce drapeau ne se pose pas
+        await db.creations.update_one({"id": cid, "affiche.v": v}, {"$set": {"affiche." + affiche_api.GENRES[kind]: True}})
+        return {"ok": True}
     field = "has_film" if kind == "film" else "has_trailer"
     await db.creations.update_one({"id": cid}, {"$set": {field: True, "updated_at": now_iso()}})
     return {"ok": True}
@@ -1548,6 +1569,8 @@ async def track_audio(cid: str, tid: str, request: Request, m: str = "extrait", 
 
 @api_router.delete("/creations/{cid}/video")
 async def delete_video(cid: str, kind: str = "film", _admin=Depends(require_admin)):
+    if kind not in ("film", "trailer"):  # l'affiche animée part avec son affiche
+        raise HTTPException(400, "Type de vidéo invalide")
     await db.film_media.delete_many({"creation_id": cid, "kind": kind})
     field = "has_film" if kind == "film" else "has_trailer"
     await db.creations.update_one({"id": cid}, {"$set": {field: False}})
@@ -4631,7 +4654,7 @@ async def stats(days: int = 30, _admin=Depends(require_admin)):
 
 
 # ---------------- Sauvegarde complète de la station ----------------
-BACKUP_COLLECTIONS = ["creations", "categories", "journal_entries", "journal_categories", "settings", "roadmap", "announcements",
+BACKUP_COLLECTIONS = ["creations", "affiches", "categories", "journal_entries", "journal_categories", "settings", "roadmap", "announcements",
                       "comments", "ambiences", "newsletters", "subscribers", "profiles", "release_watch",
                       "atelier_items", "atelier_universes", "atelier_records", "atelier_tasks", "atelier_links", "atelier_config",
                       "atelier_files", "atelier_versions", "creation_versions", "media_assets"]
@@ -4651,6 +4674,7 @@ async def backup(_admin=Depends(require_admin)):
 
 api_router.include_router(build_atelier_router(db, require_admin, _storage_put, OBJ_APP_NAME))
 api_router.include_router(build_public_files_router(db, _storage_get))
+api_router.include_router(affiche_api.build_affiche_router(db, require_admin, _snapshot_creation))
 from bunny import build_bunny_router  # noqa: E402
 api_router.include_router(build_bunny_router(db, require_admin))
 from themes import build_themes_router  # noqa: E402

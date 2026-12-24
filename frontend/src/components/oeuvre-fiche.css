@@ -422,3 +422,6 @@ html.eco .ob,html.eco .ob *{filter:none!important}
 /* le monde sous la fiche (jamais les aperçus de la vitrine, qui sont eux aussi des mondes) */
 html.of-ouvert .nw:not(.wtp .nw){visibility:hidden}
 html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
+
+/* 24 déc. : l'affiche se compose, ou se remplace par une image */
+.of-idt-affs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start;min-width:0}.of-idt-ac{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 6px;border:0;background:var(--of-card2,#2a2a2e);color:var(--of-ink);font:600 12.5px "Lexend",sans-serif;cursor:pointer}@media(max-width:420px){.of-idt-ac svg{display:none}.of-idt-ac{padding:4px 2px}}.of-idt-ac.att{color:var(--of-acc);line-height:1.25}

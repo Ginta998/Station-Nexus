@@ -872,6 +872,30 @@ for nom,D,code in [("vide",{"pages":[]},400),("trop de pages",{"pages":[{}]*121}
 r=c.post("/api/journal",json={"title":"X","format":"article<script>","doc":P0},headers=A);chk("Journal : un format inconnu ne garde aucun document",r.status_code==201 and r.json()["format"]=="" and r.json()["doc"] is None)
 [c.delete("/api/journal/"+x["id"],headers=A) for x in (JL,JP,r.json())]
 
+# 46 l'affiche composée : l'artiste seul compose, les images d'origine restent à lui, la une est publique, une vidéo ne se pose que sur sa version
+JPG="data:image/jpeg;base64,"+__import__("base64").b64encode(b"\xff\xd8\xff\xe0abc").decode();AF={"poster":JPG,"une":JPG,"reglages":{"modele":"orbite","fond":"#101116"},"sources":[JPG]}
+CA=c.post("/api/creations",json={"title":"Affiche","category":"livres","poster":JPG,"affiche":{"film":True,"v":"x"}},headers=A).json();ca="/api/creations/"+CA["id"]
+chk("Affiche : le formulaire ne peut pas poser ses drapeaux",not (CA.get("affiche") or {}).get("film"))
+r=c.put(ca+"/affiche",json=AF);chk(f"Affiche : composer refusé sans l'artiste ({r.status_code})",r.status_code in (401,403))
+r=c.get(ca+"/affiche");chk(f"Affiche : les réglages et les images d'origine refusés au visiteur ({r.status_code})",r.status_code in (401,403))
+r=c.get(ca+"/une");chk(f"Affiche : pas de une tant qu'il n'y a pas d'affiche ({r.status_code})",r.status_code==404)
+for nom,D,code in [("en HTML",{**AF,"une":"data:text/html;base64,AAAA"},400),("en SVG",{**AF,"poster":"data:image/svg+xml;base64,AAAA"},400),("en lien",{**AF,"poster":"http://169.254.169.254/x"},400),("trop lourde",{**AF,"poster":"data:image/jpeg;base64,"+"A"*(4*1024*1024+8)},413),("aux réglages trop longs",{**AF,"reglages":{"a":"x"*7000}},413),("à neuf images",{**AF,"sources":[JPG]*9},413)]:
+    r=c.put(ca+"/affiche",json=D,headers=A);chk(f"Affiche {nom} refusée ({r.status_code})",r.status_code==code)
+r=c.put(ca+"/affiche",json=AF,headers=A);v=r.json()["affiche"]["v"];chk("Affiche : l'artiste compose",r.status_code==200)
+r=c.get(ca+"/une");chk("Affiche : la une est publique, en image",r.status_code==200 and r.headers["content-type"]=="image/jpeg" and r.headers.get("x-content-type-options")=="nosniff")
+chk("Affiche : aucun autre champ ne sort par la une",all(c.get(ca+"/une?f="+x).status_code==404 for x in ("sources","reglages","creation_id","$where")))
+chk("Affiche : ni réglages ni images d'origine dans la fiche publique","reglages" not in c.get(ca).text and "sources" not in c.get(ca).text)
+async def fake_put(p,d,t): return {"path":p}
+_vp=server._storage_put;server._storage_put=fake_put
+F={"file":("a.mp4",b"abc","video/mp4")}
+r=c.post(ca+"/video",files=F,data={"kind":"affiche","v":v});chk(f"Affiche : la vidéo refusée sans l'artiste ({r.status_code})",r.status_code in (401,403))
+r=c.post(ca+"/video",files=F,data={"kind":"affiche","v":"vieille"},headers=A);chk(f"Affiche : la vidéo d'une ancienne version refusée ({r.status_code})",r.status_code==409)
+r=c.post(ca+"/video",files={"file":("a.html",b"<script>","text/html")},data={"kind":"une","v":v},headers=A);chk(f"Affiche : un faux film refusé ({r.status_code})",r.status_code==400)
+r=c.post(ca+"/video",files=F,data={"kind":"affiche","v":v},headers=A);d=c.get(ca).json();chk("Affiche : sa vidéo se pose, le film et la bande-annonce ne bougent pas",r.status_code==200 and d["affiche"]["film"] and not d["affiche"]["film_une"] and not d["has_film"] and not d["has_trailer"])
+fu=c.get(ca+"?media=1",headers=A).json();c.put(ca,json={**fu,"tagline":"x"},headers=A);chk("Affiche : un enregistrement ordinaire la garde",c.get(ca).json()["affiche"].get("film"))
+c.put(ca,json={**fu,"poster":JPG[:-4]+"AAA="},headers=A);chk("Affiche : une autre image la retire, avec ses vidéos",not c.get(ca).json()["affiche"] and c.get(ca+"/video?kind=affiche").status_code==404 and c.get(ca+"/une").status_code==404)
+c.delete(ca,headers=A);server._storage_put=_vp
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

@@ -4,9 +4,10 @@ import { versAtelier } from "@/lib/versAtelier";
 import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward, IoOptionsOutline } from "react-icons/io5";
-import UneReglages, { lireUne, dureeDe, vidOf } from "@/components/nexus/UneReglages";
+import AfficheVive from "@/components/affiche/AfficheVive";
+import UneReglages, { lireUne, dureeDe, vidOf, enAffiche, imageUne } from "@/components/nexus/UneReglages";
 import { toast } from "sonner";
-import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, bgUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
+import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
 import Banniere from "@/components/home/Banniere";
 import HomeVision from "@/components/HomeVision";
@@ -341,7 +342,7 @@ export default function Home() {
     body: a.body || a.text || a.message || a.content || a.description || "",
   })), [announcements]);
 
-  const heroImg = hero ? (hero.has_bg ? bgUrl(hero.id, hero.updated_at) : (hero.has_poster ? posterUrl(hero.id, hero.updated_at) : null)) : null;
+  const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   let gi = 0; // compteur d'index global pour les affiches
 
@@ -391,15 +392,16 @@ export default function Home() {
           {/* LA UNE */}
           {hero && blocs.v.une === "affiche" && <UneAffiche hero={hero} all={all} cats={cats} catLabel={heroCat} onOpen={() => open(hero.id)} onAmbiance={() => ambiance(hero)} admin={isAdmin && heroAdmin} />}
           {hero && (blocs.v.une === "ecran" || blocs.v.une === "cadre") && (
-            <section className={"hero" + (blocs.v.une === "cadre" ? " une-cadre" : "")}>
+            <section className={"hero" + (blocs.v.une === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "")}>
               <div className={"viewport" + (heroImg ? " himg" : "")} onClick={() => open(hero.id)}
                 style={{ background: `radial-gradient(85% 120% at 74% 6%, var(--glow), transparent 55%), linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))` }}>
                 {heroes.map((h, i) => {
-                  const im = h.has_bg ? bgUrl(h.id, h.updated_at) : (h.has_poster ? posterUrl(h.id, h.updated_at, 900) : null);
+                  const im = imageUne(h, une, 900);
                   return im ? (
                     <div key={h.id} className="vp-slot" style={{ opacity: i === heroIdx ? 1 : 0 }}>
                       <div className="vp-blur" style={{ backgroundImage: `url(${im})` }} />
                       <div className="vp-img" style={{ backgroundImage: `url(${im})` }} />
+                      {i === heroIdx && !heroYt && enAffiche(h, une) && <AfficheVive it={h} kind="une" ajuste="contain" />}
                     </div>
                   ) : null;
                 })}

@@ -242,7 +242,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             </button>
           </div>
         </section>
-        <OeuvreIdentite c={c} img={img} sfx={sfx} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
+        <OeuvreIdentite c={c} img={img} sfx={sfx} onAffiche={() => { getCreation(c.id).then((x) => setC((y) => ({ ...y, affiche: x.affiche, has_poster: x.has_poster, updated_at: x.updated_at }))).catch(() => {}); qc.invalidateQueries({ queryKey: ["creations"] }); qc.invalidateQueries({ queryKey: ["creation", c.id] }); }} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
 
         {/* Rei à son poste (comme Sayuri dans la tour) : sa console, ses voyants, ce qui manque ; repliée sur téléphone */}
         <section className={"of-rei" + (reiOuvert ? " open" : "")} data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
