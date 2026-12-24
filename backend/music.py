@@ -10,9 +10,9 @@ import os
 import re
 import time
 from collections import OrderedDict
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
 SAFE = re.compile(r"^[a-z0-9-]+/[a-z0-9][a-z0-9-]*\.mp3$")
@@ -47,7 +47,7 @@ class UrlsIn(BaseModel):
     files: List[str]
 
 
-def build_music_router(db, require_admin, storage_put, storage_get, ranged, app_name):
+def build_music_router(db, require_admin, storage_put, storage_get, ranged, app_name, est_admin=None):
     r = APIRouter(prefix="/music", tags=["music"])
     cache = OrderedDict()  # les derniers morceaux lus depuis le stockage Emergent (≈ 120 Mo au plus)
 
@@ -55,9 +55,13 @@ def build_music_router(db, require_admin, storage_put, storage_get, ranged, app_
         return [d["file"] async for d in db.music_files.find({}, {"_id": 0, "file": 1})]
 
     @r.get("/status")
-    async def status():
+    async def status(authorization: Optional[str] = Header(None)):
         cfg = r2_cfg()
-        return {"configured": cfg is not None, "r2": cfg is not None, "prefix": _prefix(), "files": [] if cfg else await server_files()}
+        files = [] if cfg else await server_files()
+        # les musiques à soi (« perso-… ») ne sont listées que pour l'admin
+        if any(f.startswith("perso-") for f in files) and not (est_admin and await est_admin(authorization)):
+            files = [f for f in files if not f.startswith("perso-")]
+        return {"configured": cfg is not None, "r2": cfg is not None, "prefix": _prefix(), "files": files}
 
     @r.post("/urls")
     async def urls(body: UrlsIn):

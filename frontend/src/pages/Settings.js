@@ -42,7 +42,7 @@ import {
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
-import AlbumBrowser from "@/components/AlbumBrowser";
+import AlbumBrowser, { useMusicStatus } from "@/components/AlbumBrowser";
 import { IoArrowForward } from "react-icons/io5";
 import { pushSupported, getPermission, getNotifPref, getSoundPref, setSoundPref, enablePush, updatePref, disablePush, isSubscribed } from "@/lib/push";
 import { IoPhonePortraitOutline, IoSaveOutline, IoSparkles, IoMoonOutline, IoSunnyOutline, IoPartlySunnyOutline } from "react-icons/io5";
@@ -1248,6 +1248,7 @@ function BranchementsPick({ vol }) {
   const modeSon = (settings?.demarrage || {}).ui_son === "station" ? "station" : "theme";
   const choisirMode = async (m) => { const dm = { ...(settings?.demarrage || {}) }; if (m === "station") dm.ui_son = "station"; else delete dm.ui_son; configureSound({ uiTheme: m !== "station" });
     qc.setQueryData(["settings"], { ...(settings || {}), demarrage: dm }); ecoute(m === "station" ? "s099" : ""); try { await updateSettings({ ...(settings || {}), demarrage: dm }); } catch (e) { toast.error("Réglage non enregistré : " + raison(e)); } };
+  useMusicStatus(); // un pack importé est choisissable tout de suite
   const [imp, setImp] = useState(false); const [, majPacks] = useState(0);
   useEffect(() => { loadMusicStatus().then(() => majPacks((n) => n + 1)).catch(() => {}); }, [imp]);
   const packLa = (p) => p.files.some((f) => hasTrack(f));
@@ -1290,12 +1291,14 @@ function BranchementsPick({ vol }) {
   const enregistrer = async (dm, br) => { const neuf = { ...(settings || {}), demarrage: dm, ...(br ? { branchements: br } : {}) }; qc.setQueryData(["settings"], neuf);
     try { await updateSettings(neuf); } catch (e) { toast.error("Son non enregistré : " + raison(e)); } };
   const choisirSon = (c) => { const dm = { ...dm0, ui_pack: c.k }; delete dm.ui_son; let br = null;
+    // le pack de jeux d'avant s'en va en entier (les moments retouchés à la main restent)
+    const avant = PACKS_UI.find((p) => "p-" + p.key === dm0.ui_pack), sesSons = avant ? branchementsDuPack(avant) : {}; const reste = Object.fromEntries(Object.entries(cur).filter(([k, v]) => sesSons[k] !== v)); if (avant) br = reste;
     if (c.k === "theme") configureSound({ uiTheme: true, uiPack: "" });
     else if (c.k.startsWith("s-")) configureSound({ uiTheme: false, uiPack: c.k });
     else { configureSound({ uiTheme: false, uiPack: "" });
       if (c.k === "candy") br = Object.fromEntries(tous.map((m) => [m.k, candyDe(m)]).filter(([mk, id]) => id && id !== MOMENTS_DEF[mk]));
       else if (c.k === "nexus") br = {};
-      else if (c.pack) { br = { ...cur, ...branchementsDuPack(c.pack) }; precharger(c.pack); } }
+      else if (c.pack) { br = { ...reste, ...branchementsDuPack(c.pack) }; precharger(c.pack); } }
     if (br) { setCur(br); setBranchements(br); }
     enregistrer(dm, br); c.ecoute(); toast.success(`Son de l'interface : ${c.nom}`); };
   const [imgs, setImgs] = useState(() => { try { return JSON.parse(localStorage.getItem("nx-pack-img") || "{}"); } catch (_) { return {}; } });

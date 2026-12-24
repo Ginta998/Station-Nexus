@@ -897,6 +897,12 @@ c.put(ca,json={**fu,"poster":JPG[:-4]+"AAA="},headers=A);chk("Affiche : une autr
 c.delete(ca,headers=A);server._storage_put=_vp
 
 # 47 la une : ses réglages se gardent, et rien d'actif n'y passe
+# 24 déc. : les albums privés (titres, fichiers) ne sortent que pour l'admin, et ses réglages les gardent
+st=c.get("/api/settings",headers=A).json();st["albums_meta"]={"perso-abc":{"prive":True,"title":"Secret","pistes":[{"file":"perso-abc/x.mp3"}]},"cosmos":{"cover":"decor:desert"},"menus-consoles":{"cover":"decor:desert","pistes":[{"file":"perso-z/y.mp3"}]}}
+c.put("/api/settings",json=st,headers=A);pub=c.get("/api/settings").json()["albums_meta"];mien=c.get("/api/settings",headers=A).json()["albums_meta"]
+chk("un visiteur ne voit rien des albums privés",pub=={"cosmos":{"cover":"decor:desert"},"menus-consoles":{"cover":"decor:desert"}})
+chk("un simple membre non plus","perso-abc" not in c.get("/api/settings",headers={"Authorization":f"Bearer {tok}"}).json()["albums_meta"])
+chk("l'admin retrouve ses albums privés",len(mien)==3 and mien["menus-consoles"]["pistes"][0]["file"]=="perso-z/y.mp3")
 st=c.get("/api/settings").json();st["une"]={"defaut":900,"passage":"glisse","ordre":"<x>","pirate":{"a":1},"slides":{"free1":{"d":15,"yt":"javascript:alert(1)","mode":"entier","phrase":"<img src=x>Bonjour","bouton":"B"*90,"au":"2026-12-31","du":"demain","$set":1},"../x":{"d":9},"o2":{"yt":"https://youtu.be/abcdefghijk","mode":"extrait","debut":12,"vue":"image","titre":"non"}}}
 r=c.put("/api/settings",json=st,headers=A);U=c.get("/api/settings").json().get("une",{});s1=U.get("slides",{}).get("free1",{})
 chk(f"Une : les réglages de l'artiste sont gardés ({r.status_code})",r.status_code==200 and U["passage"]=="glisse" and U["defaut"]==120 and s1["d"]==15 and s1["au"]=="2026-12-31" and U["slides"]["o2"]=={"yt":"https://youtu.be/abcdefghijk","mode":"extrait","debut":12,"vue":"image","titre":"non"})

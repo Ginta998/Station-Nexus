@@ -136,7 +136,7 @@ export default function Home() {
   const [miseEnLigne, setMiseEnLigne] = useState(false);
   const toutEnLigne = async () => { setMiseEnLigne(true); try { for (const c of brouillons) await api.put(`/creations/${c.id}/brouillon`, { brouillon: false }); toast.success(`${brouillons.length} création${brouillons.length > 1 ? "s" : ""} en ligne : tes visiteurs les voient.`); await refetch(); } catch (_) { toast.error("La mise en ligne n'a pas abouti."); } setMiseEnLigne(false); };
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
-  const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings });
+  const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   useEffect(() => { const on = () => refetchSettings(); window.addEventListener("sx-settings", on); return () => window.removeEventListener("sx-settings", on); }, [refetchSettings]);
   const { data: announcements = [] } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
   const { data: homeJournal = [] } = useQuery({ queryKey: ["journal", "home"], queryFn: () => listJournal({ home: 1, limit: 4 }).then((l) => l.filter((e) => e.published)) });
@@ -397,7 +397,7 @@ export default function Home() {
           <Banniere isAdmin={isAdmin} />
     </>),
     une: (<>
-          {uneOpen && isAdmin && <UneReglages settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["site-settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
+          {uneOpen && isAdmin && <UneReglages settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
           {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
           {hero && formeUne === "affiche" && <UneAffiche phrase={uneS.phrase} bouton={uneS.bouton} hero={hero} all={all} cats={cats} catLabel={heroCat} onOpen={() => open(hero.id)} onAmbiance={() => ambiance(hero)} admin={isAdmin && heroAdmin} />}

@@ -32,7 +32,7 @@ export default function Saison() {
   const [, setTick] = useState(0);
   // couper (ou remettre) les décors dans Paramètres : la page se redessine tout de suite (avant, il fallait changer de page)
   useEffect(() => { const f = () => { setS(saisonDuJour()); setTick((t) => t + 1); }; window.addEventListener("nx-saison", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-saison", f); window.removeEventListener("storage", f); }; }, []);
-  const { data: reglages, refetch } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings, staleTime: 60000 });
+  const { data: reglages, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 });
   useEffect(() => { const f = () => refetch(); window.addEventListener("nx-saison", f); return () => window.removeEventListener("nx-saison", f); }, [refetch]);
   let off = false; try { off = reglages?.demarrage?.saisons === "off" || eco() || localStorage.getItem("sx_saisons") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { /* rien */ }
   // 19 déc. (Brichel) : les décors de saison ne servent plus que pour le Marketplace ; les Stations n'en ont plus

@@ -1,5 +1,5 @@
 import M from "@/data/albums.json";
-import { api, API } from "@/lib/api";
+import { api, API, mediaUrl } from "@/lib/api";
 import { decorOf } from "@/lib/decors";
 
 // Les albums de la Station (data/albums.json : titres, durées, crédits, thèmes liés).
@@ -7,18 +7,31 @@ import { decorOf } from "@/lib/decors";
 // Une ambiance de la Station peut être un album : son identifiant est « album:<clé> ».
 // les albums privés (musiques de menu des consoles…) : seulement pour l'admin de la Station ; jamais proposés ailleurs
 export const ALBUMS = M.albums.filter((a) => !a.prive);
-export const ALBUMS_TOUS = M.albums;
+// tous les albums, privés compris ; ceux que Brichel ajoute lui-même arrivent avec les réglages (lib/albumsPrives) et entrent dans cette même liste
+export const ALBUMS_TOUS = [...M.albums];
+const LSP = "nx-albums-prives";
+function poserPrives(m) {
+  const piste = (t, i, by) => ({ n: i + 1, title: t.title || "Sans titre", file: t.file, dur: +t.dur || 0, by: t.by || by || "", perso: true });
+  const base = M.albums.map((a) => { const p = m[a.key]?.pistes; if (!a.prive || !Array.isArray(p) || !p.length) return a; const tracks = [...a.tracks, ...p.map((t, i) => piste(t, a.tracks.length + i))]; return { ...a, tracks, dur: tracks.reduce((n, t) => n + t.dur, 0) }; });
+  const perso = Object.entries(m).filter(([k, v]) => k.startsWith("perso-") && v?.prive).map(([k, v]) => { const tracks = (v.pistes || []).map((t, i) => piste(t, i, v.by)); return { key: k, prive: true, perso: true, pack: k, title: v.title || "Mes musiques", by: v.by || "Mes musiques", about: "", license: "", url: "", themes: [], cover: "", dur: tracks.reduce((n, t) => n + t.dur, 0), tracks }; });
+  ALBUMS_TOUS.splice(0, ALBUMS_TOUS.length, ...perso, ...base);
+}
 export const AMBIANCES = M.ambiances;
 export const AMBIANCE_CREDIT = M.ambiance_credit;
 const COVERS = {};
 try { const ctx = require.context("../assets/albums", false, /\.webp$/); ctx.keys().forEach((k) => { COVERS[k.replace(/^\.\/|\.webp$/g, "")] = ctx(k); }); } catch (_) { /* rien */ }
 // Pochette choisie par l'admin (Paramètres › Son) : un décor de la Station, la pochette d'un autre album, ou une image à lui
 let META = {};
-export const syncAlbumsMeta = (m) => { if (m && m !== META) META = m; };
+export const syncAlbumsMeta = (m) => { if (!m || m === META) return; META = m; poserPrives(m);
+  try { const l = Object.fromEntries(Object.entries(m).filter(([, v]) => v?.prive || v?.pistes)); if (Object.keys(l).length) localStorage.setItem(LSP, JSON.stringify(l)); else localStorage.removeItem(LSP); } catch (_) { /* rien */ } };
+try { const l = JSON.parse(localStorage.getItem(LSP) || "null"); if (l) { META = l; poserPrives(l); } } catch (_) { /* rien */ } // la musique en cours reprend dès l'ouverture
+// un album privé sans pochette porte un décor de la Station, toujours le même
+const DECOR_PRIVE = ["anim-ville-foret", "ete-nuages", "anim-sakura-nuit", "ete-pic-nuit", "anim-pluie", "ete-foret", "feony-galaxie", "ete-orage"];
+const pochettePrivee = (k) => { if (k !== "menus-consoles" && !k?.startsWith("perso-")) return ""; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 9973; return decorOf(k === "menus-consoles" ? "anim-tour-nuit" : DECOR_PRIVE[h % DECOR_PRIVE.length])?.full || ""; };
 export const albumCoverChoice = (k) => META[k]?.cover || "";
-export const resolveCover = (v) => (!v ? "" : v.startsWith("decor:") ? decorOf(v.slice(6))?.full || "" : v.startsWith("album:") ? COVERS[v.slice(6)] || "" : v);
-export const defaultCover = (k) => COVERS[k] || "";
-export const albumCover = (a) => (a ? resolveCover(META[a.key]?.cover) || COVERS[a.key] || "" : "");
+export const resolveCover = (v) => (!v ? "" : v.startsWith("decor:") ? decorOf(v.slice(6))?.full || "" : v.startsWith("album:") ? COVERS[v.slice(6)] || "" : mediaUrl(v));
+export const defaultCover = (k) => COVERS[k] || pochettePrivee(k);
+export const albumCover = (a) => (a ? resolveCover(META[a.key]?.cover) || defaultCover(a.key) : "");
 export const albumOf = (k) => ALBUMS_TOUS.find((a) => a.key === k) || null;
 export const isAlbumId = (id) => typeof id === "string" && id.startsWith("album:");
 export const albumKeyOf = (id) => (isAlbumId(id) ? id.slice(6) : "");

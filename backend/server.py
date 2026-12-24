@@ -2376,11 +2376,21 @@ async def delete_announcement(aid: str, _admin=Depends(require_admin)):
 
 
 # ---------------- Site settings ----------------
+async def _est_admin_ici(authorization: Optional[str]) -> bool:
+    uid = await _optional_uid(authorization)
+    return bool(uid and await _admin_ici(uid))
+
+
 @api_router.get("/settings", response_model=SiteSettings)
-async def get_settings():
+async def get_settings(authorization: Optional[str] = Header(None)):
     doc = await db.settings.find_one({"key": "site"}, {"_id": 0, "key": 0})
     if not doc:
         return SiteSettings()
+    # les albums privés de l'admin (titres, fichiers) ne sortent que pour lui
+    am = doc.get("albums_meta")
+    if isinstance(am, dict) and any(isinstance(v, dict) and (v.get("prive") or v.get("pistes")) for v in am.values()):
+        if not await _est_admin_ici(authorization):
+            doc["albums_meta"] = {k: {x: y for x, y in v.items() if x != "pistes"} for k, v in am.items() if isinstance(v, dict) and not v.get("prive")}
     return SiteSettings(**doc)
 
 
@@ -4731,7 +4741,7 @@ api_router.include_router(build_live_router(db, require_admin, get_current_user)
 from music import build_music_router
 from arcade import build_arcade_router  # noqa: E402
 from carnets import build_carnets_router  # noqa: E402
-api_router.include_router(build_music_router(db, require_admin, _storage_put, _storage_get, ranged, OBJ_APP_NAME))
+api_router.include_router(build_music_router(db, require_admin, _storage_put, _storage_get, ranged, OBJ_APP_NAME, _est_admin_ici))
 api_router.include_router(build_arcade_router(db, require_admin, _storage_put, _storage_get, OBJ_APP_NAME))
 api_router.include_router(build_carnets_router(db, require_admin, _optional_user, _membership_active))
 from shop import build_shop_router  # noqa: E402

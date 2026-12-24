@@ -33,6 +33,10 @@ const queryClient = new QueryClient({
   },
 });
 
+// 24 déc. : les réglages n'ont qu'une copie. Un choix la met à jour tout de suite ; si l'enregistrement échoue, on relit le serveur.
+window.addEventListener("nx-reglages", (e) => { const k = ["settings"]; if (!queryClient.getQueryData(k)) return;
+  if (e.detail) { queryClient.cancelQueries({ queryKey: k }); queryClient.setQueryData(k, (o) => ({ ...o, ...e.detail })); } else queryClient.invalidateQueries({ queryKey: k }); });
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 const render = () => root.render(
   <QueryClientProvider client={queryClient}>

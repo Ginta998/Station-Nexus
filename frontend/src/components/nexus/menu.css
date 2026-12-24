@@ -5,10 +5,10 @@ html[data-menu-mat] .sx-header{transition:background .4s,box-shadow .4s}
 html[data-menu-mat="verre"] .sx-header{background:color-mix(in srgb,var(--bg-primary) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 color-mix(in srgb,var(--border-c) 80%,transparent)}
 html[data-menu-mat="plein"] .sx-header{background:var(--bg-secondary);box-shadow:0 1px 0 var(--border-c),0 12px 30px -20px rgba(0,0,0,.6)}
 html[data-menu-mat="papier"] .sx-header{background:radial-gradient(rgba(43,36,29,.06) 1px,transparent 1.2px) 0 0/4px 4px,#f3ece0;box-shadow:0 1px 0 rgba(43,36,29,.18),0 14px 30px -22px rgba(0,0,0,.6);--on-media:#2b241d;--on-media-2:#6b5f52}
-html[data-menu-mat="papier"] .sx-header :is(button,a):not([data-testid=mobile-menu-btn]){background:transparent!important;border-color:rgba(43,36,29,.25)!important;color:#2b241d!important;text-shadow:none!important}
+html[data-menu-mat="papier"] .sx-header :is(button,a):not(:where(.sx-sound-menu *)):not([data-testid=mobile-menu-btn]){background:transparent!important;border-color:rgba(43,36,29,.25)!important;color:#2b241d!important;text-shadow:none!important}
 html[data-menu-mat="papier"] .sx-header .sx-logo span{color:#2b241d!important;text-shadow:none!important}
 html[data-menu-mat="transparent"] .sx-header{background:linear-gradient(180deg,rgba(0,0,0,.35),transparent)}
-html[data-menu-mat="transparent"] .sx-header :is(button,a){background:transparent!important;border-color:rgba(255,255,255,.6)!important;color:#fff!important;box-shadow:none!important}
+html[data-menu-mat="transparent"] .sx-header :is(button,a):not(:where(.sx-sound-menu *)){background:transparent!important;border-color:rgba(255,255,255,.6)!important;color:#fff!important;box-shadow:none!important}
 html[data-menu-mat="transparent"] .sx-header [data-testid=mobile-menu-btn]{border:1px solid #fff!important}
 html[data-menu-mat] .sx-header{padding-bottom:14px}
 @media (min-width:768px){html[data-menu-mat] .sx-header{padding-bottom:18px}}
@@ -70,9 +70,9 @@ html[data-icones="texte"] .sx-header [data-testid=profile-btn]>svg{display:none}
 
 .sx-header .nx-ic,.sx-menu .nx-ic{flex:none}
 /* Boutons du menu : sans cadre (juste le signe) ou ronds */
-html[data-cadre="sans"] .sx-header :is(button,a):not(.sx-logo){border-color:transparent!important;background:transparent!important;box-shadow:none!important}
-html[data-cadre="sans"] .sx-header :is(button,a):not(.sx-logo):hover{background:color-mix(in srgb,var(--text-primary) 10%,transparent)!important}
-html[data-cadre="rond"] .sx-header :is(button,a):not(.sx-logo){border-radius:999px!important}
+html[data-cadre="sans"] .sx-header :is(button,a):not(:where(.sx-sound-menu *)):not(.sx-logo){border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+html[data-cadre="sans"] .sx-header :is(button,a):not(:where(.sx-sound-menu *)):not(.sx-logo):hover{background:color-mix(in srgb,var(--text-primary) 10%,transparent)!important}
+html[data-cadre="rond"] .sx-header :is(button,a):not(:where(.sx-sound-menu *)):not(.sx-logo){border-radius:999px!important}
 
 /* ---------- Mouvement ---------- */
 html[data-defile="sections"]{scroll-snap-type:y proximity}
@@ -98,7 +98,7 @@ html[data-cadre="sans"] .sx-header [data-testid=mobile-menu-btn]{color:var(--bra
 .nxi-encre{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .nxi-encre .d{stroke-width:1;opacity:.45}
 .nxi-pixel{fill:currentColor;shape-rendering:crispEdges}
-html[data-icones="neon"] .sx-header :is(button,a){text-shadow:0 0 8px color-mix(in srgb,var(--brand) 60%,transparent)}
+html[data-icones="neon"] .sx-header :is(button,a):not(:where(.sx-sound-menu *)){text-shadow:0 0 8px color-mix(in srgb,var(--brand) 60%,transparent)}
 [data-testid=mobile-menu-btn] .nxi-neon :is(.g,.t){stroke:currentColor}
 /* Packs d'icônes d'artistes : un masque coloré par le thème */
 .nxi-img{display:inline-block;flex:none;background:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;vertical-align:middle}

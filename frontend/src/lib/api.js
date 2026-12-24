@@ -1,3 +1,4 @@
+import { versServeur, depuisServeur } from "@/lib/reglagesServeur";
 import { noterMission } from "@/lib/missions";
 import axios from "axios";
 import { preuveGarde, prepareGarde, GARDE_URLS } from "@/lib/garde";
@@ -180,8 +181,10 @@ export const addSubscriber = (email) => api.post("/subscribers", { email }).then
 export const deleteSubscriber = (id) => api.delete(`/subscribers/${id}`).then((r) => r.data);
 
 // site settings
-export const getSettings = () => api.get("/settings").then((r) => r.data);
-export const updateSettings = (p) => api.put("/settings", p).then((r) => r.data);
+export const getSettings = () => api.get("/settings").then((r) => depuisServeur(r.data));
+// « nx-reglages » : ce qui vient d'être choisi est tout de suite la version de référence, partout (index.js) ; aucun écran ne renvoie une vieille copie
+export const updateSettings = (p) => { try { window.dispatchEvent(new CustomEvent("nx-reglages", { detail: p })); } catch (_) { /* rien */ }
+  return api.put("/settings", versServeur(p)).then((r) => depuisServeur(r.data)).catch((e) => { try { window.dispatchEvent(new CustomEvent("nx-reglages", { detail: null })); } catch (_) { /* rien */ } throw e; }); };
 
 // Planning / Roadmap des sorties
 export const listRoadmap = () => api.get("/roadmap").then((r) => r.data);

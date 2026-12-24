@@ -44,7 +44,7 @@ const cache = (e) => { e.currentTarget.style.display = "none"; };
 const Ic = ({ d, className }) => <svg viewBox="0 0 24 24" className={className} aria-hidden="true"><path d={d} /></svg>;
 
 export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles, loadTitles, onEdit, onRemove }) {
-  const app = useApp(); useMusicStatus(); useAlbumsMeta();
+  const app = useApp(); useMusicStatus(); const metaAlb = useAlbumsMeta();
   const { playAlbum, albumTrack, ambienceId, appPlaying, muted, muteMusic, toggleMusic } = app;
   const root = useRef(null); const bay = useRef(null); const discEl = useRef(null); const dev = useRef(null); const scan = useRef(null); const ledsEl = useRef(null);
   const crt = useRef(null); const scM = useRef(null); const scMil = useRef(null); const qEl = useRef(null);
@@ -60,7 +60,7 @@ export default function RadioNexus({ r, at, coverOf, thumb, vidOf, idsOf, titles
 
   /* ——— les disques : tes playlists YouTube et les albums de la Station ——— */
   const ytDiscs = useMemo(() => r.list.map((p) => ({ id: p.id, kind: "yt", p, t: p.title || "Playlist", a: p.cat || (p.vids?.length ? "CD gravé" : "Playlist YouTube"), f: p.forme === "cd" ? "cd" : "vinyle", img: coverOf(p), fav: !!p.fav, color: p.color })), [r.list, coverOf]);
-  const alDiscs = useMemo(() => ALBUMS_TOUS.map((a) => ({ id: "al:" + a.key, kind: "al", al: a, t: a.title, a: a.by, f: "album", img: albumCover(a), fav: false, color: "", pistes: a.tracks.map((x) => ({ t: x.title, a: a.by, d: x.dur, ok: hasTrack(x.file) })) })), [app.ambienceId]); // eslint-disable-line
+  const alDiscs = useMemo(() => ALBUMS_TOUS.map((a) => ({ id: "al:" + a.key, kind: "al", al: a, t: a.title, a: a.by, f: "album", img: albumCover(a), fav: false, color: "", pistes: a.tracks.map((x) => ({ t: x.title, a: a.by, d: x.dur, ok: hasTrack(x.file) })) })), [app.ambienceId, metaAlb]); // eslint-disable-line
   const D = useMemo(() => [...ytDiscs, ...alDiscs], [ytDiscs, alDiscs]);
   const parId = (id) => D.find((d) => d.id === id);
 

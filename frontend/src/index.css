@@ -3518,7 +3518,12 @@ img:is([src*="portraits/aventure/"],[src*="portraits/bestiaire/"],[src*="portrai
 .ab:not(.compact) .ab-cov i svg{width:20px;height:20px}
 .ab:not(.compact) .ab-txt b{font-size:17px}.ab:not(.compact) .ab-txt small{font-size:13px}
 .ab:not(.compact) .ab-tracks button{padding:10px 12px;font-size:14px}
-@media (min-width:900px){.ab:not(.compact):has(.ab-row){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ab:not(.compact) .aimp{grid-column:1/-1}}
+@media (min-width:900px){.ab:not(.compact):has(.ab-row){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ab:not(.compact) :is(.aimp,.ab-ajout.neuf){grid-column:1/-1}}
+.ab-ajout{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border-radius:9px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--text-primary);font:inherit;font-size:13px;cursor:pointer}
+.ab-ajout.neuf{justify-self:start;align-self:flex-start}.ab-ajout:disabled{opacity:.7;cursor:progress}
+.ab-adm.ab-plus{flex-direction:row;flex-wrap:wrap;align-items:center}.ab-par{flex:1 1 100%;font-size:12px;color:var(--text-secondary)}.ab-nom{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+.ab-nom input,.ab-t-nom{flex:1 1 180px;min-width:0;min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid var(--border-c);background:var(--bg-primary);color:var(--text-primary);font:inherit;font-size:16px}
+.ab-li{display:flex;align-items:center;flex-wrap:wrap}.ab-li>button:first-child{flex:1 1 150px;width:auto;min-width:0}.ab-tracks .ab-t-act{width:auto;flex:0 0 auto;font-size:12px;color:var(--text-secondary);min-height:36px;align-items:center}
 /* ---- 0.85 · Albums : pochette au choix, thèmes liés ---- */
 .ab-adm{display:flex;flex-direction:column;gap:10px;padding:10px 14px 12px;border-top:1px solid var(--border-c)}
 .ab-adm-cov{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--text-primary);font:inherit;font-size:13px;cursor:pointer}

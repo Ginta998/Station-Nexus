@@ -320,7 +320,7 @@ export function AppProvider({ children }) {
     const t = al.tracks[k]; let n2 = (k + 1) % N; while (!hasTrack(al.tracks[n2].file) && n2 !== k) n2 = (n2 + 1) % N; const nx = al.tracks[n2];
     let u = ""; try { u = await trackUrl(t.file, [nx.file]); } catch (_) { u = ""; }
     if (!u) return false;
-    a.loop = false; a.src = u; a.dataset.track = String(k); setAlbumPos(key, k); setAlbumTrack({ key, i: k, title: t.title, by: al.by, album: al.title, n: al.tracks.length });
+    a.loop = false; a.src = u; a.dataset.track = String(k); setAlbumPos(key, k); setAlbumTrack({ key, i: k, title: t.title, by: t.by || al.by, album: al.title, n: al.tracks.length });
     return true;
   }, []);
   // app ambience control (never overlaps with a card ambient)
