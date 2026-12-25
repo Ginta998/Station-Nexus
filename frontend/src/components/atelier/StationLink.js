@@ -31,7 +31,7 @@ export const creationOfItem = (at, it) => {
 // Créer l'œuvre de l'atelier à partir d'une création déjà en ligne (titre, affiche, pitch repris, déjà reliée)
 export async function oeuvreFromCreation(at, c, universe_id, quiet = false) {
   const doc = await at.createItem({
-    kind: "document", title: c.title, universe_id: universe_id || null, image: posterUrl(c.id, c.updated_at),
+    kind: "document", title: c.title, universe_id: universe_id || null, image: c.has_poster || c.poster ? posterUrl(c.id, c.updated_at) : "", // sans affiche : pas d'image cassée
     fields: { oeuvre: true, format: c.launch_type === "episodes" || c.launch_type === "film" ? "serie" : "livre", status: "en cours", color: c.accent || "#ffb340", kanji: c.kanji || "", desc: c.tagline || stripHtml(c.synopsis || "").slice(0, 400), playlist: "", creation_id: c.id },
   });
   if (!quiet) toast.success(`Œuvre « ${c.title} » créée et reliée`);

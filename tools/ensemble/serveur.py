@@ -19,6 +19,14 @@ async def _p(path,data,content_type): return await _S_PUT(path,data,content_type
 async def _g(path): return await _S_GET(path)
 server._storage_put.__code__=_p.__code__; server._storage_get.__code__=_g.__code__; server._storage_init=init
 B="/home/claude/reel/app/build"
+# la fausse base du banc ne sait pas calculer la longueur d'un texte ($strLenBytes) : la même liste légère, faite en Python
+async def _liste_legere(q):
+    D=await server.db.creations.find(q,{"_id":0}).to_list(1000);D.sort(key=lambda d:d.get("order",0));R=[]
+    for d in D:
+        n={"has_poster":bool(d.get("poster")),"has_bg":bool(d.get("bg_image")),"chapters_count":len(d.get("chapters") or [])}
+        d={**d,**n,"poster":"","bg_image":"","gallery":[],"chapters":[],"episodes":[],"tracks":[],"intention_images":[],"intention_text":""};R.append(server.Creation(**d))
+    return R
+server._light_creations=_liste_legere
 app=server.app
 U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr"),"sacha":("us","Sacha Levy","sacha@x.fr")}
 @app.on_event("startup")

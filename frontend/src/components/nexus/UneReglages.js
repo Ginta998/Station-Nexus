@@ -47,7 +47,7 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
   const retirerA = (id) => { enreg({ ...une, annonces: une.annonces.filter((a) => a.id !== id) }, ordre.filter((x) => x !== id)); setEcran(null); };
   const passer = (x) => enreg({ ...une, vues: [...(une.vues || []), ...x.cles].slice(-60) });
   const fraiches = sorties.filter((x) => !x.cles.every((c) => (une.vues || []).includes(c))).slice(0, 3);
-  const fait = useRef(false); useEffect(() => { if (depart?.sortie && !fait.current) { fait.current = true; creerA(depart.sortie); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const fait = useRef(false); useEffect(() => { if (depart?.sortie && !fait.current) { fait.current = true; const deja = depart.sortie.unit === "oeuvre" && une.annonces.find((a) => a.oeuvre === depart.sortie.id && !a.uid); if (deja) setEcran(deja.id); else creerA(depart.sortie); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const general = (p) => enreg({ ...une, ...p });
   const bouger = (i, d) => { const o = [...ordre]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; enreg(une, o); };
   const retirer = (id) => { const s = { ...une.slides }; delete s[id]; enreg({ ...une, slides: s }, ordre.filter((x) => x !== id)); setEcran((e) => (e === id ? null : e)); };

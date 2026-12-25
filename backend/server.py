@@ -277,6 +277,8 @@ class Creation(BaseModel):
     has_poster: bool = False
     has_bg: bool = False
     brouillon: bool = False             # pas encore sur la Station : la création vit dans l'Atelier, le public ne la voit pas
+    sort_le: Optional[str] = ""         # un brouillon qui sort tout seul à cette date (_sorties_dues)
+    units_count: int = 0                # calculé (liste de l'artiste) : chapitres, épisodes et titres
     coming_soon: bool = False
     release_month: Optional[str] = ""   # French month name or ""
     release_year: Optional[str] = ""    # e.g. "2026" or ""
@@ -1085,6 +1087,41 @@ def _nz(f):
     return {"$gt": [{"$strLenBytes": {"$ifNull": [f, ""]}}, 0]}
 
 
+_DUES: Dict[str, float] = {}
+
+
+async def _sorties_dues() -> None:
+    """Les œuvres dont la date de sortie est arrivée passent sur la Station. Regardé à la lecture, au plus toutes les 20 secondes par Station."""
+    st = STATION.get(); t = time.monotonic()
+    if t - _DUES.get(st, -99) < 20:
+        return
+    _DUES[st] = t
+    async for old in db.creations.find({"brouillon": True, "sort_le": {"$gt": "", "$lte": now_iso()}}, {"_id": 0, "id": 1, "sort_le": 1, "brouillon": 1, "parutions": 1}):
+        # le filtre redit « brouillon » : deux lectures en même temps ne la sortent pas deux fois
+        await db.creations.update_one({"id": old["id"], "brouillon": True, "sort_le": old["sort_le"]},
+                                      {"$set": {"brouillon": False, "sort_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {"brouillon": False})}})
+
+
+async def _pour_artiste(docs: list) -> list:
+    """La liste de l'artiste : ce que chaque œuvre contient, et sa prochaine sortie programmée (titres et dates seulement)."""
+    now = datetime.now(timezone.utc); par = {d.id: d for d in docs}
+    proj = {"_id": 0, "id": 1, "sort_le": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes", "tracks") for f in ("id", "title", "release_at", "masque")}}
+    async for d in db.creations.find({}, proj):
+        c = par.get(d.get("id"))
+        if not c:
+            continue
+        nxt = None
+        for key, unit in (("chapters", "chapter"), ("episodes", "episode"), ("tracks", "track")):
+            L = d.get(key) or []
+            c.units_count += len(L)
+            for i, u in enumerate(L):
+                t = _parse_iso(u.get("release_at"))
+                if t and t > now and not u.get("masque") and (not nxt or t < _parse_iso(nxt["at"])):
+                    nxt = {"at": t.isoformat(), "unit": unit, "index": i + 1, "title": (u.get("title") or "")[:120], "id": u.get("id")}
+        c.next_release = nxt
+    return docs
+
+
 async def _light_creations(q: dict) -> list:
     # Flags computed in Mongo so heavy base64 fields never leave the database
     pipe = [{"$match": q}, {"$addFields": {
@@ -1104,10 +1141,12 @@ async def _light_creations(q: dict) -> list:
 async def list_creations(category: Optional[str] = None, authorization: Optional[str] = Header(None)):
     q: Dict[str, Any] = {"category": category} if category else {}
     # une création en brouillon (pas encore publiée depuis l'Atelier) n'existe que pour l'admin
+    await _sorties_dues()
     uid = await _optional_uid(authorization)
     if not (uid and await _admin_ici(uid)):
         q["brouillon"] = {"$ne": True}
-    return await _light_creations(q)
+        return await _light_creations(q)
+    return await _pour_artiste(await _light_creations(q))
 
 
 @api_router.get("/garde/defi")
@@ -1122,6 +1161,7 @@ async def recent_releases(days: int = 30):
     """Ce qui vient de sortir (pour qu'Inès l'annonce aux visiteurs) : les chapitres et épisodes dont la sortie programmée
     est passée depuis moins de `days` jours, les œuvres ajoutées récemment, et la prochaine sortie à venir.
     Lecture seule, rien d'autre que des titres et des dates publiques."""
+    await _sorties_dues()
     now = datetime.now(timezone.utc); since = now - timedelta(days=max(1, min(int(days or 30), 90)))
     kinds = (("chapters", "chapter"), ("episodes", "episode"), ("tracks", "track"))
     proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "parutions": 1, **{f"{k}.{f}": 1 for k, _ in kinds for f in ("id", "title", "release_at", "masque")}}
@@ -1148,6 +1188,7 @@ async def recent_releases(days: int = 30):
 
 @api_router.get("/creations/{cid}", response_model=Creation)
 async def get_creation(cid: str, request: Request, media: bool = False, authorization: Optional[str] = Header(None)):
+    await _sorties_dues()
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Création introuvable")
@@ -1304,6 +1345,7 @@ async def restore_creation_version(cid: str, vid: str, _admin=Depends(require_ad
         raise HTTPException(404, "Version introuvable")
     await _snapshot_creation(cur, "avant un retour en arrière")  # la version actuelle reste récupérable
     snap = {k: val for k, val in v["snapshot"].items() if k != "id"}
+    snap["sort_le"] = ""  # une ancienne date ne remet rien en ligne
     snap["brouillon"] = bool(snap.get("brouillon"))  # une version d'avant le brouillon était en ligne : elle le redevient
     snap["updated_at"] = now_iso()
     if (snap.get("affiche") or {}).get("v") != (cur.get("affiche") or {}).get("v"):  # ses vidéos ont été remplacées depuis : l'image revient, sans elles
@@ -1362,6 +1404,8 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
         data["affiche"] = {}
         await affiche_api.oublier(db, cid)
     data["parutions"] = _parutions(old, data)
+    if not data.get("brouillon"):
+        data["sort_le"] = ""  # déjà sur la Station : plus de date de sortie en attente
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     return Creation(**doc)
@@ -1379,8 +1423,32 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
         raise HTTPException(404, "Création introuvable")
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
-    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "sort_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
     return {"ok": True, "brouillon": bool(payload.brouillon)}
+
+
+class SortieInput(BaseModel):
+    le: str = Field("", max_length=40)
+
+
+# la date de sortie d'une œuvre encore en brouillon ("" : plus de date). Le jour venu, _sorties_dues la met sur la Station.
+@api_router.put("/creations/{cid}/sortie")
+async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admin)):
+    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1})
+    if not old:
+        raise HTTPException(404, "Création introuvable")
+    le = ""
+    if payload.le:
+        t = _parse_iso(payload.le)
+        if not t:
+            raise HTTPException(422, "Cette date n'est pas lisible")
+        if not old.get("brouillon"):
+            raise HTTPException(409, "Cette œuvre est déjà sur ta Station")
+        if t <= datetime.now(timezone.utc) or t.year > 2100:
+            raise HTTPException(422, "Choisis une date à venir")
+        le = t.astimezone(timezone.utc).isoformat()
+    await db.creations.update_one({"id": cid}, {"$set": {"sort_le": le}})
+    return {"ok": True, "sort_le": le}
 
 
 @api_router.delete("/creations/{cid}")

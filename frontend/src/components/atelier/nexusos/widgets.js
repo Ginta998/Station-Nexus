@@ -1,4 +1,5 @@
 import { useSorties, quoiSortie, ilYa, cleSortie } from "@/lib/sorties";
+import { useOeuvres, suiteDe } from "./oeuvres";
 import { MurDefile, MurRelais } from "@/components/atelier/nexusos/MurVivant";
 import { fondGenerique } from "@/components/atelier/nexusos/profilPose";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -242,8 +243,8 @@ function Sorties({ s, D }) {
 }
 function Sortie({ s, D }) {
   const cr = useCreations(); const d = useHeure(60000);
-  const n = useMemo(() => cr.map((c) => ({ c, r: c.next_release })).filter((x) => x.r && (x.r.at || x.r.date)).map((x) => ({ ...x, t: new Date(x.r.at || x.r.date) })).filter((x) => x.t > d).sort((a, b) => a.t - b.t)[0], [cr, d]);
-  if (!n) return <div className="wi"><Wt ic="ic:planning">PROCHAINE SORTIE</Wt><p className="muted" style={{ marginTop: "auto" }}>Rien de programmé. Programme une sortie dans Publication.</p></div>;
+  const n = useMemo(() => cr.flatMap((c) => [{ c, r: c.next_release }, { c, r: c.brouillon && c.sort_le ? { at: c.sort_le, title: "Ta nouvelle œuvre" } : null }]).filter((x) => x.r && (x.r.at || x.r.date)).map((x) => ({ ...x, t: new Date(x.r.at || x.r.date) })).filter((x) => x.t > d).sort((a, b) => a.t - b.t)[0], [cr, d]);
+  if (!n) return <div className="wi"><Wt ic="ic:planning">PROCHAINE SORTIE</Wt><p className="muted" style={{ marginTop: "auto" }}>Rien de programmé. Choisis une date dans Publier.</p></div>;
   const j = Math.ceil((n.t - d) / 864e5); const big = j > 1 ? `${j}J` : `${Math.max(1, Math.ceil((n.t - d) / 36e5))}H`;
   return (<div className="wi" data-stop onClick={() => D.ouvrirVue({ name: "creations", fiche: n.c.id })} style={{ cursor: "pointer" }}><Wt ic="ic:planning">PROCHAINE SORTIE</Wt>
     <div style={{ marginTop: "auto", display: "flex", alignItems: "flex-end", gap: 12 }}><div className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.46)" }}>{big}</div>{s !== "s" && <p style={{ paddingBottom: 4 }}><b>{n.r.title || n.r.label || "Nouveau chapitre"}</b><br /><span className="muted">{n.c.title} · {n.t.toLocaleDateString("fr-FR", { weekday: "long" })} {pad(n.t.getHours())} h</span></p>}</div></div>);
@@ -369,14 +370,13 @@ function Chiffres({ s, D }) {
       {[["VISITEURS", vis ?? "—"], ["LECTEURS", lect], ...(s !== "s" ? [["MINUTES LUES", Math.round(min)]] : [])].map(([l, v]) => <span key={l} style={{ display: "flex", flexDirection: "column" }}><b className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.32)" }}>{typeof v === "number" ? v.toLocaleString("fr-FR") : v}</b><small className="muted" style={{ fontSize: 9.5, letterSpacing: ".14em" }}>{l}</small></span>)}</div>
     {s === "l" && top && <p className="muted" style={{ marginTop: 10 }}>En tête : <b style={{ color: "var(--ink)" }}>{top.title}</b></p>}</div>);
 }
-// la publication : ce qui est en ligne, et la prochaine sortie
+// publier : tes œuvres pas encore finies, ou qui ont une suite prête, et la prochaine chose à faire pour chacune
 function Publication({ s, D }) {
-  const C = useCreations(); const enLigne = C.filter((c) => c.status === "published" || c.published || c.visible).length;
-  const pro = C.filter((c) => c.next_release).sort((a, b) => String(a.next_release).localeCompare(String(b.next_release)))[0];
-  const j = pro ? Math.max(0, Math.ceil((new Date(pro.next_release) - Date.now()) / 86400000)) : null;
-  return (<div className="wi" data-stop style={{ cursor: "pointer" }} onClick={() => D.ouvrirApp("publish")}><Wt ic="at-publish">PUBLICATION</Wt>
-    <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: "auto" }}><b className="nxo-dot" style={{ fontSize: "calc(var(--cell)*.5)" }}>{enLigne}</b><small className="muted" style={{ paddingBottom: 6 }}>en ligne sur ta Station</small></div>
-    {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{pro ? <>Prochaine sortie : <b style={{ color: "var(--ink)" }}>{pro.title}</b>{j !== null ? ` · J-${j}` : ""}</> : "Aucune sortie programmée"}</p>}</div>);
+  const { W } = useOeuvres(D.at); const rang = (w) => (w.prets.length ? 0 : w.date && w.etat === "prevu" ? 1 : w.etat === "cours" ? 2 : 3);
+  const L = [...W].sort((a, b) => rang(a) - rang(b) || String(b.maj).localeCompare(String(a.maj))).slice(0, s === "l" ? 5 : s === "m" ? 3 : 1);
+  if (!L.length) return <button className="wi" data-stop onClick={() => D.versGeste("creer")}><Wt ic="at-publish">PUBLIER</Wt><p className="muted" style={{ marginTop: "auto" }}>Ta première œuvre viendra ici.</p></button>;
+  return (<div className={"wi wso pbw " + s} data-testid="wg-publier"><Wt ic="at-publish">PUBLIER</Wt><div className="wso-l">{L.map((w) => <button key={w.id} data-stop onClick={() => D.versGeste("publier", w.id)}>
+    <span className="wso-i" style={w.im ? { backgroundImage: `url(${JSON.stringify(w.im)})` } : undefined}>{!w.im && w.titre[0]}</span><span className="wso-t"><b>{w.titre}</b><small>{suiteDe(w)}</small></span></button>)}</div></div>);
 }
 // YouTube : la vidéo à la une de ton salon (ce que tu regardes, écoutes)
 function YouTube({ s, D }) {
@@ -633,7 +633,7 @@ export const WIDGETS = {
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
   chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
-  publication: { n: "Publication", d: "Ce qui est en ligne, et ta prochaine sortie", z: ["s", "m"], app: "publish", C: Publication },
+  publication: { n: "Publier", d: "Tes œuvres, et la prochaine chose à faire", z: ["s", "m", "l"], app: "publish", C: Publication },
   oeuvre: { n: "Œuvre", d: "Le tableau de bord d'une œuvre : mots, éléments, échéance, objectif", z: ["s", "m", "l"], app: "creations", C: Oeuvre },
   youtube: { n: "YouTube", d: "La vidéo à la une de ton salon", z: ["s", "m", "l"], app: "salon", C: YouTube },
   carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },

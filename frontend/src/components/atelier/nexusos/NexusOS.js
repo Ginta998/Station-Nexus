@@ -453,7 +453,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     ...(PAGES.journal ? [{ label: "Entrée du journal de bord", onClick: () => ouvrirApp("journal") }] : []),
     "-",
     { label: "Gérer mes créations", onClick: () => ouvrirApp("creations") },
-    { label: "Mes publications", onClick: () => ouvrirApp("publish") },
+    { label: "Mes œuvres", onClick: () => versGeste("publier") },
   ];
   // Créer (18 déc.) : trois grandes portes avec image, puis le détail ; le menu complet reste au clic droit sur le bureau
   // la première fois : Rei montre trois gestes, un par un, dans une petite carte au-dessus du dock (jamais une grande bulle)
@@ -475,7 +475,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   ];
   const [creerOuv, setCreerOuv] = useState(null);
   // 24 déc. (Brichel) : les quatre gestes du dock ouvrent une page plein écran, par-dessus le bureau qui ne bouge pas
-  const [geste, setGeste] = useState(null);
+  const [geste, setGeste] = useState(null); const [, majGeste] = useState(0);
+  const gesteDepart = useRef(null);
+  const versGeste = (g, etape) => { son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
@@ -499,7 +501,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...(apps.includes("carnet") ? [{ label: "Un carnet", onClick: () => ouvrirApp("carnet") }] : []),
       { label: "Capture express (photo, voix, lien)", onClick: () => setCapture(true) }] },
     publier: { t: "Publier", s: "Montrer ton travail au monde", img: "anim-tour-nuit", L: [
-      { label: "Mes publications", onClick: () => ouvrirApp("publish") },
+      { label: "Mes œuvres", onClick: () => versGeste("publier") },
       { label: "Gérer mes créations", onClick: () => ouvrirApp("creations") }] },
   };
   /* ---------- installer, désinstaller : les artefacts du Nexus Shop ---------- */
@@ -745,7 +747,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
                       <div className="w-ed"><button onClick={() => retirer(wg.id)} aria-label="Retirer">✕</button>{(T.perso || T.vars || porteFond(wg)) && <button onClick={() => setPersoWg(wg)} aria-label="Personnaliser" data-testid={`wg-perso-${wg.t}`}>✎</button>}{zDe(wg).length > 1 && <button onClick={() => { const z = zDe(wg).filter((x) => pc() || x !== "xl"); wg.s = z[(z.indexOf(wg.s) + 1) % z.length]; son("pose"); save(); }} aria-label="Changer la taille">{SZN[sz]}</button>}</div>
                       {style && edit && zDe(wg).length > 1 && <span className="w-coin" onPointerDown={(e) => onTailleDown(e, wg)} role="slider" aria-label="Tirer pour changer la taille" aria-valuetext={SZN[sz]} />}
                     </div>); };
-  const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret };
+  const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret, versGeste };
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
   const iconeDe = (k, size) => (k === "station" ? <RefIcon r="ic:at-quitter" fallback="home" size={size} /> : <RefIcon r={k} size={size} fallback="home" />);
   // le Nexus Shop s'ouvre en fenêtre, comme les autres applis (le même Shop, aux couleurs du thème)
@@ -854,12 +856,12 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {dossier && <div className="dos-ov" onClick={(e) => { if (!e.target.closest(".dos-p")) setDossier(null); }}><div className="dos-p" role="dialog" aria-label={dossier.nom}><header><b>{dossier.nom}</b><small>{dossier.apps.length} CARTOUCHE{dossier.apps.length > 1 ? "S" : ""}</small>{(dossier.td || dossier.wg) && <button className="nh-btn" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); dosMenu(dossier.td || dossier.wg, r.left - 200, r.bottom + 6, () => setDossier((x) => ({ ...x }))); }} aria-label="Modifier le dossier">✎</button>}</header>
         <div className={"dos-g" + (dossier.apps.filter((k) => apps.includes(k)).length <= 7 ? " fan" : "")} style={{ "--fn": dossier.apps.filter((k) => apps.includes(k)).length }}>{dossier.apps.filter((k) => apps.includes(k)).map((k, i) => <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { setDossier(null); setTout(false); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />)}</div></div></div>}
 
-      {geste && <Gestes g={geste} onClose={() => { son("ferme"); setGeste(null); }} at={at} apps={apps} nouveaux={nouveaux} aInstaller={aInstaller} poser={deGeste((x) => bureauAjout(x))} voirShop={deGeste((k) => ouvrirFicheShop(modDe(k)))} ouvrirApp={deGeste(ouvrirApp)} ouvrirVue={deGeste(ouvrirVue)} noteRapide={deGeste(noteRapide)} ouvrirItem={deGeste(ouvrirItem)} nouvelleOeuvre={deGeste(nouvelleOeuvre)} nouvelUnivers={deGeste(nouvelUnivers)} onFocus={deGeste(onFocus)} />}
+      {geste && <Gestes g={geste} onClose={() => { son("ferme"); setGeste(null); }} at={at} apps={apps} nouveaux={nouveaux} aInstaller={aInstaller} poser={deGeste((x) => bureauAjout(x))} voirShop={deGeste((k) => ouvrirFicheShop(modDe(k)))} ouvrirApp={deGeste(ouvrirApp)} ouvrirVue={deGeste(ouvrirVue)} noteRapide={deGeste(noteRapide)} ouvrirItem={deGeste(ouvrirItem)} nouvelleOeuvre={deGeste(nouvelleOeuvre)} nouvelUnivers={deGeste(nouvelUnivers)} onFocus={deGeste(onFocus)} versGeste={versGeste} depart={gesteDepart} />}
       <div className="nxo-dockz"><nav className={"nxo-dock" + (gestes ? " gestes" : "")} ref={dockEl} style={{ "--ic": ic + "px" }} aria-label="Dock" onMouseMove={loupe} onMouseLeave={loupeOff} onContextMenu={(e) => { const b = e.target.closest(".nxo-dk"); dockMenu(e, b?.dataset.k); }} data-testid="nxos-dock">
-        {gestes && ["creer", "partager"].map(Gs)}
+        {gestes && ["creer", "publier"].map(Gs)}
         {L.slice(0, m).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         <span className="nxo-sep" /><button className="nxo-dk tout-b" data-k="tout" onClick={(e) => dockClic("tout", e.currentTarget)} aria-label="Toutes les applis" data-testid="nxos-dock-tout"><span className="ico"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" /></svg></span><span className="nxo-bulle">Toutes les applis</span>{gestes && <span className="gs-nom">Applis</span>}</button><span className="nxo-sep" />
-        {gestes && ["voyage", "planning", ...(estPc ? ["comptes"] : [])].map(Gs)}{gestes && estPc && L.length > 0 && <span className="nxo-sep" />}
+        {gestes && [...(estPc ? ["promouvoir", "comptes"] : ["promouvoir"]), "voyage"].map(Gs)}{gestes && estPc && L.length > 0 && <span className="nxo-sep" />}
         {(gestes && !estPc ? [] : L.slice(m)).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         {estPc && fens.some((f) => !L.includes(f.k)) && <><span className="nxo-sep" />{fens.filter((f) => !L.includes(f.k)).map((f) => <Dk key={"o-" + f.k} k={f.k} on onClick={dockClic} icone={iconeDe(f.k, 22)} onDropItem={dockDrop} />)}</>}
         <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert || chat ? " on" : "") + (avant ? " gens" : "")} onClick={() => { son("clic"); if (chat) cp.maj({ ouvert: false }); else if (avant && !bunnyOuvert) ouvrirDiscussion({ v: avant.l.v.id, fil: avant.f.fil }); else onRei?.(); }} aria-label={avant ? `Discussion avec ${avant.nom}${avant.f.neufs ? `, ${avant.f.neufs} message${avant.f.neufs > 1 ? "s" : ""}` : ""}` : "Rei, l'ingénieure de bord"} data-testid="nxos-dock-rei"><span className="ico" key={avant ? avant.l.v.id + avant.f.fil : "rei"}>{avant ? <Tete nom={avant.nom} photo={avant.photo} la={avant.f.la} /> : <img src={faceUrl("rei", "sourire")} alt="" draggable="false" />}</span>{avant?.f.neufs > 0 ? <i className="cp-n rei-n">{avant.f.neufs}</i> : questRei && !avant && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">{avant ? avant.nom : "Rei"}</span>{gestes && <span className="gs-nom">{avant ? avant.nom.split(" ")[0] : "Rei"}</span>}</button>
@@ -1008,7 +1010,7 @@ function DockEditeur({ S, apps, L, save, onClose, iconeDe }) {
   const [, b] = useReducer((x) => x + 1, 0);
   const op = (fn) => { fn(); save(); b(); };
   return (<div className="nxo-dk-ed" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="nxo-dk-ed-p" role="dialog" aria-label="Le dock"><header><b>Le dock</b><small>Toutes les applis reste toujours au centre</small><button className="nh-btn" onClick={onClose} aria-label="Fermer">✕</button></header>
-    <div className="nxo-dk-ed-l"><div className="nxo-dk-ed-r"><b>Les quatre gestes<small style={{ display: "block", fontWeight: 400 }}>Créer, Partager, Planning, Mes comptes</small></b><button onClick={() => op(() => { S.dockG = S.dockG === false; })} aria-pressed={S.dockG !== false} data-testid="nxos-dock-gestes">{S.dockG !== false ? "Retirer" : "Ajouter"}</button></div>{[...L, ...apps.filter((a) => !L.includes(a))].map((k) => { const on = L.includes(k), i = L.indexOf(k); return (
+    <div className="nxo-dk-ed-l"><div className="nxo-dk-ed-r"><b>Les étapes<small style={{ display: "block", fontWeight: 400 }}>Créer, Publier, Promouvoir, Mes comptes, Voyage</small></b><button onClick={() => op(() => { S.dockG = S.dockG === false; })} aria-pressed={S.dockG !== false} data-testid="nxos-dock-gestes">{S.dockG !== false ? "Retirer" : "Ajouter"}</button></div>{[...L, ...apps.filter((a) => !L.includes(a))].map((k) => { const on = L.includes(k), i = L.indexOf(k); return (
       <div key={k} className={"nxo-dk-ed-r" + (on ? "" : " off")}><span className="ico">{iconeDe(k, 18)}</span><b>{appLabel(k)}</b>
         {on && <><button disabled={i === 0} onClick={() => op(() => { L.splice(i, 1); L.splice(i - 1, 0, k); })} aria-label="Plus à gauche">‹</button><button disabled={i === L.length - 1} onClick={() => op(() => { L.splice(i, 1); L.splice(i + 1, 0, k); })} aria-label="Plus à droite">›</button></>}
         <button onClick={() => op(() => { if (on) L.splice(i, 1); else L.push(k); })}>{on ? "Retirer" : "Ajouter"}</button></div>); })}</div></div></div>);

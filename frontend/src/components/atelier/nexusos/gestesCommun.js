@@ -1,0 +1,10 @@
+// Les pièces communes des pages du dock : une porte (grande image), une tuile (une affiche).
+import { decorOf } from "@/lib/decors";
+export const fond = (k) => { const d = decorOf(k); return d ? { backgroundImage: `url(${d.full || d.thumb})` } : undefined; };
+export const url = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
+export function Porte({ im, t, s, neuf, i, onClick, id, children }) {
+  return <button className={"gs-p" + (neuf ? " neuf" : "")} style={{ ...im, animationDelay: i * 0.05 + "s" }} onClick={onClick} data-testid={id}><span>{neuf && <em>Nouveau</em>}<b>{t}</b>{s && <small>{s}</small>}{children}</span></button>;
+}
+export function Tuile({ im, t, s, onClick, id, on }) {
+  return <button className={"gs-t" + (on ? " on" : "")} onClick={onClick} data-testid={id}><span className="gs-im" style={im}>{!im && <i>{(t || "?")[0]}</i>}</span><b>{t}</b>{s && <small>{s}</small>}</button>;
+}

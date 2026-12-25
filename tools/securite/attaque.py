@@ -6,6 +6,14 @@ import mongomock_motor, motor.motor_asyncio
 motor.motor_asyncio.AsyncIOMotorClient=mongomock_motor.AsyncMongoMockClient
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","backend"))
 import server
+# la fausse base du banc ne sait pas calculer la longueur d'un texte ($strLenBytes) : la même liste légère, faite en Python
+async def _liste_legere(q):
+    D=await server.db.creations.find(q,{"_id":0}).to_list(1000);D.sort(key=lambda d:d.get("order",0));R=[]
+    for d in D:
+        n={"has_poster":bool(d.get("poster")),"has_bg":bool(d.get("bg_image")),"chapters_count":len(d.get("chapters") or [])}
+        d={"title":"","category":"",**d,**n,"poster":"","bg_image":"","gallery":[],"chapters":[],"episodes":[],"tracks":[],"intention_images":[],"intention_text":""};R.append(server.Creation(**d))
+    return R
+server._light_creations=_liste_legere
 from fastapi.testclient import TestClient
 c=TestClient(server.app)
 res=[]
@@ -907,6 +915,14 @@ chk("annonces : ni balise, ni lien piégé, ni image d'ailleurs",len(U["annonces
 w=c.post("/api/creations",json={"title":"Sortie test","category":"series","launch_type":"episodes","episodes":[{"id":"e1","title":"Un"}]},headers=A).json();w["episodes"]=[{"id":"e1","title":"Un"},{"id":"e2","title":"Deux"}];c.put(f"/api/creations/{w['id']}",json=w,headers=A)
 R=[x for x in c.get("/api/sorties").json()["recent"] if x["id"]==w["id"]];chk("sorties : l'épisode ajouté est daté, l'ancien non",any(x["uid"]=="e2" and x["index"]==2 for x in R) and not any(x["uid"]=="e1" for x in R))
 c.put(f"/api/creations/{w['id']}/brouillon",json={"brouillon":True},headers=A);chk("sorties : un brouillon reste secret",not [x for x in c.get("/api/sorties").json()["recent"] if x["id"]==w["id"]]);c.delete(f"/api/creations/{w['id']}",headers=A)
+# 24 déc. au soir : la date de sortie d'une œuvre (Publier). Rien ne se voit avant, elle sort seule après, et personne d'autre ne la règle
+w=c.post("/api/creations",json={"title":"Datee","category":"series","launch_type":"episodes","brouillon":True,"episodes":[{"id":"e1","title":"Un","release_at":"2099-01-01T10:00:00Z"}]},headers=A).json()["id"];SO=f"/api/creations/{w}/sortie"
+chk("date de sortie : réservée à l'artiste",c.put(SO,json={"le":"2099-01-01T10:00:00Z"}).status_code in (401,403) and c.put(SO,json={"le":"2099-01-01T10:00:00Z"},headers={"Authorization":f"Bearer {tok}"}).status_code in (401,403))
+chk("date de sortie : ni passée, ni illisible",c.put(SO,json={"le":"2001-01-01T10:00:00Z"},headers=A).status_code==422 and c.put(SO,json={"le":"demain"},headers=A).status_code==422 and c.put(SO,json={"le":{"$gt":""}},headers=A).status_code==422)
+r=c.put(SO,json={"le":"2099-01-01T10:00:00+02:00"},headers=A);mien=[x for x in c.get("/api/creations",headers=A).json() if x["id"]==w][0]
+chk("date de sortie : gardée, et l'artiste voit ce que l'œuvre contient",r.json().get("sort_le","").startswith("2099-01-01T08:00") and mien["units_count"]==1 and mien["next_release"]["title"]=="Un")
+chk("date de sortie : le public n'en sait rien",not [x for x in c.get("/api/creations").json() if x["id"]==w] and c.get(f"/api/creations/{w}").status_code==404 and "Datee" not in c.get("/api/sorties").text)
+c.put(f"/api/creations/{w}/brouillon",json={"brouillon":False},headers=A);chk("date de sortie : refusée si elle est déjà en ligne",c.put(SO,json={"le":"2099-01-01T10:00:00Z"},headers=A).status_code==409 and [x for x in c.get("/api/creations",headers=A).json() if x["id"]==w][0]["sort_le"]=="");c.delete(f"/api/creations/{w}",headers=A)
 # 24 déc. : les albums privés (titres, fichiers) ne sortent que pour l'admin, et ses réglages les gardent
 st=c.get("/api/settings",headers=A).json();st["albums_meta"]={"perso-abc":{"prive":True,"title":"Secret","pistes":[{"file":"perso-abc/x.mp3"}]},"cosmos":{"cover":"decor:desert"},"menus-consoles":{"cover":"decor:desert","pistes":[{"file":"perso-z/y.mp3"}]}}
 c.put("/api/settings",json=st,headers=A);pub=c.get("/api/settings").json()["albums_meta"];mien=c.get("/api/settings",headers=A).json()["albums_meta"]

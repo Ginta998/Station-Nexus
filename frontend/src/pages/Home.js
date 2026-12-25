@@ -245,6 +245,8 @@ export default function Home() {
   useEffect(() => { if (heroIdx >= heroes.length) setHeroIdx(0); }, [heroes.length, heroIdx]);
   // 19 déc. : la une se règle comme un écran de cinéma (UneReglages) : chaque œuvre a son temps, son image ou sa bande-annonce
   const [uneOpen, setUneOpen] = useState(false); // true, ou { ecran } / { sortie } pour arriver au bon endroit
+  // arrivé depuis « Promouvoir » : le réglage de la une s'ouvre tout seul, sur l'annonce de l'œuvre choisie
+  useEffect(() => { if (!isAdmin || !settings || isLoading) return; try { const v = sessionStorage.getItem("nx-une"); if (!v) return; sessionStorage.removeItem("nx-une"); setUneOpen(v === "1" ? true : { sortie: JSON.parse(v) }); } catch (_) { /* rien */ } }, [isAdmin, !!settings, isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = (e) => setUneOpen({ sortie: e.detail }); window.addEventListener("nx-annoncer", f); return () => window.removeEventListener("nx-annoncer", f); }, []);
   const ytDe = (h) => { const s = h && une.slides[h.id]; const v = s && vidOf(s.yt); return v && !window.__NX_PREVIEW ? { v, entier: s.mode === "entier", debut: +s.debut || 0, d: dureeDe(une, h.id) } : null; };
   const heroYt = ytDe(heroes[heroIdx]);

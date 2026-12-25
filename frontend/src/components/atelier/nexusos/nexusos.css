@@ -432,7 +432,7 @@
 .nxos .nxo-seg button.on{background:var(--ink);color:#141416}
 /* ===== l'intégration dans la Station (vient après : elle a le dernier mot) ===== */
 /* ===== Nexus OS dans la Station : il prend le thème actif (couleurs, polices, décor) ===== */
-.nxos{position:absolute;inset:0;z-index:3;overflow:hidden;color:var(--ink);font:15px/1.45 var(--fu);
+.nxos{position:absolute;inset:0;z-index:3;overflow:hidden;overflow:clip;color:var(--ink);font:15px/1.45 var(--fu);
  --ink:var(--text-primary,#f1ebe0);--ink2:var(--text-secondary,rgba(241,235,224,.66));--acc:var(--brand,#e2453a);--red:#e2453a;
  --fen:color-mix(in srgb,var(--bg-primary,#141618) 95%,transparent);--w:color-mix(in srgb,var(--bg-primary,#141618) 86%,transparent);--w2:color-mix(in srgb,var(--text-primary,#fff) 8%,transparent);
  --plq:color-mix(in srgb,var(--bg-primary,#141618) 20%,transparent);--plq2:color-mix(in srgb,var(--bg-secondary,#1c1f22) 32%,transparent);
