@@ -55,5 +55,5 @@ if (typeof window !== "undefined") { window.__nxSalle = salle;
 const K = "nx_visas";
 let garde = []; // si le navigateur refuse de garder, le visa vaut au moins pour cette visite
 export const mesVisas = () => { try { const L = JSON.parse(localStorage.getItem(K) || "[]"); return [...garde.filter((x) => !L.some((y) => y.cle === x.cle)), ...L]; } catch (_) { return garde; } };
-export const garderVisa = (x) => { garde = [x, ...garde.filter((y) => y.cle !== x.cle)]; try { localStorage.setItem(K, JSON.stringify([x, ...mesVisas().filter((y) => y.cle !== x.cle)].slice(0, 30))); } catch (_) { /* rien */ } };
+export const garderVisa = (x) => { garde = [x, ...garde.filter((y) => y.cle !== x.cle)]; try { localStorage.setItem(K, JSON.stringify([x, ...mesVisas().filter((y) => y.cle !== x.cle)].slice(0, 30))); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-visas")); };
 export const oublierVisa = (cle) => { garde = garde.filter((y) => y.cle !== cle); try { localStorage.setItem(K, JSON.stringify(mesVisas().filter((y) => y.cle !== cle))); } catch (_) { /* rien */ } };

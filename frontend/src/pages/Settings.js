@@ -1112,8 +1112,8 @@ export default function Settings() {
         <Section title="Sauvegarde" extra="— toute ta station dans un fichier">
           <BackupBox />
         </Section>
-        <Section title="Comptes et services" extra="— tes services, le soutien, l'argent reçu">
-          <button data-testid="admin-revenue" onClick={() => versEtape(nav, "comptes")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }}>Ouvrir Comptes et services</button>
+        <Section title="Comptes, services, commandes" extra="— tout se règle dans l'Atelier">
+          <button data-testid="admin-revenue" onClick={() => versEtape(nav, "comptes")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }}>Ouvrir</button>
         </Section>
         <Section title="Signalements" extra="— contenus signalés par les membres">
           <ReportsAdmin />

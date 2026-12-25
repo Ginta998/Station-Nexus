@@ -3444,7 +3444,7 @@ async def _grant(session_id: str):
             cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1}) or {}
             await notifs.prevenir("achat", f"Nouvel achat : « {str(cr.get('title') or 'une création')[:60]} »", "Quelqu'un vient de l'acheter sur ta Station.", f"/oeuvre/{rec.get('creation_id')}", uid or "")
         elif rec.get("kind") == "soutien":
-            await notifs.prevenir("soutien", f"On te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/atelier?etape=comptes/argent", uid or "")
+            await notifs.prevenir("soutien", f"On te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/atelier?etape=comptes/chiffres", uid or "")
         elif rec.get("kind") == "membership":
             await notifs.prevenir("abonnement", "Nouvel abonnement", "Quelqu'un vient de s'abonner à ta Station.", "/", uid or "")
     except Exception as e:  # noqa: BLE001
@@ -3767,7 +3767,7 @@ async def lire_soutien(_a=Depends(require_admin)):
     p = await membership_plan()
     o = await db.offres.find_one({"id": "page"}, {"_id": 0, "ouvert": 1}) or {}
     return {"une_fois": p["soutien"]["voulu"], "mois": p["enabled"], "titre": p["page_title"], "texte": p["page_body"], "formules": p["tiers"], "paiements": await _etat_paiements(),
-            "travail": bool(o.get("ouvert")), "demandes": await db.visas.count_documents({"demande.etat": "nouvelle", "statut": "actif"}), "commission_vente": 0 if STATION.get() == DEFAULT_STATION else (await FIN_CFG())["commission_vente"]}
+            "travail": bool(o.get("ouvert")), "demandes": await db.visas.count_documents({"demande.etat": "nouvelle", "statut": "actif"}), "commandes": await db.visas.count_documents({"demande.etat": {"$in": ["parle", "encours", "livree"]}, "statut": "actif"}), "commission_vente": 0 if STATION.get() == DEFAULT_STATION else (await FIN_CFG())["commission_vente"]}
 
 
 @api_router.put("/admin/soutien")
@@ -5141,6 +5141,14 @@ from envois import build_envois  # noqa: E402
 api_router.include_router(build_envois(db, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # les livraisons : confier un son, un texte, des images
 from offres import build_offres  # noqa: E402
 api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit, notifs.prevenir, _send_email, _mail_html, _base_ici))  # « Travailler avec moi » : les offres, les demandes
+from affaires import build_affaires  # noqa: E402
+
+
+async def _en_essai() -> bool:
+    return await _etat_paiements() == "essai"
+
+
+api_router.include_router(build_affaires(db, require_admin, _en_essai))  # les chiffres d'une Station, et son calendrier de sorties
 from credits_vivants import build_credits  # noqa: E402
 _credits = build_credits(db, require_admin, notifs.prevenir, adresse_de)
 api_router.include_router(_credits)  # la personne créditée est reliée à sa Station, avec son accord

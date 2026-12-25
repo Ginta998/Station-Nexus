@@ -23,7 +23,9 @@ import "@/components/atelier/nexusos/gestes.css";
 // ============ Les étapes du dock (24 déc. 2026, Brichel) ============
 // Créer, Publier, Promouvoir, Mes comptes : le chemin d'une œuvre, de l'idée au public. Des pages plein écran, posées par-dessus le bureau (il ne bouge pas).
 // Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
-export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promouvoir", comptes: "Comptes et services", voyage: "Voyage" };
+export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promouvoir", comptes: "Comptes, services, commandes", voyage: "Voyage" };
+// dans la barre, la place est comptée (Brichel : « abrégé dans la barre avec C.S.C »)
+export const GS_COURT = { comptes: "C.S.C" };
 export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], promouvoir: ["partager", <IoMegaphoneOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
 
 const eur = (n) => Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Number(n || 0) % 1 ? 2 : 0 });
@@ -158,5 +160,5 @@ export default function Gestes({ g, onClose, depart, ...P }) {
   const C = { creer: Creer, publier: Publier, promouvoir: Promouvoir, voyage: VoyageGeste, comptes: MesComptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
     <button className="gs-x" onClick={() => (etape ? recule() : onClose())} aria-label={etape ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? "Retour" : "Bureau"}</button>
-    <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} recule={recule} /></div></div>;
+    <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} recule={recule} versCommande={(id) => window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "comptes", etape: "commandes:" + id } }))} /></div></div>;
 }

@@ -1092,7 +1092,7 @@ if atok:
     for u in ("/api/voyage/porte","/api/salle/fils","/api/salle/attendre"):
         r=c.get(u,headers={"X-Visa":n});chk(f"Visa par lien : retiré, {u} se ferme aussitôt ({r.status_code})",r.status_code==404)
     # travailler avec moi (offres.py), crédits vivants (credits_vivants.py), soutenir une fois
-    for m,u in (("get","/api/admin/offres"),("put","/api/admin/offres"),("put","/api/admin/offres/demandes/x"),("delete","/api/admin/offres/demandes/x"),("get","/api/admin/soutien"),("put","/api/admin/soutien"),("get","/api/admin/credits"),("put","/api/admin/credits/x")):
+    for m,u in (("get","/api/admin/offres"),("put","/api/admin/offres"),("put","/api/admin/offres/demandes/x"),("delete","/api/admin/offres/demandes/x"),("post","/api/admin/offres/demandes"),("post","/api/admin/offres/demandes/x/reglements"),("delete","/api/admin/offres/demandes/x/reglements/y"),("get","/api/admin/chiffres"),("get","/api/admin/calendrier"),("get","/api/admin/soutien"),("put","/api/admin/soutien"),("get","/api/admin/credits"),("put","/api/admin/credits/x")):
         for h,q in (({},"personne"),(V,"un visiteur")):
             r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
     c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)

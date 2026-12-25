@@ -402,11 +402,14 @@ def build_salle(db, nx):
             if m["role"] == "hote":
                 async for v in db.visas.find({"statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "user_id": 1, "fin": 1, "demande": 1}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
-                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"demande": v["demande"]} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
+                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
             else:
                 if m["visa"]["niveau"] == "discussion":
                     L = []
                 h = f.presents.get("hote"); L.append({"fil": m["pid"], "nom": "", "la": bool(h), "hote": True})
+                d = m["visa"].get("demande")  # une commande : la personne voit où elle en est, jamais les notes de l'artiste
+                if d:
+                    L[-1]["demande"] = {k: d.get(k) or "" for k in ("titre", "etat", "montant", "echeance")} | {"recu": round(sum(x["montant"] for x in d.get("reglements") or []), 2)}
                 if photos:
                     st = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}
                     L[-1]["photo"] = await photo((st.get("proprietaires") or [None])[0])

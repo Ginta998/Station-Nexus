@@ -61,6 +61,7 @@ export function DemandeSuivie() {
   const { cle } = useParams(); const nav = useNavigate(); const { data: s } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const qui = s?.name || "L'artiste";
   const envoye = !!window.history.state?.usr?.envoye;
   const q = useQuery({ queryKey: ["demande", cle], queryFn: () => voie({ cle }).get("/salle/fils"), staleTime: 0, retry: (n, e) => n < 3 && !(e?.response?.status < 500) });
+  const d = q.data?.fils?.find((x) => x.demande)?.demande; const euro = (n) => `${Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;
   const ouvrir = () => ouvrirDiscussion({ v: cle, fil: "", plein: true });
   useEffect(() => { if (!q.data || !s) return undefined; garderVisa({ cle, station: ICI, nom: qui, artiste: qui, demande: true }); if (!envoye || q.data.fils?.some((x) => x.neufs > 0)) { const t = setTimeout(ouvrir, 500); return () => clearTimeout(t); } return undefined; }, [!!q.data, !!s, cle]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo(0, 0); }, [!!q.data]);
@@ -69,6 +70,7 @@ export function DemandeSuivie() {
     {q.isError ? <><h1>{perdu ? "Cette demande est fermée" : "La Station ne répond pas"}</h1><button className="sv-go" onClick={() => (perdu ? nav("/services") : q.refetch())}>{perdu ? "Voir les services" : "Réessayer"}</button></>
       : !q.data ? <p className="sv-mot">Un instant…</p>
         : <><h1>{envoye ? `${qui} a ta demande` : `Ta discussion avec ${qui}`}</h1><p className="sv-mot">Vous vous parlez ici. Son travail t'arrivera au même endroit.</p>
+          {d && ["encours", "livree", "faite"].includes(d.etat) && <dl className="sv-suivi" data-testid="demande-suivi">{[["Ta commande", d.titre], ["Où ça en est", { encours: "En cours", livree: "Livrée", faite: "Terminée" }[d.etat]], d.montant > 0 && ["Prix", euro(d.montant)], d.echeance && ["Pour le", new Date(d.echeance + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })], d.recu > 0 && ["Déjà payé", euro(d.recu)]].filter(Boolean).map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}</dl>}
           <button className="sv-go" onClick={ouvrir} data-testid="demande-ouvrir">Ouvrir la discussion</button>
           <button className="sv-lien" onClick={() => copierTexte(urlIci(`/demande/${cle}`)).then((ok) => (ok ? toast.success("Lien copié : garde-le pour revenir") : toast(urlIci(`/demande/${cle}`), { duration: 12000 })))} data-testid="demande-lien"><IoCopyOutline size={19} aria-hidden="true" />Copier mon lien pour revenir</button></>}
   </div></main>;

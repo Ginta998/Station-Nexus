@@ -1,0 +1,125 @@
+"""Les chiffres d'une Station et son calendrier (25 décembre 2026).
+
+Les chiffres : tout ce que l'artiste a reçu, au même endroit. Les ventes, abonnements et soutiens viennent du registre des revenus
+(finances.py : renouvellements et remboursements compris) ; les commandes viennent des paiements que l'artiste a notés (offres.py).
+Le calendrier : tout ce qui a une date (œuvres, chapitres, épisodes, titres, annonces, commandes à rendre).
+"""
+import json
+from datetime import datetime, timezone
+from typing import Optional
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, Query
+
+from tenancy import STATION
+
+PARIS = ZoneInfo("Europe/Paris")
+GENRES = ("oeuvres", "mois", "soutien", "commandes", "stand")
+
+
+def _date(x):
+    try:
+        d = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+        return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(PARIS)
+    except (TypeError, ValueError):
+        return None
+
+
+def ventes_stand(data):
+    """Ce que la caisse de salon a encaissé (artefact Stand), une ligne par jour. La forme vient du navigateur : rien n'est supposé juste."""
+    e = (data or {}).get("etat")
+    try:
+        e = json.loads(e) if isinstance(e, str) else e
+    except ValueError:
+        return []
+    o = (e or {}).get("objets") if isinstance(e, dict) and isinstance(e.get("objets"), dict) else e
+    jours = {}
+    for s in (o.get("sales") if isinstance(o, dict) and isinstance(o.get("sales"), list) else [])[:5000]:
+        if not isinstance(s, dict) or isinstance(s.get("t"), bool) or not isinstance(s.get("t"), (int, float)) or not 0 < s["t"] < 100000:
+            continue
+        d = _date((s.get("d") or {}).get("__d") if isinstance(s.get("d"), dict) else s.get("d"))
+        if d:
+            j = d.date().isoformat()
+            jours[j] = jours.get(j, 0) + s["t"]
+    return [{"le": j, "genre": "stand", "quoi": "Caisse de salon", "qui": "", "montant": round(v, 2), "frais": 0} for j, v in jours.items()]
+
+
+def build_affaires(db, require_admin, en_essai):
+    r = APIRouter()
+
+    async def mouvements():
+        tx = {t["session_id"]: t async for t in db.payment_transactions.find({"payment_status": "paid"}, {"_id": 0, "session_id": 1, "kind": 1, "creation_id": 1})}
+        titres = {c["id"]: c.get("title") or "" async for c in db.creations.find({}, {"_id": 0, "id": 1, "title": 1})}
+        L = []
+        async for x in db.revenus.find({"station": STATION.get()}, {"_id": 0}):
+            brut = (int(x.get("brut") or 0) - int(x.get("brut_rembourse") or 0)) / 100
+            if not brut:
+                continue
+            ref, src = str(x.get("ref") or ""), str(x.get("source") or "")
+            t = tx.get(ref[3:]) if ref.startswith("cs:") else None
+            k = "mois" if src.endswith("abonnement") else "soutien" if (t or {}).get("kind") == "soutien" else "oeuvres"
+            frais = (int(x.get("montant") or 0) - int(x.get("rembourse") or 0)) / 100 if src.startswith("commission") else 0
+            d = _date(x.get("at"))
+            if d:
+                quoi = {"mois": "Soutien, chaque mois", "soutien": "Soutien, une fois"}.get(k) or titres.get(str((t or {}).get("creation_id") or "").split("#")[0]) or "Une œuvre"
+                L.append({"le": d.date().isoformat(), "genre": k, "quoi": quoi, "qui": "", "montant": round(brut, 2), "frais": round(frais, 2)})
+        async for v in db.visas.find({"demande.reglements.0": {"$exists": True}}, {"_id": 0, "user_name": 1, "demande": 1}):  # une commande retirée garde ses paiements
+            for p in v["demande"]["reglements"]:
+                L.append({"le": p["le"], "genre": "commandes", "quoi": v["demande"].get("titre") or "", "qui": v["user_name"], "montant": p["montant"], "frais": 0})
+        L += ventes_stand((await db.atelier_modules.find_one({"id": "stand"}, {"_id": 0, "data": 1}) or {}).get("data"))
+        return sorted(L, key=lambda x: x["le"], reverse=True)
+
+    @r.get("/admin/chiffres")
+    async def chiffres(annee: Optional[int] = Query(None, ge=2020, le=2100), _a=Depends(require_admin)):
+        auj = datetime.now(PARIS).date()
+        an = annee or auj.year
+        tout = await mouvements()
+        mois = [{g: 0 for g in GENRES} for _ in range(12)]
+        for x in tout:
+            if x["le"][:4] == str(an):
+                mois[int(x["le"][5:7]) - 1][x["genre"]] += x["montant"]
+        mois = [{g: round(v, 2) for g, v in m.items()} for m in mois]
+        attendu, retard, encours = 0, 0, 0
+        async for v in db.visas.find({"demande.etat": {"$in": ["encours", "livree"]}, "statut": "actif"}, {"_id": 0, "demande": 1}):
+            d = v["demande"]
+            attendu += max(0, (d.get("montant") or 0) - sum(p["montant"] for p in d.get("reglements") or []))
+            encours += d["etat"] == "encours"
+            retard += bool(d["etat"] == "encours" and d.get("echeance") and d["echeance"] < auj.isoformat())
+        A = [x for x in tout if x["le"][:4] == str(an)]
+        par = {}
+        for x in A:
+            k = (x["genre"], x["quoi"])
+            par[k] = par.get(k, 0) + x["montant"]
+        prec = f"{auj.year - (auj.month == 1)}-{(auj.month - 2) % 12 + 1:02d}"
+        som = lambda p: round(sum(x["montant"] for x in tout if x["le"].startswith(p)), 2)  # noqa: E731
+        return {"annee": an, "essai": await en_essai(), "annees": sorted({int(x["le"][:4]) for x in tout} | {auj.year}, reverse=True), "mois": mois, "total": round(sum(x["montant"] for x in A), 2), "frais": round(sum(x["frais"] for x in A), 2),
+                "ce_mois": som(auj.isoformat()[:7]), "mois_avant": som(prec), "attendu": round(attendu, 2), "encours": encours, "retard": retard,
+                "meilleurs": [{"genre": k[0], "quoi": k[1], "montant": round(v, 2)} for k, v in sorted(par.items(), key=lambda z: -z[1])[:5] if v > 0], "mouvements": A[:2000]}
+
+    @r.get("/admin/calendrier")
+    async def calendrier(_a=Depends(require_admin)):
+        E = []
+
+        def poser(at, **x):
+            d = _date(at)
+            if d:
+                E.append({"le": d.date().isoformat(), "heure": d.strftime("%H:%M") if "T" in str(at) else "", **x})
+        proj = {"_id": 0, "id": 1, "title": 1, "sort_le": 1, "sorti_le": 1, "brouillon": 1, "coming_soon": 1, "updated_at": 1}
+        for k in ("chapters", "episodes", "tracks"):
+            proj.update({f"{k}.id": 1, f"{k}.title": 1, f"{k}.release_at": 1})
+        async for c in db.creations.find({}, proj):
+            base = {"cid": c["id"], "oeuvre": c.get("title") or "", "v": str(c.get("updated_at") or "")}
+            if c.get("sort_le") or c.get("sorti_le"):
+                poser(c.get("sort_le") or c.get("sorti_le"), genre="oeuvre", titre=c.get("title") or "", **base)
+            for k, u in (("chapters", "Chapitre"), ("episodes", "Épisode"), ("tracks", "Titre")):
+                for i, x in enumerate(c.get(k) or []):
+                    if x.get("release_at"):
+                        poser(x["release_at"], genre="suite", titre=(x.get("title") or f"{u} {i + 1}")[:120], **base)
+        async for a in db.roadmap.find({}, {"_id": 0, "id": 1, "title": 1, "release_date": 1, "date_type": 1, "creation_id": 1}):
+            if a.get("date_type") == "exact" and a.get("release_date"):
+                poser(a["release_date"], genre="annonce", titre=a.get("title") or "", cid=a.get("creation_id") or "", oeuvre="", v="")
+        async for v in db.visas.find({"demande.echeance": {"$gt": ""}, "demande.etat": "encours", "statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "demande": 1}):
+            poser(v["demande"]["echeance"], genre="commande", titre=f"{v['demande'].get('titre') or 'Commande'}, {v['user_name']}", id=v["id"], cid="", oeuvre="", v="")
+        return sorted(E, key=lambda e: (e["le"], e["heure"]))
+
+    return r

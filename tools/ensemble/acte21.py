@@ -1,0 +1,34 @@
+# C.S.C : une commande du premier mot au dernier euro, les chiffres, le stand, l'Urssaf ; le planning et programmer dans Publier
+from base import *
+import datetime as dt
+with sync_playwright() as p:
+  b=p.chromium.launch(args=ARGS); A=page(b,'Ada','ada',tel=True); C=page(b,'Nora',tel=True); st='ada-okonkwo'; j=lambda n:(dt.date.today()+dt.timedelta(n)).isoformat()
+  api('ada',st,'PUT','/settings',{**api('ada',st,'GET','/settings'),'name':'Ada'}); api('ada',st,'PUT','/atelier/config',{"modules":["candid","stand","comptes"]})
+  api('ada',st,'PUT','/admin/offres',{"ouvert":True,"offres":[{"titre":"Une affiche","prix_type":"fixe","montant":120}]}); o=api(None,st,'GET','/offres')['offres'][0]['id']
+  cle=api(None,st,'POST','/offres/demandes',{"offre":o,"nom":"Nora","message":"Une affiche pour mon concert."})['cle']; D=lambda i=0: api('ada',st,'GET','/admin/offres')['demandes'][i]; vid=D()['id']
+  os_(A,st); shot(A,'q0'); ok('C.S.C dans la barre du téléphone','C.S.C' in A.inner_text('[data-testid=nxos-dock]')); T(A,'nxos-dock-geste-comptes'); A.wait_for_selector('[data-testid=mc-commandes]'); A.wait_for_timeout(1500); A.set_viewport_size({'width':390,'height':1500}); A.wait_for_timeout(500); shot(A,'q1'); A.set_viewport_size({'width':390,'height':844})
+  ok('la nouvelle commande se lit sur la porte','1 nouvelle' in A.inner_text('[data-testid=mc-commandes]')); ok('Stand, Urssaf et Candidatures ont leur porte',all(A.locator(f'[data-testid=geste-c-{k}]').count()==1 for k in ('stand','comptes','candidatures')))
+  T(A,'mc-commandes'); A.wait_for_selector(f'[data-testid=cm-{vid}]'); T(A,'cm-'+vid); A.wait_for_timeout(600); shot(A,'q2'); T(A,'cm-accord'); A.wait_for_timeout(400); A.fill('[data-testid=cm-prix]','130,50'); A.fill('[data-testid=cm-date]',j(10)); A.wait_for_timeout(200); shot(A,'q3'); T(A,'cm-accepter'); A.wait_for_timeout(1500)
+  d=D(); ok('acceptée : prix, date, en cours',(d['etat'],d['montant'],d['echeance'])==('encours',130.5,j(10)))
+  C.goto(f"{U}/{st}/demande/{cle}"); C.wait_for_selector('[data-testid=demande-suivi]'); C.wait_for_timeout(3500); t=C.inner_text('body'); ok("Nora reçoit l'accord","C'est d'accord : Une affiche, 130,50 €" in t); ok('et voit où ça en est','En cours' in C.inner_text('[data-testid=demande-suivi]') and '130,5' in C.inner_text('[data-testid=demande-suivi]')); shot(C,'q4')
+  T(A,'cm-payer'); A.wait_for_timeout(400); A.fill('[data-testid=cm-recu]','50'); T(A,'cm-recu-ok'); A.wait_for_timeout(1500); ok('acompte noté',D()['recu']==50); A.fill('[data-testid=cm-note]','secret-note'); A.locator('[data-testid=cm-note]').blur(); A.wait_for_timeout(1200); ok('note gardée',D()['note']=='secret-note')
+  r=urllib.request.Request(L0+f"/api/~{st}/salle/fils",headers={"X-Visa":cle}); f=urllib.request.urlopen(r).read().decode(); ok('Nora ne voit jamais la note','secret-note' not in f and '"recu"' in f.replace(' ',''))
+  c0=api('ada',st,'GET','/admin/chiffres'); ok('chiffres : 50 reçus, 80,50 attendus',c0['total']==50 and c0['attendu']==80.5)
+  T(A,'cm-suite'); A.wait_for_timeout(1300); shot(A,'q5'); ok('livrée',D()['etat']=='livree'); T(A,'cm-suite'); A.wait_for_timeout(400); ok('le reste est proposé',A.input_value('[data-testid=cm-recu]')=='80,5'); T(A,'cm-recu-ok'); A.wait_for_timeout(1300); T(A,'cm-suite'); A.wait_for_timeout(1300); ok('terminée',D()['etat']=='faite')
+  T(A,'geste-retour'); A.wait_for_timeout(400); T(A,'cm-neuve'); A.wait_for_timeout(400); T(A,'cn-ok'); A.wait_for_timeout(300); ok('vide : dit','nom' in A.inner_text('.mc-err')); A.fill('[data-testid=cn-nom]','Le Phare'); A.fill('[data-testid=cn-titre]','Pochette'); A.fill('[data-testid=cn-prix]','300'); A.fill('[data-testid=cn-date]',j(-2)); T(A,'cn-ok'); A.wait_for_timeout(1500); shot(A,'q6'); ok('ajoutée, en retard',A.locator('.cm-l .tard').count()==1)
+  # le stand compte aussi
+  api('ada',st,'PUT','/atelier/modules-data/stand',{"data":{"etat":json.dumps({"objets":{"sales":[{"d":{"__d":j(0)+"T10:00:00Z"},"it":{},"m":"carte","t":25},{"d":"x","t":"boum"},{"d":{"__d":j(0)+"T11:00:00Z"},"t":True}]}})}})
+  c1=api('ada',st,'GET','/admin/chiffres'); ok('stand dans les chiffres, lignes abîmées ignorées',c1['total']==155.5 and c1['retard']==1)
+  T(A,'geste-retour'); A.wait_for_timeout(400); T(A,'mc-chiffres'); A.wait_for_selector('.ch-g'); A.wait_for_timeout(600); A.set_viewport_size({'width':390,'height':1700}); A.wait_for_timeout(400); shot(A,'q7'); A.set_viewport_size({'width':390,'height':844})
+  with A.expect_download() as dl: T(A,'ch-fichier')
+  t=open(dl.value.path(),encoding='utf-8-sig',newline='').read(); ok('fichier : 3 lignes','Une affiche' in t and '80,5' in t and len(t.strip().split('\r\n'))==4)
+  A.evaluate("()=>window.__nxos.ouvrirApp('comptes')"); A.wait_for_timeout(7000); fr=[f for f in A.frames if '/comptes/' in f.url][0]; ok('Urssaf : repris tout seul, une fois',fr.evaluate("()=>window.__C1.rec.reduce((a,x)=>a+x.v,0)")==155.5); shot(A,'q8'); ok('sans être recopié dans ses données',not ((api('ada',st,'GET','/atelier/modules-data/comptes')['data'] or {}).get('rec')))
+  # planning
+  for i,(t,k) in enumerate((("Marée haute",{"rating":"tp"}),("Sans âge",{}))): api('ada',st,'POST','/creations',{"title":t,"category":"livre","brouillon":True,**k})
+  os_(A,st); T(A,'nxos-dock-geste-publier'); A.wait_for_selector('[data-testid=pub-planning]'); A.wait_for_timeout(1000); shot(A,'q9'); T(A,'pub-planning'); A.wait_for_selector('[data-testid=pl-programmer]'); A.wait_for_timeout(500); shot(A,'q10'); T(A,'pl-apres'); A.wait_for_timeout(300); n=dt.date.today().replace(day=1)+dt.timedelta(32); jr=n.replace(day=15).isoformat(); T(A,'pl-'+jr); A.wait_for_timeout(300); ok('le jour choisi est proposé','15' in A.inner_text('[data-testid=pl-programmer]')); T(A,'pl-programmer'); A.wait_for_timeout(600); ok('date reprise',A.input_value('[data-testid=pg-quand]').startswith(jr)); T(A,'pg-annonce'); shot(A,'q11')
+  A.locator('[data-testid^=pg-o-]',has_text='Marée haute').click(); A.wait_for_timeout(2500); cal=api('ada',st,'GET','/admin/calendrier'); ok('programmée',any(e['titre']=='Marée haute' and e['le']==jr and e['heure']=='18:00' for e in cal)); shot(A,'q12'); ok('retour au planning',A.locator('[data-testid=planning]').count()==1)
+  T(A,'pl-programmer'); A.wait_for_timeout(600); A.locator('[data-testid^=pg-o-]',has_text='Sans âge').click(); A.wait_for_timeout(3500); shot(A,'q13'); ok("sans âge : elle n'est pas programmée en silence",not any(e['titre']=='Sans âge' for e in api('ada',st,'GET','/admin/calendrier')))
+  api('ada',st,'DELETE','/admin/offres/demandes/'+vid); ok('retirée : l argent reste compté',api('ada',st,'GET','/admin/chiffres')['total']==155.5)
+  A.goto(f"{U}/{st}/revenus"); A.wait_for_selector('[data-testid=chiffres]',timeout=60000); ok('/revenus mène aux chiffres',True)
+  b.close()
+print(len(ERR),'erreurs')

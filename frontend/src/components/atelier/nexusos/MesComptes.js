@@ -1,16 +1,18 @@
-// Comptes et services (25 déc. 2026, Brichel : « simplifier et fusionner au maximum, pour qu'un dyslexique qui déteste la technologie puisse
-// bien se repérer ») : tout l'argent de la Station au même endroit. Trois grandes portes, un mot d'état sur chacune, une seule chose par écran.
+// C.S.C : comptes, services, commandes (25 déc. 2026, Brichel : « simplifier et fusionner au maximum, pour qu'un dyslexique qui déteste la technologie puisse
+// bien se repérer ») : tout l'argent de la Station au même endroit. De grandes portes, un mot d'état sur chacune, une seule chose par écran.
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAdd, IoArrowForward, IoOpenOutline, IoTrashOutline } from "react-icons/io5";
-import { api, getAdminRevenue } from "@/lib/api";
+import { IoAdd, IoArrowForward, IoOpenOutline, IoStorefrontOutline, IoTrashOutline } from "react-icons/io5";
+import { api } from "@/lib/api";
 import { dit } from "@/lib/salle";
 import { urlIci } from "@/lib/station";
 import { goStation } from "@/components/atelier/StationLink";
 import { Attente } from "@/components/Reponse";
 import ModuleFrame from "@/components/atelier/ModuleFrame";
 import EtSi from "./EtSi";
+import Commandes from "./Commandes";
+import Chiffres from "./Chiffres";
 import { fond, Porte, Inter } from "./gestesCommun";
 const Offres = lazy(() => import("@/components/atelier/Offres"));
 
@@ -48,7 +50,7 @@ function Formule({ s, i, att, garder, fini }) {
 }
 
 function Argent() {
-  const { data: s, isError, refetch } = useSoutien(); const { data: r } = useQuery({ queryKey: ["admin-revenue"], queryFn: getAdminRevenue, staleTime: 60000 }); const [att, setAtt] = useState(false);
+  const { data: s, isError, refetch } = useSoutien(); const [att, setAtt] = useState(false);
   const ouvrir = async () => { setAtt(true); try { const x = await api.post("/paiements/compte", { retour: urlIci("/atelier") }); window.location.assign(x.data.url); } catch (e) { toast.error(dit(e, "Stripe ne répond pas. Réessaie.")); setAtt(false); } };
   if (!s) return <><h1>Recevoir l'argent</h1>{isError ? <Panne refetch={refetch} /> : <p className="mc-p">Un instant…</p>}</>;
   const e = s.paiements; const T = { reel: ["C'est prêt", "L'argent de tes ventes et de tes soutiens arrive sur ton compte Stripe, puis sur ta banque."],
@@ -56,23 +58,27 @@ function Argent() {
     verif: ["Stripe vérifie", "Tu n'as rien à faire. Ça prend souvent quelques minutes, parfois un jour."], manque: ["Il manque quelque chose", "Stripe attend encore des informations, comme ton identité ou ton IBAN."], aucun: ["Ouvre ton compte", "Stripe reçoit l'argent pour toi et l'envoie sur ta banque. Prépare ta pièce d'identité et ton IBAN."] }[e] || ["", ""];
   return <><h1>{T[0]}</h1><p className="mc-p">{T[1]}</p>
     {["aucun", "manque"].includes(e) && <button className="gs-go mc-go" disabled={att} onClick={ouvrir} data-testid="paiements-ouvrir">{att ? "Un instant…" : e === "manque" ? "Terminer" : "Commencer"}</button>}{e === "verif" && <button className="gs-go mc-go" onClick={() => refetch()}>Regarder à nouveau</button>}
-    <section><h2>{e === "essai" ? "Tes ventes, en mode essai" : "Tes ventes et tes soutiens"}</h2><p className="mc-n">{r ? eur(r.total_estimated) : "…"}</p><div className="mc-l"><button onClick={() => goStation("/revenus")} data-testid="mc-detail">Voir le détail</button>{e === "reel" && <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer"><IoOpenOutline size={19} aria-hidden="true" />Ouvrir Stripe</a>}</div></section>
+    {e === "reel" && <div className="mc-l"><a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer"><IoOpenOutline size={19} aria-hidden="true" />Ouvrir Stripe</a></div>}
     <p className="mc-p petit">{s.commission_vente > 0 && `Sur chaque vente, Station Nexus garde ${s.commission_vente} %. `}Tu déclares toi-même ce que tu gagnes.</p></>;
 }
 
 export default function MesComptes({ apps, ouvrirApp, etape, setEtape, recule }) {
-  const { data: s, isError } = useSoutien(); const { data: r } = useQuery({ queryKey: ["admin-revenue"], queryFn: getAdminRevenue, staleTime: 60000 });
+  const { data: s, isError } = useSoutien();
   useEffect(() => { document.querySelector(".nxo-geste")?.scrollTo?.(0, 0); }, [etape]);
   const e = etape || "";
   if (e.startsWith("soutien")) return <Soutien etape={e} setEtape={setEtape} recule={recule} />;
   if (e === "argent") return <Argent />;
+  if (e === "chiffres") return <Chiffres s={s} setEtape={setEtape} mot={s ? MOT[s.paiements] : ""} />;
+  if (e.startsWith("commandes")) return <Commandes etape={e} setEtape={setEtape} recule={recule} />;
   if (e.startsWith("services")) return <Suspense fallback={<Attente />}><Offres etape={e} setEtape={setEtape} recule={recule} /></Suspense>;
   if (e === "simuler") return <EtSi s={s} setEtape={setEtape} />;
   if (e === "calcul") return <ModuleFrame page="simulateur" />;
-  const q = isError ? "Ne répond pas" : "…"; const n = s?.demandes || 0;
-  const V = [["services", "Mes services", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""} demande${n > 1 ? "s" : ""}` : s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (["aucun", "manque", "verif"].includes(s.paiements) ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["argent", "Recevoir l'argent", s ? MOT[s.paiements] : q, "nostalgie-030"], ["simuler", "Simulateur", "Combien tu pourrais gagner", "nocturne-100"]];
-  const L = [["comptes", "Échéances et Urssaf"], ["stand", "Caisse de salon"]].filter(([k]) => apps.includes(k));
-  return <><h1>Comptes et services</h1>{r?.total_estimated > 0 && <button className="mc-total" onClick={() => setEtape("argent")} data-testid="mc-total"><small>{s?.paiements === "essai" ? "Tes ventes, en mode essai" : "Tes ventes et tes soutiens"}</small><b>{eur(r.total_estimated)}</b></button>}
-    <div className="gs-portes mc-portes" style={{ "--n": 4 }}>{V.map(([k, t, m, im], i) => <Porte key={k} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(k)} id={`mc-${k}`} />)}</div>
-    {L.length > 0 && <div className="mc-l">{L.map(([k, t]) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-c-${k}`}>{t}</button>)}</div>}</>;
+  const q = isError ? "Ne répond pas" : "…"; const n = s?.demandes || 0, k = s?.commandes || 0; const pret = s && !["aucun", "manque", "verif"].includes(s.paiements);
+  const V = [["commandes", "Commandes", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""}` : k ? `${k} en cours` : "Aucune en cours") : q, "nostalgie-078"], ["services", "Mes services", s ? (s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (!pret ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["chiffres", "Mes chiffres", s ? (pret ? "Ce que tu as reçu" : "Reçois ton argent") : q, "nostalgie-030"], ["simuler", "Simulateur", "Combien tu pourrais gagner", "nocturne-100"]];
+  // les artefacts qui servent à gérer prennent leur place ici, comme ceux qui créent la prennent dans Créer
+  const A = [["stand", "Stand", "Ta caisse de salon", "licinio-35"], ["comptes", "Échéances et Urssaf", "Ce qu'il faut déclarer, et quand", "estampe-018"], ["candidatures", "Candidatures", "Résidences, prix, festivals", "nocturne-018"]].filter(([x]) => apps.includes(x));
+  return <><h1>Comptes, services, commandes</h1>
+    <div className="gs-portes mc-portes" style={{ "--n": 5 }}>{V.map(([x, t, m, im], i) => <Porte key={x} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(x)} id={`mc-${x}`} />)}</div>
+    {A.length > 0 && <section><h2>Tes artefacts</h2><div className="gs-portes mc-art" style={{ "--n": 3 }}>{A.map(([x, t, m, im], i) => <Porte key={x} i={i} im={fond(im)} t={t} s={m} onClick={() => ouvrirApp(x)} id={`geste-c-${x}`} />)}</div></section>}
+    <button className="gs-l" onClick={() => ouvrirApp("@shop")} data-testid="mc-shop"><IoStorefrontOutline size={22} /><span><b>Ajouter un artefact</b><small>Il prend sa place sur cette page</small></span></button></>;
 }

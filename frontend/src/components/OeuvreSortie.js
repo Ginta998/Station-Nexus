@@ -8,7 +8,7 @@ import { jour } from "@/components/atelier/nexusos/Taches";
 import { dateDe, heureDe } from "@/components/atelier/nexusos/oeuvres";
 
 // l'horloge du champ date suit le thème (claire sur sombre, sombre sur clair)
-const teinte = (el) => { if (!el) return; const m = (getComputedStyle(el).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number); el.style.colorScheme = m[0] + m[1] + m[2] > 380 ? "dark" : "light"; };
+export const teinte = (el) => { if (!el) return; const m = (getComputedStyle(el).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number); el.style.colorScheme = m[0] + m[1] + m[2] > 380 ? "dark" : "light"; };
 
 export default function OeuvreSortie({ c, at, taches = [], classer, onSortie, connaitre }) {
   const qc = useQueryClient(); const [f, setF] = useState(null); const [att, setAtt] = useState(false); const annoncee = !c.brouillon && c.coming_soon;

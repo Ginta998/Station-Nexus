@@ -29,7 +29,7 @@ export default function StatsView() {
     <section className="at-view stx" data-testid="atelier-stats">
       <header className="at-head">
         <p className="at-eyebrow mono">// CE QUI MARCHE</p>
-        <h1>Tes chiffres</h1>
+        <h1>Ton public</h1>
         <p className="at-sub">Les visites de la station, comptées par elle-même, sans pistage extérieur. Tes propres visites ne comptent pas.</p>
       </header>
       <div className="stx-bar">{[[7, "7 jours"], [30, "30 jours"], [90, "3 mois"], [365, "1 an"]].map(([d, t]) => <button key={d} className={days === d ? "on" : ""} onClick={() => setDays(d)} data-testid={`stats-days-${d}`}>{t}</button>)}</div>

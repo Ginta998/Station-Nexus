@@ -124,7 +124,7 @@
   }
   // un état déjà gardé pour cet artefact ? (pour ne pas écraser l'œuvre de l'artiste par la démonstration)
   const dejaGarde = () => !!(dansStation && CFG && MEM && MEM.etat);
-  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, etat, oeuvres, membres, dejaGarde, adresse: (() => { try { const m = /~([a-z0-9-]+)$/.exec(API); return PW ? PW.location.host + (m ? "/" + m[1] : "") : ""; } catch (_) { return ""; } })() };
+  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, jeton: tok, etat, oeuvres, membres, dejaGarde, adresse: (() => { try { const m = /~([a-z0-9-]+)$/.exec(API); return PW ? PW.location.host + (m ? "/" + m[1] : "") : ""; } catch (_) { return ""; } })() };
   // dans la Station : pas de chrome d'essai (sélecteur de thème, décor, son, l'Équipe d'essai : la vraie Équipe est dans la Station)
   if (essai && PW) {
     const css = document.createElement("style");

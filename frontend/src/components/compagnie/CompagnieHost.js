@@ -34,7 +34,8 @@ export function BoutonCompagnie({ className = "" }) {
 export default function CompagnieHost() {
   const { user } = useAuth(); const { isAdmin } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte, livrer, envoi, equipe } = useCp(); const [m, setM] = useState(montre());
   useEffect(() => surMontrer(setM), []);
-  const [perdu, setPerdu] = useState(0); // un lien éteint par l’artiste : on cesse de l’appeler
+  const [perdu, setPerdu] = useState(0); useEffect(() => { const f = () => setPerdu((n) => n + 1); window.addEventListener("nx-visas", f); return () => window.removeEventListener("nx-visas", f); }, []); // un lien ouvert pour la première fois compte tout de suite
+  // un lien éteint par l’artiste : on cesse de l’appeler
   const enVoyage = loc.pathname.startsWith("/voyage/v/") || loc.pathname === "/voyage/chez"; const splash = loc.pathname === "/atelier";
   const pq = useQuery({ queryKey: ["vt-passeport", user?.id], queryFn: () => api.get("/voyage/passeport").then((r) => r.data), enabled: !!user, retry: false, staleTime: 60000, refetchInterval: 120000 });
   const dq = useQuery({ queryKey: ["vt-dest", user?.id], queryFn: () => api.get("/voyage/destinations").then((r) => r.data), enabled: !!user && !!pq.data, retry: false, staleTime: 300000 });

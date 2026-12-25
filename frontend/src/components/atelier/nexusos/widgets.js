@@ -632,7 +632,7 @@ export const WIDGETS = {
     vars: [{ v: "", n: "La séance", d: "La cassette du soir, sa boîte", z: ["m", "l"] }, { v: "etagere", n: "Étagère", d: "Tes cassettes rangées côte à côte", z: ["m", "l", "xl"] }] },
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
-  chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
+  chiffres: { n: "Ton public", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
   publication: { n: "Publier", d: "Tes œuvres, et la prochaine chose à faire", z: ["s", "m", "l"], app: "creations", C: Publication },
   oeuvre: { n: "Œuvre", d: "Le tableau de bord d'une œuvre : mots, éléments, échéance, objectif", z: ["s", "m", "l"], app: "creations", C: Oeuvre },
   youtube: { n: "YouTube", d: "La vidéo à la une de ton salon", z: ["s", "m", "l"], app: "salon", C: YouTube },

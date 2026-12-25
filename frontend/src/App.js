@@ -35,7 +35,6 @@ const DemandeSuivie = lazy(() => import("@/pages/Travailler").then((m) => ({ def
 const Library = lazy(() => import("@/pages/Library"));
 const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const About = lazy(() => import("@/pages/About"));
-const Revenue = lazy(() => import("@/pages/Revenue"));
 const Chat = lazy(() => import("@/pages/Chat"));
 import { ChatProvider } from "@/context/ChatContext";
 const PaymentResult = lazy(() => import("@/pages/PaymentResult"));
@@ -262,7 +261,7 @@ function App() {
             <Route path="/atelier" element={<Garde nom="ATELIER"><Atelier /></Garde>} />
             <Route path="/d/:token" element={<SharedDoc />} />
             <Route path="/beta/:token" element={<BetaRoute />} />
-            <Route path="/revenus" element={<Revenue />} />
+            <Route path="/revenus" element={<Navigate to="/atelier?etape=comptes/chiffres" replace />} />
             <Route path="/tour" element={<TourControle />} />
             <Route path="/salon" element={<Chat />} />
             <Route path="/partage" element={<Partage />} />
