@@ -13,10 +13,18 @@
 # dans le cloisonnement de cette Station-là. Le passeport (photo, couverture, matière) est commun à toute la plateforme ;
 # les sceaux sont les visas reçus, partout. L'hôte voit le journal de ses visiteurs, peut les bloquer, et choisit
 # l'animation d'arrivée de sa Station.
+#
+# Le titre de séjour (24 déc. 2026) : un visa pour quelqu'un qui n'a pas de compte. L'hôte donne un prénom, la Station rend un lien
+# à garder (« /voyage/v/<clé> »). La clé n'est pas dans la base : elle se recalcule (HMAC) à partir du numéro du visa, et « refaire
+# le lien » éteint l'ancien. Le tampon ne se joue qu'une fois. Délivré par l'hôte lui-même, il marche même guichet fermé.
+# Tout visa dit aussi (1) si l'on entre quand l'hôte est absent : « sonne » (il attend qu'on lui ouvre) ou « cles » (il entre quand
+# il veut) ; (2) s'il n'ouvre qu'une seule œuvre de l'Atelier (« oeuvre »), et alors rien d'autre ne sort.
 import base64
 import hashlib
 import io
+import hmac
 import re
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -34,6 +42,11 @@ DUREES = {"24h": timedelta(hours=24), "7j": timedelta(days=7), "30j": timedelta(
 SECTIONS = ["inbox", "manuscrits"]
 ARRIVEES = ["futuriste", "pinceau", "cozy", "fantasy", "dark"]
 MATIERES = ["lames", "fume", "cristal", "strates", "ceram", "holo", "circuit"]
+ACCES = ["sonne", "cles"]
+PORTE_OUVERTE = timedelta(hours=4)   # l'hôte a ouvert : on reste jusqu'à quatre heures sans re-sonner
+SONNE_ATTENTE = timedelta(minutes=5)  # sans réponse au bout de cinq minutes, l'hôte n'est pas là
+CLE = re.compile(r"^[a-f0-9]{36}$")   # douze signes pour le numéro, vingt-quatre pour la preuve
+MAX_LIENS = 200
 JOURNAL_PAUSE = timedelta(minutes=30)  # une entrée « a ouvert ton Atelier » au plus toutes les 30 minutes
 TAG = re.compile(r"<[^>]+>")
 
@@ -58,11 +71,24 @@ class DemandeIn(BaseModel):
 
 class InviteIn(DemandeIn):
     email: str = Field(min_length=3, max_length=200)
+    acces: str = Field("sonne", max_length=8)
+    oeuvre: str = Field("", max_length=80)
+
+
+class LienIn(DemandeIn):
+    prenom: str = Field(min_length=1, max_length=60)
+    acces: str = Field("sonne", max_length=8)
+    oeuvre: str = Field("", max_length=80)
+
+
+class PorteIn(BaseModel):
+    ouvrir: bool
 
 
 class ReglageIn(BaseModel):
     niveau: Optional[str] = Field(None, max_length=12)
     duree: Optional[str] = Field(None, max_length=10)
+    acces: Optional[str] = Field(None, max_length=8)
 
 
 class MasquesIn(BaseModel):
@@ -207,12 +233,72 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             return
         await db.voyage_journal.insert_one({"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": v["user_id"], "t": t[:160], "cree": _iso(_now())})
 
+    def acces_de(v):
+        return v.get("acces") if v.get("acces") in ACCES else "cles"  # les visas d'avant le 24 décembre entraient librement
+
+    def porte(v):
+        """Où en est la porte pour ce visa : ouverte, fermee (à sonner), attente, non (pas maintenant), absent."""
+        if acces_de(v) == "cles" or (v.get("porte_fin") or "") > _iso(_now()):
+            return "ouverte"
+        s = v.get("sonne") or ""
+        if s and v.get("rep") == "non" and s > _iso(_now() - 2 * SONNE_ATTENTE):
+            return "non"
+        if s and not v.get("rep"):
+            return "attente" if s > _iso(_now() - SONNE_ATTENTE) else "absent"
+        return "fermee"
+
+    def exiger_entree(v):
+        if porte(v) != "ouverte":
+            raise HTTPException(423, "Il faut sonner")
+
+    async def sonner(v):
+        p = porte(v)
+        if p in ("ouverte", "attente"):
+            return p
+        if p == "non" and (v.get("sonne") or "") > _iso(_now() - timedelta(minutes=2)):
+            raise HTTPException(429, "Laisse passer deux minutes avant de sonner encore")
+        await db.visas.update_one({"id": v["id"]}, {"$set": {"sonne": _iso(_now()), "rep": None, "porte_fin": None}})
+        await journal(v, "a sonné", timedelta(minutes=10))
+        return "attente"
+
+    async def oeuvre_de(oid, niveau):
+        """L'œuvre d'un visa « une seule œuvre » : une création de l'Atelier, choisie par l'hôte. On la lit, ou on y laisse un mot."""
+        if not oid:
+            return None
+        i = await db.atelier_items.find_one({"id": oid, "fields.template": {"$ne": True}, "fields.vision": {"$exists": False}}, {"_id": 0, "id": 1, "title": 1})
+        if not i:
+            raise HTTPException(404, "Cette création n'est plus dans ton Atelier")
+        if _rang(niveau) > _rang("notes"):
+            raise HTTPException(422, "Pour une seule œuvre : la lire, ou y laisser un mot")
+        return {"id": i["id"], "titre": (i.get("title") or "Sans titre")[:160]}
+
+    async def lire_oeuvre(oid):
+        """Le contenu de cette œuvre, nettoyé comme en bêta-lecture (liste blanche de balises)."""
+        from beta import strict_html
+        i = await db.atelier_items.find_one({"id": oid}, {"_id": 0})
+        if not i:
+            raise HTTPException(404, "Cette création n'est plus dans l'Atelier")
+        M = (i.get("fields") or {}).get("manuscrit"); parties = []
+        if M:
+            ids = [n.get("id") for n in M.get("plan") or [] if n.get("type") == "scene"]
+            S = {x["id"]: x async for x in db.atelier_items.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "content": 1})}
+            for n in M.get("plan") or []:
+                if n.get("type") == "chapter":
+                    parties.append({"titre": _plain(n.get("title"), 200), "html": ""})
+                elif n.get("type") == "scene":
+                    if not parties:
+                        parties.append({"titre": "", "html": ""})
+                    parties[-1]["html"] += strict_html((S.get(n.get("id")) or {}).get("content", ""))
+        else:
+            parties = [{"titre": "", "html": strict_html(i.get("content", ""))}]
+        return {"id": oid, "titre": (i.get("title") or "Sans titre")[:160], "maj": i.get("updated_at") or i.get("created_at"), "parties": parties}
+
     def etat(v):
         """Le visa tel qu'on l'affiche : actif, expiré, en attente, refusé ou retiré."""
         s = v.get("statut")
         if s == "actif" and v.get("fin") and v["fin"] <= _iso(_now()):
             s = "expire"
-        return {k: v.get(k) for k in ("id", "user_id", "user_name", "niveau", "duree", "origine", "message", "cree", "debut", "fin")} | {"statut": s}
+        return {k: v.get(k) for k in ("id", "user_id", "user_name", "niveau", "duree", "origine", "message", "cree", "debut", "fin")} | {"statut": s, "acces": acces_de(v), "oeuvre": v.get("oeuvre") or None}
 
     async def visa_actif(u):
         if await hote(u):
@@ -362,7 +448,13 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             return await _atelier(u)
 
     async def _atelier(u):
-        v = await exiger(u, "regard"); M = await masques(); rang = _rang(v["niveau"])
+        return await contenu(await exiger(u, "regard"))
+
+    async def contenu(v):
+        exiger_entree(v); M = await masques(); rang = _rang(v["niveau"])
+        if v.get("oeuvre"):
+            await journal(v, "a ouvert « " + v["oeuvre"]["titre"][:100] + " »", JOURNAL_PAUSE)
+            return {"niveau": v["niveau"], "fin": v.get("fin"), "univers": [], "fiches": [], "oeuvre": await lire_oeuvre(v["oeuvre"]["id"])}
         await journal(v, "a ouvert ton Atelier", JOURNAL_PAUSE)
         uni = [x async for x in db.atelier_universes.find({"id": {"$nin": M["univers"]}}, {"_id": 0, "id": 1, "name": 1, "color": 1, "description": 1, "group": 1})]
         ids = [x["id"] for x in uni]
@@ -386,9 +478,12 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             return await _note(body, u)
 
     async def _note(body, u):
-        v = await exiger(u, "notes")
-        n = {"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": u["id"], "user_name": v.get("user_name"), "texte": body.texte.strip(), "cible": body.cible, "cree": _iso(_now()), "lu": False}
-        if await db.voyage_notes.count_documents({"user_id": u["id"], "cree": {"$gt": _iso(_now() - timedelta(hours=1))}}) >= 20:
+        return await poser_note(body, await exiger(u, "notes"))
+
+    async def poser_note(body, v):
+        """Un mot se laisse même quand l'hôte est absent : pas besoin qu'il ouvre."""
+        n = {"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": v["user_id"], "user_name": v.get("user_name"), "texte": body.texte.strip(), "cible": body.cible, "cree": _iso(_now()), "lu": False}
+        if await db.voyage_notes.count_documents({"user_id": v["user_id"], "cree": {"$gt": _iso(_now() - timedelta(hours=1))}}) >= 20:
             raise HTTPException(429, "Beaucoup de notes d'un coup : reviens dans un moment")
         await db.voyage_notes.insert_one(dict(n)); await journal(v, "t'a laissé une note")
         return n
@@ -396,7 +491,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     @r.get("/voyage/commun")
     async def commun(station: str = "", u=Depends(get_current_user)):
         with _Chez(await visee(station)):
-            await exiger(u, "ensemble")
+            if not await hote(u):
+                exiger_entree(await exiger(u, "ensemble"))
             return [x async for x in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
 
     @r.post("/voyage/commun")
@@ -406,7 +502,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
 
     async def _commun_ecrire(body, u):
         if not await hote(u):
-            await journal(await exiger(u, "ensemble"), "a écrit sur la table commune : " + body.titre.strip())
+            v = await exiger(u, "ensemble"); exiger_entree(v)
+            await journal(v, "a écrit sur la table commune : " + body.titre.strip())
         c = {"id": uuid.uuid4().hex, "titre": body.titre.strip(), "texte": body.texte, "auteur": (u.get("name") or "Artiste")[:60], "maj": _iso(_now())}
         await db.voyage_commun.insert_one(dict(c))
         return c
