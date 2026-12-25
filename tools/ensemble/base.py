@@ -13,8 +13,20 @@ def page(b,nom,qui=None,tel=False,W=None):
     g.on('pageerror',lambda e:(ERR.append((nom,'JS',str(e)[:260])),print('  !! JS',nom,str(e)[:260])))
     g.on('console',lambda m:(ERR.append((nom,'console',m.text[:220])),print('  !! console',nom,m.text[:220])) if m.type=='error' and 'Failed to load resource' not in m.text and 'ERR_' not in m.text and 'CORS' not in m.text and 'Blocked script' not in m.text else None)
     g.on('response',lambda r:(ERR.append((nom,r.status,r.url)),print('  !! http',nom,r.status,r.request.method,r.url[len(U):][:110])) if r.status>=400 and U in r.url and r.status not in (423,) and 'marque/police' not in r.url else None)
-    g.route('**/*',lambda r:r.continue_() if r.request.url.startswith((U,'data:','blob:')) else r.abort()); g.nom=nom; return g
+    g.route('**/*',lambda r:r.continue_() if r.request.url.startswith((U,'data:','blob:')) else r.abort()); g.nom=nom; brut=g.goto
+    def va(url,**k):
+        r=brut(url,**k)
+        if '/voyage/v/' in url and g.hall:
+            try: g.wait_for_selector('[data-testid=hall-atelier],[data-testid=vv-papier],[data-testid=vv-fini]',timeout=40000)
+            except Exception: return r
+            if g.locator('[data-testid=hall-atelier]').count(): T(g,'hall-atelier')
+        return r
+    g.hall=True; g.goto=va; return g
 def T(g,i):
+    if i.startswith('vt-rapide-'): _T(g,i); g.wait_for_selector('[data-testid=chez-porte]',timeout=60000); _T(g,'chez-porte'); return
+    _T(g,i)
+    if i=='vv-entrer' and g.hall: g.wait_for_selector('[data-testid=hall-atelier]'); _T(g,'hall-atelier')
+def _T(g,i):
     if i.startswith('vt-og-') and g.locator('[data-testid=vt-accueil]').count(): g.evaluate("()=>document.querySelector('[data-testid=vt-accueil]').click()"); g.wait_for_timeout(200)
     g.wait_for_selector(f"[data-testid='{i}']",state='attached'); g.evaluate("i=>document.querySelector(`[data-testid='${i}']`).click()",i)
 def shot(g,n): g.screenshot(path=f'/tmp/v_{n}.png')
