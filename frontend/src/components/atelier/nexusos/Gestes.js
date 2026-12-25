@@ -1,0 +1,146 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { IoAdd, IoArrowBack, IoCheckmark, IoClose, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoMoonOutline, IoCalendarOutline, IoWalletOutline } from "react-icons/io5";
+import { listCreations, posterUrl, bgUrl, uneUrl, mediaUrl, shareLink, getSettings, getAdminRevenue } from "@/lib/api";
+import { atelierApi } from "@/lib/atelier";
+import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
+import { copierTexte } from "@/lib/copier";
+import { urlIci } from "@/lib/station";
+import { decorOf } from "@/lib/decors";
+import ShareCardDialog from "@/components/nexus/ShareCardDialog";
+import "@/components/atelier/nexusos/gestes.css";
+
+// ============ Les quatre gestes du dock (24 déc. 2026, Brichel) ============
+// Créer, Partager, Planning, Mes comptes : quatre pages plein écran, posées par-dessus le bureau (il ne bouge pas).
+// Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
+export const GESTES = { creer: "Créer", partager: "Partager", planning: "Planning", comptes: "Mes comptes" };
+export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], partager: ["partager", <IoPaperPlaneOutline key="i" size={21} />], planning: ["planning", <IoCalendarOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
+
+const fond = (k) => { const d = decorOf(k); return d ? { backgroundImage: `url(${d.full || d.thumb})` } : undefined; };
+const url = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
+const eur = (n) => Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Number(n || 0) % 1 ? 2 : 0 });
+const quand = (d) => { const s = (Date.now() - new Date(d).getTime()) / 864e5; return s < 1 ? "Aujourd'hui" : s < 2 ? "Hier" : `Il y a ${Math.floor(s)} jours`; };
+const useCreations = () => useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }).data || [];
+const enCours = (items) => [...(items || [])].filter((i) => i.fields?.manuscrit && !i.fields?.template).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
+
+// un artefact qui vit dans sa propre page (le Carnet) : on lui demande son parcours « nouveau » dès qu'il est prêt
+const neufDans = (dossier, fn) => { let n = 0; const t = setInterval(() => { const f = [...document.querySelectorAll("iframe")].find((x) => (x.getAttribute("src") || "").includes(`/modules/${dossier}/`)); let ok = false; try { const w = f?.contentWindow; if (typeof w?.[fn] === "function" && w.document.readyState === "complete") { w[fn](); ok = true; } } catch (_) { /* rien */ } if (ok || ++n > 40) clearInterval(t); }, 250); };
+const msNeuf = (k) => setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: k })), 420);
+
+function Porte({ im, t, s, neuf, i, onClick, id, children }) {
+  return <button className={"gs-p" + (neuf ? " neuf" : "")} style={{ ...im, animationDelay: i * 0.05 + "s" }} onClick={onClick} data-testid={id}><span>{neuf && <em>Nouveau</em>}<b>{t}</b>{s && <small>{s}</small>}{children}</span></button>;
+}
+function Tuile({ im, t, s, onClick, id, on }) {
+  return <button className={"gs-t" + (on ? " on" : "")} onClick={onClick} data-testid={id}><span className="gs-im" style={im}>{!im && <i>{(t || "?")[0]}</i>}</span><b>{t}</b>{s && <small>{s}</small>}</button>;
+}
+
+/* ---------- Créer ---------- */
+function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, nouvelleOeuvre, nouvelUnivers, etape, setEtape }) {
+  const cr = useCreations(); const a = (k) => apps.includes(k); const N = (...k) => k.some((x) => nouveaux[x]);
+  const G = [
+    { k: "ecrire", t: "Écrire", q: "Que veux-tu écrire ?", im: "nostalgie-001", L: [
+      a("manuscrit") && { t: "Un livre", s: "Roman, nouvelle, feuilleton", im: "nocturne-018", f: () => { ouvrirApp("manuscrit"); msNeuf("livre"); } },
+      a("manuscrit") && { t: "Un scénario", s: "Film, série, court métrage", im: "licinio-06", f: () => { ouvrirApp("manuscrit"); msNeuf("scenario"); } },
+      { t: "Un document", s: "Notes, dossier, recherche", im: "nostalgie-012", f: () => noteRapide("document") },
+      { t: "Une idée", s: "Vite, avant qu'elle parte", im: "nuages-rose", f: () => noteRapide("note") }] },
+    { k: "dessiner", t: "Dessiner", q: "Que veux-tu dessiner ?", im: "estampe-018", neuf: N("carnet", "storyboard", "mannequin", "gribouille"), L: [
+      a("carnet") && { t: "Un carnet", s: "Croquis, planches, BD", im: "estampe-006", f: () => { ouvrirApp("carnet"); neufDans("carnet", "nouveauCarnet"); } },
+      a("storyboard") && { t: "Un storyboard", s: "Cases, plans, calques", im: "licinio-35", f: () => ouvrirApp("storyboard") },
+      a("mannequin") && { t: "Une pose", s: "Le mannequin", im: "vienne-013", f: () => ouvrirApp("mannequin") },
+      a("gribouille") && { t: "Un gribouillis", s: "Le défi du jour", im: "nuages-rose", f: () => ouvrirApp("gribouille") }] },
+    { k: "pages", t: "Mettre en pages", q: "Que veux-tu mettre en pages ?", im: "vienne-013", neuf: N("livret", "presse"), L: [
+      a("livret") && { t: "Un livret", s: "Des pages qu'on tourne", im: "nostalgie-012", f: () => ouvrirApp("livret") },
+      a("presse") && { t: "Une présentation", s: "Diapos, dossier, pitch", im: "vienne-005", f: () => ouvrirApp("presse") }] },
+    { k: "raconter", t: "Raconter", q: "Que veux-tu raconter ?", im: "nostalgie-030", L: [
+      a("journal") && { t: "Tes coulisses", s: "Le journal de bord", im: "nostalgie-030", f: () => ouvrirApp("journal") },
+      a("podcasts") && { t: "Un épisode audio", s: "Podcasts", im: "nocturne-100", f: () => ouvrirApp("podcasts") }] },
+    { k: "imaginer", t: "Donner vie", q: "À quoi veux-tu donner vie ?", im: "nocturne-001", L: [
+      { t: "Une œuvre", s: "Film, série, album, BD, livre", im: "nostalgie-007", f: () => nouvelleOeuvre?.() },
+      { t: "Un univers", s: "Personnages, lieux, histoires", im: "licinio-35", f: () => nouvelUnivers?.() }] },
+  ].map((g) => ({ ...g, L: g.L.filter(Boolean) })).filter((g) => g.L.length);
+  const g = G.find((x) => x.k === etape);
+  if (g) return <><h1>{g.q}</h1><div className="gs-portes" style={{ "--n": g.L.length }}>{g.L.map((x, i) => <Porte key={x.t} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={`geste-faire-${i}`} />)}</div></>;
+  const ms = enCours(at.items).slice(0, 10); const im = (m) => { const c = cr.find((x) => x.id === m.fields.manuscrit.creation_id); return m.image ? url(mediaUrl(m.image)) : c?.has_poster ? url(posterUrl(c.id, c.updated_at, 360)) : undefined; };
+  return <><h1>Que veux-tu créer ?</h1>
+    <div className="gs-portes" style={{ "--n": G.length }}>{G.map((x, i) => <Porte key={x.k} i={i} im={fond(x.im)} t={x.t} s={x.L.map((l) => l.t).join(", ")} neuf={x.neuf} onClick={() => (x.L.length === 1 ? x.L[0].f() : setEtape(x.k))} id={`geste-${x.k}`} />)}</div>
+    {ms.length > 0 && <section><h2>Reprendre</h2><div className="gs-rang">{ms.map((m) => <Tuile key={m.id} im={im(m)} t={m.title || "Sans titre"} s={quand(m.updated_at || m.created_at)} onClick={() => ouvrirVue({ name: "manuscrit", id: m.id })} />)}</div></section>}
+    <button className="gs-l" onClick={() => ouvrirApp("@shop")} data-testid="geste-shop"><IoStorefrontOutline size={20} /><span><b>Ajouter un artefact</b><small>Il prend sa place sur cette page</small></span></button></>;
+}
+
+/* ---------- Partager : le lien, les visuels, ou le retour d'une personne ---------- */
+function Visuels({ c, poster }) {
+  const [V, setV] = useState({}); const faits = useRef([]);
+  useEffect(() => { let ok = true; const pal = palOf(c) || { paper: "#0b0c10", ink: "#f1f2f5", hl: "#d4b26a", ft: "Playfair Display", fu: "Manrope", fb: "Manrope", ws: "" };
+    (async () => { for (const [k] of CARD_SIZES) { const b = await shareCardBlob({ layout: "affiche", size: k, title: c.title, kicker: c.tagline || "", when: "À découvrir sur la station", url: c.id ? `${urlIci()}/oeuvre/${c.id}` : urlIci(), poster, pal, quote: c.tagline || "", days: -1 }).catch(() => null); if (!ok || !b) continue; const u = URL.createObjectURL(b); faits.current.push(u); setV((o) => ({ ...o, [k]: u })); } })();
+    return () => { ok = false; faits.current.forEach((u) => URL.revokeObjectURL(u)); faits.current = []; }; }, [c.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="gs-vis">{CARD_SIZES.map(([k, n, w, h]) => <a key={k} href={V[k]} download={`${(c.title || "station").replace(/[^\p{L}\d]+/gu, "-")}-${k}.png`} aria-disabled={!V[k]} data-testid={`geste-visuel-${k}`}><span style={{ aspectRatio: `${w}/${h}` }}>{V[k] && <img src={V[k]} alt={`${n} de ${c.title}`} />}</span><b><IoDownloadOutline size={17} aria-hidden="true" />{n}</b></a>)}</div>;
+}
+function Lien({ v, dit }) {
+  return <button className="gs-lien" onClick={() => copierTexte(v).then(() => toast.success(dit || "Lien copié")).catch(() => toast.error("Le lien n'a pas pu être copié"))} data-testid="geste-lien"><code>{v.replace(/^https?:\/\//, "")}</code><span><IoCopyOutline size={18} aria-hidden="true" />Copier</span></button>;
+}
+function Retour({ it, ouvrirVue }) {
+  const ms = !!it.fields?.manuscrit; const [nom, setNom] = useState(""); const [D, setD] = useState({ invites: [], retours: [] }); const [lien, setLien] = useState(null); const [err, setErr] = useState(""); const [att, setAtt] = useState(false);
+  const lire = useCallback(() => (ms ? atelierApi.betaList(it.id).then(setD).catch(() => {}) : null), [it.id, ms]);
+  useEffect(() => { lire(); }, [lire]);
+  const inviter = async (e) => { e.preventDefault(); const n = nom.trim(); if (ms && !n) { setErr("Écris son prénom, pour reconnaître ses retours."); return; } setAtt(true);
+    try { if (ms) { const i = await atelierApi.betaInvite(it.id, n); setLien({ n, v: `${urlIci()}/beta/${i.token}` }); setNom(""); lire(); } else { const { token } = await atelierApi.share(it.id, "comment"); setLien({ n: "", v: `${urlIci()}/d/${token}` }); } }
+    catch (x) { setErr(x?.response?.data?.detail || "Le lien n'a pas pu être créé. Réessaie."); } setAtt(false); };
+  const L = D.invites.filter((i) => !i.revoked), de = (i) => D.retours.filter((r) => r.name === i.name || r.invite_id === i.id || r.inv_id === i.id).length;
+  return <div className="gs-ret"><form onSubmit={inviter}>
+    {ms && <label>À qui ?<input value={nom} onChange={(e) => { setNom(e.target.value); setErr(""); }} placeholder="Son prénom" maxLength={60} aria-describedby="gs-err" data-testid="geste-prenom" /></label>}
+    <button className="gs-go" disabled={att} data-testid="geste-inviter"><IoPersonAddOutline size={19} aria-hidden="true" />{ms ? "Créer son lien" : "Créer le lien"}</button><p id="gs-err" role="alert">{err}</p></form>
+    {lien && <div className="gs-neuf"><b>{lien.n ? `Le lien de ${lien.n}` : "Le lien, avec commentaires"}</b><Lien v={lien.v} dit={lien.n ? `Lien copié : envoie-le à ${lien.n}` : "Lien copié"} /></div>}
+    {L.length > 0 && <ul>{L.map((i) => <li key={i.id}><span><b>{i.name}</b><small>{de(i) ? `${de(i)} retour${de(i) > 1 ? "s" : ""}` : i.seen ? "A ouvert le lien" : "Pas encore ouvert"}</small></span><button onClick={() => copierTexte(`${urlIci()}/beta/${i.token}`).then(() => toast.success(`Lien de ${i.name} copié`))} aria-label={`Copier le lien de ${i.name}`}><IoCopyOutline size={18} /></button><button onClick={async () => { await atelierApi.betaRevoke(it.id, i.id).catch(() => {}); lire(); toast(`Le lien de ${i.name} ne fonctionne plus`); }} aria-label={`Couper le lien de ${i.name}`}><IoClose size={19} /></button></li>)}</ul>}
+    {D.retours.length > 0 && <button className="gs-l" onClick={() => ouvrirVue({ name: "manuscrit", id: it.id })}><IoCheckmark size={20} /><span><b>Lire les retours</b><small>Dans le Manuscrit, à côté du texte</small></span></button>}</div>;
+}
+function Partager({ at, ouvrirApp, ouvrirVue, etape, setEtape }) {
+  const cr = useCreations(); const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const [carte, setCarte] = useState(null);
+  const ligne = cr.filter((c) => !c.brouillon && c.category !== "avenir"), ms = enCours(at.items), docs = (at.items || []).filter((i) => i.kind === "document" && !i.fields?.manuscrit && !i.fields?.template && !i.fields?.vision && i.title).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, 8);
+  const station = { id: "", title: st?.name || "Ma Station", tagline: st?.bio || "", synopsis: st?.bio || "" };
+  const c = etape === "station" ? station : etape?.startsWith("c:") ? ligne.find((x) => x.id === etape.slice(2)) : null; const it = etape?.startsWith("i:") ? (at.items || []).find((x) => x.id === etape.slice(2)) : null;
+  const poster = c?.has_poster ? posterUrl(c.id, c.updated_at, 640) : null; const lie = c?.id ? ms.find((m) => m.fields.manuscrit.creation_id === c.id) : null;
+  if (it) return <><h1>{it.title || "Sans titre"}</h1><div className="gs-une"><h2>Demander un retour</h2><Retour it={it} ouvrirVue={ouvrirVue} /></div></>;
+  if (c) return <><h1>{c.title}</h1><div className="gs-deux"><div><h2>Les visuels</h2><Visuels c={c} poster={poster} /></div>
+    <div><h2>Le lien</h2><Lien v={shareLink(c.id || undefined)} dit="Lien copié, avec son aperçu" /><button className="gs-go" onClick={() => setCarte({ item: c, poster, pal: palOf(c) })} data-testid="geste-envoyer"><IoPaperPlaneOutline size={19} aria-hidden="true" />Envoyer</button>
+      {lie && <><h2>Demander un retour</h2><Retour it={lie} ouvrirVue={ouvrirVue} /></>}</div></div>
+    {carte && <ShareCardDialog {...carte} catLabel={c.id ? "" : "La station"} onClose={() => setCarte(null)} />}</>;
+  return <><h1>Que veux-tu partager ?</h1><h2>En ligne</h2><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("nostalgie-007")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div>
+    {ms.length + docs.length > 0 && <section><h2>En cours, pour un retour</h2><div className="gs-rang">{[...ms, ...docs].map((m) => { const p = cr.find((x) => x.id === m.fields?.manuscrit?.creation_id); return <Tuile key={m.id} t={m.title || "Sans titre"} s={m.fields?.manuscrit ? "Manuscrit" : "Document"} im={m.image ? url(mediaUrl(m.image)) : p?.has_poster ? url(posterUrl(p.id, p.updated_at, 360)) : undefined} onClick={() => setEtape("i:" + m.id)} id={`geste-r-${m.id}`} />; })}</div></section>}
+    <button className="gs-l" onClick={() => ouvrirApp("publish")} data-testid="geste-publier"><IoAdd size={20} /><span><b>Mettre en ligne</b><small>Maintenant, ou à une date</small></span></button></>;
+}
+
+/* ---------- Planning ---------- */
+function Planning({ at, apps, ouvrirApp, onFocus }) {
+  const cr = useCreations(); const n = useMemo(() => cr.map((c) => ({ c, r: c.next_release })).filter((x) => x.r).map((x) => ({ ...x, t: new Date(x.r.at || x.r.date || x.r) })).filter((x) => x.t > new Date()).sort((a, b) => a.t - b.t)[0], [cr]);
+  const T = (at.tasks || []).filter((x) => !x.done).sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))).slice(0, 6); const [neuf, setNeuf] = useState("");
+  const im = n ? url(n.c.affiche?.une ? uneUrl(n.c.id, n.c.affiche.v) : n.c.has_bg ? bgUrl(n.c.id, n.c.updated_at) : n.c.has_poster ? posterUrl(n.c.id, n.c.updated_at, 900) : "") : fond("hiver-001");
+  const cap = (at.items || []).find((i) => i.fields?.vision?.cap || i.fields?.vision?.type === "cap");
+  const V = [["tasks", "Cockpit", "Tâches et agenda"], ["sorties", "Sorties", "Toute une saison"], ["vision", "Vision", cap?.title || "Ton cap"], ["candidatures", "Candidatures", "Prix, résidences, festivals"]].filter((x) => apps.includes(x[0]));
+  return <><h1>Planning</h1><div className="gs-deux plein"><Porte i={0} im={im} t={n ? n.c.title : "Rien de prévu"} s={n ? `${n.t.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}, ${n.t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ")}` : "Choisir une date de sortie"} onClick={() => ouvrirApp(!n && apps.includes("sorties") ? "sorties" : "publish")} id="geste-sortie" />
+    <div><h2>À faire</h2><div className="gs-taches">{T.map((t) => <button key={t.id} onClick={() => at.saveTask?.({ ...t, done: true })} aria-label={`Terminer : ${t.title}`}><i><IoCheckmark size={16} /></i><span><b>{t.title}</b>{t.due && <small>{new Date(t.due).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</small>}</span></button>)}
+      <form onSubmit={(e) => { e.preventDefault(); const v = neuf.trim(); if (!v) return; setNeuf(""); at.saveTask?.({ title: v, done: false }); }}><input value={neuf} onChange={(e) => setNeuf(e.target.value)} placeholder="Ajouter…" aria-label="Ajouter une tâche" data-testid="geste-tache" /><button aria-label="Ajouter"><IoAdd size={20} /></button></form></div>
+      <button className="gs-go" onClick={() => onFocus?.()} data-testid="geste-focus"><IoMoonOutline size={19} aria-hidden="true" />Me concentrer</button>
+      <div className="gs-liens">{V.map(([k, t, s]) => <button key={k} onClick={() => ouvrirApp(k)}><b>{t}</b><small>{s}</small></button>)}</div></div></div></>;
+}
+
+/* ---------- Mes comptes ---------- */
+function Comptes({ apps, ouvrirApp, aInstaller, voirShop }) {
+  const { data: r, isError } = useQuery({ queryKey: ["admin-revenue"], queryFn: getAdminRevenue, staleTime: 60000 });
+  const V = [["commandes", "Commandes", "Ce que tes clients attendent", "vienne-005"], ["stand", "Stand", "Ta caisse de salon", "vienne-013"], ["comptes", "Comptes", "Encaissements, échéances", "nostalgie-030"], ["simulateur", "Simulateur", "Et si… ?", "hiver-039"]];
+  return <><h1>Mes comptes</h1><div className="gs-deux plein"><div className="gs-p fixe" style={fond("nostalgie-012")}><span><small>Ventes et abonnements de ta Station</small><b className="gs-n">{r ? eur(r.total_estimated) : isError ? "Indisponible" : "…"}</b>{r && <small>{r.unit?.count || 0} vente{(r.unit?.count || 0) > 1 ? "s" : ""}, {r.subscriptions?.active_count || 0} abonné{(r.subscriptions?.active_count || 0) > 1 ? "s" : ""}</small>}</span></div>
+    <div className="gs-portes q" style={{ "--n": 2 }}>{V.map(([k, t, s, d], i) => { const la = apps.includes(k); return (la || aInstaller.includes(k)) && <Porte key={k} i={i} im={fond(d)} t={t} s={la ? s : "À installer"} onClick={() => (la ? ouvrirApp(k) : voirShop(k))} id={`geste-c-${k}`} />; })}</div></div></>;
+}
+
+export default function Gestes({ g, onClose, ...P }) {
+  const [etape, setEtape] = useState(null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
+  useEffect(() => { setEtape(null); }, [g]);
+  useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]);
+  // le retour du téléphone : d'abord l'étape d'avant, puis le bureau
+  useEffect(() => { const pousse = () => { try { window.history.pushState({ ...window.history.state, nxGeste: 1 }, ""); } catch (_) { /* rien */ } }; pousse();
+    const f = () => { if (etR.current) { setEtape(null); pousse(); } else onClose(); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const C = { creer: Creer, partager: Partager, planning: Planning, comptes: Comptes }[g];
+  return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
+    <button className="gs-x" onClick={() => (etape ? setEtape(null) : onClose())} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? GESTES[g] : "Bureau"}</button>
+    <C {...P} etape={etape} setEtape={setEtape} /></div></div>;
+}

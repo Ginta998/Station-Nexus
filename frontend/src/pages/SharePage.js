@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { IoHome, IoArrowBack, IoShareSocialOutline, IoCopyOutline, IoSparklesOutline } from "react-icons/io5";
 import { listCreations, listCategories, posterUrl, getCreation, getSettings, shareLink } from "@/lib/api";
-import { WT_BASE, worldThemeOf, worldOverrideOf } from "@/lib/worldThemes";
+import { palOf } from "@/lib/shareCard";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/pages/shelf.css";
 import { urlIci } from "@/lib/station";
@@ -15,13 +15,6 @@ import { urlIci } from "@/lib/station";
   Partager : la page du menu qui rassemble tout. La station elle-même (le lien de ta bio), chaque œuvre, et sa dernière sortie.
   Chaque carte se dessine aux couleurs du monde de l'œuvre ; le lien envoyé montre l'affiche dans WhatsApp, Messages, Discord…
 */
-const palOf = (c) => {
-  const ws = c?.world_style || ""; const t = worldThemeOf(ws) || worldOverrideOf(ws);
-  const b = t ? { paper: t.paper, ink: t.ink, hl: t.hl, ft: t.ft, fu: t.fu } : WT_BASE[ws];
-  if (!b) return null;
-  return { paper: b.paper || "#0b0c10", ink: b.ink || "#f1f2f5", hl: b.hl || "#d4b26a", ft: b.ft || "Playfair Display", fu: b.fu || "Space Grotesk", fb: b.fb || b.fu || "Georgia", ws };
-};
-
 export default function SharePage() {
   const nav = useNavigate();
   const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });

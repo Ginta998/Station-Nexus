@@ -1,3 +1,4 @@
+import { WT_BASE, worldThemeOf, worldOverrideOf } from "@/lib/worldThemes";
 /*
   Les cartes de partage : des images aux couleurs du monde de l'œuvre, en plusieurs formats et plusieurs dessins.
   Formats : story (1080 × 1920), post (1080 × 1350), carré (1080 × 1080).
@@ -157,3 +158,11 @@ export async function shareCardBlob(opts) {
   if (!b && opts.poster) b = await drawShareCard({ ...opts, poster: "" }); // affiche d'un autre site qui refuse le dessin : la carte part sans elle
   return b;
 }
+
+// les couleurs et les polices du monde d'une œuvre, pour ses visuels
+export const palOf = (c) => {
+  const ws = c?.world_style || ""; const t = worldThemeOf(ws) || worldOverrideOf(ws);
+  const b = t ? { paper: t.paper, ink: t.ink, hl: t.hl, ft: t.ft, fu: t.fu } : WT_BASE[ws];
+  if (!b) return null;
+  return { paper: b.paper || "#0b0c10", ink: b.ink || "#f1f2f5", hl: b.hl || "#d4b26a", ft: b.ft || "Playfair Display", fu: b.fu || "Space Grotesk", fb: b.fb || b.fu || "Georgia", ws };
+};

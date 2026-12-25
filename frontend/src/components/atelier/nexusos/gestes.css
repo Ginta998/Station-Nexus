@@ -1,0 +1,51 @@
+/* Les quatre gestes du dock : des pages plein écran posées sur le bureau. Grandes images, peu de mots, sans cadre ni gélule. */
+.nxos .nxo-geste{position:absolute;inset:34px 0 0;z-index:38;overflow-y:auto;overflow-x:hidden;background:var(--bg-primary);color:var(--text-primary);font-family:var(--fu);overscroll-behavior:contain;animation:gsVient .34s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:899px){.nxos .nxo-geste{top:52px}}@media(min-width:1600px){.nxos .nxo-geste{top:40px}}
+@keyframes gsVient{from{opacity:0;transform:translateY(26px)}}
+.nxo-geste button,.nxo-geste input{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left}.nxo-geste button,.nxo-geste a{cursor:pointer}
+.nxo-geste :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gs-in{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:8px max(16px,calc((100vw - 1360px)/2)) calc(var(--dockh,100px) + 26px + env(safe-area-inset-bottom))}
+@media(min-width:1800px){.gs-in{padding-inline:7vw}}
+.gs-x{display:inline-flex;align-items:center;gap:8px;min-height:44px;align-self:flex-start;color:var(--text-secondary)!important;font-weight:600!important}
+.gs-in h1{margin:2px 0 18px;font:700 clamp(30px,5vw,58px)/1.06 var(--ft);color:var(--text-primary);text-wrap:balance;overflow-wrap:anywhere}
+.gs-in h2{margin:0 0 12px;font:700 24px/1.15 var(--ft);color:var(--text-primary)}.gs-in section{margin-top:30px}
+/* les portes */
+.gs-portes{flex:1;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);min-height:calc(100dvh - 330px)}
+.gs-portes>:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:900px){.gs-portes{grid-template-columns:repeat(var(--n),minmax(0,1fr));min-height:calc(100dvh - 350px)}.gs-portes>:last-child:nth-child(odd){grid-column:auto}}
+.nxo-geste .gs-p{position:relative;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;border-radius:6px;color:#fff;background:#222 center/cover;animation:gsVient .45s cubic-bezier(.2,.8,.2,1) both}
+.gs-p::before{content:"";position:absolute;inset:0;z-index:-1;background:inherit;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){button.gs-p:hover::before{transform:scale(1.05)}}
+.gs-p>span{width:100%;padding:56px 16px 15px;background:linear-gradient(transparent,rgba(0,0,0,.84))}.gs-p b{display:block;font:700 clamp(21px,2.3vw,38px)/1.06 var(--ft)}.gs-p small{display:block;margin-top:5px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.92)}
+.gs-p em{display:inline-block;margin-bottom:8px;padding:3px 8px;border-radius:3px;background:#fff;color:#111;font:700 13px var(--fu)}
+.gs-p .gs-n{font-size:clamp(46px,8vw,112px);line-height:1}
+/* les créations */
+.gs-rang{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.gs-rang::-webkit-scrollbar{display:none}.gs-rang .gs-t{flex:0 0 clamp(124px,12vw,190px);scroll-snap-align:start}
+.gs-grille{display:grid;gap:20px 14px;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,12vw,210px),1fr))}
+.gs-t{display:flex;flex-direction:column;align-items:stretch}.gs-t b{margin-top:9px;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.gs-t small{margin-top:3px;font-size:13.5px;line-height:1.35;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gs-im{display:grid;place-items:center;aspect-ratio:2/3;border-radius:4px;background:color-mix(in srgb,var(--acc) 24%,var(--bg-secondary)) center/cover;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.gs-im i{font:700 60px var(--ft)}
+@media(hover:hover){.gs-t:hover .gs-im{transform:translateY(-4px)}}
+/* les lignes et les boutons */
+.nxo-geste .gs-l{display:flex;align-items:center;gap:14px;width:100%;margin-top:22px;min-height:64px;padding:10px 16px;border-radius:6px;background:color-mix(in srgb,var(--text-primary) 7%,var(--bg-primary))}.gs-l b,.gs-l small{display:block}.gs-l small,.gs-liens small,.gs-ret small,.gs-taches small{font-size:13.5px;color:var(--text-secondary)}
+.nxo-geste .gs-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:10px;border-radius:6px;background:var(--text-primary);color:var(--bg-primary);font-weight:700}
+.nxo-geste .gs-lien{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 0 0 14px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary))}.gs-lien code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px var(--fu)}.gs-lien span{display:flex;align-items:center;gap:7px;align-self:stretch;padding:0 16px;font-weight:700;background:color-mix(in srgb,var(--text-primary) 12%,transparent)}
+.gs-deux{display:grid;gap:26px}@media(min-width:900px){.gs-deux{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}.gs-deux.plein{flex:1}.gs-deux.plein>.gs-p{min-height:300px}.gs-deux>div>.gs-go+h2{margin-top:34px}
+.gs-portes.q{grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}.gs-portes.q b{font-size:24px}
+.gs-une{max-width:560px}
+.gs-vis{display:flex;gap:12px;align-items:flex-end}.gs-vis a{flex:9;color:inherit;text-decoration:none}.gs-vis a:nth-child(2){flex:12.8}.gs-vis a:nth-child(3){flex:16}.gs-vis span{display:block;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary))}.gs-vis img{display:block;width:100%}.gs-vis b{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600}
+.gs-ret label{display:block;font-weight:600}.nxo-geste :is(.gs-ret,.gs-taches) input{display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;padding:0 14px;border-radius:6px;font-size:16px;background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary))}.gs-ret p{margin:8px 0 0;min-height:1.3em;font-size:14px;color:var(--text-primary);font-weight:600}.gs-neuf{margin:4px 0 18px}.gs-neuf b{display:block;margin-bottom:8px}
+.gs-ret ul{list-style:none;margin:10px 0 0;padding:0}.gs-ret li{display:flex;align-items:center;gap:4px;min-height:58px}.gs-ret li>span{flex:1;min-width:0}.gs-ret li b,.gs-ret li small{display:block}.gs-ret li button{display:grid;place-items:center;width:44px;height:44px}
+.gs-taches{display:grid;gap:6px}.nxo-geste .gs-taches>button{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:6px;background:color-mix(in srgb,var(--text-primary) 7%,var(--bg-primary))}.gs-taches i{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:5px;background:color-mix(in srgb,var(--text-primary) 14%,transparent);color:transparent}.gs-taches button:hover i{color:var(--text-primary)}.gs-taches b,.gs-taches small{display:block}.gs-taches b{font-weight:600}
+.gs-taches form{display:flex;gap:6px}.nxo-geste .gs-taches form input{flex:1;margin:0}.gs-taches form button{display:grid;place-items:center;width:50px;min-height:50px;border-radius:6px;background:color-mix(in srgb,var(--text-primary) 12%,var(--bg-primary))!important}
+.gs-liens{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:16px}.gs-liens button{min-height:56px}.gs-liens b,.gs-liens small{display:block}
+/* le dock : les quatre gestes, nommés, autour de « Toutes les applis » */
+.nxos .nxo-dock.gestes{height:auto;align-items:center;max-width:calc(100vw - 16px)}
+.nxos .nxo-gs{display:grid;justify-items:center;align-content:center;gap:3px;min-width:66px;height:calc(var(--ic) + 8px);padding:0 6px;border:0;background:none;color:var(--ink);border-radius:calc(var(--ic)*.26);font:600 12px/1.15 var(--fu);white-space:nowrap;cursor:pointer;transition:background .2s}
+.nxos .nxo-gs svg,.nxos .nxo-gs img{width:22px;height:22px}.nxos .nxo-gs .nx-pack{display:grid;place-items:center}
+.nxos .nxo-gs:hover,.nxos .nxo-gs.on{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.nxos .nxo-gs.cr{background:var(--ink);color:var(--fen,#111)}
+@media(max-width:899px){.nxos .nxo-dock.gestes{gap:0;padding:6px;width:min(480px,calc(100vw - 16px));box-sizing:border-box}.nxos .nxo-dock.gestes .nxo-sep{display:none}.nxos .nxo-gs{flex:1 1 auto;min-width:0;padding:0 2px;font-size:11.5px;letter-spacing:-.01em}.nxos .nxo-dock.gestes .nxo-dk{margin:0 3px}.nxos .nxo-dock.gestes .tout-b .ico{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}}
+@media(min-width:900px){.nxos.mise-studio .nxo-gs{min-width:58px;font-size:11.5px}}
+/* le bureau reste dessous, ses propres boutons ne passent pas par-dessus une page */
+.nxos.geste :is(.nxo-points,.nxo-suite,.nxo-astuce){visibility:hidden}
+@media(prefers-reduced-motion:reduce){.nxos .nxo-geste,.nxo-geste .gs-p{animation:none}.gs-p::before,.gs-im{transition:none}}
