@@ -142,7 +142,8 @@ export default function NexusShop({ fenetre = false, onFermer } = {}) {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // un essai depuis la tour peut ouvrir le Shop directement sur une vue (ex. « gerer », l'atelier d'Élise)
-  const [vue] = useState(() => { try { const v = sessionStorage.getItem("nx-shop-vue"); sessionStorage.removeItem("nx-shop-vue"); return /^[a-z0-9-]{2,30}$/.test(v || "") ? v : ""; } catch (_) { return ""; } });
+  const [vue] = useState(() => { try { const v = sessionStorage.getItem("nx-shop-vue"); return /^[a-z0-9-]{2,30}$/.test(v || "") ? v : ""; } catch (_) { return ""; } });
+  useEffect(() => { try { sessionStorage.removeItem("nx-shop-vue"); } catch (_) { /* rien */ } }, []); // effacée une fois le Shop en place : un premier rendu abandonné perdait la fiche demandée
   const src = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html${vue ? "#" + vue : ""}`;
   // le Shop (un gros fichier) se construit sur le même fil que la cinématique : on le charge une fois la matérialisation lancée,
   // pour qu'elle démarre tout de suite et reste fluide (elle attend de toute façon que le Shop soit prêt pour s'ouvrir)

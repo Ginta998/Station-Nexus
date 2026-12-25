@@ -63,7 +63,7 @@ function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, nouvelleO
   if (g) return <><h1>{g.q}</h1><div className="gs-portes" style={{ "--n": g.L.length }}>{g.L.map((x, i) => <Porte key={x.t} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={`geste-faire-${i}`} />)}</div></>;
   const ms = enCours(at.items).slice(0, 10); const im = (m) => { const c = cr.find((x) => x.id === m.fields.manuscrit.creation_id); return m.image ? url(mediaUrl(m.image)) : c?.has_poster ? url(posterUrl(c.id, c.updated_at, 360)) : undefined; };
   return <><h1>Que veux-tu créer ?</h1>
-    <div className="gs-portes" style={{ "--n": G.length }}>{G.map((x, i) => <Porte key={x.k} i={i} im={fond(x.im)} t={x.t} s={x.L.map((l) => l.t).join(", ")} neuf={x.neuf} onClick={() => (x.L.length === 1 ? x.L[0].f() : setEtape(x.k))} id={`geste-${x.k}`} />)}</div>
+    <div className="gs-portes" style={{ "--n": G.length }}>{G.map((x, i) => <Porte key={x.k} i={i} im={fond(x.im)} t={x.t} s={x.L.map((l, j) => { const m = l.t.replace(/^(Une? |Tes )/, ""); return j ? m : m[0].toUpperCase() + m.slice(1); }).join(", ")} neuf={x.neuf} onClick={() => (x.L.length === 1 ? x.L[0].f() : setEtape(x.k))} id={`geste-${x.k}`} />)}</div>
     {ms.length > 0 && <section><h2>Reprendre</h2><div className="gs-rang">{ms.map((m) => <Tuile key={m.id} im={im(m)} t={m.title || "Sans titre"} s={quand(m.updated_at || m.created_at)} onClick={() => ouvrirVue({ name: "manuscrit", id: m.id })} />)}</div></section>}
     <button className="gs-l" onClick={() => ouvrirApp("@shop")} data-testid="geste-shop"><IoStorefrontOutline size={20} /><span><b>Ajouter un artefact</b><small>Il prend sa place sur cette page</small></span></button></>;
 }
@@ -86,7 +86,7 @@ function Retour({ it, ouvrirVue }) {
   const inviter = async (e) => { e.preventDefault(); const n = nom.trim(); if (ms && !n) { setErr("Écris son prénom, pour reconnaître ses retours."); return; } setAtt(true);
     try { if (ms) { const i = await atelierApi.betaInvite(it.id, n); setLien({ n, v: `${urlIci()}/beta/${i.token}` }); setNom(""); lire(); } else { const { token } = await atelierApi.share(it.id, "comment"); setLien({ n: "", v: `${urlIci()}/d/${token}` }); } }
     catch (x) { setErr(x?.response?.data?.detail || "Le lien n'a pas pu être créé. Réessaie."); } setAtt(false); };
-  const L = D.invites.filter((i) => !i.revoked), de = (i) => D.retours.filter((r) => r.name === i.name || r.invite_id === i.id || r.inv_id === i.id).length;
+  const L = D.invites.filter((i) => !i.revoked), de = (i) => D.retours.filter((r) => r.invite_id === i.id).length;
   return <div className="gs-ret"><form onSubmit={inviter}>
     {ms && <label>À qui ?<input value={nom} onChange={(e) => { setNom(e.target.value); setErr(""); }} placeholder="Son prénom" maxLength={60} aria-describedby="gs-err" data-testid="geste-prenom" /></label>}
     <button className="gs-go" disabled={att} data-testid="geste-inviter"><IoPersonAddOutline size={19} aria-hidden="true" />{ms ? "Créer son lien" : "Créer le lien"}</button><p id="gs-err" role="alert">{err}</p></form>
@@ -94,10 +94,17 @@ function Retour({ it, ouvrirVue }) {
     {L.length > 0 && <ul>{L.map((i) => <li key={i.id}><span><b>{i.name}</b><small>{de(i) ? `${de(i)} retour${de(i) > 1 ? "s" : ""}` : i.seen ? "A ouvert le lien" : "Pas encore ouvert"}</small></span><button onClick={() => copierTexte(`${urlIci()}/beta/${i.token}`).then(() => toast.success(`Lien de ${i.name} copié`))} aria-label={`Copier le lien de ${i.name}`}><IoCopyOutline size={18} /></button><button onClick={async () => { await atelierApi.betaRevoke(it.id, i.id).catch(() => {}); lire(); toast(`Le lien de ${i.name} ne fonctionne plus`); }} aria-label={`Couper le lien de ${i.name}`}><IoClose size={19} /></button></li>)}</ul>}
     {D.retours.length > 0 && <button className="gs-l" onClick={() => ouvrirVue({ name: "manuscrit", id: it.id })}><IoCheckmark size={20} /><span><b>Lire les retours</b><small>Dans le Manuscrit, à côté du texte</small></span></button>}</div>;
 }
+// les personnes à qui tu as déjà confié un travail : leurs prénoms, jamais des chiffres d'audience
+function Gens({ ms, setEtape }) {
+  const { data: L = [] } = useQuery({ queryKey: ["gens", ms.slice(0, 8).map((m) => m.id).join()], enabled: ms.length > 0, staleTime: 30000, queryFn: async () => (await Promise.all(ms.slice(0, 8).map((m) => atelierApi.betaList(m.id).then((d) => d.invites.filter((i) => !i.revoked).map((i) => ({ i, m, n: d.retours.filter((x) => x.invite_id === i.id).length, attend: d.retours.some((x) => x.invite_id === i.id && (x.status || "a_traiter") === "a_traiter") }))).catch(() => [])))).flat().sort((a, b) => b.attend - a.attend).slice(0, 6) });
+  if (!L.length) return null;
+  return <div className="gs-gens">{L.map(({ i, m, n, attend }) => <button key={i.id} onClick={() => setEtape("i:" + m.id)}><i aria-hidden="true">{i.name[0].toUpperCase()}</i><span><b>{i.name}</b><small>{n ? "T'a répondu sur" : i.seen ? "A ouvert" : "N'a pas encore ouvert"} {m.title || "ton texte"}</small></span></button>)}</div>;
+}
 function Partager({ at, ouvrirApp, ouvrirVue, etape, setEtape }) {
   const cr = useCreations(); const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const [carte, setCarte] = useState(null);
   const ligne = cr.filter((c) => !c.brouillon && c.category !== "avenir"), ms = enCours(at.items), docs = (at.items || []).filter((i) => i.kind === "document" && !i.fields?.manuscrit && !i.fields?.template && !i.fields?.vision && i.title).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, 8);
   const station = { id: "", title: st?.name || "Ma Station", tagline: st?.bio || "", synopsis: st?.bio || "" };
+  const seul = etape === "un" || !!etape?.startsWith("i:");
   const c = etape === "station" ? station : etape?.startsWith("c:") ? ligne.find((x) => x.id === etape.slice(2)) : null; const it = etape?.startsWith("i:") ? (at.items || []).find((x) => x.id === etape.slice(2)) : null;
   const poster = c?.has_poster ? posterUrl(c.id, c.updated_at, 640) : null; const lie = c?.id ? ms.find((m) => m.fields.manuscrit.creation_id === c.id) : null;
   if (it) return <><h1>{it.title || "Sans titre"}</h1><div className="gs-une"><h2>Demander un retour</h2><Retour it={it} ouvrirVue={ouvrirVue} /></div></>;
@@ -105,8 +112,9 @@ function Partager({ at, ouvrirApp, ouvrirVue, etape, setEtape }) {
     <div><h2>Le lien</h2><Lien v={shareLink(c.id || undefined)} dit="Lien copié, avec son aperçu" /><button className="gs-go" onClick={() => setCarte({ item: c, poster, pal: palOf(c) })} data-testid="geste-envoyer"><IoPaperPlaneOutline size={19} aria-hidden="true" />Envoyer</button>
       {lie && <><h2>Demander un retour</h2><Retour it={lie} ouvrirVue={ouvrirVue} /></>}</div></div>
     {carte && <ShareCardDialog {...carte} catLabel={c.id ? "" : "La station"} onClose={() => setCarte(null)} />}</>;
-  return <><h1>Que veux-tu partager ?</h1><h2>En ligne</h2><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("nostalgie-007")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div>
-    {ms.length + docs.length > 0 && <section><h2>En cours, pour un retour</h2><div className="gs-rang">{[...ms, ...docs].map((m) => { const p = cr.find((x) => x.id === m.fields?.manuscrit?.creation_id); return <Tuile key={m.id} t={m.title || "Sans titre"} s={m.fields?.manuscrit ? "Manuscrit" : "Document"} im={m.image ? url(mediaUrl(m.image)) : p?.has_poster ? url(posterUrl(p.id, p.updated_at, 360)) : undefined} onClick={() => setEtape("i:" + m.id)} id={`geste-r-${m.id}`} />; })}</div></section>}
+  if (seul) return <><h1>À qui penses-tu ?</h1><Gens ms={ms} setEtape={setEtape} />{ms.length + docs.length ? <section><h2>Que veux-tu lui montrer ?</h2><div className="gs-grille">{[...ms, ...docs].map((m) => { const p = cr.find((x) => x.id === m.fields?.manuscrit?.creation_id); return <Tuile key={m.id} t={m.title || "Sans titre"} s={m.fields?.manuscrit ? "Manuscrit" : "Document"} im={m.image ? url(mediaUrl(m.image)) : p?.has_poster ? url(posterUrl(p.id, p.updated_at, 360)) : undefined} onClick={() => setEtape("i:" + m.id)} id={`geste-r-${m.id}`} />; })}</div></section> : <button className="gs-l" onClick={() => ouvrirApp("manuscrit")}><IoAdd size={20} /><span><b>Écrire d'abord quelque chose</b><small>Un manuscrit ou un document</small></span></button>}</>;
+  if (etape === "tous") return <><h1>Que veux-tu montrer ?</h1><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("nostalgie-007")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div></>;
+  return <><h1>Avec qui veux-tu partager ?</h1><div className="gs-portes" style={{ "--n": 2 }}><Porte i={0} im={fond("nostalgie-007")} t="Tout le monde" s="Un lien, des visuels" onClick={() => setEtape("tous")} id="geste-tous" /><Porte i={1} im={fond("nocturne-100")} t="Une personne" s="Pour avoir son retour" onClick={() => setEtape("un")} id="geste-un" /></div>
     <button className="gs-l" onClick={() => ouvrirApp("publish")} data-testid="geste-publier"><IoAdd size={20} /><span><b>Mettre en ligne</b><small>Maintenant, ou à une date</small></span></button></>;
 }
 
@@ -133,14 +141,14 @@ function Comptes({ apps, ouvrirApp, aInstaller, voirShop }) {
 }
 
 export default function Gestes({ g, onClose, ...P }) {
-  const [etape, setEtape] = useState(null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
-  useEffect(() => { setEtape(null); }, [g]);
+  const [etape, setEtape0] = useState(null); const pile = useRef([]); const setEtape = useCallback((x) => { if (x) pile.current.push(etR.current); else pile.current = []; setEtape0(x); }, []); const recule = () => setEtape0(pile.current.pop() || null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
+  useEffect(() => { setEtape(null); }, [g]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]);
   // le retour du téléphone : d'abord l'étape d'avant, puis le bureau
   useEffect(() => { const pousse = () => { try { window.history.pushState({ ...window.history.state, nxGeste: 1 }, ""); } catch (_) { /* rien */ } }; pousse();
-    const f = () => { if (etR.current) { setEtape(null); pousse(); } else onClose(); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const f = () => { if (etR.current) { recule(); pousse(); } else onClose(); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const C = { creer: Creer, partager: Partager, planning: Planning, comptes: Comptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
-    <button className="gs-x" onClick={() => (etape ? setEtape(null) : onClose())} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? GESTES[g] : "Bureau"}</button>
+    <button className="gs-x" onClick={() => (etape ? recule() : onClose())} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? GESTES[g] : "Bureau"}</button>
     <C {...P} etape={etape} setEtape={setEtape} /></div></div>;
 }

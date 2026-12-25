@@ -211,7 +211,7 @@ export function ManuscritStudio({ store, radio = null, startId = null, startCh =
 export function versionsOf(list, ms) { const g = ms.fields.manuscrit.vgroup; return g ? list.filter((m) => (m.fields.manuscrit.vgroup || m.id) === g).sort((a, b) => String(a.fields.manuscrit.vlabel || "").localeCompare(String(b.fields.manuscrit.vlabel || ""), "fr", { numeric: true })) : [ms]; }
 function Shelf({ store, onOpen, onRead }) {
   const [neu, setNeu] = useState(null); const [relier, setRelier] = useState(null); const [print, setPrint] = useState(null);
-  useEffect(() => { const f = (e) => setNeu(e.detail === "scenario" ? "scenario" : "livre"); window.addEventListener("nx-ms-nouveau", f); return () => window.removeEventListener("nx-ms-nouveau", f); }, []); // « Créer » de Nexus OS
+  useEffect(() => { const f = (e) => setNeu({ k: e.detail === "scenario" ? "scenario" : "livre", direct: true }); window.addEventListener("nx-ms-nouveau", f); return () => window.removeEventListener("nx-ms-nouveau", f); }, []); // « Créer » de Nexus OS
   const heads = useMemo(() => { const seen = new Map(); for (const m of store.list) { const g = m.fields.manuscrit.vgroup || m.id; const cur = seen.get(g); if (!cur || String(m.updated_at || "") > String(cur.updated_at || "")) seen.set(g, m); } return [...seen.values()]; }, [store.list]);
   const books = useMemo(() => heads.map((m) => msBook(m, store.scenes)), [heads, store.scenes]);
   const covers = useMemo(() => Object.fromEntries(heads.map((m) => ["ms:" + m.id, m.fields.manuscrit.cover || ""])), [heads]);

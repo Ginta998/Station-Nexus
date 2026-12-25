@@ -20,7 +20,7 @@ import "@/components/atelier/groups.css";
 // "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
-  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "creer", Icon: IoShapesOutline, kj: "作" },
+  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "c-calques", Icon: IoShapesOutline, kj: "作" },
   universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoFolderOpenOutline, kj: "界" , module: "drive" },
   inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
   templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
@@ -49,7 +49,7 @@ export const PAGES = {
   kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "journal", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
   candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-newsletter", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
   podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "volume", Icon: IoMicOutline, kj: "声", module: "podcast" },
-  storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "c-calques", Icon: IoLayersOutline, kj: "層", module: "calques" },
+  storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "c-inserer", Icon: IoLayersOutline, kj: "層", module: "calques" },
   avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "c-retablir", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
   gribouille: { label: "Gribouille du jour", tab: "Gribouille", sub: "UN PETIT DÉFI PAR JOUR", ic: "c-couleur", Icon: IoColorPaletteOutline, kj: "描", module: "grib" },
   mannequin: { label: "Mannequin", sub: "UNE POSE À DESSINER", ic: "c-couleur", Icon: IoBodyOutline, kj: "形", module: "mannequin" },

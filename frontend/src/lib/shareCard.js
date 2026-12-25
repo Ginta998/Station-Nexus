@@ -65,8 +65,8 @@ const LAYOUTS = {
     let y = py + ph + 90; ctx.textAlign = "center"; ctx.fillStyle = pal.hl; ctx.font = `600 32px "${pal.fu}", Arial, sans-serif`; spaced(ctx, (d.kicker || "").toUpperCase().slice(0, 48), W / 2, y, 6);
     const t = fitTitle(ctx, d.title, (s) => `700 ${s}px "${pal.ft}", Georgia, serif`, 100, W - 160, 2); ctx.fillStyle = ink; if (pal.ws === "dock") { ctx.shadowColor = pal.hl; ctx.shadowBlur = 30; }
     t.lines.forEach((l) => { y += t.size * 1.05; ctx.fillText(l, W / 2, y); }); ctx.shadowBlur = 0;
-    y += 70; ctx.font = `500 38px "${pal.fu}", Arial, sans-serif`; ctx.fillStyle = paper ? pal.ink : "rgba(255,255,255,.92)"; wrap(ctx, d.when, W - 200, 2).forEach((l, i) => ctx.fillText(l, W / 2, y + i * 50));
-    linkBox(ctx, pal, W, H - (H > 1500 ? 170 : 90), d.url, ink);
+    y += 70; ctx.font = `500 38px "${pal.fu}", Arial, sans-serif`; ctx.fillStyle = paper ? pal.ink : "rgba(255,255,255,.92)"; const bas = H - (H > 1500 ? 170 : 90); if (y < bas - 62) wrap(ctx, d.when, W - 200, y + 50 < bas - 62 ? 2 : 1).forEach((l, i) => ctx.fillText(l, W / 2, y + i * 50)); // au carré, la phrase ne passe jamais sur le lien
+    linkBox(ctx, pal, W, bas, d.url, ink);
   },
   // l'image en grand, comme une affiche de film
   plein(ctx, d) {

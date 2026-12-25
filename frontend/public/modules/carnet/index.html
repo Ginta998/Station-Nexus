@@ -966,6 +966,7 @@ const basePaper=()=>({tone:"creme",motif:"uni",type:"standard",age:.3});
 // un nouveau carnet en trois étapes, comme un jeu : ① la couverture, ② le papier, ③ le format (et le titre), puis « Créer ».
 // La reliure, la fermeture, les décors se règlent après coup (··· › Personnaliser), jamais pendant la création.
 function nouveauCarnet(){openCustom(null)}
+window.nouveauCarnet=nouveauCarnet; // « Créer » de Nexus OS ouvre directement ce parcours
 const MODELES_TITRES=["Étude de lumière · Chambre bleue","Vienne, carnet de voyage","Carnet de nuit","Estampes","Campus — décors & storyboard","Aquarelles · bord de mer","Journal de bord · Codex","Circuit · repérages"];
 async function retirerModeles(){if(ESSAI||LS.get("modeles-retires",false))return;const vieux=carnets.filter(c=>MODELES_TITRES.includes(c.title));for(const c of vieux){for(const pid of c.pages||[]){pages.delete(pid);await DB.del("p",pid)}await DB.del("c",c.id)}carnets=carnets.filter(c=>!vieux.includes(c));LS.set("modeles-retires",true)}
 const nbPages=n=>n+(n>1?" pages":" page");
