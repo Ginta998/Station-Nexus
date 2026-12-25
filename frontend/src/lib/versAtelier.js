@@ -10,5 +10,5 @@ export const versAtelier = (nav, { cid = "", sec = "", nouvelle = false } = {}) 
 export const sansBrouillon = (l) => (l || []).filter((x) => !x.brouillon);
 // depuis la Station : ouvrir un manuscrit dans l'Atelier
 export const versManuscrit = (nav, msId) => { ss({ "nx-at-view": "manuscrit", ...(msId ? { "nx-at-ms": msId } : {}) }); nav("/atelier"); };
-// ouvrir une page de l'Atelier depuis la Station
-export const versPage = (nav, vue) => { ss({ "nx-at-view": vue }); nav("/atelier"); };
+// ouvrir une étape du dock depuis la Station : versEtape(nav, "comptes", "soutien")
+export const versEtape = (nav, g, etape = "") => { ss({ "nx-at-etape": etape ? `${g}/${etape}` : g }); nav("/atelier"); };

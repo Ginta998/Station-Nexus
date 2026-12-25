@@ -8,7 +8,7 @@ import { api, getSettings } from "@/lib/api";
 import { ICI, urlIci } from "@/lib/station";
 import { dit, garderVisa, voie } from "@/lib/salle";
 import { copierTexte } from "@/lib/copier";
-import { versPage } from "@/lib/versAtelier";
+import { versEtape } from "@/lib/versAtelier";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { ouvrirDiscussion } from "@/components/compagnie/etat";
@@ -39,7 +39,7 @@ export default function Travailler() {
     <h1>Travailler avec {qui}</h1>
     {q.isLoading && <p className="tv-mot">Un instant…</p>}
     {q.isError && <div className="tv-mot" role="alert"><p>La page ne répond pas.</p><button className="tv-go" onClick={() => q.refetch()}>Réessayer</button></div>}
-    {p && !p.ouvert && <div className="tv-mot"><p>{isAdmin ? "Ta page est fermée : ton public ne voit aucune offre." : `${qui} ne prend pas de demandes en ce moment.`}</p>{isAdmin && <button className="tv-go" onClick={() => versPage(nav, "commandes")} data-testid="tv-regler">Préparer ma page</button>}</div>}
+    {p && !p.ouvert && <div className="tv-mot"><p>{isAdmin ? "Ta page est fermée : ton public ne voit aucune offre." : `${qui} ne prend pas de demandes en ce moment.`}</p>{isAdmin && <button className="tv-go" onClick={() => versEtape(nav, "comptes", "travail")} data-testid="tv-regler">Préparer ma page</button>}</div>}
     {p?.ouvert && <>{p.mot && <p className="tv-mot">{p.mot}</p>}
       <div className="tv-offres">{[...p.offres, { id: "", titre: "Autre chose", texte: "Tu as une idée qui n'est pas dans la liste ? Raconte-la." }].map((x) => <button type="button" key={x.id || "autre"} onClick={() => setO(x)} data-testid={`tv-o-${x.id || "autre"}`}>
         <span><b>{x.titre}</b>{x.texte && <em>{x.texte}</em>}</span><span className="tv-d">{x.prix && <strong>{x.prix}</strong>}{x.delai && <small>{x.delai}</small>}</span><IoArrowForward size={24} aria-hidden="true" /></button>)}</div></>}

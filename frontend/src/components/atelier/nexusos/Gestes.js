@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoAirplaneOutline, IoColorPaletteOutline, IoAdd, IoArrowBack, IoCheckmark, IoClose, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline } from "react-icons/io5";
-import { posterUrl, mediaUrl, shareLink, getSettings, getAdminRevenue } from "@/lib/api";
+import { posterUrl, mediaUrl, shareLink, getSettings } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
 import { copierTexte } from "@/lib/copier";
@@ -13,6 +13,7 @@ import { PAGES } from "@/components/atelier/groups";
 import { fond, url, Porte, Tuile } from "./gestesCommun";
 import { useCreations, enCours } from "./oeuvres";
 import Publier from "./Publier";
+import MesComptes from "./MesComptes";
 import { cp } from "@/components/compagnie/etat";
 import VoyageGeste from "./VoyageGeste";
 import { allTemplates, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
@@ -148,22 +149,14 @@ function Promouvoir({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
     {L.length > 0 && <div className="gs-liens">{L.map(([k, d]) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-l-${k}`}><b>{PAGES[k]?.label || k}</b><small>{d}</small></button>)}</div>}</>;
 }
 
-/* ---------- Mes comptes ---------- */
-function Comptes({ apps, ouvrirApp, aInstaller, voirShop }) {
-  const { data: r, isError } = useQuery({ queryKey: ["admin-revenue"], queryFn: getAdminRevenue, staleTime: 60000 });
-  const V = [["commandes", "Commandes", "Ce que tes clients attendent", "vienne-005"], ["stand", "Stand", "Ta caisse de salon", "vienne-013"], ["comptes", "Comptes", "Encaissements, échéances", "nostalgie-030"], ["simulateur", "Simulateur", "Et si… ?", "hiver-039"]];
-  return <><h1>Mes comptes</h1><div className="gs-deux plein"><div className="gs-p fixe" style={fond("nostalgie-012")}><span><small>Ventes et abonnements de ta Station</small><b className="gs-n">{r ? eur(r.total_estimated) : isError ? "Indisponible" : "…"}</b>{r && <small>{r.unit?.count || 0} vente{(r.unit?.count || 0) > 1 ? "s" : ""}, {r.subscriptions?.active_count || 0} abonné{(r.subscriptions?.active_count || 0) > 1 ? "s" : ""}</small>}</span></div>
-    <div className="gs-portes q" style={{ "--n": 2 }}>{V.map(([k, t, s, d], i) => { const la = apps.includes(k); return (la || aInstaller.includes(k)) && <Porte key={k} i={i} im={fond(d)} t={t} s={la ? s : "À installer"} onClick={() => (la ? ouvrirApp(k) : voirShop(k))} id={`geste-c-${k}`} />; })}</div></div></>;
-}
-
 export default function Gestes({ g, onClose, depart, ...P }) {
   const [etape, setEtape0] = useState(null); const pile = useRef([]); const setEtape = useCallback((x, remplace) => { if (remplace) { setEtape0(x); return; } if (x) pile.current.push(etR.current); else pile.current = []; setEtape0(x); }, []); const recule = () => setEtape0(pile.current.pop() || null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
   useEffect(() => { pile.current = []; setEtape0(depart?.current || null); if (depart) depart.current = null; }, [g, depart?.tour]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]);
   // le retour du téléphone : d'abord l'étape d'avant, puis le bureau (le même fil que toutes les couches de la Station)
   useCouche(true, () => { if (etR.current) { recule(); return false; } onClose(); return true; });
-  const C = { creer: Creer, publier: Publier, promouvoir: Promouvoir, voyage: VoyageGeste, comptes: Comptes }[g];
+  const C = { creer: Creer, publier: Publier, promouvoir: Promouvoir, voyage: VoyageGeste, comptes: MesComptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
     <button className="gs-x" onClick={() => (etape ? recule() : onClose())} aria-label={etape ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? "Retour" : "Bureau"}</button>
-    <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} /></div></div>;
+    <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} recule={recule} /></div></div>;
 }

@@ -3267,14 +3267,20 @@ async def admin_revenue(user=Depends(get_admin_user)):
     by_tier.sort(key=lambda x: x["price"], reverse=True)
     active_count = len(active_mems)
 
+    # les soutiens « une fois »
+    dons = await db.payment_transactions.find({"kind": "soutien", "payment_status": "paid"}, {"_id": 0, "user_id": 1, "amount": 1, "created_at": 1}).to_list(100000)
+    dons_total = sum(int(d.get("amount") or 0) for d in dons) / 100
+    recent += [{"kind": "Soutien", "label": "Une fois", "member": member_name(d.get("user_id")), "amount": round(int(d.get("amount") or 0) / 100, 2), "date": d.get("created_at")} for d in dons]
+
     recent.sort(key=lambda x: x.get("date") or "", reverse=True)
     recent = recent[:15]
 
     return {
         "currency": "eur",
+        "soutiens": {"count": len(dons), "revenue": round(dons_total, 2)},
         "unit": {"count": unit_count, "revenue": round(unit_revenue, 2)},
         "subscriptions": {"active_count": active_count, "mrr": round(mrr, 2), "by_tier": by_tier},
-        "total_estimated": round(unit_revenue + mrr, 2),
+        "total_estimated": round(unit_revenue + mrr + dons_total, 2),
         "top_creations": [{"title": c["title"], "count": c["count"], "revenue": round(c["revenue"], 2)} for c in top_creations],
         "recent": recent,
     }
@@ -3722,6 +3728,78 @@ async def membership_plan():
             "price_eur": s.get("membership_price_eur") or (tiers[0]["price_eur"] if tiers else 5.0),
             "title": s.get("membership_title") or "Soutien Nexus",
             "perks": s.get("membership_perks") or []}
+
+
+async def _etat_paiements() -> str:
+    """Ce que l'artiste a besoin de savoir : reel (l'argent arrive), essai (aucun vrai argent), verif, manque, aucun."""
+    if STATION.get() == DEFAULT_STATION:
+        return "reel" if re.match(r"^(sk|rk)_live_", stripe.api_key or "") else "essai"
+    if await fin.compte_de_station(db, STATION.get()):
+        return "reel"
+    sc = (await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "stripe_compte": 1}) or {}).get("stripe_compte") or {}
+    if not sc.get("id"):
+        return "aucun"
+    try:
+        acc = await asyncio.to_thread(stripe.Account.retrieve, sc["id"])
+        if acc.get("charges_enabled"):
+            await db.stations.update_one({"slug": STATION.get()}, {"$set": {"stripe_compte.pret": True}})
+            return "reel"
+        return "verif" if acc.get("details_submitted") else "manque"
+    except Exception:  # noqa: BLE001
+        return "manque"
+
+
+class SoutienIn(BaseModel):
+    """Chaque réglage part seul : rien d'autre n'est récrit."""
+    une_fois: Optional[bool] = None
+    mois: Optional[bool] = None
+    titre: Optional[str] = Field(None, max_length=80)
+    texte: Optional[str] = Field(None, max_length=1500)
+    formules: Optional[List[Dict[str, Any]]] = Field(None, min_length=1, max_length=6)
+
+
+@api_router.get("/admin/soutien")
+async def lire_soutien(_a=Depends(require_admin)):
+    p = await membership_plan()
+    o = await db.offres.find_one({"id": "page"}, {"_id": 0, "ouvert": 1}) or {}
+    return {"une_fois": p["soutien"]["voulu"], "mois": p["enabled"], "titre": p["page_title"], "texte": p["page_body"], "formules": p["tiers"], "paiements": await _etat_paiements(),
+            "travail": bool(o.get("ouvert")), "demandes": await db.visas.count_documents({"demande.etat": "nouvelle", "statut": "actif"}), "commission_vente": 0 if STATION.get() == DEFAULT_STATION else (await FIN_CFG())["commission_vente"]}
+
+
+@api_router.put("/admin/soutien")
+async def ecrire_soutien(body: SoutienIn, _a=Depends(require_admin)):
+    d: Dict[str, Any] = {}
+    if body.une_fois is not None:
+        d["soutien_libre"] = body.une_fois
+    if body.mois is not None:
+        d["membership_enabled"] = body.mois
+    if body.titre is not None:
+        d["membership_page_title"] = body.titre.strip()
+    if body.texte is not None:
+        d["membership_page_body"] = body.texte.strip()
+    if body.mois or body.formules is not None:  # la liste d'exemple devient la vraie dès qu'on ouvre : le paiement la relit ici
+        L, vus = [], set()
+        for t in (body.formules if body.formules is not None else (await membership_plan())["tiers"]):
+            nom = str(t.get("name") or "").strip()[:40]
+            try:
+                prix = round(float(t.get("price_eur")), 2)
+            except (TypeError, ValueError):
+                prix = 0
+            if not nom or not 1 <= prix <= 500:
+                raise HTTPException(422, "Chaque formule a besoin d'un nom et d'un prix entre 1 et 500 €")
+            i = str(t.get("id") or "") or re.sub(r"[^a-z0-9]+", "-", nom.lower()).strip("-")[:20] or "formule"
+            while i in vus:
+                i = f"{i[:20]}-{uuid.uuid4().hex[:4]}"
+            vus.add(i)
+            L.append({"id": i[:40], "name": nom, "price_eur": prix, "perks": [str(x).strip()[:140] for x in (t.get("perks") or []) if str(x).strip()][:12]})
+        if body.formules is not None:
+            for t in (await membership_plan())["tiers"]:
+                if t.get("id") not in vus and await db.memberships.count_documents({"status": "active", "tier_id": t.get("id")}):
+                    raise HTTPException(409, f"Quelqu'un paie encore « {t.get('name')} ». Tu pourras la retirer quand plus personne n'y est abonné")
+        d["membership_tiers"] = L
+    if d:
+        await db.settings.update_one({"key": "site"}, {"$set": {**d, "key": "site"}}, upsert=True)
+    return await lire_soutien(_a)
 
 
 @api_router.get("/me/entitlements")

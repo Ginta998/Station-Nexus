@@ -175,6 +175,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (!PAGES[k]) return;
     // 24 déc. (Brichel : « pas plein de manières de faire ») : Créations et Publication ne font plus qu'une page, Publier
     if ((k === "creations" && (!view || view.name === "creations")) || (k === "publish" && !view?.detail) || k === "sorties") return versR.current?.("publier");
+    if (k === "commandes") return versR.current?.("comptes", "travail"); // 25 déc. : une seule porte pour les demandes, dans Mes comptes
     setTout(false);
     const v = view || { name: k };
     appOuvre?.(k);
@@ -494,7 +495,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [geste, setGeste] = useState(null); const [, majGeste] = useState(0);
   const gesteDepart = useRef(null);
   const versGeste = (g, etape) => { son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
-  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); return () => window.removeEventListener("nx-geste", f); }, []);
+  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || ""; sessionStorage.removeItem("nx-at-etape"); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise

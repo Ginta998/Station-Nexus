@@ -33,18 +33,18 @@ function MaPage({ page, onFini }) {
     <div className="ofr-pied"><button className="ofr-go" disabled={att} onClick={() => garder(true)} data-testid="ofr-ouvrir">{page.ouvert ? "Garder" : "Ouvrir ma page"}</button><button className="ofr-l" disabled={att} onClick={() => garder(false)} data-testid="ofr-fermer">{page.ouvert ? "Fermer ma page" : "Garder sans ouvrir"}</button></div></div>;
 }
 
-export default function Offres() {
+export default function Offres({ dans }) {
   const qc = useQueryClient(); const [vue, setVue] = useState(""); const [sur, setSur] = useState("");
   const { data, isError, refetch } = useQuery({ queryKey: ["admin-offres"], queryFn: () => api.get("/admin/offres").then((r) => r.data), staleTime: 0, refetchInterval: 20000 });
-  useEffect(() => { document.querySelector("[data-testid=offres]")?.scrollTo?.(0, 0); }, [vue]);
-  if (!data) return <section className="at-view ofr" data-testid="offres"><div className="ofr-in">{isError ? <><h1>Tes demandes n'arrivent pas</h1><button className="ofr-go" onClick={() => refetch()}>Réessayer</button></> : <p className="ofr-p">Un instant…</p>}</div></section>;
+  useEffect(() => { (document.querySelector("[data-testid=offres]")?.closest(".nxo-geste") || document.querySelector("[data-testid=offres]"))?.scrollTo?.(0, 0); }, [vue]);
+  if (!data) return <section className={dans ? "ofr dans" : "at-view ofr"} data-testid="offres"><div className="ofr-in">{isError ? <><h1>Tes demandes n'arrivent pas</h1><button className="ofr-go" onClick={() => refetch()}>Réessayer</button></> : <p className="ofr-p">Un instant…</p>}</div></section>;
   const { page, demandes } = data; const lien = urlIci("/travailler");
   const changer = async (d, etat) => { try { await api.put(`/admin/offres/demandes/${d.id}`, { etat }); qc.invalidateQueries({ queryKey: ["admin-offres"] }); } catch (e) { toast.error(dit(e, "Ça n'est pas passé. Réessaie.")); } };
   const retirer = async (d) => { if (sur !== d.id) { setSur(d.id); setTimeout(() => setSur((x) => (x === d.id ? "" : x)), 4000); return; } try { await api.delete(`/admin/offres/demandes/${d.id}`); qc.invalidateQueries({ queryKey: ["admin-offres"] }); toast.success("La demande est retirée"); } catch (e) { toast.error(dit(e, "Ça n'est pas passé. Réessaie.")); } };
   const parler = async (d) => { ouvrirDiscussion({ fil: d.id, plein: true }); setTimeout(() => qc.invalidateQueries({ queryKey: ["admin-offres"] }), 2500); };
-  if (vue) return <section className="at-view ofr" data-testid="offres"><MaPage page={page} onFini={() => setVue("")} /></section>;
+  if (vue) return <section className={dans ? "ofr dans" : "at-view ofr"} data-testid="offres"><MaPage page={page} onFini={() => setVue("")} /></section>;
   const G = [["Nouvelles", demandes.filter((d) => d.etat === "nouvelle")], ["En cours", demandes.filter((d) => d.etat === "encours")], ["Terminées", demandes.filter((d) => d.etat === "faite")]].filter(([, L]) => L.length);
-  return <section className="at-view ofr" data-testid="offres"><div className="ofr-in"><h1>{demandes.length ? "Tes demandes" : page.ouvert ? "Ta page est ouverte" : "Travailler avec moi"}</h1>
+  return <section className={dans ? "ofr dans" : "at-view ofr"} data-testid="offres"><div className="ofr-in"><h1>{demandes.length ? "Tes demandes" : page.ouvert ? "Ta page est ouverte" : "Travailler avec moi"}</h1>
     {!page.ouvert ? <><p className="ofr-p">{demandes.length ? "Ta page est fermée : personne ne peut t'écrire de nouvelle demande." : "Une page de ta Station où l'on choisit ce que tu proposes et où l'on te raconte son projet. Tu réponds et tu livres dans la discussion."}</p><button className="ofr-go" onClick={() => setVue("page")} data-testid="ofr-preparer">Préparer ma page</button></>
       : <>{!demandes.length && <p className="ofr-p">Personne n'a encore demandé. Partage le lien : c'est lui qui amène tes clients.</p>}
         <div className="ofr-liens"><button onClick={async () => { (await copierTexte(lien)) ? toast.success("Lien copié") : toast(lien, { duration: 9000 }); }} data-testid="ofr-lien"><IoCopyOutline size={19} aria-hidden="true" />Copier le lien</button><button onClick={() => goStation("/travailler")} data-testid="ofr-voir"><IoOpenOutline size={19} aria-hidden="true" />Voir la page</button><button onClick={() => setVue("page")} data-testid="ofr-modifier"><IoCreateOutline size={19} aria-hidden="true" />Modifier</button></div></>}

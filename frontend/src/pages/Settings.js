@@ -5,8 +5,7 @@ import { useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
-import PaiementsCreateur from "@/components/PaiementsCreateur";
-import { ICI } from "@/lib/station";
+import { versEtape } from "@/lib/versAtelier";
 import EquipeReglages from "@/components/equipe/EquipeReglages";
 import SecuriteVisiteur from "@/components/equipe/SecuriteVisiteur";
 import Dialogue from "@/components/equipe/Dialogue";
@@ -1113,15 +1112,12 @@ export default function Settings() {
         <Section title="Sauvegarde" extra="— toute ta station dans un fichier">
           <BackupBox />
         </Section>
-        <Section title="Mes revenus" extra="— tableau de bord des abonnements et des ventes">
-          <button data-testid="admin-revenue" onClick={() => nav("/revenus")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }}>Ouvrir le tableau de bord</button>
+        <Section title="Mes comptes" extra="— soutien, demandes, argent reçu">
+          <button data-testid="admin-revenue" onClick={() => versEtape(nav, "comptes")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }}>Ouvrir Mes comptes</button>
         </Section>
         <Section title="Signalements" extra="— contenus signalés par les membres">
           <ReportsAdmin />
         </Section>
-        {ICI && <Section title="Recevoir mes paiements" extra="— ventes et abonnements de ta Station">
-          <PaiementsCreateur />
-        </Section>}
         <Section title="Tour de contrôle" extra="— diriger toute la Station">
           <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Comptes, modération, Sentinelle, journal, données, et « À remplir » (informations légales, sécurité, expérience) : tout se pilote depuis la tour de contrôle, avec Sayuri.</p>
           <button onClick={() => nav("/tour")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} data-testid="admin-tour">Ouvrir la tour de contrôle</button>

@@ -12,7 +12,7 @@ export default function SoutenirUneFois({ plan }) {
   const { user, openAuth } = useAuth(); const { isAdmin } = useApp(); const [m, setM] = useState(5); const [libre, setLibre] = useState(""); const [mot, setMot] = useState(""); const [att, setAtt] = useState(false);
   const s = plan?.soutien; if (!plan) return null;
   if (!s) return null; // un serveur pas encore à jour
-  if (!s.voulu || !s.encaisse) return isAdmin || !plan.enabled ? <p className="mb-10" style={{ color: "var(--text-secondary)" }} data-testid="sf-ferme">{!isAdmin ? "Le soutien n'est pas encore ouvert sur cette Station." : !s.voulu ? "« Soutenir une fois » est éteint. Touche « Modifier » en haut pour l'allumer." : "« Soutenir une fois » s'ouvrira dès que tes paiements seront prêts (Paramètres)."}</p> : null;
+  if (!s.voulu || !s.encaisse) return isAdmin || !plan.enabled ? <p className="mb-10" style={{ color: "var(--text-secondary)" }} data-testid="sf-ferme">{!isAdmin ? "Le soutien n'est pas encore ouvert sur cette Station." : !s.voulu ? "« Soutenir une fois » est fermé. Touche « Régler » en haut pour l'ouvrir." : "« Soutenir une fois » s'ouvrira dès que tu pourras recevoir l'argent. Touche « Régler » en haut."}</p> : null;
   const montant = libre ? Math.round(Number(libre.replace(",", "."))) : m;
   const aller = async () => {
     if (!(montant >= 1 && montant <= 500)) { toast.error("Choisis un montant entre 1 et 500 €"); return; }

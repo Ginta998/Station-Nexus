@@ -1,3 +1,4 @@
+import { versEtape } from "@/lib/versAtelier";
 import { useState } from "react";
 import { copierTexte } from "@/lib/copier";
 import { useQuery } from "@tanstack/react-query";
@@ -44,7 +45,7 @@ export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, on
         <p className="nw-k">{WS_KICK[ws] || "Soutenir la station"}</p>
         <h2 className="nw-rt">{plan?.page_title || "Faire vivre la station"}</h2>
         <div className="nw-sup-body">{(plan?.page_body || "Station Nexus vit grâce à celles et ceux qui la soutiennent. Chaque soutien finance la suite : de nouveaux chapitres, de nouveaux épisodes, de nouveaux mondes.").split("\n").filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}</div>
-        {isAdmin && <button className="nw-sup-adm" onClick={() => nav("/soutien")} data-testid="nw-support-edit"><IoCreateOutline size={14} /> Modifier les paliers (page Soutien)</button>}
+        {isAdmin && <button className="nw-sup-adm" onClick={() => versEtape(nav, "comptes", "soutien")} data-testid="nw-support-edit"><IoCreateOutline size={14} /> Régler le soutien</button>}
       </header>
 
       {plan?.enabled && tiers.length > 0 ? (

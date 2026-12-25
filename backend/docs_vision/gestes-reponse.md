@@ -26,5 +26,13 @@ On relie une personne créditée à sa Station. La demande part quand l'œuvre e
 ## Soutenir une fois
 Il n'existait pas : seul l'abonnement était construit. 3, 5, 10, 20 € ou un montant de 1 à 500 €, et un mot. Pas testé avec un vrai paiement Stripe.
 
+## Mes comptes : un seul endroit (25 décembre, 10 h 27)
+Brichel : « toujours simplifier et fusionner au maximum pour qu'un dyslexique qui déteste la technologie puisse bien se repérer ».
+- Trois grandes portes, un mot d'état sur chacune : **Soutien** (une fois, chaque mois, tes formules), **Travailler avec moi** (ta page, tes demandes), **Recevoir l'argent** (prêt, à faire, mode essai).
+- Une seule chose par écran, des phrases courtes, de grandes lettres. L'état s'écrit en mots (Ouvert, Fermé), jamais par la couleur seule.
+- Le mode « Modifier » de la page Soutien n'existe plus : « Régler » ouvre Mes comptes. Paramètres y renvoie aussi. Commandes n'est plus un artefact à installer.
+- `GET/PUT /admin/soutien` : chaque réglage part seul. Une formule que quelqu'un paie encore ne peut pas être retirée. « Mode essai » se dit clairement tant que la vraie clé Stripe manque.
+- Les soutiens « une fois » comptent dans les revenus.
+
 ## Reste
 Le paiement des commandes ; « Je cherche, je propose » ; Google (titres, plan du site) ; tester sur le vrai serveur.
