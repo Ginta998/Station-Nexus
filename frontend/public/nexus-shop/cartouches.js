@@ -12,7 +12,6 @@ const M=[
  {id:'sorties',real:1,nw:'2026-12-10',n:'Sorties',c:'#a3214a',k:'public',j:'幕',pr:3.99},
  {id:'presse',real:1,nw:'2026-12-23',n:'Présentation',c:'#3b3f4a',k:'public',j:'演',pr:3.99},
  {id:'livret',real:1,nw:'2026-12-23',n:'Livret',c:'#8a3b2e',k:'ecrire',j:'冊',pr:3.99},
- 
  {id:'candid',real:1,nw:'2026-12-10',n:'Candidatures',c:'#5b4bb7',k:'orga',j:'応',pr:2.99},
  {id:'podcast',real:1,nw:'2026-12-10',n:'Podcasts',c:'#0f7f86',k:'son',j:'声',pr:3.99},
  {id:'avap',real:1,nw:'2026-12-10',n:'Avant / après',c:'#6b7a8f',k:'image',j:'比',pr:1.99},
