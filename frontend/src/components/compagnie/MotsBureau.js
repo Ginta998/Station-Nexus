@@ -19,6 +19,7 @@ export function poserMotsEnAttente(S, place) {
   S.mots = S.mots || []; let fait = false;
   if (!S.motsGrille) { S.motsGrille = 1; S.mots.filter((m) => !estColle(S, m.id)).slice(-MAX).forEach((m) => { m.attend = true; }); fait = true; }
   const vus = new Set(S.mots.map((m) => m.id)); if (tousW(S).some((w) => !vus.has(w.mid))) { S.pages = S.pages.map((p) => p.filter((w) => w.t !== "colle" || vus.has(w.mid))); fait = true; }
+  S.mots.filter((m) => m.attend).slice(0, -MAX).forEach((m) => { delete m.attend; fait = true; }); // au-delà de six d'un coup, seuls les derniers se collent
   S.mots.filter((m) => m.attend).forEach((m) => { delete m.attend; fait = true; if (estColle(S, m.id)) return;
     const L = tousW(S); if (L.length >= MAX) { const vieux = S.mots.find((x) => x.user_name && L.some((w) => w.mid === x.id)) || S.mots.find((x) => L.some((w) => w.mid === x.id)); S.pages = S.pages.map((p) => p.filter((w) => w.mid !== vieux?.id || w.t !== "colle")); }
     place({ t: "colle", mid: m.id, s: tailleW(m) }); });

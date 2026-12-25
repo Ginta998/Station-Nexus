@@ -113,7 +113,7 @@ function HoloImage({ s, w }) {
     onClick={() => { if (vid) setJoue((x) => !x); }}>
     <div className="wh-scene">{w?.forme === "pins" ? <span className="wh-pins"><span className="wh-ecran">{media}<i className="wh-lignes" /></span></span>
       : <span className="wh-proj"><span className="wh-ecran">{media}<i className="wh-lignes" /></span><i className="wh-socle" /></span>}</div>
-    {!w?.src && <p className="muted wh-vide">Le crayon, pour choisir ton image</p>}
+    {!w?.src && <button className="wp-vide" data-stop onClick={() => demanderPerso(w)}><IoImagesOutline size={22} /><span>Ton image</span><small>Toucher pour la choisir</small></button>}
   </div>);
 }
 export function HoloPerso({ w, save, onClose, haut = null }) {
@@ -186,7 +186,7 @@ export function HorlogePerso({ w, save, onClose, titre = "L'horloge", haut = nul
 function Meteo({ s, D, w }) {
   const m = D.at.config?.meteo; const [d, setD] = useState(null); const hab = w?.fond ? " w-img" : "";
   useEffect(() => { if (m?.lat) meteoDe(m).then(setD).catch(() => {}); }, [m?.lat]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!m?.lat) return <div className={"wi wme0" + hab}><Habillage w={w} /><Wt ic="ic:meteo">MÉTÉO</Wt><span className="wme0-k" aria-hidden="true">天</span><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings", sec: "pont" })}>Choisir ta ville</button></div>;
+  if (!m?.lat) return <div className={"wi wme0" + hab}><Habillage w={w} /><Wt ic="ic:meteo">MÉTÉO</Wt><button className="w-go" data-stop onClick={() => D.ouvrirApp("settings", { name: "settings", sec: "pont" })}>Choisir ta ville</button></div>;
   if (!d) return <div className={"wi" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{m.ville?.toUpperCase()}</Wt><p className="muted" style={{ marginTop: "auto" }}>Météo…</p></div>;
   const mw = meteoOf(d.code, d.jour); const I = mw.Icon;
   return (<div className={"wi w-meteo" + hab}><Habillage w={w} /><Wt ic="ic:meteo">{String(m.ville || "").toUpperCase()}</Wt>
@@ -226,7 +226,7 @@ function Une({ s, D, w }) {
     return quoi === "mondes" ? mondes : quoi === "oeuvres" ? oeuvres : [...oeuvres, ...mondes.slice(0, 4)]; }, [D.at.items, D.at.universes, cr, quoi]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
   useEffect(() => { if (L.length < 2 || vue === "mosaique") return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 7000); return () => clearInterval(t); }, [L.length, vue]);
-  if (!L.length) return <div className={"wi wdu " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>{quoi === "mondes" ? "Crée un monde : il passe ici." : "Épingle une œuvre : elle passe ici."}</p></div>;
+  if (!L.length) return <div className={"wi " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>{quoi === "mondes" ? "Crée un monde : il passe ici." : "Épingle une œuvre : elle passe ici."}</p></div>;
   const fond = (x) => (x.img ? { backgroundImage: `url(${JSON.stringify(x.img)})`, backgroundPosition: "50% 30%" } : undefined);
   if (vue === "mosaique") return (<div className={"wi wdu wdu-mos " + s}>{L.slice(0, s === "xl" ? 6 : 4).map((x) => <button key={x.id} className="mo" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<span className="tx"><b>{x.t}</b></span></button>)}</div>);
   if (vue === "pellicule") return (<div className={"wi wdu wdu-pel " + s}><Wt ic="creations">À LA UNE</Wt><div className="pel">{[...L, ...L].map((x, j) => <button key={x.id + j} className="pf" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<b>{x.t}</b></button>)}</div></div>);
@@ -389,7 +389,7 @@ function YouTube({ s, D }) {
 }
 // les Carnets : dessiner, écrire, d'un geste
 function Carnets({ s, D }) {
-  return (<div className="wi wcn" data-stop><Wt ic="c-dessiner">CARNETS</Wt><span className="wcn-k" aria-hidden="true">帳</span>
+  return (<div className="wi wcn" data-stop><Wt ic="c-dessiner">CARNETS</Wt>
     <div className="wcn-a">{[["Ouvrir", () => D.ouvrirApp("carnet")], ...(s !== "s" ? [["Nouveau carnet", () => D.ouvrirApp("carnet")]] : [])].map(([l, f]) => <button key={l} className="w-go" onClick={f}>{l}</button>)}</div></div>);
 }
 // la Watchlist du Cinéma : les affiches de ta première liste

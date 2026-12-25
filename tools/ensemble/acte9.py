@@ -1,14 +1,13 @@
 from base import *
 import io; from PIL import Image
 TH=sys.argv[1] if len(sys.argv)>1 else ''
-def chev(g): return g.evaluate("()=>{const L=[...document.querySelectorAll('.mb')].map(e=>e.getBoundingClientRect()),W=[...document.querySelectorAll('.wg')].map(e=>e.getBoundingClientRect()).filter(r=>r.left<innerWidth&&r.right>0);const c=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));let n=0,w=0;L.forEach((a,i)=>{L.slice(i+1).forEach(b=>n+=c(a,b));W.forEach(b=>w+=c(a,b)>30?1:0)});return [L.length,Math.round(n),w,document.querySelector('.mb-n')?.textContent||'']}")
+def chev(g): return g.evaluate("()=>{const L=[...document.querySelectorAll('.wmot')].map(e=>e.getBoundingClientRect()),W=[...document.querySelectorAll('.wg')].map(e=>e.getBoundingClientRect()).filter(r=>r.left<innerWidth&&r.right>0);const c=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));let n=0,w=0;L.forEach((a,i)=>{L.slice(i+1).forEach(b=>n+=c(a,b));W.forEach(b=>w+=c(a,b)>30?1:0)});return [L.length,Math.round(n),w,document.querySelector('.wmot-n')?.textContent||'']}")
 with sync_playwright() as p:
   b=p.chromium.launch(args=ARGS); A=page(b,'Ada','ada'); L=page(b,'Lina',W=(1280,800)); P=page(b,'AdaTel','ada',tel=True)
   if TH: [g.context.add_init_script("try{localStorage.setItem('sx_theme','%s')}catch(e){}"%TH) for g in (A,L,P)]
   v=api('ada','ada-okonkwo','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); H={'X-Visa':v['cle']}; api(None,'ada-okonkwo','POST','/voyage/tampon',{},H); pid=v['id']
   for t,st,te,ta in (("Ne lâche rien, bon courage","postit",0,"m"),("Ta planche 12 est folle. Le dernier plan, je le vois encore ce matin.","carnet",6,"l"),("On se voit samedi ?","kraft",1,"m"),("La nuit est à toi","holo",4,"m"),("Merci","postit",5,"s"),("Écoute ça ce soir","postit",2,"m"),("J'ai fini ton livre","kraft",4,"m")): api(None,'ada-okonkwo','POST','/voyage/notes',{"texte":t,"style":st,"teinte":te,"taille":ta},H)
   os_(A,'ada-okonkwo'); A.wait_for_timeout(4000); x=chev(A); print('PC',x); ok('aucun mot sur un autre',x[1]==0); shot(A,'n1')
-  if A.locator('.mb.tas').count(): A.locator('.mb.tas').click(); A.wait_for_selector('[data-testid=mots-tous]'); A.wait_for_timeout(500); shot(A,'n2'); A.locator('.mf-x').click()
   A.wait_for_timeout(2500); os_(P,'ada-okonkwo'); P.wait_for_timeout(4000); print('tel',chev(P)); shot(P,'n3')
   L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); A.wait_for_selector('.rei-b.gens .la',timeout=30000)
   n=[0]; A.on('request',lambda r:n.__setitem__(0,n[0]+len(r.post_data_buffer or b'')) if '/salle/ecran' in r.url and r.method=='POST' else None)

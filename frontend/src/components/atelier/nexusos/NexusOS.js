@@ -174,7 +174,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (k === "@focus") return onFocus?.();
     if (k === "@voyage") { setTout(false); setPlein(null); return setGeste("voyage"); }
     if (k === "@comptes") return versR.current?.("comptes");
-    if (k === "@discussion" || k === "@livraisons") { setTout(false); return ouvrirDiscussion({ plein: true, onglet: k === "@livraisons" ? "livraisons" : "gens" }); }
+    if (k === "@discussion" || k === "@livraisons") { setTout(false); return ouvrirDiscussion(view?.fil ? { fil: view.fil } : { plein: true, onglet: k === "@livraisons" ? "livraisons" : "gens" }); }
     if (k === "@bunny") return onRei?.();
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
     if (k === "home") { setTout(false); setFens((L) => L.map((x) => ({ ...x, min: true }))); return setPlein(null); }
@@ -239,7 +239,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useEffect(() => { if (!veutO || (!pretI && !veutO.cid)) return; const o = at.items.find((i) => (veutO.id ? i.id === veutO.id : i.fields?.oeuvre && i.fields?.creation_id === veutO.cid)); setVeutO(null); if (o || veutO.cid) ouvrirOeuvre(o || { fields: { creation_id: veutO.cid } }, veutO.sec || undefined); }, [veutO, pretI]); // eslint-disable-line react-hooks/exhaustive-deps
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
   useEffect(() => { retourYouTube(() => ouvrirApp("@web")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps, bureauAjout }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
+  useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps, bureauAjout, cartes }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
   // la vue de chaque fenêtre ne bouge que par elle-même
   const naissent = fens.some((f) => f.nait); // une fenêtre qui vient de naître apparaît (même si « Tout fermer » vient d'en retirer une autre)
   useEffect(() => { if (!naissent) return undefined; const t = setTimeout(() => setFens((L) => (L.some((f) => f.nait) ? L.map((f) => ({ ...f, nait: false })) : L)), 30); return () => clearTimeout(t); }, [naissent, fens.length]);
@@ -308,7 +308,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // agrandir ou réduire un widget (PC, mode Modifier) : on tire le coin, la taille se cale sur celles que le widget connaît
   const onTailleDown = (e, wg) => { e.stopPropagation(); e.preventDefault(); tailleR.current = { id: wg.id }; son("clic"); };
   // les mots reçus se collent dans la grille, à la première place libre ; s'il n'y en a plus, sur une nouvelle page
-  const placer = (wg) => { const x = { id: uid(), ...wg }; const tient = (pg) => (pc() ? !layoutPcDe([...pg, x]).trop.length : !tropDe([...pg, x]).length); let i = pc() && S.pcMulti === false ? 0 : S.pages.findIndex(tient); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); };
+  const placer = (wg, dabord = -1) => { const x = { id: uid(), ...wg }; const tient = (pg) => (pc() ? !layoutPcDe([...pg, x]).trop.length : !tropDe([...pg, x]).length); let i = pc() && S.pcMulti === false ? 0 : S.pages[dabord] && tient(S.pages[dabord]) ? dabord : S.pages.findIndex(tient); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); return i; };
   useEffect(() => { if (grille.ok && !edit && !(dragR.current && dragR.current.on) && poserMotsEnAttente(S, placer)) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
   // 25 déc. : on ne range rien avant d'avoir mesuré l'écran. Avant, les widgets se rangeaient dans une grille de 4 cases sur 4 et partaient sur une deuxième page, même sur un grand écran.
   useEffect(() => { if (grille.ok && !(dragR.current && dragR.current.on) && (ranger() || rangerPc())) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -328,7 +328,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const retirer = (id) => { son("range"); S.pages = S.pages.map((p) => p.filter((x) => x.id !== id)); save(); };
   const supprimerPage = (i) => { if (S.pages.length <= 1) return; S.pages.splice(i, 1); save(); son("clic"); setTimeout(() => allerPage(Math.max(0, Math.min(i, S.pages.length - 1))), 30); };
   const nettoyerPages = () => { const garde = S.pages.filter((x) => x && x.length); S.pages.splice(0, S.pages.length, ...(garde.length ? garde : [[]])); save(); son("clic"); setTimeout(() => allerPage(0), 30); };
-  const bureauAjout = (wg) => { const x = { id: uid(), ...wg, ps: 0 }; if (pc()) { const pi = (S.pcMulti !== false) ? Math.min(pageI, S.pages.length - 1) : 0; S.pages[pi] = S.pages[pi] || []; S.pages[pi].push(x); save(); son("pose"); return; } let i = S.pages.findIndex((p) => !tropDe([...p, x]).length); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); save(); setTimeout(() => allerPage(i), 80); son("pose"); };
+  // un widget qu'on ajoute prend la première place libre, d'abord sur la page qu'on regarde ; on y est emmené
+  const bureauAjout = (wg) => { const i = placer({ ...wg, ps: 0 }, pageI); save(); if (i !== pageI) setTimeout(() => allerPage(i), 80); son("pose"); };
   // 19 déc. (Brichel) : en mode modification, Entrée termine (comme le bouton Terminer), sauf quand on écrit dans un champ
   useEffect(() => { if (!edit) return undefined; const k = (e) => { if (e.key !== "Enter" || e.isComposing) return; const t = e.target; if (t && (t.closest?.("input,textarea,select,[contenteditable=true],[role=dialog]"))) return; e.preventDefault(); modifier(false); };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [edit]); // eslint-disable-line react-hooks/exhaustive-deps

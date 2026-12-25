@@ -109,6 +109,7 @@ def retirer_prives(static):
 
 
 def main():
+    sh([sys.executable, os.path.join(ROOT, "tools/parcours/syntaxe.py")])  # une faute dans un script du Shop = un Shop vide
     send = "--envoyer" in sys.argv
     base_commit = sh(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture=True)
     if sh(["git", "status", "--porcelain", "--", "frontend", "backend"], cwd=ROOT, capture=True):

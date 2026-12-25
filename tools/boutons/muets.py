@@ -10,7 +10,7 @@ ROUTES = {"accueil": "/", "oeuvre": "/oeuvre/cr1", "soutien": "/soutien", "conta
 APPLIS = [f"a:{k}" for k in ("manuscrit", "carnet", "maquettes", "commandes", "candidatures", "sorties", "stand", "comptes", "simulateur", "kit", "presse", "livret", "podcasts", "affiche", "alexandrie", "radio", "cinema", "inbox", "focus")]
 PAGES = sys.argv[2:] or list(ROUTES) + ["atelier", "applis"] + APPLIS
 INI = """try{localStorage.setItem('nx-os-astuces','1');localStorage.setItem('sx_tour_done','1');sessionStorage.setItem('nx-eq-hello','1');localStorage.setItem('sx_eq_auto','off')}catch(e){}
-addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='[data-testid=alerte-rouge],.sg-voile,.cp-pass{display:none!important}';document.head.append(s)});
+addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='[data-testid=alerte-rouge],.sg-voile{display:none!important}';document.head.append(s)});
 window.__bruit=0;(()=>{const p=window.AudioContext&&AudioContext.prototype;if(p){const f=p.createBufferSource;p.createBufferSource=function(){window.__bruit++;return f.call(this)}}
 const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__bruit++;return pl.call(this)};const cl=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){window.__bruit++;return cl.call(this)}})();"""
 OBS = """()=>{if(window.__obs)return;const nom=(n)=>{let e=n.nodeType===1?n:n.parentElement,r=[];for(let i=0;e&&i<4;i++,e=e.parentElement)r.push(e.tagName+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).split(' ')[0]);return r.join('<')};
