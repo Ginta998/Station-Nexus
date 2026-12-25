@@ -1095,6 +1095,8 @@ if atok:
     for m,u in (("get","/api/admin/offres"),("put","/api/admin/offres"),("put","/api/admin/offres/demandes/x"),("delete","/api/admin/offres/demandes/x"),("post","/api/admin/offres/demandes"),("post","/api/admin/offres/demandes/x/reglements"),("delete","/api/admin/offres/demandes/x/reglements/y"),("get","/api/admin/chiffres"),("get","/api/admin/calendrier"),("get","/api/admin/soutien"),("put","/api/admin/soutien"),("get","/api/admin/credits"),("put","/api/admin/credits/x")):
         for h,q in (({},"personne"),(V,"un visiteur")):
             r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
+    r=c.get("/api/voyage/services");chk(f"Voyage : chercher un service demande un compte ({r.status_code})",r.status_code in (401,403))
+    r=c.post("/api/offres/accord",json={"montant":0},headers={"X-Visa":"a"*36});chk(f"Accord : un faux lien n'accepte rien ({r.status_code})",r.status_code in (403,404))
     c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)
     r=c.post("/api/offres/demandes",json={"nom":"P","message":"x"});chk(f"Offres : page fermée, demande refusée ({r.status_code})",r.status_code in (403,409))
     c.put("/api/admin/offres",json={"ouvert":True,"offres":[{"titre":"Une affiche","prix_type":"fixe","montant":80,"image":"https://pirate.fr/x.png"}]},headers=A)

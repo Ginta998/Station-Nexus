@@ -998,5 +998,5 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         return {"ok": True}
 
     # la salle (salle.py) partage la même porte : qui est chez lui, qui a un visa, qui est entré
-    r.nx = {"voyageur": voyageur, "visee": visee, "chez": _Chez, "hote": hote, "exiger": exiger, "porte": porte, "exiger_entree": exiger_entree, "masques": masques, "image": _image, "pause": JOURNAL_PAUSE, "journal": journal, "rang": _rang, "cle_de": cle_de}
+    r.nx = {"compte": get_current_user, "adresse_de": adresse_de, "visa_de_cle": visa_de_cle, "voyageur": voyageur, "visee": visee, "chez": _Chez, "hote": hote, "exiger": exiger, "porte": porte, "exiger_entree": exiger_entree, "masques": masques, "image": _image, "pause": JOURNAL_PAUSE, "journal": journal, "rang": _rang, "cle_de": cle_de}
     return r

@@ -11,7 +11,7 @@ import { Tuile, url } from "./gestesCommun";
 import { useOeuvres, suiteDe } from "./oeuvres";
 import { Taches } from "./Taches";
 import CreditsRecus from "./CreditsRecus";
-import Planning, { PortePlanning, Programmer } from "./Planning";
+import Planning, { Annonce, PortePlanning, Programmer, TextePlanning } from "./Planning";
 
 const date = (a, b) => String(a.date || "9").localeCompare(String(b.date || "9"));
 const frais = (a, b) => String(b.maj).localeCompare(String(a.maj));
@@ -24,6 +24,8 @@ export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre
     setAtt("");
   };
   if (etape === "planning") return <Planning setEtape={setEtape} surOeuvre={surOeuvre} versCommande={versCommande} />;
+  if (etape === "planning:texte") return <TextePlanning fini={recule} />;
+  if (etape?.startsWith("annonce:")) return <Annonce id={etape.slice(8)} fini={recule} />;
   if (etape?.startsWith("prog:")) return <Programmer depart={etape.slice(5)} W={W} avoirPage={(w) => (w.ms ? donnerPage(at, w.ms) : null)} surOeuvre={surOeuvre} fini={recule} />;
   // d'abord ce qui est commencé, puis les idées pas encore touchées ; en ligne, d'abord ce qui a une suite prête
   const G = [["cours", "En cours", W.filter((w) => w.etat === "cours").sort((a, b) => !!(b.c || b.ms) - !!(a.c || a.ms) || frais(a, b))], ["prevu", "Annoncées, sans date", W.filter((w) => w.etat === "prevu" && !w.date).sort(date)],

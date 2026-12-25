@@ -730,19 +730,25 @@ profilVue(); tabs(); setTimeout(show, 50);
 <script>
 // Dans la Station : tes comptes sont gardés sur le serveur (toi seul), relus à l'ouverture, enregistrés à chaque changement.
 (async () => { const P = window.NXPONT; if (!P || !P.dansStation) return; const C1 = window.__C1, C2 = window.__C2; if (!C1 || !C2) return;
-  const snap = () => JSON.stringify({ v: 1, rec: C1.rec.filter((x) => !x.auto).map((x) => ({ ...x, d: x.d.toISOString() })), done: [...C1.done], per: C1.per(), PROF: C2.PROF, CT2: C2.CT2, RV: C2.RV });
+  const CASES = {}; // la case de l'Urssaf choisie par l'artiste, une fois, pour chaque source : jamais devinée
+  const snap = () => JSON.stringify({ v: 1, rec: C1.rec.filter((x) => !x.auto).map((x) => ({ ...x, d: x.d.toISOString() })), done: [...C1.done], per: C1.per(), cases: CASES, PROF: C2.PROF, CT2: C2.CT2, RV: C2.RV });
   const d = await P.charger("comptes");
   if (d && d.v === 1) {
     C1.rec.splice(0, C1.rec.length, ...(d.rec || []).map((x) => ({ ...x, d: new Date(x.d) })).filter((x) => !isNaN(x.d)));
-    C1.done.clear(); (d.done || []).forEach((k) => C1.done.add(k)); if (d.per) C1.setPer(d.per);
+    C1.done.clear(); (d.done || []).forEach((k) => C1.done.add(k)); if (d.per) C1.setPer(d.per); Object.assign(CASES, d.cases || {});
     if (d.PROF && typeof d.PROF === "object") Object.keys(d.PROF).forEach((k) => { C2.PROF[k] = d.PROF[k]; });
     C2.CT2.splice(0, C2.CT2.length, ...(d.CT2 || [])); C2.RV.splice(0, C2.RV.length, ...(d.RV || []));
     try { C1.render(); C2.maj(); } catch (_) { /* l'écran se refait au prochain geste */ }
   }
   // 25 déc. : ce que la Station a déjà noté (ventes, soutiens, commandes, stand) se met ici tout seul, sans être recopié. Une ligne que l'artiste a déjà écrite pour le même mois et la même source gagne.
-  try { const API = P.api, G = { oeuvres: ["station", "vente"], mois: ["soutiens", "bnc"], soutien: ["soutiens", "bnc"], commandes: ["commandes", "bnc"], stand: ["stand", "vente"] }; const an = new Date().getFullYear(); const t = P.jeton();
-    const R = await Promise.all([an, an - 1].map((a) => fetch(`${API}/admin/chiffres?annee=${a}`, { headers: t }).then((r) => (r.ok ? r.json() : null)).catch(() => null))); const cle = (d, k) => `${d.getFullYear()}-${d.getMonth()}-${k}`; const main = new Set(C1.rec.map((x) => cle(x.d, x.s)));
-    R.forEach((r) => (r && r.mouvements || []).forEach((x) => { const g = G[x.genre]; if (!g || (r.essai && !["commandes", "stand"].includes(x.genre))) return; const d = new Date(x.le + "T12:00"); if (!main.has(cle(d, g[0]))) C1.rec.push({ d, s: g[0], v: x.montant, cat: g[1], auto: true }); })); C1.render(); } catch (_) { /* sans réseau : ce qui est déjà noté suffit */ }
+  try { const API = P.api, G = { oeuvres: "station", mois: "soutiens", soutien: "soutiens", commandes: "commandes", stand: "stand" }, NOM = { station: "Les ventes de tes œuvres", soutiens: "Tes soutiens", commandes: "Tes commandes", stand: "Tes ventes au stand" }, K = [["", "Choisis"], ["vente", "Vente de marchandises"], ["bic", "Prestation commerciale"], ["bnc", "Prestation libérale"], ["non", "Ne pas la compter ici"]];
+    const an = new Date().getFullYear(), t = P.jeton(); const R = await Promise.all([an, an - 1].map((a) => fetch(`${API}/admin/chiffres?annee=${a}`, { headers: t }).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+    const X = R.flatMap((r) => (r && r.mouvements || []).filter((x) => G[x.genre] && !(r.essai && !["commandes", "stand"].includes(x.genre))).map((x) => ({ d: new Date(x.le + "T12:00"), s: G[x.genre], v: x.montant }))); const cle = (d, k) => `${d.getFullYear()}-${d.getMonth()}-${k}`;
+    const poser = () => { for (let i = C1.rec.length - 1; i >= 0; i--) if (C1.rec[i].auto) C1.rec.splice(i, 1); const main = new Set(C1.rec.map((x) => cle(x.d, x.s))); X.forEach((x) => { const c = CASES[x.s]; if (c && c !== "non" && !main.has(cle(x.d, x.s))) C1.rec.push({ ...x, cat: c, auto: true }); }); C1.render(); };
+    const S = [...new Set(X.map((x) => x.s))]; if (S.length) { const b = document.createElement("section"); b.className = "glass pad"; b.id = "cases"; b.style.margin = "0 0 16px"; document.getElementById("prof").after(b);
+      const h = document.createElement("h2"); h.textContent = "Où déclarer cet argent ?"; const p = document.createElement("p"); p.style.margin = "6px 0 12px"; p.textContent = "Ta Station a noté ce que les gens t'ont payé, avant les frais. Choisis une case pour chaque ligne, une seule fois. Si tu ne sais pas, demande à l'Urssaf ou à un comptable."; b.append(h, p);
+      S.forEach((k) => { const l = document.createElement("label"); l.className = "f"; l.style.cssText = "display:block;margin-bottom:12px"; const tot = X.filter((x) => x.s === k && x.d.getFullYear() === an).reduce((a, x) => a + x.v, 0); l.append(`${NOM[k]} : ${tot.toLocaleString("fr-FR", { minimumFractionDigits: tot % 1 ? 2 : 0, maximumFractionDigits: 2 })} € cette année`); const e = document.createElement("select"); e.className = "in"; e.dataset.k = k; K.forEach(([v, n]) => { const o = document.createElement("option"); o.value = v; o.textContent = n; e.append(o); }); e.value = CASES[k] || ""; e.onchange = () => { CASES[k] = e.value; poser(); }; l.append(e); b.append(l); }); }
+    poser(); } catch (_) { /* sans réseau : ce qui est déjà noté suffit */ }
   let last = snap(); setInterval(() => { const n = snap(); if (n !== last) { last = n; P.garder("comptes", JSON.parse(n)); } }, 1500);
 })();
 </script>

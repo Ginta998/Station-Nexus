@@ -14,6 +14,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import List, Optional, Dict, Any
 import uuid
+from zoneinfo import ZoneInfo
 import time
 from datetime import datetime, timezone, timedelta
 import jwt
@@ -1513,6 +1514,7 @@ MOIS = ("", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "A
 
 class SortieInput(BaseModel):
     le: str = Field("", max_length=40)
+    age: str = Field("", max_length=4)       # à partir de quel âge, si l'œuvre ne le dit pas encore
     annonce: bool = False                    # le public la voit déjà, en « Bientôt »
     mois: str = Field("", max_length=12)     # le mois et l'année écrits sur sa page (l'heure de l'artiste, pas celle du serveur)
     annee: str = Field("", max_length=4)
@@ -1522,7 +1524,7 @@ class SortieInput(BaseModel):
 # Le jour venu, _sorties_dues la met sur la Station. Sans date ni annonce, elle redevient un simple brouillon.
 @api_router.put("/creations/{cid}/sortie")
 async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admin)):
-    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1})
+    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1, "rating": 1})
     if not old:
         raise HTTPException(404, "Création introuvable")
     if not old.get("brouillon") and not old.get("coming_soon"):
@@ -1538,6 +1540,8 @@ async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admi
     mois = payload.mois if payload.mois in MOIS else ""
     annee = payload.annee if payload.annee.isdigit() else ""
     new = {"sort_le": le, "coming_soon": bool(payload.annonce), "brouillon": not payload.annonce, "release_month": mois, "release_year": annee, "sorti_le": "", "updated_at": now_iso()}
+    if payload.age in RATINGS and not old.get("rating"):
+        new["rating"] = payload.age
     await db.creations.update_one({"id": cid}, {"$set": new})
     await _credits.accorder(cid)
     return {"ok": True, **new}
@@ -2728,7 +2732,27 @@ def _roadmap_sort_key(e):
 
 @api_router.get("/roadmap")
 async def list_roadmap():
+    """Le planning public. 25 déc. : il n'y en a plus qu'un. Les dates des œuvres annoncées et la prochaine suite de chaque œuvre
+    viennent d'elles-mêmes ; ce que l'artiste écrit à la main ne sert qu'à ce qui n'est pas une œuvre (un salon, un concert)."""
+    await _sorties_dues()
     docs = await db.roadmap.find({}, {"_id": 0}).to_list(500)
+    now, auto = datetime.now(timezone.utc), []
+    proj = {"_id": 0, "id": 1, "title": 1, "sort_le": 1, "coming_soon": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes", "tracks") for f in ("title", "release_at", "masque")}}
+    async for c in db.creations.find({"brouillon": {"$ne": True}}, proj):
+        if c.get("coming_soon"):
+            t, sous = _parse_iso(c.get("sort_le")), ""
+        else:
+            t, sous = None, ""
+            for k, u in (("chapters", "Chapitre"), ("episodes", "Épisode"), ("tracks", "Titre")):
+                for i, x in enumerate(c.get(k) or []):
+                    q = _parse_iso(x.get("release_at"))
+                    if q and q > now and not x.get("masque") and (not t or q < t):
+                        t, sous = q, f"{u} {i + 1}" + (f", {x['title'][:100]}" if x.get("title") else "")
+        if t and t > now:
+            auto.append({"id": "auto-" + c["id"], "auto": True, "creation_id": c["id"], "title": c.get("title") or "", "subtitle": sous, "description": "", "poster": "", "date_type": "exact",
+                         "release_date": t.astimezone(ZoneInfo("Europe/Paris")).date().isoformat(), "approx_label": "", "approx_date": ""})
+    datees = {x["creation_id"] for x in auto}
+    docs = [x for x in docs if not x.get("creation_id") or x["creation_id"] not in datees] + auto
     docs.sort(key=_roadmap_sort_key)
     return docs
 
@@ -5144,11 +5168,37 @@ api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit
 from affaires import build_affaires  # noqa: E402
 
 
+async def _frais_stripe(x: dict) -> Optional[int]:
+    """Ce que Stripe a gardé sur une vente du registre, en centimes ; None si Stripe ne le dit pas (encore)."""
+    st = STATION.get()
+    compte = await fin.compte_de_station(db, st)
+    if not stripe.api_key or (st != DEFAULT_STATION and not compte):
+        return None
+    sa = {"stripe_account": compte} if compte and st != DEFAULT_STATION else {}
+
+    def lire():
+        pi = x.get("pi")
+        if not pi and str(x.get("ref") or "").startswith("cs:"):  # le premier mois d'un abonnement : le paiement est dans sa facture
+            c = stripe.checkout.Session.retrieve(x["ref"][3:], expand=["invoice"], **sa)
+            pi = c.get("payment_intent") or (c.get("invoice") or {}).get("payment_intent")
+        if not pi:
+            return None
+        p = stripe.PaymentIntent.retrieve(pi if isinstance(pi, str) else pi["id"], expand=["latest_charge.balance_transaction"], **sa)
+        b = (p.get("latest_charge") or {}).get("balance_transaction") or {}
+        L = b.get("fee_details")
+        return sum(int(f.get("amount") or 0) for f in L if f.get("type") != "application_fee") if L is not None else None
+    try:
+        return await asyncio.to_thread(lire)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("frais Stripe (%s) : %s", x.get("ref"), e)
+        return None
+
+
 async def _en_essai() -> bool:
     return await _etat_paiements() == "essai"
 
 
-api_router.include_router(build_affaires(db, require_admin, _en_essai))  # les chiffres d'une Station, et son calendrier de sorties
+api_router.include_router(build_affaires(db, require_admin, _en_essai, _frais_stripe))  # les chiffres d'une Station, et son calendrier de sorties
 from credits_vivants import build_credits  # noqa: E402
 _credits = build_credits(db, require_admin, notifs.prevenir, adresse_de)
 api_router.include_router(_credits)  # la personne créditée est reliée à sa Station, avec son accord

@@ -11,3 +11,17 @@ Demande de Brichel : « C.S.C » dans la barre, les commandes dedans, de quoi g�
 - Les statistiques de visite s'appellent maintenant « Ton public », pour ne pas les confondre avec l'argent.
 
 **Pas encore** : payer une commande par la Station, trouver un artiste par son métier depuis le Voyage, faire une facture.
+
+
+## Les réparations après l'autocritique (25 décembre, 12 h 20)
+
+- **Ce qui te revient** : les frais que Stripe a vraiment gardés sont lus chez Stripe, une fois par vente, puis gardés (`revenus.stripe`). Tant qu'ils manquent, la page le dit. Jamais estimés.
+- **Urssaf** : l'artiste choisit la case de chaque source, une fois. Rien n'est compté avant. Le montant repris est celui payé par le client, avant les frais.
+- **Accord du client** : proposer un prix ne suffit plus. La personne accepte sur sa page (`POST /offres/accord`), et seulement ce qu'elle a sous les yeux. Changer le prix ou la date demande un nouvel accord. « La personne m'a déjà dit oui » existe pour un accord donné ailleurs. Une commande ajoutée à la main ne demande rien.
+- **Le client est prévenu** (discussion, et mail s'il l'a laissé) : proposition, livraison.
+- **Un seul planning** : `/planning` se lit seulement. Il montre les œuvres annoncées, la prochaine suite de chaque œuvre et les évènements. Une œuvre cachée n'y est jamais. Tout se règle dans Publier › Planning.
+- **Programmer** : l'âge manquant se demande sur place, la date reste.
+- **Quatre portes** dans C.S.C ; le Simulateur est dans Mes chiffres.
+- **Voyage, « De qui as-tu besoin ? »** : les services ouverts des autres Stations, par métier (`GET /voyage/services`). L'ordre change chaque jour, personne ne l'achète. On arrive sur la page du service, chez l'artiste.
+
+**Reste** : payer une commande dans la Station, la facture, « Je cherche » (publier un besoin).

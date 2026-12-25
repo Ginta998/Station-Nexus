@@ -4,6 +4,7 @@ L'artiste écrit ses offres et ouvre sa page. Quelqu'un en choisit une et racont
 (la même que partout, salle.py), sans compte à créer. Son lien ne donne accès qu'à cette discussion, jamais à l'Atelier :
 le niveau « discussion » est sous tous les autres. Le travail repart par les livraisons (envois.py).
 """
+import random
 import re
 import secrets
 import uuid
@@ -11,12 +12,13 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 import garde
+from tenancy import DEFAULT_STATION, STATION
 MAX_OFFRES, MAX_DEMANDES = 12, 400
-ETATS = ("nouvelle", "parle", "encours", "livree", "faite")   # à répondre, en discussion, en cours, livrée, terminée
+ETATS = ("nouvelle", "parle", "propose", "encours", "livree", "faite")   # à répondre, en discussion, prix proposé (la personne doit accepter), en cours, livrée, terminée
 MAIL = re.compile(r"^[^@\s<>\"']{1,64}@[^@\s<>\"']{1,120}\.[a-zA-Z]{2,24}$")
 
 
@@ -91,7 +93,11 @@ class CommandeIn(BaseModel):
     echeance: Optional[str] = Field(None, max_length=10)     # AAAA-MM-JJ, vide = sans date
     note: Optional[str] = Field(None, max_length=2000)       # pour l'artiste seulement
     titre: Optional[str] = Field(None, max_length=80)
-    dire: bool = False                                       # en acceptant : le client reçoit l'accord dans la discussion
+
+
+class AccordIn(BaseModel):
+    montant: float = Field(0, ge=0, le=1000000)
+    echeance: str = Field("", max_length=10)
 
 
 class NeuveIn(BaseModel):
@@ -124,7 +130,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         d = v["demande"]
         regl = d.get("reglements") or []
         return {"id": v["id"], "nom": v["user_name"], "mail": v.get("mail") or "", "cree": v["cree"], "offre": d.get("offre", ""), "titre": d.get("titre") or "", "prix": d.get("prix") or "", "etat": d.get("etat") or "nouvelle",
-                "montant": d.get("montant") or 0, "echeance": d.get("echeance") or "", "note": d.get("note") or "", "reglements": regl, "recu": round(sum(x["montant"] for x in regl), 2), "cle": nx["cle_de"](v), **plus}
+                "montant": d.get("montant") or 0, "echeance": d.get("echeance") or "", "note": d.get("note") or "", "accord": d.get("accord") or None, "direct": bool(d.get("direct")), "reglements": regl, "recu": round(sum(x["montant"] for x in regl), 2), "cle": nx["cle_de"](v), **plus}
 
     async def une(vid):
         v = await db.visas.find_one({"id": vid, "statut": "actif", "demande": {"$exists": True}}, {"_id": 0})
@@ -166,6 +172,21 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         await prevenir("demande", f"{nom} veut travailler avec toi", f"{v['demande']['titre']} : {texte[:180]}", "/atelier?etape=comptes/commandes", "")
         return {"cle": nx["cle_de"](v)}
 
+    @r.get("/voyage/services")
+    async def ailleurs(u=Depends(nx["compte"])):
+        """Qui sait faire quoi : les services que les artistes ont ouverts au public, dans toutes les Stations du registre. Rien de privé, jamais une page fermée."""
+        ici = STATION.get()
+        S = {x["slug"]: x async for x in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1})}
+        L = []
+        async for p in getattr(db, "brute", db).offres.find({"id": "page", "ouvert": True}, {"_id": 0, "station": 1, "offres": 1}).limit(2000):
+            st = p.get("station") or DEFAULT_STATION
+            if st == ici or st not in S:
+                continue
+            for o in p.get("offres") or []:
+                L.append({k: o.get(k) for k in ("id", "titre", "prix_type", "montant", "genre", "image")} | {"station": st, "artiste": S[st].get("artiste") or S[st].get("nom") or st, "adresse": nx["adresse_de"](st)})
+        random.Random(f"{ici}{_iso()[:10]}").shuffle(L)   # chacun son tour devant : l'ordre change chaque jour, personne ne l'achète
+        return L[:600]
+
     # ---------- côté artiste ----------
     @r.get("/admin/offres")
     async def tout(_a=Depends(require_admin)):
@@ -189,6 +210,36 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         await db.offres.update_one({"id": "page"}, {"$set": {"id": "page", "ouvert": body.ouvert and bool(O), "titre": _t(body.titre, 80), "mot": _t(body.mot, 600, True), "offres": O, "maj": _iso()}}, upsert=True)
         return await page()
 
+    def resume(v):
+        d = v["demande"]
+        return ", ".join(x for x in (d.get("titre") or "", prix_mot({"montant": d.get("montant"), "prix_type": "fixe"}), "pour le " + date_mot(d["echeance"]) if d.get("echeance") else "") if x)
+
+    async def annoncer(v, texte, quoi):
+        """Un moment important de la commande : écrit dans la discussion, et envoyé par mail si la personne a laissé le sien."""
+        s = await db.settings.find_one({"key": "site"}, {"_id": 0, "name": 1}) or {}
+        m = {"id": uuid.uuid4().hex, "fil": v["id"], "pid": "hote", "nom": _t(s.get("name"), 60) or "L'artiste", "texte": texte, "image": "", "cree": _iso()}
+        await db.salle_messages.insert_one(dict(m))
+        from salle import salle_ici
+        salle_ici().dire("msg", m, "hote", "", ["hote", v["id"]])
+        await reponse(v["id"], quoi, important=True)
+
+    @r.post("/offres/accord")
+    async def accord(body: AccordIn, x_visa: str = Header("")):
+        """La personne accepte exactement ce qu'elle a sous les yeux : si le prix ou la date a changé entre-temps, rien n'est accepté."""
+        v = await nx["visa_de_cle"](x_visa)
+        d = v.get("demande")
+        if not d or d.get("etat") != "propose" or round(body.montant, 2) != round(d.get("montant") or 0, 2) or body.echeance != (d.get("echeance") or ""):
+            raise HTTPException(409, "La proposition a changé. Relis-la avant d'accepter")
+        a = {"le": _iso(), "par": "client", "titre": d.get("titre") or "", "montant": d.get("montant") or 0, "echeance": d.get("echeance") or ""}
+        x = await db.visas.update_one({"id": v["id"], "demande.etat": "propose", "demande.montant": d.get("montant"), "demande.echeance": d.get("echeance")}, {"$set": {"demande.etat": "encours", "demande.accord": a}})
+        if not x.modified_count:
+            raise HTTPException(409, "La proposition a changé. Relis-la avant d'accepter")
+        await db.salle_messages.insert_one({"id": uuid.uuid4().hex, "fil": v["id"], "pid": v["id"], "nom": v["user_name"], "texte": f"J'accepte : {resume(v)}.", "image": "", "cree": _iso()})
+        from salle import salle_ici
+        salle_ici().dire("msg", {"id": "", "fil": v["id"], "nom": v["user_name"], "texte": "J'accepte.", "cree": _iso()}, v["id"], "", ["hote"])
+        await prevenir("demande", f"{v['user_name']} accepte ta proposition", resume(v), "/atelier?etape=comptes/commandes", "")
+        return {"ok": True}
+
     @r.post("/admin/offres/demandes", status_code=201)
     async def ajouter(body: NeuveIn, _a=Depends(require_admin)):
         """Une commande venue d'ailleurs (un mail, un salon, Instagram) : elle a aussi son lien de discussion, à donner si l'on veut."""
@@ -197,7 +248,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             raise HTTPException(422, "Vérifie le nom, la commande, la date et le mail")
         if await db.visas.count_documents({"demande": {"$exists": True}, "statut": "actif"}) >= MAX_DEMANDES:
             raise HTTPException(409, "Retire d'abord d'anciennes commandes")
-        _i, v = visa(_t(body.nom, 60), mail, {"offre": "", "titre": _t(body.titre, 80), "prix": "", "etat": "encours", "montant": round(body.montant, 2), "echeance": body.echeance, "reglements": [], "note": ""})
+        _i, v = visa(_t(body.nom, 60), mail, {"offre": "", "titre": _t(body.titre, 80), "prix": "", "etat": "encours", "montant": round(body.montant, 2), "echeance": body.echeance, "reglements": [], "note": "", "direct": True})
         await db.visas.insert_one(dict(v))
         return fiche(v)
 
@@ -205,8 +256,9 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
     async def changer(vid: str, body: CommandeIn, _a=Depends(require_admin)):
         v = await une(vid)
         d = {}
+        avant = v["demande"].get("etat")
         if body.etat is not None:
-            if body.etat not in ETATS:
+            if body.etat not in ETATS or body.etat == "nouvelle":
                 raise HTTPException(422, "État inconnu")
             d["etat"] = body.etat
         if body.montant is not None:
@@ -219,18 +271,21 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             d["note"] = _t(body.note, 2000, True)
         if body.titre is not None and _t(body.titre, 80):
             d["titre"] = _t(body.titre, 80)
+        # un prix ou une date ne change jamais dans le dos de la personne : ce qui était accepté redevient une proposition
+        change = any(k in d and d[k] != (v["demande"].get(k) or type(d[k])()) for k in ("montant", "echeance"))
+        if change and avant in ("encours", "livree") and not v["demande"].get("direct") and body.etat is None:
+            d["etat"] = "propose"
+        if d.get("etat") == "propose":
+            d["accord"] = None
+        if d.get("etat") == "encours" and avant in ("nouvelle", "parle", "propose"):  # la personne a dit oui ailleurs : l'artiste le note
+            d["accord"] = {"le": _iso(), "par": "artiste"}
         if d:
             await db.visas.update_one({"id": vid}, {"$set": {f"demande.{k}": x for k, x in d.items()}})
         v["demande"] = {**v["demande"], **d}
-        if body.dire and body.etat == "encours":
-            f = fiche(v)
-            texte = "C'est d'accord : " + ", ".join([x for x in (f["titre"], prix_mot({"montant": f["montant"], "prix_type": "fixe"}), "pour le " + date_mot(f["echeance"]) if f["echeance"] else "") if x]) + "."
-            s = await db.settings.find_one({"key": "site"}, {"_id": 0, "name": 1}) or {}
-            m = {"id": uuid.uuid4().hex, "fil": vid, "pid": "hote", "nom": _t(s.get("name"), 60) or "L'artiste", "texte": texte, "image": "", "cree": _iso()}
-            await db.salle_messages.insert_one(dict(m))
-            from salle import salle_ici
-            salle_ici().dire("msg", m, "hote", "", ["hote", vid])
-            await reponse(vid, "a accepté ta commande")
+        if d.get("etat") == "propose":
+            await annoncer(v, f"Voici ma proposition : {resume(v)}. Tu peux l'accepter sur la page de ta commande.", "te propose un prix")
+        elif d.get("etat") == "livree" and avant != "livree":
+            await annoncer(v, f"C'est prêt : « {v['demande'].get('titre') or 'ta commande'} » est livrée.", "a livré ta commande")
         return fiche(v)
 
     @r.post("/admin/offres/demandes/{vid}/reglements", status_code=201)
@@ -257,7 +312,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             raise HTTPException(404, "Cette demande n'est plus là")
         return {"ok": True}
 
-    async def reponse(fil, quoi="t'a répondu"):
+    async def reponse(fil, quoi="t'a répondu", important=False):
         """L'artiste a répondu à une demande : si la personne a laissé son mail et n'est pas là, elle est prévenue (une fois par heure au plus)."""
         v = await db.visas.find_one({"id": fil, "statut": "actif", "demande": {"$exists": True}}, {"_id": 0})
         if not v:
@@ -266,7 +321,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             await db.visas.update_one({"id": fil}, {"$set": {"demande.etat": "parle"}})
         now = datetime.now(timezone.utc)
         lu = await db.salle_lus.find_one({"pid": fil, "fil": fil}, {"_id": 0, "at": 1}) or {}
-        if not v.get("mail") or (lu.get("at") or "") > _iso(now - timedelta(minutes=2)) or (v.get("mail_le") or "") > _iso(now - timedelta(hours=1)):
+        if not v.get("mail") or (lu.get("at") or "") > _iso(now - timedelta(minutes=2)) or (not important and (v.get("mail_le") or "") > _iso(now - timedelta(hours=1))):
             return
         await db.visas.update_one({"id": fil}, {"$set": {"mail_le": _iso(now)}})
         s = await db.settings.find_one({"key": "site"}, {"_id": 0, "name": 1}) or {}

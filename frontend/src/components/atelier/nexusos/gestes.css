@@ -127,3 +127,4 @@
 .nxo-geste .gs-l small{font-size:15px}.nxo-geste .pl-porte{min-height:88px;margin:0 0 26px;gap:18px}.pl-porte b{font:700 25px/1.15 var(--ft)}.nxo-geste .pl-porte small{font-size:17px;margin-top:4px}
 @media(max-width:899px){.nxo-geste .mc-go{max-width:none}}
 @media(max-width:345px){.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){min-width:34px}.nxos .nxo-dock.gestes .nxo-gs.cr{flex-basis:70px}}
+.nxo-geste .mc-f button span{flex:1;font-size:16px;color:var(--text-secondary)}.pl .mc-l{margin-top:26px}
