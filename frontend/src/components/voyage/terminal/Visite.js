@@ -1,5 +1,5 @@
 // La visite : le résumé du visa en arrivant, puis les quatre onglets que le visa ouvre (le serveur ne sort que ce qu'il permet).
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { salle, useSalle, voie, dit } from "@/lib/salle";
@@ -11,22 +11,15 @@ import { EcouterMaquettes } from "@/components/atelier/Maquettes";
 import { ResumeVisa, Ic } from "./Objets";
 import { Couche } from "./Passeport";
 import { decorOf } from "@/lib/decors";
+import Porte from "./Porte";
+import { fondLieu } from "./lieu";
 import { copier, lienVisa } from "./Inviter";
 import { IoArrowBack, IoChatbubbleOutline, IoDesktopOutline, IoHomeOutline, IoKeyOutline } from "react-icons/io5";
-import { NIV, NOMV, rg, de, mot, resteMs, quand, fondDe, son } from "./base";
+import { NIV, NOMV, rg, de, mot, resteMs, quand, son } from "./base";
 
 // ce qu'on peut faire chez l'autre : une image par geste, et seulement ce qui mène quelque part
 const VUES = { atelier: ["Visiter son Atelier", "nostalgie-038"], ecrire: ["Lui laisser un mot", "estampe-019"], maquettes: ["Écouter ses maquettes", "vienne-027"], coulisses: ["Lire ses brouillons", "estampe-009"], ensemble: ["Écrire ensemble", "estampe-018"] };
 const Tuile = ({ t, im, grande, ...x }) => { const d = decorOf(im); return <button type="button" className={"vh-t" + (grande ? " grande" : "")} {...x}><i style={d ? { backgroundImage: `url(${d.full})` } : undefined} aria-hidden="true" /><b>{t}</b></button>; };
-
-// la porte : ouverte, à sonner, on attend, pas maintenant, personne
-function Porte({ s, porte, sonner, peutEcrire, v }) {
-  const qui = s.artiste || s.nom; const [mot, setMot] = useState(false);
-  const T = { fermee: [`La porte ${de(qui)}`, "Sonne : on t'ouvre si quelqu'un est là."], attente: ["Ça sonne…", `${qui} a cinq minutes pour t'ouvrir. Tu peux garder cette page ouverte.`], non: ["Pas maintenant", `${qui} ne peut pas t'ouvrir tout de suite. Reviens un peu plus tard.`], absent: ["Personne ne répond", `${qui} verra que tu es passé. Tu peux discuter en attendant : ton message l'attendra.`] }[porte] || ["", ""];
-  return <article className={"vt-porte p-" + porte}><div className="vt-seuil" style={{ backgroundImage: fondDe(s) }} aria-hidden="true"><i /></div><h2>{T[0]}</h2><p>{T[1]}</p>
-    <div className="row">{porte !== "attente" && <button type="button" className="btn" onClick={sonner} data-testid="vt-sonner">{porte === "fermee" ? "Sonner" : "Sonner encore"}</button>}<button type="button" className="btn ghost" onClick={() => ouvrirDiscussion()}>Discuter</button>{peutEcrire && !mot && <button type="button" className="btn ghost" onClick={() => setMot(true)} data-testid="vt-mot-porte">Laisser un mot</button>}</div>
-    {mot && <Mot v={v} qui={qui} onFait={() => setMot(false)} />}</article>;
-}
 
 export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, onPlus, onPartir, dire = () => {} }) {
   const v = useMemo(() => voieDonnee || voie({ station: s.slug }), [voieDonnee, s.slug]); const S = useSalle();
@@ -37,6 +30,10 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   useEffect(() => { cp.maj({ voyage: true }); return () => { cp.maj({ voyage: false, regarde: false }); salle.partir(); }; }, [v]);
   useEffect(() => { if (dedans) salle.entrer(v); }, [dedans, v]);
   useEffect(() => { if (S.fini && dedans && salle.v?.id === v.id) pq.refetch(); }, [S.fini]); // eslint-disable-line react-hooks/exhaustive-deps
+  // les battants s'écartent quand la porte s'ouvre devant soi (ou qu'on arrive avec les clés)
+  const devant = useRef(!!arrive && !pp); const [ouvre, setOuvre] = useState(null); if (porte && !dedans) devant.current = true;
+  useEffect(() => { if (!dedans || !devant.current) return undefined; devant.current = false; setOuvre("la"); const a = setTimeout(() => { son("open", { rate: 0.6, lp: 2200, gain: 1.2 }); setOuvre("oui"); }, 450), b = setTimeout(() => setOuvre(null), 2100); return () => { clearTimeout(a); clearTimeout(b); }; }, [dedans]);
+  const battants = porte && (!dedans || devant.current || ouvre);
   const { data, isError } = useQuery({ queryKey: ["vt-atelier", v.id], queryFn: () => v.get("/voyage/atelier"), retry: false, enabled: dedans, refetchInterval: 60000 });
   const sonner = async () => { son("grant", { gain: 1 }); try { await v.post("/voyage/sonner"); } catch (e) { toast.error(dit(e, "La sonnette ne répond pas")); } pq.refetch(); };
   const niveau = data?.niveau || pq.data?.visa?.niveau || visa.niveau, r = rg(niveau), hote = s.artiste || s.nom;
@@ -54,7 +51,7 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   else if (o === "coulisses") corps = <Coulisses data={data} />;
   else if (o === "ensemble") corps = <Pages v={v} hote={hote} fiches={[...data.fiches, ...(data.inbox || [])]} />;
   const la = data && { atelier: data.fiches.length, ecrire: r >= 1, maquettes: mq.data?.some((m) => m.versions.length), coulisses: (data.inbox?.length || 0) + (data.manuscrits?.length || 0), ensemble: r >= 3 };
-  const tete = <header className="vh-tete" style={{ backgroundImage: fondDe(s) }}><div className="vh-haut">{onRetour && <button type="button" onClick={onRetour} aria-label="Revenir au terminal" title="Revenir au terminal"><IoArrowBack size={23} /></button>}<span />{v.cle && <button type="button" onClick={() => copier(lienVisa(v.cle), "Ton lien est copié : garde-le pour revenir")} aria-label="Copier mon lien pour revenir" title="Copier mon lien pour revenir" data-testid="vv-garder"><IoKeyOutline size={22} /></button>}{onPartir && <button type="button" onClick={onPartir} aria-label="Ouvrir sa Station" title="Ouvrir sa Station" data-testid="vt-ouvrir-station"><IoHomeOutline size={22} /></button>}</div>
+  const tete = <header className="vh-tete" style={{ backgroundImage: fondLieu(s) }}><div className="vh-haut">{onRetour && <button type="button" onClick={onRetour} aria-label="Revenir au terminal" title="Revenir au terminal"><IoArrowBack size={23} /></button>}<span />{v.cle && <button type="button" onClick={() => copier(lienVisa(v.cle), "Ton lien est copié : garde-le pour revenir")} aria-label="Copier mon lien pour revenir" title="Copier mon lien pour revenir" data-testid="vv-garder"><IoKeyOutline size={22} /></button>}{onPartir && <button type="button" onClick={onPartir} aria-label="Ouvrir sa Station" title="Ouvrir sa Station" data-testid="vt-ouvrir-station"><IoHomeOutline size={22} /></button>}</div>
     <h2>Chez {hote}</h2><p>{P.map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la />)}<span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "sont là" : "est là"}` : `${hote} n'est pas là pour l'instant`}</span></p></header>;
   const accueil = data && <div className="vh-g">
     {S.ecran && <Tuile grande t={`Regarder l'écran ${de(S.ecran.nom)}`} im="nocturne-063" onClick={() => cp.maj({ regarde: true })} data-testid="vt-regarder" />}
@@ -66,7 +63,8 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
     <>
       {pp && <div className="row retour"><button type="button" className={`btn ghost sm visa-btn${voirVisa ? " on" : ""}`} aria-expanded={voirVisa} onClick={() => setVoirVisa((x) => !x)}><Ic k="tampon" />Visa {NOMV[niveau]} · {mot(resteMs(visa))}</button></div>}
       {voirVisa && pp && <ResumeVisa s={s} visa={{ ...visa, niveau }} matiere={pp.matiere} numero={pp.numero} onPlus={() => onPlus(NIV[Math.min(3, r + 1)])} onReplier={() => setVoirVisa(false)} />}
-      {!pq.data ? <p className="muted">Tu arrives devant la porte…</p> : !dedans ? <Porte s={s} porte={porte} sonner={sonner} peutEcrire={r >= 1} v={v} /> : <article className="vh-chez" data-testid="vt-direct">
+      {battants && <Porte s={s} porte={porte} sonner={sonner} peutEcrire={r >= 1} v={v} ouvre={ouvre === "oui"} onRetour={onRetour} onPartir={onPartir} />}
+      {!pq.data ? <p className="muted">Tu arrives devant la porte…</p> : !dedans ? null : <article className="vh-chez" data-testid="vt-direct">
         {o ? <div className="vh-barre"><button type="button" className="vh-retour" onClick={() => choisir("")} data-testid="vt-accueil"><IoArrowBack size={22} />Chez {hote}</button><span />
           {S.ecran && <button type="button" onClick={() => cp.maj({ regarde: true })} aria-label={`Regarder l'écran ${de(S.ecran.nom)}`} title="Regarder son écran" data-testid="vt-regarder"><IoDesktopOutline size={22} /></button>}<button type="button" onClick={() => ouvrirDiscussion()} aria-label="Discuter" title="Discuter" data-testid="vt-discuter"><IoChatbubbleOutline size={22} /></button></div> : tete}
         {oeuvre && <div className="vh-suite"><button type="button" className="btn ghost" onClick={() => ouvrirDiscussion()} data-testid="vt-discuter"><Ic k="lettre" />Discuter</button></div>}

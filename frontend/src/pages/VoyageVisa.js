@@ -4,10 +4,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { voie, garderVisa, oublierVisa } from "@/lib/salle";
 import Visite from "@/components/voyage/terminal/Visite";
-import Embarquement from "@/components/voyage/terminal/Embarquement";
 import { HoloDefs, Sceau } from "@/components/voyage/terminal/Objets";
-import { fondDe, son, sonScan, quand } from "@/components/voyage/terminal/base";
+import { son, sonScan, quand } from "@/components/voyage/terminal/base";
 import { copier, lienVisa } from "@/components/voyage/terminal/Inviter";
+import { fondLieu } from "@/components/voyage/terminal/lieu";
 import { ICI } from "@/lib/station";
 import "@/components/atelier/codex.css";
 import "@/components/voyage/terminal/terminal.css";
@@ -24,10 +24,10 @@ export default function VoyageVisa() {
   if (!d || !e) return <main className="vtm vv"><p className="muted">Ton visa se présente…</p></main>;
   const s = d.station, qui = s.artiste || s.nom, V = d.visa;
   const tamponner = () => { setE("tampon"); sonScan(0.5); son("grant", { at: 0.1, rate: 0.7, gain: 1.3 }); v.post("/voyage/tampon").catch(() => {}); };
-  if (e === "papier" || e === "tampon") return <main className="vtm vv"><HoloDefs /><div className="vv-seuil" style={{ backgroundImage: fondDe(s) }}><article className="vv-papier" data-testid="vv-papier">
+  if (e === "papier" || e === "tampon") return <main className="vtm vv"><HoloDefs /><div className="vv-seuil" style={{ backgroundImage: fondLieu(s) }}><article className="vv-papier" data-testid="vv-papier">
     <p className="haut">{s.nom}</p><h1>{V.user_name},<br />{qui} t'ouvre {V.oeuvre ? "une œuvre" : "son Atelier"}</h1>{V.oeuvre && <p><b>{V.oeuvre.titre}</b></p>}
     <ul>{(V.oeuvre ? ["La découvrir", ...(V.niveau === "notes" ? ["Laisser des mots"] : [])] : PEUT[V.niveau]).map((x) => <li key={x}>{x}</li>)}</ul><div className="vv-zone"><p>{V.fin ? `Valable jusqu'au ${quand(V.fin)}` : "Valable sans limite"}</p>{e === "tampon" && <div className="vv-tampon pose"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={V.niveau} date={V.debut || V.cree} taille={134} neuf coul={s.couleurs?.[1]} /></div>}</div>{V.message && <p>« {V.message} »</p>}
     {e === "papier" ? <button className="iv-go" onClick={tamponner} data-testid="vv-tamponner">Faire tamponner mon visa</button> : <button className="iv-go" onClick={() => setE("arrive")} data-testid="vv-entrer">Entrer</button>}{e === "tampon" && <button type="button" className="vv-cle" onClick={() => copier(lienVisa(cle), "Lien copié : garde-le")}>Copier mon lien pour revenir</button>}</article></div></main>;
-  return <main className="vtm vv" data-testid="vv"><HoloDefs />{e === "arrive" && <Embarquement s={{ ...s, slug: s.slug || "ici" }} visa={V} pp={{}} porte="A01" etape0={3} onFin={() => setE("dedans")} />}
+  return <main className="vtm vv" data-testid="vv"><HoloDefs />
     <Visite s={s} visa={V} v={v} arrive={e === "arrive"} onPartir={() => nav("/")} /></main>;
 }
