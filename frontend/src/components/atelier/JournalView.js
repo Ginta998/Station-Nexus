@@ -78,7 +78,7 @@ export default function JournalView({ initialEdit = null }) {
         <button className="at-btn" onClick={() => { sfx("select"); setEdit(""); }} data-testid="atelier-journal-new"><IoAdd /> Nouvelle entrée</button>
       </div>
       {isLoading ? <p className="at-jr-empty mono">CHARGEMENT…</p> : shown.length === 0 ? (
-        <div className="at-jr-empty"><p>{filter === "draft" ? "Aucun brouillon." : "Ton journal est encore vide."}</p><button className="at-btn" onClick={() => setEdit("")}><IoAdd /> Écrire la première entrée</button></div>
+        <div className="at-jr-empty"><p>{filter === "draft" ? "Aucun brouillon." : "Ton journal est encore vide."}</p></div>
       ) : (
         <div className="at-jr-grid">
           {shown.map((e) => {
