@@ -437,4 +437,4 @@ html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
 @media(max-width:560px){.of-rei-d>.gs-taches{grid-column:1/-1}}
 .of .of-lien{padding:0;justify-self:start}.of .of-rei .of-rei-d>.gs-taches{grid-column:1/-1}
 /* la page de l'œuvre a ses propres couleurs, pas celles du thème de l'Atelier */
-.of .gs-taches input{background:color-mix(in srgb,var(--of-ink) 9%,transparent)!important;color:var(--of-ink)!important}.of .gs-taches form button{background:color-mix(in srgb,var(--of-ink) 14%,transparent)!important;color:var(--of-ink)!important;border-radius:0}
+html body .of :is(.gs-taches,.of-date) input[data-testid]{background:color-mix(in srgb,var(--of-ink) 9%,transparent)!important;color:var(--of-ink)!important}.of .gs-taches form button{background:color-mix(in srgb,var(--of-ink) 14%,transparent)!important;color:var(--of-ink)!important;border-radius:0}
