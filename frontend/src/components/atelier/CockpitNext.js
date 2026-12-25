@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAdd, IoCheckmark, IoTrashOutline, IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
+import { IoAdd, IoCheckmark, IoTrashOutline, IoClose } from "react-icons/io5";
 import { todayStr, isOeuvre, stripHtml, TASK_CATS, taskCat, setTaskCat } from "@/lib/atelier";
-import { TaskCard, CalWeek, CalAgenda, useGcal, saveTaskSync, moveGEvent, ckConf, saveCk, colorOf, subsOf } from "@/components/atelier/CockpitPlan";
+import { TaskCard, useGcal, saveTaskSync, subsOf } from "@/components/atelier/CockpitPlan";
 import { listJournal } from "@/lib/api";
-import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
+import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import ReiFace from "@/components/atelier/ReiFace";
 import { relLabel, nextSunday } from "@/lib/publish";
@@ -155,51 +155,7 @@ export function CockpitBoard({ at, onEdit }) {
   );
 }
 
-export function CockpitCalendar({ at, onEdit }) {
-  const [view, setView] = useState(() => ckConf(at).calView || (ckConf(at).profile === "sessions" ? "week" : "month"));
-  const [anchor, setAnchor] = useState(todayStr);
-  const pickView = (v) => { setView(v); saveCk(at, { calView: v }); };
-  const by = ckConf(at).colorBy || "univers";
-  const bar = (
-    <div className="ck-calbar">
-      <div className="ck-seg" role="tablist">{[["month", "Mois"], ["week", "Semaine"], ["agenda", "Agenda"]].map(([k, l]) => <button key={k} className={view === k ? "on" : ""} onClick={() => pickView(k)} data-testid={`cockpit-cal-${k}`}>{l}</button>)}</div>
-      <div className="ck-seg">{[["univers", "Couleur : univers"], ["cat", "Couleur : catégorie"]].map(([k, l]) => <button key={k} className={by === k ? "on" : ""} onClick={() => saveCk(at, { colorBy: k })}>{l}</button>)}</div>
-    </div>
-  );
-  if (view === "week") return <div className="ck-cal" data-testid="cockpit-calendar">{bar}<CalWeek at={at} onEdit={onEdit} anchor={anchor} setAnchor={setAnchor} /></div>;
-  if (view === "agenda") return <div className="ck-cal" data-testid="cockpit-calendar">{bar}<CalAgenda at={at} onEdit={onEdit} /></div>;
-  return <CalMonth at={at} onEdit={onEdit} bar={bar} />;
-}
 
-function CalMonth({ at, onEdit, bar }) {
-  const [m, setM] = useState(() => todayStr().slice(0, 7));
-  const qc = useQueryClient();
-  const { evs } = useGcal(addDays(m + "-01", -7), addDays(m + "-01", 42));
-  const first = new Date(m + "-01T12:00:00"); const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
-  const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return iso(d); });
-  const rels = at.items.flatMap((it) => [it.fields?.published].filter((p) => p?.release_at).map((p) => ({ it, d: iso(new Date(p.release_at)) })));
-  const shift = (n) => { const d = new Date(m + "-01T12:00:00"); d.setMonth(d.getMonth() + n); setM(iso(d).slice(0, 7)); };
-  return (
-    <div className="ck-cal" data-testid="cockpit-calendar">
-      {bar}
-      <div className="ck-cal-h"><button className="at-icon" onClick={() => shift(-1)}><IoChevronBack /></button><b>{first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</b><button className="at-icon" onClick={() => shift(1)}><IoChevronForward /></button></div>
-      <div className="ck-grid">
-        {["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((d) => <p key={d} className="mono">{d.toUpperCase()}</p>)}
-        {days.map((d) => { const ts = at.tasks.filter((t) => t.due === d); const rs = rels.filter((r) => r.d === d); const ev = at.records.filter((r) => r.rk === "events" && r.date === d); return (
-          <div key={d} className={"ck-cell" + (d.slice(0, 7) !== m ? " out" : "") + (d === todayStr() ? " now" : "")} onDoubleClick={() => onEdit({ title: "", due: d, status: "todo" })}
-            onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const gid = e.dataTransfer.getData("text/ck-gev"); if (gid) { const ev = evs.find((x) => x.id === gid); if (ev) moveGEvent(qc, ev, d, ev.allDay ? null : new Date(ev.start).getHours() * 60 + new Date(ev.start).getMinutes()); return; } const t = at.tasks.find((x) => x.id === e.dataTransfer.getData("text/ck-task")); if (t) saveTaskSync(at, { ...t, due: d }); }}>
-            <span className="mono n">{+d.slice(8)}</span>
-            {rs.map((r) => <span key={r.it.id} className="ck-rel">▶ {r.it.title}</span>)}
-            {ev.map((e) => <span key={e.id} className="ck-ev">{e.title}</span>)}
-            {evs.filter((e) => e.start.slice(0, 10) === d).map((e) => <span key={e.id} className="ck-gev" draggable onDragStart={(x) => x.dataTransfer.setData("text/ck-gev", e.id)} title="Google Agenda">{e.title}</span>)}
-            {ts.slice(0, 3).map((t) => <button key={t.id} className={"ck-t" + (t.done ? " done" : "")} style={colorOf(at, t) ? { "--c": colorOf(at, t) } : undefined} draggable onDragStart={(e) => e.dataTransfer.setData("text/ck-task", t.id)} onClick={() => onEdit(t)}>{t.title}</button>)}
-            {ts.length > 3 && <small>+{ts.length - 3}</small>}
-          </div>); })}
-      </div>
-      <p className="ck-hint mono">DOUBLE-CLIC SUR UN JOUR : NOUVELLE TÂCHE · GLISSER UNE TÂCHE : CHANGER SA DATE</p>
-    </div>
-  );
-}
 
 export function CockpitList({ at, onEdit }) {
   const [q, setQ] = useState(""); const [st, setSt] = useState("open"); const [u, setU] = useState("");

@@ -18,5 +18,4 @@ const FAMS = PORTRAIT_FAMILLES.map((f) => f.key).join("|");
 const BASE = typeof window !== "undefined" && window.__NX_PREVIEW ? "" : "/";
 export const portraitUrl = (fam, id) => `${BASE}portraits/${fam}/${id}.${PORTRAIT_FAMILLES.find((f) => f.key === fam)?.ext || "webp"}`;
 export const portraitsOf = (fam) => (MAN[fam] || []).map((id) => ({ id, fam, url: portraitUrl(fam, id) }));
-export const isPortrait = (u) => new RegExp(`(^|/)portraits/(${FAMS})/`).test(u || "");
 export const portraitFam = (u) => (String(u || "").match(new RegExp(`portraits/(${FAMS})/`)) || [])[1] || "";

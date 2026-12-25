@@ -39,7 +39,7 @@ import Gestes, { GESTES, GS_COURT, GS_IC } from "@/components/atelier/nexusos/Ge
 import { cp, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
 import { Tete } from "@/components/compagnie/Discussion";
 import "./voyage.css";
-import MotsBureau from "@/components/compagnie/MotsBureau";
+import MotsBureau, { poserMotsEnAttente } from "@/components/compagnie/MotsBureau";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 // ============ Nexus OS : l'Atelier, pensé comme un système ============
@@ -57,9 +57,9 @@ const noterRecent = (k) => { try { localStorage.setItem("nx-os-recents", JSON.st
 const HORS_APPS = new Set(["@bunny"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
-const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "maquettes", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
+const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "maquettes", "cinema", "creations", "carnet", "tasks", "salon", "storyboard", "galerie"]);
 // 25 déc. : ces applis ne sont plus qu'une porte vers Publier ou C.S.C : une seule entrée suffit
-const FONDUS = new Set(["creations", "sorties", "commandes", "simulateur", "bureau"]);
+const FONDUS = new Set(["creations", "sorties", "commandes", "simulateur"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@galerie", "@web", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // 20 déc. (gestes fluides) : les gestes qui doivent empêcher le défilement (déplacer un widget, une cartouche, tirer le tiroir)
@@ -92,9 +92,11 @@ const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "
 const sansImagesEntieres = (S) => { const o = JSON.parse(JSON.stringify(S, (k, v) => (typeof v === "string" && v.startsWith("data:") ? "" : v)));
   (o.pages || []).forEach((p) => (p || []).forEach((w) => { if (w && Array.isArray(w.imgs)) w.imgs = w.imgs.filter((x) => x && (typeof x === "string" || x.src)); }));
   if (o.cart) o.cart = Object.fromEntries(Object.entries(o.cart).filter(([, v]) => v)); if (Array.isArray(o.imgs)) o.imgs = o.imgs.filter((x) => x && x.src); return o; };
-const FUSION = ["galerie", "profils", "murs", "boucles"];
+const FUSION = ["galerie", "profils", "murs", "boucles", "mots"];
+// 25 déc. (Brichel : « avant il y avait une page Bureaux qui ne sert plus à rien ») : ces pages n'existent plus ; leurs cartouches quittent le bureau
+const RETIREES = new Set(["home", "vision", "templates", "kit", "bureau"]);
 // déjà dans la barre du bas, dans Discussion, ou sur le bureau : un nouvel artiste ne les voit pas deux fois
-const LEGER_CACHE = new Set(["home", "@voyage", "@comptes", "@livraisons"]);
+const LEGER_CACHE = new Set(["@voyage", "@comptes", "@livraisons"]);
 // un nouvel artiste (25 déc. 2026, Brichel : « juste le minimum ») : les gens d'abord, puis de quoi créer. Le reste se pose quand on veut.
 const PAGES_LEGER = () => [[{ id: uid(), t: "gens", s: "m" }, { id: uid(), t: "publication", s: "m" }, { id: uid(), t: "horloge", s: "s" }, { id: uid(), t: "note", s: "s" }]];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
@@ -111,15 +113,11 @@ const lire = (cfg, leger) => {
     s = { ...s0, gone }; FUSION.forEach((k) => { const A = Array.isArray(s0[k]) ? s0[k] : [], B = Array.isArray(autre[k]) ? autre[k] : []; const ids = new Set(A.map((x) => x?.id));
       s[k] = [...A, ...B.filter((x) => x?.id && !ids.has(x.id))].filter((x) => !(x?.id && G.has(x.id))); }); }
   const S = Object.assign(DEF(), leger && !s ? { pages: PAGES_LEGER() } : {}, s || {});
-  const vu = new Set(); S.pages = (S.pages || []).map((p) => (p || []).filter((w) => w && w.t && WIDGETS[w.t] && !vu.has(w.id) && vu.add(w.id))).filter((p, i) => p.length || i === 0);
+  const vu = new Set(); S.pages = (S.pages || []).map((p) => (p || []).filter((w) => w && w.t && WIDGETS[w.t] && !(w.t === "cart" && RETIREES.has(w.k)) && !vu.has(w.id) && vu.add(w.id))).filter((p, i) => p.length || i === 0);
   if (!S.pages.length) S.pages = [[]];
   return S;
 };
 
-export function useOsVisible(at) {
-  // Nexus OS est la façon de naviguer dans l'Atelier (17 déc. 2026) : plus de choix de navigation
-  return !!at;
-}
 
 export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseudo, radio, radioMini, onLeave, onSearch, onRei, onFocus, onShop, focusMode, splash, nouvelUnivers, ouvrirItem }) {
   const [, bump] = useReducer((x) => x + 1, 0);
@@ -179,6 +177,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (k === "@discussion" || k === "@livraisons") { setTout(false); return ouvrirDiscussion({ plein: true, onglet: k === "@livraisons" ? "livraisons" : "gens" }); }
     if (k === "@bunny") return onRei?.();
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
+    if (k === "home") { setTout(false); setFens((L) => L.map((x) => ({ ...x, min: true }))); return setPlein(null); }
+    if (k === "templates") return versR.current?.("creer", "doc"); if (k === "kit") return versR.current?.("promouvoir", "tous"); if (k === "vision") return window.dispatchEvent(new CustomEvent("nx-go-tour"));
     if (!PAGES[k]) return;
     // 24 déc. (Brichel : « pas plein de manières de faire ») : Créations et Publication ne font plus qu'une page, Publier
     if ((k === "creations" && (!view || view.name === "creations")) || (k === "publish" && !view?.detail)) return versR.current?.("publier"); if (k === "sorties") return versR.current?.("publier", "planning");
@@ -226,6 +226,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (n === "@focus" || n === "@shop" || n === "@bunny" || n === "station") return ouvrirApp(n);
     // une œuvre a une seule page, qui s'ouvre par-dessus ce que tu fais, d'où que tu viennes
     if (n === "oeuvre" || (n === "creations" && (v.fiche || v.ouvre))) return setVeutO({ cid: v.fiche || "", id: v.ouvre || v.id || "", sec: v.sec || { creer: "content", publier: "publish", forger: "objet", vitrine: "id" }[v.tab] || "" });
+    if (RETIREES.has(n)) return ouvrirApp(n);
     const k = PAGES[pageOf(n)] ? pageOf(n) : n;
     ouvrirApp(k, v, depuis);
   }, [ouvrirApp]);
@@ -306,6 +307,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const cacherCible = () => { if (cibleEl.current) cibleEl.current.hidden = true; };
   // agrandir ou réduire un widget (PC, mode Modifier) : on tire le coin, la taille se cale sur celles que le widget connaît
   const onTailleDown = (e, wg) => { e.stopPropagation(); e.preventDefault(); tailleR.current = { id: wg.id }; son("clic"); };
+  // les mots reçus se collent dans la grille, à la première place libre ; s'il n'y en a plus, sur une nouvelle page
+  const placer = (wg) => { const x = { id: uid(), ...wg }; const tient = (pg) => (pc() ? !layoutPcDe([...pg, x]).trop.length : !tropDe([...pg, x]).length); let i = pc() && S.pcMulti === false ? 0 : S.pages.findIndex(tient); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); };
+  useEffect(() => { if (grille.ok && !edit && !(dragR.current && dragR.current.on) && poserMotsEnAttente(S, placer)) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
   // 25 déc. : on ne range rien avant d'avoir mesuré l'écran. Avant, les widgets se rangeaient dans une grille de 4 cases sur 4 et partaient sur une deuxième page, même sur un grand écran.
   useEffect(() => { if (grille.ok && !(dragR.current && dragR.current.on) && (ranger() || rangerPc())) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
   const [pageI, setPageI] = useState(0);
@@ -462,7 +466,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...(ranges.has(k) ? [{ label: "Sortir du dossier", onClick: () => { tdos.forEach((x) => { x.apps = x.apps.filter((a) => a !== k); }); S.tdos = tdos.filter((x) => x.apps.length); save(); setDossier(null); } }] : []),
       { label: "Nouveau dossier…", onClick: async () => { const v = await labPrompt("Le titre du dossier", ""); if (!v) return; tdos.forEach((x) => { x.apps = x.apps.filter((a) => a !== k); }); tdos.push({ id: "td" + uid(), nom: String(v).slice(0, 40), apps: [k] }); S.tdos = tdos.filter((x) => x.apps.length); save(); } }, "-",
       { label: "Changer l'image…", onClick: () => choisirImage(k) }, ...(S.cart?.[k] ? [{ label: "Image d'origine (Nexus Shop)", onClick: () => { delete S.cart[k]; save(); } }] : []),
-      ...(modDe(k) && k !== "bureau" ? ["-", { label: "Désinstaller", danger: true, onClick: () => desinstaller(k) }] : [])], appLabel(k)); };
+      ...(modDe(k) ? ["-", { label: "Désinstaller", danger: true, onClick: () => desinstaller(k) }] : [])], appLabel(k)); };
   /* ---------- Créer, d'un geste : tout ce qu'on peut commencer dans l'Atelier ---------- */
   // une appli qui s'ouvre d'ailleurs (une notification, un lien) passe devant la page d'un geste
   const nFens = useRef(0); useEffect(() => { if (fens.length > nFens.current) setGeste(null); nFens.current = fens.length; }, [fens.length]);
@@ -820,7 +824,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           <button className="nxo-epure-c" onClick={(e) => creerMenu(e.currentTarget)}><IoAdd size={16} />Créer</button></div>}
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
           <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); appVue(k); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
-        <MotsBureau S={S} save={save} pc={estPc} son={son} cache={!!geste || !!edit || pageI > 0} />
+        <MotsBureau S={S} save={save} son={son} />
         <div className="nxo-plaque" ref={plaqueEl} hidden={mise === "epure" || mise === "grille"}>
           {estPc && (S.pcMulti !== false) ? <>
           {/* 19 déc. (Brichel : « des pages comme sur téléphone ») : sur PC aussi, les bureaux glissent d'une page à l'autre ;
@@ -980,7 +984,7 @@ function Fenetre({ f, df, espace, patchF, devant, fermer, cote, fenMenu, son, ti
 }
 
 // la galerie des widgets (18 déc., refaite) : des familles, une recherche, chaque style en grand aperçu ; toucher l'aperçu l'ajoute
-const cartes = () => Object.entries(WIDGETS).map(([k, T]) => ({ k, T, vars: T.vars || [{ v: "", n: T.n, d: T.d, z: T.z }], fam: T.fam || FAM_DE[k] || "creer" }));
+const cartes = () => Object.entries(WIDGETS).filter(([, T]) => !T.cache).map(([k, T]) => ({ k, T, vars: T.vars || [{ v: "", n: T.n, d: T.d, z: T.z }], fam: T.fam || FAM_DE[k] || "creer" }));
 // 18 déc. (Brichel) : un widget = une carte ; ses styles se feuillettent dans la carte (la Radio est une seule chose qui se décline)
 function Galerie({ D, onClose, ajouter, apps }) {
   const [tl, setTl] = useState({}); const [stl, setStl] = useState({}); const [fam, setFam] = useState("tout"); const [q, setQ] = useState("");

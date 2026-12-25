@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoAdd, IoTrashOutline, IoCreateOutline, IoCheckmark, IoLogoGoogle, IoOpenOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const get = (u, p) => api.get(u, { params: p }).then((r) => r.data);
 const pad = (n) => String(n).padStart(2, "0");

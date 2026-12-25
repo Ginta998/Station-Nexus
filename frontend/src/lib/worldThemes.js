@@ -47,10 +47,6 @@ export function useWorldDraft() {
 export const overrideKey = (base) => "w-o-" + base;
 export const isOverrideKey = (k) => typeof k === "string" && k.startsWith("w-o-");
 export const worldOverrideOf = (base) => (base ? themeDef(overrideKey(base)) : null);
-export function useWorldOverride(base) {
-  const s = useThemeState();
-  return base ? s.docs.find((d) => d.key === overrideKey(base)) || null : null;
-}
 
 export function useWorldThemes() {
   const s = useThemeState();

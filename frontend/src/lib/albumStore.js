@@ -9,7 +9,6 @@ const subs = new Set();
 const emit = () => subs.forEach((f) => f());
 const set = (p) => { S = { ...S, ...p }; emit(); };
 export const useAlbum = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => S);
-export const albumState = () => S;
 
 let A = null; let k = 0; // A[k] joue, A[1-k] prépare le suivant
 const pret = { i: -1, r: null }; // le titre préparé

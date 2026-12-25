@@ -1,18 +1,18 @@
 /* Les cartouches de Nexus OS : celles du Nexus Shop, à l'identique. Fichier fabriqué par tools/build_os_cartouches.py (ne pas éditer). */
 (function(){
 const M=[
- {id:'alex',real:1,n:'Alexandrie',c:'#c0622b',k:'detente',j:'書',pr:6.99,hot:1,nw:'2026-12-06',up:1},{id:'net',real:1,n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},{id:'tpl',real:1,n:'Templates',c:'#0b8f84',k:'ecrire',j:'型',pr:2.99},/* le Manuscrit est de base : il n'est plus vendu */
+ {id:'alex',real:1,n:'Alexandrie',c:'#c0622b',k:'detente',j:'書',pr:6.99,hot:1,nw:'2026-12-06',up:1},{id:'net',real:1,n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},/* le Manuscrit est de base : il n'est plus vendu */
  {id:'carnet',n:'Carnet',c:'#d6286f',k:'image',j:'帳',pr:4.99,real:1,trial:'../modules/carnet/index.html?mode=essai',hot:1,nw:'2026-12-06'},
  {id:'radio',real:1,n:'Radio',c:'#e5521a',k:'son',j:'音',pr:5.99,hot:1},{id:'cine',real:1,n:'Cinéma',c:'#cf2a37',k:'video',j:'映',pr:6.99,hot:1},{id:'yt',real:1,n:'Vidéothèque YouTube',c:'#d92e2e',k:'video',j:'動',pr:1.99},
  {id:'news',real:1,n:'Newsletter',c:'#2a63e8',k:'public',j:'便',pr:4.99},{id:'stats',real:1,n:'Chiffres',c:'#079c6f',k:'public',j:'数',pr:3.99},
- {id:'drive',real:1,n:'Drive',c:'#0a7fc0',k:'orga',j:'庫',pr:2.99},{id:'inbox',real:1,n:'Inbox',c:'#7b3ced',k:'orga',j:'信',pr:2.99},{id:'cock',real:1,n:'Cockpit',c:'#0b88aa',k:'orga',j:'務',pr:3.99},{id:'vis',real:1,n:'Vision',c:'#cf740b',k:'orga',j:'志',pr:1.99},{id:'focus',real:1,n:'Focus',c:'#4f8513',k:'orga',j:'集',pr:2.99},
+ {id:'drive',real:1,n:'Drive',c:'#0a7fc0',k:'orga',j:'庫',pr:2.99},{id:'inbox',real:1,n:'Inbox',c:'#7b3ced',k:'orga',j:'信',pr:2.99},{id:'cock',real:1,n:'Cockpit',c:'#0b88aa',k:'orga',j:'務',pr:3.99},{id:'focus',real:1,n:'Focus',c:'#4f8513',k:'orga',j:'集',pr:2.99},
  {id:'emu',real:1,n:'Émulateur',c:'#9038ee',k:'detente',j:'遊',pr:3.99,nw:'2026-12-06',up:1},
  {id:'comptes',real:1,n:'Comptes',c:'#1f8a5b',k:'orga',j:'算',pr:4.99,nw:'2026-12-10',hot:1},
  {id:'stand',real:1,nw:'2026-12-10',n:'Stand',c:'#b8862a',k:'vente',j:'屋',pr:4.99},
  {id:'sorties',real:1,nw:'2026-12-10',n:'Sorties',c:'#a3214a',k:'public',j:'幕',pr:3.99},
  {id:'presse',real:1,nw:'2026-12-23',n:'Présentation',c:'#3b3f4a',k:'public',j:'演',pr:3.99},
  {id:'livret',real:1,nw:'2026-12-23',n:'Livret',c:'#8a3b2e',k:'ecrire',j:'冊',pr:3.99},
- {id:'kit',real:1,nw:'2026-12-10',n:'Kit de promotion',c:'#e0621f',k:'public',j:'宣',pr:2.99},
+ 
  {id:'candid',real:1,nw:'2026-12-10',n:'Candidatures',c:'#5b4bb7',k:'orga',j:'応',pr:2.99},
  {id:'podcast',real:1,nw:'2026-12-10',n:'Podcasts',c:'#0f7f86',k:'son',j:'声',pr:3.99},
  {id:'avap',real:1,nw:'2026-12-10',n:'Avant / après',c:'#6b7a8f',k:'image',j:'比',pr:1.99},

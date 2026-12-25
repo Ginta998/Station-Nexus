@@ -55,16 +55,11 @@ function boot() {
 }
 const src = (out, buf) => { const s = ctx.createBufferSource(); s.buffer = buf || noise; s.loop = true; s.connect(out); s.start(0, R() * (s.buffer.duration - 1)); return s; };
 const filt = (type, f, q = 0.7) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
-const lfo = (rate, depth, param) => { const o = ctx.createOscillator(); const g = ctx.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(param); o.start(); return o; };
 const chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[0]; };
 function blip(out, { type = "sine", f1, f2, dur, a, delay = 0 }) {
   const t = ctx.currentTime + delay; const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = type;
   o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
-}
-function burst(out, { f, type = "highpass", dur, a, q = 0.7 }) {
-  const t = ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = noise; const x = filt(type, f, q); const g = ctx.createGain();
-  g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(x).connect(g).connect(out); s.start(t, R() * 3); s.stop(t + dur + 0.05);
 }
 const every = (min, max, fn, T) => { const go = () => { fn(); T.push(setTimeout(go, min + R() * (max - min))); }; T.push(setTimeout(go, R() * max)); };
 
@@ -161,12 +156,6 @@ function build(kind, out) {
   return () => { T.forEach(clearTimeout); S.forEach((n) => { try { n.stop(); } catch (_) {} }); };
 }
 
-// Pour la page d'écoute : joue un seul son pendant quelques secondes
-export function previewAmbient(kind, vol = 0.7) {
-  if (!boot()) return () => {};
-  ctx.resume?.(); const gn = ctx.createGain(); gn.gain.value = vol; gn.connect(ctx.destination);
-  const stop = build(kind, gn); return () => { stop(); gn.disconnect(); };
-}
 
 function sync() {
   const want = st.muted || st.hold ? [] : st.layers.filter((l) => !st.off[layerKey(l)]);

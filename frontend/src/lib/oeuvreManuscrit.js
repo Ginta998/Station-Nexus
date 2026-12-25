@@ -45,7 +45,7 @@ export { versManuscrit } from "@/lib/versAtelier";
 // Une œuvre en épisodes sans aucun lien vidéo : feuilleton écrit ou série vidéo pas encore remplie ? On ne devine pas, on demande
 // une fois (réponse gardée : serie_video pour une série, ou le passage en « Texte » pour un feuilleton).
 export const naturePasDite = (c) => !!c && c.launch_type === "episodes" && !c.serie_video && !(c.episodes || []).some((e) => String(e.url || "").trim());
-export const estFeuilleton = naturePasDite; // (ancien nom)
+ // (ancien nom)
 export const estTexte = (c) => !!c && c.launch_type === "chapters" && !c.sens_lecture;
 export const estSerieVideo = (c) => !!c && c.launch_type === "episodes" && !naturePasDite(c);
 // un feuilleton écrit devient une œuvre en chapitres nommés « épisodes » : le même texte, la même liste, le Manuscrit peut le prendre
@@ -63,6 +63,4 @@ export async function manuscritDepuisStation(at, c, universe_id = null, { feuill
 }
 
 
-// l'inverse : un feuilleton redevient une série en épisodes (les chapitres gardent leur texte ; on ajoutera les liens)
-export const chapitresEnEpisodes = (full) => ({ ...full, ...figerApparence(full), launch_type: "episodes", serie_video: true,
-  episodes: (full.chapters || []).map((ch) => { const { planches, pages, has_music, locked, ...r } = ch; return { ...r, url: r.url || "", rich: !!r.rich }; }), chapters: [] }); // eslint-disable-line no-unused-vars
+ // eslint-disable-line no-unused-vars

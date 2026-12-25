@@ -14,7 +14,6 @@ export const estPrive = (id) => typeof id === "string" && id.startsWith("p:");
 const NOMS = {};
 M.packs.forEach((p) => p.files.forEach((f) => { NOMS[f] = `${p.label} · ${f.split("/")[1].replace(/\.mp3$/, "").replace(/-/g, " ")}`; }));
 export const nomPrive = (id) => NOMS[id.slice(2)] || id.slice(2);
-export const packDe = (f) => M.packs.find((p) => p.files.includes(f)) || null;
 
 const cache = new Map(); const attente = new Set(); let minuterie = 0;
 // l'adresse d'un son, tout de suite si on l'a déjà ; sinon on la demande (le son joue la fois suivante)

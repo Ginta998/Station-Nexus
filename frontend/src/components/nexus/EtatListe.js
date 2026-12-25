@@ -1,6 +1,5 @@
 // La liste des œuvres quand elle n'a rien à montrer : elle charge, la Station ne répond pas, ou il n'y a vraiment rien.
 // 24 déc. : pendant un redémarrage du serveur, l'accueil annonçait « Aucune création » alors que tout était là.
-import React from "react";
 
 export default function EtatListe({ etat = {}, query }) {
   const { charge, echecs = 0, erreur, reessayer } = etat;

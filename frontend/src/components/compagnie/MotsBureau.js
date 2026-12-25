@@ -1,49 +1,51 @@
-// Les mots collés sur le bureau de Nexus OS : posés tout seuls à leur arrivée, visibles dès l'entrée, à déplacer où l'on veut.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+// Les mots collés sur le bureau (25 déc. 2026, Brichel : « ils doivent se coller comme un widget, là où il y a de la place, ou sur une nouvelle page,
+// et on doit pouvoir les consulter »). Chaque mot est un widget de la grille : il ne recouvre plus rien. Tous restent dans « Tes mots ».
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IoClose, IoHeart, IoHeartOutline } from "react-icons/io5";
+import { IoAlbumsOutline, IoClose, IoHeart, IoHeartOutline, IoTrashOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { salle } from "@/lib/salle";
 import { ouvrirDiscussion } from "./etat";
 import { prendreMots } from "./bureau";
 import Mot, { PostIt, Habit } from "./Mot";
 
-const TT = { pc: { s: 148, m: 208, l: 290 }, tel: { s: 108, m: 146, l: 204 } };
-// Où se pose un mot qu'on n'a pas déplacé : une place vide, sans rien cacher (ni un widget, ni un autre mot), en partant du bas à droite.
-// Quand il n'y en a plus, les mots se rangent en une seule pile, le dernier reçu sur le dessus.
-const croise = (a, b, m = 0) => Math.max(0, Math.min(a[2], b[2] + m) - Math.max(a[0], b[0] - m)) * Math.max(0, Math.min(a[3], b[3] + m) - Math.max(a[1], b[1] - m));
-function ranger(L, k, el) {
-  const Z = el.getBoundingClientRect(), W = Z.width, H = Z.height; if (W < 50 || H < 50) return null;
-  const dock = el.closest(".nxos")?.querySelector(".nxo-dock")?.getBoundingClientRect(), bas = Math.min(H, dock && dock.top > Z.top + H / 2 ? dock.top - Z.top : H) - 34;
-  const pris = [...(el.parentElement?.querySelectorAll(".wg,.nxo-cartouche") || [])].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.right > Z.left + 4 && r.left < Z.right - 4).map((r) => [r.left - Z.left, r.top - Z.top, r.right - Z.left, r.bottom - Z.top]);
-  const poses = [], pos = {}, reste = []; const boite = (x, y, w) => [x - w / 2, y - w / 2, x + w / 2, y + w / 2];
-  L.forEach((m) => { if (m[k]) poses.push(boite(m[k][0] * W, m[k][1] * H, TT[k][m.taille || "m"])); });
-  const cherche = (w, strict) => { let mieux = null, note = Infinity; const pas = strict ? 16 : 24; for (let y = bas - w / 2; y >= w / 2 + 8; y -= pas) for (let x = W - w / 2 - 14; x >= w / 2 + 14; x -= pas) { const b = boite(x, y, w); let c = 0; for (const r of poses) c += croise(b, r, 16) * 6; if (strict && c) continue; for (const r of pris) c += croise(b, r, strict ? 8 : 0); if (strict) { if (!c) return [x / W, y / H]; } else { c += (W - x) * 0.4 + (bas - y) * 0.4; if (c < note) { note = c; mieux = [x / W, y / H]; } } } return mieux; };
-  const fixes = poses.length, poser = () => { L.forEach((m) => { if (m[k]) return; const w = TT[k][m.taille || "m"], p = cherche(w, true); if (p) { pos[m.id] = p; poses.push(boite(p[0] * W, p[1] * H, w)); } else reste.push(m.id); }); };
-  poser(); if (!reste.length) return { pos, reste, pile: null };
-  // il en reste : la pile prend sa place d'abord, puis les autres mots autour
-  const tw = TT[k].m + 34; poses.length = fixes; reste.length = 0; Object.keys(pos).forEach((x) => delete pos[x]); const pile = cherche(tw, true) || cherche(tw, false); poses.push(boite(pile[0] * W, pile[1] * H, tw)); poser(); return { pos, reste, pile };
+const MAX = 6; // sur le bureau ; au-delà, le plus ancien mot reçu quitte le bureau, jamais la liste
+const tousW = (S) => (S.pages || []).flat().filter((w) => w?.t === "colle");
+export const estColle = (S, id) => tousW(S).some((w) => w.mid === id);
+const tailleW = (m) => (m.taille === "l" ? "l" : "s");
+export const ouvrirMots = () => window.dispatchEvent(new Event("nx-mots-tous"));
+// pose les mots qui attendent, à la première place libre (« place » vient de Nexus OS : lui seul connaît la grille). Vrai s'il faut garder.
+export function poserMotsEnAttente(S, place) {
+  S.mots = S.mots || []; let fait = false;
+  if (!S.motsGrille) { S.motsGrille = 1; S.mots.filter((m) => !estColle(S, m.id)).slice(-MAX).forEach((m) => { m.attend = true; }); fait = true; }
+  const vus = new Set(S.mots.map((m) => m.id)); if (tousW(S).some((w) => !vus.has(w.mid))) { S.pages = S.pages.map((p) => p.filter((w) => w.t !== "colle" || vus.has(w.mid))); fait = true; }
+  S.mots.filter((m) => m.attend).forEach((m) => { delete m.attend; fait = true; if (estColle(S, m.id)) return;
+    const L = tousW(S); if (L.length >= MAX) { const vieux = S.mots.find((x) => x.user_name && L.some((w) => w.mid === x.id)) || S.mots.find((x) => L.some((w) => w.mid === x.id)); S.pages = S.pages.map((p) => p.filter((w) => w.mid !== vieux?.id || w.t !== "colle")); }
+    place({ t: "colle", mid: m.id, s: tailleW(m) }); });
+  return fait;
 }
-const borne = (v, a, b) => Math.max(a, Math.min(b, v));
-export default function MotsBureau({ S, save, pc, son, cache }) {
-  const [rang, setRang] = useState({ pos: {}, reste: [], pile: null }); const [taille, setTaille] = useState(""); const [tous, setTous] = useState(false);
-  const [ouvert, setOuvert] = useState(null); const [neuf, setNeuf] = useState(false); const [frais, setFrais] = useState([]); const [, bump] = useState(0); const couche = useRef(null), g = useRef(null); const k = pc ? "pc" : "tel"; S.mots = S.mots || [];
-  const coller = useCallback((L) => { const N = L.filter((n) => !S.mots.some((m) => m.id === n.id)); if (!N.length) return; N.forEach((n) => { S.mots.push({ id: n.id, texte: n.texte, style: n.style, teinte: n.teinte, taille: n.taille || "m", user_name: n.user_name, visa_id: n.visa_id, a_dessin: n.a_dessin || !!n.dessin }); }); if (S.mots.length > 60) S.mots.splice(0, S.mots.length - 60); setFrais(N.map((n) => n.id)); son("pose"); save(); }, [S, save, son]);
+// le widget : le mot, rien autour
+export function MotW({ w, D }) {
+  const m = (D?.S?.mots || []).find((x) => x.id === w.mid); if (!m) return null;
+  const ouvrir = () => { if (!D.edit) window.dispatchEvent(new CustomEvent("nx-mot-ouvrir", { detail: m.id })); };
+  return <div className="wi wmot" data-stop role="button" tabIndex={0} onClick={ouvrir} onKeyDown={(e) => { if (e.key === "Enter") ouvrir(); }} aria-label={`Mot de ${m.user_name || "toi"} : ${m.texte}`} data-testid={`mb-${m.id}`}><PostIt n={m} /></div>;
+}
+export default function MotsBureau({ S, save, son }) {
+  const [tous, setTous] = useState(false); const [ouvert, setOuvert] = useState(null); const [neuf, setNeuf] = useState(false); const [sur, setSur] = useState(false); const [, bump] = useState(0); S.mots = S.mots || [];
+  const coller = useCallback((L) => { const N = L.filter((n) => !S.mots.some((m) => m.id === n.id)); if (!N.length) return; N.forEach((n) => { S.mots.push({ id: n.id, texte: n.texte, style: n.style, teinte: n.teinte, taille: n.taille || "m", user_name: n.user_name, visa_id: n.visa_id, a_dessin: n.a_dessin || !!n.dessin, attend: true }); });
+    while (S.mots.length > 120) { const i = S.mots.findIndex((m) => !m.attend && !estColle(S, m.id)); if (i < 0) break; S.mots.splice(i, 1); } son("pose"); save(); }, [S, save, son]);
   const chercher = useCallback(() => api.post("/admin/voyage-notes/prendre").then((r) => { if (Array.isArray(r.data)) coller(r.data); }).catch(() => {}), [coller]); const cR = useRef(chercher); cR.current = chercher; const kR = useRef(coller); kR.current = coller;
-  useEffect(() => { const t = setTimeout(() => { cR.current(); kR.current(prendreMots()); }, 700); const i = setInterval(() => { if (document.visibilityState === "visible") cR.current(); }, 60000); const a = salle.sur("mot", () => cR.current()); const b = () => kR.current(prendreMots()), o = () => setNeuf(true); window.addEventListener("nx-mot-a-poser", b); window.addEventListener("nx-mot-ecrire", o); return () => { clearTimeout(t); clearInterval(i); a(); window.removeEventListener("nx-mot-a-poser", b); window.removeEventListener("nx-mot-ecrire", o); }; }, []);
-  useEffect(() => { if (!frais.length) return undefined; const t = setTimeout(() => setFrais([]), 1600); return () => clearTimeout(t); }, [frais]);
-  const bas = (e, m) => { e.stopPropagation(); if (e.button) return; const r = couche.current.getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); g.current = { m, x: e.clientX, y: e.clientY, p: [...(m[k] || rang.pos[m.id] || rang.pile)], r, el: e.currentTarget, on: false }; };
-  const bouge = (e) => { const d = g.current; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.on && Math.hypot(dx, dy) < 7) return; if (!d.on) { d.on = true; d.el.classList.add("pris"); } d.n = [borne(d.p[0] + dx / d.r.width, 0.08, 0.92), borne(d.p[1] + dy / d.r.height, 0.1, 0.9)]; d.el.style.transform = `translate(${(d.n[0] - d.p[0]) * d.r.width}px,${(d.n[1] - d.p[1]) * d.r.height}px)`; };
-  const haut = () => { const d = g.current; g.current = null; if (!d) return; d.el.classList.remove("pris"); d.el.style.transform = ""; if (!d.on) { son("clic"); if (rang.reste.length > 1 && !d.m[k] && rang.reste.includes(d.m.id)) setTous(true); else setOuvert(d.m.id); return; } d.m[k] = d.n; S.mots = [...S.mots.filter((x) => x !== d.m), d.m]; save(); son("pose"); };
-  // on range à nouveau quand la fenêtre, les widgets ou les mots changent (les widgets arrivent un peu après le bureau)
-  const cle = k + taille + cache + S.mots.map((m) => m.id + (m.taille || "") + (m[k] || "")).join() + JSON.stringify((S.pages || []).map((p) => p.map((x) => [x.id, x.t, x.x, x.y, x.w, x.h, x.pc])));
-  useLayoutEffect(() => { if (cache) return undefined; const f = () => { const r = couche.current && ranger(S.mots, k, couche.current); if (r) setRang((x) => (JSON.stringify(x) === JSON.stringify(r) ? x : r)); }; f(); const T = [300, 1200, 3000].map((t) => setTimeout(f, t)); return () => T.forEach(clearTimeout); }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const x = new ResizeObserver(() => setTaille(`${couche.current?.clientWidth}x${couche.current?.clientHeight}`)); x.observe(couche.current); return () => x.disconnect(); }, []);
-  const pile = rang.reste.map((id) => S.mots.find((m) => m.id === id && !m[k])).filter(Boolean), dessus = pile[pile.length - 1]; const visibles = S.mots.filter((m) => m[k] || rang.pos[m.id] || m === dessus);
-  const o = ouvert && S.mots.find((m) => m.id === ouvert);
-  return <><div className="mots-bureau" ref={couche} hidden={cache} data-testid="mots-bureau">{visibles.map((m) => { const p = m[k] || rang.pos[m.id] || rang.pile, tas = m === dessus && pile.length > 1; if (!p) return null; return <button key={m.id} type="button" className={"mb" + (frais.includes(m.id) ? " arrive" : "") + (tas ? " tas" : "")} style={{ left: `${p[0] * 100}%`, top: `${p[1] * 100}%`, "--w": (m === dessus ? TT[k].m : TT[k][m.taille || "m"]) + "px" }} onPointerDown={(e) => bas(e, m)} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={haut} onKeyDown={(e) => { if (e.key === "Enter") { if (tas) setTous(true); else setOuvert(m.id); } }} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setOuvert(m.id); }} aria-label={tas ? `${pile.length} mots, le dernier de ${m.user_name || "toi"} : ${m.texte}` : `Mot de ${m.user_name || "toi"} : ${m.texte}`} data-testid={`mb-${m.id}`}>{tas && pile.slice(-3, -1).map((x, i) => <span key={x.id} className={"mb-sous s" + i} aria-hidden="true"><PostIt n={x} /></span>)}<PostIt n={m} />{tas && <b className="mb-n">{pile.length} mots</b>}</button>; })}</div>
-    {tous && createPortal(<div className="cp mot-feuille mots-tous" role="dialog" aria-label="Tes mots" data-testid="mots-tous"><button className="cp-ic mf-x" onClick={() => setTous(false)} aria-label="Fermer"><IoClose size={24} /></button><div>{[...S.mots].reverse().map((m) => <button key={m.id} type="button" onClick={() => { setTous(false); setOuvert(m.id); }} aria-label={`Mot de ${m.user_name || "toi"} : ${m.texte}`}><PostIt n={m} /></button>)}</div></div>, document.body)}
+  useEffect(() => { const t = setTimeout(() => { cR.current(); kR.current(prendreMots()); }, 700); const i = setInterval(() => { if (document.visibilityState === "visible") cR.current(); }, 60000); const a = salle.sur("mot", () => cR.current());
+    const E = { "nx-mot-a-poser": () => kR.current(prendreMots()), "nx-mot-ecrire": () => setNeuf(true), "nx-mots-tous": () => { setOuvert(null); setTous(true); }, "nx-mot-ouvrir": (e) => { setSur(false); setOuvert(e.detail); } }; Object.entries(E).forEach(([k, f]) => window.addEventListener(k, f));
+    return () => { clearTimeout(t); clearInterval(i); a(); Object.entries(E).forEach(([k, f]) => window.removeEventListener(k, f)); }; }, []);
+  const o = ouvert && S.mots.find((m) => m.id === ouvert); const la = o && estColle(S, o.id); const change = () => { save(); bump((y) => y + 1); };
+  const decoller = () => { S.pages = S.pages.map((p) => p.filter((w) => w.t !== "colle" || w.mid !== o.id)); };
+  return <>
+    {tous && createPortal(<div className="cp mot-feuille mots-tous" role="dialog" aria-label="Tes mots" data-testid="mots-tous"><button className="cp-ic mf-x" onClick={() => setTous(false)} aria-label="Fermer"><IoClose size={24} /></button><h2>Tes mots</h2>{!S.mots.length && <p>Personne ne t'a encore laissé de mot. Les visiteurs de ton Atelier peuvent t'en écrire un.</p>}<div>{[...S.mots].reverse().map((m) => <button key={m.id} type="button" onClick={() => { setTous(false); setSur(false); setOuvert(m.id); }} aria-label={`Mot de ${m.user_name || "toi"} : ${m.texte}`} data-testid={`mt-${m.id}`}><PostIt n={m} /></button>)}</div></div>, document.body)}
     {o && createPortal(<div className="cp mot-feuille" role="dialog" aria-label={`Mot de ${o.user_name || "toi"}`} onClick={(e) => { if (e.target === e.currentTarget) setOuvert(null); }} data-testid="mot-feuille"><button className="cp-ic mf-x" onClick={() => setOuvert(null)} aria-label="Fermer"><IoClose size={24} /></button><div className="me-scene"><PostIt n={o} className="droit" /></div>
-      <div className="me-cote"><Habit n={{ ...o, style: o.style === "papier" ? "postit" : o.style, taille: o.taille || "m" }} set={(x) => { Object.assign(o, { style: x.style, teinte: x.teinte, taille: x.taille }); save(); bump((y) => y + 1); }} />{o.visa_id && <button className="mot-go" onClick={() => { setOuvert(null); ouvrirDiscussion({ fil: o.visa_id }); }}>Répondre à {o.user_name}</button>}{o.visa_id && <button className="mot-lien" disabled={!!o.merci} onClick={() => { o.merci = true; save(); bump((y) => y + 1); son("pose"); api.post(`/admin/voyage-notes/${o.id}/merci`).catch(() => { o.merci = false; bump((y) => y + 1); }); }} data-testid="mot-merci">{o.merci ? <IoHeart size={21} /> : <IoHeartOutline size={21} />}{o.merci ? `${o.user_name} saura que tu le remercies` : "Dire merci"}</button>}<button className="mot-lien" onClick={() => { S.mots = S.mots.filter((x) => x !== o); setOuvert(null); save(); son("pose"); if (o.user_name) api.post(`/admin/voyage-notes/${o.id}/lu`).catch(() => {}); }} data-testid="mot-ranger">{o.user_name ? "Ranger dans le courrier" : "Décoller"}</button></div></div>, document.body)}
+      <div className="me-cote"><Habit n={{ ...o, style: o.style === "papier" ? "postit" : o.style, taille: o.taille || "m" }} set={(x) => { Object.assign(o, { style: x.style, teinte: x.teinte, taille: x.taille }); tousW(S).forEach((w) => { if (w.mid === o.id) w.s = tailleW(o); }); change(); }} />{o.visa_id && <button className="mot-go" onClick={() => { setOuvert(null); ouvrirDiscussion({ fil: o.visa_id }); }}>Répondre à {o.user_name}</button>}{o.visa_id && <button className="mot-lien" disabled={!!o.merci} onClick={() => { o.merci = true; change(); son("pose"); api.post(`/admin/voyage-notes/${o.id}/merci`).catch(() => { o.merci = false; bump((y) => y + 1); }); }} data-testid="mot-merci">{o.merci ? <IoHeart size={21} /> : <IoHeartOutline size={21} />}{o.merci ? `${o.user_name} saura que tu le remercies` : "Dire merci"}</button>}
+        <button className="mot-lien" onClick={() => { if (la) decoller(); else o.attend = true; setOuvert(null); save(); son("pose"); }} data-testid="mot-ranger">{la ? "Décoller de mon bureau" : "Coller sur mon bureau"}</button>
+        <button className="mot-lien" onClick={() => { setOuvert(null); setTous(true); }} data-testid="mot-tous"><IoAlbumsOutline size={21} />Voir tous mes mots ({S.mots.length})</button>
+        <button className="mot-lien" onClick={() => { if (!sur) { setSur(true); return; } decoller(); S.gone = [...(S.gone || []), o.id].slice(-3000); S.mots = S.mots.filter((x) => x !== o); setOuvert(null); save(); son("range"); if (o.user_name) api.post(`/admin/voyage-notes/${o.id}/lu`).catch(() => {}); }} data-testid="mot-jeter"><IoTrashOutline size={20} />{sur ? "Touche encore pour le jeter" : "Jeter"}</button></div></div>, document.body)}
     {neuf && createPortal(<div className="cp mot-feuille ecrit" role="dialog" aria-label="Un mot sur ton bureau"><button className="cp-ic mf-x" onClick={() => setNeuf(false)} aria-label="Fermer"><IoClose size={24} /></button><Mot moi onFait={(n) => { setNeuf(false); if (n?.id) coller([n]); }} /></div>, document.body)}</>;
 }

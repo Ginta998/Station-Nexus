@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { IoArrowBack, IoHome, IoSend, IoImageOutline, IoBarChartOutline, IoTrashOutline, IoClose, IoAddOutline, IoHappyOutline, IoBanOutline, IoVolumeMuteOutline, IoLockClosed, IoPeople, IoSparkles, IoCheckmarkCircle, IoChatbubblesOutline, IoMailOutline, IoBookmark, IoBookmarkOutline, IoMegaphone } from "react-icons/io5";
+import { IoArrowBack, IoHome, IoBarChartOutline, IoTrashOutline, IoClose, IoHappyOutline, IoBanOutline, IoVolumeMuteOutline, IoLockClosed, IoPeople, IoSparkles, IoCheckmarkCircle, IoChatbubblesOutline, IoMailOutline, IoBookmark, IoBookmarkOutline, IoMegaphone } from "react-icons/io5";
 import { chatStatus, chatMessages, chatWait, chatPost, chatDelete, chatReact, chatVote, chatPing, chatModerate, chatUpload, assetUrl, mediaUrl, chatPin, chatPinned, dmConversations, dmThread, dmSend, chatChannels, chatChannelCreate, chatChannelDelete } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -326,9 +326,6 @@ export default function Chat() {
                 )}
               </div>
             ))}
-            {false && (
-              <button data-testid="chat-channel-add" onClick={createChannel} className="px-2.5 py-1.5 flex-shrink-0 flex items-center gap-1 text-sm" style={{ border: "1px dashed var(--brand)", color: "var(--brand)", borderRadius: "999px" }}><IoAddOutline size={15} /> Salon</button>
-            )}
           </div>
 
           {pinned && (

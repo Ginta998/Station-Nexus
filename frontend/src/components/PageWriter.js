@@ -11,7 +11,6 @@ export const FONTS = {
   display: "var(--font-display)",
   mono: 'ui-monospace, "SFMono-Regular", Menlo, monospace',
 };
-export const WIDTHS = { narrow: "max-w-xl", normal: "max-w-2xl", wide: "max-w-4xl" };
 
 
 // Page d'écriture plein écran : on rédige directement dans la mise en page du lecteur

@@ -2,7 +2,7 @@ import { openJaquette } from "@/components/nexus/JaquetteHost";
 import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { IoPlay, IoArrowForward } from "react-icons/io5";
-import { posterUrl, bgUrl, videoUrl } from "@/lib/api";
+import { posterUrl, bgUrl } from "@/lib/api";
 import AfficheVive from "@/components/affiche/AfficheVive";
 import Vignette, { Carte, useCartes } from "@/components/nexus/Vignette";
 import { pressMenu } from "@/components/atelier/ContextMenu";
@@ -20,7 +20,6 @@ const FINE_PTR = typeof window !== "undefined" && window.matchMedia?.("(pointer:
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const launch = (id, quick = false) => window.dispatchEvent(new CustomEvent("nx-start", { detail: { id, quick } }));
 const FMT = { livre: "Livre", codex: "Codex", vhs: "VHS", vinyle: "Vinyle", bd: "BD", manga: "Manga", tableau: "Tableau", cd: "CD" };
-export const univSlug = (name) => encodeURIComponent((name || "").trim());
 // Ouvre la fenêtre d'un univers (l'accueil l'écoute)
 export const openUnivers = (name) => window.dispatchEvent(new CustomEvent("nx-univers", { detail: { name } }));
 
@@ -229,28 +228,3 @@ export function UneAffiche({ hero, image, va = true, phrase, bouton, all, cats, 
   );
 }
 
-/* ---------- La une en cinéma : l'image (ou la bande-annonce muette) derrière le titre, plein écran ---------- */
-export function UneCinema({ hero, catLabel, onOpen, onAmbiance, admin }) {
-  const img = hero.has_bg ? bgUrl(hero.id, hero.updated_at) : hero.has_poster ? posterUrl(hero.id, hero.updated_at, 900) : "";
-  const vid = hero.has_trailer ? videoUrl(hero.id, "trailer", hero.updated_at) : /\.(mp4|webm)(\?|$)/i.test(hero.trailer_url || "") ? hero.trailer_url : "";
-  return (
-    <section className="hb-cinema" data-testid="bloc-une-cinema">
-      <div className="cn-media" onClick={onOpen}>
-        {img && <img src={img} alt="" />}
-        {vid && <video src={vid} poster={img || undefined} autoPlay muted loop playsInline />}
-      </div>
-      <div className="cn-shade" aria-hidden="true" />
-      <div className="cn-in">
-        <div className="mono cn-meta">{catLabel}</div>
-        <h1 className="cn-title">{hero.title}</h1>
-        {(hero.tagline || hero.synopsis) && <p className="cn-sub">{hero.tagline || hero.synopsis}</p>}
-        <div className="af-btns">
-          <button type="button" className="af-btn f" onClick={onOpen}>Entrer dans l'univers</button>
-          <button type="button" className="af-btn o" onClick={onAmbiance}>▷ Ambiance</button>
-        </div>
-        {admin}
-      </div>
-      <span className="cn-scroll mono" aria-hidden="true">Défiler ↓</span>
-    </section>
-  );
-}

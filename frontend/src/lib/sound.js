@@ -294,8 +294,6 @@ const PACKS = {
   },
 };
 
-// thème -> pack (les thèmes sans pack dédié prennent Abysse)
-export const THEME_SOUND = { tengoku: "tengoku", monolithe: "monolithe", abysse: "abysse", olympe: "elysium", olympia: "elysium", neant: "neant", glacier: "glacier", neptune: "neptune", singularite: "singularite", blackhole: "blackhole", supernova: "supernova", helios: "helios", akira: "akira", aurum: "aurum", megapole: "megapole", biome: "biome", albatre: "albatre", yorha: "yorha", aincrad: "elysium", aincradnight: "glacier", frontiere: "supernova", terra: "biome", labo: "laboratoire", laboclair: "laboratoire" };
 // « auto » : la Station parle Candy et Next Gen UI (les branchements) ; les sons fabriqués par code ne jouent plus par défaut
 export const packForTheme = () => "nexus";
 // Packs enregistrés (de vrais sons, voir Crédits) : Atelier Magicae, Nathan Gibson, JDSherbert.

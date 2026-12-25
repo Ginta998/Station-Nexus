@@ -4,7 +4,6 @@ import { pressMenu, ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { itemMenu } from "@/components/atelier/itemActions";
 import { liveTag } from "@/lib/publish";
 
-const FT = { image: "IMAGE", pdf: "PDF", office: "OFFICE", video: "VIDÉO", audio: "AUDIO", text: "TEXTE", link: "LIEN", drive: "DRIVE", other: "FICHIER", none: "" };
 
 const ago = (iso) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);

@@ -75,7 +75,6 @@ const arretImage = (f) => new Promise((ok) => { const url = URL.createObjectURL(
   v.onseeked = () => { try { const k = Math.min(1, 2000 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement("canvas"); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); c.toBlob((b) => fin(b ? { blob: b, w: c.width, h: c.height } : null), "image/jpeg", 0.86); } catch (_) { fin(null); } }; v.src = url; });
 const envoyerVideo = async (f) => { const up = await atelierApi.upload(f).catch(() => null); if (up?.url && !String(up.url).startsWith("blob:")) return up.url;
   try { const as = window.claude?.use ? await window.claude.use("assets") : null; if (as) { const r = await as.upload(f); if (r?.url) return r.url; } } catch (_) { /* rien */ } return up?.url || null; };
-export const videoDe = (src, L = lireGalerie()) => (src && L.find((x) => x.src === src)?.vid) || "";
 // des fichiers d'image → la galerie (avec une collection, si on en donne une)
 export async function ajouterFichiers(files, { tag = "", onProg } = {}) {
   const L = [...files].filter((f) => /^image\/|^video\/(mp4|webm|quicktime)$/.test(f.type || "")); const res = []; let n = 0, rate = 0;

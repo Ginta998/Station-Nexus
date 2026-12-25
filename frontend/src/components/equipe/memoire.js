@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
@@ -341,7 +341,3 @@ export function compose(who, base0, ctx, place, creator) {
   return avecIci(who, withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before), ctx);
 }
 
-// à l'ouverture d'une bulle : le script composé une fois (il ne change pas pendant la conversation)
-export function useEquipeScript(who, base, ctx, place, creator, open, key = "") {
-  return useMemo(() => (open ? compose(who, base, ctx, place, creator) : base), [open, key]); // eslint-disable-line react-hooks/exhaustive-deps
-}

@@ -60,7 +60,7 @@ export default function AtelierHangar({ progress, label, steps = [], step = 0, g
                 {steps.map((s, i) => { const ok = i < step || granted, on = !ok && i === step;
                   return <li key={s} className={ok ? "ok" : on ? "on" : ""}><span className="b" /><span className="n">{pad(i + 1)}</span><span className="t">{s}</span><span className="e">{ok ? "OK" : on ? "EN COURS" : "EN ATTENTE"}</span></li>; })}
               </ol>
-              <p className="hg-note">{granted ? "Accès autorisé. Les portes s'ouvrent sur le Pont." : (label ? label + "…" : "Vérification des accès…")}</p>
+              <p className="hg-note">{granted ? "Accès autorisé. Les portes s'ouvrent." : (label ? label + "…" : "Vérification des accès…")}</p>
             </section>
 
             <section className="hg-etiq" aria-label="Étiquette de session">

@@ -25,8 +25,6 @@ import "@/components/atelier/publishView.css";
   - Prêts à partir : les documents des œuvres reliées qui ne sont pas encore en ligne.
 */
 const pubsOf = (it) => [it.fields?.published && { it, p: it.fields.published }, it.fields?.published_j && { it, p: it.fields.published_j }].filter(Boolean);
-// le voyant : l'état d'un coup d'œil (vert à jour, ambre à traiter, rouge en conflit, bleu programmé, gris rien d'ici, éteint pas reliée)
-const LV = { ok: "À jour", todo: "Retouché", alert: "Modifié en ligne", sched: "Programmé", idle: "Hors atelier", off: "Pas reliée", wait: "Lecture…" };
 const lvOfRow = (x) => (x.st === "?" ? "wait" : x.st === "local" ? "todo" : ["remote", "both", "gone"].includes(x.st) ? "alert" : x.p.release_at && new Date(x.p.release_at) > new Date() ? "sched" : "ok");
 const lvOfRows = (rs) => (!rs.length ? "idle" : ["alert", "todo", "wait", "sched"].find((l) => rs.some((x) => lvOfRow(x) === l)) || "ok");
 // un témoin de vaisseau : bague vissée, verre bombé, ampoule allumée ou éteinte (les couleurs du métal suivent le thème)
@@ -34,8 +32,6 @@ const Led = ({ l, big }) => <i className={"pbx-lamp l-" + l + (big ? " big" : ""
 // la petite plaque gravée sous un témoin
 const Plate = ({ children, l }) => <span className={"pbx-plate mono" + (l ? " l-" + l : "")}>{children}</span>;
 const FIC = { serie: IoFilmOutline, film: IoFilmOutline, court: IoFilmOutline, livre: IoBookOutline, bd: IoImageOutline, autre: IoSparklesOutline };
-const norm = (t) => String(t || "").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const OEF = { serie: "vhs", film: "vhs", court: "vhs", livre: "livre", bd: "livre", autre: "livre" };
 const where = (p, cTitle) => (p.target === "journal" ? "JOURNAL DE BORD" : `${p.unit === "episodes" ? "ÉP." : "CH."} ${(p.index ?? 0) + 1}${cTitle ? ` · ${cTitle.toUpperCase()}` : ""}${p.release_at && new Date(p.release_at) > new Date() ? ` · SORTIE ${relLabel(p.release_at).toUpperCase()}` : ""}`);
 
 export default function PublishView({ at, go, open }) {

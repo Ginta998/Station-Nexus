@@ -3,7 +3,6 @@ import { IoChevronBack, IoChevronForward, IoArrowBack, IoArrowForward, IoVolumeH
 import { toast } from "sonner";
 import { jouerAmbiance, arreterAmbiance, ambianceOn, setAmbianceOn } from "@/components/atelier/alexAmbiance";
 import { pressMenu } from "@/components/atelier/ContextMenu";
-import { ROOMS } from "@/data/alexandrie/meta";
 import "@/components/atelier/alexLieux.css";
 
 // Les lieux d'Alexandrie dans Nexus OS (repris de l'essai, septième version) : la rotonde, où l'on entre dans la bibliothèque
@@ -21,30 +20,6 @@ export const heureLum = () => { const h = new Date().getHours(); return h >= 5 &
 let polices = false;
 const chargerPolices = () => { if (polices || typeof document === "undefined") return; polices = true; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Old+Standard+TT:ital@0;1&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Bodoni+Moda:ital@0;1&family=Shippori+Mincho:wght@700&family=Playfair+Display:ital@0;1&family=Sora:wght@600&family=IM+Fell+English:ital@0;1&display=swap"; document.head.append(l); };
 
-export function Rotonde({ all, covers, onEnter, menu, upcoming = 0 }) {
-  chargerPolices();
-  const R = ROOMS.filter((r) => SALLES[r.key]);
-  const [rot, setRot] = useState(Math.floor(R.length / 2)); const n = R.length; const drag = useRef(null);
-  const [lum, lumL] = heureLum();
-  const imOf = useMemo(() => { const o = {}; R.forEach((r) => { const b = all.find((x) => x.room === r.key && covers[x.id]); o[r.key] = b ? covers[b.id] : ""; }); return o; }, [all, covers]); // eslint-disable-line react-hooks/exhaustive-deps
-  const aller = (k) => setRot(((k % n) + n) % n);
-  return (
-    <section className={"axr h-" + lum} data-testid="alex-rotonde"
-      onPointerDown={(e) => { drag.current = { x: e.clientX, r: rot, m: false }; }}
-      onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 8) d.m = true; const k = d.r - Math.round(dx / 110); if (k !== rot) aller(k); }}
-      onPointerUp={() => setTimeout(() => { drag.current = null; }, 0)} onPointerLeave={() => { drag.current = null; }}
-      onKeyDown={(e) => { if (e.key === "ArrowRight") aller(rot + 1); else if (e.key === "ArrowLeft") aller(rot - 1); else if (e.key === "Enter") onEnter(R[rot].key); }} tabIndex={0}>
-      <span className="axr-dome" aria-hidden="true"><i className="oc" /><i className="arcs" /><i className="rayons" /><i className="faisceau" /></span>
-      <div className="axr-ttl"><small className="mono">図書館 · NÉO-TOKYO, AN 4026 · {lumL}</small><h1>Alexandrie</h1><p>La bibliothèque légendaire · {n} salles · {all.length} volumes{upcoming ? ` · ${upcoming} à paraître` : ""}</p></div>
-      <div className="axr-cyl">{R.map((r, i) => { let d = i - rot; if (d > n / 2) d -= n; if (d < -n / 2) d += n; const S = SALLES[r.key]; const im = imOf[r.key]; return (
-        <button key={r.key} className={"axr-porte" + (d === 0 ? " on" : "") + (im ? " im" : "")} style={{ "--d": d, "--ad": Math.abs(d), "--sc": S.c, "--im": im ? `url("${im}")` : "none", zIndex: 20 - Math.abs(d), opacity: Math.abs(d) > 3 ? 0 : 1 }}
-          onClick={() => { if (drag.current?.m) return; if (d === 0) onEnter(r.key); else aller(i); }} {...(menu ? pressMenu(menu(r)) : {})} aria-label={`Entrer dans la salle ${r.label}`} data-testid={`alex-porte-${r.key}`}>
-          <span className="ph" aria-hidden="true" /><i className="lt mono">{S.l}</i><span className="kj" aria-hidden="true">{r.kanji}</span><b>{r.label}</b></button>); })}</div>
-      <button className="axr-fl g" onClick={() => aller(rot - 1)} aria-label="Salle précédente"><IoChevronBack size={18} /></button>
-      <button className="axr-fl d" onClick={() => aller(rot + 1)} aria-label="Salle suivante"><IoChevronForward size={18} /></button>
-    </section>
-  );
-}
 
 // l'entrée d'une salle
 // chaque salle présente ses livres à sa façon : les mondes en panneaux, les archives en dos alignés, la musique en bac à disques,

@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { IoCubeOutline, IoAirplaneOutline, IoChatbubblesOutline,
-  IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFolderOpenOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
+  IoShapesOutline, IoCashOutline, IoFolderOpenOutline, IoFileTrayOutline, IoCheckboxOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
-  IoMailOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoEaselOutline, IoDocumentsOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoMusicalNotesOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoBodyOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
+  IoMailOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoListOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoEaselOutline, IoDocumentsOutline, IoMailOpenOutline, IoMicOutline, IoMusicalNotesOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoBodyOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
-import { pressMenu } from "@/components/atelier/ContextMenu";
-import { addShortcut } from "@/components/atelier/Shortcuts";
 import { ROOMS } from "@/data/alexandrie/meta";
 import "@/components/atelier/groups.css";
 
@@ -19,14 +16,10 @@ import "@/components/atelier/groups.css";
 // On peut séparer une page, la masquer, créer un espace, y ranger d'autres pages, renommer, réordonner.
 // "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
-  home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
   creations: { label: "Publier", sub: "TOUTES TES ŒUVRES", ic: "c-calques", Icon: IoShapesOutline, kj: "作" },
   universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoFolderOpenOutline, kj: "界" , module: "drive" },
   inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
-  templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
   tasks: { label: "Cockpit", sub: "MES TÂCHES", ic: "at-cockpit", Icon: IoCheckboxOutline, kj: "務" , module: "cock" },
-  vision: { label: "Vision", sub: "CAP · PISTES · CONSEILS", ic: "c-lampe", Icon: IoTelescopeOutline, kj: "志" , module: "vis" },
-  bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" , module: "focus" },
   "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" , module: "focus" },
   "@shop": { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
   "@galerie": { label: "Ma galerie", sub: "TES IMAGES · TES FONDS", Icon: IoImagesOutline, kj: "画" },
@@ -50,7 +43,6 @@ export const PAGES = {
   sorties: { label: "Sorties", sub: "PLANNING · AVANT-PREMIÈRES", ic: "planning", Icon: IoCalendarOutline, kj: "幕", module: "sorties" },
   presse: { label: "Présentation", tab: "Présentation", sub: "DIAPOS · DOSSIERS · PITCH", ic: "plein", Icon: IoEaselOutline, kj: "演", module: "presse" },
   livret: { label: "Livret", sub: "DES PAGES QU'ON TOURNE", ic: "c-pages", Icon: IoDocumentsOutline, kj: "冊", module: "livret" },
-  kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "journal", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
   candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-newsletter", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
   maquettes: { label: "Maquettes", sub: "TES MORCEAUX EN TRAVAIL", ic: "volume", Icon: IoMusicalNotesOutline, kj: "音" },
   podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "volume", Icon: IoMicOutline, kj: "声", module: "podcast" },
@@ -75,15 +67,13 @@ export const tabLabel = (k) => PAGES[k]?.tab || PAGES[k]?.label || k;
 // Le Salon (plusieurs modules dans un même espace, un onglet chacun) n'est qu'une façon de les ranger : Bunny le propose.
 export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie", "ensemble"];
 export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
-  { id: "home", pages: ["home"] },
   { id: "creations", pages: ["creations"] },
-  { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX · TEMPLATES", pages: ["universes", "inbox", "templates"] },
+  { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX", pages: ["universes", "inbox"] },
   { id: "tasks", pages: ["tasks"] },
-  { id: "vision", pages: ["vision"] },
-  { id: "bureau", label: "Bureau", sub: "OUTILS · FOCUS", pages: ["bureau", "@focus"] },
+  { id: "bureau", pages: ["@focus"] },
   { id: "comptes", label: "Comptes", sub: "COMPTES · SIMULATEUR · CANDIDATURES", pages: ["comptes", "simulateur", "candidatures"] },
   { id: "boutique", label: "Boutique", sub: "COMMANDES · STAND · SORTIES", pages: ["commandes", "stand", "sorties"] },
-  { id: "promo", label: "Faire connaître", sub: "PRÉSENTATION · LIVRET · KIT · PODCASTS", pages: ["presse", "livret", "kit", "podcasts"] },
+  { id: "promo", label: "Faire connaître", sub: "PRÉSENTATION · LIVRET · PODCASTS", pages: ["presse", "livret", "podcasts"] },
   { id: "images", label: "Images", sub: "AVANT / APRÈS · GRIBOUILLE · MANNEQUIN", pages: ["avantapres", "gribouille", "mannequin"] },
   { id: "maquettes", pages: ["maquettes"] },
   { id: "bunny", pages: ["@bunny"] },
@@ -107,8 +97,8 @@ export function normMenu(m, mods) {
   const seen = new Set();
   const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
   const hidden = (m.hidden || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p));
-  // les Créations, nouvelles venues, se rangent juste après le Pont (le cœur de l'Atelier)
-  if (!seen.has("creations")) { seen.add("creations"); const at = entries.findIndex((e) => e.pages.includes("home")); entries.splice(at + 1, 0, { id: "creations", pages: ["creations"] }); }
+  // les Créations, nouvelles venues, se rangent en tête (le cœur de l'Atelier)
+  if (!seen.has("creations")) { seen.add("creations"); entries.splice(0, 0, { id: "creations", pages: ["creations"] }); }
   PAGE_KEYS.forEach((p) => { if (ok(p) && !seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
   const icons = Object.fromEntries(Object.entries(m.icons || {}).filter(([p, r]) => PAGES[p] && r));
   return { v: 2, entries, hidden, icons };
@@ -134,10 +124,8 @@ export function useAtelierMenu(at) {
 
 // La page affichée, ramenée à sa page du menu (une œuvre ou un univers ouverts sont dans le Nexus Drive)
 export const pageOf = (name) => (name === "universe" ? "universes" : name === "oeuvre" || name === "nouvelle" || name === "rapatriement" || name === "controle" ? "creations" : name);
-export const entryOf = (menu, name) => menu.entries.find((e) => e.pages.includes(pageOf(name)));
 export const entryLabel = (e) => e.label || (e.pages.length === 1 ? pageLabel(e.pages[0]) : pageLabel(e.pages[0]));
 export const entrySub = (e) => e.sub || (e.pages.length === 1 ? PAGES[e.pages[0]]?.sub : e.pages.map(tabLabel).join(" · ").toUpperCase());
-export const entryIcon = (e) => PAGES[e.icon] || PAGES[e.pages[0]];
 // Une icône se désigne par : une page (son icône habituelle), « ic:<nom> » (une icône du pack de l'Atelier),
 // ou « lib:<jeu>:<n> » (la bibliothèque : Pinceau, Craie, Aventure, Pixel).
 export const pageIconRef = (menu, p) => menu?.icons?.[p] || p;
@@ -179,41 +167,7 @@ export const menuOps = {
 // Raccourci vers une page, ou vers une sous-section (Cinéma › Séries, une salle d'Alexandrie…)
 export const pageShortcut = (p, sub, label) => ({ t: "view", v: p.replace("@", ""), ...(sub ? { sub, label } : {}) });
 
-// Clic droit sur une page ou un onglet : raccourci, séparer, ranger ailleurs, masquer, organiser
-export function pageMenu({ at, menu, save, p, openEditor }) {
-  return () => {
-    const e = menu.entries.find((x) => x.pages.includes(p));
-    const others = menu.entries.filter((x) => x !== e && !x.pages.some((q) => q.startsWith("@") && x.pages.length === 1));
-    return { title: pageLabel(p), entries: [
-      ...(p.startsWith("@") || p === "home" ? [] : [{ label: "Ouvrir sur le côté", onClick: () => window.dispatchEvent(new CustomEvent("nx-cote", { detail: p })) }, "-"]),
-      { label: "Ajouter aux raccourcis", icon: <IoBookmarkOutline size={14} />, onClick: () => addShortcut(at, pageShortcut(p)) },
-      ...(PAGES[p]?.subs || []).map(([k, l]) => ({ label: `   Raccourci : ${pageLabel(p)} › ${l}`, onClick: () => addShortcut(at, pageShortcut(p, k, `${pageLabel(p)} › ${l}`)) })),
-      "-",
-      ...(e && e.pages.length > 1 ? [{ label: "En faire une page à part", onClick: () => { save(menuOps.separate(menu, p)); toast.success(`${pageLabel(p)} a sa propre place dans le menu`); } }] : []),
-      ...others.slice(0, 12).map((x) => ({ label: `   Ranger dans « ${entryLabel(x)} »`, onClick: () => save(menuOps.moveTo(menu, p, x.id)) })),
-      { label: "Nouvel espace avec cette page…", onClick: () => openEditor({ create: p }) },
-      { label: "Changer l'icône de la page…", onClick: () => openEditor({ icon: { page: p } }) },
-      ...(e && e.pages.length > 1 ? [{ label: `Changer l'icône de « ${entryLabel(e)} »…`, onClick: () => openEditor({ icon: { entry: e.id } }) }] : []),
-      ...(p !== "settings" ? [{ label: "Masquer du menu", icon: <IoEyeOffOutline size={14} />, onClick: () => { save(menuOps.hide(menu, p)); toast.message(`${pageLabel(p)} est masquée`, { description: "Réglages › Organiser le menu pour la remettre." }); } }] : []),
-      "-",
-      { label: "Organiser le menu…", icon: <IoListOutline size={14} />, onClick: () => openEditor({}) },
-    ] };
-  };
-}
 
-// Les onglets de l'espace ouvert
-export function GroupTabs({ view, go, onFocus, onBunny, badges = {}, menu, menuFor, pack }) {
-  const e = entryOf(menu, view.name); if (!e || e.pages.length < 2) return null;
-  const cur = pageOf(view.name);
-  return (
-    <nav className="at-gtabs" role="tablist" data-testid={`atelier-group-${e.id}`}>
-      {e.pages.map((k) => (
-        <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? "on" : ""} onClick={() => (k === "@focus" ? onFocus() : k === "@bunny" ? onBunny() : k === "@shop" ? window.dispatchEvent(new CustomEvent("at-station-go", { detail: { url: "/shop" } })) : go({ name: k }))} {...(menuFor ? pressMenu(menuFor(k)) : {})} data-testid={`atelier-gtab-${k.replace("@", "")}`}>
-          <RefIcon r={pageIconRef(menu, k)} pack={pack} size={15} fallback={k} />{tabLabel(k)}{badges[k] ? <i>{badges[k]}</i> : null}
-        </button>))}
-    </nav>
-  );
-}
 
 // Toutes les applis, rangées par usage (24 déc., Brichel : « ça prend tellement de place, c'est pas très lisible »)
-export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres", "templates"]], ["Avec les autres", ["@voyage", "@discussion", "@livraisons", "ensemble"]], ["S'organiser", ["home", "creations", "universes", "inbox", "tasks", "vision", "bureau", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "kit", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];
+export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres"]], ["Avec les autres", ["@voyage", "@discussion", "@livraisons", "ensemble"]], ["S'organiser", ["creations", "universes", "inbox", "tasks", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];

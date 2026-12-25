@@ -36,15 +36,6 @@ const NOW = () => new Date().toISOString();
 let seq = 1000;
 const nid = (p) => `${p}${++seq}`;
 
-// affiches dessinées (pas d'image distante dans l'aperçu)
-const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const svgUri = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-function poster(c, wide) {
-  const a = (c && c.accent) || "#7c5cff";
-  const W = wide ? 1600 : 600, H = wide ? 900 : 900;
-  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="g" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="${a}" stop-opacity=".85"/><stop offset=".55" stop-color="#14101f"/><stop offset="1" stop-color="#07060b"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="${wide ? 52 : 44}%" text-anchor="middle" font-size="${wide ? 300 : 260}" fill="#fff" fill-opacity=".9" font-family="serif">${esc(c && c.kanji ? [...c.kanji][0] : "◇")}</text>${wide ? "" : `<text x="50%" y="80%" text-anchor="middle" font-size="44" fill="#fff" font-family="sans-serif" font-weight="700">${esc(c && c.title)}</text>`}</svg>`);
-}
-const byId = (id) => db.creations.find((c) => c.id === id);
 
 
 // ---- la base en mémoire

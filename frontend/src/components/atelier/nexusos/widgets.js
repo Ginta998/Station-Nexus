@@ -1,3 +1,4 @@
+import { MotW } from "@/components/compagnie/MotsBureau";
 import { useSorties, quoiSortie, ilYa, cleSortie } from "@/lib/sorties";
 import { useOeuvres, suiteDe } from "./oeuvres";
 import { MurDefile, MurRelais } from "@/components/atelier/nexusos/MurVivant";
@@ -604,6 +605,7 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
 }
 
 export const WIDGETS = {
+  colle: { n: "Un mot", d: "Un mot collé sur ton bureau", z: ["s", "l"], C: MotW, cache: true },
   gens: { n: "Autour de toi", d: "Qui t'a écrit, commenté, commandé, soutenu", z: ["s", "m", "l"], C: GensW, fam: "autres", exemple: { ex: 1 } },
   discussion: { n: "Discussion", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, fam: "autres", exemple: { ex: 1 } },
   chez: { n: "Chez les autres", d: "La porte de tes proches, et qui est dans son Atelier", z: ["s", "m", "l"], app: "@voyage", C: ChezW, fam: "autres", exemple: { ex: 1 } },

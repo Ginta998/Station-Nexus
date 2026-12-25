@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline, IoBookmark, IoBookmarkOutline, IoArrowBack, IoArrowForward } from "react-icons/io5";
 import { toast } from "sonner";
 import { raison } from "@/lib/raison";
-import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
+import { posterUrl, updateCreation, listJournal } from "@/lib/api";
 import EtatListe from "./EtatListe";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";

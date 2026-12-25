@@ -60,7 +60,6 @@ const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
 const BetaRoute = lazy(() => import("@/pages/BetaRoute"));
 const Shelf = lazy(() => import("@/pages/Shelf"));
 const Univers = lazy(() => import("@/pages/Univers"));
-const SharePage = lazy(() => import("@/pages/SharePage"));
 import CyberOverlay from "@/components/CyberOverlay";
 import CosmicBackground from "@/components/CosmicBackground";
 import ThemeRuntime from "@/components/ThemeRuntime";
@@ -250,7 +249,7 @@ function App() {
             <Route path="/journal/:id/modifier" element={<JournalEditor />} />
             <Route path="/planning" element={<Planning />} />
             <Route path="/etagere" element={<Navigate to="/bibliotheque" replace />} />
-            <Route path="/partager" element={<SharePage />} />
+            <Route path="/partager" element={<Navigate to="/" replace />} />
             <Route path="/soutien" element={<SupportPage />} />
             <Route path="/bibliotheque" element={<Shelf />} />
             <Route path="/services" element={<Travailler />} />

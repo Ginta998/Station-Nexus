@@ -13,30 +13,29 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { playPageTurn } from "@/lib/sound";
 import { createFeuilleteur } from "@/lib/feuilleteur";
 import { paginer, pageNode } from "@/lib/paginer";
-import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoCheckmarkDoneOutline, IoColorWandOutline, IoDocumentTextOutline, IoLinkOutline } from "react-icons/io5";
+import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoColorWandOutline, IoDocumentTextOutline, IoLinkOutline } from "react-icons/io5";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { atelierApi } from "@/lib/atelier";
 import { uploadJournalImage, api } from "@/lib/api";
-import { DEFAULT_COVERS, mergeCovers, sgdbTerm } from "@/data/alexandrie/covers";
-import { IoCheckmarkCircle, IoTimeOutline, IoClipboardOutline, IoDownloadOutline, IoPencil, IoPrintOutline, IoSwapHorizontal, IoArrowUndo, IoVolumeHighOutline, IoVolumeMuteOutline, IoGridOutline, IoLibraryOutline, IoPlaySkipForward, IoListOutline, IoVolumeHigh, IoVolumeMute, IoColorPaletteOutline } from "react-icons/io5";
+import { sgdbTerm } from "@/data/alexandrie/covers";
+import { IoCheckmarkCircle, IoTimeOutline, IoPencil, IoPrintOutline, IoSwapHorizontal, IoArrowUndo, IoVolumeHighOutline, IoVolumeMuteOutline, IoPlaySkipForward, IoListOutline, IoVolumeHigh, IoVolumeMute, IoColorPaletteOutline } from "react-icons/io5";
 import { lookOf, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
-import { SEP, parsePaste, pasteToBook, bookToPaste, nextCote, withCote } from "@/data/alexandrie/paste";
+import { parsePaste, pasteToBook, bookToPaste } from "@/data/alexandrie/paste";
 import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/components/atelier/Radio";
 import { pressMenu } from "@/components/atelier/ContextMenu";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 import { useGalerie, useMurs, ajouterAdresses } from "@/components/atelier/nexusos/galerie";
 // le PDF ne se charge qu'au moment de l'export
 // l'icône « au début » : une barre et un chevron, la même que dans le Carnet (aucune autre icône de la Station ne lui ressemble)
 const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
-import { ROOMS, TYPES, parseBook, readingTime, figPrefix } from "@/data/alexandrie/meta";
+import { ROOMS, TYPES, readingTime, figPrefix } from "@/data/alexandrie/meta";
 import { EditionCover, EditionSpine, edOf, edCls, Etui3D, EtuiSpine, MotifArt } from "@/components/atelier/AlexEdition";
 import { MOTIFS, MATIERES, TOILES } from "@/lib/motifs";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
-import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
 import "@/components/nexus/nexus.css";
 import { RatingBadge, AgeGate, adultOk } from "@/components/Classement";
 import "@/components/atelier/alexandrie.css";

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
+import { IoClose, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { getCreation, getCreationFull, updateCreation, setBrouillon, posterUrl } from "@/lib/api";
 import { atelierApi, bootstrapAvecAttente, pickItem } from "@/lib/atelier";
 import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte, naturePasDite, estSerieVideo } from "@/lib/oeuvreManuscrit";

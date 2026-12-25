@@ -19,12 +19,6 @@ const WPACK = { lacere: "craie", fresque: "pinceau", dossier: "arrondi", selecti
 const PNAME = { start: "c-lire", resume: "c-lire", launch: "at-manuscrit", coulisses: "at-journal", boutique: "at-shop", neighbors: "at-reseau", making: "journal", credits: "membres", buy: "at-shop", collector: "etagere", support: "soutien", unlock: "c-selection", wish: "etagere", gallery: "voir", trailer: "at-cinema", intention: "c-ecrire", embeds: "partager", share: "partager", quit: "at-quitter" };
 // Les rubriques rangées par familles : l'accueil garde cinq lignes
 const GROUPS = { boutique: ["buy", "collector", "merch", "unlock"] }; // « Soutenir » reste toujours à l'accueil, bien en vue : c'est le bouton le plus important
-// Sélection : la carte choisie vient se placer à l'écran
-function SeScroll({ sel }) {
-  const ref = useRef(null);
-  useLayoutEffect(() => { const row = ref.current && ref.current.parentElement; const c = row && row.querySelector(".se-c.on"); if (!c) return; const x = c.offsetLeft - row.clientWidth * 0.12; row.scrollTo({ left: Math.max(0, x), behavior: "smooth" }); }, [sel]);
-  return <span ref={ref} hidden />;
-}
 // Les sons enregistrés de Nexus OS (vrais instruments, pas de synthèse) : un pack par monde
 // la durée maximale d'un son d'interface : un clic doit rester un clic, jamais une « ouverture »
 // Les effets de Nexus OS, à petite dose et seulement là où ils apportent quelque chose (coupés en mode économe)

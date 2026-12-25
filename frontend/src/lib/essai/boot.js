@@ -1,7 +1,7 @@
 // Essai d'un Artefact (/?essai=alex) : chargé avant tout le reste de l'application.
 // Le stockage du navigateur devient une copie en mémoire (l'essai ne touche pas à la vraie session),
 // et aucune requête vers le serveur de la Station ne part : l'API d'exemple répond à la place (voir mock.js).
-export const ESSAI_PAGES = { pen: "manuscrit", alex: "alexandrie", tpl: "templates", radio: "radio", cine: "cinema", yt: "salon", news: "newsletter", stats: "stats", drive: "universes", inbox: "inbox", cock: "tasks", vis: "vision", focus: "bureau", emu: "arcade" };
+export const ESSAI_PAGES = { pen: "manuscrit", alex: "alexandrie", radio: "radio", cine: "cinema", yt: "salon", news: "newsletter", stats: "stats", drive: "universes", inbox: "inbox", cock: "tasks", focus: "@focus", emu: "arcade" };
 const id = (() => { try { return new URLSearchParams(window.location.search).get("essai") || ""; } catch (_) { return ""; } })();
 export const ESSAI = ESSAI_PAGES[id] ? id : "";
 if (ESSAI) {

@@ -6,8 +6,6 @@ import { ESSAI } from "@/lib/essai/boot";
 const INFO = {
   alex: { n: "Alexandrie", p: "Une bibliothèque de connaissances : du lore, de l'histoire, de la philosophie, de l'art, des mathématiques… à lire comme de vrais livres.",
     d: ["On a rangé quelques livres pour l'essai, dans des salles différentes (Philosophie, Art, Lore, Cinéma, Musique…).", "Entre dans une salle, touche un livre sur le rayon : sa fiche s'ouvre. Puis « Lire ».", "Tourne les pages au doigt (fais glisser le bord de la page) ou avec les flèches. Le livre a son épaisseur et un ruban garde ta page.", "« Aa » règle la taille du texte ; le sommaire et la musique de lecture sont en haut du livre."], s: "Dans la vraie Alexandrie, la bibliothèque compte bien plus de livres, et elle grandit." },
-  tpl: { n: "Templates", p: "Des documents prêts à remplir : synopsis, fiche personnage, bible de série.",
-    d: ["Choisis un modèle et remplis-le directement.", "Exporte en PDF.", "Garde tes propres modèles."], s: "" },
   radio: { n: "Radio", p: "Tes albums et tes playlists, qui suivent tes visiteurs sur toute ta Station.",
     d: ["Lance une playlist d'essai et navigue : la musique continue.", "Range tes albums avec pochette et crédits.", "Choisis ce qui joue sur ta Station."], s: "Les playlists de l'essai sont choisies par l'admin du Shop." },
   cine: { n: "Cinéma", p: "Tes films et séries dans une vraie salle : rideaux, lumière, épisodes.",
@@ -18,7 +16,6 @@ const INFO = {
   drive: { n: "Drive", p: "Tous tes fichiers, rangés par univers, reliés à tes œuvres.", d: ["Ouvre un dossier, ajoute une note.", "Relie un fichier à une œuvre ou à une fiche."], s: "" },
   inbox: { n: "Inbox", p: "Tes messages et ceux de tes soutiens, au même endroit.", d: ["Lis et réponds à un message.", "Classe ce qui est traité."], s: "" },
   cock: { n: "Cockpit", p: "Tes tâches et tes objectifs, sans paramétrage interminable.", d: ["Coche une tâche, déplace-la sur le tableau.", "Vois ta journée, ta semaine, ton calendrier."], s: "" },
-  vis: { n: "Vision", p: "Ta boussole : ta vision, tes idées, ce qui compte pour toi.", d: ["Écris une idée, épingle-la.", "Relis ta boussole quand tu doutes."], s: "" },
   focus: { n: "Bureau & Focus", p: "Des séances de création minutées, au calme.", d: ["Lance une séance, choisis une ambiance.", "Vois le temps passé à créer."], s: "" },
   emu: { n: "Émulateur", p: "Une pause rétro : tes jeux, tes sauvegardes, dans l'Atelier.", d: ["Lance Tobu Tobu Girl, un jeu libre, et joue au clavier ou à la manette.", "Choisis la coque de la console."], s: "Pour tes jeux, tu ajoutes ta propre copie." },
 };

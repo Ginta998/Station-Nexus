@@ -1,7 +1,7 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
 import { useEffect, useMemo, useState } from "react";
 import { adapt } from "@/components/equipe/memoire";
-import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondDe, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
+import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
 
 const I = {
   moins: <path d="M5 12h14" />, plus: <path d="M12 5v14M5 12h14" />,

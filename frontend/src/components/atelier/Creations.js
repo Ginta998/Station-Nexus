@@ -1,5 +1,5 @@
 import { Attente } from "@/components/Reponse";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
@@ -50,8 +50,6 @@ const typeOf = (c) => {
 };
 const unitsOf = (c) => (c?.launch_type === "episodes" ? c.episodes : c?.launch_type === "album" ? c.tracks : c?.chapters) || [];
 const unitWord = (c, n) => { const w = c?.launch_type === "episodes" ? ["épisode", "épisodes"] : c?.launch_type === "album" ? ["titre", "titres"] : c?.launch_type === "chapters" ? ["chapitre", "chapitres"] : null; return w ? `${n} ${n > 1 ? w[1] : w[0]}` : ""; };
-const coverOf = (o, c) => (o?.image ? imgSrc(o.image) : c ? posterUrl(c.id, c.updated_at, 400) : "");
-const surStation = (c) => !!c && !c.brouillon;
 
 // ---------------------------------------------------------------- le rapatriement : une fois, tout d'un coup
 const RAP_KEY = "nx-rapatriement";

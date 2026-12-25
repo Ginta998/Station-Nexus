@@ -7,7 +7,7 @@ import { StartupSetting } from "@/components/Startup";
 import { useApp } from "@/context/AppContext";
 import { sonNom, playSon, sonDuMoment } from "@/lib/sound";
 import { SON_GROUPES } from "@/lib/sonGroupes";
-import { jouerDemarrage, LANCE_MOMENTS, sonUnivers } from "@/lib/demarrage";
+import { jouerDemarrage, sonUnivers } from "@/lib/demarrage";
 import { jouerEntree } from "@/lib/entree";
 import { SPLASHS, ATELIERS, SHOP_SONS, UNIVERS, LANCEMENT_SONS, vignette, espacePour } from "@/data/demarrage";
 import { decorOf } from "@/lib/decors";

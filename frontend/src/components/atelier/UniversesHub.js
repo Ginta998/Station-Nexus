@@ -6,7 +6,7 @@ import { IoSearch, IoStar, IoStarOutline, IoListOutline, IoGridOutline, IoLibrar
 import { imgSrc } from "@/lib/atelier";
 import DriveAccueil from "@/components/atelier/DriveAccueil";
 import ImportBase from "@/components/atelier/ImportBase";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const SORTS = [["recent", "Récents"], ["az", "A → Z"], ["size", "Les plus riches"]];
 
@@ -52,7 +52,7 @@ export default function UniversesHub({ at, go, open, editUniverse }) {
         <label className="at-hub-q"><IoSearch size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer les univers…" data-testid="atelier-hub-search" /></label>
         <div className="at-seg">{SORTS.map(([k, l]) => <button key={k} className={sort === k ? "on" : ""} onClick={() => setSort(k)} data-testid={`atelier-hub-sort-${k}`}>{l}</button>)}</div>
         <button className="at-icon" onClick={toggleList} title={list ? "Vue grille" : "Vue liste"} data-testid="atelier-hub-view">{list ? <IoGridOutline size={16} /> : <IoListOutline size={16} />}</button>
-        <button className="at-btn ghost" onClick={() => go({ name: "templates" })} data-testid="atelier-hub-templates"><IoLibraryOutline size={15} /> Templates</button>
+        <button className="at-btn ghost" onClick={() => go({ name: "templates" })} data-testid="atelier-hub-templates"><IoLibraryOutline size={15} /> Modèles</button>
       </div>
       {groups.length > 0 && (
         <div className="at-chips">

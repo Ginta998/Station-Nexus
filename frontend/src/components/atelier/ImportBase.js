@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { IoClose, IoSparklesOutline, IoWarningOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import base from "@/data/nexus-base.json";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 // Importe ma base : crée automatiquement univers → œuvres → éléments (+ réseau narratif) depuis le fichier généré.
 export default function ImportBase({ at, onClose, go }) {

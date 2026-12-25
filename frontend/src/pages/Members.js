@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import LabHead from "@/components/LabHead";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { IoArrowBack, IoLogoInstagram, IoTrashOutline, IoHome, IoPersonAdd, IoCreateOutline, IoHeart, IoStar, IoDiamond, IoSparkles, IoChatbubbleEllipsesOutline } from "react-icons/io5";
+import { IoArrowBack, IoLogoInstagram, IoTrashOutline, IoHome, IoPersonAdd, IoCreateOutline, IoHeart, IoStar, IoDiamond, IoSparkles } from "react-icons/io5";
 import { toast } from "sonner";
 import { listProfiles, deleteProfile } from "@/lib/api";
 import { useApp } from "@/context/AppContext";

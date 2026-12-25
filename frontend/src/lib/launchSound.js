@@ -17,8 +17,6 @@ const D_SON = { c37: "Une VHS qui s’enclenche", s003: "Un long accord chaud", 
 export const LAUNCH_SOUNDS = [...new Set(LANCE.flatMap((k) => MOMENTS[k]?.sug || []))].filter((k) => k !== "aucun").map((k) => ({ k, t: sonNom(k), d: D_SON[k] || "Son de la Station" }));
 
 // un son par format : le livre, la VHS et le vinyle ont chacun le leur.
-// C'est l'admin qui choisit, dans les paramètres de la station ; tous les visiteurs entendent ce choix.
-export const LAUNCH_FORMATS = [["livre", "Livre"], ["codex", "Codex"], ["vhs", "VHS"], ["vinyle", "Vinyle"]];
 // par défaut : le son branché pour ce format (Réglages › Sons de la Station)
 const MOMENT_FMT = { livre: "lancer_livre", codex: "lancer_codex", vhs: "lancer_vhs", vinyle: "lancer_vinyle" };
 const isSon = (k) => /^(?:[sc]\d{2,3}|o:.+|aucun)$/.test(k || "");

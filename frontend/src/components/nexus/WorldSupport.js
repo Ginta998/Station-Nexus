@@ -4,7 +4,7 @@ import { copierTexte } from "@/lib/copier";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { IoCheckmark, IoHeart, IoHeartOutline, IoLinkOutline, IoShareSocialOutline, IoChatbubbleOutline, IoCreateOutline, IoLockOpenOutline } from "react-icons/io5";
+import { IoCheckmark, IoHeart, IoHeartOutline, IoShareSocialOutline, IoChatbubbleOutline, IoCreateOutline, IoLockOpenOutline } from "react-icons/io5";
 import { getMembershipPlan, getLibrary, listProfiles, startCheckout } from "@/lib/api";
 import { confirmCheckout } from "@/components/CheckoutConfirm";
 import { useAuth } from "@/context/AuthContext";

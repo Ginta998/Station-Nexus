@@ -179,9 +179,6 @@ export default function AtelierSettings({ at, go, openBrains, sec, inline = fals
 
           {tab === "pont" && <>
             <MeteoPanel at={at} />
-            <Section title="Google Agenda" extra="— l'encart du Pont">
-              <label className="as-sw"><input type="checkbox" checked={at.config.gcal_pont !== false} onChange={(e) => at.saveConfig({ gcal_pont: e.target.checked })} data-testid="atelier-gcal-pont" /><span><b>Afficher Google Agenda sur le Pont</b><small>Tes prochains rendez-vous, sous l'horloge</small></span></label>
-            </Section>
           </>}
 
           {tab === "securite" && <>
@@ -210,20 +207,20 @@ function BunnyMobileSetting() {
   return <Choix tid="bunny-mobile" cols="trois" value={v} onPick={pick} items={[["bar", "Dans la barre du bas", "Toujours là, sans rien cacher"], ["hide", "Bulle qui se cache", "Elle s'efface quand tu fais défiler"], ["float", "Bulle classique", "Posée dans un coin"]].map(([k, l, d], i) => ({ k, l, d, vue: <span className="as-nav-img as-tel" role="img" aria-label={`Aperçu : ${l}`} style={{ backgroundImage: `url(${process.env.PUBLIC_URL || ""}/navigation/hub.webp)`, backgroundSize: "900% 100%", backgroundPosition: `${(6 + i) * 12.5}% 0` }} /> }))} />;
 }
 
-// la météo du Pont : la ville se cherche par son nom (Open-Meteo), rien n'est demandé au navigateur
+// la météo du bureau : la ville se cherche par son nom (Open-Meteo), rien n'est demandé au navigateur
 function MeteoPanel({ at }) {
   const m = at.config.meteo || {};
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
   const find = async (e) => { e?.preventDefault(); if (!q.trim()) return; setBusy(true); try { setRes(await chercherVille(q.trim())); } catch (_) { setRes([]); } setBusy(false); };
   return (
-    <Section title="Météo" extra={m.lat ? `— ${m.ville}${m.region ? ` (${m.region})` : ""}, sous l'horloge du Pont` : "— sous l'horloge du Pont, toi seul la vois"}>
+    <Section title="Météo" extra={m.lat ? `— ${m.ville}${m.region ? ` (${m.region})` : ""}` : "— le widget Météo de ton bureau"}>
       <div data-testid="atelier-meteo-panel">
         <form className="as-ligne" onSubmit={find}>
           <input className="as-champ" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom de la ville, ex. Paris" aria-label="Ville" data-testid="atelier-meteo-q" />
           <button className="as-btn go" disabled={busy} data-testid="atelier-meteo-search">{busy ? "…" : "Chercher"}</button>
         </form>
         {res && (res.length ? <div className="as-villes">{res.map((v) => <button key={`${v.lat},${v.lon}`} type="button" className="as-btn" onClick={() => { at.saveConfig({ meteo: v }); setRes(null); setQ(""); }}>{v.ville} <small>{v.region}</small></button>)}</div> : <p className="as-rien">Aucune ville trouvée.</p>)}
-        {m.lat && <label className="as-sw"><input type="checkbox" checked={!m.off} onChange={(e) => at.saveConfig({ meteo: { ...m, off: !e.target.checked } })} data-testid="atelier-meteo-on" /><span><b>Afficher la météo sur le Pont</b></span></label>}
+        {m.lat && <label className="as-sw"><input type="checkbox" checked={!m.off} onChange={(e) => at.saveConfig({ meteo: { ...m, off: !e.target.checked } })} data-testid="atelier-meteo-on" /><span><b>Afficher la météo</b></span></label>}
       </div>
     </Section>
   );

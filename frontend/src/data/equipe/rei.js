@@ -106,14 +106,14 @@ export const REI_ATELIER = {
     // le guide de l'Atelier
     guide: { expr: "sourire", say: "L'Atelier, c'est ⟨ton¦votre⟩ vaisseau. Chaque pièce a son usage. Laquelle je ⟨te¦vous⟩ présente ?",
       choices: [
-        { me: "Le Pont et le Cockpit.", go: "g_pont" },
+        { me: "Le bureau et le Cockpit.", go: "g_pont" },
         { me: "Le Drive et l'Inbox.", go: "g_drive" },
         { me: "Le Manuscrit et le Carnet.", go: "g_ecrire" },
         { me: "La Publication.", go: "publier" },
         { me: "Les pièces pour souffler.", go: "g_souffler" },
         { me: "Les raccourcis.", go: "g_raccourcis" },
       ] },
-    g_pont: { expr: "neutre", say: "Le Pont, c'est l'accueil : ce qui ⟨t'attend,¦vous attend,⟩ ce que ⟨tu¦vous⟩ ⟨as¦avez⟩ laissé en route. Le Cockpit, ce sont ⟨tes¦vos⟩ tâches, avec des échéances. Et la Vision, ⟨ton¦votre⟩ cap : ce que ⟨tu¦vous⟩ ⟨veux¦voulez⟩ construire, et pourquoi. Quand ⟨tu¦vous⟩ ⟨doutes,¦doutez,⟩ ⟨relis¦relisez⟩ ⟨ta¦votre⟩ Vision.", next: "guide2" },
+    g_pont: { expr: "neutre", say: "Le bureau, c'est l'accueil de l'Atelier : ⟨tes¦vos⟩ widgets, et ce que ⟨tu¦vous⟩ ⟨as¦avez⟩ laissé en route. Le Cockpit, ce sont ⟨tes¦vos⟩ tâches, avec des échéances, et ⟨tes¦vos⟩ objectifs, étape par étape.", next: "guide2" },
     g_drive: { expr: "neutre", say: "Le Drive range ⟨tes¦vos⟩ univers, ⟨tes¦vos⟩ œuvres et ⟨tes¦vos⟩ fiches. L'Inbox reçoit tout ce qui arrive en vrac. Rien ne se perd : même supprimé, ça passe d'abord par la corbeille.", next: "guide2" },
     g_ecrire: { expr: "heureuse", say: "Le Manuscrit écrit ⟨ton¦votre⟩ livre ou ⟨ton¦votre⟩ scénario directement à son vrai format, avec ses versions. Le Carnet, c'est pour dessiner, coller, griffonner : des pages comme sur une vraie table. *sourit* Élise a passé des semaines sur le papier aquarelle.", next: "guide2" },
     g_souffler: { expr: "sourire", say: "Le Salon, la Radio, le Cinéma, l'Arcade, Alexandrie : des pièces pour souffler entre deux sessions. Une pause, ce n'est pas du temps perdu. Un moteur qui ne refroidit jamais finit par casser.", next: "guide2" },
@@ -121,7 +121,7 @@ export const REI_ATELIER = {
       choices: [{ me: "⟨Ouvre¦Ouvrez⟩ la recherche.", act: "search", go: "emmene" }, { me: "Merci.", go: "guide2" }] },
     guide2: { expr: "sourire", say: ["Une autre pièce ?", "Je continue la visite ?"],
       choices: [
-        { me: "Le Pont et le Cockpit.", go: "g_pont" },
+        { me: "Le bureau et le Cockpit.", go: "g_pont" },
         { me: "Le Drive et l'Inbox.", go: "g_drive" },
         { me: "Le Manuscrit et le Carnet.", go: "g_ecrire" },
         { me: "Les pièces pour souffler.", go: "g_souffler" },

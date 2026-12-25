@@ -14,7 +14,6 @@ urls["pieces.webp"] = complete(PIECES);
 index = { ...index, pieces: { cols: 6, n: 12 } };
 export const prive = (nom) => urls[nom] || "";
 export const grille = (nom) => index[nom] || null;
-export const aDesPrives = () => Object.keys(urls).length > 1;
 
 // une icône de sort (n : 0..99), en style CSS prêt à poser ; null sans le pack
 export function sortStyle(n, taille = 40) {

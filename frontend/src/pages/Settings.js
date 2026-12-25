@@ -2,7 +2,7 @@ import { Attente } from "@/components/Reponse";
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { SecoursForm } from "@/components/equipe/SayuriGarde";
 import { useLaunchSync } from "@/lib/launchSound";
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
 import { versEtape } from "@/lib/versAtelier";
@@ -10,10 +10,9 @@ import EquipeReglages from "@/components/equipe/EquipeReglages";
 import SecuriteVisiteur from "@/components/equipe/SecuriteVisiteur";
 import Dialogue from "@/components/equipe/Dialogue";
 import { SAYURI_PUBLIC } from "@/data/equipe/sayuri";
-import { RULE_EQUIPE } from "@/data/equipe";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
+import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline  } from "react-icons/io5";
 import { toast } from "sonner";
 import { raison } from "@/lib/raison";
 import { useThemeList, themeDef } from "@/lib/themeStore";
@@ -33,12 +32,11 @@ import MobileMenu from "@/components/MobileMenu";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import {
-  listAmbiences, createAmbience, updateAmbience, uploadAmbienceAudio, deleteAmbience, ambienceUrl,
+  listAmbiences, createAmbience, uploadAmbienceAudio, deleteAmbience, ambienceUrl,
   listCategories, createCategory, updateCategory, deleteCategory,
   listSubscribers, deleteSubscriber, getSettings, updateSettings, api, API,
 
-  listAnnouncements, createAnnouncement, deleteAnnouncement, listCreations, emailStatus,
-  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, notifsMail } from "@/lib/api";
+  listAnnouncements, deleteAnnouncement, listCreations,   getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, notifsMail } from "@/lib/api";
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
@@ -51,10 +49,9 @@ import Celebration from "@/components/Celebration";
 import LiveUpdates from "@/components/LiveUpdates";
 import { TOUR_STEPS } from "@/lib/tourSteps";
 import "@/components/editor.css";
-import { EXPERIENCES, useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
+import { useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
 import { eco, setEco } from "@/lib/eco";
 import Demarrage from "@/components/settings/Demarrage";
-import { poserSaisons } from "@/components/Saison";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
@@ -743,18 +740,6 @@ function ModeEconome({ fs }) {
   );
 }
 
-// les décors de saison (neige, lucioles, pétales, Bonne année) : le même réglage que Paramètres › Équipe, là où on le cherche
-function DecorsSaison({ fs }) {
-  const [on, setOn] = useState(() => { try { return localStorage.getItem("sx_saisons") !== "off"; } catch (_) { return true; } });
-  const { isAdmin } = useApp();
-  const set = (v) => { setOn(v); poserSaisons(v, isAdmin); };
-  return (
-    <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer " style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-saisons">
-      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Décors de saison <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>La guirlande et la neige à Noël, les confettis du nouvel an, les lucioles d'Halloween, les pétales du printemps. Sur la Station et au Marketplace.</span></span>
-      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-    </label>
-  );
-}
 
 // 19 déc. (Brichel) : chaque créateur choisit ses étagères d'accueil, en objets ou en cartes ; rien d'autre ne change
 const ETAGERES = [["objets", "Objets", "本", "Tes œuvres deviennent des objets : livres, VHS, cassettes, vinyles, rangés sur leurs étagères."], ["cartes", "Cartes", "札", "Tes œuvres s'affichent en cartes : l'affiche de chacune en grand, sur les mêmes étagères."]];
@@ -849,18 +834,6 @@ export default function Settings() {
         <header className="rl-sec-h"><i>{String(ti + 1).padStart(2, "0")}</i><h2>{tabs[ti]?.label}</h2></header>
         {est("apparence") && (<>
         {isAdmin && <EtageresChoix fs={fs} sfx={sfx} />}
-        {false && isAdmin && <Section title="Expérience" extra="— la manière de parcourir la station, pour tous les visiteurs">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="experience-grid">
-            {EXPERIENCES.map((x) => (
-              <button key={x.key} data-testid={`experience-${x.key}`} onClick={() => { setExperience(x.key); sfx("select"); toast.success(`Station ${x.label}`); }}
-                className="relative text-left p-4 border transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: experience === x.key ? "2px solid var(--brand)" : "none" }}>
-                <div className="flex items-baseline justify-between"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{x.label}</span><span style={{ color: "var(--text-secondary)" }}>{x.kanji}</span></div>
-                <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{x.desc}</p>
-                {experience === x.key && <span className="flex items-center gap-1 text-xs mt-2" style={{ color: "var(--brand)" }}><IoCheckmarkCircle /> Active</span>}
-              </button>
-            ))}
-          </div>
-        </Section>}
         {experience === "nexus" && (
           <Section title="Ambiance des mondes">
             <label className="flex items-center justify-between gap-4 mt-3 p-4 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="world-amb-auto">

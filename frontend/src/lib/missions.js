@@ -20,4 +20,3 @@ export const MISSIONS = [
   { id: "retour", titre: "Revenir", quoi: "Revenir un autre jour", fait: (x) => x.jours.length >= 2, compte: (x) => `${Math.min(2, x.jours.length)} / 2 jours` },
   { id: "voix", titre: "Faire passer le mot", quoi: "Parler de cette Station à quelqu'un", fait: (x) => !!x.partage },
 ];
-export const missionsFaites = () => { const x = lireMissions(); return MISSIONS.filter((m) => m.fait(x)).length; };

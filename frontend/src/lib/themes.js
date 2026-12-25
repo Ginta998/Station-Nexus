@@ -25,10 +25,3 @@ export const THEMES = [
   { key: "laboclair", name: "Laboratoire clair", kanji: "白研", tagline: "La lumière froide des salles blanches", swatch: ["#e6e8e9", "#d0601f", "#4a5054"] },
 ];
 
-export const CATEGORIES = [
-  { key: "livres", label: "Livres", kanji: "本" },
-  { key: "films", label: "Films", kanji: "映" },
-  { key: "series", label: "Séries", kanji: "劇" },
-  { key: "dojo", label: "Tengoku Dojo", kanji: "道場" },
-  { key: "avenir", label: "À venir", kanji: "来" },
-];

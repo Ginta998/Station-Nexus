@@ -3,7 +3,7 @@ import { IoClose, IoArrowUp, IoArrowDown, IoTrashOutline, IoFlashOutline, IoKeyO
 import { toast } from "sonner";
 import { atelierApi } from "@/lib/atelier";
 import BunnyMind from "@/components/atelier/BunnyMind";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const ago = (iso) => (iso ? new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "");
 function status(b) {

@@ -4,7 +4,7 @@ import { IoClose, IoImageOutline, IoTrashOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { listCreations, uploadJournalImage } from "@/lib/api";
 import { imgSrc, getUniPlaylist, setUniPlaylist } from "@/lib/atelier";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const COLORS = ["#ff2f5f", "#ffb340", "#3ff0ff", "#7c5cff", "#00e5a0", "#ff7ad9", "#e8e1cf"];
 

@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 
 // Les icônes du menu (Nexus OS › Menu › Icônes) et de l'Atelier, dans le dessin d'un pack d'artiste.
-// Elles prennent la couleur du thème (jamais multicolores). D'origine : l'icône habituelle du composant.
-export const ICON_STYLES = [["", "D'origine"], ["trait", "Trait (Nexus)"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"], ["pinceau", "Pinceau"], ["craie", "Craie"], ["aventure", "Aventure"], ["objets", "Pixel objets"], ["kanji", "Kanji"], ["texte", "Texte"]];
 // Packs d'artistes (voir Paramètres › Apparence › Crédits) : chaque icône est un masque, colorée par le thème.
 //   trait : le dessin au trait des mises en page de l'Atelier (Hall, Lanceur, Antre), dessiné pour la Station
 //   arrondi : Game Icon Pack · pixel : 1-bit Pixel Icons (Nikoichu, CC0) · cyber : Skill Icons Cyberpunk (CraftPix), complété en pixel

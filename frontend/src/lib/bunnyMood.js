@@ -7,7 +7,6 @@ const subs = new Set();
 export const onBunnyMood = (f) => { subs.add(f); return () => subs.delete(f); };
 export const bunnyReact = (expr, ms = 1600, anim = "") => subs.forEach((f) => f({ expr, ms, anim }));
 const busySubs = new Set();
-export const onBunnyBusy = (f) => { busySubs.add(f); return () => busySubs.delete(f); };
 
 let installed = false;
 export function installBunnyHooks() {

@@ -78,7 +78,6 @@ export const openInAtelier = (nav, creationId) => { try { sessionStorage.setItem
 
 // ---- sorties programmées
 export const relLabel = (iso) => { try { return new Date(iso).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } };
-export const isScheduled = (u) => !!u?.release_at && new Date(u.release_at) > new Date();
 // le prochain dimanche à 18 h (heure locale), au format attendu par <input type="datetime-local">
 export function nextSunday(h = 18) { const d = new Date(); d.setHours(h, 0, 0, 0); const add = (7 - d.getDay()) % 7 || (new Date().getHours() >= h ? 7 : 0); d.setDate(d.getDate() + add); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`; }
 export const localToIso = (v) => (v ? new Date(v).toISOString() : "");

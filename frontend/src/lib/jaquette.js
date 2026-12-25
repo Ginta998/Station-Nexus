@@ -10,7 +10,6 @@ import { MOTIFS } from "@/lib/motifs";
 // Les objets : la forme sur l'étagère et en 3D. Lecture et son suivent la « famille » (livre, vhs, vinyle).
 export const FORMATS = [["livre", "Livre"], ["codex", "Codex"], ["bd", "BD"], ["manga", "Manga"], ["tableau", "Tableau"], ["vhs", "Cassette VHS"], ["vinyle", "Vinyle"], ["cd", "CD"]];
 export const FORMAT_KEYS = FORMATS.map(([k]) => k);
-export const famOf = (f) => (f === "codex" ? "codex" : f === "vhs" ? "vhs" : f === "vinyle" || f === "cd" ? "vinyle" : "livre");
 // La lecture : un texte se lit en livre (papier) ou en Codex (pages de verre). La VHS est pour les films ; un texte
 // rangé en cassette se lit en Codex. La lecture en vinyle n'existe plus : un texte en disque se lit en livre.
 export const READ_FORMATS = [["livre", "Livre"], ["codex", "Codex"]];

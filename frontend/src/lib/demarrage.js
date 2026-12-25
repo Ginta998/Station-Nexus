@@ -27,7 +27,6 @@ export function urlDemarrage(q = {}, theme = "") {
   if (theme === "nexus") p.set("nexus", "1");
   return `${BASE}/demarrage/index.html?${p.toString()}`;
 }
-export const LANCE_MOMENTS = ["lancer_jeu", "lancer_livre", "lancer_codex", "lancer_vhs", "lancer_vinyle"];
 // joue une scène en plein écran, par-dessus tout ; rend une fonction pour l'arrêter
 export function jouerDemarrage(tile, son, { theme = "", muted = false, vol = 1, onDone } = {}) {
   if (son && !muted) prechargerSon(son); // chargé pendant que la scène s'ouvre : il part pile à son moment

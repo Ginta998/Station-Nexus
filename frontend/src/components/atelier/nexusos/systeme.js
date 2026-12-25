@@ -199,7 +199,6 @@ export function useGestesTel({ actif, onRetour, onBureau }) {
 /* ---------- installer la Station comme une appli (écran d'accueil, plein écran) ---------- */
 let invite = null;
 if (typeof window !== "undefined") window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; });
-export const peutInstaller = () => !!invite;
 export const dejaInstallee = () => { try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (_) { return false; } };
 export async function installerAppli() {
   if (dejaInstallee()) { toast("La Station est déjà installée sur cet appareil."); return; }

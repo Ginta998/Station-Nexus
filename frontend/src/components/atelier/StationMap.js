@@ -9,7 +9,7 @@ const ROOMS = [
     k: "at", n: "01", name: "L'Atelier", who: "toi seul", c: "#64cad8",
     what: "Ton espace de travail privé. Tu y ranges, crées et publies.",
     places: [
-      ["Pont", "L'accueil de l'Atelier : ce qui t'attend aujourd'hui.", "/atelier"],
+      ["Bureau", "L'accueil de l'Atelier : tes widgets, tes applis, tes pages.", "/atelier"],
       ["Drive et univers", "Toutes tes créations, rangées par univers.", "/atelier"],
       ["Publication", "Créer ou modifier une œuvre, ajouter un chapitre. Ce que tu publies ici apparaît dans ta Station.", "/atelier"],
       ["Alexandrie", "Ta bibliothèque : livres de lore, d'histoire, de musique, de pensée.", "/atelier"],
@@ -37,7 +37,6 @@ const ROOMS = [
     places: [
       ["Soutien", "Les abonnements : soutenir ton travail sur la durée (coulisses, journal, échanges).", "/soutien"],
       ["Achats", "Acheter une œuvre ou un chapitre. Le paiement passe par Stripe, aucune carte n'est gardée chez nous.", null],
-      ["Partager", "Visuels et messages prêts à publier pour faire venir du monde.", "/partager"],
       ["Nexus Shop", "Les outils et thèmes que tu installes dans ton Atelier.", "/shop"],
       ["Tour de contrôle", "Diriger toute la Station : comptes, modération, sécurité, Équipe. Partout dans la Station, le code l'ouvre (au téléphone : appui long en haut de l'écran).", "/tour"],
       ["Marketplace (en test)", "Le magasin de toutes les Stations. Pour l'instant toi seul le vois, via « Quitter la Station » dans le menu.", "/marketplace"],

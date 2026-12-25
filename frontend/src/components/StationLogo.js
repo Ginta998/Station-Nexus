@@ -92,14 +92,6 @@ export function StationWord({ className = "", letters = false }) {
   );
 }
 
-// « Là où l'art prend vie » en tracés
-export function StationTagline({ className = "" }) {
-  return (
-    <svg viewBox={`-4 -8 ${LOGO.tagW + 8} 124`} className={"stx-tag " + className} aria-hidden="true">
-      <path d={LOGO.tag} fill="currentColor" />
-    </svg>
-  );
-}
 
 // Tête + lettrage.
 export default function StationLogo({ className = "", word = true }) {

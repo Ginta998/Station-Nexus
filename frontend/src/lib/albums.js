@@ -17,7 +17,6 @@ function poserPrives(m) {
   ALBUMS_TOUS.splice(0, ALBUMS_TOUS.length, ...perso, ...base);
 }
 export const AMBIANCES = M.ambiances;
-export const AMBIANCE_CREDIT = M.ambiance_credit;
 const COVERS = {};
 try { const ctx = require.context("../assets/albums", false, /\.webp$/); ctx.keys().forEach((k) => { COVERS[k.replace(/^\.\/|\.webp$/g, "")] = ctx(k); }); } catch (_) { /* rien */ }
 // Pochette choisie par l'admin (Paramètres › Son) : un décor de la Station, la pochette d'un autre album, ou une image à lui
@@ -28,7 +27,6 @@ try { const l = JSON.parse(localStorage.getItem(LSP) || "null"); if (l) { META =
 // un album privé sans pochette porte un décor de la Station, toujours le même
 const DECOR_PRIVE = ["anim-ville-foret", "ete-nuages", "anim-sakura-nuit", "ete-pic-nuit", "anim-pluie", "ete-foret", "feony-galaxie", "ete-orage"];
 const pochettePrivee = (k) => { if (k !== "menus-consoles" && !k?.startsWith("perso-")) return ""; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 9973; return decorOf(k === "menus-consoles" ? "anim-tour-nuit" : DECOR_PRIVE[h % DECOR_PRIVE.length])?.full || ""; };
-export const albumCoverChoice = (k) => META[k]?.cover || "";
 export const resolveCover = (v) => (!v ? "" : v.startsWith("decor:") ? decorOf(v.slice(6))?.full || "" : v.startsWith("album:") ? COVERS[v.slice(6)] || "" : mediaUrl(v));
 export const defaultCover = (k) => COVERS[k] || pochettePrivee(k);
 export const albumCover = (a) => (a ? resolveCover(META[a.key]?.cover) || defaultCover(a.key) : "");
@@ -49,12 +47,10 @@ export const loadMusicStatus = (force = false) => {
   if (force) st = null;
   return (st ??= api.get("/music/status").then((r) => { avail.r2 = !!r.data?.r2 || !!r.data?.configured; avail.files = new Set(r.data?.files || []); avail.loaded = true; window.dispatchEvent(new Event("nx-music-status")); return avail; }).catch(() => avail));
 };
-export const r2Ready = () => loadMusicStatus().then((a) => a.r2);
 export const hasTrack = (file) => avail.r2 || avail.files.has(file);
 export const albumAvail = (a) => !!a && (avail.r2 || a.tracks.some((t) => avail.files.has(t.file)));
 export const playable = async (a) => { await loadMusicStatus(); return albumAvail(a); };
 export const musicReady = async () => { await loadMusicStatus(); return avail.r2 || avail.files.size > 0; };
-export const musicStatus = () => avail;
 const absUrl = (u) => (u.startsWith("/api/") ? API + u.slice(4) : u);
 
 // Liens signés, gardés tant qu'ils valent encore plus de 10 minutes ; on en demande plusieurs d'un coup

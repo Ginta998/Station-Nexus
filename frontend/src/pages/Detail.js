@@ -4,7 +4,7 @@ import { AgeGate, adultOk } from "@/components/Classement";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { openInAtelier } from "@/lib/publish";
 import { useQuery } from "@tanstack/react-query";
-import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoLockClosed, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
+import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import useVideoLink from "@/lib/useVideoLink";
 import AfficheVive, { portrait } from "@/components/affiche/AfficheVive";
@@ -43,7 +43,7 @@ import { useWorldDraft, worldThemeOf, worldOverrideOf } from "@/lib/worldThemes"
 import { useThemeState } from "@/lib/themeStore";
 import WorldComments from "@/components/nexus/WorldComments";
 import { worldStyleOf, usePosterAccent } from "@/components/nexus/world";
-import { listJournal, getJournalEntry } from "@/lib/api";
+import { listJournal } from "@/lib/api";
 
 // Une vidéo intégrée : d'abord son image et un bouton lecture (léger) ; la vidéo ne se charge qu'au clic.
 // Si l'intégration échoue (vidéo retirée, privée, interdite d'intégration), une belle carte avec un bouton pour l'ouvrir ailleurs.

@@ -8,7 +8,7 @@ import { ImagePick, ArtSearch, FilePick, BlocksEditor } from "@/components/journ
 import { listJournalCategories, listCreations } from "@/lib/api";
 import MicRecorder from "@/components/journal/MicRecorder";
 import { useApp } from "@/context/AppContext";
-import { mediaUrl, getJournalEntry, updateJournalEntry } from "@/lib/api";
+import { mediaUrl, updateJournalEntry } from "@/lib/api";
 import { JournalBlocks } from "@/components/journal/JournalParts";
 import { tapeStart, tapeRelease, tapeHiss, tapeInsert } from "@/lib/tapeSound";
 import { Cassette, WEARS } from "@/components/journal/TapeObject";
@@ -157,8 +157,3 @@ function TapeEditPanel({ d, set, onSave, onCancel, busy }) {
   );
 }
 
-export function TapeById({ id, onClose }) {
-  const { data: e } = useQuery({ queryKey: ["journal-entry", id], queryFn: () => getJournalEntry(id), enabled: !!id });
-  if (!id || !e) return null;
-  return <TapePlayer entry={e} onClose={onClose} />;
-}

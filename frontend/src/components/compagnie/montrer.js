@@ -96,7 +96,6 @@ export function arreter() { if (!S) return; const m = S; S = null; clearInterval
 /* ---------- la main : les gestes de l'autre, rejoués dans l'artefact ouvert, et seulement là ---------- */
 // un jeu, un carnet, un croquis, une page à plusieurs. Jamais le bureau, les réglages ou une fenêtre de confirmation de la Station.
 const OUI = ["jeux", "carnet", "grib", "carnet-sb"].map((m) => `iframe[src*="/modules/${m}/"]`).join(",") + ",iframe.ar-frame,[data-main-ok]";
-export const artefactOuvert = () => [...document.querySelectorAll(OUI)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 60 && r.height > 60 && !e.closest(".dort"); });
 function cible(x, y) {
   let e = document.elementFromPoint(x, y); const ok = e?.closest?.(OUI); if (!ok) return null;
   while (e?.tagName === "IFRAME") { const r = e.getBoundingClientRect(); const d = e.contentDocument; if (!d) return null; const k = r.width / (e.clientWidth || r.width) || 1; x = (x - r.left) / k - e.clientLeft; y = (y - r.top) / k - e.clientTop; const n = d.elementFromPoint(x, y); if (!n) return { e: d.body, x, y, w: d.defaultView }; e = n; }

@@ -19,39 +19,6 @@ const IN_NAMES = { cinema: "Écran large", vhs: "Bande qui défile", arcade: "In
 const TABS = [["structure", "Structure"], ["colors", "Couleurs"], ["type", "Typo"], ["layout", "Disposition"], ["matter", "Matière"], ["fx", "Effets"], ["mouse", "Souris"]];
 const B = (t) => WT_BASE[t.base] || WT_BASE.cinema;
 
-// L'aperçu : une petite fenêtre du monde, avec tout ce que le thème change
-const LAYOUT = { cinema: "left", yorha: "left", eve: "left", hero: "slant", survivance: "left", trait: "left", arcade: "center", cathedrale: "center", couronne: "center", cristal: "center", vhs: "screen", sengoku: "vertical" };
-const IMG_F = { bw: "grayscale(1) contrast(1.1)", sepia: "sepia(.75) saturate(.8)", duo: "grayscale(1) contrast(1.2) brightness(.85)" };
-export function WorldMini({ t, title = "Titre", sub = "", bg, cover, big, onHover }) {
-  const b = B(t);
-  const st = {
-    "--p": t.paper || b.paper, "--k": t.ink || b.ink, "--h": t.hl || b.hl,
-    "--ft": `"${t.font_title || b.ft}",sans-serif`, "--fu": `"${t.font_ui || b.fu}",sans-serif`,
-    "--r": t.radius === "auto" || t.radius == null ? "2px" : `${t.radius}px`, "--tz": t.title_size && t.title_size !== "auto" ? t.title_size : 1,
-  };
-  const up = t.title_case === "upper" ? "upper" : t.title_case === "none" ? "low" : "";
-  const lay = LAYOUT[t.base] || "left";
-  const cls = ["wtm", "lay-" + lay, big && "big", t.mirror && "mir", up, t.title_fx && t.title_fx !== "none" && "tfx-" + t.title_fx, t.menu_style && t.menu_style !== "auto" && "mn-" + t.menu_style].filter(Boolean).join(" ");
-  return (
-    <div className={cls} style={st} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}>
-      {bg && t.img !== "none" && <span className="wtm-bg" style={{ backgroundImage: `url(${bg})`, opacity: 1 - (t.bg_dim ?? 0.45), filter: [IMG_F[t.img], t.bg_blur ? `blur(${Math.round(t.bg_blur / (big ? 2 : 4))}px)` : ""].filter(Boolean).join(" ") || undefined }} />}
-      {t.img === "duo" && <span className="wtm-duo" />}
-      <span className="wtm-in">
-        <span className="wtm-txt">
-          <small>{sub || WORLD_STYLES[t.base]}</small>
-          <b className="wtm-t">{title}</b>
-          <span className="wtm-menu">{["Reprendre", "Chapitres", "Moodboard", "Making of"].map((x, i) => <i key={x} className={i === 0 ? "on" : ""}>{x}</i>)}</span>
-        </span>
-        {t.win !== false && <span className="wtm-win"><span className="wtm-wimg" style={cover ? { backgroundImage: `url(${cover})`, filter: IMG_F[t.img] } : undefined} /><em>Reprendre là où tu t'étais arrêté</em></span>}
-      </span>
-      {t.deco && t.deco !== "none" && <span className={"wtm-deco " + t.deco} />}
-      {t.frame && t.frame !== "none" && <span className={"wtm-frame " + t.frame} />}
-      {t.grain > 0 && <span className="wtm-grain" style={{ opacity: t.grain * 0.55 }} />}
-      {t.scan > 0 && <span className="wtm-scan" style={{ opacity: t.scan }} />}
-      {t.vignette > 0 && <span className="wtm-vig" style={{ opacity: t.vignette }} />}
-    </div>
-  );
-}
 
 // Briques de l'éditeur (hors du composant : le curseur d'un réglage ne lâche pas pendant qu'on le glisse)
 const Chip = ({ on, onClick, children, testid, title: tt }) => <button type="button" className={"wtl-chip" + (on ? " on" : "")} onClick={onClick} data-testid={testid} title={tt}>{children}</button>;

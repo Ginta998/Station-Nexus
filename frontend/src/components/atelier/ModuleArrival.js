@@ -14,7 +14,6 @@ export const MODULES = {
   sorties: { n: "Sorties", page: "sorties", text: "Ton planning de sorties, et ce que voit ton public le jour J.", try: "On regarde ?" },
   presse: { n: "Présentation", page: "presse", text: "Des diapos en plein écran, un dossier, un pitch : choisis un modèle, tes œuvres sont déjà dedans.", try: "On regarde ?" },
   livret: { n: "Livret", page: "livret", text: "Un album, un artbook, un manuel de jeu : des pages qu'on tourne, à ton style. Il se range aussi dans ton journal.", try: "On en fait un ?" },
-  kit: { n: "Kit de promotion", page: "kit", text: "Des visuels pour chaque réseau, faits avec tes œuvres.", try: "On en fait un ?" },
   candid: { n: "Candidatures", page: "candidatures", text: "Résidences, prix, festivals : je te rappelle chaque échéance.", try: "On regarde ?" },
   podcast: { n: "Podcasts", page: "podcasts", text: "Ton studio « À l'antenne », et une bibliothèque rangée par licence.", try: "On écoute ?" },
   avap: { n: "Avant / après", page: "avantapres", text: "Le chemin de ton œuvre, étape par étape.", try: "On essaie ?" },

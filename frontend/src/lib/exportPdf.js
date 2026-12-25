@@ -1,6 +1,6 @@
 // Export PDF — impression stylée, sans dépendance (le navigateur fait « Enregistrer en PDF »).
 // Rend un document propre (manuscrit) dans une iframe cachée et lance l'impression.
-import { KINDS, KIND_FIELDS, imgSrc, oeuvreFmt } from "@/lib/atelier";
+import { KINDS, KIND_FIELDS, imgSrc } from "@/lib/atelier";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -70,21 +70,6 @@ export function exportItem(it, universes = []) {
 
 // Une œuvre entière : synopsis + éléments groupés par type
 const GROUP_ORDER = ["document", "scene", "character", "place", "lore", "event", "note", "inspiration", "file"];
-export function exportOeuvre(o, elements = [], universe) {
-  const fmt = oeuvreFmt(o);
-  const universes = universe ? [universe] : [];
-  let h = `<header><div class="eyebrow">Œuvre · ${esc(fmt.label)}${universe ? " · " + esc(universe.name) : ""}</div>`;
-  h += `<h1>${esc(o.title || "Œuvre sans titre")}</h1>`;
-  h += `<div class="meta">${elements.length} élément${elements.length > 1 ? "s" : ""} · ${esc(o.fields?.status || "en cours")}</div>`;
-  if (o.content) h += `<div class="synopsis">${o.content}</div>`;
-  h += `</header>`;
-  for (const g of GROUP_ORDER) {
-    const list = elements.filter((e) => e.kind === g);
-    if (!list.length) continue;
-    h += `<section class="grp"><h2>${esc(KINDS[g]?.plural || g)}</h2>${list.map((e) => renderItem(e, universes, false)).join("")}</section>`;
-  }
-  printDoc(o.title || "Œuvre", h + footer());
-}
 
 // La « bible » d'un univers : tous les éléments de l'univers, groupés
 export function exportUniverseBible(u, elements = []) {

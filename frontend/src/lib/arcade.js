@@ -68,7 +68,6 @@ export function detectPlatform(name = "") {
 export const platformOf = (name = "") => detectPlatform(name) || "gba";
 export const coreOf = (g) => pf(g.platform).core;
 export const PLATFORM_LABEL = Object.fromEntries(PLATFORMS.map((p) => [p.k, p.label]));
-export const hasFile = (g) => !!g.ready;
 
 export const cleanTitle = (name = "") => name.replace(/\.[a-z0-9]{1,4}$/i, "").replace(/[_.]+/g, " ").replace(/\s*[([][^)\]]*[)\]]/g, "").replace(/\s+/g, " ").trim() || "Sans titre";
 

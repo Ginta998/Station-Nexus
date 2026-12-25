@@ -16,7 +16,6 @@ export const MODULE_PAGES = {
   sorties: { mod: "sorties", dossier: "sorties", n: "Sorties" },
   presse: { mod: "presse", dossier: "presse", n: "Présentation" },
   livret: { mod: "livret", dossier: "livret", n: "Livret" },
-  kit: { mod: "kit", dossier: "kit", n: "Kit de promotion" },
   candidatures: { mod: "candid", dossier: "candidatures", n: "Candidatures" },
   podcasts: { mod: "podcast", dossier: "podcasts", n: "Podcasts" },
   avantapres: { mod: "avap", dossier: "avantapres", n: "Avant / après" },

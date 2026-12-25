@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAirplaneOutline, IoColorPaletteOutline, IoAdd, IoArrowBack, IoCheckmark, IoClose, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline } from "react-icons/io5";
+import { IoAirplaneOutline, IoColorPaletteOutline, IoAdd, IoArrowBack, IoCheckmark, IoClose, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
+import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { posterUrl, mediaUrl, shareLink, getSettings } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
@@ -16,7 +17,7 @@ import Publier from "./Publier";
 import MesComptes from "./MesComptes";
 import { cp } from "@/components/compagnie/etat";
 import VoyageGeste from "./VoyageGeste";
-import { allTemplates, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
+import { allTemplates, forkBuiltin, hideBuiltin, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/components/atelier/nexusos/gestes.css";
 
@@ -28,7 +29,6 @@ export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promou
 export const GS_COURT = { comptes: "C.S.C" };
 export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], promouvoir: ["partager", <IoMegaphoneOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
 
-const eur = (n) => Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Number(n || 0) % 1 ? 2 : 0 });
 const quand = (d) => { const s = (Date.now() - new Date(d).getTime()) / 864e5; return s < 1 ? "Aujourd'hui" : s < 2 ? "Hier" : `Il y a ${Math.floor(s)} jours`; };
 
 // un artefact qui vit dans sa propre page (le Carnet) : on lui demande son parcours « nouveau » dès qu'il est prêt
@@ -39,7 +39,7 @@ const msNeuf = (k) => setTimeout(() => window.dispatchEvent(new CustomEvent("nx-
 // 24 déc. (Brichel : « on est obligé de partir de zéro et après aller rechercher une template ») : tous les templates du Drive, les siens
 // d'abord, puis les formes toutes prêtes (moodboard, tableau, board, checklist). On voit l'intérieur avant de choisir.
 const FORMES = ["moodboard", "tableau", "board", "checklist"].map((id) => DRIVE_TYPES.find((t) => t.id === id)).filter(Boolean).map((t) => ({ id: "f-" + t.id, cat: "formes", name: t.label.replace(" (kanban)", ""), kind: t.kind, dtype: t.dtype, html: typeContent(t) }));
-const modeles = (at) => [...FORMES, ...allTemplates(at).map((t) => ({ id: "t-" + t.id, cat: t.cat, name: t.name, desc: t.desc, kind: t.kind || "note", html: templateHtml(t) }))];
+const modeles = (at) => [...FORMES, ...allTemplates(at).map((t) => ({ id: "t-" + t.id, cat: t.cat, name: t.name, desc: t.desc, kind: t.kind || "note", html: templateHtml(t), tpl: t }))];
 const lignes = (h) => { const d = new DOMParser().parseFromString(h || "", "text/html"); return [...d.body.querySelectorAll("h1,h2,h3,h4,p,li,th")].map((e) => ({ t: e.tagName[1] && /^H/.test(e.tagName) ? "h" : e.tagName === "TH" ? "th" : "p", x: e.textContent.replace(/\s+/g, " ").trim() })).filter((x) => x.x); };
 function Feuille({ m, n }) {
   const L = useMemo(() => lignes(m.html), [m.html]); const T = L.filter((x) => x.t === "th");
@@ -47,13 +47,21 @@ function Feuille({ m, n }) {
   return <span className={"gs-f" + (n ? "" : " grand")} aria-hidden={n ? "true" : undefined}><strong>{m.name}</strong>{T.length > 0 ? <span className="gs-tab">{Array.from({ length: 12 }, (_, i) => <i key={i}>{T[i]?.x || ""}</i>)}</span> : (n ? L.slice(0, n) : L).map((x, i) => <span key={i} className={x.t}>{x.x}</span>)}</span>;
 }
 function Documents({ at, etape, setEtape, ouvrirItem }) {
-  const M = useMemo(() => modeles(at), [at.items]); const [att, setAtt] = useState(false); // eslint-disable-line react-hooks/exhaustive-deps
+  const [tour, setTour] = useState(0); const M = useMemo(() => modeles(at), [at.items, tour]); const [att, setAtt] = useState(false); // eslint-disable-line react-hooks/exhaustive-deps
   const creer = async (m) => { if (att) return; setAtt(true); try { const it = await at.createItem({ kind: m?.kind || "document", title: m?.name || "Sans titre", content: m?.html || "", fields: m?.dtype ? { dtype: m.dtype } : {} }); if (it?.id) ouvrirItem(it.id); } catch (_) { toast.error("Le document n'a pas pu être créé. Réessaie."); } setAtt(false); };
   const m = etape.startsWith("doc:") ? M.find((x) => x.id === etape.slice(4)) : null;
-  if (m) return <><h1>{m.name}</h1><div className="gs-modele"><Feuille m={m} /><button className="gs-go" disabled={att} onClick={() => creer(m)} data-testid="geste-modele-ok">Utiliser ce modèle</button></div></>;
+  // 25 déc. : l'appli Templates n'existe plus ; un modèle se change, se copie ou se supprime ici, là où l'on s'en sert
+  const fais = async (f) => { if (att) return; setAtt(true); try { await f(); } catch (_) { toast.error("Ça n'a pas marché. Réessaie."); } setAtt(false); };
+  const neuf = (titre, html, t) => at.createItem({ universe_id: null, kind: "note", title: titre, content: html, fields: { template: true, tcat: t?.cat || "perso", tkind: t?.kind || "note", kanji: t?.kanji || "書" } });
+  const nommer = () => fais(async () => { const n = await labPrompt("Le nom de ton modèle"); if (!n?.trim()) return; const it = await neuf(n.trim(), "<h2>Première partie</h2><p><br/></p>"); if (it?.id) ouvrirItem(it.id); });
+  if (m) { const t = m.tpl; return <><h1>{m.name}</h1><div className="gs-modele"><Feuille m={m} /><div className="gs-mact"><button className="gs-go" disabled={att} onClick={() => creer(m)} data-testid="geste-modele-ok">Utiliser ce modèle</button>
+    {t && <><button className="gs-l" onClick={() => fais(async () => { const it = t.builtin ? await forkBuiltin(at, t) : t.item; if (it?.id) ouvrirItem(it.id); })} data-testid="geste-modele-changer"><IoCreateOutline size={20} /><span><b>Changer ce modèle</b></span></button>
+      <button className="gs-l" onClick={() => fais(async () => { const it = await neuf(`${t.name} (copie)`, m.html, t); if (it?.id) ouvrirItem(it.id); })} data-testid="geste-modele-copier"><IoCopyOutline size={20} /><span><b>En faire une copie</b></span></button>
+      <button className="gs-l" onClick={() => fais(async () => { if (!(await labConfirm(`Supprimer le modèle « ${t.name} » ?`))) return; if (t.builtin) hideBuiltin(t.id); else { if (t.base) hideBuiltin(t.base); await at.removeItem(t.item.id); } setTour((x) => x + 1); setEtape("doc", true); })} data-testid="geste-modele-supprimer"><IoTrashOutline size={20} /><span><b>Supprimer</b></span></button></>}</div></div></>; }
   const cats = [["formes", "Prêts à remplir"], ...["perso", ...CAT_ORDER.filter((c) => c !== "perso")].map((c) => [c, TEMPLATE_CATS[c] || c])].filter(([c]) => M.some((x) => x.cat === c));
   return <><h1>De quoi veux-tu partir ?</h1><button className="gs-go zero" disabled={att} onClick={() => creer(null)} data-testid="geste-blanc"><IoAdd size={20} aria-hidden="true" />Une page blanche</button>
-    {cats.map(([c, t]) => <section key={c}><h2>{t}</h2><div className="gs-rang">{M.filter((x) => x.cat === c).map((x) => <button key={x.id} className="gs-t" onClick={() => setEtape("doc:" + x.id)} data-testid={`geste-m-${x.id}`}><Feuille m={x} n={7} /><b>{x.name}</b></button>)}</div></section>)}</>;
+    {cats.map(([c, t]) => <section key={c}><h2>{t}</h2><div className="gs-rang">{M.filter((x) => x.cat === c).map((x) => <button key={x.id} className="gs-t" onClick={() => setEtape("doc:" + x.id)} data-testid={`geste-m-${x.id}`}><Feuille m={x} n={7} /><b>{x.name}</b></button>)}</div></section>)}
+    <button className="gs-l" disabled={att} onClick={nommer} data-testid="geste-modele-neuf"><IoAdd size={20} /><span><b>Écrire ton propre modèle</b><small>Tu le retrouveras ici</small></span></button></>;
 }
 
 /* ---------- Créer ---------- */
@@ -136,7 +144,7 @@ function Promouvoir({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
   const poster = c?.has_poster ? posterUrl(c.id, c.updated_at, 640) : null; const lie = c?.id ? ms.find((m) => m.fields.manuscrit.creation_id === c.id) : null;
   if (it) return <><h1>{it.title || "Sans titre"}</h1><div className="gs-une"><h2>Demander un retour</h2><Retour it={it} ouvrirVue={ouvrirVue} /></div></>;
   if (c) return <><h1>{c.title}</h1><div className="gs-deux"><div><h2>Les visuels</h2><Visuels c={c} poster={poster} /></div>
-    <div><h2>Le lien</h2><Lien v={shareLink(c.id || undefined)} dit="Lien copié, avec son aperçu" /><button className="gs-go" onClick={() => setCarte({ item: c, poster, pal: palOf(c) })} data-testid="geste-envoyer"><IoPaperPlaneOutline size={19} aria-hidden="true" />Envoyer</button>
+    <div><h2>Le lien</h2><Lien v={shareLink(c.id || undefined)} dit="Lien copié, avec son aperçu" />{!c.id && <><h2>Pour ta bio</h2><Lien v={urlIci("/?utm_source=instagram")} dit="Lien de bio copié : tu verras qui vient d'Instagram dans Ton public" /></>}<button className="gs-go" onClick={() => setCarte({ item: c, poster, pal: palOf(c) })} data-testid="geste-envoyer"><IoPaperPlaneOutline size={19} aria-hidden="true" />Envoyer</button>
       {c.id && <button className="gs-l" onClick={() => annoncer(c)} data-testid="geste-une-c"><IoMegaphoneOutline size={20} /><span><b>Annoncer cette œuvre à la une</b><small>Sur l'accueil de ta Station</small></span></button>}
       {lie && <><h2>Demander un retour</h2><Retour it={lie} ouvrirVue={ouvrirVue} /></>}</div></div>
     {carte && <ShareCardDialog {...carte} catLabel={c.id ? "" : "La station"} onClose={() => setCarte(null)} />}</>;
@@ -144,7 +152,7 @@ function Promouvoir({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
   if (etape === "tous") return <><h1>Que veux-tu montrer ?</h1><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("nostalgie-007")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div></>;
   if (etape === "gens") return <><h1>Avec qui ?</h1><div className="gs-portes" style={{ "--n": 3 }}><Porte i={0} im={fond("nocturne-100")} t="Demander un retour" s="Un lien, à une personne" onClick={() => setEtape("un")} id="geste-un" /><Porte i={1} im={fond("nostalgie-078")} t="Livrer" s="Un son, un texte, des images" onClick={() => cp.maj({ livrer: {} })} id="geste-livrer" /><Porte i={2} im={fond("nostalgie-012")} t="Travailler ensemble" s="Un visa pour ton Atelier" onClick={() => cp.maj({ inviter: true })} id="geste-visa" /></div>
     <button className="gs-l" onClick={() => cp.maj({ maPorte: true })} data-testid="geste-porte"><IoColorPaletteOutline size={20} /><span><b>Ma porte</b><small>Ce que tes invités voient en arrivant</small></span></button></>;
-  const L = [["kit", "Des visuels pour les réseaux"], ["presse", "Pour la presse et les pros"], ["livret", "À feuilleter"], ["podcasts", "Ta voix"], ["stats", "Ce que ton public lit"]].filter(([k]) => apps.includes(k));
+  const L = [["presse", "Pour la presse et les pros"], ["livret", "À feuilleter"], ["podcasts", "Ta voix"], ["stats", "Ce que ton public lit"]].filter(([k]) => apps.includes(k));
   const P = [{ t: "Partager", s: "Lien, visuels, réseaux sociaux", im: "nostalgie-007", id: "geste-tous", f: () => setEtape("tous") }, { t: "Annoncer à la une", s: "La première chose que voit ton public", im: "vienne-005", id: "geste-une", f: () => annoncer() },
     apps.includes("newsletter") && { t: "Écrire à tes abonnés", s: "La newsletter", im: "estampe-006", id: "geste-lettre", f: () => ouvrirApp("newsletter") }, { t: "Une personne", s: "Son retour, une livraison, un visa", im: "nocturne-100", id: "geste-gens", f: () => setEtape("gens") }].filter(Boolean);
   return <><h1>Promouvoir</h1><div className="gs-portes" style={{ "--n": P.length }}>{P.map((x, i) => <Porte key={x.id} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={x.id} />)}</div>

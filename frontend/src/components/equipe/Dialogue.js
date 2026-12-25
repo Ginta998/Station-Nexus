@@ -40,7 +40,6 @@ function LienBadge({ who }) {
 */
 // tirer une phrase sans redire celles déjà dites à ce nœud (on recommence quand tout a été dit)
 const pickSans = (v, ctx, vus, k) => { const x = typeof v === "function" ? v(ctx) : v; if (!Array.isArray(x)) return x || ""; const deja = vus[k] || (vus[k] = []); let libres = x.filter((t) => !deja.includes(t)); if (!libres.length) { deja.length = 0; libres = x; } const t = libres[Math.floor(Math.random() * libres.length)]; deja.push(t); return t; };
-const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
 // les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
 // un geste en train de s'écrire (astérisque ouvrant sans le fermant) s'affiche déjà en italique, sans astérisque visible
 // un geste se lit comme une petite phrase : majuscule au début, point à la fin (« *referme un dossier* » → « Referme un dossier. »)

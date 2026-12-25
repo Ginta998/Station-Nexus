@@ -4,7 +4,7 @@ import { playUiSound } from "@/lib/sound";
 import ReiFace from "@/components/atelier/ReiFace";
 import { atelierApi, KINDS } from "@/lib/atelier";
 import BunnyMessage from "@/components/atelier/BunnyMessage";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const QUICK = [
   ["Inspire-moi", "Propose-moi trois idées de scènes inattendues pour cet univers."],

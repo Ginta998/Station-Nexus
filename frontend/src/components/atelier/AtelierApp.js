@@ -5,7 +5,6 @@ import { useApp } from "@/context/AppContext";
 import { useAtelier } from "@/lib/atelier";
 import ProfileDialog from "@/components/ProfileDialog";
 import { useAtelierTheme } from "@/lib/atTheme";
-import QuartierView from "@/components/atelier/QuartierView";
 import UniverseView from "@/components/atelier/UniverseView";
 import UniversesHub from "@/components/atelier/UniversesHub";
 import ItemsGrid from "@/components/atelier/ItemsGrid";
@@ -17,7 +16,7 @@ import DropDialog from "@/components/atelier/DropDialog";
 import DragCibles from "@/components/atelier/DragCibles";
 import { Player } from "@/components/atelier/AppScreens";
 import "@/components/atelier/mobile.css";
-import { BureauView, SalonView } from "@/components/atelier/BureauSalon";
+import { SalonView } from "@/components/atelier/BureauSalon";
 import { useAtelierMenu, PAGES, pageLabel } from "@/components/atelier/groups";
 import MenuEditor from "@/components/atelier/MenuEditor";
 import EquipeAtelier from "@/components/equipe/EquipeAtelier";
@@ -29,7 +28,6 @@ import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import { Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
 import { ControleStation } from "@/components/atelier/Controle";
-const VisionViewL = lazy(() => import("@/components/atelier/VisionView")); // 18 déc. : la Vision s'ouvre dans sa fenêtre (on ne quitte plus Nexus OS)
 // la page Dev a déménagé dans la tour de contrôle (les paramètres ultimes) : un panneau y renvoie
 function DevDemenage() {
   const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "dev"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
@@ -49,7 +47,6 @@ const ManuscritView = lazy(() => import("@/components/atelier/Manuscrit"));
 const SecuriteView = lazy(() => import("@/components/atelier/SecuriteView"));
 const CockpitView = lazy(() => import("@/components/atelier/CockpitView"));
 const CarnetView = lazy(() => import("@/components/atelier/CarnetView"));
-const TemplatesPage = lazy(() => import("@/components/atelier/TemplatesPage"));
 const CinemaView = lazy(() => import("@/components/atelier/CinemaView"));
 const Alexandrie = lazy(() => import("@/components/atelier/Alexandrie"));
 const ArcadeView = lazy(() => import("@/components/atelier/ArcadeView"));
@@ -165,7 +162,6 @@ export default function AtelierApp({ onLeave }) {
   useEffect(() => { const f = (e) => { const d = e.detail; const p = typeof d === "string" ? d : d?.p; if (p && osApi.current) osApi.current.ouvrirApp(p); }; window.addEventListener("nx-cote", f); return () => window.removeEventListener("nx-cote", f); }, []);
   const pageDe = (view, vn, ctx) => { const cur = view.name === "universe" ? at.universes.find((u) => u.id === view.id) : null; return (<Suspense fallback={<div className="at-view nx-charge" aria-busy="true" />}>
           {vn === "universes" && <UniversesHub {...ctx} />}
-          {vn === "templates" && <TemplatesPage {...ctx} />}
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
           {vn === "rapatriement" && <Rapatriement {...ctx} />}
           {vn === "controle" && <ControleStation {...ctx} />}
@@ -177,9 +173,7 @@ export default function AtelierApp({ onLeave }) {
             </section>
           )}
           {vn === "tasks" && <CockpitView {...ctx} />}
-          {vn === "vision" && <Suspense fallback={<div className="nx-charge" />}><VisionViewL at={at} /></Suspense>}
           {vn === "settings" && <AtelierSettings {...ctx} sec={view.sec} inline={!!ctx.inline} />}
-          {vn === "bureau" && <BureauView {...ctx} launch={launch} />}
           {vn === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
           {vn === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
           {vn === "radio" && <RadioView radio={radio} at={at} />}
@@ -199,7 +193,6 @@ export default function AtelierApp({ onLeave }) {
   // une page de l'Atelier dans une fenêtre de Nexus OS : la même page, ses fonctions, son « go » (qui ouvre la bonne fenêtre)
   const pageOS = (v, k, goW) => { const c = { ...ctx, go: goW || go, inline: true };
     if (v.name === "@pause") { const P = PAGES[k]; return <ArtefactEnPause nom={pageLabel(k)} etat={etatsArt[P?.module]} />; }
-    if (v.name === "home") return <QuartierView {...c} />;
     return pageDe(v, v.name, c); };
   const ouvrir = (k) => { sfx("select"); if (k === "@focus") setFocusMode(true); else if (k === "@bunny") setBunny((b) => !b); else if (k === "@shop") goStation("/shop"); };
   return (

@@ -173,7 +173,6 @@ export const deleteComment = (id) => api.delete(`/comments/${id}`).then((r) => r
 // ambiences
 export const listAmbiences = () => api.get("/ambiences").then((r) => r.data);
 export const createAmbience = (p) => api.post("/ambiences", p).then((r) => r.data);
-export const updateAmbience = (id, p) => api.put(`/ambiences/${id}`, p).then((r) => r.data);
 export const uploadAmbienceAudio = (id, file) => {
   const fd = new FormData(); fd.append("file", file);
   return api.post(`/ambiences/${id}/audio`, fd).then((r) => r.data);
@@ -183,7 +182,6 @@ export const ambienceUrl = (id) => `${API}/ambiences/${id}/audio`;
 
 // subscribers
 export const listSubscribers = () => api.get("/subscribers").then((r) => r.data);
-export const addSubscriber = (email) => api.post("/subscribers", { email }).then((r) => r.data);
 export const deleteSubscriber = (id) => api.delete(`/subscribers/${id}`).then((r) => r.data);
 
 // site settings
@@ -208,14 +206,12 @@ export const introVideoUrl = () => `${API}/intro/video`;
 
 // profiles (visitor social profiles)
 export const upsertProfile = (p) => api.post("/profiles", p).then((r) => r.data);
-export const getProfile = (id) => api.get(`/profiles/${id}`).then((r) => r.data);
 export const listProfiles = () => api.get("/profiles").then((r) => r.data);
 export const deleteProfile = (id) => api.delete(`/profiles/${id}`).then((r) => r.data);
 export const emailStatus = () => api.get("/email/status").then((r) => r.data);
 
 // announcements (creator → visitors)
 export const listAnnouncements = () => api.get("/announcements").then((r) => r.data);
-export const createAnnouncement = (p) => api.post("/announcements", p).then((r) => r.data);
 export const deleteAnnouncement = (id) => api.delete(`/announcements/${id}`).then((r) => r.data);
 
 // monetization (Stripe)

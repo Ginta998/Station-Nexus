@@ -19,7 +19,7 @@ import { styleOf, styleVars, DOC_CSS, DOC_FORMATS, docFonts } from "@/lib/docSty
 import "@/components/atelier/docs.css";
 import { mediaFromUpload, mediaFromText } from "@/lib/atelier";
 import { archiveCodes, uniCode, words, fmtDate } from "@/lib/archive";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const esc = (s) => (s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 function printItem(it, uname) {

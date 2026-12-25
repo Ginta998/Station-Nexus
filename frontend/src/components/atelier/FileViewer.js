@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { KINDS, fileType, imgSrc } from "@/lib/atelier";
 import { EmbedFrame } from "@/components/atelier/AppScreens";
 import { popOut } from "@/lib/embed";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { labConfirm } from "@/components/atelier/LabDialog";
 
 const abs = (u) => (u?.startsWith("http") ? u : window.location.origin + imgSrc(u));
 

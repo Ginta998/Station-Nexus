@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
+import { createContext, useContext, useState, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { chatUnread } from "@/lib/api";
 import { setAppBadge } from "@/lib/push";

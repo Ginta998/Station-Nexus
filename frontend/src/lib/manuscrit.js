@@ -5,7 +5,6 @@
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 export const today = () => new Date().toLocaleDateString("sv-SE");
 export const words = (s) => (String(s || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
-export const readMin = (n) => Math.max(1, Math.round(n / 230));
 export const fmtN = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(n || 0));
 
 export const STATUS = [
@@ -84,7 +83,6 @@ export function outline(plan) {
   }
   return out;
 }
-export const chapterOf = (plan, sid) => { let ch = null; for (const n of plan) { if (n.type === "chapter") ch = n; if (n.id === sid) return ch; } return null; };
 
 // Le manuscrit devient un livre d'Alexandrie, pour le lire comme un lecteur (avec le feuilleteur du Carnet)
 export function toBook(ms, scenes, blocksOf) {

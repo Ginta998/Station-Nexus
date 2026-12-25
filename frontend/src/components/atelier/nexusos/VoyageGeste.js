@@ -1,7 +1,7 @@
 // Voyage, dans le dock de l'Atelier : chez qui aller, qui est là, à qui écrire, qui inviter.
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IoAdd, IoAirplaneOutline, IoChatbubbleOutline, IoColorPaletteOutline, IoFileTrayOutline, IoPersonAddOutline } from "react-icons/io5";
+import { IoAdd, IoAirplaneOutline, IoChatbubbleOutline, IoColorPaletteOutline, IoFileTrayOutline, IoPersonAddOutline, IoReaderOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -13,6 +13,7 @@ import "@/components/voyage/terminal/porte.css";
 import "@/components/compagnie/compagnie.css";
 import { METIERS, prixDe } from "@/lib/metiers";
 import { imageDe } from "@/pages/Travailler";
+import { ouvrirMots } from "@/components/compagnie/MotsBureau";
 import { fond } from "./gestesCommun";
 import "./voyage.css";
 
@@ -47,5 +48,5 @@ export default function VoyageGeste({ onClose, poser, etape, setEtape }) {
       : pret && <button type="button" className="vg-inv" onClick={inviter} data-testid="vg-inviter-grand"><b>Inviter quelqu'un</b><small>Avec ou sans Station. Un lien suffit</small></button>}
     <section data-testid="vg-metiers"><h2>De qui as-tu besoin ?</h2>{mets.length > 0 ? <div className="vg-d">{mets.map(([m, L]) => <button type="button" key={m[0]} style={fond(m[2])} onClick={() => setEtape("metier:" + m[0])} data-testid={`vg-m-${m[0]}`}><span><b>{m[1]}</b><small>{L.length > 1 ? `${L.length} services` : `${L[0].titre}, ${L[0].artiste}`}</small></span></button>)}</div> : <p className="mc-p">Les services des autres artistes arriveront ici.</p>}<div className="mc-l"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "comptes", etape: "services" } }))} data-testid="vg-proposer"><IoAdd size={22} aria-hidden="true" />Proposer ce que je sais faire</button></div></section>
     {autres.length > 0 && <section><h2>Des Stations à découvrir</h2><div className="vg-d">{autres.slice(0, 12).map((s) => <button type="button" key={s.slug} style={styleLieu(s)} onClick={() => allerChez(s)} data-testid={`vg-d-${s.slug}`}><span><b>{s.artiste || s.nom}</b><small>{s.accroche || s.nom}</small></span></button>)}</div></section>}
-    <section className="vg-l">{[...(proches.length ? [["inviter", "Inviter quelqu'un", IoPersonAddOutline, inviter]] : []), ["ecrire", "Mes discussions", IoChatbubbleOutline, () => ouvrirDiscussion()], ["porte", "Ma porte", IoColorPaletteOutline, () => cp.maj({ maPorte: true })], ["visiteurs", "Demandes et visiteurs", IoFileTrayOutline, () => { onClose?.(); terminal("arrivees"); }], ["terminal", "Le terminal, mon passeport", IoAirplaneOutline, () => { onClose?.(); terminal("accueil"); }], ["poser-discussion", "Poser la discussion sur mon bureau", IoAdd, () => poser({ t: "discussion", s: "l" })], ["poser-chez", "Poser les portes de mes proches", IoAdd, () => poser({ t: "chez", s: "m" })]].map(([k, t, I, f]) => <button type="button" key={k} onClick={f} data-testid={`vg-${k}`}><I size={23} aria-hidden="true" />{t}</button>)}</section></>;
+    <section className="vg-l">{[...(proches.length ? [["inviter", "Inviter quelqu'un", IoPersonAddOutline, inviter]] : []), ["ecrire", "Mes discussions", IoChatbubbleOutline, () => ouvrirDiscussion()], ["mots", "Les mots reçus", IoReaderOutline, () => { onClose?.(); setTimeout(ouvrirMots, 60); }], ["porte", "Ma porte", IoColorPaletteOutline, () => cp.maj({ maPorte: true })], ["visiteurs", "Demandes et visiteurs", IoFileTrayOutline, () => { onClose?.(); terminal("arrivees"); }], ["terminal", "Le terminal, mon passeport", IoAirplaneOutline, () => { onClose?.(); terminal("accueil"); }], ["poser-discussion", "Poser la discussion sur mon bureau", IoAdd, () => poser({ t: "discussion", s: "l" })], ["poser-chez", "Poser les portes de mes proches", IoAdd, () => poser({ t: "chez", s: "m" })]].map(([k, t, I, f]) => <button type="button" key={k} onClick={f} data-testid={`vg-${k}`}><I size={23} aria-hidden="true" />{t}</button>)}</section></>;
 }

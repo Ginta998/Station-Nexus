@@ -33,10 +33,6 @@ export function withLink(it, id, rel) {
   const r = { ...(it.fields?.rel || {}) }; if (rel && rel !== "lie") r[id] = rel; else delete r[id];
   return { ...it, links, fields: { ...(it.fields || {}), rel: r } };
 }
-export function withoutLink(it, id) {
-  const r = { ...(it.fields?.rel || {}) }; delete r[id];
-  return { ...it, links: (it.links || []).filter((x) => x !== id), fields: { ...(it.fields || {}), rel: r } };
-}
 
 // ---- @mentions
 export const mentionIds = (html = "") => [...new Set([...String(html).matchAll(/class="nx-mention"[^>]*data-id="([^"]+)"|data-id="([^"]+)"[^>]*class="nx-mention"/g)].map((m) => m[1] || m[2]))];
@@ -47,50 +43,7 @@ export function syncMentions(it, html) {
   return out;
 }
 
-// ---- toutes les arêtes, dans les deux sens (une seule par paire)
-export function edgesOf(items) {
-  const ids = new Set(items.map((i) => i.id)); const seen = new Set(); const out = [];
-  items.forEach((a) => (a.links || []).forEach((b) => {
-    if (!ids.has(b)) return; const key = a.id < b ? a.id + "|" + b : b + "|" + a.id;
-    if (seen.has(key)) return; seen.add(key); out.push({ a: a.id, b, rel: relOf(a, b) });
-  }));
-  return out;
-}
-// ce qu'une fiche a autour d'elle : liens sortants et entrants, regroupés par nature
-export function neighborhood(items, it) {
-  const byId = Object.fromEntries(items.map((x) => [x.id, x])); const groups = {};
-  const add = (label, x) => { (groups[label] = groups[label] || []).push(x); };
-  (it.links || []).forEach((id) => { const x = byId[id]; if (x) add(REL[relOf(it, id)]?.t || "lié à", x); });
-  items.forEach((x) => { if (x.id !== it.id && (x.links || []).includes(it.id) && !(it.links || []).includes(x.id)) add(REL[relOf(x, it.id)]?.back || "lié à", x); });
-  return groups;
-}
 
-// ---- cohérence : ce qui cloche dans le réseau
-const isDead = (c) => /mort|décéd|deced|dead|†/i.test(`${c.fields?.status || ""} ${(c.tags || []).join(" ")}`);
-const when = (x) => x.date || x.fields?.date || "";
-export function coherence(items) {
-  const byId = Object.fromEntries(items.map((x) => [x.id, x])); const out = [];
-  const linked = (a, b) => (a.links || []).includes(b.id) || (b.links || []).includes(a.id);
-  const relBetween = (a, b) => [a.fields?.rel?.[b.id], b.fields?.rel?.[a.id]].filter(Boolean);
-  // un personnage mort qui apparaît dans une scène datée après sa mort
-  items.filter((c) => c.kind === "character" && isDead(c)).forEach((c) => {
-    const death = c.fields?.death_date || c.date; if (!death) return;
-    items.filter((s) => (s.kind === "scene" || s.kind === "event") && when(s) && when(s) > death && linked(c, s)).forEach((s) =>
-      out.push({ k: "mort", level: "warn", ids: [c.id, s.id], t: `${c.title} est mort (${death}) mais apparaît dans « ${s.title} » (${when(s)}).` }));
-  });
-  // deux natures contradictoires entre les mêmes fiches
-  const seen = new Set();
-  items.forEach((a) => (a.links || []).forEach((bid) => { const b = byId[bid]; if (!b) return; const key = [a.id, b.id].sort().join("|"); if (seen.has(key)) return; seen.add(key);
-    const r = relBetween(a, b); if (r.includes("allie") && r.includes("ennemi")) out.push({ k: "contra", level: "warn", ids: [a.id, b.id], t: `${a.title} et ${b.title} sont à la fois alliés et ennemis.` });
-    if (["avant", "apres"].includes(a.fields?.rel?.[b.id]) && a.fields?.rel?.[b.id] === b.fields?.rel?.[a.id]) out.push({ k: "temps", level: "warn", ids: [a.id, b.id], t: `« ${a.title} » et « ${b.title} » se passent chacun avant l'autre.` });
-  }));
-  // une scène sans lieu
-  items.filter((s) => s.kind === "scene").forEach((s) => { const hasPlace = items.some((p) => p.kind === "place" && linked(s, p)); if (!hasPlace) out.push({ k: "lieu", level: "info", ids: [s.id], t: `La scène « ${s.title || "Sans titre"} » n'a pas de lieu.` }); });
-  // les fiches isolées (personnages, lieux, lore) que rien ne relie
-  items.filter((x) => ["character", "place", "lore"].includes(x.kind) && !(x.links || []).length && !items.some((y) => (y.links || []).includes(x.id)))
-    .forEach((x) => out.push({ k: "seul", level: "info", ids: [x.id], t: `« ${x.title || "Sans titre"} » n'est relié à rien.` }));
-  return out;
-}
 
 // ---- disposition en constellation : un petit moteur de forces (répulsion, ressorts, gravité vers le centre)
 export function layout(nodes, edges, w = 1000, h = 700, prev = {}) {

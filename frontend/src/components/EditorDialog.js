@@ -20,7 +20,7 @@ import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexa
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { SpineDialog, JaquetteFields, JaqPreview } from "@/components/atelier/AlexCore";
-import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, readFmtOf } from "@/lib/jaquette";
+import { kindOfCreation, mergeJaq, useJaqDefault, readFmtOf } from "@/lib/jaquette";
 import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
 import { atelierApi } from "@/lib/atelier";
 import { labPrompt } from "@/components/atelier/LabDialog";
@@ -131,9 +131,6 @@ const dropDraft = (id) => { try { localStorage.removeItem(DRAFT(id)); } catch (_
 // Petits éléments de l'atelier
 const Field = ({ label, hint, children, wide }) => (
   <label className={"rl-f" + (wide ? " wide" : "")}><span className="rl-lbl">{label}</span>{children}{hint && <small className="rl-hint">{hint}</small>}</label>
-);
-const WRow = ({ label, hint, children }) => (
-  <div className="rl-f rl-wrow"><span className="rl-lbl">{label}</span>{children}{hint && <small className="rl-hint">{hint}</small>}</div>
 );
 const Toggle = ({ on, onChange, children, testid }) => (
   <button type="button" role="switch" aria-checked={!!on} className={"rl-tg" + (on ? " on" : "")} onClick={() => onChange(!on)} data-testid={testid}><i /><span>{children}</span></button>

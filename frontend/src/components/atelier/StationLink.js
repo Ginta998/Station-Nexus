@@ -1,25 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAdd, IoCreateOutline, IoEyeOutline, IoTrashOutline, IoLinkOutline, IoCloudUploadOutline, IoClose, IoSwapHorizontal } from "react-icons/io5";
-import { listCreations, getCreation, getCreationFull, updateCreation, listJournalCategories, posterUrl, getMembershipPlan } from "@/lib/api";
+import { IoCloudUploadOutline, IoClose } from "react-icons/io5";
+import { listCreations, getCreation, listJournalCategories, posterUrl, getMembershipPlan } from "@/lib/api";
 import { isOeuvre, isFolder, stripHtml } from "@/lib/atelier";
-import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
-import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
-import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
-import { publishBatch, publishChapter, publishJournal, publishedOf, publishedLabel, stationUrl, fetchRemote, syncState, pullRemote, SYNC_LABEL, videoOf, nextSunday, localToIso, relLabel, isScheduled } from "@/lib/publish";
+import ChapterQuickEdit, {  } from "@/components/nexus/ChapterQuickEdit";
+import { publishBatch, publishChapter, publishJournal, publishedOf, publishedLabel, stationUrl, fetchRemote, syncState, pullRemote, SYNC_LABEL, videoOf, nextSunday, localToIso, relLabel } from "@/lib/publish";
 import { RatingFields, RatingBadge } from "@/components/Classement";
 import "@/components/atelier/station.css";
 
-/*
-  Le lien entre l'atelier et la station.
-  - Une œuvre de l'atelier est reliée à une création publique (fields.creation_id) : une seule, dans les deux sens.
-  - Les chapitres en ligne ne sont pas copiés : l'atelier les lit sur la station et les modifie directement.
-  - Un document de l'atelier peut partir sur la station (chapitre ou journal) ; ce qu'il est devenu reste noté dessus.
-*/
-const words = (html) => stripHtml(html || "").split(/\s+/).filter(Boolean).length;
 export const oeuvreOfCreation = (at, cid) => at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === cid);
 export const creationOfItem = (at, it) => {
   if (!it) return "";
@@ -38,95 +29,6 @@ export async function oeuvreFromCreation(at, c, universe_id, quiet = false) {
   return doc;
 }
 
-// ---------------------------------------------------------------- Sur la station (fiche d'une œuvre)
-export function OeuvreStation({ at, o }) {
-  const nav = useNavigate(); const qc = useQueryClient();
-  const cid = o.fields?.creation_id || "";
-  const { data: creations = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
-  const { data: c, isLoading, refetch } = useQuery({ queryKey: ["creation-atelier", cid], queryFn: () => getCreation(cid), enabled: !!cid });
-  const [pick, setPick] = useState("");
-  const [edit, setEdit] = useState(null); // { index } ; index null = nouveau chapitre
-  const taken = (id) => at.items.some((i) => isOeuvre(i) && i.id !== o.id && i.fields?.creation_id === id);
-  const link = async (id) => { await at.saveItem({ ...o, fields: { ...o.fields, creation_id: id || "" } }); toast.success(id ? "Œuvre reliée à sa page publique" : "Lien retiré (rien n'a changé sur la station)"); };
-  // une création en épisodes montre ses épisodes, sinon ses chapitres
-  const uk = c && (c.launch_type === "episodes" || (!(c.chapters || []).length && (c.episodes || []).length)) ? "episodes" : "chapters";
-  const uw = uk === "episodes" ? "épisode" : "chapitre"; const UW = uk === "episodes" ? "Épisode" : "Chapitre";
-  const chapters = c?.[uk] || [];
-  const reload = () => { refetch(); qc.invalidateQueries({ queryKey: ["creations"] }); };
-
-  const chMenu = (ch, i) => ({
-    title: ch.title || `${UW} ${i + 1}`,
-    entries: [
-      { id: "edit", label: `Modifier l'${uw === "épisode" ? "épisode" : "chapitre"}`, icon: <IoCreateOutline size={14} />, onClick: () => setEdit({ index: i }) },
-      { id: "rename", label: "Renommer", icon: <IoCreateOutline size={14} />, onClick: async () => {
-        const t = await labPrompt(`Titre de l'${uw}`, ch.title || ""); if (t === null || !t.trim()) return;
-        try { const full = await getCreationFull(cid); const units = [...(full[uk] || [])]; units[i] = { ...units[i], title: t.trim() }; await updateCreation(cid, { ...full, [uk]: units }, true); reload(); toast.success("Chapitre renommé"); } catch { toast.error("Renommage impossible"); }
-      } },
-      { id: "see", label: "Voir sur la station", icon: <IoEyeOutline size={14} />, onClick: () => nav(`/oeuvre/${cid}`) },
-      "-",
-      { id: "del", label: `Supprimer l'${uw}`, danger: true, icon: <IoTrashOutline size={14} />, onClick: async () => {
-        if (!(await labConfirm(`Supprimer « ${ch.title || `${UW} ${i + 1}`} » de la station ? Le public ne le verra plus.`))) return;
-        try { await deleteUnit(cid, uk, i); reload(); toast.success("Chapitre supprimé"); } catch { toast.error("Suppression impossible"); }
-      } },
-    ],
-  });
-
-  if (!cid) return (
-    <section className="st-link" data-testid="oeuvre-station">
-      <p className="ar-sec mono"><b>02</b> SUR LA STATION <i>· pas encore reliée</i></p>
-      <div className="st-unlinked">
-        <p>Relie cette œuvre à sa page publique : ses chapitres en ligne apparaîtront ici et tu pourras les modifier sans quitter l'atelier. Rien n'est copié, rien ne change sur la station.</p>
-        <div className="st-pick">
-          <select value={pick} onChange={(e) => setPick(e.target.value)} data-testid="oeuvre-station-pick">
-            <option value="">Choisir une création…</option>
-            {creations.map((x) => <option key={x.id} value={x.id} disabled={taken(x.id)}>{x.title}{taken(x.id) ? " (déjà reliée)" : ""}</option>)}
-          </select>
-          <button className="at-btn" disabled={!pick} onClick={() => link(pick)} data-testid="oeuvre-station-link"><IoLinkOutline size={15} /> Relier</button>
-        </div>
-      </div>
-    </section>
-  );
-
-  return (
-    <section className="st-link" data-testid="oeuvre-station">
-      <p className="ar-sec mono"><b>02</b> SUR LA STATION <i>· {chapters.length} {uw}{chapters.length > 1 ? "s" : ""} en ligne</i></p>
-      <div className="st-head">
-        <img src={posterUrl(cid, c?.updated_at, 200)} alt="" />
-        <div className="st-head-b">
-          <p className="mono st-k">CRÉATION PUBLIQUE</p>
-          <h3>{c?.title || (isLoading ? "Chargement…" : "Création introuvable")}</h3>
-          {c?.tagline && <p className="st-tag">{c.tagline}</p>}
-          <div className="st-acts">
-            <button className="at-btn" onClick={() => setEdit({ index: null })} disabled={!c} data-testid="oeuvre-station-new"><IoAdd size={15} /> {uk === "episodes" ? "Nouvel épisode" : "Nouveau chapitre"}</button>
-            <button className="at-btn ghost" onClick={() => nav(`/oeuvre/${cid}`)} data-testid="oeuvre-station-see"><IoEyeOutline size={15} /> Voir sur la station</button>
-            <button className="at-btn ghost" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, [
-              ...creations.filter((x) => x.id !== cid && !taken(x.id)).map((x) => ({ id: `c-${x.id}`, label: x.title, onClick: () => link(x.id) })),
-              "-", { id: "unlink", label: "Retirer le lien", danger: true, onClick: () => link("") },
-            ], "Relier à une autre création"); }} data-testid="oeuvre-station-change"><IoSwapHorizontal size={15} /> Changer</button>
-          </div>
-        </div>
-      </div>
-      {c && c.launch_type === "film" && <p className="st-note">Cette création est un film : son lien se règle dans l'éditeur de la station. Les chapitres ci-dessous restent modifiables ici.</p>}
-      {chapters.length > 0 ? (
-        <ol className="st-chs" data-testid="oeuvre-station-chapters">
-          {chapters.map((ch, i) => (
-            <li key={ch.id || i}>
-              <button onClick={() => setEdit({ index: i })} {...pressMenu(() => chMenu(ch, i))} data-testid={`oeuvre-station-ch-${i}`}>
-                <span className="mono n">{String(i + 1).padStart(2, "0")}</span>
-                <b>{ch.title || `${UW} ${i + 1}`}</b>
-                {isScheduled(ch) && <small className="mono st-sched">SORTIE {relLabel(ch.release_at).toUpperCase()}</small>}
-                <small className="mono">{uk === "episodes" ? (ch.url ? "VIDÉO" : ch.content ? "TEXTE" : "—") : `${ch.rich ? words(ch.content).toLocaleString("fr-FR") : String(ch.content || "").split(/\s+/).filter(Boolean).length.toLocaleString("fr-FR")} mots`}</small>
-                <span className="st-ed" aria-hidden="true"><IoCreateOutline size={14} /></span>
-              </button>
-              <button className="st-more" aria-label="Plus d'actions" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); const m = chMenu(ch, i); showMenu(r.left, r.bottom + 4, m.entries, m.title); }}>⋯</button>
-            </li>
-          ))}
-        </ol>
-      ) : c && <p className="st-note">Rien en ligne pour l'instant. « {uk === "episodes" ? "Nouvel épisode" : "Nouveau chapitre"} », ou publie un document de cette œuvre (clic droit → Publier sur la station).</p>}
-      {edit && <ChapterQuickEdit creationId={cid} unitKey={uk} index={edit.index} onClose={() => setEdit(null)} onSaved={reload} />}
-    </section>
-  );
-}
 
 // ---------------------------------------------------------------- Publier un élément (fenêtre)
 // virt : un élément qui n'est pas un élément du Drive (un chapitre du Manuscrit) : { it, save, rating } ; même fenêtre, même chemin
@@ -283,11 +185,6 @@ async function publishedFolder(at, it) {
   return at.createItem({ kind: "note", title: "Publiés", universe_id: it.universe_id || null, fields: { ...(it.fields?.oeuvre_id ? { oeuvre_id: it.fields.oeuvre_id } : {}), folder: true, parent: null } });
 }
 
-// ---------------------------------------------------------------- Univers : créer une œuvre depuis la station
-export function useCreationsWithoutOeuvre(at) {
-  const { data: creations = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
-  return useMemo(() => creations.filter((c) => !oeuvreOfCreation(at, c.id)), [creations, at.items]); // eslint-disable-line react-hooks/exhaustive-deps
-}
 
 // ---------------------------------------------------------------- Sortir un lot : plusieurs documents → chapitres, dans l'ordre
 function BatchDialog({ at, ids, onClose }) {

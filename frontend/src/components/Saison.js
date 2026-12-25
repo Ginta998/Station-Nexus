@@ -2,16 +2,9 @@ import { eco } from "@/lib/eco";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getSettings, updateSettings } from "@/lib/api";
+import { getSettings } from "@/lib/api";
 
 // 19 déc. (Brichel : « j'ai désactivé le décor de saison, en visiteur il est revenu ») : le choix de l'artiste vaut pour toute sa Station
-// (gardé dans les réglages de la Station) ; chacun peut encore le couper pour lui seul.
-export async function poserSaisons(on, admin) {
-  try { localStorage.setItem("sx_saisons", on ? "on" : "off"); } catch (_) { /* rien */ }
-  window.dispatchEvent(new Event("nx-saison"));
-  if (!admin) return;
-  try { const st = await getSettings(); if (st) await updateSettings({ ...st, demarrage: { ...(st.demarrage || {}), saisons: on ? "on" : "off" } }); window.dispatchEvent(new Event("nx-saison")); } catch (_) { /* rien */ }
-}
 
 // Les décors de saison, façon saisons de jeu : un voile léger par-dessus la Station, quelques jours par an.
 // Noël (du 15 au 30 décembre : une guirlande de boules en haut, un léger givre aux bords, la neige), le nouvel an (31 décembre – 2 janvier : une bannière « Bonne année », des confettis), brume orangée et lucioles (Halloween, du 25 octobre au 1er novembre), pétales (Pâques et printemps : 20 mars – 10 avril).

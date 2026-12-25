@@ -7,40 +7,6 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ====================== FORMES SIGNATURES (SVG premium) ====================== */
 
-/* ABYSSE — géante gazeuse à anneau, qualité Starfield */
-const PlanetSVG = () => (
-  <svg viewBox="0 0 460 460" className="svgform" aria-hidden="true">
-    <defs>
-      <radialGradient id="abG" cx="38%" cy="30%" r="82%">
-        <stop offset="0%" stopColor="#d6e6ff" /><stop offset="24%" stopColor="#6f9ee8" />
-        <stop offset="56%" stopColor="#2c5097" /><stop offset="100%" stopColor="#070f28" />
-      </radialGradient>
-      <linearGradient id="abRingG" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#89aeeb" stopOpacity="0" /><stop offset="0.28" stopColor="#bcd3f7" stopOpacity="0.8" />
-        <stop offset="0.5" stopColor="#eaf2ff" stopOpacity="0.95" /><stop offset="0.72" stopColor="#bcd3f7" stopOpacity="0.8" />
-        <stop offset="1" stopColor="#89aeeb" stopOpacity="0" />
-      </linearGradient>
-      <radialGradient id="abAtm" cx="50%" cy="50%" r="50%">
-        <stop offset="80%" stopColor="#6ea0ff" stopOpacity="0" /><stop offset="93%" stopColor="#8fb6ff" stopOpacity="0.4" />
-        <stop offset="100%" stopColor="#8fb6ff" stopOpacity="0" />
-      </radialGradient>
-      <clipPath id="abClip"><circle cx="230" cy="230" r="122" /></clipPath>
-    </defs>
-    <g transform="rotate(-21 230 230)">
-      <path d="M22 230 A208 56 0 0 1 438 230" fill="none" stroke="url(#abRingG)" strokeWidth="17" opacity="0.65" />
-      <circle cx="230" cy="230" r="122" fill="url(#abG)" />
-      <g clipPath="url(#abClip)">
-        <ellipse cx="230" cy="198" rx="124" ry="9" fill="#a8caff" opacity="0.16" />
-        <ellipse cx="230" cy="222" rx="124" ry="15" fill="#0f2142" opacity="0.4" />
-        <ellipse cx="230" cy="250" rx="124" ry="7" fill="#a8caff" opacity="0.12" />
-        <ellipse cx="230" cy="272" rx="124" ry="12" fill="#0f2142" opacity="0.34" />
-        <ellipse cx="230" cy="230" rx="124" ry="26" fill="#000" opacity="0.16" />
-      </g>
-      <circle cx="230" cy="230" r="122" fill="url(#abAtm)" />
-      <path d="M22 230 A208 56 0 0 0 438 230" fill="none" stroke="url(#abRingG)" strokeWidth="17" />
-    </g>
-  </svg>
-);
 
 /* AURUM — sceau solaire forgé (même famille qu'Elysium, géométrie différente) */
 const AU_RUNES = "☉ ♄ ♃ ♂ ♀ ☿ ☽ ⊕ ⚶ ⚷ ⚸ ⚹ ".repeat(3);
@@ -126,39 +92,6 @@ const MandalaSVG = () => (
   </svg>
 );
 
-/* MONOLITHE — Marqueur de Dead Space (spire torsadée, base large, glyphes rouges) */
-const MARKER_SIL = "M150 422 C90 420 58 390 66 334 C72 296 98 286 90 246 C84 212 110 202 100 160 C94 132 116 118 120 92 C123 68 128 50 138 42 C148 70 150 110 150 155 C150 110 152 70 162 42 C172 50 177 68 180 92 C184 118 206 132 200 160 C190 202 216 212 210 246 C202 286 228 296 234 334 C242 390 210 420 150 422 Z";
-const MarkerSVG = () => (
-  <svg viewBox="0 0 300 460" className="svgform svgform-marker" aria-hidden="true">
-    <defs>
-      <linearGradient id="moBody" x1="0" y1="0" x2="1" y2="0.1">
-        <stop offset="0" stopColor="#6a3a40" /><stop offset="0.5" stopColor="#3a2024" /><stop offset="1" stopColor="#1c0f12" />
-      </linearGradient>
-      <linearGradient id="moLit" x1="0" y1="1" x2="0.2" y2="0">
-        <stop offset="0" stopColor="#8e1a2c" /><stop offset="0.5" stopColor="#d6253f" /><stop offset="1" stopColor="#ff6076" />
-      </linearGradient>
-      <linearGradient id="moEdge2" x1="1" y1="0" x2="0" y2="0">
-        <stop offset="0" stopColor="#e9c0c6" /><stop offset="0.5" stopColor="#8a5a62" stopOpacity="0.5" /><stop offset="1" stopColor="#8a5a62" stopOpacity="0" />
-      </linearGradient>
-      <radialGradient id="moGlow2" cx="50%" cy="46%" r="56%">
-        <stop offset="0" stopColor="#ff3346" stopOpacity="0.6" /><stop offset="100%" stopColor="#ff3346" stopOpacity="0" />
-      </radialGradient>
-      <clipPath id="moClip"><path d={MARKER_SIL} /></clipPath>
-    </defs>
-    <ellipse cx="150" cy="250" rx="130" ry="215" fill="url(#moGlow2)" className="cb-glow" />
-    <path d={MARKER_SIL} fill="url(#moBody)" stroke="#c68690" strokeWidth="2" />
-    <g clipPath="url(#moClip)">
-      <rect x="0" y="0" width="172" height="460" fill="url(#moLit)" opacity="0.72" />
-      <rect x="150" y="0" width="150" height="460" fill="url(#moEdge2)" opacity="0.5" />
-      <g stroke="#ffa493" strokeWidth="2" opacity="0.72" className="cb-glyph">
-        {Array.from({ length: 14 }).map((_, i) => <line key={i} x1="40" y1={74 + i * 25} x2="260" y2={70 + i * 25} />)}
-      </g>
-      <g fill="#ffd0c4" opacity="0.6">
-        {Array.from({ length: 70 }).map((_, i) => <rect key={i} x={48 + (i % 10) * 22} y={82 + Math.floor(i / 10) * 50} width="8" height="4.5" />)}
-      </g>
-    </g>
-  </svg>
-);
 
 /* NEPTUNE — méduse bioluminescente */
 const JellySVG = () => (

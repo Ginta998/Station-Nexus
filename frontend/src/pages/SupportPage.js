@@ -5,7 +5,7 @@ import { SupportersWall } from "@/components/SupportersWall";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoArrowBack, IoHome, IoSparkles, IoCheckmarkCircle, IoCreateOutline, IoHeart, IoStar, IoDiamond } from "react-icons/io5";
+import { IoArrowBack, IoHome, IoCheckmarkCircle, IoCreateOutline, IoHeart, IoStar, IoDiamond } from "react-icons/io5";
 import { getMembershipPlan, startCheckout, getLibrary, listProfiles } from "@/lib/api";
 import SoutenirUneFois from "@/components/SoutenirUneFois";
 import { useApp } from "@/context/AppContext";
@@ -15,12 +15,6 @@ import MobileMenu from "@/components/MobileMenu";
 
 const TIER_ACCENTS = ["#4d8dff", "#ffcc33", "#ff5d8f"];
 const TIER_ICONS = [(p) => <IoHeart {...p} />, (p) => <IoStar {...p} />, (p) => <IoDiamond {...p} />];
-const WALL_STYLE = {
-  soutien: { color: "#4d8dff", Icon: IoHeart },
-  mecene: { color: "#ffcc33", Icon: IoStar },
-  legende: { color: "#ff5d8f", Icon: IoDiamond },
-};
-const wallStyle = (id) => WALL_STYLE[id] || { color: "var(--brand)", Icon: IoSparkles };
 
 export default function SupportPage() {
   const nav = useNavigate();
