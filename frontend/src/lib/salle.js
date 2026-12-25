@@ -53,6 +53,7 @@ if (typeof window !== "undefined") { window.__nxSalle = salle;
 
 // les titres de séjour gardés sur cet appareil : l'accès rapide de celui qui n'a pas de Station
 const K = "nx_visas";
-export const mesVisas = () => { try { return JSON.parse(localStorage.getItem(K) || "[]"); } catch (_) { return []; } };
-export const garderVisa = (x) => { try { localStorage.setItem(K, JSON.stringify([x, ...mesVisas().filter((y) => y.cle !== x.cle)].slice(0, 30))); } catch (_) { /* rien */ } };
-export const oublierVisa = (cle) => { try { localStorage.setItem(K, JSON.stringify(mesVisas().filter((y) => y.cle !== cle))); } catch (_) { /* rien */ } };
+let garde = []; // si le navigateur refuse de garder, le visa vaut au moins pour cette visite
+export const mesVisas = () => { try { const L = JSON.parse(localStorage.getItem(K) || "[]"); return [...garde.filter((x) => !L.some((y) => y.cle === x.cle)), ...L]; } catch (_) { return garde; } };
+export const garderVisa = (x) => { garde = [x, ...garde.filter((y) => y.cle !== x.cle)]; try { localStorage.setItem(K, JSON.stringify([x, ...mesVisas().filter((y) => y.cle !== x.cle)].slice(0, 30))); } catch (_) { /* rien */ } };
+export const oublierVisa = (cle) => { garde = garde.filter((y) => y.cle !== cle); try { localStorage.setItem(K, JSON.stringify(mesVisas().filter((y) => y.cle !== cle))); } catch (_) { /* rien */ } };

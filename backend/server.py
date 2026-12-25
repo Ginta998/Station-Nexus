@@ -2405,11 +2405,27 @@ async def _est_admin_ici(authorization: Optional[str]) -> bool:
     return bool(uid and await _admin_ici(uid))
 
 
+async def _reglages_propres():
+    """Une Station neuve porte le nom de son artiste (lu au registre), pas les coordonnées de la première Station."""
+    st = STATION.get()
+    if st == DEFAULT_STATION:
+        return {}
+    f = await db.stations.find_one({"slug": st}, {"_id": 0, "nom": 1, "artiste": 1, "accroche": 1}) or {}
+    nom = f.get("artiste") or f.get("nom") or "Station"; station = f.get("nom") or f"La Station de {nom}"
+    return {"name": nom, "mail": "", "instagram": "", "youtube": "", "bio": f.get("accroche") or "", "site_description": f.get("accroche") or f"{station} : les œuvres de {nom}, à découvrir ici.",
+            "about_title": f"À propos de {station}", "creator_name": nom, "about_body": "", "creator_body": "", "home_vision_text": f.get("accroche") or "", "home_vision_title": station}
+
+
 @api_router.get("/settings", response_model=SiteSettings)
 async def get_settings(authorization: Optional[str] = Header(None)):
     doc = await db.settings.find_one({"key": "site"}, {"_id": 0, "key": 0})
+    propres = await _reglages_propres()
     if not doc:
-        return SiteSettings()
+        return SiteSettings(**propres)
+    neufs = SiteSettings.model_fields
+    for k, v in propres.items():  # jamais le nom, l'adresse ou les comptes de la première Station chez un autre artiste
+        if k not in doc or doc[k] == neufs[k].default:
+            doc[k] = v
     # les albums privés de l'admin (titres, fichiers) ne sortent que pour lui
     am = doc.get("albums_meta")
     if isinstance(am, dict) and any(isinstance(v, dict) and (v.get("prive") or v.get("pistes")) for v in am.values()):

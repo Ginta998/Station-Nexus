@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Fragment } from "react";
+import PorteAtelier from "@/components/compagnie/Chez";
 import { useNavigate, useLocation } from "react-router-dom";
 import { versAtelier } from "@/lib/versAtelier";
 import { sansBrouillon } from "@/lib/versAtelier";
@@ -681,7 +682,8 @@ export default function Home() {
       <HomeCountdown />
 
       <div className={sxCls} ref={sxRef}>
-        {shownBlocs.map((k) => <div key={k} className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>)}
+        {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
+        {shownBlocs.map((k) => <Fragment key={k}><div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
       </div>
       <SectionRail blocs={shownBlocs} root={sxRef} />
 

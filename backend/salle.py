@@ -50,6 +50,7 @@ def debit(cle, n, fenetre):
 class Salle:
     def __init__(self):
         self.evts: List[dict] = []; self.seq = 0; self.presents: Dict[str, dict] = {}
+        self.dehors: Dict[str, tuple] = {}  # ceux qui visitent la Station, avec un visa, sans être entrés dans l'Atelier
         self.ecran: Optional[dict] = None; self.main: Optional[str] = None; self.video: Optional[dict] = None; self.tient: Dict[str, dict] = {}
         self.ev = asyncio.Event(); self.vu = time.monotonic()
 
@@ -67,6 +68,8 @@ class Salle:
         partis = [k for k, p in self.presents.items() if t - p["vu"] > ABSENT]
         for k in partis:
             self.sortir(k)
+        for k in [k for k, x in self.dehors.items() if t - x[0] > 600]:
+            self.dehors.pop(k, None)
 
     def sortir(self, pid):
         p = self.presents.pop(pid, None)

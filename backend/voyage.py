@@ -25,6 +25,7 @@ import io
 import hmac
 import re
 import secrets
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -194,6 +195,10 @@ class _Chez:
 BILLET_DUREE = timedelta(minutes=2)
 
 
+DEHORS = 100  # secondes : au-delà, on n'est plus en train de visiter la Station
+APPEL = timedelta(minutes=10)
+
+
 def adresse_de(slug):
     """L'adresse d'une Station, en chemin (stationexus.store/ada), comme les pages des studios sur Steam : relative, donc
     valable quel que soit le domaine. La première Station répond aussi à la racine."""
@@ -256,10 +261,14 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     async def cfg():
         return await db.voyage_cfg.find_one({"id": "cfg"}, {"_id": 0}) or {}
 
+    def _salle():
+        from salle import salle_ici
+        return salle_ici()
+
     async def journal(v, t, pause=None):
         if pause and await db.voyage_journal.find_one({"visa_id": v["id"], "t": t, "cree": {"$gt": _iso(_now() - pause)}}, {"_id": 1}):
             return
-        await db.voyage_journal.insert_one({"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": v["user_id"], "t": t[:160], "cree": _iso(_now())})
+        await db.voyage_journal.insert_one({"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": v["user_id"], "t": t[:160], "cree": _iso(_now()), "vu": "hote" in _salle().presents})
 
     def acces_de(v):
         return v.get("acces") if v.get("acces") in ACCES else "cles"  # les visas d'avant le 24 décembre entraient librement
@@ -355,7 +364,9 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         if u.get("cle"):
             v = await visa_de_cle(u["cle"])  # délivré par l'hôte lui-même : il marche même guichet fermé
         else:
-            await exiger_porte(); v = await visa_actif(u)
+            v = await visa_actif(u)
+            if not v or v.get("origine") != "invitation":
+                await exiger_porte()  # une invitation vient de l'hôte lui-même : elle vaut même guichet fermé
         if not v:
             raise HTTPException(403, "Pas de visa en cours pour cet Atelier")
         if _rang(v["niveau"]) < _rang(niveau):
@@ -672,11 +683,20 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         return f | {"arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste"}
 
     @r.get("/voyage/porte")
-    async def ma_porte(station: str = "", u=Depends(voyageur)):
-        """Mon visa ici, la Station qui me reçoit et où en est la porte : la page d'arrivée ne demande rien d'autre."""
+    async def ma_porte(station: str = "", ou: str = "", u=Depends(voyageur)):
+        """Mon visa ici, la Station qui me reçoit et où en est la porte de l'Atelier. « ou=station » : je me promène dans la Station
+        (ouverte à tous) ; l'hôte sait alors que je suis là, et peut m'inviter à entrer."""
         with _Chez(await visee(station)):
-            v = await exiger(u, "regard")
-            return {"visa": etat(v) | {"vu": bool(v.get("vu"))}, "porte": porte(v), "station": await station_ici()}
+            v = await exiger(u, "regard"); S = _salle()
+            if ou == "station":
+                neuf = time.monotonic() - S.dehors.get(v["id"], (0, ""))[0] > DEHORS
+                S.dehors[v["id"]] = (time.monotonic(), v.get("user_name") or "Invité")
+                if neuf:
+                    S.dire("dehors", {"id": v["id"], "nom": v.get("user_name") or "Invité"}, v["id"], "", ["hote"])
+            mots = [{k: n.get(k) for k in ("id", "texte", "style", "teinte", "taille", "cree", "merci")} | {"pris": bool(n.get("pose") or n.get("lu")), "a_dessin": bool(n.get("dessin"))}
+                    async for n in db.voyage_notes.find({"visa_id": v["id"]}, {"_id": 0}).sort("cree", -1).limit(8)]
+            return {"visa": etat(v) | {"vu": bool(v.get("vu"))}, "porte": porte(v), "station": await station_ici(), "hote_la": "hote" in S.presents, "mots": mots,
+                    "appel": v.get("appel") if (v.get("appel") or "") > _iso(_now() - APPEL) and porte(v) == "ouverte" else ""}
 
     @r.post("/voyage/tampon")
     async def tampon(u=Depends(voyageur)):
@@ -702,7 +722,34 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             if porte(v) == "attente":
                 L.append({"id": v["id"], "nom": v.get("user_name"), "sonne": v.get("sonne"), "oeuvre": (v.get("oeuvre") or {}).get("titre")})
         actifs = await db.visas.count_documents({"statut": "actif", "$or": [{"fin": None}, {"fin": {"$gt": _iso(_now())}}]})
-        return {"n": n, "actifs": actifs, "sonnent": L}
+        S = _salle(); t = time.monotonic()
+        dehors = [{"id": k, "nom": nom} for k, (vu, nom) in S.dehors.items() if t - vu < DEHORS and k not in S.presents]
+        return {"n": n, "actifs": actifs, "sonnent": L, "dehors": dehors[:20]}
+
+    @r.post("/admin/voyage/{vid}/appeler")
+    async def appeler(vid: str, _a=Depends(require_admin)):
+        """Quelqu'un se promène dans la Station : l'hôte lui ouvre son Atelier sans attendre qu'il sonne."""
+        v = await un(vid)
+        if v["statut"] != "actif" or (v.get("fin") and v["fin"] <= _iso(_now())):
+            raise HTTPException(409, "Ce visa n'est plus en cours")
+        await db.visas.update_one({"id": vid}, {"$set": {"rep": "oui", "appel": _iso(_now()), "porte_fin": _iso(_now() + PORTE_OUVERTE)}})
+        return {"ok": True}
+
+    @r.get("/admin/voyage-passages")
+    async def passages(_a=Depends(require_admin)):
+        """Ce qui s'est passé pendant ton absence, personne par personne."""
+        G = {}
+        async for j in db.voyage_journal.find({"vu": False}, {"_id": 0}).sort("cree", -1).limit(120):
+            g = G.setdefault(j["visa_id"], {"id": j["visa_id"], "nom": "", "cree": j["cree"], "faits": []})
+            if j["t"] not in g["faits"] and len(g["faits"]) < 5:
+                g["faits"].append(j["t"])
+        async for v in db.visas.find({"id": {"$in": list(G)}}, {"_id": 0, "id": 1, "user_name": 1, "statut": 1}):
+            G[v["id"]] |= {"nom": v.get("user_name") or "Invité", "actif": v.get("statut") == "actif"}
+        return [g for g in G.values() if g["nom"]][:12]
+
+    @r.post("/admin/voyage-passages/vu")
+    async def passages_vus(_a=Depends(require_admin)):
+        await db.voyage_journal.update_many({"vu": False}, {"$set": {"vu": True}}); return {"ok": True}
 
     @r.post("/admin/voyage/{vid}/porte")
     async def ouvrir_porte(vid: str, body: PorteIn, _a=Depends(require_admin)):
@@ -879,6 +926,16 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     @r.post("/admin/voyage-notes/{nid}/lu")
     async def lu(nid: str, _a=Depends(require_admin)):
         await db.voyage_notes.update_one({"id": nid}, {"$set": {"lu": True}})
+        return {"ok": True}
+
+    @r.post("/admin/voyage-notes/{nid}/merci")
+    async def merci(nid: str, _a=Depends(require_admin)):
+        """Un geste, sans rien écrire : celui qui a laissé le mot le voit chez toi et sur ta Station."""
+        n = await db.voyage_notes.find_one({"id": nid, "moi": {"$ne": True}}, {"_id": 0, "merci": 1, "visa_id": 1})
+        if not n:
+            raise HTTPException(404, "Ce mot n'est plus là")
+        if not n.get("merci"):
+            await db.voyage_notes.update_one({"id": nid}, {"$set": {"merci": _iso(_now())}}); _salle().dire("merci", {"id": nid}, "hote", "", [n["visa_id"]])
         return {"ok": True}
 
     @r.delete("/admin/voyage-notes/{nid}")

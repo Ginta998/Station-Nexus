@@ -379,7 +379,10 @@ if atok:
     j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"notes","duree":"24h","acces":"cles"},headers=A).json()
     r=c.post("/api/voyage/prolonger",json={"niveau":"notes","duree":"7j"},headers=V);chk(f"Voyage : un visa qui expire se prolonge sur demande ({r.status_code})",r.status_code==200 and r.json().get("origine")=="prolongation")
     c.put("/api/admin/voyage-essai",json={"ouvert":False},headers=A)
-    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : guichet refermé, l'Atelier se ferme aussi ({r.status_code})",r.status_code==403)
+    # 24 déc. : le guichet règle les demandes ; l'invitation donnée par l'hôte vaut jusqu'à ce qu'il la retire
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : guichet refermé, l'invité de l'hôte entre encore ({r.status_code})",r.status_code==200)
+    r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : guichet refermé, plus de demande ({r.status_code})",r.status_code==403)
+    c.post(f"/api/admin/voyage/{j['id']}/retirer",headers=A);r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : invitation retirée, l'Atelier se ferme aussitôt ({r.status_code})",r.status_code==403)
 # 27c le registre des Stations : public, sans rien de privé ; seuls l'admin inscrit et retire
 r=c.post("/api/admin/stations/essais",headers=V);chk(f"Registre : un visiteur n'ajoute pas de Station ({r.status_code})",r.status_code==403)
 if atok:
@@ -962,6 +965,13 @@ if atok:
     faux=cle[:-1]+("0" if cle[-1]!="0" else "1")
     for k in (faux,"0"*36,"../x",cle.upper()+"Z"):
         r=c.get("/api/voyage/porte",headers={"X-Visa":k});chk(f"Visa par lien : une clé inventée n'ouvre rien ({r.status_code})",r.status_code==404)
+    # la Station, les passages, l'appel et le merci
+    for m,u in (("post",f"/api/admin/voyage/{lid}/appeler"),("get","/api/admin/voyage-passages"),("post","/api/admin/voyage-passages/vu"),("post","/api/admin/voyage-notes/x/merci")):
+        for h,q in ((L,"un invité"),(V,"un autre compte"),({},"personne")):
+            r=getattr(c,m)(u,headers=h);chk(f"Chez l'autre : {u.split('/')[-1]} refusé à {q} ({r.status_code})",r.status_code in (401,403))
+    r=c.get("/api/voyage/porte?ou=station",headers=L);chk("Chez l'autre : se promener dans la Station n'ouvre pas l'Atelier",r.json()["porte"]=="fermee" and c.get("/api/voyage/atelier",headers=L).status_code==423)
+    r=c.get("/api/admin/voyage-porte",headers=A).json();chk("Chez l'autre : l'hôte sait qui visite",[x["nom"] for x in r["dehors"]]==["Lina"] or any("Lina" in x["nom"] for x in r["dehors"]))
+    r=c.get("/api/~ada-okonkwo/settings");chk("Une autre Station ne porte ni le nom ni l'adresse de la première",r.status_code!=200 or not any(x in r.text for x in ("Louzala","louzala","@gmail")))
     r=c.get("/api/~ada/voyage/porte",headers=L);chk(f"Visa par lien : la clé ne sert que dans sa Station ({r.status_code})",r.status_code==404)
     r=c.get("/api/voyage/porte",headers=L);chk("Visa par lien : la page d'arrivée ne montre que l'utile",r.status_code==200 and r.json()["porte"]=="fermee" and "@" not in str(r.json()) and "cle" not in r.json()["visa"])
     for m,u in (("get","/api/voyage/atelier"),("get","/api/voyage/commun"),("get","/api/salle/attendre"),("get","/api/salle/pages"),("get","/api/salle/page/item:oe1"),("get","/api/maquettes"),("get","/api/salle/ecran")):

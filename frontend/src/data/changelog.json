@@ -7,6 +7,10 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "La Station est ouverte à tous, l'Atelier a sa porte : le Voyage et les visas par lien t'amènent dans la Station, et la porte de l'Atelier s'y trouve. C'est là qu'on sonne.",
+          "« Lina visite ta Station » : tu le vois en direct et tu lui ouvres ton Atelier d'un geste. Quand un ami travaille dans le sien, tu le sais aussi.",
+          "Pendant ton absence : qui a sonné, qui t'a laissé un mot, qui a écouté tes maquettes.",
+          "Dire merci pour un mot, sans rien écrire. La personne le voit chez toi et sur ta Station.",
           "La porte de l'autre tient tout l'écran : deux battants à son image, une lumière qui bat quand ça sonne, et ils s'écartent quand on t'ouvre.",
           "Chez quelqu'un, une image par geste : discuter, lui laisser un mot, écouter ses maquettes, écrire ensemble, regarder une vidéo. Seul ce qui mène quelque part s'affiche.",
           "Maquettes en grand : l'onde sur toute la largeur, comparer deux versions sans perdre sa place, glisser sur l'onde pour mettre un passage en boucle, déposer un son dans la fenêtre.",
@@ -369,6 +373,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Une Station neuve porte le nom de son artiste, plus celui de la première Station.",
+          "Quelqu'un que tu invites entre même si ton guichet est fermé : le guichet ne règle que les demandes.",
           "Montrer son écran est dix fois plus léger à l'arrivée, et les messages reçus n'y apparaissent plus.",
           "Un jeu ouvert prend toute la fenêtre, et le plateau suit.",
           "Une image mise comme affiche à la création d'une œuvre pouvait ne pas s'afficher sur la Station en ligne.",

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { salle, useSalle, voie, dit } from "@/lib/salle";
 import { cp, ouvrirDiscussion } from "@/components/compagnie/etat";
 import { Tete } from "@/components/compagnie/Discussion";
-import Mot from "@/components/compagnie/Mot";
+import Mot, { PostIt } from "@/components/compagnie/Mot";
 import Pages from "@/components/compagnie/PagesEnsemble";
 import { EcouterMaquettes } from "@/components/atelier/Maquettes";
 import { ResumeVisa, Ic } from "./Objets";
@@ -14,18 +14,19 @@ import { decorOf } from "@/lib/decors";
 import Porte from "./Porte";
 import { fondLieu } from "./lieu";
 import { copier, lienVisa } from "./Inviter";
-import { IoArrowBack, IoChatbubbleOutline, IoDesktopOutline, IoHomeOutline, IoKeyOutline } from "react-icons/io5";
+import { IoArrowBack, IoChatbubbleOutline, IoDesktopOutline, IoKeyOutline } from "react-icons/io5";
 import { NIV, NOMV, rg, de, mot, resteMs, quand, son } from "./base";
 
 // ce qu'on peut faire chez l'autre : une image par geste, et seulement ce qui mène quelque part
 const VUES = { atelier: ["Visiter son Atelier", "nostalgie-038"], ecrire: ["Lui laisser un mot", "estampe-019"], maquettes: ["Écouter ses maquettes", "vienne-027"], coulisses: ["Lire ses brouillons", "estampe-009"], ensemble: ["Écrire ensemble", "estampe-018"] };
+const depuis = (d) => { const j = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return j <= 0 ? "aujourd'hui" : j === 1 ? "hier" : j < 7 ? `il y a ${j} jours` : `le ${quand(d)}`; };
 const Tuile = ({ t, im, grande, ...x }) => { const d = decorOf(im); return <button type="button" className={"vh-t" + (grande ? " grande" : "")} {...x}><i style={d ? { backgroundImage: `url(${d.full})` } : undefined} aria-hidden="true" /><b>{t}</b></button>; };
 
-export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, onPlus, onPartir, dire = () => {} }) {
+export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, onPlus, dire = () => {} }) {
   const v = useMemo(() => voieDonnee || voie({ station: s.slug }), [voieDonnee, s.slug]); const S = useSalle();
   const [o, setO] = useState(""); const [voirVisa, setVoirVisa] = useState(!!arrive && !!pp);
   // la porte se relit souvent quand on attend, rarement sinon
-  const pq = useQuery({ queryKey: ["vt-porte", v.id], queryFn: () => v.get("/voyage/porte"), retry: 1, refetchInterval: (q) => (q.state.data?.porte === "attente" ? 2500 : q.state.data?.porte === "ouverte" ? 60000 : 15000) });
+  const pq = useQuery({ queryKey: ["vt-porte", v.id], queryFn: () => v.get("/voyage/porte"), retry: 1, staleTime: 0, refetchOnMount: "always", refetchInterval: (q) => (q.state.data?.porte === "attente" ? 2500 : q.state.data?.porte === "ouverte" ? 60000 : 5000) });
   const porte = pq.data?.porte, dedans = porte === "ouverte"; const oeuvre = pq.data?.visa?.oeuvre;
   useEffect(() => { cp.maj({ voyage: true }); return () => { cp.maj({ voyage: false, regarde: false }); salle.partir(); }; }, [v]);
   useEffect(() => { if (dedans) salle.entrer(v); }, [dedans, v]);
@@ -34,14 +35,14 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   const devant = useRef(!!arrive && !pp); const [ouvre, setOuvre] = useState(null); if (porte && !dedans) devant.current = true;
   useEffect(() => { if (!dedans || !devant.current) return undefined; devant.current = false; setOuvre("la"); const a = setTimeout(() => { son("open", { rate: 0.6, lp: 2200, gain: 1.2 }); setOuvre("oui"); }, 450), b = setTimeout(() => setOuvre(null), 2100); return () => { clearTimeout(a); clearTimeout(b); }; }, [dedans]);
   const battants = porte && (!dedans || devant.current || ouvre);
-  const { data, isError } = useQuery({ queryKey: ["vt-atelier", v.id], queryFn: () => v.get("/voyage/atelier"), retry: false, enabled: dedans, refetchInterval: 60000 });
+  const { data, isError } = useQuery({ queryKey: ["vt-atelier", v.id], queryFn: () => v.get("/voyage/atelier"), retry: false, staleTime: 0, refetchOnMount: "always", enabled: dedans, refetchInterval: 60000 });
   const sonner = async () => { son("grant", { gain: 1 }); try { await v.post("/voyage/sonner"); } catch (e) { toast.error(dit(e, "La sonnette ne répond pas")); } pq.refetch(); };
   const niveau = data?.niveau || pq.data?.visa?.niveau || visa.niveau, r = rg(niveau), hote = s.artiste || s.nom;
-  const mq = useQuery({ queryKey: ["vt-mq", v.id], queryFn: () => v.get("/maquettes"), retry: false, enabled: dedans && r >= 2 && !oeuvre, refetchInterval: 60000 });
+  const mq = useQuery({ queryKey: ["vt-mq", v.id], queryFn: () => v.get("/maquettes"), retry: false, staleTime: 0, refetchOnMount: "always", enabled: dedans && r >= 2 && !oeuvre, refetchInterval: 60000 });
   const choisir = (k) => { setO(k); window.scrollTo({ top: 0 }); if (k) dire({ atelier: `Ce que ${s.artiste || "l'artiste"} ⟨t'¦vous ⟩ouvre de son Atelier.`, ecrire: `⟨Ton¦Votre⟩ mot arrivera sur le bureau de ${s.artiste || "l'artiste"}.`, coulisses: "*Elle baisse la voix.* Ce qui n'est pas encore sorti. Discrétion, n'est-ce pas ?", maquettes: "Des morceaux en travail. Écoute⟨¦z⟩ jusqu'au bout.", ensemble: "La table commune : ce que vous écrivez ensemble." }[k]); };
   const P = S.presents.filter((p) => p.pid !== S.moi);
   const dehors = pq.isError || isError; useEffect(() => { if (dehors) { cp.maj({ regarde: false }); window.scrollTo({ top: 0 }); } }, [dehors]);
-  if (dehors) return <div className="panel pad"><p>Ton visa ne permet plus d'entrer. Il a peut-être expiré, ou {s.artiste || "l'hôte"} l'a retiré.</p>{onRetour && <div className="row" style={{ marginTop: 12 }}><button type="button" className="btn" onClick={onRetour}>Revenir au terminal</button></div>}</div>;
+  if (dehors) return <div className="panel pad"><p>Ton visa ne permet plus d'entrer. Il a peut-être expiré, ou {s.artiste || "l'hôte"} l'a retiré.</p>{onRetour && <div className="row" style={{ marginTop: 12 }}><button type="button" className="btn" onClick={onRetour}>Retour à sa Station</button></div>}</div>;
   let corps;
   if (!data) corps = <p className="muted">Ouverture du sas…</p>;
   else if (oeuvre) corps = <><Oeuvre o={data.oeuvre} v={v} noter={r >= 1} />{r >= 1 && <><h3 className="vh">Laisser un mot</h3><Mot v={v} qui={hote} cible={oeuvre.titre} /></>}</>;
@@ -51,7 +52,12 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   else if (o === "coulisses") corps = <Coulisses data={data} />;
   else if (o === "ensemble") corps = <Pages v={v} hote={hote} fiches={[...data.fiches, ...(data.inbox || [])]} />;
   const la = data && { atelier: data.fiches.length, ecrire: r >= 1, maquettes: mq.data?.some((m) => m.versions.length), coulisses: (data.inbox?.length || 0) + (data.manuscrits?.length || 0), ensemble: r >= 3 };
-  const tete = <header className="vh-tete" style={{ backgroundImage: fondLieu(s) }}><div className="vh-haut">{onRetour && <button type="button" onClick={onRetour} aria-label="Revenir au terminal" title="Revenir au terminal"><IoArrowBack size={23} /></button>}<span />{v.cle && <button type="button" onClick={() => copier(lienVisa(v.cle), "Ton lien est copié : garde-le pour revenir")} aria-label="Copier mon lien pour revenir" title="Copier mon lien pour revenir" data-testid="vv-garder"><IoKeyOutline size={22} /></button>}{onPartir && <button type="button" onClick={onPartir} aria-label="Ouvrir sa Station" title="Ouvrir sa Station" data-testid="vt-ouvrir-station"><IoHomeOutline size={22} /></button>}</div>
+  // ce qui vit : le plus récent de ce que mon visa ouvre, et ce que mes mots sont devenus
+  const recents = data ? [...(mq.data || []).filter((m) => m.versions.length).map((m) => ({ k: "maquettes", id: m.id, t: m.titre, s: "Maquette", d: m.maj })), ...(data.manuscrits || []).map((m) => ({ k: "coulisses", id: m.id, t: m.title, s: "Manuscrit", d: m.maj })), ...(data.inbox || []).map((m) => ({ k: "coulisses", id: m.id, t: m.title, s: "Brouillon", d: m.maj })), ...data.fiches.map((m) => ({ k: "atelier", id: m.id, t: m.title, s: "Fiche", d: m.maj }))].filter((x) => x.d).sort((a, b) => String(b.d).localeCompare(String(a.d))).slice(0, 4) : [];
+  const mots = pq.data?.mots || [];
+  const vie = (recents.length > 0 || mots.length > 0) && <div className="vh-vie">{recents.length > 0 && <section><h3>{hote} travaille sur</h3><div className="vh-der">{recents.map((x) => <button type="button" key={x.k + x.id} onClick={() => choisir(x.k)}><b>{x.t}</b><small>{x.s}, {depuis(x.d)}</small></button>)}</div></section>}
+    {mots.length > 0 && <section><h3>Tes mots</h3><div className="vh-mots" data-testid="vh-mots">{mots.map((m) => <figure key={m.id}><PostIt n={{ ...m, taille: "m" }} /><figcaption>{m.merci ? `${hote} te dit merci` : m.pris ? "Sur son bureau" : "Pas encore lu"}</figcaption></figure>)}</div></section>}</div>;
+  const tete = <header className="vh-tete" style={{ backgroundImage: fondLieu(s) }}><div className="vh-haut">{onRetour && <button type="button" onClick={onRetour} aria-label="Retour à sa Station" title="Retour à sa Station"><IoArrowBack size={23} /></button>}<span />{v.cle && <button type="button" onClick={() => copier(lienVisa(v.cle), "Ton lien est copié : garde-le pour revenir")} aria-label="Copier mon lien pour revenir" title="Copier mon lien pour revenir" data-testid="vv-garder"><IoKeyOutline size={22} /></button>}</div>
     <h2>Chez {hote}</h2><p>{P.map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la />)}<span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "sont là" : "est là"}` : `${hote} n'est pas là pour l'instant`}</span></p></header>;
   const accueil = data && <div className="vh-g">
     {S.ecran && <Tuile grande t={`Regarder l'écran ${de(S.ecran.nom)}`} im="nocturne-063" onClick={() => cp.maj({ regarde: true })} data-testid="vt-regarder" />}
@@ -63,13 +69,13 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
     <>
       {pp && <div className="row retour"><button type="button" className={`btn ghost sm visa-btn${voirVisa ? " on" : ""}`} aria-expanded={voirVisa} onClick={() => setVoirVisa((x) => !x)}><Ic k="tampon" />Visa {NOMV[niveau]} · {mot(resteMs(visa))}</button></div>}
       {voirVisa && pp && <ResumeVisa s={s} visa={{ ...visa, niveau }} matiere={pp.matiere} numero={pp.numero} onPlus={() => onPlus(NIV[Math.min(3, r + 1)])} onReplier={() => setVoirVisa(false)} />}
-      {battants && <Porte s={s} porte={porte} sonner={sonner} peutEcrire={r >= 1} v={v} ouvre={ouvre === "oui"} onRetour={onRetour} onPartir={onPartir} />}
+      {battants && <Porte s={s} porte={porte} sonner={sonner} peutEcrire={r >= 1} v={v} ouvre={ouvre === "oui"} onRetour={onRetour} />}
       {!pq.data ? <p className="muted">Tu arrives devant la porte…</p> : !dedans ? null : <article className="vh-chez" data-testid="vt-direct">
         {o ? <div className="vh-barre"><button type="button" className="vh-retour" onClick={() => choisir("")} data-testid="vt-accueil"><IoArrowBack size={22} />Chez {hote}</button><span />
           {S.ecran && <button type="button" onClick={() => cp.maj({ regarde: true })} aria-label={`Regarder l'écran ${de(S.ecran.nom)}`} title="Regarder son écran" data-testid="vt-regarder"><IoDesktopOutline size={22} /></button>}<button type="button" onClick={() => ouvrirDiscussion()} aria-label="Discuter" title="Discuter" data-testid="vt-discuter"><IoChatbubbleOutline size={22} /></button></div> : tete}
         {oeuvre && <div className="vh-suite"><button type="button" className="btn ghost" onClick={() => ouvrirDiscussion()} data-testid="vt-discuter"><Ic k="lettre" />Discuter</button></div>}
         {o && <h2 className="vh-titre">{VUES[o][0]}</h2>}
-        {o || oeuvre || !data ? <div className="vh-corps">{corps}</div> : accueil}
+        {o || oeuvre || !data ? <div className="vh-corps">{corps}</div> : <>{accueil}{vie}</>}
       </article>}
     </>
   );
