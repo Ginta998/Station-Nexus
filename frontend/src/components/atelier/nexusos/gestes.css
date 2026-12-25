@@ -49,8 +49,11 @@
 .nxos .nxo-gs.cr{grid-template-rows:auto;grid-template-columns:auto auto;gap:9px;min-width:132px;height:60px;padding:0 20px 0 16px;background:var(--ink);color:var(--fen,#111);font-size:17px;font-weight:700}.nxos .nxo-gs.cr svg,.nxos .nxo-gs.cr img{width:27px;height:27px}
 .nxos .nxo-gs.cr:hover,.nxos .nxo-gs.cr.on{background:color-mix(in srgb,var(--ink) 86%,var(--acc))}
 @media(max-width:899px){.nxos .nxo-dock.gestes{width:min(520px,calc(100vw - 12px));gap:0;padding:6px}.nxos .nxo-dock.gestes .nxo-sep{display:none}
-.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){flex:1 1 0;min-width:0;padding:0;margin:0;font-size:11px;letter-spacing:-.015em}.nxos .nxo-gs[data-testid$=comptes]{flex-grow:1.35}
-.nxos .nxo-gs.cr{flex:0 0 112px;min-width:0;grid-template-columns:auto;grid-template-rows:30px auto;gap:2px;height:66px;margin:-8px 4px -2px 0;padding:0;font-size:14.5px;letter-spacing:0;border-radius:16px}.nxos .nxo-gs.cr svg,.nxos .nxo-gs.cr img{width:30px;height:30px}}
+.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){flex:1 1 0;min-width:0;padding:0;margin:0;font-size:12px;letter-spacing:0}
+.nxos .nxo-gs.cr{flex:0 0 92px;min-width:0;grid-template-columns:auto;grid-template-rows:30px auto;gap:2px;height:66px;margin:-8px 4px -2px 0;padding:0;font-size:15px;border-radius:16px}.nxos .nxo-gs.cr svg,.nxos .nxo-gs.cr img{width:30px;height:30px}
+.nxos .nxo-dock.serre :is(.nxo-gs,.tout-b,.rei-b){font-size:11px;letter-spacing:-.01em}.nxos .nxo-dock.serre .nxo-gs.cr{flex-basis:74px;font-size:13.5px}
+.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b):not(.cr){grid-template-rows:1fr;gap:0}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b):not(.cr) .gs-nom{position:absolute;visibility:hidden}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b):not(.cr) svg{width:27px;height:27px}}
+.nxos .nxo-dock.gestes .gs-nom{display:block;white-space:nowrap}
 @media(min-width:900px){.nxos.mise-studio .nxo-gs,.nxos.mise-studio .nxo-gs.cr{min-width:66px;grid-template-columns:auto;grid-template-rows:auto auto;padding:0 6px;font-size:12px}}
 /* le bureau reste dessous, ses propres boutons ne passent pas par-dessus une page */
 .nxos.geste :is(.nxo-points,.nxo-suite,.nxo-astuce){visibility:hidden}
