@@ -8,6 +8,7 @@ import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
 import { copierTexte } from "@/lib/copier";
 import { urlIci } from "@/lib/station";
 import { decorOf } from "@/lib/decors";
+import { allTemplates, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/components/atelier/nexusos/gestes.css";
 
@@ -35,14 +36,35 @@ function Tuile({ im, t, s, onClick, id, on }) {
   return <button className={"gs-t" + (on ? " on" : "")} onClick={onClick} data-testid={id}><span className="gs-im" style={im}>{!im && <i>{(t || "?")[0]}</i>}</span><b>{t}</b>{s && <small>{s}</small>}</button>;
 }
 
+/* ---------- un document : la page blanche, ou un modèle déjà écrit ---------- */
+// 24 déc. (Brichel : « on est obligé de partir de zéro et après aller rechercher une template ») : tous les templates du Drive, les siens
+// d'abord, puis les formes toutes prêtes (moodboard, tableau, board, checklist). On voit l'intérieur avant de choisir.
+const FORMES = ["moodboard", "tableau", "board", "checklist"].map((id) => DRIVE_TYPES.find((t) => t.id === id)).filter(Boolean).map((t) => ({ id: "f-" + t.id, cat: "formes", name: t.label.replace(" (kanban)", ""), kind: t.kind, dtype: t.dtype, html: typeContent(t) }));
+const modeles = (at) => [...FORMES, ...allTemplates(at).map((t) => ({ id: "t-" + t.id, cat: t.cat, name: t.name, desc: t.desc, kind: t.kind || "note", html: templateHtml(t) }))];
+const lignes = (h) => { const d = new DOMParser().parseFromString(h || "", "text/html"); return [...d.body.querySelectorAll("h1,h2,h3,h4,p,li,th")].map((e) => ({ t: e.tagName[1] && /^H/.test(e.tagName) ? "h" : e.tagName === "TH" ? "th" : "p", x: e.textContent.replace(/\s+/g, " ").trim() })).filter((x) => x.x); };
+function Feuille({ m, n }) {
+  const L = useMemo(() => lignes(m.html), [m.html]); const T = L.filter((x) => x.t === "th");
+  if (m.id === "f-moodboard") return <span className="gs-f mood" aria-hidden="true">{["nostalgie-007", "estampe-006", "hiver-001", "vienne-013", "nocturne-001", "nuages-rose"].map((k) => <i key={k} style={fond(k)} />)}</span>;
+  return <span className={"gs-f" + (n ? "" : " grand")} aria-hidden={n ? "true" : undefined}><strong>{m.name}</strong>{T.length > 0 ? <span className="gs-tab">{Array.from({ length: 12 }, (_, i) => <i key={i}>{T[i]?.x || ""}</i>)}</span> : (n ? L.slice(0, n) : L).map((x, i) => <span key={i} className={x.t}>{x.x}</span>)}</span>;
+}
+function Documents({ at, etape, setEtape, ouvrirItem }) {
+  const M = useMemo(() => modeles(at), [at.items]); const [att, setAtt] = useState(false); // eslint-disable-line react-hooks/exhaustive-deps
+  const creer = async (m) => { if (att) return; setAtt(true); try { const it = await at.createItem({ kind: m?.kind || "document", title: m?.name || "Sans titre", content: m?.html || "", fields: m?.dtype ? { dtype: m.dtype } : {} }); if (it?.id) ouvrirItem(it.id); } catch (_) { toast.error("Le document n'a pas pu être créé. Réessaie."); } setAtt(false); };
+  const m = etape.startsWith("doc:") ? M.find((x) => x.id === etape.slice(4)) : null;
+  if (m) return <><h1>{m.name}</h1><div className="gs-modele"><Feuille m={m} /><button className="gs-go" disabled={att} onClick={() => creer(m)} data-testid="geste-modele-ok">Utiliser ce modèle</button></div></>;
+  const cats = [["formes", "Prêts à remplir"], ...["perso", ...CAT_ORDER.filter((c) => c !== "perso")].map((c) => [c, TEMPLATE_CATS[c] || c])].filter(([c]) => M.some((x) => x.cat === c));
+  return <><h1>De quoi veux-tu partir ?</h1><button className="gs-go zero" disabled={att} onClick={() => creer(null)} data-testid="geste-blanc"><IoAdd size={20} aria-hidden="true" />Une page blanche</button>
+    {cats.map(([c, t]) => <section key={c}><h2>{t}</h2><div className="gs-rang">{M.filter((x) => x.cat === c).map((x) => <button key={x.id} className="gs-t" onClick={() => setEtape("doc:" + x.id)} data-testid={`geste-m-${x.id}`}><Feuille m={x} n={7} /><b>{x.name}</b></button>)}</div></section>)}</>;
+}
+
 /* ---------- Créer ---------- */
-function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, nouvelleOeuvre, nouvelUnivers, etape, setEtape }) {
+function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, ouvrirItem, nouvelleOeuvre, nouvelUnivers, etape, setEtape }) {
   const cr = useCreations(); const a = (k) => apps.includes(k); const N = (...k) => k.some((x) => nouveaux[x]);
   const G = [
     { k: "ecrire", t: "Écrire", q: "Que veux-tu écrire ?", im: "nostalgie-001", L: [
       a("manuscrit") && { t: "Un livre", s: "Roman, nouvelle, feuilleton", im: "nocturne-018", f: () => { ouvrirApp("manuscrit"); msNeuf("livre"); } },
       a("manuscrit") && { t: "Un scénario", s: "Film, série, court métrage", im: "licinio-06", f: () => { ouvrirApp("manuscrit"); msNeuf("scenario"); } },
-      { t: "Un document", s: "Notes, dossier, recherche", im: "nostalgie-012", f: () => noteRapide("document") },
+      { t: "Un document", s: "Notes, dossier, recherche", im: "nostalgie-012", f: () => setEtape("doc") },
       { t: "Une idée", s: "Vite, avant qu'elle parte", im: "nuages-rose", f: () => noteRapide("note") }] },
     { k: "dessiner", t: "Dessiner", q: "Que veux-tu dessiner ?", im: "estampe-018", neuf: N("carnet", "storyboard", "mannequin", "gribouille"), L: [
       a("carnet") && { t: "Un carnet", s: "Croquis, planches, BD", im: "estampe-006", f: () => { ouvrirApp("carnet"); neufDans("carnet", "nouveauCarnet"); } },
@@ -59,6 +81,7 @@ function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, nouvelleO
       { t: "Une œuvre", s: "Film, série, album, BD, livre", im: "nostalgie-007", f: () => nouvelleOeuvre?.() },
       { t: "Un univers", s: "Personnages, lieux, histoires", im: "licinio-35", f: () => nouvelUnivers?.() }] },
   ].map((g) => ({ ...g, L: g.L.filter(Boolean) })).filter((g) => g.L.length);
+  if (etape === "doc" || etape?.startsWith("doc:")) return <Documents at={at} etape={etape} setEtape={setEtape} ouvrirItem={ouvrirItem} />;
   const g = G.find((x) => x.k === etape);
   if (g) return <><h1>{g.q}</h1><div className="gs-portes" style={{ "--n": g.L.length }}>{g.L.map((x, i) => <Porte key={x.t} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={`geste-faire-${i}`} />)}</div></>;
   const ms = enCours(at.items).slice(0, 10); const im = (m) => { const c = cr.find((x) => x.id === m.fields.manuscrit.creation_id); return m.image ? url(mediaUrl(m.image)) : c?.has_poster ? url(posterUrl(c.id, c.updated_at, 360)) : undefined; };
@@ -149,6 +172,6 @@ export default function Gestes({ g, onClose, ...P }) {
     const f = () => { if (etR.current) { recule(); pousse(); } else onClose(); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const C = { creer: Creer, partager: Partager, planning: Planning, comptes: Comptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
-    <button className="gs-x" onClick={() => (etape ? recule() : onClose())} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? GESTES[g] : "Bureau"}</button>
+    <button className="gs-x" onClick={() => (etape ? recule() : onClose())} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? "Retour" : "Bureau"}</button>
     <C {...P} etape={etape} setEtape={setEtape} /></div></div>;
 }
