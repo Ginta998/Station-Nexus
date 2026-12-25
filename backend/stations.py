@@ -91,7 +91,7 @@ def build_stations(db, require_admin):
             if not u:
                 raise HTTPException(404, f"Aucun compte pour {e.strip()[:80]}")
             ids.append(u["id"])
-        d.update({"proprietaires": ids, "cree": datetime.now(timezone.utc).isoformat()})
+        d.update({"depart": "leger", "proprietaires": ids, "cree": datetime.now(timezone.utc).isoformat()})
         await db.stations.insert_one(dict(d))
         return {k: d[k] for k in d if k in PUBLIC}
 

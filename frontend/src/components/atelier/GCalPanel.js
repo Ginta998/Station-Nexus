@@ -40,7 +40,7 @@ function EventForm({ ev, onDone }) {
 }
 
 // Google Agenda dans le Pont (compact, 7 jours) et le Cockpit (30 jours)
-export default function GCalPanel({ days = 7, compact = false }) {
+export default function GCalPanel({ days = 7, compact = false, discret = false }) {
   const qc = useQueryClient();
   const [edit, setEdit] = useState(null);
   const st = useQuery({ queryKey: ["gcal", "status"], queryFn: () => get("/atelier/calendar/status"), retry: 0 });
@@ -56,6 +56,7 @@ export default function GCalPanel({ days = 7, compact = false }) {
   const connect = async () => { try { window.location.href = (await get("/atelier/calendar/connect")).url; } catch (e) { err(e); } };
   const del = async (e) => { if (!(await labConfirm(`Supprimer « ${e.title} » de ton agenda ?`))) return; try { await api.delete(`/atelier/calendar/events/${e.id}`); qc.invalidateQueries({ queryKey: ["gcal"] }); toast.success("Supprimé"); } catch (x) { err(x); } };
 
+  if (discret && !on) return st.isLoading || st.isError ? null : <div className="mc-l"><button onClick={connect} data-testid="gcal-connect-lien"><IoLogoGoogle size={19} aria-hidden="true" />Relier mon Google Agenda</button></div>; // dans le Planning, rien de plus tant qu'il n'est pas relié
   const list = evs.data || [];
   const groups = []; list.forEach((e) => { const d = e.start.slice(0, 10); const g = groups.find((x) => x.d === d); g ? g.items.push(e) : groups.push({ d, items: [e] }); });
   return (

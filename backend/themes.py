@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter, Depends, HTTPException
+from tenancy import DEFAULT_STATION, STATION
 
 
 
@@ -48,6 +49,12 @@ class _Clean(_HP):
 def clean_html(h: str) -> str:
     c = _Clean(); c.feed(h or ""); c.close(); return "".join(c.out)
 
+async def depart_leger(db) -> bool:
+    """Une Station ouverte depuis le 25 décembre 2026 commence avec le minimum (artefacts, thèmes, widgets) ; le reste attend dans le Nexus Shop."""
+    s = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "depart": 1}) or {}
+    return STATION.get() != DEFAULT_STATION and s.get("depart") == "leger"
+
+
 def build_themes_router(db, require_admin) -> APIRouter:
     r = APIRouter()
     col = db.themes
@@ -57,7 +64,7 @@ def build_themes_router(db, require_admin) -> APIRouter:
         docs = await col.find({}, {"_id": 0}).to_list(500)
         shown = [d for d in docs if d.get("enabled", True) and d.get("public", True)]
         hidden = [d["key"] for d in docs if not (d.get("enabled", True) and d.get("public", True))]
-        return {"themes": shown, "hidden": hidden}
+        return {"themes": shown, "hidden": hidden, "leger": await depart_leger(db)}
 
     @r.get("/admin/themes", dependencies=[Depends(require_admin)])
     async def all_themes():

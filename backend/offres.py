@@ -133,7 +133,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
                 "montant": d.get("montant") or 0, "echeance": d.get("echeance") or "", "note": d.get("note") or "", "accord": d.get("accord") or None, "direct": bool(d.get("direct")), "reglements": regl, "recu": round(sum(x["montant"] for x in regl), 2), "cle": nx["cle_de"](v), **plus}
 
     async def une(vid):
-        v = await db.visas.find_one({"id": vid, "statut": "actif", "demande": {"$exists": True}}, {"_id": 0})
+        v = await db.visas.find_one({"id": vid, "statut": "actif", "demande": {"$exists": True}, "demande.simple": {"$ne": True}}, {"_id": 0})
         if not v:
             raise HTTPException(404, "Cette commande n'est plus là")
         return v
@@ -161,7 +161,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         if mail and not MAIL.match(mail):
             raise HTTPException(422, "Cette adresse mail n'est pas valide")
         o = next((x for x in p["offres"] if x["id"] == body.offre), None)
-        if await db.visas.count_documents({"demande": {"$exists": True}, "statut": "actif"}) >= MAX_DEMANDES:
+        if await db.visas.count_documents({"demande": {"$exists": True}, "demande.simple": {"$ne": True}, "statut": "actif"}) >= MAX_DEMANDES:
             raise HTTPException(409, "L'artiste a trop de demandes en attente. Réessaie plus tard")
         i, v = visa(nom, mail, {"offre": (o or {}).get("id", ""), "titre": (o or {}).get("titre") or "Autre chose", "prix": prix_mot(o), "etat": "nouvelle", "montant": 0, "echeance": "", "reglements": [], "note": ""})
         now = v["cree"]
@@ -191,7 +191,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
     @r.get("/admin/offres")
     async def tout(_a=Depends(require_admin)):
         L = []
-        async for v in db.visas.find({"demande": {"$exists": True}, "statut": "actif"}, {"_id": 0}).sort("cree", -1).limit(MAX_DEMANDES):
+        async for v in db.visas.find({"demande": {"$exists": True}, "demande.simple": {"$ne": True}, "statut": "actif"}, {"_id": 0}).sort("cree", -1).limit(MAX_DEMANDES):
             lu = (await db.salle_lus.find_one({"pid": "hote", "fil": v["id"]}, {"_id": 0, "at": 1}) or {}).get("at") or ""
             un = await db.salle_messages.find_one({"fil": v["id"]}, {"_id": 0, "texte": 1}, sort=[("cree", 1)]) or {}
             L.append(fiche(v, message=(un.get("texte") or "")[:300],
@@ -223,6 +223,26 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         salle_ici().dire("msg", m, "hote", "", ["hote", v["id"]])
         await reponse(v["id"], quoi, important=True)
 
+    @r.post("/ecrire", status_code=201)
+    async def ecrire(body: DemandeIn, request: Request):
+        """Écrire à l'artiste, sans compte et sans rien commander (25 déc. : il remplace le Salon). Une vraie discussion, avec son lien pour revenir."""
+        rate_limit(request, "demande", 5, 3600)
+        garde.verifier(request)
+        nom, texte, mail = _t(body.nom, 60), _t(body.message, 2000, True), _t(body.mail, 200)
+        if not nom or not texte:
+            raise HTTPException(422, "Écris ton prénom et ton message")
+        if mail and not MAIL.match(mail):
+            raise HTTPException(422, "Cette adresse mail n'est pas valide")
+        if await db.visas.count_documents({"demande.simple": True, "statut": "actif"}) >= MAX_DEMANDES:
+            raise HTTPException(409, "L'artiste a trop de messages en attente. Réessaie plus tard")
+        i, v = visa(nom, mail, {"simple": True, "titre": "Un message", "etat": "message"})
+        await db.visas.insert_one(dict(v))
+        await db.salle_messages.insert_one({"id": uuid.uuid4().hex, "fil": i, "pid": i, "nom": nom, "texte": texte, "image": "", "cree": v["cree"]})
+        from salle import salle_ici
+        salle_ici().dire("msg", {"id": "", "fil": i, "nom": nom, "texte": texte, "cree": v["cree"]}, i, "", ["hote"])
+        await prevenir("demande", f"{nom} t'écrit", texte[:180], "/atelier?discussion=" + i, "")
+        return {"cle": nx["cle_de"](v)}
+
     @r.post("/offres/accord")
     async def accord(body: AccordIn, x_visa: str = Header("")):
         """La personne accepte exactement ce qu'elle a sous les yeux : si le prix ou la date a changé entre-temps, rien n'est accepté."""
@@ -246,7 +266,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         mail = _t(body.mail, 200)
         if (mail and not MAIL.match(mail)) or (body.echeance and not _jour(body.echeance)) or not _t(body.nom, 60) or not _t(body.titre, 80):
             raise HTTPException(422, "Vérifie le nom, la commande, la date et le mail")
-        if await db.visas.count_documents({"demande": {"$exists": True}, "statut": "actif"}) >= MAX_DEMANDES:
+        if await db.visas.count_documents({"demande": {"$exists": True}, "demande.simple": {"$ne": True}, "statut": "actif"}) >= MAX_DEMANDES:
             raise HTTPException(409, "Retire d'abord d'anciennes commandes")
         _i, v = visa(_t(body.nom, 60), mail, {"offre": "", "titre": _t(body.titre, 80), "prix": "", "etat": "encours", "montant": round(body.montant, 2), "echeance": body.echeance, "reglements": [], "note": "", "direct": True})
         await db.visas.insert_one(dict(v))

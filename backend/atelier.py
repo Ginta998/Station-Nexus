@@ -8,6 +8,8 @@ import statistics
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
+
+from themes import depart_leger
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -745,11 +747,17 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
 
     # Les applis de l'Atelier deviennent des artefacts (1.3.7) : une Station déjà construite les garde toutes installées.
     ARTEFACTS_V2 = ["alex", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
+    ARTEFACTS_DEPART = ["pen", "carnet", "drive", "inbox", "cock"]
     ARTEFACTS_V3 = ["pen", "carnet", "alex"]
 
     async def get_config():
         c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0})
+        leger = await depart_leger(db)
+        if not c and leger:  # un nouvel artiste : de quoi créer et s'organiser, rien de plus
+            c = {"code": "0874", "music_url": "", "music_title": "", "modules": ARTEFACTS_DEPART, "modules_v2": True, "modules_v3": True, "modules_dec21": True, "modules_dec23": True}
+            await db.atelier_config.update_one({"_id": "main"}, {"$setOnInsert": c}, upsert=True)
         c = c or {"code": "0874", "music_url": "", "music_title": ""}
+        c = {**c, "depart": "leger" if leger else ""}
         c.pop("suivi", None)  # ce qui suit le compte a sa propre route (/atelier/suivi)
         if not c.get("modules_v2"):
             mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V2]))

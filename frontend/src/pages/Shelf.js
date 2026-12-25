@@ -9,6 +9,7 @@ import Vignette from "@/components/nexus/Vignette";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { useApp } from "@/context/AppContext";
 import "@/components/atelier/alexandrie.css";
+import Library from "@/pages/Library";
 import "@/pages/shelf.css";
 
 /*
@@ -37,16 +38,17 @@ export default function Shelf() {
     <main className="sh" data-testid="shelf-page">
       <header className="sh-h">
         <div className="sh-nav"><button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button><button className="sh-back" data-testid="shelf-home" onClick={() => nav("/")} aria-label="Accueil"><IoHome size={17} /></button></div>
-        <div><p className="sh-k">TA COLLECTION</p><h1>Mon étagère</h1><p className="sh-sub">Ce que tu as terminé, ce que tu as commencé. La station range toute seule, au fil de tes lectures, dans ce navigateur.</p></div>
+        <div><h1>Ma collection</h1><p className="sh-sub">Ce que tu as terminé, ce que tu as commencé. La station range toute seule, au fil de tes lectures, dans ce navigateur.</p></div>
         <span className="sh-menu"><MobileMenu /></span>
       </header>
-      {rows.length === 0 && <p className="sh-empty">Ton étagère est vide pour l'instant. Ouvre une œuvre et lis-la : elle viendra se ranger ici.</p>}
+      {rows.length === 0 && <p className="sh-empty">Rien ici pour l'instant. Ouvre une œuvre : elle viendra se ranger toute seule.</p>}
       {reading.length > 0 && <section><h2>En cours <small>{reading.length}</small></h2><div className="sh-row">{reading.map((x) => (
         <Obj key={x.c.id} x={x}><small>{x.s.total ? `${x.s.unit} / ${x.s.total}` : "Commencé"}</small><span className="sh-bar"><i style={{ width: `${Math.round((x.s.ratio || 0) * 100)}%` }} /></span>
           <button className="sh-mini" onClick={() => { markDone(x.c.id); setTick((t) => t + 1); }}><IoCheckmarkCircle size={13} /> Je l'ai fini</button></Obj>))}</div><span className="sh-plank" /></section>}
       {done.length > 0 && <section><h2>Terminées <small>{done.length}</small></h2><div className="sh-row">{done.map((x) => (
         <Obj key={x.c.id} x={x}><small>Fini le {when(x.s.at)}</small><button className="sh-mini" onClick={() => { unmarkDone(x.c.id); setTick((t) => t + 1); }}><IoTrashOutline size={12} /> Retirer</button></Obj>))}</div><span className="sh-plank" /></section>}
       {seen.length > 0 && <section><h2>Vus <small>{seen.length}</small></h2><div className="sh-row">{seen.map((x) => <Obj key={x.c.id} x={x}><small>Lancé le {when(x.s.at)}</small></Obj>)}</div><span className="sh-plank" /></section>}
+      <Library />
     </main>
   );
 }

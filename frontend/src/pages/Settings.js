@@ -433,87 +433,14 @@ function QuestionSecours() {
 
 
 
-function AnnouncementsManager() {
+// une annonce se fait à la une, et nulle part ailleurs. Celles écrites avant ici se retirent encore ; ensuite, cette partie disparaît.
+function AnnoncesDavant() {
   const { data: list = [], refetch } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
-  const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
-  const { data: mail } = useQuery({ queryKey: ["emailStatus"], queryFn: emailStatus });
-  const [title, setTitle] = useState(""); const [text, setText] = useState(""); const [cid, setCid] = useState(""); const [notify, setNotify] = useState(false);
-  const add = async () => {
-    if (!title.trim() || !text.trim()) return toast.error("Titre et message requis");
-    await createAnnouncement({ title: title.trim(), text: text.trim(), creation_id: cid, notify_email: notify });
-    toast.success(notify ? "Annonce publiée + emails envoyés aux abonnés" : "Annonce publiée — visible par tous les visiteurs");
-    setTitle(""); setText(""); setCid(""); setNotify(false); refetch();
-  };
-  const del = async (id) => { await deleteAnnouncement(id); refetch(); };
-  return (
-    <div data-testid="announcements-manager">
-      <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Publie une annonce (ex: nouvelle création). Chaque visiteur la verra une fois à sa prochaine visite.</p>
-      <div className="space-y-2 mb-3">
-        {list.map((a) => (
-          <div key={a.id} data-testid={`announcement-row-${a.id}`} className="flex items-start justify-between gap-2 p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate" style={{ color: "var(--text-primary)" }}>{a.title}</p>
-              <p className="text-xs truncate" style={{ color: "var(--text-secondary)" }}>{a.text}</p>
-            </div>
-            <button onClick={() => del(a.id)} style={{ color: "var(--brand)" }} data-testid={`announcement-del-${a.id}`}><IoTrashOutline size={16} /></button>
-          </div>
-        ))}
-        {list.length === 0 && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aucune annonce active.</p>}
-      </div>
-      <div className="border p-3 space-y-2" style={{ ...fs, background: "var(--bg-secondary)" }}>
-        <input data-testid="announcement-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titre de la nouveauté (ex: Épisode 3 : C'est lui le commandant)" className="w-full px-3 py-2 border outline-none" style={fs} />
-        <textarea data-testid="announcement-text" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Message…" className="w-full px-3 py-2 border outline-none resize-none" style={fs} />
-        <select data-testid="announcement-creation" value={cid} onChange={(e) => setCid(e.target.value)} className="w-full px-3 py-2 border outline-none" style={fs}>
-          <option value="">Lier à une création (optionnel)</option>
-          {creations.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-        </select>
-        <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: "var(--text-primary)" }} data-testid="announcement-notify-label">
-          <input type="checkbox" data-testid="announcement-notify" checked={notify} onChange={(e) => setNotify(e.target.checked)} style={{ accentColor: "var(--brand)" }} />
-          Envoyer aussi par email aux abonnés
-        </label>
-        {mail && !mail.configured && (
-          <p className="text-[11px]" style={{ color: "var(--brand)" }}>⚠ Email non configuré côté serveur — l'envoi sera ignoré.</p>
-        )}
-        <button onClick={add} data-testid="announcement-add" className="px-4 py-2 font-semibold flex items-center gap-1" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}><IoAddOutline /> Publier</button>
-      </div>
-    </div>
-  );
+  if (!list.length) return null;
+  return <Section title="Tes anciennes annonces" extra="— maintenant, une annonce se fait à la une"><div className="space-y-2" data-testid="announcements-manager">{list.map((a) => (
+    <div key={a.id} data-testid={`announcement-row-${a.id}`} className="flex items-start justify-between gap-2 p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}><div className="min-w-0"><p className="font-semibold">{a.title}</p><p className="text-sm" style={{ color: "var(--text-secondary)" }}>{a.text}</p></div>
+      <button onClick={async () => { await deleteAnnouncement(a.id); refetch(); }} aria-label={`Retirer « ${a.title} »`} data-testid={`announcement-del-${a.id}`} className="p-3"><IoTrashOutline size={18} /></button></div>))}</div></Section>;
 }
-
-function MembershipSettings({ settings, refetch }) {
-  const s = settings || {};
-  const [enabled, setEnabled] = useState(!!s.membership_enabled);
-  const [price, setPrice] = useState(s.membership_price_eur ?? 5);
-  const [title, setTitle] = useState(s.membership_title || "Soutien Nexus");
-  const [perks, setPerks] = useState((s.membership_perks || []).join("\n"));
-  useEffect(() => {
-    setEnabled(!!s.membership_enabled); setPrice(s.membership_price_eur ?? 5);
-    setTitle(s.membership_title || "Soutien Nexus"); setPerks((s.membership_perks || []).join("\n"));
-  }, [settings]);
-  const save = async () => {
-    const perksArr = perks.split("\n").map((p) => p.trim()).filter(Boolean).slice(0, 8);
-    await updateSettings({ ...settings, membership_enabled: enabled, membership_price_eur: Number(price) || 0, membership_title: title.trim() || "Soutien Nexus", membership_perks: perksArr });
-    toast.success("Abonnement mis à jour"); refetch();
-  };
-  return (
-    <div className="space-y-4">
-      <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: "var(--text-primary)" }}>
-        <input type="checkbox" data-testid="membership-enable" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> Activer l'abonnement mensuel (type Patreon)
-      </label>
-      <div className="flex flex-wrap gap-4">
-        <div><label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Prix / mois (€)</label>
-          <input data-testid="membership-price" type="number" min="0" step="0.5" value={price} onChange={(e) => setPrice(e.target.value)} className="block mt-1 w-32 px-3 py-2 border outline-none" style={fs} /></div>
-        <div className="flex-1 min-w-[180px]"><label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Titre de l'abonnement</label>
-          <input data-testid="membership-title" value={title} onChange={(e) => setTitle(e.target.value)} className="block mt-1 w-full px-3 py-2 border outline-none" style={fs} /></div>
-      </div>
-      <div><label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Avantages (un par ligne)</label>
-        <textarea data-testid="membership-perks" rows={4} value={perks} onChange={(e) => setPerks(e.target.value)} className="block mt-1 w-full px-3 py-2 border outline-none resize-none" style={fs} /></div>
-      <button data-testid="membership-save" onClick={save} className="px-5 py-2.5 font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>Enregistrer l'abonnement</button>
-      <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Pour rendre une création payante, ouvre-la en mode création → « 💰 Création payante ».</p>
-    </div>
-  );
-}
-
 function MySubscription() {
   const nav = useNavigate();
   const { user } = useAuth();
@@ -879,20 +806,20 @@ export default function Settings() {
   const TEXT_SCALE_SIZE = { petit: 12, normal: 15, grand: 17, xl: 20, max: 23, ultra: 27 };
 
   // l'onglet ouvert survit à un aller-retour (ex. l'aperçu d'une entrée sur l'accueil)
-  const [tab, setTabRaw] = useState(() => { try { return sessionStorage.getItem("nx_set_tab") || "apparence"; } catch (_) { return "apparence"; } });
+  const [tab, setTabRaw] = useState(() => { try { const t = sessionStorage.getItem("nx_set_tab") || "apparence"; return { demarrage: "apparence", securite: "compte", legal: "compte" }[t] || t; } catch (_) { return "apparence"; } });
   const setTab = (t) => { setTabRaw(t); try { sessionStorage.setItem("nx_set_tab", t); } catch (_) { /* rien */ } };
   const [setMode, setSetMode] = useState(() => ficheMode()); const setDark = setMode === "noir";
   const toggleSetDark = () => setSetMode((m) => { const n = nextFicheMode(m); setFicheMode(n); return n; });
   const experience = useExperience();
+  // 25 déc. (Brichel : simplifier) : six parties au lieu de neuf ; le démarrage est avec l'apparence, la sécurité et le légal avec le compte
+  const AVEC = { apparence: ["demarrage"], compte: ["securite", "legal"] };
+  const est = (k) => tab === k || (AVEC[tab] || []).includes(k);
   const TABS = [
     { key: "apparence", label: "Apparence", icon: <IoColorPaletteOutline size={15} /> },
     { key: "son", label: "Son", icon: <IoMusicalNotes size={15} /> },
-    { key: "demarrage", label: "Démarrage", icon: <IoPlay size={15} /> },
     { key: "bunny", label: "Équipe", icon: <IoSparkles size={15} /> },
-    { key: "compte", label: "Compte", icon: <IoPersonOutline size={15} /> },
-    { key: "securite", label: "Sécurité", icon: <IoShieldHalfOutline size={15} /> },
-    { key: "legal", label: "Légal", icon: <IoDocumentTextOutline size={15} /> },
-    { key: "admin", label: "Admin", icon: <IoShieldHalfOutline size={15} />, admin: true },
+    { key: "compte", label: "Mon compte", icon: <IoPersonOutline size={15} /> },
+    { key: "admin", label: "Ma Station", icon: <IoShieldHalfOutline size={15} />, admin: true },
     { key: "maj", label: "Mises à jour", icon: <IoCloudUploadOutline size={15} />, admin: true },
   ];
   const tabs = TABS.filter((t) => !t.admin || isAdmin);
@@ -920,7 +847,7 @@ export default function Settings() {
       <main className="rl-main" key={tab}>
        <section className="rl-sec rl-set-sec">
         <header className="rl-sec-h"><i>{String(ti + 1).padStart(2, "0")}</i><h2>{tabs[ti]?.label}</h2></header>
-        {tab === "apparence" && (<>
+        {est("apparence") && (<>
         {isAdmin && <EtageresChoix fs={fs} sfx={sfx} />}
         {false && isAdmin && <Section title="Expérience" extra="— la manière de parcourir la station, pour tous les visiteurs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="experience-grid">
@@ -1002,12 +929,12 @@ export default function Settings() {
         </>)}
 
         {/* Démarrage : le même réglage que dans l'Atelier (Réglages › Démarrage). L'écran de démarrage de Station Nexus (Bunny) pour le compte de la plateforme. */}
-        {tab === "demarrage" && (<>
+        {est("demarrage") && (<>
           {realAdmin && <Section title="Écran de démarrage" extra="— le splash de Station Nexus, avec Bunny"><Demarrage part="nexus" /></Section>}
           <Section title="Entrées et lancement" extra="— l'entrée de ta Station, de ton Atelier, le lancement d'une œuvre"><Demarrage part="atelier" /></Section>
         </>)}
 
-        {tab === "son" && (<>
+        {est("son") && (<>
         {isAdmin && <Section title="Le son de l'interface" extra="— pour toute ta Station"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
         {/* Une seule façon de régler chaque son : le volume ici, les sons de l'interface moment par moment, la musique à part */}
         <Section title="Volume" extra="— pour toi, sur cet appareil">
@@ -1036,14 +963,7 @@ export default function Settings() {
         </Section>
         </>)}
 
-        {tab === "securite" && (
-        <Section title="Sécurité" extra="— Sayuri, de l'Équipe Nexus">
-          <div style={{ maxWidth: 560 }}><Dialogue who="sayuri" script={SAYURI_PUBLIC} ctx={{ h: new Date().getHours(), admin: !!isAdmin }} place="parametres" creator={!!isAdmin} inline testid="set-sayuri"
-            onAction={(a) => { if (a === "page-securite") window.dispatchEvent(new Event("nx-securite")); }} /></div>
-          {isAdmin && <button className="text-sm px-4 py-2 border mt-3" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} onClick={() => window.dispatchEvent(new Event("nx-securite"))} data-testid="set-open-securite">Ouvrir ma page Sécurité</button>}
-          <SecuriteVisiteur />
-        </Section>)}
-        {tab === "compte" && (<>
+        {est("compte") && (<>
         <Section title="Mon compte" extra="— sauvegarde partout">
           <AccountManager />
         </Section>
@@ -1052,18 +972,26 @@ export default function Settings() {
           <MySubscription />
         </Section>
 
-        <Section title="Notifications" extra="— salon & messages privés">
+        <Section title="Notifications" extra="— sur cet appareil">
           <NotificationsManager />
         </Section>
 
         <Section title="Mes données" extra="— export & suppression">
           <MyData />
+          <button type="button" onClick={() => nav("/salon")} className="mt-3 px-4 py-2 text-sm border" style={fs} data-testid="set-salon">Relire le Salon et mes anciens messages</button>
         </Section>
 
 
         </>)}
+        {est("securite") && (
+        <Section title="Sécurité" extra="— Sayuri, de l'Équipe Nexus">
+          <div style={{ maxWidth: 560 }}><Dialogue who="sayuri" script={SAYURI_PUBLIC} ctx={{ h: new Date().getHours(), admin: !!isAdmin }} place="parametres" creator={!!isAdmin} inline testid="set-sayuri"
+            onAction={(a) => { if (a === "page-securite") window.dispatchEvent(new Event("nx-securite")); }} /></div>
+          {isAdmin && <button className="text-sm px-4 py-2 border mt-3" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} onClick={() => window.dispatchEvent(new Event("nx-securite"))} data-testid="set-open-securite">Ouvrir ma page Sécurité</button>}
+          <SecuriteVisiteur />
+        </Section>)}
 
-        {tab === "legal" && (<>
+        {est("legal") && (<>
         <Section title="Informations légales" extra="— tes droits, nos engagements">
           <div className="grid sm:grid-cols-2 gap-2" data-testid="settings-legal">
             {[["/legal/mentions", "Mentions légales", "Qui édite la Station, hébergement, contact"],
@@ -1087,7 +1015,7 @@ export default function Settings() {
         </Section>
         </>)}
 
-        {tab === "bunny" && (<>
+        {est("bunny") && (<>
         <Section title="L'Équipe Nexus" extra="— tes guides">
           <EquipeReglages />
         </Section>
@@ -1101,14 +1029,14 @@ export default function Settings() {
         </Section>
         </>)}
 
-        {isAdmin && tab === "maj" && (
+        {isAdmin && est("maj") && (
           <Section title="Mises à jour" extra="— les versions de la station publiées depuis GitHub">
             <LiveUpdates />
           </Section>
         )}
 
 
-        {isAdmin && tab === "admin" && (<>
+        {isAdmin && est("admin") && (<>
         <Section title="Sauvegarde" extra="— toute ta station dans un fichier">
           <BackupBox />
         </Section>
@@ -1128,10 +1056,6 @@ export default function Settings() {
 
 
 
-          <Section title="Monétisation" extra="— gagne de l'argent avec ton art">
-            <MembershipSettings settings={siteSettings} refetch={refetchSite} />
-          </Section>
-
           <Section title="Message de bienvenue abonné" extra="— feux d'artifice 🎆">
             <CelebrationManager settings={siteSettings} refetch={refetchSite} />
           </Section>
@@ -1140,7 +1064,7 @@ export default function Settings() {
             <HomeLaunchManager settings={siteSettings} refetch={refetchSite} />
           </Section>
 
-            <Section title="Annonces aux visiteurs" extra="— préviens d'une nouveauté"><AnnouncementsManager /></Section>
+            <AnnoncesDavant />
             <Section title="Messages de bienvenue" extra="— la bulle du lapin"><WelcomeMessagesManager /></Section>
             <Section title="Catégories"><CategoryManager /></Section>
             <Section title="Abonnés newsletter"><SubscribersManager /></Section>

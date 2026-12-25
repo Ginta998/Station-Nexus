@@ -3930,6 +3930,11 @@ async def require_chat_reader(user=Depends(get_current_user)):
     return user
 
 
+def _salon_ferme():
+    """25 déc. 2026 (Brichel) : une seule façon de se parler, la Discussion. Le Salon se relit, il ne s'écrit plus."""
+    raise HTTPException(410, "Le Salon se relit, mais il ne s'écrit plus. Écris à l'artiste depuis sa page Contact")
+
+
 @api_router.get("/chat/status")
 async def chat_status(user=Depends(get_current_user)):
     can = await _chat_can_read(user)
@@ -3951,6 +3956,7 @@ async def chat_channels(user=Depends(require_chat_reader)):
 
 @api_router.post("/chat/channels")
 async def chat_channel_create(payload: ChatChannelInput, user=Depends(get_admin_user)):
+    _salon_ferme()
     name = (payload.name or "").strip()[:40]
     if not name:
         raise HTTPException(400, "Nom requis")
@@ -3972,6 +3978,7 @@ async def chat_channel_delete(cid: str, user=Depends(get_admin_user)):
 
 @api_router.post("/chat/upload")
 async def chat_upload(file: UploadFile = File(...), user=Depends(require_chat_reader)):
+    _salon_ferme()
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Image trop lourde (max 12 Mo)")
@@ -4054,6 +4061,7 @@ async def chat_avatar(uid: str):
 
 @api_router.post("/chat/messages")
 async def chat_post(payload: ChatMessageInput, background_tasks: BackgroundTasks, user=Depends(require_chat_reader)):
+    _salon_ferme()
     if user.get("chat_muted"):
         raise HTTPException(403, "Tu es en sourdine — tu ne peux pas écrire pour le moment")
     text = (payload.text or "").strip()[:2000]
@@ -4238,6 +4246,7 @@ async def dm_thread(partner_id: str, since: Optional[str] = None, user=Depends(r
 
 @api_router.post("/chat/dm/{partner_id}")
 async def dm_send(partner_id: str, payload: DMInput, background_tasks: BackgroundTasks, user=Depends(require_chat_reader)):
+    _salon_ferme()
     if partner_id == user["id"]:
         raise HTTPException(400, "Impossible de s'écrire à soi-même")
     partner = await db.users.find_one({"id": partner_id}, {"_id": 0, "id": 1})

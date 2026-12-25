@@ -25,3 +25,26 @@ Demande de Brichel : « C.S.C » dans la barre, les commandes dedans, de quoi g�
 - **Voyage, « De qui as-tu besoin ? »** : les services ouverts des autres Stations, par métier (`GET /voyage/services`). L'ordre change chaque jour, personne ne l'achète. On arrive sur la page du service, chez l'artiste.
 
 **Reste** : payer une commande dans la Station, la facture, « Je cherche » (publier un besoin).
+
+
+## Le tri : une seule façon de faire chaque chose (25 décembre, 13 h 10)
+
+Brichel valide le tri fait à partir de Death Stranding, garde les widgets, et rappelle : un nouvel artiste n'a que le minimum (artefacts, widgets, thèmes) ; lui a tout, parce qu'il développe tout.
+
+**Retiré ou fusionné, sans perdre le contenu**
+- **Salon** : il se relit (Paramètres › Mon compte), il ne s'écrit plus (410). « Écrire à l'artiste » (Contact, `POST /ecrire`) ouvre une vraie discussion, sans compte, qui n'est pas une commande. Les messages privés entre membres s'arrêtent aussi.
+- **Annonces aux visiteurs** : à la une seulement. Les anciennes se retirent encore dans Paramètres.
+- **Monétisation** : l'ancien réglage est supprimé. C.S.C › Soutien.
+- **Cockpit** : tâches, objectifs, étapes, contacts. L'agenda et Google Agenda sont dans Publier › Planning (« Toi seul »), le budget dans C.S.C › Mes chiffres › Mes dépenses. Mêmes données, rien de recopié.
+- **Étagère et Bibliothèque** : « Ma collection » (`/bibliotheque`).
+- **Bureau** : ses liens sont dans les signets du Navigateur. « Me concentrer » quitte Publier (Focus reste une appli).
+- **Inbox, Note rapide, Une idée** : vérifié, tout s'écrit déjà au même endroit. Rien à retirer.
+- **Paramètres** : 6 parties au lieu de 9. **Menu public** : 8 ou 9 entrées au lieu de 12.
+
+**Un nouvel artiste** (`stations.depart = "leger"`, posé à l'ouverture d'une Station)
+- Artefacts : Manuscrit, Carnets, Drive, Inbox, Cockpit (plus ce que tout le monde a : Maquettes, Journal, Discussion, Galerie, Navigateur, Shop).
+- Thèmes : six (`THEMES_DEPART`), les autres s'allument dans l'atelier des thèmes.
+- Bureau : Autour de toi, Publier, l'heure, Note rapide.
+- Les Stations déjà ouvertes et la première Station ne changent pas.
+
+**Bug ancien trouvé** : sur ordinateur, le bureau rangeait les widgets avant d'avoir mesuré l'écran ; certains partaient sur une deuxième page.

@@ -13,7 +13,7 @@ import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
 import { ArcadeV, ARCADE_VARS } from "@/components/atelier/nexusos/arcadeWidgets";
 import { useAlexCatalog } from "@/lib/alexLive";
-import { ChezW, DiscussionW } from "@/components/atelier/nexusos/compagnieWidgets";
+import { ChezW, DiscussionW, GensW } from "@/components/atelier/nexusos/compagnieWidgets";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
 import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
@@ -604,6 +604,7 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
 }
 
 export const WIDGETS = {
+  gens: { n: "Autour de toi", d: "Qui t'a écrit, commenté, commandé, soutenu", z: ["s", "m", "l"], C: GensW, fam: "autres", exemple: { ex: 1 } },
   discussion: { n: "Discussion", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, fam: "autres", exemple: { ex: 1 } },
   chez: { n: "Chez les autres", d: "La porte de tes proches, et qui est dans son Atelier", z: ["s", "m", "l"], app: "@voyage", C: ChezW, fam: "autres", exemple: { ex: 1 } },
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",

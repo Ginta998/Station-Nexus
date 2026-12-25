@@ -3,10 +3,9 @@ import { IoAdd, IoTrashOutline, IoCreateOutline, IoCheckmark, IoMailOutline, IoC
 import { toast } from "sonner";
 import { todayStr } from "@/lib/atelier";
 import TasksView from "@/components/atelier/TasksView";
-import { CockpitToday, CockpitBoard, CockpitCalendar, CockpitList, CockpitTemplates, TaskEditor } from "@/components/atelier/CockpitNext";
+import { CockpitToday, CockpitBoard, CockpitList, CockpitTemplates, TaskEditor } from "@/components/atelier/CockpitNext";
 import { ProfilePicker, TodayStrip, CockpitUnivers, CockpitFrise, PROFILES, ckConf } from "@/components/atelier/CockpitPlan";
 import RoadmapView from "@/components/atelier/RoadmapView";
-import GCalPanel from "@/components/atelier/GCalPanel";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 
 const STATUS = [["active", "En cours"], ["done", "Atteint"], ["pause", "En pause"]];
@@ -88,34 +87,11 @@ function RecordTab({ rk, at }) {
   );
 }
 
-function Overview({ at, setTab }) {
-  const today = todayStr();
-  const ev = at.records.filter((r) => r.rk === "events" && r.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
-  const goals = at.records.filter((r) => r.rk === "goals" && !r.road && r.status !== "done").slice(0, 5);
-  const late = at.tasks.filter((t) => !t.done && t.due && t.due < today).length;
-  const month = today.slice(0, 7);
-  const bm = at.records.filter((r) => r.rk === "budget" && (r.date || "").startsWith(month));
-  const sold = bm.reduce((s, r) => s + (r.type === "expense" ? -1 : 1) * (Number(r.amount) || 0), 0);
-  return (
-    <div className="at-view">
-      <div className="at-stats big">
-        <div onClick={() => setTab("list")}><b>{late}</b><small className="mono">À REPRENDRE</small></div>
-        <div onClick={() => setTab("events")}><b>{ev.length}</b><small className="mono">RENDEZ-VOUS À VENIR</small></div>
-        <div onClick={() => setTab("goals")}><b>{goals.length}</b><small className="mono">OBJECTIFS ACTIFS</small></div>
-        <div onClick={() => setTab("budget")}><b className={sold < 0 ? "neg" : ""}>{eur(sold)}</b><small className="mono">SOLDE DU MOIS</small></div>
-      </div>
-      <div className="at-cols">
-        <div className="at-panel"><div className="at-panel-h"><h2>Prochains rendez-vous</h2></div>{ev.length ? ev.map((r) => <Row key={r.id} rk="events" r={r} at={at} onEdit={() => setTab("events")} />) : <p className="at-empty">Agenda libre.</p>}</div>
-        <div className="at-panel"><div className="at-panel-h"><h2>Objectifs en cours</h2></div>{goals.length ? goals.map((r) => <Row key={r.id} rk="goals" r={r} at={at} onEdit={() => setTab("goals")} />) : <p className="at-empty">Fixe-toi un cap : un objectif, une échéance.</p>}</div>
-      </div>
-    </div>
-  );
-}
-
 // Le Cockpit : d'abord ce qui se remplit tout seul (Aujourd'hui), la vue de ta façon de travailler, les vues de tâches, puis les outils de carrière
-const TASK_TABS = { univers: "Univers", frise: "Frise", board: "Tableau", calendar: "Calendrier", list: "Liste", templates: "Modèles" };
-const CAREER = [["overview", "Carrière"], ["roadmap", "Roadmap"], ["goals", "Objectifs"], ["events", "Agenda"], ["budget", "Budget"], ["contacts", "Collaborations"]];
-const STRIP = ["univers", "frise", "board", "calendar", "list"];
+const TASK_TABS = { univers: "Univers", frise: "Frise", board: "Tableau", list: "Liste", templates: "Modèles" };
+// 25 déc. (Brichel : pas deux endroits pour la même chose) : les rendez-vous sont dans Publier › Planning, le budget dans C.S.C › Mes chiffres
+const CAREER = [["goals", "Objectifs"], ["roadmap", "Étapes"], ["contacts", "Contacts"]];
+const STRIP = ["univers", "frise", "board", "list"];
 
 // Cockpit de carrière : savoir ce qui avance, ce qui bloque, ce qui approche
 export default function CockpitView(props) {
@@ -137,7 +113,7 @@ export default function CockpitView(props) {
       <nav className="ck-nav" aria-label="Le Cockpit">
         <button className={tab === "today" ? "on" : ""} onClick={() => setTab("today")} data-testid="cockpit-tab-today">Aujourd'hui</button>
         <button className={TASK_TABS[tab] ? "on" : ""} onClick={() => { if (!TASK_TABS[tab]) setTab(prof && TASK_TABS[prof.tab] ? prof.tab : "list"); }} data-testid="cockpit-grp-taches">Mes tâches</button>
-        <button className={CAREER.some((c) => c[0] === tab) ? "on" : ""} onClick={() => { if (!CAREER.some((c) => c[0] === tab)) setTab(CAREER[0][0]); }} data-testid="cockpit-grp-carriere">Carrière</button>
+        <button className={CAREER.some((c) => c[0] === tab) ? "on" : ""} onClick={() => { if (!CAREER.some((c) => c[0] === tab)) setTab(CAREER[0][0]); }} data-testid="cockpit-grp-carriere">Objectifs et contacts</button>
       </nav>
       {TASK_TABS[tab] && <nav className="ck-vues" aria-label="Les vues de tes tâches">{order.filter((k) => k !== "today" && TASK_TABS[k]).map((k) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{TASK_TABS[k]}</button>)}</nav>}
       {CAREER.some((c) => c[0] === tab) && <nav className="ck-vues" aria-label="Ta carrière">{CAREER.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</nav>}
@@ -149,14 +125,11 @@ export default function CockpitView(props) {
       {tab === "univers" && <CockpitUnivers at={at} onEdit={setEdit} />}
       {tab === "frise" && <CockpitFrise at={at} onEdit={setEdit} />}
       {tab === "board" && <CockpitBoard at={at} onEdit={setEdit} />}
-      {tab === "calendar" && <CockpitCalendar at={at} onEdit={setEdit} />}
       {tab === "list" && <CockpitList at={at} onEdit={setEdit} />}
       {tab === "templates" && <CockpitTemplates at={at} />}
-      {tab === "overview" && <Overview at={at} setTab={setTab} />}
       {tab === "tasks" && <TasksView {...props} />}
       {tab === "roadmap" && <RoadmapView at={at} />}
-      {tab === "events" && <div className="at-view"><GCalPanel days={30} /></div>}
-      {["goals", "events", "budget", "contacts"].includes(tab) && <RecordTab key={tab} rk={tab} at={at} />}
+      {["goals", "contacts"].includes(tab) && <RecordTab key={tab} rk={tab} at={at} />}
       </>}
       {edit && <TaskEditor at={at} t={edit} onClose={() => setEdit(null)} />}
     </section>

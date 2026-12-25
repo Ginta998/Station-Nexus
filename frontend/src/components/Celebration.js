@@ -83,8 +83,8 @@ export default function Celebration({ onClose, overrideTitle, overrideBody }) {
           <button data-testid="celebration-discover" onClick={() => go("/")} className="flex items-center justify-center gap-2 px-5 py-3 font-semibold transition-transform hover:scale-105" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
             <IoRocketOutline size={18} /> Découvrir les créations
           </button>
-          <button data-testid="celebration-salon" onClick={() => go("/salon")} className="flex items-center justify-center gap-2 px-5 py-3 font-medium border transition-transform hover:scale-105" style={{ borderColor: "var(--border-c)", color: "var(--text-primary)", borderRadius: "var(--radius-base)" }}>
-            <IoChatbubbles size={18} style={{ color: "var(--brand)" }} /> Écrire au créateur dans le Salon
+          <button data-testid="celebration-salon" onClick={() => go("/contact")} className="flex items-center justify-center gap-2 px-5 py-3 font-medium border transition-transform hover:scale-105" style={{ borderColor: "var(--border-c)", color: "var(--text-primary)", borderRadius: "var(--radius-base)" }}>
+            <IoChatbubbles size={18} style={{ color: "var(--brand)" }} /> Écrire à l'artiste
           </button>
           <button data-testid="celebration-dismiss" onClick={onClose} className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>
             <IoSparkles size={11} className="inline mr-1" /> Rester ici

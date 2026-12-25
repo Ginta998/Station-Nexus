@@ -305,7 +305,10 @@ r=c.put("/api/settings",json={"equipe_textes":{"rei_atelier.bonjour":"pirate"}},
 # 30 le Salon : les derniers messages, dans l'ordre ; fermé sans compte
 if tok:
     H2={"Authorization":f"Bearer {tok}","x-forwarded-for":"3.3.6.1, 10.0.4.1"}
-    for i in range(3): c.post("/api/chat/messages",json={"text":f"msg{i}","channel_id":"general"},headers=H2)
+    chk("le Salon ne s'écrit plus",c.post("/api/chat/messages",json={"text":"x","channel_id":"general"},headers=H2).status_code==410)
+    async def _vieux():
+        await db.chat_messages.insert_many([{"id":f"v{i}","text":f"msg{i}","channel_id":"general","author_id":"x","author_name":"X","created_at":f"2026-12-0{i+1}T10:00:00+00:00"} for i in range(3)])
+    anyio.run(_vieux)
     j=c.get("/api/chat/messages?channel=general&limit=2",headers=H2).json()
     chk("le Salon renvoie les derniers messages, dans l'ordre",[m.get("text") for m in j]==["msg1","msg2"])
 r=c.get("/api/chat/messages?channel=general");chk(f"le Salon est fermé sans compte ({r.status_code})",r.status_code==401)
@@ -1096,6 +1099,8 @@ if atok:
         for h,q in (({},"personne"),(V,"un visiteur")):
             r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
     r=c.get("/api/voyage/services");chk(f"Voyage : chercher un service demande un compte ({r.status_code})",r.status_code in (401,403))
+    r=c.post("/api/ecrire",json={"nom":"P","message":"x","mail":"a@b.fr\nBcc: z@z.fr"});chk(f"Écrire : un mail piégé est refusé ({r.status_code})",r.status_code in (403,422,429))
+    r=c.post("/api/chat/messages",json={"text":"x"},headers=V);chk(f"Salon : il ne s'écrit plus ({r.status_code})",r.status_code in (401,403,410))
     r=c.post("/api/offres/accord",json={"montant":0},headers={"X-Visa":"a"*36});chk(f"Accord : un faux lien n'accepte rien ({r.status_code})",r.status_code in (403,404))
     c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)
     r=c.post("/api/offres/demandes",json={"nom":"P","message":"x"});chk(f"Offres : page fermée, demande refusée ({r.status_code})",r.status_code in (403,409))

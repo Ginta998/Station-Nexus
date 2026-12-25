@@ -336,7 +336,7 @@ PLANTE = "() => /a calé ici/.test(document.body.innerText)"
 def parametres(c):
     """Paramètres : chaque onglet s'ouvre sans planter (la page Son plantait du 19 au 22 décembre sans qu'on le voie)."""
     pg = c.ouvrir("/parametres"); ko = []
-    for k in "apparence son demarrage bunny compte securite legal admin maj".split():
+    for k in "apparence son bunny compte admin maj".split():
         pg.evaluate("k => sessionStorage.setItem('nx_set_tab', k)", k); pg.reload(); pg.wait_for_timeout(4500)
         if pg.evaluate(PLANTE) or not pg.locator(f"[data-testid=settings-tab-{k}].on").count(): ko.append(k)
         if k == "son":
@@ -348,7 +348,7 @@ def parametres(c):
 def pages(c):
     """Toutes les pages de la Station s'ouvrent sans planter."""
     ko = []
-    for r in ("/", "/univers/USF", "/contact", "/membres", "/journal", "/journal/nouveau", "/planning", "/etagere", "/partager", "/soutien", "/a-propos",
+    for r in ("/", "/univers/USF", "/contact", "/membres", "/journal", "/journal/nouveau", "/planning", "/etagere", "/bibliotheque", "/partager", "/soutien", "/a-propos",
               "/revenus", "/tour", "/salon", "/legal/cgu", "/resiliation", "/retractation", "/shop", "/marketplace", "/voyage"):
         pg = c.ouvrir(r)
         if pg.evaluate(PLANTE): ko.append(r)

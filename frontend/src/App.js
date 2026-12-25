@@ -32,7 +32,6 @@ const Planning = lazy(() => import("@/pages/Planning"));
 const Tutorial = lazy(() => import("@/pages/Tutorial"));
 const Travailler = lazy(() => import("@/pages/Travailler"));
 const DemandeSuivie = lazy(() => import("@/pages/Travailler").then((m) => ({ default: m.DemandeSuivie })));
-const Library = lazy(() => import("@/pages/Library"));
 const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const About = lazy(() => import("@/pages/About"));
 const Chat = lazy(() => import("@/pages/Chat"));
@@ -250,10 +249,10 @@ function App() {
             <Route path="/journal/:id" element={<JournalEntry />} />
             <Route path="/journal/:id/modifier" element={<JournalEditor />} />
             <Route path="/planning" element={<Planning />} />
-            <Route path="/etagere" element={<Shelf />} />
+            <Route path="/etagere" element={<Navigate to="/bibliotheque" replace />} />
             <Route path="/partager" element={<SharePage />} />
             <Route path="/soutien" element={<SupportPage />} />
-            <Route path="/bibliotheque" element={<Library />} />
+            <Route path="/bibliotheque" element={<Shelf />} />
             <Route path="/services" element={<Travailler />} />
             <Route path="/travailler" element={<Navigate to="/services" replace />} />
             <Route path="/demande/:cle" element={<DemandeSuivie />} />

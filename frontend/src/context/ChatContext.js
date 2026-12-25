@@ -65,14 +65,6 @@ export function ChatProvider({ children }) {
     prev.current = { ...prev.current, public: 0 };
   }, []);
 
-  useEffect(() => {
-    refresh();
-    if (timer.current) clearInterval(timer.current);
-    timer.current = setInterval(() => { if (!document.hidden) refresh(); }, 12000);
-    const onFocus = () => refresh();
-    window.addEventListener("focus", onFocus);
-    return () => { clearInterval(timer.current); window.removeEventListener("focus", onFocus); };
-  }, [refresh]);
-
+  // 25 déc. : le Salon ne s'écrit plus (une seule façon de se parler, la Discussion). On ne demande plus rien au serveur toutes les 12 secondes.
   return <ChatCtx.Provider value={{ unread, refresh, markPublicSeen }}>{children}</ChatCtx.Provider>;
 }

@@ -13,6 +13,7 @@ import ModuleFrame from "@/components/atelier/ModuleFrame";
 import EtSi from "./EtSi";
 import Commandes from "./Commandes";
 import Chiffres from "./Chiffres";
+import Depenses from "./Depenses";
 import { fond, Porte, Inter } from "./gestesCommun";
 const Offres = lazy(() => import("@/components/atelier/Offres"));
 
@@ -62,13 +63,14 @@ function Argent() {
     <p className="mc-p petit">{s.commission_vente > 0 && `Sur chaque vente, Station Nexus garde ${s.commission_vente} %. `}Tu déclares toi-même ce que tu gagnes.</p></>;
 }
 
-export default function MesComptes({ apps, ouvrirApp, etape, setEtape, recule }) {
+export default function MesComptes({ at, apps, ouvrirApp, etape, setEtape, recule }) {
   const { data: s, isError } = useSoutien();
   useEffect(() => { document.querySelector(".nxo-geste")?.scrollTo?.(0, 0); }, [etape]);
   const e = etape || "";
   if (e.startsWith("soutien")) return <Soutien etape={e} setEtape={setEtape} recule={recule} />;
   if (e === "argent") return <Argent />;
-  if (e === "chiffres") return <Chiffres s={s} setEtape={setEtape} mot={s ? MOT[s.paiements] : ""} />;
+  if (e === "chiffres") return <Chiffres at={at} s={s} setEtape={setEtape} mot={s ? MOT[s.paiements] : ""} />;
+  if (e.startsWith("depenses")) return <Depenses at={at} etape={e} setEtape={setEtape} recule={recule} />;
   if (e.startsWith("commandes")) return <Commandes etape={e} setEtape={setEtape} recule={recule} />;
   if (e.startsWith("services")) return <Suspense fallback={<Attente />}><Offres etape={e} setEtape={setEtape} recule={recule} /></Suspense>;
   if (e === "simuler") return <EtSi s={s} setEtape={setEtape} />;

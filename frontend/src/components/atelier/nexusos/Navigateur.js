@@ -39,11 +39,12 @@ const nouvelOnglet = (p = "accueil") => ({ id: Math.random().toString(36).slice(
 const depart = () => { try { const p = localStorage.getItem("nx-nav-depart"); localStorage.removeItem("nx-nav-depart"); return p === "yta" ? p : "accueil"; } catch (_) { return "accueil"; } };
 const accueilYT = (u) => /^https?:\/\/(www\.|m\.)?youtube\.com\/?(feed\/subscriptions\/?)?([?#].*)?$/i.test(u);
 
-export default function Navigateur() {
+export default function Navigateur({ at }) {
   const [onglets, setOnglets] = useState(() => [nouvelOnglet(depart())]); const [act, setAct] = useState(0);
   const O = onglets[act] || onglets[0]; const page = O.hist[O.i];
   const [champ, setChamp] = useState(""); const [moteur, setMoteur] = useState(() => lireJ("nx-nav-moteur", "google"));
   const [signets, setSignets] = useState(() => lireJ("nx-nav-signets", SIGNETS_DEF.map(([n, u]) => ({ n, u }))));
+  const duBureau = (at?.links || []).filter((l) => l.kind === "app" && l.url && !signets.some((x) => x.u === l.url)).map((l) => ({ n: l.title, u: l.url, lien: l.id })); // 25 déc. : les outils du Bureau vivent ici
   const [cle, setCle] = useState(0); // recharger
   useEffect(() => { setChamp(page.p === "web" ? page.u : page.p === "yt" || page.p === "sgdb" ? page.q : ""); }, [act, O.i, page]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { ecrireJ("nx-nav-moteur", moteur); }, [moteur]);
@@ -71,8 +72,8 @@ export default function Navigateur() {
       {urlCourante && <button type="button" onClick={() => dehors(urlCourante)} aria-label="Ouvrir dans un onglet"><IoOpenOutline size={16} /></button>}
     </form>
     <div className="nav-corps" key={O.id + ":" + O.i + ":" + cle}>
-      {page.p === "accueil" && <Accueil moteur={moteur} setMoteur={setMoteur} signets={signets} onChercher={chercher} onOuvrir={ouvrir}
-        onRetirer={(u) => { const L = signets.filter((s) => s.u !== u); setSignets(L); ecrireJ("nx-nav-signets", L); }} />}
+      {page.p === "accueil" && <Accueil moteur={moteur} setMoteur={setMoteur} signets={[...signets, ...duBureau]} onChercher={chercher} onOuvrir={ouvrir}
+        onRetirer={(u) => { const b = duBureau.find((x) => x.u === u); if (b) { at.removeLink(b.lien); return; } const L = signets.filter((s) => s.u !== u); setSignets(L); ecrireJ("nx-nav-signets", L); }} />}
       {page.p === "web" && <PageWeb u={page.u} onTitre={(t) => maj((o) => ({ ...o, hist: o.hist.map((h, k) => (k === o.i ? { ...h, titre: t } : h)) }))} onDehors={dehors} onLire={() => aller({ p: "lire", u: page.u })} />}
       {page.p === "lire" && <Lecture u={page.u} onDehors={dehors} />}
       {page.p === "video" && <PageVideo page={page} onVideo={video} onChaine={chaine} />}

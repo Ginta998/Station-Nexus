@@ -8,7 +8,7 @@ import { THEMES } from "@/lib/themes";
 import { TOUR_STEPS } from "@/lib/tourSteps";
 
 const DONE_KEY = "sx_tour_done";
-const ROUTE = { home: "/", planning: "/planning", salon: "/salon", members: "/membres", contact: "/contact", about: "/a-propos", support: "/soutien", settings: "/parametres", theme: "/parametres", accent: "/parametres", music: "/parametres", reading: "/parametres", end: "/" };
+const ROUTE = { home: "/", planning: "/planning", contact_ecrire: "/contact", members: "/membres", contact: "/contact", about: "/a-propos", support: "/soutien", settings: "/parametres", theme: "/parametres", accent: "/parametres", music: "/parametres", reading: "/parametres", end: "/" };
 
 export default function GuidedTour() {
   const nav = useNavigate();

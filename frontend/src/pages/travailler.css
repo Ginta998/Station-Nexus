@@ -33,3 +33,4 @@
 .sf-go{min-height:54px;padding:0 26px;border:0;border-radius:6px;font-weight:700;font-size:17px;background:var(--brand);color:var(--bg-primary);cursor:pointer}.sf-go:disabled{opacity:.6}
 .sv-suivi{margin:22px 0 26px}.sv-suivi div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;font-size:18px;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent)}.sv-suivi dt{opacity:.8}.sv-suivi dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
 .sv .sv-oui{display:block;width:100%;max-width:460px;text-align:center!important}.sv .sv-regle{margin:14px 0 10px;font-size:16px}
+.sv.sv-ecrire{min-height:0;background:none;margin-bottom:44px;text-align:left}.sv.sv-ecrire .sv-corps{display:block;padding:0}.sv.sv-ecrire form{position:static}

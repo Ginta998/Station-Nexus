@@ -57,6 +57,9 @@ const CHAT_CACHE = "nx-chat-cache-";
 function readChatCache(ch) { try { return JSON.parse(localStorage.getItem(CHAT_CACHE + ch) || "[]"); } catch (_) { return []; } }
 function writeChatCache(ch, msgs) { try { localStorage.setItem(CHAT_CACHE + ch, JSON.stringify(msgs.slice(-60).map((m) => (m.author_avatar || "").startsWith("data:") ? { ...m, author_avatar: "" } : m))); } catch (_) { /* plein : tant pis */ } }
 
+// 25 déc. : une seule façon de se parler, la Discussion. Le Salon et ses messages privés se relisent, rien n'est perdu.
+const SalonFerme = ({ nav }) => <div className="px-4 md:px-8 py-4 max-w-3xl w-full mx-auto" data-testid="salon-ferme"><p className="mb-3">Le Salon se relit, mais il ne s'écrit plus.</p><button onClick={() => nav("/contact")} className="px-5 py-3 font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>Écrire à l'artiste</button></div>;
+
 export default function Chat() {
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -323,7 +326,7 @@ export default function Chat() {
                 )}
               </div>
             ))}
-            {isAdmin && (
+            {false && (
               <button data-testid="chat-channel-add" onClick={createChannel} className="px-2.5 py-1.5 flex-shrink-0 flex items-center gap-1 text-sm" style={{ border: "1px dashed var(--brand)", color: "var(--brand)", borderRadius: "999px" }}><IoAddOutline size={15} /> Salon</button>
             )}
           </div>
@@ -344,7 +347,7 @@ export default function Chat() {
           )}
 
           <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-4 md:px-8 py-4 space-y-4 max-w-3xl w-full mx-auto" data-testid="chat-messages">
-            {messages.length === 0 && <p className="text-center text-sm mt-10" style={{ color: "var(--text-secondary)" }}>Sois le premier à écrire dans le salon 🚀</p>}
+            {messages.length === 0 && <p className="text-center text-sm mt-10" style={{ color: "var(--text-secondary)" }}>Rien n'a été écrit ici.</p>}
             {messages.map((m) => {
               const mine = m.author_id === uid;
               const counts = Object.entries(m.reactions || {}).filter(([, u]) => u.length);
@@ -392,33 +395,7 @@ export default function Chat() {
             })}
           </div>
 
-          <div className="border-t px-4 md:px-8 py-3 max-w-3xl w-full mx-auto" style={{ borderColor: "var(--border-c)" }}>
-            {status?.muted && <p className="text-xs mb-2" style={{ color: "var(--brand)" }}>Tu es en sourdine — tu ne peux pas écrire pour le moment.</p>}
-            {pollMode ? (
-              <div className="p-3 space-y-2" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-c)", borderRadius: "var(--radius-base)" }} data-testid="chat-poll-builder">
-                <div className="flex items-center justify-between"><span className="text-sm font-semibold flex items-center gap-1.5"><IoBarChartOutline style={{ color: "var(--brand)" }} /> Nouveau sondage</span><button onClick={() => setPollMode(false)} style={{ color: "var(--text-secondary)" }}><IoClose /></button></div>
-                <input data-testid="chat-poll-question" value={poll.question} onChange={(e) => setPoll((p) => ({ ...p, question: e.target.value }))} placeholder="Ta question…" className="w-full px-3 py-2 border outline-none text-sm" style={btn} />
-                {poll.options.map((o, i) => (
-                  <div key={i} className="flex gap-2">
-                    <input data-testid={`chat-poll-option-${i}`} value={o || ""} onChange={(e) => setPoll((p) => ({ ...p, options: p.options.map((x, j) => j === i ? e.target.value : x) }))} placeholder={`Option ${i + 1}`} className="flex-1 px-3 py-2 border outline-none text-sm" style={btn} />
-                    {poll.options.length > 2 && <button onClick={() => setPoll((p) => ({ ...p, options: p.options.filter((_, j) => j !== i) }))} style={{ color: "var(--brand)" }}><IoTrashOutline /></button>}
-                  </div>
-                ))}
-                <div className="flex items-center justify-between">
-                  {poll.options.length < 6 ? <button onClick={() => setPoll((p) => ({ ...p, options: [...p.options, ""] }))} className="text-xs flex items-center gap-1" style={{ color: "var(--brand)" }} data-testid="chat-poll-add-option"><IoAddOutline /> Ajouter une option</button> : <span />}
-                  <button data-testid="chat-poll-send" onClick={sendPoll} className="px-4 py-2 text-sm font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>Publier le sondage</button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-end gap-2">
-                <button data-testid="chat-image-btn" onClick={() => fileRef.current?.click()} className="p-2.5" style={btn} disabled={status?.muted}><IoImageOutline size={18} /></button>
-                <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => sendImage(e.target.files?.[0])} />
-                <button data-testid="chat-poll-btn" onClick={() => setPollMode(true)} className="p-2.5" style={btn} disabled={status?.muted}><IoBarChartOutline size={18} /></button>
-                <AutoTextarea data-testid="chat-input" value={text} maxHeight={180} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder={status?.muted ? "En sourdine…" : "Écris un message… (@ pour mentionner)"} disabled={status?.muted} className="flex-1 px-3 py-2.5 border outline-none text-sm" style={{ ...btn, background: "var(--bg-primary)" }} />
-                <button data-testid="chat-send" onClick={send} disabled={status?.muted || !text.trim()} className="p-2.5 disabled:opacity-40" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}><IoSend size={18} /></button>
-              </div>
-            )}
-          </div>
+          <SalonFerme nav={nav} />
         </>
       ) : (
         // ---- Messages privés ----
@@ -445,14 +422,7 @@ export default function Chat() {
                 );
               })}
             </div>
-            <div className="border-t px-4 md:px-8 py-3 max-w-3xl w-full mx-auto" style={{ borderColor: "var(--border-c)" }}>
-              <div className="flex items-end gap-2">
-                <button data-testid="dm-image-btn" onClick={() => dmFileRef.current?.click()} className="p-2.5" style={btn}><IoImageOutline size={18} /></button>
-                <input ref={dmFileRef} type="file" accept="image/*" hidden onChange={(e) => sendDMImage(e.target.files?.[0])} />
-                <AutoTextarea data-testid="dm-input" value={dmText} maxHeight={180} onChange={(e) => setDmText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendDM(); } }} placeholder={`Message à ${partner.name}…`} className="flex-1 px-3 py-2.5 border outline-none text-sm" style={{ ...btn, background: "var(--bg-primary)" }} />
-                <button data-testid="dm-send" onClick={sendDM} disabled={!dmText.trim()} className="p-2.5 disabled:opacity-40" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}><IoSend size={18} /></button>
-              </div>
-            </div>
+            <SalonFerme nav={nav} />
           </>
         ) : (
           <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 max-w-3xl w-full mx-auto" data-testid="dm-conversations">

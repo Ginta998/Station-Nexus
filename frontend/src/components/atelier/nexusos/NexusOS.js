@@ -59,7 +59,7 @@ export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBL
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
 const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "maquettes", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
 // 25 déc. : ces applis ne sont plus qu'une porte vers Publier ou C.S.C : une seule entrée suffit
-const FONDUS = new Set(["creations", "sorties", "commandes", "simulateur"]);
+const FONDUS = new Set(["creations", "sorties", "commandes", "simulateur", "bureau"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@galerie", "@web", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // 20 déc. (gestes fluides) : les gestes qui doivent empêcher le défilement (déplacer un widget, une cartouche, tirer le tiroir)
@@ -93,8 +93,12 @@ const sansImagesEntieres = (S) => { const o = JSON.parse(JSON.stringify(S, (k, v
   (o.pages || []).forEach((p) => (p || []).forEach((w) => { if (w && Array.isArray(w.imgs)) w.imgs = w.imgs.filter((x) => x && (typeof x === "string" || x.src)); }));
   if (o.cart) o.cart = Object.fromEntries(Object.entries(o.cart).filter(([, v]) => v)); if (Array.isArray(o.imgs)) o.imgs = o.imgs.filter((x) => x && x.src); return o; };
 const FUSION = ["galerie", "profils", "murs", "boucles"];
+// déjà dans la barre du bas, dans Discussion, ou sur le bureau : un nouvel artiste ne les voit pas deux fois
+const LEGER_CACHE = new Set(["home", "@voyage", "@comptes", "@livraisons"]);
+// un nouvel artiste (25 déc. 2026, Brichel : « juste le minimum ») : les gens d'abord, puis de quoi créer. Le reste se pose quand on veut.
+const PAGES_LEGER = () => [[{ id: uid(), t: "gens", s: "m" }, { id: uid(), t: "publication", s: "m" }, { id: uid(), t: "horloge", s: "s" }, { id: uid(), t: "note", s: "s" }]];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });
-const lire = (cfg) => {
+const lire = (cfg, leger) => {
   let l = null; try { l = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { /* rien */ }
   // 20 déc. (Brichel : « quand je reprendrai mon téléphone, je ne veux pas revoir les images que j'y avais mises ») : un appareil qui ne
   // s'est encore jamais accordé avec le compte n'y ajoute rien ; le bureau du compte l'emporte. Ensuite seulement, les appareils s'additionnent.
@@ -106,7 +110,7 @@ const lire = (cfg) => {
   if (s0 && autre && accorde) { const gone = [...new Set([...(l?.gone || []), ...(cfg?.gone || [])])].slice(-3000); const G = new Set(gone);
     s = { ...s0, gone }; FUSION.forEach((k) => { const A = Array.isArray(s0[k]) ? s0[k] : [], B = Array.isArray(autre[k]) ? autre[k] : []; const ids = new Set(A.map((x) => x?.id));
       s[k] = [...A, ...B.filter((x) => x?.id && !ids.has(x.id))].filter((x) => !(x?.id && G.has(x.id))); }); }
-  const S = Object.assign(DEF(), s || {});
+  const S = Object.assign(DEF(), leger && !s ? { pages: PAGES_LEGER() } : {}, s || {});
   const vu = new Set(); S.pages = (S.pages || []).map((p) => (p || []).filter((w) => w && w.t && WIDGETS[w.t] && !vu.has(w.id) && vu.add(w.id))).filter((p, i) => p.length || i === 0);
   if (!S.pages.length) S.pages = [[]];
   return S;
@@ -119,7 +123,7 @@ export function useOsVisible(at) {
 
 export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseudo, radio, radioMini, onLeave, onSearch, onRei, onFocus, onShop, focusMode, splash, nouvelUnivers, ouvrirItem }) {
   const [, bump] = useReducer((x) => x + 1, 0);
-  const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos);
+  const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos, at.config?.depart === "leger");
   const S = Sref.current;
   const tSave = useRef(0);
   // 21 déc. : toute image restée entière dans le bureau (cartouches, widgets Photo et Hologramme, fond) part sur ton stockage ;
@@ -167,7 +171,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // (offsetWidth ne dépend pas du zoom de l'interface), pas en pixels d'écran
   const espace = () => { const el = root.current; const r = el ? { width: el.offsetWidth || el.getBoundingClientRect().width, height: el.offsetHeight || el.getBoundingClientRect().height } : { width: window.innerWidth, height: window.innerHeight }; const dh = parseFloat(getComputedStyle(root.current || document.body).getPropertyValue("--dockh")) || 96; return { x: 14, y: 42, w: r.width - 28, h: r.height - 42 - dh - 6 }; };
   const versR = useRef(null); const [veutO, setVeutO] = useState(null);
-  const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") noterRecent(k); if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
+  const ouvrirApp = useCallback((k, view, depuis) => { if (k === "bureau") k = "@web"; // 25 déc. : les outils du Bureau sont dans le Navigateur
+    if (k !== "@bunny") noterRecent(k); if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
     if (k === "@focus") return onFocus?.();
     if (k === "@voyage") { setTout(false); setPlein(null); return setGeste("voyage"); }
     if (k === "@comptes") return versR.current?.("comptes");
@@ -262,10 +267,10 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       // les cases rapetissent plutôt que de déborder : la grille tient toujours dans la plaque, en largeur comme en hauteur
       const R = Math.max(4, Math.round((ih + g2) / (128 + g2))); cell = Math.max(64, Math.min(140, (ih - g2 * (R - 1)) / R));
       cols = Math.max(4, Math.floor((in2 + g2) / (cell + g2))); rows = Math.max(3, Math.floor((ih + g2) / (cell + g2)));
-      setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.gap === g2 ? g : { cols, cell, gap: g2, rows })); return; }
+      setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.gap === g2 && g.ok ? g : { cols, cell, gap: g2, rows, ok: 1 })); return; }
     else { cols = inner >= 600 ? 6 : 4; cell = (inner - gap * (cols - 1)) / cols; // 20 déc. (tablette en portrait) : 6 colonnes, les widgets ne sont plus étirés
       rows = Math.max(2, Math.floor((pl.height - gap * 2 + gap) / (cell + gap))); }
-    setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows ? g : { cols, cell, gap, rows })); }, []);
+    setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.ok ? g : { cols, cell, gap, rows, ok: 1 })); }, []);
   useEffect(() => { mesurer(); const ro = new ResizeObserver(mesurer); if (plaqueEl.current) ro.observe(plaqueEl.current); return () => ro.disconnect(); }, [mesurer]);
   // un widget qui ne tient plus dans sa page passe à la suivante (jamais coupé), et revient dès qu'il y a de la place
   const span = (wg) => { const T = WIDGETS[wg.t]; if (!T) return null; let sz = wg.s; if (!T.z.includes(sz)) sz = T.z[0]; const [c, r] = SZ[sz]; return [Math.min(c, grille.cols), sz === "xl" && grille.cols < 8 ? 4 : r]; };
@@ -301,7 +306,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const cacherCible = () => { if (cibleEl.current) cibleEl.current.hidden = true; };
   // agrandir ou réduire un widget (PC, mode Modifier) : on tire le coin, la taille se cale sur celles que le widget connaît
   const onTailleDown = (e, wg) => { e.stopPropagation(); e.preventDefault(); tailleR.current = { id: wg.id }; son("clic"); };
-  useEffect(() => { if (!(dragR.current && dragR.current.on) && (ranger() || rangerPc())) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
+  // 25 déc. : on ne range rien avant d'avoir mesuré l'écran. Avant, les widgets se rangeaient dans une grille de 4 cases sur 4 et partaient sur une deuxième page, même sur un grand écran.
+  useEffect(() => { if (grille.ok && !(dragR.current && dragR.current.on) && (ranger() || rangerPc())) save(); }); // eslint-disable-line react-hooks/exhaustive-deps
   const [pageI, setPageI] = useState(0);
   // 19 déc. (Brichel : « ça clignote, ça manque de fluidité ») : tout le bureau se redessinait au milieu du glissement,
   // quand la page passait la moitié. Les points suivent tout de suite (sans redessiner), la page change une fois arrêtée.
@@ -497,7 +503,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [geste, setGeste] = useState(null); const [, majGeste] = useState(0);
   const gesteDepart = useRef(null);
   const versGeste = (g, etape) => { son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
-  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || new URLSearchParams(window.location.search).get("etape") || ""; sessionStorage.removeItem("nx-at-etape"); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
+  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || new URLSearchParams(window.location.search).get("etape") || ""; sessionStorage.removeItem("nx-at-etape"); const di = new URLSearchParams(window.location.search).get("discussion"); if (di) setTimeout(() => ouvrirDiscussion({ v: "moi", fil: di, plein: true }), 1200); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
@@ -545,7 +551,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     setEnMat(a); const v = { ...nouveaux }; a.forEach((k) => { v[k] = { ...v[k], m: 1 }; }); garderNouveaux(v);
     const t = setTimeout(() => setEnMat([]), 2200); return () => clearTimeout(t);
   }, [tout]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tousLesApps = apps.filter((k) => !FONDUS.has(k) && (!q || appLabel(k).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (nouveaux[b]?.t || 0) - (nouveaux[a]?.t || 0)); // les nouvelles en tête
+  const leger = at.config?.depart === "leger"; const tousLesApps = apps.filter((k) => !FONDUS.has(k) && !(leger && !q && LEGER_CACHE.has(k)) && (!q || appLabel(k).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (nouveaux[b]?.t || 0) - (nouveaux[a]?.t || 0)); // les nouvelles en tête
   // téléphone : tirer du bas vers le haut ouvre le panneau ; on le redescend pour le fermer
   const toutEl = useRef(null);
   useEffect(() => { const T = toutEl.current; if (!T) return undefined; const tel = () => window.matchMedia("(max-width:760px),(max-width:1100px) and (pointer:coarse)").matches; let g = null; const P = () => T.querySelector(".tout-p");
@@ -772,7 +778,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const iconeDe = (k, size) => (k === "station" ? <RefIcon r="ic:at-quitter" fallback="home" size={size} /> : <RefIcon r={k} size={size} fallback="home" />);
   // le Nexus Shop s'ouvre en fenêtre, comme les autres applis (le même Shop, aux couleurs du thème)
   const corps = (k, view) => (k === "@shop" ? <Suspense fallback={<Attente />}><ShopFen fenetre onFermer={() => fermer(k)} /></Suspense>
-    : k === "@galerie" ? <Suspense fallback={<Attente />}><GalerieFen D={D} /></Suspense> : k === "@web" ? <Suspense fallback={<Attente />}><NavFen /></Suspense>
+    : k === "@galerie" ? <Suspense fallback={<Attente />}><GalerieFen D={D} /></Suspense> : k === "@web" ? <Suspense fallback={<Attente />}><NavFen at={at} /></Suspense>
     : renderPage(view, k, (v) => ouvrirVue(v, k)));
   const Gs = (g) => <button key={g} className={"nxo-gs" + (g === "creer" ? " cr" : "") + (geste === g ? " on" : "")} onClick={() => { if (window.__nxLong) { window.__nxLong = false; return; } ouvrirGeste(g); }} {...(g === "creer" ? { onPointerDown: () => { clearTimeout(window.__nxLongT); window.__nxLong = false; window.__nxLongT = setTimeout(() => { window.__nxLong = true; setCapture(true); }, 550); }, onPointerUp: () => clearTimeout(window.__nxLongT), onPointerLeave: () => clearTimeout(window.__nxLongT), onPointerCancel: () => clearTimeout(window.__nxLongT), onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); } } : {})} aria-expanded={geste === g} aria-label={GESTES[g]} data-testid={`nxos-dock-geste-${g}`}><NxIcon name={GS_IC[g][0]} size={22}>{GS_IC[g][1]}</NxIcon><span className="gs-nom">{GS_COURT[g] || GESTES[g]}</span></button>;
   const carteTout = (k, i) => <Cartouche key={k} k={k} i={i} S={S} pret={pret} cible={cible === k} neuf={!!nouveaux[k]} mat={enMat.includes(k)} onClick={() => { if (cartDrag.current?.on) return; son("clic"); appVue(k); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />;

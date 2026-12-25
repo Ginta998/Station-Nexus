@@ -22,7 +22,7 @@ const toHM = (m) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
 export const PROFILES = [
   { k: "univers", t: "Tout en même temps", d: "Plusieurs projets ouverts. Un tableau par univers, pour voir où chacun en est.", kj: "並", tab: "univers" },
   { k: "echeances", t: "Par échéances", d: "Des dates qui comptent. Une frise : ce qui tombe quand, les sorties au-dessus.", kj: "期", tab: "frise" },
-  { k: "sessions", t: "Par sessions", d: "Des blocs de temps. Une semaine en heures, on glisse les tâches dans les créneaux.", kj: "刻", tab: "calendar" },
+  { k: "sessions", t: "Par sessions", d: "Des blocs de temps. Une semaine en heures, on glisse les tâches dans les créneaux.", kj: "刻", tab: "list" },
 ];
 export const ckConf = (at) => at.config?.cockpit || {};
 export const saveCk = (at, patch) => at.saveConfig({ cockpit: { ...ckConf(at), ...patch } });

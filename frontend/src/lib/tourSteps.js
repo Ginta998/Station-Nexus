@@ -3,7 +3,7 @@ export const TOUR_STEPS = [
   { key: "home", label: "Accueil", title: "L'accueil 🏠", text: "Voici ta station ! Toutes les créations rangées par catégories. Tu peux changer l'affichage en cartes, grille ou liste quand tu veux." },
   { key: "creation", label: "Une création", title: "Une création 🎬", text: "Entrons dans une création ! Sur Station Nexus tu peux regarder un film, lire chapitre par chapitre, laisser un commentaire et soutenir l'artiste. Clique, explore, profite !" },
   { key: "planning", label: "Planning", title: "Le Planning 🗓️", text: "Ici tu vois tout ce qui arrive, avec un compte à rebours en direct. Tu peux même ajouter une sortie à ton agenda pour ne rien louper !" },
-  { key: "salon", label: "Salon", title: "Le Salon 💬", text: "La communauté se retrouve ici : discute en public, envoie des messages privés, et papote avec le créateur." },
+  { key: "contact_ecrire", label: "Écrire", title: "Écrire à l'artiste", text: "Un prénom, un message, et vous vous parlez. Pas besoin de compte." },
   { key: "members", label: "Membres", title: "Les membres 👥", text: "Découvre les autres voyageurs de la station et leur profil. Crée le tien pour rejoindre la bande !" },
   { key: "contact", label: "Contact", title: "Le contact ✉️", text: "Une question, une idée, un petit mot ? C'est ici que tu peux écrire directement au créateur." },
   { key: "about", label: "À propos", title: "À propos 🌸", text: "L'histoire de la station, sa vision et son univers. Prends un moment pour découvrir qui se cache derrière tout ça." },

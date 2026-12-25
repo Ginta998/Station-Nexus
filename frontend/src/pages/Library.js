@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import QuickControls from "@/components/QuickControls";
 import MobileMenu from "@/components/MobileMenu";
 
+// Tes achats et ton soutien : la deuxième moitié de « Ma collection » (Shelf.js)
 export default function Library() {
   const nav = useNavigate();
   const { sfx } = useApp();
@@ -26,22 +27,9 @@ export default function Library() {
   const membership = data?.membership || { active: false };
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-primary)", color: "var(--text-primary)" }} data-testid="library-page">
-      <div className="sx-safe-top flex items-center justify-between px-5 md:px-12 pt-6">
-        <div className="flex items-center gap-2">
-          <button data-testid="library-back" onClick={() => { sfx("back"); nav(-1); }} className="flex items-center gap-2 px-3 py-2" style={btn}><IoArrowBack /> <span className="text-sm hidden sm:inline">Retour</span></button>
-          <button data-testid="library-home" onClick={() => { sfx("nav"); nav("/"); }} className="flex items-center gap-2 px-3 py-2" style={btn}><IoHome size={16} /></button>
-        </div>
-        <div className="flex items-center gap-2">
-          <MobileMenu />
-          <QuickControls />
-        </div>
-      </div>
-
-      <div className="max-w-5xl mx-auto px-5 md:px-12 py-8">
-        <LabHead label="BIBLIOTHÈQUE" code="B-01" title="Ma bibliothèque" icon={<IoLibraryOutline />} />
-        <p className="text-sm mb-8" style={{ color: "var(--text-secondary)" }}>Tes créations débloquées et ton abonnement au même endroit.</p>
-
+    <div className="px-1 py-8" style={{ color: "var(--text-primary)" }} data-testid="library-page">
+      <div>
+        <h2 className="font-display text-3xl mb-6">Tes achats et ton soutien</h2>
         {!user && (
           <div className="p-6 mb-8 text-center" style={{ ...btn }}>
             <p className="mb-3">Connecte-toi pour voir tes achats et ton abonnement.</p>
@@ -81,6 +69,7 @@ export default function Library() {
           )
         )}
 
+        {user && <>
         {/* Owned creations */}
         <h2 className="font-display text-2xl mb-4">Mes créations débloquées</h2>
         {isLoading ? <p style={{ color: "var(--text-secondary)" }}>Chargement…</p> : creations.length === 0 ? (
@@ -103,6 +92,7 @@ export default function Library() {
             })}
           </div>
         )}
+        </>}
       </div>
     </div>
   );

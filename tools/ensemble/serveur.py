@@ -10,7 +10,7 @@ D={}
 async def put(p,data,ct):
     if STATION.get()!="brichel": p=f"stations/{STATION.get()}/{p}"
     D[p]=(data,ct); return {"path":p}
-async def get(p): return D[p]
+async def get(p): return D.get(p) or D[f'stations/{STATION.get()}/{p}']
 async def init(force=False): return "x"
 # les routeurs ont déjà reçu les fonctions d'origine : on change leur code, pas leur nom
 import types
@@ -28,7 +28,7 @@ async def _liste_legere(q):
     return R
 server._light_creations=_liste_legere
 app=server.app
-U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr"),"sacha":("us","Sacha Levy","sacha@x.fr")}
+U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr"),"sacha":("us","Sacha Levy","sacha@x.fr"),"mila":("um","Mila Roche","mila@x.fr")}
 @app.on_event("startup")
 async def graines():
     b=server.db_brute
@@ -36,13 +36,14 @@ async def graines():
     for k,(i,n,e) in U.items(): await b.users.insert_one({"id":i,"name":n,"email":e,"is_admin":k=="brichel","created_at":now,"birthdate":"1990-01-01","email_verified":True})
     await b.stations.insert_many([{"slug":"brichel","nom":"Station Nexus","artiste":"Brichel","ouverte":True,"proprietaires":["ub"],"couleurs":["#07080d","#3f86ff","#9fd2ff"],"embleme":"B"},
       {"slug":"ada-okonkwo","nom":"Station Okonkwo","artiste":"Ada Okonkwo","ouverte":True,"proprietaires":["ua"],"couleurs":["#0a0806","#d9a62e","#e8524a"],"embleme":"A"},
-      {"slug":"sacha-levy","nom":"Studio Levy","artiste":"Sacha Levy","ouverte":True,"proprietaires":["us"],"couleurs":["#0d0a14","#7a5cff","#c9bbff"],"embleme":"S"}])
+      {"slug":"sacha-levy","nom":"Studio Levy","artiste":"Sacha Levy","ouverte":True,"proprietaires":["us"],"couleurs":["#0d0a14","#7a5cff","#c9bbff"],"embleme":"S"},
+      {"slug":"mila-roche","nom":"Atelier Roche","artiste":"Mila Roche","ouverte":True,"proprietaires":["um"],"couleurs":["#0a1410","#2fae7a","#c9ffe4"],"embleme":"M","depart":"leger"}])
 @app.get("/_jetons")
 async def jetons(): return {k:server._mint_token(i,e) for k,(i,n,e) in U.items()}
 @app.get("/{p:path}")
 async def front(p:str):
     q=p
-    for s in ("ada-okonkwo/","sacha-levy/"):
+    for s in ("ada-okonkwo/","sacha-levy/","mila-roche/"):
         if q.startswith(s) and os.path.isfile(os.path.join(B,q[len(s):])): q=q[len(s):]
     f=os.path.normpath(os.path.join(B,q))
     return FileResponse(f if f.startswith(B) and os.path.isfile(f) else B+"/index.html")

@@ -15,7 +15,7 @@ import Planning, { Annonce, PortePlanning, Programmer, TextePlanning } from "./P
 
 const date = (a, b) => String(a.date || "9").localeCompare(String(b.date || "9"));
 const frais = (a, b) => String(b.maj).localeCompare(String(a.maj));
-export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre, onFocus, surOeuvre, etape, setEtape, recule, versCommande }) {
+export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre, surOeuvre, etape, setEtape, recule, versCommande }) {
   const qc = useQueryClient(); const { W, libres } = useOeuvres(at); const [tout, setTout] = useState(""); const [att, setAtt] = useState("");
   const orphelines = W.filter((w) => w.c && !w.o); // sur la Station, sans dossier dans l'Atelier
   const ouvrir = async (w) => {
@@ -23,15 +23,15 @@ export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre
     try { const cid = await donnerPage(at, w.ms); await qc.invalidateQueries({ queryKey: ["creations"] }); surOeuvre({ cid }); } catch (_) { toast.error("Sa page ne s'ouvre pas. Réessaie."); }
     setAtt("");
   };
-  if (etape === "planning") return <Planning setEtape={setEtape} surOeuvre={surOeuvre} versCommande={versCommande} />;
+  if (etape === "planning") return <Planning at={at} setEtape={setEtape} surOeuvre={surOeuvre} versCommande={versCommande} versTaches={() => ouvrirApp("tasks")} />;
   if (etape === "planning:texte") return <TextePlanning fini={recule} />;
-  if (etape?.startsWith("annonce:")) return <Annonce id={etape.slice(8)} fini={recule} />;
+  if (etape?.startsWith("annonce:")) return <Annonce at={at} id={etape.slice(8)} fini={recule} />;
   if (etape?.startsWith("prog:")) return <Programmer depart={etape.slice(5)} W={W} avoirPage={(w) => (w.ms ? donnerPage(at, w.ms) : null)} surOeuvre={surOeuvre} fini={recule} />;
   // d'abord ce qui est commencé, puis les idées pas encore touchées ; en ligne, d'abord ce qui a une suite prête
   const G = [["cours", "En cours", W.filter((w) => w.etat === "cours").sort((a, b) => !!(b.c || b.ms) - !!(a.c || a.ms) || frais(a, b))], ["prevu", "Annoncées, sans date", W.filter((w) => w.etat === "prevu" && !w.date).sort(date)],
     ["ligne", "Sur ta Station", W.filter((w) => w.etat === "ligne").sort((a, b) => !!b.prets.length - !!a.prets.length || date(a, b) || frais(a, b))]].filter(([k, , L]) => k === "cours" || L.length);
   const n = window.innerWidth < 900 ? 3 : 7;
-  const V = [["detail", "Chapitre par chapitre", "Mettre à jour ce qui a changé", () => ouvrirVue({ name: "publish", detail: 1 })], ["controle", "Contrôle", "Ce qui demande ton attention", () => ouvrirVue({ name: "controle" })], ["focus", "Me concentrer", "Rien d'autre à l'écran", () => onFocus?.()]];
+  const V = [["detail", "Chapitre par chapitre", "Mettre à jour ce qui a changé", () => ouvrirVue({ name: "publish", detail: 1 })], ["controle", "Contrôle", "Ce qui demande ton attention", () => ouvrirVue({ name: "controle" })]];
   if (at.items?.length > 0 && orphelines.length) V.push(["ramener", orphelines.length > 1 ? `Ramener ${orphelines.length} œuvres` : "Ramener une œuvre", "De ta Station vers l'Atelier", () => ouvrirVue({ name: "rapatriement" })]);
   const Neuve = <button className="gs-t pb-neuve" onClick={() => nouvelleOeuvre?.()} data-testid="pub-nouvelle"><span className="gs-im"><IoAdd size={44} aria-hidden="true" /></span><b>Nouvelle œuvre</b></button>;
   return <><h1>Publier</h1><PortePlanning onClick={() => setEtape("planning")} /><CreditsRecus />

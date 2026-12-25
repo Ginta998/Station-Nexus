@@ -6,6 +6,7 @@ import { IoArrowBack, IoMail, IoLogoInstagram, IoLogoYoutube, IoCreateOutline, I
 import { toast } from "sonner";
 import { api, getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import Ecrire from "@/components/Ecrire";
 import MobileMenu from "@/components/MobileMenu";
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
@@ -78,13 +79,14 @@ export default function Contact() {
             <div><label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Instagram</label><input value={form.instagram} onChange={(e) => set("instagram", e.target.value)} className="w-full px-3 py-2 border" style={fs} data-testid="edit-instagram" /></div>
             <div><label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>YouTube</label><input value={form.youtube} onChange={(e) => set("youtube", e.target.value)} className="w-full px-3 py-2 border" style={fs} data-testid="edit-youtube" /></div>
           </div>
-        ) : (
+        ) : (<>
+          {!isAdmin && <Ecrire qui={s.name || "l'artiste"} />}
           <div className="grid gap-3 mb-12">
             {offres?.ouvert && <button type="button" onClick={() => { sfx("nav"); nav("/services"); }} className="p-5 text-left font-semibold text-lg" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }} data-testid="contact-travailler">Travailler avec moi</button>}
-            {social("Mail", s.mail, `mailto:${s.mail}`, IoMail)}
-            {social("Instagram", "@" + (s.instagram || "").replace(/^@/, ""), igUrl, IoLogoInstagram)}
-            {social("YouTube", s.youtube, ytUrl, IoLogoYoutube)}
-          </div>
+            {s.mail && social("Mail", s.mail, `mailto:${s.mail}`, IoMail)}
+            {s.instagram && social("Instagram", "@" + (s.instagram || "").replace(/^@/, ""), igUrl, IoLogoInstagram)}
+            {s.youtube && social("YouTube", s.youtube, ytUrl, IoLogoYoutube)}
+          </div></>
         )}
       </div>
     </div>

@@ -555,19 +555,19 @@ export const newTheme = (over = {}) => ({ ...BLANK, ...over, colors: { ...BLANK.
 // Cache local : le thème retouché s'applique dès le démarrage, sans flash du thème d'origine
 const CACHE = "nx-themes-cache";
 let state = { docs: [], hidden: [], draft: null };
-try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c?.docs) state = { ...state, docs: c.docs, hidden: c.hidden || [] }; } catch (_) {}
+try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c?.docs) state = { ...state, docs: c.docs, hidden: c.hidden || [], leger: !!c.leger }; } catch (_) {}
 const subs = new Set();
 const emit = (p) => {
   state = { ...state, ...p }; subs.forEach((f) => f());
-  if (p.docs) try { localStorage.setItem(CACHE, JSON.stringify({ docs: state.docs, hidden: state.hidden })); } catch (_) {}
+  if (p.docs) try { localStorage.setItem(CACHE, JSON.stringify({ docs: state.docs, hidden: state.hidden, leger: state.leger })); } catch (_) {}
 };
 const sub = (f) => { subs.add(f); return () => subs.delete(f); };
 export const useThemeState = () => useSyncExternalStore(sub, () => state);
 export const setDraft = (draft) => emit({ draft });
 export async function loadThemes(admin) {
   try {
-    if (admin) { const docs = (await api.get("/admin/themes")).data; emit({ docs, hidden: docs.filter((d) => d.enabled === false).map((d) => d.key) }); }
-    else { const d = (await api.get("/themes")).data; emit({ docs: d.themes, hidden: d.hidden }); }
+    if (admin) { const docs = (await api.get("/admin/themes")).data; emit({ docs, hidden: docs.filter((d) => d.enabled === false).map((d) => d.key) }); const l = (await api.get("/themes")).data; if (!!l.leger !== !!state.leger) emit({ docs: state.docs, leger: !!l.leger }); }
+    else { const d = (await api.get("/themes")).data; emit({ docs: d.themes, hidden: d.hidden, leger: !!d.leger }); }
   } catch (_) {}
 }
 export const saveTheme = async (t) => { const d = (await api.put(`/admin/themes/${t.key}`, t)).data; emit({ docs: [...state.docs.filter((x) => x.key !== t.key), d] }); return d; };
@@ -589,7 +589,9 @@ const swatchOf = (d) => [d.colors?.bg, d.colors?.brand, d.colors?.brand2];
 // Les thèmes d'origine sont masqués par défaut : les 10 thèmes Nexus OS montrent ce que la Station sait faire.
 // Un thème d'origine redevient visible quand on l'active dans Nexus OS.
 export const DEFAULT_MASKED = THEMES.map((t) => t.key);
-export const osList = (s = state) => PRESETS.map((p) => { const d = s.docs.find((x) => x.key === p.key); const t = d ? { ...p, ...d } : p; return { key: p.key, name: t.name, kanji: t.kanji, tagline: t.tagline, swatch: t.colors ? swatchOf(t) : THEMES.find((x) => x.key === t.base)?.swatch || [], enabled: d?.enabled !== false && !d?.deleted, deleted: !!d?.deleted }; });
+// un nouvel artiste commence avec six thèmes ; les autres s'allument quand on veut
+export const THEMES_DEPART = ["os-ciel", "os-salon", "os-brume", "os-clairiere", "os-pluie", "os-nocturne"];
+export const osList = (s = state) => PRESETS.map((p) => { const d = s.docs.find((x) => x.key === p.key); const t = d ? { ...p, ...d } : p; return { key: p.key, name: t.name, kanji: t.kanji, tagline: t.tagline, swatch: t.colors ? swatchOf(t) : THEMES.find((x) => x.key === t.base)?.swatch || [], enabled: (d?.enabled ?? (!s.leger || THEMES_DEPART.includes(p.key))) !== false && !d?.deleted, deleted: !!d?.deleted }; });
 export function useThemeList() {
   const s = useThemeState();
   const over = (t) => { const d = s.docs.find((x) => x.key === t.key); return d?.colors ? { ...t, name: d.name || t.name, kanji: d.kanji || t.kanji, tagline: d.tagline || t.tagline, swatch: swatchOf(d) } : t; };
