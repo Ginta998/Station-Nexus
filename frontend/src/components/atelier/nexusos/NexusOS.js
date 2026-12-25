@@ -11,7 +11,7 @@ import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { faceUrl } from "@/data/equipe";
 import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso, FondHorloge } from "@/components/atelier/nexusos/widgets";
-import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos/Cartouche";
+import { Cartouche, Eventail, Rayon, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ouvrirFicheShop } from "@/lib/shopFiche";
 import Habiller from "@/components/atelier/nexusos/Habiller";
@@ -401,7 +401,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const onCartDown = (e, k, deDos) => { if (e.button) return; cartDrag.current = { k, x: e.clientX, y: e.clientY, on: false, deDos, t: Date.now() }; };
   useEffect(() => {
     const mv = (e) => { const d = cartDrag.current; if (!d) return;
-      if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) return; if (e.pointerType === "touch" && Date.now() - d.t < 350) { cartDrag.current = null; return; } d.on = true; const g = document.createElement("div"); g.className = "nx-ghost"; const src = root.current.querySelector(`.nxo-tout [data-k="${CSS.escape(d.k)}"] :is(.nx,.lg-v)`); if (src) g.append(src.cloneNode(true)); root.current.append(g); d.g = g; son("pose"); }
+      if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) return; if (e.pointerType === "touch" && Date.now() - d.t < 350) { cartDrag.current = null; return; } d.on = true; const g = document.createElement("div"); g.className = "nx-ghost"; const src = root.current.querySelector(`.nxo-tout [data-k="${CSS.escape(d.k)}"] .nx`); if (src) g.append(src.cloneNode(true)); root.current.append(g); d.g = g; son("pose"); }
       d.g.style.left = e.clientX + "px"; d.g.style.top = e.clientY + "px";
       const el = document.elementFromPoint(e.clientX, e.clientY); const c = el?.closest("[data-k],[data-tdos],.nxo-dock"); let id = c ? (c.classList.contains("nxo-dock") ? "@dock" : c.dataset.tdos ? "d:" + c.dataset.tdos : c.dataset.k) : null;
       // 18 déc. (Brichel) : sortir la cartouche du panneau la pose sur le bureau. Le panneau s'efface pour laisser voir où elle tombe.
@@ -750,7 +750,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     : k === "@galerie" ? <Suspense fallback={null}><GalerieFen D={D} /></Suspense> : k === "@web" ? <Suspense fallback={null}><NavFen /></Suspense>
     : renderPage(view, k, (v) => ouvrirVue(v, k)));
   const Gs = (g) => <button key={g} className={"nxo-gs" + (g === "creer" ? " cr" : "") + (geste === g ? " on" : "")} onClick={() => { if (window.__nxLong) { window.__nxLong = false; return; } ouvrirGeste(g); }} {...(g === "creer" ? { onPointerDown: () => { clearTimeout(window.__nxLongT); window.__nxLong = false; window.__nxLongT = setTimeout(() => { window.__nxLong = true; setCapture(true); }, 550); }, onPointerUp: () => clearTimeout(window.__nxLongT), onPointerLeave: () => clearTimeout(window.__nxLongT), onPointerCancel: () => clearTimeout(window.__nxLongT), onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); } } : {})} aria-expanded={geste === g} data-testid={`nxos-dock-geste-${g}`}><NxIcon name={GS_IC[g][0]} size={22}>{GS_IC[g][1]}</NxIcon>{GESTES[g]}</button>;
-  const carteTout = (k, i, ligne) => <Cartouche key={k} k={k} i={i} ligne={ligne} S={S} pret={pret} cible={cible === k} neuf={!!nouveaux[k]} mat={enMat.includes(k)} onClick={() => { if (cartDrag.current?.on) return; son("clic"); appVue(k); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />;
+  const carteTout = (k, i) => <Cartouche key={k} k={k} i={i} S={S} pret={pret} cible={cible === k} neuf={!!nouveaux[k]} mat={enMat.includes(k)} onClick={() => { if (cartDrag.current?.on) return; son("clic"); appVue(k); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />;
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
     <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (geste ? " geste" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
@@ -826,13 +826,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <div className="tout-p">
           <button className="tout-poi" aria-label="Fermer le panneau" onClick={() => setTout(false)} />
           <div className="tout-hd"><b>Toutes les applis</b><small>{apps.length} CARTOUCHE{apps.length > 1 ? "S" : ""}</small><input className="tout-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une appli" aria-label="Chercher une appli" /><button className="tout-shop" onClick={() => ouvrirApp("@shop")} data-testid="nxos-tout-shop">Nexus Shop</button></div>
-          <div className={"tout-g" + (S.cartT === "g" ? "" : " lignes")}>
-            {!q && tdos.map((d, i) => (
+          <div className={"tout-g" + (S.cartT === "g" || q ? "" : " rayons")}>
+            {S.cartT === "g" || q ? <>{!q && tdos.map((d, i) => (
               <button key={d.id} className={"dos-t" + (cible === "d:" + d.id ? " cible" : "")} data-tdos={d.id} style={{ "--i": i }} onClick={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} aria-label={"Dossier " + d.nom}>
-                <Eventail apps={d.apps} S={S} pret={pret} /><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></button>))}
-            {S.cartT === "g" ? tousLesApps.filter((k) => q || !ranges.has(k)).map((k, i) => carteTout(k, i + tdos.length)) : (() => { const L = tousLesApps.filter((k) => q || !ranges.has(k)); if (q) return <div className="lg-r">{L.map((k, i) => carteTout(k, i, true))}</div>;
-              const R = RAYONS.map(([t, K]) => [t, K.filter((k) => L.includes(k))]); const reste = L.filter((k) => !RAYONS.some(([, K]) => K.includes(k))); if (reste.length) R.push(["Le reste", reste]);
-              return R.filter(([, K]) => K.length).map(([t, K]) => <section key={t}><h3>{t}</h3><div className="lg-r">{K.map((k, i) => carteTout(k, i, true))}</div></section>); })()}
+                <Eventail apps={d.apps} S={S} pret={pret} /><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></button>))}{tousLesApps.filter((k) => q || !ranges.has(k)).map((k, i) => carteTout(k, i + tdos.length))}</>
+              : <>{tdos.map((d) => <Rayon key={d.id} nom={d.nom} apps={d.apps.filter((k) => apps.includes(k))} S={S} pret={pret} carte={carteTout} data-tdos={d.id} ouvrir={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} />)}
+                {(() => { const L = tousLesApps.filter((k) => !ranges.has(k)); const R = RAYONS.map(([t, K]) => [t, [...K.filter((k) => L.includes(k) && nouveaux[k]), ...K.filter((k) => L.includes(k) && !nouveaux[k])]]); const reste = L.filter((k) => !RAYONS.some(([, K]) => K.includes(k))); if (reste.length) R.push(["Le reste", reste]);
+                  return R.filter(([, K]) => K.length).map(([t, K]) => <Rayon key={t} nom={t} apps={K} S={S} pret={pret} carte={carteTout} ouvrir={() => setDossier({ nom: t, apps: K })} />); })()}</>}
             {q && aInstaller.filter((k) => appLabel(k).toLowerCase().includes(q.toLowerCase())).length > 0 && <> {/* 18 déc. (Brichel) : les artefacts à installer restent dans le Nexus Shop ; ici, seulement quand on les cherche */}
               <div className="tout-sep"><b>Dans le Nexus Shop</b><small>À INSTALLER</small></div>
               {aInstaller.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).map((k, i) => (

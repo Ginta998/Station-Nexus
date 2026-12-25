@@ -26,6 +26,9 @@ BASE = {
     "shop": ("Nexus Shop", "店", "#e2453a", "ショップ", "vienne-026", .5, .55),
     "web": ("Navigateur", "網", "#2f6fb0", "ブラウザ", "ete-ciel", .5, .5),
     "magal": ("Ma galerie", "画", "#b0532f", "ギャラリー", "foret-peinte", .5, .5),
+    "voyage": ("Voyage", "旅", "#2468a8", "トラベル", "nocturne-001", .5, .5),
+    "discussion": ("Discussion", "話", "#a83f6b", "トーク", "vienne-033", .5, .5),
+    "maquettes": ("Maquettes", "音", "#6d47c4", "デモテープ", "nocturne-100", .5, .5),
 }
 
 def source(v):
@@ -53,6 +56,9 @@ def icone(k):
     if k == "home": d.ellipse([10, 10, 54, 54], outline=w, width=5); d.line([4, 32, 60, 32], fill=w, width=4); d.ellipse([26, 26, 38, 38], fill=w)
     elif k == "creations": d.polygon([(32, 6), (58, 20), (32, 34), (6, 20)], outline=w, width=5); d.line([6, 32, 32, 46, 58, 32], fill=w, width=5); d.line([6, 44, 32, 58, 58, 44], fill=w, width=4)
     elif k == "manuscrit": d.polygon([(14, 6), (40, 6), (52, 18), (52, 58), (14, 58)], outline=w, width=5); [d.line([22, y, 44, y], fill=w, width=4) for y in (28, 38, 48)]
+    elif k == "voyage": d.polygon([(6, 30), (58, 8), (44, 56), (30, 38)], outline=w, width=5); d.line([30, 38, 58, 8], fill=w, width=4)
+    elif k == "discussion": d.polygon([(6, 10), (58, 10), (58, 44), (28, 44), (14, 58), (14, 44), (6, 44)], outline=w, width=5); [d.line([18, y, 46, y], fill=w, width=4) for y in (22, 32)]
+    elif k == "maquettes": d.line([22, 50, 22, 12, 52, 6, 52, 44], fill=w, width=5); [d.ellipse([x - 9, y - 7, x + 9, y + 7], fill=w) for x, y in ((14, 50), (44, 44))]
     elif k == "journal": d.rectangle([12, 6, 52, 58], outline=w, width=5); d.line([22, 6, 22, 58], fill=w, width=4); [d.line([28, y, 46, y], fill=w, width=4) for y in (22, 32)]
     elif k == "publish": d.line([32, 52, 32, 14], fill=w, width=5); d.line([18, 28, 32, 12, 46, 28], fill=w, width=5); d.line([10, 56, 54, 56], fill=w, width=5)
     elif k == "settings": [d.line([8, y, 56, y], fill=w, width=4) for y in (16, 32, 48)]; [d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=w) for x, y in ((40, 16), (22, 32), (46, 48))]
