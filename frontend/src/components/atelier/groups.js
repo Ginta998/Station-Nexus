@@ -4,7 +4,7 @@ import {
   IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFolderOpenOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoEaselOutline, IoDocumentsOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoBodyOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoEaselOutline, IoDocumentsOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoMusicalNotesOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoBodyOutline, IoPeopleOutline, IoLayersOutline, IoGlobeOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -48,6 +48,7 @@ export const PAGES = {
   livret: { label: "Livret", sub: "DES PAGES QU'ON TOURNE", ic: "c-pages", Icon: IoDocumentsOutline, kj: "冊", module: "livret" },
   kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "journal", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
   candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-newsletter", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
+  maquettes: { label: "Maquettes", sub: "TES MORCEAUX EN TRAVAIL", ic: "volume", Icon: IoMusicalNotesOutline, kj: "音" },
   podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "volume", Icon: IoMicOutline, kj: "声", module: "podcast" },
   storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "c-inserer", Icon: IoLayersOutline, kj: "層", module: "calques" },
   avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "c-retablir", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
@@ -80,6 +81,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "boutique", label: "Boutique", sub: "COMMANDES · STAND · SORTIES", pages: ["commandes", "stand", "sorties"] },
   { id: "promo", label: "Faire connaître", sub: "PRÉSENTATION · LIVRET · KIT · PODCASTS", pages: ["presse", "livret", "kit", "podcasts"] },
   { id: "images", label: "Images", sub: "AVANT / APRÈS · GRIBOUILLE · MANNEQUIN", pages: ["avantapres", "gribouille", "mannequin"] },
+  { id: "maquettes", pages: ["maquettes"] },
   { id: "bunny", pages: ["@bunny"] },
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },

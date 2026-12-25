@@ -285,6 +285,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             raise HTTPException(429, "Laisse passer deux minutes avant de sonner encore")
         await db.visas.update_one({"id": v["id"]}, {"$set": {"sonne": _iso(_now()), "rep": None, "porte_fin": None}})
         await journal(v, "a sonné", timedelta(minutes=10))
+        from salle import salle_ici
+        salle_ici().dire("sonne", {"id": v["id"], "nom": v.get("user_name")}, v["id"], "", ["hote"])
         return "attente"
 
     async def oeuvre_de(oid, niveau):
@@ -692,7 +694,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             n += 1
             if porte(v) == "attente":
                 L.append({"id": v["id"], "nom": v.get("user_name"), "sonne": v.get("sonne"), "oeuvre": (v.get("oeuvre") or {}).get("titre")})
-        return {"n": n, "sonnent": L}
+        actifs = await db.visas.count_documents({"statut": "actif", "$or": [{"fin": None}, {"fin": {"$gt": _iso(_now())}}]})
+        return {"n": n, "actifs": actifs, "sonnent": L}
 
     @r.post("/admin/voyage/{vid}/porte")
     async def ouvrir_porte(vid: str, body: PorteIn, _a=Depends(require_admin)):

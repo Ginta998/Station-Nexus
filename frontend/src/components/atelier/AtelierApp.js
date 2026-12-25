@@ -57,6 +57,7 @@ const ArcadeView = lazy(() => import("@/components/atelier/ArcadeView"));
 const JournalView = lazy(() => import("@/components/atelier/JournalView"));
 const NewsletterView = lazy(() => import("@/components/atelier/NewsletterView"));
 const StatsView = lazy(() => import("@/components/atelier/StatsView"));
+const MaquettesView = lazy(() => import("@/components/atelier/Maquettes"));
 const PublishView = lazy(() => import("@/components/atelier/PublishView"));
 
 // le volet de côté : l'Atelier se charge dans une petite fenêtre (?cote=page), qui se comporte comme un écran étroit
@@ -193,6 +194,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "manuscrit" && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
           {vn === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
           {vn === "publish" && <PublishView {...ctx} />}
+          {vn === "maquettes" && <MaquettesView />}
           {vn === "devlog" && <DevDemenage />}
           {vn === "securite" && <SecuriteView at={at} />}
           {MODULE_PAGES[vn] && ((at.config?.modules || []).includes(MODULE_PAGES[vn].mod) ? <ModuleFrame page={vn} /> : <ArtefactAInstaller mod={MODULE_PAGES[vn].mod} nom={MODULE_PAGES[vn].n} />)}

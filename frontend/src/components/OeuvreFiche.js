@@ -23,6 +23,8 @@ import Box3D from "@/components/nexus/Box3D";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { legacyRel } from "@/lib/jaquette";
 import "@/components/nexus/launch.css";
+// ses polices, à part : dans la feuille de style, une police bloquée par le navigateur empêchait tout l'Atelier de s'ouvrir (24 déc.)
+if (typeof document !== "undefined" && !document.getElementById("nx-polices-fiche")) { const l = document.createElement("link"); l.id = "nx-polices-fiche"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"; document.head.append(l); }
 
 const EditorDialog = lazy(() => import("@/components/EditorDialog"));
 const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));

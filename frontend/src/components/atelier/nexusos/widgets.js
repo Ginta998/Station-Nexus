@@ -1,3 +1,4 @@
+import { PostIt } from "@/components/compagnie/Mot";
 import { useSorties, quoiSortie, ilYa, cleSortie } from "@/lib/sorties";
 import { MurDefile, MurRelais } from "@/components/atelier/nexusos/MurVivant";
 import { fondGenerique } from "@/components/atelier/nexusos/profilPose";
@@ -7,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoAdd, IoCheckmark, IoLibraryOutline, IoGameControllerOutline, IoFilmOutline, IoCheckboxOutline, IoFolderOpenOutline, IoTimerOutline, IoJournalOutline, IoBookOutline, IoPaperPlaneOutline, IoRadioOutline, IoCafeOutline, IoStatsChartOutline, IoBrushOutline, IoSparklesOutline, IoFileTrayOutline, IoChatbubbleEllipsesOutline, IoPartlySunnyOutline, IoCreateOutline, IoCalendarOutline, IoImagesOutline, IoTimeOutline } from "react-icons/io5";
 import { RefIcon, PAGES } from "@/components/atelier/groups";
 import { isOeuvre, oeuvreFmt, imgSrc, stripHtml, atelierApi } from "@/lib/atelier";
-import { listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
+import { api, listCreations, posterUrl, listJournal, getStats } from "@/lib/api";
 import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
 import { ArcadeV, ARCADE_VARS } from "@/components/atelier/nexusos/arcadeWidgets";
@@ -602,7 +603,10 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
   </div>);
 }
 
+// un mot laissé par un visiteur, posé sur le bureau (24 déc.)
+function MotPose({ w }) { const n0 = w?.mot; const { data } = useQuery({ queryKey: ["mot", n0?.id], enabled: !!n0?.a_dessin, staleTime: Infinity, retry: false, queryFn: () => api.get(`/voyage/note/${n0.id}`).then((r) => r.data) }); const n = n0 && { ...n0, dessin: data?.dessin || "" }; return <div className="wi wi-mot" data-prive>{n ? <PostIt petit n={n} /> : <p>Les mots de tes visiteurs se posent ici, depuis ton courrier du Voyage.</p>}</div>; }
 export const WIDGETS = {
+  mot: { n: "Un mot", d: "Le mot d'un visiteur, en papier ou holographique", z: ["s", "m", "l"], C: MotPose },
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },

@@ -17,9 +17,10 @@ import Arrivees from "@/components/voyage/terminal/Arrivees";
 import Embarquement from "@/components/voyage/terminal/Embarquement";
 import { habillerDemos, StationDemo } from "@/components/voyage/terminal/Demo";
 import { useGalerie } from "@/components/atelier/nexusos/galerie";
-import { actif, resteMs, mot, porteDe } from "@/components/voyage/terminal/base";
+import { actif, resteMs, mot, porteDe, fondAffiche } from "@/components/voyage/terminal/base";
 import "@/components/atelier/codex.css";
 import "@/components/voyage/terminal/terminal.css";
+import "@/components/voyage/terminal/inviter.css";
 
 /* Le terminal du Voyage : l'outil des créateurs, dans le menu de leur Station (le public ne le voit pas).
    Au lancement, c'est le seul chemin d'une Station à l'autre : aller voir la Station d'un ami, en découvrir d'autres.
@@ -98,15 +99,15 @@ export default function Voyage() {
   );
   const P = [["accueil", "Terminal", <Ic k="maison" key="m" />], ["voyager", "Départs", <Ic k="avion" key="a" />], ["arrivees", "Arrivées", <Ic k="arrivee" key="r" />], ["passeport", "Passeport", <PassObj pp={pp} mini key="p" />]];
   const [t1, t2] = TITRES[vue];
-  let corps = null;
+  let corps = null; const rapide = pp ? dest.filter((s) => !s.demo && !s.chez_toi && actif(pp.visas?.[s.slug])) : [];
   if (!pp) corps = <p className="muted">Ouverture du terminal…</p>;
   else if (vue === "accueil") corps = (
-    <div className="portes">
+    <>{rapide.length > 0 && <section><h2 className="vh">Retourner chez</h2><div className="vt-rapide">{rapide.map((s) => <button type="button" key={s.slug} style={{ backgroundImage: fondAffiche(s) }} onClick={() => { setVisite({ s, v: pp.visas[s.slug], arrive: false }); aller("visite"); }} data-testid={`vt-rapide-${s.slug}`}><span><b>{s.artiste || s.nom}</b><small>{s.nom}</small></span></button>)}</div></section>}<div className="portes">
       <button type="button" className="porte" onClick={() => aller("voyager")} data-testid="vt-voyager"><span className="obj"><PassObj pp={pp} /></span><span><b>Je veux voyager</b><small>Visiter la Station d'un autre artiste : demander un visa, se faire valider, embarquer.</small></span></button>
       {(
         <button type="button" className="porte" onClick={() => aller("arrivees")}><span className="obj"><span style={{ width: "min(100%,340px)" }}><CarteEmb s={{ nom: ici?.nom || "Ta Station", artiste: "Toi", couleurs: ici?.couleurs, embleme: ici?.embleme }} visa={{ niveau: "regard", duree: "30j" }} numero={pp.numero} porte="A01" titre="Invitation" mini /></span></span><span><b>Je reçois quelqu'un</b><small>Ouvrir ta Station à un artiste, valider les demandes, choisir ce que personne ne voit.{att > 0 && <> <span className="tag">{att} en attente</span></>}</small></span></button>
       )}
-    </div>
+    </div></>
   );
   else if (vue === "voyager") corps = <Departs dest={dest} pp={pp} onChoisir={(s) => aller("fiche", { s })} />;
   else if (vue === "fiche" && sel) {

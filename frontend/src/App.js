@@ -18,6 +18,7 @@ const AlexTrial = lazy(() => import("@/pages/AlexTrial"));
 const ManuTrial = lazy(() => import("@/pages/ManuTrial"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const Voyage = lazy(() => import("@/pages/Voyage"));
+const VoyageVisa = lazy(() => import("@/pages/VoyageVisa"));
 const Partage = lazy(() => import("@/pages/Partage"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const TourControle = lazy(() => import("@/pages/TourControle"));
@@ -50,6 +51,7 @@ import SecuriteHost from "@/components/SecuriteHost";
 import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
+import CompagnieHost from "@/components/compagnie/CompagnieHost";
 import PortalListener from "@/components/atelier/PortalListener";
 const Atelier = lazy(() => import("@/pages/Atelier"));
 const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
@@ -267,6 +269,7 @@ function App() {
             <Route path="/essai/manuscrit" element={<ManuTrial />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/voyage" element={<Voyage />} />
+            <Route path="/voyage/v/:cle" element={<VoyageVisa />} />
           </Routes>
           </Suspense>
           <LegalFooter />
@@ -278,6 +281,7 @@ function App() {
           <EquipeHost />
           <NotifsCreateur />
           <SecuriteHost />
+          <CompagnieHost />
           <GlobalSound />
           <SpectatorBadge />
           <YtMini />

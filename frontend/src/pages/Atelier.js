@@ -154,7 +154,8 @@ export default function Atelier() {
           if (audio.current) fadeOut(audio.current, 2600, release); else release();
           setTimeout(() => alive && setPhase("ready"), 1500); // 18 déc. : fondu enchaîné, jamais de coupure sèche
         }, osVite ? 60 : 1300);
-      } catch {
+      } catch (err) {
+        console.error("Atelier", err); // la vraie raison, pour la retrouver
         amb.current?.stop(600);
         if (alive) setPhase("error");
       }

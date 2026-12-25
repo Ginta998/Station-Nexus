@@ -32,6 +32,8 @@ import "@/components/atelier/nexusos/nexusos.css";
 import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
 import Gestes, { GESTES, GS_IC } from "@/components/atelier/nexusos/Gestes";
+import { BoutonCompagnie } from "@/components/compagnie/CompagnieHost";
+import { prendreMots } from "@/components/compagnie/bureau";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 // ============ Nexus OS : l'Atelier, pensé comme un système ============
@@ -427,6 +429,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       { label: "Changer l'image…", onClick: () => choisirImage(k) }, ...(S.cart?.[k] ? [{ label: "Image d'origine (Nexus Shop)", onClick: () => { delete S.cart[k]; save(); } }] : []),
       ...(modDe(k) && k !== "bureau" ? ["-", { label: "Désinstaller", danger: true, onClick: () => desinstaller(k) }] : [])], appLabel(k)); };
   /* ---------- Créer, d'un geste : tout ce qu'on peut commencer dans l'Atelier ---------- */
+  // 24 déc. : les mots des visiteurs, posés depuis le courrier du Voyage
+  useEffect(() => { const f = () => prendreMots().forEach((m) => bureauAjout({ t: "mot", s: "m", mot: m })); const t = setTimeout(f, 900); window.addEventListener("nx-mot-a-poser", f); return () => { clearTimeout(t); window.removeEventListener("nx-mot-a-poser", f); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const noteRapide = async (kind) => { const t = await labPrompt(kind === "document" ? "Le titre du document" : "Ton idée, en une ligne", ""); if (!t || !String(t).trim()) return; try { const it = await at.createItem({ kind: kind === "document" ? "document" : "note", title: String(t).trim().slice(0, 140), content: "" }); son("pose"); if (kind === "document" && it?.id) ouvrirItem?.(it.id); } catch (_) { /* rien */ } };
   const creerEntrees = () => [
     { label: "Capture express", onClick: () => setCapture(true) },
@@ -757,6 +761,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <button className="h-heure bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-heure">{notifs.calme && <span className="lune" aria-hidden="true">☾</span>}<Montre />{notifs.nonLus > 0 && <span className="pt pt-heure">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
         {/* 19 déc. (Brichel) : une vraie cloche, à côté de l'heure (l'heure ouvre toujours le même tiroir) */}
         <button className="h-cloche bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-cloche"><IoNotificationsOutline size={18} />{notifs.nonLus > 0 && <span className="pt">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
+        <BoutonCompagnie className="h-cp" />
         <span className="h-tools">
           {radioMini}
           <span className="h-son"><SoundBtn /></span>

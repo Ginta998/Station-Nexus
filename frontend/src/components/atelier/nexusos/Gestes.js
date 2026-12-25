@@ -8,6 +8,7 @@ import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
 import { copierTexte } from "@/lib/copier";
 import { urlIci } from "@/lib/station";
 import { decorOf } from "@/lib/decors";
+import { cp } from "@/components/compagnie/etat";
 import { allTemplates, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/components/atelier/nexusos/gestes.css";
@@ -71,6 +72,8 @@ function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, ouvrirIte
       a("storyboard") && { t: "Un storyboard", s: "Cases, plans, calques", im: "licinio-35", f: () => ouvrirApp("storyboard") },
       a("mannequin") && { t: "Une pose", s: "Le mannequin", im: "vienne-013", f: () => ouvrirApp("mannequin") },
       a("gribouille") && { t: "Un gribouillis", s: "Le défi du jour", im: "nuages-rose", f: () => ouvrirApp("gribouille") }] },
+    { k: "musique", t: "Composer", q: "Que veux-tu composer ?", im: "nocturne-100", L: [
+      { t: "Une maquette", s: "Un son, ses versions, des retours", im: "nocturne-001", f: () => ouvrirApp("maquettes") }] },
     { k: "pages", t: "Mettre en pages", q: "Que veux-tu mettre en pages ?", im: "vienne-013", neuf: N("livret", "presse"), L: [
       a("livret") && { t: "Un livret", s: "Des pages qu'on tourne", im: "nostalgie-012", f: () => ouvrirApp("livret") },
       a("presse") && { t: "Une présentation", s: "Diapos, dossier, pitch", im: "vienne-005", f: () => ouvrirApp("presse") }] },
@@ -137,7 +140,7 @@ function Partager({ at, ouvrirApp, ouvrirVue, etape, setEtape }) {
     {carte && <ShareCardDialog {...carte} catLabel={c.id ? "" : "La station"} onClose={() => setCarte(null)} />}</>;
   if (seul) return <><h1>À qui penses-tu ?</h1><Gens ms={ms} setEtape={setEtape} />{ms.length + docs.length ? <section><h2>Que veux-tu lui montrer ?</h2><div className="gs-grille">{[...ms, ...docs].map((m) => { const p = cr.find((x) => x.id === m.fields?.manuscrit?.creation_id); return <Tuile key={m.id} t={m.title || "Sans titre"} s={m.fields?.manuscrit ? "Manuscrit" : "Document"} im={m.image ? url(mediaUrl(m.image)) : p?.has_poster ? url(posterUrl(p.id, p.updated_at, 360)) : undefined} onClick={() => setEtape("i:" + m.id)} id={`geste-r-${m.id}`} />; })}</div></section> : <button className="gs-l" onClick={() => ouvrirApp("manuscrit")}><IoAdd size={20} /><span><b>Écrire d'abord quelque chose</b><small>Un manuscrit ou un document</small></span></button>}</>;
   if (etape === "tous") return <><h1>Que veux-tu montrer ?</h1><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("nostalgie-007")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div></>;
-  return <><h1>Avec qui veux-tu partager ?</h1><div className="gs-portes" style={{ "--n": 2 }}><Porte i={0} im={fond("nostalgie-007")} t="Tout le monde" s="Un lien, des visuels" onClick={() => setEtape("tous")} id="geste-tous" /><Porte i={1} im={fond("nocturne-100")} t="Une personne" s="Pour avoir son retour" onClick={() => setEtape("un")} id="geste-un" /></div>
+  return <><h1>Avec qui veux-tu partager ?</h1><div className="gs-portes" style={{ "--n": 3 }}><Porte i={0} im={fond("nostalgie-007")} t="Tout le monde" s="Un lien, des visuels" onClick={() => setEtape("tous")} id="geste-tous" /><Porte i={1} im={fond("nocturne-100")} t="Une personne" s="Pour avoir son retour" onClick={() => setEtape("un")} id="geste-un" /><Porte i={2} im={fond("nostalgie-012")} t="Dans mon Atelier" s="Un visa, pour travailler ensemble" onClick={() => cp.maj({ inviter: true })} id="geste-visa" /></div>
     <button className="gs-l" onClick={() => ouvrirApp("publish")} data-testid="geste-publier"><IoAdd size={20} /><span><b>Mettre en ligne</b><small>Maintenant, ou à une date</small></span></button></>;
 }
 

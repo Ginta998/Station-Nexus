@@ -157,7 +157,7 @@ export function InviteSecours() {
   if (!user || user.plateforme || user.secours_set || vu) return null;
   const fermer = () => { try { sessionStorage.setItem("nx_secours_vu", "1"); } catch (_) { /* rien */ } setVu(true); };
   return createPortal(
-    <div className="sg-carte" role="dialog" aria-label="Question de secours" data-testid="invite-secours">
+    <div className="sg-carte" data-prive role="dialog" aria-label="Question de secours" data-testid="invite-secours">
       <header><img src={S.portrait} alt="" draggable="false" /><span><b>{S.nom}</b><small className="mono">TON COMPTE</small></span></header>
       <p className="sg-dit">Bonjour. Ton compte n'a pas encore de question de secours. Si quelqu'un tente d'entrer à ta place, c'est elle que je lui poserai.</p>
       <SecoursForm onDone={() => { updateUser && updateUser({ ...user, secours_set: true }); fermer(); }} />

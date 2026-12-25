@@ -7,6 +7,14 @@ import { api } from "@/lib/api";
 import { VisaCodex, Sceau, Av, Affiche, Ic } from "./Objets";
 import { Couche, Recadrer } from "./Passeport";
 import Embarquement from "./Embarquement";
+import Inviter, { partagerLien, copier, lienVisa, ACC } from "./Inviter";
+import { PostIt } from "@/components/compagnie/Mot";
+import Pages from "@/components/compagnie/PagesEnsemble";
+import { ouvrirDiscussion } from "@/components/compagnie/etat";
+import { voie } from "@/lib/salle";
+import { poserMot } from "@/components/compagnie/bureau";
+
+const MOI = voie();
 import { NOMV, PIC, COURT, ARR, rg, mot, resteMs, quand, sonScan, son, reduire } from "./base";
 
 const Mini4 = ({ niv }) => <span className="mini4">{PIC.map((p, k) => <i key={p} className={k <= rg(niv) ? "on" : ""}><Ic k={p} /></i>)}</span>;
@@ -23,7 +31,7 @@ export default function Arrivees({ ici, dest = [], dire }) {
   return (
     <>
       <div className={`guichet-etat${data.essai_ouvert ? " ouvert" : ""}`}>
-        <span><b>{data.essai_ouvert ? "Ton guichet est ouvert" : "Ton guichet est fermé"}</b><small className="muted">{data.essai_ouvert ? "Les artistes peuvent te demander un visa." : "Personne ne peut te demander de visa. Tu peux quand même inviter."}</small></span>
+        <span><b>{data.essai_ouvert ? "Ton guichet est ouvert" : "Ton guichet est fermé"}</b><small className="muted">{data.essai_ouvert ? "Les artistes peuvent te demander un visa." : "Personne ne peut te demander de visa. Tes visas par lien marchent quand même."}</small></span>
         <button type="button" className={`btn sm${data.essai_ouvert ? " ghost" : ""}`} onClick={ouvrirGuichet} data-testid="vt-guichet">{data.essai_ouvert ? "Fermer" : "Ouvrir le guichet"}</button>
       </div>
       <div className="actions-arr">
@@ -43,19 +51,21 @@ export default function Arrivees({ ici, dest = [], dire }) {
       <section className="bloc-arr"><h2><Ic k="maison" />Chez toi{chez.length > 0 && <span className="n">{chez.length}</span>}</h2><p className="muted sous-t">Ils ont un visa en cours. Tu peux le retirer à tout moment.</p>
         {chez.map((v) => { const J = (data.journal || []).filter((j) => j.visa_id === v.id || j.user_id === v.user_id); return (
           <article key={v.id} className="dem"><Av s={{ couleurs: [] }} nom={v.user_name} /><div className="dem-c"><p><b>{v.user_name}</b></p>
-            <p className="dem-v"><Mini4 niv={v.niveau} /><span className="vt-nw">Visa {NOMV[v.niveau]} · {v.fin ? "encore " + mot(resteMs(v)) : "résident"}</span></p>
+            <p className="dem-v"><Mini4 niv={v.niveau} /><span className="vt-nw">Visa {NOMV[v.niveau]} · {v.fin ? "encore " + mot(resteMs(v)) : "résident"}{v.oeuvre ? ` · ${v.oeuvre.titre}` : ""}</span></p>
+            <div className="vt-acces" role="radiogroup" aria-label={`Entrée de ${v.user_name}`}>{Object.entries(ACC).map(([k, [t, , I]]) => <button type="button" key={k} role="radio" aria-checked={v.acces === k} className={v.acces === k ? "on" : ""} onClick={async () => { try { await api.put(`/admin/voyage/${v.id}`, { acces: k }); refetch(); window.dispatchEvent(new Event("nx-visas")); } catch (e) { toast.error(msg(e, "Pas enregistré")); } }} data-testid={`vt-acces-${k}-${v.id}`}><I size={18} aria-hidden="true" />{t}</button>)}</div>
             {journalDe === v.id && <ol className="journal">{J.map((j) => <li key={j.id}><small>{quand(j.cree)}</small> {j.t}</li>)}{!J.length && <li>Rien consulté pour l'instant.</li>}</ol>}
             <div className="row"><button type="button" className="btn ghost sm" onClick={() => setJournalDe(journalDe === v.id ? null : v.id)}>{journalDe === v.id ? "Masquer" : "Ce qu'il a consulté"}</button>
+              <button type="button" className="btn ghost sm" onClick={() => ouvrirDiscussion({ fil: v.id, v: "moi" })}>Discuter</button>{v.cle && <><button type="button" className="btn ghost sm" onClick={() => partagerLien(v.user_name, v.cle)}>Son lien</button><button type="button" className="btn ghost sm" onClick={async () => { try { const r = await api.post(`/admin/voyage/${v.id}/refaire-lien`); await copier(lienVisa(r.data.cle), "Nouveau lien copié, l'ancien est éteint"); refetch(); } catch (e) { toast.error(msg(e, "Le lien n'a pas pu être refait")); } }}>Refaire son lien</button></>}
               <button type="button" className="btn ghost sm" onClick={() => agir(`/admin/voyage/${v.id}/retirer`, `Visa de ${v.user_name} retiré : il ne peut plus entrer`)}>Retirer le visa</button>
               <button type="button" className="lien-btn" onClick={() => agir(`/admin/voyage/${v.id}/bloquer`, `${v.user_name} est bloqué`)}>Bloquer</button></div></div></article>
         ); })}
         {!chez.length && <p className="note">Personne chez toi pour l'instant.</p>}
       </section>
       <details className="repli"><summary>Notes reçues <span className="n">{(data.notes || []).filter((n) => !n.lu).length}</span></summary>
-        {(data.notes || []).map((n) => <div key={n.id} className={`ligne${n.lu ? " lu" : ""}`}><Ic k="plume" /><span><b>{n.user_name}</b>{n.cible && <small className="muted"> · à propos de {n.cible}</small>}<br />{n.texte}</span><span className="row" style={{ gap: 6 }}><small className="muted">{quand(n.cree)}</small>{!n.lu && <button type="button" className="btn ghost sm" onClick={() => agir(`/admin/voyage-notes/${n.id}/lu`)}>Lu</button>}<button type="button" className="lien-btn" onClick={async () => { await api.delete(`/admin/voyage-notes/${n.id}`); refetch(); }}>Effacer</button></span></div>)}
+        <div className="mots-boite">{(data.notes || []).map((n) => <div key={n.id} className={n.lu ? "lu" : ""}><PostIt n={n} /><div className="row"><button type="button" className="btn sm" onClick={() => { poserMot(n); agir(`/admin/voyage-notes/${n.id}/lu`, "Posé sur ton bureau"); }} data-testid={`mot-bureau-${n.id}`}>Poser sur mon bureau</button><button type="button" className="lien-btn" onClick={async () => { await api.delete(`/admin/voyage-notes/${n.id}`); refetch(); }}>Effacer</button></div></div>)}</div>
         {!(data.notes || []).length && <p className="muted">Pas encore de note.</p>}
       </details>
-      <details className="repli"><summary>Table commune <span className="n">{(data.commun || []).length}</span></summary><TableHote L={data.commun || []} refetch={refetch} /></details>
+      <details className="repli"><summary>Table commune <span className="n">{(data.commun || []).length}</span></summary><Pages v={MOI} hote="toi" /></details>
       {(data.bloques || []).length > 0 && <details className="repli"><summary>Bloqués <span className="n">{data.bloques.length}</span></summary>
         {data.bloques.map((b) => <div key={b.user_id} className="ligne"><Ic k="non" /><span>{b.user_name}<br /><small className="muted">Ses demandes ne t'arrivent plus.</small></span><button type="button" className="btn ghost sm" onClick={async () => { await api.delete(`/admin/voyage-bloques/${b.user_id}`); refetch(); }}>Débloquer</button></div>)}</details>}
       {fen === "inviter" && <Inviter onFermer={() => { setFen(null); refetch(); }} />}
@@ -69,7 +79,7 @@ export default function Arrivees({ ici, dest = [], dire }) {
 
 // valider : le visa tel qu'il est demandé, on ajuste, puis le faisceau passe et le sceau apparaît
 function Valider({ v, onFermer }) {
-  const [c, setC] = useState({ niveau: v.niveau, duree: v.duree }); const [scan, setScan] = useState(0);
+  const [c, setC] = useState({ niveau: v.niveau, duree: v.duree, acces: "sonne" }); const [scan, setScan] = useState(0);
   const go = async () => {
     setScan(1); sonScan(0.9);
     try { await api.post(`/admin/voyage/${v.id}/accepter`, c); setTimeout(() => setScan(2), 900); setTimeout(() => { toast.success(`Scan validé : ${v.user_name}, ${NOMV[c.niveau]}, ${COURT[c.duree]}`); onFermer(true); }, 2300); }
@@ -80,23 +90,8 @@ function Valider({ v, onFermer }) {
       onNiveau={(n) => setC((x) => ({ ...x, niveau: n }))} onDuree={(d) => setC((x) => ({ ...x, duree: d }))}>
       <div className={`casetamp${scan ? " scanne" : ""}`}>{scan === 2 ? <Sceau st="ta-station" nom="Ta Station" niveau={c.niveau} date={new Date().toISOString()} taille={112} neuf /> : <span>{scan ? "Scan en cours…" : "Zone de scan"}</span>}</div>
     </VisaCodex>
+    <div className="vt-acces" role="radiogroup" aria-label="Quand tu n'es pas là">{Object.entries(ACC).map(([k, [t, , I]]) => <button type="button" key={k} role="radio" aria-checked={c.acces === k} className={c.acces === k ? "on" : ""} disabled={!!scan} onClick={() => setC((x) => ({ ...x, acces: k }))}><I size={18} aria-hidden="true" />{t}</button>)}</div>
     <div className="row" style={{ justifyContent: "space-between", marginTop: 12 }}><button type="button" className="btn ghost" disabled={!!scan} onClick={() => onFermer(false)}>Annuler</button><button type="button" className="btn" disabled={!!scan} onClick={go} data-testid="vt-valider"><Ic k="tampon" />Valider</button></div>
-  </div></Couche>;
-}
-
-function Inviter({ onFermer }) {
-  const [c, setC] = useState({ email: "", niveau: "regard", duree: "7j", message: "" }); const [env, setEnv] = useState(false);
-  const envoyer = async () => {
-    if (!c.email.includes("@")) return toast.error("Écris l'adresse de son compte");
-    setEnv(true); try { await api.post("/admin/voyage/inviter", c); toast.success("Invitation envoyée : son visa est ouvert"); onFermer(); } catch (e) { toast.error(msg(e, "L'invitation n'est pas partie")); } finally { setEnv(false); }
-  };
-  return <Couche label="Inviter quelqu'un" onFermer={onFermer}><div className="feuille">
-    <div className="row" style={{ justifyContent: "space-between" }}><h2>Inviter quelqu'un</h2><button type="button" className="btn ghost sm" onClick={onFermer}>Fermer</button></div>
-    <label className="f">L'adresse de son compte<input className="in" type="email" autoComplete="off" value={c.email} onChange={(e) => setC({ ...c, email: e.target.value })} placeholder="son adresse e-mail" /></label>
-    <VisaCodex cote="hote" titre="Invitation · Ta Station" champs={[["Pour", c.email.trim() || "…"]]} niveau={c.niveau} duree={c.duree} edit qui="Ton invité" onNiveau={(n) => setC((x) => ({ ...x, niveau: n }))} onDuree={(d) => setC((x) => ({ ...x, duree: d }))} />
-    <details className="mot"><summary>Ajouter un mot</summary><textarea className="in" maxLength={500} value={c.message} onChange={(e) => setC({ ...c, message: e.target.value })} /></details>
-    <p className="muted small">Son visa s'ouvre tout de suite. Il le retrouve dans son passeport, dans n'importe quelle Station.</p>
-    <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn" disabled={env} onClick={envoyer}><Ic k="lettre" />Envoyer l'invitation</button></div>
   </div></Couche>;
 }
 
@@ -125,15 +120,6 @@ function ChoixArrivee({ ici, actuel, onFermer }) {
     {Object.entries(ARR).map(([k, n]) => <div key={k} className={`zone${st === k ? " choisie" : ""}`}><button type="button" className="lien-plein" onClick={() => choisir(k)} aria-pressed={st === k}><Ic k={st === k ? "ok" : "arrivee"} /><span>{n}</span></button><button type="button" className="btn ghost sm" onClick={() => setVoir(k)}>Voir</button></div>)}
     {voir && <Embarquement s={s} visa={{ niveau: "regard" }} pp={{}} porte="A01" complet={false} onFin={() => setVoir(null)} />}
   </div></Couche>;
-}
-
-function TableHote({ L, refetch }) {
-  const [p, setP] = useState(null);
-  const enreg = async () => { try { if (p.id) await api.put(`/voyage/commun/${p.id}`, { titre: p.titre, texte: p.texte }); else await api.post("/voyage/commun", { titre: p.titre, texte: p.texte }); setP(null); refetch(); } catch (e) { toast.error(msg(e, "Pas enregistré")); } };
-  if (p) return <div className="ed-commun"><input className="in" value={p.titre} maxLength={120} onChange={(e) => setP({ ...p, titre: e.target.value })} placeholder="Titre" /><textarea className="in" value={p.texte} onChange={(e) => setP({ ...p, texte: e.target.value })} style={{ minHeight: 200 }} /><div className="row"><button type="button" className="btn ghost" onClick={() => setP(null)}>Annuler</button><button type="button" className="btn" disabled={!p.titre.trim()} onClick={enreg}>Enregistrer</button></div></div>;
-  return <><div className="row" style={{ marginBottom: 10 }}><button type="button" className="btn sm" onClick={() => setP({ titre: "", texte: "" })}><Ic k="plus" />Nouvelle page</button></div>
-    {L.map((x) => <button type="button" key={x.id} className="ligne lien-plein" onClick={() => setP({ id: x.id, titre: x.titre, texte: x.texte })}><Ic k="mains" /><span><b>{x.titre}</b><br /><small className="muted">{x.auteur} · {quand(x.maj)}</small></span></button>)}
-    {!L.length && <p className="muted">La table est vide.</p>}</>;
 }
 
 // ton affiche : ce que voient les voyageurs aux départs (bannière, accroche) et les Stations amies que tes lecteurs verront

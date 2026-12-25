@@ -1,6 +1,7 @@
 import { lent, eco } from "@/lib/eco";
 import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { getTour } from "@/lib/api";
+import { ICI } from "@/lib/station";
 import { mem as memV, memSave as memSaveV } from "@/components/equipe/memoire";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { noterMission } from "@/lib/missions";
@@ -56,7 +57,7 @@ export default function EquipeHost() {
   // les missions du public : les œuvres ouvertes, les jours de visite
   useEffect(() => { if (isAdmin) return; noterMission("jour"); const o = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; if (o) noterMission("vue", o); }, [pathname, isAdmin]);
   // la vie de la Station en vrai (abonnés, commentaires, nouveaux comptes) : elle fait reculer le Black Gate (lib/vitalite.js)
-  const { data: tourVie } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!isAdmin, staleTime: 10 * 60e3, retry: 0 });
+  const { data: tourVie } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!isAdmin && !ICI, staleTime: 10 * 60e3, retry: 0 });
   useEffect(() => { if (!tourVie) return; const mm = memV(); mm.sout = (tourVie.abonnes_news || 0) + (tourVie.commentaires || 0) + 2 * (tourVie.comptes_7j || 0); memSaveV(mm); }, [tourVie]);
   const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
   const creator = !!isAdmin;

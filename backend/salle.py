@@ -26,7 +26,7 @@ from tenancy import STATION
 
 ATTENTE = 20.0          # secondes d'une attente longue
 ABSENT = 45.0           # sans nouvelles depuis ce temps, la personne est partie
-ECRAN_MAX = 24_000_000  # octets gardés pour l'écran en direct ; au-delà, on redemande une image entière
+ECRAN_MAX = 9_000_000  # octets gardés pour l'écran en direct ; au-delà, on redemande une image entière
 MORCEAU_MAX = 9_000_000
 EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "jeu", "signal", "ou"}
 SALLES: Dict[str, "Salle"] = {}
@@ -490,7 +490,7 @@ def build_salle(db, nx):
                 if s.tient.get(cle, {}).get("pid") == m["pid"]:
                     s.tient.pop(cle, None)
                 s.dire("page", d, m["pid"], body.c); return {"ok": True}
-            P = await page(m, pid); B = P["blocs"]; i = next((k for k, b in enumerate(B) if b["id"] == body.bloc), -1); rep: Dict[str, Any] = {"ok": True}
+            P = await page(m, pid); d["titre"] = P["titre"]; B = P["blocs"]; i = next((k for k, b in enumerate(B) if b["id"] == body.bloc), -1); rep: Dict[str, Any] = {"ok": True}
             if body.op == "ecrire":
                 if i < 0:
                     raise HTTPException(404, "Ce passage n'est plus là")
