@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { atelierApi } from "@/lib/atelier";
 import { labConfirm } from "@/components/atelier/LabDialog";
 import "./youtube.css";
+import { useSalle } from "@/lib/salle";
+import { lancerVideo } from "@/components/compagnie/VideoEnsemble";
 
 // 22 déc. (Brichel) : YouTube dans le Navigateur sans savoir quoi chercher. À côté d'une vidéo : la même chaîne, et d'autres créateurs sur
 // le même sujet. Un accueil : les nouveautés des chaînes suivies, les vidéos déjà regardées, les abonnements du compte Google (si on le branche).
@@ -27,13 +29,13 @@ function Suivre({ ch, nom, suivie, onChange }) {
 }
 
 export function PageVideo({ page, onVideo, onChaine }) {
-  const [d, setD] = useState(null);
+  const [d, setD] = useState(null); const salleY = useSalle(); const avec = salleY.presents.filter((p) => p.pid !== salleY.moi);
   useEffect(() => { let v = true; atelierApi.ytAutour({ v: page.id, ch: page.ch, titre: page.titre, auteur: page.auteur }).then((x) => { if (!v) return; const ok = x?.video ? x : { video: {}, chaine: [], esprit: [] }; setD(ok); noterVue({ id: page.id, title: ok.video.title || page.titre, author: ok.video.author || page.auteur, ch: ok.video.ch || page.ch, img: ok.video.img }); },
     () => v && setD({ video: {}, chaine: [], esprit: [] })); return () => { v = false; }; }, [page.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const V = d?.video || {}; const titre = V.title || page.titre, auteur = V.author || page.auteur, ch = V.ch || page.ch;
   return (<div className="yt-page" data-testid="yt-page">
     <div className="yt-lecteur"><div className="yt-cadre"><iframe title={titre || "Vidéo YouTube"} src={`https://www.youtube-nocookie.com/embed/${page.id}?autoplay=1&rel=0`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>
-      {titre && <div className="yt-sous"><h2>{titre}</h2><div><button className="yt-ch" disabled={!ch} onClick={() => onChaine(ch, auteur)}>{auteur}</button>{ch && <Suivre ch={ch} nom={auteur} suivie={!!d?.suivie} />}</div></div>}</div>
+      {titre && <div className="yt-sous"><h2>{titre}</h2><div><button className="yt-ch" disabled={!ch} onClick={() => onChaine(ch, auteur)}>{auteur}</button>{avec.length > 0 && <button className="yt-suivre on" onClick={() => lancerVideo(page.id, titre || "")} data-testid="yt-ensemble">Regarder avec {avec.map((p) => p.nom).join(", ")}</button>}{ch && <Suivre ch={ch} nom={auteur} suivie={!!d?.suivie} />}</div></div>}</div>
     <aside className="yt-cote">
       {!d && <div className="nav-att"><i /></div>}
       {d?.chaine.length > 0 && <section><h3>De la même chaîne</h3><VideosYT ligne L={d.chaine.slice(0, 6)} onVideo={onVideo} />{d.chaine.length > 6 && <button className="yt-plus" onClick={() => onChaine(ch, auteur)}>Toutes ses vidéos</button>}</section>}

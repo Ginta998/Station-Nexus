@@ -28,7 +28,7 @@ ATTENTE = 20.0          # secondes d'une attente longue
 ABSENT = 45.0           # sans nouvelles depuis ce temps, la personne est partie
 ECRAN_MAX = 9_000_000  # octets gardés pour l'écran en direct ; au-delà, on redemande une image entière
 MORCEAU_MAX = 9_000_000
-EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "jeu", "signal", "ou"}
+EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "video", "jeu", "signal", "ou"}
 SALLES: Dict[str, "Salle"] = {}
 _DEBIT: Dict[str, List[float]] = {}
 
@@ -50,7 +50,7 @@ def debit(cle, n, fenetre):
 class Salle:
     def __init__(self):
         self.evts: List[dict] = []; self.seq = 0; self.presents: Dict[str, dict] = {}
-        self.ecran: Optional[dict] = None; self.main: Optional[str] = None; self.tient: Dict[str, dict] = {}
+        self.ecran: Optional[dict] = None; self.main: Optional[str] = None; self.video: Optional[dict] = None; self.tient: Dict[str, dict] = {}
         self.ev = asyncio.Event(); self.vu = time.monotonic()
 
     def dire(self, t, d=None, de="", c="", a=None):
@@ -78,6 +78,8 @@ class Salle:
             self.main = None
         for k in [k for k, x in self.tient.items() if x["pid"] == pid]:
             self.tient.pop(k, None)
+        if not self.presents:
+            self.video = None
         self.dire("presence", {"part": p["nom"]})
 
     def fin_ecran(self):
@@ -252,6 +254,7 @@ def build_salle(db, nx):
     def etat(s, L, m):
         E = s.ecran
         return {"seq": s.seq, "evts": L, "presents": s.liste(), "moi": m["pid"], "rang": m["rang"], "main": s.main,
+                "video": {**s.video, "age": round(time.monotonic() - s.video["at"], 2)} if s.video and not (m["visa"] or {}).get("oeuvre") else None,
                 "ecran": {"de": E["de"], "nom": E["nom"], "serie": E["serie"], "quoi": E.get("quoi", "")} if E and not (m["visa"] or {}).get("oeuvre") else None}
 
     @r.post("/partir")
@@ -286,6 +289,14 @@ def build_salle(db, nx):
                     if s.main != m["pid"] or not s.ecran:
                         raise HTTPException(403, "Tu n'as pas la main")
                     s.dire(t, d, m["pid"], body.c, [s.ecran["de"]]); continue
+                if t == "video":  # la vidéo regardée ensemble : la salle s'en souvient, pour ceux qui arrivent en cours de route
+                    if (m["visa"] or {}).get("oeuvre"):
+                        raise HTTPException(403, "Ton visa ouvre une seule œuvre")
+                    vid = str((d or {}).get("id") or "")
+                    if vid and not re.match(r"^[\w-]{11}$", vid):
+                        raise HTTPException(422, "Vidéo inconnue")
+                    s.video = {"id": vid, "titre": str(d.get("titre") or "")[:160], "t": max(0.0, min(864000.0, float(d.get("t") or 0))), "joue": bool(d.get("joue")), "de": m["nom"], "at": time.monotonic()} if vid else None
+                    s.dire("video", {k: v for k, v in (s.video or {"id": ""}).items() if k != "at"} | {"nom": m["nom"]}, m["pid"], body.c); continue
                 if t == "main-demande":
                     if not s.ecran:
                         continue

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { salle, useSalle, dit } from "@/lib/salle";
 import { desserrer } from "./montrer";
 import { ouvrirDiscussion, useCp } from "./etat";
+import Curseurs, { couleurDe } from "./Curseurs";
 import { Tete, Fil } from "./Discussion";
 import "@rrweb/replay/dist/style.css";
 
@@ -26,6 +27,8 @@ export default function EcranEnDirect({ onFermer }) {
       const rep = new Rep([], { root: el, liveMode: true, mouseTail: false, showWarning: false, showDebug: false, triggerFocus: false, UNSAFE_replayCanvas: false, pauseAnimation: false, useVirtualDom: false });
       rep.on("resize", (d) => { r.w = d.width; r.h = d.height; setDim([d.width, d.height]); }); rep.startLive(Date.now() - 50);
       rep.on("fullsnapshot-rebuilded", () => { setTimeout(() => { if (!vie) return; el.classList.remove("attend"); const a = r.avant; r.avant = null; if (a) { try { a.rep.destroy(); } catch (_) { /* rien */ } a.el.remove(); } setPret(true); }, r.avant ? 350 : 60); });
+      // la souris de celui qui montre, avec son prénom
+      const so = el.querySelector(".replayer-mouse"); if (so) { const b = document.createElement("b"); b.textContent = salle.e.ecran?.nom || ""; b.style.background = couleurDe(salle.e.ecran?.de || "hote"); so.append(b); }
       r.avant = r.cur; r.cur = { rep, el }; return rep; };
     (async () => {
       Rep = (await import("@rrweb/replay")).Replayer; let rate = 0;
@@ -47,8 +50,9 @@ export default function EcranEnDirect({ onFermer }) {
   const montrait = useRef(false); useEffect(() => { if (S.ecran) montrait.current = true; else if (montrait.current) onFermer(); }, [S.ecran]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => salle.sur("refus", (e) => { if (e.m) toast(e.m); }), []);
   useEffect(() => { if (jaiLaMain) toast.success(`${qui} te passe la main`); }, [jaiLaMain]); // eslint-disable-line react-hooks/exhaustive-deps
-  const kk = k * zoom; const bas = useRef(false), der = useRef(0);
-  const pt = (e, t) => { if (!jaiLaMain) return; const r = scene.current.getBoundingClientRect(); const d = { k: t, x: Math.round((e.clientX - r.left) / kk * 10) / 10, y: Math.round((e.clientY - r.top) / kk * 10) / 10, p: +(e.pressure || 0.5).toFixed(2), t: e.pointerType };
+  const kk = k * zoom; const bas = useRef(false), der = useRef(0), dc = useRef(0);
+  const montrerDoigt = (e, t) => { if (t === "up" || (t === "move" && Date.now() - dc.current < 80)) return; dc.current = Date.now(); const r = scene.current.getBoundingClientRect(); salle.dire("curseur", { x: Math.round((e.clientX - r.left) / kk), y: Math.round((e.clientY - r.top) / kk), k: t === "down" ? "t" : "m" }); };
+  const pt = (e, t) => { montrerDoigt(e, t); if (!jaiLaMain) return; const r = scene.current.getBoundingClientRect(); const d = { k: t, x: Math.round((e.clientX - r.left) / kk * 10) / 10, y: Math.round((e.clientY - r.top) / kk * 10) / 10, p: +(e.pressure || 0.5).toFixed(2), t: e.pointerType };
     if (t === "move") { const L = bas.current && e.nativeEvent.getCoalescedEvents ? e.nativeEvent.getCoalescedEvents() : []; if (!bas.current && Date.now() - der.current < 60) return; der.current = Date.now(); if (L.length > 1) { L.forEach((c) => salle.dire("clic", { ...d, x: Math.round((c.clientX - r.left) / kk * 10) / 10, y: Math.round((c.clientY - r.top) / kk * 10) / 10, p: +(c.pressure || 0.5).toFixed(2) })); return; } }
     if (t === "down") { bas.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* rien */ } boite.current.focus({ preventScroll: true }); } if (t === "up") bas.current = false; e.preventDefault(); salle.dire("clic", d); };
   const touche = (e, t) => { if (!jaiLaMain || e.target.closest(".cp-panneau")) return; if (e.key === "Escape" || e.key === "Tab") return; if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); salle.dire("touche", { k: t, key: e.key, code: e.code }); };
@@ -64,7 +68,7 @@ export default function EcranEnDirect({ onFermer }) {
       <button onClick={onFermer} aria-label="Quitter cet écran" data-testid="cp-ecran-fermer"><IoClose size={21} /></button></header>
     <div className="cp-boite" ref={boite} tabIndex={0} onKeyDown={(e) => touche(e, "down")} onKeyUp={(e) => touche(e, "up")}>
       <div className="cp-cadre" style={{ width: dim[0] * kk, height: dim[1] * kk }}><div ref={scene} className="cp-scene" style={{ width: dim[0], height: dim[1], transform: `scale(${kk})` }} />
-        <div className="cp-vitre" onPointerDown={(e) => pt(e, "down")} onPointerMove={(e) => pt(e, "move")} onPointerUp={(e) => pt(e, "up")} onPointerCancel={(e) => pt(e, "up")} /></div>
+        <Curseurs k={kk} /><div className="cp-vitre" onPointerDown={(e) => pt(e, "down")} onPointerMove={(e) => pt(e, "move")} onPointerUp={(e) => pt(e, "up")} onPointerCancel={(e) => pt(e, "up")} /></div>
       {!pret && <p className="cp-att">Son écran arrive…</p>}</div>
     {jaiLaMain && pad && <div className="cp-manette"><div>{PADS.map(([c, t, z]) => <button key={c} className={z} {...bt(c)} aria-label={c}>{t}</button>)}</div><div>{BTS.map(([c, t]) => <button key={c} {...bt(c)}>{t}</button>)}</div></div>}
     {debout && !pad && salle.v && S.moi && <Fil v={salle.v} fil={S.presents.length > 2 ? "tous" : S.moi === "hote" ? S.ecran?.de || "tous" : S.moi} nom={qui} simple />}

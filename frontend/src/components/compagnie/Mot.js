@@ -32,8 +32,8 @@ export function Habit({ n, set }) {
 }
 
 export default function Mot({ v, qui, cible = "", onFait, moi }) {
-  const [n, setN] = useState({ style: "postit", teinte: 0, taille: "m" }); const [t, setT] = useState(""); const [dessine, setD] = useState(false); const [att, setAtt] = useState(false); const [pose, setPose] = useState(null); const c = useRef(null), trait = useRef(null), vide = useRef(true), traits = useRef([]); const T = TEINTES[n.teinte];
-  const papier = n.style === "holo" ? "#0f2230" : n.style === "kraft" ? "#c49a6c" : T[1], encre = n.style === "holo" ? T[3] : n.style === "kraft" ? "#2b1a0c" : T[2];
+  const [n, setN] = useState({ style: "postit", teinte: 0, taille: "m" }); const [t, setT] = useState(""); const [dessine, setD] = useState(false); const [att, setAtt] = useState(false); const [pose, setPose] = useState(null); const c = useRef(null), trait = useRef(null), vide = useRef(true), traits = useRef([]);
+  const papier = "#fff", encre = "#1d1711"; // le dessin se garde à l'encre sur du blanc : posé sur le papier, il ne reste que l'encre
   const refaire = () => { const x = c.current?.getContext("2d"); if (!x) return; x.fillStyle = papier; x.fillRect(0, 0, 640, 360); x.strokeStyle = encre; x.lineWidth = 7; x.lineCap = x.lineJoin = "round"; traits.current.forEach((L) => { x.beginPath(); x.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.length - 1; i++) x.quadraticCurveTo(L[i][0], L[i][1], (L[i][0] + L[i + 1][0]) / 2, (L[i][1] + L[i + 1][1]) / 2); const d = L[L.length - 1]; x.lineTo(d[0] + 0.1, d[1]); x.stroke(); }); };
   useEffect(refaire, [dessine, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const pt = (e) => { const r = c.current.getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 360 / r.height]; };

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoChatbubbleEllipsesOutline, IoDesktopOutline, IoHandLeftOutline } from "react-icons/io5";
+import { IoChatbubbleEllipsesOutline, IoDesktopOutline, IoHandLeftOutline, IoLogoYoutube } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { ICI } from "@/lib/station";
 import { useAuth } from "@/context/AuthContext";
@@ -15,6 +15,8 @@ import Discussion, { Tete } from "./Discussion";
 import Inviter from "@/components/voyage/terminal/Inviter";
 import { PageLive } from "./PagesEnsemble";
 import EcranEnDirect from "./Ecran";
+import Curseurs from "./Curseurs";
+import VideoEnsemble from "./VideoEnsemble";
 import { montrer, arreter, montre, surMontrer, rejouerClic, rejouerTouche } from "./montrer";
 import "./compagnie.css";
 
@@ -25,7 +27,7 @@ export function BoutonCompagnie({ className = "" }) {
 }
 
 export default function CompagnieHost() {
-  const { user } = useAuth(); const { isAdmin } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page } = useCp(); const [m, setM] = useState(montre());
+  const { user } = useAuth(); const { isAdmin } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video } = useCp(); const [m, setM] = useState(montre());
   useEffect(() => surMontrer(setM), []);
   const enVoyage = loc.pathname.startsWith("/voyage/v/"); const splash = loc.pathname === "/atelier";
   const pq = useQuery({ queryKey: ["vt-passeport", user?.id], queryFn: () => api.get("/voyage/passeport").then((r) => r.data), enabled: !!user && !enVoyage, retry: false, staleTime: 60000, refetchInterval: 120000 });
@@ -55,6 +57,7 @@ export default function CompagnieHost() {
     salle.sur("presence", (e) => { if (e.d.arrive && e.de !== salle.e.moi) { son("open", { gain: 0.6 }); toast(`${e.d.arrive} est là`, { id: "cp-pres" }); } if (e.d.part) toast(`${e.d.part} n'est plus là`, { id: "cp-pres" }); }),
     salle.sur("sonne", () => { voirPorte(); }), salle.sur("clic", (e) => rejouerClic(e.d, e.de)), salle.sur("touche", (e) => rejouerTouche(e.d)),
     salle.sur("page", ({ d, de }) => { if (d.op !== "tenir" && d.op !== "ecrire") return; if (document.querySelector("[data-testid=pg]")) return; const k = d.page + de, L = (window.__nxPg = window.__nxPg || {}); if (Date.now() - (L[k] || 0) < 240000 || d.op !== "ecrire") return; L[k] = Date.now(); const v = salle.v; toast(`${d.nom} écrit${d.titre ? ` dans « ${d.titre} »` : ""}`, { id: "cp-pg", duration: 9000, action: { label: "Rejoindre", onClick: () => cp.maj({ page: { v, id: d.page } }) } }); }),
+    salle.sur("video", (e) => { if (e.d.id && !cp.lire().video && window.__nxVid !== e.d.id) { window.__nxVid = e.d.id; toast(`${e.d.nom} regarde une vidéo`, { id: "cp-vid", description: e.d.titre || undefined, duration: 15000, action: { label: "Regarder ensemble", onClick: () => cp.maj({ video: true }) } }); } }),
     salle.sur("main-demande", (e) => { if (montre()) toast(`${e.d.nom} demande la main`, { id: "cp-main", duration: 15000, action: { label: "Passer la main", onClick: () => passer(e.de) } }); }),
     salle.sur("ecran", (e) => { if (e.d.debut && e.de !== salle.e.moi && salle.e.ecran) { cp.maj({ invite: true }); toast(`${e.d.nom} te montre son écran`, { id: "cp-ecr", duration: 12000, action: { label: "Regarder", onClick: () => cp.maj({ regarde: true }) } }); } }),
   ]; return () => D.forEach((f) => f()); }, [voirPorte]);
@@ -66,9 +69,11 @@ export default function CompagnieHost() {
   const commencer = async () => { for (let i = 0; i < 20 && !salle.e.la; i++) await new Promise((r) => setTimeout(r, 200)); try { await montrer(); } catch (_) { toast.error("Ton écran ne peut pas être montré ici"); } };
   const P = S.presents.filter((p) => p.pid !== S.moi); const peutMontrer = S.la && isAdmin && !enVoyage && salle.v?.id === "moi";
   const flotte = lieux.length > 0 && !splash && !loc.pathname.startsWith("/salon") && (isAdmin ? porte.actifs > 0 || lieux.length > 1 : true);
+  const pasVideo = !S.la;
   const haut = P.length > 0 && <div className="cp-ici"><p>{P.map((p) => p.nom).join(", ")} {P.length > 1 ? "sont là" : "est là"}</p>
     {peutMontrer && (!S.ecran || m || S.ecran.de === S.moi) && <button className={"cp-go" + (m ? " off" : "")} onClick={() => (m ? arreter() : commencer())} data-testid="cp-montrer"><IoDesktopOutline size={19} />{m ? "Arrêter de montrer" : "Montrer mon écran"}</button>}
     {m && P.map((p) => <button key={p.pid} className="cp-lg" onClick={() => passer(S.main === p.pid ? null : p.pid)} data-testid={`cp-passer-${p.pid}`}><IoHandLeftOutline size={18} />{S.main === p.pid ? `Reprendre la main à ${p.nom}` : `Passer la main à ${p.nom}`}</button>)}
+    {!(pasVideo) && <button className="cp-lg" onClick={() => cp.maj({ video: true, ouvert: false })} data-testid="cp-voir-video"><IoLogoYoutube size={19} />{S.video?.id ? "Rejoindre la vidéo" : "Regarder une vidéo ensemble"}</button>}
     {S.ecran && S.ecran.de !== S.moi && !regarde && <button className="cp-go" onClick={() => cp.maj({ regarde: true, ouvert: false })} data-testid="cp-regarder"><IoDesktopOutline size={19} />Regarder l'écran de {S.ecran.nom}</button>}</div>;
   return <div className="cp cp-hote" data-prive>
     {sonne && !enVoyage && <div className="cp-sonne" role="alertdialog" aria-label={`${sonne.nom} sonne`} data-testid="cp-sonne"><Tete nom={sonne.nom} la t={52} /><div><b>{sonne.nom} sonne</b><small>{sonne.oeuvre ? `Pour « ${sonne.oeuvre} »` : "À la porte de ton Atelier"}</small>
@@ -76,6 +81,8 @@ export default function CompagnieHost() {
     {m && <div className="cp-temoin" role="status"><i /><span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}{S.main && S.main !== S.moi ? `, ${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : ""}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && <><div className="cp-voile" onClick={() => cp.maj({ ouvert: false })} /><Discussion onFermer={() => cp.maj({ ouvert: false })} haut={haut} /></>}
+    {m && <Curseurs />}
+    {video && S.la && <VideoEnsemble onFermer={() => cp.maj({ video: false })} />}
     {inviter && isAdmin && <Inviter onFermer={() => cp.maj({ inviter: false })} />}
     {page && <PageLive key={page.id} v={page.v} id={page.id} onFermer={() => cp.maj({ page: null })} />}
     {regarde && S.la && <EcranEnDirect onFermer={() => cp.maj({ regarde: false })} />}

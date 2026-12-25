@@ -13,7 +13,7 @@ const MOI = Math.random().toString(36).slice(2, 12);
 
 class Salle {
   constructor() { this.v = null; this.e = this.vide(); this.f = new Set(); this.h = {}; this.g = 0; this.file = []; this.t = 0; this.ou = ""; }
-  vide() { return { la: false, moi: "", rang: 0, presents: [], ecran: null, main: null, seq: -1, fini: "" }; }
+  vide() { return { la: false, moi: "", rang: 0, presents: [], ecran: null, main: null, video: null, seq: -1, fini: "" }; }
   abonner = (f) => { this.f.add(f); return () => this.f.delete(f); };
   lire = () => this.e;
   maj(x) { this.e = { ...this.e, ...x }; this.f.forEach((f) => f()); }
@@ -29,7 +29,7 @@ class Salle {
         const v = this.v, d = await v.get("/salle/attendre", { params: { depuis: this.e.seq, c: MOI, ou: this.ou }, timeout: 40000 });
         if (g !== this.g) return; rate = 0;
         if (d.seq < this.e.seq) { this.maj({ seq: -1 }); continue; } // le serveur a redémarré : on reprend du début
-        this.maj({ la: true, moi: d.moi, rang: d.rang, presents: d.presents, ecran: d.ecran, main: d.main, seq: d.seq, fini: "" });
+        this.maj({ la: true, moi: d.moi, rang: d.rang, presents: d.presents, ecran: d.ecran, main: d.main, video: d.video ? (this.e.video && this.e.video.id === d.video.id && Math.abs(d.video.t - this.e.video.t) < 0.01 && d.video.joue === this.e.video.joue ? this.e.video : { ...d.video, recu: Date.now() - d.video.age * 1000 }) : null, seq: d.seq, fini: "" });
         d.evts.forEach((ev) => this.crier(ev.t, ev));
       } catch (e) {
         if (g !== this.g) return; const s = e?.response?.status;
