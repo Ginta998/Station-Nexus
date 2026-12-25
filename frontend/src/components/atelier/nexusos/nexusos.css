@@ -1566,7 +1566,7 @@ html.nx-calme .wdu-pel .pel{animation:none}
 .nxos .hp-tailles{display:flex;flex-wrap:wrap;gap:6px}
 /* 20 déc. : sur téléphone, la barre du haut tient sans se chevaucher (la cloche s'efface : l'heure ouvre le même tiroir) */
 .nxos .nxo-haut .nxo-marque{flex:none}
-@media (max-width:520px){.nxos .nxo-haut .h-cloche{display:none}.nxos .nxo-haut>*{min-width:0}}
+@media (max-width:520px){.nxos .nxo-haut .h-heure.bt{display:none}.nxos .nxo-haut>*{min-width:0}}
 /* 20 déc. : au doigt, un appui long attrape le widget (il se soulève un peu) */
 .nxos .wg.pret{transform:scale(1.03);filter:drop-shadow(0 14px 24px rgba(0,0,0,.3));transition:transform .15s}
 /* 20 déc. (Brichel, thème Cozy : « écris en blanc ») : Toutes les applis est toujours un verre sombre, texte blanc, sur n'importe quel fond et n'importe quel thème */
