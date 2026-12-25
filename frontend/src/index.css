@@ -1152,7 +1152,7 @@ html[data-motion="reduced"] .sx-cyber .micro{animation:none}
 @media(max-width:767px){
   /* Une façon artefact : l'affiche REMPLIT le cadre (cover), fini les bandes noires */
   .sx-exp .viewport{aspect-ratio:16/11}
-  .sx-exp .viewport .vp-img{background-size:cover}
+  .sx-exp .viewport .vp-img{background-size:cover;background-position:50% 18%}
   .sx-exp .viewport .vp-shade{background:linear-gradient(180deg,rgba(0,0,0,.14) 0%,transparent 34%,transparent 54%,rgba(0,0,0,.5) 100%)}
   .sx-exp .hmeta{padding:16px 18px 18px}
   /* HUD cyber conservé comme dans l'artefact (readout + micro-texte) */
@@ -3657,11 +3657,9 @@ html[data-bg-busy] .lg-foot{background:color-mix(in srgb,var(--bg-primary) 86%,t
 html[data-bg-busy] .lg-foot :is(a,p,button){color:var(--text-primary);opacity:.85}
 /* Pont : l'heure et la météo restent en haut à droite, même sur un petit téléphone */
 @media (max-width:420px){.at-hero-top{flex-wrap:nowrap!important;gap:10px}.at-hero-top .at-eyebrow{flex:1 1 auto;min-width:0}.at-hero-time{flex:none;align-items:flex-end!important;gap:6px}.at-hero-time .at-clock{text-align:right}.at-hero-time .at-meteo{font-size:11px;padding:4px 8px;max-width:120px}}
-/* Menu Thèmes : avec le menu sur le côté, il s'ouvre à droite de la barre ; dans l'Atelier, sous l'en-tête (en bas sur téléphone) */
-html[data-menu-pos="cote"] body .sx-theme-menu{left:104px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 84px)!important;bottom:auto!important}
+/* Menu Thèmes : dans l'Atelier, sous l'en-tête (en bas sur téléphone) */
 html.in-atelier body .sx-theme-menu{left:auto!important;right:16px!important;top:calc(env(safe-area-inset-top,0px) + 80px)!important;bottom:auto!important;z-index:1300}
 @media(max-width:640px){
-  html[data-menu-pos="cote"] body .sx-theme-menu{left:12px!important;right:12px!important}
   html.in-atelier body .sx-theme-menu{left:10px!important;right:10px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-height:66vh}
 }
 /* Coins : dans l'Atelier, tous les blocs prennent l'arrondi du thème (certains étaient carrés en dur) */

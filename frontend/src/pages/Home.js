@@ -35,9 +35,8 @@ import { useExperience } from "@/lib/experience";
 import { useBlocs, blocOf } from "@/lib/blocs";
 import Sorties from "@/components/nexus/Sorties";
 import { useSorties } from "@/lib/sorties";
-import HomeBloc, { UneAffiche, setBlocAdmin } from "@/components/nexus/HomeBlocs";
+import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
-import SectionRail from "@/components/nexus/SectionRail";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
@@ -362,7 +361,7 @@ export default function Home() {
     body: a.body || a.text || a.message || a.content || a.description || "",
   })), [announcements]);
 
-  const formeUne = une.forme || blocs.v.une; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const formeUne = (une.forme || blocs.v.une) === "cadre" ? "cadre" : "ecran"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   let gi = 0; // compteur d'index global pour les affiches
 
@@ -412,8 +411,7 @@ export default function Home() {
           {uneOpen && isAdmin && <UneReglages depart={typeof uneOpen === "object" ? uneOpen : null} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
           {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
-          {hero && formeUne === "affiche" && <UneAffiche image={hero.annonce ? heroImg : undefined} va={uneVa} phrase={uneS.phrase} bouton={uneS.bouton} hero={hero} all={all} cats={cats} catLabel={heroCat} onOpen={() => ouvrirUne(hero)} onAmbiance={() => ambiance(hero)} admin={isAdmin && heroAdmin} />}
-          {hero && (formeUne === "ecran" || formeUne === "cadre") && (
+          {hero && (
             <section className={"hero p-" + (une.passage || "fondu") + (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "") + (uneS.titre === "non" ? " sans-titre" : "")}>
               <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }}
                 style={{ background: `radial-gradient(85% 120% at 74% 6%, var(--glow), transparent 55%), linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))` }}>
@@ -688,7 +686,6 @@ export default function Home() {
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
         {shownBlocs.map((k) => <Fragment key={k}><div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
       </div>
-      <SectionRail blocs={shownBlocs} root={sxRef} />
 
       </div>
 

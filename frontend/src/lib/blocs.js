@@ -7,7 +7,7 @@ import { useThemeState, themeDef } from "@/lib/themeStore";
 // v : [clé, nom, description] ; la première présentation est celle d'origine.
 export const BLOCS = [
   { key: "entete", label: "En-tête", kj: "頭", v: [["titre", "Titre", "Le nom du thème et sa devise"], ["geant", "Géant", "Le nom du thème en très grand, sur toute la largeur"], ["discret", "Discret", "Une ligne fine, alignée à gauche"]] },
-  { key: "une", label: "La une", kj: "一", v: [["ecran", "Écran", "L'image et le texte côte à côte, comme aujourd'hui"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"], ["affiche", "Affiche", "Plein écran : bande de couleur, titre géant, l'objet appuyé contre l'affiche"]] },
+  { key: "une", label: "La une", kj: "一", v: [["ecran", "Écran", "L'image et le texte côte à côte, comme aujourd'hui"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"]] },
   { key: "sortie", label: "Compte à rebours", kj: "次", v: [["carte", "Carte", "L'affiche et le compte à rebours"], ["geant", "Géant", "Les chiffres en très grand, comme au cinéma"], ["bandeau", "Bandeau", "Une ligne fine qui ne prend pas de place"]] },
   { key: "sorties", label: "Dernières sorties", kj: "新", v: [["rangee", "Rangée", "Ce qui vient de sortir, côte à côte"], ["grande", "En grand", "La dernière sortie en grand, les autres dessous"], ["liste", "Liste", "Une ligne par sortie, avec sa date"]] },
   { key: "rapide", label: "Accès rapide", kj: "続", off: true, v: [["cartes", "Cartes", "Les œuvres commencées, en cartes"], ["comptoir", "Comptoir", "Posées comme des objets, avec leur étiquette"], ["vitrines", "Vitrines", "Chaque œuvre tourne sous sa lampe, avec sa fiche"], ["carnet", "Carnet", "Une liste douce, avec la progression de chaque œuvre"]] },
@@ -31,7 +31,7 @@ export const OBJ_SURVOL = [["", "Se lève"], ["eclaire", "S'éclaire"], ["tourne
 export const ETAGERES = [["", "D'origine"], ["bois", "Bois"], ["verre", "Verre"], ["metal", "Métal"], ["papier", "Papier"], ["aucune", "Aucune"]];
 // Le cadre de la Station (toutes les pages)
 export const MENU = {
-  pos: { label: "Position", o: [["", "En haut"], ["fixe", "En haut, fixé"], ["cote", "Sur le côté"], ["dock", "Dock en bas"]] },
+  pos: { label: "Position", o: [["", "En haut"], ["fixe", "En haut, fixé"], ["dock", "Dock en bas"]] },
   mat: { label: "Matière", o: [["", "D'origine"], ["verre", "Verre"], ["plein", "Plein"], ["papier", "Papier"], ["transparent", "Transparent"], ["cozy", "Cozy (carnet)"], ["holo", "Holo (hologramme)"], ["musee", "Musée (velours et or)"], ["grimoire", "Grimoire (cuir)"], ["borne", "Borne d'arcade"], ["washi", "Washi"], ["terminal", "Terminal"], ["artiste", "Atelier d'artiste (bois)"]] },
   icones: { label: "Icônes", o: [["", "D'origine"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"], ["pinceau", "Pinceau"], ["craie", "Craie"], ["aventure", "Aventure"], ["objets", "Pixel objets"], ["kanji", "Kanji"], ["texte", "Texte"]] },
   cadre: { label: "Boutons", o: [["", "Avec cadre"], ["sans", "Sans cadre"], ["rond", "Ronds"]] },

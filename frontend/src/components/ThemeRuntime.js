@@ -91,7 +91,7 @@ export default function ThemeRuntime() {
   const menu = d?.menu || {}; const fen = d?.fenetres || {}; const anim = d?.anim || {}; const tune = d?.bg?.type === "scene" ? d?.bg?.tune || {} : {};
   useEffect(() => {
     const el = document.documentElement;
-    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos, "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement };
+    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement };
     if (!d) return; // thème pas encore connu : on garde l'apparence posée au démarrage (rien ne saute)
     Object.entries(attrs).forEach(([k, v]) => (v ? el.setAttribute(k, v) : el.removeAttribute(k)));
     // 22 déc. : retenus pour la prochaine ouverture (posés avant même le chargement : la barre du haut a tout de suite sa hauteur)
@@ -156,7 +156,7 @@ export default function ThemeRuntime() {
   useEffect(() => {
     if (!anim.parallaxe) return undefined;
     const pf = anim.parallaxe === "forte" ? 0.4 : 0.18;
-    const T = [[".sx-exp .hb-cinema .cn-media", 1], [".sx-exp .hb-affiche .af-kj", -1], [".sx-exp .vp-img", 0.6], [".sx-exp .cinehead .ct-title", 0.5], [".sx-exp .sx-soutien .sk", -0.15], [".nx-univ-page .uv-bg", 0.5]];
+    const T = [[".sx-exp .hb-cinema .cn-media", 1], [".sx-exp .vp-img", 0.6], [".sx-exp .cinehead .ct-title", 0.5], [".sx-exp .sx-soutien .sk", -0.15], [".nx-univ-page .uv-bg", 0.5]];
     let raf = 0;
     const paint = () => { raf = 0; const y = Math.min(window.scrollY, 2400); T.forEach(([q, k]) => document.querySelectorAll(q).forEach((n) => { n.style.translate = `0 ${(y * pf * k).toFixed(1)}px`; })); };
     const on = () => { if (!raf) raf = requestAnimationFrame(paint); };

@@ -140,40 +140,12 @@ html,body{overflow-x:clip}
 .sx-exp .hb-uc .lab{position:absolute;z-index:3;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:6px}
 .sx-exp .hb-uc .lab b{font:700 clamp(20px,calc(3 * var(--vw,1vw)),28px)/1.05 var(--fontd);text-transform:var(--display-transform);overflow-wrap:anywhere}
 .sx-exp .hb-uc .lab .mono{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--accent) 70%,#fff)}
-
-/* ---------- La une · affiche (Séance), plein écran ---------- */
-.sx-exp .hb-affiche{--af-bg:var(--accent);--af-fg:var(--bg);position:relative;width:var(--fullw,calc(100 * var(--vw,1vw)));margin:18px 0 0 calc(50% - var(--fullw,calc(100 * var(--vw,1vw))) / 2);overflow:hidden;background:var(--af-bg);color:var(--af-fg)}
-.sx-exp .hb-affiche::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.3px);background-size:5px 5px}
-.sx-exp .hb-affiche .af-in{position:relative;z-index:2;display:flex;flex-direction:column;max-width:1400px;margin:0 auto;padding:28px 22px 34px}
-.sx-exp .hb-affiche .af-meta{position:relative;z-index:3;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
-.sx-exp .hb-affiche .af-kj{position:absolute;z-index:0;right:6px;top:10px;writing-mode:vertical-rl;font:900 clamp(120px,calc(28 * var(--vw,1vw)),380px)/1 "Noto Serif JP","Shippori Mincho",serif;color:var(--af-fg);opacity:.14;pointer-events:none}
-.sx-exp .hb-affiche .af-title{position:relative;z-index:3;margin:18px 0 0;font:900 clamp(52px,calc(15 * var(--vw,1vw)),190px)/.84 var(--fontd);text-transform:uppercase;letter-spacing:-.01em;overflow-wrap:anywhere;color:var(--af-fg)}
-.sx-exp .hb-affiche .af-stage{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:flex-end;margin-top:24px}
-.sx-exp .hb-affiche .af-img{position:relative;z-index:2;display:block;flex:0 0 auto;width:min(64%,460px);aspect-ratio:2/3;padding:0;border:0;overflow:hidden;cursor:pointer;outline:2px solid var(--af-fg);outline-offset:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);background:var(--surface);transform:rotate(1.5deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.sx-exp .hb-affiche .af-img:hover{transform:rotate(0) scale(1.02)}
-.sx-exp .hb-affiche .af-img img{width:100%;height:100%;object-fit:cover;display:block}
-/* l'objet est appuyé contre le bas de l'affiche, jamais sur le titre */
-.sx-exp .hb-affiche .af-obj{position:relative;z-index:4;flex:0 0 auto;margin:0 -30px -10px 0}
-.sx-exp .hb-affiche .af-obj .hb-obj-in{animation:none!important}
-.sx-exp .hb-affiche .af-obj .nx-box-in{transform:rotateZ(-9deg) rotateY(32deg)}
-.sx-exp .hb-affiche .af-obj .hb-obj:hover .nx-box-in,.sx-exp .hb-affiche .af-obj .hb-obj:focus-visible .nx-box-in{transition-duration:1.2s;transform:rotateZ(4deg) rotateY(-328deg)}
-.sx-exp .hb-affiche .af-foot{position:relative;z-index:3;margin-top:22px;max-width:480px}
-.sx-exp .hb-affiche .af-foot p{margin:0 0 18px;font:400 17px/1.5 var(--fontb)}
 .sx-exp .af-btns{display:flex;flex-wrap:wrap;gap:10px}
 .sx-exp .af-btn{min-height:48px;padding:0 18px;border:2px solid var(--af-fg,#fff);background:transparent;color:var(--af-fg,#fff);font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius-base,0);transition:transform .15s,background .2s,color .2s}
 .sx-exp .af-btn.f{background:var(--af-fg,#fff);color:var(--af-bg,#000)}
 .sx-exp .af-btn:hover{transform:translateY(-2px)}
 .sx-exp .af-btn:active{transform:translateY(1px)}
-.sx-exp .hb-affiche .hero-admin,.sx-exp .hb-cinema .hero-admin{margin-top:14px}
-@media (max-width:640px){.sx-exp .hb-affiche .af-obj .hb-obj-in{zoom:.72}}
-@media (min-width:900px){
-  .sx-exp .hb-affiche .af-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto 1fr auto;column-gap:56px;min-height:calc(calc(100 * var(--vh,1vh)) - 110px);padding:48px clamp(40px,calc(6 * var(--vw,1vw)),96px)}
-  .sx-exp .hb-affiche .af-meta{grid-column:1}
-  .sx-exp .hb-affiche .af-title{grid-column:1;grid-row:2;align-self:center;margin:0}
-  .sx-exp .hb-affiche .af-foot{grid-column:1;grid-row:3}
-  .sx-exp .hb-affiche .af-stage{grid-column:2;grid-row:1/4;align-self:center;margin:0}
-  .sx-exp .hb-affiche .af-img{width:min(100%,460px)}
-}
+.sx-exp .hb-cinema .hero-admin{margin-top:14px}
 
 /* ---------- La une · cinéma, plein écran ---------- */
 .sx-exp .hb-cinema{--af-fg:#fff;--af-bg:#000;position:relative;width:var(--fullw,calc(100 * var(--vw,1vw)));margin:18px 0 0 calc(50% - var(--fullw,calc(100 * var(--vw,1vw))) / 2);min-height:min(calc(92 * var(--vh,1vh)),980px);overflow:hidden;display:flex;align-items:flex-end;color:#fff;background:#000}
@@ -415,10 +387,6 @@ html,body{overflow-x:clip}
   .sx-exp .nb-soutien .nb-v-lettre .sx-soutien,.sx-exp .nb-v-lettre.nb-soutien .sx-soutien{max-width:900px}
   .sx-exp .nb-v-lettre .vz-card{max-width:980px}
 }
-/* La une « Affiche » prend tout l'écran, comme la une « Écran » (téléphone compris) */
-.sx-exp .hb-affiche{margin-top:0}
-.sx-exp .hb-affiche .af-in{min-height:calc(calc(100 * var(--vh,1vh)) / var(--uiz,1) - 64px);box-sizing:border-box}
-@media (max-width:899px){.sx-exp .hb-affiche .af-stage{margin-top:auto;padding-top:24px}}
 @media (min-width:900px){
   .sx-exp .nb.nb-vision .vz-title{font-size:clamp(44px,calc(4.6 * var(--vw,1vw)),68px)}
   .sx-exp .nb.nb-vision .vz-card{padding:80px 84px 72px;min-height:340px}
@@ -435,25 +403,6 @@ html,body{overflow-x:clip}
 /* Le titre du thème reste lisible quel que soit le décor derrière : un halo de la couleur du fond */
 .sx-exp .cinehead .ct-title,.sx-exp .cinehead .ctag{text-shadow:0 0 22px color-mix(in srgb,var(--bg) 85%,transparent),0 0 2px color-mix(in srgb,var(--bg) 60%,transparent)}
 .sx-exp .cinehead .ctag{color:color-mix(in srgb,var(--ink) 62%,var(--muted))}
-
-/* La une en Affiche, dans un écran : l'affiche n'est plus collée bord à bord, elle vit dans un moniteur
-   (cadre sombre, reflet de verre, voyant), comme la présentation Écran — plus élégant, titre à taille humaine. */
-.sx-exp .hb-affiche{width:auto;margin:18px 20px 0;border-radius:16px;border:9px solid #0c0c0f;outline:1px solid var(--line);outline-offset:0;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 60px rgba(0,0,0,.35),0 34px 70px -34px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04)}
-.sx-exp .hb-affiche::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:8px;
-  background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 28%),radial-gradient(130% 90% at 50% 0%,rgba(255,255,255,.05),transparent 60%)}
-.sx-exp .hb-affiche .af-in{min-height:0!important;padding:24px 20px 26px}
-.sx-exp .hb-affiche .af-meta::before{content:"";display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;vertical-align:1px;animation:afLed 2.4s ease-in-out infinite}
-@keyframes afLed{50%{opacity:.35}}
-.sx-exp .hb-affiche .af-title{font-size:clamp(40px,calc(10 * var(--vw,1vw)),112px);line-height:.88}
-.sx-exp .hb-affiche .af-kj{font-size:clamp(100px,calc(20 * var(--vw,1vw)),260px)}
-.sx-exp .hb-affiche .af-img{width:min(58%,360px)}
-@media (min-width:900px){
-  .sx-exp .hb-affiche{max-width:1180px;margin:22px auto 0;border-width:12px}
-  .sx-exp .hb-affiche .af-in{min-height:min(620px,calc(calc(86 * var(--vh,1vh)) / var(--uiz,1)))!important;padding:40px clamp(28px,calc(4 * var(--vw,1vw)),56px)}
-  .sx-exp .hb-affiche .af-img{width:min(100%,340px)}
-}
-@media (prefers-reduced-motion:reduce){.sx-exp .hb-affiche .af-meta::before{animation:none}}
 
 /* Créer / modifier un univers (admin) */
 .uve-wrap{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:16px;background:rgba(6,6,8,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}

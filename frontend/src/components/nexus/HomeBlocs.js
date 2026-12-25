@@ -200,31 +200,4 @@ export default function HomeBloc({ k, v, all = [], cats = [], featured = [] }) {
   return <C objs={objs} cats={cats} featured={featured} />;
 }
 
-/* ---------- La une en affiche (Séance) : plein écran ---------- */
-export function UneAffiche({ hero, image, va = true, phrase, bouton, all, cats, catLabel, onOpen, onAmbiance, admin }) {
-  const objs = useObjs(all, cats);
-  const cartes = useCartes(); const an = !!hero.annonce; const o = !an && !cartes && objs.find((x) => x.id === hero.id); // en cartes, l'affiche suffit
-  const img = an ? image : hero.has_poster ? posterUrl(hero.id, hero.updated_at, 900) : hero.has_bg ? bgUrl(hero.id, hero.updated_at) : "";
-  return (
-    <section className="hb-affiche" data-testid="bloc-une-affiche">
-      <div className="af-in">
-        <div className="af-meta mono">{catLabel}</div>
-        <span className="af-kj" aria-hidden="true">{hero.kanji || o?.emblem}</span>
-        <h1 className="af-title">{hero.title}</h1>
-        {(img || o) && <div className="af-stage">
-          {o && <div className="af-obj"><Obj o={o} z={0.8} label={false} /></div>}
-          <button type="button" className={"af-img" + (an ? " an" : "")} onClick={onOpen} aria-label={hero.title}>{img && <img src={img} alt="" />}{!an && <AfficheVive it={hero} entree />}</button>
-        </div>}
-        <div className="af-foot">
-          {(phrase || hero.tagline || hero.synopsis) && <p>{phrase || hero.tagline || hero.synopsis}</p>}
-          <div className="af-btns">
-            {va && <button type="button" className="af-btn f" onClick={onOpen}>{bouton || (an ? "Découvrir" : "Entrer dans l'univers")}</button>}
-            {!an && <button type="button" className="af-btn o" onClick={onAmbiance}>▷ Ambiance</button>}
-          </div>
-          {admin}
-        </div>
-      </div>
-    </section>
-  );
-}
 
