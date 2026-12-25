@@ -4823,7 +4823,12 @@ api_router.include_router(build_prives_router(db, require_plateforme, _vision_pu
 from retours_equipe import build_retours_equipe  # noqa: E402
 api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limit))
 from voyage import build_voyage  # noqa: E402
-api_router.include_router(build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _mint_token, JWT_SECRET))  # l'artefact Voyage : visas, cartes de résident, Atelier en visite  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
+_voyage = build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _mint_token, JWT_SECRET)
+api_router.include_router(_voyage)  # l'artefact Voyage : visas, titres de séjour, Atelier en visite
+from salle import build_salle  # noqa: E402
+api_router.include_router(build_salle(db, _voyage.nx))  # être ensemble dans un Atelier : présence, écran en direct, discussion, pages à plusieurs
+from maquettes import build_maquettes  # noqa: E402
+api_router.include_router(build_maquettes(db, require_admin, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # l'artefact des musiciens
 from stations import build_stations  # noqa: E402
 api_router.include_router(build_stations(db, require_plateforme))  # le registre des Stations (recherche, destinations du Voyage)
 api_router.include_router(build_planches(db, require_admin, _optional_uid, _user_has_access, _admin_ici, _viewer_minor, _hide_unreleased, _member_tier, _site_tiers))  # lire un manga, une BD, un webtoon

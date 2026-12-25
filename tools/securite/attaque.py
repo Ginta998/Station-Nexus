@@ -355,7 +355,7 @@ r=c.post("/api/voyage/demande",json={"niveau":"ensemble","duree":"30j","message"
 r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : une seule demande en attente ({r.status_code})",r.status_code==409)
 r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : une demande n'ouvre rien ({r.status_code})",r.status_code==403)
 if atok:
-    r=c.post(f"/api/admin/voyage/{vid}/accepter",json={"niveau":"regard","duree":"7j"},headers=A);chk("Voyage : l'hôte accepte, en baissant le niveau",r.status_code==200 and r.json().get("statut")=="actif" and r.json().get("niveau")=="regard")
+    r=c.post(f"/api/admin/voyage/{vid}/accepter",json={"niveau":"regard","duree":"7j","acces":"cles"},headers=A);chk("Voyage : l'hôte accepte, en baissant le niveau",r.status_code==200 and r.json().get("statut")=="actif" and r.json().get("niveau")=="regard")
     c.put("/api/admin/voyage-masques",json={"univers":["uv2"],"sections":["inbox","<x>"]},headers=A)
     j=c.get("/api/voyage/atelier",headers=V).json();ids=[f["id"] for f in j.get("fiches",[])];un=[u["id"] for u in j.get("univers",[])]
     chk("Voyage : le monde masqué et ses fiches restent cachés",("iv1" in ids) and ("iv2" not in ids) and ("uv2" not in un))
@@ -367,16 +367,16 @@ if atok:
     r=c.post("/api/voyage/notes",json={"texte":"Coucou"},headers=V);chk(f"Voyage : avec le bon niveau, la note part ({r.status_code})",r.status_code==200)
     j=c.get("/api/voyage/atelier",headers=V).json();chk("Voyage : une section masquée reste cachée même en coulisses","inbox" not in j and "manuscrits" in j)
     r=c.post("/api/voyage/commun",json={"titre":"Ensemble","texte":"a"},headers=V);chk(f"Voyage : la table commune s'écrit à plusieurs ({r.status_code})",r.status_code==200)
-    r=c.post("/api/admin/voyage/inviter",json={"email":"personne@x.fr","niveau":"regard","duree":"24h"},headers=A);chk(f"Voyage : on n'invite qu'un compte qui existe ({r.status_code})",r.status_code==404)
+    r=c.post("/api/admin/voyage/inviter",json={"email":"personne@x.fr","niveau":"regard","duree":"24h","acces":"cles"},headers=A);chk(f"Voyage : on n'invite qu'un compte qui existe ({r.status_code})",r.status_code==404)
     c.post(f"/api/admin/voyage/{vid}/retirer",headers=A)
     r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa retiré ferme l'Atelier aussitôt ({r.status_code})",r.status_code==403)
-    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"24h"},headers=A).json()
+    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"24h","acces":"cles"},headers=A).json()
     async def vieillir(): await db.visas.update_one({"id":j.get("id")},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}})
     anyio.run(vieillir)
     r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa expiré ne sert plus ({r.status_code})",r.status_code==403)
-    c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"30j"},headers=A)
+    c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"30j","acces":"cles"},headers=A)
     r=c.post("/api/voyage/prolonger",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : on ne prolonge pas un visa loin de sa fin ({r.status_code})",r.status_code==409)
-    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"notes","duree":"24h"},headers=A).json()
+    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"notes","duree":"24h","acces":"cles"},headers=A).json()
     r=c.post("/api/voyage/prolonger",json={"niveau":"notes","duree":"7j"},headers=V);chk(f"Voyage : un visa qui expire se prolonge sur demande ({r.status_code})",r.status_code==200 and r.json().get("origine")=="prolongation")
     c.put("/api/admin/voyage-essai",json={"ouvert":False},headers=A)
     r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : guichet refermé, l'Atelier se ferme aussi ({r.status_code})",r.status_code==403)
@@ -487,7 +487,7 @@ if atok:
     chk("Voyage+ : la demande arrive chez Ada",any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=VM).json()["visas"]))
     chk("Voyage+ : la demande n'arrive pas chez Brichel",not any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=A).json()["visas"]))
     r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=A);chk(f"Voyage+ : Brichel ne valide pas un visa de chez Ada ({r.status_code})",r.status_code==404)
-    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=VM);chk(f"Voyage+ : Ada valide chez elle ({r.status_code})",r.status_code==200)
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={"acces":"cles"},headers=VM);chk(f"Voyage+ : Ada valide chez elle ({r.status_code})",r.status_code==200)
     r=c.get("/api/voyage/atelier?station=ada-okonkwo",headers=W);chk(f"Voyage+ : avec le visa, l'Atelier de Ada s'ouvre ({r.status_code})",r.status_code==200)
     r=c.get("/api/voyage/atelier",headers=W);chk(f"Voyage+ : le visa de Ada n'ouvre pas l'Atelier de Brichel ({r.status_code})",r.status_code==403)
     j=c.get("/api/admin/voyage",headers=VM).json();chk("Voyage+ : Ada voit ce que le voyageur a consulté",any(x["user_id"]=="w1" and "Atelier" in x["t"] for x in j.get("journal",[])))
@@ -507,7 +507,7 @@ if atok:
     r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : débloqué, il peut redemander ({r.status_code})",r.status_code==200)
     c.post("/api/voyage/annuler?station=ada-okonkwo",headers=W);j=c.get("/api/voyage/moi?station=ada-okonkwo",headers=W).json()
     chk("Voyage+ : le voyageur retire sa demande",j["visas"][0]["statut"]=="annule")
-    r=c.post("/api/admin/voyage/inviter",json={"email":"nc@b.fr","niveau":"regard","duree":"24h"},headers=VM);chk(f"Voyage+ : on n'invite qu'un créateur qui a sa Station ({r.status_code})",r.status_code==404)
+    r=c.post("/api/admin/voyage/inviter",json={"email":"nc@b.fr","niveau":"regard","duree":"24h","acces":"cles"},headers=VM);chk(f"Voyage+ : on n'invite qu'un créateur qui a sa Station ({r.status_code})",r.status_code==404)
     # 35 l'affiche, les amies, les suivies, le billet
     r=c.put("/api/voyage/ma-station",json={"accroche":"Un fleuve d'or <script>x</script>","genres":["BD"],"amies":["ada-okonkwo","nulle-part","../x"]},headers=VM)
     j=r.json();chk(f"Affiche : Ada règle son accroche, sans balise ({r.status_code})",r.status_code==200 and "<script>" not in j.get("accroche","") and j.get("accroche","").startswith("Un fleuve"))
@@ -947,4 +947,86 @@ async def due():
     return ok,nu,await db.users.count_documents({}),await db.creations.count_documents({}),await db.admin_journal.count_documents({"kind":"station_supprimee"})
 ok,nu,nu2,nc,nj=anyio.run(due)
 chk("suppression échue : le contenu est effacé, les comptes et le journal restent",ok and nc==0 and nu==nu2 and nj==1)
+# 44 le titre de séjour, la porte, la salle et les maquettes (24 déc.) : sans visa rien, avec un visa pas plus que ce qu'il dit
+if atok:
+    import copy as _cp
+    async def seed_salle():
+        await db.atelier_items.insert_many([{"id":"oe1","title":"Le phare","content":"<p style='color:red'>Rouge</p><h2>Titre</h2><p>Un <b>deux</b></p><img src=x onerror=alert(1)><script>alert(1)</script>","universe_id":None,"fields":{}},{"id":"oe2","title":"Secret","content":"<p>secret-oe2</p>","universe_id":None,"fields":{}}])
+    anyio.run(seed_salle)
+    c.put("/api/admin/voyage-masques",json={"univers":[],"sections":[]},headers=A)
+    r=c.post("/api/admin/voyage-lien",json={"prenom":"Pirate","niveau":"ensemble","duree":"7j"},headers=V);chk(f"Visa par lien : un invité n'en délivre pas ({r.status_code})",r.status_code==403)
+    j=c.post("/api/admin/voyage-lien",json={"prenom":"<b>Lina</b>","niveau":"ensemble","duree":"7j"},headers=A).json();cle=j.get("cle","");L={"X-Visa":cle};lid=j.get("id")
+    chk("Visa par lien : la clé fait 36 signes et le prénom sort sans HTML",len(cle)==36 and "<" not in j.get("user_name",""))
+    async def lire_visa(): return await db.visas.find_one({"id":lid},{"_id":0})
+    chk("Visa par lien : la clé entière n'est pas dans la base",cle not in str(anyio.run(lire_visa)))
+    faux=cle[:-1]+("0" if cle[-1]!="0" else "1")
+    for k in (faux,"0"*36,"../x",cle.upper()+"Z"):
+        r=c.get("/api/voyage/porte",headers={"X-Visa":k});chk(f"Visa par lien : une clé inventée n'ouvre rien ({r.status_code})",r.status_code==404)
+    r=c.get("/api/~ada/voyage/porte",headers=L);chk(f"Visa par lien : la clé ne sert que dans sa Station ({r.status_code})",r.status_code==404)
+    r=c.get("/api/voyage/porte",headers=L);chk("Visa par lien : la page d'arrivée ne montre que l'utile",r.status_code==200 and r.json()["porte"]=="fermee" and "@" not in str(r.json()) and "cle" not in r.json()["visa"])
+    for m,u in (("get","/api/voyage/atelier"),("get","/api/voyage/commun"),("get","/api/salle/attendre"),("get","/api/salle/pages"),("get","/api/salle/page/item:oe1"),("get","/api/maquettes"),("get","/api/salle/ecran")):
+        r=getattr(c,m)(u,headers=L);chk(f"La porte : sans qu'on ait ouvert, {u} reste fermé ({r.status_code})",r.status_code==423)
+    for u in ("/api/admin/voyage","/api/admin/voyage-porte","/api/atelier","/api/atelier/bootstrap","/api/chat/dm","/api/auth/me","/api/admin/stations"):
+        r=c.get(u,headers=L);chk(f"Visa par lien : {u} lui reste fermé ({r.status_code})",r.status_code in (401,403,404,405))
+    r=c.post(f"/api/admin/voyage/{lid}/porte",json={"ouvrir":True},headers=L);chk(f"La porte : on ne s'ouvre pas soi-même ({r.status_code})",r.status_code in (401,403))
+    r=c.post("/api/voyage/sonner",headers=L);chk("La porte : il sonne et il attend",r.json().get("porte")=="attente")
+    chk("La porte : l'hôte voit qui sonne",any(x["id"]==lid for x in c.get("/api/admin/voyage-porte",headers=A).json()["sonnent"]))
+    c.post(f"/api/admin/voyage/{lid}/porte",json={"ouvrir":False},headers=A);r=c.get("/api/voyage/atelier",headers=L);chk(f"La porte : « pas maintenant » la laisse fermée ({r.status_code})",r.status_code==423)
+    r=c.post("/api/voyage/sonner",headers=L);chk(f"La porte : pas de sonnerie en boucle après un non ({r.status_code})",r.status_code==429)
+    c.post(f"/api/admin/voyage/{lid}/porte",json={"ouvrir":True},headers=A);r=c.get("/api/voyage/atelier",headers=L);chk(f"La porte : ouverte, il entre ({r.status_code})",r.status_code==200)
+    # la salle
+    r=c.post("/api/salle/envoyer",json={"evts":[{"t":"curseur","d":{}}]},headers=L);chk(f"La salle : il faut y être entré pour parler ({r.status_code})",r.status_code==409)
+    c.get("/api/salle/attendre",headers=L);c.get("/api/salle/attendre",headers=A)
+    r=c.post("/api/salle/ecran?debut=1",content=b"x",headers={"X-Visa":faux});chk(f"L'écran : une clé inventée ne montre rien ({r.status_code})",r.status_code==404)
+    s1=c.post("/api/salle/ecran?debut=1",content=b"image",headers=A).json()["serie"]
+    r=c.post("/api/salle/ecran?debut=1",content=b"pirate",headers=L);chk(f"L'écran : on ne remplace pas celui de l'hôte ({r.status_code})",r.status_code==409)
+    r=c.post("/api/salle/envoyer",json={"evts":[{"t":"clic","d":{"x":1}}]},headers=L);chk(f"La main : sans l'avoir reçue, aucun clic ne passe ({r.status_code})",r.status_code==403)
+    r=c.post("/api/salle/envoyer",json={"evts":[{"t":"main","d":{"a":lid}}]},headers=L);chk(f"La main : on ne se la donne pas ({r.status_code})",r.status_code==403)
+    r=c.post("/api/salle/envoyer",json={"evts":[{"t":"main","d":{"a":lid}}]},headers=A);r=c.post("/api/salle/envoyer",json={"evts":[{"t":"clic","d":{"x":1}}]},headers=L);chk(f"La main : donnée par l'hôte, elle marche ({r.status_code})",r.status_code==200)
+    r=c.post("/api/salle/envoyer",json={"evts":[{"t":"msg","d":{"texte":"faux"}}]},headers=L);chk(f"La salle : un événement réservé au serveur est refusé ({r.status_code})",r.status_code==422)
+    c.delete("/api/salle/ecran",headers=A);r=c.post("/api/salle/envoyer",json={"evts":[{"t":"clic","d":{}}]},headers=L);chk(f"La main : l'écran coupé, elle s'arrête ({r.status_code})",r.status_code==403)
+    # la discussion
+    l2=c.post("/api/admin/voyage-lien",json={"prenom":"Omar","niveau":"regard","duree":"7j","acces":"cles"},headers=A).json();O={"X-Visa":l2["cle"]}
+    c.post("/api/salle/messages",json={"fil":lid,"texte":"secret-de-lina"},headers=A)
+    r=c.get(f"/api/salle/messages?fil={lid}",headers=O);chk(f"La discussion : on ne lit pas le fil d'un autre ({r.status_code})",r.status_code==404)
+    r=c.post("/api/salle/messages",json={"fil":lid,"texte":"x"},headers=O);chk(f"La discussion : on n'écrit pas dans le fil d'un autre ({r.status_code})",r.status_code==404)
+    r=c.get("/api/salle/attendre?depuis=0",headers=O);chk("La discussion : le direct ne fait pas fuir le fil d'un autre","secret-de-lina" not in r.text)
+    chk("La discussion : elle marche même porte fermée",c.get("/api/salle/fils",headers=L).status_code==200)
+    r=c.post("/api/salle/messages",json={"fil":"","texte":"","image":"data:image/svg+xml;base64,PHN2Zz4="},headers=L);chk(f"La discussion : une image piégée est refusée ({r.status_code})",r.status_code==422)
+    # les pages à plusieurs
+    r=c.get("/api/salle/page/item:oe1",headers=O);chk(f"Écrire à plusieurs : un visa « regard » n'y va pas ({r.status_code})",r.status_code==403)
+    j=c.get("/api/salle/page/item:oe1",headers=L).json();chk("Écrire à plusieurs : ni script ni piège ne sortent","<script" not in str(j) and "onerror" not in str(j) and len(j["blocs"])>=3)
+    b=[x for x in j["blocs"] if not x["fixe"]][0];fx=[x for x in j["blocs"] if x["fixe"]][0]
+    c.post("/api/salle/page/item:oe1",json={"op":"ecrire","bloc":b["id"],"html":"<p onclick=x()>ok<script>1</script></p>"},headers=L)
+    async def lire_oe(): return (await db.atelier_items.find_one({"id":"oe1"}))["content"]
+    h=anyio.run(lire_oe);chk("Écrire à plusieurs : le texte de l'invité est nettoyé, le reste intact mot pour mot","onclick" not in h and "<p style='color:red'>Rouge</p>" in h and "<p>ok</p>" in h)
+    r=c.post("/api/salle/page/item:oe1",json={"op":"ecrire","bloc":fx["id"],"html":"<p>x</p>"},headers=L);chk(f"Écrire à plusieurs : un passage mis en forme n'est pas écrasé ({r.status_code})",r.status_code==409)
+    c.post("/api/salle/page/item:oe1",json={"op":"lacher","bloc":b["id"]},headers=L);c.post("/api/salle/page/item:oe1",json={"op":"tenir","bloc":b["id"]},headers=A);r=c.post("/api/salle/page/item:oe1",json={"op":"ecrire","bloc":b["id"],"html":"<p>vol</p>"},headers=L);chk(f"Écrire à plusieurs : un bloc tenu par quelqu'un ne se vole pas ({r.status_code})",r.status_code==409)
+    c.put("/api/admin/voyage-masques",json={"univers":[],"sections":["inbox"]},headers=A);r=c.get("/api/salle/page/item:oe2",headers=L);chk(f"Écrire à plusieurs : ce qui est fermé à tous le reste ({r.status_code})",r.status_code==404);c.put("/api/admin/voyage-masques",json={"univers":[],"sections":[]},headers=A)
+    # une seule œuvre
+    j=c.post("/api/admin/voyage-lien",json={"prenom":"Zoé","niveau":"notes","duree":"7j","acces":"cles","oeuvre":"oe1"},headers=A).json();Z={"X-Visa":j["cle"]}
+    r=c.get("/api/voyage/atelier",headers=Z);print(r.text[:300]) if r.status_code!=200 or "ok" not in r.text else None;chk("Une seule œuvre : elle sort, et rien d'autre",r.status_code==200 and r.json()["fiches"]==[] and "secret-oe2" not in r.text and "ok" in r.text)
+    r=c.get("/api/salle/ecran",headers=Z);chk(f"Une seule œuvre : pas l'écran de l'hôte ({r.status_code})",r.status_code==403)
+    r=c.post("/api/admin/voyage-lien",json={"prenom":"Zoé","niveau":"ensemble","duree":"7j","oeuvre":"oe1"},headers=A);chk(f"Une seule œuvre : pas de niveau au-delà ({r.status_code})",r.status_code==422)
+    r=c.put(f"/api/admin/voyage/{j['id']}",json={"niveau":"ensemble"},headers=A);chk(f"Une seule œuvre : ni en changeant le visa après ({r.status_code})",r.status_code==422)
+    # les maquettes
+    DEPOT={}
+    async def f_put(p,d,ct): DEPOT[p]=(d,ct); return {"path":p}
+    async def f_get(p): return DEPOT[p]
+    import maquettes as _mq
+    from voyage import build_voyage as _bv
+    mid=c.post("/api/maquettes",json={"titre":"Démo"},headers=A).json()["id"];server._storage_put_test=f_put
+    r=c.post("/api/maquettes",json={"titre":"x"},headers=L);chk(f"Maquettes : un invité n'en crée pas ({r.status_code})",r.status_code in (401,403))
+    r=c.post(f"/api/maquettes/{mid}/versions",files={"file":("x.mp3",b"<html>","audio/mpeg")},headers=A);chk(f"Maquettes : un faux son est refusé ({r.status_code})",r.status_code==415)
+    r=c.post(f"/api/maquettes/{mid}/versions",files={"file":("x.html",b"ID3","text/html")},headers=A);chk(f"Maquettes : un autre type est refusé ({r.status_code})",r.status_code==415)
+    async def f_v(): await db.maquettes.update_one({"id":mid},{"$set":{"versions":[{"id":"v1","nom":"V1","chemin":"secret/chemin.mp3","ct":"audio/mpeg","duree":3,"pics":[]}]}})
+    anyio.run(f_v)
+    r=c.get(f"/api/maquettes/{mid}",headers=A);chk("Maquettes : le chemin du fichier ne sort jamais","chemin" not in r.text)
+    for k,n in ((O,"« regard »"),(Z,"« une autre œuvre »"),({}, "personne")):
+        r=c.get(f"/api/maquettes/{mid}/son/v1",headers=k);chk(f"Maquettes : le son reste fermé à {n} ({r.status_code})",r.status_code in (401,403))
+    # retirer, refaire le lien
+    n=c.post(f"/api/admin/voyage/{lid}/refaire-lien",headers=A).json()["cle"];r=c.get("/api/voyage/porte",headers=L);chk(f"Visa par lien : refait, l'ancien lien s'éteint ({r.status_code})",r.status_code==404 and c.get("/api/voyage/porte",headers={"X-Visa":n}).status_code==200)
+    c.post(f"/api/admin/voyage/{lid}/retirer",headers=A)
+    for u in ("/api/voyage/porte","/api/salle/fils","/api/salle/attendre"):
+        r=c.get(u,headers={"X-Visa":n});chk(f"Visa par lien : retiré, {u} se ferme aussitôt ({r.status_code})",r.status_code==404)
 print("\n",sum(1 for _,x in res if x),"/",len(res))
