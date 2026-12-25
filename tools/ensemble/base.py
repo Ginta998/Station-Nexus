@@ -1,8 +1,8 @@
 import json,time,urllib.request,sys
 from playwright.sync_api import sync_playwright
-U="http://localhost:8790"; J=json.load(urllib.request.urlopen(U+"/_jetons")); ERR=[]
+L0="http://localhost:8790"; U="http://station.test:8790"; J=json.load(urllib.request.urlopen(L0+"/_jetons")); ARGS=["--autoplay-policy=no-user-gesture-required","--host-resolver-rules=MAP station.test 127.0.0.1","--unsafely-treat-insecure-origin-as-secure="+U,"--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]; ERR=[]
 def api(qui,st,m,p,b=None,h=None):
-    r=urllib.request.Request(U+(f"/api/~{st}" if st else "/api")+p,method=m,data=json.dumps(b).encode() if b is not None else None,headers={"Content-Type":"application/json",**({"Authorization":"Bearer "+J[qui]} if qui else {}),**(h or {})})
+    r=urllib.request.Request(L0+(f"/api/~{st}" if st else "/api")+p,method=m,data=json.dumps(b).encode() if b is not None else None,headers={"Content-Type":"application/json",**({"Authorization":"Bearer "+J[qui]} if qui else {}),**(h or {})})
     try: return json.load(urllib.request.urlopen(r))
     except urllib.error.HTTPError as e: return {"_":e.code,"d":e.read().decode()[:200]}
 INIT="try{localStorage.setItem('sx_tour_done','1');sessionStorage.setItem('sx_entered','1');localStorage.setItem('sx_intro_off','1');localStorage.setItem('nx-os-astuces','1');localStorage.setItem('nx-os-calme-q','vivant');sessionStorage.setItem('nx-eq-hello','1');localStorage.setItem('sx_eq_auto','off');%s}catch(e){};document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='[data-testid=alerte-rouge]{display:none!important}';document.head.append(s)})"

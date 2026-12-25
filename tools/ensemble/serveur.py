@@ -1,5 +1,5 @@
 import os,sys
-os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999",GARDE="off",CORS_ORIGINS="http://localhost:8790")
+os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999",GARDE="off",CORS_ORIGINS="http://station.test:8790")
 import mongomock_motor, motor.motor_asyncio
 motor.motor_asyncio.AsyncIOMotorClient=mongomock_motor.AsyncMongoMockClient
 sys.path.insert(0,"/home/claude/station-nexus/backend"); os.chdir("/home/claude/station-nexus/backend")
@@ -33,7 +33,7 @@ U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr
 async def graines():
     b=server.db_brute
     now=server.now_iso()
-    for k,(i,n,e) in U.items(): await b.users.insert_one({"id":i,"name":n,"email":e,"is_admin":k=="brichel","created_at":now,"birthdate":"1990-01-01","email_verified":True})
+    for k,(i,n,e) in U.items(): await b.users.insert_one({"id":i,"name":n,"email":e,"is_admin":k=="brichel","created_at":now,"birthdate":"1990-01-01","email_verified":True,"secours":{"q":"x","h":"y"}})
     await b.stations.insert_many([{"slug":"brichel","nom":"Station Nexus","artiste":"Brichel","ouverte":True,"proprietaires":["ub"],"couleurs":["#07080d","#3f86ff","#9fd2ff"],"embleme":"B"},
       {"slug":"ada-okonkwo","nom":"Station Okonkwo","artiste":"Ada Okonkwo","ouverte":True,"proprietaires":["ua"],"couleurs":["#0a0806","#d9a62e","#e8524a"],"embleme":"A"},
       {"slug":"sacha-levy","nom":"Studio Levy","artiste":"Sacha Levy","ouverte":True,"proprietaires":["us"],"couleurs":["#0d0a14","#7a5cff","#c9bbff"],"embleme":"S"},
