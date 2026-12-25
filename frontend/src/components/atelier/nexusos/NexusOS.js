@@ -48,7 +48,7 @@ const pc = () => typeof window !== "undefined" && window.innerWidth >= 900;
 const HORS_APPS = new Set(["@bunny"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
-const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
+const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "maquettes", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@galerie", "@web", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // 20 déc. (gestes fluides) : les gestes qui doivent empêcher le défilement (déplacer un widget, une cartouche, tirer le tiroir)
@@ -190,6 +190,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   useEffect(() => { const f = (e) => { if (!e.state?.nxApp) setPlein(null); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
   const patchF = (k, p) => setFens((L) => L.map((x) => (x.k === k ? { ...x, ...p } : x)));
   const devant = (k) => setFens((L) => { const f = L.find((x) => x.k === k); if (!f || f.z === zMax.current) return L; return L.map((x) => (x.k === k ? { ...x, z: ++zMax.current } : x)); });
+  // un jeu ou une maquette qu'on ouvre prend toute la place ; en le quittant, la fenêtre retrouve sa taille (si on n'y a pas touché)
+  useEffect(() => { const g = (e) => { const { k, on } = e.detail || {}; setFens((L) => L.map((x) => (x.k !== k ? x : on && x.etat === "normal" ? { ...x, etat: "max", auto: true } : !on && x.auto ? { ...x, etat: x.etat === "max" ? "normal" : x.etat, auto: false } : x))); }; window.addEventListener("nx-fen-grand", g); return () => window.removeEventListener("nx-fen-grand", g); }, []);
   const devantF = () => [...fensR.current].filter((f) => !f.min).sort((a, b) => b.z - a.z)[0];
   const cote = (k, c) => setFens((L) => { const f = L.find((x) => x.k === k); if (!f) return L; const autre = L.filter((x) => x.k !== k && !x.min).sort((a, b) => b.z - a.z)[0];
     son("pose"); return L.map((x) => (x.k === k ? { ...x, etat: c, z: ++zMax.current } : autre && x.k === autre.k && ["normal", "max", c].includes(autre.etat) ? { ...x, etat: c === "gauche" ? "droite" : "gauche" } : x)); });

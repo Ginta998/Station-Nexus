@@ -7,8 +7,8 @@ with sync_playwright() as p:
   v=api('sacha','sacha-levy','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); api('sacha','sacha-levy','POST','/admin/voyage/inviter',{"email":"ada@x.fr","niveau":"ensemble","duree":"30j","acces":"cles"})
   z=api('sacha','sacha-levy','POST','/admin/voyage-lien',{"prenom":"Zoé","niveau":"notes","duree":"7j","acces":"cles","oeuvre":"mq:"+mq['id']})
   for x in (v,z): api(None,'sacha-levy','POST','/voyage/tampon',{},{'X-Visa':x['cle']})
-  A.goto(U+'/ada-okonkwo/voyage'); T(A,'vt-rapide-sacha-levy'); A.wait_for_selector('[data-testid=vt-direct]'); T(A,'vt-og-coulisses'); T(A,'mq-'+mq['id']); A.wait_for_selector('[data-testid=mq-onde]:not(.charge)'); 
-  L.goto(f"{U}/sacha-levy/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); T(L,'vt-og-coulisses'); T(L,'mq-'+mq['id']); L.wait_for_selector('[data-testid=mq-onde]:not(.charge)')
+  A.goto(U+'/ada-okonkwo/voyage'); T(A,'vt-rapide-sacha-levy'); A.wait_for_selector('[data-testid=vt-direct]'); T(A,'vt-og-maquettes'); T(A,'mq-'+mq['id']); A.wait_for_selector('[data-testid=mq-onde]:not(.charge)'); 
+  L.goto(f"{U}/sacha-levy/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); T(L,'vt-og-maquettes'); T(L,'mq-'+mq['id']); L.wait_for_selector('[data-testid=mq-onde]:not(.charge)')
   # écouter ensemble : Ada lance, Lina et Sacha suivent
   S.wait_for_selector('[data-testid=mq-ensemble]',timeout=40000); T(A,'mq-ensemble'); T(A,'mq-joue'); A.wait_for_timeout(2500); tps=lambda g:g.evaluate("()=>{const a=document.querySelector('.mq audio');return [+a.currentTime.toFixed(2),!a.paused]}"); x=[tps(g) for g in (A,L,S)]; print('ensemble',x); ok('tout le monde écoute au même endroit',all(y[1] for y in x) and max(y[0] for y in x)-min(y[0] for y in x)<.8)
   T(L,'mq-joue'); L.wait_for_timeout(700); x=[tps(g) for g in (A,L,S)]; ok('Lina met en pause pour tous',not any(y[1] for y in x)); shot(A,'m3'); shot(L,'m4')

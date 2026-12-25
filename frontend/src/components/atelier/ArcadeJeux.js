@@ -57,14 +57,14 @@ export function ArcadeJeuxEtagere({ onOpen }) {
 
 export function ArcadeJeu({ id, vers = "", onClose }) {
   const [splash, setSplash] = useState(true);
-  useEffect(() => () => { window.dispatchEvent(new Event("nx-jeu-ferme")); }, []); // les widgets relisent la progression
-  const ref = useRef(null); const sec = useRef(null); const [h, setH] = useState(640); const obs = useRef(null);
+  useEffect(() => { const g = (on) => window.dispatchEvent(new CustomEvent("nx-fen-grand", { detail: { k: "arcade", on } })); g(true); return () => { g(false); window.dispatchEvent(new Event("nx-jeu-ferme")); }; }, []); // les widgets relisent la progression
+  const ref = useRef(null); const sec = useRef(null); const [h, setH] = useState(640); const obs = useRef(null), obsH = useRef(null);
   // un jeu joue sa propre musique : celle de la Station se tait pendant ce temps
   const [mus, setMus] = useState(false); useMediaClaim(mus, true);
   useEffect(() => { const f = (e) => setMus(!!e.detail); window.addEventListener("nx-jeu-musique", f); return () => window.removeEventListener("nx-jeu-musique", f); }, []);
   // le jeu prend toute la hauteur de son contenu : une seule barre de défilement, celle de l'appli
-  const suivre = () => { try { const d = ref.current.contentDocument, hote = ref.current.closest(".nxo-corps"); if (hote) d.documentElement.style.setProperty("--hv", `${hote.clientHeight - 250}px`); /* le plateau tient dans la fenêtre */ ref.current.style.colorScheme = d.documentElement.style.colorScheme || ""; /* sinon le navigateur peint un fond derrière le jeu */ obs.current?.disconnect(); const fit = () => setH(Math.max(320, Math.ceil(d.body.getBoundingClientRect().height))); obs.current = new ResizeObserver(fit); obs.current.observe(d.body); fit(); } catch (_) { setH(Math.max(480, window.innerHeight - 160)); } };
-  useEffect(() => { const hote = sec.current?.closest(".nxo-corps"); if (hote) { hote.scrollTop = 0; sec.current.style.setProperty("--hs", hote.clientHeight + "px"); } return () => obs.current?.disconnect(); }, []);
+  const suivre = () => { try { const d = ref.current.contentDocument, hote = ref.current.closest(".nxo-corps"); const place = () => { if (hote) d.documentElement.style.setProperty("--hv", `${hote.clientHeight - 236}px`); }; place(); /* le plateau tient dans la fenêtre, et suit sa taille */ ref.current.style.colorScheme = d.documentElement.style.colorScheme || ""; /* sinon le navigateur peint un fond derrière le jeu */ obs.current?.disconnect(); const fit = () => setH(Math.max(320, Math.ceil(d.body.getBoundingClientRect().height))); obs.current = new ResizeObserver(fit); obs.current.observe(d.body); fit(); if (hote) { obsH.current?.disconnect(); obsH.current = new ResizeObserver(place); obsH.current.observe(hote); } } catch (_) { setH(Math.max(480, window.innerHeight - 160)); } };
+  useEffect(() => { const hote = sec.current?.closest(".nxo-corps"); if (hote) { hote.scrollTop = 0; sec.current.style.setProperty("--hs", hote.clientHeight + "px"); } return () => { obs.current?.disconnect(); obsH.current?.disconnect(); }; }, []);
   const nom = (JEUX_STATION.find((x) => x[0] === id) || [])[1] || "Jeu";
   return (
     <section className="ar-jst-ouvert" ref={sec} data-testid={`arcade-jeu-ouvert-${id}`}>

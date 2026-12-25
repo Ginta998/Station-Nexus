@@ -9,7 +9,7 @@ import { ICI } from "@/lib/station";
 import { useAuth } from "@/context/AuthContext";
 import { useApp } from "@/context/AppContext";
 import { salle, useSalle, voie, mesVisas, dit } from "@/lib/salle";
-import { actif, son } from "@/components/voyage/terminal/base";
+import { actif, de, son } from "@/components/voyage/terminal/base";
 import { cp, useCp, ouvrirDiscussion } from "./etat";
 import Discussion, { Tete } from "./Discussion";
 import Inviter from "@/components/voyage/terminal/Inviter";
@@ -63,6 +63,8 @@ export default function CompagnieHost() {
   ]; return () => D.forEach((f) => f()); }, [voirPorte]);
   // la main se passe une fois l'écran vraiment parti (le premier envoi peut prendre deux secondes)
   const passer = async (pid) => { for (let i = 0; i < 60 && pid && salle.e.ecran?.de !== salle.e.moi; i++) await new Promise((r) => setTimeout(r, 200)); return salle.maintenant("main", { a: pid }).catch((e) => toast.error(dit(e, "La main n'est pas passée"))); };
+  useEffect(() => { if (S.main || !m) toast.dismiss("cp-main"); }, [S.main, m]);
+  useEffect(() => { const d = document.documentElement.dataset; if (m) d.nxMontre = "1"; else delete d.nxMontre; return () => { delete d.nxMontre; }; }, [m]);
   const sonne = porte.sonnent?.[0]; const dernier = useRef("");
   useEffect(() => { if (sonne && dernier.current !== sonne.id + sonne.sonne) { dernier.current = sonne.id + sonne.sonne; son("grant", { gain: 1.1 }); son("grant", { at: 0.35, rate: 1.25, gain: 1.1 }); } }, [sonne]);
   const repondre = async (ouvrir, ecran) => { try { await api.post(`/admin/voyage/${sonne.id}/porte`, { ouvrir }); setPorte((p) => ({ ...p, sonnent: p.sonnent.slice(1) })); if (ecran) commencer(); } catch (e) { toast.error(dit(e, "La porte ne répond pas")); } };
@@ -74,11 +76,11 @@ export default function CompagnieHost() {
     {peutMontrer && (!S.ecran || m || S.ecran.de === S.moi) && <button className={"cp-go" + (m ? " off" : "")} onClick={() => (m ? arreter() : commencer())} data-testid="cp-montrer"><IoDesktopOutline size={19} />{m ? "Arrêter de montrer" : "Montrer mon écran"}</button>}
     {m && P.map((p) => <button key={p.pid} className="cp-lg" onClick={() => passer(S.main === p.pid ? null : p.pid)} data-testid={`cp-passer-${p.pid}`}><IoHandLeftOutline size={18} />{S.main === p.pid ? `Reprendre la main à ${p.nom}` : `Passer la main à ${p.nom}`}</button>)}
     {!(pasVideo) && <button className="cp-lg" onClick={() => cp.maj({ video: true, ouvert: false })} data-testid="cp-voir-video"><IoLogoYoutube size={19} />{S.video?.id ? "Rejoindre la vidéo" : "Regarder une vidéo ensemble"}</button>}
-    {S.ecran && S.ecran.de !== S.moi && !regarde && <button className="cp-go" onClick={() => cp.maj({ regarde: true, ouvert: false })} data-testid="cp-regarder"><IoDesktopOutline size={19} />Regarder l'écran de {S.ecran.nom}</button>}</div>;
+    {S.ecran && S.ecran.de !== S.moi && !regarde && <button className="cp-go" onClick={() => cp.maj({ regarde: true, ouvert: false })} data-testid="cp-regarder"><IoDesktopOutline size={19} />Regarder l'écran {de(S.ecran.nom)}</button>}</div>;
   return <div className="cp cp-hote" data-prive>
     {sonne && !enVoyage && <div className="cp-sonne" role="alertdialog" aria-label={`${sonne.nom} sonne`} data-testid="cp-sonne"><Tete nom={sonne.nom} la t={52} /><div><b>{sonne.nom} sonne</b><small>{sonne.oeuvre ? `Pour « ${sonne.oeuvre} »` : "À la porte de ton Atelier"}</small>
       <div><button className="cp-go" onClick={() => repondre(true)} data-testid="cp-ouvrir">Ouvrir</button>{!sonne.oeuvre && <button className="cp-lg" onClick={() => repondre(true, true)} data-testid="cp-ouvrir-ecran">Ouvrir et montrer mon écran</button>}<button className="cp-lg" onClick={() => repondre(false)}>Pas maintenant</button></div></div></div>}
-    {m && <div className="cp-temoin" role="status"><i /><span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}{S.main && S.main !== S.moi ? `, ${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : ""}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
+    {m && <div className="cp-temoin" role="status"><i /><span>{S.main && S.main !== S.moi ? `${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : P.length ? `${P.map((p) => p.nom.split(" ")[0]).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && <><div className="cp-voile" onClick={() => cp.maj({ ouvert: false })} /><Discussion onFermer={() => cp.maj({ ouvert: false })} haut={haut} /></>}
     {m && <Curseurs />}

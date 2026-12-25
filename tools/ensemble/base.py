@@ -14,7 +14,9 @@ def page(b,nom,qui=None,tel=False,W=None):
     g.on('console',lambda m:(ERR.append((nom,'console',m.text[:220])),print('  !! console',nom,m.text[:220])) if m.type=='error' and 'Failed to load resource' not in m.text and 'ERR_' not in m.text and 'CORS' not in m.text and 'Blocked script' not in m.text else None)
     g.on('response',lambda r:(ERR.append((nom,r.status,r.url)),print('  !! http',nom,r.status,r.request.method,r.url[len(U):][:110])) if r.status>=400 and U in r.url and r.status not in (423,) and 'marque/police' not in r.url else None)
     g.route('**/*',lambda r:r.continue_() if r.request.url.startswith((U,'data:','blob:')) else r.abort()); g.nom=nom; return g
-def T(g,i): g.wait_for_selector(f"[data-testid='{i}']",state='attached'); g.evaluate("i=>document.querySelector(`[data-testid='${i}']`).click()",i)
+def T(g,i):
+    if i.startswith('vt-og-') and g.locator('[data-testid=vt-accueil]').count(): g.evaluate("()=>document.querySelector('[data-testid=vt-accueil]').click()"); g.wait_for_timeout(200)
+    g.wait_for_selector(f"[data-testid='{i}']",state='attached'); g.evaluate("i=>document.querySelector(`[data-testid='${i}']`).click()",i)
 def shot(g,n): g.screenshot(path=f'/tmp/v_{n}.png')
 def ok(n,c): print(('OK  ' if c else 'FAIL'),n); 
 def os_(g,st): g.goto(f"{U}/{st}/atelier"); g.wait_for_selector('[data-testid=nxos-dock]',timeout=60000); g.wait_for_timeout(8000)

@@ -13,6 +13,8 @@ export const COURT = { "24h": "24 h", "7j": "7 jours", "30j": "30 jours", reside
 export const ARR = { futuriste: "Futuriste", pinceau: "Peinture", cozy: "Cozy", fantasy: "Fantasy", dark: "Dark fantasy" };
 export const CX = [["lames", "Lames", "linear-gradient(165deg,#50565f,#2b2f35 45%,#1a1d21)"], ["fume", "Lames fumées", "linear-gradient(165deg,#2a2c33,#131418 50%,#08090b)"], ["cristal", "Cristal", "linear-gradient(170deg,#4a6078,#1b2633 55%,#0b1017)"], ["strates", "Strates", "linear-gradient(90deg,#15181d 62%,#e07a3c 62%)"], ["ceram", "Céramique", "linear-gradient(90deg,#2f4a46 62%,#c2643d 62%)"], ["holo", "Holo", "linear-gradient(90deg,#121318 55%,#b9a6ff 64%,#7fe0d6 76%,#ffd58a 88%,#ffb3c7)"], ["circuit", "Circuit", "linear-gradient(90deg,#0a1019 62%,#38d6ff 62%)"]];
 
+// « d'Ada », « de Lina »
+export const de = (n) => (/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(n || "") ? `d'${n}` : `de ${n}`);
 export const rg = (k) => Math.max(0, NIV.indexOf(k));
 export const dureeMs = (d) => (DUR.find((x) => x[0] === d) || DUR[1])[1];
 export const calme = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

@@ -5,3 +5,4 @@ Le vrai front et le vrai serveur (base simulée en mémoire), dans plusieurs nav
 4 page à plusieurs, mots, discussion à trois ; 5 maquettes, écoute ensemble, une seule œuvre, rechargement, coupure, visa retiré ;
 6 téléphone, « Pas maintenant », manuscrit seul ; 7 débit et retard ; 8 mots sur le bureau, souris, vidéo à plusieurs (lecteur YouTube imité).
 Les chemins pointent vers l'espace de travail : à adapter ailleurs. Aucune donnée réelle, aucun mot de passe.
+`acte9.py` : la critique du soir (mots sans chevauchement, témoin, échecs, studio des maquettes, boucle, comparaison) ; `tel.py` : l'invitée sur son téléphone, écran par écran ; `poids.py` : ce que pèse le premier écran ; `son.py` : deux sons d'essai à fabriquer avant.

@@ -4,7 +4,7 @@
 import { salle } from "@/lib/salle";
 
 const PRIVE = ["comptes", "commandes", "simulateur", "stand", "candidatures"];
-const CACHE = ".rr-block,[data-prive],.cp-hote,.sg-carte," + PRIVE.map((m) => `iframe[src*="/modules/${m}/"]`).join(",");
+const CACHE = ".rr-block,[data-sonner-toaster],[data-prive],.cp-hote,.sg-carte," + PRIVE.map((m) => `iframe[src*="/modules/${m}/"]`).join(",");
 const JETON = /eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g;
 const PAS = 150, LARGE = 1200;
 let S = null;
@@ -22,6 +22,20 @@ export async function desserrer(b64) {
   if (b[0] !== 0x1f || b[1] !== 0x8b) return new TextDecoder().decode(b);
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
+
+// Les images écrites en toutes lettres dans la page (étiquettes, vignettes) : une seule fois chacune, à la taille où on les voit.
+const LETTRE = /data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]{6000,}/g; const legeres = new Map();
+async function plusLegere(u, large) {
+  if (legeres.has(u)) return legeres.get(u); let r = u;
+  try { const im = await createImageBitmap(new Blob([Uint8Array.from(atob(u.slice(u.indexOf(",") + 1)), (c) => c.charCodeAt(0))], { type: u.slice(5, u.indexOf(";")) })); const k = Math.min(1, (large ? Math.max(160, large * 2) : 900) / im.width); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); im.close(); const d = c.toDataURL("image/webp", 0.8); if (d.length < u.length) r = d; } catch (_) { /* on garde l'image d'origine */ }
+  if (legeres.size > 300) legeres.clear(); legeres.set(u, r); return r;
+}
+async function alleger(txt, toilesVues) { // les toiles sont déjà réduites : on n'y touche pas
+  const U = [...new Set(txt.match(LETTRE) || [])].filter((u) => !toilesVues.has(u)); if (!U.length) return txt; const vues = new Map(); const voir = new Set(U); for (const i of document.images) { const s = i.getAttribute("src"); if (voir.has(s)) vues.set(s, Math.max(vues.get(s) || 0, i.getBoundingClientRect().width)); }
+  const T = []; for (const u of U) T.push(await plusLegere(u, vues.get(u))); const n = new Map(U.map((u, i) => [u, i]));
+  return JSON.stringify({ im: T, ev: txt.replace(LETTRE, (u) => (n.has(u) ? `nxi:${n.get(u)}:` : u)) });
+}
+export const deplier = (txt) => { const d = JSON.parse(txt); return Array.isArray(d) ? d : JSON.parse(d.ev.replace(/nxi:(\d+):/g, (x, i) => d.im[i] || x)); };
 
 // toutes les toiles visibles, y compris dans les artefacts ouverts (même origine)
 function toiles(doc, L = [], prof = 0) {
@@ -58,7 +72,7 @@ async function pousser() {
   if (entier) { m.neuf = false; const i = m.file.map((e) => e.type).lastIndexOf(4); if (i > 0) m.file.splice(0, i); }
   const L = m.file.splice(0); m.enVol = true;
   try {
-    const corps = await serrer(JSON.stringify(L).replace(JETON, "x"));
+    const corps = await serrer(await alleger(JSON.stringify(L).replace(JETON, "x"), new Set(L.filter((e) => e.cv).map((e) => e.d))));
     const r = await salle.v.post("/salle/ecran", corps, { params: { ...(entier ? { debut: 1, quoi: m.quoi } : { serie: m.serie }) }, headers: { "Content-Type": "application/octet-stream" }, timeout: 60000, transformRequest: [(d) => d] });
     if (S !== m) return; m.serie = r.serie; m.rate = 0; if (r.refaire) refaire();
   } catch (e) {
@@ -71,7 +85,7 @@ const refaire = () => { if (!S) return; S.file = []; S.neuf = true; S.record.tak
 export async function montrer(quoi = "") {
   if (S) return; const { record } = await import("@rrweb/record");
   S = { file: [], neuf: true, serie: "", record, quoi, enVol: false, rate: 0 };
-  S.stop = record({ emit: (e) => { S?.file.push(e); }, blockSelector: CACHE, maskInputOptions: { password: true, email: true, tel: true }, inlineStylesheet: true, collectFonts: false, recordCanvas: false, recordCrossOriginIframes: false, sampling: { mousemove: 90, scroll: 100, media: 800, input: "last" }, slimDOMOptions: "all", errorHandler: () => true });
+  S.stop = record({ emit: (e) => { S?.file.push(e); }, blockSelector: CACHE, maskInputOptions: { password: true, email: true, tel: true }, inlineStylesheet: false /* les feuilles de style sont celles de la Station : celui qui regarde les a déjà */, collectFonts: false, recordCanvas: false, recordCrossOriginIframes: false, sampling: { mousemove: 90, scroll: 100, media: 800, input: "last" }, slimDOMOptions: "all", errorHandler: () => true });
   if (!S) return; try { const m = S; m.L = new Map(); m.fil = new Worker(URL.createObjectURL(new Blob([FIL], { type: "text/javascript" }))); m.fil.onmessage = (e) => recu(m, e); m.fil.onerror = () => { m.fil = null; }; } catch (_) { S.fil = null; }
   window.addEventListener("pointerdown", dn, true); window.addEventListener("pointerup", up, true); let n = 0;
   S.tic = setInterval(() => { if (!S) return; document.querySelectorAll("iframe").forEach((f) => { try { const w = f.contentWindow; if (w.document && !w.__nxBas) { w.__nxBas = true; w.addEventListener("pointerdown", dn, true); w.addEventListener("pointerup", up, true); w.addEventListener("pointercancel", up, true); } } catch (_) { /* une autre origine */ } }); if (S.file.length < 300) images(++n % 120 === 0 && !bas); pousser(); }, PAS);
