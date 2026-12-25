@@ -120,6 +120,22 @@ class MaStationIn(BaseModel):
     amies: Optional[List[str]] = Field(None, max_length=3)
 
 
+FORMES = ("emboite", "droite", "diagonale", "leve")
+
+
+class MaPorteIn(BaseModel):
+    forme: str = Field("emboite", max_length=12)
+    lumiere: int = Field(0, ge=0, le=7)
+    plaque: str = Field("signe", max_length=8)     # signe (une lettre, un mot court) | image | rien
+    signe: str = Field("", max_length=12)
+    mot: str = Field("", max_length=90)
+    decor: str = Field("", max_length=60)
+    x: int = Field(50, ge=0, le=100)
+    y: int = Field(50, ge=0, le=100)
+    image: Optional[str] = Field(None, max_length=9_000_000)  # None : on n'y touche pas ; vide : on l'enlève
+    logo: Optional[str] = Field(None, max_length=4_000_000)
+
+
 class BanniereIn(BaseModel):
     image: str = Field("", max_length=2_500_000)  # data: URL, ou "" pour l'enlever
 
@@ -155,7 +171,7 @@ def _plain(t, n):
 IMG = re.compile(r"^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$")
 
 
-def _image(data_url, cote, brut=False):
+def _image(data_url, cote, brut=False, alpha=False):
     """Une image du passeport : seulement JPEG, PNG ou WebP, vérifiée, réduite et réécrite en JPEG (rien d'autre n'en sort)."""
     from PIL import Image
     m = IMG.match(data_url or "")
@@ -165,8 +181,8 @@ def _image(data_url, cote, brut=False):
         octets = base64.b64decode(m.group(2), validate=True)
         Image.MAX_IMAGE_PIXELS = 40_000_000
         im = Image.open(io.BytesIO(octets)); im.verify()
-        im = Image.open(io.BytesIO(octets)).convert("RGB"); im.thumbnail((cote, cote))
-        out = io.BytesIO(); im.save(out, "JPEG", quality=85)
+        im = Image.open(io.BytesIO(octets)).convert("RGBA" if alpha else "RGB"); im.thumbnail((cote, cote))
+        out = io.BytesIO(); im.save(out, **({"format": "WEBP", "quality": 88} if alpha else {"format": "JPEG", "quality": 85}))
     except HTTPException:
         raise
     except Exception:
@@ -489,12 +505,12 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         """Les départs : les Stations du registre, si leur guichet est ouvert, et l'animation d'arrivée de chacune."""
         await exiger_createur(u)
         brute = getattr(db, "brute", db)
-        C = {c.get("station") or DEFAULT_STATION: c async for c in brute.voyage_cfg.find({"id": "cfg"}, {"_id": 0, "station": 1, "essai_ouvert": 1, "arrivee": 1})}
+        C = {c.get("station") or DEFAULT_STATION: c async for c in brute.voyage_cfg.find({"id": "cfg"}, {"_id": 0, "station": 1, "essai_ouvert": 1, "arrivee": 1, "porte": 1})}
         ici = STATION.get(); out = []
         async for s in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "essai": 1, "proprietaires": 1, "banniere": 1}).sort("nom", 1).limit(200):
             c = C.get(s["slug"]) or {}; P = s.pop("proprietaires", None) or []
             chez_toi = u["id"] in P or (s["slug"] == DEFAULT_STATION and bool(u.get("plateforme")))  # les propriétaires ne sortent jamais
-            out.append(s | {"guichet": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "ici": s["slug"] == ici, "chez_toi": chez_toi, "adresse": adresse_de(s["slug"])})
+            out.append(s | {"guichet": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "deco": deco(c), "ici": s["slug"] == ici, "chez_toi": chez_toi, "adresse": adresse_de(s["slug"])})
         return out
 
     @r.get("/voyage/atelier")
@@ -624,6 +640,44 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         await db.stations.update_one({"slug": st}, {"$set": {"banniere": v}})
         return {"banniere": v}
 
+    # ---------- ma porte : ce qu'on voit en arrivant devant mon Atelier ----------
+    def deco(c):
+        p = (c or {}).get("porte")
+        return {k: p.get(k) for k in ("forme", "lumiere", "plaque", "signe", "mot", "decor", "x", "y", "img", "logo")} if isinstance(p, dict) else None
+
+    @r.get("/voyage/ma-porte")
+    async def ma_porte_lire(_a=Depends(require_admin)):
+        return {"station": await station_ici()}
+
+    @r.put("/voyage/ma-porte")
+    async def ma_porte_regler(body: MaPorteIn, _a=Depends(require_admin)):
+        if body.forme not in FORMES or body.plaque not in ("signe", "image", "rien") or (body.decor and not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,59}", body.decor)):
+            raise HTTPException(422, "Porte inconnue")
+        avant = (await cfg()).get("porte") or {}
+        p = {"forme": body.forme, "lumiere": body.lumiere, "plaque": body.plaque, "signe": _plain(body.signe, 3), "mot": _plain(body.mot, 90), "decor": body.decor, "x": body.x, "y": body.y, "img": avant.get("img") or "", "logo": avant.get("logo") or ""}
+        for champ, cle, cote in (("image", "img", 1920), ("logo", "logo", 480)):
+            v = getattr(body, champ)
+            if v is None:
+                continue
+            if v:
+                o = _image(v, cote, brut=True, alpha=champ == "logo"); p[cle] = hashlib.sha256(o).hexdigest()[:12]
+                await db.portes.update_one({"id": cle}, {"$set": {"id": cle, "o": o}}, upsert=True)
+            else:
+                p[cle] = ""; await db.portes.delete_one({"id": cle})
+        await db.voyage_cfg.update_one({"id": "cfg"}, {"$set": {"id": "cfg", "porte": p}}, upsert=True)
+        return {"station": await station_ici()}
+
+    @r.get("/voyage/porte-image/{slug}/{quoi}")
+    async def porte_image(slug: str, quoi: str):
+        """L'image d'une porte, ou sa plaque : réécrites à l'envoi, rien d'autre ne sort."""
+        if quoi not in ("img", "logo"):
+            raise HTTPException(404, "Pas d'image")
+        with _Chez(await visee(slug)):
+            d = await db.portes.find_one({"id": quoi}, {"_id": 0, "o": 1})
+        if not d:
+            raise HTTPException(404, "Pas d'image")
+        return Response(content=bytes(d["o"]), media_type="image/webp" if quoi == "logo" else "image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"})
+
     @r.get("/voyage/banniere/{slug}")
     async def banniere(slug: str):
         """La bannière d'une Station (publique : c'est son affiche). Réécrite en JPEG à l'envoi, rien d'autre ne sort."""
@@ -680,7 +734,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             st = await db.settings.find_one({"id": "main"}, {"_id": 0, "name": 1}) or {}
             f = {"slug": STATION.get(), "nom": st.get("name") or "Station", "artiste": "", "couleurs": [], "embleme": "", **f}
         c = await cfg()
-        return f | {"arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste"}
+        return f | {"arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "deco": deco(c)}
 
     @r.get("/voyage/porte")
     async def ma_porte(station: str = "", ou: str = "", u=Depends(voyageur)):

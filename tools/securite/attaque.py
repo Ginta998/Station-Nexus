@@ -971,6 +971,13 @@ if atok:
             r=getattr(c,m)(u,headers=h);chk(f"Chez l'autre : {u.split('/')[-1]} refusé à {q} ({r.status_code})",r.status_code in (401,403))
     r=c.get("/api/voyage/porte?ou=station",headers=L);chk("Chez l'autre : se promener dans la Station n'ouvre pas l'Atelier",r.json()["porte"]=="fermee" and c.get("/api/voyage/atelier",headers=L).status_code==423)
     r=c.get("/api/admin/voyage-porte",headers=A).json();chk("Chez l'autre : l'hôte sait qui visite",[x["nom"] for x in r["dehors"]]==["Lina"] or any("Lina" in x["nom"] for x in r["dehors"]))
+    # ma porte
+    for h,q in ((L,"un invité"),(V,"un autre compte"),({},"personne")):
+        r=c.put("/api/voyage/ma-porte",json={"forme":"droite"},headers=h);chk(f"Ma porte : {q} ne la change pas ({r.status_code})",r.status_code in (401,403))
+    for b,q in (({"forme":"<x>"},"forme inconnue"),({"decor":"../../etc"},"décor inventé"),({"image":"data:text/html;base64,PGI+"},"image qui n'en est pas une"),({"image":"data:image/svg+xml;base64,PHN2Zz4="},"SVG")):
+        r=c.put("/api/voyage/ma-porte",json=b,headers=A);chk(f"Ma porte : {q} refusé ({r.status_code})",r.status_code==422)
+    r=c.put("/api/voyage/ma-porte",json={"forme":"leve","mot":"<img src=x onerror=alert(1)>Entre","signe":"<b>"},headers=A).json();chk("Ma porte : la phrase sort sans HTML","<" not in str(r["station"]["deco"]))
+    r=c.get("/api/voyage/porte-image/brichel/..%2f..%2fetc");chk(f"Ma porte : seulement ses deux images ({r.status_code})",r.status_code==404)
     r=c.get("/api/~ada-okonkwo/settings");chk("Une autre Station ne porte ni le nom ni l'adresse de la première",r.status_code!=200 or not any(x in r.text for x in ("Louzala","louzala","@gmail")))
     r=c.get("/api/~ada/voyage/porte",headers=L);chk(f"Visa par lien : la clé ne sert que dans sa Station ({r.status_code})",r.status_code==404)
     r=c.get("/api/voyage/porte",headers=L);chk("Visa par lien : la page d'arrivée ne montre que l'utile",r.status_code==200 and r.json()["porte"]=="fermee" and "@" not in str(r.json()) and "cle" not in r.json()["visa"])

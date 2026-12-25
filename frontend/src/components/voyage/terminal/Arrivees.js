@@ -10,7 +10,7 @@ import Embarquement from "./Embarquement";
 import Inviter, { partagerLien, copier, lienVisa, ACC } from "./Inviter";
 import { PostIt } from "@/components/compagnie/Mot";
 import Pages from "@/components/compagnie/PagesEnsemble";
-import { ouvrirDiscussion } from "@/components/compagnie/etat";
+import { cp, ouvrirDiscussion } from "@/components/compagnie/etat";
 import { voie } from "@/lib/salle";
 import { poserMot } from "@/components/compagnie/bureau";
 
@@ -36,6 +36,7 @@ export default function Arrivees({ ici, dest = [], dire }) {
       </div>
       <div className="actions-arr">
         <button type="button" className="grand" onClick={() => setFen("inviter")}><Ic k="lettre" /><span><b>Inviter quelqu'un</b><small>Tu choisis ce qu'il peut voir et pour combien de temps.</small></span></button>
+        <button type="button" className="grand ghost" onClick={() => cp.maj({ maPorte: true })} data-testid="vt-ma-porte"><Ic k="maison" /><span><b>Ta porte</b><small>Ce qu'on voit en arrivant devant ton Atelier</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("fermes")}><Ic k="cadenas" /><span><b>Fermé à tous</b><small>{nZ ? `${nZ} endroit${nZ > 1 ? "s" : ""} que personne ne voit` : "Choisir ce que personne ne voit"}</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("affiche")} data-testid="vt-ton-affiche"><Ic k="monde" /><span><b>Ton affiche</b><small>Ta bannière, ton accroche et tes Stations amies</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("arrivee")}><Ic k="arrivee" /><span><b>Ton arrivée</b><small>L'animation des voyageurs : {ARR[data.arrivee] || "Futuriste"}</small></span></button>

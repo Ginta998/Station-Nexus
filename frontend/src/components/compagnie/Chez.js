@@ -12,7 +12,8 @@ import { mesVisas, voie, dit } from "@/lib/salle";
 import { cp, useCp } from "./etat";
 import { Tete } from "./Discussion";
 import { actif, de, son } from "@/components/voyage/terminal/base";
-import { fondLieu } from "@/components/voyage/terminal/lieu";
+import { habitPorte } from "@/components/voyage/terminal/lieu";
+import Battants from "@/components/voyage/terminal/Battants";
 import "@/components/voyage/terminal/porte.css";
 import "./compagnie.css";
 import "./mot.css";
@@ -40,11 +41,10 @@ function Demande({ s, onFermer }) {
   return createPortal(<div className="cp mot-feuille ecrit" role="dialog" aria-label={`Demander un visa à ${qui}`}><button className="cp-ic mf-x" onClick={onFermer} aria-label="Fermer"><IoClose size={24} /></button><form className="ch-dem" onSubmit={go}><h2>Dis-lui pourquoi tu viens</h2><textarea autoFocus value={t} maxLength={500} onChange={(e) => setT(e.target.value)} aria-label="Ton message" placeholder="J'aime ce que tu fais, et…" /><p>{qui} choisit ce que ton visa ouvre.</p><button className="mot-go" disabled={att} data-testid="chez-demander">Demander un visa</button></form></div>, document.body);
 }
 
-export const Battants = ({ s }) => <><span className="pte-lum" aria-hidden="true" />{["g", "d"].map((c) => <span key={c} className={"pte-b " + c} aria-hidden="true"><span style={{ backgroundImage: fondLieu(s) }}><i /><span className="pte-plaque">{(s.embleme || s.nom || "N")[0]}</span></span></span>)}<span className="pte-sol" aria-hidden="true" /></>;
 export const etatPorte = (d) => { const q = d.station.artiste || d.station.nom; return d.appel || (d.porte === "ouverte" && d.visa.acces !== "cles") ? "La porte est ouverte" : d.porte === "ouverte" ? (d.hote_la ? `${q} est là, et tu as les clés` : "Tu as les clés") : d.porte === "attente" ? "Ça sonne…" : d.hote_la ? `${q} est là. Sonne !` : "Il faut sonner"; };
 
 // dans l'accueil de la Station visitée
 export default function PorteAtelier() {
   const { chez: d } = useCp(); const nav = useNavigate(); const [dem, setDem] = useState(false); if (!d || (d.sans && !d.guichet && !d.attend)) return null; const s = d.station, qui = s.artiste || s.nom;
-  return <section className="ch-porte"><button type="button" className={"pte mini" + (d.hote_la ? " la" : "")} disabled={d.attend} onClick={() => (d.sans ? setDem(true) : nav("/voyage/chez"))} data-testid="chez-porte"><Battants s={s} /><span className="ch-t"><b>{d.visa?.oeuvre ? d.visa.oeuvre.titre : `L'Atelier ${de(qui)}`}</b><small>{d.sans ? (d.attend ? "Ta demande attend sa réponse" : "Demander un visa") : etatPorte(d)}</small></span></button>{dem && <Demande s={s} onFermer={() => setDem(false)} />}</section>;
+  return <section className="ch-porte"><button type="button" className={"pte mini" + (d.hote_la ? " la" : "") + habitPorte(s).className} style={habitPorte(s).style} disabled={d.attend} onClick={() => (d.sans ? setDem(true) : nav("/voyage/chez"))} data-testid="chez-porte"><Battants s={s} /><span className="ch-t"><b>{d.visa?.oeuvre ? d.visa.oeuvre.titre : `L'Atelier ${de(qui)}`}</b><small>{d.sans ? (d.attend ? "Ta demande attend sa réponse" : "Demander un visa") : etatPorte(d)}</small></span></button>{dem && <Demande s={s} onFermer={() => setDem(false)} />}</section>;
 }

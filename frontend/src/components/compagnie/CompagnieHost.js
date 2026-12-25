@@ -20,6 +20,7 @@ import VideoEnsemble from "./VideoEnsemble";
 import { montrer, arreter, montre, surMontrer, rejouerClic, rejouerTouche } from "./montrer";
 import { VeilleChez } from "./Chez";
 import Passages from "./Passages";
+import MaPorte from "@/components/voyage/terminal/MaPorte";
 import "./compagnie.css";
 
 export function BoutonCompagnie({ className = "" }) {
@@ -29,7 +30,7 @@ export function BoutonCompagnie({ className = "" }) {
 }
 
 export default function CompagnieHost() {
-  const { user } = useAuth(); const { isAdmin } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video } = useCp(); const [m, setM] = useState(montre());
+  const { user } = useAuth(); const { isAdmin } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte } = useCp(); const [m, setM] = useState(montre());
   useEffect(() => surMontrer(setM), []);
   const enVoyage = loc.pathname.startsWith("/voyage/v/") || loc.pathname === "/voyage/chez"; const splash = loc.pathname === "/atelier";
   const pq = useQuery({ queryKey: ["vt-passeport", user?.id], queryFn: () => api.get("/voyage/passeport").then((r) => r.data), enabled: !!user, retry: false, staleTime: 60000, refetchInterval: 120000 });
@@ -43,6 +44,7 @@ export default function CompagnieHost() {
     mesVisas().filter((x) => (x.station || "") === ICI && (enVoyage || !isAdmin)).forEach((x) => L.push({ v: voie({ cle: x.cle }), nom: x.artiste || x.nom }));
     return L;
   }, [isAdmin, pq.data, dq.data, enVoyage, loc.pathname, S.la]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lieuxR = useRef(lieux); lieuxR.current = lieux;
   const cleL = lieux.map((l) => l.v.id).join();
   const nomsL = lieux.map((l) => l.nom).join("|"); useEffect(() => { cp.maj({ lieux }); }, [cleL, nomsL]); // eslint-disable-line react-hooks/exhaustive-deps
   // chez soi : la porte. On demande souvent quand quelqu'un peut sonner, rarement sinon
@@ -53,7 +55,7 @@ export default function CompagnieHost() {
   useEffect(() => { salle.ou = splash ? "Dans Nexus OS" : loc.pathname.startsWith("/voyage") ? "En voyage" : "Sur la Station"; }, [splash, loc.pathname]);
   // les amis au travail, chez eux : on n'est pas seul (dit une fois par visite), et les messages quand la discussion est fermée
   const [amis, setAmis] = useState([]); const dits = useRef(new Set()); const visiter = (l) => window.location.assign(`${l.adresse.replace(/\/$/, "")}/voyage/chez`);
-  useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = []; await Promise.all(lieux.map((l) => l.v.get("/salle/fils").then((d) => { n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch(() => {}))); cp.maj({ neufs: n }); setAmis(la); la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); toast(`${l.nom} est dans son Atelier`, { id: "cp-ami-" + l.v.id, duration: 9000, action: { label: "Aller à sa porte", onClick: () => visiter(l) } }); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = []; await Promise.all(lieuxR.current.map((l) => l.v.get("/salle/fils").then((d) => { n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch(() => {}))); cp.maj({ neufs: n }); setAmis(la); la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); toast(`${l.nom} est dans son Atelier`, { id: "cp-ami-" + l.v.id, duration: 9000, action: { label: "Aller à sa porte", onClick: () => visiter(l) } }); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, nomsL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
   const oR = useRef(ouvert); oR.current = ouvert;
   useEffect(() => { const D = [
     salle.sur("msg", (e) => { if (e.de === salle.e.moi || oR.current) return; cp.maj({ neufs: cp.lire().neufs + 1 }); son("select", { gain: 0.7 }); const f = e.d.fil === "tous" ? "tous" : salle.v.id === "moi" ? e.d.fil : e.d.fil; toast(e.d.nom, { id: "cp-msg", description: e.d.texte || "Une image", action: { label: "Répondre", onClick: () => ouvrirDiscussion({ fil: f, v: salle.v?.id }) } }); }),
@@ -91,6 +93,7 @@ export default function CompagnieHost() {
     {ouvert && <><div className="cp-voile" onClick={() => cp.maj({ ouvert: false })} /><Discussion onFermer={() => cp.maj({ ouvert: false })} haut={haut} /></>}
     {m && <Curseurs />}
     {video && S.la && <VideoEnsemble onFermer={() => cp.maj({ video: false })} />}
+    {maPorte && isAdmin && <MaPorte onFermer={() => cp.maj({ maPorte: false })} />}
     {inviter && isAdmin && <Inviter onFermer={() => cp.maj({ inviter: false })} />}
     {page && <PageLive key={page.id} v={page.v} id={page.id} onFermer={() => cp.maj({ page: null })} />}
     {regarde && S.la && <EcranEnDirect onFermer={() => cp.maj({ regarde: false })} />}

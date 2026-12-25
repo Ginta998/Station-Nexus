@@ -8,8 +8,9 @@ import Visite from "@/components/voyage/terminal/Visite";
 import { HoloDefs, Sceau } from "@/components/voyage/terminal/Objets";
 import { son, sonScan, quand } from "@/components/voyage/terminal/base";
 import { copier, lienVisa } from "@/components/voyage/terminal/Inviter";
-import { fondLieu } from "@/components/voyage/terminal/lieu";
-import { Battants, etatPorte, monLien } from "@/components/compagnie/Chez";
+import { habitPorte, styleLieu } from "@/components/voyage/terminal/lieu";
+import { etatPorte, monLien } from "@/components/compagnie/Chez";
+import Battants from "@/components/voyage/terminal/Battants";
 import { useAuth } from "@/context/AuthContext";
 import { ICI } from "@/lib/station";
 import "@/components/atelier/codex.css";
@@ -27,14 +28,14 @@ export default function VoyageVisa() {
   if (!d || !e) return <main className="vtm vv"><p className="muted">Ton visa se présente…</p></main>;
   const s = d.station, qui = s.artiste || s.nom, V = d.visa;
   const tamponner = () => { setE("tampon"); sonScan(0.5); son("grant", { at: 0.1, rate: 0.7, gain: 1.3 }); v.post("/voyage/tampon").catch(() => {}); };
-  if (e === "papier" || e === "tampon") return <main className="vtm vv"><HoloDefs /><div className="vv-seuil" style={{ backgroundImage: fondLieu(s) }}><article className="vv-papier" data-testid="vv-papier">
+  if (e === "papier" || e === "tampon") return <main className="vtm vv"><HoloDefs /><div className="vv-seuil" style={styleLieu(s)}><article className="vv-papier" data-testid="vv-papier">
     <p className="haut">{s.nom}</p><h1>{V.user_name},<br />{qui} t'ouvre {V.oeuvre ? "une œuvre" : "son Atelier"}</h1>{V.oeuvre && <p><b>{V.oeuvre.titre}</b></p>}
     <ul>{(V.oeuvre ? ["La découvrir", ...(V.niveau === "notes" ? ["Laisser des mots"] : [])] : PEUT[V.niveau]).map((x) => <li key={x}>{x}</li>)}</ul><div className="vv-zone"><p>{V.fin ? `Valable jusqu'au ${quand(V.fin)}` : "Valable sans limite"}</p>{e === "tampon" && <div className="vv-tampon pose"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={V.niveau} date={V.debut || V.cree} taille={134} neuf coul={s.couleurs?.[1]} /></div>}</div>{V.message && <p>« {V.message} »</p>}
     {e === "papier" ? <button className="iv-go" onClick={tamponner} data-testid="vv-tamponner">Faire tamponner mon visa</button> : <button className="iv-go" onClick={() => setE("hall")} data-testid="vv-entrer">Entrer</button>}{e === "tampon" && <button type="button" className="vv-cle" onClick={() => copier(lienVisa(cle), "Lien copié : garde-le")}>Copier mon lien pour revenir</button>}</article></div></main>;
   // le hall : la Station est ouverte à tous, l'Atelier a sa porte
   return createPortal(<main className="hall" data-testid="hall"><h1>Chez {qui}</h1>
-    <button type="button" className="ha-s" onClick={() => nav("/")} data-testid="hall-station"><i style={{ backgroundImage: fondLieu(s) }} aria-hidden="true" /><span className="ch-t"><b>Visiter sa Station</b><small>Ses œuvres, ouvertes à tous</small></span></button>
-    <button type="button" className={"pte mini" + (d.hote_la ? " la" : "")} onClick={() => nav("/voyage/chez")} data-testid="hall-atelier"><Battants s={s} /><span className="ch-t"><b>{V.oeuvre ? V.oeuvre.titre : "Aller à son Atelier"}</b><small>{etatPorte(d)}</small></span></button></main>, document.body);
+    <button type="button" className="ha-s" onClick={() => nav("/")} data-testid="hall-station"><i style={styleLieu(s)} aria-hidden="true" /><span className="ch-t"><b>Visiter sa Station</b><small>Ses œuvres, ouvertes à tous</small></span></button>
+    <button type="button" className={"pte mini" + (d.hote_la ? " la" : "") + habitPorte(s).className} style={habitPorte(s).style} onClick={() => nav("/voyage/chez")} data-testid="hall-atelier"><Battants s={s} /><span className="ch-t"><b>{V.oeuvre ? V.oeuvre.titre : "Aller à son Atelier"}</b><small>{etatPorte(d)}</small></span></button></main>, document.body);
 }
 
 // devant la porte, puis chez l'autre : on y arrive depuis sa Station

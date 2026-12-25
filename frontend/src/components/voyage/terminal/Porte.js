@@ -5,17 +5,15 @@ import { createPortal } from "react-dom";
 import { IoArrowBack, IoChatbubbleOutline, IoClose, IoCreateOutline, IoNotifications } from "react-icons/io5";
 import Mot from "@/components/compagnie/Mot";
 import { ouvrirDiscussion } from "@/components/compagnie/etat";
-import { fondLieu } from "./lieu";
+import { habitPorte } from "./lieu";
+import Battants from "./Battants";
 import "./porte.css";
 
 export default function Porte({ s, porte, sonner, peutEcrire, v, ouvre, onRetour }) {
-  const qui = s.artiste || s.nom; const [mot, setMot] = useState(false); const im = { backgroundImage: fondLieu(s) };
-  const libre = ouvre || porte === "ouverte"; const t = libre ? "Entre" : { fermee: "Sonne, on vient t'ouvrir", attente: "Ça sonne…", non: `${qui} ne peut pas t'ouvrir maintenant`, absent: "Personne n'a répondu. Ton passage est noté" }[porte] || "";
-  const plaque = <span className="pte-plaque">{(s.embleme || s.nom || "N")[0]}</span>;
-  return createPortal(<section className={`pte p-${porte}${ouvre ? " ouvre" : ""}`} aria-label={`La porte de ${qui}`} data-testid="vt-porte">
-    <div className="pte-lum" aria-hidden="true" />
-    {["g", "d"].map((c) => <div key={c} className={"pte-b " + c} aria-hidden="true"><div style={im}><i />{plaque}</div></div>)}
-    <div className="pte-sol" aria-hidden="true" />
+  const qui = s.artiste || s.nom; const [mot, setMot] = useState(false); const h = habitPorte(s);
+  const libre = ouvre || porte === "ouverte"; const t = libre ? "Entre" : { fermee: s.deco?.mot || "Sonne, on vient t'ouvrir", attente: "Ça sonne…", non: `${qui} ne peut pas t'ouvrir maintenant`, absent: "Personne n'a répondu. Ton passage est noté" }[porte] || "";
+  return createPortal(<section className={`pte p-${porte}${ouvre ? " ouvre" : ""}${h.className}`} style={h.style} aria-label={`La porte de ${qui}`} data-testid="vt-porte">
+    <Battants s={s} />
     <nav>{onRetour && <button type="button" onClick={onRetour} aria-label="Retour à sa Station" title="Retour à sa Station"><IoArrowBack size={24} /></button>}</nav>
     <div className="pte-t"><h2>{qui}</h2><p aria-live="polite">{t}</p>
       {!libre && <button type="button" className="pte-son" onClick={sonner} disabled={porte === "attente"} data-testid="vt-sonner"><IoNotifications size={27} />{porte === "attente" ? "Ça sonne" : porte === "fermee" ? "Sonner" : "Sonner encore"}</button>}
