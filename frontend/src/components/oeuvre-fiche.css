@@ -444,3 +444,4 @@ html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
 .of-date fieldset button{flex:1 1 130px;min-height:48px;padding:0 14px;border:0;background:var(--of-card2);color:var(--of-mute);font:600 14.5px "Space Grotesk",sans-serif;text-align:left;cursor:pointer}.of-date fieldset button[aria-pressed=true]{color:var(--of-ink);box-shadow:inset 0 -3px var(--of-ink)}
 .of .of-rei-tout{min-height:44px;font-size:13px}
 .of-aff-i.vide{display:grid;place-items:center;color:var(--of-mute);font:600 14px "Space Grotesk",sans-serif}
+.of .of-q .of-oui{background:var(--of-ink);color:var(--of-bg)}

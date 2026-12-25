@@ -150,7 +150,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "promouvoir", etape: "c:" + c.id } })); };
   const enLigne = async (v) => {
     if (busy || (v && !classer())) return; setBusy(true);
-    try { await setBrouillon(c.id, !v, true); setRetire(false); setC((x) => ({ ...x, brouillon: !v, coming_soon: false, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "Elle est sur ta Station" : "En brouillon : plus personne ne la voit"); }
+    try { await setBrouillon(c.id, !v, true); setRetire(false); setC((x) => ({ ...x, brouillon: !v, coming_soon: false, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "L'œuvre est sur ta Station" : "L'œuvre n'est plus sur ta Station"); }
     catch (_) { toast.error("Impossible pour l'instant"); }
     setBusy(false);
   };
@@ -217,8 +217,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     { I: IoTimeOutline, t: "L'historique : revenir en arrière", k: "historique" },
   ].filter(Boolean);
   const liste = tout ? DEST : manque;
-  const phrase = manque.length ? (cachee ? (manque.length > 1 ? `Encore ${manque.length} choses avant de la montrer.` : "Encore une chose avant de la montrer.") : manque.length > 1 ? `${manque.length} choses à compléter.` : "Une chose à compléter.")
-    : aFaire.length ? (aFaire.length > 1 ? `Il te reste ${aFaire.length} choses à faire.` : "Il te reste une chose à faire.") : cachee ? "Elle est prête." : "Tout est en place.";
+  const phrase = manque.length ? (cachee ? (manque.length > 1 ? `Encore ${manque.length} choses avant de montrer l'œuvre.` : "Encore une chose avant de montrer l'œuvre.") : manque.length > 1 ? `${manque.length} choses à compléter.` : "Une chose à compléter.")
+    : aFaire.length ? (aFaire.length > 1 ? `Il te reste ${aFaire.length} choses à faire.` : "Il te reste une chose à faire.") : cachee ? "L'œuvre est prête." : "Tout est en place.";
   // dans un écran ouvert, Rei reste là (le « … ») : on passe d'un réglage à l'autre sans revenir
   const allerDepuis = DEST.filter((d) => d.k !== "manuscrit").map((d) => [d.t, () => aller(d.k, d.a)]);
 
@@ -248,7 +248,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             </div>
             <button type="button" role="switch" aria-checked={!cachee} className={"of-pub" + (cachee ? "" : " on")} onClick={() => { tap(); if (cachee) enLigne(true); else setRetire(true); }} disabled={busy} data-testid="fiche-brouillon">
               <span className="sw" aria-hidden="true"><i /></span>
-              <span className="tx"><b>{c.brouillon ? "Brouillon" : cachee ? "Bientôt" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul la vois" : cachee ? "Annoncée, pas encore ouverte" : "Tout le monde la voit"}</small></span>
+              <span className="tx"><b>{c.brouillon ? "Brouillon" : cachee ? "Bientôt" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul vois cette œuvre" : cachee ? "Annoncée, pas encore ouverte" : "Tout le monde voit cette œuvre"}</small></span>
               <span className="act">{busy ? "…" : cachee ? "Publier" : "Retirer"}</span>
             </button>
             <OeuvreSortie c={c} at={at} taches={aFaire} classer={classer} onSortie={(r) => { setC((x) => ({ ...x, ...r })); onSaved?.(); }} connaitre={at ? connaitre : null} />
@@ -321,9 +321,9 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           <div><button type="button" className="of-non" onClick={() => setObjQ(false)}>Plus tard</button></div>
         </div>
       </div>}
-      {retire && <div className="of-voile" onClick={() => setRetire(false)}><div className="of-q" role="alertdialog" aria-label="La retirer de ta Station" onClick={(e) => e.stopPropagation()} data-testid="fiche-retirer">
-        <b>La retirer de ta Station ?</b><p>Plus personne ne verra « {c.title} ». Rien n'est effacé : tu peux la remettre quand tu veux.</p>
-        <div><button type="button" className="of-oui" onClick={() => enLigne(false)} disabled={busy} data-testid="fiche-retirer-oui">La retirer</button><button type="button" className="of-non" onClick={() => setRetire(false)}>La laisser en ligne</button></div></div></div>}
+      {retire && <div className="of-voile" onClick={() => setRetire(false)}><div className="of-q" role="alertdialog" aria-label="Retirer cette œuvre" onClick={(e) => e.stopPropagation()} data-testid="fiche-retirer">
+        <b>Retirer cette œuvre&nbsp;?</b><p>« {c.title} » ne sera plus visible sur ta Station. Rien n'est effacé : tu peux remettre l'œuvre quand tu veux.</p>
+        <div><button type="button" className="of-oui" onClick={() => enLigne(false)} disabled={busy} data-testid="fiche-retirer-oui">Retirer l'œuvre</button><button type="button" className="of-non" onClick={() => setRetire(false)}>Annuler</button></div></div></div>}
       {nature && <div className="of-voile" onClick={() => setNature(false)}>
         <div className="of-q of-nat" role="alertdialog" aria-label="Ce que c'est" onClick={(e) => e.stopPropagation()} data-testid="fiche-nature">
           <b>« {c.title} », c'est…</b>

@@ -224,7 +224,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const qcO = useQueryClient(); const crO = useCreations();
   useEffect(() => { const f = () => qcO.invalidateQueries({ queryKey: ["creations"] }); window.addEventListener("nx-creations", f); return () => window.removeEventListener("nx-creations", f); }, [qcO]);
   useEffect(() => { crO.filter((c) => c.sorti_le && Date.now() - new Date(c.sorti_le) < 7 * 864e5).forEach((c) => { const k = `nx-sortie-vue-${c.id}`; try { if (localStorage.getItem(k) === c.sorti_le) return; localStorage.setItem(k, c.sorti_le); } catch (_) { return; }
-    notifier({ cle: "sortie-" + c.id, qui: "Rei", titre: c.title, texte: "est sortie, comme prévu. Tu peux la faire connaître.", app: "creations", vue: { name: "creations", fiche: c.id } }); }); }, [crO]);
+    notifier({ cle: "sortie-" + c.id, qui: "Rei", titre: c.title, texte: "est sortie, comme prévu. C'est le moment de promouvoir cette œuvre.", app: "creations", vue: { name: "creations", fiche: c.id } }); }); }, [crO]);
   const [ouvrirOeuvre, pageOeuvre] = useOuvrirOeuvre(at, (v) => { setGeste(null); ouvrirVue(v); }); const pretI = !!at.items?.length;
   useEffect(() => { if (!veutO || (!pretI && !veutO.cid)) return; const o = at.items.find((i) => (veutO.id ? i.id === veutO.id : i.fields?.oeuvre && i.fields?.creation_id === veutO.cid)); setVeutO(null); if (o || veutO.cid) ouvrirOeuvre(o || { fields: { creation_id: veutO.cid } }, veutO.sec || undefined); }, [veutO, pretI]); // eslint-disable-line react-hooks/exhaustive-deps
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
