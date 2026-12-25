@@ -551,15 +551,15 @@ function NotificationsManager() {
   };
 
   const PREFS = [
-    { v: "all", label: "Tout", desc: "Salon public + messages privés" },
-    { v: "dm", label: "Messages privés", desc: "Uniquement les DM qui te sont adressés" },
+    { v: "all", label: "Tout", desc: "Le Salon et tes messages" },
+    { v: "dm", label: "Mes messages", desc: "Seulement ce qui t'est adressé" },
     { v: "off", label: "Désactivé", desc: "Aucune notification" },
   ];
 
   return (
     <div data-testid="notifications-manager">
       <MailCommentaires />
-      <p className="text-xs mb-4" style={{ color: "var(--text-secondary)" }} data-testid="notif-explain">Les notifications te préviennent des messages du salon (selon le choix ci-dessous) et, si tu es le créateur, des commentaires sur tes créations. En les activant, tu acceptes de recevoir ces alertes sur cet appareil ; tu peux les couper à tout moment.</p>
+      <p className="text-xs mb-4" style={{ color: "var(--text-secondary)" }} data-testid="notif-explain">Les notifications te préviennent de tes messages, et du Salon quand l'artiste y écrit (selon le choix ci-dessous) et, si tu es le créateur, des commentaires sur tes créations. En les activant, tu acceptes de recevoir ces alertes sur cet appareil ; tu peux les couper à tout moment.</p>
       {!user && (
         <div className="mb-4 p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
           <p className="text-sm mb-2" style={{ color: "var(--text-secondary)" }}>Connecte-toi pour recevoir des notifications du salon sur cet appareil.</p>
@@ -951,7 +951,7 @@ export default function Settings() {
 
         <Section title="Mes données" extra="— export & suppression">
           <MyData />
-          <button type="button" onClick={() => nav("/salon")} className="mt-3 px-4 py-2 text-sm border" style={fs} data-testid="set-salon">Relire le Salon et mes anciens messages</button>
+          <button type="button" onClick={() => nav("/salon")} className="mt-3 px-4 py-2 text-sm border" style={fs} data-testid="set-salon">Ouvrir mes messages</button>
         </Section>
 
 

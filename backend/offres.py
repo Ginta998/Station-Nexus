@@ -237,6 +237,14 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         await db.visas.insert_one(dict(v))
         return {"fil": i, "nom": nom, **({} if membre else {"cle": nx["cle_de"](v)})}
 
+    async def fil_membre(uid, nom):
+        now = _iso()
+        async for v in db.visas.find({"statut": "actif", "$or": [{"user_id": uid}, {"membre": uid}]}, {"_id": 0}).sort("cree", -1):
+            if not v.get("fin") or v["fin"] > now:
+                return {"fil": v["id"], "nom": v.get("user_name") or nom}
+        return await fil_neuf(_t(nom, 60) or "Membre", uid)
+    nx["fil_membre"] = fil_membre  # les anciens messages privés du Salon y entrent (salon.py)
+
     @r.post("/admin/contacts", status_code=201)
     async def contact(body: ContactIn, _a=Depends(require_admin)):
         """Un prénom suffit : la discussion s'ouvre, et son lien est à envoyer à la personne."""
@@ -254,11 +262,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             raise HTTPException(404, "Ce membre n'a pas de compte : on ne peut pas lui écrire")
         if uid == _a["id"]:
             raise HTTPException(400, "C'est toi")
-        now = _iso()
-        async for v in db.visas.find({"statut": "actif", "$or": [{"user_id": uid}, {"membre": uid}]}, {"_id": 0}).sort("cree", -1):
-            if not v.get("fin") or v["fin"] > now:
-                return {"fil": v["id"], "nom": v.get("user_name") or p.get("name")}
-        return await fil_neuf(_t(p.get("name"), 60) or "Membre", uid)
+        return await fil_membre(uid, p.get("name"))
 
     @r.get("/membres/fil")
     async def mon_fil(u=Depends(nx["compte"])):

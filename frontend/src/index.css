@@ -3097,7 +3097,6 @@ html[data-scene="abysse"] .cb-halo{opacity:.2}
 .rp-reasons{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .rp-reasons button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--border-c);background:none;color:var(--text-primary);cursor:pointer}
 .rp-reasons button.on{background:var(--brand);border-color:var(--brand);color:var(--bg-primary)}
-@media (hover:none){.chat-acts{opacity:1!important}}
 /* Barre de navigation des pages légales */
 .lg-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
 .lg-nav .lg-row{gap:8px}

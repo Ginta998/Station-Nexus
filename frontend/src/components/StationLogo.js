@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO } from "@/lib/logoPaths";
 import { onBunnyMood, installBunnyHooks, bunnyReact } from "@/lib/bunnyMood";
 
-export const EXPRESSIONS = Object.keys(LOGO.eyes);
 
 // Le lapin Stationexus, en tracés : les couleurs suivent le thème (variables CSS --lg-*, voir index.css).
 // expr : doux, sourire, clin, etoiles, emerveille, cool, triste, endormi, rieur, decide

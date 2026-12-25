@@ -302,16 +302,30 @@ if atok:
     chk(f"textes de l'Équipe enregistrés et nettoyés ({r.status_code})",r.status_code==200 and "<" not in j.get("rei_atelier.bonjour","x") and "../x" not in j and j.get("sayuri_page.fin")=="Va.")
 r=c.put("/api/settings",json={"equipe_textes":{"rei_atelier.bonjour":"pirate"}},headers={"Authorization":f"Bearer {tok}"});chk(f"réécrire l'Équipe est réservé à l'admin ({r.status_code})",r.status_code==403)
 
-# 30 le Salon : les derniers messages, dans l'ordre ; fermé sans compte
+# 30 le Salon (salon.py) : un compte pour lire et écrire ; une réaction par personne ; effacer et mettre en sourdine, seulement l'artiste
 if tok:
-    H2={"Authorization":f"Bearer {tok}","x-forwarded-for":"3.3.6.1, 10.0.4.1"}
-    chk("le Salon ne s'écrit plus",c.post("/api/chat/messages",json={"text":"x","channel_id":"general"},headers=H2).status_code==410)
+    H2={"Authorization":f"Bearer {tok}","x-forwarded-for":"3.3.6.1, 10.0.4.1"};S="/api/salon"
     async def _vieux():
         await db.chat_messages.insert_many([{"id":f"v{i}","text":f"msg{i}","channel_id":"general","author_id":"x","author_name":"X","created_at":f"2026-12-0{i+1}T10:00:00+00:00"} for i in range(3)])
+        await db.chat_dms.insert_many([{"id":"secret1","from_id":"x","to_id":"y","from_name":"X","text":"secret-prive","created_at":"2026-12-01T10:00:00+00:00"}])
     anyio.run(_vieux)
-    j=c.get("/api/chat/messages?channel=general&limit=2",headers=H2).json()
-    chk("le Salon renvoie les derniers messages, dans l'ordre",[m.get("text") for m in j]==["msg1","msg2"])
-r=c.get("/api/chat/messages?channel=general");chk(f"le Salon est fermé sans compte ({r.status_code})",r.status_code==401)
+    j=c.get(S+"/messages",headers=H2).json();chk("Salon : les messages, dans l'ordre",[m["texte"] for m in j["messages"]]==["msg0","msg1","msg2"] and "@" not in str(j))
+    for m,u,b in (("get",S+"/fils",None),("get",S+"/messages",None),("post",S+"/messages",{"texte":"x"}),("post",S+"/messages/v1/reagir",{"emoji":"🔥"}),("delete",S+"/messages/v1",None),("put",S+"/sourdine/x",{"oui":True})):
+        r=c.request(m.upper(),u,**({"json":b} if b else {}));chk(f"Salon : {m} {u[10:]} refusé sans compte ({r.status_code})",r.status_code in (401,403))
+    r=c.delete(S+"/messages/v1",headers=H2);chk(f"Salon : un membre n'efface pas le message d'un autre ({r.status_code})",r.status_code==403)
+    r=c.put(S+"/sourdine/x",json={"oui":True},headers=H2);chk(f"Salon : un membre ne fait taire personne ({r.status_code})",r.status_code==403)
+    r=c.post(S+"/messages/v1/reagir",json={"emoji":"<script>"},headers=H2);chk(f"Salon : une réaction inventée est refusée ({r.status_code})",r.status_code==422)
+    c.post(S+"/messages/v1/reagir",json={"emoji":"🔥"},headers=H2);R=c.post(S+"/messages/v1/reagir",json={"emoji":"👍"},headers=H2).json()["reactions"];chk("Salon : une réaction par personne, la nouvelle remplace",list(R)==["👍"] and len(R["👍"])==1)
+    chk("Salon : la même réaction s'enlève",c.post(S+"/messages/v1/reagir",json={"emoji":"👍"},headers=H2).json()["reactions"]=={})
+    chk("Salon : les messages privés des autres ne se lisent pas","secret-prive" not in c.get(S+"/messages?fil=mp:x",headers=H2).text+c.get(S+"/messages?fil=mp:y",headers=H2).text+c.get(S+"/fils",headers=H2).text)
+    r=c.post(S+"/messages",json={"texte":"x","image":"data:image/svg+xml;base64,AAAA"},headers=H2);chk(f"Salon : une image piégée est refusée ({r.status_code})",r.status_code==422)
+    r=c.get(S+"/messages?fil=nulle-part",headers=H2);chk(f"Salon : une discussion inconnue n'existe pas ({r.status_code})",r.status_code==404)
+    r=c.post(S+"/messages",json={"texte":"Bonjour le Salon"},headers=H2);mid=r.json().get("id");chk(f"Salon : un membre écrit ({r.status_code})",r.status_code==200 and bool(mid))
+    if atok:
+        moi=c.get(S+"/fils",headers=H2).json()["moi"];A9={"Authorization":f"Bearer {atok}"}
+        c.put(f"{S}/sourdine/{moi}",json={"oui":True},headers=A9);r=c.post(S+"/messages",json={"texte":"y"},headers=H2);chk(f"Salon : en sourdine, on n'écrit plus ({r.status_code})",r.status_code==403)
+        c.put(f"{S}/sourdine/{moi}",json={"oui":False},headers=A9);r=c.delete(f"{S}/messages/{mid}",headers=A9);chk(f"Salon : l'artiste efface ({r.status_code})",r.status_code==200)
+    chk("l'ancien chat est retiré",all(c.post(u,json={"text":"x"},headers=H2).status_code in (404,405) for u in ("/api/chat/messages","/api/chat/dm/x","/api/chat/moderate")))
 
 # 31 le registre des licences : réservé à l'admin, liens en https, preuves limitées aux images et PDF, avec empreinte, et gardées après « retirer »
 r=c.get("/api/admin/licences");chk(f"le registre des licences est fermé sans compte ({r.status_code})",r.status_code in (401,403))
@@ -1011,7 +1025,7 @@ if atok:
     r=c.get("/api/voyage/porte",headers=L);chk("Visa par lien : la page d'arrivée ne montre que l'utile",r.status_code==200 and r.json()["porte"]=="fermee" and "@" not in str(r.json()) and "cle" not in r.json()["visa"])
     for m,u in (("get","/api/voyage/atelier"),("get","/api/voyage/commun"),("get","/api/salle/attendre"),("get","/api/salle/pages"),("get","/api/salle/page/item:oe1"),("get","/api/maquettes"),("get","/api/salle/ecran")):
         r=getattr(c,m)(u,headers=L);chk(f"La porte : sans qu'on ait ouvert, {u} reste fermé ({r.status_code})",r.status_code==423)
-    for u in ("/api/admin/voyage","/api/admin/voyage-porte","/api/atelier","/api/atelier/bootstrap","/api/chat/dm","/api/auth/me","/api/admin/stations"):
+    for u in ("/api/admin/voyage","/api/admin/voyage-porte","/api/atelier","/api/atelier/bootstrap","/api/salon/fils","/api/auth/me","/api/admin/stations"):
         r=c.get(u,headers=L);chk(f"Visa par lien : {u} lui reste fermé ({r.status_code})",r.status_code in (401,403,404,405))
     r=c.post(f"/api/admin/voyage/{lid}/porte",json={"ouvrir":True},headers=L);chk(f"La porte : on ne s'ouvre pas soi-même ({r.status_code})",r.status_code in (401,403))
     r=c.post("/api/voyage/sonner",headers=L);chk("La porte : il sonne et il attend",r.json().get("porte")=="attente")
@@ -1102,7 +1116,7 @@ if atok:
             r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
     r=c.get("/api/voyage/services");chk(f"Voyage : chercher un service demande un compte ({r.status_code})",r.status_code in (401,403))
     r=c.post("/api/ecrire",json={"nom":"P","message":"x","mail":"a@b.fr\nBcc: z@z.fr"});chk(f"Écrire : un mail piégé est refusé ({r.status_code})",r.status_code in (403,422,429))
-    r=c.post("/api/chat/messages",json={"text":"x"},headers=V);chk(f"Salon : il ne s'écrit plus ({r.status_code})",r.status_code in (401,403,410))
+    r=c.post("/api/salle/messages/inconnu/reagir",json={"emoji":"🔥"},headers=V);chk(f"Discussion : réagir à un message qui n'existe pas ({r.status_code})",r.status_code in (403,404))
     r=c.post("/api/offres/accord",json={"montant":0},headers={"X-Visa":"a"*36});chk(f"Accord : un faux lien n'accepte rien ({r.status_code})",r.status_code in (403,404))
     c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)
     r=c.post("/api/offres/demandes",json={"nom":"P","message":"x"});chk(f"Offres : page fermée, demande refusée ({r.status_code})",r.status_code in (403,409))

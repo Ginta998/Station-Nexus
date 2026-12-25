@@ -10,4 +10,8 @@ for f in sorted(glob.glob(f"{R}/**/*.html", recursive=True) + glob.glob(f"{R}/**
         with tempfile.NamedTemporaryFile("w", suffix=".mjs" if mod else ".cjs", delete=False) as w: w.write(s)
         r = subprocess.run(["node", "--check", w.name], capture_output=True, text=True); os.unlink(w.name)
         if r.returncode: mal += 1; e = r.stderr.split("\n"); print(os.path.relpath(f, R), "ligne", l + int(re.search(r":(\d+)", e[0])[1]), next((x for x in e if "Error" in x), "")); print("   ", e[1][:160] if len(e) > 1 else "")
+# la version que lit la Station (version.js) et celle de l'historique (changelog.json) disent la même chose
+import json
+D = os.path.join(R, "../src/data"); v = json.load(open(f"{D}/changelog.json", encoding="utf-8"))["version"]
+if f'"{v}"' not in open(f"{D}/version.js", encoding="utf-8").read(): mal += 1; print("version.js n'est pas à jour :", v)
 print(n, "scripts,", mal, "en faute"); sys.exit(1 if mal else 0)

@@ -11,7 +11,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import AuthDialog from "@/components/AuthDialog";
 import { Quarantaine, AlerteRouge, InviteSecours } from "@/components/equipe/SayuriGarde";
 import Home from "@/pages/Home";
-import Detail from "@/pages/Detail";
+const chargerOeuvre = () => import("@/pages/Detail"); const Detail = lazy(chargerOeuvre);
 const Settings = lazy(() => import("@/pages/Settings"));
 const NexusShop = lazy(() => import("@/pages/NexusShop"));
 const CarnetPage = lazy(() => import("@/pages/CarnetPage"));
@@ -34,8 +34,7 @@ const Travailler = lazy(() => import("@/pages/Travailler"));
 const DemandeSuivie = lazy(() => import("@/pages/Travailler").then((m) => ({ default: m.DemandeSuivie })));
 const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const About = lazy(() => import("@/pages/About"));
-const Chat = lazy(() => import("@/pages/Chat"));
-import { ChatProvider } from "@/context/ChatContext";
+const Salon = lazy(() => import("@/pages/Salon"));
 const PaymentResult = lazy(() => import("@/pages/PaymentResult"));
 const Legal = lazy(() => import("@/pages/Legal"));
 const Resiliation = lazy(() => import("@/pages/Resiliation"));
@@ -47,13 +46,13 @@ import { ReportHost } from "@/components/ReportDialog";
 import BootIntro from "@/components/BootIntro";
 import { setDemarrage } from "@/lib/demarrage";
 import { tirer } from "@/data/demarrage";
-import EquipeHost from "@/components/equipe/EquipeHost";
+const EquipeHost = lazy(() => import("@/components/equipe/EquipeHost"));
 import NotifsCreateur from "@/components/NotifsCreateur";
 import SecuriteHost from "@/components/SecuriteHost";
 import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
-import CompagnieHost from "@/components/compagnie/CompagnieHost";
+const CompagnieHost = lazy(() => import("@/components/compagnie/CompagnieHost"));
 import PortalListener from "@/components/atelier/PortalListener";
 const Atelier = lazy(() => import("@/pages/Atelier"));
 const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
@@ -68,18 +67,18 @@ import NxCouche from "@/components/nx/NxCouche"; // 21 déc. : la touche NX (ét
 import UniversHost from "@/components/nexus/UniversHost";
 import JaquetteHost from "@/components/nexus/JaquetteHost";
 import ObjectViewer from "@/components/nexus/ObjectViewer";
-import { ThemeLoader } from "@/components/ThemeStudio";
+import ThemeLoader from "@/components/ThemeLoader";
 import SiteMeta from "@/components/SiteMeta";
 import EssaiBar from "@/lib/essai/EssaiBar";
-import GuidedTour from "@/components/GuidedTour";
+const GuidedTour = lazy(() => import("@/components/GuidedTour"));
 import { API, getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
 import { StartupRedirect, startTarget } from "@/components/Startup";
 import { useQueryClient } from "@tanstack/react-query";
 import TourCode from "@/components/TourCode";
-import QuestJournal from "@/components/equipe/QuestJournal";
-import QuestBanner from "@/components/equipe/QuestBanner";
+const QuestJournal = lazy(() => import("@/components/equipe/QuestJournal"));
+const QuestBanner = lazy(() => import("@/components/equipe/QuestBanner"));
 import AlbumHost from "@/components/nexus/AlbumHost";
-import Incursion from "@/components/equipe/Incursion";
+const Incursion = lazy(() => import("@/components/equipe/Incursion"));
 import Saison from "@/components/Saison";
 import { BASE, urlIci } from "@/lib/station";
 import RetourEssai from "@/components/RetourEssai";
@@ -203,6 +202,8 @@ function App() {
   useEffect(() => { if (introVa() || routeAtelier()) return undefined; const t = setTimeout(preFin, 120); return () => clearTimeout(t); }, []);
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
+  // la page d'une œuvre et son monde : mis de côté dès que l'accueil est posé, ou au premier lancement ; l'ouverture reste immédiate
+  useEffect(() => { const f = () => { chargerOeuvre().catch(() => {}); }; window.addEventListener("nx-start", f); const t = setTimeout(f, 1500); return () => { clearTimeout(t); window.removeEventListener("nx-start", f); }; }, []);
   // le Nexus Shop est un gros fichier : une fois la Station posée et au calme, le navigateur le met de côté, pour que son ouverture soit immédiate
   useEffect(() => { const go = () => { try { if (document.querySelector("link[data-nx-shop]") || navigator.connection?.saveData) return; const l = document.createElement("link"); l.rel = "prefetch"; l.as = "document"; l.href = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html`; l.setAttribute("data-nx-shop", ""); document.head.appendChild(l); } catch (_) { /* rien */ } };
     const t = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 4000 }) : go()), 7000); return () => clearTimeout(t); }, []);
@@ -215,7 +216,6 @@ function App() {
     <div className="App">
       <AuthProvider>
       <AppProvider>
-        <ChatProvider>
         <BrowserRouter basename={BASE || undefined}>
           <CosmicBackground />
           <ThemeRuntime />
@@ -230,9 +230,7 @@ function App() {
           <StartupRedirect />
           <EntreeStation />
           <TourCode />
-          <QuestJournal />
-          <QuestBanner />
-          <Incursion />
+          <Suspense fallback={null}><QuestJournal /><QuestBanner /><Incursion /></Suspense>
           <Saison />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
@@ -261,7 +259,7 @@ function App() {
             <Route path="/beta/:token" element={<BetaRoute />} />
             <Route path="/revenus" element={<Navigate to="/atelier?etape=comptes/chiffres" replace />} />
             <Route path="/tour" element={<TourControle />} />
-            <Route path="/salon" element={<Chat />} />
+            <Route path="/salon" element={<Salon />} />
             <Route path="/partage" element={<Partage />} />
             <Route path="/payment/success" element={<PaymentResult mode="success" />} />
             <Route path="/payment/cancel" element={<PaymentResult mode="cancel" />} />
@@ -285,16 +283,16 @@ function App() {
           <CheckoutConfirmHost />
           <AgeGate />
           <ReportHost />
-          <EquipeHost />
+          <Suspense fallback={null}><EquipeHost /></Suspense>
           <NotifsCreateur />
           <SecuriteHost />
-          <CompagnieHost />
+          <Suspense fallback={null}><CompagnieHost /></Suspense>
           <GlobalSound />
           <SpectatorBadge />
           <YtMini />
           <PortalListener />
           <PushClickNav />
-          <GuidedTour />
+          <Suspense fallback={null}><GuidedTour /></Suspense>
           <LiveBanner />
           <AuthDialog />{/* dans le routeur : ses liens (conditions, confidentialité) en ont besoin, sinon « Créer un compte » cassait la page */}
           <Quarantaine /><AlerteRouge /><InviteSecours />
@@ -304,7 +302,6 @@ function App() {
         <Reponse />
         <Toaster position="top-center" theme="dark" richColors mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 66px)" }} />{/* 25 déc. : au téléphone, un message ne couvre plus les boutons du haut */}
         <EssaiBar />
-        </ChatProvider>
       </AppProvider>
       </AuthProvider>
     </div>

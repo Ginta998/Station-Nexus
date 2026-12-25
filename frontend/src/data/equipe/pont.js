@@ -47,7 +47,6 @@ const Q = {
       ["Tu es dure, non ?", "Je suis honnête. Quand c'est bien, je te le dis aussi. Rarement, d'accord."]],
   }),
 };
-export const PONT_EQUIPE = ["mina", "rei", "ines", "sayuri", "elise"];
 export function scriptPont(who, nom) {
   const d = (Q[who] || Q.rei)(nom); const nodes = {};
   const menu = (i0) => [...d.q.map(([me], i) => ({ me, go: "r" + i })).filter((_, i) => i !== i0), { me: "Merci, c'est tout", go: null }];

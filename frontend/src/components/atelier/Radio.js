@@ -1,12 +1,13 @@
-import RadioNexus from "@/components/atelier/RadioNexus";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { IoPlay, IoPause, IoPlaySkipForward, IoPlaySkipBack, IoShuffle, IoVolumeHigh, IoVolumeMute, IoClose, IoAdd, IoImageOutline, IoInfinite, IoListOutline, IoChevronDown, IoExpandOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { imgSrc, useMediaClaim, atelierApi } from "@/lib/atelier";
 import "@/components/atelier/radio.css";
+import { Attente } from "@/components/Reponse";
 import { useSel } from "@/components/atelier/Bulk";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { CoverDialog } from "@/components/atelier/AlexCore";
+const RadioNexus = lazy(() => import("@/components/atelier/RadioNexus")); // l'appareil, seulement quand on ouvre la Radio
 
 const RD_CATS = ["Calme", "Épique", "Écriture", "Combat", "Mélancolie", "Nuit", "Lo-fi", "Bandes originales"];
 const ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
@@ -240,8 +241,8 @@ export default function RadioView({ radio: r, at }) {
   return (
     <section className="at-view rd-view rd-nexus" data-testid="radio-view">
       {/* 19 déc. : la Radio validée par Brichel sur l'artefact « Radio Nexus » (l'appareil NX·RADIO, Accueil · Bibliothèque · Favoris, les disques, le plein écran) */}
-      <RadioNexus r={r} at={at} coverOf={coverOf} thumb={thumb} vidOf={vidOf} idsOf={idsOf} titles={titles} loadTitles={loadTitles}
-        onEdit={(p) => setEdit(p)} onRemove={async (p) => { if (await labConfirm(`Retirer « ${p.title} » de ta radio ?`)) { if (cur?.id === p.id) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); } }} />
+      <Suspense fallback={<Attente />}><RadioNexus r={r} at={at} coverOf={coverOf} thumb={thumb} vidOf={vidOf} idsOf={idsOf} titles={titles} loadTitles={loadTitles}
+        onEdit={(p) => setEdit(p)} onRemove={async (p) => { if (await labConfirm(`Retirer « ${p.title} » de ta radio ?`)) { if (cur?.id === p.id) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); } }} /></Suspense>
       {edit && <PlEditor p={edit} r={r} cats={cats} onClose={() => setEdit(null)} />}
     </section>
   );

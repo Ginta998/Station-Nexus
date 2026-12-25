@@ -4,6 +4,9 @@ import { IoSparkles, IoHeart, IoStar, IoDiamond, IoCheckmarkCircle } from "react
 import { listProfiles, getSettings, getMembershipPlan } from "@/lib/api";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { useApp } from "@/context/AppContext";
+import { toast } from "sonner";
+import { ecrireAuMembre } from "@/components/compagnie/Nouveau";
+import { ouvrirDiscussion } from "@/components/compagnie/etat";
 
 const WALL_STYLE = {
   soutien: { color: "#4d8dff", Icon: IoHeart },
@@ -33,9 +36,9 @@ const Avatar = ({ p, color, size }) => (
 );
 
 // Clic droit / appui long sur un soutien : voir son profil chez les Membres, lui écrire
-const supMenu = (p, nav) => () => ({ title: p.name || "Soutien", entries: [
+const supMenu = (p, nav, isAdmin) => () => ({ title: p.name || "Soutien", entries: [
   { label: "Voir son profil", onClick: () => nav(`/membres#m-${p.id}`) },
-  ...(p.account_id ? [{ label: "Lui écrire au Salon", onClick: () => nav(`/salon?tab=dm&to=${p.account_id}&name=${encodeURIComponent(p.name || "Membre")}`) }] : []),
+  ...(p.account_id && isAdmin ? [{ label: "Lui écrire", onClick: () => ecrireAuMembre(p).then((fil) => ouvrirDiscussion({ v: "moi", fil })).catch(() => toast.error("La discussion ne s'ouvre pas. Réessaie.")) }] : []),
   ...(p.instagram ? [{ label: "Son Instagram", onClick: () => window.open(`https://instagram.com/${String(p.instagram).replace(/^@/, "")}`, "_blank", "noopener") }] : []),
 ] });
 
@@ -43,7 +46,7 @@ const supMenu = (p, nav) => () => ({ title: p.name || "Soutien", entries: [
 // Le même sur la page Soutien et sur la fiche des œuvres (compact).
 export function SupportersWall({ compact = false, title, eyebrow }) {
   const nav = useNavigate();
-  const { list, groups } = useSupporters();
+  const { list, groups } = useSupporters(); const { isAdmin } = useApp();
   if (list.length === 0) return null;
   return (
     <div className={"sw" + (compact ? " compact" : "")} data-testid="supporters-wall">
@@ -57,7 +60,7 @@ export function SupportersWall({ compact = false, title, eyebrow }) {
           <p className="sw-tier-h"><g.Icon size={13} /> {g.name} <i>{g.people.length}</i></p>
           <div className="sw-grid">
             {g.people.map((p) => (
-              <div key={p.id} className="sw-p" data-testid={`supporter-${p.id}`} title={`${p.name} · ${g.name}`} onClick={() => nav(`/membres#m-${p.id}`)} {...pressMenu(supMenu(p, nav))}>
+              <div key={p.id} className="sw-p" data-testid={`supporter-${p.id}`} title={`${p.name} · ${g.name}`} onClick={() => nav(`/membres#m-${p.id}`)} {...pressMenu(supMenu(p, nav, isAdmin))}>
                 <Avatar p={p} color={g.color} />
                 <span className="sw-name">{p.name || "Anonyme"}</span>
               </div>
@@ -72,13 +75,13 @@ export function SupportersWall({ compact = false, title, eyebrow }) {
 // Le bloc Soutien de l'accueil : une rangée de portraits qui se chevauchent, le nombre, et un clic vers la page Soutien
 export function SupportersStrip({ max = 9 }) {
   const nav = useNavigate();
-  const { list, style } = useSupporters();
+  const { list, style } = useSupporters(); const { isAdmin } = useApp();
   if (list.length === 0) return null;
   const shown = list.slice(0, max);
   return (
     <div className="sw-strip" data-testid="supporters-strip">
       <div className="sw-stack">
-        {shown.map((p) => <span key={p.id} title={`${p.name} · ${p.tier_name}`} onClick={(e) => { e.stopPropagation(); nav(`/membres#m-${p.id}`); }} {...pressMenu(supMenu(p, nav))}><Avatar p={p} color={style(p.tier_id).color} /></span>)}
+        {shown.map((p) => <span key={p.id} title={`${p.name} · ${p.tier_name}`} onClick={(e) => { e.stopPropagation(); nav(`/membres#m-${p.id}`); }} {...pressMenu(supMenu(p, nav, isAdmin))}><Avatar p={p} color={style(p.tier_id).color} /></span>)}
         {list.length > max && <span className="sw-more" onClick={() => nav("/soutien")}>+{list.length - max}</span>}
       </div>
       <p><b>{list.length} soutien{list.length > 1 ? "s" : ""}</b> font déjà vivre la station{shown[0] ? <> — dont <b>{shown[0].name}</b>{shown[1] ? <>, <b>{shown[1].name}</b></> : null}</> : null}.</p>

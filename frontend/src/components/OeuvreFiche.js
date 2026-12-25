@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { IoClose, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { getCreation, getCreationFull, updateCreation, setBrouillon, posterUrl } from "@/lib/api";
 import { atelierApi, bootstrapAvecAttente, pickItem } from "@/lib/atelier";
-import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte, naturePasDite, estSerieVideo } from "@/lib/oeuvreManuscrit";
+import { manuscritDe, estTexte, naturePasDite, estSerieVideo } from "@/lib/nature";
+const relier = () => import("@/lib/oeuvreManuscrit"); // le Manuscrit entier, seulement au moment de relier
 import OeuvreEpisodes from "@/components/OeuvreEpisodes";
 import { ficheSombre } from "@/lib/ficheTheme";
 import { useCouche } from "@/lib/couches";
@@ -102,7 +103,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     try {
       const frais = at ? items : (await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: 0 }))?.items || [];
       const deja = manuscritDe(frais, c.id);
-      const m = deja || (n ? await manuscritDepuisStation(atLike, c) : await creerManuscrit(atLike, { title: c.title, creation_id: c.id }));
+      const m = deja || (n ? await (await relier()).manuscritDepuisStation(atLike, c) : await (await relier()).creerManuscrit(atLike, { title: c.title, creation_id: c.id }));
       qc.invalidateQueries({ queryKey: ["atelier"] });
       setChap(true);
     } catch (_) { toast.error("Le Manuscrit ne s'ouvre pas pour l'instant"); }
@@ -112,7 +113,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const choisirFeuilleton = async () => {
     if (busy) return; setBusy(true);
     try { const frais = at ? items : (await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: 0 }))?.items || [];
-      if (!manuscritDe(frais, c.id)) await manuscritDepuisStation(atLike, c, null, { feuilleton: true });
+      if (!manuscritDe(frais, c.id)) await (await relier()).manuscritDepuisStation(atLike, c, null, { feuilleton: true });
       qc.invalidateQueries({ queryKey: ["atelier"] }); await recharge(); setNature(false); setChap(true);
       toast.success("C'est un feuilleton : ses épisodes sont dans le Manuscrit"); }
     catch (_) { toast.error("Le passage n'a pas pu se faire : rien n'a changé, réessaie"); }

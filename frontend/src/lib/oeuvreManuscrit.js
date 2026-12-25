@@ -9,9 +9,6 @@ import { fmtOfCreation } from "@/components/nexus/NexusHome";
 // changer de rangement ne change pas ce que voient les visiteurs : l'ambiance et l'objet automatiques sont figés tels qu'ils étaient
 export const figerApparence = (full) => ({ world_style: full.world_style || worldStyleOf(full), object_format: full.object_format || fmtOfCreation(full) });
 
-// le manuscrit d'une création (relié par fields.manuscrit.creation_id)
-export const manuscritDe = (items, cid) => (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit && i.fields.manuscrit.creation_id === cid && !i.fields.manuscrit.vgroup) || (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit?.creation_id === cid);
-
 // créer le manuscrit d'une œuvre ; chapters : [{ title, content, published }] pour reprendre des chapitres déjà écrits
 export async function creerManuscrit(at, { title, universe_id = null, kind = "livre", creation_id = "", chapters = null, jaq = null, unite = "" }) {
   const scr = kind === "scenario";
@@ -39,15 +36,6 @@ export async function donnerPage(at, ms) {
   window.dispatchEvent(new CustomEvent("nx-creations")); return n.id;
 }
 
-export { versManuscrit } from "@/lib/versAtelier";
-
-// une œuvre écrite ? (des chapitres de texte ; un scénario se publie aussi en chapitre. Un simple extrait reste dans l'œuvre)
-// Une œuvre en épisodes sans aucun lien vidéo : feuilleton écrit ou série vidéo pas encore remplie ? On ne devine pas, on demande
-// une fois (réponse gardée : serie_video pour une série, ou le passage en « Texte » pour un feuilleton).
-export const naturePasDite = (c) => !!c && c.launch_type === "episodes" && !c.serie_video && !(c.episodes || []).some((e) => String(e.url || "").trim());
- // (ancien nom)
-export const estTexte = (c) => !!c && c.launch_type === "chapters" && !c.sens_lecture;
-export const estSerieVideo = (c) => !!c && c.launch_type === "episodes" && !naturePasDite(c);
 // un feuilleton écrit devient une œuvre en chapitres nommés « épisodes » : le même texte, la même liste, le Manuscrit peut le prendre
 export const episodesEnChapitres = (full) => ({ ...full, ...figerApparence(full), launch_type: "chapters", unit_label: full.unit_label || "Épisodes",
   chapters: (full.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, title: r.title || "", content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; }), episodes: [] }); // eslint-disable-line no-unused-vars
@@ -61,6 +49,3 @@ export async function manuscritDepuisStation(at, c, universe_id = null, { feuill
   const scr = /sc[ée]nario/i.test(`${full.launch_label || ""} ${full.unit_label || ""}`);
   return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null, unite: /pisode/i.test(full.unit_label || "") ? "épisode" : "", jaq: !scr && full.jaquette && (!full.jaquette.format || ["livre", "codex"].includes(full.jaquette.format)) ? { ...full.jaquette } : null });
 }
-
-
- // eslint-disable-line no-unused-vars

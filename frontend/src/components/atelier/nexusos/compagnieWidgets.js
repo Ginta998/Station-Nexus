@@ -4,24 +4,24 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { mesNotifs, notifsLues } from "@/lib/api";
 import { IoAdd, IoChatbubbleOutline } from "react-icons/io5";
-import { cp, ouvrirDiscussion, useCp } from "@/components/compagnie/etat";
+import { cp, listeGens, ouvrirDiscussion, useCp } from "@/components/compagnie/etat";
 import { Fil, Tete } from "@/components/compagnie/Discussion";
 import { PorteDe, useProches } from "@/components/voyage/proches";
 
 export const exemples = { fils: [["Lina", "Ta planche 12 est folle", 2, true], ["Ada", "On se voit samedi ?", 0, true], ["Théo", "J'ai mis la basse", 0, false]] };
 function useFils() {
-  const { lieux, data } = useCp();
-  return useMemo(() => lieux.flatMap((l) => (data?.[l.v.id]?.fils || []).filter((f) => f.fil !== "tous" || f.dernier).map((f) => ({ l, f, nom: f.fil === "tous" ? (l.moi ? "Tous ensemble" : `Tous, chez ${l.nom}`) : f.hote ? l.nom : f.nom }))).sort((a, b) => String(b.f.dernier?.cree || "").localeCompare(String(a.f.dernier?.cree || "")) || !!b.f.la - !!a.f.la), [lieux, data]);
+  const { lieux, data, photos } = useCp();
+  return useMemo(() => listeGens({ lieux, data, photos }), [lieux, data, photos]); // la même liste que la bulle
 }
 export function DiscussionW({ s, w }) {
   const L = useFils(); const [choix, setChoix] = useState(null); const ex = !!w?.ex;
   const R = ex ? exemples.fils.map(([nom, t, n, la], i) => ({ id: i, nom, t, n, la })) : L.map((x) => ({ id: x.l.v.id + x.f.fil, nom: x.nom, la: x.f.la, n: x.f.neufs, t: x.f.dernier ? (x.f.dernier.moi ? "Toi : " : "") + x.f.dernier.texte : "Écris le premier mot", x }));
   const ouvrir = (r) => !ex && ouvrirDiscussion({ fil: r.x.f.fil, v: r.x.l.v.id });
   if (!R.length) return <div className="wi wcp vide" data-stop><IoChatbubbleOutline size={30} /><button type="button" onClick={() => cp.maj({ nouveau: {} })}>Écrire à quelqu'un</button></div>;
-  if (s === "s") { const r = R.find((x) => x.n) || R[0]; return <button type="button" className="wi wcp un" data-stop onClick={() => ouvrir(r)}><Tete nom={r.nom} la={r.la} t={46} />{r.n > 0 && <i className="cp-n">{r.n}</i>}<b>{r.nom}</b><small>{r.t}</small></button>; }
+  if (s === "s") { const r = R.find((x) => x.n) || R[0]; return <button type="button" className="wi wcp un" data-stop onClick={() => ouvrir(r)}><Tete nom={r.nom} gens={r.x?.tous} la={r.la} t={46} />{r.n > 0 && <i className="cp-n">{r.n}</i>}<b>{r.nom}</b><small>{r.t}</small></button>; }
   const cur = !ex && s === "l" && (R.find((r) => r.id === choix) || R[0]);
-  if (cur) return <div className="wi wcp fil cp" data-stop><nav>{R.slice(0, 5).map((r) => <button type="button" key={r.id} className={r.id === cur.id ? "on" : ""} onClick={() => setChoix(r.id)} aria-label={r.nom} title={r.nom}><Tete nom={r.nom} la={r.la} t={38} />{r.n > 0 && <i className="cp-n">{r.n}</i>}</button>)}<b>{cur.nom}</b></nav><Fil key={cur.id} v={cur.x.l.v} fil={cur.x.f.fil} nom={cur.nom} simple /></div>;
-  return <div className="wi wcp liste" data-stop>{R.slice(0, s === "l" ? 5 : 3).map((r) => <button type="button" key={r.id} onClick={() => ouvrir(r)}><Tete nom={r.nom} la={r.la} t={40} /><span><b>{r.nom}</b><small>{r.t}</small></span>{r.n > 0 && <i className="cp-n">{r.n}</i>}</button>)}</div>;
+  if (cur) return <div className="wi wcp fil cp" data-stop><nav>{R.slice(0, 5).map((r) => <button type="button" key={r.id} className={r.id === cur.id ? "on" : ""} onClick={() => setChoix(r.id)} aria-label={r.nom} title={r.nom}><Tete nom={r.nom} gens={r.x?.tous} la={r.la} t={38} />{r.n > 0 && <i className="cp-n">{r.n}</i>}</button>)}<b>{cur.nom}</b></nav><Fil key={cur.id} v={cur.x.l.v} fil={cur.x.f.fil} nom={cur.nom} simple /></div>;
+  return <div className="wi wcp liste" data-stop>{R.slice(0, s === "l" ? 5 : 3).map((r) => <button type="button" key={r.id} onClick={() => ouvrir(r)}><Tete nom={r.nom} gens={r.x?.tous} la={r.la} t={40} /><span><b>{r.nom}</b><small>{r.t}</small></span>{r.n > 0 && <i className="cp-n">{r.n}</i>}</button>)}</div>;
 }
 export function ChezW({ s, w }) {
   const { proches } = useProches(); const ex = !!w?.ex; const L = ex ? [{ s: { slug: "ada", nom: "Station Okonkwo", artiste: "Ada", embleme: "A" }, la: true }, { s: { slug: "theo", nom: "Studio Marchal", artiste: "Théo", embleme: "T" } }] : proches;

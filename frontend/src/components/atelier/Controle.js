@@ -2,7 +2,7 @@ import { useState } from "react";
 import { IoArrowBack, IoChevronForward } from "react-icons/io5";
 import { listCreations, getCreation, posterUrl } from "@/lib/api";
 import { isOeuvre } from "@/lib/atelier";
-import { manuscritDe, naturePasDite, estTexte, estSerieVideo } from "@/lib/oeuvreManuscrit";
+import { manuscritDe, naturePasDite, estTexte, estSerieVideo } from "@/lib/nature";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { useApp } from "@/context/AppContext";
 import "@/components/atelier/creations.css";

@@ -19,7 +19,7 @@ const plat = (x) => String(x || "").trim().split(/\s+/)[0].toLowerCase();
 const court = (n) => String(n || "").trim().split(/\s+/)[0];
 // ceux avec qui tu discutes, et ce qu'ils ont déjà lu
 function useMonde(ms) {
-  const D = useGens().filter((x) => !x.tous);
+  const D = useGens().filter((x) => !x.tous && !x.l.v.salon);
   const { data: B = [] } = useQuery({ queryKey: ["gens", ms.slice(0, 8).map((m) => m.id).join()], enabled: ms.length > 0, staleTime: 30000, queryFn: async () => (await Promise.all(ms.slice(0, 8).map((m) => atelierApi.betaList(m.id).then((d) => d.invites.filter((i) => !i.revoked).map((i) => ({ i, m, n: d.retours.filter((x) => x.invite_id === i.id).length }))).catch(() => [])))).flat() });
   return D.map((x) => ({ k: "d|" + cleDe(x), nom: x.nom, photo: x.photo, la: x.f.la, x, liens: B.filter((b) => plat(b.i.name) === plat(x.nom)) }));
 }

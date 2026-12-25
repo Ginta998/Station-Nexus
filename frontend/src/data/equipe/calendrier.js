@@ -6,7 +6,6 @@ const entre = (a, b) => () => { const x = md(); return a <= b ? x >= a && x <= b
 // Pâques (calcul de Meeus/Jones/Butcher), pour les œufs en chocolat : du vendredi au lundi
 function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451); const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
 const autourDePaques = () => { const n = new Date(); const p = paques(n.getFullYear()); const dj = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - p) / 864e5); return dj >= -2 && dj <= 1; };
-export const ANNIVERSAIRES = { sayuri: "02-12", ines: "04-14", mina: "05-06", rei: "06-21", elise: "09-23" };
 
 export const EVENTS_CALENDRIER = [
   // ---------------- les fêtes ----------------

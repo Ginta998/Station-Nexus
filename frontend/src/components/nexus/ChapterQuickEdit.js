@@ -4,7 +4,7 @@ import { raison } from "@/lib/raison";
 import { getCreationFull, updateCreation } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import EpisodeFiche from "@/components/nexus/EpisodeFiche";
-import { naturePasDite } from "@/lib/oeuvreManuscrit";
+import { naturePasDite } from "@/lib/nature";
 import { useQueryClient } from "@tanstack/react-query";
 import { refleterDansManuscrit } from "@/lib/refleterManuscrit";
 

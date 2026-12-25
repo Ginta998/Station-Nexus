@@ -35,3 +35,16 @@ La première visite joue l'embarquement. Ensuite, la porte d'un proche mène dro
 
 ## Retirés le 25 décembre
 Le menu sur le côté et la une en « Affiche ».
+
+## Le Salon et les discussions : un seul endroit (26 décembre)
+« Les deux sont liés, il ne faut pas les séparer. » Le Salon (tous les membres) est une conversation de la liste, avec les autres : dans la bulle, en grand, dans le widget et par le menu, « Messages » (`backend/salon.py`).
+- Réactions sur tous les messages, les six du Salon d'avant : une par personne, la même l'enlève. Sur ordinateur, une grille d'emojis à côté du champ.
+- Les anciens messages, réactions et sondages du Salon sont là. Les anciens messages privés avec l'artiste rejoignent sa discussion avec la personne ; ceux entre deux membres se relisent.
+- L'artiste efface et met en sourdine, un membre signale. Le téléphone : les membres quand l'artiste écrit au Salon, l'artiste quand un membre y écrit.
+- « Tous ensemble » s'appelle « Les invités » : ceux qui ont un visa pour l'Atelier.
+
+## La sonnette : deux réponses (26 décembre)
+Ouvrir, ou Pas maintenant. « Montrer mon écran » se propose une fois la personne là.
+
+## Une Station plus légère (26 décembre)
+La première page charge environ 40 % de code en moins : l'historique des versions, le Manuscrit, l'éditeur du journal, la Radio et les quêtes ne partent plus chez chaque visiteur avant d'être utiles. 49 outils inutilisés retirés du projet, l'ancien chat supprimé.

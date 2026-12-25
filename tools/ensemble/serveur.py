@@ -44,6 +44,18 @@ async def _mail(to,subject,html,headers=None):
 server._send_email.__code__=_mail.__code__
 @app.get("/_mails")
 async def mails(): return MAILS
+@app.get("/_anciens")
+async def anciens():
+    """Le Salon d'avant : des messages, une réaction, un sondage, et deux messages privés entre Marie et Ada."""
+    k=STATION.set("ada-okonkwo"); d=server.db
+    try:
+        g=lambda i,u,n,t,h,**x:{"id":i,"author_id":u,"author_name":n,"author_avatar":"","text":t,"channel_id":"general","reactions":{},"pinned":False,"poll":None,"image_id":"","created_at":f"2026-12-10T{h}:00:00+00:00",**x}
+        await d.chat_messages.insert_many([g("s1","ua","Ada Okonkwo","Bienvenue au Salon !","10",reactions={"❤️":["uz","us"],"🎉":["us"]}),g("s2","us","Sacha Levy","J'ai relu Marée haute cette nuit, d'une traite.","11"),
+            g("s3","ua","Ada Okonkwo","","12",poll={"question":"La suite, en couleur ?","multi":False,"options":[{"text":"Oui","votes":["us"]},{"text":"Non, le noir et blanc","votes":[]}]})])
+        m=lambda i,a,b,n,t,h:{"id":i,"from_id":a,"to_id":b,"from_name":n,"from_avatar":"","text":t,"image_id":"","read_by":[a,b],"created_at":f"2026-12-11T{h}:00:00+00:00"}
+        await d.chat_dms.insert_many([m("d1","uz","ua","Marie Duval","Ton tome 2 m'a fait pleurer.","09"),m("d2","ua","uz","Ada Okonkwo","Ça me touche, Marie.","10"),m("d3","us","uz","Sacha Levy","Tu viens samedi ?","11")])
+    finally: STATION.reset(k)
+    return {"ok":True}
 @app.get("/_jetons")
 async def jetons(): return {k:server._mint_token(i,e) for k,(i,n,e) in U.items()}
 @app.get("/{p:path}")

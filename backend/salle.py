@@ -29,8 +29,21 @@ ABSENT = 45.0           # sans nouvelles depuis ce temps, la personne est partie
 ECRAN_MAX = 9_000_000  # octets gardés pour l'écran en direct ; au-delà, on redemande une image entière
 MORCEAU_MAX = 9_000_000
 EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "video", "jeu", "signal", "ou", "ecrit"}
+REACTIONS = ("❤️", "😂", "🔥", "👍", "😮", "🎉")  # les mêmes que le Salon a toujours eues
 SALLES: Dict[str, "Salle"] = {}
 _DEBIT: Dict[str, List[float]] = {}
+
+
+def reagir_a(avant, emoji, qui):
+    """Une réaction par personne et par message : la même l'enlève, une autre la remplace."""
+    R = {e: list(L) for e, L in (avant or {}).items() if L}
+    if emoji not in REACTIONS and emoji not in R:
+        raise HTTPException(422, "Réaction inconnue")
+    deja = qui in R.get(emoji, [])
+    R = {e: [x for x in L if x != qui] for e, L in R.items()}
+    if not deja:
+        R.setdefault(emoji, []).append(qui)
+    return {e: L for e, L in R.items() if L}
 
 
 def _iso():
@@ -110,6 +123,10 @@ class MsgIn(BaseModel):
     fil: str = Field("", max_length=40)
     texte: str = Field("", max_length=2000)
     image: str = Field("", max_length=2_500_000)
+
+
+class ReagirIn(BaseModel):
+    emoji: str = Field(max_length=16)
 
 
 class OpIn(BaseModel):
@@ -398,7 +415,7 @@ def build_salle(db, nx):
     async def fils(station: str = "", photos: int = 0, u=Depends(voyageur)):
         with _Chez(await visee(station)):
             m = await moi(u, entree=False); f = salle_ici(); ici = set(f.presents)
-            L = [{"fil": "tous", "nom": "Tous ensemble"}]; depuis = (m["visa"] or {}).get("debut") or ""
+            L = [{"fil": "tous", "nom": "Les invités"}]; depuis = (m["visa"] or {}).get("debut") or ""
             if m["role"] == "hote":
                 async for v in db.visas.find({"statut": "actif"}, {"_id": 0}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
@@ -459,6 +476,18 @@ def build_salle(db, nx):
                 await nx["reponse"](fil)
             nx["echange"](m, fil, "t'a écrit" if t else "t'a envoyé une image", t)
             return x
+
+    @r.post("/messages/{mid}/reagir")
+    async def reagir(mid: str, body: ReagirIn, station: str = "", u=Depends(voyageur)):
+        with _Chez(await visee(station)):
+            m = await moi(u, entree=False); x = await db.salle_messages.find_one({"id": mid}, {"_id": 0, "fil": 1, "reactions": 1})
+            if not x:
+                raise HTTPException(404, "Ce message n'est plus là")
+            await fil_ok(m, x["fil"]); debit("reagi:" + STATION.get() + m["pid"], 30, 20)
+            R = reagir_a(x.get("reactions"), body.emoji, m["pid"])
+            await db.salle_messages.update_one({"id": mid}, {"$set": {"reactions": R}})
+            salle_ici().dire("reagi", {"fil": x["fil"], "id": mid, "reactions": R}, m["pid"], "", None if x["fil"] == "tous" else ["hote", x["fil"]])
+            return {"reactions": R}
 
     # ---------- écrire à plusieurs ----------
     def bloc(h, par=""):

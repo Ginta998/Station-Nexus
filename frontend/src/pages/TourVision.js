@@ -21,7 +21,7 @@ const DECOUVERTES = [
   ["La vie d'une Station la protège", "Plus une Station est visitée, soutenue, commentée, moins le Black Gate a de prise. Le jeu récompense exactement ce qui fait vivre un artiste.", "Brancher l'emprise sur les vrais chiffres : abonnés, ventes, retours."],
   ["La double une, comme Steam", "En tête du Marketplace : d'abord les événements du Nexus (festivals, promotions), puis les artistes. Un festival donne une raison de venir à une date précise.", "Préparer un premier festival des Stations avec les artistes de Tengoku Dōjō."],
   ["Le tri avant la vitrine", "Le Next Fest de Steam a été annulé, noyé par l'afflux. N'importe qui peut avoir une Station, mais la une, les festivals et la file de Mina se méritent.", "Une case « déclaration » à la publication, et un tri humain avant la mise en avant."],
-  ["Chaque personne vit son histoire", "Choix de quêtes, débats cédés ou tenus, tutoiement, créations : l'Équipe s'en souvient. Deux artistes n'entendent pas la même chose.", "Le voyage : Inès et Rei reconnaissent un artiste dans la Station d'un autre."],
+  ["Chaque personne vit son histoire", "Choix de quêtes, débats cédés ou tenus, tutoiement, créations : l'Équipe s'en souvient. Deux artistes n'entendent pas la même chose.", "Le voyage : Mina et Rei reconnaissent un artiste dans la Station d'un autre."],
   ["Le voyage entre les Stations", "Un spatioport, des visas (voir un Atelier), des cartes de résident avec une durée et un niveau d'accès. Les artistes se rendent visite, et le public suit.", "Prochain chantier : l'artefact Voyage."],
 ];
 const FAMILLES = [["vision", "La vision"], ["recit", "Le récit"], ["outils", "Les outils"], ["essais", "Les essais"]];

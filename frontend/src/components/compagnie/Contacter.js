@@ -16,7 +16,7 @@ export function comprendre(t, G) { // « Écris à Lina que j'ai fini la planche
   const s = r.slice(x.n.length).replace(/^\s*(?:[:,]\s*)?(?:de ma part\s+)?(?:que\s+|qu['’]|:\s*)?/i, "").trim(); return { g: x.g, texte: s ? s[0].toUpperCase() + s.slice(1) : "" };
 }
 export default function Contacter({ onFermer }) {
-  const G = useGens(), P = useMemo(() => G.filter((x) => !x.tous), [G]); const m = EQUIPE.rei; const [t, setT] = useState(""); const [choix, setChoix] = useState(null); const [att, setAtt] = useState(false); const [fini, setFini] = useState(""); const [err, setErr] = useState(""); const c = useRef(null);
+  const G = useGens(), P = useMemo(() => G.filter((x) => !x.tous && !x.l.v.salon), [G]); const m = EQUIPE.rei; const [t, setT] = useState(""); const [choix, setChoix] = useState(null); const [att, setAtt] = useState(false); const [fini, setFini] = useState(""); const [err, setErr] = useState(""); const c = useRef(null);
   useEffect(() => { playVoix("rei", "entre"); if (window.matchMedia("(hover:hover)").matches) c.current?.focus(); }, []);
   const lu = comprendre(t, P), g = lu.g || choix, texte = lu.g ? lu.texte : choix ? t.trim() : ""; const nom = g?.nom.split(" ")[0];
   const dire = fini ? `C'est parti. Je te passe ${fini}.` : err || (!P.length ? "Je n'ai encore personne à joindre pour toi. Donne-moi un prénom, et je prends la suite." : g && texte ? `Pour ${nom} : « ${texte} ». Je l'envoie ?` : g ? `${nom}, d'accord. Tu veux lui dire quoi ?` : "Dis-moi à qui, et quoi. Je m'en occupe.");

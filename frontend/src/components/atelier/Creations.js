@@ -10,7 +10,8 @@ import { listCreations, listCategories, getCreation, createCreation, posterUrl, 
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { enDonnees } from "@/lib/enDonnees";
-import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte, naturePasDite } from "@/lib/oeuvreManuscrit";
+import { creerManuscrit, manuscritDepuisStation } from "@/lib/oeuvreManuscrit";
+import { manuscritDe, estTexte, naturePasDite } from "@/lib/nature";
 import { deAuteur } from "@/lib/affiche/texte";
 import OeuvreFiche from "@/components/OeuvreFiche";
 import Visage from "@/components/equipe/Visage";

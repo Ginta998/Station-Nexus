@@ -7,6 +7,9 @@ export const voie = ({ station = "", cle = "" } = {}) => {
   const c = (x = {}) => ({ ...x, params: { ...(station ? { station } : {}), ...(x.params || {}) }, headers: { ...(cle ? { "X-Visa": cle } : {}), ...(x.headers || {}) } });
   return { station, cle, id: cle || station || "moi", get: (u, x) => api.get(u, c(x)).then((r) => r.data), post: (u, b, x) => api.post(u, b ?? {}, c(x)).then((r) => r.data), put: (u, b, x) => api.put(u, b ?? {}, c(x)).then((r) => r.data), del: (u, x) => api.delete(u, c(x)).then((r) => r.data) };
 };
+// le Salon : la discussion de tous les membres, dans la même langue que les autres (backend/salon.py)
+const vs = voie(), au = (u) => u.replace("/salle/", "/salon/");
+export const SALON = { ...vs, id: "salon", salon: true, get: (u, x) => vs.get(au(u), x), post: (u, b, x) => vs.post(au(u), b, x), put: (u, b, x) => vs.put(au(u), b, x), del: (u, x) => vs.del(au(u), x) };
 export const dit = (e, d) => { const x = e?.response?.data?.detail; return typeof x === "string" ? x : d; };
 const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 const MOI = Math.random().toString(36).slice(2, 12);

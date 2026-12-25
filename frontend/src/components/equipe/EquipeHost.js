@@ -16,7 +16,7 @@ import { useQuest, mem } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
 import { MINA_VISITEUR, MINA_CREATEUR } from "@/data/equipe/mina";
-import CHANGELOG from "@/data/changelog.json";
+import { VERSION } from "@/data/version";
 import { IoChatbubbleOutline } from "react-icons/io5";
 import "@/components/equipe/equipe.css";
 import { scriptPont } from "@/data/equipe/pont";
@@ -69,7 +69,7 @@ export default function EquipeHost() {
   const questM = useQuest(who, "station", creator, open), questI = useQuest("ines", "station", creator, open); const quest = questM || questI; // Inès garde ses quêtes : on les trouve en lui parlant
   const id = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; const cur = id ? all.find((x) => x.id === id) : null;
   const ctx = useMemo(() => ({
-    h: new Date().getHours(), ici: pathname, station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
+    h: new Date().getHours(), ici: pathname, station: settings?.name || "", nom: profile?.name || "", version: VERSION,
     lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
     titre: cur?.title || "", rating: cur?.rating || "",
@@ -118,7 +118,7 @@ export default function EquipeHost() {
       {/* le point d'exclamation d'une quête : posé à l'extérieur du portrait, jamais rogné par son cadre */}
       {!pris && !messages && quest && <span className="eq-quest eq-quest-out" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       <button className={"eqh-btn" + (pris ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } if (chat) cp.maj({ ouvert: false }); else if (open) close(); else if (pris) { setChoix(false); setAutre(null); } else if (messages) ouvrirDiscussion(); else if (creator) setChoix(true); else setOpen(true); }} aria-label={(messages ? "Mes messages" : creator ? "Parler à l'Équipe" : `${m.nom}, ${m.role}`) + (neufs ? `, ${neufs} message${neufs > 1 ? "s" : ""}` : "")} aria-expanded={pris || chat} data-testid="eqh-btn">
-        {neufs > 0 && !pris && !chat && <i className="cp-n eqh-n">{neufs > 9 ? "9+" : neufs}</i>}{messages && !pris ? (avant ? <Tete nom={avant.nom} photo={avant.photo} t={58} /> : <span className="cp-tete"><IoChatbubbleOutline size={26} /></span>) : <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />}
+        {neufs > 0 && !pris && !chat && <i className="cp-n eqh-n">{neufs > 9 ? "9+" : neufs}</i>}{messages && !pris ? (avant ? <Tete nom={avant.nom} gens={avant.tous} photo={avant.photo} t={58} /> : <span className="cp-tete"><IoChatbubbleOutline size={26} /></span>) : <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />}
         {!open && <span className="eqh-dot" aria-hidden="true" />}
       </button>
     </div>

@@ -3784,27 +3784,7 @@ async def membership_cancel(user=Depends(get_current_user)):
     return {"status": "cancel_scheduled", "current_period_end": end, "ref": ref, "at": now.isoformat()}
 
 
-# ==================== Community Chat (public salon — abonnés) ====================
-CHAT_ONLINE_WINDOW = 90  # seconds a user is considered "online" after last ping
-
-
-class ChatMessageInput(BaseModel):
-    text: str = ""
-    image_id: str = ""
-    reply_to: Optional[str] = None
-    channel_id: str = "general"
-    poll: Optional[Dict[str, Any]] = None  # {"question": str, "options": [str], "multi": bool}
-
-
-class ChatChannelInput(BaseModel):
-    name: str
-
-
-class ChatModerateInput(BaseModel):
-    user_id: str
-    action: str  # ban | unban | mute | unmute
-
-
+# ==================== Le Salon : salon.py ====================
 def _avatar_url(uid: str, avatar: str) -> str:
     """Une photo importée (data URI, souvent 100 Ko et plus) n'est plus recopiée dans chaque message :
     on renvoie une petite adresse servie par /chat/avatar, mise en cache par le navigateur."""
@@ -3814,12 +3794,6 @@ def _avatar_url(uid: str, avatar: str) -> str:
     return avatar or ""
 
 
-def _slim(m: dict, key: str = "author_avatar", uid_key: str = "author_id") -> dict:
-    if m and (m.get(key) or "").startswith("data:"):
-        m[key] = _avatar_url(m.get(uid_key, ""), m[key])
-    return m
-
-
 async def _author_info(user: dict) -> dict:
     p = await db.profiles.find_one({"account_id": user["id"]}, {"_id": 0, "name": 1, "avatar": 1})
     name = (p or {}).get("name") or user.get("name") or (user.get("email") or "").split("@")[0] or "Membre"
@@ -3827,97 +3801,6 @@ async def _author_info(user: dict) -> dict:
     return {"name": name, "avatar": _avatar_url(user["id"], avatar)}
 
 
-async def _chat_can_read(user: dict) -> bool:
-    # Le salon est accessible à tout membre connecté (compte requis), pas de paywall abonnement.
-    if user.get("chat_banned"):
-        return False
-    return True
-
-
-async def require_chat_reader(user=Depends(get_current_user)):
-    if not await _chat_can_read(user):
-        raise HTTPException(403, "Le salon est réservé aux abonnés de la station")
-    return user
-
-
-def _salon_ferme():
-    """25 déc. 2026 (Brichel) : une seule façon de se parler, la Discussion. Le Salon se relit, il ne s'écrit plus."""
-    raise HTTPException(410, "Le Salon se relit, mais il ne s'écrit plus. Écris à l'artiste depuis sa page Contact")
-
-
-@api_router.get("/chat/status")
-async def chat_status(user=Depends(get_current_user)):
-    can = await _chat_can_read(user)
-    return {"can_read": can, "muted": bool(user.get("chat_muted")), "banned": bool(user.get("chat_banned")),
-            "is_admin": bool(user.get("is_admin"))}
-
-
-async def _ensure_channels():
-    n = await db.chat_channels.count_documents({})
-    if n == 0:
-        await db.chat_channels.insert_one({"id": "general", "name": "Général", "order": 0, "created_at": now_iso()})
-
-
-@api_router.get("/chat/channels")
-async def chat_channels(user=Depends(require_chat_reader)):
-    await _ensure_channels()
-    return await db.chat_channels.find({}, {"_id": 0}).sort("order", 1).to_list(200)
-
-
-@api_router.post("/chat/channels")
-async def chat_channel_create(payload: ChatChannelInput, user=Depends(get_admin_user)):
-    _salon_ferme()
-    name = (payload.name or "").strip()[:40]
-    if not name:
-        raise HTTPException(400, "Nom requis")
-    n = await db.chat_channels.count_documents({})
-    ch = {"id": str(uuid.uuid4()), "name": name, "order": n, "created_at": now_iso()}
-    await db.chat_channels.insert_one(ch)
-    ch.pop("_id", None)
-    return ch
-
-
-@api_router.delete("/chat/channels/{cid}")
-async def chat_channel_delete(cid: str, user=Depends(get_admin_user)):
-    if cid == "general":
-        raise HTTPException(400, "Le salon Général ne peut pas être supprimé")
-    await db.chat_channels.delete_one({"id": cid})
-    await db.chat_messages.delete_many({"channel_id": cid})
-    return {"ok": True}
-
-
-@api_router.post("/chat/upload")
-async def chat_upload(file: UploadFile = File(...), user=Depends(require_chat_reader)):
-    _salon_ferme()
-    data = await file.read()
-    if len(data) > MAX_AUDIO_BYTES:
-        raise HTTPException(413, "Image trop lourde (max 12 Mo)")
-    if (file.content_type or "").lower() not in _SAFE_IMAGE_TYPES:
-        raise HTTPException(415, "Seules les images JPEG, PNG, GIF et WebP sont acceptées")
-    aid = str(uuid.uuid4())
-    b64 = base64.b64encode(data).decode("utf-8")
-    doc = {"id": aid, "creation_id": "chat", "kind": "chat", "name": file.filename or "image",
-           "content_type": file.content_type or "image/jpeg", "data": b64, "created_at": now_iso()}
-    await db.media_assets.insert_one(doc)
-    return {"id": aid, "url": f"/api/assets/{aid}"}
-
-
-@api_router.get("/chat/messages")
-async def chat_messages(since: Optional[str] = None, channel: str = "general", limit: int = 80, user=Depends(require_chat_reader)):
-    q = {"channel_id": channel}
-    if since:
-        q["created_at"] = {"$gt": since}
-    limit = max(1, min(limit, 200))
-    if since:
-        msgs = await db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1).to_list(200)
-    else:  # l'ouverture du salon : seulement les derniers messages, lus du plus récent au plus ancien puis remis dans l'ordre
-        msgs = (await db.chat_messages.find(q, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit))[::-1]
-    return [_slim(m) for m in msgs]
-
-
-# Salon en direct : le navigateur garde une requête ouverte ; elle répond dès qu'un message arrive
-# (tout de suite sur le même serveur, au plus 1 s ailleurs), ou au bout de 25 s sans nouveauté.
-_CHAT_EVENTS: Dict[str, asyncio.Event] = {}
 _BG_TASKS: set = set()
 
 
@@ -3926,35 +3809,6 @@ def _bg(coro):
     t = asyncio.create_task(coro)
     _BG_TASKS.add(t)
     t.add_done_callback(_BG_TASKS.discard)
-
-
-def _chat_notify(channel: str):
-    ev = _CHAT_EVENTS.pop(channel, None)
-    if ev:
-        ev.set()
-
-
-@api_router.get("/chat/wait")
-async def chat_wait(since: Optional[str] = None, channel: str = "general", user=Depends(require_chat_reader)):
-    q = {"channel_id": channel}
-    if since:
-        q["created_at"] = {"$gt": since}
-    loop = asyncio.get_event_loop(); end = loop.time() + 25
-    while True:
-        if since:
-            msgs = await db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1).to_list(200)
-            if msgs:
-                return [_slim(m) for m in msgs]
-        else:
-            return await chat_messages(None, channel, 80, user)
-        left = end - loop.time()
-        if left <= 0:
-            return []
-        ev = _CHAT_EVENTS.setdefault(channel, asyncio.Event())
-        try:
-            await asyncio.wait_for(ev.wait(), timeout=min(1.0, left))
-        except asyncio.TimeoutError:
-            pass
 
 
 @api_router.get("/chat/avatar/{uid}")
@@ -3967,212 +3821,6 @@ async def chat_avatar(uid: str):
     head, b64 = a.split(",", 1)
     mime = head[5:].split(";")[0] or "image/png"
     return Response(content=base64.b64decode(b64), media_type=mime, headers={"Cache-Control": "public, max-age=86400"})
-
-
-@api_router.post("/chat/messages")
-async def chat_post(payload: ChatMessageInput, background_tasks: BackgroundTasks, user=Depends(require_chat_reader)):
-    _salon_ferme()
-    if user.get("chat_muted"):
-        raise HTTPException(403, "Tu es en sourdine — tu ne peux pas écrire pour le moment")
-    text = (payload.text or "").strip()[:2000]
-    poll = None
-    if payload.poll and (payload.poll.get("question") or "").strip():
-        opts = [o for o in (payload.poll.get("options") or []) if str(o).strip()][:8]
-        if len(opts) >= 2:
-            poll = {"question": str(payload.poll["question"]).strip()[:200],
-                    "options": [{"text": str(o).strip()[:120], "votes": []} for o in opts],
-                    "multi": bool(payload.poll.get("multi"))}
-    if not text and not payload.image_id and not poll:
-        raise HTTPException(400, "Message vide")
-    info = await _author_info(user)
-    msg = {"id": str(uuid.uuid4()), "author_id": user["id"], "author_name": info["name"],
-           "author_avatar": info["avatar"], "text": text, "image_id": payload.image_id or "",
-           "reply_to": payload.reply_to or None, "channel_id": payload.channel_id or "general",
-           "poll": poll, "reactions": {}, "pinned": False, "created_at": now_iso()}
-    await db.chat_messages.insert_one(msg)
-    msg.pop("_id", None)
-    _chat_notify(msg["channel_id"])
-    _bg(_broadcast_chat_push(dict(msg)))  # les notifications partent à côté : la réponse n'attend jamais l'envoi
-    return msg
-
-
-@api_router.delete("/chat/messages/{mid}")
-async def chat_delete(mid: str, user=Depends(get_admin_user)):
-    await db.chat_messages.delete_one({"id": mid})
-    return {"ok": True}
-
-
-@api_router.post("/chat/messages/{mid}/react")
-async def chat_react(mid: str, body: Dict[str, str], user=Depends(require_chat_reader)):
-    emoji = (body.get("emoji") or "").strip()[:8]
-    if not emoji:
-        raise HTTPException(400, "Emoji requis")
-    m = await db.chat_messages.find_one({"id": mid}, {"_id": 0})
-    if not m:
-        raise HTTPException(404, "Message introuvable")
-    reactions = m.get("reactions") or {}
-    users = set(reactions.get(emoji, []))
-    if user["id"] in users:
-        users.discard(user["id"])
-    else:
-        users.add(user["id"])
-    if users:
-        reactions[emoji] = list(users)
-    else:
-        reactions.pop(emoji, None)
-    await db.chat_messages.update_one({"id": mid}, {"$set": {"reactions": reactions}})
-    return {"reactions": reactions}
-
-
-@api_router.post("/chat/messages/{mid}/vote")
-async def chat_vote(mid: str, body: Dict[str, int], user=Depends(require_chat_reader)):
-    idx = int(body.get("option", -1))
-    m = await db.chat_messages.find_one({"id": mid}, {"_id": 0})
-    if not m or not m.get("poll"):
-        raise HTTPException(404, "Sondage introuvable")
-    poll = m["poll"]
-    opts = poll.get("options") or []
-    if idx < 0 or idx >= len(opts):
-        raise HTTPException(400, "Option invalide")
-    uid = user["id"]
-    if not poll.get("multi"):
-        for o in opts:
-            o["votes"] = [v for v in (o.get("votes") or []) if v != uid]
-    votes = set(opts[idx].get("votes") or [])
-    if uid in votes:
-        votes.discard(uid)
-    else:
-        votes.add(uid)
-    opts[idx]["votes"] = list(votes)
-    await db.chat_messages.update_one({"id": mid}, {"$set": {"poll": poll}})
-    return {"poll": poll}
-
-
-@api_router.post("/chat/ping")
-async def chat_ping(user=Depends(require_chat_reader)):
-    info = await _author_info(user)
-    await db.chat_presence.update_one({"user_id": user["id"]},
-        {"$set": {"user_id": user["id"], "name": info["name"], "avatar": info["avatar"], "last_seen": now_iso()}},
-        upsert=True)
-    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=CHAT_ONLINE_WINDOW)).isoformat()
-    online = await db.chat_presence.find({"last_seen": {"$gt": cutoff}}, {"_id": 0}).to_list(500)
-    return {"online": online, "count": len(online)}
-
-
-@api_router.post("/chat/moderate")
-async def chat_moderate(payload: ChatModerateInput, user=Depends(get_admin_user)):
-    field = {"ban": "chat_banned", "unban": "chat_banned", "mute": "chat_muted", "unmute": "chat_muted"}.get(payload.action)
-    if not field:
-        raise HTTPException(400, "Action invalide")
-    val = payload.action in ("ban", "mute")
-    await db.users.update_one({"id": payload.user_id}, {"$set": {field: val}})
-    if payload.action == "ban":
-        await db.chat_presence.delete_one({"user_id": payload.user_id})
-    return {"ok": True, "user_id": payload.user_id, "action": payload.action}
-
-
-# ---- Pinned message ----
-@api_router.post("/chat/messages/{mid}/pin")
-async def chat_pin(mid: str, user=Depends(get_admin_user)):
-    m = await db.chat_messages.find_one({"id": mid}, {"_id": 0})
-    if not m:
-        raise HTTPException(404, "Message introuvable")
-    newval = not m.get("pinned")
-    ch = m.get("channel_id") or "general"
-    if newval:
-        await db.chat_messages.update_many({"pinned": True, "channel_id": ch}, {"$set": {"pinned": False}})
-    await db.chat_messages.update_one({"id": mid}, {"$set": {"pinned": newval}})
-    return {"pinned": newval}
-
-
-@api_router.get("/chat/pinned")
-async def chat_pinned(channel: str = "general", user=Depends(require_chat_reader)):
-    m = await db.chat_messages.find_one({"pinned": True, "channel_id": channel}, {"_id": 0})
-    return _slim(m) if m else {}
-
-
-# ---- Unread badge (public + private) ----
-@api_router.get("/chat/unread")
-async def chat_unread(since: Optional[str] = None, user=Depends(get_current_user)):
-    if not await _chat_can_read(user):
-        return {"public": 0, "dm": 0, "total": 0}
-    q = {"author_id": {"$ne": user["id"]}}
-    if since:
-        q["created_at"] = {"$gt": since}
-    pub = await db.chat_messages.count_documents(q) if since else 0
-    dm = await db.chat_dms.count_documents({"to_id": user["id"], "read_by": {"$ne": user["id"]}})
-    return {"public": pub, "dm": dm, "total": pub + dm}
-
-
-# ==================== Private messages (1-to-1) ====================
-class DMInput(BaseModel):
-    text: str = ""
-    image_id: str = ""
-
-
-async def _user_info(uid: str) -> dict:
-    p = await db.profiles.find_one({"account_id": uid}, {"_id": 0, "name": 1, "avatar": 1})
-    u = await db.users.find_one({"id": uid}, {"_id": 0, "name": 1, "email": 1, "avatar": 1}) or {}
-    name = (p or {}).get("name") or u.get("name") or (u.get("email") or "").split("@")[0] or "Membre"
-    avatar = (p or {}).get("avatar") or u.get("avatar") or ""
-    return {"id": uid, "name": name, "avatar": _avatar_url(uid, avatar)}
-
-
-@api_router.get("/chat/dm")
-async def dm_conversations(user=Depends(require_chat_reader)):
-    uid = user["id"]
-    docs = await db.chat_dms.find({"$or": [{"from_id": uid}, {"to_id": uid}]}, {"_id": 0}).sort("created_at", 1).to_list(5000)
-    convs = {}
-    for d in docs:
-        partner = d["to_id"] if d["from_id"] == uid else d["from_id"]
-        c = convs.setdefault(partner, {"partner_id": partner, "last": None, "unread": 0})
-        c["last"] = d
-        if d["to_id"] == uid and uid not in (d.get("read_by") or []):
-            c["unread"] += 1
-    out = []
-    for partner, c in convs.items():
-        info = await _user_info(partner)
-        last = c["last"]
-        out.append({"partner_id": partner, "partner_name": info["name"], "partner_avatar": info["avatar"],
-                    "last_text": (last.get("text") or ("📷 Image" if last.get("image_id") else "")),
-                    "last_at": last.get("created_at"), "unread": c["unread"]})
-    out.sort(key=lambda x: x["last_at"] or "", reverse=True)
-    return out
-
-
-@api_router.get("/chat/dm/{partner_id}")
-async def dm_thread(partner_id: str, since: Optional[str] = None, user=Depends(require_chat_reader)):
-    uid = user["id"]
-    q = {"$or": [{"from_id": uid, "to_id": partner_id}, {"from_id": partner_id, "to_id": uid}]}
-    if since:
-        q["created_at"] = {"$gt": since}
-    msgs = await db.chat_dms.find(q, {"_id": 0}).sort("created_at", 1).to_list(1000)
-    # mark partner→me messages as read
-    await db.chat_dms.update_many({"from_id": partner_id, "to_id": uid, "read_by": {"$ne": uid}},
-                                  {"$addToSet": {"read_by": uid}})
-    info = await _user_info(partner_id)
-    return {"partner": info, "messages": [_slim(m, "from_avatar", "from_id") for m in msgs]}
-
-
-@api_router.post("/chat/dm/{partner_id}")
-async def dm_send(partner_id: str, payload: DMInput, background_tasks: BackgroundTasks, user=Depends(require_chat_reader)):
-    _salon_ferme()
-    if partner_id == user["id"]:
-        raise HTTPException(400, "Impossible de s'écrire à soi-même")
-    partner = await db.users.find_one({"id": partner_id}, {"_id": 0, "id": 1})
-    if not partner:
-        raise HTTPException(404, "Membre introuvable")
-    text = (payload.text or "").strip()[:2000]
-    if not text and not payload.image_id:
-        raise HTTPException(400, "Message vide")
-    info = await _author_info(user)
-    dm = {"id": str(uuid.uuid4()), "from_id": user["id"], "to_id": partner_id,
-          "from_name": info["name"], "from_avatar": info["avatar"], "text": text,
-          "image_id": payload.image_id or "", "read_by": [user["id"]], "created_at": now_iso()}
-    await db.chat_dms.insert_one(dm)
-    dm.pop("_id", None)
-    _bg(_dm_push(dict(dm)))
-    return dm
 
 
 # ==================== Web Push notifications (Niveau 2 — OS/système) ====================
@@ -4210,21 +3858,10 @@ async def _send_push_sub(sub_doc: dict, data: dict):
 
 async def _broadcast_chat_push(msg: dict):
     sender = msg.get("author_id")
-    body = msg.get("text") or ("📷 Image" if msg.get("image_id") else ("📊 Sondage" if msg.get("poll") else "Nouveau message"))
     ch = msg.get("channel_id", "general")
-    data = {"title": f"💬 {msg.get('author_name', 'Salon')}", "body": body[:140],
+    data = {"title": f"{msg.get('author_name', 'Salon')}, au Salon", "body": (msg.get("text") or "Une image")[:140],
             "url": "/salon", "tag": f"salon-{ch}", "kind": "public"}
     subs = await db.push_subscriptions.find(_subs_ici({"user_id": {"$ne": sender}, "pref": "all"}), {"_id": 0}).to_list(1000)
-    for s in subs:
-        await _send_push_sub(s, data)
-
-
-async def _dm_push(dm: dict):
-    body = dm.get("text") or "📷 Image"
-    data = {"title": f"💌 {dm.get('from_name', 'Message privé')}", "body": body[:140],
-            "url": f"/salon?tab=dm&to={dm['from_id']}&name={dm.get('from_name', '')}",
-            "tag": f"dm-{dm['from_id']}", "kind": "dm"}
-    subs = await db.push_subscriptions.find({"user_id": dm["to_id"], "pref": {"$ne": "off"}}, {"_id": 0}).to_list(50)
     for s in subs:
         await _send_push_sub(s, data)
 
@@ -5086,6 +4723,8 @@ from offres import build_offres  # noqa: E402
 api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit, notifs.prevenir, _send_email, _mail_html, _base_ici))  # « Travailler avec moi » : les offres, les demandes
 from joindre import build_joindre  # noqa: E402
 api_router.include_router(build_joindre(db, _voyage.nx, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici, _bg))  # prévenir quelqu'un qui n'est pas là
+from salon import build_salon  # noqa: E402
+api_router.include_router(build_salon(db, _voyage.nx, _author_info, _avatar_url, _broadcast_chat_push, _bg))  # la discussion de tous les membres, dans la même liste que les autres
 from affaires import build_affaires  # noqa: E402
 
 
@@ -5224,12 +4863,10 @@ async def _chat_tune():
         await db.chat_messages.create_index([("channel_id", 1), ("created_at", 1)])
         await db.yt_cache.create_index("at", expireAfterSeconds=30 * 86400)  # YouTube : rien n'est gardé plus de 30 jours
         await db.yt_etats.create_index("at", expireAfterSeconds=3600); await db.yt_compteur.create_index("at", expireAfterSeconds=7 * 86400)
-        await db.chat_messages.create_index([("pinned", 1), ("channel_id", 1)])
         await db.chat_dms.create_index([("from_id", 1), ("to_id", 1), ("created_at", 1)])
         await db.chat_dms.create_index([("to_id", 1), ("from_id", 1), ("created_at", 1)])
         await db.users.create_index("id")              # chaque requête connectée retrouve son compte
         await db.profiles.create_index("account_id")   # le nom et la photo de l'auteur d'un message
-        await db.chat_presence.create_index("user_id")
         for coll, key, uid_key in ((db.chat_messages, "author_avatar", "author_id"), (db.chat_dms, "from_avatar", "from_id")):
             for uid in await coll.distinct(uid_key, {key: {"$regex": "^data:"}}):
                 one = await coll.find_one({uid_key: uid, key: {"$regex": "^data:"}}, {"_id": 0, key: 1})

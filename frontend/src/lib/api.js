@@ -223,27 +223,6 @@ export const getMembershipPlan = () => api.get("/membership/plan").then((r) => r
 export const getAboutPage = () => api.get("/about").then((r) => r.data);
 export const cancelMembership = () => api.post("/membership/cancel").then((r) => r.data);
 
-// community chat (salon)
-export const chatStatus = () => api.get("/chat/status").then((r) => r.data);
-export const chatMessages = (since, channel = "general") => api.get("/chat/messages", { params: { channel, ...(since ? { since } : {}) } }).then((r) => r.data);
-export const chatWait = (since, channel = "general", signal) => api.get("/chat/wait", { params: { channel, ...(since ? { since } : {}) }, timeout: 32000, signal }).then((r) => r.data);
-export const chatPost = (payload) => api.post("/chat/messages", payload).then((r) => r.data);
-export const chatDelete = (id) => api.delete(`/chat/messages/${id}`).then((r) => r.data);
-export const chatReact = (id, emoji) => api.post(`/chat/messages/${id}/react`, { emoji }).then((r) => r.data);
-export const chatVote = (id, option) => api.post(`/chat/messages/${id}/vote`, { option }).then((r) => r.data);
-export const chatPing = () => api.post("/chat/ping").then((r) => r.data);
-export const chatModerate = (user_id, action) => api.post("/chat/moderate", { user_id, action }).then((r) => r.data);
-export const chatUpload = (file) => { const fd = new FormData(); fd.append("file", file); return api.post("/chat/upload", fd).then((r) => r.data); };
-export const chatPin = (id) => api.post(`/chat/messages/${id}/pin`).then((r) => r.data);
-export const chatPinned = (channel = "general") => api.get("/chat/pinned", { params: { channel } }).then((r) => r.data);
-export const chatChannels = () => api.get("/chat/channels").then((r) => r.data);
-export const chatChannelCreate = (name) => api.post("/chat/channels", { name }).then((r) => r.data);
-export const chatChannelDelete = (id) => api.delete(`/chat/channels/${id}`).then((r) => r.data);
-export const chatUnread = (since) => api.get("/chat/unread", { params: since ? { since } : {} }).then((r) => r.data);
-export const dmConversations = () => api.get("/chat/dm").then((r) => r.data);
-export const dmThread = (partnerId, since) => api.get(`/chat/dm/${partnerId}`, { params: since ? { since } : {} }).then((r) => r.data);
-export const dmSend = (partnerId, payload) => api.post(`/chat/dm/${partnerId}`, payload).then((r) => r.data);
-
 // web push (notifications OS/système)
 export const pushPublicKey = () => api.get("/push/public-key").then((r) => r.data);
 export const pushSubscribe = (subscription, pref) => api.post("/push/subscribe", { subscription, pref }).then((r) => r.data);

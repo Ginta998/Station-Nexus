@@ -14,8 +14,8 @@ with sync_playwright() as p:
   ok('ce n est pas une commande',api('mila',st,'GET','/admin/offres')['demandes']==[] and api('mila',st,'GET','/admin/soutien')['demandes']==0)
   os_(M,st); M.wait_for_timeout(2500); shot(M,'r6'); ok('Mila la voit en arrivant','Nora' in M.inner_text('.wcp.gens')); M.locator('[data-testid=gens-ligne]').first.click(); M.wait_for_selector('.cp-ecrire textarea',timeout=15000); M.wait_for_timeout(1200); shot(M,'r7'); M.fill('.cp-ecrire textarea','Merci Nora, ça me touche.'); T(M,'cp-envoyer'); M.wait_for_timeout(1500)
   C.goto(lien); C.wait_for_timeout(6000); ok('Nora lit la réponse','ça me touche' in C.inner_text('body')); shot(C,'r8')
-  # le Salon se relit ; les anciennes adresses mènent au bon endroit
-  ok('le Salon ne s écrit plus',api('ada','ada-okonkwo','POST','/chat/messages',{"text":"x"}).get('_')==410); A.goto(f"{U}/ada-okonkwo/salon"); A.wait_for_timeout(4000); shot(A,'r9'); ok('Salon : relire',A.locator('[data-testid=chat-input]').count()==0)
+  # le Salon et ses discussions : un seul endroit
+  A.goto(f"{U}/ada-okonkwo/salon"); A.wait_for_selector('[data-testid=liaison]',timeout=60000); A.wait_for_timeout(1500); shot(A,'r9'); ok('le Salon est dans la liste',A.locator('[data-testid=cp-fil-general]').count()==1)
   C.goto(f"{U}/{st}/etagere"); C.wait_for_selector('[data-testid=library-page]'); C.wait_for_timeout(1500); shot(C,'r10'); ok('une seule collection','/bibliotheque' in C.url and C.locator('[data-testid=shelf-page]').count()==1)
   C.evaluate("()=>window.dispatchEvent(new Event('nx-open-menu'))"); C.wait_for_timeout(1000); C.set_viewport_size({'width':390,'height':1300}); C.wait_for_timeout(300); shot(C,'r11'); print('menu',C.evaluate("()=>[...document.querySelectorAll('.sx-menu-card .mc-t')].map(e=>e.textContent).join(', ')")); C.set_viewport_size({'width':390,'height':844})
   # dépenses, rendez-vous, Cockpit

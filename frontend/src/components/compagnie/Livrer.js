@@ -17,7 +17,7 @@ import Fichiers, { ech, MAX, nu } from "./Fichiers";
 function Ap({ f, onOter }) { const u = useMemo(() => URL.createObjectURL(f), [f]); useEffect(() => () => URL.revokeObjectURL(u), [u]); return <div><img src={u} alt={f.name} /><button type="button" onClick={onOter} aria-label={`Retirer ${f.name}`}><IoClose size={22} /></button></div>; }
 
 export default function Livrer({ d }) {
-  const G = useGens(); const { lieux } = useCp(); const chez = lieux.some((l) => l.v.id === "moi");
+  const G = useGens().filter((x) => !x.l.v.salon); const { lieux } = useCp(); const chez = lieux.some((l) => l.v.id === "moi");
   const [qui, setQui] = useState(() => (d.v ? { v: d.v, fil: d.fil, nom: d.nom } : null)); const [type, setType] = useState(""); const [o, setO] = useState(null); const [mot, setMot] = useState(""); const [att, setAtt] = useState("");  const [err, setErr] = useState("");
   const fermer = () => cp.maj({ livrer: null }); const page = useRef(null);
   const son = async (f, titre, forme) => { if (!f) return; setErr(""); setAtt("Lecture du son…"); try { const x = forme || await formeDe(f); const ty = typeSon(f); setType("son"); setO({ titre: titre || (f.name || "").replace(/\.[^.]+$/, "").slice(0, 120), f: new File([f], f.name || "son", { type: ty }), ...x }); } catch (_) { setErr("Ce fichier ne se lit pas : essaie en MP3 ou en WAV."); } setAtt(""); };

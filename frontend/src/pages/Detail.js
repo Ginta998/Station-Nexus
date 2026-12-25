@@ -115,9 +115,9 @@ export default function Detail() {
   const reecrire = async (key, i) => {
     // un feuilleton écrit, encore rangé en épisodes : il passe d'abord dans le Manuscrit (page de l'œuvre › Le contenu)
     // des épisodes sans lien : on demande une fois « feuilleton écrit ou série vidéo ? », sur place
-    if (key === "episodes") { const { naturePasDite } = await import("@/lib/oeuvreManuscrit"); if (naturePasDite(item)) { setWorkRead(null); setEditorSec("nature"); setEditorOpen(true); return; } }
+    if (key === "episodes") { const { naturePasDite } = await import("@/lib/nature"); if (naturePasDite(item)) { setWorkRead(null); setEditorSec("nature"); setEditorOpen(true); return; } }
     if (key === "chapters") {
-      try { const { bootstrapAvecAttente } = await import("@/lib/atelier"); const { manuscritDe } = await import("@/lib/oeuvreManuscrit");
+      try { const { bootstrapAvecAttente } = await import("@/lib/atelier"); const { manuscritDe } = await import("@/lib/nature");
         const ms = manuscritDe((await bootstrapAvecAttente())?.items, item.id);
         if (ms) { const chId = (item.chapters || [])[i]?.id; const node = (ms.fields.manuscrit.plan || []).find((n) => n.type === "chapter" && chId && n.published?.chapter_id === chId); setMsReecrit({ id: ms.id, ch: node?.id || null }); return; }
       } catch (_) { /* l'éditeur de chapitre prend le relais */ }

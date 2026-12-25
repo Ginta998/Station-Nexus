@@ -18,7 +18,6 @@ export const TYPES = {
   apprentissage: { label: "Apprentissage", about: "On t'accompagne dans une notion difficile." },
 };
 // La mise en page d'une illustration : « pleine » (toute la page), « contour » (le texte l'entoure, à droite) ou « contour gauche »
-export const FIG_MODES = ["pleine", "contour", "contour-g"];
 function figMode(h = "") {
   const m = h.match(/^(pleine|contour)(\s+gauche)?\s+/i);
   if (!m) return { mode: "", rest: h };

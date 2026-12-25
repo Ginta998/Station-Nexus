@@ -8,8 +8,6 @@ import { trackUrls } from "@/lib/albums";
 export const PACKS_PRIVES = M.packs;
 export const PACKS_UI = M.packs.filter((p) => p.genre === "ui");
 export const CLAVIERS = M.packs.filter((p) => p.genre === "clavier");
-export const MUSIQUES_MENU = M.packs.filter((p) => p.genre === "musique");
-export const TOUS_FICHIERS = M.packs.flatMap((p) => p.files);
 export const estPrive = (id) => typeof id === "string" && id.startsWith("p:");
 const NOMS = {};
 M.packs.forEach((p) => p.files.forEach((f) => { NOMS[f] = `${p.label} · ${f.split("/")[1].replace(/\.mp3$/, "").replace(/-/g, " ")}`; }));

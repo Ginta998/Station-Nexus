@@ -3,16 +3,10 @@ import { IoClose, IoAdd, IoCloudUploadOutline, IoDownloadOutline, IoCopyOutline,
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { THEMES } from "@/lib/themes";
-import { useThemeState, loadThemes, saveTheme, deleteTheme, setDraft, isCustomKey, newTheme, MODELES, osList, osTheme, DEFAULT_MASKED } from "@/lib/themeStore";
+import { useThemeState, saveTheme, deleteTheme, setDraft, isCustomKey, newTheme, MODELES, osList, osTheme, DEFAULT_MASKED } from "@/lib/themeStore";
 import ThemeEditor, { readBuiltin } from "@/components/ThemeEditor";
 import { decorOf } from "@/lib/decors";
 import "@/components/themeStudio.css";
-
-export function ThemeLoader() {
-  const { isAdmin } = useApp();
-  useEffect(() => { loadThemes(isAdmin); }, [isAdmin]);
-  return null;
-}
 
 const strip = ({ updated_at, ...t }) => t;
 // Vignette d'un modèle : ses décors côte à côte (matin → nuit), sinon son ciel

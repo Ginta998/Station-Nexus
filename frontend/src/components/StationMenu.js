@@ -271,7 +271,8 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
     { id: "journal", label: "Journal de bord", sub: "COULISSES & NOUVEAUTÉS", icon: <NxIcon name="journal"><IoMegaphone size={18} /></NxIcon>, badge: unread, onClick: () => go("/journal") },
     { id: "etagere", label: "Ma collection", sub: "CE QUE TU LIS · CE QUE TU AS", icon: <NxIcon name="etagere"><IoLibraryOutline size={18} /></NxIcon>, onClick: () => go("/bibliotheque") },
     { id: "planning", label: "Planning de sortie", sub: "CE QUI ARRIVE", icon: <NxIcon name="planning"><IoCalendarOutline size={18} /></NxIcon>, onClick: () => go("/planning") },
-    { id: "ecrire", label: "Écrire à l'artiste", sub: "SANS COMPTE", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, onClick: () => go("/contact") },
+    user ? { id: "messages", label: "Messages", sub: "LE SALON, TES CONVERSATIONS", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, onClick: () => go("/salon") }
+      : { id: "ecrire", label: "Écrire à l'artiste", sub: "SANS COMPTE", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, onClick: () => go("/contact") },
     { id: "membres", label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
     ...(isAdmin ? [{ id: "shop", label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="at-shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") }] : []),
     ...(offres?.ouvert || isAdmin ? [{ id: "travailler", label: "Services", sub: offres?.ouvert ? "TRAVAILLER AVEC MOI" : "PAGE FERMÉE · TOI SEUL LA VOIS", icon: <NxIcon name="at-carnet"><IoCreateOutline size={18} /></NxIcon>, onClick: () => go("/services") }] : []),
