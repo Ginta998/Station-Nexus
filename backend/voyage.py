@@ -312,6 +312,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
             raise HTTPException(429, "Laisse passer deux minutes avant de sonner encore")
         await db.visas.update_one({"id": v["id"]}, {"$set": {"sonne": _iso(_now()), "rep": None, "porte_fin": None}})
         await journal(v, "a sonné", timedelta(minutes=10))
+        r.nx["avise_hote"](f"{v.get('user_name')} sonne à ta porte", "", "/atelier", "sonne-" + v["id"])
         from salle import salle_ici
         salle_ici().dire("sonne", {"id": v["id"], "nom": v.get("user_name")}, v["id"], "", ["hote"])
         return "attente"
@@ -429,6 +430,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         v = {"id": uuid.uuid4().hex, "user_id": u["id"], "user_name": (u.get("name") or "Artiste")[:60], "niveau": body.niveau,
              "duree": body.duree, "origine": "demande", "message": body.message.strip(), "statut": "demande", "cree": _iso(_now()), "debut": None, "fin": None}
         await db.visas.insert_one(dict(v))
+        r.nx["avise_hote"](f"{v['user_name']} voudrait venir dans ton Atelier", v["message"], "/atelier?etape=voyage/visiteurs", "visa-" + v["id"])
         return etat(v)
 
     @r.post("/voyage/prolonger")
@@ -447,6 +449,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         v = {"id": uuid.uuid4().hex, "user_id": u["id"], "user_name": (u.get("name") or "Artiste")[:60], "niveau": body.niveau, "duree": body.duree,
              "origine": "prolongation", "message": body.message.strip(), "statut": "demande", "cree": _iso(_now()), "debut": None, "fin": None}
         await db.visas.insert_one(dict(v))
+        r.nx["avise_hote"](f"{v['user_name']} voudrait revenir dans ton Atelier", v["message"], "/atelier?etape=voyage/visiteurs", "visa-" + v["id"])
         return etat(v)
 
     @r.get("/voyage/moi")
@@ -561,6 +564,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         if await db.voyage_notes.count_documents({"user_id": v["user_id"], "cree": {"$gt": _iso(_now() - timedelta(hours=1))}}) >= 20:
             raise HTTPException(429, "Beaucoup de notes d'un coup : reviens dans un moment")
         await db.voyage_notes.insert_one(dict(n)); await journal(v, "t'a laissé un mot")
+        r.nx["avise_hote"](f"{n['user_name']} t'a laissé un mot", n["texte"], "/atelier", "mot-" + v["id"])
         from salle import salle_ici
         salle_ici().dire("mot", {"nom": n["user_name"]}, v["id"], "", ["hote"])
         return n
@@ -787,6 +791,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         if v["statut"] != "actif" or (v.get("fin") and v["fin"] <= _iso(_now())):
             raise HTTPException(409, "Ce visa n'est plus en cours")
         await db.visas.update_one({"id": vid}, {"$set": {"rep": "oui", "appel": _iso(_now()), "porte_fin": _iso(_now() + PORTE_OUVERTE)}})
+        r.nx["avise_visiteur"](v, "t'ouvre sa porte", "", "/atelier?etape=voyage", "porte-" + vid)
         return {"ok": True}
 
     @r.get("/admin/voyage-passages")
@@ -900,6 +905,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         v = {"id": uuid.uuid4().hex, "user_id": cible["id"], "user_name": (cible.get("name") or "Artiste")[:60], "niveau": body.niveau, "duree": body.duree,
              "acces": body.acces, "oeuvre": oeuvre, "origine": "invitation", "message": body.message.strip(), "statut": "actif", "cree": _iso(_now()), **ouvrir(body.duree)}
         await db.visas.insert_one(dict(v))
+        r.nx["avise_visiteur"](v, "t'ouvre son Atelier", v["message"], "/atelier?etape=voyage", "visa-" + v["id"])
         return etat(v)
 
     @r.post("/admin/voyage/{vid}/accepter")
@@ -912,7 +918,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         a = body.acces if body.acces in ACCES else "sonne"
         await db.visas.update_one({"id": vid}, {"$set": {"statut": "actif", "niveau": n, "duree": d, "acces": a, **ouvrir(d)}})
         await journal(v, "a reçu son visa")
-        return etat(await un(vid))
+        w = await un(vid); r.nx["avise_visiteur"](w, "accepte ton visa", "", "/atelier?etape=voyage", "visa-" + vid)
+        return etat(w)
 
     @r.post("/admin/voyage/{vid}/refuser")
     async def refuser(vid: str, _a=Depends(require_admin)):

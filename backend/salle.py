@@ -402,7 +402,7 @@ def build_salle(db, nx):
             if m["role"] == "hote":
                 async for v in db.visas.find({"statut": "actif"}, {"_id": 0}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
-                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"cle": nx["cle_de"](v)} if v.get("origine") == "lien" and not v.get("demande") else {}), **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
+                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"lien": f"/demande/{nx['cle_de'](v)}" if v.get("demande") else f"/voyage/v/{nx['cle_de'](v)}"} if v.get("origine") == "lien" and not v.get("membre") else {}), **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
             else:
                 if m["visa"]["niveau"] == "discussion":
                     L = []
@@ -414,6 +414,11 @@ def build_salle(db, nx):
                     st = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}
                     L[-1]["photo"] = await photo((st.get("proprietaires") or [None])[0])
             lus = {x["fil"]: x["at"] async for x in db.salle_lus.find({"pid": m["pid"]}, {"_id": 0})}
+            if m["role"] == "hote":  # a-t-il déjà ouvert son lien ? sinon, l'artiste sait qu'il doit encore le lui envoyer
+                venus = {x["pid"] async for x in db.salle_lus.find({"pid": {"$in": [x["fil"] for x in L if x.get("lien")]}}, {"_id": 0, "pid": 1})}
+                for x in L:
+                    if x.get("lien"):
+                        x["ouvert"] = x["fil"] in venus
             for x in L:
                 q = {"fil": x["fil"], **({"cree": {"$gte": depuis}} if x["fil"] == "tous" and depuis else {})}
                 d = await db.salle_messages.find_one(q, {"_id": 0}, sort=[("cree", -1)])
@@ -452,6 +457,7 @@ def build_salle(db, nx):
             salle_ici().dire("msg", {**x, "image": "", "a_image": bool(x["image"])}, m["pid"], "", None if fil == "tous" else ["hote", fil])
             if m["role"] == "hote" and fil != "tous" and nx.get("reponse"):
                 await nx["reponse"](fil)
+            nx["echange"](m, fil, "t'a écrit" if t else "t'a envoyé une image", t)
             return x
 
     # ---------- écrire à plusieurs ----------

@@ -17,7 +17,7 @@ with sync_playwright() as p:
   for t in ('geste-envoyer','geste-envoyer-qui'):
     if A.locator(f'[data-testid={t}]').count(): tap(A,t); break
   else: A.get_by_text("Envoyer à quelqu'un").first.click()
-  A.wait_for_selector('.fg button'); voir(A,'envoyer'); A.locator('.env').evaluate("e=>e.scrollIntoView({block:'end'})"); voir(A,'envoyer-bas'); A.locator('.env h1').scroll_into_view_if_needed(); ok('Lina ou Sacha dans le titre','Envoyer à' in A.inner_text('.env h1')); tap(A,'env-lina'); ok('Lina choisie',A.inner_text('.env h1')=='Envoyer à Lina'); print([x.replace(chr(10),' | ') for x in A.locator('.fg button').all_inner_texts()])
+  voir(A,'env-qui'); tap(A,'env-lina'); A.wait_for_selector('.fg button'); voir(A,'envoyer'); A.locator('.env').evaluate("e=>e.scrollIntoView({block:'end'})"); voir(A,'envoyer-bas'); A.locator('.env h1').scroll_into_view_if_needed(); ok('Lina ou Sacha dans le titre','Envoyer à' in A.inner_text('.env h1')); tap(A,'env-lina'); ok('Lina choisie',A.inner_text('.env h1')=='Envoyer à Lina'); print([x.replace(chr(10),' | ') for x in A.locator('.fg button').all_inner_texts()])
   tap(A,'.fg button:has-text("La gardienne")'); A.wait_for_selector('[data-testid=li-partir]',timeout=30000); ok('les deux planches sont là',A.locator('.li-im img').count()==2); voir(A,'planches'); A.fill('[data-testid=li-mot]','Dis-moi ce que tu en penses'); tap(A,'li-partir'); A.wait_for_timeout(2500); voir(A,'planches-parties'); ok('dans la discussion','La gardienne' in A.inner_text('.cp-fil')); ok('prévenir proposé','Prévenir Lina' in A.inner_text('body'))
   # chez Lina, qui n'a pas de Station : elle ouvre son lien
   L=humain(b,'Lina',None,W,780 if tel else 900,tel); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_timeout(3500); voir(L,'lina-arrive'); print('pastille',L.evaluate("()=>[...document.querySelectorAll('.cp-n')].map(e=>e.innerText)"))
@@ -27,13 +27,6 @@ with sync_playwright() as p:
   tap(A,'env-lina'); A.wait_for_timeout(1500); ok('Ada voit que Lina a ouvert','Vu' in A.inner_text('.env-d')); A.locator('.env').evaluate("e=>e.scrollIntoView({block:'end'})"); voir(A,'deja-envoye'); A.fill('[data-testid=env-message]','Coucou Lina'); tap(A,'env-dire'); A.wait_for_timeout(1200); voir(A,'message-parti')
 
   tap(A,'nxos-dock-geste-promouvoir') if False else None
-  # quelqu'un de nouveau
-  A.keyboard.press('Escape'); A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-promouvoir'); 
-  for _ in range(6):
-    if A.locator('[data-testid=geste-envoyer]').count() or A.locator('text=Annoncer à la une').count(): break
-    tap(A,'geste-retour')
-  if not A.locator('.env').count(): tap(A,'geste-gens')
-  tap(A,'env-autre'); voir(A,'autre'); A.fill('[data-testid=env-prenom]','Marie-Antoinette de la Tour'); tap(A,'env-suite'); voir(A,'neuf-quoi'); tap(A,'[data-testid^=geste-r-]'); voir(A,'neuf-final'); tap(A,'env-envoyer'); A.wait_for_selector('.env-ok'); voir(A,'neuf-pret'); tap(A,'env-lien'); voir(A,'neuf-copie')
   # partager à tous
   A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-promouvoir'); A.wait_for_timeout(600)
   for _ in range(6):

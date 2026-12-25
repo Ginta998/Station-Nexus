@@ -33,5 +33,5 @@ export default function Gens({ ici }) {
   if (!L.length) return null;
   return <nav className="gn" aria-label="Mes discussions" data-testid="gens">
     {L.slice(0, 12).map((x) => { const on = ici === cleDe(x); return <button type="button" key={cleDe(x)} className={on ? "on" : ""} aria-current={on} onClick={() => !on && aller(x)} data-testid={`gn-${x.f.fil}`}>{x.tous ? <span className="cp-tete"><IoPeopleOutline size={20} /></span> : <Tete nom={x.nom} photo={x.photo} la={x.f.la} />}<span>{x.tous ? "Tous" : x.nom.split(" ")[0]}</span>{x.f.neufs > 0 && !on && <i className="cp-n">{x.f.neufs}</i>}</button>; })}
-    {moi && <button type="button" onClick={() => cp.maj({ inviter: true, ouvert: false })} aria-label="Inviter quelqu'un" data-testid="gn-inviter"><span className="cp-tete"><IoAdd size={22} /></span><span>Inviter</span></button>}</nav>;
+    {moi && <button type="button" onClick={() => cp.maj({ nouveau: {} })} aria-label="Écrire à quelqu'un d'autre" data-testid="gn-nouveau"><span className="cp-tete"><IoAdd size={22} /></span><span>Nouveau</span></button>}</nav>;
 }

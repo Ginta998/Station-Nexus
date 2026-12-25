@@ -116,9 +116,9 @@ function Lien({ v, dit }) {
 const annoncer = (c) => { try { sessionStorage.setItem("nx-une", c ? JSON.stringify({ id: c.id, titre: c.title, unit: "oeuvre", cles: [], it: { tagline: c.tagline || "" }, index: 0, uid: "", title: "", at: new Date().toISOString() }) : "1"); } catch (_) { /* rien */ } goStation("/"); };
 function Promouvoir({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
   const cr = useCreations(); const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const [carte, setCarte] = useState(null);
-  const ligne = cr.filter((c) => !c.brouillon && c.category !== "avenir"), ms = enCours(at.items), docs = (at.items || []).filter((i) => i.kind === "document" && !i.fields?.manuscrit && !i.fields?.template && !i.fields?.vision && i.title).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, 8);
+  const ligne = cr.filter((c) => !c.brouillon && c.category !== "avenir"), ms = enCours(at.items);
   const station = { id: "", title: st?.name || "Ma Station", tagline: st?.bio || "", synopsis: st?.bio || "" };
-  if (etape === "gens" || /^(gens|i):/.test(etape || "")) return <Envoyer ms={ms} docs={docs} items={at.items || []} cr={cr} etape={etape} setEtape={setEtape} ouvrirVue={ouvrirVue} />;
+  if (etape === "gens" || /^(gens|i):/.test(etape || "")) return <Envoyer ms={ms} items={at.items || []} cr={cr} etape={etape} setEtape={setEtape} ouvrirVue={ouvrirVue} />;
   const c = etape === "station" ? station : etape?.startsWith("c:") ? ligne.find((x) => x.id === etape.slice(2)) : null;
   const poster = c?.has_poster ? posterUrl(c.id, c.updated_at, 640) : null; const lie = c?.id ? ms.find((m) => m.fields.manuscrit.creation_id === c.id) : null;
   if (c) return <><h1>{c.title}</h1><div className="gs-deux"><div><h2>Les visuels</h2><Visuels c={c} poster={poster} /></div>

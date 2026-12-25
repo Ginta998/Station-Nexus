@@ -132,6 +132,7 @@ def build_envois(db, nx, put, get, app_name):
             salle_ici().dire("msg", {**x, "a_image": False}, m["pid"], "", pour(e))
             if m["role"] == "hote" and fil != "tous" and nx.get("reponse"):
                 await nx["reponse"](fil, "t'a envoyé son travail")
+            nx["echange"](m, fil, f"t'a envoyé « {e['titre'][:80]} »", _t(mot, 600))
             return x
 
     @r.get("/{eid}")
@@ -179,6 +180,8 @@ def build_envois(db, nx, put, get, app_name):
             if m["visa"] and e["pid"] != m["pid"]:
                 await nx["journal"](m["visa"], f"a laissé un retour sur « {e['titre'][:80]} »", nx["pause"])
             salle_ici().dire("envoi", {"id": eid, "nom": m["nom"], "titre": e["titre"], "retour": x["texte"][:120]}, m["pid"], "", pour(e))
+            if e["pid"] != m["pid"]:
+                nx["echange"](m, e["fil"], f"a laissé un retour sur « {e['titre'][:70]} »", x["texte"])
             return {k: v for k, v in x.items() if k != "lu"}
 
     @r.put("/{eid}/retours/{rid}")

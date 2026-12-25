@@ -28,7 +28,7 @@ async def _liste_legere(q):
     return R
 server._light_creations=_liste_legere
 app=server.app
-U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr"),"sacha":("us","Sacha Levy","sacha@x.fr"),"mila":("um","Mila Roche","mila@x.fr")}
+U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr"),"sacha":("us","Sacha Levy","sacha@x.fr"),"mila":("um","Mila Roche","mila@x.fr"),"marie":("uz","Marie Duval","marie@x.fr")}
 @app.on_event("startup")
 async def graines():
     b=server.db_brute
@@ -38,6 +38,12 @@ async def graines():
       {"slug":"ada-okonkwo","nom":"Station Okonkwo","artiste":"Ada Okonkwo","ouverte":True,"proprietaires":["ua"],"couleurs":["#0a0806","#d9a62e","#e8524a"],"embleme":"A"},
       {"slug":"sacha-levy","nom":"Studio Levy","artiste":"Sacha Levy","ouverte":True,"proprietaires":["us"],"couleurs":["#0d0a14","#7a5cff","#c9bbff"],"embleme":"S"},
       {"slug":"mila-roche","nom":"Atelier Roche","artiste":"Mila Roche","ouverte":True,"proprietaires":["um"],"couleurs":["#0a1410","#2fae7a","#c9ffe4"],"embleme":"M","depart":"leger"}])
+MAILS=[]
+async def _mail(to,subject,html,headers=None):
+    import __main__; __main__.MAILS.append({"to":to,"sujet":subject,"html":html}); return True
+server._send_email.__code__=_mail.__code__
+@app.get("/_mails")
+async def mails(): return MAILS
 @app.get("/_jetons")
 async def jetons(): return {k:server._mint_token(i,e) for k,(i,n,e) in U.items()}
 @app.get("/{p:path}")

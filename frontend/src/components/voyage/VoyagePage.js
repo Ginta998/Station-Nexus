@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoAdd, IoChatbubbleOutline, IoNotificationsOutline } from "react-icons/io5";
+import { IoAdd, IoChatbubbleOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { warmPack } from "@/lib/sound";
@@ -14,7 +14,7 @@ import { HoloDefs, PassObj, Hotesse, Ic } from "@/components/voyage/terminal/Obj
 import { Departs, Guichet } from "@/components/voyage/terminal/Departs";
 import Passeport, { Personnaliser } from "@/components/voyage/terminal/Passeport";
 import Arrivees from "@/components/voyage/terminal/Arrivees";
-import Embarquement from "@/components/voyage/terminal/Embarquement";
+import Embarquement, { dejaVenu } from "@/components/voyage/terminal/Embarquement";
 import { habillerDemos, StationDemo } from "@/components/voyage/terminal/Demo";
 import { useGalerie } from "@/components/atelier/nexusos/galerie";
 import { actif, resteMs, mot, porteDe } from "@/components/voyage/terminal/base";
@@ -75,6 +75,8 @@ export default function VoyagePage({ etape: e0, setEtape: s0 }) {
     if (s.adresse) { window.location.assign(s.adresse); return; }
     toast(`Dans la plateforme en ligne, la Station de ${s.artiste || s.nom} s'ouvre ici, à son adresse.`);
   };
+  // chez un proche : la première fois, l'embarquement ; ensuite, sa porte tout de suite (25 déc.)
+  const entrer = (s) => { const v = pp?.visas?.[s.slug]; if (dejaVenu(s.slug)) { allerChez(s, true); return; } if (actif(v)) setEmb({ s, v, porte: true }); else aller("chez:" + s.slug); };
   const recharger = () => Promise.all([pq.refetch(), dq.refetch()]);
   // ce que dit Mina, une phrase par endroit
   useEffect(() => {
@@ -94,13 +96,13 @@ export default function VoyagePage({ etape: e0, setEtape: s0 }) {
   const titre = { partir: "Où veux-tu voyager ?", chez: sel?.chez_toi ? "Chez toi" : `Chez ${sel?.artiste || sel?.nom || ""}`, metier: METIERS.find((m) => "metier:" + m[0] === etape)?.[1] || "Services", visiteurs: "Qui vient chez toi ?", passeport: "Mon passeport" }[vue];
   let corps;
   if (!pp) corps = pq.isError ? <><p className="muted">Le terminal ne répond pas.</p><button type="button" className="btn" onClick={recharger}>Réessayer</button></> : <p className="muted">Ouverture du terminal…</p>;
-  else if (vue === "chez") corps = !sel ? <p className="muted">{dq.isLoading ? "Un instant…" : "Cette Station n'est plus au départ."}</p> : <Guichet key={sel.slug} s={sel} pp={pp} setPp={setPp} recharger={recharger} onEmbarquer={(st, v, complet) => setEmb({ s: st, v, complet })} />;
+  else if (vue === "chez") corps = !sel ? <p className="muted">{dq.isLoading ? "Un instant…" : "Cette Station n'est plus au départ."}</p> : <Guichet key={sel.slug} s={sel} pp={pp} setPp={setPp} recharger={recharger} onEmbarquer={(st, v, complet) => (!complet && dejaVenu(st.slug) && !st.demo ? partir(st) : setEmb({ s: st, v, complet }))} />;
   else if (vue === "metier") corps = <Metier g={etape.slice(7)} />;
   else if (vue === "visiteurs") corps = <Arrivees ici={ici} dest={dest} dire={dire} />;
   else if (vue === "passeport") corps = <Passeport pp={pp} noms={Object.fromEntries(dest.map((s) => [s.slug, s.nom]))} neuf={neufPass} onPerso={() => setPerso(true)} />;
   else corps = <>
-    {proches.length > 0 ? <section className="vo-pro"><h2>Tes proches</h2><div className="vo-p">{proches.map((x) => <div key={x.s.slug}><PorteDe x={x} onClick={() => aller("chez:" + x.s.slug)} data-testid={`vg-${x.s.slug}`} />
-      <p><button type="button" onClick={() => allerChez(x.s, true)}><IoNotificationsOutline size={20} aria-hidden="true" />Sonner</button><button type="button" onClick={() => ouvrirDiscussion({ fil: null, v: x.s.slug })}><IoChatbubbleOutline size={19} aria-hidden="true" />Écrire{x.neufs > 0 && <i className="cp-n">{x.neufs}</i>}</button></p></div>)}</div></section>
+    {proches.length > 0 ? <section className="vo-pro"><h2>Tes proches</h2><div className="vo-p">{proches.map((x) => <div key={x.s.slug}><PorteDe x={x} onClick={() => entrer(x.s)} data-testid={`vg-${x.s.slug}`} />
+      <p><button type="button" onClick={() => ouvrirDiscussion({ fil: null, v: x.s.slug })}><IoChatbubbleOutline size={19} aria-hidden="true" />Écrire{x.neufs > 0 && <i className="cp-n">{x.neufs}</i>}</button><button type="button" onClick={() => aller("chez:" + x.s.slug)} data-testid={`vg-visa-${x.s.slug}`}><Ic k="tampon" />Mon visa</button></p></div>)}</div></section>
       : pret && <button type="button" className="vo-inv" onClick={() => cp.maj({ inviter: true })} data-testid="vg-inviter-grand"><b>Fais venir quelqu'un</b><small>Avec ou sans Station. Un lien suffit</small></button>}
     <Departs dest={dest} pp={pp} sans={proches.map((x) => x.s.slug)} onChoisir={(s) => aller("chez:" + s.slug)} />
     <Services aller={aller} proposer={() => { const d = { g: "comptes", etape: "services" }; if (dansAtelier) window.dispatchEvent(new CustomEvent("nx-etape", { detail: d })); else { try { sessionStorage.setItem("nx-at-etape", "comptes/services"); } catch (_) { /* rien */ } nav("/atelier"); } }} /></>;
@@ -117,7 +119,7 @@ export default function VoyagePage({ etape: e0, setEtape: s0 }) {
       {perso && pp && <Personnaliser pp={pp} onMaj={(patch) => setPp((x) => ({ ...x, ...patch }))} onFermer={() => setPerso(false)} />}
       {demo && !retour && <StationDemo s={demo} onRentrer={() => setRetour(true)} />}
       {retour && <Embarquement s={{ slug: ici?.slug || "ici", nom: ici?.nom || "Ta Station", artiste: "Retour chez toi", couleurs: ici?.couleurs, arrivee: ici?.arrivee || "futuriste" }} visa={null} pp={pp} porte="A01" etape0={3} onFin={() => { setRetour(false); setDemo(null); aller(null); }} />}
-      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); partir(e.s); }} />}
+      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); if (e.porte) allerChez(e.s, true); else partir(e.s); }} />}
     </div>
   );
 }

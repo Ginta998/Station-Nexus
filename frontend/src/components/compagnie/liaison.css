@@ -67,7 +67,7 @@ html:has([data-testid=nexus-os]){--bl-bas:78px}
 @media(max-width:899px){.lz-h{padding:12px 16px 24px}.lz-gestes{justify-content:flex-start;padding:0 8px}}
 .li-sur{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px clamp(16px,4vw,44px);background:color-mix(in srgb,var(--i) 9%,var(--bg-primary))}.li-sur p{flex:1 1 260px;margin:0}
 .lz-l .cp-tete.la::after{box-shadow:0 0 0 2px #14131a}
-.eqh-btn .cp-tete{border-radius:0;width:100%;height:100%}.eqh-btn{overflow:visible}.eqh-n{position:absolute;right:4px;top:4px}
+.eqh-btn .cp-tete{border-radius:0;width:100%;height:100%}.eqh-btn{overflow:visible}.eqh-n{position:absolute;z-index:3;right:3px;top:3px;min-width:22px;height:22px;font-size:13px;background:var(--text-primary);color:var(--bg-primary)}
 
 .cp-m p a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 
@@ -80,3 +80,9 @@ html:has([data-testid=nexus-os]){--bl-bas:78px}
 .fg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.fg-n i{background:var(--text-primary,#fff);color:var(--bg-primary,#000)}.fg-n:focus-within{outline:2px solid;outline-offset:4px;border-radius:6px}
 .fg-p{min-height:48px;margin-top:10px;padding:0 4px;border:0;background:none;color:inherit;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .li textarea::placeholder,.li input::placeholder,.cp-ecrire textarea::placeholder,.env-m textarea::placeholder{color:currentColor;opacity:.62}
+
+/* écrire à quelqu'un pour la première fois ; son lien à lui envoyer */
+.nv form{max-width:520px;margin-top:18px}.nv label span{display:block;font-weight:600}.nv input{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:6px 0 12px;padding:0 14px;border:0;border-radius:8px;background:color-mix(in srgb,var(--i) 9%,transparent);color:inherit;font:18px/1.3 var(--font-body,inherit)}.nv form .cp-go{width:100%;justify-content:center;min-height:54px}.nv h2{margin-top:30px}
+.cp-sien{display:block;width:calc(100% - 20px);margin:6px 10px;padding:11px 14px;border:0;border-radius:8px;background:var(--text-primary);color:var(--bg-primary)!important;text-align:left;cursor:pointer}.cp-sien b,.cp-sien small{display:block}.cp-sien small{font-size:13px;opacity:.8}
+.mb-ecrire{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:auto;border:0;border-radius:var(--radius-base,8px);background:var(--text-primary);color:var(--bg-primary);font-weight:700;font-size:15px;cursor:pointer}.mb-ecrire:disabled{opacity:.6}[data-testid=members-grid]>div>p{margin-bottom:12px}
+.nv form .li-de{margin:12px 0 0}

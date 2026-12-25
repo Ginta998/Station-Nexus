@@ -238,6 +238,7 @@ def build_legal_router(
         await db.chat_presence.delete_many({"user_id": uid})
         await db.push_subscriptions.delete_many({"user_id": uid})
         await db.profiles.delete_many({"account_id": uid})
+        await db.visas.update_many({"membre": uid}, {"$set": {"statut": "revoque"}, "$unset": {"membre": ""}})  # sa discussion avec l'artiste se ferme
         if email:
             await db.subscribers.delete_many({"email": email})
         # Conservés pour obligations légales (comptabilité, preuves) : achats, abonnements, paiements,

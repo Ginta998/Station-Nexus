@@ -2,7 +2,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 // le mode de la bulle : « equipe » (parler à une fille) ou « messages » (parler aux gens). Le dernier utilisé est gardé sur l'appareil.
 const MODE = "nx-bulle-mode"; const modeLu = () => { try { return localStorage.getItem(MODE) === "messages" ? "messages" : "equipe"; } catch (_) { return "equipe"; } };
-let E = { mode: modeLu(), ouvert: false, plein: false, onglet: "gens", fil: null, choisi: "", lieux: [], neufs: 0, data: {}, photos: {}, equipe: "", regarde: false, voyage: false, inviter: false, page: null, video: false, chez: null, maPorte: false, livrer: null, envoi: null };
+let E = { mode: modeLu(), ouvert: false, plein: false, onglet: "gens", fil: null, choisi: "", lieux: [], neufs: 0, data: {}, photos: {}, equipe: "", regarde: false, voyage: false, inviter: false, page: null, video: false, chez: null, maPorte: false, livrer: null, envoi: null, nouveau: null };
 const F = new Set();
 export const cp = { lire: () => E, maj: (x) => { E = { ...E, ...x }; F.forEach((f) => f()); }, abonner: (f) => { F.add(f); return () => F.delete(f); } };
 export const useCp = () => useSyncExternalStore(cp.abonner, cp.lire);
@@ -10,6 +10,8 @@ export const cleDe = (x) => `${x.l.v.id}|${x.f.fil}`;
 // { v, fil } : cette personne ; { plein } : en plein écran ; { onglet: "livraisons" } : ce que l'on s'est confié
 export const enMode = (mode) => { try { localStorage.setItem(MODE, mode); } catch (_) { /* rien */ } if (E.mode !== mode) cp.maj({ mode }); };
 export const ouvrirDiscussion = (fil = null) => { enMode("messages"); cp.maj({ ouvert: true, fil, plein: !!fil?.plein, onglet: fil?.onglet || "gens", envoi: null }); };
+// mes discussions, relues tout de suite (quelqu'un vient de s'ajouter)
+export const relire = async () => { const l = E.lieux.find((x) => x.v.id === "moi"); if (!l) return; const d = await l.v.get("/salle/fils"); cp.maj({ data: { ...E.data, moi: d } }); };
 // passer à l'Équipe : la discussion se range, et on choisit à qui parler
 export const ouvrirEquipe = () => { enMode("equipe"); cp.maj({ ouvert: false }); window.dispatchEvent(new Event("nx-equipe-choix")); };
 // les gens avec qui l'on parle, les derniers d'abord

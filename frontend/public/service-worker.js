@@ -114,6 +114,8 @@ self.addEventListener("push", (event) => {
     data: { url: data.url || "/salon" },
   };
   event.waitUntil((async () => {
+    // un message, alors que la Station est sous ses yeux : la pastille le dit déjà
+    if (data.kind === "message" && (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).some((w) => w.visibilityState === "visible" && w.focused)) return;
     await self.registration.showNotification(title, options);
     // Incrémente la pastille seulement si aucune fenêtre visible (app fermée / arrière-plan).
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

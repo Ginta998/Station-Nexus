@@ -96,7 +96,7 @@ const FUSION = ["galerie", "profils", "murs", "boucles", "mots"];
 // 25 déc. (Brichel : « avant il y avait une page Bureaux qui ne sert plus à rien ») : ces pages n'existent plus ; leurs cartouches quittent le bureau
 const RETIREES = new Set(["home", "vision", "templates", "kit", "bureau"]);
 // déjà dans la barre du bas, dans Discussion, ou sur le bureau : un nouvel artiste ne les voit pas deux fois
-const LEGER_CACHE = new Set(["@voyage", "@comptes", "@livraisons"]);
+const LEGER_CACHE = new Set(["@voyage", "@comptes"]);
 // un nouvel artiste (25 déc. 2026, Brichel : « juste le minimum ») : les gens d'abord, puis de quoi créer. Le reste se pose quand on veut.
 const PAGES_LEGER = () => [[{ id: uid(), t: "gens", s: "m" }, { id: uid(), t: "publication", s: "m" }, { id: uid(), t: "horloge", s: "s" }, { id: uid(), t: "note", s: "s" }]];
 const DEF = () => ({ v: 1, img: "", acc: "", plq: true, dock: "n", loupe: true, notes: "", mot: 0, cart: {}, tdos: [], dockP: null, dockT: null, pages: PAGES_DEF(), maj: 0 });

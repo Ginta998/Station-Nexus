@@ -15,12 +15,23 @@ Mina, toujours la cheffe, accueille dans les Stations et au Voyage ; elle répon
 ## La barre
 Créer, Publier, P.P | Applis | C.S.C, Voyage, Équipe. P.P : Promouvoir et partager.
 
-## Envoyer à quelqu'un
-Un seul écran : les contacts en haut, un message, la grille des fichiers (tous métiers ensemble, la nature du fichier se devine), puis « Déjà envoyé » avec Vu, Pas encore ouvert ou le nombre de retours.
-Pas de choix entre texte, son et image : un fichier est un fichier.
-Quelqu'un hors des discussions : un lien à son nom, ou l'inviter.
+## Écrire, envoyer, inviter : un endroit pour chacun
+- **Écrire à quelqu'un pour la première fois** : « À qui veux-tu écrire ? », un prénom, ou un membre. Un prénom crée une discussion et un lien à lui envoyer. C'est le même écran depuis Messages, P.P et le widget.
+- **Envoyer** : P.P, Envoyer à quelqu'un. On choisit d'abord la personne (jamais d'office), puis un message ou la grille des fichiers, tous métiers ensemble. Dessous, « Déjà envoyé » : Vu, Pas encore ouvert, ou le nombre de retours.
+- **Inviter dans l'Atelier** : Voyage, Inviter.
+- **Livraisons** n'est plus une appli : elles sont dans Discussion.
 
-## Comment la personne le reçoit
-- Elle a une Station : dans ses messages, avec une pastille.
-- Elle est venue par un lien : en rouvrant ce lien, la première chose qu'elle voit est « Ada t'a envoyé… ». Rien ne la prévient toute seule : « Prévenir Lina » lui renvoie son lien.
-- Elle commente à l'endroit précis (une case, une seconde du son, une ligne), et l'artiste voit ses retours.
+## Membres
+La page montre qui a un compte sur la Station (Brichel, 25 décembre). « Écrire » sur chacun : une seule discussion par personne. Le membre la retrouve dans la bulle, connecté, ou par le lien du mail. Les membres ne s'écrivent pas entre eux.
+
+## Prévenir quelqu'un qui n'est pas là (`backend/joindre.py`)
+Message, fichier, retour sur un fichier, coup de sonnette, demande de visa, mot laissé, invitation, visa accepté.
+- Sur le téléphone (si les notifications sont acceptées) et par mail, un par heure au plus. Jamais à quelqu'un qui a la discussion sous les yeux.
+- L'artiste règle ses mails dans Paramètres. Un membre les coupe par le lien au bas du mail.
+- Quelqu'un venu par un lien, sans compte ni mail : personne ne peut le prévenir. L'artiste lui envoie son lien. En arrivant, il voit d'abord ce qu'il a reçu.
+
+## Voyage : l'embarquement une seule fois
+La première visite joue l'embarquement. Ensuite, la porte d'un proche mène droit chez lui. « Mon visa » garde la carte et permet de revoir l'embarquement.
+
+## Retirés le 25 décembre
+Le menu sur le côté et la une en « Affiche ».

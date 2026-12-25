@@ -26,7 +26,6 @@ export const PAGES = {
   "@web": { label: "Navigateur", sub: "INTERNET · RECHERCHES", Icon: IoGlobeOutline, kj: "網" },
   "@voyage": { label: "Voyage", sub: "CHEZ LES AUTRES · TES INVITÉS", Icon: IoAirplaneOutline, kj: "旅" },
   "@discussion": { label: "Discussion", sub: "ÉCRIRE, RÉPONDRE", Icon: IoChatbubblesOutline, kj: "話" },
-  "@livraisons": { label: "Livraisons", sub: "CONFIER · RECEVOIR · RETOURS", Icon: IoCubeOutline, kj: "届" },
   "@comptes": { label: "Comptes, services, commandes", tab: "C.S.C", sub: "TOUTE TON ACTIVITÉ", Icon: IoWalletOutline, kj: "計" },
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
@@ -170,4 +169,4 @@ export const pageShortcut = (p, sub, label) => ({ t: "view", v: p.replace("@", "
 
 
 // Toutes les applis, rangées par usage (24 déc., Brichel : « ça prend tellement de place, c'est pas très lisible »)
-export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres"]], ["Avec les autres", ["@voyage", "@discussion", "@livraisons", "ensemble"]], ["S'organiser", ["creations", "universes", "inbox", "tasks", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];
+export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres"]], ["Avec les autres", ["@voyage", "@discussion", "ensemble"]], ["S'organiser", ["creations", "universes", "inbox", "tasks", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];

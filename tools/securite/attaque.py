@@ -1123,4 +1123,34 @@ if atok:
     for mt in (0,-5,501,None):
         r=c.post("/api/payments/checkout",json={"kind":"soutien","montant":mt,"origin_url":"http://x","consents":{"cgv_accepted":True}},headers=V);chk(f"Soutenir une fois : {mt} € refusé ({r.status_code})",r.status_code==400)
     w=c.post("/api/creations",json={"title":"Crédit","category":"livre","credits":[{"name":"X","station":"ailleurs","ok":True,"adresse":"javascript:alert(1)"}]},headers=A).json();chk("Crédits : le navigateur ne pose pas de lien lui-même","javascript" not in str(w.get("credits")) and "javascript" not in c.get(f"/api/creations/{w['id']}").text)
+# ---------- 25 déc. : prévenir quelqu'un, écrire à un membre ----------
+def _joindre():
+    import asyncio,time as _tm
+    M=[];P=[];vm,vp=server._send_email.__code__,None
+    async def _mail(to,subject,html,headers=None):
+        import builtins; builtins._MAILS.append((to,subject,html)); return True
+    import builtins; builtins._MAILS=M
+    server._send_email.__code__=_mail.__code__
+    anyio.run(lambda:db.users.insert_many([{"id":"mbr","name":"Mina M","email":"mbr@x.fr","created_at":"x","email_verified":True},{"id":"curieux","name":"C","email":"cur@x.fr","created_at":"x","email_verified":True}]))
+    anyio.run(lambda:db.profiles.insert_many([{"id":"pm","name":"Marie","account_id":"mbr"},{"id":"ps","name":"Sans compte"}]))
+    MB={"Authorization":"Bearer "+server._mint_token("mbr","mbr@x.fr")};CU={"Authorization":"Bearer "+server._mint_token("curieux","cur@x.fr")}
+    chk("Membres : seul l'artiste écrit le premier",all(c.post("/api/admin/membres/pm/ecrire",headers=h).status_code in (401,403) for h in ({},MB,CU)) and all(c.post("/api/admin/contacts",json={"prenom":"X"},headers=h).status_code in (401,403) for h in ({},MB)))
+    chk("Membres : sans compte, on ne peut pas",c.post("/api/admin/membres/ps/ecrire",headers=A).status_code==404 and c.post("/api/admin/membres/rien/ecrire",headers=A).status_code==404)
+    f=c.post("/api/admin/membres/pm/ecrire",headers=A).json();f2=c.post("/api/admin/membres/pm/ecrire",headers=A).json();chk("Membres : une seule discussion par personne",f.get("fil") and f["fil"]==f2.get("fil") and "cle" not in f)
+    k=c.get("/api/membres/fil",headers=MB).json().get("cle");chk("Membres : le membre retrouve la sienne, personne d'autre",bool(k) and c.get("/api/membres/fil",headers=CU).json().get("cle")=="" and c.get("/api/membres/fil").status_code in (401,403))
+    with server_client() as d:
+        r=d.post("/api/salle/messages",json={"fil":f["fil"],"texte":"Bonjour <b>Marie</b>"},headers=A);_tm.sleep(.6)
+        mm=[m for m in M if m[0]=="mbr@x.fr"];chk(f"Prévenir : le membre reçoit un mail, avec son lien ({r.status_code}, {len(mm)})",len(mm)==1 and "/demande/"+k in mm[0][2] and "<b>Marie" not in mm[0][2] and "mail=non" in mm[0][2])
+        d.post("/api/salle/messages",json={"fil":f["fil"],"texte":"Encore"},headers=A);_tm.sleep(.4);chk("Prévenir : un seul mail par heure",len([m for m in M if m[0]=="mbr@x.fr"])==1)
+        V={"X-Visa":k};n0=len(M);anyio.run(lambda:db.salle_lus.delete_many({}));anyio.run(lambda:db.users.update_many({"is_admin":True},{"$unset":{"joint_le":""}}));d.post("/api/salle/messages",json={"fil":"","texte":"Merci"},headers=V);_tm.sleep(.5);chk("Prévenir : l'artiste aussi",len(M)>n0 and "t'a écrit" in M[-1][1] and M[-1][0]!="mbr@x.fr")
+        anyio.run(lambda:db.users.update_one({"id":"mbr"},{"$unset":{"joint_le":""}}));anyio.run(lambda:db.salle_lus.delete_many({}))
+        chk("Prévenir : on peut dire non",d.put("/api/salle/mail",json={"on":False},headers=V).status_code==200 and d.put("/api/salle/mail",json={"on":False},headers=MB).status_code==403)
+        n1=len(M);d.post("/api/salle/messages",json={"fil":f["fil"],"texte":"Toujours là ?"},headers=A);_tm.sleep(.5);chk("Prévenir : et c'est respecté",not [m for m in M[n1:] if m[0]=="mbr@x.fr"])
+    chk("Prévenir : un fil ne donne pas le lien d'un membre",not [x for x in c.get("/api/salle/fils",headers=A).json()["fils"] if x["fil"]==f["fil"] and x.get("lien")])
+    t=c.post("/api/admin/contacts",json={"prenom":"  Omar  "},headers=A).json();x=[y for y in c.get("/api/salle/fils",headers=A).json()["fils"] if y["fil"]==t["fil"]][0];chk("Un prénom : la discussion s'ouvre, avec son lien, pas encore ouvert",x["nom"]=="Omar" and x["lien"]=="/demande/"+t["cle"] and x["ouvert"] is False)
+    c.get("/api/salle/messages?fil=",headers={"X-Visa":t["cle"]});chk("Un prénom : ouvert se voit",[y for y in c.get("/api/salle/fils",headers=A).json()["fils"] if y["fil"]==t["fil"]][0]["ouvert"] is True)
+    server._send_email.__code__=vm
+from fastapi.testclient import TestClient as server_client_
+server_client=lambda:server_client_(server.app)
+_joindre()
 print("\n",sum(1 for _,x in res if x),"/",len(res))

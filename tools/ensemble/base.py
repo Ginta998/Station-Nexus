@@ -27,7 +27,7 @@ def T(g,i):
     _T(g,i)
     if i=='vv-entrer' and g.hall: g.wait_for_selector('[data-testid=hall-atelier]'); _T(g,'hall-atelier')
 def _voy(g,s):  # partir : la porte d'un proche (ou le tableau des départs), le guichet, l'embarquement
-    g.wait_for_selector(f"[data-testid='vg-{s}'],[data-testid='vt-dep-{s}']",timeout=60000); g.evaluate("s=>(document.querySelector(`[data-testid='vg-${s}']`)||document.querySelector(`[data-testid='vt-dep-${s}']`)).click()",s); _T(g,'vt-embarquer')
+    g.wait_for_selector(f"[data-testid='vg-visa-{s}'],[data-testid='vt-dep-{s}']",timeout=60000); g.evaluate("s=>(document.querySelector(`[data-testid='vg-visa-${s}']`)||document.querySelector(`[data-testid='vt-dep-${s}']`)).click()",s); _T(g,'vt-embarquer')
 def _T(g,i):
     if i=='geste-visa': _T(g,'nxos-dock-geste-voyage'); return _T(g,'vo-inviter')
     if i=='geste-porte': _T(g,'nxos-dock-geste-voyage'); _T(g,'vo-visiteurs'); return _T(g,'vt-ma-porte')

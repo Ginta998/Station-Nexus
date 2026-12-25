@@ -6,7 +6,7 @@ with sync_playwright() as p:
   v=api('ada','ada-okonkwo','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); api(None,'ada-okonkwo','POST','/voyage/tampon',{},{'X-Visa':v['cle']})
   api('ada','ada-okonkwo','POST','/atelier/items',{"title":"Le phare","kind":"document","content":"<p>La mer monte.</p>","tags":[]})
   os_(A,'ada-okonkwo'); print(A.evaluate("()=>document.documentElement.dataset.theme")); voir(A,'bureau')
-  tap(A,'nxos-dock-geste-promouvoir'); voir(A,'pp'); tap(A,'geste-gens'); A.wait_for_selector('.fg button'); voir(A,'envoyer'); tap(A,'.fg button'); voir(A,'texte'); tap(A,'li-partir'); A.wait_for_timeout(1500); voir(A,'parti')
+  tap(A,'nxos-dock-geste-promouvoir'); voir(A,'pp'); tap(A,'geste-gens'); voir(A,'qui'); tap(A,'env-autre'); voir(A,'nouveau'); tap(A,'nv-retour'); tap(A,'env-lina'); A.wait_for_selector('.fg button'); voir(A,'envoyer'); tap(A,'.fg button'); voir(A,'texte'); tap(A,'li-partir'); A.wait_for_timeout(1500); voir(A,'parti')
   tap(A,'bm-equipe'); voir(A,'equipe'); tap(A,'ch-mina'); A.wait_for_timeout(2000); voir(A,'mina')
   A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(5000); tap(A,'nxos-dock-geste-voyage'); A.wait_for_timeout(1500); voir(A,'voyage'); tap(A,'vo-visiteurs'); voir(A,'visiteurs'); tap(A,'vo-passeport'); voir(A,'passeport')
   b.close()

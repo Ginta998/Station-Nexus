@@ -6,9 +6,9 @@ import { createPortal } from "react-dom";
 import { IoAdd, IoArrowBack, IoClose, IoPaperPlaneOutline, IoPeopleOutline, IoPersonAddOutline, IoReaderOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import { dit } from "@/lib/salle";
+import { dit, voie } from "@/lib/salle";
 import { formeDe, typeSon } from "@/components/atelier/Maquettes";
-import { cp, ouvrirDiscussion, useCp, useGens } from "./etat";
+import { cp, listeGens, ouvrirDiscussion, useCp, useGens } from "./etat";
 import { useRetour } from "./retour";
 import { envoye } from "./prevenir";
 import { Tete } from "./Discussion";
@@ -39,7 +39,7 @@ export default function Livrer({ d }) {
   const prendre = (x) => (x.son ? maquette(x.son) : x.lire ? planches(x) : (setType("texte"), setO({ titre: x.titre, html: x.html })));
   return createPortal(<section className="cp li" ref={page} role="dialog" aria-modal="true" aria-label="Envoyer un fichier" data-prive data-testid="livrer"><header><button type="button" className="cp-ic" onClick={recule} aria-label="Retour" data-testid="li-retourner"><IoArrowBack size={24} /></button><span /><button type="button" className="cp-ic" onClick={fermer} aria-label="Fermer"><IoClose size={24} /></button></header>
     <div className="li-c">
-      {!qui ? <><h1>À qui ?</h1>{G.length ? <div className="li-gens">{G.map((x) => <button type="button" key={x.l.v.id + x.f.fil} onClick={() => setQui({ v: x.l.v, fil: x.f.fil, nom: x.nom })} data-testid={`li-a-${x.f.fil}`}>{x.tous ? <span className="cp-tete" style={{ "--t": "58px" }}><IoPeopleOutline size={26} /></span> : <Tete nom={x.nom} photo={x.photo} la={x.f.la} t={58} />}<b>{x.nom}</b></button>)}</div> : <><p className="li-de">Invite d'abord quelqu'un : son visa ouvre la discussion, et les livraisons avec.</p>{chez && <button type="button" className="cp-go" onClick={() => cp.maj({ livrer: null, inviter: true })}><IoPersonAddOutline size={21} />Inviter quelqu'un</button>}</>}</>
+      {!qui ? <><h1>À qui ?</h1>{G.length ? <div className="li-gens">{G.map((x) => <button type="button" key={x.l.v.id + x.f.fil} onClick={() => setQui({ v: x.l.v, fil: x.f.fil, nom: x.nom })} data-testid={`li-a-${x.f.fil}`}>{x.tous ? <span className="cp-tete" style={{ "--t": "58px" }}><IoPeopleOutline size={26} /></span> : <Tete nom={x.nom} photo={x.photo} la={x.f.la} t={58} />}<b>{x.nom}</b></button>)}</div> : <><p className="li-de">Personne encore. Il suffit d'un prénom pour commencer.</p>{chez && <button type="button" className="cp-go" onClick={() => cp.maj({ livrer: null, nouveau: { apres: (fil) => cp.maj({ livrer: { v: voie(), fil, nom: listeGens(cp.lire()).find((x) => x.f.fil === fil)?.nom || "" } }) } })}><IoPersonAddOutline size={21} />Choisir quelqu'un</button>}</>}</>
       : !o ? <><h1>{`Quel fichier pour ${court} ?`}</h1><Fichiers chez={chez} att={att} onAppareil={fichiers} onChoix={prendre} />
           {!chez && <button type="button" className="cp-lg" onClick={() => { setType("texte"); setO({ titre: "", html: "", ecrire: true }); }} data-testid="li-ecrire"><IoReaderOutline size={21} />Coller un long texte</button>}</>
       : <form className="li-ch" onSubmit={partir}><label><input className="t" value={o.titre} maxLength={160} onChange={(e) => setO({ ...o, titre: e.target.value })} placeholder="Son titre" aria-label="Titre" data-testid="li-titre" /></label>

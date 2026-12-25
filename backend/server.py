@@ -5084,6 +5084,8 @@ from envois import build_envois  # noqa: E402
 api_router.include_router(build_envois(db, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # les livraisons : confier un son, un texte, des images
 from offres import build_offres  # noqa: E402
 api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit, notifs.prevenir, _send_email, _mail_html, _base_ici))  # « Travailler avec moi » : les offres, les demandes
+from joindre import build_joindre  # noqa: E402
+api_router.include_router(build_joindre(db, _voyage.nx, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici, _bg))  # prévenir quelqu'un qui n'est pas là
 from affaires import build_affaires  # noqa: E402
 
 

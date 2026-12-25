@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import LabHead from "@/components/LabHead";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { IoArrowBack, IoLogoInstagram, IoTrashOutline, IoHome, IoPersonAdd, IoCreateOutline, IoHeart, IoStar, IoDiamond, IoSparkles } from "react-icons/io5";
+import { IoArrowBack, IoLogoInstagram, IoTrashOutline, IoHome, IoPersonAdd, IoCreateOutline, IoHeart, IoStar, IoDiamond, IoSparkles, IoChatbubbleOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { listProfiles, deleteProfile } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
 import ProfileDialog from "@/components/ProfileDialog";
 import MobileMenu from "@/components/MobileMenu";
+import { ouvrirDiscussion } from "@/components/compagnie/etat";
+import { ecrireAuMembre } from "@/components/compagnie/Nouveau";
+import { dit } from "@/lib/salle";
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
 
@@ -27,7 +31,7 @@ function instaUrl(handle) {
 
 export default function Members() {
   const nav = useNavigate();
-  const { isAdmin, profile, sfx } = useApp();
+  const { isAdmin, profile, sfx } = useApp(); const { user } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const { data: list = [], isLoading, refetch } = useQuery({ queryKey: ["profiles"], queryFn: listProfiles });
 
@@ -38,6 +42,9 @@ export default function Members() {
   // Arrivée depuis un soutien (« Voir son profil ») : on descend jusqu'à sa carte et on l'allume
   const { hash } = useLocation();
   useEffect(() => { if (!hash || !list.length) return; const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "center" }), 250); return () => clearTimeout(t); }, [hash, list.length]);
+  // l'artiste écrit à un membre : la discussion s'ouvre dans la bulle, le membre est prévenu et la retrouve en revenant (25 déc.)
+  const [att, setAtt] = useState("");
+  const ecrire = async (p) => { if (att) return; setAtt(p.id); try { const fil = await ecrireAuMembre(p); ouvrirDiscussion({ v: "moi", fil }); } catch (e) { toast.error(dit(e, "La discussion ne s'ouvre pas. Réessaie.")); } setAtt(""); };
   const closeProfile = () => { setProfileOpen(false); setTimeout(() => refetch(), 400); };
 
   return (
@@ -98,6 +105,7 @@ export default function Members() {
                     <IoLogoInstagram size={14} /> Instagram
                   </a>
                 )}
+                {isAdmin && p.account_id && p.account_id !== user?.id && <button type="button" className="mb-ecrire" disabled={!!att} onClick={() => ecrire(p)} data-testid={`member-ecrire-${p.id}`}><IoChatbubbleOutline size={18} aria-hidden="true" />{att === p.id ? "Un instant…" : "Écrire"}</button>}
               </div>
             );
           })}

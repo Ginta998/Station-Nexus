@@ -6,7 +6,7 @@ with sync_playwright() as p:
   c=api('mila',st,'GET','/atelier/config'); ok('nouvel artiste : cinq artefacts',c['modules']==['pen','carnet','drive','inbox','cock'] and c['depart']=='leger'); ok('relu : pareil',api('mila',st,'GET','/atelier/config')['modules']==c['modules'])
   a=api('ada','ada-okonkwo','GET','/atelier/config'); ok('une Station d avant garde tout',len(a['modules'])>14 and not a['depart']); ok('Brichel garde tout',len(api('brichel','','GET','/atelier/config')['modules'])>14)
   ok('thèmes : réduits pour elle seule',api('mila',st,'GET','/themes')['leger'] is True and api('ada','ada-okonkwo','GET','/themes')['leger'] is False)
-  os_(M,st); M.wait_for_timeout(1500); shot(M,'r1'); ok('premier bureau : les gens',M.locator('[data-testid=gens-inviter]').count()==1); T(M,'nxos-dock-tout'); M.wait_for_timeout(1200); shot(M,'r2'); print('applis',M.evaluate("()=>[...new Set([...document.querySelectorAll('.nxo-tout [data-k]')].map(e=>e.dataset.k))].join(' ')"))
+  os_(M,st); M.wait_for_timeout(1500); shot(M,'r1'); ok('premier bureau : les gens',M.locator('[data-testid=gens-nouveau]').count()==1); T(M,'nxos-dock-tout'); M.wait_for_timeout(1200); shot(M,'r2'); print('applis',M.evaluate("()=>[...new Set([...document.querySelectorAll('.nxo-tout [data-k]')].map(e=>e.dataset.k))].join(' ')"))
   os_(P,st); P.wait_for_timeout(1000); shot(P,'r3')
   # écrire à l'artiste, sans compte
   api('mila',st,'PUT','/settings',{**api('mila',st,'GET','/settings'),'name':'Mila'})

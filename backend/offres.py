@@ -108,6 +108,10 @@ class NeuveIn(BaseModel):
     mail: str = Field("", max_length=200)
 
 
+class ContactIn(BaseModel):
+    prenom: str = Field(min_length=1, max_length=60)
+
+
 class ReglementIn(BaseModel):
     montant: float = Field(gt=0, le=1000000)
     le: str = Field("", max_length=10)
@@ -222,6 +226,45 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         from salle import salle_ici
         salle_ici().dire("msg", m, "hote", "", ["hote", v["id"]])
         await reponse(v["id"], quoi, important=True)
+
+    # ---------- écrire le premier : à un membre, ou à quelqu'un dont on ne connaît que le prénom (25 déc.) ----------
+    async def fil_neuf(nom, membre=""):
+        if await db.visas.count_documents({"demande.simple": True, "statut": "actif"}) >= MAX_DEMANDES:
+            raise HTTPException(409, "Tu as beaucoup de discussions ouvertes : ferme-en une avant d'en commencer une autre")
+        i, v = visa(nom, "", {"simple": True, "titre": "Un message", "etat": "message", "direct": True})
+        if membre:
+            v["membre"] = membre
+        await db.visas.insert_one(dict(v))
+        return {"fil": i, "nom": nom, **({} if membre else {"cle": nx["cle_de"](v)})}
+
+    @r.post("/admin/contacts", status_code=201)
+    async def contact(body: ContactIn, _a=Depends(require_admin)):
+        """Un prénom suffit : la discussion s'ouvre, et son lien est à envoyer à la personne."""
+        nom = _t(body.prenom, 60)
+        if not nom:
+            raise HTTPException(422, "Écris son prénom")
+        return await fil_neuf(nom)
+
+    @r.post("/admin/membres/{pid}/ecrire")
+    async def a_un_membre(pid: str, _a=Depends(require_admin)):
+        """Un membre a un compte sur cette Station : l'artiste lui écrit. Une seule discussion par personne, celle qui existe déjà si elle existe."""
+        p = await db.profiles.find_one({"id": pid}, {"_id": 0, "account_id": 1, "name": 1})
+        uid = (p or {}).get("account_id") or ""
+        if not uid or not await db.users.find_one({"id": uid}, {"_id": 1}):
+            raise HTTPException(404, "Ce membre n'a pas de compte : on ne peut pas lui écrire")
+        if uid == _a["id"]:
+            raise HTTPException(400, "C'est toi")
+        now = _iso()
+        async for v in db.visas.find({"statut": "actif", "$or": [{"user_id": uid}, {"membre": uid}]}, {"_id": 0}).sort("cree", -1):
+            if not v.get("fin") or v["fin"] > now:
+                return {"fil": v["id"], "nom": v.get("user_name") or p.get("name")}
+        return await fil_neuf(_t(p.get("name"), 60) or "Membre", uid)
+
+    @r.get("/membres/fil")
+    async def mon_fil(u=Depends(nx["compte"])):
+        """Le membre, connecté sur la Station : la discussion que l'artiste a ouverte avec lui, s'il y en a une."""
+        v = await db.visas.find_one({"membre": u["id"], "statut": "actif"}, {"_id": 0})
+        return {"cle": nx["cle_de"](v) if v else ""}
 
     @r.post("/ecrire", status_code=201)
     async def ecrire(body: DemandeIn, request: Request):
@@ -341,7 +384,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             await db.visas.update_one({"id": fil}, {"$set": {"demande.etat": "parle"}})
         now = datetime.now(timezone.utc)
         lu = await db.salle_lus.find_one({"pid": fil, "fil": fil}, {"_id": 0, "at": 1}) or {}
-        if not v.get("mail") or (lu.get("at") or "") > _iso(now - timedelta(minutes=2)) or (not important and (v.get("mail_le") or "") > _iso(now - timedelta(hours=1))):
+        if not v.get("mail") or v.get("sans_mail") or (lu.get("at") or "") > _iso(now - timedelta(minutes=2)) or (not important and (v.get("mail_le") or "") > _iso(now - timedelta(hours=1))):
             return
         await db.visas.update_one({"id": fil}, {"$set": {"mail_le": _iso(now)}})
         s = await db.settings.find_one({"key": "site"}, {"_id": 0, "name": 1}) or {}

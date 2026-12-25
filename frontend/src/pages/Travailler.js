@@ -65,6 +65,7 @@ export function DemandeSuivie() {
   const [att, setAtt] = useState(false); const accepter = async () => { if (att) return; setAtt(true); try { await voie({ cle }).post("/offres/accord", { montant: d.montant || 0, echeance: d.echeance || "" }); toast.success(`C'est accepté. ${qui} le sait.`); } catch (e) { toast.error(dit(e, "Ta réponse n'est pas partie. Réessaie.")); } await q.refetch(); setAtt(false); };
   const ouvrir = () => ouvrirDiscussion({ v: cle, fil: "", plein: true });
   useEffect(() => { if (!q.data || !s) return undefined; garderVisa({ cle, station: ICI, nom: qui, artiste: qui, demande: true }); if (d?.etat !== "propose" && (!envoye || q.data.fils?.some((x) => x.neufs > 0))) { const t = setTimeout(ouvrir, 500); return () => clearTimeout(t); } return undefined; }, [!!q.data, !!s, cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!q.data || new URLSearchParams(window.location.search).get("mail") !== "non") return; voie({ cle }).put("/salle/mail", { on: false }).then(() => { toast.success("Tu ne recevras plus de mail pour cette discussion", { duration: 12000 }); window.history.replaceState(window.history.state, "", window.location.pathname); }).catch(() => toast.error("Ton choix n'est pas enregistré. Réessaie.")); }, [!!q.data, cle]);
   useEffect(() => { window.scrollTo(0, 0); }, [!!q.data]);
   const perdu = q.isError && q.error?.response?.status < 500;
   return <main className="sv" data-testid="demande-page"><Haut retour={() => nav("/")} mot="La Station" /><div className="sv-in etroit">
