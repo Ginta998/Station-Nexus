@@ -26,18 +26,25 @@ var QUESTIONS = [
     { expr: "heureuse", say: "Un artefact, c'est un outil que j'invente dans mon labo, et que tu branches à ta Station. Selon ce que tu fais, tu ne branches pas les mêmes : un Carnet si tu dessines, un Manuscrit si tu écris un roman ou un scénario, une Radio si tu composes…" },
     { expr: "neutre", say: "Certains t'aident à créer. D'autres à faire grandir ton art. D'autres à tenir ta vie d'artiste : tes sorties, tes commandes, tes comptes, tes salons.\nTu les installes depuis le Nexus Shop, tu les retires quand tu veux, et Rei les branche dans ton Atelier." },
     { expr: "sourire", say: "Et mon labo ne s'arrête jamais : il y a toujours un nouvel artefact sur l'établi, pensé pour un peintre, un musicien, une autrice…\nPasse me voir, je te montre. Il y a du thé. Froid, mais du thé." }] },
-  { id: "trouver", aud: "c", owner: "mina", q: "Comment les gens trouvent ma Station ?", rep: [
-    { expr: "heureuse", say: "Par le Marketplace. C'est la grande rue du Nexus : chaque Station y a sa vitrine, rangée par univers, par humeur, par nouveauté. Je les entretiens toutes." },
-    { expr: "sourire", say: "Mon conseil de professionnelle : une affiche nette, une phrase qui donne envie, une vitrine propre. Le reste, c'est mon travail : je fais visiter, je présente, j'accompagne." }] },
+  { id: "trouver", aud: "c", owner: "ines", q: "Comment les gens trouvent ma Station ?", rep: [
+    { expr: "heureuse", say: "Par ce que ⟨tu partages¦vous partagez⟩, d'abord. Et bientôt par le Marketplace : la grande rue du Nexus, où chaque Station aura sa vitrine." },
+    { expr: "sourire", say: "Une affiche nette, un prix clair, et le lien dans ⟨ta¦votre⟩ bio. ⟨Commence¦Commencez⟩ par là. Le reste, on corrige en marchant." }] },
   { id: "flaner", aud: "v", owner: "mina", q: "Comment je trouve d'autres Stations ?", rep: [
-    { expr: "heureuse", say: "Par le Marketplace. Toutes les Stations, rangées par univers. Vous entrez, vous flânez, vous repartez avec un coup de cœur." },
+    { expr: "heureuse", say: "Par les Stations amies, en bas de l'accueil, et bientôt par le Marketplace. Vous entrez, vous flânez, vous repartez avec un coup de cœur." },
     { expr: "sourire", say: "Et si vous hésitez, demandez-moi. J'ai toujours une adresse à recommander. Classée, vérifiée, et souvent trois." }] },
-  { id: "valeur", aud: "c", owner: "ines", q: "Comment mettre mes œuvres en valeur ?", rep: [
-    { expr: "serieuse", say: "Une affiche, un résumé, une classification. C'est ce qu'un visiteur regarde avant de décider. Le reste, c'est du vent." },
-    { expr: "neutre", say: "Et une seule œuvre mise en avant à la fois. Quand on montre tout, on ne montre rien.\nMina ⟨te¦vous⟩ dira de soigner la vitrine. Moi je ⟨te¦vous⟩ dis : ⟨soigne¦soignez⟩ l'œuvre. La vitrine suivra." }] },
+  { id: "valeur", aud: "c", owner: "mina", q: "Comment mettre mes œuvres en valeur ?", rep: [
+    { expr: "serieuse", say: "Une affiche, un résumé, une classification. C'est ce qu'un visiteur regarde avant de décider. Soignez ces trois-là, et il entre." },
+    { expr: "neutre", say: "Et une seule œuvre mise en avant à la fois. Quand on montre tout, on ne montre rien.\nInès vous dira que la vitrine n'est pas l'essentiel. Elle a raison. Mais c'est par elle qu'on entre." }] },
   { id: "droits", aud: "v", owner: "ines", q: "Ce que j'achète, il est à moi ?", rep: [
     { expr: "serieuse", say: "Ce que ⟨tu achètes, tu peux¦vous achetez, vous pouvez⟩ le lire, le regarder, le garder dans ⟨ta¦votre⟩ bibliothèque." },
     { expr: "neutre", say: "L'œuvre, elle, reste à son auteur, et son nom ne disparaît jamais. Ça protège tout le monde. ⟨Toi¦Vous⟩ aussi." }] },
+  // 25 déc. (Brichel) : pour les comptes, l'argent, les ventes, c'est Inès qu'on appelle
+  { id: "comptes", aud: "c", owner: "ines", q: "Mes comptes, je fais comment ?", rep: [
+    { expr: "serieuse", say: "Trois gestes. Noter ce qui entre. Noter ce qui sort. Mettre de côté pour les cotisations, tout de suite, avant de toucher au reste." },
+    { expr: "neutre", say: "Dans l'Atelier, C.S.C : ⟨tes¦vos⟩ chiffres, ⟨tes¦vos⟩ commandes, le simulateur. Et pour un cas précis, l'Urssaf ou un comptable. Je suis franche, pas devin." }] },
+  { id: "prix", aud: "c", owner: "ines", q: "À quel prix vendre mon travail ?", rep: [
+    { expr: "serieuse", say: "⟨Compte¦Comptez⟩ toutes les heures, le matériel, les charges, et ce qu'il ⟨te¦vous⟩ faut pour vivre. Ce total, c'est le plancher." },
+    { expr: "sourire", say: "Et ⟨ton¦votre⟩ prix est sans doute trop bas. C'est presque toujours le cas." }] },
   { id: "publier", aud: "c", owner: "rei", q: "Comment je publie une œuvre ?", rep: [
     { expr: "heureuse", say: "Facile ! Dans l'Atelier, ⟨tu crées¦vous créez⟩ l'œuvre, ⟨tu lui poses¦vous lui posez⟩ une affiche, un résumé, un prix." },
     { expr: "sourire", say: "⟨Tu la gardes¦Vous la gardez⟩ en brouillon aussi longtemps que ⟨tu veux¦vous voulez⟩. Et le jour où ⟨tu appuies¦vous appuyez⟩ sur « publier », elle apparaît dans ⟨ta¦votre⟩ Station. Pas avant. C'est ⟨toi¦vous⟩ qui ⟨tiens¦tenez⟩ l'interrupteur." }] },

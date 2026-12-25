@@ -21,7 +21,7 @@ from maquettes import SIGNES, SONS
 from salle import couper, debit, propre, salle_ici
 from tenancy import DEFAULT_STATION, STATION
 
-SON_MAX, IMG_MAX, N_IMG = 60 * 1024 * 1024, 15 * 1024 * 1024, 20
+SON_MAX, IMG_MAX, N_IMG = 60 * 1024 * 1024, 15 * 1024 * 1024, 40
 TOTAL_DEMANDE = 80 * 1024 * 1024  # quelqu'un qui demande un travail, sans invitation
 TOTAL = 600 * 1024 * 1024  # ce qu'un invité peut confier, en tout, à une même Station
 
@@ -119,7 +119,7 @@ def build_envois(db, nx, put, get, app_name):
                     octets.append((await asyncio.to_thread(nx["image"], f"data:{ct};base64,{base64.b64encode(data).decode()}", 2400, brut=True), "image/jpeg", "jpg"))
                 e["n"] = len(octets)
             else:
-                raise HTTPException(422, "On livre un son, un texte ou des images")
+                raise HTTPException(422, "On envoie une image, un son ou un texte")
             for i, (data, ct, ext) in enumerate(octets):
                 chemin = f"{app_name}/livraisons/{e['id']}/{i}-{uuid.uuid4().hex}.{ext}"; res = await put(chemin, data, ct)
                 e["fichiers"].append({"chemin": (res or {}).get("path") or (chemin if STATION.get() == DEFAULT_STATION else f"stations/{STATION.get()}/{chemin}"), "ct": ct}); e["poids"] += len(data)
@@ -128,10 +128,10 @@ def build_envois(db, nx, put, get, app_name):
             await db.salle_messages.insert_one(dict(x))
             await db.salle_lus.update_one({"pid": m["pid"], "fil": fil}, {"$set": {"pid": m["pid"], "fil": fil, "at": _iso()}}, upsert=True)
             if m["visa"]:
-                await nx["journal"](m["visa"], f"t'a livré « {e['titre'][:90]} »")
+                await nx["journal"](m["visa"], f"t'a envoyé « {e['titre'][:90]} »")
             salle_ici().dire("msg", {**x, "a_image": False}, m["pid"], "", pour(e))
             if m["role"] == "hote" and fil != "tous" and nx.get("reponse"):
-                await nx["reponse"](fil, "t'a livré son travail")
+                await nx["reponse"](fil, "t'a envoyé son travail")
             return x
 
     @r.get("/{eid}")

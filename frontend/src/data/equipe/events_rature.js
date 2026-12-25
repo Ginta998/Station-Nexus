@@ -13,7 +13,7 @@ export const EVENTS_RATURE = [
   // ================= pour l'artiste =================
   { id: "r_vesper_heure", titre: "Toutes les horloges", ton: "mystere", effaceur: "collectionneuse", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "collectionneuse"), nodes: {
     a: { who: "ines", expr: "inquiete", say: "*Inès lève les yeux. Toutes les horloges de la Station marquent la même heure. Celle d'il y a une heure. Elles ne bougent plus.*\nVous entendez ? Plus rien ne fait tic.", next: "b" },
-    b: { who: "mina", expr: "inquiete", say: "*L'oreillette grésille. La voix de Mina, très droite, trop droite.*\n« Inès. Au Marketplace aussi. Une heure entière a disparu des registres d'entrée. Pas volée. Rangée. »", next: "c" },
+    b: { who: "mina", expr: "inquiete", say: "*L'oreillette grésille. La voix de Mina, très droite, trop droite.*\n« Inès. À l'accueil aussi. Une heure entière a disparu des registres d'entrée. Pas volée. Rangée. »", next: "c" },
     c: { who: "collectionneuse", expr: "neutre", say: "*Une voix douce, de nulle part. Pas dans l'oreillette. Dans la pièce.*\nVous n'en faisiez rien, de cette heure. Je l'ai mise à l'abri. Je vous la rendrai quand vous aurez le temps.", next: "d" },
     d: { who: "ines", expr: "serieuse", say: "*Inès referme son registre, sec.*\nElle ne rend jamais rien. ⟨Prends¦Prenez⟩ une heure, maintenant, et ⟨donne-la¦donnez-la⟩ à quelque chose de pas fini. C'est la seule chose qu'elle ne sait pas avaler.", choices: [
       { me: "J'ouvre un brouillon.", act: "nav:/atelier", go: null },
@@ -24,7 +24,7 @@ export const EVENTS_RATURE = [
   { id: "r_nemor_registre", titre: "Le registre qui s'efface", ton: "mystere", effaceur: "archiviste", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "archiviste"), nodes: {
     a: { who: "ines", expr: "surprise", say: "*Inès s'arrête au milieu d'une phrase. Sur la page de son registre, une ligne pâlit. Lentement. Comme si quelqu'un aspirait l'encre de l'autre côté du papier.*", next: "b" },
     b: { who: "ines", expr: "serieuse", say: "C'est mon nom. *Elle le regarde partir.* Il commence par les nôtres, pour qu'on ait peur pour les vôtres.\n*Elle trempe sa plume. Elle réécrit son nom. Plus fort. La plume griffe le papier.*", next: "c" },
-    c: { who: "archiviste", expr: "neutre", say: "*Un bruit de tampon, quelque part. Une voix d'employé, polie.*\nKjoran, Inès. Conservatrice. Classée. Elle repousse. Intéressant.", next: "d" },
+    c: { who: "archiviste", expr: "neutre", say: "*Un bruit de tampon, quelque part. Une voix d'employé, polie.*\nKjoran, Inès. Ancienne archiviste. Classée. Elle repousse. Intéressant.", next: "d" },
     d: { who: "ines", expr: "serieuse", say: "Écrivez des noms. Les vôtres, ceux de vos personnages, de vos lieux. En entier. Il ne peut pas tout classer à la fois.", choices: [
       { me: "J'écris une fiche de personnage.", act: "nav:/atelier", go: null },
       { me: "Il vous a déjà eue, avant ?", go: "e" },

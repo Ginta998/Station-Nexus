@@ -72,10 +72,10 @@ export const QUETES = [
     ] },
 
   // ================= 3. la vitrine parfaite (Mina, et Inès qui ne supporte plus) =================
-  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", offre: "*Elle pose son registre, à bout.* Onze vitrines en une semaine. Mina les fait refaire à Punk, encore et encore. ⟨Viens¦Venez⟩ me dire laquelle est la bonne, avant que je ne démonte tout moi-même.", rappel: "Mina attend toujours ⟨ton¦votre⟩ avis sur les vitrines.", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
+  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", offre: "*Elle pose son registre, à bout.* Onze vitrines en une semaine. Mina les fait refaire à Punk, encore et encore. ⟨Viens¦Venez⟩ me dire laquelle est la bonne, avant que je ne démonte tout moi-même.", rappel: "Mina attend toujours ⟨ton¦votre⟩ avis sur les vitrines.", resume: "Depuis l'accueil, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
     steps: [
       { who: "ines", where: ["station"], nodes: {
-        a: { expr: "serieuse", say: "*Inès a les bras croisés. Devant la vitrine, Punk déplace trois livres d'un centimètre, recule, attend. Son oreillette à elle grésille sans arrêt : la voix de Mina, depuis le Marketplace, qui suit tout sur la caméra.*\nOnze fois. Elle la lui a fait refaire onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
+        a: { expr: "serieuse", say: "*Inès a les bras croisés. Devant la vitrine, Punk déplace trois livres d'un centimètre, recule, attend. Son oreillette à elle grésille sans arrêt : la voix de Mina, depuis l'accueil, qui suit tout sur la caméra.*\nOnze fois. Elle la lui a fait refaire onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
         b: { expr: "neutre", say: "Une collectionneuse importante passe demain. Elle écrit sur les Stations qu'elle visite. Mina a peur de ce qu'elle écrira.\n*plus bas* Moi, j'ai peur que les œuvres ne respirent plus, à force d'être alignées. Et que Punk fasse une crise de nerfs. *Elle ⟨te¦vous⟩ tend son oreillette.* ⟨Parle-lui¦Parlez-lui⟩, ⟨toi¦vous⟩. Moi, je vais dire un truc que je regretterai.", next: "c" },
         c: { who: "mina", expr: "inquiete", say: "*La voix de Mina, un peu trop nette. Elle n'a pas dormi.*\nPardonnez-moi, je ne savais pas que vous étiez là. Vous qui venez souvent : franchement, qu'en pensez-vous ?", choices: [{ me: "Elle est parfaite.", go: "d" }, { me: "Elle était mieux avant.", go: "e" }, { me: "Personne ne verra la différence.", go: "f" }] },
         d: { who: "mina", expr: "neutre", say: "Parfaite. C'est bien ce qui m'inquiète. Quand c'est parfait, on ne voit plus les œuvres. On voit l'hôtesse.", next: "g" },
@@ -102,11 +102,11 @@ export const QUETES = [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "surprise", say: "*Rei a vidé tous ses tiroirs par terre. Elle est à quatre pattes dedans.*\n⟨T'as¦Vous avez⟩ pas vu un carnet ? Petit, noir, taché d'huile. Il était là. Il est toujours là.", choices: [{ me: "Qu'est-ce qu'il y a dedans ?", go: "b" }, { me: "Je ⟨t'aide¦vous aide⟩ à chercher.", go: "c" }] },
         b: { expr: "rougit", say: "Des calculs ! Des… mesures. Des trucs techniques. Très techniques.\n*Elle devient rouge jusqu'aux oreilles.*\nPersonnels, aussi. Un peu.", next: "c" },
-        c: { expr: "inquiete", say: "J'ai traversé le hall du Marketplace avec, hier. Pour une livraison. *Elle se fige.*\nOh non. Mina. Mina range TOUT ce qui traîne dans son hall. Avec une étiquette. Et un numéro.", next: "d" },
+        c: { expr: "inquiete", say: "J'ai traversé le hall d'accueil avec, hier. Pour une livraison. *Elle se fige.*\nOh non. Mina. Mina range TOUT ce qui traîne dans son hall. Avec une étiquette. Et un numéro.", next: "d" },
         d: { fin: true, expr: "rougit", say: "⟨Tu peux¦Vous pouvez⟩ demander à Inès ? Elle, Mina lui répond toujours. Moi, si Mina m'entend dans l'oreillette avec sa voix d'hôtesse, je vais tout avouer. Même ce que j'ai pas fait.", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
-        a: { expr: "neutre", say: "Le carnet de Rei ? *Inès soupire, très longuement, et touche son oreillette.* Mina. Le carnet noir. Il est aux objets trouvés du Marketplace. Il a une étiquette. Évidemment.", next: "b" },
+        a: { expr: "neutre", say: "Le carnet de Rei ? *Inès soupire, très longuement, et touche son oreillette.* Mina. Le carnet noir. Il est aux objets trouvés de l'accueil. Il a une étiquette. Évidemment.", next: "b" },
         b: { who: "mina", expr: "sourire", say: "*Dans l'oreillette, la voix de Mina :* « Objet trouvé n° 212. Carnet noir, taché d'huile. Hall, banc de gauche. Je vous l'envoie par Punk. Les visiteurs n'ont pas à voir des choses qui traînent. »", choices: [{ me: "Vous l'avez lu ?", go: "c" }, { me: "Vous étiquetez vraiment tout ?", go: "d" }] },
         d: { who: "mina", expr: "rougit", say: "Tout. Inès dit que c'est une maladie. *On l'entend redresser quelque chose sur son bureau.*\nOn nous regarde, ici. Je préfère qu'on ne voie rien de travers.", next: "c" },
         c: { who: "ines", expr: "serieuse", say: "« Elle ne l'a pas lu. Elle étiquette, elle ne lit pas. On ne lit pas ce qu'on ne nous a pas confié. »\n*Punk arrive et dépose le carnet sur le comptoir, dans sa pochette transparente. Inès retire l'étiquette d'un geste.*\n« Il est tombé ouvert, une fois, sur mon comptoir. J'ai vu un vers. Un seul. Il était… pas mal. Pour une mécano. »", next: "e" },
@@ -176,7 +176,7 @@ export const QUETES = [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès est plantée devant une vitrine pleine d'esquisses : des pages raturées, des mains redessinées six fois, une tache de café.*\nMina veut retirer ça avant l'inspection de demain. « Ça fait désordre. » C'est le travail d'un artiste, pas du désordre.", choices: [{ me: "Quelle inspection ?", go: "b" }, { me: "Je vais lui parler.", go: "c" }] },
         b: { expr: "neutre", say: "Le Conseil du Nexus passe une fois par an. Il décide quelles Stations ont une place à l'entrée du Marketplace. Mina y tient. Pour tous les artistes de la Station, pas pour elle.\n*à contrecœur* Elle n'a pas tort de s'inquiéter. Elle a tort sur les esquisses.", next: "c" },
-        c: { fin: true, expr: "neutre", say: "Elle est à son bureau, au Marketplace. Elle trie des étiquettes par taille, je l'entends d'ici. *Elle ⟨te¦vous⟩ tend son oreillette.* ⟨Parle-lui¦Parlez-lui⟩, ⟨toi¦vous⟩. Si c'est moi, on va se dire des choses.", next: "@start" },
+        c: { fin: true, expr: "neutre", say: "Elle est à son bureau, à l'accueil. Elle trie des étiquettes par taille, je l'entends d'ici. *Elle ⟨te¦vous⟩ tend son oreillette.* ⟨Parle-lui¦Parlez-lui⟩, ⟨toi¦vous⟩. Si c'est moi, on va se dire des choses.", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
         a: { who: "mina", expr: "inquiete", say: "*Dans l'oreillette, la voix de Mina. On entend des étiquettes qu'on aligne.*\nInès vous a passé l'oreillette. Évidemment.", next: "b" },
@@ -223,7 +223,7 @@ export const QUETES = [
         taire: { act: "eq:qfin:opale", expr: "neutre", say: "*Rei range la plaque dans un tiroir. Pas le tiroir du bazar : celui qui ferme à clé.*\nD'accord. Je garde ça pour moi. *un temps* Mais je vais y retourner. Pour voir qui laisse une lampe allumée, là-dedans, depuis tout ce temps.\n*Elle le dira peut-être un jour. Pas aujourd'hui.*", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
-        a: { who: "mina", expr: "sourire", say: "*Inès appelle Mina sur un canal privé, et ⟨te¦vous⟩ tend l'oreillette. Inès a demandé à Punk de porter la plaque jusqu'au Marketplace, avec une photo.*\nBonjour ! Vous tombez bien, je… *Un silence.* Punk vient d'arriver. Avec une plaque.", next: "b" },
+        a: { who: "mina", expr: "sourire", say: "*Inès appelle Mina sur un canal privé, et ⟨te¦vous⟩ tend l'oreillette. Inès a demandé à Punk de porter la plaque jusqu'à l'accueil, avec une photo.*\nBonjour ! Vous tombez bien, je… *Un silence.* Punk vient d'arriver. Avec une plaque.", next: "b" },
         b: { who: "mina", expr: "inquiete", say: "*Sa voix se casse, une seconde. Puis elle se reprend.*\nOù ?\n*Tu dis secteur onze. Tu dis la lumière. À l'autre bout du vaisseau, on entend quelque chose tomber. Elle ne le ramasse pas.*", next: "c" },
         c: { who: "ines", expr: "neutre", say: "*Inès reprend l'oreillette. Elle ferme son registre.*\n« Je viens avec toi. Ce soir, après la fermeture. »\n*Un silence, à l'autre bout.*\n« Vous détestez les Soutes. »\n« Je déteste encore plus l'idée que tu y descendes seule. »", next: "d" },
         d: { fin: true, who: "mina", expr: "serieuse", say: "*On l'entend ouvrir son carnet. Écrire : lampe, eau, couverture, trousse de secours.*\nIl faut Sayuri. Elle connaît les accès. Pourriez-vous la prévenir ? Moi, je ne sais pas si ma voix tiendra.", next: "@start" },
@@ -255,7 +255,7 @@ export const QUETES = [
           : "Et Sayuri. Elle ne sait rien. ⟨Tu as¦Vous avez⟩ tenu ⟨ta¦votre⟩ promesse. Mais là, je peux plus faire ça dans son dos.\n⟨Commence¦Commencez⟩ par Mina, ⟨tu veux¦vous voulez⟩ ? Pour Sayuri, je… on verra."), next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
-        a: { who: "mina", expr: "serieuse", say: "*Inès met l'oreillette sur haut-parleur. Mina, depuis le Marketplace, ouvre son carnet à la lettre R. Régulateurs.*\nJ'ai un contact. Un ferrailleur du secteur trois, qui ne vend qu'à ceux qu'il connaît. Il me connaît. Je peux l'avoir pour après-demain, avec une procédure de vérification complète et une inspection de sécurité de la Station avant le rallumage.", next: "b" },
+        a: { who: "mina", expr: "serieuse", say: "*Inès met l'oreillette sur haut-parleur. Mina, depuis l'accueil, ouvre son carnet à la lettre R. Régulateurs.*\nJ'ai un contact. Un ferrailleur du secteur trois, qui ne vend qu'à ceux qu'il connaît. Il me connaît. Je peux l'avoir pour après-demain, avec une procédure de vérification complète et une inspection de sécurité de la Station avant le rallumage.", next: "b" },
         b: { who: "ines", expr: "neutre", say: "« Une inspection. Dans une Station morte depuis des années. Pour allumer des lampes. »\n« Pour qu'il n'arrive rien à Rei, Inès. »\n*Inès ⟨te¦vous⟩ regarde. Mina attend, à l'autre bout de la ligne.*", choices: [
           { me: "On suit la procédure de Mina. Rei d'abord.", act: "eq:q:rallumer:procedure", go: "procedure" },
           { me: "Pas d'inspection. C'est leur père, pas un chantier.", act: "eq:q:rallumer:vite", go: "vite" },
@@ -407,7 +407,7 @@ export const QUETES = [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès parle sans bouger les lèvres.*\n⟨Ne te retourne¦Ne vous retournez⟩ pas tout de suite. La femme près de la troisième salle. C'est la collectionneuse. Celle pour qui Mina a fait refaire la vitrine onze fois.", next: "b" },
         b: { who: "collectionneuse", expr: "neutre", say: "*Elle est déjà là, à côté de vous. Vous ne l'avez pas entendue arriver. Son visage est noir et blanc, comme une photocopie de visage.*\nBonjour. Je voudrais acquérir le fonds complet de cette Station. Toutes les œuvres. Pour les mettre à l'abri, dans une archive où rien ne s'efface. *Elle inspire, longuement. Sur le mur, la couleur de l'affiche la plus proche baisse d'un ton.*", next: "c" },
-        c: { who: "mina", expr: "heureuse", say: "*Dans l'oreillette d'Inès, la voix de Mina, qui suit tout depuis le Marketplace :*\nUne acquisition entière ! Inès, vous vous rendez compte ? La Station serait cataloguée, conservée, citée…", next: "d" },
+        c: { who: "mina", expr: "heureuse", say: "*Dans l'oreillette d'Inès, la voix de Mina, qui suit tout depuis l'accueil :*\nUne acquisition entière ! Inès, vous vous rendez compte ? La Station serait cataloguée, conservée, citée…", next: "d" },
         d: { expr: "serieuse", say: "*Inès coupe l'oreillette d'un geste.*\nElle n'a pas regardé une seule œuvre. Elle les a comptées. *à la femme :* Revenez demain. *plus bas, à ⟨toi¦vous⟩ :* ⟨Va¦Allez⟩ voir Sayuri. Tout de suite.", next: "e" },
         e: { fin: true, who: "collectionneuse", expr: "neutre", say: "*Elle sourit. Le sourire n'atteint rien.*\nDemain. Bien sûr. Nous avons tout le temps. Le vôtre, surtout.\n*En partant, elle rit tout bas. Ou elle pleure. Inès ne saura jamais dire lequel.*", next: "@start" },
       } },
@@ -503,16 +503,16 @@ export const QUETES = [
   // ================= Elles aussi traversent des choses (10 décembre 2026) : des quêtes sans Rei, chacune autour de l'une d'elles =================
   // Mina : le premier oubli de sa vie. Elle veut démissionner.
   { id: "rdv_manque", type: "secondaire", quand: "7 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "aucune", souvenir: "Un agenda avec une page blanche" },
-    titre: "Le rendez-vous manqué", offre: "*Elle regarde l'oreillette posée sur le comptoir, muette.* Mina a oublié un rendez-vous. Pour la première fois en sept ans. Depuis, elle ne répond plus. ⟨Viens¦Venez⟩ avec moi.", rappel: "Mina ne répond toujours pas.", resume: "Pour la première fois en sept ans, Mina a oublié un rendez-vous : une artiste l'a attendue une heure au Marketplace. Depuis, elle ne répond plus.", need: (m) => t(m, "ines") >= 7 && fini(m, "vitrine"),
+    titre: "Le rendez-vous manqué", offre: "*Elle regarde l'oreillette posée sur le comptoir, muette.* Mina a oublié un rendez-vous. Pour la première fois en sept ans. Depuis, elle ne répond plus. ⟨Viens¦Venez⟩ avec moi.", rappel: "Mina ne répond toujours pas.", resume: "Pour la première fois en sept ans, Mina a oublié un rendez-vous : une artiste l'a attendue une heure à l'accueil. Depuis, elle ne répond plus.", need: (m) => t(m, "ines") >= 7 && fini(m, "vitrine"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
-        a: { expr: "serieuse", say: "*Inès tient son oreillette du bout des doigts, comme un objet cassé.*\nElle ne répond plus. Mina. Depuis ce matin. Elle a oublié un rendez-vous, une artiste qui venait montrer son portfolio. Une heure d'attente au Marketplace.", next: "b" },
+        a: { expr: "serieuse", say: "*Inès tient son oreillette du bout des doigts, comme un objet cassé.*\nElle ne répond plus. Mina. Depuis ce matin. Elle a oublié un rendez-vous, une artiste qui venait montrer son portfolio. Une heure d'attente à l'accueil.", next: "b" },
         b: { expr: "neutre", say: "Tout le monde oublie des rendez-vous. Pas elle. Jamais. Elle a laissé un message à Punk : « Je ne suis plus fiable. Trouvez quelqu'un d'autre. »\n*Elle pose l'oreillette sur le comptoir.* ⟨Va¦Allez⟩ voir Sayuri. Elle a les journaux de la Station. Je veux savoir ce qui s'est passé, vraiment.", choices: [{ me: "J'y vais.", go: "c" }, { me: "Tu t'inquiètes pour elle.", go: "d" }] },
         c: { fin: true, expr: "neutre", say: "Merci. *Elle ne range pas l'oreillette. Elle la laisse allumée, au cas où.*", next: "@start" },
         d: { fin: true, expr: "rougit", say: "Je m'inquiète pour l'artiste. Et pour l'autre idiote, oui. ⟨Va¦Allez⟩ voir Sayuri.", next: "@start" },
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
-        a: { expr: "neutre", say: "*Sayuri fait défiler un journal. Des lignes grises, puis une rouge.*\nLe rendez-vous a été déplacé hier soir, à 23 h 40. Par l'artiste. Le message n'est jamais arrivé : le relais du Marketplace était en panne. Mina n'a rien oublié.", next: "b" },
+        a: { expr: "neutre", say: "*Sayuri fait défiler un journal. Des lignes grises, puis une rouge.*\nLe rendez-vous a été déplacé hier soir, à 23 h 40. Par l'artiste. Le message n'est jamais arrivé : le relais de l'accueil était en panne. Mina n'a rien oublié.", next: "b" },
         b: { expr: "serieuse", say: "*Elle ferme le journal.*\nMais elle ne le croira pas. Elle croira qu'elle aurait dû vérifier le relais. Elle vérifie tout.\nTu lui dis ?", choices: [{ me: "Oui. Elle doit savoir.", act: "eq:q:rdv_manque:verite", go: "c" }, { me: "Non. Elle doit apprendre qu'on a le droit de rater.", act: "eq:q:rdv_manque:droit", go: "d" }] },
         c: { fin: true, expr: "neutre", say: "Bien. Les faits, c'est propre. *Elle ⟨te¦vous⟩ tend une copie du journal, pliée en quatre.*", next: "@start" },
         d: { fin: true, expr: "inquiete", say: "*Elle ⟨te¦vous⟩ regarde longtemps.*\nC'est plus dur. Et plus juste, peut-être. Je garde le journal. Si elle ne tient pas, je le lui donne.", next: "@start" },
@@ -533,7 +533,7 @@ export const QUETES = [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Sur le comptoir, une feuille pliée en quatre. Un dessin au stylo bille : une fenêtre, une plante, une chaise vide. Un mot agrafé : « C'est nul. Jetez-le. »*\nIls disent tous ça. Ceux qui ont du talent disent tous ça.", next: "b" },
         b: { expr: "neutre", say: "Je ne jette pas. Je n'ai jamais jeté. *Elle lisse la feuille du plat de la main, doucement, ce qu'elle ne fait jamais avec rien.*\nSayuri a les caméras de l'entrée. ⟨Demande-lui¦Demandez-lui⟩ qui l'a posé. Je veux lui rendre, ou lui dire quelque chose. Je ne sais pas encore quoi.", choices: [{ me: "Pourquoi ça te touche autant ?", go: "c" }, { me: "J'y vais.", go: "d" }] },
-        c: { fin: true, expr: "rougit", say: "Parce que la chaise vide, c'est quelqu'un qui attend quelqu'un. *Elle replie la feuille.* Et que je suis conservatrice. Conserver, c'est mon métier. ⟨Va¦Allez⟩.", next: "@start" },
+        c: { fin: true, expr: "rougit", say: "Parce que la chaise vide, c'est quelqu'un qui attend quelqu'un. *Elle replie la feuille.* Et que j'ai été archiviste dix ans. Garder, je sais faire. ⟨Va¦Allez⟩.", next: "@start" },
         d: { fin: true, expr: "neutre", say: "Et ne ⟨dis¦dites⟩ rien à Mina. Elle voudrait l'encadrer et lui mettre un cartel.", next: "@start" },
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
@@ -543,8 +543,8 @@ export const QUETES = [
       } },
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "neutre", say: "*Jeudi. La capuche revient, regarde la même œuvre. Inès ne bouge pas. Elle attend qu'il parte. Puis elle pose sur son chemin, à hauteur d'yeux, une petite carte.*", next: (c, m) => (qc(m, "jetez_le") === "garder" ? "b" : "c") },
-        b: { expr: "sourire", say: "« Votre dessin est dans la réserve, avec les œuvres. Rangé, pas jeté. Il vous attend, si un jour vous voulez le reprendre. — La conservatrice. »", next: "d" },
-        c: { expr: "sourire", say: "« La chaise vide, c'était juste. Faites-en une autre jeudi prochain. Je regarderai. — La conservatrice. »", next: "d" },
+        b: { expr: "sourire", say: "« Votre dessin est dans la réserve, avec les œuvres. Rangé, pas jeté. Il vous attend, si un jour vous voulez le reprendre. — Inès. »", next: "d" },
+        c: { expr: "sourire", say: "« La chaise vide, c'était juste. Faites-en une autre jeudi prochain. Je regarderai. — Inès. »", next: "d" },
         d: { fin: true, expr: "heureuse", say: "*La capuche s'arrête. Lit. Repart sans se retourner. Mais elle ralentit à la porte.*\nIl reviendra. *Inès reprend son livre, la page à l'envers.* ⟨Ne fais¦Ne faites⟩ pas cette tête. Je suis contente, c'est tout. Ça m'arrive.", next: "@start" },
       } },
     ] },

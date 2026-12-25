@@ -8,6 +8,7 @@ import Visage from "@/components/equipe/Visage";
 import Dialogue from "@/components/equipe/Dialogue";
 import { REI_ATELIER } from "@/data/equipe/rei";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
+import { MINA_VISITEUR, MINA_CREATEUR } from "@/data/equipe/mina";
 import { SAYURI_PAGE, SAYURI_PUBLIC, SAYURI_TOUR } from "@/data/equipe/sayuri";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
@@ -23,17 +24,17 @@ const FICHE = {
   sayuri: { lieu: "Sécurité · Tour de contrôle", ligne: "« Bonjour. Tu as pris un café ? Moi, j'en suis au troisième. »", trait: "L'armure de sa mère, trop lourde, qui grince à l'épaule gauche. Elle ne s'assoit jamais dos à une porte." },
   rei: { lieu: "L'Atelier", ligne: "« *frappe deux coups sur la cloison* Bonjour ! Tout est prêt. Le café aussi. »", trait: "Une clé par Station rallumée. Une clé au ruban rouge qu'elle ne met jamais sur le trousseau." },
   elise: { lieu: "Nexus Shop", ligne: "« Prends ton temps, rien ne presse ici. »", trait: "Un pinceau sec dans la poche de poitrine. Un ciel inachevé sous une bâche, au fond du labo." },
-  ines: { lieu: "La Station et ses œuvres", ligne: "« Bienvenue. Je vous fais visiter ? »", trait: "Le registre ouvert, la plume. Elle tourne les pages par le coin, jamais par le milieu." },
-  mina: { lieu: "Marketplace", ligne: "« Bienvenue au Marketplace. Je vous guide ? »", trait: "Un album de tickets parfaitement rangé, tenu par un élastique. Un ticket noir, au milieu." },
+  ines: { lieu: "Le Marketplace et les comptes", ligne: "« Votre prix est trop bas. »", trait: "Le registre ouvert, la plume. Elle tourne les pages par le coin, jamais par le milieu." },
+  mina: { lieu: "L'accueil, les Stations, le Voyage", ligne: "« Bienvenue ! Je suis Mina, votre guide. »", trait: "Un album de tickets parfaitement rangé, tenu par un élastique. Un ticket noir, au milieu." },
 };
 const BASE = typeof process !== "undefined" ? process.env.PUBLIC_URL || "" : "";
 
-// Élise et Mina vivent dans le Shop et le Marketplace : on charge leurs fichiers pour pouvoir les lire et les réécrire ici
+// Élise et Inès parlent aussi dans le Shop et le Marketplace : on charge leurs fichiers pour pouvoir les lire et les réécrire ici
 function useVanilla() {
-  const [ok, setOk] = useState(!!window.NXEQ_ELISE && !!window.NXEQ_MINA && !!window.NXEQ_HIST);
+  const [ok, setOk] = useState(!!window.NXEQ_ELISE && !!window.NXEQ_INES && !!window.NXEQ_HIST);
   useEffect(() => {
     if (ok) return undefined;
-    const files = ["histoires", "elise", "mina"]; let n = 0;
+    const files = ["histoires", "elise", "ines"]; let n = 0;
     files.forEach((f) => { if (document.getElementById("nxeq-" + f)) { n += 1; return; } const s = document.createElement("script"); s.id = "nxeq-" + f; s.src = `${BASE}/equipe/${f}.js`; s.onload = s.onerror = () => { n += 1; if (n >= files.length) setOk(true); }; document.body.appendChild(s); });
     if (n >= files.length) setOk(true);
     return undefined;
@@ -65,6 +66,8 @@ export default function TourEquipe() {
   const scripts = useMemo(() => {
     const l = [
       { id: "rei_atelier", t: "Rei · l'Atelier", who: "rei", s: REI_ATELIER },
+      { id: "mina_visiteur", t: "Mina · aux visiteurs", who: "mina", s: MINA_VISITEUR },
+      { id: "mina_createur", t: "Mina · au créateur", who: "mina", s: MINA_CREATEUR },
       { id: "ines_visiteur", t: "Inès · aux visiteurs", who: "ines", s: INES_VISITEUR },
       { id: "ines_createur", t: "Inès · au créateur", who: "ines", s: INES_CREATEUR },
       { id: "sayuri_page", t: "Sayuri · page Sécurité", who: "sayuri", s: SAYURI_PAGE },
@@ -72,7 +75,7 @@ export default function TourEquipe() {
       { id: "sayuri_tour", t: "Sayuri · tour de contrôle", who: "sayuri", s: SAYURI_TOUR },
     ];
     if (vanilla && window.NXEQ_ELISE) l.push({ id: "elise_shop", t: "Élise · Nexus Shop", who: "elise", s: window.NXEQ_ELISE });
-    if (vanilla && window.NXEQ_MINA) l.push({ id: "mina_mkt", t: "Mina · Marketplace", who: "mina", s: window.NXEQ_MINA });
+    if (vanilla && window.NXEQ_INES) l.push({ id: "ines_mkt", t: "Inès · Marketplace", who: "ines", s: window.NXEQ_INES });
     SECRETS.forEach((x) => l.push({ id: `sec_${x.id}`, t: `Secret · ${x.titre}`, who: x.who, s: { nodes: x.nodes } }));
     H.secrets.forEach((x) => l.push({ id: `sec_${x.id}`, t: `Secret · ${x.titre}`, who: x.who, s: { nodes: x.nodes } }));
     EVENTS.forEach((x) => l.push({ id: `ev_${x.id}`, t: `Event · ${x.titre || x.id.replace(/_/g, " ")}`, who: x.host, s: { nodes: x.nodes } }));

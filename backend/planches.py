@@ -168,6 +168,24 @@ def build_planches(db, require_admin: Callable, optional_uid: Callable, has_acce
         return {"sens": cr.get("sens_lecture") or "ltr", "pages": [
             {"url": f"/api/creations/{cid}/planches/{pid}?l={jeton}", "w": tailles.get(pid, (0, 0))[0], "h": tailles.get(pid, (0, 0))[1]} for pid in ids]}
 
+    @r.get("/atelier/images")
+    async def images_atelier(_a=Depends(require_admin)):
+        """Ce qui est dessiné dans l'Atelier, pour l'envoyer à quelqu'un : les chapitres en planches, les galeries, les œuvres d'une seule image.
+        Des titres et des nombres seulement ; les images viennent quand l'artiste choisit."""
+        out = []
+        P = {"_id": 0, "id": 1, "title": 1, "updated_at": 1, "created_at": 1, "launch_type": 1, "chapters.id": 1, "chapters.title": 1, "chapters.planches": 1, "gallery": 1}
+        async for c in db.creations.find({"$or": [{"chapters.planches.0": {"$exists": True}}, {"gallery.0": {"$exists": True}}, {"launch_type": "info", "coming_soon": {"$ne": True}}]}, P):
+            maj = str(c.get("updated_at") or c.get("created_at") or ""); chs = c.get("chapters") or []; base = {"creation_id": c["id"], "maj": maj}; fait = False
+            for ch in chs:
+                pl = ch.get("planches") or []
+                if pl:
+                    fait = True; out.append({**base, "chapitre_id": ch["id"], "titre": f"{c.get('title') or ''}, {ch.get('title') or ''}" if len(chs) > 1 else c.get("title") or "", "n": len(pl), "vignette": f"/api/creations/{c['id']}/planches/{pl[0]}?l={sign_link(c['id'], 'pl:' + ch['id'], 'atelier')}"})
+            if c.get("gallery"):
+                fait = True; out.append({**base, "titre": c.get("title") or "", "n": len(c["gallery"])})
+            if not fait and c.get("launch_type") == "info":
+                out.append({**base, "titre": c.get("title") or "", "n": 0})
+        return out
+
     @r.get("/creations/{cid}/planches/{pid}")
     async def page(cid: str, pid: str, l: str = ""):
         p = await db.planches.find_one({"id": pid, "creation_id": cid}, {"_id": 0})

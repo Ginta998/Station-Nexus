@@ -16,7 +16,7 @@ export const EVENTS3 = [
     e: { who: "ines", expr: "rougit", say: "« Et les artistes nous jugent sur le respect. »\n*Le lendemain, sous chaque cartel, il y a une toute petite étiquette, presque invisible, avec la transcription. Inès la laisse. Elle ne dit rien. C'est un accord.*", next: "@start" },
   } },
   { id: "ines_regard", titre: "Ce que pensent les visiteurs", host: "ines", where: ["station"], createur: true, nodes: {
-    a: { who: "mina", expr: "inquiete", say: "*Dans l'oreillette d'Inès, si fort que vous l'entendez : Mina, qui relit la présentation de votre Station depuis le Marketplace. Pour la cinquième fois.*\n« Pardonnez-moi. Je me demandais si cela ne paraît pas un peu… prétentieux. Vu de l'extérieur. Les visiteurs sont sensibles à ces choses. »", choices: [{ me: "Non, c'est très bien.", go: "b" }, { me: "Ça vous inquiète beaucoup, ce que pensent les gens.", go: "c" }] },
+    a: { who: "mina", expr: "inquiete", say: "*Dans l'oreillette d'Inès, si fort que vous l'entendez : Mina, qui relit la présentation de votre Station depuis l'accueil. Pour la cinquième fois.*\n« Pardonnez-moi. Je me demandais si cela ne paraît pas un peu… prétentieux. Vu de l'extérieur. Les visiteurs sont sensibles à ces choses. »", choices: [{ me: "Non, c'est très bien.", go: "b" }, { me: "Ça vous inquiète beaucoup, ce que pensent les gens.", go: "c" }] },
     b: { who: "mina", expr: "neutre", say: "« Vous avez raison. Sans doute. »\n*On l'entend déplacer une virgule. La remettre où elle était.*", next: "d" },
     c: { who: "mina", expr: "rougit", say: "*Un temps.*\n« Beaucoup trop. Élise me le dit le jeudi. Rei me le dit avec ses silences. Inès me le dit dans cette oreillette. »", next: "d" },
     d: { who: "ines", expr: "neutre", say: "*Inès, sans lever les yeux :*\n« Mina. C'est sa Station, pas ta vitrine. On ne range pas sa maison pour les voisins. On la range pour y vivre. »\n*La ligne reste ouverte. Pour une fois, Mina ne répond pas.*", next: "@start" },
@@ -44,11 +44,11 @@ export const EVENTS3 = [
     c: { who: "elise", expr: "sourire", say: "*Dans le noir, la voix d'Élise, très douce, dans l'oreillette :* « Le câble bleu, ma belle. Pas le rouge. »", next: "d" },
     d: { expr: "rougit", say: "*Les lumières reviennent. Rei a le câble rouge dans la main et un regard de chat pris en faute.*\n« C'était voulu. Pour tester les fusibles. »\n*Personne n'y croit. Elle non plus.*", next: "@start" },
   } },
-  { id: "rei_nom", titre: "Madame la conservatrice", host: "rei", where: ["atelier"], nodes: {
+  { id: "rei_nom", titre: "Madame la comptable", host: "rei", where: ["atelier"], nodes: {
     a: { who: "ines", expr: "sourire", say: "*L'oreillette de Rei grésille.*\n« Rei. T'aurais un tournevis fin ? Une vitrine de la salle deux. »", next: "b" },
-    b: { expr: "surprise", say: "*Rei se lève d'un bond, se cogne dans l'étagère, rattrape un pot de vis, en fait tomber un autre.*\n« Oui ! Madame la conservatrice ! Euh. Inès. Oui. J'envoie Punk. »", next: "c" },
+    b: { expr: "surprise", say: "*Rei se lève d'un bond, se cogne dans l'étagère, rattrape un pot de vis, en fait tomber un autre.*\n« Oui ! Madame la comptable ! Euh. Inès. Oui. J'envoie Punk. »", next: "c" },
     c: { who: "ines", expr: "sourire", say: "*Un silence. Puis :* « Le tournevis, Rei. Pas tout l'Atelier. J'ai entendu les vis tomber d'ici. »", next: "d" },
-    d: { expr: "rougit", say: "*Punk repart avec le tournevis. Rei, la tête dans les mains, à ⟨toi¦vous⟩ :*\n« Madame la conservatrice. J'ai dit madame la conservatrice. Je vais déménager dans les Soutes. »", next: "@start" },
+    d: { expr: "rougit", say: "*Punk repart avec le tournevis. Rei, la tête dans les mains, à ⟨toi¦vous⟩ :*\n« Madame la comptable. J'ai dit madame la comptable. Je vais déménager dans les Soutes. »", next: "@start" },
   } },
 
   // ---------------- Sayuri ----------------
@@ -71,6 +71,6 @@ export const EVENTS3 = [
     a: { who: "mina", expr: "heureuse", say: "*Dans l'oreillette de Sayuri, Mina, son carnet ouvert à une page soulignée en vert :*\n« Sayuri. Nous avons passé les cent visiteurs. Cent. Je tenais à vous l'annoncer moi-même. »", next: "b" },
     b: { who: "sayuri", expr: "neutre", say: "« Rien à signaler. »", next: "c" },
     c: { who: "mina", expr: "inquiete", say: "*Un silence sur la ligne.*\n« Un « bravo » serait apprécié. Pour le moral de l'équipe. »\n*Elle raccroche, un peu moins vite que d'habitude.*", next: "d" },
-    d: { who: "sayuri", expr: "neutre", say: "*Sayuri ouvre un fichier. Ajoute une ligne : « 100 visiteurs. Bien. » Le referme.*\n*à ⟨toi¦vous⟩ :* « Quoi ? Je l'ai noté. C'est pareil. »\n*Le soir, Punk dépose un café sur le bureau de Mina, au Marketplace. Froid. Sans mot. Mina le boit quand même.*", next: "@start" },
+    d: { who: "sayuri", expr: "neutre", say: "*Sayuri ouvre un fichier. Ajoute une ligne : « 100 visiteurs. Bien. » Le referme.*\n*à ⟨toi¦vous⟩ :* « Quoi ? Je l'ai noté. C'est pareil. »\n*Le soir, Punk dépose un café sur le bureau de Mina, à l'accueil. Froid. Sans mot. Mina le boit quand même.*", next: "@start" },
   } },
 ];

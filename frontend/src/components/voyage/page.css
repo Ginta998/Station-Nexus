@@ -1,0 +1,15 @@
+/* Le Voyage : une seule page, dans le dock et dans le menu */
+.vo-page{max-width:1240px;margin:0 auto;padding-top:max(10px,env(safe-area-inset-top,0px))}.vo-ret{display:inline-flex;align-items:center;gap:9px;min-height:48px;margin-left:max(16px,env(safe-area-inset-left,0px));padding:0;border:0;background:none;color:var(--text-primary);font:600 16px/1 var(--font-body,inherit);cursor:pointer}
+.vtm.vo{max-width:1240px}.vtm.vo.dedans{width:100%;max-width:none;margin:0;padding:0;min-height:0}
+.vtm.vo>h1{margin:2px 0 16px;font-size:clamp(30px,5vw,56px);line-height:1.06;text-wrap:balance}
+.vtm.vo .panneaux{background:var(--bg2);border:0}.vtm.vo .pn{font-size:14px;letter-spacing:0;text-transform:none}.vtm.vo.dedans .panneaux{top:0}
+.vtm.vo .rei{border:0;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.vtm.vo .rei p{font-size:17px}
+.vtm.vo .vue>section:first-child{margin-top:8px}.vtm.vo section{margin-top:34px}
+.vo-p{display:grid;gap:22px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}.vtm .vo-p .pte.mini{min-height:230px}.vtm .vo-p .pte.mini .pte-sol{background:linear-gradient(transparent 25%,rgba(8,8,13,.95) 82%)}.vo-p .ch-t b{max-width:none}
+.vtm .vo-p p{display:flex;gap:28px;margin:4px 0 0}.vtm .vo-p p button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;background:none;color:var(--ink);font:600 16px/1 var(--fb);cursor:pointer}
+.vo-p>:only-child{grid-column:1/-1}@media(min-width:900px){.vtm .vo-p>:only-child .pte.mini{min-height:min(40vh,380px)}}
+.vtm .vo-inv{display:grid;align-content:end;justify-items:start;gap:4px;width:100%;min-height:min(38vh,340px);padding:22px;border:0;border-radius:var(--r);background:linear-gradient(transparent 30%,rgba(8,8,13,.85)),url("../../assets/decors/vienne-033/full.webp") center/cover;color:#fff;text-align:left;cursor:pointer}.vo-inv b{font:700 clamp(27px,5vw,48px)/1.05 var(--fd)}.vo-inv small{font:500 18px/1.3 var(--fb)}
+.vo-d{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,230px),1fr))}.vtm .vo-d button{position:relative;min-height:170px;overflow:hidden;padding:0;border:0;border-radius:var(--r);background-color:var(--bg2);background-size:cover;background-position:center;color:#fff;text-align:left;cursor:pointer}.vo-d button::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(8,8,13,.88))}.vo-d span{position:absolute;left:14px;right:12px;bottom:12px}.vo-d b{display:block;font:700 21px/1.15 var(--fd)}.vo-d small{display:block;margin-top:3px;font:500 14.5px/1.3 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtm .vo-d.s button{min-height:240px}.vo-d.s span b{font-size:23px}.vo-d.s small{font-size:16px}@media(max-width:560px){.vo-d.s{grid-template-columns:1fr}}
+.vtm .vo-d.vo-d span :is(b,small),.vtm .vo-inv.vo-inv :is(b,small){color:#fff!important}
+.vtm .vo-l{display:flex;align-items:center;gap:12px;min-height:56px;margin-top:10px;padding:0;border:0;background:none;color:var(--ink);font:600 17px/1.2 var(--fb);text-align:left;cursor:pointer}

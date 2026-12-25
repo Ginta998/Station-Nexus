@@ -1,12 +1,17 @@
 // Ce que la compagnie partage entre la bulle, le dock, les widgets, la page de visite et l'hôte global.
 import { useMemo, useSyncExternalStore } from "react";
-let E = { ouvert: false, plein: false, onglet: "gens", fil: null, choisi: "", lieux: [], neufs: 0, data: {}, photos: {}, equipe: "", regarde: false, voyage: false, inviter: false, page: null, video: false, chez: null, maPorte: false, livrer: null, envoi: null };
+// le mode de la bulle : « equipe » (parler à une fille) ou « messages » (parler aux gens). Le dernier utilisé est gardé sur l'appareil.
+const MODE = "nx-bulle-mode"; const modeLu = () => { try { return localStorage.getItem(MODE) === "messages" ? "messages" : "equipe"; } catch (_) { return "equipe"; } };
+let E = { mode: modeLu(), ouvert: false, plein: false, onglet: "gens", fil: null, choisi: "", lieux: [], neufs: 0, data: {}, photos: {}, equipe: "", regarde: false, voyage: false, inviter: false, page: null, video: false, chez: null, maPorte: false, livrer: null, envoi: null };
 const F = new Set();
 export const cp = { lire: () => E, maj: (x) => { E = { ...E, ...x }; F.forEach((f) => f()); }, abonner: (f) => { F.add(f); return () => F.delete(f); } };
 export const useCp = () => useSyncExternalStore(cp.abonner, cp.lire);
 export const cleDe = (x) => `${x.l.v.id}|${x.f.fil}`;
 // { v, fil } : cette personne ; { plein } : en plein écran ; { onglet: "livraisons" } : ce que l'on s'est confié
-export const ouvrirDiscussion = (fil = null) => cp.maj({ ouvert: true, fil, plein: !!fil?.plein, onglet: fil?.onglet || "gens", envoi: null });
+export const enMode = (mode) => { try { localStorage.setItem(MODE, mode); } catch (_) { /* rien */ } if (E.mode !== mode) cp.maj({ mode }); };
+export const ouvrirDiscussion = (fil = null) => { enMode("messages"); cp.maj({ ouvert: true, fil, plein: !!fil?.plein, onglet: fil?.onglet || "gens", envoi: null }); };
+// passer à l'Équipe : la discussion se range, et on choisit à qui parler
+export const ouvrirEquipe = () => { enMode("equipe"); cp.maj({ ouvert: false }); window.dispatchEvent(new Event("nx-equipe-choix")); };
 // les gens avec qui l'on parle, les derniers d'abord
 export const listeGens = ({ lieux, data, photos }) => lieux.flatMap((l) => { const d = data[l.v.id]; return (d?.fils || []).filter((f) => f.fil !== "tous" || f.dernier || d.fils.length > (l.moi ? 2 : 1)).map((f) => ({ l, f, photo: photos[`${l.v.id}|${f.fil}`] || "", tous: f.fil === "tous", nom: f.fil === "tous" ? (l.moi ? "Tous ensemble" : `Tous, chez ${l.nom}`) : f.hote ? l.nom : f.nom })); })
   .sort((a, b) => String(b.f.dernier?.cree || "").localeCompare(String(a.f.dernier?.cree || "")) || !!b.f.la - !!a.f.la || a.tous - b.tous);

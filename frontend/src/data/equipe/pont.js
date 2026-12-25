@@ -29,22 +29,25 @@ const Q = {
       ["Je peux en retirer un ?", "Bien sûr. Clic droit sur l'artefact au Shop, « Retirer de mon Atelier ». Tes données restent, si tu changes d'avis."],
       ["Tu tiens un carnet ?", "Toujours. Chaque essai, chaque chose qui marche, la date où on l'a validée. Comme ça, rien ne se perd."]],
   }),
+  mina: (n) => ({
+    salut: `Mina, à l'accueil. Que puis-je pour vous, ${n} ?`,
+    q: [["Comment les visiteurs voient ma Station ?", "Comme une maison où l'on entre. Passez en mode spectateur, dans le menu : vous verrez exactement ce qu'ils voient."],
+      ["Comment inviter quelqu'un ?", "Par le Voyage, dans la barre. Vous choisissez ce que la personne peut voir, pour combien de temps, et vous envoyez le lien. Je l'accueille à l'arrivée."],
+      ["Qu'est-ce qui manque avant de publier ?", "Une affiche nette, deux lignes de résumé, une classification. Avec ça, on a envie d'entrer. Sans, on passe devant."],
+      ["Comment accueillir un nouvel artiste ?", "Par son prénom, et une œuvre à lui montrer tout de suite. On reste pour ce qu'on voit, pas pour ce qu'on nous explique."],
+      ["Pourquoi vous me vouvoyez ?", "Parce que je vous respecte. Et parce que ça vous fait sourire à chaque fois."]],
+  }),
   ines: (n) => ({
-    salut: `Inès, côté visiteurs. Vas-y, ${n}, je t'écoute. Vite, j'ai des lecteurs.`,
-    q: [["Comment vont mes œuvres ?", "Elles vivent. Va voir tes chiffres : chaque lecture compte, et les mots de tes lecteurs méritent une réponse."],
-      ["Qu'est-ce qui manque avant de publier ?", "Une miniature et deux lignes de résumé. Le reste, publie, on corrigera après. Une œuvre cachée ne se lit pas."],
-      ["Comment les visiteurs voient ma Station ?", "Comme une vitrine. Passe en mode spectateur dans le menu : tu verras exactement ce qu'ils voient."],
+    salut: `Inès. Vas-y, ${n}, je t'écoute. On parle d'argent ?`,
+    q: [["À quel prix je vends ?", "Compte tes heures, ton matériel, tes charges, et ce qu'il te faut pour vivre. C'est ton plancher. Et il est sans doute plus haut que ton prix actuel."],
+      ["Mes comptes, par où commencer ?", "Note ce qui entre, note ce qui sort, et mets de côté pour les cotisations avant de toucher au reste. Tout est dans C.S.C. Pour un cas précis : l'Urssaf ou un comptable."],
+      ["Combien je touche sur une vente ?", "Le prix, moins la part de la Station, moins les frais de la carte. Le détail est dans C.S.C, Mes chiffres. Regarde ce qu'il reste, pas ce qui entre."],
+      ["Comment vendre plus ?", "Publie. Une œuvre cachée ne se vend pas. Puis écris à ceux qui ont déjà acheté : ils ont dit oui une fois."],
+      ["Quand ouvre le Marketplace ?", "Après la bêta. J'y serai, et je veillerai à ce que chaque artiste touche ce qui lui revient."],
       ["Tu es dure, non ?", "Je suis honnête. Quand c'est bien, je te le dis aussi. Rarement, d'accord."]],
   }),
-  mina: (n) => ({
-    salut: `Mina, au Marketplace ! Que puis-je pour vous, ${n} ?`,
-    q: [["Quand ouvre le Marketplace ?", "Après la bêta. Je vous garde votre place, et le jour J, tout sera parfait. J'y veille."],
-      ["Ma Station est prête pour la vitrine ?", "Presque. Une bannière et une phrase qui donne envie, et nous y sommes. Je ne laisserai rien passer, vous me connaissez."],
-      ["Comment accueillir un nouvel artiste ?", "Par son prénom, et une œuvre à lui montrer tout de suite. On reste pour ce qu'on voit, pas pour ce qu'on nous explique."],
-      ["Pourquoi tu me vouvoies ?", "Parce que je vous respecte. Et parce que ça vous fait sourire à chaque fois."]],
-  }),
 };
-export const PONT_EQUIPE = ["rei", "sayuri", "elise", "ines", "mina"];
+export const PONT_EQUIPE = ["mina", "rei", "ines", "sayuri", "elise"];
 export function scriptPont(who, nom) {
   const d = (Q[who] || Q.rei)(nom); const nodes = {};
   const menu = (i0) => [...d.q.map(([me], i) => ({ me, go: "r" + i })).filter((_, i) => i !== i0), { me: "Merci, c'est tout", go: null }];

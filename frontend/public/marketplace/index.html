@@ -2080,9 +2080,9 @@ V.evenement=a=>{const e=(window._evts||[]).find(x=>x.id===a);if(!e)return`<div c
 ROUTES4.push("evenement");NXR.evenement="NX · ÉVÉNEMENT";
 /* --- La Vision : pourquoi Station Nexus existe, racontée par Mina (hors des Stations, au Marketplace) --- */
 const MINA_F=e=>"../portraits/equipe/mina/"+e+".png";
-function minaDit(e,t){return`<figure class="vis-mina"><img src="${MINA_F(e)}" alt="" onerror="this.style.display='none'"><figcaption><span class="nxk">MINA AKAMI · L'HÔTESSE</span><p>${t.replace(/\*([^*]+)\*/g,'<em>$1</em>')}</p></figcaption></figure>`}
+function minaDit(e,t){return`<figure class="vis-mina"><img src="${MINA_F(e)}" alt="" onerror="this.style.display='none'"><figcaption><span class="nxk">MINA AKAMI · LA GUIDE</span><p>${t.replace(/\*([^*]+)\*/g,'<em>$1</em>')}</p></figcaption></figure>`}
 /* --- Notre mission (anciennement « Vision ») : ce que fait Station Nexus, en grand, et un peu de son récit --- */
-const MIS_EQ=[["mina","Mina","accueille le public au Marketplace"],["ines","Inès","veille sur les œuvres"],["rei","Rei","fait tourner les Ateliers"],["elise","Élise","invente les artefacts"],["sayuri","Sayuri","garde les portes"]];
+const MIS_EQ=[["mina","Mina","accueille et guide dans les Stations"],["ines","Inès","tient le Marketplace et les comptes"],["rei","Rei","fait tourner les Ateliers"],["elise","Élise","invente les artefacts"],["sayuri","Sayuri","garde les portes"]];
 const MIS_Q=["flaner","droits","payer","trouver","publier","artefact"];
 function misQs(n){const el=$("#misqs");if(!el)return;if(!window.NXEQ_APP){if((n||0)<40)setTimeout(()=>misQs((n||0)+1),150);return}
  el.innerHTML=NXEQ_APP.QUESTIONS.filter(q=>MIS_Q.includes(q.id)).map(q=>`<button class="mis-q" data-x="misq" data-q="${q.id}">${esc(q.q)}<span>→</span></button>`).join("")}
@@ -2135,7 +2135,7 @@ V.mission=()=>{setTimeout(misAnim,40);const P=POOL.length?POOL:Object.keys(IMG).
   <div class="mis-eq">${MIS_EQ.map(([w,n,r],i)=>`<figure style="--d:${i}"><img src="../portraits/equipe/${w}/sourire.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption><b>${n}</b>${r}</figcaption></figure>`).join("")}</div>
   <p class="mis-bg">Et quelque part, le <b>Black Gate</b> attend que les Stations s'éteignent. La meilleure défense est la plus simple : créer, et venir voir ceux qui créent.</p></div></section>
 
- ${1?`<section class="mis-sec mis-rv"><span class="mis-n">06</span><span class="mis-k">UNE QUESTION ?</span><h2>Demandez à l'Équipe</h2><p>Mina répond, ou appelle celle qui sait, dans sa bulle.</p>
+ ${1?`<section class="mis-sec mis-rv"><span class="mis-n">06</span><span class="mis-k">UNE QUESTION ?</span><h2>Demandez à l'Équipe</h2><p>Inès répond, ou appelle celle qui sait, dans sa bulle.</p>
   <div class="mis-qs" id="misqs"></div></section>`:""}
 
  <section class="mis-sec mis-pacte mis-rv"><span class="mis-k">LE PACTE</span><h2>Trois promesses</h2>
@@ -2858,23 +2858,23 @@ const _sx=window.siteX;window.siteX=(t,e)=>{if(t.dataset.x==="misq"){if(window._
  addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.nx!=="mkt-go")return;const g=String(e.data.go||"");if(g==="profile")return go7(st.user?"profile":"@login");go7(g)});
 })();
 </script>
-<script src="../equipe/accueil.js"></script><script src="../equipe/appels.js"></script><script src="../equipe/liens.js"></script><script src="../equipe/equipe.js"></script><script src="../equipe/histoires.js"></script><script src="../equipe/mina.js"></script>
+<script src="../equipe/accueil.js"></script><script src="../equipe/appels.js"></script><script src="../equipe/liens.js"></script><script src="../equipe/equipe.js"></script><script src="../equipe/histoires.js"></script><script src="../equipe/ines.js"></script>
 <script>
-/* Mina, la guide, remplace Bunny dans le Marketplace : même place, et une vraie conversation (sans IA) */
-(function(){if(!window.NXEq||!window.NXEQ_MINA)return;var r=document.getElementById('cbroot');if(r)r.style.display='none';
+/* Inès, la guide du Marketplace, à la place de Bunny : même place, et une vraie conversation (sans IA) */
+(function(){if(!window.NXEq||!window.NXEQ_INES)return;var r=document.getElementById('cbroot');if(r)r.style.display='none';
  var css=function(v){try{return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}catch(e){return''}};
- var Mi=NXEq.fab({who:'mina',place:'mkt',creator:function(){var u=(typeof st!=='undefined'&&st.user)||null;return !!(u&&u.creator)},script:NXEQ_MINA,bottomMobile:'80px',accent:function(){return css('--acc')},bg:function(){return css('--bg2')||css('--bg')},ink:function(){return css('--ink')},
+ var Mi=NXEq.fab({who:'ines',place:'mkt',creator:function(){var u=(typeof st!=='undefined'&&st.user)||null;return !!(u&&u.creator)},script:NXEQ_INES,bottomMobile:'80px',accent:function(){return css('--acc')},bg:function(){return css('--bg2')||css('--bg')},ink:function(){return css('--ink')},
   ctx:function(){var u=(typeof st!=='undefined'&&st.user)||null;var T=(typeof TIPS!=='undefined'&&(TIPS[route]||TIPS.home))||[];var t=T.length?T[Math.floor(Math.random()*T.length)]:null;
    return{h:new Date().getHours(),nom:u?u.n:'',creator:!!(u&&u.creator),connecte:!!u,page:typeof route!=='undefined'?route:'',tip:t?(typeof t==='string'?t:t.text):''}},
   onAction:function(a){if(a&&a.indexOf('go:')===0)go7(a.slice(3))}});
  window.bunny=function(open){if(open&&!Mi.isOpen)Mi.open();else if(!open&&Mi.isOpen)Mi.close()};
- /* « Une question ? » (page Notre mission) : Mina répond, ou appelle celle qui sait, tout de suite */
+ /* « Une question ? » (page Notre mission) : Inès répond, ou appelle celle qui sait, tout de suite */
  var cr=function(){var u=(typeof st!=='undefined'&&st.user)||null;return !!(u&&u.creator)};
- window._minaQuestion=function(id){if(!window.NXEQ_APP)return;Mi.ouvrir(NXEQ_APP.ajouterAppels('mina',NXEQ_MINA,cr(),id),{h:new Date().getHours(),creator:cr(),connecte:!!(st&&st.user)})};
- /* les Stations suivies : quand l'une publie, Mina le dit, une fois par sortie (Paramètres › Équipe peut la faire taire) */
+ window._minaQuestion=function(id){if(!window.NXEQ_APP)return;Mi.ouvrir(NXEQ_APP.ajouterAppels('ines',NXEQ_INES,cr(),id),{h:new Date().getHours(),creator:cr(),connecte:!!(st&&st.user)})};
+ /* les Stations suivies : quand l'une publie, Inès le dit, une fois par sortie (Paramètres › Équipe peut la faire taire) */
  window._minaSorties=function(){try{if(!st.user||!st.follow||!st.follow.length)return;var vu=[];try{vu=JSON.parse(localStorage.getItem('nx-mina-sorties')||'[]')}catch(e){}
   var w=W.find(function(x){return !x.soon&&st.follow.indexOf(x.st)>=0&&vu.indexOf(x.id)<0});if(!w)return;vu.push(w.id);try{localStorage.setItem('nx-mina-sorties',JSON.stringify(vu.slice(-200)))}catch(e){}
-  var nom=(S[w.st]&&S[w.st].n)||w.by;Mi.say('*Elle consulte son carnet, ravie.* La Station de '+nom+' vient de publier « '+w.t+' ». Vous la suivez : je me suis dit que vous voudriez le savoir en premier.',{expr:'heureuse',cta:['Voir l\'œuvre',function(){location.hash='oeuvre/'+w.id}],later:'Plus tard.'})}catch(e){}};
+  var nom=(S[w.st]&&S[w.st].n)||w.by;Mi.say('La Station de '+nom+' vient de publier « '+w.t+' ». Vous la suivez. Autant être le premier.',{expr:'sourire',cta:['Voir l\'œuvre',function(){location.hash='oeuvre/'+w.id}],later:'Plus tard.'})}catch(e){}};
  try{var _lg=login;login=function(a){var r=_lg.apply(this,arguments);setTimeout(window._minaSorties,1800);return r}}catch(e){}
  setTimeout(window._minaSorties,4000);
 })();

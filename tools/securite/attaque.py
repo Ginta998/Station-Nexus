@@ -1037,6 +1037,8 @@ if atok:
     r=c.post("/api/salle/messages",json={"fil":lid,"texte":"x"},headers=O);chk(f"La discussion : on n'écrit pas dans le fil d'un autre ({r.status_code})",r.status_code==404)
     r=c.get("/api/salle/attendre?depuis=0",headers=O);chk("La discussion : le direct ne fait pas fuir le fil d'un autre","secret-de-lina" not in r.text)
     chk("La discussion : elle marche même porte fermée",c.get("/api/salle/fils",headers=L).status_code==200)
+    chk("Envoyer : un invité ne reçoit jamais la clé de quelqu'un","cle" not in c.get("/api/salle/fils",headers=L).text.replace("accles",""))
+    chk("Envoyer : ce qui est dessiné dans l'Atelier reste à l'artiste",all(c.get("/api/atelier/images",headers=h).status_code in (401,403) for h in ({},L)))
     r=c.post("/api/salle/messages",json={"fil":"","texte":"","image":"data:image/svg+xml;base64,PHN2Zz4="},headers=L);chk(f"La discussion : une image piégée est refusée ({r.status_code})",r.status_code==422)
     # les pages à plusieurs
     r=c.get("/api/salle/page/item:oe1",headers=O);chk(f"Écrire à plusieurs : un visa « regard » n'y va pas ({r.status_code})",r.status_code==403)

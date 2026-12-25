@@ -30,11 +30,12 @@ const REI = {
   "@galerie": ["La galerie. J'ai épousseté les cadres. Ceux du haut aussi, j'ai pris l'escabeau d'Alexandrie."],
 };
 
-const INES = [
+// côté Station, c'est Mina qui accueille
+const MINA = [
   [/^\/$/, ["⟨Tu es¦Vous êtes⟩ à l'entrée de la Station. Tout commence ici : ⟨prends¦prenez⟩ le temps de regarder.", "*désigne l'allée* Les dernières œuvres sont devant ⟨toi¦vous⟩. Je ⟨te¦vous⟩ laisse choisir."]],
   [/^\/univers\//, ["Ici, un univers entier. Les œuvres s'y répondent ; ⟨laisse-toi¦laissez-vous⟩ porter.", "Un monde complet. Commence par celle qui ⟨t'attire¦vous attire⟩ : les autres suivront."]],
   [/^\/journal/, ["Le journal de la Station : ce que le créateur fabrique, au jour le jour.", "*tourne une page* Le journal. On y voit les œuvres avant qu'elles soient finies."]],
-  [/^\/planning/, ["Le planning : ce qui arrive bientôt. Je garde un œil sur les dates."]],
+  [/^\/planning/, ["Le planning : ce qui arrive bientôt. Je vous y retrouve le jour J."]],
   [/^\/etagere/, ["L'étagère. Ce qu'il lit, regarde, écoute. On apprend beaucoup d'un créateur par ce qu'il aime."]],
   [/^\/membres/, ["Les membres : ceux qui soutiennent la Station. Ils ont droit à quelques surprises."]],
   [/^\/soutien/, ["Soutenir la Station, c'est lui permettre de continuer. Rien n'est obligatoire, tout compte."]],
@@ -44,10 +45,10 @@ const INES = [
 ];
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-// la petite phrase de l'endroit, ou "" ; ctx.ici = la clé de l'appli (Rei) ou le chemin de la page (Inès)
+// la petite phrase de l'endroit, ou "" ; ctx.ici = la clé de l'appli (Rei) ou le chemin de la page (Mina)
 export function motIci(who, ctx) {
   const ici = String(ctx?.ici || ""); if (!ici || ctx?.titre) return "";
   if (who === "rei") { const L = REI[ici]; return L ? pick(L) : ""; }
-  if (who === "ines") { const e = INES.find(([re]) => re.test(ici)); return e ? pick(e[1]) : ""; }
+  if (who === "mina") { const e = MINA.find(([re]) => re.test(ici)); return e ? pick(e[1]) : ""; }
   return "";
 }

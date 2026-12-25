@@ -16,7 +16,7 @@ export const MISSION = {
   ines: {
     mission: ["*Elle pose sa plume.* Faire de chaque Station un monde où l'on entre comme on part en voyage. Un lieu qui inspire, des images, des musiques, où l'artiste se sent chez lui, et où son public vient le rencontrer. Le Capitaine dit « le Steam de l'art ». Moi, je dis : un endroit où l'on a envie de revenir.",
       "Que l'art prenne vie. Qu'un artiste y trouve l'inspiration et l'envie de créer, puis de montrer ; et que ceux qui l'aiment sachent où le trouver."],
-    nxos: ["Nexus OS ? C'est l'envers du décor : l'Atelier de chaque créateur, son bureau à lui. Ce qu'il y forge, je le montre ensuite au public."],
+    nxos: ["Nexus OS ? C'est l'envers du décor : l'Atelier de chaque créateur, son bureau à lui. Ce qu'il y forge, je veille à ce qu'il en soit payé."],
   },
   elise: {
     mission: ["*Elle sourit, doucement.* La mission, c'est que ⟨tu trouves¦vous trouviez⟩ ici de quoi ⟨t'inspirer¦vous inspirer⟩, de quoi créer, sans jamais ⟨te sentir¦vous sentir⟩ seul face à la page blanche. Un lieu beau, calme, à ⟨toi¦vous⟩. Mes artefacts ne servent qu'à ça.",
@@ -26,7 +26,7 @@ export const MISSION = {
   mina: {
     mission: ["Réunir les artistes et ceux qui les aiment ! D'abord un lieu inspirant, des images, de la musique, la Radio, YouTube, où l'artiste se sent chez lui et crée. Ensuite, ses œuvres qui trouvent leur public. Le Steam de l'art, version chaleureuse.",
       "Que chaque artiste ait un lieu qui l'inspire et qui lui ressemble, et que son public puisse l'y rejoindre. Moi, j'ouvre la porte aux visiteurs."],
-    nxos: ["Nexus OS, c'est le bureau des créateurs, l'Atelier. Moi je reste plutôt côté public, mais je sais que c'est là que tout commence."],
+    nxos: ["Nexus OS, c'est le bureau des créateurs, l'Atelier. Moi, je suis à l'accueil ; mais je sais que c'est là que tout commence."],
   },
 };
 const Q = "C'est quoi, la mission de la Station ?";
@@ -44,7 +44,7 @@ export function avecMission(who, script, ctx) {
 
 // Rei peut appeler les autres (18 déc.) : « J'aimerais parler à quelqu'un d'autre », puis on choisit qui.
 // L'autre répond à l'oreillette, avec ses questions habituelles (le même script que partout).
-const APPELS = [["sayuri", "Sayuri, pour la sécurité"], ["elise", "Élise, pour les artefacts et le labo"], ["ines", "Inès, pour les visiteurs"], ["mina", "Mina, pour le public, les comptes et le voyage"]];
+const APPELS = [["sayuri", "Sayuri, pour la sécurité"], ["elise", "Élise, pour les artefacts et le labo"], ["mina", "Mina, pour l'accueil, les Stations et le Voyage"], ["ines", "Inès, pour les comptes, les prix et les ventes"]];
 export function avecAppel(who, script, ctx) {
   if (who !== "rei" || !script?.nodes || typeof script.start !== "function") return script;
   let s0; try { s0 = script.start(ctx); } catch (_) { return script; }

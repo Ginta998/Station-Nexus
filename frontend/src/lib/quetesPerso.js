@@ -1,6 +1,6 @@
 // Les quêtes créées dans la tour de contrôle (settings.quetes_perso) deviennent des quêtes comme les autres :
 // chaque étape est une suite de répliques ; la dernière termine l'étape ; jusqu'à trois réponses possibles avant la dernière.
-// Où on les trouve : Rei à l'Atelier, Inès dans la Station, Sayuri à la Sécurité, la tour ou les Paramètres.
+// Où on les trouve : Rei à l'Atelier, Inès depuis la bulle de la Station, Sayuri à la Sécurité, la tour ou les Paramètres.
 export const LIEUX_HOTE = { rei: ["atelier"], ines: ["station"], sayuri: ["securite", "tour", "parametres"] };
 const fini = (m, id) => (m.q || {})[id] === "fin";
 export function convertir(p) {

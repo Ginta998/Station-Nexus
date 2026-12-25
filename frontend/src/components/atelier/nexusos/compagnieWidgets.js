@@ -6,7 +6,7 @@ import { mesNotifs, notifsLues } from "@/lib/api";
 import { IoAdd, IoChatbubbleOutline } from "react-icons/io5";
 import { cp, ouvrirDiscussion, useCp } from "@/components/compagnie/etat";
 import { Fil, Tete } from "@/components/compagnie/Discussion";
-import { PorteDe, useProches } from "./VoyageGeste";
+import { PorteDe, useProches } from "@/components/voyage/proches";
 
 export const exemples = { fils: [["Lina", "Ta planche 12 est folle", 2, true], ["Ada", "On se voit samedi ?", 0, true], ["Théo", "J'ai mis la basse", 0, false]] };
 function useFils() {

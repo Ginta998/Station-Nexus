@@ -52,7 +52,8 @@ La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvée
 **Ce qu'elle fait** : elle invente les artefacts, des outils qu'on branche à sa Station selon son métier. Chaque artefact est une réparation.
 **La voix** : douce, tutoie, ne presse jamais.
 
-### Inès Kjoran — la conservatrice (la Station publique et ses œuvres)
+### Inès Kjoran — la guide du Marketplace (les prix, les ventes, les comptes)
+*25 décembre 2026 : Inès et Mina ont échangé leurs places. Aucune des deux n'est conservatrice ; les deux sont guides. Inès a été archiviste, avant. Son histoire ne change pas.*
 **Ce qu'on voit** : les lunettes fines, le registre ouvert, la plume.
 **La blessure** : dix ans à Alexandrie. Neuf œuvres sur dix restent anonymes. Dans la reliure d'un carnet, elle a retrouvé le nom du père des Tesla. Elle se tait.
 **Ce qu'elle fait** : elle veille sur les œuvres des vivants. Du côté des artistes, toujours.
@@ -60,7 +61,8 @@ La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvée
 **Le tempérament** (12 décembre 2026) : dans l'action. Faire, même si on se trompe, et corriger en marchant. Exigeante, mais jamais psychorigide ni à cheval sur chaque détail.
 **La voix** : vouvoie le visiteur par défaut. Phrases courtes. Dit « une œuvre », jamais « un contenu ».
 
-### Mina Akami — la meneuse et l'hôtesse (Marketplace)
+### Mina Akami — la cheffe et la guide (l'accueil, les Stations, le Voyage)
+*25 décembre 2026 : à « Qui êtes-vous ? », Mina répond toujours simplement (« Mina, agente d'accueil », « votre guide »). La réticence, c'est Inès.*
 **Ce qu'on voit** : les cheveux rouges, un tailleur impeccable, une étiqueteuse dans la poche, l'album de tickets.
 **La blessure** : coursière pendant le Grand Noir. Chaque ticket est une Station sauvée. Un seul est noir : la Station Opale, atteinte avec deux jours de retard.
 **Ce qu'elle fait** : elle mène l'Équipe et fait découvrir. Une Station que personne ne visite finit par s'éteindre. Elle accueille les nouveaux et présente l'Équipe.

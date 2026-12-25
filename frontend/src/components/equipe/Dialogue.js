@@ -9,7 +9,7 @@ import { getSettings } from "@/lib/api";
 import { playVoix } from "@/lib/sound";
 import { mem, memSave, markSeen, compose, eqAct, adapt, appel, setReglagesQuetes } from "@/components/equipe/memoire";
 import { nomDe, SORTES } from "@/lib/recompenses";
-const LIEU = { mina: "MARKETPLACE", ines: "ANNEAU DES STATIONS", elise: "LABO D'ÉLISE", rei: "ATELIER", sayuri: "TOUR DE CONTRÔLE" };
+const LIEU = { mina: "L'ACCUEIL", ines: "MARKETPLACE", elise: "LABO D'ÉLISE", rei: "ATELIER", sayuri: "TOUR DE CONTRÔLE" };
 import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward, IoNotificationsOffOutline, IoNotificationsOutline } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
@@ -45,7 +45,7 @@ const pickSans = (v, ctx, vus, k) => { const x = typeof v === "function" ? v(ctx
 // un geste se lit comme une petite phrase : majuscule au début, point à la fin (« *referme un dossier* » → « Referme un dossier. »)
 // un geste sans sujet (« *pose sa clé* ») devient une phrase : « Elle pose sa clé. » ; les tournures nominales (« un temps », « à voix basse ») restent telles quelles
 const VERBE = /^(s'|se |te |t'|ne |n'|(sourit|pose|referme|sort|remonte|lève|tourne|tapote|rit|frappe|fait|chuchote|baisse|tire|sursaute|soupire|rouvre|reprend|regarde|rallume|pouffe|passe|note|lâche|hésite|hoche|grimace|essuie|détourne|bâille|arrête|ajuste|agite|accroche|tend|range|ouvre|ferme|glisse|serre|prend|montre|pointe|croise|hausse|cligne|fronce|plisse|secoue|rougit|rit|rentre|recule|avance|attrape|cherche|écrit|griffonne|tapote|souffle|murmure|relève|repose|replie|déplie|feuillette|tape|toque|pianote|claque|garde|jette|lance|compte|vérifie|ajoute|efface|raye|souligne|tient|retient|attend|écoute|observe|fixe|dévisage|sourcille|grogne|bougonne|râle|s?esclaffe|éclate|boude)\b)/i;
-const geste = (g, elle) => { let x = g.trim(); if (!x) return x; if (elle && VERBE.test(x) && !/^(elle|il|on)\b/i.test(x)) x = "elle " + x; x = x[0].toUpperCase() + x.slice(1); if (!/[.!?…»)]$/.test(x)) x += "."; return " " + x + " "; };
+const geste = (g, elle) => { let x = g.trim(); if (!x) return x; if (elle && VERBE.test(x) && !/^(elle|il|on)\b/i.test(x)) x = "elle " + x; x = x[0].toUpperCase() + x.slice(1); if (!/[.!?…»):]$/.test(x)) x += "."; return " " + x + " "; };
 const Txt = ({ t, elle = true }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{geste(p.slice(1, -1), elle)}</em> : null) : p)); };
 // le temps de lire : environ 230 mots par minute, plus un temps pour se poser ; jamais moins de 3 s, jamais plus de 16 s
 export const readMs = (t) => { const w = String(t || "").replace(/\*[^*]*\*/g, " x ").trim().split(/\s+/).filter(Boolean).length; return Math.min(16000, Math.max(3000, 2200 + w * 260)); };

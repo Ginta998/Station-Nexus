@@ -7,7 +7,7 @@ import { retourYouTube } from "@/components/atelier/nexusos/YouTube";
 import { atelierApi } from "@/lib/atelier";
 import { createPortal } from "react-dom";
 import { useLayoutEffect, Component, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
-import { IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline, IoNotificationsOutline, IoCreateOutline } from "react-icons/io5";
+import { IoChatbubbleOutline, IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline, IoNotificationsOutline, IoCreateOutline } from "react-icons/io5";
 import { RAYONS, PAGES, pageOn, pageOf, RefIcon } from "@/components/atelier/groups";
 import { showMenu } from "@/components/atelier/ContextMenu";
 import { labPrompt, labConfirm } from "@/components/atelier/LabDialog";
@@ -705,8 +705,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
   // Rei vit dans le dock (plus de doublon en bas à droite) ; par elle, on appelle les autres selon la question
   const questRei = useQuest("rei", "atelier", true, false);
-  const [bunnyOuvert, setBunnyOuvert] = useState(false); const avant = useAvant(); const { ouvert: chat } = useCp(); // le portrait mis en avant : une des filles, ou la personne avec qui l'on parle
-  useEffect(() => { const t = setInterval(() => setBunnyOuvert(!!document.querySelector("[data-testid=eqa-bulle]")), 600); return () => clearInterval(t); }, []);
+  const [bunnyOuvert, setBunnyOuvert] = useState(false); const avant = useAvant(); const { ouvert: chat, mode: modeB, lieux: lieuxB, neufs } = useCp(); const enMsg = modeB === "messages" && lieuxB.length > 0; // le portrait mis en avant : une des filles, ou la personne avec qui l'on parle
+  useEffect(() => { const t = setInterval(() => setBunnyOuvert(!!document.querySelector("[data-testid=eqa-bulle],[data-testid=equipe-choix],[data-testid=pont-eq-bulle],[data-testid=contacter]")), 600); return () => clearInterval(t); }, []);
   // la mise en veille : après un moment sans bouger (Réglages › Ateliers, 5 minutes par défaut), l'écran de veille et son horloge
   // jamais pendant une vidéo qui joue, un plein écran ou le Focus ; un geste ramène le bureau
   const delaiVeille = S.veille ?? 5;
@@ -792,7 +792,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const tient = () => [...d.querySelectorAll("button:not(.gens)>.gs-nom")].every((n) => n.offsetWidth + 5 <= n.parentElement.clientWidth) && d.scrollWidth <= d.clientWidth + 1;
     const f = () => { d.classList.remove("serre", "muet"); if (tient()) return; d.classList.add("serre"); if (!tient()) d.classList.add("muet"); };
     f(); const o = new ResizeObserver(() => { cancelAnimationFrame(r); r = requestAnimationFrame(f); }); o.observe(d.parentElement); d.querySelectorAll(".gs-nom").forEach((n) => o.observe(n)); document.fonts?.ready.then(f).catch(() => {});
-    return () => { cancelAnimationFrame(r); o.disconnect(); }; }, [gestes, estPc, avant?.nom]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { cancelAnimationFrame(r); o.disconnect(); }; }, [gestes, estPc, enMsg]); // eslint-disable-line react-hooks/exhaustive-deps
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
     <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (geste ? " geste" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
@@ -890,13 +890,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {geste && <Gestes g={geste} onClose={() => { son("ferme"); setGeste(null); }} at={at} apps={apps} nouveaux={nouveaux} aInstaller={aInstaller} poser={deGeste((x) => bureauAjout(x))} voirShop={deGeste((k) => ouvrirFicheShop(modDe(k)))} ouvrirApp={deGeste(ouvrirApp)} ouvrirVue={deGeste(ouvrirVue)} noteRapide={deGeste(noteRapide)} ouvrirItem={deGeste(ouvrirItem)} nouvelleOeuvre={deGeste(() => ouvrirVue({ name: "nouvelle" }))} nouvelUnivers={deGeste(nouvelUnivers)} onFocus={deGeste(onFocus)} versGeste={versGeste} depart={gesteDepart} surOeuvre={setVeutO} />}
       {pageOeuvre}
       <div className="nxo-dockz"><nav className={"nxo-dock" + (gestes ? " gestes" : "")} ref={dockEl} style={{ "--ic": ic + "px" }} aria-label="Dock" onMouseMove={loupe} onMouseLeave={loupeOff} onContextMenu={(e) => { const b = e.target.closest(".nxo-dk"); dockMenu(e, b?.dataset.k); }} data-testid="nxos-dock">
-        {gestes && ["creer", "publier"].map(Gs)}
+        {gestes && ["creer", "publier", "promouvoir"].map(Gs)}
         {L.slice(0, m).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         <span className="nxo-sep" /><button className="nxo-dk tout-b" data-k="tout" onClick={(e) => dockClic("tout", e.currentTarget)} aria-label="Toutes les applis" data-testid="nxos-dock-tout"><span className="ico"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" /></svg></span><span className="nxo-bulle">Toutes les applis</span>{gestes && <span className="gs-nom">Applis</span>}</button><span className="nxo-sep" />
-        {gestes && ["promouvoir", "comptes", "voyage"].map(Gs)}{gestes && estPc && L.length > 0 && <span className="nxo-sep" />}
+        {gestes && ["comptes", "voyage"].map(Gs)}{gestes && estPc && L.length > 0 && <span className="nxo-sep" />}
         {(gestes && !estPc ? [] : L.slice(m)).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         {estPc && fens.some((f) => !L.includes(f.k)) && <><span className="nxo-sep" />{fens.filter((f) => !L.includes(f.k)).map((f) => <Dk key={"o-" + f.k} k={f.k} on onClick={dockClic} icone={iconeDe(f.k, 22)} onDropItem={dockDrop} />)}</>}
-        <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert || chat ? " on" : "") + (avant ? " gens" : "")} onClick={() => { son("clic"); if (chat) cp.maj({ ouvert: false }); else if (avant && !bunnyOuvert) ouvrirDiscussion({ v: avant.l.v.id, fil: avant.f.fil }); else onRei?.(); }} aria-label={avant ? `Discussion avec ${avant.nom}${avant.f.neufs ? `, ${avant.f.neufs} message${avant.f.neufs > 1 ? "s" : ""}` : ""}` : "Rei, l'ingénieure de bord"} data-testid="nxos-dock-rei"><span className="ico" key={avant ? avant.l.v.id + avant.f.fil : "rei"}>{avant ? <Tete nom={avant.nom} photo={avant.photo} la={avant.f.la} /> : <img src={faceUrl("rei", "sourire")} alt="" draggable="false" />}</span>{avant?.f.neufs > 0 ? <i className="cp-n rei-n">{avant.f.neufs}</i> : questRei && !avant && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">{avant ? avant.nom : "Rei"}</span>{gestes && <span className="gs-nom">{avant ? avant.nom.split(" ")[0] : "Rei"}</span>}</button>
+        <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert || chat ? " on" : "") + (enMsg ? " gens" : "")} onClick={() => { son("clic"); if (chat) cp.maj({ ouvert: false }); else if (enMsg && !bunnyOuvert) ouvrirDiscussion(); else window.dispatchEvent(new CustomEvent("nx-equipe-choix", { detail: "bascule" })); }} aria-label={(enMsg ? "Mes messages" : "Parler à l'Équipe") + (neufs ? `, ${neufs} message${neufs > 1 ? "s" : ""}` : "")} data-testid="nxos-dock-rei"><span className="ico" key={enMsg ? "msg" : "eq"}>{enMsg ? (avant ? <Tete nom={avant.nom} photo={avant.photo} la={avant.f.la} /> : <span className="cp-tete"><IoChatbubbleOutline size={22} /></span>) : <img src={faceUrl("rei", "sourire")} alt="" draggable="false" />}</span>{neufs > 0 ? <i className="cp-n rei-n">{neufs > 9 ? "9+" : neufs}</i> : questRei && !enMsg && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">{enMsg ? "Messages" : "Équipe"}</span>{gestes && <span className="gs-nom">{enMsg ? "Messages" : "Équipe"}</span>}</button>
       </nav>
       
       </div>
@@ -1042,7 +1042,7 @@ function DockEditeur({ S, apps, L, save, onClose, iconeDe }) {
   const [, b] = useReducer((x) => x + 1, 0);
   const op = (fn) => { fn(); save(); b(); };
   return (<div className="nxo-dk-ed" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="nxo-dk-ed-p" role="dialog" aria-label="Le dock"><header><b>Le dock</b><small>Toutes les applis reste toujours au centre</small><button className="nh-btn" onClick={onClose} aria-label="Fermer">✕</button></header>
-    <div className="nxo-dk-ed-l"><div className="nxo-dk-ed-r"><b>Les étapes<small style={{ display: "block", fontWeight: 400 }}>Créer, Publier, Promouvoir, C.S.C, Voyage</small></b><button onClick={() => op(() => { S.dockG = S.dockG === false; })} aria-pressed={S.dockG !== false} data-testid="nxos-dock-gestes">{S.dockG !== false ? "Retirer" : "Ajouter"}</button></div>{[...L, ...apps.filter((a) => !L.includes(a))].map((k) => { const on = L.includes(k), i = L.indexOf(k); return (
+    <div className="nxo-dk-ed-l"><div className="nxo-dk-ed-r"><b>Les étapes<small style={{ display: "block", fontWeight: 400 }}>Créer, Publier, P.P, C.S.C, Voyage</small></b><button onClick={() => op(() => { S.dockG = S.dockG === false; })} aria-pressed={S.dockG !== false} data-testid="nxos-dock-gestes">{S.dockG !== false ? "Retirer" : "Ajouter"}</button></div>{[...L, ...apps.filter((a) => !L.includes(a))].map((k) => { const on = L.includes(k), i = L.indexOf(k); return (
       <div key={k} className={"nxo-dk-ed-r" + (on ? "" : " off")}><span className="ico">{iconeDe(k, 18)}</span><b>{appLabel(k)}</b>
         {on && <><button disabled={i === 0} onClick={() => op(() => { L.splice(i, 1); L.splice(i - 1, 0, k); })} aria-label="Plus à gauche">‹</button><button disabled={i === L.length - 1} onClick={() => op(() => { L.splice(i, 1); L.splice(i + 1, 0, k); })} aria-label="Plus à droite">›</button></>}
         <button onClick={() => op(() => { if (on) L.splice(i, 1); else L.push(k); })}>{on ? "Retirer" : "Ajouter"}</button></div>); })}</div></div></div>);

@@ -182,11 +182,11 @@ export function Affiche({ s, v, grande = false, onClick }) {
   );
 }
 
-// Inès tient le terminal (l'hôtesse du spatioport, en uniforme) : le texte s'écrit ; *entre étoiles*, ce qu'elle fait.
-// Les textes portent ⟨forme tu¦forme vous⟩ : Inès vouvoie, sauf si on lui a demandé de tutoyer (mémoire de l'Équipe).
+// Mina tient le terminal (l'hôtesse du spatioport, en uniforme) : le texte s'écrit ; *entre étoiles*, ce qu'elle fait.
+// Mina vouvoie toujours.
 const morceaux = (t) => String(t || "").split(/(\*[^*]+\*)/).filter(Boolean).map((x) => (x.startsWith("*") && x.endsWith("*") ? { em: true, t: x.slice(1, -1) } : { t: x }));
-export function Ines({ texte, expr = "sourire" }) {
-  const parts = useMemo(() => morceaux(adapt(texte || "", "ines")), [texte]);
+export function Hotesse({ texte, expr = "sourire" }) {
+  const parts = useMemo(() => morceaux(adapt(texte || "", "mina")), [texte]);
   const total = parts.reduce((n, x) => n + x.t.length, 0);
   const [n, setN] = useState(total);
   useEffect(() => {
@@ -196,7 +196,7 @@ export function Ines({ texte, expr = "sourire" }) {
   }, [parts, total]);
   let reste = n;
   return (
-    <div className="rei glass" aria-live="polite"><img src={portrait("ines", expr)} alt="Inès" /><div><b>Inès</b>
+    <div className="rei glass" aria-live="polite"><img src={portrait("mina", expr)} alt="Mina" /><div><b>Mina</b>
       <p>{parts.map((x, i) => { const v = x.t.slice(0, Math.max(0, reste)); reste -= x.t.length; return x.em ? <em key={i}>{v}</em> : <span key={i}>{v}</span>; })}</p></div></div>
   );
 }

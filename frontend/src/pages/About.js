@@ -22,7 +22,7 @@ import "@/pages/about.css";
 const MINA = EQUIPE.mina;
 // ce que Mina dit en présentant chaque partie (elle vouvoie, toujours)
 const DIT = {
-  accueil: "Bienvenue dans le Nexus. Je suis Mina, l'hôtesse. Avant de visiter les Stations, laissez-moi vous raconter pourquoi elles existent.",
+  accueil: "Bienvenue dans le Nexus. Je suis Mina, votre guide. Avant de visiter les Stations, laissez-moi vous raconter pourquoi elles existent.",
   envie: "Tout commence par une envie. Je le laisse vous la dire avec ses mots.",
   piliers: "Trois promesses tiennent la Station debout. Je les connais par cœur.",
   demain: "Et demain ? Je n'ai pas le droit de tout vous dire… mais voici où le Nexus nous emmène.",
@@ -58,7 +58,7 @@ function Replique({ texte, expr = "sourire", grand = false }) {
   return (
     <div ref={ref} className={"mna-rep" + (grand ? " grand" : "") + (go ? " vu" : "")}>
       <span className="mna-face"><Visage who="mina" expr={expr} talking={parle} alt="Mina" /></span>
-      <p><small className="mono">MINA · L'HÔTESSE</small><span aria-hidden="true">{texte.slice(0, n)}<i className={parle ? "mna-curseur" : "mna-curseur fin"} /></span><span className="sr-only">{texte}</span></p>
+      <p><small className="mono">MINA · LA GUIDE</small><span aria-hidden="true">{texte.slice(0, n)}<i className={parle ? "mna-curseur" : "mna-curseur fin"} /></span><span className="sr-only">{texte}</span></p>
     </div>
   );
 }
@@ -125,7 +125,7 @@ export default function About() {
       {onglet === "vision" ? (
         <main className="mna-vision">
           <section className="mna-hero">
-            <Apparait className="mna-hero-por"><span className="mna-cadre"><Visage who="mina" expr="sourire" alt="Mina Akami, l'hôtesse" /></span><span className="mna-nom"><b>{MINA.nom}</b><small className="mono">L'HÔTESSE · ÉQUIPE NEXUS</small></span></Apparait>
+            <Apparait className="mna-hero-por"><span className="mna-cadre"><Visage who="mina" expr="sourire" alt="Mina Akami, la guide" /></span><span className="mna-nom"><b>{MINA.nom}</b><small className="mono">LA GUIDE · ÉQUIPE NEXUS</small></span></Apparait>
             <div className="mna-hero-txt">
               <Apparait as="small" className="mono mna-sur">// À PROPOS DE STATION NEXUS</Apparait>
               <Apparait as="h1" delai={120}>{data?.title || "À propos de Station Nexus"}</Apparait>

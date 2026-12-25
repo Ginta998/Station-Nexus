@@ -38,7 +38,7 @@ export const auPalier = (v, p) => (Array.isArray(v) ? v[Math.min(p, v.length - 1
 export const INCURSIONS = [
   // Vesper : le temps. Elle te « rend » ton temps : tu n'as pas le temps de créer, confie-le-lui ; prendre le temps, c'est laisser venir
   // les peurs, alors avance. On la bat en prenant le temps de créer, vraiment (sans chrono : un vrai geste de création).
-  { id: "collectionneuse", ennemi: "collectionneuse", miroir: "mina", elle: true, lieu: "Marketplace",
+  { id: "collectionneuse", ennemi: "collectionneuse", miroir: "mina", elle: true, lieu: "L'accueil",
     quand: { jours: [6, 0], h: [10, 19] }, horaire: "le week-end, de 10 h à 19 h, quand la Station reçoit",
     besoin: (m) => fini(m, "collectionneuse"),
     prend: { lab: "Il est", heure: true, de: 1 }, // l'heure réelle, qui s'emballe

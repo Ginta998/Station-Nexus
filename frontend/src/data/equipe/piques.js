@@ -21,14 +21,14 @@ export const EVENTS_PIQUES = [
     d: { who: "rei", expr: "serieuse", say: "*Elle se fige, la clé à la main.* …Aïe. Ok. Peut-être. *Elle le note pour de vrai, sur sa manche.* Je le dis à l'équipe. Mais ⟨tu pouvais¦vous pouviez⟩ le dire plus gentiment.", next: "@start" },
   } },
   // la même chose côté public, avec Inès (qui aime la franchise)
-  { id: "p_lent_ines", titre: "La Station rame", host: "ines", where: ["station"], visiteur: true, if: lent, nodes: {
-    a: { who: "ines", expr: "serieuse", say: "*Inès regarde la salle, qui hoquette.*\nLa Station rame chez ⟨toi¦vous⟩, on dirait. ⟨Ton¦Votre⟩ appareil n'est peut-être pas très puissant. ⟨Veux-tu¦Voulez-vous⟩ le mode économe ?", choices: [
+  { id: "p_lent_ines", titre: "La Station rame", host: "mina", where: ["station"], visiteur: true, if: lent, nodes: {
+    a: { who: "mina", expr: "inquiete", say: "La Station rame chez vous, on dirait. ⟨Ton¦Votre⟩ appareil n'est peut-être pas très puissant. ⟨Veux-tu¦Voulez-vous⟩ le mode économe ?", choices: [
       { me: "Oui, merci.", act: "eco:on", go: "b" },
       { me: "Non, ça ira.", go: "@start" },
-      { me: "Ou alors c'est votre site qui rame.", lien: { ines: 1 }, retour: "site.lent", go: "c" },
+      { me: "Ou alors c'est votre site qui rame.", retour: "site.lent", go: "c" },
     ] },
-    b: { who: "ines", expr: "neutre", say: "C'est fait. Les œuvres n'en souffrent pas : seulement les décorations.", next: "@start" },
-    c: { who: "ines", expr: "sourire", say: "*Elle lève un sourcil.* Possible. Je transmets. *Elle l'écrit, vraiment.* ⟨Tu es¦Vous êtes⟩ toujours aussi aimable ? J'aime bien.", next: "@start" },
+    b: { who: "mina", expr: "sourire", say: "C'est fait. Les œuvres n'en souffrent pas : seulement les décorations.", next: "@start" },
+    c: { who: "mina", expr: "serieuse", say: "C'est possible. Je le remonte tout de suite. *Elle le note, vraiment.* Merci de me l'avoir dit.", next: "@start" },
   } },
   // Rei montre une invention, côté artiste
   { id: "p_rei_invention", titre: "La dernière invention de Rei", host: "rei", where: ["atelier"], createur: true, nodes: {

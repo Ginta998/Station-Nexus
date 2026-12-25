@@ -76,7 +76,7 @@ function Horloge({ s, w }) {
     <div className={"nxo-dot whp-" + P[0]} style={{ fontSize: `calc(var(--cell)*${s === "s" ? 0.52 : s === "m" ? 0.62 : 0.9})`, fontFamily: P[2], fontWeight: P[3] }}>{pad(d.getHours())}<span style={{ opacity: d.getSeconds() % 2 || document.documentElement.classList.contains("nx-calme") ? 1 : 0.35 }}>:</span>{pad(d.getMinutes())}</div>
     {s !== "s" && <p className="muted" style={{ marginTop: 6 }}>{JOURS[d.getDay()]} {d.getDate()} {MOIS[d.getMonth()]}</p>}
     {/* 19 déc. (Brichel) : le kanji du jour (土, le samedi) ressemblait à une croix ; à la place, le jour du mois en grand et le mois */}
-    {s !== "s" && <span className="whk whk-date" aria-hidden="true">{d.getDate()}<small>{MOIS[d.getMonth()].slice(0, 4).toUpperCase().replace(/\.$/, "")}</small></span>}
+    {s !== "s" && <span className="whk whk-date" aria-hidden="true">{d.getDate()}<small>{["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"][d.getMonth()]}</small></span>}
     {s !== "s" && <span className="whn mono" aria-hidden="true">N° {String(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)).padStart(3, "0")} · AN {d.getFullYear() + 2000}</span>}
     {(s === "l" || s === "xl") && <div className="bas" style={{ display: "flex", gap: 3 }}>{Array.from({ length: 60 }, (_, i) => <i key={i} style={{ flex: 1, height: 5, borderRadius: 2, background: "currentColor", opacity: i <= d.getSeconds() ? 0.85 : 0.15 }} />)}</div>}
   </div>);
@@ -297,11 +297,11 @@ function Acces({ s, D }) {
 // la radio : le disque en cours, lecture et morceau suivant
 function Radio({ s, D, w }) {
   const r = D.radio; const p = r?.pl || r?.list?.[0]; const art = p ? p.cover || p.thumb || "" : "";
-  const titre = r?.pl ? r.info?.title || r.pl.title : p ? p.title : "Pas encore de station";
+  const titre = r?.pl ? r.info?.title || r.pl.title : p ? p.title : "Pas encore de radio";
   return (<div className={"wi wr " + s + (r?.playing ? " joue" : "") + (w?.fond ? " w-img" : "")}>
     <Habillage w={w} />
     {s !== "s" && <Wt ic="at-radio">RADIO</Wt>}
-    <div className="wr-in"><span className="wr-d" style={{ "--dc": "var(--acc)" }}><i style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span><div className="wr-x"><b style={stylePolice(w)}>{titre}</b><small>{r?.pl ? (r.playing ? "En onde" : "En pause") : p ? "Ta radio" : "Ajoute une playlist"}</small></div></div>
+    <div className="wr-in"><span className="wr-d" style={{ "--dc": "var(--acc)" }}><i style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} /></span><div className="wr-x"><b style={stylePolice(w)}>{titre}</b>{p && <small>{r?.pl ? (r.playing ? "En onde" : "En pause") : "Ta radio"}</small>}</div></div>
     <div className="wr-c" data-stop style={{ display: "flex", gap: 6, marginTop: "auto" }}>
       {r?.pl ? <>{s !== "s" && <button className="w-prev" onClick={r.prev} aria-label="Titre d'avant"><IoPlaySkipBack /></button>}<button className="w-play" onClick={r.toggle} aria-label={r.playing ? "Pause" : "Lecture"}>{r.playing ? <IoPause /> : <IoPlay />}</button>{s !== "s" && <button className="w-next" onClick={r.next} aria-label="Titre suivant"><IoPlaySkipForward /></button>}</>
         : p ? <button className="w-play" onClick={() => r.play(p)} aria-label="Lancer la radio"><IoPlay /></button> : <button className="w-go" onClick={() => D.ouvrirApp("radio")}>Ouvrir la Radio</button>}</div></div>);

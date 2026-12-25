@@ -6,7 +6,6 @@ import { IoAlbumsOutline, IoClose, IoHeart, IoHeartOutline, IoTrashOutline } fro
 import { api } from "@/lib/api";
 import { salle } from "@/lib/salle";
 import { ouvrirDiscussion } from "./etat";
-import { prendreMots } from "./bureau";
 import Mot, { PostIt, Habit } from "./Mot";
 
 const MAX = 6; // sur le bureau ; au-delà, le plus ancien mot reçu quitte le bureau, jamais la liste
@@ -36,8 +35,9 @@ export default function MotsBureau({ S, save, son }) {
   const coller = useCallback((L) => { const N = L.filter((n) => !S.mots.some((m) => m.id === n.id)); if (!N.length) return; N.forEach((n) => { S.mots.push({ id: n.id, texte: n.texte, style: n.style, teinte: n.teinte, taille: n.taille || "m", user_name: n.user_name, visa_id: n.visa_id, a_dessin: n.a_dessin || !!n.dessin, attend: true }); });
     while (S.mots.length > 120) { const i = S.mots.findIndex((m) => !m.attend && !estColle(S, m.id)); if (i < 0) break; S.mots.splice(i, 1); } son("pose"); save(); }, [S, save, son]);
   const chercher = useCallback(() => api.post("/admin/voyage-notes/prendre").then((r) => { if (Array.isArray(r.data)) coller(r.data); }).catch(() => {}), [coller]); const cR = useRef(chercher); cR.current = chercher; const kR = useRef(coller); kR.current = coller;
-  useEffect(() => { const t = setTimeout(() => { cR.current(); kR.current(prendreMots()); }, 700); const i = setInterval(() => { if (document.visibilityState === "visible") cR.current(); }, 60000); const a = salle.sur("mot", () => cR.current());
-    const E = { "nx-mot-a-poser": () => kR.current(prendreMots()), "nx-mot-ecrire": () => setNeuf(true), "nx-mots-tous": () => { setOuvert(null); setTous(true); }, "nx-mot-ouvrir": (e) => { setSur(false); setOuvert(e.detail); } }; Object.entries(E).forEach(([k, f]) => window.addEventListener(k, f));
+  useEffect(() => { const t = setTimeout(() => { cR.current(); }, 700); const i = setInterval(() => { if (document.visibilityState === "visible") cR.current(); }, 60000); const a = salle.sur("mot", () => cR.current());
+    try { if (sessionStorage.getItem("nx-mots-tous")) { sessionStorage.removeItem("nx-mots-tous"); setTous(true); } } catch (_) { /* rien */ }
+    const E = { "nx-mot-ecrire": () => setNeuf(true), "nx-mots-tous": () => { setOuvert(null); setTous(true); }, "nx-mot-ouvrir": (e) => { setSur(false); setOuvert(e.detail); } }; Object.entries(E).forEach(([k, f]) => window.addEventListener(k, f));
     return () => { clearTimeout(t); clearInterval(i); a(); Object.entries(E).forEach(([k, f]) => window.removeEventListener(k, f)); }; }, []);
   const o = ouvert && S.mots.find((m) => m.id === ouvert); const la = o && estColle(S, o.id); const change = () => { save(); bump((y) => y + 1); };
   const decoller = () => { S.pages = S.pages.map((p) => p.filter((w) => w.t !== "colle" || w.mid !== o.id)); };

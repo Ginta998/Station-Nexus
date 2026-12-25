@@ -62,7 +62,7 @@ export const EVENTS2 = [
     b: { who: "ines", expr: "serieuse", say: "*Inès referme son registre. Le bruit est sec.*\n« Mina. Nous n'avons pas fini la première œuvre. »", next: "c" },
     c: { who: "mina", expr: "neutre", say: "« Une visite sans itinéraire, c'est une visite perdue. »\n« Une œuvre, ce n'est pas une étape. Et tu n'es pas ici pour chronométrer les gens. »", next: "d" },
     d: { who: "ines", expr: "neutre", say: "*Silence dans l'oreillette. Inès ouvre un tiroir, en sort un petit ticket.*\n« Celle du phare. Tu me l'avais recommandée. Je l'ai lue. Elle est bonne. »", next: "e" },
-    e: { who: "mina", expr: "sourire", say: "*Un temps. Quand Mina reprend, sa voix est plus basse.*\n« … Merci. *à vous :* Finissez celle-ci. L'itinéraire vous attendra au Marketplace. »", next: "@start" },
+    e: { who: "mina", expr: "sourire", say: "*Un temps. Quand Mina reprend, sa voix est plus basse.*\n« … Merci. *à vous :* Finissez celle-ci. L'itinéraire vous attendra à l'accueil. »", next: "@start" },
   } },
   { id: "elise_oeuvre", titre: "Faite avec ses outils", host: "ines", where: ["station"], nodes: {
     a: { who: "ines", expr: "neutre", say: "*Inès tapote son oreillette, puis la retire à moitié, pour que vous entendiez.*\n« Élise m'appelle presque tous les soirs. Elle demande quelles œuvres ont été faites avec ses outils. »", next: "b" },
@@ -102,7 +102,7 @@ export const EVENTS2 = [
     f: { who: "punk", expr: "neutre", say: "*Punk ne repart pas. Il pousse vers Sayuri une tasse de café, froid, qu'il transportait aussi. Élise y a pensé. Un bip.*", next: "@start" },
   } },
   { id: "mina_theme", titre: "La charte graphique", host: "sayuri", where: ["parametres"], nodes: {
-    a: { who: "mina", expr: "serieuse", say: "*Dans l'oreillette de Sayuri, Mina, qui regarde la même page depuis le Marketplace :*\n« Sayuri, votre page de sécurité n'est pas dans la charte. Ce rouge n'existe nulle part ailleurs dans la Station. »", next: "b" },
+    a: { who: "mina", expr: "serieuse", say: "*Dans l'oreillette de Sayuri, Mina, qui regarde la même page depuis l'accueil :*\n« Sayuri, votre page de sécurité n'est pas dans la charte. Ce rouge n'existe nulle part ailleurs dans la Station. »", next: "b" },
     b: { who: "sayuri", expr: "serieuse", say: "« C'est fait exprès. Le rouge, c'est pour les alertes. »", next: "c" },
     c: { who: "mina", expr: "neutre", say: "« Un rouge un peu plus doux, alors. »\n« Mina. »\n*On l'entend noter quelque chose. Elle reviendra.*", next: "d" },
     d: { who: "sayuri", expr: "sourire", say: "*Sayuri coupe l'oreillette. à ⟨toi¦vous⟩ :*\n« Toi, tu fais ce que tu veux. C'est ta Station. Le thème, les couleurs, la police : rien de ce que tu changes ici ne touche à la sécurité. »", next: "@start" },

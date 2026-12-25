@@ -16,7 +16,7 @@ import { Lecteur } from "@/pages/TourEquipe";
 // Tour › Quêtes : deux volets. Les quêtes (une ligne chacune, par type et par couleur ; le détail s'ouvre en tiroir) et les cinématiques.
 // Les quêtes d'origine se lisent et se lancent ici ; leurs répliques se réécrivent dans l'atelier d'écriture (onglet Équipe).
 // Les quêtes créées ici sont enregistrées dans les réglages (quetes_perso) et vivent avec les autres, partout.
-const HOTES = [["rei", "Rei (à l'Atelier)"], ["ines", "Inès (dans la Station)"], ["sayuri", "Sayuri (Sécurité, tour, Paramètres)"]];
+const HOTES = [["rei", "Rei (à l'Atelier)"], ["ines", "Inès (depuis la bulle)"], ["sayuri", "Sayuri (Sécurité, tour, Paramètres)"]];
 const PARLE = ["rei", "ines", "sayuri", "elise", "mina", "punk", "sans_signature", "collectionneuse", "archiviste", "chapeau", "relieur", "sans_couleur"];
 const EXPRS = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
 const vide = () => ({ id: "perso_" + Date.now().toString(36), actif: true, type: "secondaire", titre: "", resume: "", quand: "", cond: { who: "rei", n: 0, apres: "" }, temp: null, recompense: { type: "aucune", id: "", souvenir: "" },
@@ -156,7 +156,7 @@ export default function TourQuetes({ go }) {
   };
   const supprimer = async (id) => { try { await updateSettings({ ...settings, quetes_perso: perso.filter((x) => x.id !== id) }); await refetch(); setEdit(null); toast.success("Quête supprimée"); } catch (_) { toast.error("Suppression impossible"); } };
   const lancer = (q) => { questProposer(q.id); setSpectator?.(false); const who = q.steps[0].who;
-    if (who === "rei") { try { sessionStorage.setItem("nx-ouvrir-rei", "1"); } catch (_) { /* rien */ } nav("/atelier"); } else if (who === "ines") { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } else go?.("vue"); };
+    if (who === "rei") { try { sessionStorage.setItem("nx-ouvrir-rei", "1"); } catch (_) { /* rien */ } nav("/atelier"); } else if (who === "ines") { nav("/"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-parler", { detail: "ines" })), 1800); } else go?.("vue"); };
   const reecrire = (q) => { try { sessionStorage.setItem("nx-tq-cible", `q_${q.id}_0`); } catch (_) { /* rien */ } go?.("equipe"); };
   const parType = Object.fromEntries(Object.keys(TYPES_QUETE).map((k) => [k, QUETES.filter((q) => typeDe(q) === k).length]));
   const TYPES = [["", "Toutes", null, QUETES.length], ...Object.entries(TYPES_QUETE).map(([k, t]) => [k, t.nom, t.couleur, parType[k] || 0])];

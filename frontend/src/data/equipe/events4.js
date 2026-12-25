@@ -28,7 +28,7 @@ export const EVENTS4 = [
       { me: "Une musique douce, ce serait accueillant.", lien: { mina: 1, ines: -1 }, go: "f" },
       { me: "Et si le visiteur choisissait ?", go: "g" },
     ] },
-    e: { who: "mina", expr: "neutre", say: "« Très bien. *un silence, puis plus bas* Je la garderai pour le hall du Marketplace. Là-bas, au moins, on m'écoute. »", next: "@start" },
+    e: { who: "mina", expr: "neutre", say: "« Très bien. *un silence, puis plus bas* Je la garderai pour le hall d'accueil. Là-bas, au moins, on m'écoute. »", next: "@start" },
     f: { who: "ines", expr: "neutre", say: "*Inès soupire par le nez.*\n« Alors très bas. Et elle s'arrête dès qu'on entre dans une salle. C'est ma seule condition. »\n« Accordé », dit Mina, beaucoup trop vite.", next: "@start" },
     g: { who: "ines", expr: "sourire", say: "*Inès et Mina se taisent en même temps. C'est rare.*\n« …Un bouton », dit Inès.\n« Un joli bouton », dit Mina.\n« Un bouton. » *Elle coupe l'oreillette. Elle sourit quand même.*", next: "@start" },
   } },

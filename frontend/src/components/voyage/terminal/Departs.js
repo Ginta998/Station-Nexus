@@ -17,9 +17,9 @@ const large = () => typeof window !== "undefined" && window.matchMedia?.("(min-w
 // la destination du jour change chaque jour, pour tout le monde (jamais chez soi)
 const duJour = (L) => (L.length ? L[Math.floor(Date.now() / 864e5 + (hash("jour") % 7)) % L.length] : null);
 
-export function Departs({ dest, pp, onChoisir }) {
+export function Departs({ dest, pp, onChoisir, sans = [] }) { // sans : mes proches, déjà en haut de la page
   const [q, setQ] = useState(""); const [f, setF] = useState("tout"); const [surprise, setSurprise] = useState(null);
-  const ailleurs = dest.filter((s) => !s.chez_toi);
+  const ailleurs = dest.filter((s) => !s.chez_toi && !sans.includes(s.slug));
   const une = duJour(ailleurs);
   const suivies = ailleurs.filter((s) => s !== une && ((pp.suivies || []).includes(s.slug) || actif(pp.visas?.[s.slug])));
   const autres = ailleurs.filter((s) => s !== une && !suivies.includes(s));
@@ -61,7 +61,7 @@ export function Departs({ dest, pp, onChoisir }) {
 
 // je me laisse surprendre : le panneau fait défiler ses lettres et s'arrête sur une destination
 function Surprise({ s, n, onFin }) {
-  const ref = useRef(null); const [dit, setDit] = useState("Inès cherche un siège libre…");
+  const ref = useRef(null); const [dit, setDit] = useState("Mina cherche un siège libre…");
   const k = useMemo(() => "surprise-" + Date.now(), []);
   useAnimerFlaps(ref, []);
   useEffect(() => {
@@ -93,7 +93,7 @@ export function Guichet({ s, pp, setPp, recharger, onEmbarquer, plusNiveau }) {
   );
   const plusLoin = <><h3 className="vh">Aller plus loin : un visa</h3><p className="muted small" style={{ margin: "-4px 0 12px" }}>Pour son Atelier, lui écrire, ses coulisses ou créer ensemble. C'est {s.artiste || "l'artiste"} qui valide.</p></>;
   let corps;
-  if (s.chez_toi) corps = <p className="note">C'est ta Station. Tes visiteurs passent par les <b>Arrivées</b>.</p>;
+  if (s.chez_toi) corps = <p className="note">C'est ta Station. Tes visiteurs sont dans <b>Visiteurs</b>.</p>;
   // 19 déc. (Brichel) : la démo joue tout le voyage, visa compris : la demande, le tampon « Visa accordé », la carte d'embarquement
   // qui se déchire, le contrôle des passeports, Mina au micro, l'arrivée. Le visa de démo reste dans ce navigateur.
   else if (s.demo && !actif(v)) corps = <>{publique}<h3 className="vh">Le voyage complet : un visa</h3><p className="muted small" style={{ margin: "-4px 0 12px" }}>Station de démonstration : {s.artiste} accorde le visa tout de suite.</p>

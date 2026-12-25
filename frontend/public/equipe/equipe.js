@@ -9,8 +9,8 @@
     sayuri: { nom: "Sayuri Tesla", role: "La Sentinelle", c: "#c0392b" },
     rei: { nom: "Rei Tesla", role: "L'ingénieure de bord", c: "#2bb3a3" },
     elise: { nom: "Élise Maren", role: "La chercheuse", c: "#e2574c" },
-    ines: { nom: "Inès Kjoran", role: "La conservatrice", c: "#e8892f" },
-    mina: { nom: "Mina Akami", role: "L'hôtesse", c: "#5aa83a" },
+    ines: { nom: "Inès Kjoran", role: "La guide du Marketplace", c: "#e8892f" },
+    mina: { nom: "Mina Akami", role: "La guide", c: "#5aa83a" },
     punk: { nom: "Punk", role: "Le robot de Sayuri : coursier et vigie", c: "#8fa3b8" },
     // les Effaceurs du Black Gate (mêmes clés que la Station, src/data/equipe/index.js)
     sans_signature: { nom: "Blanc-Seing", role: "La Première du Black Gate", c: "#f2f2f2", mono: "n10" },
@@ -132,7 +132,7 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
     var m0 = mem(); var before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
     var m = mem(); var now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; saveMem(m);
     // trop tôt pour parler d'elle (même règle que la Station, data/equipe/reticence.js)
-    var RET = { elise: [1, "sourire", "*Elle sourit, doucement.* Ce sont de longues histoires, et on se connaît à peine. Prends un thé avec moi d'abord, un de ces jours. Après, je te raconterai."], mina: [2, "sourire", "*Un sourire parfait, très poli.* Je suis l'hôtesse du Marketplace. C'est tout ce qu'il y a à savoir pour l'instant. Le reste… quand nous nous connaîtrons mieux. De la tenue, voyez-vous."] }[who];
+    var RET = { elise: [1, "sourire", "*Elle sourit, doucement.* Ce sont de longues histoires, et on se connaît à peine. Prends un thé avec moi d'abord, un de ces jours. Après, je te raconterai."] }[who];
     if (RET && base.nodes && base.nodes.perso && lien(who).n < RET[0]) { var st0 = base.start(ctx); var nn = {}; for (var k in base.nodes) nn[k] = base.nodes[k]; nn.perso = { expr: RET[1], say: RET[2], choices: [{ me: "D'accord. Une autre fois.", go: st0 }] }; base = { start: base.start, nodes: nn, id: base.id }; }
     // le lien a passé un niveau : sa scène d'abord (même règle que la Station : src/data/equipe/liens.js)
     var LN = lien(who), vuL = (m.lienVu || {})[who] || 0, SL = window.NXEQ_LIENS && window.NXEQ_LIENS[who] && window.NXEQ_LIENS[who][vuL + 1];

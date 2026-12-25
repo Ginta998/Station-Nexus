@@ -1192,7 +1192,7 @@ async def garde_defi(request: Request):
 
 @api_router.get("/sorties")
 async def recent_releases(days: int = 30):
-    """Ce qui vient de sortir (pour qu'Inès l'annonce aux visiteurs) : les chapitres et épisodes dont la sortie programmée
+    """Ce qui vient de sortir (pour que Mina l'annonce aux visiteurs) : les chapitres et épisodes dont la sortie programmée
     est passée depuis moins de `days` jours, les œuvres ajoutées récemment, et la prochaine sortie à venir.
     Lecture seule, rien d'autre que des titres et des dates publiques."""
     await _sorties_dues()

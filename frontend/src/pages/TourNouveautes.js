@@ -41,9 +41,9 @@ export default function TourNouveautes({ go }) {
     ss({ "nx-essai": e.titre, "nx-ev-force": e.id }); setSpectator?.(!!e.visiteur);
     if (e.host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); }
     else if (e.host === "sayuri" && (e.where || []).includes("tour")) go?.("vue");
-    else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }
+    else { nav("/"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-parler", { detail: e.host })), 1800); }
   };
-  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((x) => x.id === id)?.steps[0].who; questProposer(id); ss({ "nx-essai": "Quête" }); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } };
+  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((x) => x.id === id)?.steps[0].who; questProposer(id); ss({ "nx-essai": "Quête" }); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-parler", { detail: host || "mina" })), 1800); } };
   const remiseQ = () => { const m = mem(); QUETES_ARTEFACTS.forEach((x) => { if (m.q) delete m.q[x.id]; if (m.qp) delete m.qp[x.id]; }); delete m.art; memSave(m); toast.success("Quêtes d'artefacts remises à zéro"); };
   const remise = () => { const m = mem(); ["inc", "incJ", "incG", "incS", "incB", "incN"].forEach((k) => delete m[k]); memSave(m); ss({ "nx-inc-force": null, "nx-inc-test": null, "nx-inc-vite": null, "nx-inc-absence": null, "nx-inc-ouvrir": null }); toast.success("Incursions remises à zéro"); };
   // la lecture des planches : on ouvre directement une œuvre qui en a (sinon, on dit comment en ajouter)
@@ -69,14 +69,14 @@ export default function TourNouveautes({ go }) {
     { id: "affiche", v: "1.7.6", cat: "voyage", t: "Ton affiche et tes Stations amies", d: "Ta bannière, ton accroche et trois Stations amies, dans Voyage › Arrivées.", go: versVoyage("arrivees"), plus: "Bouton « Ton affiche »." },
     { id: "amies", v: "1.7.6", cat: "station", t: "Les Stations amies, en bas de l'accueil", d: "Le chemin de tes lecteurs vers les Stations que tu recommandes.", go: essai("Stations amies", () => { ss({ "nx-defile": "stations-amies" }); nav("/"); }) },
     { id: "adresse", v: "1.7.6", cat: "station", t: "Une adresse par Station", d: "stationexus.store/ada, comme les pages des studios sur Steam. Ta Station répond aussi à /brichel.", go: () => { window.location.assign("/brichel"); } },
-    { id: "voyage", v: "1.7.5", cat: "voyage", t: "Le terminal du Voyage", d: "Dans ton menu, toi seul : départs, guichet, embarquement, passeport, arrivées. Inès au guichet.", go: versVoyage("accueil") },
+    { id: "voyage", v: "1.7.5", cat: "voyage", t: "Le terminal du Voyage", d: "Dans ton menu, toi seul : départs, guichet, embarquement, passeport, arrivées. Mina au terminal.", go: versVoyage("accueil") },
     { id: "journal-q", v: "1.7.6", cat: "equipe", t: "Le journal des quêtes, refait", d: "Au premier plan, avec les visages de l'Équipe et tes liens avec chacune.", go: essai("Journal des quêtes", () => window.dispatchEvent(new Event("nx-journal"))) },
     { id: "planches", v: "1.7.4", cat: "lecture", t: "Lire un manga comme un livre", d: "PDF, CBZ ou images par chapitre ; sens manga, BD ou webtoon ; double page, zoom, reprise.", go: planches },
     { id: "pesee", v: "1.7.3", cat: "tour", t: "La pesée de la Station", d: "Ce que ta Station pèse vraiment, ligne par ligne, et les formules de stockage.", go: () => go?.("donnees") },
     { id: "carnet", v: "", cat: "atelier", t: "Le Carnet : le poids du papier", d: "Le réglage « Grammage », dans la fenêtre de création d'un carnet.", go: essai("Le Carnet", () => { ss({ "nx-at-view": "carnet", "nx-at-essai": "carnet" }); nav("/atelier"); setTimeout(() => toast("Crée un carnet : le grammage est dans la fenêtre de création.", { duration: 6000 }), 5000); }) },
     { id: "incursions", v: "", cat: "equipe", t: "Les incursions des Effaceurs", d: "L'Effaceur arrive dans ta Station ; lance une musique d'abord, elle se retourne.", liste: "incursions" },
     { id: "quetes-art", v: "", cat: "equipe", t: "Les quêtes d'artefacts d'Élise", d: "Forger un artefact, puis apprendre à s'en servir.", liste: "quetes" },
-    { id: "quetes-temp", v: "", cat: "equipe", t: "Les quêtes temporaires et les missions du public", d: "Quelques jours, puis elles partent ; les missions sont chez Inès, côté visiteur.", liste: "temp" },
+    { id: "quetes-temp", v: "", cat: "equipe", t: "Les quêtes temporaires et les missions du public", d: "Quelques jours, puis elles partent ; les missions sont chez Mina, côté visiteur.", liste: "temp" },
     { id: "fetes", v: "", cat: "equipe", t: "Les fêtes, les anniversaires et les saisons", d: "Une scène une fois par an, et les décors de saison.", liste: "fetes" },
     { id: "blackgate", v: "", cat: "equipe", t: "Les Effaceurs du Black Gate : passages et questions", d: "L'Équipe réagit selon son passé.", liste: "rature" },
     { id: "punk", v: "", cat: "equipe", t: "Punk et Sayuri : ce que disent les bips", d: "Punk ne dit que « bip », Sayuri traduit.", liste: "punk" },
@@ -94,7 +94,7 @@ export default function TourNouveautes({ go }) {
     quetes: <>{QUETES_ARTEFACTS.map((x) => <div key={x.id} className="tn2-mini"><span><b>{x.titre}</b><small>{x.type === "artefact" ? "FORGE" : "APPRENDRE"} · {x.steps.length} ÉTAPES</small></span><button type="button" className="tc-btn" onClick={() => quete(x.id)}>Lancer</button></div>)}
       <div className="tn2-acts"><button type="button" className="tc-btn" onClick={remiseQ}>Remettre ces quêtes à zéro</button></div></>,
     temp: <>{QUETES_TEMP.map((x) => { const o = tempOuverte(x.temp); return <div key={x.id} className="tn2-mini"><span><b>{x.titre}</b><small>{o ? `OUVERTE ENCORE ${tempReste(x.temp) + 1} J` : `REVIENT DANS ${tempRevient(x.temp)} J`}</small></span><button type="button" className="tc-btn" onClick={() => quete(x.id)}>Lancer</button></div>; })}
-      <div className="tn2-mini"><span><b>Les missions du public</b><small>VISITEUR · CHEZ INÈS</small></span><button type="button" className="tc-btn" onClick={() => { ss({ "nx-essai": "Missions du public" }); setSpectator?.(true); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }}>Voir</button></div></>,
+      <div className="tn2-mini"><span><b>Les missions du public</b><small>VISITEUR · CHEZ MINA</small></span><button type="button" className="tc-btn" onClick={() => { ss({ "nx-essai": "Missions du public" }); setSpectator?.(true); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }}>Voir</button></div></>,
     fetes: <>{EVENTS_CALENDRIER.map((e) => <Ev key={e.id} e={e} />)}
       <div className="tn2-acts">{[["neige", "Noël"], ["nouvel_an", "Nouvel an"], ["halloween", "Halloween"], ["petales", "Pétales"], ["aucune", "Sans décor"]].map(([k, l]) => <button type="button" key={k} className="tc-btn" onClick={() => { ss({ "nx-essai": "Saison", "nx-saison": k }); window.dispatchEvent(new Event("nx-saison")); setSpectator?.(false); nav("/"); }}>{l}</button>)}</div></>,
     rature: <>{EVENTS_RATURE.map((e) => <Ev key={e.id} e={e} />)}</>,

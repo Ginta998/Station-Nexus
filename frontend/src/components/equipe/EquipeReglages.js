@@ -9,8 +9,8 @@ import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
 
 // Paramètres › Équipe : qui fait quoi, et la possibilité de la faire taire (pour soi, ou pour tous si on est le créateur).
-const ORDRE = ["ines", "rei", "elise", "mina", "sayuri"];
-const OU = { ines: "Dans la Station, sur chaque œuvre", rei: "Dans l'Atelier", elise: "Au Nexus Shop", mina: "Au Marketplace", sayuri: "À la sécurité, partout" };
+const ORDRE = ["mina", "rei", "elise", "ines", "sayuri"];
+const OU = { ines: "Au Marketplace, et pour tes comptes", rei: "Dans l'Atelier", elise: "Au Nexus Shop", mina: "À l'accueil, dans la Station et au Voyage", sayuri: "À la sécurité, partout" };
 export default function EquipeReglages() {
   const { isAdmin } = useApp();
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -40,7 +40,7 @@ export default function EquipeReglages() {
         <select value={String(voix)} onChange={(e) => setVoix(+e.target.value)} data-testid="eqr-voix"><option value="0">Coupée</option><option value="0.6">Discrète</option><option value="1">Normale</option><option value="1.4">Plus présente</option></select></label>
       <label className="eqr-row"><span>Les Effaceurs du Black Gate <small>Les antagonistes de la Station : leurs incursions (la couleur s'en va, la musique se retourne), leurs passages et leurs questions. Pour l'artiste comme pour le public. Tu peux garder l'histoire sans leurs visages, ou tout couper.</small></span>
         <select value={inc} onChange={(e) => setInc(e.target.value)} data-testid="eqr-incursions"><option value="on">Ils viennent</option><option value="sans_visage">Ils viennent, sans leurs visages</option><option value="off">Jamais</option></select></label>
-      <label className="eqr-row"><span>Elles parlent d'elles-mêmes <small>Le bonjour à l'arrivée, les annonces (une sortie, un module installé), Mina au Marketplace, Élise au Nexus Shop. Coupé, leur bulle ne s'ouvre que si tu touches leur portrait.</small></span>
+      <label className="eqr-row"><span>Elles parlent d'elles-mêmes <small>Le bonjour à l'arrivée, les annonces (une sortie, un module installé), Inès au Marketplace, Élise au Nexus Shop. Coupé, leur bulle ne s'ouvre que si tu touches leur portrait.</small></span>
         <select value={auto} onChange={(e) => setAuto(e.target.value)} data-testid="eqr-auto"><option value="on">Oui</option><option value="off">Seulement quand je les appelle</option></select></label>
       {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
         <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}

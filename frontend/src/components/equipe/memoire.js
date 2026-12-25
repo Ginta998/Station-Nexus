@@ -57,8 +57,8 @@ export function adapt(t, who, m) { if (!t) return t; const mm = m || mem(); let 
 // un pseudo interdit (nazi, sexuel, insultant) n'est jamais prononcé : elles disent « toi » à la place
 export function appel(who, nom, m = mem()) { if (!nom || pseudoInterdit(nom)) return ""; const civ = m.civ; return adresse(who, m) === "vous" && civ ? `${civ === "F" ? "Madame" : "Monsieur"} ${nom}` : nom; }
 export function markSeen(id) { const m = mem(); m.seen[id] = new Date().toISOString().slice(0, 10); save(m); }
-// les secrets d'Élise et de Mina vivent dans le Nexus Shop et le Marketplace (public/equipe) : la mémoire est la même
-export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois", "lettre", "course"];
+// les secrets d'Élise vivent dans le Nexus Shop (public/equipe) : la mémoire est la même
+export const SECRETS_AILLEURS = ["ciel", "reseaux", "lettre"];
 export const allSecretsSeen = (m) => SECRETS.filter((x) => x.id !== "ensemble").every((x) => m.seen[x.id]) && SECRETS_AILLEURS.every((id) => m.seen[id]);
 
 const PRENOM = { ines: "Inès", rei: "Rei", sayuri: "Sayuri", mina: "Mina", elise: "Élise" };
@@ -193,7 +193,7 @@ export function eqAct(a) {
   if (p[1] === "poeme") m.rp = (m.rp || 1) + 1;
   // les débats avec les Effaceurs laissent des traces : céder les fait revenir plus souvent, tenir les éloigne (lib/vitalite.js)
   if (p[1] === "deb") { m.deb = [...(m.deb || []).filter((x) => Date.now() - x.t < 60 * 864e5), { e: p[2], c: p[3], t: Date.now() }].slice(-30); }
-  if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Inès
+  if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Mina
   if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
   if (p[1] === "civ") m.civ = p[2] === "-" ? "" : p[2];
   if (p[1] === "gen") m.gen = p[2] === "-" ? "" : p[2];
@@ -325,7 +325,9 @@ export function compose(who, base0, ctx, place, creator) {
   // les Effaceurs : jamais si l'artiste les a coupés ; pour l'artiste, seulement après les avoir rencontrés
   let sansEff = false; try { sansEff = localStorage.getItem("sx_incursions") === "off"; } catch (_) { /* rien */ }
   const cap = estPlateforme();
-  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.capitaine || cap) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id) && !(e.annuel && (m.evAn || {})[e.id] === new Date().getFullYear()));
+  // quelqu'un qui arrive : elle dit d'abord bonjour et se présente ; les histoires de l'Équipe viennent quand on se connaît un peu (25 déc.)
+  const neuf = (m.talks[who] || 0) < (creator ? 2 : 4);
+  const pool = neuf ? [] : EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.capitaine || cap) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id) && !(e.annuel && (m.evAn || {})[e.id] === new Date().getFullYear()));
   // le Capitaine : ses conversations passent devant une fois sur deux (les autres events restent possibles)
   const pc = cap ? pool.filter((e) => e.capitaine) : []; if (pc.length && Math.random() < 0.5) pool.splice(0, pool.length, ...pc);
   // le jour d'une fête ou d'un anniversaire : il passe devant (presque toujours)

@@ -8,9 +8,9 @@ with sync_playwright() as p:
     v=api('ada','ada-okonkwo','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); api(None,'ada-okonkwo','POST','/voyage/tampon',{},{'X-Visa':v['cle']})
     A=page(b,'Ada','ada'); S=page(b,'Sacha','sacha'); M=page(b,'AdaTel','ada',tel=True)
     os_(A,'ada-okonkwo'); os_(S,'sacha-levy')
-    T(A,'nxos-dock-geste-voyage'); A.wait_for_timeout(1500); shot(A,'w_voy'); ok('Sacha est proche',A.locator('[data-testid=vg-sacha-levy]').count()==1); print(A.inner_text('.vg-p') if A.locator('.vg-p').count() else '-')
-    T(A,'vg-poser-discussion'); A.wait_for_timeout(900); ok('posé, retour au bureau',A.locator('.nxo-geste').count()==0)
-    A.evaluate(POSE,[{'t':'chez','s':'m'},{'t':'discussion','s':'m'},{'t':'discussion','s':'s'},{'t':'cart','k':'@voyage','s':'s'}]); A.wait_for_timeout(2500); shot(A,'w1')
+    T(A,'nxos-dock-geste-voyage'); A.wait_for_timeout(1500); shot(A,'w_voy'); ok('Sacha est proche',A.locator('[data-testid=vg-sacha-levy]').count()==1); print(A.inner_text('.vo-p') if A.locator('.vo-p').count() else '-')
+    A.keyboard.press('Escape'); A.wait_for_timeout(600); T(A,'nxos-retour') if A.locator('.nxo-geste').count() and A.locator('[data-testid=nxos-retour]').count() else None
+    A.evaluate(POSE,[{'t':'chez','s':'m'},{'t':'discussion','s':'l'},{'t':'discussion','s':'s'},{'t':'cart','k':'@voyage','s':'s'}]); A.wait_for_timeout(2500); shot(A,'w1')
     d=A.locator('.wcp.fil').first
     ok('fil dans le widget',d.count()==1)
     if d.count():

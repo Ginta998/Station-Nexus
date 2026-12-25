@@ -1,3 +1,4 @@
+import { EVENTS_MINA } from "@/data/equipe/mina_hist";
 import { EVENTS_CAPITAINE } from "@/data/equipe/events_capitaine";
 // Les events croisés : une autre de l'Équipe entre dans la bulle, quelques répliques, puis la conversation reprend (« @start »).
 // host = la personne de la bulle ; where = station (Inès), atelier (Rei), securite (page Sécurité), parametres, tour.
@@ -14,7 +15,7 @@ import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
 const EVENTS1 = [
   // ---------------- dans la Station publique (Inès) ----------------
   { id: "mina_visiteurs", titre: "Mina vous envoie", host: "ines", where: ["station"], visiteur: true, nodes: {
-    a: { who: "mina", expr: "heureuse", say: "*Un grésillement dans l'oreillette d'Inès. La voix de Mina, depuis le hall du Marketplace, claire comme une annonce.*\n« Inès, je vous envoie quelqu'un par la navette. Une visite complète, s'il vous plaît. Et aimable. »", next: "b" },
+    a: { who: "mina", expr: "heureuse", say: "*Un grésillement dans l'oreillette d'Inès. La voix de Mina, depuis l'accueil, claire comme une annonce.*\n« Inès, je vous passe quelqu'un. Une réponse complète, s'il vous plaît. Et aimable. »", next: "b" },
     b: { who: "ines", expr: "serieuse", say: "*Inès ne lève pas les yeux du registre. Elle touche son oreillette.*\n« Je suis toujours aimable. Et nos visiteurs savent lire, Mina. Pas besoin de notice. »", next: "c" },
     c: { who: "mina", expr: "sourire", say: "« Évidemment. Le cadre de gauche, dans la première salle, penche de deux degrés. Je le vois sur la caméra. »", next: "d" },
     d: { who: "ines", expr: "sourire", say: "*Inès coupe l'oreillette d'un geste. Le coin de sa bouche bouge à peine. Elle ne redresse pas le cadre.*\n« Les œuvres, c'est par là. Les remarques sur les cadres, c'est elle. Bienvenue. »", next: "@start" },
@@ -61,7 +62,7 @@ const EVENTS1 = [
   } },
   { id: "mina_pieces", titre: "La boîte de Mina", host: "rei", where: ["atelier"], nodes: {
     a: { who: "punk", expr: "neutre", say: "*Punk dépose sur l'établi une boîte à compartiments. Des vis, un bouton de radio, une petite hélice. Chaque pièce a son étiquette, écrite à la main. Un bip.*", next: "b" },
-    b: { who: "mina", expr: "sourire", say: "*Dans l'oreillette, Mina, depuis le hall :*\n« Des pièces trouvées aux objets perdus du Marketplace. Triées par diamètre. Vous me remercierez. »", next: "c" },
+    b: { who: "mina", expr: "sourire", say: "*Dans l'oreillette, Mina, depuis l'accueil :*\n« Des pièces trouvées aux objets perdus de l'accueil. Triées par diamètre. Vous me remercierez. »", next: "c" },
     c: { who: "rei", expr: "neutre", say: "*Rei prend l'hélice. La fait tourner du doigt.*\n« Tu me vouvoies, maintenant ? »\n« Il y a quelqu'un avec vous, Rei. Je l'entends respirer. Devant les invités, je vouvoie. »", next: "d" },
     d: { who: "rei", expr: "rougit", say: "*Rei vide la boîte dans un tiroir déjà plein. On entend Mina inspirer, très dignement, à l'autre bout du vaisseau.*\n*à ⟨toi¦vous⟩ :* « Elle range, je dérange. Depuis toujours. On s'en sort. »", next: "@start" },
   } },
@@ -109,7 +110,7 @@ const EVENTS1 = [
   } },
   // ---------------- encore (nuit du 8 décembre) ----------------
   { id: "mina_ticket_station", titre: "Le ticket de cette Station", host: "ines", where: ["station"], visiteur: true, nodes: {
-    a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, la voix de Mina, depuis le Marketplace :*\n« Inès, quelqu'un vient d'entrer chez vous. Pourriez-vous tamponner un ticket de cette Station et me l'envoyer par Punk ? Il manque dans mon album. »", next: "b" },
+    a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, la voix de Mina, depuis l'accueil :*\n« Inès, quelqu'un vient de vous rejoindre. Pourriez-vous tamponner un ticket à son nom et me l'envoyer par Punk ? Il manque dans mon album. »", next: "b" },
     b: { who: "ines", expr: "neutre", say: "*Inès sort le tampon d'un tiroir, sans un mot. Tamponne. Pose le ticket sur le dos de Punk, qui attendait déjà au pied du comptoir.*\n« Elle a un album pour chaque Station où quelqu'un est entré. Celle-ci y est, maintenant. »", next: "c" },
     c: { who: "mina", expr: "heureuse", say: "*à vous, toujours dans l'oreillette :* « C'est un honneur, croyez-moi. Profitez bien de la visite. Et si un cadre penche, dites-le-moi. »", next: "@start" },
   } },
@@ -164,4 +165,4 @@ const EVENTS1 = [
     d: { who: "ines", expr: "sourire", say: "*Inès vous regarde. Pour une fois, elle ne trouve rien de rude à dire.*\n« Il a raison. Venez, je vous présente l'artiste. »", next: "@start" },
   } },
 ];
-export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...EVENTS4, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER, ...EVENTS_CAPITAINE];
+export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...EVENTS4, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER, ...EVENTS_CAPITAINE, ...EVENTS_MINA];

@@ -400,9 +400,9 @@ def build_salle(db, nx):
             m = await moi(u, entree=False); f = salle_ici(); ici = set(f.presents)
             L = [{"fil": "tous", "nom": "Tous ensemble"}]; depuis = (m["visa"] or {}).get("debut") or ""
             if m["role"] == "hote":
-                async for v in db.visas.find({"statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "user_id": 1, "fin": 1, "demande": 1}).sort("cree", -1).limit(120):
+                async for v in db.visas.find({"statut": "actif"}, {"_id": 0}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
-                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
+                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"cle": nx["cle_de"](v)} if v.get("origine") == "lien" and not v.get("demande") else {}), **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
             else:
                 if m["visa"]["niveau"] == "discussion":
                     L = []

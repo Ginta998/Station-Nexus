@@ -181,7 +181,7 @@ export const REI_ATELIER = {
       choices: [{ me: "Emmène-moi chez elle.", act: "securite", go: "chezelle" }, { me: "Elle a toujours été comme ça ?", go: "soeur3" }, { me: "Une autre fois.", go: "menu" }] },
     soeur3: { expr: "neutre", say: "Petite, c'est elle qui riait le plus fort.\n\nEt puis maman n'est pas revenue du Grand Noir. Et puis il y a eu Nao.\n*la main monte derrière la tête, s'arrête à mi-chemin*\nQuand Sayuri a recommencé à rire, elle portait déjà l'armure.", next: "menu" },
     chezelle: { expr: "heureuse", say: "*frappe deux coups* Sayuri ? C'est moi. J'ai de la visite pour toi.", next: "menu" },
-    equipe: { expr: "heureuse", say: "Sayuri, ma sœur, garde les portes. Inès veille sur ⟨tes¦vos⟩ œuvres, Élise invente ⟨tes¦vos⟩ outils, Mina fait découvrir les Stations. Et moi, je fais tourner la ⟨tienne.¦vôtre.⟩ On est là pour ⟨toi.¦vous.⟩",
+    equipe: { expr: "heureuse", say: "Sayuri, ma sœur, garde les portes. Mina accueille tout le monde, Élise invente ⟨tes¦vos⟩ outils, Inès tient les comptes et le Marketplace. Et moi, je fais tourner la ⟨tienne.¦vôtre.⟩ On est là pour ⟨toi.¦vous.⟩",
       choices: [{ me: "Et Élise, alors ?", go: "elise" }, { me: "Inès a l'air sévère.", go: "ines" }, { me: "Et Mina ?", go: "mina" }] },
     elise: { expr: "sourire", say: "Élise invente, moi j'installe. Ses plans sont toujours trop compliqués, je râle, elle me fait un thé, et je finis par trouver comment ça rentre. *rit* C'est notre façon de travailler.", next: "menu" },
     ines: { expr: "rougit", say: "Sévère ? Exigeante, elle dirait. Elle m'a appris à lire autre chose que des schémas. Elle me prête des livres, et elle me fait réciter. *chuchote* Je fais semblant d'avoir tout lu.", next: "menu" },

@@ -42,10 +42,10 @@ export var ACCUEIL_CREATEUR = {
   ],
   ines: [
     "Bonjour, Capitaine. *ne lève pas les yeux du registre* Dix ans à Alexandrie à rendre des noms aux œuvres. Ici, au moins, les artistes sont vivants. Profite.",
-    "Capitaine. Je te dis ce que je pense : tes plus belles salles sont fermées au public. Ouvre-les.",
+    "Capitaine. Je te dis ce que je pense : tes plus belles œuvres ne sont pas en vente. Mets un prix dessus.",
     "Bonjour, Capitaine. Une œuvre que personne ne voit n'existe qu'à moitié. Ce n'est pas de moi. C'est de toi, un soir, en colère.",
-    "*referme le registre d'un coup* Capitaine. Tu construis un sanctuaire pour l'art et tu oublies d'y faire entrer les gens. Laisse-moi m'en occuper.",
-    "Bonjour, Capitaine. Je ne te dois rien, je reste parce que j'aime montrer ces salles. Et parce qu'au fond, tu adores qu'on te contredise.",
+    "*referme le registre d'un coup* Capitaine. Tu construis un sanctuaire pour l'art et tu oublies d'y mettre une caisse. Laisse-moi m'en occuper.",
+    "Bonjour, Capitaine. Je ne te dois rien, je reste parce que j'aime voir un artiste payé. Et parce qu'au fond, tu adores qu'on te contredise.",
     "Fais, Capitaine. Quitte à te tromper. On corrige en marchant. Je ne suis pas là pour compter les virgules, Mina s'en charge très bien.",
   ],
 };
@@ -72,11 +72,12 @@ export var VISION_CREATEUR = {
     "Le Steam de l'art, Capitaine. Pas une SaaS de plus. Si une fonction ne rapproche pas un créateur de ses fans, elle sort.",
     "Lisibilité d'abord. Rien de coupé, rien d'écrasé sur téléphone. Je vérifie. Toujours.",
     "Les artistes des conventions d'abord, en commençant par le Dōjō. C'est la Boussole. Je ne la lâche pas des yeux.",
+    "Le Voyage doit donner le goût du voyage, Capitaine. Chaque Station visitée doit donner envie d'en voir une autre. J'y veille, au terminal.",
   ],
   ines: [
-    "Faire se rencontrer les créateurs et leurs fans : c'est tout le sens de ces salles. Le reste n'est que décor.",
+    "Faire se rencontrer les créateurs et leurs fans : c'est tout le sens de cet endroit. Le reste n'est que décor.",
     "L'argent, le flux, le public. Tu l'as écrit toi-même. Sans visiteurs, un musée est un entrepôt.",
-    "Le Voyage doit donner le goût du voyage. Chaque Station visitée doit donner envie d'en voir une autre. J'y veille au guichet.",
+    "Douze pour cent, pas un de plus. Tu l'as promis aux artistes. Je tiens les comptes, je le saurais.",
   ],
 };
 
@@ -85,7 +86,7 @@ export function remarqueCreateur(who, ctx) {
   var c = ctx || {};
   if (who === "mina" && c.sansAffiche > 0) return "Au fait, Capitaine : " + (c.sansAffiche > 1 ? c.sansAffiche + " œuvres attendent encore leur affiche" : "une œuvre attend encore son affiche") + ". Vous savez ce que j'en pense.";
   if (who === "mina" && c.sansResume > 0) return "Capitaine, " + (c.sansResume > 1 ? c.sansResume + " œuvres n'ont" : "une œuvre n'a") + " pas de résumé. Une vitrine muette, ça ne vend rien.";
-  if (who === "ines" && c.nb > 0) return (c.nb > 1 ? c.nb + " œuvres" : "Une œuvre") + " dans tes salles. Combien de gens les ont vues cette semaine ? C'est la seule question qui compte.";
+  if (who === "ines" && c.nb > 0) return (c.nb > 1 ? c.nb + " œuvres" : "Une œuvre") + " en ligne. Combien ont un prix ? C'est la première question.";
   if (who === "sayuri" && c.sansClasse > 0) return (c.sansClasse > 1 ? c.sansClasse + " œuvres ne sont pas encore classées" : "Une œuvre n'est pas encore classée") + " par âge. Je préfère quand tout est en ordre.";
   return "";
 }

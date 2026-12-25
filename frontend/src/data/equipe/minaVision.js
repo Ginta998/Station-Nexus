@@ -1,11 +1,11 @@
-// Mina, l'hôtesse du Nexus, sur la page « À propos » (la vision et la chronologie) : elle explique ce qu'est la Station.
+// Mina, la guide du Nexus, sur la page « À propos » (la vision et la chronologie) : elle explique ce qu'est la Station.
 // Elle vouvoie toujours, chaleureuse et précise. Sans IA : des répliques écrites.
 export const MINA_VISION = {
   id: "mina_vision",
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",
-      say: ["Bienvenue à bord. Je suis Mina, l'hôtesse du Nexus. Ici, le créateur raconte pourquoi cette Station existe. Je vous fais la visite ?",
+      say: ["Bienvenue à bord. Je suis Mina, votre guide. Ici, le créateur raconte pourquoi cette Station existe. Je vous fais la visite ?",
         "Bonjour. Vous êtes au bon endroit pour comprendre la Station. Une question, et je vous réponds en deux phrases."],
       next: "menu" },
     menu: { expr: "neutre", say: ["Par où commençons-nous ?", "Je vous écoute."],

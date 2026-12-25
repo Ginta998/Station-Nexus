@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { salle, useSalle, dit } from "@/lib/salle";
 import { cleDe, cp, useCp, useGens } from "./etat";
 import { useRetour } from "./retour";
-import Gens, { useGlisse } from "./Gens";
+import Gens, { Onglets, useGlisse } from "./Gens";
 import { styleLieu } from "@/components/voyage/terminal/lieu";
 import { reduire } from "@/components/voyage/terminal/base";
 import "./liaison.css";
@@ -16,6 +16,8 @@ export const Tete = ({ nom, photo, la, t }) => <span className={"cp-tete" + (la 
 const h = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const jour = (d) => { const x = new Date(d), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? "Aujourd'hui" : n === 1 ? "Hier" : x.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); };
 const quand = (d) => (jour(d) === "Aujourd'hui" ? h(d) : jour(d) === "Hier" ? "Hier" : new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }));
+// un lien envoyé se touche
+const lier = (t) => (/https?:\/\//.test(t) ? t.split(/(https?:\/\/[^\s<>"]+)/).map((x, i) => (i % 2 ? <a key={i} href={x} target="_blank" rel="noopener noreferrer">{x.replace(/^https?:\/\//, "")}</a> : x)) : t);
 export const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, "0")}`;
 
 // une image d'une livraison : privée, elle passe par la voie de la discussion
@@ -55,12 +57,12 @@ export function Fil({ v, fil, nom, simple, signal, grand }) {
       <span className="cp-pousse" />{plus && <button className="cp-lien" onClick={avant}>Voir plus tôt</button>}
       {L && !L.length && <p className="cp-vide">{grand ? `La liaison est ouverte. Écris à ${nom}.` : "Écris le premier mot."}</p>}
       {D.map((m, i) => { const p = D[i - 1], nj = !p || jour(p.cree) !== jour(m.cree), suite = !nj && p.pid === m.pid && new Date(m.cree) - new Date(p.cree) < 240000; const mien = m.pid === moi;
-        return <div key={m.id} className="cp-j">{nj && <time>{jour(m.cree)}</time>}<div className={"cp-m" + (mien ? " moi" : "") + (suite ? " suite" : "") + (m.part ? " part" : "") + (m.envoi ? " colis" : "")}>{!suite && <small>{mien || fil !== "tous" ? "" : m.nom + " · "}{h(m.cree)}</small>}{m.envoi && <Colis e={m.envoi} v={v} />}{m.image && <button type="button" className="cp-img" onClick={() => setLoupe(m.image)} aria-label="Voir l'image en grand"><img src={m.image} alt="Envoyée dans la discussion" /></button>}{m.texte && <p>{m.texte}</p>}{lu && m.id === dm.id && <small className="vu">Vu</small>}</div></div>; })}
+        return <div key={m.id} className="cp-j">{nj && <time>{jour(m.cree)}</time>}<div className={"cp-m" + (mien ? " moi" : "") + (suite ? " suite" : "") + (m.part ? " part" : "") + (m.envoi ? " colis" : "")}>{!suite && <small>{mien || fil !== "tous" ? "" : m.nom + " · "}{h(m.cree)}</small>}{m.envoi && <Colis e={m.envoi} v={v} />}{m.image && <button type="button" className="cp-img" onClick={() => setLoupe(m.image)} aria-label="Voir l'image en grand"><img src={m.image} alt="Envoyée dans la discussion" /></button>}{m.texte && <p>{lier(m.texte)}</p>}{lu && m.id === dm.id && <small className="vu">Vu</small>}</div></div>; })}
       {ecrit && <div className="cp-m cp-ecrit" aria-live="polite"><p><span className="cp-onde" aria-hidden="true"><i /><i /><i /><i /><i /></span>{ecrit.split(" ")[0]} écrit</p></div>}
       {err && <p className="cp-vide" role="alert">{err}</p>}
     </div>
     {im && <div className="cp-joint"><img src={im} alt="À envoyer" /><button onClick={() => setIm("")}>Retirer</button></div>}
-    <form className="cp-ecrire" onSubmit={envoyer}><button type="button" className="cp-ic" onClick={() => cp.maj({ livrer: { v, fil, nom } })} aria-label="Livrer un son, un texte ou des images" title="Livrer un son, un texte ou des images" data-testid="cp-livrer"><IoAdd size={25} /></button>
+    <form className="cp-ecrire" onSubmit={envoyer}><button type="button" className="cp-ic" onClick={() => cp.maj({ livrer: { v, fil, nom } })} aria-label="Envoyer un fichier" title="Envoyer un fichier" data-testid="cp-livrer"><IoAdd size={25} /></button>
       <textarea ref={champ} rows={1} value={t} maxLength={2000} onChange={(e) => tape(e.target.value)} onPaste={(e) => { const f = [...(e.clipboardData?.files || [])].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); image(f); } }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") e.currentTarget.blur(); if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(hover:hover)").matches) envoyer(e); }} placeholder={nom && fil !== "tous" ? `Écrire à ${nom.split(" ")[0]}` : "Ton message"} aria-label="Ton message" data-testid="cp-texte" />
       <button className="cp-ic go" disabled={att || (!t.trim() && !im)} aria-label="Envoyer" data-testid="cp-envoyer"><IoSend size={19} /></button></form>
     {loupe && createPortal(<button type="button" className="cp-loupe" onClick={() => setLoupe("")} aria-label="Fermer l'image"><img src={loupe} alt="" /></button>, document.body)}
@@ -73,9 +75,9 @@ export function Livraisons() {
   const lire = useCallback(async () => { const R = await Promise.all(lieux.map((l) => l.v.get("/salle/envois").then((d) => d.map((e) => ({ ...e, l }))).catch(() => null))); setErr(R.length > 0 && R.every((x) => !x)); setL(R.flatMap((x) => x || []).sort((a, b) => b.cree.localeCompare(a.cree))); }, [lieux]);
   useEffect(() => { lire(); const A = [salle.sur("envoi", lire), salle.sur("msg", lire)], i = setInterval(lire, 15000); return () => { A.forEach((f) => f()); clearInterval(i); }; }, [lire]);
   const a = (e) => { const x = G.find((y) => y.l.v.id === e.l.v.id && y.f.fil === e.fil); return x?.tous ? "tous" : x?.nom || "quelqu'un"; };
-  return <div className="lz-livs"><div className="lz-lh"><h2>Livraisons</h2>{G.length > 0 && <button type="button" className="cp-go" onClick={() => cp.maj({ livrer: {} })} data-testid="lz-livrer"><IoAdd size={21} />Livrer</button>}</div>
+  return <div className="lz-livs"><div className="lz-lh"><h2>Livraisons</h2>{G.length > 0 && <button type="button" className="cp-go" onClick={() => cp.maj({ livrer: {} })} data-testid="lz-livrer"><IoAdd size={21} />Envoyer un fichier</button>}</div>
     {err && <p className="cp-vide" role="alert">Tes livraisons n'arrivent pas. Nouvel essai dans un instant.</p>}
-    {L && !L.length && !err && <p className="cp-vide">Un morceau, un chapitre, des planches : confie ton travail à quelqu'un, et ses retours arrivent ici, au bon endroit.</p>}
+    {L && !L.length && !err && <p className="cp-vide">Des planches, un morceau, un chapitre : confie ton travail à quelqu'un, et ses retours arrivent ici, au bon endroit.</p>}
     {[["Reçues", (L || []).filter((e) => !e.moi)], ["Envoyées", (L || []).filter((e) => e.moi)]].map(([t, X]) => X.length > 0 && <section key={t}><h3>{t}</h3><div className="lz-lg">{X.map((e) => <Colis key={e.l.v.id + e.id} e={e} v={e.l.v}>{", "}{e.moi ? `à ${a(e)}` : `de ${e.nom.split(" ")[0]}`}<em className={e.neufs || (!e.moi && !e.vu) ? "neuf" : ""}>{!e.moi && !e.vu ? "À découvrir" : e.neufs ? `${e.neufs} nouveau${e.neufs > 1 ? "x" : ""} retour${e.neufs > 1 ? "s" : ""}` : e.retours ? `${e.retours} retour${e.retours > 1 ? "s" : ""}` : e.moi ? (e.vu ? "Vu" : "Pas encore ouvert") : quand(e.cree)}</em></Colis>)}</div></section>)}</div>;
 }
 
@@ -101,7 +103,7 @@ export default function Discussion({ onFermer, haut, toi = "Toi" }) {
   const etat = cur && (sig === "ecrit" ? "Écrit" : cur.tous ? `${S.presents.length > 1 ? S.presents.length : "Aucune"} personne${S.presents.length > 1 ? "s" : ""} ici` : cur.f.la ? (cur.f.hote ? "Dans son Atelier" : "Chez toi, en ce moment") : cur.f.hote ? "Pas dans son Atelier" : "Pas chez toi en ce moment");
   const vide = <div className="lz-vide"><p>{moi ? "Invite quelqu'un : la discussion s'ouvre avec son visa." : "La discussion s'ouvre dès que tu as un visa."}</p>{moi && <button type="button" className="cp-go" onClick={() => cp.maj({ ouvert: false, inviter: true })} data-testid="cp-inviter"><IoPersonAddOutline size={20} />Inviter quelqu'un</button>}</div>;
   if (!plein) return <div className={"eqh eqa bl" + (pos ? " au-dock" : "")} ref={boite} style={pos ? { right: pos.right, bottom: pos.bottom, left: "auto", top: "auto" } : undefined} {...glisse} data-prive>
-    <Gens ici={ici} />
+    <Onglets mode="messages" visiteur={!moi} /><Gens ici={ici} />
     <section className="eq-bulle bl-b" key={ici} role="dialog" aria-label={cur ? `Discussion avec ${cur.nom}` : "Discussion"} data-testid="bulle-chat">
       {cur ? <><header className={"bl-h " + sig}><Tete nom={cur.nom} photo={cur.photo} la={cur.f.la} t={52} /><div><b>{cur.nom}</b><small>{etat}</small></div>
         <button type="button" className="cp-ic" onClick={() => cp.maj({ plein: true })} aria-label="Plein écran" title="Plein écran" data-testid="bl-grand"><IoExpandOutline size={21} /></button><button type="button" className="cp-ic" onClick={onFermer} aria-label="Fermer la discussion" data-testid="cp-fermer"><IoClose size={23} /></button></header>

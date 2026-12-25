@@ -1,18 +1,18 @@
 // Les Arrivées (côté hôte) : une seule page, de haut en bas. Ce qui t'attend, qui est chez toi, le reste replié.
 // Inviter, « Fermé à tous » et l'animation d'arrivée s'ouvrent chacun dans leur fenêtre.
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { VisaCodex, Sceau, Av, Affiche, Ic } from "./Objets";
 import { Couche, Recadrer } from "./Passeport";
 import Embarquement from "./Embarquement";
-import Inviter, { partagerLien, copier, lienVisa, ACC } from "./Inviter";
-import { PostIt } from "@/components/compagnie/Mot";
+import { partagerLien, copier, lienVisa, ACC } from "./Inviter";
 import Pages from "@/components/compagnie/PagesEnsemble";
 import { cp, ouvrirDiscussion } from "@/components/compagnie/etat";
 import { voie } from "@/lib/salle";
-import { poserMot } from "@/components/compagnie/bureau";
+import { ouvrirMots } from "@/components/compagnie/MotsBureau";
 
 const MOI = voie();
 import { NOMV, PIC, COURT, ARR, rg, mot, resteMs, quand, sonScan, son, reduire } from "./base";
@@ -22,12 +22,14 @@ const msg = (e, d) => e?.response?.data?.detail || d;
 
 export default function Arrivees({ ici, dest = [], dire }) {
   const { data, refetch } = useQuery({ queryKey: ["vt-admin"], queryFn: () => api.get("/admin/voyage").then((r) => r.data) });
-  const [fen, setFen] = useState(null); const [journalDe, setJournalDe] = useState(null);
+  const nav = useNavigate(); const [fen, setFen] = useState(null); const [journalDe, setJournalDe] = useState(null);
   if (!data) return <p className="muted">Ouverture des arrivées…</p>;
   const V = data.visas || [], att = V.filter((v) => v.statut === "demande"), chez = V.filter((v) => v.statut === "actif");
   const agir = async (url, m, body = {}) => { try { await api.post(url, body); if (m) toast.success(m); refetch(); } catch (e) { toast.error(msg(e, "Ça n'a pas marché")); } };
+  const nM = (data.notes || []).filter((n) => !n.lu).length;
+  const mots = () => { if (window.location.pathname.endsWith("/atelier")) ouvrirMots(); else { try { sessionStorage.setItem("nx-mots-tous", "1"); } catch (_) { /* rien */ } nav("/atelier"); } }; // ils vivent sur le bureau
   const nZ = (data.masques?.univers?.length || 0) + (data.masques?.sections?.length || 0);
-  const ouvrirGuichet = async () => { try { await api.put("/admin/voyage-essai", { ouvert: !data.essai_ouvert }); son(data.essai_ouvert ? "close" : "open", { gain: 0.8 }); refetch(); dire(data.essai_ouvert ? "*Elle baisse le rideau.* Guichet fermé. Plus personne ne peut demander de visa." : "*Elle relève le rideau.* Guichet ouvert. Les artistes peuvent ⟨te¦vous⟩ demander un visa.", "sourire"); } catch (e) { toast.error(msg(e, "Le guichet ne bouge pas")); } };
+  const ouvrirGuichet = async () => { try { await api.put("/admin/voyage-essai", { ouvert: !data.essai_ouvert }); son(data.essai_ouvert ? "close" : "open", { gain: 0.8 }); refetch(); dire(data.essai_ouvert ? "Guichet fermé. Plus personne ne peut demander de visa." : "Guichet ouvert. Les artistes peuvent vous demander un visa.", "sourire"); } catch (e) { toast.error(msg(e, "Le guichet ne bouge pas")); } };
   return (
     <>
       <div className={`guichet-etat${data.essai_ouvert ? " ouvert" : ""}`}>
@@ -35,11 +37,11 @@ export default function Arrivees({ ici, dest = [], dire }) {
         <button type="button" className={`btn sm${data.essai_ouvert ? " ghost" : ""}`} onClick={ouvrirGuichet} data-testid="vt-guichet">{data.essai_ouvert ? "Fermer" : "Ouvrir le guichet"}</button>
       </div>
       <div className="actions-arr">
-        <button type="button" className="grand" onClick={() => setFen("inviter")}><Ic k="lettre" /><span><b>Inviter quelqu'un</b><small>Tu choisis ce qu'il peut voir et pour combien de temps.</small></span></button>
         <button type="button" className="grand ghost" onClick={() => cp.maj({ maPorte: true })} data-testid="vt-ma-porte"><Ic k="maison" /><span><b>Ta porte</b><small>Ce qu'on voit en arrivant devant ton Atelier</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("fermes")}><Ic k="cadenas" /><span><b>Fermé à tous</b><small>{nZ ? `${nZ} endroit${nZ > 1 ? "s" : ""} que personne ne voit` : "Choisir ce que personne ne voit"}</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("affiche")} data-testid="vt-ton-affiche"><Ic k="monde" /><span><b>Ton affiche</b><small>Ta bannière, ton accroche et tes Stations amies</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("arrivee")}><Ic k="arrivee" /><span><b>Ton arrivée</b><small>L'animation des voyageurs : {ARR[data.arrivee] || "Futuriste"}</small></span></button>
+        <button type="button" className="grand ghost" onClick={mots} data-testid="vt-mots"><Ic k="lettre" /><span><b>Les mots reçus</b><small>{nM ? `${nM} nouveau${nM > 1 ? "x" : ""}` : "Les relire, les recoller, les jeter"}</small></span></button>
       </div>
       <section className="bloc-arr"><h2><Ic k="tampon" />À valider{att.length > 0 && <span className="n">{att.length}</span>}</h2><p className="muted sous-t">Ils demandent un visa pour venir chez toi.</p>
         {att.map((v) => (
@@ -62,18 +64,13 @@ export default function Arrivees({ ici, dest = [], dire }) {
         ); })}
         {!chez.length && <p className="note">Personne chez toi pour l'instant.</p>}
       </section>
-      <details className="repli"><summary>Notes reçues <span className="n">{(data.notes || []).filter((n) => !n.lu).length}</span></summary>
-        <div className="mots-boite">{(data.notes || []).map((n) => <div key={n.id} className={n.lu ? "lu" : ""}><PostIt n={n} /><div className="row"><button type="button" className="btn sm" onClick={() => { poserMot(n); agir(`/admin/voyage-notes/${n.id}/lu`, "Posé sur ton bureau"); }} data-testid={`mot-bureau-${n.id}`}>Poser sur mon bureau</button><button type="button" className="lien-btn" onClick={async () => { await api.delete(`/admin/voyage-notes/${n.id}`); refetch(); }}>Effacer</button></div></div>)}</div>
-        {!(data.notes || []).length && <p className="muted">Pas encore de note.</p>}
-      </details>
       <details className="repli"><summary>Table commune <span className="n">{(data.commun || []).length}</span></summary><Pages v={MOI} hote="toi" /></details>
       {(data.bloques || []).length > 0 && <details className="repli"><summary>Bloqués <span className="n">{data.bloques.length}</span></summary>
         {data.bloques.map((b) => <div key={b.user_id} className="ligne"><Ic k="non" /><span>{b.user_name}<br /><small className="muted">Ses demandes ne t'arrivent plus.</small></span><button type="button" className="btn ghost sm" onClick={async () => { await api.delete(`/admin/voyage-bloques/${b.user_id}`); refetch(); }}>Débloquer</button></div>)}</details>}
-      {fen === "inviter" && <Inviter onFermer={() => { setFen(null); refetch(); }} />}
       {fen === "fermes" && <Fermes data={data} onFermer={() => { setFen(null); refetch(); }} />}
       {fen === "affiche" && <TonAffiche dest={dest} onFermer={() => setFen(null)} dire={dire} />}
       {fen === "arrivee" && <ChoixArrivee ici={ici} actuel={data.arrivee} onFermer={() => { setFen(null); refetch(); }} />}
-      {fen?.valider && <Valider v={fen.valider} onFermer={(ok) => { setFen(null); refetch(); if (ok) dire(`*Elle range le visa dans le registre.* Scan validé. ${fen.valider.user_name} peut venir chez ⟨toi¦vous⟩.`, "heureuse"); }} />}
+      {fen?.valider && <Valider v={fen.valider} onFermer={(ok) => { setFen(null); refetch(); if (ok) dire(`C'est validé. ${fen.valider.user_name} peut venir chez vous.`, "heureuse"); }} />}
     </>
   );
 }
@@ -130,7 +127,7 @@ function TonAffiche({ dest, onFermer, dire }) {
   if (!data) return <Couche label="Ton affiche" onFermer={onFermer}><div className="feuille panel"><p className="muted">Ouverture…</p></div></Couche>;
   const accroche = acc ?? data.accroche ?? "";
   const regler = async (body, ok) => { setEnv(true); try { await api.put("/voyage/ma-station", body); await refetch(); if (ok) toast.success(ok); } catch (e) { toast.error(msg(e, "Pas enregistré")); } finally { setEnv(false); } };
-  const banniere = async (image) => { setEnv(true); try { await api.put("/voyage/ma-station/banniere", { image }); await refetch(); toast.success(image ? "Bannière posée sur ton affiche" : "Bannière enlevée"); dire(image ? "*Elle accroche l'affiche au panneau.* Les voyageurs la verront aux départs." : "Bannière enlevée.", "heureuse"); } catch (e) { toast.error(msg(e, "Image refusée")); } finally { setEnv(false); } };
+  const banniere = async (image) => { setEnv(true); try { await api.put("/voyage/ma-station/banniere", { image }); await refetch(); toast.success(image ? "Bannière posée sur ton affiche" : "Bannière enlevée"); dire(image ? "Elle est au panneau. Les voyageurs la verront aux départs." : "Bannière enlevée.", "heureuse"); } catch (e) { toast.error(msg(e, "Image refusée")); } finally { setEnv(false); } };
   const importer = async (file) => { if (!file) return; try { setCrop(await reduire(file, 2400)); } catch (_) { toast.error("Cette image ne s'ouvre pas"); } };
   const amies = data.amies || [];
   const autres = dest.filter((s) => !s.chez_toi);

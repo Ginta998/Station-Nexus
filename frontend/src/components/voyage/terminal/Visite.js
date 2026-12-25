@@ -40,6 +40,10 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   const niveau = data?.niveau || pq.data?.visa?.niveau || visa.niveau, r = rg(niveau), hote = s.artiste || s.nom;
   const mq = useQuery({ queryKey: ["vt-mq", v.id], queryFn: () => v.get("/maquettes"), retry: false, staleTime: 0, refetchOnMount: "always", enabled: dedans && r >= 2 && !oeuvre, refetchInterval: 60000 });
   const choisir = (k) => { setO(k); window.scrollTo({ top: 0 }); if (k) dire({ atelier: `Ce que ${s.artiste || "l'artiste"} ⟨t'¦vous ⟩ouvre de son Atelier.`, ecrire: `⟨Ton¦Votre⟩ mot arrivera sur le bureau de ${s.artiste || "l'artiste"}.`, coulisses: "*Elle baisse la voix.* Ce qui n'est pas encore sorti. Discrétion, n'est-ce pas ?", maquettes: "Des morceaux en travail. Écoute⟨¦z⟩ jusqu'au bout.", ensemble: "La table commune : ce que vous écrivez ensemble." }[k]); };
+  // ce que l'artiste m'a envoyé et que je n'ai pas encore vu : c'est la première chose que je vois en arrivant, porte ouverte ou non
+  const eq = useQuery({ queryKey: ["envois", v.id], queryFn: () => v.get("/salle/envois"), retry: 1, staleTime: 0, refetchOnMount: "always", refetchInterval: 20000 }), fq = useQuery({ queryKey: ["vt-fils", v.id], queryFn: () => v.get("/salle/fils"), retry: 1, staleTime: 0, refetchOnMount: "always", refetchInterval: 20000 });
+  const envoye = (eq.data || []).find((e) => !e.moi && !e.vu), ecrits = (fq.data?.fils || []).reduce((n, f) => n + (f.neufs || 0), 0);
+  const recu = envoye ? { t: `${hote} t'a envoyé « ${envoye.titre} »`, f: () => { cp.maj({ envoi: { v, id: envoye.id } }); setTimeout(() => eq.refetch(), 2500); } } : ecrits ? { t: ecrits > 1 ? `${hote} t'a écrit, ${ecrits} messages` : `${hote} t'a écrit`, f: () => { ouvrirDiscussion(); setTimeout(() => fq.refetch(), 2500); } } : null;
   const P = S.presents.filter((p) => p.pid !== S.moi);
   const dehors = pq.isError || isError; useEffect(() => { if (dehors) { cp.maj({ regarde: false }); window.scrollTo({ top: 0 }); } }, [dehors]);
   if (dehors) return <div className="panel pad"><p>Ton visa ne permet plus d'entrer. Il a peut-être expiré, ou {s.artiste || "l'hôte"} l'a retiré.</p>{onRetour && <div className="row" style={{ marginTop: 12 }}><button type="button" className="btn" onClick={onRetour}>Retour à sa Station</button></div>}</div>;
@@ -60,6 +64,7 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   const tete = <header className="vh-tete" style={styleLieu(s)}><div className="vh-haut">{onRetour && <button type="button" onClick={onRetour} aria-label="Retour à sa Station" title="Retour à sa Station"><IoArrowBack size={23} /></button>}<span />{v.cle && <button type="button" onClick={() => copier(lienVisa(v.cle), "Ton lien est copié : garde-le pour revenir")} aria-label="Copier mon lien pour revenir" title="Copier mon lien pour revenir" data-testid="vv-garder"><IoKeyOutline size={22} /></button>}</div>
     <h2>Chez {hote}</h2><p>{P.map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la />)}<span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "sont là" : "est là"}` : `${hote} n'est pas là pour l'instant`}</span></p></header>;
   const accueil = data && <div className="vh-g">
+    {recu && <Tuile grande t={recu.t} im="nostalgie-078" onClick={recu.f} data-testid="vt-recu" />}
     {S.ecran && <Tuile grande t={`Regarder l'écran ${de(S.ecran.nom)}`} im="nocturne-063" onClick={() => cp.maj({ regarde: true })} data-testid="vt-regarder" />}
     <Tuile t="Discuter" im="vienne-033" onClick={() => ouvrirDiscussion()} data-testid="vt-discuter" />
     {Object.entries(VUES).filter(([k]) => la[k]).map(([k, [t, im]]) => <Tuile key={k} t={t} im={im} onClick={() => choisir(k)} data-testid={`vt-og-${k}`} />)}
@@ -70,6 +75,7 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
       {pp && <div className="row retour"><button type="button" className={`btn ghost sm visa-btn${voirVisa ? " on" : ""}`} aria-expanded={voirVisa} onClick={() => setVoirVisa((x) => !x)}><Ic k="tampon" />Visa {NOMV[niveau]} · {mot(resteMs(visa))}</button></div>}
       {voirVisa && pp && <ResumeVisa s={s} visa={{ ...visa, niveau }} matiere={pp.matiere} numero={pp.numero} onPlus={() => onPlus(NIV[Math.min(3, r + 1)])} onReplier={() => setVoirVisa(false)} />}
       {battants && <Porte s={s} porte={porte} sonner={sonner} peutEcrire={r >= 1} v={v} ouvre={ouvre === "oui"} onRetour={onRetour} />}
+      {pq.data && !dedans && recu && <div className="vh-g"><Tuile grande t={recu.t} im="nostalgie-078" onClick={recu.f} data-testid="vt-recu" /></div>}
       {!pq.data ? <p className="muted">Tu arrives devant la porte…</p> : !dedans ? null : <article className="vh-chez" data-testid="vt-direct">
         {o ? <div className="vh-barre"><button type="button" className="vh-retour" onClick={() => choisir("")} data-testid="vt-accueil"><IoArrowBack size={22} />Chez {hote}</button><span />
           {S.ecran && <button type="button" onClick={() => cp.maj({ regarde: true })} aria-label={`Regarder l'écran ${de(S.ecran.nom)}`} title="Regarder son écran" data-testid="vt-regarder"><IoDesktopOutline size={22} /></button>}<button type="button" onClick={() => ouvrirDiscussion()} aria-label="Discuter" title="Discuter" data-testid="vt-discuter"><IoChatbubbleOutline size={22} /></button></div> : tete}

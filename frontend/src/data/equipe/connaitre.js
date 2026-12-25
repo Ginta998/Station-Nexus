@@ -77,7 +77,7 @@ export const CONNAITRE = {
         toujours: { expr: "sourire", say: "Alors ce n'est pas un métier, c'est une façon de respirer. *elle reprend sa plume* Je connais. Je classe depuis que je sais lire.", next: "@start" },
       } },
       { id: "brouillons", apres: 5, nodes: {
-        a: { expr: "serieuse", say: "Question de conservatrice. ⟨Tu montres tes¦Vous montrez vos⟩ brouillons, ⟨toi¦vous⟩ ? Les ratures, les versions ratées ?",
+        a: { expr: "serieuse", say: "Question d'archiviste. ⟨Tu montres tes¦Vous montrez vos⟩ brouillons, ⟨toi¦vous⟩ ? Les ratures, les versions ratées ?",
           choices: [{ me: "Jamais. Personne ne les voit.", act: "eq:kn:ines:brouillons:jamais", go: "jamais" }, { me: "Parfois, à des proches.", act: "eq:kn:ines:brouillons:parfois", go: "parfois" }, { me: "Oui, j'aime montrer le chemin.", act: "eq:kn:ines:brouillons:oui", go: "oui" }] },
         jamais: { expr: "neutre", say: "*elle pose la plume* Je ne vais pas ⟨te¦vous⟩ faire la morale. Mais ⟨garde-les¦gardez-les⟩. Toutes. À Alexandrie, ce sont les brouillons qui m'ont permis de rendre leurs noms à des gens. Pas les œuvres finies.", next: "@start" },
         parfois: { expr: "sourire", say: "C'est sage. Un brouillon, ça se montre comme une maison en travaux : à ceux qui savent regarder sans juger.", next: "@start" },

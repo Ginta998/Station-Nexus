@@ -11,10 +11,10 @@ export const EQUIPE = {
     voix: "La petite sœur mécano : maladroite, sincère, très compétente ; elle parle de la Station comme d'un vaisseau." },
   elise: { id: "elise", nom: "Élise Maren", role: "La chercheuse", section: "Nexus Shop", couleur: "#e2574c", portrait: portraitUrl("retro", "s-elise-maren"),
     voix: "Douce, passionnée, presque maternelle. Elle s'émerveille de ses outils et ne presse jamais." },
-  ines: { id: "ines", nom: "Inès Kjoran", role: "La conservatrice", section: "La Station et ses œuvres", couleur: "#e8892f", portrait: portraitUrl("retro", "s-ines-kjoran"),
-    voix: "Franche, rude, cultivée. Elle vouvoie d'abord le visiteur, puis lui propose le tutoiement. Elle se bat pour les artistes." },
-  mina: { id: "mina", nom: "Mina Akami", role: "L'hôtesse", section: "Marketplace", couleur: "#5aa83a", portrait: portraitUrl("retro", "s-mina-akami"),
-    voix: "La meneuse : lumineuse, professionnelle, impeccable. Elle vouvoie toujours et veut que tout soit parfait." },
+  ines: { id: "ines", nom: "Inès Kjoran", role: "La guide du Marketplace", section: "Le Marketplace, les ventes et les comptes", couleur: "#e8892f", portrait: portraitUrl("retro", "s-ines-kjoran"),
+    voix: "Franche, rude, cultivée. À l'aise avec les chiffres. Elle vouvoie d'abord, puis propose le tutoiement. Elle se bat pour que les artistes soient payés." },
+  mina: { id: "mina", nom: "Mina Akami", role: "La guide", section: "L'accueil, les Stations et le Voyage", couleur: "#5aa83a", portrait: portraitUrl("retro", "s-mina-akami"),
+    voix: "La cheffe : lumineuse, accueillante, impeccable. Elle répond simplement, elle vouvoie toujours, et veut que tout soit parfait." },
   // Punk : le petit robot coursier que Sayuri a construit. Il roule d'un secteur à l'autre du vaisseau et porte les objets
   // (les cinq restent à leur poste pendant le service : elles se parlent à l'oreillette, Punk fait le reste). Il ne dit que « bip ».
   // Punk ne dit que « bip » ; Sayuri, elle, comprend des phrases entières (comme Groot) et traduit.

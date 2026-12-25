@@ -8,7 +8,7 @@ with sync_playwright() as p:
   os_(A,'ada-okonkwo'); T(A,'cp-bouton'); A.wait_for_timeout(1500); T(A,'cp-inviter')
   T(A,'iv-avec'); A.fill('[data-testid=iv-nom]','sacha@x.fr'); T(A,'iv-suite'); T(A,'iv-tout'); T(A,'iv-cles'); T(A,'iv-delivrer'); A.wait_for_selector('text=Terminer'); A.wait_for_timeout(800); shot(A,'s0'); A.get_by_text('Terminer').click()
   # Sacha voyage depuis son terminal, par l'accès rapide
-  S.goto(U+'/sacha-levy/voyage'); S.wait_for_selector('[data-testid=vt-rapide-ada-okonkwo]',timeout=40000); S.wait_for_timeout(1200); shot(S,'s1'); T(S,'vt-rapide-ada-okonkwo'); S.wait_for_selector('[data-testid=vt-direct]'); S.wait_for_timeout(2000); shot(S,'s2')
+  S.goto(U+'/sacha-levy/voyage'); S.wait_for_selector('[data-testid=vg-ada-okonkwo]',timeout=40000); S.wait_for_timeout(1200); shot(S,'s1'); T(S,'vt-rapide-ada-okonkwo'); S.wait_for_selector('[data-testid=vt-direct]'); S.wait_for_timeout(2000); shot(S,'s2')
   L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); L.wait_for_timeout(1500); ok('Lina voit Ada et Sacha','Sacha' in L.inner_text('[data-testid=vt-direct]') and 'Ada' in L.inner_text('[data-testid=vt-direct]'))
   # écrire à plusieurs : la même page de l'Atelier d'Ada
   for g in (S,L): T(g,'vt-og-ensemble'); g.wait_for_timeout(1200); T(g,'pg-item-'+it['id']); g.wait_for_selector('[data-testid=pg] .pg-bloc')
