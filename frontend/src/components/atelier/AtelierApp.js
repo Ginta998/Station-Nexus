@@ -27,7 +27,7 @@ import BunnyBrains from "@/components/atelier/BunnyBrains";
 import BunnyPanel from "@/components/atelier/BunnyPanel";
 import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
-import { CreationsHome, Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
+import { Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
 import { ControleStation } from "@/components/atelier/Controle";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
 const VisionViewL = lazy(() => import("@/components/atelier/VisionView")); // 18 déc. : la Vision s'ouvre dans sa fenêtre (on ne quitte plus Nexus OS)
@@ -169,7 +169,6 @@ export default function AtelierApp({ onLeave }) {
           {vn === "universes" && <UniversesHub {...ctx} />}
           {vn === "templates" && <TemplatesPage {...ctx} />}
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
-          {(vn === "oeuvre" || vn === "creations") && <CreationsHome {...ctx} rap={view.rap} fiche={view.fiche || ""} ouvre={view.ouvre || (vn === "oeuvre" ? view.id : "")} sec={view.sec || ({ creer: "content", publier: "publish", forger: "objet", vitrine: "id" })[view.tab] || ""} />}
           {vn === "rapatriement" && <Rapatriement {...ctx} />}
           {vn === "controle" && <ControleStation {...ctx} />}
           {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
@@ -210,7 +209,7 @@ export default function AtelierApp({ onLeave }) {
       <NexusOS at={at} apiRef={osApi} renderPage={pageOS} etats={etatsArt} pseudo={String(profile?.name || "").trim().split(/\s+/)[0] || "toi"} radio={radio} focusMode={focusMode}
         splash={false} radioMini={radioMini ? <RadioMini radio={radio} onOpen={() => go({ name: "radio" })} onExpand={() => setRadioSmall(false)} /> : null}
         onLeave={() => { sfx("back"); onLeave(); }} onSearch={() => { sfx("nav"); setPalette(true); }} onRei={() => { sfx("select"); setBunny((b) => !b); }} onFocus={() => ouvrir("@focus")} onShop={() => ouvrir("@shop")}
-        nouvelUnivers={() => setUForm({})} nouvelleOeuvre={() => setOForm({})} ouvrirItem={open} />
+        nouvelUnivers={() => setUForm({})} ouvrirItem={open} />
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       <input ref={pick} type="file" multiple hidden onChange={(e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) setDrop({ files, text: "", defaults: pickDefaults.current }); }} data-testid="atelier-import-input" />
       {dragging && <div className="at-dropzone" data-testid="atelier-dropzone"><div><b>工</b><p>Dépose ici — tu choisiras où le ranger</p><small className="mono">PDF · WORD · EXCEL · IMAGES · MUSIQUES · VIDÉOS · LIENS · TOUT FICHIER</small></div></div>}

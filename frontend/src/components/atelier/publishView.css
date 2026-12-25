@@ -151,3 +151,4 @@
   .pbx-lp,.pbx-eacts>.pbx-lamp:first-child{margin-right:auto}
 }
 
+.pb .pbx-head{display:flex;align-items:center;gap:14px}.pb .pbx-head h1{margin:0}.pb .pbx-head::after{display:none}

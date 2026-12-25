@@ -37,13 +37,17 @@ function manques(w) {
   if (!c.rating) R.push({ k: "credits", t: "Dire à partir de quel âge" });
   return R;
 }
+const parDate = (a, b) => String(a.due || "9").localeCompare(String(b.due || "9"));
+// les choses à faire d'une œuvre : reliées à elle, ou rangées sous son nom
+const dElle = (t, titre, ids) => (t.item_id ? ids.includes(t.item_id) : !!t.group && norm(t.group) === norm(titre));
+export const tachesDe = (at, titre, ids) => (at.tasks || []).filter((t) => !t.done && dElle(t, titre, ids.filter(Boolean))).sort(parDate);
 export function oeuvresDe(at, cr) {
   const items = at.items || [], sc = new Map((at.allItems || items).filter((i) => i.kind === "scene").map((i) => [i.id, i]));
   const O = items.filter((i) => isOeuvre(i) && !i.fields?.template), M = enCours(items); const T = at.tasks || []; const pris = new Set(); const W = [];
   const ajoute = (c, o, ms) => {
     const ids = [o?.id, ms?.id].filter(Boolean); const titre = c?.title || o?.title || ms?.title || "Sans titre";
-    const taches = T.filter((t) => (t.item_id ? ids.includes(t.item_id) : t.group && norm(t.group) === norm(titre))); taches.forEach((t) => pris.add(t.id));
-    const w = { id: c?.id || o?.id || ms?.id, titre, c, o, ms, chaps: ms ? chapitresDe(ms, sc) : [], taches: taches.filter((t) => !t.done).sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))) };
+    const taches = T.filter((t) => dElle(t, titre, ids)); taches.forEach((t) => pris.add(t.id));
+    const w = { id: c?.id || o?.id || ms?.id, titre, c, o, ms, chaps: ms ? chapitresDe(ms, sc) : [], taches: taches.filter((t) => !t.done).sort(parDate) };
     const nr = c?.next_release?.at; const avenir = !!c && !c.brouillon && (c.category === "avenir" || c.coming_soon);
     w.etat = !c || (c.brouillon && !c.sort_le) ? "cours" : c.brouillon || avenir ? "prevu" : "ligne"; w.avenir = avenir;
     w.date = c?.brouillon ? c.sort_le || "" : nr && new Date(nr) > new Date() ? nr : "";
@@ -61,7 +65,7 @@ export function oeuvresDe(at, cr) {
   // une œuvre ou un manuscrit reliés à une création qui n'est plus là restent visibles : ils n'ont simplement plus de page
   O.forEach((o) => { if (oPris.has(o.id)) return; O.filter((x) => x === o || (norm(o.title) && norm(x.title) === norm(o.title))).forEach((x) => oPris.add(x.id)); const ms = M.find((x) => !mPris.has(x.id) && norm(o.title) && norm(x.title) === norm(o.title)); if (ms) mPris.add(ms.id); ajoute(null, o, ms); });
   M.filter((m) => !mPris.has(m.id)).forEach((m) => ajoute(null, null, m));
-  return { W, libres: T.filter((t) => !t.done && !pris.has(t.id)).sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))) };
+  return { W, libres: T.filter((t) => !t.done && !pris.has(t.id)).sort(parDate) };
 }
 export function useOeuvres(at) { const cr = useCreations(); return useMemo(() => oeuvresDe(at, cr), [at.items, at.allItems, at.tasks, cr]); } // eslint-disable-line react-hooks/exhaustive-deps
 

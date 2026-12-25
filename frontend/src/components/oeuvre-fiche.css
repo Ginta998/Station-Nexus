@@ -424,3 +424,17 @@ html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
 
 /* 24 déc. : l'affiche se compose, ou se remplace par une image */
 .of-idt-affs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start;min-width:0}.of-idt-ac{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 6px;border:0;background:var(--of-card2,#2a2a2e);color:var(--of-ink);font:600 12.5px "Lexend",sans-serif;cursor:pointer}@media(max-width:420px){.of-idt-ac svg{display:none}.of-idt-ac{padding:4px 2px}}.of-idt-ac.att{color:var(--of-acc);line-height:1.25}
+
+/* 24 déc. : la date de sortie et les choses à faire, sur la page de l'œuvre (une seule page pour tout) */
+.of-date{max-width:520px;margin:0 0 8px}.of-date p{margin:0;font-size:15px;line-height:1.45}.of-date label{display:block;font-size:14px;font-weight:600}.of-date>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.of-date input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:6px 0 8px;padding:0 12px;border:0;background:var(--of-card2);color:var(--of-ink);font:500 16px var(--of-txt,inherit)}
+.of-lien{min-height:44px;padding:0;border:0;background:none;color:var(--of-ink);font:600 14.5px "Space Grotesk",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.of-suite{min-height:48px;padding:0 22px;border:0;background:var(--of-ink);color:var(--of-bg);font:700 15px "Space Grotesk",sans-serif;cursor:pointer}
+.of .gs-taches{display:grid;gap:4px;margin-top:10px}.of .gs-taches button{border:0;background:none;color:var(--of-ink);font:inherit;text-align:left;cursor:pointer}.of .gs-taches>button{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px}
+.of .gs-taches i{display:grid;place-items:center;flex:none;width:22px;height:22px;background:color-mix(in srgb,var(--of-ink) 16%,transparent);color:transparent}.of .gs-taches>button:hover i{color:var(--of-ink)}.of .gs-taches b{display:block;font-weight:600;font-size:15px}.of .gs-taches small{font-size:13px;color:var(--of-mute)}
+.of .gs-taches form{display:flex;gap:6px}.of .gs-taches input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:0;background:color-mix(in srgb,var(--of-ink) 9%,transparent);color:var(--of-ink);font:500 16px inherit}.of .gs-taches form button{display:grid;place-items:center;width:46px;background:color-mix(in srgb,var(--of-ink) 14%,transparent)}
+@media(max-width:999px){.of-haut{display:flex;flex-direction:column}.of-haut .of-rei{order:1}.of-haut .of-idt{order:2}}
+@media(max-width:560px){.of-rei-d>.gs-taches{grid-column:1/-1}}
+.of .of-lien{padding:0;justify-self:start}.of .of-rei .of-rei-d>.gs-taches{grid-column:1/-1}
+/* la page de l'œuvre a ses propres couleurs, pas celles du thème de l'Atelier */
+.of .gs-taches input{background:color-mix(in srgb,var(--of-ink) 9%,transparent)!important;color:var(--of-ink)!important}.of .gs-taches form button{background:color-mix(in srgb,var(--of-ink) 14%,transparent)!important;color:var(--of-ink)!important;border-radius:0}

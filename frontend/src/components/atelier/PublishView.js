@@ -2,18 +2,16 @@ import { useMemo, useState } from "react";
 import { reagir } from "@/components/atelier/nexusos/systeme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline, IoBookOutline, IoFilmOutline, IoImageOutline, IoSparklesOutline, IoCreateOutline, IoAdd } from "react-icons/io5";
+import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline, IoBookOutline, IoFilmOutline, IoImageOutline, IoSparklesOutline, IoCreateOutline } from "react-icons/io5";
 import { getCreation, getJournalEntry, listJournal, listCreations, listCategories } from "@/lib/api";
-import { Face } from "@/components/atelier/AlexCore";
 import { useObjs } from "@/components/nexus/HomeBlocs";
 import ChapterQuickEdit from "@/components/nexus/ChapterQuickEdit";
 import { sorteInfo } from "@/lib/journalSortes";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import { isOeuvre, stripHtml } from "@/lib/atelier";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
-import { askPublish, goStation, oeuvreFromCreation } from "@/components/atelier/StationLink";
+import { askPublish, goStation } from "@/components/atelier/StationLink";
 import { canPublish } from "@/components/atelier/itemActions";
-import { labConfirm } from "@/components/atelier/LabDialog";
 import { relLabel, syncState, SYNC_LABEL, republish, pullRemote, stationUrl, linkFromChapter, linkFromEntry } from "@/lib/publish";
 import { msChapters, msSaveNode } from "@/components/atelier/Manuscrit";
 import "@/components/atelier/station.css";
@@ -109,21 +107,9 @@ export default function PublishView({ at, go, open }) {
   const loose = oeuvres.filter((o) => !o.fields?.creation_id);
   // relier une œuvre du Drive à une création (un seul lien, dans les deux sens)
   const link = async (o, cid, title) => { await at.saveItem({ ...o, fields: { ...o.fields, creation_id: cid } }); toast.success(`« ${o.title} » reliée à « ${title} »`); reload(); };
-  const twinOf = (x) => loose.find((o) => norm(o.title) && norm(o.title) === norm(x.b.title));
-  const relMenu = (x, ev) => { const done = () => {}; const r = ev.currentTarget.getBoundingClientRect(); const c = allC.find((y) => y.id === x.cid) || { id: x.cid, title: x.b.title };
-    showMenu(r.left, r.bottom + 4, [...loose.map((o) => ({ id: o.id, label: o.title || "Sans titre", icon: <IoLinkOutline size={14} />, onClick: () => link(o, x.cid, x.b.title).then(() => done(o)) })), ...(loose.length ? ["-"] : []),
-      { id: "new", label: "Créer l'œuvre dans le Drive", icon: <IoAdd size={14} />, onClick: () => oeuvreFromCreation(at, c).then((d) => { reload(); done(d); }) }], `Relier « ${x.b.title} »`); };
   const freeC = shelf.filter((x) => !x.o);
   const looseEntries = (o) => [{ id: "open", label: "Ouvrir la fiche", icon: <IoOpenOutline size={14} />, onClick: () => go({ name: "oeuvre", id: o.id }) }, ...(freeC.length ? ["-"] : []),
     ...freeC.map((x) => ({ id: x.cid, label: `Relier à « ${x.b.title} »`, icon: <IoLinkOutline size={14} />, onClick: () => link(o, x.cid, x.b.title) }))];
-  const lvN = (l) => shelf.filter((x) => x.lv === l).length;
-  // la fiche, c'est celle de l'œuvre (création, infos, documents et notes du Drive) : une création sans œuvre ouvre celle de l'œuvre du même titre, ou la crée (après accord)
-  const goCard = async (x) => {
-    if (x.o) return go({ name: "oeuvre", id: x.o.id });
-    const tw = twinOf(x); if (tw) return go({ name: "oeuvre", id: tw.id });
-    if (!(await labConfirm(`« ${x.b.title} » n'a pas encore de fiche dans l'atelier. Créer sa fiche ? (une œuvre du Drive, reliée à cette création ; rien ne change sur la Station)`))) return;
-    const c = allC.find((y) => y.id === x.cid) || { id: x.cid, title: x.b.title }; const d = await oeuvreFromCreation(at, c); reload(); if (d?.id) go({ name: "oeuvre", id: d.id }); };
-
   // ---- écrit directement sur la station (pas parti de l'atelier) : modifiable ici sans copie, ou ramené dans l'atelier si on veut
   const { data: jall = [] } = useQuery({ queryKey: ["journal", "atelier"], queryFn: () => listJournal({ limit: 500 }) });
   const [edCh, setEdCh] = useState(null); const [readJ, setReadJ] = useState(""); const [allJ, setAllJ] = useState(false);
@@ -172,50 +158,21 @@ export default function PublishView({ at, go, open }) {
   return (
     <section className="at-view pb" data-testid="atelier-publish">
       <header className="at-head pbx-head">
-        <p className="at-eyebrow mono">// ATELIER → STATION</p>
-        <h1>Publication</h1>
-        <p className="at-sub">Tes créations sur la Station, leur objet et leur témoin. Vert : à jour. Ambre : retouché dans l'atelier. Rouge : modifié en ligne. Bleu : sortie programmée.</p>
-      </header>
-      <div className="pbx-console" role="group" aria-label="État de la publication">
-        <i className="pbx-scr a" /><i className="pbx-scr b" /><i className="pbx-scr c" /><i className="pbx-scr d" />
-        <div><Led l={linked.length ? "ok" : "off"} /><b>{linked.length}<small>/{oeuvres.length}</small></b><Plate>Reliées</Plate></div>
-        <div><Led l={rows.length ? "ok" : "idle"} /><b>{rows.length}</b><Plate>En ligne</Plate></div>
-        <div className={todo.length ? "hot" : ""}><Led l={todo.some((x) => lvOfRow(x) === "alert") ? "alert" : todo.length ? "todo" : "idle"} /><b>{todo.length}</b><Plate>À traiter</Plate></div>
-        <div><Led l={ready.length ? "sched" : "idle"} /><b>{ready.length}</b><Plate>Prêts</Plate></div>
+        <h1>Chapitre par chapitre</h1>
         <button className="pb-sync" onClick={() => refetch()} disabled={isFetching} title="Relire la station" aria-label="Relire la station"><IoRefresh size={15} className={isFetching ? "spin" : ""} /></button>
-      </div>
-
-      <p className="ar-sec mono pbx-sec"><b>01</b> TES CRÉATIONS <i>{shelf.length} sur la Station{lvN("todo") + lvN("alert") ? ` · ${lvN("todo") + lvN("alert")} à regarder` : ""}</i></p>
-      {shelf.length === 0 ? <p className="st-note">Aucune création sur ta Station pour l'instant.</p> : (
-        <div className="pbx-shelf" data-testid="pub-shelf">
-          {shelf.map((x) => { const tw = !x.o && twinOf(x); return (
-            <article key={x.k} className={"pbx-card l-" + x.lv} data-testid={`pub-card-${x.cid}`}>
-              <button className="pbx-bay" onClick={() => goCard(x)} title={LV[x.lv]}>
-                <span className="pbx-stage"><span className="pbx-obj"><Face b={x.b} cover={x.b.cover} /></span><i className="pbx-floor" /></span>
-                <span className="pbx-mount"><Led l={x.lv} big /></span>
-                <span className="pbx-meta">
-                  <b>{x.b.title}</b>
-                  <span className="pbx-mrow"><Plate l={x.lv}>{LV[x.lv]}</Plate><small className="mono">{x.total == null ? "…" : x.total} en ligne{x.n ? ` · ${x.n} d'ici` : ""}</small></span>
-                </span>
-              </button>
-              {x.o ? <button className="pbx-cart" style={{ "--u": x.o.fields?.color }} onClick={() => go({ name: "oeuvre", id: x.o.id })} data-testid={`pub-cart-${x.cid}`}><IoLinkOutline size={13} /><span><small className="mono">ŒUVRE DU DRIVE</small>{x.o.title}</span></button>
-                : tw ? <button className="pbx-cart sug" onClick={() => link(tw, x.cid, x.b.title)} data-testid={`pub-twin-${x.cid}`}><IoLinkOutline size={13} /><span><small className="mono">MÊME TITRE DANS LE DRIVE</small>Relier « {tw.title} »</span></button>
-                : <button className="pbx-cart off" onClick={(ev) => relMenu(x, ev)} data-testid={`pub-rel-${x.cid}`}><IoLinkOutline size={13} /><span><small className="mono">PAS D'ŒUVRE DANS LE DRIVE</small>Relier une œuvre</span></button>}
-            </article>); })}
-        </div>
-      )}
+      </header>
       {loose.length > 0 && <div className="pbx-loose" data-testid="pub-loose">
         <p className="mono"><Led l="off" /> {loose.length} ŒUVRE{loose.length > 1 ? "S" : ""} DU DRIVE PAS ENCORE RELIÉE{loose.length > 1 ? "S" : ""}</p>
-        <div>{loose.map((o) => { const Ic = FIC[o.fields?.format] || IoSparklesOutline; return <button key={o.id} onClick={() => go({ name: "oeuvre", id: o.id })} {...pressMenu(() => ({ title: o.title, entries: looseEntries(o) }))} style={{ "--u": o.fields?.color }} data-testid={`pub-work-${o.id}`}><span className="k"><Ic size={13} /></span>{o.title || "Sans titre"}</button>; })}</div>
+        <div>{loose.map((o) => { const Ic = FIC[o.fields?.format] || IoSparklesOutline; return <button key={o.id} onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, looseEntries(o), o.title); }} style={{ "--u": o.fields?.color }} data-testid={`pub-work-${o.id}`}><span className="k"><Ic size={13} /></span>{o.title || "Sans titre"}</button>; })}</div>
       </div>}
 
       {todo.length > 0 && <>
-        <p className="ar-sec mono pbx-sec"><b>02</b> À TRAITER <i>ce qui a bougé depuis la publication</i></p>
+        <p className="ar-sec mono pbx-sec"><b>01</b> À TRAITER <i>ce qui a bougé depuis la publication</i></p>
         <div className="pb-list pbx-todo">{todo.map((x) => <Row key={x.it.id + x.p.target} x={x} />)}</div>
       </>}
 
       {ready.length > 0 && <>
-        <p className="ar-sec mono pbx-sec"><b>{todo.length ? "03" : "02"}</b> PRÊTS À PARTIR <i>documents des œuvres reliées, pas encore en ligne</i></p>
+        <p className="ar-sec mono pbx-sec"><b>{todo.length ? "02" : "01"}</b> PRÊTS À PARTIR <i>documents des œuvres reliées, pas encore en ligne</i></p>
         <div className="pb-list">
           {ready.map((it) => (
             <div key={it.id} className="pb-row" data-testid={`pub-ready-${it.id}`}>
@@ -232,7 +189,7 @@ export default function PublishView({ at, go, open }) {
         </div>
       </>}
 
-      <p className="ar-sec mono pbx-sec"><b>{["01", "02", "03", "04"][(todo.length ? 1 : 0) + (ready.length ? 1 : 0) + 1]}</b> EN LIGNE <i>{rows.length} élément{rows.length > 1 ? "s" : ""} publié{rows.length > 1 ? "s" : ""} depuis l'atelier</i></p>
+      <p className="ar-sec mono pbx-sec"><b>{["01", "02", "03", "04"][(todo.length ? 1 : 0) + (ready.length ? 1 : 0)]}</b> EN LIGNE <i>{rows.length} élément{rows.length > 1 ? "s" : ""} publié{rows.length > 1 ? "s" : ""} depuis l'atelier</i></p>
       {rows.length === 0 ? <p className="st-note">Rien n'est encore parti de l'atelier. Clic droit sur un document → « Publier comme chapitre… » ou « Mettre dans le journal de bord… ».</p> : <>
         {groups.map((cid) => (
           <div key={cid} className="pb-group" id={"pb-g-" + cid}>

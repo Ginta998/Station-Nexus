@@ -18,6 +18,9 @@ import Visage from "@/components/equipe/Visage";
 import { EQUIPE } from "@/data/equipe";
 import "@/components/oeuvre-fiche.css";
 import OeuvreChapitres from "@/components/OeuvreChapitres";
+import OeuvreSortie from "@/components/OeuvreSortie";
+import { Taches } from "@/components/atelier/nexusos/Taches";
+import { tachesDe } from "@/components/atelier/nexusos/oeuvres";
 import OeuvreIdentite from "@/components/OeuvreIdentite";
 import Box3D from "@/components/nexus/Box3D";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
@@ -53,7 +56,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const [busy, setBusy] = useState(false);
   const [demande, setDemande] = useState(false); // la question avant de créer le manuscrit
   const [tout, setTout] = useState(false); // Rei : tous les réglages
-  const [reiOuvert, setReiOuvert] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1000); // sur téléphone : une ligne, qui s'ouvre
+  const [reiOuvert, setReiOuvert] = useState(() => !!at || (typeof window !== "undefined" && window.innerWidth >= 1000)); // dans l'Atelier, ce qu'il reste à faire est toujours ouvert ; sur la Station, au téléphone, une ligne qui s'ouvre
   const [chap, setChap] = useState(false); // le sous-menu des chapitres (une œuvre écrite)
   const [msOuvert, setMsOuvert] = useState(null);
   const [objetOuvert, setObjetOuvert] = useState(false); // l'atelier du livre (l'objet d'une œuvre écrite), par-dessus la page // { id, ch } : le Manuscrit ouvert par-dessus la page
@@ -141,9 +144,12 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     } catch (_) { toast.error("Impossible d'ajouter un chapitre pour l'instant"); }
     setBusy(false);
   };
+  // la règle de la Station : rien ne sort sans dire à partir de quel âge
+  const classer = () => { if (c.rating) return true; toast("Dis d'abord à partir de quel âge"); ouvre(ecranDe("credits", "rl-classif")); return false; };
+  const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "promouvoir", etape: "c:" + c.id } })); };
   const enLigne = async (v) => {
-    if (busy) return; setBusy(true);
-    try { await setBrouillon(c.id, !v); setC((x) => ({ ...x, brouillon: !v })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "Elle est sur ta Station" : "En brouillon : plus personne ne la voit"); }
+    if (busy || (v && !classer())) return; setBusy(true);
+    try { await setBrouillon(c.id, !v); setC((x) => ({ ...x, brouillon: !v, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "Elle est sur ta Station" : "En brouillon : plus personne ne la voit"); }
     catch (_) { toast.error("Impossible pour l'instant"); }
     setBusy(false);
   };
@@ -168,7 +174,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const sortie = c.coming_soon ? `Bientôt${c.release_month ? " · " + c.release_month + " " + (c.release_year || "") : ""}` : acces(c);
   const objet = (texte && ms && ["livre", "codex"].includes(fmtOfCreation(c))) ? (ms.fields.manuscrit.jaq?.format === "codex" ? "Codex · pages de verre" : ms.fields.manuscrit.jaq?.reliure && ms.fields.manuscrit.jaq.reliure !== "aucune" ? "Livre relié" : "Livre à jaquette") : c.object_format ? { livre: "Livre", vhs: "Cassette VHS", vinyle: "Vinyle", codex: "Codex", manga: "Manga" }[c.object_format] || c.object_format : "Choisi selon l'œuvre";
   const monde = c.world_style ? `Monde : ${WORLD_STYLES[c.world_style] || "ton thème"}` : "Monde automatique (selon le type)";
-  const img = posterUrl(c.id, c.updated_at, 600);
+  const img = c.has_poster || c.poster ? posterUrl(c.id, c.updated_at, 600) : "";
   // le vrai objet, celui que tes visiteurs voient : pour une œuvre écrite, celui de l'atelier du livre (Manuscrit)
   // l'objet que voient tes visiteurs ; l'atelier du livre n'en est le maître que si c'est un livre ou un codex
   const objVisiteur = fmtOfCreation(c);
@@ -188,7 +194,11 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const barres = [...Array(22)].map((_, i) => `${((h >> (i % 24)) & 1) ? 3 : 1}px`).reduce((acc, w, i) => { const x = acc.x + parseInt(w, 10) + 2; acc.l.push(`currentColor ${acc.x}px ${acc.x + parseInt(w, 10)}px, transparent ${acc.x + parseInt(w, 10)}px ${x}px`); acc.x = x; return acc; }, { x: 0, l: [] }).l.join(",");
   const ws = worldStyleOf(c);
   // ce qui manque pour une fiche complète, dans l'ordre du chemin
+  const oeuvre = at ? (at.items || []).find((i) => i.fields?.oeuvre && i.fields?.creation_id === c.id) : null; const aFaire = at ? tachesDe(at, c.title, [oeuvre?.id, ms?.id]) : [];
   const manque = [
+    !aDemander && !n && ["chapters", "episodes", "album"].includes(c.launch_type) && { I: IoDocumentTextOutline, t: `Y mettre ${c.launch_type === "album" ? "le premier titre" : c.launch_type === "episodes" || feuilleton ? "le premier épisode" : "le premier chapitre"}`, s: "De quoi la lire, la voir ou l'écouter", k: texte ? "manuscrit" : "content" },
+    c.launch_type === "film" && !c.film_url && !c.has_film && { I: IoFilmOutline, t: "Ajouter le film", s: "Un lien, ou le fichier", k: "content" },
+    !c.has_poster && !c.poster && { I: IoImageOutline, t: "Lui faire une affiche", s: "La composer, ou mettre une image", k: "id" },
     aDemander && { I: IoDocumentTextOutline, t: "Feuilleton écrit ou série vidéo ?", s: "Dis-le une fois, je range l'œuvre au bon endroit", k: "nature" },
     texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} ${feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
     !c.tagline && { I: IoImageOutline, t: "Écrire une accroche", s: "La phrase qui donne envie, sous le titre", k: "id" },
@@ -243,6 +253,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
               <span className="tx"><b>{c.brouillon ? "Brouillon" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul la vois" : "Tout le monde la voit"} · s'applique tout de suite</small></span>
               <span className="act">{busy ? "…" : c.brouillon ? "Publier" : "Dépublier"}</span>
             </button>
+            <OeuvreSortie c={c} at={at} taches={aFaire} classer={classer} onDate={(d) => setC((x) => ({ ...x, sort_le: d }))} connaitre={at ? connaitre : null} />
           </div>
         </section>
         <OeuvreIdentite c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
@@ -261,6 +272,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
                   </button></li>))}
               </ol>
               <button type="button" className="of-rei-tout" onClick={() => setTout((v) => !v)} data-testid="fiche-rei-tout"><IoChatbubbleEllipsesOutline /> {tout ? "Seulement l'essentiel" : "Tous les réglages"}</button>
+              {at && <Taches L={aFaire} at={at} lien={{ item_id: (oeuvre || ms)?.id || null, universe_id: (oeuvre || ms)?.universe_id || null, group: String(c.title || "").slice(0, 80) }} />}
             </>}
           </div>
         </section>

@@ -375,7 +375,7 @@ function Publication({ s, D }) {
   const { W } = useOeuvres(D.at); const rang = (w) => (w.prets.length ? 0 : w.date && w.etat === "prevu" ? 1 : w.etat === "cours" ? 2 : 3);
   const L = [...W].sort((a, b) => rang(a) - rang(b) || String(b.maj).localeCompare(String(a.maj))).slice(0, s === "l" ? 5 : s === "m" ? 3 : 1);
   if (!L.length) return <button className="wi" data-stop onClick={() => D.versGeste("creer")}><Wt ic="at-publish">PUBLIER</Wt><p className="muted" style={{ marginTop: "auto" }}>Ta première œuvre viendra ici.</p></button>;
-  return (<div className={"wi wso pbw " + s} data-testid="wg-publier"><Wt ic="at-publish">PUBLIER</Wt><div className="wso-l">{L.map((w) => <button key={w.id} data-stop onClick={() => D.versGeste("publier", w.id)}>
+  return (<div className={"wi wso pbw " + s} data-testid="wg-publier"><Wt ic="at-publish">PUBLIER</Wt><div className="wso-l">{L.map((w) => <button key={w.id} data-stop onClick={() => (w.c || w.o ? D.ouvrirVue({ name: "creations", fiche: w.c?.id, ouvre: w.c ? "" : w.o.id }) : D.versGeste("publier"))}>
     <span className="wso-i" style={w.im ? { backgroundImage: `url(${JSON.stringify(w.im)})` } : undefined}>{!w.im && w.titre[0]}</span><span className="wso-t"><b>{w.titre}</b><small>{suiteDe(w)}</small></span></button>)}</div></div>);
 }
 // YouTube : la vidéo à la une de ton salon (ce que tu regardes, écoutes)
@@ -633,7 +633,7 @@ export const WIDGETS = {
   watchlist: { n: "Watchlist", d: "Les films et séries que tu as envie de voir", z: ["s", "m", "l"], app: "cinema", C: Watchlist },
   journal: { n: "Journal de bord", d: "Ta dernière entrée du journal", z: ["s", "m"], app: "journal", C: Journal },
   chiffres: { n: "Tes chiffres", d: "Visiteurs et lecteurs des 7 derniers jours", z: ["s", "m", "l"], app: "stats", C: Chiffres },
-  publication: { n: "Publier", d: "Tes œuvres, et la prochaine chose à faire", z: ["s", "m", "l"], app: "publish", C: Publication },
+  publication: { n: "Publier", d: "Tes œuvres, et la prochaine chose à faire", z: ["s", "m", "l"], app: "creations", C: Publication },
   oeuvre: { n: "Œuvre", d: "Le tableau de bord d'une œuvre : mots, éléments, échéance, objectif", z: ["s", "m", "l"], app: "creations", C: Oeuvre },
   youtube: { n: "YouTube", d: "La vidéo à la une de ton salon", z: ["s", "m", "l"], app: "salon", C: YouTube },
   carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },

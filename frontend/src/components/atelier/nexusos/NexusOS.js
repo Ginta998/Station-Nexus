@@ -1,4 +1,5 @@
 import { habilleNouveau, fondGenerique, porteFond } from "@/components/atelier/nexusos/profilPose";
+import { useOuvrirOeuvre } from "@/components/atelier/Creations";
 import { retourYouTube } from "@/components/atelier/nexusos/YouTube";
 import { atelierApi } from "@/lib/atelier";
 import { createPortal } from "react-dom";
@@ -111,7 +112,7 @@ export function useOsVisible(at) {
   return !!at;
 }
 
-export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseudo, radio, radioMini, onLeave, onSearch, onRei, onFocus, onShop, focusMode, splash, nouvelUnivers, nouvelleOeuvre, ouvrirItem }) {
+export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseudo, radio, radioMini, onLeave, onSearch, onRei, onFocus, onShop, focusMode, splash, nouvelUnivers, ouvrirItem }) {
   const [, bump] = useReducer((x) => x + 1, 0);
   const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos);
   const S = Sref.current;
@@ -141,7 +142,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // les applis : les pages de l'Atelier installées (artefacts du Nexus Shop compris), le Shop et ta Station
   const mods = at.config?.modules || [];
   const miseVoulue = miseAuto(S) || S.mise; const mise = ["bureau", "epure", "grille", "studio"].includes(miseVoulue) ? miseVoulue : "bureau"; // selon l'heure si Brichel l'a réglé // les mises en page de Nexus OS
-  const apps = useMemo(() => [...Object.keys(PAGES).filter((k) => !HORS_APPS.has(k) && pageOn(k, mods) && k !== "devlog"), "station"], [mods.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const apps = useMemo(() => [...Object.keys(PAGES).filter((k) => !HORS_APPS.has(k) && k !== "publish" && pageOn(k, mods) && k !== "devlog"), "station"], [mods.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   const dockL = () => { const k = pc() ? "dockP" : "dockT"; if (!Array.isArray(S[k])) S[k] = (pc() ? DOCK_DEF : DOCK_TEL_DEF).filter((x) => apps.includes(x)); S[k] = S[k].filter((x) => apps.includes(x)); return S[k]; };
   const pret = useCartouches();
   const [w, setW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
@@ -160,6 +161,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // 19 déc. (ultra-large, texte agrandi : la fenêtre en grand dépassait de l'écran et cachait ses « … ») : on mesure en pixels CSS
   // (offsetWidth ne dépend pas du zoom de l'interface), pas en pixels d'écran
   const espace = () => { const el = root.current; const r = el ? { width: el.offsetWidth || el.getBoundingClientRect().width, height: el.offsetHeight || el.getBoundingClientRect().height } : { width: window.innerWidth, height: window.innerHeight }; const dh = parseFloat(getComputedStyle(root.current || document.body).getPropertyValue("--dockh")) || 96; return { x: 14, y: 42, w: r.width - 28, h: r.height - 42 - dh - 6 }; };
+  const versR = useRef(null); const [veutO, setVeutO] = useState(null);
   const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") noterRecent(k); if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
     if (k === "@focus") return onFocus?.();
     if (k === "@voyage") { setTout(false); setPlein(null); return setGeste("voyage"); }
@@ -167,12 +169,14 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (k === "@bunny") return onRei?.();
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
     if (!PAGES[k]) return;
+    // 24 déc. (Brichel : « pas plein de manières de faire ») : Créations et Publication ne font plus qu'une page, Publier
+    if ((k === "creations" && (!view || view.name === "creations")) || (k === "publish" && !view?.detail)) return versR.current?.("publier");
     setTout(false);
     const v = view || { name: k };
     appOuvre?.(k);
     if (!pc()) {
       setRecents((R) => [k, ...R.filter((x) => x !== k)].slice(0, 6));
-      setPlein((p) => { if (!p) { try { window.history.pushState({ ...window.history.state, nxApp: k }, ""); } catch (_) { /* rien */ } } return { k, view: v }; });
+      setPlein((p) => { if (!p) { try { window.history.pushState({ ...window.history.state, nxc: undefined, nxApp: k }, ""); } catch (_) { /* rien */ } } return { k, view: v }; });
       return;
     }
     setFens((L) => {
@@ -208,9 +212,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (!v) return; const n = v.name;
     if (n === "home" && depuis && depuis !== "home") { setFens((L) => L.filter((x) => x.k !== depuis)); setPlein(null); return; }
     if (n === "@focus" || n === "@shop" || n === "@bunny" || n === "station") return ouvrirApp(n);
+    // une œuvre a une seule page, qui s'ouvre par-dessus ce que tu fais, d'où que tu viennes
+    if (n === "oeuvre" || (n === "creations" && (v.fiche || v.ouvre))) return setVeutO({ cid: v.fiche || "", id: v.ouvre || v.id || "", sec: v.sec || { creer: "content", publier: "publish", forger: "objet", vitrine: "id" }[v.tab] || "" });
     const k = PAGES[pageOf(n)] ? pageOf(n) : n;
     ouvrirApp(k, v, depuis);
   }, [ouvrirApp]);
+  const [ouvrirOeuvre, pageOeuvre] = useOuvrirOeuvre(at, (v) => { setGeste(null); ouvrirVue(v); }); const pretI = !!at.items?.length;
+  useEffect(() => { if (!veutO || (!pretI && !veutO.cid)) return; const o = at.items.find((i) => (veutO.id ? i.id === veutO.id : i.fields?.oeuvre && i.fields?.creation_id === veutO.cid)); setVeutO(null); if (o || veutO.cid) ouvrirOeuvre(o || { fields: { creation_id: veutO.cid } }, veutO.sec || undefined); }, [veutO, pretI]); // eslint-disable-line react-hooks/exhaustive-deps
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
   useEffect(() => { retourYouTube(() => ouvrirApp("@web")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.__nxos = { ouvrirApp, toutFermer, apps: () => apps, bureauAjout }; return () => { delete window.__nxos; }; }); // pour les tests de l'aperçu
@@ -444,7 +452,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const creerEntrees = () => [
     { label: "Capture express", onClick: () => setCapture(true) },
     "-",
-    { label: "Nouvelle œuvre", onClick: () => nouvelleOeuvre?.() },
+    { label: "Nouvelle œuvre", onClick: () => ouvrirVue({ name: "nouvelle" }) },
     { label: "Nouvel univers", onClick: () => nouvelUnivers?.() },
     { label: "Nouveau manuscrit", onClick: () => { ouvrirApp("manuscrit"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: "livre" })), 420); } },
     { label: "Nouveau scénario", onClick: () => { ouvrirApp("manuscrit"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-ms-nouveau", { detail: "scenario" })), 420); } },
@@ -452,7 +460,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     { label: "Une idée dans l'Inbox", onClick: () => noteRapide("note") },
     ...(PAGES.journal ? [{ label: "Entrée du journal de bord", onClick: () => ouvrirApp("journal") }] : []),
     "-",
-    { label: "Gérer mes créations", onClick: () => ouvrirApp("creations") },
     { label: "Mes œuvres", onClick: () => versGeste("publier") },
   ];
   // Créer (18 déc.) : trois grandes portes avec image, puis le détail ; le menu complet reste au clic droit sur le bureau
@@ -478,6 +485,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [geste, setGeste] = useState(null); const [, majGeste] = useState(0);
   const gesteDepart = useRef(null);
   const versGeste = (g, etape) => { son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
+  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); return () => window.removeEventListener("nx-geste", f); }, []);
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
@@ -496,13 +504,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       { label: "Une idée dans l'Inbox", onClick: () => noteRapide("note") },
       ...(PAGES.journal ? [{ label: "Entrée du journal de bord", onClick: () => ouvrirApp("journal") }] : [])] },
     imaginer: { t: "Imaginer", s: "Une œuvre, un univers, un carnet", img: "anim-sakura", L: [
-      { label: "Nouvelle œuvre", onClick: () => nouvelleOeuvre?.() },
+      { label: "Nouvelle œuvre", onClick: () => ouvrirVue({ name: "nouvelle" }) },
       { label: "Nouvel univers", onClick: () => nouvelUnivers?.() },
       ...(apps.includes("carnet") ? [{ label: "Un carnet", onClick: () => ouvrirApp("carnet") }] : []),
       { label: "Capture express (photo, voix, lien)", onClick: () => setCapture(true) }] },
     publier: { t: "Publier", s: "Montrer ton travail au monde", img: "anim-tour-nuit", L: [
       { label: "Mes œuvres", onClick: () => versGeste("publier") },
-      { label: "Gérer mes créations", onClick: () => ouvrirApp("creations") }] },
+      ] },
   };
   /* ---------- installer, désinstaller : les artefacts du Nexus Shop ---------- */
   const modDe = (k) => PAGES[k]?.module || null;
@@ -551,7 +559,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const dockEl = useRef(null);
   const [dockEd, setDockEd] = useState(false);
   const gestes = S.dockG !== false; // les quatre gestes, ou seulement ses propres applis (« Modifier le dock »)
-  const L = dockL(); const m = gestes ? 0 : Math.ceil(L.length / 2);
+  const L = dockL().filter((k) => !gestes || k !== "creations"); /* Publier est déjà dans le dock, en toutes lettres */ const m = gestes ? 0 : Math.ceil(L.length / 2);
   const ic0 = S.dock === "p" ? (estPc ? 40 : 44) : S.dock === "g" ? (estPc ? 60 : 56) : (estPc ? 48 : 50);
   // téléphone : le dock tient toujours dans l'écran (applis + Toutes les applis + Rei), sans couper Rei au bord
   const ic = estPc ? ic0 : Math.max(36, Math.min(ic0, Math.floor((window.innerWidth - 24 - 18 - 3 * 14) / ((gestes ? 4 : L.length) + 2)) - 8));
@@ -856,7 +864,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {dossier && <div className="dos-ov" onClick={(e) => { if (!e.target.closest(".dos-p")) setDossier(null); }}><div className="dos-p" role="dialog" aria-label={dossier.nom}><header><b>{dossier.nom}</b><small>{dossier.apps.length} CARTOUCHE{dossier.apps.length > 1 ? "S" : ""}</small>{(dossier.td || dossier.wg) && <button className="nh-btn" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); dosMenu(dossier.td || dossier.wg, r.left - 200, r.bottom + 6, () => setDossier((x) => ({ ...x }))); }} aria-label="Modifier le dossier">✎</button>}</header>
         <div className={"dos-g" + (dossier.apps.filter((k) => apps.includes(k)).length <= 7 ? " fan" : "")} style={{ "--fn": dossier.apps.filter((k) => apps.includes(k)).length }}>{dossier.apps.filter((k) => apps.includes(k)).map((k, i) => <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { setDossier(null); setTout(false); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />)}</div></div></div>}
 
-      {geste && <Gestes g={geste} onClose={() => { son("ferme"); setGeste(null); }} at={at} apps={apps} nouveaux={nouveaux} aInstaller={aInstaller} poser={deGeste((x) => bureauAjout(x))} voirShop={deGeste((k) => ouvrirFicheShop(modDe(k)))} ouvrirApp={deGeste(ouvrirApp)} ouvrirVue={deGeste(ouvrirVue)} noteRapide={deGeste(noteRapide)} ouvrirItem={deGeste(ouvrirItem)} nouvelleOeuvre={deGeste(nouvelleOeuvre)} nouvelUnivers={deGeste(nouvelUnivers)} onFocus={deGeste(onFocus)} versGeste={versGeste} depart={gesteDepart} />}
+      {geste && <Gestes g={geste} onClose={() => { son("ferme"); setGeste(null); }} at={at} apps={apps} nouveaux={nouveaux} aInstaller={aInstaller} poser={deGeste((x) => bureauAjout(x))} voirShop={deGeste((k) => ouvrirFicheShop(modDe(k)))} ouvrirApp={deGeste(ouvrirApp)} ouvrirVue={deGeste(ouvrirVue)} noteRapide={deGeste(noteRapide)} ouvrirItem={deGeste(ouvrirItem)} nouvelleOeuvre={deGeste(() => ouvrirVue({ name: "nouvelle" }))} nouvelUnivers={deGeste(nouvelUnivers)} onFocus={deGeste(onFocus)} versGeste={versGeste} depart={gesteDepart} surOeuvre={setVeutO} />}
+      {pageOeuvre}
       <div className="nxo-dockz"><nav className={"nxo-dock" + (gestes ? " gestes" : "")} ref={dockEl} style={{ "--ic": ic + "px" }} aria-label="Dock" onMouseMove={loupe} onMouseLeave={loupeOff} onContextMenu={(e) => { const b = e.target.closest(".nxo-dk"); dockMenu(e, b?.dataset.k); }} data-testid="nxos-dock">
         {gestes && ["creer", "publier"].map(Gs)}
         {L.slice(0, m).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}

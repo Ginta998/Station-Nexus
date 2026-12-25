@@ -127,57 +127,18 @@ export function Rapatriement({ at, go }) {
         {phase === "fini" && <div className="ow-bilan" data-testid="rapatriement-bilan">
           <div className="ow-bilan-n"><b>{ok.length}</b><span>création{ok.length > 1 ? "s" : ""} ramenée{ok.length > 1 ? "s" : ""} dans l'Atelier</span></div>
           <dl>
-            <div><dt className="mono">// OÙ</dt><dd>Atelier › <b>Créations</b>. Chacune a sa page : le contenu, la sortie, l'objet, la vitrine.{mss.length > 0 && <> Les textes sont aussi dans <b>Manuscrit</b>.</>}</dd></div>
+            <div><dt className="mono">// OÙ</dt><dd>Atelier › <b>Publier</b>. Chacune a sa page : le contenu, la sortie, l'objet, la vitrine.{mss.length > 0 && <> Les textes sont aussi dans <b>Manuscrit</b>.</>}</dd></div>
             <div><dt className="mono">// COMMENT</dt><dd>{ok.filter((c) => fait[c.id] === "relie").length > 0 ? `${ok.filter((c) => fait[c.id] === "relie").length} reliée${ok.filter((c) => fait[c.id] === "relie").length > 1 ? "s" : ""} à une œuvre qui existait déjà (même nom), les autres créées. ` : "Une œuvre créée pour chacune. "}{mss.length > 0 ? `${mss.length} texte${mss.length > 1 ? "s" : ""} devenu${mss.length > 1 ? "s" : ""} manuscrit${mss.length > 1 ? "s" : ""} (${mss.reduce((t, c) => t + chOf(c), 0)} chapitres, mise en forme, images et musiques gardées, toujours reliés à ce qui est en ligne).` : ""}</dd></div>
             <div><dt className="mono">// TES VISITEURS</dt><dd>Rien n'a changé pour eux : mêmes adresses, mêmes chapitres, même vitrine.</dd></div>
           </dl>
           <ol className="ow-bilan-l">{liste.map((c) => <li key={c.id} className={fait[c.id] === "erreur" ? "err" : ""}><i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 120)})` }} /><b>{c.title}</b><small className="mono">{fait[c.id] === "erreur" ? "À REFAIRE · réessaie plus tard" : msEtat[c.id] === "ok" ? "CRÉATIONS · MANUSCRIT" : "CRÉATIONS"}</small></li>)}</ol>
-          {err.length > 0 && <p className="ow-dit">{err.length} n'{err.length > 1 ? "ont" : "a"} pas pu venir : le bandeau des Créations te proposera de les ramener.</p>}
+          {err.length > 0 && <p className="ow-dit">{err.length} n'{err.length > 1 ? "ont" : "a"} pas pu venir : Publier te proposera de les ramener.</p>}
           {liste.some((c) => msEtat[c.id] === "nature") && <div className="ow-nat" data-testid="rapatriement-nature"><p className="mono">// À PRÉCISER · FEUILLETON ÉCRIT OU SÉRIE VIDÉO ?</p><p>Leurs épisodes n'ont pas de lien vidéo. Rien n'a été rangé à ta place.</p>
             {liste.filter((c) => msEtat[c.id] === "nature").map((c) => { const o = at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === c.id); return <div key={c.id} className="ow-nat-l"><i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 120)})` }} /><b>{c.title}</b><button onClick={() => go({ name: "creations", ouvre: o?.id || "", sec: "nature" })} disabled={!o} data-testid={`rapatriement-repondre-${c.id}`}>Répondre ›</button></div>; })}</div>}
           <button className="ow-go ow-go-big" onClick={() => go({ name: "creations", rap: true })} data-testid="rapatriement-ok">Voir mes créations ›</button>
         </div>}
         {liste && nb === 0 && <button className="ow-go" onClick={() => go({ name: "creations" })} data-testid="rapatriement-ok">Voir mes créations ›</button>}
       </div>
-    </section>
-  );
-}
-
-export function CreationsHome({ at, go, rap, ouvre, sec, fiche = "" }) {
-  const { creations, manque, pret } = useRapatriement(at);
-  const [ouvrir, editeur] = useOuvrirOeuvre(at, go);
-  const fait = useRef("");
-  useEffect(() => { if (ouvre && fait.current !== ouvre && at.items.length) { fait.current = ouvre; ouvrir(at.items.find((i) => i.id === ouvre), sec); } }, [ouvre, at.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  // reprise après rechargement : la page de l'œuvre qui était ouverte
-  useEffect(() => { if (!fiche || fait.current === "c:" + fiche || !at.items.length) return; const o = at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === fiche); if (o) { fait.current = "c:" + fiche; ouvrir(o); } }, [fiche, at.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [filtre, setFiltre] = useState("tout");
-  const [bandeau, setBandeau] = useState(!!rap);
-  const deja = (() => { try { return localStorage.getItem(RAP_KEY) === "1"; } catch (_) { return true; } })();
-  useEffect(() => { if (pret && manque.length && !deja) go({ name: "rapatriement" }); }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cOf = (o) => creations.find((c) => c.id === o.fields?.creation_id);
-  const oeuvres = at.items.filter(isOeuvre).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
-  const vues = oeuvres.filter((o) => filtre === "tout" || (filtre === "ligne" ? surStation(cOf(o)) : !surStation(cOf(o))));
-  return (
-    <section className="at-view ow" data-testid="atelier-creations">
-      <header className="at-head"><p className="at-eyebrow mono">// MES CRÉATIONS</p><h1>Créations</h1><p className="at-sub">Tout commence ici. Tu crées dans l'Atelier, tu publies sur ta Station.</p></header>
-      <button className="ow-nouv" onClick={() => go({ name: "nouvelle" })} data-testid="creations-nouvelle"><b>+</b> NOUVELLE CRÉATION</button>
-      {bandeau && <div className="ow-bandeau"><div><b>Tes créations sont rapatriées</b>Elles viennent de ta Station. Tu les gères ici, de A à Z.</div><button onClick={() => setBandeau(false)}>OK</button></div>}
-      {pret && manque.length > 0 && deja && <div className="ow-bandeau"><div><b>{manque.length} création{manque.length > 1 ? "s" : ""} de ta Station {manque.length > 1 ? "ne sont" : "n'est"} pas encore ici</b>Faites ailleurs, ou avant le rapatriement.</div><button onClick={() => go({ name: "rapatriement" })}>Les ramener</button></div>}
-      {(() => { const en = oeuvres.map(cOf).filter(surStation); const nch = en.reduce((t, c) => t + unitsOf(c).filter((u) => !u.release_at || new Date(u.release_at) <= new Date()).length, 0); const prog = en.reduce((t, c) => t + unitsOf(c).filter((u) => u.release_at && new Date(u.release_at) > new Date()).length, 0); const br = oeuvres.length - en.length;
-        return <button className="ow-enligne" onClick={() => go({ name: "publish" })} data-testid="creations-en-ligne"><span className="mono">// CE QUI EST EN LIGNE</span><span className="ow-el-n"><b><i className="on" />{en.length}</b> œuvre{en.length > 1 ? "s" : ""} · <b>{nch}</b> chapitre{nch > 1 ? "s" : ""} ou épisode{nch > 1 ? "s" : ""}{prog ? <> · <b>{prog}</b> programmé{prog > 1 ? "s" : ""}</> : null}{br ? <> · <b><i />{br}</b> en brouillon</> : null}</span><em>Tout voir ›</em></button>; })()}
-      <button className="ow-enligne ow-ctlb" onClick={() => go({ name: "controle" })} data-testid="creations-controle"><span className="mono">// CONTRÔLE DE LA STATION</span><span className="ow-el-n">Chaque création passe sous le scanner : ce qui est en ordre, ce qui demande ton attention.</span><em>Lancer ›</em></button>
-      <div className="ow-filtres" role="tablist">{[["tout", "Tout"], ["cours", "En cours"], ["ligne", "Sur la Station"]].map(([k, l]) => <button key={k} role="tab" aria-selected={filtre === k} className={filtre === k ? "on" : ""} onClick={() => setFiltre(k)}>{l}</button>)}</div>
-      <div className="ow-grille">
-        {vues.map((o) => { const c = cOf(o); const n = unitsOf(c).length; return (
-          <button key={o.id} className="ow-tuile" onClick={() => ouvrir(o)} data-testid={`creation-${o.id}`}>
-            <span className="p" style={{ backgroundImage: coverOf(o, c) ? `url(${coverOf(o, c)})` : undefined, "--u": o.fields?.color || "var(--brand)" }}>{!coverOf(o, c) && <b>{(o.title || "·")[0]}</b>}</span>
-            <span className="t">{o.title || "Sans titre"}</span>
-            <small className="mono"><i className={surStation(c) ? "on" : ""} />{c ? typeOf(c).l.toUpperCase() : "PAS ENCORE DE VITRINE"}{c ? ` · ${surStation(c) ? (n ? unitWord(c, n).toUpperCase() : "EN LIGNE") : "EN COURS"}` : ""}</small>
-          </button>
-        ); })}
-        {!vues.length && <p className="ow-dit">Rien ici pour l'instant.</p>}
-      </div>
-      {editeur}
     </section>
   );
 }
@@ -237,7 +198,7 @@ export function NouvelleCreation({ at, go }) {
 
   return (
     <section className="at-view ow ow-wiz" data-testid="atelier-nouvelle">
-      <button className="at-link at-back" onClick={() => go({ name: "creations" })}><IoArrowBack size={13} /> Créations</button>
+      <button className="at-link at-back" onClick={() => go({ name: "creations" })}><IoArrowBack size={13} /> Publier</button>
       <nav className="ow-steps" aria-label="Étapes">{ETAPES.map((t, k) => <button key={t} className={k === e ? "on" : k < e ? "fait" : ""} disabled={k > e} onClick={() => setE(k)}>{t}</button>)}</nav>
       <div className="ow-corps">
         {e === 0 && <>

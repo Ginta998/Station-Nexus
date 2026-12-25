@@ -20,7 +20,7 @@ import "@/components/atelier/groups.css";
 // "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
-  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "c-calques", Icon: IoShapesOutline, kj: "作" },
+  creations: { label: "Publier", sub: "TOUTES TES ŒUVRES", ic: "c-calques", Icon: IoShapesOutline, kj: "作" },
   universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoFolderOpenOutline, kj: "界" , module: "drive" },
   inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
   templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
@@ -59,7 +59,7 @@ export const PAGES = {
   mannequin: { label: "Mannequin", sub: "UNE POSE À DESSINER", ic: "c-couleur", Icon: IoBodyOutline, kj: "形", module: "mannequin" },
   ensemble: { label: "Ciné Club", tab: "Ciné Club", sub: "REGARDER ENSEMBLE", ic: "membres", Icon: IoPeopleOutline, kj: "共", module: "ensemble" },
   journal: { label: "Journal de bord", tab: "Journal", sub: "MES COULISSES PUBLIQUES", ic: "at-journal", Icon: IoJournalOutline, kj: "誌" },
-  publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
+  publish: { label: "Chapitre par chapitre", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
   newsletter: { label: "Newsletter", sub: "LETTRE AUX ABONNÉS", ic: "partager", Icon: IoMailOutline, kj: "便" , module: "news" },
   settings: { label: "Réglages", sub: "COMPTE · THÈME", ic: "at-reglages", Icon: IoSettingsOutline, kj: "設" },

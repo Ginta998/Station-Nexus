@@ -32,7 +32,7 @@ class Ctx:
         pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='[data-testid=alerte-rouge]{display:none!important}';document.head.appendChild(s)})")
         if atelier:
             pg.add_init_script("try{sessionStorage.setItem('nx-at-view','creations')}catch(e){}")
-            pg.goto(BASE + "#atelier"); pg.wait_for_selector("[data-testid=rapatriement-go]", timeout=60000)
+            pg.goto(BASE + "#atelier"); pg.wait_for_selector("[data-testid=pub-ramener]", timeout=60000); pg.wait_for_timeout(5000); pg.evaluate("document.querySelector('[data-testid=pub-ramener]').click()"); pg.wait_for_selector("[data-testid=rapatriement-go]", timeout=20000)
         else:
             pg.add_init_script(f"window.__NX_START='{chemin}'")
             pg.goto(BASE); pg.wait_for_timeout(6000)
@@ -109,7 +109,7 @@ def modifier_livre(c):
 def fiche_oeuvre(c):
     """Page de l'œuvre : l'identité s'enregistre, un chapitre se dépublie puis se programme (classification demandée une fois)."""
     pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
-    pg.locator(".ow-tuile", has_text="Born X Burn").last.click(); pg.wait_for_timeout(3000)
+    pg.evaluate("document.querySelector('[data-testid=pub-o-cr1]').click()"); pg.wait_for_timeout(3000)
     c.capture("fiche_oeuvre")
     pg.fill("[data-testid=fiche-identite-accroche]", "Naître dans les flammes, vivre dans la cendre")
     pg.click("[data-testid=fiche-identite-ok]"); pg.wait_for_timeout(1500)
@@ -126,7 +126,7 @@ def fiche_oeuvre(c):
 def masquer(c):
     """Masquer un chapitre : il quitte la vitrine sans être dépublié, se réaffiche ; même chose pour un épisode vidéo."""
     pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
-    pg.locator(".ow-tuile", has_text="Born X Burn").last.click(); pg.wait_for_timeout(3000)
+    pg.evaluate("document.querySelector('[data-testid=pub-o-cr1]').click()"); pg.wait_for_timeout(3000)
     pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(1500)
     pg.locator("[data-testid^=chap-masquer-]").first.click(); pg.wait_for_timeout(2500)
     assert c.db("window.__NX_DB.creations.find(x=>x.id==='cr1').chapters[0].masque") is True, "le chapitre n'est pas masqué"
@@ -145,7 +145,7 @@ def manuscrit_marge(c):
     """Manuscrit : note du chapitre, fiche personnage depuis un modèle, version de scène comparée, export EPUB et Word."""
     import zipfile, io
     pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
-    pg.locator(".ow-tuile", has_text="Born X Burn").last.click(); pg.wait_for_timeout(3000)
+    pg.evaluate("document.querySelector('[data-testid=pub-o-cr1]').click()"); pg.wait_for_timeout(3000)
     pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(1500)
     pg.click("[data-testid=chap-0]"); pg.wait_for_timeout(5000)
     pg.click("[data-testid=ms-rail-fiches]"); pg.wait_for_timeout(800)
@@ -286,7 +286,7 @@ def controle(c):
     """Contrôle de la Station : chaque création passe sous le scanner ; le bilan propose « Aller voir »."""
     pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
     pg.evaluate("document.querySelectorAll('button').forEach(b=>{if(/Plus tard/.test(b.textContent))b.click()})")
-    pg.click("[data-testid=creations-controle]"); pg.wait_for_timeout(1000)
+    pg.evaluate("document.querySelector('[data-testid=creations-controle]').click()"); pg.wait_for_timeout(1000)
     pg.click("[data-testid=controle-go]"); pg.wait_for_selector("[data-testid=controle-bilan], .ow-rap.ph-fini", timeout=120000); pg.wait_for_timeout(800)
     c.capture("controle")
     n = pg.locator("[data-testid^=controle-cr]").count()
@@ -368,7 +368,7 @@ def applis(c):
 
 def journal(c):
     """Journal : l'article défile (jamais en livre), un livret et une présentation entrent dans une entrée et s'ouvrent."""
-    pg = c.ouvrir("/journal"); pg.click("[data-testid=journal-card-j3]"); pg.wait_for_timeout(1500)
+    pg = c.ouvrir("/journal"); pg.evaluate("document.querySelector('[data-testid=journal-card-j3]').click()"); pg.wait_for_timeout(1500)
     L = pg.locator("[data-testid=journal-lecture]"); assert L.count() == 1, "l'article n'a pas ouvert son calque"
     assert "à compléter" not in L.inner_text().lower(), "« À compléter » sur un article"
     pg.evaluate("document.querySelector('[data-testid=journal-lecture]').scrollTo(0, 99999)"); pg.wait_for_timeout(1600)

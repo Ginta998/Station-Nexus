@@ -15,7 +15,7 @@ with sync_playwright() as p:
     while L.evaluate("()=>[...document.querySelectorAll('.cp-rep:not(.attend) iframe')].pop()?.contentDocument.body.getAttribute('data-ping')")!=str(i) and time.time()-t<5: pass
     D.append(round((time.time()-t)*1000)); A.wait_for_timeout(300)
   print('retard (ms)',D); T(L,'cp-ecran-fermer')
-  A.evaluate("window.dispatchEvent(new CustomEvent('nx-cote',{detail:'maquettes'}))"); A.wait_for_timeout(1500); T(A,'mq-'+mq['id']); A.wait_for_timeout(900); shot(A,'k4'); T(A,'nxos-dock-geste-partager'); T(A,'geste-visa'); T(A,'iv-sans'); A.fill('[data-testid=iv-nom]','Omar'); T(A,'iv-suite'); T(A,'iv-tout'); T(A,'iv-cles'); A.wait_for_timeout(700); shot(A,'k5')
+  A.evaluate("window.dispatchEvent(new CustomEvent('nx-cote',{detail:'maquettes'}))"); A.wait_for_timeout(1500); T(A,'mq-'+mq['id']); A.wait_for_timeout(900); shot(A,'k4'); T(A,'nxos-dock-geste-promouvoir'); T(A,'geste-gens'); T(A,'geste-visa'); T(A,'iv-sans'); A.fill('[data-testid=iv-nom]','Omar'); T(A,'iv-suite'); T(A,'iv-tout'); T(A,'iv-cles'); A.wait_for_timeout(700); shot(A,'k5')
   T(L,'vt-og-ensemble'); T(L,'pg-neuve'); L.wait_for_selector('[data-testid=pg] [contenteditable]'); L.locator('[data-testid=pg] [contenteditable]').first.click(); L.keyboard.type('Une page neuve, à deux.'); L.wait_for_timeout(800); shot(L,'k6')
   b.close()
 print(len(ERR),'erreurs')

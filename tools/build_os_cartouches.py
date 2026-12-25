@@ -14,7 +14,7 @@ OUT = f"{R}/nexus-shop/cartouches.js"
 # les applis de base : (nom, kanji, couleur, katakana, décor, cadrage x, y)
 BASE = {
     "home": ("Pont", "艦", "#2f5fd0", "ブリッジ", "nocturne-063", .5, .5),
-    "creations": ("Créations", "作", "#c8401c", "ソウサク", "estampe-016", .5, .5),
+    "creations": ("Publier", "作", "#c8401c", "パブリッシュ", "estampe-016", .5, .5),
     "manuscrit": ("Manuscrit", "稿", "#7a1d18", "ゲンコウ", "nocturne-140", .5, .55),
     "journal": ("Journal de bord", "誌", "#b8862a", "ジャーナル", "konett-dortoir-lampe", .5, .5),
     "publish": ("Publication", "発", "#0a7fc0", "パブリッシュ", "estampe-019", .5, .5),

@@ -83,7 +83,7 @@ export function ControleStation({ at, go }) {
   const aller = (c, x) => { const o = res[c.id]?.oeuvre; if (x.go) go({ name: x.go }); else go({ name: "creations", ouvre: o?.id || "", sec: x.sec || "" }); };
   return (
     <section className="at-view ow" data-testid="atelier-controle">
-      <button className="at-link at-back" onClick={() => go({ name: "creations" })}><IoArrowBack size={13} /> Créations</button>
+      <button className="at-link at-back" onClick={() => go({ name: "creations" })}><IoArrowBack size={13} /> Publier</button>
       <div className={"ow-rap ph-" + phase}>
         <p className="at-eyebrow mono">// CONTRÔLE DE LA STATION</p>
         <h1>{phase === "fini" ? (aVoir.length ? `${aVoir.length} création${aVoir.length > 1 ? "s" : ""} à regarder` : "Tout est en place.") : "Chaque création passe sous le scanner"}</h1>

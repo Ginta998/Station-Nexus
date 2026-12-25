@@ -7,6 +7,7 @@ import { atelierApi } from "@/lib/atelier";
 import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
 import { copierTexte } from "@/lib/copier";
 import { urlIci } from "@/lib/station";
+import { useCouche } from "@/lib/couches";
 import { goStation } from "@/components/atelier/StationLink";
 import { PAGES } from "@/components/atelier/groups";
 import { fond, url, Porte, Tuile } from "./gestesCommun";
@@ -160,9 +161,8 @@ export default function Gestes({ g, onClose, depart, ...P }) {
   const [etape, setEtape0] = useState(null); const pile = useRef([]); const setEtape = useCallback((x, remplace) => { if (remplace) { setEtape0(x); return; } if (x) pile.current.push(etR.current); else pile.current = []; setEtape0(x); }, []); const recule = () => setEtape0(pile.current.pop() || null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
   useEffect(() => { pile.current = []; setEtape0(depart?.current || null); if (depart) depart.current = null; }, [g, depart?.tour]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]);
-  // le retour du téléphone : d'abord l'étape d'avant, puis le bureau
-  useEffect(() => { const pousse = () => { try { window.history.pushState({ ...window.history.state, nxGeste: 1 }, ""); } catch (_) { /* rien */ } }; pousse();
-    const f = () => { if (document.documentElement.classList.contains("of-ouvert")) return; /* la page d'une œuvre est par-dessus : c'est elle qui recule */ if (etR.current) { recule(); pousse(); } else onClose(); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // le retour du téléphone : d'abord l'étape d'avant, puis le bureau (le même fil que toutes les couches de la Station)
+  useCouche(true, () => { if (etR.current) { recule(); return false; } onClose(); return true; });
   const C = { creer: Creer, publier: Publier, promouvoir: Promouvoir, voyage: VoyageGeste, comptes: Comptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
     <div className="gs-haut"><button className="gs-x" onClick={() => (etape ? recule() : onClose())} aria-label={etape ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" /><span>{etape ? "Retour" : "Bureau"}</span></button>

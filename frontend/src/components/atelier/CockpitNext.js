@@ -101,7 +101,7 @@ export function CockpitToday({ at, open, go, setTab }) {
           <div key={i} className={"ck-pick" + (x.k === "task" && x.t.due < sg.today ? " soft" : "")} data-testid={`cockpit-pick-${i}`}>
             <small className="mono">{x.why.toUpperCase()}</small>
             {x.k === "task" && <><b>{x.t.title}</b>{x.t.group && <em>{x.t.group}</em>}<button className="at-btn" onClick={() => toggle(x.t)}><IoCheckmark size={15} /> C'est fait</button></>}
-            {x.k === "ready" && <><b>{x.it.title}</b><em>Prêt à partir sur la station</em><button className="at-btn" onClick={() => go({ name: "publish" })}>Ouvrir Publication</button></>}
+            {x.k === "ready" && <><b>{x.it.title}</b><em>Prêt à partir sur la station</em><button className="at-btn" onClick={() => go({ name: "publish" })}>Ouvrir Publier</button></>}
             {x.k === "draft" && <><b>{x.e.title}</b><em>Brouillon du journal</em><button className="at-btn" onClick={() => go({ name: "journal", edit: x.e.id })}>Le finir</button></>}
           </div>
         ))}
