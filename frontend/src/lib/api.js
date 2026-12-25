@@ -278,7 +278,7 @@ export const prendreImage = (url) => api.post("/atelier/images/prendre", { url }
 export const pinterestDe = (u) => api.get("/atelier/images/pinterest", { params: { u }, timeout: 40000 }).then((r) => r.data.items || []);
 export const uploadJournalImage = (file) => { const fd = new FormData(); fd.append("file", file); return api.post("/journal-files", fd, { timeout: 120000 }).then((r) => r.data); };
 // les URLs d'images du journal sont relatives (/api/...) : on les rend absolues
-export const mediaUrl = (u) => (u && u.startsWith("/api/") ? `${BACKEND_URL}${u}` : u || "");
+export const mediaUrl = (u) => (u && u.startsWith("/api/") ? (u.startsWith("/api/~") ? `${BACKEND_URL}${u}` : `${API}${u.slice(4)}`) : u || "") // sur la Station de quelqu'un, ses fichiers sont chez lui (/api/~nom);
 
 // ---- Légal / RGPD / signalements ----
 export const setAge = (p) => api.put("/auth/age", p).then((r) => r.data);

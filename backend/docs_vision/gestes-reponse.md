@@ -34,5 +34,14 @@ Brichel : « toujours simplifier et fusionner au maximum pour qu'un dyslexique q
 - `GET/PUT /admin/soutien` : chaque réglage part seul. Une formule que quelqu'un paie encore ne peut pas être retirée. « Mode essai » se dit clairement tant que la vraie clé Stripe manque.
 - Les soutiens « une fois » comptent dans les revenus.
 
+## Comptes et services (25 décembre, 10 h 39)
+Brichel : « il faut que la personne gère tout », « tout le monde ne fait pas des portraits », « compte et services », « fusionner avec l'artefact de simulateur, un truc de base que tout le monde a ».
+- **Quatre portes** : Mes services, Soutien, Recevoir l'argent, Simulateur. Commandes et Simulateur quittent le Shop et la liste des applis ; Créations et Sorties aussi, puisqu'elles ouvraient Publier.
+- **Mes services** : « Que sais-tu faire ? » (dessin, musique, voix, écriture, vidéo, photo, design, jeu, scène, cours, autre). Un nom proposé, jamais un prix ni un texte inventé. L'artiste choisit son image, son prix (fixe, à partir de, à voir ensemble), son délai, ce qu'il doit savoir, et ses œuvres en exemple.
+- **Sur la Station** : `/services`, une grande image par service, et la demande sur la page du service. Trois services se montrent aussi sur l'accueil, avant les Stations amies.
+- **Simulateur** : les vrais prix de l'artiste. On bouge un trait, on voit ce qui reste. L'ancien calcul libre est derrière « Faire mon propre calcul ».
+- Une notification mène au bon écran (`/atelier?etape=comptes/services`).
+- Bug ancien corrigé : les images envoyées par un artiste hébergé ne s'affichaient pas (`mediaUrl`).
+
 ## Reste
 Le paiement des commandes ; « Je cherche, je propose » ; Google (titres, plan du site) ; tester sur le vrai serveur.

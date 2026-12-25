@@ -8,7 +8,6 @@ import { api, getAdminRevenue } from "@/lib/api";
 import { dit } from "@/lib/salle";
 import { urlIci } from "@/lib/station";
 import { goStation } from "@/components/atelier/StationLink";
-import { PAGES } from "@/components/atelier/groups";
 import { Attente } from "@/components/Reponse";
 import ModuleFrame from "@/components/atelier/ModuleFrame";
 import EtSi from "./EtSi";
@@ -71,9 +70,9 @@ export default function MesComptes({ apps, ouvrirApp, etape, setEtape, recule })
   if (e === "simuler") return <EtSi s={s} setEtape={setEtape} />;
   if (e === "calcul") return <ModuleFrame page="simulateur" />;
   const q = isError ? "Ne répond pas" : "…"; const n = s?.demandes || 0;
-  const V = [["services", "Mes services", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""} demande${n > 1 ? "s" : ""}` : s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (["aucun", "manque", "verif"].includes(s.paiements) ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["argent", "Recevoir l'argent", s ? MOT[s.paiements] : q, "nostalgie-030"], ["simuler", "Et si…", "Combien tu pourrais gagner", "nocturne-100"]];
-  const L = ["stand", "comptes"].filter((k) => apps.includes(k));
-  return <><h1>Comptes et services</h1><button className="mc-total" onClick={() => setEtape("argent")} data-testid="mc-total"><small>{s?.paiements === "essai" ? "Tes ventes, en mode essai" : "Tes ventes et tes soutiens"}</small><b>{r ? eur(r.total_estimated) : "…"}</b></button>
+  const V = [["services", "Mes services", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""} demande${n > 1 ? "s" : ""}` : s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (["aucun", "manque", "verif"].includes(s.paiements) ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["argent", "Recevoir l'argent", s ? MOT[s.paiements] : q, "nostalgie-030"], ["simuler", "Simulateur", "Combien tu pourrais gagner", "nocturne-100"]];
+  const L = [["comptes", "Échéances et Urssaf"], ["stand", "Caisse de salon"]].filter(([k]) => apps.includes(k));
+  return <><h1>Comptes et services</h1>{r?.total_estimated > 0 && <button className="mc-total" onClick={() => setEtape("argent")} data-testid="mc-total"><small>{s?.paiements === "essai" ? "Tes ventes, en mode essai" : "Tes ventes et tes soutiens"}</small><b>{eur(r.total_estimated)}</b></button>}
     <div className="gs-portes mc-portes" style={{ "--n": 4 }}>{V.map(([k, t, m, im], i) => <Porte key={k} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(k)} id={`mc-${k}`} />)}</div>
-    {L.length > 0 && <div className="mc-l">{L.map((k) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-c-${k}`}>{PAGES[k]?.label || k}</button>)}</div>}</>;
+    {L.length > 0 && <div className="mc-l">{L.map(([k, t]) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-c-${k}`}>{t}</button>)}</div>}</>;
 }

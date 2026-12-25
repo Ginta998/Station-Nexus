@@ -75,7 +75,7 @@ def build_credits(db, require_admin, prevenir, adresse_de):
                     continue
                 await reg.insert_one({"id": uuid.uuid4().hex, "de": de, "cid": cid, "vers": s, "role": role, "statut": "demande", "cree": datetime.now(timezone.utc).isoformat()})
                 with _Chez(s):
-                    await prevenir("credit", f"{moi.get('artiste') or moi.get('nom') or 'Un artiste'} te crédite", f"« {str(c.get('title') or '')[:80]} »{' : ' + role if role else ''}. Accepte, et l'œuvre apparaît sur ta Station.", "/atelier", "")
+                    await prevenir("credit", f"{moi.get('artiste') or moi.get('nom') or 'Un artiste'} te crédite", f"« {str(c.get('title') or '')[:80]} »{' : ' + role if role else ''}. Accepte, et l'œuvre apparaît sur ta Station.", "/atelier?etape=publier", "")
         if c:
             await poser(cid)
 

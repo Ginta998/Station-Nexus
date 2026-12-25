@@ -58,6 +58,8 @@ const HORS_APPS = new Set(["@bunny"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
 const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "maquettes", "cinema", "creations", "carnet", "home", "tasks", "salon", "storyboard", "galerie"]);
+// 25 déc. : ces applis ne sont plus qu'une porte vers Publier ou Comptes et services : une seule entrée suffit
+const FONDUS = new Set(["creations", "sorties", "commandes", "simulateur"]);
 const DOCK_DEF = ["creations", "manuscrit", "carnet", "alexandrie", "universes", "arcade", "cinema", "@galerie", "@web", "@shop", "station", "settings"];
 const DOCK_TEL_DEF = ["creations", "manuscrit", "@shop", "settings"];
 // 20 déc. (gestes fluides) : les gestes qui doivent empêcher le défilement (déplacer un widget, une cartouche, tirer le tiroir)
@@ -495,7 +497,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [geste, setGeste] = useState(null); const [, majGeste] = useState(0);
   const gesteDepart = useRef(null);
   const versGeste = (g, etape) => { son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
-  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || ""; sessionStorage.removeItem("nx-at-etape"); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
+  versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || new URLSearchParams(window.location.search).get("etape") || ""; sessionStorage.removeItem("nx-at-etape"); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
@@ -524,7 +526,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   };
   /* ---------- installer, désinstaller : les artefacts du Nexus Shop ---------- */
   const modDe = (k) => PAGES[k]?.module || null;
-  const aInstaller = useMemo(() => Object.keys(PAGES).filter((k) => !HORS_APPS.has(k) && modDe(k) && !mods.includes(modDe(k)) && k !== "devlog" && k !== "@focus" && k !== "@shop"), [mods.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const aInstaller = useMemo(() => Object.keys(PAGES).filter((k) => !HORS_APPS.has(k) && !FONDUS.has(k) && modDe(k) && !mods.includes(modDe(k)) && k !== "devlog" && k !== "@focus" && k !== "@shop"), [mods.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   // installer : l'appli s'ouvre tout de suite et se pose dans le dock (s'il reste de la place)
   const installer = async (k) => { const m = modDe(k); if (!m || mods.includes(m)) return; try { await at.saveConfig({ modules: [...mods, m] }); son("pose"); setTout(false);
     setTimeout(() => { const cle = pc() ? "dockP" : "dockT"; const D0 = Array.isArray(S[cle]) ? S[cle] : null; if (D0 && !D0.includes(k) && D0.length < (pc() ? 14 : 5)) { S[cle] = [...D0, k]; save(); } ouvrirApp(k); }, 700); } catch (_) { /* rien */ } };
@@ -543,7 +545,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     setEnMat(a); const v = { ...nouveaux }; a.forEach((k) => { v[k] = { ...v[k], m: 1 }; }); garderNouveaux(v);
     const t = setTimeout(() => setEnMat([]), 2200); return () => clearTimeout(t);
   }, [tout]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tousLesApps = apps.filter((k) => !q || appLabel(k).toLowerCase().includes(q.toLowerCase())).sort((a, b) => (nouveaux[b]?.t || 0) - (nouveaux[a]?.t || 0)); // les nouvelles en tête
+  const tousLesApps = apps.filter((k) => !FONDUS.has(k) && (!q || appLabel(k).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (nouveaux[b]?.t || 0) - (nouveaux[a]?.t || 0)); // les nouvelles en tête
   // téléphone : tirer du bas vers le haut ouvre le panneau ; on le redescend pour le fermer
   const toutEl = useRef(null);
   useEffect(() => { const T = toutEl.current; if (!T) return undefined; const tel = () => window.matchMedia("(max-width:760px),(max-width:1100px) and (pointer:coarse)").matches; let g = null; const P = () => T.querySelector(".tout-p");

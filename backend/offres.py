@@ -111,7 +111,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         await db.salle_messages.insert_one({"id": uuid.uuid4().hex, "fil": i, "pid": i, "nom": nom, "texte": texte, "image": "", "cree": now})
         from salle import salle_ici
         salle_ici().dire("msg", {"id": "", "fil": i, "nom": nom, "texte": texte, "cree": now}, i, "", ["hote"])
-        await prevenir("demande", f"{nom} veut travailler avec toi", f"{v['demande']['titre']} : {texte[:180]}", "/atelier", "")
+        await prevenir("demande", f"{nom} veut travailler avec toi", f"{v['demande']['titre']} : {texte[:180]}", "/atelier?etape=comptes/services", "")
         return {"cle": nx["cle_de"](v)}
 
     # ---------- côté artiste ----------

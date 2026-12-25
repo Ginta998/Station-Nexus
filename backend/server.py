@@ -95,6 +95,10 @@ async def _storage_get(path):
         if r.status_code == 403:
             key = await _storage_init(force=True)
             r = await hc.get(f"{OBJ_STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key})
+        # 25 déc. : sur une Station hébergée, le fichier est rangé dans son rayon, mais plusieurs routes gardaient l'adresse d'avant :
+        # ses images et ses fichiers ne s'affichaient jamais
+        if r.status_code == 404 and STATION.get() != DEFAULT_STATION and not path.startswith("stations/"):
+            r = await hc.get(f"{OBJ_STORAGE_URL}/objects/stations/{STATION.get()}/{path}", headers={"X-Storage-Key": key})
         r.raise_for_status()
         return r.content, r.headers.get("Content-Type", "application/octet-stream")
 
@@ -3440,7 +3444,7 @@ async def _grant(session_id: str):
             cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1}) or {}
             await notifs.prevenir("achat", f"Nouvel achat : « {str(cr.get('title') or 'une création')[:60]} »", "Quelqu'un vient de l'acheter sur ta Station.", f"/oeuvre/{rec.get('creation_id')}", uid or "")
         elif rec.get("kind") == "soutien":
-            await notifs.prevenir("soutien", f"On te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/revenus", uid or "")
+            await notifs.prevenir("soutien", f"On te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/atelier?etape=comptes/argent", uid or "")
         elif rec.get("kind") == "membership":
             await notifs.prevenir("abonnement", "Nouvel abonnement", "Quelqu'un vient de s'abonner à ta Station.", "/", uid or "")
     except Exception as e:  # noqa: BLE001

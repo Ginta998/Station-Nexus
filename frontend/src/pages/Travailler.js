@@ -20,9 +20,10 @@ import MobileMenu from "@/components/MobileMenu";
 import "./travailler.css";
 
 export const imageDe = (o) => { if (o?.image) return imgSrc(o.image); const d = decorOf(decorDe(o?.genre)); return d ? d.full || d.thumb : ""; };
+const secours = (o) => (e) => { const d = imageDe({ genre: o.genre }); if (d && e.currentTarget.src !== d && !e.currentTarget.dataset.s) { e.currentTarget.dataset.s = 1; e.currentTarget.src = d; } }; // une image perdue ne laisse jamais un trou
 const AUTRE = { id: "autre", titre: "Une autre idée", texte: "", genre: "autre", prix_type: "parler", oeuvres: [] };
 function Haut({ retour, mot, gerer }) { return <header className="sv-haut sx-safe-top"><span className="g"><button type="button" onClick={retour} data-testid="tv-retour"><IoArrowBack size={20} aria-hidden="true" />{mot}</button></span><span>{gerer && <button type="button" onClick={gerer} data-testid="tv-regler"><IoCreateOutline size={19} aria-hidden="true" />Gérer</button>}<MobileMenu /><QuickControls /></span></header>; }
-export const Service = ({ o, onClick, gros, id }) => <button type="button" className={`sv-c${gros ? " gros" : ""}`} onClick={onClick} data-testid={id}><img src={imageDe(o)} alt="" loading="lazy" /><span><b>{o.titre || "Sans nom"}</b><small>{prixDe(o)}</small></span></button>;
+export const Service = ({ o, onClick, gros, id }) => <button type="button" className={`sv-c${gros ? " gros" : ""}`} onClick={onClick} data-testid={id}><img src={imageDe(o)} alt="" loading="lazy" onError={secours(o)} /><span><b>{o.titre || "Sans nom"}</b><small>{prixDe(o)}</small></span></button>;
 
 export default function Travailler() {
   const nav = useNavigate(); const { isAdmin } = useApp(); const [sp, setSp] = useSearchParams(); const voulu = sp.get("s");
@@ -36,7 +37,7 @@ export default function Travailler() {
     try { const { cle } = (await api.post("/offres/demandes", { offre: o.id === "autre" ? "" : o.id, ...f })).data; garderVisa({ cle, station: ICI, nom: qui, artiste: qui, demande: true }); nav(`/demande/${cle}`, { state: { envoye: true }, replace: true }); }
     catch (x) { setErr(dit(x, "Ta demande n'est pas partie. Ton texte est toujours là : réessaie.")); setAtt(false); } };
   if (p?.ouvert && o) return <main className="sv page" data-testid="tv-demande"><Haut retour={() => setSp({})} mot="Services" gerer={gerer} />
-    <div className="sv-tete"><img src={imageDe(o)} alt="" /><div><h1>{o.titre}</h1><p>{prixDe(o)}</p></div></div>
+    <div className="sv-tete"><img src={imageDe(o)} alt="" onError={secours(o)} /><div><h1>{o.titre}</h1><p>{prixDe(o)}</p></div></div>
     <div className="sv-corps"><section>{o.texte && <p className="sv-txt">{o.texte}</p>}{o.delai && <p className="sv-delai"><small>Délai</small><b>{o.delai}</b></p>}
       {o.oeuvres?.length > 0 && <><h2>Déjà fait</h2><div className="sv-ex">{o.oeuvres.map((c) => <button key={c.id} type="button" onClick={() => nav(`/oeuvre/${c.id}`)}><img src={posterUrl(c.id, c.v, 400)} alt="" /><b>{c.titre}</b></button>)}</div></>}
       {o.id === "autre" && <p className="sv-txt">Raconte ce que tu imagines. {qui} te dira si c'est possible.</p>}</section>
@@ -62,6 +63,7 @@ export function DemandeSuivie() {
   const q = useQuery({ queryKey: ["demande", cle], queryFn: () => voie({ cle }).get("/salle/fils"), staleTime: 0, retry: (n, e) => n < 3 && !(e?.response?.status < 500) });
   const ouvrir = () => ouvrirDiscussion({ v: cle, fil: "", plein: true });
   useEffect(() => { if (!q.data || !s) return undefined; garderVisa({ cle, station: ICI, nom: qui, artiste: qui, demande: true }); if (!envoye || q.data.fils?.some((x) => x.neufs > 0)) { const t = setTimeout(ouvrir, 500); return () => clearTimeout(t); } return undefined; }, [!!q.data, !!s, cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { window.scrollTo(0, 0); }, [!!q.data]);
   const perdu = q.isError && q.error?.response?.status < 500;
   return <main className="sv" data-testid="demande-page"><Haut retour={() => nav("/")} mot="La Station" /><div className="sv-in etroit">
     {q.isError ? <><h1>{perdu ? "Cette demande est fermée" : "La Station ne répond pas"}</h1><button className="sv-go" onClick={() => (perdu ? nav("/services") : q.refetch())}>{perdu ? "Voir les services" : "Réessayer"}</button></>

@@ -1097,7 +1097,8 @@ if atok:
             r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
     c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)
     r=c.post("/api/offres/demandes",json={"nom":"P","message":"x"});chk(f"Offres : page fermée, demande refusée ({r.status_code})",r.status_code in (403,409))
-    c.put("/api/admin/offres",json={"ouvert":True,"offres":[{"titre":"Une affiche","prix":"80 €"}]},headers=A)
+    c.put("/api/admin/offres",json={"ouvert":True,"offres":[{"titre":"Une affiche","prix_type":"fixe","montant":80,"image":"https://pirate.fr/x.png"}]},headers=A)
+    chk("Services : une image extérieure n'est pas gardée","pirate" not in c.get("/api/offres").text)
     r=c.post("/api/offres/demandes",json={"nom":"P","message":"x","mail":"a@b.fr\nBcc: z@z.fr"});chk(f"Offres : un mail piégé est refusé ({r.status_code})",r.status_code in (403,422))
     d=c.post("/api/offres/demandes",json={"nom":"<b>Nora</b>","message":"bonjour"});
     if d.status_code==201:
