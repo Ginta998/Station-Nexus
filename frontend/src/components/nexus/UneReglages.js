@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
@@ -117,6 +118,6 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
         </>}
       </aside>
     </div>
-    {compose && h && <Suspense fallback={null}><ComposerAffiche c={h} onClose={() => setCompose(false)} onFait={(a) => { if (a) poser(h.id, { yt: "", mode: "", debut: "", vue: "" }); onFait?.(); }} /></Suspense>}
+    {compose && h && <Suspense fallback={<Attente />}><ComposerAffiche c={h} onClose={() => setCompose(false)} onFait={(a) => { if (a) poser(h.id, { yt: "", mode: "", debut: "", vue: "" }); onFait?.(); }} /></Suspense>}
   </>, document.body);
 }

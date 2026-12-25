@@ -10,6 +10,7 @@ import { donnerPage } from "@/lib/oeuvreManuscrit";
 import { Tuile, url } from "./gestesCommun";
 import { useOeuvres, suiteDe } from "./oeuvres";
 import { Taches } from "./Taches";
+import CreditsRecus from "./CreditsRecus";
 
 const date = (a, b) => String(a.date || "9").localeCompare(String(b.date || "9"));
 const frais = (a, b) => String(b.maj).localeCompare(String(a.maj));
@@ -25,11 +26,10 @@ export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre
   const G = [["cours", "En cours", W.filter((w) => w.etat === "cours").sort((a, b) => !!(b.c || b.ms) - !!(a.c || a.ms) || frais(a, b))], ["prevu", "Prévues", W.filter((w) => w.etat === "prevu").sort(date)],
     ["ligne", "Sur ta Station", W.filter((w) => w.etat === "ligne").sort((a, b) => !!b.prets.length - !!a.prets.length || date(a, b) || frais(a, b))]].filter(([k, , L]) => k === "cours" || L.length);
   const n = window.innerWidth < 900 ? 3 : 7;
-  const V = [["sorties", "Sorties", "Toute une saison", () => ouvrirApp("sorties")]].filter((x) => apps.includes(x[0]));
-  V.push(["detail", "Chapitre par chapitre", "Mettre à jour ce qui a changé", () => ouvrirVue({ name: "publish", detail: 1 })], ["controle", "Contrôle", "Ce qui demande ton attention", () => ouvrirVue({ name: "controle" })], ["focus", "Me concentrer", "Rien d'autre à l'écran", () => onFocus?.()]);
+  const V = [["detail", "Chapitre par chapitre", "Mettre à jour ce qui a changé", () => ouvrirVue({ name: "publish", detail: 1 })], ["controle", "Contrôle", "Ce qui demande ton attention", () => ouvrirVue({ name: "controle" })], ["focus", "Me concentrer", "Rien d'autre à l'écran", () => onFocus?.()]];
   if (at.items?.length > 0 && orphelines.length) V.push(["ramener", orphelines.length > 1 ? `Ramener ${orphelines.length} œuvres` : "Ramener une œuvre", "De ta Station vers l'Atelier", () => ouvrirVue({ name: "rapatriement" })]);
   const Neuve = <button className="gs-t pb-neuve" onClick={() => nouvelleOeuvre?.()} data-testid="pub-nouvelle"><span className="gs-im"><IoAdd size={44} aria-hidden="true" /></span><b>Nouvelle œuvre</b></button>;
-  return <><h1>Publier</h1>
+  return <><h1>Publier</h1><CreditsRecus />
     {G.map(([k, t, L]) => <section key={k}><header className="pb-h"><h2>{t}</h2>{L.length + (k === "cours") > n && <button className="pb-non" onClick={() => setTout(tout === k ? "" : k)} aria-expanded={tout === k} data-testid={`pub-tout-${k}`}>{tout === k ? "Replier" : `Tout voir (${L.length})`}</button>}</header>
       <div className={tout === k ? "gs-grille pb-g" : "gs-rang pb-r"}>{k === "cours" && Neuve}{L.map((x) => <Tuile key={x.id} t={x.titre} s={att === x.id ? "J'ouvre sa page…" : suiteDe(x)} im={url(x.im)} onClick={() => ouvrir(x)} id={`pub-o-${x.id}`} />)}</div></section>)}
     <section className="pb-bas"><div><h2>À faire aussi</h2><Taches L={libres.slice(0, 3)} at={at} />{apps.includes("tasks") && <button className="pb-non" onClick={() => ouvrirApp("tasks")} data-testid="pub-v-tasks">{libres.length > 3 ? `Les ${libres.length} dans le Cockpit` : "Ouvrir le Cockpit"}</button>}</div>

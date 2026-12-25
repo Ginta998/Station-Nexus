@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useState } from "react";
 import { toast } from "sonner";
 import { IoImageOutline, IoTrashOutline } from "react-icons/io5";
@@ -32,6 +33,6 @@ export default function AnnonceForm({ a, une, all, seg, durees, poser, onRetirer
     <p className="une-n">{a.au ? "Elle quitte la une toute seule après le dernier jour." : "Sans date de fin, elle reste jusqu'à ce que tu la retires."}</p>
     <label className="une-champ"><span className="une-nom">Temps à l'écran</span><select value={a.d || ""} onChange={(e) => poser({ d: e.target.value ? +e.target.value : "" })}><option value="">Comme les autres ({une.defaut} s)</option>{durees.map((x) => <option key={x} value={x}>{x} secondes</option>)}</select></label>
     <button type="button" className="une-lien fin" onClick={onRetirer} data-testid="annonce-retirer"><IoTrashOutline size={20} /> Supprimer l'annonce</button>
-    {cherche && <Suspense fallback={null}><ChoisirImage titre="L'image de l'annonce" onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>}
+    {cherche && <Suspense fallback={<Attente />}><ChoisirImage titre="L'image de l'annonce" onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>}
   </>;
 }

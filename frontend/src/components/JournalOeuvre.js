@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ export function JournalOeuvre({ c }) {
       <p className="rl-lbl" style={{ marginTop: 18 }}>{mine.length ? `${mine.length} ENTRÉE${mine.length > 1 ? "S" : ""}` : "RIEN POUR L'INSTANT"}</p>
       {mine.length > 0 && <ol className="rl-jr-l">{mine.map((j) => { const { I, t } = sorteInfo(j); return (
         <li key={j.id}><button type="button" onClick={() => setEd({ id: j.id })}><I size={20} /><span><b>{j.title}</b><small>{(j.date || "").split("-").reverse().join(".")} · {t.toLowerCase()}{j.published ? "" : " · brouillon"}</small></span><IoCreateOutline size={17} /></button></li>); })}</ol>}
-      {ed && createPortal(<div className="jr-editlayer" data-testid="journal-edit-layer"><Suspense fallback={null}><JournalEditor id={ed.id || ""} creation={c.id} sorte={ed.sorte || ""} onDone={fin} /></Suspense></div>, document.body)}
+      {ed && createPortal(<div className="jr-editlayer" data-testid="journal-edit-layer"><Suspense fallback={<Attente />}><JournalEditor id={ed.id || ""} creation={c.id} sorte={ed.sorte || ""} onDone={fin} /></Suspense></div>, document.body)}
     </div>
   );
 }

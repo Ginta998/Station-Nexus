@@ -4,6 +4,7 @@ Ce qui part est une copie : l'original ne bouge pas, et la personne n'a besoin d
 Elle la regarde, et pose des retours à l'endroit précis (une seconde, un passage, un point de l'image).
 Seuls les deux côtés de la discussion (ou ceux de « Tous ensemble ») y ont accès, et tout se revérifie à chaque appel.
 """
+import asyncio
 import base64
 import json
 import re
@@ -21,6 +22,7 @@ from salle import couper, debit, propre, salle_ici
 from tenancy import DEFAULT_STATION, STATION
 
 SON_MAX, IMG_MAX, N_IMG = 60 * 1024 * 1024, 15 * 1024 * 1024, 20
+TOTAL_DEMANDE = 80 * 1024 * 1024  # quelqu'un qui demande un travail, sans invitation
 TOTAL = 600 * 1024 * 1024  # ce qu'un invité peut confier, en tout, à une même Station
 
 
@@ -68,7 +70,8 @@ def build_envois(db, nx, put, get, app_name):
     async def liste(station: str = "", u=Depends(voyageur)):
         with _Chez(await visee(station)):
             m = await moi(u, entree=False)
-            q = {} if m["role"] == "hote" else {"$or": [{"fil": m["pid"]}, {"fil": "tous", "cree": {"$gte": m["visa"].get("debut") or ""}}]}
+            seul = m["visa"] and m["visa"]["niveau"] == "discussion"
+            q = {} if m["role"] == "hote" else {"fil": m["pid"]} if seul else {"$or": [{"fil": m["pid"]}, {"fil": "tous", "cree": {"$gte": m["visa"].get("debut") or ""}}]}
             L = [resume(e, m) async for e in db.salle_envois.find(q, {"_id": 0}).sort("cree", -1).limit(120)]
             for x in L:
                 x["retours"] = await db.salle_envois_retours.count_documents({"eid": x["id"]})
@@ -83,7 +86,7 @@ def build_envois(db, nx, put, get, app_name):
             e = {"id": uuid.uuid4().hex[:20], "fil": fil, "pid": m["pid"], "nom": m["nom"], "type": type, "titre": _t(titre, 160) or "Sans titre", "cree": _iso(), "vu": "", "fichiers": [], "n": 0, "poids": 0}
             if m["role"] != "hote":
                 deja = sum([x.get("poids", 0) async for x in db.salle_envois.find({"pid": m["pid"]}, {"_id": 0, "poids": 1})])
-                if deja > TOTAL:
+                if deja > (TOTAL_DEMANDE if m["visa"]["niveau"] == "discussion" else TOTAL):
                     raise HTTPException(413, "Tu as déjà beaucoup livré ici : reprends une ancienne livraison pour faire de la place")
             octets = []
             if type == "texte":
@@ -113,7 +116,7 @@ def build_envois(db, nx, put, get, app_name):
                         raise HTTPException(413, "Une image est trop lourde (15 Mo au plus)")
                     if ct not in ("image/jpeg", "image/png", "image/webp"):
                         raise HTTPException(415, "Image refusée : JPEG, PNG ou WebP seulement")
-                    octets.append((nx["image"](f"data:{ct};base64,{base64.b64encode(data).decode()}", 2400, brut=True), "image/jpeg", "jpg"))
+                    octets.append((await asyncio.to_thread(nx["image"], f"data:{ct};base64,{base64.b64encode(data).decode()}", 2400, brut=True), "image/jpeg", "jpg"))
                 e["n"] = len(octets)
             else:
                 raise HTTPException(422, "On livre un son, un texte ou des images")
@@ -127,6 +130,8 @@ def build_envois(db, nx, put, get, app_name):
             if m["visa"]:
                 await nx["journal"](m["visa"], f"t'a livré « {e['titre'][:90]} »")
             salle_ici().dire("msg", {**x, "a_image": False}, m["pid"], "", pour(e))
+            if m["role"] == "hote" and fil != "tous" and nx.get("reponse"):
+                await nx["reponse"](fil, "t'a livré son travail")
             return x
 
     @r.get("/{eid}")

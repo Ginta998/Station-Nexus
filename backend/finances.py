@@ -8,6 +8,7 @@
 #
 # Le registre (collection commune « revenus ») : une ligne par revenu, identifiée par sa référence Stripe
 # (jamais deux fois la même), avec ce qui a été remboursé. Tout se recalcule à partir de lui.
+import asyncio
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -261,7 +262,7 @@ def build_finances(db, require_plateforme, require_admin, get_current_user, site
         sc = fiche.get("stripe_compte") or {}
         if sc.get("id") and not sc.get("pret"):
             try:
-                acc = stripe.Account.retrieve(sc["id"])
+                acc = await asyncio.to_thread(stripe.Account.retrieve, sc["id"])
                 pret = bool(acc.get("charges_enabled"))
                 if pret:
                     await db.stations.update_one({"slug": st}, {"$set": {"stripe_compte.pret": True}})
@@ -284,11 +285,11 @@ def build_finances(db, require_plateforme, require_admin, get_current_user, site
         acc_id = (fiche.get("stripe_compte") or {}).get("id")
         try:
             if not acc_id:
-                acc = stripe.Account.create(type="standard", country="FR", email=u.get("email") or None,
+                acc = await asyncio.to_thread(stripe.Account.create, type="standard", country="FR", email=u.get("email") or None,
                                             metadata={"station": st, "managed_by": "stationexus"})
                 acc_id = acc["id"]
                 await db.stations.update_one({"slug": st}, {"$set": {"stripe_compte": {"id": acc_id, "pret": False, "cree": _now().isoformat()}}})
-            lien = stripe.AccountLink.create(account=acc_id, refresh_url=retour, return_url=retour, type="account_onboarding")
+            lien = await asyncio.to_thread(stripe.AccountLink.create, account=acc_id, refresh_url=retour, return_url=retour, type="account_onboarding")
         except stripe.error.StripeError as e:
             raise HTTPException(502, f"Stripe : {getattr(e, 'user_message', None) or 'indisponible'}")
         return {"url": lien["url"]}

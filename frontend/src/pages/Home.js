@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Fragment } from "react";
 import PorteAtelier from "@/components/compagnie/Chez";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -692,10 +693,10 @@ export default function Home() {
       </div>
 
       {noNexus && <ContextMenuHost />}
-      {editorOpen && editing && <Suspense fallback={null}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
+      {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
-      {studioOpen && createPortal(<Suspense fallback={null}><ThemeStudio onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
+      {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
       <HomeCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} isAdmin={isAdmin} onSaveDefault={() => {}} saving={false} />
     </div>
   );

@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { playMoment } from "@/lib/sound";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -336,9 +337,9 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       {eps && <OeuvreEpisodes c={c} sortant={sortant === "eps"} fermer={() => sortir("eps", () => setEps(false))} sfx={sfx} changerType={() => { setEps(false); ouvre(ecranDe("content")); }} change={async () => { await recharge(); }} />}
       {chap && ms && <OeuvreChapitres c={c} ms={ms} mot={mot} typeLabel={feuilleton ? "Feuilleton écrit" : "Livre en chapitres"} changerType={() => { setChap(false); ouvre(ecranDe("content")); }} items={items} at={atLike} sortant={sortant === "chap"} fermer={fermerChap} ecrire={(id) => ecrire(id)} nouveau={nouveauChapitre} busyNouveau={busy}
         toutMs={() => ecrire()} versEnLigne={() => { setChap(false); ouvre(ecranDe("content")); }} sfx={sfx} change={async () => { await qc.invalidateQueries({ queryKey: ["atelier"] }); if (at?.refresh) await at.refresh(); await recharge(); }} />}
-      {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
-      {objetOuvert && ms && <Suspense fallback={null}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}
-      {sub && <Suspense fallback={null}><EditorDialog onAffiche={majAffiche} objetLivre={texte && ms && livreish ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} enFeuilleton={() => { setSub(null); choisirFeuilleton(); }} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
+      {msOuvert && <Suspense fallback={<Attente />}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
+      {objetOuvert && ms && <Suspense fallback={<Attente />}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}
+      {sub && <Suspense fallback={<Attente />}><EditorDialog onAffiche={majAffiche} objetLivre={texte && ms && livreish ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} enFeuilleton={() => { setSub(null); choisirFeuilleton(); }} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
   // dans l'Atelier, la page vit dans sa racine : le Manuscrit et le lecteur (qui s'y ouvrent) passent bien par-dessus

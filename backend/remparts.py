@@ -212,8 +212,10 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
         if request.method == "GET" and p.startswith(ASPI_PATHS):
             ua = (request.headers.get("user-agent") or "").lower()
             tool = not ua.strip() or any(t in ua for t in ASPI_TOOLS)
-            limit = 40 if tool else 240
-            ip = client_ip(request)
+            # 25 déc. : les images d'une page ne sont pas des pages : un accueil bien rempli les comptait toutes, et la Station se fermait à son public
+            image = p.endswith(("/poster", "/bg", "/affiche/image")) and not tool
+            limit = 40 if tool else (1500 if image else 240)
+            ip = client_ip(request) + ("|img" if image else "")
             now = time.time()
             hits = [t for t in seen.get(ip, []) if now - t < 60]
             hits.append(now)

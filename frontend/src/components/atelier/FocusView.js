@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { forwardRef, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
@@ -312,7 +313,7 @@ export default function FocusView({ at, onClose }) {
       </aside>
 
       {choixImg && createPortal(<CoverDialog b={{ title: "Le fond du Focus", format: "livre", room: "art" }} current={fondImg} wide garder onSave={(u) => { setChoixImg(false); if (u) setFond("i:" + u); }} onClose={() => setChoixImg(false)} root={document.body} />, document.body)}
-      {veille && createPortal(<Suspense fallback={null}><Veille onClose={() => setVeille(false)} /></Suspense>, document.body)}
+      {veille && createPortal(<Suspense fallback={<Attente />}><Veille onClose={() => setVeille(false)} /></Suspense>, document.body)}
       {bilan && <div className="fx3-bilan" role="dialog" aria-label="La séance est finie" data-testid="atelier-focus-bilan"><div>
         <h2>Séance terminée</h2><p>{Math.round(bilan.secs / 60)} minute{Math.round(bilan.secs / 60) > 1 ? "s" : ""}{bilan.cible ? ` · ${bilan.cible}` : ""}{intention ? ` · ${intention}` : ""}</p>
         <textarea className="fx3-champ" value={bilan.fait} onChange={(e) => setBilan({ ...bilan, fait: e.target.value })} placeholder="Ce que tu as fait, ce qui reste" rows={3} />

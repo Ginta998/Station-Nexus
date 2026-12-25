@@ -456,7 +456,8 @@ const day = 864e5, now = new Date(); now.setHours(0, 0, 0, 0); const D = (n) => 
 const TYPES = { festival: ["Festival", "#4fd6ff"], concours: ["Concours", "#d9785a"], editeur: ["Éditeur", "#c084fc"], residence: ["Résidence", "#3ddc84"], aide: ["Aide à la création", "#ff7a6b"] };
 const ST = [["prep", "À préparer"], ["env", "Envoyée"], ["att", "En attente"], ["rep", "Réponse"]];
 const PIECES = { festival: ["Lien ou fichier de l'œuvre", "Synopsis (une page)", "Bio de l'auteur", "Fiche technique", "Visuel ou affiche"], concours: ["L'œuvre, au format demandé", "Formulaire d'inscription", "Règlement signé"], editeur: ["Lettre de présentation", "Synopsis", "Premières pages (ou chapitres)", "Bio courte"], residence: ["Note d'intention", "Projet détaillé", "Portfolio", "CV artistique", "Budget prévisionnel"], aide: ["Formulaire de demande", "Note d'intention", "Budget", "Calendrier du projet", "Justificatifs (SIRET, statut)"] };
-const C = [
+// 25 déc. : dans la Station, rien d'inventé : ta liste commence vide
+const C = window.NXPONT && NXPONT.dansStation ? [] : [
   { n: "Festival de courts métrages (exemple)", t: "festival", w: 3, dl: D(9), s: "prep", got: [0, 1, 4], note: "Version sous-titrée en anglais demandée." },
   { n: "Appel à projets d'une maison d'édition (exemple)", t: "editeur", w: 0, dl: D(24), s: "prep", got: [1], note: "Ils publient du manga français : envoyer les trois premiers chapitres." },
   { n: "Concours de BD jeunes auteurs (exemple)", t: "concours", w: 1, dl: D(-12), s: "att", got: [0, 1, 2], rep: D(20), note: "Résultats annoncés en ligne." },
@@ -474,6 +475,8 @@ const APPELS = [
   { n: "Résidence d'auteur (exemple de la Station)", g: "Résidence", a: "Dessin", dl: D(38), qui: "Exemple fictif pour l'essai", t: "residence" },
   { n: "Tremplin musique (exemple de la Station)", g: "Tremplin", a: "Musique", dl: D(12), qui: "Exemple fictif pour l'essai", t: "festival" },
 ];
+if (window.NXPONT && NXPONT.dansStation) { const f = $(".foot"); if (f) f.textContent = "Vérifie toujours la date et le règlement chez l'organisateur avant d'envoyer."; }
+if (window.NXPONT && NXPONT.dansStation) for (let i = APPELS.length - 1; i >= 0; i--) if (/exemple/i.test(APPELS[i].n)) APPELS.splice(i, 1);
 function appels() { const A = $("#appels"); A.innerHTML = ""; const g = $("#ag").value, a = $("#aa").value;
   APPELS.filter((x) => (!g || x.g === g) && (!a || x.a === a)).forEach((x) => { const j = x.dl ? Math.round((x.dl - now) / day) : null, suivi = C.some((c) => c.n === x.n), urg = j !== null && j <= 14 ? " chaud" : "";
     A.append(el("article", { className: "ap" + urg }, el("div", { className: "apd" }, j === null ? el("span", { className: "q" }, "?") : el("b", {}, j), el("small", {}, j === null ? "date à venir" : j === 1 ? "jour" : "jours")),
@@ -486,7 +489,7 @@ const col = (c) => TYPES[c.t][1];
 const prog = (c) => c.got.length / PIECES[c.t].length;
 
 function env() { const nx = C.filter((c) => c.s === "prep" && left(c) >= 0).sort((a, b) => a.dl - b.dl)[0]; const e = $("#env"); e.innerHTML = "";
-  if (!nx) { e.append(el("div", {}, el("p", { className: "k" }, "Prochaine échéance"), el("h2", { style: "margin-top:10px" }, "Rien à préparer. Respire."))); return; }
+  if (!nx) { e.append(el("div", {}, el("p", { className: "k" }, "Prochaine échéance"), el("h2", { style: "margin-top:10px" }, "Rien à préparer pour l'instant."))); return; }
   const L = left(nx), miss = PIECES[nx.t].length - nx.got.length;
   e.append(el("div", {}, el("p", { className: "k" }, "Prochaine échéance"), el("div", { className: "cd", style: "margin-top:8px" }, el("b", {}, L), el("span", {}, L > 1 ? "jours" : "jour")),
     el("h2", { style: "margin-top:6px" }, nx.n), el("p", { className: "muted", style: "margin-top:6px" }, `Date limite : ${fmt(nx.dl, true)} · ${TYPES[nx.t][0]} · ${POSTERS[nx.w].t}`),
@@ -512,7 +515,7 @@ function board() { const b = $("#board"); b.innerHTML = "";
           k === "prep" ? (L < 0 ? el("span", { className: "urg late" }, "passée") : L <= 10 ? el("span", { className: "urg" }, `J-${L}`) : el("small", { style: "margin:0" }, fmt(c.dl))) : k === "rep" ? el("span", { className: "tag", style: `--c:${c.r === "oui" ? "#3ddc84" : "#ff7a6b"}` }, c.r === "oui" ? "oui" : "non") : null))); });
     if (!list.length) box.append(el("p", { className: "muted small", style: "padding:4px" }, k === "rep" ? "Les réponses arriveront ici." : "Rien pour l'instant."));
     b.append(box); }); }
-function det() { const c = C[cur], P = PIECES[c.t], d = $("#det"); d.innerHTML = ""; const pr = prog(c), Cc = 2 * Math.PI * 46;
+function det() { const d = $("#det"); d.innerHTML = ""; const c = C[cur] || C[cur = 0]; if (!c) { d.append(el("div", { className: "panel pad" }, el("h2", {}, "Ta première candidature"), el("p", { className: "muted", style: "margin-top:8px" }, "Suis un appel repéré, ou ajoute le tien : son nom, sa date limite, et les pièces à rassembler apparaissent ici."))); return; } const P = PIECES[c.t]; const pr = prog(c), Cc = 2 * Math.PI * 46;
   const left1 = el("div", { className: "panel pad" }, el("div", { className: "row", style: "gap:18px;align-items:center" },
     el("div", { className: "ring", innerHTML: `<svg viewBox="0 0 110 110"><circle class="b" cx="55" cy="55" r="46"/><circle class="f" cx="55" cy="55" r="46" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc * (1 - pr)}"/></svg><div>${c.got.length}/${P.length}<small>pièces</small></div>` }),
     el("div", { style: "min-width:0;flex:1" }, el("span", { className: "tag", style: `--c:${col(c)}` }, TYPES[c.t][0]), el("h2", { style: "margin-top:8px" }, c.n), el("p", { className: "muted", style: "margin-top:4px" }, `${POSTERS[c.w].t} · date limite ${fmt(c.dl, true)}`))),
@@ -536,7 +539,7 @@ Object.entries(TYPES).forEach(([k, [l]]) => $("#a-t").append(el("option", { valu
 $("#add").addEventListener("submit", (e) => { e.preventDefault(); const [y, m, dd] = $("#a-d").value.split("-").map(Number); C.push({ n: $("#a-n").value.trim(), t: $("#a-t").value, w: +$("#a-w").value, dl: new Date(y, m - 1, dd), s: "prep", got: [], note: "" }); cur = C.length - 1; e.target.reset(); render(); toast("Ajoutée. Les pièces à rassembler sont prêtes."); });
 render();
 
-;window.NXPONT && NXPONT.etat("candid", { objets: () => ({ C }), rendre: () => render() });
+;window.NXPONT && NXPONT.etat("candid", { objets: () => ({ C }), rendre: () => { for (let i = C.length - 1; i >= 0; i--) if (/\(exemple\)$/.test(C[i].n || "")) C.splice(i, 1); cur = 0; render(); } });
 })();
 </script>
 <script>
@@ -545,7 +548,7 @@ render();
   document.getElementById("addgo").onclick = () => { document.getElementById("addm").hidden = false; document.getElementById("a-n").focus(); };
   document.getElementById("addx").onclick = () => (document.getElementById("addm").hidden = true);
   document.getElementById("add").addEventListener("submit", () => setTimeout(() => (document.getElementById("addm").hidden = true), 50));
-  const nb = () => { const a = String(document.querySelectorAll("#appels > *").length || ""), e = String(document.querySelectorAll("#rib > *").length || ""), A = document.getElementById("n-appels"), E = document.getElementById("n-suivi"); if (A.textContent !== a) A.textContent = a; if (E.textContent !== e) E.textContent = e; };
+  const nb = () => { const a = String(document.querySelectorAll("#appels > *").length || ""), e = String(document.querySelectorAll("#rib > button").length || ""), A = document.getElementById("n-appels"), E = document.getElementById("n-suivi"); if (A.textContent !== a) A.textContent = a; if (E.textContent !== e) E.textContent = e; };
   setTimeout(nb, 300); new MutationObserver(nb).observe(document.querySelector(".wrap"), { childList: true, subtree: true }); })();
 </script>
 <script>aide("Tes candidatures, en trois gestes", ["Inès repère les appels : festivals, concours, tremplins, résidences.", "« Suivre » ajoute un appel à ta liste, avec la liste des pièces à préparer.", "Tu notes l'envoi, puis la réponse ; Inès te rappelle les dates à J-30, J-7 et J-1."]);</script>

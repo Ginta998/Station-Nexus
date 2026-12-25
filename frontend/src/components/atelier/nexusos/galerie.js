@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { unzipSync } from "fflate";
@@ -183,7 +184,7 @@ const CoverDialog = lazy(() => import("@/components/atelier/AlexCore").then((m) 
 export function ChoisirGalerie({ multi = false, max = 12, titre = "Ta galerie", onChoisir, onClose, wide = false }) {
   // un portail transmet quand même les clics à ses parents React (le panneau du widget se fermait) : on les arrête ici
   return (<div style={{ display: "contents" }} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.stopPropagation()}>
-    <Suspense fallback={null}><CoverDialog b={{ id: "nx-galerie", title: titre, room: "art", format: "livre" }} current="" src0="galerie" sq0="" garder multi={multi} wide={wide} onClose={onClose}
+    <Suspense fallback={<Attente />}><CoverDialog b={{ id: "nx-galerie", title: titre, room: "art", format: "livre" }} current="" src0="galerie" sq0="" garder multi={multi} wide={wide} onClose={onClose}
       onSave={(u) => { if (u) onChoisir([{ src: u }]); else onClose(); }} onSaveMany={(us) => onChoisir((us || []).slice(0, max).map((src) => ({ src })))} /></Suspense>
   </div>);
 }
@@ -252,7 +253,7 @@ export default function GalerieApp({ D }) {
     </div>}
     {nomCol != null && <div className="gl-ov" onClick={(e) => { if (e.target === e.currentTarget) setNomCol(null); }}><form className="gl-nom" onSubmit={(e) => { e.preventDefault(); const t = nomCol.trim(); if (!t) return; const C = new Set(choisis().filter((x) => !x.prev).map((x) => x.src)); poserGalerie(lireGalerie().map((x) => (C.has(x.src) ? { ...x, t: [...new Set([...(x.t || []), t])] } : x))); setNomCol(null); finir(); dire(`Rangées dans « ${t} ».`); }}>
       <b>Ranger dans une collection</b><input autoFocus value={nomCol} onChange={(e) => setNomCol(e.target.value)} placeholder="Ghibli, références, couleurs…" /><div><button type="button" onClick={() => setNomCol(null)}>Annuler</button><button type="submit" className="gl-go">Ranger</button></div></form></div>}
-    {fab && <Suspense fallback={null}><ProfilFabrique L={fab.L} nom0={fab.nom} dire={dire} onClose={() => setFab(null)} /></Suspense>}
+    {fab && <Suspense fallback={<Attente />}><ProfilFabrique L={fab.L} nom0={fab.nom} dire={dire} onClose={() => setFab(null)} /></Suspense>}
     {versMur && <VersMur M={M} n={sel.size} onClose={() => setVersMur(false)} onChoisir={verserMur} />}
     {msg && <p className="gl-msg" role="status">{msg}</p>}
     {vu != null && V[vu] && <Visionneuse L={V} i0={vu} onClose={() => setVu(null)} onFond={(x, c) => { poser(c === "p" ? { imgP: x.src } : { img: x.src, imgs: [] }); dire(c === "p" ? "C'est le fond du téléphone." : "C'est le fond de l'ordinateur."); }} />}

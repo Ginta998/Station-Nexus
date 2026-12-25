@@ -4,7 +4,7 @@
 const RESERVES = new Set([
   "a-propos", "atelier", "beta", "carnet", "contact", "d", "essai", "etagere", "journal", "legal", "marketplace", "membres",
   "nouveautes", "oeuvre", "parametres", "partage", "partager", "payment", "planning", "resiliation", "retractation", "revenus",
-  "salon", "shop", "soutien", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
+  "salon", "shop", "soutien", "travailler", "demande", "bibliotheque", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
   "nexus-shop", "alexandrie", "cosmic-bunny", "admin", "aide", "connexion", "inscription", "compte", "www", "app", "s",
 ]);
 const SLUG = /^[a-z0-9][a-z0-9-]{1,39}$/;

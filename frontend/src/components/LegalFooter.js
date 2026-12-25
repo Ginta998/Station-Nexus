@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useLegal } from "@/lib/useLegal";
 import StationsAmies from "@/components/StationsAmies";
+import CreditsIci from "@/components/CreditsIci";
 
 // Pied de page légal, présent sur toutes les pages publiques (pas dans l'Atelier ni le salon plein écran).
 const HIDE = [/^\/atelier/, /^\/salon/, /^\/d\//];
@@ -10,7 +11,7 @@ export default function LegalFooter() {
   const LEGAL = useLegal();
   if (HIDE.some((r) => r.test(pathname))) return null;
   return (
-    <>{pathname === "/" && <StationsAmies />}
+    <>{pathname === "/" && <><CreditsIci /><StationsAmies /></>}
     <footer className="lg-foot" data-testid="legal-footer">
       <nav>
         <Link to="/legal/mentions">Mentions légales</Link>

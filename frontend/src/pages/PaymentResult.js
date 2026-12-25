@@ -27,7 +27,7 @@ export default function PaymentResult({ mode = "success" }) {
         setKind(r.kind);
         if (r.payment_status === "paid") {
           setState("paid");
-          if (r.kind === "membership") setCelebrate(true);
+          if (["membership", "soutien"].includes(r.kind)) setCelebrate(true);
           qc.invalidateQueries({ queryKey: ["entitlements"] });
           qc.invalidateQueries({ queryKey: ["library"] });
           qc.invalidateQueries({ queryKey: ["creation"] });
@@ -49,7 +49,7 @@ export default function PaymentResult({ mode = "success" }) {
 
   const content = {
     checking: { icon: <IoHourglassOutline size={54} style={{ color: "var(--brand)" }} className="animate-pulse" />, title: "Validation du paiement…", sub: "On confirme ta transaction, un instant." },
-    paid: { icon: <IoCheckmarkCircle size={54} style={{ color: "var(--brand)" }} />, title: kind === "membership" ? "Abonnement activé ! 🎉" : "Achat réussi ! 🎉", sub: kind === "membership" ? "Tu as désormais accès à tout le catalogue payant. Merci pour ton soutien !" : "Ta création est débloquée et t'attend dans ta bibliothèque." },
+    paid: { icon: <IoCheckmarkCircle size={54} style={{ color: "var(--brand)" }} />, title: kind === "soutien" ? "Merci pour ton soutien" : kind === "membership" ? "Abonnement activé ! 🎉" : "Achat réussi ! 🎉", sub: kind === "soutien" ? "C'est passé, et l'artiste le sait déjà. Rien d'autre ne sera prélevé." : kind === "membership" ? "Tu as désormais accès à tout le catalogue payant. Merci pour ton soutien !" : "Ta création est débloquée et t'attend dans ta bibliothèque." },
     canceled: { icon: <IoCloseCircle size={54} style={{ color: "var(--text-secondary)" }} />, title: "Paiement annulé", sub: "Aucun montant n'a été prélevé. Tu peux réessayer quand tu veux." },
     failed: { icon: <IoCloseCircle size={54} style={{ color: "#ef4444" }} />, title: "Paiement échoué", sub: "Quelque chose s'est mal passé. Réessaie ou change de moyen de paiement." },
     timeout: { icon: <IoHourglassOutline size={54} style={{ color: "var(--text-secondary)" }} />, title: "Confirmation en cours", sub: "Le paiement met un peu de temps. Va voir ta bibliothèque dans un instant." },
@@ -63,9 +63,9 @@ export default function PaymentResult({ mode = "success" }) {
         <h1 className="font-display text-2xl mb-2" style={{ color: "var(--text-primary)" }} data-testid="payment-title">{content.title}</h1>
         <p className="text-sm mb-6" style={{ color: "var(--text-secondary)" }}>{content.sub}</p>
         <div className="flex flex-col gap-2">
-          <button data-testid="payment-go-library" onClick={() => nav("/bibliotheque")} className="flex items-center justify-center gap-2 px-5 py-3 font-semibold" style={primary}>
+          {kind !== "soutien" && <button data-testid="payment-go-library" onClick={() => nav("/bibliotheque")} className="flex items-center justify-center gap-2 px-5 py-3 font-semibold" style={primary}>
             <IoLibraryOutline size={18} /> Ma bibliothèque
-          </button>
+          </button>}
           <button data-testid="payment-go-home" onClick={() => nav("/")} className="flex items-center justify-center gap-2 px-5 py-3" style={ghost}>
             <IoHome size={16} /> Retour à l'accueil
           </button>

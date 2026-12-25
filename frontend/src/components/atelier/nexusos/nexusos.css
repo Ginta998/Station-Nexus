@@ -461,6 +461,8 @@
 .nxos .nx-wrap .nx{--w:100%;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .nxos .nx-wrap:hover .nx,.nxos .nx-wrap:focus-visible .nx{transform:translateY(-6px) rotate(-1.5deg)}
 .nxos .nx-wrap>b{font:600 12px/1.2 var(--fu);text-align:center;max-width:100%;overflow-wrap:anywhere}
+/* l'étiquette pas encore dessinée : son nom, jamais un carré blanc */
+.nxos .nx-lb .nx-att{position:absolute;inset:0;display:flex;align-items:flex-end;padding:10%;color:#fff;font:700 13px/1.15 var(--fu);text-align:left;overflow-wrap:anywhere}
 .nxos .nx-wrap .nx-perso{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nxos .nx-wrap.cible .nx{transform:scale(1.08);filter:drop-shadow(0 0 0 2px var(--acc)) drop-shadow(0 0 18px color-mix(in srgb,var(--acc) 60%,transparent))}
 .nxos .nx-wrap.prise{opacity:.35}

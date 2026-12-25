@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { AgeGate, adultOk } from "@/components/Classement";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -353,7 +354,7 @@ export default function Detail() {
         onEditUnit={isAdmin ? (i) => reecrire(workRead.unitKey || "chapters", i) : undefined} noPdf={!isAdmin}
         onFix={isAdmin && (workRead.unitKey || "chapters") === "chapters" ? async (edits) => { try { const { corrigerDansLeLivre } = await import("@/lib/refleterManuscrit"); const r = await corrigerDansLeLivre(item.id, "chapters", edits, { getCreationFull, updateCreation }); if (r.faits) toast.success(`${r.faits} correction${r.faits > 1 ? "s" : ""} enregistrée${r.faits > 1 ? "s" : ""}${r.suit ? ", et le Manuscrit suit" : ""}`); if (r.prevenu) toast.info("Une partie de la correction n'a pas trouvé sa scène : le Manuscrit te la propose à la reprise, rien n'est écrasé."); if (r.miss) toast.warning(`${r.miss} passage${r.miss > 1 ? "s" : ""} non retrouvé${r.miss > 1 ? "s" : ""} : « Réécrire le chapitre » pour ${r.miss > 1 ? "ceux-là" : "celui-là"}.`); refetch(); return r.faits > 0 || !r.miss; } catch (_) { toast.error("La correction n'a pas pu être enregistrée"); return false; } } : undefined} />}
       {tape && <TapePlayer entry={tape} onClose={() => setTape(null)} />}
-      {msReecrit && <Suspense fallback={null}><ManuscritEmbarque msId={msReecrit.id} ch={msReecrit.ch} onClose={() => { setMsReecrit(null); refetch(); }} /></Suspense>}
+      {msReecrit && <Suspense fallback={<Attente />}><ManuscritEmbarque msId={msReecrit.id} ch={msReecrit.ch} onClose={() => { setMsReecrit(null); refetch(); }} /></Suspense>}
       {quickEdit && <ChapterQuickEdit creationId={item.id} unitKey={quickEdit.key} index={quickEdit.i} onClose={() => setQuickEdit(null)} onSaved={() => refetch()} />}
       {gateOpen && <LaunchGate onClose={() => setGateOpen(false)} />}
 
@@ -400,7 +401,7 @@ export default function Detail() {
         </div>
       )}
 
-      {editorOpen && item && <Suspense fallback={null}><OeuvreFiche key={item.id} initial={item} categories={cats} sec={editorSec || undefined} onClose={() => { setEditorOpen(false); setPvw(null); }} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
+      {editorOpen && item && <Suspense fallback={<Attente />}><OeuvreFiche key={item.id} initial={item} categories={cats} sec={editorSec || undefined} onClose={() => { setEditorOpen(false); setPvw(null); }} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
   </>);
 
   // Expérience Nexus : l'œuvre devient un monde en plein écran, avec ses écrans imbriqués

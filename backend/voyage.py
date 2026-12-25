@@ -769,13 +769,13 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     async def qui_sonne(_a=Depends(require_admin)):
         """Qui sonne en ce moment, et s'il y a seulement quelqu'un qui pourrait sonner (sinon la page espace ses questions)."""
         n = 0; L = []
-        async for v in db.visas.find({"statut": "actif", "acces": "sonne"}, {"_id": 0}).limit(300):
+        async for v in db.visas.find({"statut": "actif", "acces": "sonne", "demande": {"$exists": False}}, {"_id": 0}).limit(300):
             if v.get("fin") and v["fin"] <= _iso(_now()):
                 continue
             n += 1
             if porte(v) == "attente":
                 L.append({"id": v["id"], "nom": v.get("user_name"), "sonne": v.get("sonne"), "oeuvre": (v.get("oeuvre") or {}).get("titre")})
-        actifs = await db.visas.count_documents({"statut": "actif", "$or": [{"fin": None}, {"fin": {"$gt": _iso(_now())}}]})
+        actifs = await db.visas.count_documents({"statut": "actif", "demande": {"$exists": False}, "$or": [{"fin": None}, {"fin": {"$gt": _iso(_now())}}]})
         S = _salle(); t = time.monotonic()
         dehors = [{"id": k, "nom": nom} for k, (vu, nom) in S.dehors.items() if t - vu < DEHORS and k not in S.presents]
         return {"n": n, "actifs": actifs, "sonnent": L, "dehors": dehors[:20]}
@@ -823,7 +823,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         nom = _plain(body.prenom, 60)
         if not nom:
             raise HTTPException(422, "Écris son prénom")
-        if await db.visas.count_documents({"origine": "lien", "statut": "actif"}) >= MAX_LIENS:
+        if await db.visas.count_documents({"origine": "lien", "statut": "actif", "demande": {"$exists": False}}) >= MAX_LIENS:
             raise HTTPException(409, "Beaucoup de visas par lien sont ouverts : retires-en avant d'en délivrer")
         i = uuid.uuid4().hex
         v = {"id": i, "user_id": "lien:" + i, "user_name": nom, "niveau": body.niveau, "duree": body.duree, "acces": body.acces, "oeuvre": await oeuvre_de(body.oeuvre, body.niveau),
@@ -843,7 +843,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     # ---------- côté hôte (l'artiste de la Station) ----------
     @r.get("/admin/voyage")
     async def tableau(_a=Depends(require_admin)):
-        V = [etat(v) | {"porte": porte(v), "cle": cle_de(v) if v.get("origine") == "lien" and v.get("statut") == "actif" else ""} async for v in db.visas.find({}, {"_id": 0}).sort("cree", -1).limit(300)]
+        V = [etat(v) | {"porte": porte(v), "cle": cle_de(v) if v.get("origine") == "lien" and v.get("statut") == "actif" else ""} async for v in db.visas.find({"demande": {"$exists": False}}, {"_id": 0}).sort("cree", -1).limit(300)]
         N = [n async for n in db.voyage_notes.find({"moi": {"$ne": True}}, {"_id": 0}).sort("cree", -1).limit(200)]
         C = [c async for c in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
         U = [x async for x in db.atelier_universes.find({}, {"_id": 0, "id": 1, "name": 1, "color": 1})]
@@ -998,5 +998,5 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         return {"ok": True}
 
     # la salle (salle.py) partage la même porte : qui est chez lui, qui a un visa, qui est entré
-    r.nx = {"voyageur": voyageur, "visee": visee, "chez": _Chez, "hote": hote, "exiger": exiger, "porte": porte, "exiger_entree": exiger_entree, "masques": masques, "image": _image, "pause": JOURNAL_PAUSE, "journal": journal, "rang": _rang}
+    r.nx = {"voyageur": voyageur, "visee": visee, "chez": _Chez, "hote": hote, "exiger": exiger, "porte": porte, "exiger_entree": exiger_entree, "masques": masques, "image": _image, "pause": JOURNAL_PAUSE, "journal": journal, "rang": _rang, "cle_de": cle_de}
     return r

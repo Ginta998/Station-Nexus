@@ -1,6 +1,7 @@
 import { versServeur, depuisServeur } from "@/lib/reglagesServeur";
 import { noterMission } from "@/lib/missions";
 import axios from "axios";
+import { brancherReponse } from "@/lib/reponse";
 import { preuveGarde, prepareGarde, GARDE_URLS } from "@/lib/garde";
 import { ICI, urlIci } from "@/lib/station";
 
@@ -11,6 +12,7 @@ export const API = `${BACKEND_URL}/api${ICI ? `/~${ICI}` : ""}`;
 // les modules ouverts dans la Station (ex. le Carnet) lisent ici l'adresse du serveur, jamais dans leur URL
 if (typeof window !== "undefined") window.__NX_API = API;
 export const api = axios.create({ baseURL: API, timeout: 20000 });
+brancherReponse(api);
 
 // une adresse de Station qui n'existe pas (faute de frappe, Station fermée) : l'app affiche un message au lieu d'une page cassée
 api.interceptors.response.use((r) => r, (e) => { if (e?.response?.status === 404 && e.response.data?.detail === "Station inconnue") { try { window.dispatchEvent(new Event("nx-station-inconnue")); } catch (_) { /* rien */ } }

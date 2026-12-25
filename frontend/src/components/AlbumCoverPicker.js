@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose, IoCloudUploadOutline, IoArrowUndo, IoSearch } from "react-icons/io5";
@@ -24,7 +25,7 @@ export default function AlbumCoverPicker({ album, value, onPick, onClose }) {
   const [cherche, setCherche] = useState(false);
   const prendre = async (x) => { const d = await enDonnees(x, 900); if (!d) { if (typeof x === "string") onPick(x); else toast.error("Image illisible"); return; }
     const [t, b] = d.split(","); const u = Uint8Array.from(atob(b), (c) => c.charCodeAt(0)); const type = /data:([^;]+)/.exec(t)?.[1] || "image/jpeg"; setCherche(false); await send(new File([u], "pochette." + type.split("/")[1], { type })); };
-  if (cherche) return <Suspense fallback={null}><ChoisirImage titre={`Pochette : ${album.title}`} onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>;
+  if (cherche) return <Suspense fallback={<Attente />}><ChoisirImage titre={`Pochette : ${album.title}`} onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>;
   return createPortal(
     <div className="acp-wrap" onClick={onClose}>
       <div className="acp" role="dialog" aria-label={`Pochette de ${album.title}`} onClick={(e) => e.stopPropagation()} data-testid="album-cover-picker">

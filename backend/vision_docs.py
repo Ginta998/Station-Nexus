@@ -38,6 +38,7 @@ DOCS = [
     ("outils", "alexandrie-reliures", "Alexandrie — mises en page et reliures"),
     ("essais", "essais-v3", "Essais — liens et changements"),
     ("essais", "tests-artistes", "Test des trois artistes"),
+    ("vision", "gestes-reponse", "Un geste a toujours une réponse (25 décembre)"),
     ("vision", "mission", "La mission de la Station"),
     ("vision", "test-nexus-os-profils", "Test de Nexus OS — deux profils (17 décembre)"),
     ("vision", "sons-prives-hiver", "Sons privés et gamme Hiver — 1.47.0"),

@@ -45,7 +45,7 @@ export const PAGES = {
   carnet: { label: "Carnets", sub: "DESSINER · ÉCRIRE · PUBLIER", ic: "c-dessiner", Icon: IoBrushOutline, kj: "帳", module: "carnet" },
   comptes: { label: "Comptes", sub: "URSSAF · ÉCHÉANCES · ENCAISSEMENTS", ic: "menu", Icon: IoWalletOutline, kj: "算", module: "comptes" },
   simulateur: { label: "Simulateur", sub: "BOUGE UN CURSEUR", ic: "c-selection", Icon: IoCalculatorOutline, kj: "試", module: "simu" },
-  commandes: { label: "Commandes", sub: "OFFRES · DEMANDES · SUIVI", ic: "at-carnet", Icon: IoReceiptOutline, kj: "注", module: "commandes" },
+  commandes: { label: "Commandes", sub: "TA PAGE · TES DEMANDES", ic: "at-carnet", Icon: IoReceiptOutline, kj: "注", module: "commandes" },
   stand: { label: "Stand", sub: "TA CAISSE DE SALON", ic: "soutien", Icon: IoCashOutline, kj: "屋", module: "stand" },
   sorties: { label: "Sorties", sub: "PLANNING · AVANT-PREMIÈRES", ic: "planning", Icon: IoCalendarOutline, kj: "幕", module: "sorties" },
   presse: { label: "Présentation", tab: "Présentation", sub: "DIAPOS · DOSSIERS · PITCH", ic: "plein", Icon: IoEaselOutline, kj: "演", module: "presse" },

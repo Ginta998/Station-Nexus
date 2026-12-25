@@ -13,6 +13,7 @@ function charger() {
   if (charge || prete()) return;
   charge = true;
   const s = document.createElement("script"); s.src = `${process.env.PUBLIC_URL || ""}/nexus-shop/cartouches.js`; s.async = true;
+  s.onerror = () => { s.remove(); charge = null; setTimeout(() => { if (subs.size) charger(); }, 4000); }; // 25 déc. : un raté du réseau ne laisse plus les cartouches blanches pour toute la visite
   s.onload = () => { try { const st = document.createElement("style"); st.dataset.nxcart = "1";
     st.textContent = String(window.NXCART.css || "").replace(/(^|\})\s*([^{}@]+)\{/g, (m, a, sel) => `${a}${sel.split(",").map((x) => ".nxos " + x.trim()).join(",")}{`); document.head.append(st); } catch (_) { /* rien */ }
     // 22 déc. : la frise de runes (ses sélecteurs .nx.rn sont déjà précis : ni préfixe, ni @keyframes cassés)
@@ -60,7 +61,7 @@ export function Cartouche({ k, i = 0, S, pret, nu, cible, neuf, mat, ...rest }) 
   const body = (
     <div className={"nx on" + (frise ? " rn" : "")} data-nx={id} style={frise ? { "--rc": m?.c || "#e2453a" } : undefined}>
       <i className="nx-sd" /><i className="nx-bd" /><span className="nx-top"><i />NX</span><span className="nx-led" />
-      <div className="nx-lb">{perso ? <img className="nx-perso" src={perso} alt="" draggable="false" /> : u ? <img src={u} alt="" draggable="false" /> : null}</div>
+      <div className="nx-lb">{perso ? <img className="nx-perso" src={perso} alt="" draggable="false" /> : u ? <img src={u} alt="" draggable="false" /> : <span className="nx-att" style={{ background: m?.c || undefined }} aria-hidden="true">{nom}</span>}</div>
       <i className="nx-gl" />
       {frise && <i className="rn-w" style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: frise }} />}
       <div className="nx-bk"><b>{m?.j || P?.kj || "工"}</b><small>STATION NEXUS<br />{code} · V0</small><span className="pins"><i /><i /><i /><i /><i /><i /></span></div>

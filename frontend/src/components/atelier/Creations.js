@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -247,8 +248,8 @@ export function NouvelleCreation({ at, go, univers = "" }) {
         <button className="ow-go creux" onClick={() => (e ? setE(e - 1) : go({ name: "creations" }))}>{e ? "Retour" : "Annuler"}</button>
         <button className="ow-go" disabled={!peut || busy} onClick={() => (e < 4 ? setE(e + 1) : creer())} data-testid="nouvelle-suivant">{e === 4 ? (busy ? "Création…" : "Créer l'œuvre ✓") : `Suivant : ${ETAPES[e + 1]}`}</button>
       </div>
-      {cherche && <Suspense fallback={null}><ChoisirImage titre="Son affiche" onPrendre={envoie} onClose={() => setCherche(false)} /></Suspense>}
-      {compose && <Suspense fallback={null}><AfficheStudio depart={W.affiche?.reglages || null} onClose={() => setCompose(false)}
+      {cherche && <Suspense fallback={<Attente />}><ChoisirImage titre="Son affiche" onPrendre={envoie} onClose={() => setCherche(false)} /></Suspense>}
+      {compose && <Suspense fallback={<Attente />}><AfficheStudio depart={W.affiche?.reglages || null} onClose={() => setCompose(false)}
         oeuvre={W.affiche ? { ...W.affiche.oeuvre, titre: W.titre.trim(), accroche: W.phrase.trim() || W.affiche.oeuvre.accroche, images: W.affiche.sources } : { titre: W.titre.trim(), sous: deAuteur(user?.name), accroche: W.phrase.trim(), genre: ty?.l || "", credits: "", signe: "", images: W.poster ? [imgSrc(W.poster)] : [] }}
         onGarder={async (r) => { setW((w) => ({ ...w, poster: r.poster, affiche: r })); setCompose(false); }} /></Suspense>}
     </section>

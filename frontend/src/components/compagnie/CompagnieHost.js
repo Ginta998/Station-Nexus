@@ -1,4 +1,5 @@
 // La compagnie, montée une fois pour toute la Station : la sonnette, la discussion, l'écran montré ou regardé, la main passée.
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import { api } from "@/lib/api";
 import { ICI } from "@/lib/station";
 import { useAuth } from "@/context/AuthContext";
 import { useApp } from "@/context/AppContext";
-import { salle, useSalle, voie, mesVisas, dit } from "@/lib/salle";
+import { salle, useSalle, voie, mesVisas, oublierVisa, dit } from "@/lib/salle";
 import { actif, de, son } from "@/components/voyage/terminal/base";
 import { cp, useCp, ouvrirDiscussion } from "./etat";
 import Discussion, { Tete } from "./Discussion";
@@ -33,6 +34,7 @@ export function BoutonCompagnie({ className = "" }) {
 export default function CompagnieHost() {
   const { user } = useAuth(); const { isAdmin } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte, livrer, envoi, equipe } = useCp(); const [m, setM] = useState(montre());
   useEffect(() => surMontrer(setM), []);
+  const [perdu, setPerdu] = useState(0); // un lien éteint par l’artiste : on cesse de l’appeler
   const enVoyage = loc.pathname.startsWith("/voyage/v/") || loc.pathname === "/voyage/chez"; const splash = loc.pathname === "/atelier";
   const pq = useQuery({ queryKey: ["vt-passeport", user?.id], queryFn: () => api.get("/voyage/passeport").then((r) => r.data), enabled: !!user, retry: false, staleTime: 60000, refetchInterval: 120000 });
   const dq = useQuery({ queryKey: ["vt-dest", user?.id], queryFn: () => api.get("/voyage/destinations").then((r) => r.data), enabled: !!user && !!pq.data, retry: false, staleTime: 300000 });
@@ -44,7 +46,7 @@ export default function CompagnieHost() {
     Object.entries(pq.data?.visas || {}).forEach(([slug, x]) => { if (actif(x) && !x.demo) { const s = D.find((y) => y.slug === slug); L.push({ v: voie({ station: slug }), nom: s?.artiste || s?.nom || slug, adresse: s?.adresse, s }); } });
     mesVisas().filter((x) => (x.station || "") === ICI && (enVoyage || !isAdmin)).forEach((x) => L.push({ v: voie({ cle: x.cle }), nom: x.artiste || x.nom }));
     return L;
-  }, [isAdmin, pq.data, dq.data, enVoyage, loc.pathname, S.la]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isAdmin, pq.data, dq.data, enVoyage, loc.pathname, S.la, perdu]); // eslint-disable-line react-hooks/exhaustive-deps
   const lieuxR = useRef(lieux); lieuxR.current = lieux;
   const cleL = lieux.map((l) => l.v.id).join();
   const nomsL = lieux.map((l) => l.nom).join("|"); useEffect(() => { cp.maj({ lieux }); }, [cleL, nomsL]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -56,7 +58,7 @@ export default function CompagnieHost() {
   useEffect(() => { salle.ou = splash ? "Dans Nexus OS" : loc.pathname.startsWith("/voyage") ? "En voyage" : "Sur la Station"; }, [splash, loc.pathname]);
   // les amis au travail, chez eux : on n'est pas seul (dit une fois par visite), et les messages quand la discussion est fermée
   const [amis, setAmis] = useState([]); const dits = useRef(new Set()); const visiter = (l) => window.location.assign(`${l.adresse.replace(/\/$/, "")}/voyage/chez`);
-  useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = [], R = {}; await Promise.all(lieuxR.current.map((l) => l.v.get("/salle/fils").then((d) => { R[l.v.id] = d; n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch(() => {}))); cp.maj({ neufs: n, data: R }); setAmis(la); const dire = (l, n = 0, calme = 0) => { const pris = document.documentElement.dataset.splash || document.querySelector(".cp-sonne,.nxos-splash:not(.fin),.nxs2,.at-dem"); if (n < 80 && (pris || calme < 3)) { setTimeout(() => dire(l, n + 1, pris ? 0 : calme + 1), 1300); return; } toast(`${l.nom} est dans son Atelier`, { id: "cp-ami-" + l.v.id, duration: 9000, action: { label: "Aller à sa porte", onClick: () => visiter(l) } }); }; la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); dire(l); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, nomsL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = [], R = {}; await Promise.all(lieuxR.current.map((l) => l.v.get("/salle/fils").then((d) => { R[l.v.id] = d; n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch((e) => { if (l.v.cle && [403, 404].includes(e?.response?.status)) { oublierVisa(l.v.cle); setPerdu((k) => k + 1); } }))); cp.maj({ neufs: n, data: R }); setAmis(la); const dire = (l, n = 0, calme = 0) => { const pris = document.documentElement.dataset.splash || document.querySelector(".cp-sonne,.nxos-splash:not(.fin),.nxs2,.at-dem"); if (n < 80 && (pris || calme < 3)) { setTimeout(() => dire(l, n + 1, pris ? 0 : calme + 1), 1300); return; } toast(`${l.nom} est dans son Atelier`, { id: "cp-ami-" + l.v.id, duration: 9000, action: { label: "Aller à sa porte", onClick: () => visiter(l) } }); }; la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); dire(l); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, nomsL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
   // les portraits, une fois par lieu (ils pèsent), gardés pour toute la visite
   useEffect(() => { lieuxR.current.forEach((l) => l.v.get("/salle/fils", { params: { photos: 1 } }).then((d) => { const P = {}; d.fils.forEach((x) => { if (x.photo) P[`${l.v.id}|${x.fil}`] = x.photo; }); cp.maj({ photos: { ...cp.lire().photos, ...P, ...(pq.data?.photo ? { moi: pq.data.photo } : {}) } }); }).catch(() => {})); }, [cleL, porte.actifs, pq.data?.photo]);
   const oR = useRef(ouvert); oR.current = ouvert;
@@ -98,7 +100,7 @@ export default function CompagnieHost() {
     {m && <div className="cp-temoin" role="status"><i /><span>{S.main && S.main !== S.moi ? `${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : P.length ? `${P.map((p) => p.nom.split(" ")[0]).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && !livrer && !envoi && <Discussion onFermer={() => cp.maj({ ouvert: false, plein: false })} haut={haut} toi={user?.name || salle.e.presents.find((p) => p.pid === salle.e.moi)?.nom || "Toi"} />}
-    <Suspense fallback={null}>{livrer && <Livrer d={livrer} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>
+    <Suspense fallback={<Attente />}>{livrer && <Livrer d={livrer} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>
     {m && <Curseurs />}
     {video && S.la && <VideoEnsemble onFermer={() => cp.maj({ video: false })} />}
     {maPorte && isAdmin && <MaPorte onFermer={() => cp.maj({ maPorte: false })} />}

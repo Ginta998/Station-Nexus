@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { habilleNouveau, fondGenerique, porteFond } from "@/components/atelier/nexusos/profilPose";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreations } from "./oeuvres";
@@ -173,7 +174,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
     if (!PAGES[k]) return;
     // 24 déc. (Brichel : « pas plein de manières de faire ») : Créations et Publication ne font plus qu'une page, Publier
-    if ((k === "creations" && (!view || view.name === "creations")) || (k === "publish" && !view?.detail)) return versR.current?.("publier");
+    if ((k === "creations" && (!view || view.name === "creations")) || (k === "publish" && !view?.detail) || k === "sorties") return versR.current?.("publier");
     setTout(false);
     const v = view || { name: k };
     appOuvre?.(k);
@@ -767,8 +768,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
   const iconeDe = (k, size) => (k === "station" ? <RefIcon r="ic:at-quitter" fallback="home" size={size} /> : <RefIcon r={k} size={size} fallback="home" />);
   // le Nexus Shop s'ouvre en fenêtre, comme les autres applis (le même Shop, aux couleurs du thème)
-  const corps = (k, view) => (k === "@shop" ? <Suspense fallback={null}><ShopFen fenetre onFermer={() => fermer(k)} /></Suspense>
-    : k === "@galerie" ? <Suspense fallback={null}><GalerieFen D={D} /></Suspense> : k === "@web" ? <Suspense fallback={null}><NavFen /></Suspense>
+  const corps = (k, view) => (k === "@shop" ? <Suspense fallback={<Attente />}><ShopFen fenetre onFermer={() => fermer(k)} /></Suspense>
+    : k === "@galerie" ? <Suspense fallback={<Attente />}><GalerieFen D={D} /></Suspense> : k === "@web" ? <Suspense fallback={<Attente />}><NavFen /></Suspense>
     : renderPage(view, k, (v) => ouvrirVue(v, k)));
   const Gs = (g) => <button key={g} className={"nxo-gs" + (g === "creer" ? " cr" : "") + (geste === g ? " on" : "")} onClick={() => { if (window.__nxLong) { window.__nxLong = false; return; } ouvrirGeste(g); }} {...(g === "creer" ? { onPointerDown: () => { clearTimeout(window.__nxLongT); window.__nxLong = false; window.__nxLongT = setTimeout(() => { window.__nxLong = true; setCapture(true); }, 550); }, onPointerUp: () => clearTimeout(window.__nxLongT), onPointerLeave: () => clearTimeout(window.__nxLongT), onPointerCancel: () => clearTimeout(window.__nxLongT), onContextMenu: (e) => { e.preventDefault(); e.stopPropagation(); } } : {})} aria-expanded={geste === g} data-testid={`nxos-dock-geste-${g}`}><NxIcon name={GS_IC[g][0]} size={22}>{GS_IC[g][1]}</NxIcon><span className="gs-nom">{GESTES[g]}</span></button>;
   const carteTout = (k, i) => <Cartouche key={k} k={k} i={i} S={S} pret={pret} cible={cible === k} neuf={!!nouveaux[k]} mat={enMat.includes(k)} onClick={() => { if (cartDrag.current?.on) return; son("clic"); appVue(k); ouvrirApp(k); }} onPointerDown={(e) => onCartDown(e, k)} onContextMenu={(e) => cartMenu(e, k)} />;
@@ -902,7 +903,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
               <div className="cr-liste">{CREER[creerOuv].L.map((x) => <button key={x.label} onClick={() => { setCreerOuv(null); son("ouvre"); x.onClick(); }}>{x.label}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>)}</div></>}
         </div></div>}
       {habille && <Habiller S={S} onClose={() => setHabille(false)} />}
-      {veille && createPortal(<Suspense fallback={null}><Veille onClose={() => setVeille(false)} pseudo={pseudo} img={fondC?.src || ""} /></Suspense>, document.body)}
+      {veille && createPortal(<Suspense fallback={<Attente />}><Veille onClose={() => setVeille(false)} pseudo={pseudo} img={fondC?.src || ""} /></Suspense>, document.body)}
       {persoWg && (WIDGETS[persoWg.t]?.perso || WIDGETS[persoWg.t]?.vars) && <WidgetPerso w={persoWg} save={save} D={D} onClose={() => setPersoWg(null)} />}
       {galerie && <Galerie D={D} onClose={() => setGalerie(false)} ajouter={(t, s, extra) => { let i = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); S.pages[i] = S.pages[i] || []; const id = uid(); const x = habilleNouveau({ id, t, s, ...(extra || {}) }, S); // le profil en place donne son image
         // la page visible est pleine : le widget va sur la première page où il tient (ou une nouvelle), au lieu d'être caché
@@ -910,7 +911,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       {dockEd && <DockEditeur S={S} apps={apps} L={L} save={save} onClose={() => setDockEd(false)} iconeDe={iconeDe} />}
       <input ref={fCart} type="file" accept="image/*" hidden onChange={onCartImg} />
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />
-      {pickImg && <Suspense fallback={null}><ChoisirGalerie wide={pickImg.cible === "d" || pickImg.cible === "ajout"} multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
+      {pickImg && <Suspense fallback={<Attente />}><ChoisirGalerie wide={pickImg.cible === "d" || pickImg.cible === "ajout"} multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
       {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={new Date()} />}
       {capture && <Capture at={at} onClose={() => setCapture(false)} />}
       <NexusSons S={S} />

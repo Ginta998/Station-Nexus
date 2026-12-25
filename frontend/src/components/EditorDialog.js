@@ -1,3 +1,5 @@
+import SaStation from "@/components/SaStation";
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
@@ -86,7 +88,7 @@ const SECTIONS = [
 // le dock de la page de l'œuvre : [groupe, libellé court, titre, icône]
 const DOCK = [["Créer", "Contenu", "Le contenu", IoListOutline], ["Publier", "Sortie", "La sortie", IoTimeOutline], ["Forger", "Objet", "L'objet", IoBookOutline], ["Vitrine", "Vitrine", "La vitrine", IoImageOutline], ["Journal", "Journal", "Le journal", IoReaderOutline]];
 const ETAPES = [["Créer", ["content"]], ["Publier", ["publish"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "media", "credits", "sound"]], ["Journal", ["journal"]]];
-export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
+export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Merci à", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
 
 const unitHtml = (u) => (u.rich ? (u.content || "") : (u.content ? u.content.split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br/>")}</p>`).join("") : ""));
@@ -1015,6 +1017,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <input className="rl-in" list="rl-credit-roles" value={c.role || ""} onChange={(e) => updCredit(i, "role", e.target.value)} placeholder="Rôle (Illustrations, Musique…)" />
             <input className="rl-in" value={c.name || ""} onChange={(e) => updCredit(i, "name", e.target.value)} placeholder="Nom" autoFocus={!c.name} data-testid={`editor-credit-name-${i}`} />
             <input className="rl-in" value={c.link || ""} onChange={(e) => updCredit(i, "link", e.target.value)} placeholder="Lien (facultatif) : instagram.com/…, site…" />
+            <SaStation c={c} onChange={(st, nom) => set("credits", (form.credits || []).map((x, j) => (j === i ? { ...x, station: st, ok: false, name: x.name || nom || "" } : x)))} />
             <span className="rl-cr-acts">
               <button type="button" className="rl-ico" onClick={() => moveCredit(i, -1)} disabled={i === 0} aria-label="Monter">↑</button>
               <button type="button" className="rl-ico" onClick={() => moveCredit(i, 1)} disabled={i === (form.credits || []).length - 1} aria-label="Descendre">↓</button>
@@ -1145,8 +1148,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         </div>
       )}
 
-      {pick && <Suspense fallback={null}><ChoisirImage titre={pick.label} onClose={() => setPick(null)} onPrendre={async (x) => { const p = pick; if (p.donnees || typeof x !== "string") { const d = await enDonnees(x, p.donnees || 1600); if (d) p.put(d); else if (typeof x === "string") p.put(x); else { toast.error("Image illisible"); return; } } else p.put(x); setPick(null); }} /></Suspense>}
-      {composer && isEdit && <Suspense fallback={null}><ComposerAffiche c={{ ...initial, title: form.title || initial.title, tagline: form.tagline, kanji: form.kanji, univers: form.univers, affiche: affComposee || initial.affiche }} onClose={() => setComposer(false)} onFait={(a, poster) => { if (a) { setAffComposee(a); setSansAffiche(false); } if (poster) setForm((f) => ({ ...f, poster })); onAffiche?.(); }} /></Suspense>}
+      {pick && <Suspense fallback={<Attente />}><ChoisirImage titre={pick.label} onClose={() => setPick(null)} onPrendre={async (x) => { const p = pick; if (p.donnees || typeof x !== "string") { const d = await enDonnees(x, p.donnees || 1600); if (d) p.put(d); else if (typeof x === "string") p.put(x); else { toast.error("Image illisible"); return; } } else p.put(x); setPick(null); }} /></Suspense>}
+      {composer && isEdit && <Suspense fallback={<Attente />}><ComposerAffiche c={{ ...initial, title: form.title || initial.title, tagline: form.tagline, kanji: form.kanji, univers: form.univers, affiche: affComposee || initial.affiche }} onClose={() => setComposer(false)} onFait={(a, poster) => { if (a) { setAffComposee(a); setSansAffiche(false); } if (poster) setForm((f) => ({ ...f, poster })); onAffiche?.(); }} /></Suspense>}
       {jaqOpen && <SpineDialog b={{ id: "jaq-" + (form.id || "nouveau"), title: form.title || "Sans titre", sub: form.tagline || "", format: fmtOfCreation(form, catLabel), kind: kindOfCreation(form, fmtOfCreation(form, catLabel)), roomLabel: catLabel || "Station", cote: "SN-000", house: "STATION NEXUS", emblem: form.kanji, spine: mergeJaq(jaqDef, form.jaquette) }}
         cover={cover} current={form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : null} heading="JAQUETTE DE L'ŒUVRE" note="Ce que tu changes ici ne vaut que pour cette œuvre ; le reste suit le style commun de la Station." resetLabel="Revenir au style de la Station"
         onSave={(v) => { set("jaquette", v || {}); setJaqOpen(false); }} onClose={() => setJaqOpen(false)} />}

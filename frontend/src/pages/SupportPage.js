@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoArrowBack, IoHome, IoSparkles, IoCheckmarkCircle, IoCreateOutline, IoSaveOutline, IoCloseOutline, IoAddOutline, IoTrashOutline, IoHeart, IoStar, IoDiamond } from "react-icons/io5";
 import { getMembershipPlan, getSettings, updateSettings, startCheckout, getLibrary, listProfiles } from "@/lib/api";
+import SoutenirUneFois from "@/components/SoutenirUneFois";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import QuickControls from "@/components/QuickControls";
@@ -36,7 +37,7 @@ export default function SupportPage() {
   const activeTier = lib?.membership?.tier_id;
 
   useEffect(() => {
-    if (edit && plan) setDraft({ page_title: plan.page_title, page_body: plan.page_body, enabled: plan.enabled, tiers: JSON.parse(JSON.stringify(plan.tiers || [])) });
+    if (edit && plan) setDraft({ page_title: plan.page_title, page_body: plan.page_body, enabled: plan.enabled, libre: plan.soutien?.voulu !== false, tiers: JSON.parse(JSON.stringify(plan.tiers || [])) });
   }, [edit, plan]);
 
   const btn = { border: "1px solid var(--border-c)", borderRadius: "var(--radius-base)", color: "var(--text-primary)", background: "var(--bg-secondary)" };
@@ -55,7 +56,7 @@ export default function SupportPage() {
   const save = async () => {
     const s = await getSettings();
     const tiers = (draft.tiers || []).map((t) => ({ id: t.id || t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 20), name: t.name, price_eur: Number(t.price_eur) || 0, perks: (Array.isArray(t.perks) ? t.perks : String(t.perks).split("\n")).map((p) => p.trim()).filter(Boolean) }));
-    await updateSettings({ ...s, membership_enabled: draft.enabled, membership_page_title: draft.page_title, membership_page_body: draft.page_body, membership_tiers: tiers });
+    await updateSettings({ ...s, membership_enabled: draft.enabled, soutien_libre: draft.libre, membership_page_title: draft.page_title, membership_page_body: draft.page_body, membership_tiers: tiers });
     toast.success("Page Soutien mise à jour"); setEdit(false); refetch();
   };
   const setTier = (i, k, v) => setDraft((d) => ({ ...d, tiers: d.tiers.map((t, x) => x === i ? { ...t, [k]: v } : t) }));
@@ -89,13 +90,13 @@ export default function SupportPage() {
         {/* Hero — attractif */}
         <div className="relative overflow-hidden mb-10 p-8 md:p-10" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--brand) 22%, var(--bg-secondary)), var(--bg-secondary))", border: "1px solid var(--brand)", borderRadius: "var(--radius-base)" }}>
           <div className="relative max-w-xl">
-            <p className="text-xs uppercase tracking-[0.3em] mb-3" style={{ color: "var(--brand)" }}>✦ Abonnement Nexus</p>
+            <p className="text-xs uppercase tracking-[0.3em] mb-3" style={{ color: "var(--brand)" }}>{plan?.enabled || edit ? "✦ Abonnement Nexus" : "✦ Soutien"}</p>
             {edit ? (
               <input data-testid="support-title-input" value={draft?.page_title || ""} onChange={(e) => setDraft((d) => ({ ...d, page_title: e.target.value }))} className="w-full font-display text-3xl md:text-5xl mb-3 px-3 py-2 border outline-none" style={btn} />
             ) : (
               <>
               <p className="lab-kick">STATION NEXUS <i>/</i> SOUTIEN <b>S-01</b></p>
-              <h1 className="font-display text-3xl md:text-5xl mb-3 leading-tight">{plan?.page_title}</h1>
+              <h1 className="font-display text-3xl md:text-5xl mb-3 leading-tight">{plan?.enabled ? plan.page_title : "Soutenir cette Station"}</h1>
               <span className="lab-rule" aria-hidden="true" />
               </>
             )}
@@ -103,14 +104,14 @@ export default function SupportPage() {
               <textarea data-testid="support-body-input" rows={6} value={draft?.page_body || ""} onChange={(e) => setDraft((d) => ({ ...d, page_body: e.target.value }))} className="w-full px-3 py-2 border outline-none resize-none" style={btn} />
             ) : (
               <div className="space-y-2 text-base md:text-lg leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                {(plan?.page_body || "").split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
+                {(plan?.enabled ? plan.page_body || "" : plan ? "Ton soutien aide directement l'artiste à finir ce qu'il a commencé." : "").split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
               </div>
             )}
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm" style={{ color: "var(--text-primary)" }}>
+            {(plan?.enabled || edit) && <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm" style={{ color: "var(--text-primary)" }}>
               <span className="flex items-center gap-1.5"><IoCheckmarkCircle style={{ color: "var(--brand)" }} /> Accès à tout le catalogue</span>
               <span className="flex items-center gap-1.5"><IoCheckmarkCircle style={{ color: "var(--brand)" }} /> Prévenu·e des nouveautés</span>
               <span className="flex items-center gap-1.5"><IoCheckmarkCircle style={{ color: "var(--brand)" }} /> Favoris & préférences sauvegardés</span>
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -119,17 +120,21 @@ export default function SupportPage() {
             <input type="checkbox" data-testid="support-enable" checked={!!draft?.enabled} onChange={(e) => setDraft((d) => ({ ...d, enabled: e.target.checked }))} /> Abonnement activé (visible par les visiteurs)
           </label>
         )}
+        {edit && (
+          <label className="flex items-center gap-2 text-sm mb-6 cursor-pointer" style={{ color: "var(--text-primary)" }}>
+            <input type="checkbox" data-testid="support-libre" checked={draft?.libre !== false} onChange={(e) => setDraft((d) => ({ ...d, libre: e.target.checked }))} /> Soutenir une fois (un montant au choix, sans abonnement)
+          </label>
+        )}
 
-        {!plan?.enabled && !edit ? (
-          <p style={{ color: "var(--text-secondary)" }}>L'abonnement n'est pas encore activé.</p>
-        ) : (
+        {!edit && <SoutenirUneFois plan={plan} />}
+        {!plan?.enabled && !edit ? (isAdmin && plan ? <p className="mb-10" style={{ color: "var(--text-secondary)" }}>Ton abonnement est éteint : ton public ne voit que « Soutenir une fois ». Pour l'allumer, touche « Modifier » en haut.</p> : null) : (
           <div className="grid gap-5 md:grid-cols-3" data-testid="support-tiers">
             {tiers.map((t, i) => {
               const accent = TIER_ACCENTS[i % TIER_ACCENTS.length];
               const isActive = active && activeTier === t.id;
               return (
                 <div key={i} data-testid={`tier-${t.id || i}`} className="relative p-6 flex flex-col transition-transform hover:-translate-y-1" style={{ background: "var(--bg-secondary)", border: `1px solid ${isActive || i === 1 ? "var(--brand)" : "var(--border-c)"}`, borderRadius: "var(--radius-base)", boxShadow: isActive ? "0 0 0 2px var(--brand) inset" : (i === 1 ? "0 12px 32px rgba(0,0,0,0.35)" : "none"), transform: i === 1 && !edit ? "scale(1.03)" : "none" }}>
-                  {i === 1 && !edit && <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] font-bold uppercase tracking-widest whitespace-nowrap" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "999px" }}>★ Le plus choisi</span>}
+                  
                   {edit ? (
                     <>
                       <input value={t.name} onChange={(e) => setTier(i, "name", e.target.value)} className="font-display text-xl mb-2 px-2 py-1 border outline-none" style={btn} placeholder="Nom" data-testid={`tier-name-${i}`} />

@@ -25,12 +25,12 @@ export function CheckoutConfirmHost() {
   }, []);
   if (!req) return null;
   const { opts, resolve } = req;
-  const isSub = opts.kind === "membership";
+  const isSub = opts.kind === "membership", isDon = opts.kind === "soutien";
   const close = (v) => { resolve(v); setReq(null); };
   const minor = !!user?.is_minor;
-  const ok = cgv && (isSub || waiver) && (!minor || parent);
+  const ok = cgv && (isSub || isDon || waiver) && (!minor || parent);
   const tva = legal.tva_mention;
-  const go = () => close({ cgv_version: LEGAL.version, cgv_accepted: true, immediate_access_waiver: isSub ? undefined : true, waiver_text: isSub ? undefined : WAIVER, parental_ok: minor ? true : undefined, accepted_at: new Date().toISOString() });
+  const go = () => close({ cgv_version: LEGAL.version, cgv_accepted: true, immediate_access_waiver: isSub || isDon ? undefined : true, waiver_text: isSub || isDon ? undefined : WAIVER, parental_ok: minor ? true : undefined, accepted_at: new Date().toISOString() });
 
   return (
     <div className="ck-wrap" onClick={() => close(null)} data-testid="checkout-confirm">
@@ -44,6 +44,8 @@ export function CheckoutConfirmHost() {
             <li>Abonnement mensuel sans engagement, renouvelé automatiquement chaque mois.</li>
             <li>Résiliable à tout moment via « Résilier votre contrat » (bas de page, Paramètres, Bibliothèque).</li>
             <li>14 jours pour te rétracter après la souscription, avec remboursement intégral.</li>
+          </>) : isDon ? (<>
+            <li>Un seul paiement. Rien ne se renouvelle, et rien n'est débloqué en échange.</li>
           </>) : (<>
             <li>Accès numérique à cette création depuis ta Bibliothèque, ouvert dès le paiement.</li>
           </>)}
@@ -51,8 +53,8 @@ export function CheckoutConfirmHost() {
         </ul>
         <label className="ck-chk"><input type="checkbox" checked={cgv} onChange={(e) => setCgv(e.target.checked)} data-testid="ck-cgv" /><span>J'ai lu et j'accepte les <Link to="/legal/cgv" target="_blank">conditions générales de vente</Link> et les <Link to="/legal/cgu" target="_blank">conditions d'utilisation</Link>.</span></label>
         {minor && <label className="ck-chk"><input type="checkbox" checked={parent} onChange={(e) => setParent(e.target.checked)} data-testid="ck-parent" /><span>J'ai moins de 18 ans : un de mes parents (ou mon responsable légal) est d'accord avec cet achat.</span></label>}
-        {!isSub && <label className="ck-chk"><input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} data-testid="ck-waiver" /><span>{WAIVER}</span></label>}
-        <button className="ck-go" disabled={!ok} onClick={go} data-testid="ck-pay"><IoLockClosed size={15} /> Commande avec obligation de paiement</button>
+        {!isSub && !isDon && <label className="ck-chk"><input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} data-testid="ck-waiver" /><span>{WAIVER}</span></label>}
+        <button className="ck-go" disabled={!ok} onClick={go} data-testid="ck-pay"><IoLockClosed size={15} /> {isDon ? `Soutenir avec ${opts.price} €` : "Commande avec obligation de paiement"}</button>
         <button className="ck-cancel" onClick={() => close(null)}>Annuler</button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { EntreeStation } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
+import Reponse from "@/components/Reponse";
 import { AppProvider } from "@/context/AppContext";
 import { AuthProvider } from "@/context/AuthContext";
 import AuthDialog from "@/components/AuthDialog";
@@ -29,6 +30,8 @@ const JournalEntry = lazy(() => import("@/pages/JournalEntry"));
 const JournalEditor = lazy(() => import("@/pages/JournalEditor"));
 const Planning = lazy(() => import("@/pages/Planning"));
 const Tutorial = lazy(() => import("@/pages/Tutorial"));
+const Travailler = lazy(() => import("@/pages/Travailler"));
+const DemandeSuivie = lazy(() => import("@/pages/Travailler").then((m) => ({ default: m.DemandeSuivie })));
 const Library = lazy(() => import("@/pages/Library"));
 const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const About = lazy(() => import("@/pages/About"));
@@ -251,6 +254,9 @@ function App() {
             <Route path="/etagere" element={<Shelf />} />
             <Route path="/partager" element={<SharePage />} />
             <Route path="/soutien" element={<SupportPage />} />
+            <Route path="/bibliotheque" element={<Library />} />
+            <Route path="/travailler" element={<Travailler />} />
+            <Route path="/demande/:cle" element={<DemandeSuivie />} />
             <Route path="/a-propos" element={<About />} />
             <Route path="/atelier" element={<Garde nom="ATELIER"><Atelier /></Garde>} />
             <Route path="/d/:token" element={<SharedDoc />} />
@@ -272,6 +278,7 @@ function App() {
             <Route path="/voyage" element={<Voyage />} />
             <Route path="/voyage/v/:cle" element={<VoyageVisa />} />
             <Route path="/voyage/chez" element={<VoyageChez />} />
+            <Route path="*" element={<Navigate to="/" replace />} />{/* 25 déc. : une adresse inconnue ramène à l’accueil, jamais une page vide */}
           </Routes>
           </Suspense>
           <LegalFooter />
@@ -296,7 +303,8 @@ function App() {
         </BrowserRouter>
         <CyberOverlay />
         <IntroGate />
-        <Toaster position="top-center" theme="dark" richColors />
+        <Reponse />
+        <Toaster position="top-center" theme="dark" richColors mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 66px)" }} />{/* 25 déc. : au téléphone, un message ne couvre plus les boutons du haut */}
         <EssaiBar />
         </ChatProvider>
       </AppProvider>

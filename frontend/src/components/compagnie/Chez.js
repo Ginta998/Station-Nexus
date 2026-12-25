@@ -18,7 +18,7 @@ import "@/components/voyage/terminal/porte.css";
 import "./compagnie.css";
 import "./mot.css";
 
-export const monLien = () => mesVisas().find((x) => (x.station || "") === ICI);
+export const monLien = () => mesVisas().find((x) => (x.station || "") === ICI && !x.demande);
 const VUS = "nx_mercis"; const mercisVus = () => { try { return JSON.parse(localStorage.getItem(VUS) || "[]"); } catch (_) { return []; } };
 
 // monté une fois (CompagnieHost), hors de chez soi : où en est la porte, qui est là, ce qui m'est revenu

@@ -7,12 +7,12 @@ import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
 import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
-import { IoPlay, IoPause, IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
+import { IoPlay, IoPause, IoSettingsOutline, IoAddOutline, IoCreateOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { useChat } from "@/context/ChatContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
-import { listAnnouncements, listAmbiences } from "@/lib/api";
+import { api, listAnnouncements, listAmbiences } from "@/lib/api";
 import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
@@ -260,6 +260,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   useEffect(() => { if (!menuOpen) return undefined; const t = setTimeout(checkMore, 80); window.addEventListener("resize", checkMore); return () => { clearTimeout(t); window.removeEventListener("resize", checkMore); }; }, [menuOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nexus OS › Menu : « Ouvrir le menu pour voir » le tiroir avec ses réglages
   useEffect(() => { const o = () => setMenuOpen(true); window.addEventListener("nx-open-menu", o); return () => window.removeEventListener("nx-open-menu", o); }, []);
+  const { data: offres } = useQuery({ queryKey: ["offres"], queryFn: () => api.get("/offres").then((r) => r.data), staleTime: 300000, retry: 1 });
   const { data: journalAll = [] } = useQuery({ queryKey: ["journal", isAdmin], queryFn: () => listJournal() });
   const unread = journalAll.filter((e) => e.published).filter((a) => !seenAnnouncements.includes(a.id)).length;
   const go = (p) => { sfx("select"); setMenuOpen(false); nav(p); };
@@ -277,6 +278,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
     { id: "salon", label: "Salon", sub: "DISCUTE EN DIRECT", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, badge: salonUnread, onClick: () => go("/salon") },
     { id: "membres", label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
     { id: "shop", label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="at-shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") },
+    ...(offres?.ouvert || isAdmin ? [{ id: "travailler", label: "Travailler avec moi", sub: offres?.ouvert ? "CE QUE JE PROPOSE" : "PAGE FERMÉE · TOI SEUL LA VOIS", icon: <NxIcon name="at-carnet"><IoCreateOutline size={18} /></NxIcon>, onClick: () => go("/travailler") }] : []),
     { id: "soutien", label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
     { id: "apropos", label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
     { id: "parametres", label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },

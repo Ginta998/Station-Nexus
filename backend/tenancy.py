@@ -24,6 +24,7 @@ GLOBALES = {
     "defense_hits", "defense_blocks", "admin_devices", "admin_journal",
     "licences", "licences_preuves", "filigranes", "vision_docs", "vision_medias", "prives",
     "passeports",  # le passeport du Voyage : un par compte, valable partout
+    "credits_vivants",  # qui est crédité où : le registre commun des crédits entre Stations
     "bannieres", "billets",  # l'affiche de chaque Station au registre ; les billets d'embarquement d'une Station à l'autre
     "legal_info", "tour_checklist",  # l'identité légale de la plateforme (une seule) ; la liste « À remplir » de la tour
     "eq_retours",  # ce qu'on nous dit à travers l'Équipe (anonyme, compté par jour)
@@ -36,7 +37,7 @@ GLOBALES = {
 RESERVES = {
     "a-propos", "atelier", "beta", "carnet", "contact", "d", "essai", "etagere", "journal", "legal", "marketplace", "membres",
     "nouveautes", "oeuvre", "parametres", "partage", "partager", "payment", "planning", "resiliation", "retractation", "revenus",
-    "salon", "shop", "soutien", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
+    "salon", "shop", "soutien", "travailler", "demande", "bibliotheque", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
     "nexus-shop", "alexandrie", "cosmic-bunny", "marque", "admin", "aide", "connexion", "inscription", "compte", "www", "app", "s",
 }
 

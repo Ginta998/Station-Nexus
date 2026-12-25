@@ -223,7 +223,8 @@ def build_salle(db, nx):
         if await hote(u):
             p = await db.passeports.find_one({"user_id": u["id"]}, {"_id": 0, "photo": 1}) or {}
             return {"pid": "hote", "nom": (u.get("name") or "L'artiste")[:60], "role": "hote", "rang": 3, "visa": None, "photo": p.get("photo") or ""}
-        v = await exiger(u, niveau)
+        # sans entrer dans l'Atelier (la discussion, les livraisons), un lien de « Travailler avec moi » suffit : le niveau « discussion » est sous tous les autres
+        v = await exiger(u, niveau if entree else "discussion")
         if entree:
             nx["exiger_entree"](v)
         p = {} if u.get("cle") else (await db.passeports.find_one({"user_id": v["user_id"]}, {"_id": 0, "photo": 1}) or {})
@@ -379,6 +380,8 @@ def build_salle(db, nx):
     # ---------- la discussion : tout le temps ----------
     async def fil_ok(m, fil):
         if fil == "tous":
+            if m["visa"] and m["visa"]["niveau"] == "discussion":  # quelqu'un qui demande un travail ne lit pas la discussion des invités
+                raise HTTPException(404, "Discussion introuvable")
             return
         if m["role"] == "hote":
             if not await db.visas.find_one({"id": fil}, {"_id": 1}):
@@ -397,10 +400,12 @@ def build_salle(db, nx):
             m = await moi(u, entree=False); f = salle_ici(); ici = set(f.presents)
             L = [{"fil": "tous", "nom": "Tous ensemble"}]; depuis = (m["visa"] or {}).get("debut") or ""
             if m["role"] == "hote":
-                async for v in db.visas.find({"statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "user_id": 1, "fin": 1}).sort("cree", -1).limit(120):
+                async for v in db.visas.find({"statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "user_id": 1, "fin": 1, "demande": 1}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
-                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"photo": await photo(v.get("user_id"))} if photos else {})})
+                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"demande": v["demande"]} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
             else:
+                if m["visa"]["niveau"] == "discussion":
+                    L = []
                 h = f.presents.get("hote"); L.append({"fil": m["pid"], "nom": "", "la": bool(h), "hote": True})
                 if photos:
                     st = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}
@@ -442,6 +447,8 @@ def build_salle(db, nx):
             await db.salle_messages.insert_one(dict(x))
             await db.salle_lus.update_one({"pid": m["pid"], "fil": fil}, {"$set": {"pid": m["pid"], "fil": fil, "at": _iso()}}, upsert=True)
             salle_ici().dire("msg", {**x, "image": "", "a_image": bool(x["image"])}, m["pid"], "", None if fil == "tous" else ["hote", fil])
+            if m["role"] == "hote" and fil != "tous" and nx.get("reponse"):
+                await nx["reponse"](fil)
             return x
 
     # ---------- écrire à plusieurs ----------

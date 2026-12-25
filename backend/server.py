@@ -628,6 +628,7 @@ class SiteSettings(BaseModel):
     cosmic_bunny_enabled: bool = True
     cosmic_bunny_image: Optional[str] = ""
     membership_enabled: bool = False
+    soutien_libre: bool = True   # « Soutenir une fois » sur la page Soutien
     membership_price_eur: float = 5.0
     membership_title: str = "Soutien Nexus"
     membership_perks: List[str] = Field(default_factory=lambda: [
@@ -1266,6 +1267,43 @@ async def _filigrane(doc: dict, uid: Optional[str], request: Request, cid: str) 
 
 
 _THUMBS: Dict[str, bytes] = {}
+_VIGN: Dict[str, bytes] = {}          # les affiches réduites, prêtes à partir (sans relire l'image d'origine)
+_VIGN_EN_COURS: Dict[str, "asyncio.Lock"] = {}
+_VIGN_FILE = asyncio.Semaphore(2)     # deux images à la fois : le reste de la Station garde le processeur
+LARGEURS = (200, 400, 640, 900, 1200)
+
+
+async def _vignette(cid: str, w: int, v: str) -> Optional[bytes]:
+    """L'affiche réduite. 25 déc. : elle se fabriquait à chaque demande, en arrêtant tout le serveur ; quinze affiches d'un coup
+    et la Station ne répondait plus. Maintenant : quelques largeurs seulement, dans un fil à part, une seule fois, gardée en base."""
+    w = next((x for x in LARGEURS if x >= w), LARGEURS[-1])
+    k = f"{STATION.get()}|{cid}|{w}|{v}"
+    if k in _VIGN:
+        return _VIGN[k]
+    verrou = _VIGN_EN_COURS.setdefault(k, asyncio.Lock())
+    try:
+        async with verrou:
+            if k in _VIGN:
+                return _VIGN[k]
+            g = await db.vignettes.find_one({"cid": cid, "w": w, "v": v}, {"_id": 0, "data": 1})
+            out = bytes(g["data"]) if g and g.get("data") else None
+            if out is None:
+                doc = await db.creations.find_one({"id": cid}, {"_id": 0, "poster": 1})
+                src = (doc or {}).get("poster") or ""
+                if not src.startswith("data:"):
+                    return None
+                async with _VIGN_FILE:
+                    out = await asyncio.to_thread(_thumb, src, w)
+                if not out:
+                    return None
+                await db.vignettes.delete_many({"cid": cid, "w": w})
+                await db.vignettes.insert_one({"id": uuid.uuid4().hex, "cid": cid, "w": w, "v": v, "data": out})
+            while len(_VIGN) >= 400:
+                _VIGN.pop(next(iter(_VIGN)))
+            _VIGN[k] = out
+            return out
+    finally:
+        _VIGN_EN_COURS.pop(k, None)
 
 
 def _thumb(data: str, w: int) -> Optional[bytes]:
@@ -1295,13 +1333,16 @@ def _thumb(data: str, w: int) -> Optional[bytes]:
 
 @api_router.get("/creations/{cid}/poster")
 async def get_creation_poster(cid: str, w: Optional[int] = None):
+    if w:
+        tete = await db.creations.find_one({"id": cid}, {"_id": 0, "updated_at": 1})
+        if not tete:
+            raise HTTPException(404, "Création introuvable")
+        small = await _vignette(cid, max(120, min(w, 1200)), str(tete.get("updated_at") or ""))
+        if small:
+            return Response(content=small, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=604800"})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0, "poster": 1})
     if not doc:
         raise HTTPException(404, "Création introuvable")
-    if w:
-        small = _thumb(doc.get("poster") or "", max(120, min(w, 1200)))
-        if small:
-            return Response(content=small, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=604800"})
     return _serve_image(doc.get("poster"))
 
 
@@ -1338,6 +1379,9 @@ async def create_creation(payload: CreationInput, _admin=Depends(require_admin))
     for c in obj.chapters or []:  # une œuvre neuve n'a pas encore de planches : elles arrivent par leur envoi
         c.planches, c.pages = [], 0
     await db.creations.insert_one(obj.model_dump())
+    if obj.credits:
+        await _credits.accorder(obj.id)
+        obj.credits = (await db.creations.find_one({"id": obj.id}, {"_id": 0, "credits": 1}))["credits"]
     return obj
 
 
@@ -1435,6 +1479,8 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
     if not data.get("brouillon") and not data.get("coming_soon"):
         data["sort_le"] = ""  # déjà sur la Station : plus de date de sortie en attente
     await db.creations.update_one({"id": cid}, {"$set": data})
+    if data.get("credits") or old.get("credits"):
+        await _credits.accorder(cid)
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     return Creation(**doc)
 
@@ -1453,6 +1499,8 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
     await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
+    if old.get("credits"):
+        await _credits.accorder(cid)
     return {"ok": True, "brouillon": bool(payload.brouillon)}
 
 
@@ -1487,6 +1535,7 @@ async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admi
     annee = payload.annee if payload.annee.isdigit() else ""
     new = {"sort_le": le, "coming_soon": bool(payload.annonce), "brouillon": not payload.annonce, "release_month": mois, "release_year": annee, "sorti_le": "", "updated_at": now_iso()}
     await db.creations.update_one({"id": cid}, {"$set": new})
+    await _credits.accorder(cid)
     return {"ok": True, **new}
 
 
@@ -1495,6 +1544,8 @@ async def delete_creation(cid: str, _admin=Depends(require_admin)):
     res = await db.creations.delete_one({"id": cid})
     if res.deleted_count == 0:
         raise HTTPException(404, "Création introuvable")
+    await db.vignettes.delete_many({"cid": cid})
+    await db.credits_vivants.delete_many({"de": STATION.get(), "cid": cid})
     await db.media.delete_many({"creation_id": cid})
     await db.reading_media.delete_many({"creation_id": cid})
     await db.chapter_media.delete_many({"creation_id": cid})
@@ -2258,6 +2309,8 @@ async def _send_order_confirmation(rec: dict):
                   "à ce contenu numérique, avant l'expiration du délai de rétractation de 14 jours, et reconnu perdre ton droit "
                   "de rétractation dès le début de la fourniture (article L221-28, 13° du Code de la consommation).</p>"
                   f"<p style=\"color:#999\">Texte accepté : « {e(c.get('waiver_text') or '')} »</p>")
+    elif rec.get("kind") == "soutien":
+        what, clause = "Un soutien, une seule fois", "<p>Merci. Ce soutien n'est pas un abonnement : rien d'autre ne sera prélevé.</p>"
     else:
         st = await db.settings.find_one({"key": "site"}, {"_id": 0, "membership_tiers": 1}) or {}
         tier = next((t for t in (st.get("membership_tiers") or []) if t.get("id") == rec.get("tier_id")), {})
@@ -3311,8 +3364,24 @@ def _session_createur(compte: str, nom: str, amount: int, mode: str, origin: str
         raise HTTPException(502, f"Stripe : {getattr(e, 'user_message', None) or 'indisponible'}")
 
 
+def _session_soutien(compte: Optional[str], amount: int, origin: str, metadata: dict, fee: int):
+    """« Soutenir une fois » : une somme libre, une seule fois, sans rien débloquer. Aucun produit créé chez Stripe."""
+    if compte:
+        return _session_createur(compte, "Soutien, une fois", amount, "payment", origin, metadata, fee, None)
+    meta = {**metadata, "station": STATION.get()}
+    try:
+        return stripe.checkout.Session.create(
+            line_items=[{"price_data": {"currency": "eur", "unit_amount": amount, "product_data": {"name": "Soutien, une fois"}}, "quantity": 1}],
+            mode="payment", metadata=meta, payment_intent_data={"metadata": meta}, submit_type="pay",
+            success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}", cancel_url=f"{origin}/payment/cancel")
+    except stripe.error.StripeError as e:
+        raise HTTPException(502, f"Stripe : {getattr(e, 'user_message', None) or 'indisponible'}")
+
+
 class CheckoutInput(BaseModel):
-    kind: str  # "creation" | "track" | "membership"
+    kind: str  # "creation" | "track" | "membership" | "soutien"
+    montant: Optional[int] = None                    # un soutien : des euros entiers
+    mot: str = Field("", max_length=300)             # le mot qui l'accompagne, lu par l'artiste seulement
     creation_id: Optional[str] = None
     track_id: Optional[str] = None
     tier_id: Optional[str] = None
@@ -3339,7 +3408,7 @@ async def _grant(session_id: str):
         sub_id, cpe = rec.get("stripe_subscription_id"), None
         if sub_id:
             try:
-                sub = stripe.Subscription.retrieve(sub_id, **sa)
+                sub = await asyncio.to_thread(stripe.Subscription.retrieve, sub_id, **sa)
                 cpe = datetime.fromtimestamp(sub["current_period_end"], tz=timezone.utc).isoformat()
             except Exception:
                 pass
@@ -3349,7 +3418,7 @@ async def _grant(session_id: str):
         if old_sub and old_sub != sub_id:
             try:
                 old_c = (existing or {}).get("compte")
-                stripe.Subscription.delete(old_sub, **({"stripe_account": old_c} if old_c else {}))
+                await asyncio.to_thread(stripe.Subscription.delete, old_sub, **({"stripe_account": old_c} if old_c else {}))
             except Exception as e:
                 logging.getLogger(__name__).warning("cancel old sub: %s", e)
         await db.memberships.update_one(
@@ -3364,6 +3433,8 @@ async def _grant(session_id: str):
         if rec.get("kind") in ("creation", "track"):
             cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1}) or {}
             await notifs.prevenir("achat", f"Nouvel achat : « {str(cr.get('title') or 'une création')[:60]} »", "Quelqu'un vient de l'acheter sur ta Station.", f"/oeuvre/{rec.get('creation_id')}", uid or "")
+        elif rec.get("kind") == "soutien":
+            await notifs.prevenir("soutien", f"On te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/revenus", uid or "")
         elif rec.get("kind") == "membership":
             await notifs.prevenir("abonnement", "Nouvel abonnement", "Quelqu'un vient de s'abonner à ta Station.", "/", uid or "")
     except Exception as e:  # noqa: BLE001
@@ -3371,7 +3442,7 @@ async def _grant(session_id: str):
     # Le registre des revenus, à partir de nos propres données (le prix de la Station au moment de la vente) :
     # la première Station garde toute la vente ; une Station hébergée laisse la commission calculée à l'achat.
     if rec.get("amount"):
-        vente = rec.get("kind") in ("creation", "track")
+        vente = rec.get("kind") in ("creation", "track", "soutien")
         try:
             if compte:
                 await fin.enregistrer(db, "commission_vente" if vente else "commission_abonnement", int(rec.get("commission") or 0), rec["amount"],
@@ -3415,10 +3486,10 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         meta = {"user_id": user["id"], "kind": "creation", "creation_id": cr["id"]}
         if compte:
             fee = fin.fee_de(amount, cfg["commission_vente"])
-            session = _session_createur(compte, cr["title"][:60], amount, "payment", origin, meta, fee, None)
+            session = await asyncio.to_thread(_session_createur, compte, cr["title"][:60], amount, "payment", origin, meta, fee, None)
         else:
-            price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
-            session = _create_session(price_id, "payment", origin, meta)
+            price_id = await asyncio.to_thread(_ensure_price, f"sx_creation_{cr['id']}", cr["title"][:60], amount)
+            session = await asyncio.to_thread(_create_session, price_id, "payment", origin, meta)
     elif data.kind == "track":
         cr = await db.creations.find_one({"id": data.creation_id}, {"_id": 0, "id": 1, "title": 1, "is_paid": 1, "tracks": 1})
         tr = next((t for t in ((cr or {}).get("tracks") or []) if t.get("id") == data.track_id), None)
@@ -3431,10 +3502,21 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         meta = {"user_id": user["id"], "kind": "track", "creation_id": f"{cr['id']}#{tr['id']}"}
         if compte:
             fee = fin.fee_de(amount, cfg["commission_vente"])
-            session = _session_createur(compte, nom, amount, "payment", origin, meta, fee, None)
+            session = await asyncio.to_thread(_session_createur, compte, nom, amount, "payment", origin, meta, fee, None)
         else:
-            price_id = _ensure_price(f"sx_track_{cr['id']}_{tr['id']}", nom, amount)
-            session = _create_session(price_id, "payment", origin, meta)
+            price_id = await asyncio.to_thread(_ensure_price, f"sx_track_{cr['id']}_{tr['id']}", nom, amount)
+            session = await asyncio.to_thread(_create_session, price_id, "payment", origin, meta)
+    elif data.kind == "soutien":
+        s = await db.settings.find_one({"key": "site"}, {"_id": 0, "soutien_libre": 1}) or {}
+        if s.get("soutien_libre") is False:
+            raise HTTPException(400, "Le soutien n'est pas ouvert sur cette Station")
+        if not data.montant or not 1 <= data.montant <= 500:
+            raise HTTPException(400, "Choisis un montant entre 1 et 500 €")
+        amount = data.montant * 100
+        meta = {"user_id": user["id"], "kind": "soutien"}
+        if compte:
+            fee = fin.fee_de(amount, cfg["commission_vente"])
+        session = await asyncio.to_thread(_session_soutien, compte, amount, origin, meta, fee)
     elif data.kind == "membership":
         s = await db.settings.find_one({"key": "site"}, {"_id": 0}) or {}
         if not s.get("membership_enabled"):
@@ -3452,16 +3534,17 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         meta = {"user_id": user["id"], "kind": "membership", "tier_id": tier_id}
         if compte:
             fee = fin.fee_de(amount, cfg["commission_abonnement"])
-            session = _session_createur(compte, f"Abonnement · {tname}"[:60], amount, "subscription", origin, meta, None, cfg["commission_abonnement"])
+            session = await asyncio.to_thread(_session_createur, compte, f"Abonnement · {tname}"[:60], amount, "subscription", origin, meta, None, cfg["commission_abonnement"])
         else:
-            price_id = _ensure_price(f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
-            session = _create_session(price_id, "subscription", origin, meta)
+            price_id = await asyncio.to_thread(_ensure_price, f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
+            session = await asyncio.to_thread(_create_session, price_id, "subscription", origin, meta)
     else:
         raise HTTPException(400, "Type d'achat inconnu")
     await db.payment_transactions.insert_one({
         "session_id": session.id, "user_id": user["id"], "kind": data.kind,
         "creation_id": data.creation_id if data.kind == "creation" else (f"{data.creation_id}#{data.track_id}" if data.kind == "track" else None),
         "tier_id": data.tier_id if data.kind == "membership" else None,
+        "mot": re.sub(r"\s+", " ", data.mot).strip() if data.kind == "soutien" else "",
         "amount": amount, "currency": "eur", "status": "initiated", "payment_status": "pending",
         "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin, "compte": compte, "commission": fee,
         "consents": {**c, "server_at": datetime.now(timezone.utc).isoformat(), "ip": _client_ip(request)},
@@ -3476,7 +3559,7 @@ async def payment_status(session_id: str):
         raise HTTPException(404, "Transaction introuvable")
     if rec.get("payment_status") != "paid":
         try:
-            s = stripe.checkout.Session.retrieve(session_id, **({"stripe_account": rec["compte"]} if rec.get("compte") else {}))
+            s = await asyncio.to_thread(stripe.checkout.Session.retrieve, session_id, **({"stripe_account": rec["compte"]} if rec.get("compte") else {}))
             if s.payment_status == "paid" or s.status == "complete":
                 await db.payment_transactions.update_one(
                     {"session_id": session_id, "payment_status": {"$ne": "paid"}},
@@ -3530,7 +3613,7 @@ async def _evenement_revenus(event):
             logger.warning("commission d'un compte inconnu : %s", obj.get("id"))
             return
         try:
-            ch = stripe.Charge.retrieve(obj.get("charge") if isinstance(obj.get("charge"), str) else obj["charge"]["id"], stripe_account=acc)
+            ch = await asyncio.to_thread(stripe.Charge.retrieve, obj.get("charge") if isinstance(obj.get("charge"), str) else obj["charge"]["id"], stripe_account=acc)
         except Exception as e:  # noqa: BLE001
             logger.warning("commission : paiement introuvable (%s) : %s", obj.get("id"), e)
             return
@@ -3542,7 +3625,7 @@ async def _evenement_revenus(event):
         if not ch.get("invoice"):
             return  # une vente simple : déjà comptée à l'achat
         try:
-            inv = stripe.Invoice.retrieve(ch["invoice"], stripe_account=acc)
+            inv = await asyncio.to_thread(stripe.Invoice.retrieve, ch["invoice"], stripe_account=acc)
         except Exception:  # noqa: BLE001
             return
         if inv.get("billing_reason") != "subscription_cycle":
@@ -3629,7 +3712,10 @@ async def membership_plan():
     body = s.get("membership_page_body")
     if body is None:
         body = SiteSettings().membership_page_body
+    st = STATION.get()
+    encaisse = bool(stripe.api_key) if st == DEFAULT_STATION else bool(await fin.compte_de_station(db, st))
     return {"enabled": bool(s.get("membership_enabled")), "tiers": tiers,
+            "soutien": {"voulu": s.get("soutien_libre") is not False, "encaisse": encaisse},
             "page_title": s.get("membership_page_title") or "L'abonnement Nexus",
             "page_body": body or "",
             # backward compat
@@ -3662,7 +3748,7 @@ async def membership_cancel(user=Depends(get_current_user)):
     if not m or not m.get("stripe_subscription_id"):
         raise HTTPException(404, "Aucun abonnement actif")
     try:
-        stripe.Subscription.modify(m["stripe_subscription_id"], cancel_at_period_end=True, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
+        await asyncio.to_thread(stripe.Subscription.modify, m["stripe_subscription_id"], cancel_at_period_end=True, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
     except Exception as e:
         raise HTTPException(500, f"Stripe: {e}")
     now = datetime.now(timezone.utc)
@@ -4769,6 +4855,7 @@ async def _release_pass():
         if await db.release_sent.find_one({"id": sid}):
             continue
         await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
+        await _credits.accorder(c["id"])  # les personnes créditées l'apprennent à la sortie, pas avant
         await _notify_release(c, {"id": c["id"]}, "oeuvre", 0)
         async for a in db.users.find({"is_admin": True}, {"_id": 0, "id": 1}):  # l'artiste aussi, sur ses appareils
             if not await _admin_ici(a["id"]):
@@ -4875,7 +4962,7 @@ async def stats(days: int = 30, _admin=Depends(require_admin)):
 
 
 # ---------------- Sauvegarde complète de la station ----------------
-BACKUP_COLLECTIONS = ["creations", "affiches", "categories", "journal_entries", "journal_categories", "settings", "roadmap", "announcements",
+BACKUP_COLLECTIONS = ["creations", "offres", "affiches", "categories", "journal_entries", "journal_categories", "settings", "roadmap", "announcements",
                       "comments", "ambiences", "newsletters", "subscribers", "profiles", "release_watch",
                       "atelier_items", "atelier_universes", "atelier_records", "atelier_tasks", "atelier_links", "atelier_config",
                       "atelier_files", "atelier_versions", "creation_versions", "media_assets"]
@@ -4963,13 +5050,18 @@ from prives_api import build_prives_router  # noqa: E402
 api_router.include_router(build_prives_router(db, require_plateforme, _vision_put, _storage_get))
 from retours_equipe import build_retours_equipe  # noqa: E402
 api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limit))
-from voyage import build_voyage  # noqa: E402
+from voyage import adresse_de, build_voyage  # noqa: E402
 _voyage = build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _mint_token, JWT_SECRET)
 api_router.include_router(_voyage)  # l'artefact Voyage : visas, titres de séjour, Atelier en visite
 from salle import build_salle  # noqa: E402
 api_router.include_router(build_salle(db, _voyage.nx))  # être ensemble dans un Atelier : présence, écran en direct, discussion, pages à plusieurs
 from envois import build_envois  # noqa: E402
 api_router.include_router(build_envois(db, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # les livraisons : confier un son, un texte, des images
+from offres import build_offres  # noqa: E402
+api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit, notifs.prevenir, _send_email, _mail_html, _base_ici))  # « Travailler avec moi » : les offres, les demandes
+from credits_vivants import build_credits  # noqa: E402
+_credits = build_credits(db, require_admin, notifs.prevenir, adresse_de)
+api_router.include_router(_credits)  # la personne créditée est reliée à sa Station, avec son accord
 from maquettes import build_maquettes  # noqa: E402
 api_router.include_router(build_maquettes(db, require_admin, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # l'artefact des musiciens
 from stations import build_stations  # noqa: E402

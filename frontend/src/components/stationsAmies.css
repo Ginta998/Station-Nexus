@@ -8,3 +8,6 @@
 .sam-c b{font-family:var(--font-display,inherit);font-size:20px;line-height:1.1}
 .sam-c span{font-size:13px;opacity:.85}
 .sam-c em{font-style:normal;font-size:14px;opacity:.92}
+/* les œuvres des autres où l'on a travaillé */
+.cri{margin-bottom:44px}.cri h2{margin-bottom:14px}.cri-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,170px),1fr));gap:20px 14px}.cri-l a{color:var(--text-primary);text-decoration:none}
+.cri-l span{display:grid;place-items:center;font:700 64px var(--font-display,inherit);aspect-ratio:2/3;border-radius:4px;background:var(--bg-secondary) center/cover;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.cri-l a:hover span,.cri-l a:focus-visible span{transform:translateY(-4px)}.cri-l b{display:block;margin-top:9px;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.cri-l small{display:block;margin-top:3px;font-size:14px;color:var(--text-secondary)}

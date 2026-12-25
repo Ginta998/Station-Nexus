@@ -120,7 +120,7 @@ async function loadImg(u){{const i=new Image();i.src=u;try{{await i.decode()}}ca
 const mod=id=>M.find(m=>m.id===id)||BASE[id]||null;
 {FRISE}
 window.NXCART={{M,BASE,CATS,KATA,mod,code,frise:nxFrise,cssFrise:NX_FRISE_CSS,css:{json.dumps(CSS)},
- label:async(id,acc)=>{{const m=mod(id);if(!m)return '';if(acc&&acc!==ACC){{ACC=acc;for(const k in LBL)delete LBL[k]}}try{{if(document.fonts)await Promise.all(['700 12px "JetBrains Mono"','78px "Archivo Black"','900 13px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f).catch(()=>0)))}}catch(e){{}}return makeLabel(m)}}}};
+ label:async(id,acc)=>{{const m=mod(id);if(!m)return '';if(acc&&acc!==ACC){{ACC=acc;for(const k in LBL)delete LBL[k]}}try{{if(document.fonts)await Promise.race([new Promise(r=>setTimeout(r,1800)),Promise.all(['700 12px "JetBrains Mono"','78px "Archivo Black"','900 13px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f).catch(()=>0)))])}}catch(e){{}}return makeLabel(m)}}}};
 window.dispatchEvent(new Event('nx-cartouches'));
 }})();
 """

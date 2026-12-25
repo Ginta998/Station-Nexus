@@ -4,7 +4,7 @@ import { StationMark } from "@/components/StationLogo";
 import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoMail, IoLogoInstagram, IoLogoYoutube, IoCreateOutline, IoSaveOutline, IoCloudUploadOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { getSettings, updateSettings } from "@/lib/api";
+import { api, getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import MobileMenu from "@/components/MobileMenu";
 
@@ -14,6 +14,7 @@ export default function Contact() {
   const nav = useNavigate();
   const { isAdmin, sfx } = useApp();
   const { data, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const { data: offres } = useQuery({ queryKey: ["offres"], queryFn: () => api.get("/offres").then((r) => r.data), staleTime: 300000, retry: 1 });
   const [edit, setEdit] = useState(false);
   const [form, setForm] = useState(null);
 
@@ -79,6 +80,7 @@ export default function Contact() {
           </div>
         ) : (
           <div className="grid gap-3 mb-12">
+            {offres?.ouvert && <button type="button" onClick={() => { sfx("nav"); nav("/travailler"); }} className="p-5 text-left font-semibold text-lg" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }} data-testid="contact-travailler">Travailler avec moi</button>}
             {social("Mail", s.mail, `mailto:${s.mail}`, IoMail)}
             {social("Instagram", "@" + (s.instagram || "").replace(/^@/, ""), igUrl, IoLogoInstagram)}
             {social("YouTube", s.youtube, ytUrl, IoLogoYoutube)}

@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useCoque } from "@/components/atelier/Coques";
@@ -388,7 +389,7 @@ export function NavHome({ mode, ctx, D, openPage, onLeave, onSearch, onBunny, ra
         {mode === "antre" && <Antre {...P} />}
       </div>
       {apps && <Applis D={D} openPage={openPage} onClose={() => setApps(false)} />}
-      {veille && <Suspense fallback={null}><Veille onClose={() => setVeille(false)} pseudo={pseudo} radio={radio} /></Suspense>}
+      {veille && <Suspense fallback={<Attente />}><Veille onClose={() => setVeille(false)} pseudo={pseudo} radio={radio} /></Suspense>}
     </div>
   );
 }
@@ -480,7 +481,7 @@ export function NavLauncher({ ctx, D, view, openPage, onBunny, run }) {
         <button type="button" className={view.name === "home" ? "on" : ""} onClick={() => aller(() => ctx.go({ name: "home" }))} aria-label="Le Pont">{sv(ICP.home)}</button>
         <button type="button" className="lx-rei" onClick={() => aller(() => parler("rei"))} aria-label="Rei, ingénieure de bord"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /></button>
       </nav>
-      {veille && <Suspense fallback={null}><Veille onClose={() => setVeille(false)} /></Suspense>}
+      {veille && <Suspense fallback={<Attente />}><Veille onClose={() => setVeille(false)} /></Suspense>}
     </div>
   );
 }

@@ -84,3 +84,6 @@
 .pb-r{margin-inline:calc(-1*max(16px,calc((100vw - 1360px)/2)));padding-inline:max(16px,calc((100vw - 1360px)/2));scroll-padding-inline:max(16px,calc((100vw - 1360px)/2))}
 @media(min-width:900px){.pb-r{margin-inline:0;padding-inline:0;scroll-padding-inline:0}}
 .gs-liens{align-items:start}.gs-liens button{padding:6px 0!important}
+/* on te crédite */
+.cr-r{display:flex;gap:18px;align-items:center;max-width:760px}.cr-r+.cr-r{margin-top:20px}.cr-r>span{display:grid;place-items:center;font:700 52px var(--ft);flex:0 0 clamp(104px,18vw,150px);aspect-ratio:2/3;border-radius:4px;background:var(--bg-secondary) center/cover}.cr-r>div{min-width:0}.cr-r b{display:block;font:700 24px/1.15 var(--ft);overflow-wrap:anywhere}.cr-r small{display:block;margin-top:4px;font-size:15px;color:var(--text-secondary)}.cr-r p{margin:10px 0 0;font-size:16px;line-height:1.45}
+.cr-r div div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:12px}.nxo-geste .cr-r .gs-go{width:auto;margin:0;padding:0 24px}.nxo-geste .cr-r div div button:last-child{min-height:48px;font-weight:600}

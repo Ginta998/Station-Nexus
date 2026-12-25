@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { IoChevronDown, IoImageOutline, IoCheckmark, IoColorWandOutline } from "react-icons/io5";
@@ -55,8 +56,8 @@ export default function OeuvreIdentite({ c, img, onSaved, onAffiche, sfx, viens 
           <button type="button" className="of-idt-ac" onClick={() => setCherche(true)} data-testid="fiche-image"><IoImageOutline /> Image</button>
           {c.affiche?.titre && c.affiche.titre !== c.title && <button type="button" className="of-idt-ac att" onClick={() => setCompose(true)}>Le titre a changé : la refaire</button>}
         </div>
-        {cherche && <Suspense fallback={null}><ChoisirImage titre="Son affiche" onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>}
-        {compose && <Suspense fallback={null}><ComposerAffiche c={c} onClose={() => setCompose(false)} onFait={() => { setAffiche(""); onAffiche?.(); }} /></Suspense>}
+        {cherche && <Suspense fallback={<Attente />}><ChoisirImage titre="Son affiche" onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>}
+        {compose && <Suspense fallback={<Attente />}><ComposerAffiche c={c} onClose={() => setCompose(false)} onFait={() => { setAffiche(""); onAffiche?.(); }} /></Suspense>}
         <div className="of-idt-f">
           <label><span>Titre</span><input value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={120} data-testid="fiche-identite-titre" /></label>
           <label><span>Accroche</span><input value={f.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={160} placeholder="Une phrase pour donner envie" data-testid="fiche-identite-accroche" /></label>

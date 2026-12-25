@@ -1,3 +1,4 @@
+import { Attente } from "@/components/Reponse";
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { SecoursForm } from "@/components/equipe/SayuriGarde";
 import { useLaunchSync } from "@/lib/launchSound";
@@ -1399,7 +1400,7 @@ function NexusOsEntry() {
       <span><span className="block font-display text-xl" style={{ color: "var(--text-primary)" }}>Nexus OS</span>
         <span className="block text-sm" style={{ color: "var(--text-secondary)" }}>Compose la Station : blocs de l'accueil, menu, mouvement, décor, souris, couleurs et polices.</span></span>
       <button onClick={() => setOpen(true)} className="px-4 py-2.5 font-semibold text-sm" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }} data-testid="settings-open-nexus-os">Ouvrir Nexus OS</button>
-      {open && createPortal(<Suspense fallback={null}><ThemeStudio onClose={() => setOpen(false)} /></Suspense>, document.body)}
+      {open && createPortal(<Suspense fallback={<Attente />}><ThemeStudio onClose={() => setOpen(false)} /></Suspense>, document.body)}
     </div>
   );
 }

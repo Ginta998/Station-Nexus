@@ -5,7 +5,8 @@ import { RatingNote } from "@/components/Classement";
 // Gardés dans la création : credits = [{ name, role, link }]
 export const creditsOf = (it) => (it?.credits || []).filter((c) => (c?.name || "").trim());
 const href = (l = "") => { const u = l.trim(); if (!u) return ""; if (/^https?:\/\//i.test(u)) return u; if (/^@[\w.]+$/.test(u)) return `https://instagram.com/${u.slice(1)}`; return "https://" + u.replace(/^\/+/, ""); };
-const Name = ({ c }) => (c.link ? <a href={href(c.link)} target="_blank" rel="noopener noreferrer">{c.name}</a> : <span>{c.name}</span>);
+// un crédit vivant : la personne a accepté, son nom mène à sa Station (backend/credits_vivants.py)
+const Name = ({ c }) => (c.ok && c.adresse ? <a href={c.adresse} data-testid="credit-vivant">{c.name}</a> : c.link ? <a href={href(c.link)} target="_blank" rel="noopener noreferrer">{c.name}</a> : <span>{c.name}</span>);
 // Les rôles dans l'ordre où on les a saisis, chacun avec ses noms
 const groups = (list) => { const m = new Map(); list.forEach((c) => { const r = (c.role || "").trim() || "Avec"; if (!m.has(r)) m.set(r, []); m.get(r).push(c); }); return [...m.entries()]; };
 

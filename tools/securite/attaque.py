@@ -1091,4 +1091,26 @@ if atok:
     c.post(f"/api/admin/voyage/{lid}/retirer",headers=A)
     for u in ("/api/voyage/porte","/api/salle/fils","/api/salle/attendre"):
         r=c.get(u,headers={"X-Visa":n});chk(f"Visa par lien : retiré, {u} se ferme aussitôt ({r.status_code})",r.status_code==404)
+    # travailler avec moi (offres.py), crédits vivants (credits_vivants.py), soutenir une fois
+    for m,u in (("get","/api/admin/offres"),("put","/api/admin/offres"),("put","/api/admin/offres/demandes/x"),("delete","/api/admin/offres/demandes/x"),("get","/api/admin/credits"),("put","/api/admin/credits/x")):
+        for h,q in (({},"personne"),(V,"un visiteur")):
+            r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
+    c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)
+    r=c.post("/api/offres/demandes",json={"nom":"P","message":"x"});chk(f"Offres : page fermée, demande refusée ({r.status_code})",r.status_code in (403,409))
+    c.put("/api/admin/offres",json={"ouvert":True,"offres":[{"titre":"Une affiche","prix":"80 €"}]},headers=A)
+    r=c.post("/api/offres/demandes",json={"nom":"P","message":"x","mail":"a@b.fr\nBcc: z@z.fr"});chk(f"Offres : un mail piégé est refusé ({r.status_code})",r.status_code in (403,422))
+    d=c.post("/api/offres/demandes",json={"nom":"<b>Nora</b>","message":"bonjour"});
+    if d.status_code==201:
+        D={"X-Visa":d.json()["cle"]};lz=c.post("/api/admin/voyage-lien",json={"prenom":"Tom","niveau":"ensemble","duree":"7j","acces":"cles"},headers=A).json();c.post("/api/salle/messages",json={"fil":"tous","texte":"secret-des-invites"},headers=A)
+        for u in ("/api/voyage/porte","/api/voyage/atelier","/api/salle/attendre","/api/salle/pages","/api/salle/ecran","/api/maquettes","/api/salle/messages?fil=tous",f"/api/salle/messages?fil={lz['id']}"):
+            r=c.get(u,headers=D);chk(f"Demande : son lien n'ouvre pas {u[:34]} ({r.status_code})",r.status_code in (403,404,423))
+        chk("Demande : ni la discussion des invités, ni leurs noms",not any(x in c.get("/api/salle/fils",headers=D).text for x in ("secret-des-invites","Tom")))
+        r=c.post("/api/voyage/sonner",headers=D);chk(f"Demande : on ne sonne pas à l'Atelier avec ({r.status_code})",r.status_code in (403,404,405))
+        r=c.post("/api/salle/messages",json={"fil":"tous","texte":"x"},headers=D);chk(f"Demande : on n'écrit pas aux invités ({r.status_code})",r.status_code==404)
+        vid=c.get("/api/admin/offres",headers=A).json()["demandes"][0]["id"];c.delete(f"/api/admin/offres/demandes/{vid}",headers=A);r=c.get("/api/salle/fils",headers=D);chk(f"Demande : retirée, le lien s'éteint ({r.status_code})",r.status_code==404)
+    else: chk(f"Demande : créée pour l'essai ({d.status_code})",d.status_code==403)
+    n=[c.post("/api/offres/demandes",json={"nom":"R","message":"x"}).status_code for _ in range(8)];chk(f"Offres : une rafale de demandes est arrêtée ({n[-1]})",n[-1]==429)
+    for mt in (0,-5,501,None):
+        r=c.post("/api/payments/checkout",json={"kind":"soutien","montant":mt,"origin_url":"http://x","consents":{"cgv_accepted":True}},headers=V);chk(f"Soutenir une fois : {mt} € refusé ({r.status_code})",r.status_code==400)
+    w=c.post("/api/creations",json={"title":"Crédit","category":"livre","credits":[{"name":"X","station":"ailleurs","ok":True,"adresse":"javascript:alert(1)"}]},headers=A).json();chk("Crédits : le navigateur ne pose pas de lien lui-même","javascript" not in str(w.get("credits")) and "javascript" not in c.get(f"/api/creations/{w['id']}").text)
 print("\n",sum(1 for _,x in res if x),"/",len(res))

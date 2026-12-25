@@ -7,6 +7,10 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Travailler avec moi : une page de ta Station où l'on choisit une de tes offres et où l'on te raconte son projet, sans compte à créer. La demande arrive dans Commandes et devient une discussion ; tu livres au même endroit.",
+          "Soutenir une fois : un montant au choix et un mot, à côté de l'abonnement. La page Soutien n'est plus vide quand l'abonnement est éteint.",
+          "Les crédits vivants : relie une personne créditée à sa Station. Si elle accepte, son nom mène chez elle et l'œuvre apparaît aussi sur sa Station.",
+          "Un geste a toujours une réponse : une ligne avance quand la Station tarde, et un message clair s'affiche quand un geste n'est pas passé.",
           "Le dock suit le chemin d'une œuvre : Créer, Publier, Promouvoir, Mes comptes. Voyage, Applis et ton Équipe restent à côté.",
           "Publier réunit Créations et Publication en une seule page : toutes tes œuvres en affiches, avec la prochaine chose à faire sous chacune.",
           "Une œuvre n'a qu'une page, d'où que tu viennes : ce qui lui reste, tes choses à faire, sa date et le bouton Publier.",
@@ -390,6 +394,11 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Les affiches ne bloquent plus le serveur : c'est ce qui faisait dire à l'accueil que la Station répondait mal.",
+          "Ouvrir un artefact ne gèle plus toute la Station en attendant tes données. Si elles n'arrivent pas, il te le dit au lieu de s'ouvrir vide.",
+          "Commandes, Candidatures, Stand, Podcasts et Comptes commencent vides : plus aucun client, produit ou revenu inventé.",
+          "Les artefacts n'ont plus de cadre d'une autre couleur autour d'eux.",
+          "Ma bibliothèque s'ouvre de nouveau, les cartouches ne restent plus blanches, et les messages ne couvrent plus les boutons du haut au téléphone.",
           "L'Atelier s'ouvre proprement même sur un réseau lent : plus d'écran noir, plus de splash déformé, et la bibliothèque ne se charge plus à chaque ouverture.",
           "Une Station neuve porte le nom de son artiste, plus celui de la première Station.",
           "Quelqu'un que tu invites entre même si ton guichet est fermé : le guichet ne règle que les demandes.",
