@@ -24,7 +24,7 @@ export const heureDe = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2
 
 // ce qui manque avant de montrer une œuvre : seulement l'essentiel (de quoi la voir, la reconnaître, la classer)
 function manques(w) {
-  const { c, chaps } = w; if (!c) return w.o ? [{ k: "page", t: "Préparer sa page" }] : [...(chaps.some((x) => x.ecrit) ? [] : [{ k: "manuscrit", t: "Écrire le premier chapitre" }]), { k: "page", t: "Préparer sa page" }];
+  const { c, chaps } = w; if (!c) return [w.ms ? { k: "manuscrit", t: chaps.some((x) => x.ecrit) ? "Lui faire une affiche" : "Écrire le premier chapitre" } : { k: "page", t: "Pas commencée" }];
   const R = []; const n = c.units_count ?? c.chapters_count ?? 0; const t = c.launch_type;
   if (["chapters", "episodes", "album"].includes(t) && !n) {
     if (w.ms && !chaps.some((x) => x.ecrit)) R.push({ k: "manuscrit", t: `Écrire le premier ${motDe(c) || "chapitre"}` });
@@ -50,7 +50,7 @@ export function oeuvresDe(at, cr) {
     const w = { id: c?.id || o?.id || ms?.id, titre, c, o, ms, chaps: ms ? chapitresDe(ms, sc) : [], taches: taches.filter((t) => !t.done).sort(parDate) };
     const nr = c?.next_release?.at; const avenir = !!c && !c.brouillon && (c.category === "avenir" || c.coming_soon);
     w.etat = !c || (c.brouillon && !c.sort_le) ? "cours" : c.brouillon || avenir ? "prevu" : "ligne"; w.avenir = avenir;
-    w.date = c?.brouillon ? c.sort_le || "" : nr && new Date(nr) > new Date() ? nr : "";
+    w.date = c?.brouillon || avenir ? c.sort_le || "" : nr && new Date(nr) > new Date() ? nr : "";
     w.prets = w.etat === "ligne" ? w.chaps.filter((x) => x.ecrit && !x.publie) : [];
     w.reste = w.etat === "ligne" || avenir ? [] : manques(w);
     const sien = [o?.image, ms?.image].find((x) => x && !/\/creations\/[^/]+\/poster/.test(x)); // (l'adresse d'une affiche qui n'existe pas encore n'est pas une image)
@@ -78,7 +78,7 @@ export function suiteDe(w) {
     if (w.taches[0]) return w.taches[0].title;
     const n = c.units_count ?? c.chapters_count ?? 0; return n && motDe(c) ? `${n} ${motDe(c, n)}` : "En ligne";
   }
-  if (w.avenir) return [c.release_month, c.release_year].filter(Boolean).join(" ") || "Annoncée";
+  if (w.avenir && !w.date) return [c.release_month, c.release_year].filter(Boolean).join(" ") || "Annoncée";
   if (w.date) return `${dateDe(w.date, true)}, ${heureDe(w.date)}`;
   return w.reste[0]?.t || w.taches[0]?.title || "Prête à sortir";
 }

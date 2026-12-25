@@ -72,7 +72,7 @@ def pages_du_document(nom: str, data: bytes) -> List[tuple]:
 
 
 def build_planches(db, require_admin: Callable, optional_uid: Callable, has_access: Callable, admin_ici: Callable,
-                   viewer_minor: Callable, hide_unreleased: Callable, member_tier: Callable, site_tiers: Callable):
+                   viewer_minor: Callable, hide_unreleased: Callable, member_tier: Callable, site_tiers: Callable, deja_sortie: Callable = None):
     r = APIRouter()
 
     async def _chapitre(cid: str, chid: str):
@@ -160,6 +160,8 @@ def build_planches(db, require_admin: Callable, optional_uid: Callable, has_acce
         uid = await optional_uid(authorization)
         if not await _peut_lire(uid, cr, chid):
             raise HTTPException(403, "Débloque l'œuvre pour lire ce chapitre")
+        if deja_sortie:
+            await deja_sortie(cid, uid)
         ids = chs[i].get("planches") or []
         tailles = {p["id"]: (p.get("w"), p.get("h")) async for p in db.planches.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "w": 1, "h": 1})}
         jeton = sign_link(cid, "pl:" + chid, uid or "anon")

@@ -1,4 +1,6 @@
 import { habilleNouveau, fondGenerique, porteFond } from "@/components/atelier/nexusos/profilPose";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCreations } from "./oeuvres";
 import { useOuvrirOeuvre } from "@/components/atelier/Creations";
 import { retourYouTube } from "@/components/atelier/nexusos/YouTube";
 import { atelierApi } from "@/lib/atelier";
@@ -165,6 +167,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") noterRecent(k); if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
     if (k === "@focus") return onFocus?.();
     if (k === "@voyage") { setTout(false); setPlein(null); return setGeste("voyage"); }
+    if (k === "@comptes") return versR.current?.("comptes");
     if (k === "@discussion" || k === "@livraisons") { setTout(false); return ouvrirDiscussion({ plein: true, onglet: k === "@livraisons" ? "livraisons" : "gens" }); }
     if (k === "@bunny") return onRei?.();
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
@@ -217,6 +220,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const k = PAGES[pageOf(n)] ? pageOf(n) : n;
     ouvrirApp(k, v, depuis);
   }, [ouvrirApp]);
+  // une page vient de naître (un manuscrit) : la liste se relit. Une œuvre est sortie toute seule : Rei le dit, une fois.
+  const qcO = useQueryClient(); const crO = useCreations();
+  useEffect(() => { const f = () => qcO.invalidateQueries({ queryKey: ["creations"] }); window.addEventListener("nx-creations", f); return () => window.removeEventListener("nx-creations", f); }, [qcO]);
+  useEffect(() => { crO.filter((c) => c.sorti_le && Date.now() - new Date(c.sorti_le) < 7 * 864e5).forEach((c) => { const k = `nx-sortie-vue-${c.id}`; try { if (localStorage.getItem(k) === c.sorti_le) return; localStorage.setItem(k, c.sorti_le); } catch (_) { return; }
+    notifier({ cle: "sortie-" + c.id, qui: "Rei", titre: c.title, texte: "est sortie, comme prévu. Tu peux la faire connaître.", app: "creations", vue: { name: "creations", fiche: c.id } }); }); }, [crO]);
   const [ouvrirOeuvre, pageOeuvre] = useOuvrirOeuvre(at, (v) => { setGeste(null); ouvrirVue(v); }); const pretI = !!at.items?.length;
   useEffect(() => { if (!veutO || (!pretI && !veutO.cid)) return; const o = at.items.find((i) => (veutO.id ? i.id === veutO.id : i.fields?.oeuvre && i.fields?.creation_id === veutO.cid)); setVeutO(null); if (o || veutO.cid) ouvrirOeuvre(o || { fields: { creation_id: veutO.cid } }, veutO.sec || undefined); }, [veutO, pretI]); // eslint-disable-line react-hooks/exhaustive-deps
   useImperativeHandle(apiRef, () => ({ ouvrirVue, ouvrirApp, toutFermer, ouvertes: () => fensR.current.map((f) => f.k) }), [ouvrirVue, ouvrirApp]);
@@ -848,8 +856,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
             {S.cartT === "g" || q ? <>{!q && tdos.map((d, i) => (
               <button key={d.id} className={"dos-t" + (cible === "d:" + d.id ? " cible" : "")} data-tdos={d.id} style={{ "--i": i }} onClick={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} aria-label={"Dossier " + d.nom}>
                 <Eventail apps={d.apps} S={S} pret={pret} /><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></button>))}{tousLesApps.filter((k) => q || !ranges.has(k)).map((k, i) => carteTout(k, i + tdos.length))}</>
-              : <>{(() => { const Rc = lireRecents().filter((k) => apps.includes(k)).slice(0, 8); return Rc.length > 1 && <Rayon key="recents" nom="Utilisées récemment" apps={Rc} S={S} pret={pret} carte={carteTout} recents />; })()}{tdos.map((d) => <Rayon key={d.id} nom={d.nom} apps={d.apps.filter((k) => apps.includes(k))} S={S} pret={pret} carte={carteTout} data-tdos={d.id} ouvrir={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} />)}
-                {(() => { const L = tousLesApps.filter((k) => !ranges.has(k)); const R = RAYONS.map(([t, K]) => [t, [...K.filter((k) => L.includes(k) && nouveaux[k]), ...K.filter((k) => L.includes(k) && !nouveaux[k])]]); const reste = L.filter((k) => !RAYONS.some(([, K]) => K.includes(k))); if (reste.length) R.push(["Le reste", reste]);
+              : <>{(() => { const Rc = [...(estPc ? [] : ["@comptes"]), ...lireRecents().filter((k) => apps.includes(k) && k !== "@comptes" && !(k === "creations"))].slice(0, 8); return Rc.length > 1 && <Rayon key="recents" nom="Utilisées récemment" apps={Rc} S={S} pret={pret} carte={carteTout} recents />; })()}{tdos.map((d) => <Rayon key={d.id} nom={d.nom} apps={d.apps.filter((k) => apps.includes(k))} S={S} pret={pret} carte={carteTout} data-tdos={d.id} ouvrir={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} />)}
+                {(() => { const L = tousLesApps.filter((k) => !ranges.has(k)); const R = RAYONS.map(([t, K]) => [t, [...K.filter((k) => L.includes(k) && nouveaux[k]), ...K.filter((k) => L.includes(k) && !nouveaux[k])]]); const reste = L.filter((k) => !RAYONS.some(([, K]) => K.includes(k))); if (reste.length) R.push(["Le reste", reste]); if (!estPc && !lireRecents().length) { const i = R.findIndex(([t]) => t === "Tes comptes"); if (i > 0) R.unshift(R.splice(i, 1)[0]); } /* au téléphone, Mes comptes n'est pas dans le dock : toujours en tête ici */
                   return R.filter(([, K]) => K.length).map(([t, K]) => <Rayon key={t} nom={t} apps={K} S={S} pret={pret} carte={carteTout} ouvrir={() => setDossier({ nom: t, apps: K })} />); })()}</>}
             {q && aInstaller.filter((k) => appLabel(k).toLowerCase().includes(q.toLowerCase())).length > 0 && <> {/* 18 déc. (Brichel) : les artefacts à installer restent dans le Nexus Shop ; ici, seulement quand on les cherche */}
               <div className="tout-sep"><b>Dans le Nexus Shop</b><small>À INSTALLER</small></div>

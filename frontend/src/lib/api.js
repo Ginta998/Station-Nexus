@@ -100,9 +100,11 @@ export const getAffiche = (id) => api.get(`/creations/${id}/affiche`, { timeout:
 export const saveAffiche = (id, p) => api.put(`/creations/${id}/affiche`, p, { timeout: 120000 }).then((r) => r.data);
 export const createCreation = (p) => api.post("/creations", p).then((r) => r.data);
 // allowClear : uniquement quand l'éditeur a chargé la version complète (on peut alors vraiment vider une liste)
-export const setBrouillon = (id, v) => api.put(`/creations/${id}/brouillon`, { brouillon: !!v }).then((r) => r.data);
+// sortie : le geste « Publier » ou « Dépublier » (une œuvre annoncée sort vraiment, ou se retire vraiment)
+export const setBrouillon = (id, v, sortie = false) => api.put(`/creations/${id}/brouillon`, { brouillon: !!v, sortie: !!sortie }).then((r) => r.data);
 // la date de sortie d'une œuvre encore en brouillon (ISO ; "" : plus de date) : le serveur la met en ligne ce jour-là
-export const setSortie = (id, le) => api.put(`/creations/${id}/sortie`, { le }).then((r) => r.data);
+export const setSortie = (id, le, annonce = false) => { const d = le ? new Date(le) : null; const M = d ? d.toLocaleDateString("fr-FR", { month: "long" }) : "";
+  return api.put(`/creations/${id}/sortie`, { le, annonce: !!annonce, mois: M && M[0].toUpperCase() + M.slice(1), annee: d ? String(d.getFullYear()) : "" }).then((r) => r.data); };
 export const updateCreation = (id, p, allowClear = false) => api.put(`/creations/${id}`, p, { params: allowClear ? { allow_clear: 1 } : {}, timeout: 120000 }).then((r) => r.data);
 export const deleteCreation = (id) => api.delete(`/creations/${id}`).then((r) => r.data);
 export const uploadAudio = (id, file) => {

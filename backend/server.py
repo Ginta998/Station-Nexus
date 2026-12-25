@@ -277,7 +277,8 @@ class Creation(BaseModel):
     has_poster: bool = False
     has_bg: bool = False
     brouillon: bool = False             # pas encore sur la Station : la création vit dans l'Atelier, le public ne la voit pas
-    sort_le: Optional[str] = ""         # un brouillon qui sort tout seul à cette date (_sorties_dues)
+    sort_le: Optional[str] = ""         # un brouillon, ou une œuvre annoncée (coming_soon), qui sort tout seul à cette date (_sorties_dues)
+    sorti_le: Optional[str] = ""        # le moment où il est sorti tout seul : l'artiste en est prévenu
     units_count: int = 0                # calculé (liste de l'artiste) : chapitres, épisodes et titres
     coming_soon: bool = False
     release_month: Optional[str] = ""   # French month name or ""
@@ -1096,10 +1097,33 @@ async def _sorties_dues() -> None:
     if t - _DUES.get(st, -99) < 20:
         return
     _DUES[st] = t
-    async for old in db.creations.find({"brouillon": True, "sort_le": {"$gt": "", "$lte": now_iso()}}, {"_id": 0, "id": 1, "sort_le": 1, "brouillon": 1, "parutions": 1}):
-        # le filtre redit « brouillon » : deux lectures en même temps ne la sortent pas deux fois
-        await db.creations.update_one({"id": old["id"], "brouillon": True, "sort_le": old["sort_le"]},
-                                      {"$set": {"brouillon": False, "sort_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {"brouillon": False})}})
+    cachee = {"$or": [{"brouillon": True}, {"coming_soon": True}]}
+    async for old in db.creations.find({**cachee, "sort_le": {"$gt": "", "$lte": now_iso()}}, {"_id": 0, "id": 1, "sort_le": 1, "parutions": 1}):
+        # le filtre redit la date : deux lectures en même temps ne la sortent pas deux fois
+        await db.creations.update_one({"id": old["id"], "sort_le": old["sort_le"], **cachee},
+                                      {"$set": {"brouillon": False, "coming_soon": False, "sort_le": "", "sorti_le": now_iso(), "updated_at": now_iso(),
+                                                "parutions": _parutions({**old, "brouillon": True}, {"brouillon": False})}})
+
+
+def _annoncee(doc: dict) -> dict:
+    """Une œuvre annoncée (« Bientôt ») : le public voit sa page, son affiche et sa bande-annonce, jamais son contenu."""
+    if not doc.get("coming_soon"):
+        return doc
+    for k in ("chapters", "episodes", "tracks"):
+        doc[k] = []
+    for k in ("film_url", "launch_url", "launch_content"):
+        doc[k] = ""
+    doc["has_film"] = False
+    t = _parse_iso(doc.get("sort_le"))
+    doc["next_release"] = {"at": t.isoformat(), "unit": "oeuvre", "index": 0, "title": "", "id": doc.get("id")} if t else None
+    return doc
+
+
+async def _deja_sortie(cid: str, uid: Optional[str]) -> None:
+    """Le film, les titres et les planches d'un brouillon ou d'une œuvre seulement annoncée ne partent que vers l'artiste."""
+    d = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1})
+    if d and (d.get("brouillon") or d.get("coming_soon")) and not (uid and await _admin_ici(uid)):
+        raise HTTPException(404, "Pas encore sorti")
 
 
 async def _pour_artiste(docs: list) -> list:
@@ -1145,7 +1169,11 @@ async def list_creations(category: Optional[str] = None, authorization: Optional
     uid = await _optional_uid(authorization)
     if not (uid and await _admin_ici(uid)):
         q["brouillon"] = {"$ne": True}
-        return await _light_creations(q)
+        L = await _light_creations(q)
+        for c in L:
+            if c.coming_soon:
+                c.film_url = c.launch_url = c.launch_content = ""; c.has_film = False; c.chapters_count = 0
+        return L
     return await _pour_artiste(await _light_creations(q))
 
 
@@ -1166,7 +1194,7 @@ async def recent_releases(days: int = 30):
     kinds = (("chapters", "chapter"), ("episodes", "episode"), ("tracks", "track"))
     proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "parutions": 1, **{f"{k}.{f}": 1 for k, _ in kinds for f in ("id", "title", "release_at", "masque")}}
     out, nxt = [], None
-    async for d in db.creations.find({"brouillon": {"$ne": True}}, proj):
+    async for d in db.creations.find({"brouillon": {"$ne": True}, "coming_soon": {"$ne": True}}, proj):
         par = d.get("parutions") or {}
         for key, unit in kinds:
             for i, u in enumerate(d.get(key) or []):
@@ -1204,7 +1232,7 @@ async def get_creation(cid: str, request: Request, media: bool = False, authoriz
         # admin must always receive full content, otherwise saving the editor would wipe locked chapters
         has_access = True
     if not is_admin:
-        doc = _hide_unreleased(doc, await _member_tier(uid), await _site_tiers())
+        doc = _annoncee(_hide_unreleased(doc, await _member_tier(uid), await _site_tiers()))
     if not is_admin and doc.get("rating") == "18" and await _viewer_minor(uid):
         doc = _strip_adult(doc)
     owned = await _user_owns(uid, cid)
@@ -1404,7 +1432,7 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
         data["affiche"] = {}
         await affiche_api.oublier(db, cid)
     data["parutions"] = _parutions(old, data)
-    if not data.get("brouillon"):
+    if not data.get("brouillon") and not data.get("coming_soon"):
         data["sort_le"] = ""  # déjà sur la Station : plus de date de sortie en attente
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
@@ -1413,6 +1441,7 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
 
 class BrouillonInput(BaseModel):
     brouillon: bool
+    sortie: bool = False  # le geste « Publier » ou « Dépublier » : une œuvre annoncée sort vraiment, ou se retire vraiment
 
 
 # l'interrupteur Brouillon / Sur ma Station : ne touche qu'à ce champ (rien d'autre n'est renvoyé, rien ne peut être vidé)
@@ -1423,32 +1452,42 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
         raise HTTPException(404, "Création introuvable")
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
-    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "sort_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
     return {"ok": True, "brouillon": bool(payload.brouillon)}
+
+
+MOIS = ("", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre")
 
 
 class SortieInput(BaseModel):
     le: str = Field("", max_length=40)
+    annonce: bool = False                    # le public la voit déjà, en « Bientôt »
+    mois: str = Field("", max_length=12)     # le mois et l'année écrits sur sa page (l'heure de l'artiste, pas celle du serveur)
+    annee: str = Field("", max_length=4)
 
 
-# la date de sortie d'une œuvre encore en brouillon ("" : plus de date). Le jour venu, _sorties_dues la met sur la Station.
+# la date de sortie d'une œuvre pas encore sortie, et ce que le public en voit d'ici là (rien, ou « Bientôt »).
+# Le jour venu, _sorties_dues la met sur la Station. Sans date ni annonce, elle redevient un simple brouillon.
 @api_router.put("/creations/{cid}/sortie")
 async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admin)):
-    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1})
+    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1})
     if not old:
         raise HTTPException(404, "Création introuvable")
+    if not old.get("brouillon") and not old.get("coming_soon"):
+        raise HTTPException(409, "Cette œuvre est déjà sur ta Station")
     le = ""
     if payload.le:
         t = _parse_iso(payload.le)
         if not t:
             raise HTTPException(422, "Cette date n'est pas lisible")
-        if not old.get("brouillon"):
-            raise HTTPException(409, "Cette œuvre est déjà sur ta Station")
         if t <= datetime.now(timezone.utc) or t.year > 2100:
             raise HTTPException(422, "Choisis une date à venir")
         le = t.astimezone(timezone.utc).isoformat()
-    await db.creations.update_one({"id": cid}, {"$set": {"sort_le": le}})
-    return {"ok": True, "sort_le": le}
+    mois = payload.mois if payload.mois in MOIS else ""
+    annee = payload.annee if payload.annee.isdigit() else ""
+    new = {"sort_le": le, "coming_soon": bool(payload.annonce), "brouillon": not payload.annonce, "release_month": mois, "release_year": annee, "sorti_le": "", "updated_at": now_iso()}
+    await db.creations.update_one({"id": cid}, {"$set": new})
+    return {"ok": True, **new}
 
 
 @api_router.delete("/creations/{cid}")
@@ -1539,6 +1578,7 @@ async def stream_video(cid: str, request: Request, kind: str = "film", t: str = 
             raise HTTPException(403, "Ce lien a expiré : rouvre le film depuis la Station.")
         authorization = f"Bearer {_mint_token(luid, '')}"; t = ""
     if kind == "film":
+        await _deja_sortie(cid, await _optional_uid(authorization or (f"Bearer {t}" if t else None)))
         doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "free_chapters": 1, "rating": 1})
         if doc and doc.get("rating") == "18":
             vid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
@@ -1562,6 +1602,8 @@ async def video_link(cid: str, request: Request, kind: str = "film", authorizati
     if not rec:
         raise HTTPException(404, "Aucune vidéo")
     uid = await _optional_uid(authorization)
+    if kind == "film":
+        await _deja_sortie(cid, uid)
     doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "free_chapters": 1, "rating": 1})
     if doc and doc.get("rating") == "18" and await _viewer_minor(uid):
         raise HTTPException(403, "Œuvre réservée aux adultes")
@@ -1606,6 +1648,7 @@ async def track_link(cid: str, tid: str, request: Request, authorization: Option
     rate_limit(request, "titre", 240, 600)
     doc, tr = await _titre(cid, tid)
     uid = await _optional_uid(authorization)
+    await _deja_sortie(cid, uid)
     if doc.get("rating") == "18" and await _viewer_minor(uid):
         raise HTTPException(403, "Œuvre réservée aux adultes")
     entier = await _titre_entier(uid, doc, tid)
@@ -4663,7 +4706,8 @@ async def watch_unsubscribe(t: str):
 
 def _release_mail(c: dict, label: str, url: str, early: bool = False) -> str:
     head = "En avant-première pour toi" if early else "C'est sorti"
-    body = (f"<p style='margin:0 0 14px'><b>{label}</b> de <b>{c.get('title', '')}</b> est en ligne.</p>"
+    quoi = f"<b>{c.get('title', '')}</b>" if label == "L'œuvre" else f"<b>{label}</b> de <b>{c.get('title', '')}</b>"
+    body = (f"<p style='margin:0 0 14px'>{quoi} est en ligne.</p>"
             + (f"<p style='margin:0 0 18px;color:#bbb'>{(c.get('tagline') or '')[:200]}</p>" if c.get("tagline") else "")
             + f"<p><a href='{url}' style='display:inline-block;padding:11px 20px;background:#d4b26a;color:#111;font-weight:bold;"
               "text-decoration:none;border-radius:4px'>Lire maintenant</a></p>"
@@ -4673,7 +4717,7 @@ def _release_mail(c: dict, label: str, url: str, early: bool = False) -> str:
 
 async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = False, tier: str = ""):
     """Une sortie vient d'arriver : notification et email à ceux qui suivent l'œuvre."""
-    label = _unit_label(c, u, kind, i)
+    label = "L'œuvre" if kind == "oeuvre" else _unit_label(c, u, kind, i)
     url = f"{_base_ici()}/oeuvre/{c['id']}"
     tiers = await _site_tiers()
     # destinataires : « Me prévenir » + ceux qui ont l'œuvre en coup de cœur
@@ -4718,6 +4762,19 @@ async def _release_pass():
     """Une passe, dans la Station courante : les sorties programmées qui viennent d'arriver (et les avant-premières)
     préviennent leurs lecteurs. Une sortie de plus de 2 jours n'est jamais annoncée (au premier déploiement, rien d'ancien ne part)."""
     now = datetime.now(timezone.utc)
+    _DUES.pop(STATION.get(), None)
+    await _sorties_dues()  # les œuvres entières : à la minute, même si personne ne visite
+    async for c in db.creations.find({"sorti_le": {"$gt": (now - timedelta(days=2)).isoformat()}}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "sorti_le": 1}):
+        sid = f"oeuvre:{c['id']}:{c['sorti_le']}"
+        if await db.release_sent.find_one({"id": sid}):
+            continue
+        await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
+        await _notify_release(c, {"id": c["id"]}, "oeuvre", 0)
+        async for a in db.users.find({"is_admin": True}, {"_id": 0, "id": 1}):  # l'artiste aussi, sur ses appareils
+            if not await _admin_ici(a["id"]):
+                continue
+            for sub in await db.push_subscriptions.find({"user_id": a["id"], "pref": {"$ne": "off"}}, {"_id": 0}).to_list(20):
+                await _send_push_sub(sub, {"title": c.get("title", ""), "body": "Ton œuvre est sortie, comme prévu.", "url": f"/oeuvre/{c['id']}", "tag": f"sortie-{c['id']}", "kind": "admin"})
     async for c in db.creations.find({"$or": [{"chapters.release_at": {"$gt": ""}}, {"episodes.release_at": {"$gt": ""}}]},
                                      {"_id": 0, "id": 1, "title": 1, "tagline": 1, "unit_label": 1, "chapters.id": 1, "chapters.title": 1,
                                       "chapters.release_at": 1, "chapters.early_days": 1, "chapters.early_tier": 1, "episodes.id": 1,
@@ -4917,7 +4974,7 @@ from maquettes import build_maquettes  # noqa: E402
 api_router.include_router(build_maquettes(db, require_admin, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # l'artefact des musiciens
 from stations import build_stations  # noqa: E402
 api_router.include_router(build_stations(db, require_plateforme))  # le registre des Stations (recherche, destinations du Voyage)
-api_router.include_router(build_planches(db, require_admin, _optional_uid, _user_has_access, _admin_ici, _viewer_minor, _hide_unreleased, _member_tier, _site_tiers))  # lire un manga, une BD, un webtoon
+api_router.include_router(build_planches(db, require_admin, _optional_uid, _user_has_access, _admin_ici, _viewer_minor, _hide_unreleased, _member_tier, _site_tiers, _deja_sortie))  # lire un manga, une BD, un webtoon
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS

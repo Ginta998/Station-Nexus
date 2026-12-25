@@ -44,7 +44,7 @@ export default function ReleaseNext({ item, onSupport, compact = false }) {
     <aside className={"nw-next" + (compact ? " compact" : "")} data-testid="nw-next" aria-label="Prochaine sortie">
       <button className="nw-next-x" onClick={() => setHide(true)} aria-label="Masquer"><IoClose size={13} /></button>
       <p className="nw-next-k">PROCHAINE SORTIE</p>
-      <p className="nw-next-t"><b>{unit} {nr.index}</b>{nr.title ? ` · ${nr.title}` : ""}</p>
+      <p className="nw-next-t">{nr.unit === "oeuvre" ? <b>{item.title}</b> : <b>{unit} {nr.index}</b>}{nr.title ? ` · ${nr.title}` : ""}</p>
       {L ? (
         <div className="nw-next-c" aria-live="polite">
           {L.d > 0 && <span><b>{L.d}</b><small>j</small></span>}

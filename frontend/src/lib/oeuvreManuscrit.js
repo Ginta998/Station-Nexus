@@ -1,6 +1,7 @@
 // Une œuvre écrite vit dans le Manuscrit : roman, feuilleton, scénario. Le Manuscrit est de base, il n'y a plus de doublon.
 import { uid } from "@/lib/manuscrit";
-import { getCreationFull, updateCreation } from "@/lib/api";
+import { getCreationFull, updateCreation, createCreation, listCategories } from "@/lib/api";
+import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { linkFromChapter } from "@/lib/publish";
 import { DEF_SCRIPT, DEF_SHEET } from "@/components/atelier/Manuscrit";
 import { worldStyleOf } from "@/components/nexus/world";
@@ -27,6 +28,15 @@ export async function creerManuscrit(at, { title, universe_id = null, kind = "li
   }
   const fin = { ...ms, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, plan } } };
   return (await at.saveItem(fin)) || fin;
+}
+
+// un manuscrit et sa page : elle naît en brouillon (toi seul la vois), déjà reliée des deux côtés. Rend l'identifiant de la page.
+export async function donnerPage(at, ms) {
+  const M = ms.fields.manuscrit; if (M.creation_id) return M.creation_id;
+  const cats = await listCategories(); const scr = M.kind === "scenario"; const cat = (cats.find((x) => (scr ? /film|cin/i : /livre|roman/i).test(`${x.key} ${x.label || ""}`)) || cats[0] || { key: "livres" }).key;
+  const n = await createCreation({ title: ms.title || "Sans titre", category: cat, launch_type: "chapters", unit_label: scr ? "Scénario" : "", univers: at.universes?.find((u) => u.id === ms.universe_id)?.name || "", brouillon: true, chapters: [], episodes: [], tracks: [], ...(M.rating ? { rating: M.rating, rating_topics: M.ratingTopics || [], rating_blur: !!M.ratingBlur } : {}) });
+  await at.saveItem({ ...ms, fields: { ...ms.fields, manuscrit: { ...M, creation_id: n.id } } }); await oeuvreFromCreation(at, n, ms.universe_id, true);
+  window.dispatchEvent(new CustomEvent("nx-creations")); return n.id;
 }
 
 export { versManuscrit } from "@/lib/versAtelier";

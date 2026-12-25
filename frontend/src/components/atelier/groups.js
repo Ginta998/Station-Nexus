@@ -34,6 +34,7 @@ export const PAGES = {
   "@voyage": { label: "Voyage", sub: "CHEZ LES AUTRES · TES INVITÉS", Icon: IoAirplaneOutline, kj: "旅" },
   "@discussion": { label: "Discussion", sub: "ÉCRIRE, RÉPONDRE", Icon: IoChatbubblesOutline, kj: "話" },
   "@livraisons": { label: "Livraisons", sub: "CONFIER · RECEVOIR · RETOURS", Icon: IoCubeOutline, kj: "届" },
+  "@comptes": { label: "Mes comptes", sub: "VENTES · ABONNEMENTS", Icon: IoWalletOutline, kj: "計" },
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },
@@ -215,4 +216,4 @@ export function GroupTabs({ view, go, onFocus, onBunny, badges = {}, menu, menuF
 }
 
 // Toutes les applis, rangées par usage (24 déc., Brichel : « ça prend tellement de place, c'est pas très lisible »)
-export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres", "templates"]], ["Avec les autres", ["@voyage", "@discussion", "@livraisons", "ensemble"]], ["S'organiser", ["home", "creations", "universes", "inbox", "tasks", "vision", "bureau", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "kit", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];
+export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres", "templates"]], ["Avec les autres", ["@voyage", "@discussion", "@livraisons", "ensemble"]], ["S'organiser", ["home", "creations", "universes", "inbox", "tasks", "vision", "bureau", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "kit", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];

@@ -9,7 +9,7 @@ import DriveSpace from "@/components/atelier/DriveSpace";
 import { oeuvreFromCreation, oeuvreOfCreation } from "@/components/atelier/StationLink";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 
-export default function UniverseView({ at, open, go, launch, mini, universe: u, editUniverse, editOeuvre, importDocs }) {
+export default function UniverseView({ at, open, go, launch, mini, universe: u, editUniverse, importDocs }) {
   const nav = useNavigate();
   const playlist = getUniPlaylist(u?.id);
   const playPlaylist = () => { if (!playlist) return; const em = toEmbed(playlist); if (em?.blocked) return popOut(playlist); (mini || launch)?.({ title: `Playlist · ${u.name}`, url: playlist }); };
@@ -54,7 +54,7 @@ export default function UniverseView({ at, open, go, launch, mini, universe: u, 
       </header>
 
       <section className="at-oeuvres-sec" data-testid="atelier-universe-oeuvres">
-        <div className="at-sechead"><div className="tt"><p className="at-eyebrow mono">// LES ŒUVRES DE CET UNIVERS</p><h2>Œuvres</h2></div><span className="at-link" onClick={() => editOeuvre({ universe_id: u.id })} data-testid="atelier-oeuvre-new"><IoAdd size={13} /> Nouvelle œuvre</span><span className="at-link" onClick={fromStation} data-testid="atelier-oeuvre-from-station"><IoAdd size={13} /> Depuis la station</span></div>
+        <div className="at-sechead"><div className="tt"><p className="at-eyebrow mono">// LES ŒUVRES DE CET UNIVERS</p><h2>Œuvres</h2></div><span className="at-link" onClick={() => go({ name: "nouvelle", univers: u.id })} data-testid="atelier-oeuvre-new"><IoAdd size={13} /> Nouvelle œuvre</span><span className="at-link" onClick={fromStation} data-testid="atelier-oeuvre-from-station"><IoAdd size={13} /> Depuis la station</span></div>
         {oeuvres.length > 0 ? (
           <div className="at-unis-big">
             {oeuvres.map((o) => {

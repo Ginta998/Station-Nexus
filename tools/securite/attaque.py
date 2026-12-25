@@ -922,7 +922,16 @@ chk("date de sortie : ni passée, ni illisible",c.put(SO,json={"le":"2001-01-01T
 r=c.put(SO,json={"le":"2099-01-01T10:00:00+02:00"},headers=A);mien=[x for x in c.get("/api/creations",headers=A).json() if x["id"]==w][0]
 chk("date de sortie : gardée, et l'artiste voit ce que l'œuvre contient",r.json().get("sort_le","").startswith("2099-01-01T08:00") and mien["units_count"]==1 and mien["next_release"]["title"]=="Un")
 chk("date de sortie : le public n'en sait rien",not [x for x in c.get("/api/creations").json() if x["id"]==w] and c.get(f"/api/creations/{w}").status_code==404 and "Datee" not in c.get("/api/sorties").text)
-c.put(f"/api/creations/{w}/brouillon",json={"brouillon":False},headers=A);chk("date de sortie : refusée si elle est déjà en ligne",c.put(SO,json={"le":"2099-01-01T10:00:00Z"},headers=A).status_code==409 and [x for x in c.get("/api/creations",headers=A).json() if x["id"]==w][0]["sort_le"]=="");c.delete(f"/api/creations/{w}",headers=A)
+# annoncée (« Bientôt ») : sa page se montre, son contenu ne part vers personne
+f=c.get(f"/api/creations/{w}",headers=A).json();f.update(film_url="https://youtu.be/secretfilm1",episodes=[{"id":"e1","title":"EPSECRET","url":"https://youtu.be/secretep001"}],tagline="Bientot la");c.put(f"/api/creations/{w}",json=f,headers=A)
+r=c.put(SO,json={"le":"2099-01-01T10:00:00Z","annonce":True,"mois":"<script>","annee":"20x9"},headers=A).json();chk("annonce : le mois et l'année sont nettoyés",r["release_month"]=="" and r["release_year"]=="" and r["coming_soon"] and not r["brouillon"])
+v=c.get(f"/api/creations/{w}");L=c.get("/api/creations").text;chk("annonce : la page se voit, avec sa date",v.status_code==200 and v.json()["next_release"]["unit"]=="oeuvre" and v.json()["tagline"]=="Bientot la")
+chk("annonce : ni épisode, ni film, ni lien ne partent","EPSECRET" not in v.text+L and "secretfilm1" not in v.text+L and "secretep001" not in v.text+L and not v.json()["episodes"])
+chk("annonce : le film et son lien sont fermés",c.get(f"/api/creations/{w}/video").status_code==404 and c.post(f"/api/creations/{w}/video/link").status_code==404)
+chk("annonce : elle ne compte pas comme une sortie","Datee" not in c.get("/api/sorties").text)
+f=c.get(f"/api/creations/{w}",headers=A).json();c.put(f"/api/creations/{w}",json=f,headers=A);f=c.get(f"/api/creations/{w}",headers=A).json();chk("annonce : modifier sa page garde la date, et l'artiste voit tout",f["sort_le"].startswith("2099") and f["episodes"][0]["title"]=="EPSECRET")
+chk("annonce : ne plus l'annoncer la recache",c.put(SO,json={"le":"","annonce":False},headers=A).json()["brouillon"] and c.get(f"/api/creations/{w}").status_code==404)
+c.put(f"/api/creations/{w}/brouillon",json={"brouillon":False,"sortie":True},headers=A);chk("date de sortie : refusée si elle est déjà en ligne",c.put(SO,json={"le":"2099-01-01T10:00:00Z"},headers=A).status_code==409 and [x for x in c.get("/api/creations",headers=A).json() if x["id"]==w][0]["sort_le"]=="");c.delete(f"/api/creations/{w}",headers=A)
 # 24 déc. : les albums privés (titres, fichiers) ne sortent que pour l'admin, et ses réglages les gardent
 st=c.get("/api/settings",headers=A).json();st["albums_meta"]={"perso-abc":{"prive":True,"title":"Secret","pistes":[{"file":"perso-abc/x.mp3"}]},"cosmos":{"cover":"decor:desert"},"menus-consoles":{"cover":"decor:desert","pistes":[{"file":"perso-z/y.mp3"}]}}
 c.put("/api/settings",json=st,headers=A);pub=c.get("/api/settings").json()["albums_meta"];mien=c.get("/api/settings",headers=A).json()["albums_meta"]

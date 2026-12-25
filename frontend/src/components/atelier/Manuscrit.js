@@ -86,6 +86,7 @@ export function useAtelierStore(at) {
       return at.saveItem({ ...ms, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, plan } } });
     },
     saveMs: (ms) => at.saveItem(ms),
+    naitre: (ms) => import("@/lib/oeuvreManuscrit").then((m) => m.donnerPage(at, ms)).catch(() => {}), // sa page, en brouillon ; si elle manque, Publier la prépare à l'ouverture
     async removeMs(ms) { for (const n of ms.fields.manuscrit.plan || []) if (n.type === "scene" && scenes.has(n.id)) await at.removeItem(n.id); await at.removeItem(ms.id); },
     createScene: (ms, title, content = "<p></p>") => at.createItem({ kind: "scene", title, content, universe_id: ms.universe_id || null, fields: { ms: ms.id } }),
     // une nouvelle version : le manuscrit entier recopié (ses scènes comprises), rangé avec les autres versions
@@ -429,8 +430,8 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", direct = false,
         // un seul objet : celui du Manuscrit devient celui que tes visiteurs voient (vitrine, étagère, lecture)
         const cid = ms.fields.manuscrit.creation_id; if (cid && !store.demo) objetVersStation(cid, jaq, { ...ms.fields.manuscrit, look: d.look, paper: d.paper }).then((r) => { if (r === null) toast("Sur ta Station, l'objet reste celui que tu as choisi (pas un livre) : change-le depuis la page de l'œuvre, « L'objet »"); }).catch(() => toast.error("L'objet n'a pas pu être envoyé sur ta Station"));
         onDone && onDone(ms); }
-      else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
-      else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }
+      else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, sheet: d.sheet } } }); store.naitre?.(m2 || m); onDone && onDone(m2 || m); }
+      else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); store.naitre?.(m2 || m); onDone && onDone(m); }
     } catch (_) { toast.error("Le manuscrit n'a pas pu être enregistré"); setBusy(false); } };
   const back = () => (!ms && step > 0 ? setStep(0) : onClose());
   const date = frDate(ms?.updated_at);

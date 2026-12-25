@@ -12,7 +12,7 @@ import OeuvreEpisodes from "@/components/OeuvreEpisodes";
 import { ficheSombre } from "@/lib/ficheTheme";
 import { useCouche } from "@/lib/couches";
 import { useApp } from "@/context/AppContext";
-import { WORLD_STYLES, worldStyleOf } from "@/components/nexus/world";
+import { WORLD_STYLES } from "@/components/nexus/world";
 import "@/components/editor.css";
 import Visage from "@/components/equipe/Visage";
 import { EQUIPE } from "@/data/equipe";
@@ -82,6 +82,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const feuilleton = texte && /pisode/i.test(c?.unit_label || ""); // un feuilleton garde ses « épisodes »
   const mot = feuilleton ? "épisode" : "chapitre";
   const [objQ, setObjQ] = useState(false); // l'objet d'un texte qui n'est pas un livre (une cassette…) : on demande
+  const [idt, setIdt] = useState(0); const [retire, setRetire] = useState(false); // l'identité se déplie ; la question avant de retirer
   const [nature, setNature] = useState(false); // la question : feuilleton écrit ou série vidéo ?
   const [eps, setEps] = useState(false); // la liste des épisodes d'une série vidéo
   const n = !c ? 0 : c.launch_type === "episodes" ? (c.episodes || []).length : c.launch_type === "album" ? (c.tracks || []).length : (c.chapters || []).length || c.chapters_count || 0;
@@ -91,7 +92,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     if (norm(j) !== norm(c.jaquette)) import("@/components/atelier/Manuscrit").then((m) => m.objetVersStation(c.id, j)).then((sv) => sv?.id && setC((x) => ({ ...x, jaquette: sv.jaquette }))).catch(() => {}); }, [ms?.id, ms?.fields?.manuscrit?.jaq, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const recharge = async () => { try { setC(await getCreation(c.id)); } catch (_) { /* rien */ } qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); };
   // ouverte avec une section précise (« Modifier l'ambiance » depuis la fiche du monde…) : l'écran qui la contient
-  useEffect(() => { if (sec === "nature") { if (naturePasDite(initial)) setNature(true); else if (estSerieVideo(initial)) setEps(true); } else if (sec) ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sec === "nature") { if (naturePasDite(initial)) setNature(true); else if (estSerieVideo(initial)) setEps(true); } else if (sec === "id") setIdt(1); else if (sec) ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const atLike = at || { createItem: (b) => atelierApi.createItem(b), saveItem: (it) => atelierApi.updateItem(it.id, pickItem(it)) };
   // un manuscrit à créer : une fois, et jamais en double (on revérifie ce qui existe vraiment avant)
@@ -149,17 +150,18 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "promouvoir", etape: "c:" + c.id } })); };
   const enLigne = async (v) => {
     if (busy || (v && !classer())) return; setBusy(true);
-    try { await setBrouillon(c.id, !v); setC((x) => ({ ...x, brouillon: !v, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "Elle est sur ta Station" : "En brouillon : plus personne ne la voit"); }
+    try { await setBrouillon(c.id, !v, true); setRetire(false); setC((x) => ({ ...x, brouillon: !v, coming_soon: false, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "Elle est sur ta Station" : "En brouillon : plus personne ne la voit"); }
     catch (_) { toast.error("Impossible pour l'instant"); }
     setBusy(false);
   };
   // Rei t'emmène : une destination = un écran (et parfois l'endroit précis dans l'écran)
-  const aller = (k, anc) => (k === "manuscrit" ? ouvrirManuscrit() : k === "nature" ? setNature(true) : ouvre(ecranDe(k, anc)));
+  const aller = (k, anc) => (k === "id" ? (tap(), setIdt((x) => x + 1)) : k === "manuscrit" ? ouvrirManuscrit() : k === "nature" ? setNature(true) : ouvre(ecranDe(k, anc)));
   // le fil d'Ariane : le geste retour du téléphone ferme la couche du dessus, jamais toute la page
   useCouche(true, () => fermerFiche());
   useCouche(chap, () => fermerChap());
   useCouche(demande, () => setDemande(false));
   useCouche(nature, () => setNature(false));
+  useCouche(retire, () => setRetire(false));
   useCouche(objQ, () => setObjQ(false));
   useCouche(eps, () => sortir("eps", () => setEps(false)));
   useCouche(!!msOuvert, () => { setMsOuvert(null); setChap(true); });
@@ -169,6 +171,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   useEffect(() => { try { const r = JSON.parse(sessionStorage.getItem("nx-fiche-reprise") || "null"); sessionStorage.removeItem("nx-fiche-reprise"); if (!r || r.cid !== c?.id) return; if (r.ms) setMsOuvert(r.ms); else if (r.chap) setChap(true); else if (r.sub) ouvre(ecranDe(r.sub.hist ? "historique" : r.sub.section)); } catch (_) { /* rien */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!c) return null;
+  const cachee = !!(c.brouillon || c.coming_soon); // pas encore sortie : un brouillon, ou seulement annoncée
   const contenu = texte ? (ms ? `${n} ${mot}${n > 1 ? "s" : ""} en ligne · le texte est dans le Manuscrit` : n ? `${n} ${mot}${n > 1 ? "s" : ""} en ligne, écrits sur la Station` : "Le texte s'écrit dans le Manuscrit")
     : c.launch_type === "episodes" ? `${n} épisode${n > 1 ? "s" : ""}` : c.launch_type === "album" ? `${n} titre${n > 1 ? "s" : ""}` : c.launch_type === "chapters" ? `${n} chapitre${n > 1 ? "s" : ""} de planches` : c.launch_type === "film" ? (c.film_url || c.has_film ? "Le film est là" : "Le film à ajouter") : c.launch_type === "reader" ? "Un extrait à lire" : "Une présentation";
   const sortie = c.coming_soon ? `Bientôt${c.release_month ? " · " + c.release_month + " " + (c.release_year || "") : ""}` : acces(c);
@@ -192,7 +195,6 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const h = [...String(c.id)].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const serie = String(100 + (h % 900));
   const barres = [...Array(22)].map((_, i) => `${((h >> (i % 24)) & 1) ? 3 : 1}px`).reduce((acc, w, i) => { const x = acc.x + parseInt(w, 10) + 2; acc.l.push(`currentColor ${acc.x}px ${acc.x + parseInt(w, 10)}px, transparent ${acc.x + parseInt(w, 10)}px ${x}px`); acc.x = x; return acc; }, { x: 0, l: [] }).l.join(",");
-  const ws = worldStyleOf(c);
   // ce qui manque pour une fiche complète, dans l'ordre du chemin
   const oeuvre = at ? (at.items || []).find((i) => i.fields?.oeuvre && i.fields?.creation_id === c.id) : null; const aFaire = at ? tachesDe(at, c.title, [oeuvre?.id, ms?.id]) : [];
   const manque = [
@@ -200,14 +202,11 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     c.launch_type === "film" && !c.film_url && !c.has_film && { I: IoFilmOutline, t: "Ajouter le film", s: "Un lien, ou le fichier", k: "content" },
     !c.has_poster && !c.poster && { I: IoImageOutline, t: "Lui faire une affiche", s: "La composer, ou mettre une image", k: "id" },
     aDemander && { I: IoDocumentTextOutline, t: "Feuilleton écrit ou série vidéo ?", s: "Dis-le une fois, je range l'œuvre au bon endroit", k: "nature" },
-    texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} ${feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
     !c.tagline && { I: IoImageOutline, t: "Écrire une accroche", s: "La phrase qui donne envie, sous le titre", k: "id" },
     !c.rating && { I: IoShieldCheckmarkOutline, t: "Classer l'œuvre", s: "À partir de quel âge on peut la voir", k: "credits", a: "rl-classif" },
-    !c.world_style && { I: IoGlobeOutline, t: "Choisir le monde de la fiche", s: "Classique, centré, grille ou cadran", k: "world" },
-    !(c.credits || []).some((x) => x?.name) && { I: IoPeopleOutline, t: "Ajouter les crédits", s: "Qui a travaillé sur l'œuvre", k: "credits" },
-    !c.has_audio && { I: IoMusicalNotesOutline, t: "Une musique d'ambiance", s: "Elle joue sur la fiche et dans le monde", k: "sound" },
   ].filter(Boolean);
   const DEST = [
+    texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} ${feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
     { I: IoImageOutline, t: "L'affiche, le titre, l'accroche", k: "id" },
     { I: IoGlobeOutline, t: "Le monde de la fiche", k: "world" },
     { I: IoShieldCheckmarkOutline, t: "La classification", k: "credits", a: "rl-classif" },
@@ -216,11 +215,10 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     { I: IoFilmOutline, t: "Les images et les vidéos", k: "media" },
     { I: IoJournalOutline, t: "Le journal de bord", k: "journal" },
     { I: IoTimeOutline, t: "L'historique : revenir en arrière", k: "historique" },
-  ];
-  const liste = tout ? DEST : manque.slice(0, 3);
-  const phrase = c.brouillon && !manque.length ? "Tout est prêt. Il ne reste qu'à la mettre sur ta Station, l'interrupteur est juste au-dessus."
-    : manque.length ? (manque.length > 1 ? `Il manque ${manque.length} choses pour une fiche complète. Je les ai mises dans l'ordre.` : "Il manque une chose pour une fiche complète.")
-    : "Tout est en place. Dis-moi ce que tu veux changer, je t'y emmène.";
+  ].filter(Boolean);
+  const liste = tout ? DEST : manque;
+  const phrase = manque.length ? (cachee ? (manque.length > 1 ? `Encore ${manque.length} choses avant de la montrer.` : "Encore une chose avant de la montrer.") : manque.length > 1 ? `${manque.length} choses à compléter.` : "Une chose à compléter.")
+    : aFaire.length ? (aFaire.length > 1 ? `Il te reste ${aFaire.length} choses à faire.` : "Il te reste une chose à faire.") : cachee ? "Elle est prête." : "Tout est en place.";
   // dans un écran ouvert, Rei reste là (le « … ») : on passe d'un réglage à l'autre sans revenir
   const allerDepuis = DEST.filter((d) => d.k !== "manuscrit").map((d) => [d.t, () => aller(d.k, d.a)]);
 
@@ -237,9 +235,9 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         {/* la carte de l'œuvre : l'affiche dans ses crochets, le titre, et ses données (N°, chapitres, âge, code-barres) */}
         <section className="of-carte" data-testid="fiche-carte">
           <span className="of-fond" style={{ backgroundImage: `url(${img})` }} />
-          <button type="button" className="of-aff" onClick={() => { tap(); document.querySelector("[data-testid=fiche-identite-affiche]")?.click() || document.querySelector("[data-testid=fiche-identite-pli]")?.click(); }} aria-label="Changer l'affiche"><span className="of-aff-i" style={{ backgroundImage: `url(${img})` }} /><i className="of-cr tl" /><i className="of-cr tr" /><i className="of-cr bl" /><i className="of-cr br" /></button>
+          <button type="button" className="of-aff" onClick={() => { tap(); setIdt((x) => x + 1); }} aria-label="Changer l'affiche"><span className={"of-aff-i" + (img ? "" : " vide")} style={img ? { backgroundImage: `url(${img})` } : undefined}>{!img && "Son affiche"}</span><i className="of-cr tl" /><i className="of-cr tr" /><i className="of-cr bl" /><i className="of-cr br" /></button>
           <div className="of-id">
-            <p className="of-k">// {[texte ? "Livre" : TYPE[c.launch_type] || "Œuvre", c.univers].filter(Boolean).join(" · ")}</p>
+            <p className="of-k">{[texte ? "Livre" : TYPE[c.launch_type] || "Œuvre", c.univers].filter(Boolean).join(" · ")}</p>
             <h1>{c.title || "Sans titre"}</h1>
             {c.tagline ? <p className="of-tag">{c.tagline}</p> : <p className="of-tag vide">Une phrase pour donner envie…</p>}
             <div className="of-data" aria-label="Données de l'œuvre">
@@ -248,19 +246,19 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
               <span><small>ÂGE</small>{c.rating ? (c.rating === "tp" ? "TP" : `${c.rating}+`) : "—"}</span>
               <i className="of-bar" aria-hidden="true" style={{ "--bc": barres }} />
             </div>
-            <button type="button" role="switch" aria-checked={!c.brouillon} className={"of-pub" + (c.brouillon ? "" : " on")} onClick={() => { tap(); enLigne(!!c.brouillon); }} disabled={busy} data-testid="fiche-brouillon">
+            <button type="button" role="switch" aria-checked={!cachee} className={"of-pub" + (cachee ? "" : " on")} onClick={() => { tap(); if (cachee) enLigne(true); else setRetire(true); }} disabled={busy} data-testid="fiche-brouillon">
               <span className="sw" aria-hidden="true"><i /></span>
-              <span className="tx"><b>{c.brouillon ? "Brouillon" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul la vois" : "Tout le monde la voit"} · s'applique tout de suite</small></span>
-              <span className="act">{busy ? "…" : c.brouillon ? "Publier" : "Dépublier"}</span>
+              <span className="tx"><b>{c.brouillon ? "Brouillon" : cachee ? "Bientôt" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul la vois" : cachee ? "Annoncée, pas encore ouverte" : "Tout le monde la voit"}</small></span>
+              <span className="act">{busy ? "…" : cachee ? "Publier" : "Retirer"}</span>
             </button>
-            <OeuvreSortie c={c} at={at} taches={aFaire} classer={classer} onDate={(d) => setC((x) => ({ ...x, sort_le: d }))} connaitre={at ? connaitre : null} />
+            <OeuvreSortie c={c} at={at} taches={aFaire} classer={classer} onSortie={(r) => { setC((x) => ({ ...x, ...r })); onSaved?.(); }} connaitre={at ? connaitre : null} />
           </div>
         </section>
-        <OeuvreIdentite c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
+        <OeuvreIdentite viens={idt} c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
 
         {/* Rei à son poste (comme Sayuri dans la tour) : sa console, ses voyants, ce qui manque ; repliée sur téléphone */}
         <section className={"of-rei" + (reiOuvert ? " open" : "")} data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
-          <header className="of-rei-h"><span>// REI TESLA · INGÉNIEURE DE BORD</span><i className={"of-led" + (manque.length ? " att" : " ok")} /><i className="of-led" /><i className="of-led" /></header>
+          <header className="of-rei-h"><span>Rei Tesla</span><i className={"of-led" + (manque.length ? " att" : " ok")} /><i className="of-led" /><i className="of-led" /></header>
           <button type="button" className="of-rei-f" onClick={() => setReiOuvert((v) => !v)} aria-expanded={reiOuvert} aria-label="Ouvrir le poste de Rei" data-testid="fiche-rei-face"><Visage who="rei" expr={manque.length ? "neutre" : "heureuse"} /><i className="of-gr" aria-hidden="true" /></button>
           <div className="of-rei-d">
             <button type="button" className="of-rei-p" onClick={() => setReiOuvert((v) => !v)} aria-expanded={reiOuvert} data-testid="fiche-rei-phrase">{phrase}<IoChevronForward className="ch" size={16} /></button>
@@ -271,7 +269,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
                     <span className="nn">{String(i + 1).padStart(2, "0")}</span><x.I size={18} /><span><b>{x.t}</b>{x.s && <small>{x.s}</small>}</span><IoChevronForward size={16} />
                   </button></li>))}
               </ol>
-              <button type="button" className="of-rei-tout" onClick={() => setTout((v) => !v)} data-testid="fiche-rei-tout"><IoChatbubbleEllipsesOutline /> {tout ? "Seulement l'essentiel" : "Tous les réglages"}</button>
+              <button type="button" className="of-rei-tout" onClick={() => setTout((v) => !v)} data-testid="fiche-rei-tout"><IoChatbubbleEllipsesOutline /> {tout ? "Fermer les réglages" : "Tous les réglages"}</button>
               {at && <Taches L={aFaire} at={at} lien={{ item_id: (oeuvre || ms)?.id || null, universe_id: (oeuvre || ms)?.universe_id || null, group: String(c.title || "").slice(0, 80) }} />}
             </>}
           </div>
@@ -281,12 +279,12 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         {/* le chemin : quatre tuiles */}
         <div className="of-tuiles">
           <button type="button" className="of-t" onClick={texte ? ouvrirManuscrit : aDemander ? () => { tap(); setNature(true); } : video ? () => { tap(); setEps(true); } : () => ouvre(ECRAN.content)} disabled={busy} data-testid="fiche-contenu">
-            <span className="of-vis v-som" aria-hidden="true"><span className="of-som"><small>// {texte ? "SOMMAIRE" : c.launch_type === "episodes" ? "ÉPISODES" : c.launch_type === "album" ? "PISTES" : "CONTENU"}<em>{String(n).padStart(2, "0")}</em></small>{som.length ? som.slice(0, 4).map((x, i) => <span key={i} className={"r" + (x.on ? " on" : "")}><b>{String(i + 1).padStart(2, "0")}</b><i>{x.t}</i><u /></span>) : <span className="r vide"><i>{texte ? "Écris le chapitre 1" : "Ajoute la première pièce"}</i></span>}{som.length > 4 && <span className="r plus">+ {som.length - 4}</span>}</span></span>
+            <span className="of-vis v-som" aria-hidden="true"><span className="of-som"><small>{texte ? "SOMMAIRE" : c.launch_type === "episodes" ? "ÉPISODES" : c.launch_type === "album" ? "PISTES" : "CONTENU"}<em>{String(n).padStart(2, "0")}</em></small>{som.length ? som.slice(0, 4).map((x, i) => <span key={i} className={"r" + (x.on ? " on" : "")}><b>{String(i + 1).padStart(2, "0")}</b><i>{x.t}</i><u /></span>) : <span className="r vide"><i>{texte ? "Écris le chapitre 1" : "Ajoute la première pièce"}</i></span>}{som.length > 4 && <span className="r plus">+ {som.length - 4}</span>}</span></span>
             <span className="of-n">01 · CRÉER</span><b>Le contenu</b><small>{contenu}</small>
             <em>{texte ? "Les chapitres" : "Ouvrir"} <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={() => ouvre(ECRAN.publish)} data-testid="fiche-sortie">
-            <span className="of-vis v-statut" aria-hidden="true"><span className={"of-statut " + (c.brouillon ? "off" : c.coming_soon ? "bientot" : "on")}><small>// STATUT</small><b>{c.brouillon ? "Brouillon" : c.coming_soon ? "Bientôt" : "En ligne"}</b><span className="sig">{[...Array(8)].map((_, i) => <i key={i} />)}</span><em>{c.coming_soon && c.release_month ? `${c.release_month} ${c.release_year || ""}` : acces(c)}</em></span></span>
+            <span className="of-vis v-statut" aria-hidden="true"><span className={"of-statut " + (c.brouillon ? "off" : c.coming_soon ? "bientot" : "on")}><small>STATUT</small><b>{c.brouillon ? "Brouillon" : c.coming_soon ? "Bientôt" : "En ligne"}</b><span className="sig">{[...Array(8)].map((_, i) => <i key={i} />)}</span><em>{c.coming_soon && c.release_month ? `${c.release_month} ${c.release_year || ""}` : acces(c)}</em></span></span>
             <span className="of-n">02 · PUBLIER</span><b>La sortie</b><small>{sortie}</small>
             <em>Régler <IoChevronForward /></em>
           </button>
@@ -296,7 +294,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             <em>Habiller <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={() => ouvre(ecranDe("world"))} data-testid="fiche-vitrine">
-            <span className="of-vis v-vitrine" aria-hidden="true"><span className="of-vt"><span className="of-vt-s" style={{ backgroundImage: `url(${c.bg_image || img})` }} /><span className="of-vt-h"><b>{c.title}</b><i /><i /></span><i className="of-cr tl" /><i className="of-cr br" /></span><em>{WORLD_STYLES[ws]}</em></span>
+            <span className="of-vis v-vitrine" aria-hidden="true"><span className="of-vt"><span className="of-vt-s" style={{ backgroundImage: `url(${c.bg_image || img})` }} /><span className="of-vt-h"><b>{c.title}</b><i /><i /></span><i className="of-cr tl" /><i className="of-cr br" /></span></span>
             <span className="of-n">04 · VITRINE</span><b>La vitrine</b><small>{monde}</small>
             <em>Régler <IoChevronForward /></em>
           </button>
@@ -323,6 +321,9 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           <div><button type="button" className="of-non" onClick={() => setObjQ(false)}>Plus tard</button></div>
         </div>
       </div>}
+      {retire && <div className="of-voile" onClick={() => setRetire(false)}><div className="of-q" role="alertdialog" aria-label="La retirer de ta Station" onClick={(e) => e.stopPropagation()} data-testid="fiche-retirer">
+        <b>La retirer de ta Station ?</b><p>Plus personne ne verra « {c.title} ». Rien n'est effacé : tu peux la remettre quand tu veux.</p>
+        <div><button type="button" className="of-oui" onClick={() => enLigne(false)} disabled={busy} data-testid="fiche-retirer-oui">La retirer</button><button type="button" className="of-non" onClick={() => setRetire(false)}>La laisser en ligne</button></div></div></div>}
       {nature && <div className="of-voile" onClick={() => setNature(false)}>
         <div className="of-q of-nat" role="alertdialog" aria-label="Ce que c'est" onClick={(e) => e.stopPropagation()} data-testid="fiche-nature">
           <b>« {c.title} », c'est…</b>

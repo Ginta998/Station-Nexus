@@ -22,7 +22,6 @@ import "@/components/atelier/nexusos/gestes.css";
 // ============ Les étapes du dock (24 déc. 2026, Brichel) ============
 // Créer, Publier, Promouvoir, Mes comptes : le chemin d'une œuvre, de l'idée au public. Des pages plein écran, posées par-dessus le bureau (il ne bouge pas).
 // Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
-export const ETAPES = ["creer", "publier", "promouvoir", "comptes"];
 export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promouvoir", comptes: "Mes comptes", voyage: "Voyage" };
 export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], promouvoir: ["partager", <IoMegaphoneOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
 
@@ -165,7 +164,6 @@ export default function Gestes({ g, onClose, depart, ...P }) {
   useCouche(true, () => { if (etR.current) { recule(); return false; } onClose(); return true; });
   const C = { creer: Creer, publier: Publier, promouvoir: Promouvoir, voyage: VoyageGeste, comptes: Comptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
-    <div className="gs-haut"><button className="gs-x" onClick={() => (etape ? recule() : onClose())} aria-label={etape ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" /><span>{etape ? "Retour" : "Bureau"}</span></button>
-      {!etape && ETAPES.includes(g) && <nav aria-label="Les étapes">{ETAPES.map((k) => <button key={k} aria-current={k === g ? "page" : undefined} onClick={() => k !== g && P.versGeste(k)} data-testid={`geste-etape-${k}`}>{GESTES[k]}</button>)}</nav>}</div>
+    <button className="gs-x" onClick={() => (etape ? recule() : onClose())} aria-label={etape ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? "Retour" : "Bureau"}</button>
     <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} /></div></div>;
 }

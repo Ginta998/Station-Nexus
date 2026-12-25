@@ -28,6 +28,7 @@ BASE = {
     "magal": ("Ma galerie", "画", "#b0532f", "ギャラリー", "foret-peinte", .5, .5),
     "voyage": ("Voyage", "旅", "#2468a8", "トラベル", "nocturne-001", .5, .5),
     "discussion": ("Discussion", "話", "#a83f6b", "トーク", "vienne-033", .5, .5),
+    "mescomptes": ("Mes comptes", "計", "#a4472c", "カイケイ", "nostalgie-012", .5, .5),
     "livraisons": ("Livraisons", "届", "#2f7d5b", "デリバリー", "nostalgie-078", .5, .5),
     "maquettes": ("Maquettes", "音", "#6d47c4", "デモテープ", "nocturne-100", .5, .5),
 }
@@ -59,6 +60,7 @@ def icone(k):
     elif k == "manuscrit": d.polygon([(14, 6), (40, 6), (52, 18), (52, 58), (14, 58)], outline=w, width=5); [d.line([22, y, 44, y], fill=w, width=4) for y in (28, 38, 48)]
     elif k == "voyage": d.polygon([(6, 30), (58, 8), (44, 56), (30, 38)], outline=w, width=5); d.line([30, 38, 58, 8], fill=w, width=4)
     elif k == "discussion": d.polygon([(6, 10), (58, 10), (58, 44), (28, 44), (14, 58), (14, 44), (6, 44)], outline=w, width=5); [d.line([18, y, 46, y], fill=w, width=4) for y in (22, 32)]
+    elif k == "mescomptes": d.rectangle([6, 16, 58, 54], outline=w, width=5); d.rectangle([38, 29, 58, 41], fill=w); d.line([12, 16, 44, 6, 48, 16], fill=w, width=4)
     elif k == "livraisons": d.polygon([(32, 4), (58, 18), (58, 46), (32, 60), (6, 46), (6, 18)], outline=w, width=5); d.line([6, 18, 32, 32, 58, 18], fill=w, width=5); d.line([32, 32, 32, 60], fill=w, width=5)
     elif k == "maquettes": d.line([22, 50, 22, 12, 52, 6, 52, 44], fill=w, width=5); [d.ellipse([x - 9, y - 7, x + 9, y + 7], fill=w) for x, y in ((14, 50), (44, 44))]
     elif k == "journal": d.rectangle([12, 6, 52, 58], outline=w, width=5); d.line([22, 6, 22, 58], fill=w, width=4); [d.line([28, y, 46, y], fill=w, width=4) for y in (22, 32)]

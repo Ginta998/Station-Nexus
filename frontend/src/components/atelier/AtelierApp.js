@@ -29,7 +29,6 @@ import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import { Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
 import { ControleStation } from "@/components/atelier/Controle";
-import OeuvreForm from "@/components/atelier/OeuvreForm";
 const VisionViewL = lazy(() => import("@/components/atelier/VisionView")); // 18 déc. : la Vision s'ouvre dans sa fenêtre (on ne quitte plus Nexus OS)
 // la page Dev a déménagé dans la tour de contrôle (les paramètres ultimes) : un panneau y renvoie
 function DevDemenage() {
@@ -87,7 +86,6 @@ export default function AtelierApp({ onLeave }) {
     if (id && at.items?.some((i) => i.id === id)) { try { sessionStorage.removeItem("nx-at-edit"); } catch (_) { /* rien */ } setEditing(id); } }, [at.items]); // eslint-disable-line react-hooks/exhaustive-deps
   const [viewing, setViewing] = useState(null);
   const [uForm, setUForm] = useState(null);
-  const [oForm, setOForm] = useState(null);
   const [palette, setPalette] = useState(false);
   const [drop, setDrop] = useState(null);
   const [screen, setScreen] = useState(null);
@@ -133,7 +131,7 @@ export default function AtelierApp({ onLeave }) {
       const v = { name: "oeuvre", id: o.id, tab: tab || "creer" }; if (osApi.current) osApi.current.ouvrirVue(v); else setView(v);
     })();
   }, [!!at.data]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = { at, go, open, launch, mini: (s) => setMini(s), editUniverse: setUForm, editOeuvre: setOForm, importDocs, openBrains: () => setBrains(true) };
+  const ctx = { at, go, open, launch, mini: (s) => setMini(s), editUniverse: setUForm, importDocs, openBrains: () => setBrains(true) };
 
   useEffect(() => {
     let depth = 0;
@@ -171,7 +169,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
           {vn === "rapatriement" && <Rapatriement {...ctx} />}
           {vn === "controle" && <ControleStation {...ctx} />}
-          {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
+          {vn === "nouvelle" && <NouvelleCreation {...ctx} univers={view.univers || ""} />}
           {vn === "inbox" && (
             <section className="at-view">
               <header className="at-head"><p className="at-eyebrow mono">// IDÉES EN VRAC</p><h1>Inbox</h1><p className="at-sub">Tout ce que tu notes sans univers atterrit ici. Range-le quand tu veux.</p></header>
@@ -230,7 +228,6 @@ export default function AtelierApp({ onLeave }) {
       {editing && <ItemEditor {...ctx} id={editing} onClose={() => setEditing(null)} />}
       <PublishHost at={at} />
       {uForm && <UniverseForm {...ctx} universe={uForm} onClose={(u) => { setUForm(null); if (u?.id) go({ name: "universe", id: u.id }); }} />}
-      {oForm && <OeuvreForm {...ctx} oeuvre={oForm} onClose={(o) => { setOForm(null); if (o?.id) go({ name: "oeuvre", id: o.id }); }} />}
       <LabDialogHost />
       {menuEd && <MenuEditor at={at} menu={menu} save={saveMenu} pack={atPack || undefined} start={menuEd} onClose={() => setMenuEd(null)} />}
     </div>

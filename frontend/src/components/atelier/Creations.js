@@ -150,11 +150,11 @@ function ReiDit({ children }) {
 
 // ---------------------------------------------------------------- nouvelle création : 4 étapes
 const ETAPES = ["Quoi", "Comment", "Univers", "Titre", "L'affiche"];
-export function NouvelleCreation({ at, go }) {
+export function NouvelleCreation({ at, go, univers = "" }) {
   const qc = useQueryClient();
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const [e, setE] = useState(0);
-  const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers: "", nouvU: "", titre: "", phrase: "", poster: "", visible: "brouillon" });
+  const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers, nouvU: "", titre: "", phrase: "", poster: "", visible: "brouillon" });
   const [busy, setBusy] = useState(false);
   const [cherche, setCherche] = useState(false);
   const [compose, setCompose] = useState(false); const { user } = useAuth();

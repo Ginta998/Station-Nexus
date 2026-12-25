@@ -144,7 +144,7 @@ const UNITE = { chapters: ["chapitre", "chapitres"], episodes: ["épisode", "ép
 const QUAND = [["", "Disponible", "Elle est sortie : on peut l'ouvrir", IoCheckmark], ["bientot", "Bientôt", "Elle s'annonce : une date, un compte à rebours", IoTimeOutline]];
 const AVANCE = [["", "—"], ["en_cours", "En cours"], ["a_venir", "À venir"], ["termine", "Terminée"]];
 const QUI = [["libre", "Tout le monde", "Gratuit, ouvert à tous", IoGlobeOutline], ["achat", "À l'achat", "Un prix, une fois", IoPricetagOutline], ["abonnement", "Abonnés", "Tes soutiens", IoStarOutline], ["les_deux", "Achat ou abonnement", "Les deux portes", IoKeyOutline]];
-function SortieFields({ form, set }) {
+function SortieFields({ form, set, neuve }) { // la date vit sur la page de l'œuvre (OeuvreSortie) ; ici seulement pour une œuvre qui n'existe pas encore
   const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan, staleTime: 60000 });
   const tiers = plan?.tiers || [];
   const a = form.acces || (form.is_paid ? "les_deux" : "libre");
@@ -162,19 +162,19 @@ function SortieFields({ form, set }) {
     <div className="rls" data-testid="editor-acces">
       <div className="rls-recap" aria-live="polite"><i className={"rls-led" + (form.coming_soon ? " b" : "")} /><span>{recap.join(" · ")}</span></div>
 
-      <p className="rls-k">// 01 · QUAND</p>
+      {neuve && <><p className="rls-k">// QUAND</p>
       <div className="rls-tuiles deux">{QUAND.map(([k, t, d, I]) => <button type="button" key={k || "dispo"} className={"rls-t" + (quand === k ? " on" : "")} onClick={() => set("coming_soon", k === "bientot")} aria-pressed={quand === k} data-testid={k ? "editor-coming-soon" : "editor-dispo"}><I size={22} /><b>{t}</b><small>{d}</small></button>)}</div>
       {form.coming_soon && <div className="rls-row" data-testid="editor-release-section">
         <label><span>MOIS</span><select data-testid="editor-release-month" value={form.release_month || ""} onChange={(e) => set("release_month", e.target.value)}><option value="">—</option>{MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
         <label><span>ANNÉE</span><input type="number" min="2024" max="2100" placeholder="2027" data-testid="editor-release-year" value={form.release_year || ""} onChange={(e) => set("release_year", e.target.value)} /></label>
-      </div>}
+      </div>}</>}
 
-      <p className="rls-k">// 02 · OÙ EN EST L'HISTOIRE</p>
+      <p className="rls-k">// OÙ EN EST L'HISTOIRE</p>
       <div className="rls-piste" role="radiogroup" aria-label="Où en est l'histoire" data-testid="editor-status">
         {AVANCE.map(([k, l], i) => { const on = (form.status || "") === k; const idx = AVANCE.findIndex(([kk]) => kk === (form.status || "")); return <button type="button" role="radio" aria-checked={on} key={k || "aucun"} className={"rls-p" + (on ? " on" : "") + (i <= idx && idx > 0 && i > 0 ? " passe" : "")} onClick={() => set("status", k)} data-testid={`editor-status-${k || "aucun"}`}><i /><span>{l === "—" ? "Rien" : l}</span></button>; })}
       </div>
 
-      <p className="rls-k">// 03 · QUI PEUT L'OUVRIR</p>
+      <p className="rls-k">// QUI PEUT L'OUVRIR</p>
       <div className="rls-tuiles" data-testid="editor-acces-mode">{QUI.map(([k, t, d, I]) => <button type="button" key={k} className={"rls-t" + (a === k ? " on" : "")} onClick={() => pick(k)} aria-pressed={a === k} data-testid={`editor-acces-mode-${k}`}><I size={22} /><b>{t}</b><small>{k === "achat" && vend ? prix : k === "abonnement" && abo && palier ? `${palier.name} et plus` : d}</small></button>)}</div>
       {a !== "libre" && <div className="rls-detail">
         <div className="rls-row">
@@ -1043,7 +1043,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       </>
     ),
     journal: isEdit ? <JournalOeuvre c={form} /> : <p className="rl-hint">Le journal de bord s'ouvre une fois l'œuvre enregistrée.</p>,
-    publish: <SortieFields form={form} set={set} />,
+    publish: <SortieFields neuve={!isEdit} form={form} set={set} />,
   };
 
   return (

@@ -111,6 +111,7 @@ def fiche_oeuvre(c):
     pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
     pg.evaluate("document.querySelector('[data-testid=pub-o-cr1]').click()"); pg.wait_for_timeout(3000)
     c.capture("fiche_oeuvre")
+    if not pg.locator("[data-testid=fiche-identite-accroche]").count(): pg.evaluate("document.querySelector('[data-testid=fiche-identite-pli]').click()"); pg.wait_for_timeout(500)
     pg.fill("[data-testid=fiche-identite-accroche]", "Naître dans les flammes, vivre dans la cendre")
     pg.click("[data-testid=fiche-identite-ok]"); pg.wait_for_timeout(1500)
     assert "Identité enregistrée" in c.toasts(), f"identité : {c.toasts()}"
@@ -172,10 +173,10 @@ def manuscrit_marge(c):
 
 
 def sortie(c):
-    """La sortie : trois grands choix et le récapitulatif."""
+    """La sortie : qui peut l'ouvrir, où en est l'histoire, le récapitulatif (la date vit sur la page)."""
     pg = c.fiche("cr1")
     pg.click("[data-testid=fiche-sortie]"); pg.wait_for_timeout(1500)
-    assert pg.locator(".rls-recap").count() == 1 and pg.locator(".rls-t").count() >= 6, "la sortie visuelle n'est pas là"
+    assert pg.locator(".rls-recap").count() == 1 and pg.locator(".rls-t").count() == 4, "la sortie visuelle n'est pas là"
     c.capture("sortie")
 
 
