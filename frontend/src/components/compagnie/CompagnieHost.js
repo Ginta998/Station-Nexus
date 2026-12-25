@@ -58,7 +58,8 @@ export default function CompagnieHost() {
     salle.sur("main-demande", (e) => { if (montre()) toast(`${e.d.nom} demande la main`, { id: "cp-main", duration: 15000, action: { label: "Passer la main", onClick: () => passer(e.de) } }); }),
     salle.sur("ecran", (e) => { if (e.d.debut && e.de !== salle.e.moi && salle.e.ecran) { cp.maj({ invite: true }); toast(`${e.d.nom} te montre son écran`, { id: "cp-ecr", duration: 12000, action: { label: "Regarder", onClick: () => cp.maj({ regarde: true }) } }); } }),
   ]; return () => D.forEach((f) => f()); }, [voirPorte]);
-  const passer = (pid) => salle.maintenant("main", { a: pid }).catch((e) => toast.error(dit(e, "La main n'est pas passée")));
+  // la main se passe une fois l'écran vraiment parti (le premier envoi peut prendre deux secondes)
+  const passer = async (pid) => { for (let i = 0; i < 60 && pid && salle.e.ecran?.de !== salle.e.moi; i++) await new Promise((r) => setTimeout(r, 200)); return salle.maintenant("main", { a: pid }).catch((e) => toast.error(dit(e, "La main n'est pas passée"))); };
   const sonne = porte.sonnent?.[0]; const dernier = useRef("");
   useEffect(() => { if (sonne && dernier.current !== sonne.id + sonne.sonne) { dernier.current = sonne.id + sonne.sonne; son("grant", { gain: 1.1 }); son("grant", { at: 0.35, rate: 1.25, gain: 1.1 }); } }, [sonne]);
   const repondre = async (ouvrir, ecran) => { try { await api.post(`/admin/voyage/${sonne.id}/porte`, { ouvrir }); setPorte((p) => ({ ...p, sonnent: p.sonnent.slice(1) })); if (ecran) commencer(); } catch (e) { toast.error(dit(e, "La porte ne répond pas")); } };

@@ -42,6 +42,7 @@ DUREES = {"24h": timedelta(hours=24), "7j": timedelta(days=7), "30j": timedelta(
 SECTIONS = ["inbox", "manuscrits", "maquettes"]
 ARRIVEES = ["futuriste", "pinceau", "cozy", "fantasy", "dark"]
 MATIERES = ["lames", "fume", "cristal", "strates", "ceram", "holo", "circuit"]
+MOTS = ["postit", "carnet", "kraft", "holo"]
 ACCES = ["sonne", "cles"]
 PORTE_OUVERTE = timedelta(hours=4)   # l'hôte a ouvert : on reste jusqu'à quatre heures sans re-sonner
 SONNE_ATTENTE = timedelta(minutes=5)  # sans réponse au bout de cinq minutes, l'hôte n'est pas là
@@ -99,8 +100,9 @@ class MasquesIn(BaseModel):
 class NoteIn(BaseModel):
     texte: str = Field(min_length=1, max_length=2000)
     cible: str = Field("", max_length=80)
-    style: str = Field("papier", max_length=8)          # « papier » ou « holo »
-    teinte: int = Field(0, ge=0, le=5)
+    style: str = Field("postit", max_length=8)          # post-it, page de carnet, kraft ou hologramme
+    teinte: int = Field(0, ge=0, le=7)
+    taille: str = Field("m", max_length=1)
     dessin: str = Field("", max_length=900_000)          # un petit dessin à la main (data: URL), réécrit en JPEG
 
 
@@ -522,13 +524,18 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     async def _note(body, u):
         return await poser_note(body, await exiger(u, "notes"))
 
+    def habit(body):
+        return {"style": body.style if body.style in MOTS else "postit", "teinte": body.teinte, "taille": body.taille if body.taille in ("s", "m", "l") else "m", "dessin": _image(body.dessin, 640) if body.dessin else ""}
+
     async def poser_note(body, v):
         """Un mot se laisse même quand l'hôte est absent : pas besoin qu'il ouvre."""
         n = {"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": v["user_id"], "user_name": v.get("user_name"), "texte": body.texte.strip(), "cible": body.cible, "cree": _iso(_now()), "lu": False,
-             "style": body.style if body.style in ("papier", "holo") else "papier", "teinte": body.teinte, "dessin": _image(body.dessin, 520) if body.dessin else ""}
+             **habit(body)}
         if await db.voyage_notes.count_documents({"user_id": v["user_id"], "cree": {"$gt": _iso(_now() - timedelta(hours=1))}}) >= 20:
             raise HTTPException(429, "Beaucoup de notes d'un coup : reviens dans un moment")
-        await db.voyage_notes.insert_one(dict(n)); await journal(v, "t'a laissé une note")
+        await db.voyage_notes.insert_one(dict(n)); await journal(v, "t'a laissé un mot")
+        from salle import salle_ici
+        salle_ici().dire("mot", {"nom": n["user_name"]}, v["id"], "", ["hote"])
         return n
 
     @r.get("/voyage/commun")
@@ -736,7 +743,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     @r.get("/admin/voyage")
     async def tableau(_a=Depends(require_admin)):
         V = [etat(v) | {"porte": porte(v), "cle": cle_de(v) if v.get("origine") == "lien" and v.get("statut") == "actif" else ""} async for v in db.visas.find({}, {"_id": 0}).sort("cree", -1).limit(300)]
-        N = [n async for n in db.voyage_notes.find({}, {"_id": 0}).sort("cree", -1).limit(200)]
+        N = [n async for n in db.voyage_notes.find({"moi": {"$ne": True}}, {"_id": 0}).sort("cree", -1).limit(200)]
         C = [c async for c in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
         U = [x async for x in db.atelier_universes.find({}, {"_id": 0, "id": 1, "name": 1, "color": 1})]
         J = [j async for j in db.voyage_journal.find({}, {"_id": 0}).sort("cree", -1).limit(400)]
@@ -850,6 +857,24 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         if not n:
             raise HTTPException(404, "Ce mot n'est plus là")
         return n
+
+    @r.post("/admin/voyage-notes/prendre")
+    async def prendre(_a=Depends(require_admin)):
+        """Les mots pas encore collés sur le bureau : chacun n'est donné qu'une fois, à l'appareil qui le demande en premier."""
+        L = []
+        while len(L) < 12:
+            n = await db.voyage_notes.find_one_and_update({"pose": {"$ne": True}, "lu": {"$ne": True}, "moi": {"$ne": True}}, {"$set": {"pose": True}}, projection={"_id": 0}, sort=[("cree", 1)])
+            if not n:
+                break
+            L.append({**n, "dessin": "", "a_dessin": bool(n.get("dessin"))})
+        return L
+
+    @r.post("/admin/voyage-notes")
+    async def pour_moi(body: NoteIn, a=Depends(require_admin)):
+        """Un mot à soi, sur son propre bureau."""
+        n = {"id": uuid.uuid4().hex, "visa_id": "", "user_id": a["id"], "user_name": "", "texte": body.texte.strip(), "cible": "", "cree": _iso(_now()), "lu": True, "pose": True, "moi": True, **habit(body)}
+        await db.voyage_notes.insert_one(dict(n))
+        return {**n, "dessin": "", "a_dessin": bool(n["dessin"])}
 
     @r.post("/admin/voyage-notes/{nid}/lu")
     async def lu(nid: str, _a=Depends(require_admin)):

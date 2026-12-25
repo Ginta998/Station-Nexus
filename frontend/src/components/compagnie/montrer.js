@@ -100,10 +100,13 @@ export function rejouerClic(d, qui) {
   if (d.k === "up") { P("pointerup"); M("mouseup"); if (g.e0 && (g.e0 === cur.e || g.e0.contains(cur.e) || cur.e.contains(g.e0))) (g.e0.contains(cur.e) ? g.e0 : cur.e).dispatchEvent(new w.MouseEvent("click", { ...o, button: 0, detail: 1 })); g.bas = false; g.prend = null; g.t = null; }
 }
 // les touches : au clavier du jeu ouvert ; dans une console, elles tiennent la manette 2 (ou la 1, si on la lui passe)
+const tenu = {}, depuis = {};
 const PAD = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyX: 0, KeyZ: 8, KeyW: 8, KeyA: 9, KeyS: 1, KeyQ: 10, KeyE: 11, Enter: 3, ShiftRight: 2, Space: 2 };
 export function rejouerTouche(d) {
   if (!S) return; const con = document.querySelector("iframe.ar-frame"); const w = con?.contentWindow;
-  if (w?.EJS_emulator?.gameManager) { const b = PAD[d.code]; if (b != null) try { w.EJS_emulator.gameManager.simulateInput(d.j === 1 ? 0 : 1, b, d.k === "down" ? 1 : 0); } catch (_) { /* rien */ } return; }
+  if (w?.EJS_emulator?.gameManager) { const b = PAD[d.code]; if (b == null) return; const go = (v) => { try { w.EJS_emulator.gameManager.simulateInput(d.j === 1 ? 0 : 1, b, v); } catch (_) { /* rien */ } };
+    // une pression très courte (ou deux messages arrivés ensemble) dure au moins quelques images, sinon le jeu ne la voit pas
+    if (d.k === "down") { clearTimeout(tenu[b]); depuis[b] = Date.now(); go(1); } else { const r = 90 - (Date.now() - (depuis[b] || 0)); if (r > 0) tenu[b] = setTimeout(() => go(0), r); else go(0); } return; }
   const f = [...document.querySelectorAll('iframe[src*="/modules/jeux/"]')].find((e) => e.getBoundingClientRect().width > 60); const W = f?.contentWindow; if (!W) return;
   const e = new W.KeyboardEvent(d.k === "down" ? "keydown" : "keyup", { key: d.key, code: d.code, bubbles: true, cancelable: true }); (W.document.activeElement || W.document.body).dispatchEvent(e);
 }

@@ -40,7 +40,9 @@ class Salle {
     }
   }
   // les petits gestes partent groupés, toutes les 90 ms au plus
-  dire(t, d, a) { if (!this.e.la) return; this.file.push({ t, d, ...(a ? { a } : {}) }); if (!this.t) this.t = setTimeout(() => { this.t = 0; const L = this.file.splice(0, 60); const v = this.v; if (v && L.length) v.post("/salle/envoyer", { c: MOI, evts: L }).catch((e) => this.crier("refus", { m: dit(e, "") })); }, 90); }
+  dire(t, d, a) { if (!this.e.la) return; this.file.push({ t, d, ...(a ? { a } : {}) }); if (!this.t) this.t = setTimeout(() => this.vider(), 90); }
+  // un envoi à la fois : les gestes arrivent dans l'ordre où ils ont été faits
+  async vider() { const L = this.file.splice(0, 60), v = this.v; if (!v || !L.length) { this.t = 0; return; } try { await v.post("/salle/envoyer", { c: MOI, evts: L }); } catch (e) { this.crier("refus", { m: dit(e, "") }); } this.t = 0; if (this.file.length) this.t = setTimeout(() => this.vider(), 20); }
   maintenant(t, d, a) { return this.v.post("/salle/envoyer", { c: MOI, evts: [{ t, d, ...(a ? { a } : {}) }] }); }
   get c() { return MOI; }
 }

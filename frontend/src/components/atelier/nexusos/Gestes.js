@@ -59,13 +59,14 @@ function Documents({ at, etape, setEtape, ouvrirItem }) {
 }
 
 /* ---------- Créer ---------- */
-function Creer({ at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, ouvrirItem, nouvelleOeuvre, nouvelUnivers, etape, setEtape }) {
+function Creer({ onClose, at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, ouvrirItem, nouvelleOeuvre, nouvelUnivers, etape, setEtape }) {
   const cr = useCreations(); const a = (k) => apps.includes(k); const N = (...k) => k.some((x) => nouveaux[x]);
   const G = [
     { k: "ecrire", t: "Écrire", q: "Que veux-tu écrire ?", im: "nostalgie-001", L: [
       a("manuscrit") && { t: "Un livre", s: "Roman, nouvelle, feuilleton", im: "nocturne-018", f: () => { ouvrirApp("manuscrit"); msNeuf("livre"); } },
       a("manuscrit") && { t: "Un scénario", s: "Film, série, court métrage", im: "licinio-06", f: () => { ouvrirApp("manuscrit"); msNeuf("scenario"); } },
       { t: "Un document", s: "Notes, dossier, recherche", im: "nostalgie-012", f: () => setEtape("doc") },
+      { t: "Un mot", s: "Collé sur ton bureau", im: "estampe-006", f: () => { onClose?.(); setTimeout(() => window.dispatchEvent(new Event("nx-mot-ecrire")), 60); } },
       { t: "Une idée", s: "Vite, avant qu'elle parte", im: "nuages-rose", f: () => noteRapide("note") }] },
     { k: "dessiner", t: "Dessiner", q: "Que veux-tu dessiner ?", im: "estampe-018", neuf: N("carnet", "storyboard", "mannequin", "gribouille"), L: [
       a("carnet") && { t: "Un carnet", s: "Croquis, planches, BD", im: "estampe-006", f: () => { ouvrirApp("carnet"); neufDans("carnet", "nouveauCarnet"); } },

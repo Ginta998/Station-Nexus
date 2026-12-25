@@ -33,7 +33,7 @@ import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
 import Gestes, { GESTES, GS_IC } from "@/components/atelier/nexusos/Gestes";
 import { BoutonCompagnie } from "@/components/compagnie/CompagnieHost";
-import { prendreMots } from "@/components/compagnie/bureau";
+import MotsBureau from "@/components/compagnie/MotsBureau";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 // ============ Nexus OS : l'Atelier, pensé comme un système ============
@@ -431,8 +431,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- Créer, d'un geste : tout ce qu'on peut commencer dans l'Atelier ---------- */
   // une appli qui s'ouvre d'ailleurs (une notification, un lien) passe devant la page d'un geste
   const nFens = useRef(0); useEffect(() => { if (fens.length > nFens.current) setGeste(null); nFens.current = fens.length; }, [fens.length]);
-  // 24 déc. : les mots des visiteurs, posés depuis le courrier du Voyage
-  useEffect(() => { const f = () => prendreMots().forEach((m) => bureauAjout({ t: "motv", s: "m", mot: m })); const t = setTimeout(f, 900); window.addEventListener("nx-mot-a-poser", f); return () => { clearTimeout(t); window.removeEventListener("nx-mot-a-poser", f); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const noteRapide = async (kind) => { const t = await labPrompt(kind === "document" ? "Le titre du document" : "Ton idée, en une ligne", ""); if (!t || !String(t).trim()) return; try { const it = await at.createItem({ kind: kind === "document" ? "document" : "note", title: String(t).trim().slice(0, 140), content: "" }); son("pose"); if (kind === "document" && it?.id) ouvrirItem?.(it.id); } catch (_) { /* rien */ } };
   const creerEntrees = () => [
     { label: "Capture express", onClick: () => setCapture(true) },
@@ -779,6 +777,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           <button className="nxo-epure-c" onClick={(e) => creerMenu(e.currentTarget)}><IoAdd size={16} />Créer</button></div>}
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
           <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); appVue(k); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
+        <MotsBureau S={S} save={save} pc={estPc} son={son} cache={!!geste || !!edit || pageI > 0} />
         <div className="nxo-plaque" ref={plaqueEl} hidden={mise === "epure" || mise === "grille"}>
           {estPc && (S.pcMulti !== false) ? <>
           {/* 19 déc. (Brichel : « des pages comme sur téléphone ») : sur PC aussi, les bureaux glissent d'une page à l'autre ;
