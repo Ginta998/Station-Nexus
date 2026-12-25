@@ -429,8 +429,10 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       { label: "Changer l'image…", onClick: () => choisirImage(k) }, ...(S.cart?.[k] ? [{ label: "Image d'origine (Nexus Shop)", onClick: () => { delete S.cart[k]; save(); } }] : []),
       ...(modDe(k) && k !== "bureau" ? ["-", { label: "Désinstaller", danger: true, onClick: () => desinstaller(k) }] : [])], appLabel(k)); };
   /* ---------- Créer, d'un geste : tout ce qu'on peut commencer dans l'Atelier ---------- */
+  // une appli qui s'ouvre d'ailleurs (une notification, un lien) passe devant la page d'un geste
+  const nFens = useRef(0); useEffect(() => { if (fens.length > nFens.current) setGeste(null); nFens.current = fens.length; }, [fens.length]);
   // 24 déc. : les mots des visiteurs, posés depuis le courrier du Voyage
-  useEffect(() => { const f = () => prendreMots().forEach((m) => bureauAjout({ t: "mot", s: "m", mot: m })); const t = setTimeout(f, 900); window.addEventListener("nx-mot-a-poser", f); return () => { clearTimeout(t); window.removeEventListener("nx-mot-a-poser", f); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const f = () => prendreMots().forEach((m) => bureauAjout({ t: "motv", s: "m", mot: m })); const t = setTimeout(f, 900); window.addEventListener("nx-mot-a-poser", f); return () => { clearTimeout(t); window.removeEventListener("nx-mot-a-poser", f); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const noteRapide = async (kind) => { const t = await labPrompt(kind === "document" ? "Le titre du document" : "Ton idée, en une ligne", ""); if (!t || !String(t).trim()) return; try { const it = await at.createItem({ kind: kind === "document" ? "document" : "note", title: String(t).trim().slice(0, 140), content: "" }); son("pose"); if (kind === "document" && it?.id) ouvrirItem?.(it.id); } catch (_) { /* rien */ } };
   const creerEntrees = () => [
     { label: "Capture express", onClick: () => setCapture(true) },

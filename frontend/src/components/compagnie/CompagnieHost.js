@@ -40,10 +40,10 @@ export default function CompagnieHost() {
     return L;
   }, [isAdmin, pq.data, dq.data, enVoyage, loc.pathname, S.la]); // eslint-disable-line react-hooks/exhaustive-deps
   const cleL = lieux.map((l) => l.v.id).join();
-  useEffect(() => { cp.maj({ lieux }); }, [cleL]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nomsL = lieux.map((l) => l.nom).join("|"); useEffect(() => { cp.maj({ lieux }); }, [cleL, nomsL]); // eslint-disable-line react-hooks/exhaustive-deps
   // chez soi : la porte. On demande souvent quand quelqu'un peut sonner, rarement sinon
   const voirPorte = useCallback(() => api.get("/admin/voyage-porte").then((r) => setPorte(r.data)).catch(() => {}), []);
-  useEffect(() => { if (!isAdmin || enVoyage) return undefined; voirPorte(); const i = setInterval(() => { if (document.visibilityState === "visible" || porte.n) voirPorte(); }, porte.actifs ? 12000 : 60000); const h = () => voirPorte(); window.addEventListener("nx-visas", h); return () => { clearInterval(i); window.removeEventListener("nx-visas", h); }; }, [isAdmin, enVoyage, porte.actifs > 0, porte.n > 0, voirPorte]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!isAdmin || enVoyage) return undefined; voirPorte(); const i = setInterval(() => { if (document.visibilityState === "visible" || porte.n) voirPorte(); }, porte.actifs ? 12000 : 15000); const h = () => voirPorte(); window.addEventListener("nx-visas", h); return () => { clearInterval(i); window.removeEventListener("nx-visas", h); }; }, [isAdmin, enVoyage, porte.actifs > 0, porte.n > 0, voirPorte]); // eslint-disable-line react-hooks/exhaustive-deps
   // la salle : la mienne quand j'ai des visas en cours, celle de l'autre pendant une visite (la page de visite s'en charge)
   useEffect(() => { if (voyage || enVoyage) return; const l = lieux.find((x) => x.moi); if (isAdmin && porte.actifs > 0 && l) salle.entrer(l.v); else if (salle.v && !voyage) { arreter(); salle.partir(); } }, [porte.actifs > 0, cleL, voyage, enVoyage, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { salle.ou = splash ? "Dans Nexus OS" : loc.pathname.startsWith("/voyage") ? "En voyage" : "Sur la Station"; }, [splash, loc.pathname]);
@@ -63,7 +63,7 @@ export default function CompagnieHost() {
   useEffect(() => { if (sonne && dernier.current !== sonne.id + sonne.sonne) { dernier.current = sonne.id + sonne.sonne; son("grant", { gain: 1.1 }); son("grant", { at: 0.35, rate: 1.25, gain: 1.1 }); } }, [sonne]);
   const repondre = async (ouvrir, ecran) => { try { await api.post(`/admin/voyage/${sonne.id}/porte`, { ouvrir }); setPorte((p) => ({ ...p, sonnent: p.sonnent.slice(1) })); if (ecran) commencer(); } catch (e) { toast.error(dit(e, "La porte ne répond pas")); } };
   const commencer = async () => { for (let i = 0; i < 20 && !salle.e.la; i++) await new Promise((r) => setTimeout(r, 200)); try { await montrer(); } catch (_) { toast.error("Ton écran ne peut pas être montré ici"); } };
-  const P = S.presents.filter((p) => p.pid !== S.moi); const peutMontrer = S.la && S.rang >= 3 && isAdmin && !enVoyage;
+  const P = S.presents.filter((p) => p.pid !== S.moi); const peutMontrer = S.la && isAdmin && !enVoyage && salle.v?.id === "moi";
   const flotte = lieux.length > 0 && !splash && !loc.pathname.startsWith("/salon") && (isAdmin ? porte.actifs > 0 || lieux.length > 1 : true);
   const haut = P.length > 0 && <div className="cp-ici"><p>{P.map((p) => p.nom).join(", ")} {P.length > 1 ? "sont là" : "est là"}</p>
     {peutMontrer && (!S.ecran || m || S.ecran.de === S.moi) && <button className={"cp-go" + (m ? " off" : "")} onClick={() => (m ? arreter() : commencer())} data-testid="cp-montrer"><IoDesktopOutline size={19} />{m ? "Arrêter de montrer" : "Montrer mon écran"}</button>}
@@ -73,7 +73,7 @@ export default function CompagnieHost() {
     {sonne && !enVoyage && <div className="cp-sonne" role="alertdialog" aria-label={`${sonne.nom} sonne`} data-testid="cp-sonne"><Tete nom={sonne.nom} la t={52} /><div><b>{sonne.nom} sonne</b><small>{sonne.oeuvre ? `Pour « ${sonne.oeuvre} »` : "À la porte de ton Atelier"}</small>
       <div><button className="cp-go" onClick={() => repondre(true)} data-testid="cp-ouvrir">Ouvrir</button>{!sonne.oeuvre && <button className="cp-lg" onClick={() => repondre(true, true)} data-testid="cp-ouvrir-ecran">Ouvrir et montrer mon écran</button>}<button className="cp-lg" onClick={() => repondre(false)}>Pas maintenant</button></div></div></div>}
     {m && <div className="cp-temoin" role="status"><i /><span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}{S.main && S.main !== S.moi ? `, ${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : ""}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
-    {flotte && !ouvert && !regarde && <BoutonCompagnie className="flotte" />}
+    {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && <><div className="cp-voile" onClick={() => cp.maj({ ouvert: false })} /><Discussion onFermer={() => cp.maj({ ouvert: false })} haut={haut} /></>}
     {inviter && isAdmin && <Inviter onFermer={() => cp.maj({ inviter: false })} />}
     {page && <PageLive key={page.id} v={page.v} id={page.id} onFermer={() => cp.maj({ page: null })} />}

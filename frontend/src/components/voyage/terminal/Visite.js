@@ -37,7 +37,8 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   const niveau = data?.niveau || pq.data?.visa?.niveau || visa.niveau, r = rg(niveau), O = ONG.find((x) => x[0] === o), ouvert = r >= O[3];
   const choisir = (k) => { setO(k); const x = ONG.find((y) => y[0] === k); dire(r >= x[3] ? { atelier: `Ce que ${s.artiste || "l'artiste"} ⟨t'¦vous ⟩ouvre de son Atelier.`, ecrire: `⟨Ton¦Votre⟩ mot arrivera sur le bureau de ${s.artiste || "l'artiste"}.`, coulisses: "*Elle baisse la voix.* Ce qui n'est pas encore sorti. Discrétion, n'est-ce pas ?", ensemble: "La table commune : ce que vous écrivez ensemble." }[k] : "Ce visa-là n'ouvre pas cette porte. Je peux demander plus d'accès."); };
   const P = S.presents.filter((p) => p.pid !== S.moi);
-  if (pq.isError || isError) return <div className="panel pad"><p>Ton visa ne permet plus d'entrer. Il a peut-être expiré, ou {s.artiste || "l'hôte"} l'a retiré.</p>{onRetour && <div className="row" style={{ marginTop: 12 }}><button type="button" className="btn" onClick={onRetour}>Revenir au terminal</button></div>}</div>;
+  const dehors = pq.isError || isError; useEffect(() => { if (dehors) { cp.maj({ regarde: false }); window.scrollTo({ top: 0 }); } }, [dehors]);
+  if (dehors) return <div className="panel pad"><p>Ton visa ne permet plus d'entrer. Il a peut-être expiré, ou {s.artiste || "l'hôte"} l'a retiré.</p>{onRetour && <div className="row" style={{ marginTop: 12 }}><button type="button" className="btn" onClick={onRetour}>Revenir au terminal</button></div>}</div>;
   let corps;
   if (!ouvert) corps = <div className="verrou"><Ic k="cadenas" /><b>Ton visa n'ouvre pas cet onglet</b><span className="muted">Il faut le visa {NOMV[NIV[O[3]]]}.</span>{onPlus && <button type="button" className="btn sm" onClick={() => onPlus(NIV[O[3]])}>Demander plus d'accès</button>}</div>;
   else if (!data) corps = <p className="muted">Ouverture du sas…</p>;

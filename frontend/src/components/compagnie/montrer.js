@@ -29,34 +29,29 @@ function toiles(doc, L = [], prof = 0) {
   if (prof < 3) doc.querySelectorAll("iframe").forEach((i) => { if (i.closest(CACHE) || i.matches(CACHE)) return; try { if (i.contentDocument) toiles(i.contentDocument, L, prof + 1); } catch (_) { /* une autre origine */ } });
   return L;
 }
-const petit = typeof document !== "undefined" ? document.createElement("canvas") : null; if (petit) { petit.width = petit.height = 72; }
+// comparer, réduire et compresser se fait dans un fil à part : celui qui montre son écran ne doit jamais sentir son crayon ralentir
+const FIL = `const V=new Map();const P=new OffscreenCanvas(72,72),p=P.getContext("2d",{willReadFrequently:true});let T=null;
+onmessage=async e=>{const{id,im,force}=e.data;try{p.clearRect(0,0,72,72);p.drawImage(im,0,0,72,72);const d=p.getImageData(0,0,72,72).data;let h=2166136261,vide=true;for(let i=0;i<d.length;i++){h=Math.imul(h^d[i],16777619);if(d[i])vide=false}
+if(!force&&V.get(id)===h){im.close();postMessage({id,vide});return}V.set(id,h);if(!T||T.width!==im.width||T.height!==im.height)T=new OffscreenCanvas(im.width,im.height);const x=T.getContext("2d");x.clearRect(0,0,T.width,T.height);x.drawImage(im,0,0);im.close();
+const b=await T.convertToBlob({type:"image/webp",quality:.72});const r=new FileReaderSync();postMessage({id,vide,d:r.readAsDataURL(b)})}catch(x){postMessage({id,err:1})}}`;
 const vus = new WeakMap();
-function empreinte(src) {
-  const x = petit.getContext("2d", { willReadFrequently: true }); x.clearRect(0, 0, 72, 72); x.drawImage(src, 0, 0, 72, 72);
-  const d = x.getImageData(0, 0, 72, 72).data; let h = 2166136261, vide = true; for (let i = 0; i < d.length; i += 1) { h = Math.imul(h ^ d[i], 16777619); if (d[i]) vide = false; } return { h, vide };
-}
 // une toile 3D ne se relit pas après coup : on passe par son flux vidéo
-function source(c) {
-  const v = vus.get(c) || {}; if (!v.vid) return c;
-  return v.vid.readyState >= 2 ? v.vid : null;
-}
-function fluxDe(c, v) { try { const vid = document.createElement("video"); vid.muted = true; vid.playsInline = true; vid.srcObject = c.captureStream(12); vid.play().catch(() => {}); v.vid = vid; v.depuis = Date.now(); } catch (_) { v.vid = null; v.non = true; } }
-
+const source = (v, c) => (!v.vid ? c : v.vid.readyState >= 2 ? v.vid : null);
+function fluxDe(c, v) { try { const vid = document.createElement("video"); vid.muted = true; vid.playsInline = true; vid.srcObject = c.captureStream(15); vid.play().catch(() => {}); v.vid = vid; } catch (_) { v.non = true; } }
+let bas = false; const dn = () => { bas = true; }, up = () => { bas = false; };
 function images(force) {
-  const out = []; if (!S) return out;
-  for (const c of toiles(document)) {
-    const id = S.record.mirror.getId(c); if (id < 0) continue;
-    const v = vus.get(c) || {}; vus.set(c, v);
-    try {
-      const s = source(c); if (!s) continue; const e = empreinte(s);
-      if (e.vide && !v.vid && !v.non && (v.blanc = (v.blanc || 0) + 1) === 6 && c.width * c.height > 40000) { fluxDe(c, v); continue; }
-      if (!force && v.h === e.h) continue; v.h = e.h;
-      const k = Math.min(1, LARGE / Math.max(c.width, c.height)), w = Math.max(1, Math.round(c.width * k)), h = Math.max(1, Math.round(c.height * k)); const t = v.t || (v.t = document.createElement("canvas")); if (t.width !== w || t.height !== h) { t.width = w; t.height = h; } const x = t.getContext("2d"); x.clearRect(0, 0, w, h); x.drawImage(s, 0, 0, w, h);
-      out.push({ cv: id, d: t.toDataURL("image/webp", 0.72) });
-    } catch (_) { v.non = true; /* une toile protégée ne se montre pas */ }
+  const m = S; if (!m?.fil) return; let n = 0; const L = toiles(document);
+  // pendant qu'on dessine : une toile à la fois, la plus récente d'abord ; sinon quatre
+  const max = force ? 200 : bas ? 1 : 4; const R = L.map((c) => { let v = vus.get(c); if (!v) vus.set(c, (v = { vu: 0 })); return [c, v]; }).filter(([, v]) => !v.att && !v.non).sort((x, y) => (y[1].bouge || 0) - (x[1].bouge || 0) || x[1].vu - y[1].vu); const tour = m.tour = (m.tour || 0) + 1;
+  if (!force && !bas) R.sort((x, y) => x[1].vu - y[1].vu); else if (!force && tour % 3 === 0) R.sort((x, y) => x[1].vu - y[1].vu);
+  for (const [c, v] of R) {
+    if (n >= max) break; const id = m.record.mirror.getId(c); if (id < 0) continue; const s = source(v, c); if (!s) continue; n++; v.vu = Date.now(); v.att = true; m.L.set(id, [c, v]);
+    const k = Math.min(1, LARGE / Math.max(c.width, c.height)); const o = k < 1 ? { resizeWidth: Math.max(1, Math.round(c.width * k)), resizeHeight: Math.max(1, Math.round(c.height * k)), resizeQuality: "medium" } : undefined;
+    (o ? createImageBitmap(s, o) : createImageBitmap(s)).then((im) => { if (S !== m) { im.close(); return; } m.fil.postMessage({ id, im, force: !!force }, [im]); }).catch(() => { v.att = false; v.non = true; });
   }
-  return out;
 }
+function recu(m, e) { const { id, d, vide, err } = e.data; const x = m.L.get(id); if (!x) return; const [c, v] = x; v.att = false; if (err) { v.non = true; return; }
+  if (vide && !v.vid && (v.blanc = (v.blanc || 0) + 1) === 6 && c.width * c.height > 40000 && !c.closest(".stage")) fluxDe(c, v); if (d) { v.bouge = Date.now(); m.file.push({ cv: id, d }); } }
 
 async function pousser() {
   if (!S || S.enVol) return; const m = S; const entier = m.neuf; if (!m.file.length && !entier) return;
@@ -71,17 +66,18 @@ async function pousser() {
     if (s === 409 && !entier) refaire(); else if (s && s !== 429 && s < 500) { arreter(); salle.crier("refus", { m: e.response?.data?.detail || "Ton écran ne peut pas être montré" }); } else if (++m.rate > 6) arreter(); else refaire();
   } finally { m.enVol = false; }
 }
-const refaire = () => { if (!S) return; S.file = []; S.neuf = true; S.record.takeFullSnapshot(); S.file.push(...images(true)); };
+const refaire = () => { if (!S) return; S.file = []; S.neuf = true; S.record.takeFullSnapshot(); images(true); };
 
 export async function montrer(quoi = "") {
   if (S) return; const { record } = await import("@rrweb/record");
   S = { file: [], neuf: true, serie: "", record, quoi, enVol: false, rate: 0 };
   S.stop = record({ emit: (e) => { S?.file.push(e); }, blockSelector: CACHE, maskInputOptions: { password: true, email: true, tel: true }, inlineStylesheet: true, collectFonts: false, recordCanvas: false, recordCrossOriginIframes: false, sampling: { mousemove: 90, scroll: 100, media: 800, input: "last" }, slimDOMOptions: "all", errorHandler: () => true });
-  if (!S) return; let n = 0;
-  S.tic = setInterval(() => { if (!S) return; if (!S.enVol || S.file.length < 400) S.file.push(...(S.enVol ? [] : images(++n % 80 === 0))); pousser(); }, PAS);
-  S.file.push(...images(true)); crier();
+  if (!S) return; try { const m = S; m.L = new Map(); m.fil = new Worker(URL.createObjectURL(new Blob([FIL], { type: "text/javascript" }))); m.fil.onmessage = (e) => recu(m, e); m.fil.onerror = () => { m.fil = null; }; } catch (_) { S.fil = null; }
+  window.addEventListener("pointerdown", dn, true); window.addEventListener("pointerup", up, true); let n = 0;
+  S.tic = setInterval(() => { if (!S) return; document.querySelectorAll("iframe").forEach((f) => { try { const w = f.contentWindow; if (w.document && !w.__nxBas) { w.__nxBas = true; w.addEventListener("pointerdown", dn, true); w.addEventListener("pointerup", up, true); w.addEventListener("pointercancel", up, true); } } catch (_) { /* une autre origine */ } }); if (S.file.length < 300) images(++n % 120 === 0 && !bas); pousser(); }, PAS);
+  images(true); crier();
 }
-export function arreter() { if (!S) return; const m = S; S = null; clearInterval(m.tic); try { m.stop?.(); } catch (_) { /* rien */ } if (salle.v) salle.v.del("/salle/ecran").catch(() => {}); crier(); }
+export function arreter() { if (!S) return; const m = S; S = null; clearInterval(m.tic); m.fil?.terminate(); window.removeEventListener("pointerdown", dn, true); window.removeEventListener("pointerup", up, true); bas = false; try { m.stop?.(); } catch (_) { /* rien */ } if (salle.v) salle.v.del("/salle/ecran").catch(() => {}); crier(); }
 
 /* ---------- la main : les gestes de l'autre, rejoués dans l'artefact ouvert, et seulement là ---------- */
 // un jeu, un carnet, un croquis, une page à plusieurs. Jamais le bureau, les réglages ou une fenêtre de confirmation de la Station.

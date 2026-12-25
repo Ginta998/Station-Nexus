@@ -606,7 +606,7 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
 // un mot laissé par un visiteur, posé sur le bureau (24 déc.)
 function MotPose({ w }) { const n0 = w?.mot; const { data } = useQuery({ queryKey: ["mot", n0?.id], enabled: !!n0?.a_dessin, staleTime: Infinity, retry: false, queryFn: () => api.get(`/voyage/note/${n0.id}`).then((r) => r.data) }); const n = n0 && { ...n0, dessin: data?.dessin || "" }; return <div className="wi wi-mot" data-prive>{n ? <PostIt petit n={n} /> : <p>Les mots de tes visiteurs se posent ici, depuis ton courrier du Voyage.</p>}</div>; }
 export const WIDGETS = {
-  mot: { n: "Un mot", d: "Le mot d'un visiteur, en papier ou holographique", z: ["s", "m", "l"], C: MotPose },
+  motv: { n: "Mot d'un visiteur", d: "Le mot d'un visiteur, en papier ou holographique", z: ["s", "m", "l"], C: MotPose },
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },

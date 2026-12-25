@@ -1,6 +1,6 @@
 // La discussion : disponible tout le temps, partout dans la Station. Un fil à deux par visa, et un fil « Tous ensemble » par Atelier.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IoArrowBack, IoClose, IoImageOutline, IoSend, IoPeopleOutline } from "react-icons/io5";
+import { IoArrowBack, IoClose, IoImageOutline, IoSend, IoPeopleOutline, IoPersonAddOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { salle, useSalle, dit } from "@/lib/salle";
 import { cp, useCp } from "./etat";
@@ -41,7 +41,7 @@ export default function Discussion({ onFermer, haut }) {
   useEffect(() => { if (!demande || !L.length) return; const x = L.find((y) => y.f.fil === demande.fil && (!demande.v || y.l.v.id === demande.v)) || L.find((y) => y.f.fil === demande.fil); if (x) { setOu(x); cp.maj({ fil: null }); } }, [demande, L.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = ou || (L.length === 1 ? L[0] : null);
   return <section className="cp-panneau" role="dialog" aria-label="Discussion" data-prive>
-    <header>{ou && L.length > 1 && <button className="cp-ic" onClick={() => { setOu(null); lire(); }} aria-label="Toutes les discussions"><IoArrowBack size={20} /></button>}<h2>{cur ? cur.nom : "Discussion"}</h2><button className="cp-ic" onClick={onFermer} aria-label="Fermer la discussion" data-testid="cp-fermer"><IoClose size={22} /></button></header>
+    <header>{ou && L.length > 1 && <button className="cp-ic" onClick={() => { setOu(null); lire(); }} aria-label="Toutes les discussions"><IoArrowBack size={20} /></button>}<h2>{cur ? cur.nom : "Discussion"}</h2>{cur && lieux.some((l) => l.v.id === "moi") && <button className="cp-ic" onClick={() => cp.maj({ ouvert: false, inviter: true })} aria-label="Inviter quelqu'un" title="Inviter quelqu'un" data-testid="cp-inviter"><IoPersonAddOutline size={20} /></button>}<button className="cp-ic" onClick={onFermer} aria-label="Fermer la discussion" data-testid="cp-fermer"><IoClose size={22} /></button></header>
     {haut}
     {cur ? <Fil key={cur.l.v.id + cur.f.fil} v={cur.l.v} fil={cur.f.fil} nom={cur.nom} />
       : <div className="cp-liste">{L.map((x) => <button key={x.l.v.id + x.f.fil} onClick={() => setOu(x)} data-testid={`cp-fil-${x.f.fil}`}>{x.f.fil === "tous" ? <span className="cp-tete"><IoPeopleOutline size={20} /></span> : <Tete nom={x.nom} la={x.f.la} />}<span><b>{x.nom}</b><small>{x.f.dernier ? `${x.f.dernier.moi ? "Toi : " : x.f.fil === "tous" ? x.f.dernier.nom + " : " : ""}${x.f.dernier.texte}` : x.f.la ? "Est là en ce moment" : "Aucun message"}</small></span>{x.f.neufs > 0 && <i className="cp-n">{x.f.neufs}</i>}</button>)}

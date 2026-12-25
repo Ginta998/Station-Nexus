@@ -15,7 +15,13 @@ export default function EcranEnDirect({ onFermer }) {
   const jaiLaMain = S.main === S.moi && !!S.moi; const qui = S.ecran?.nom || "";
   useEffect(() => {
     let vie = true, serie = "", n = 0, Rep = null; const v = salle.v, r = R.current;
-    const pose = (rep, id, src) => { const c = rep.getMirror().getNode(id); if (!c || !c.getContext) return; const im = new Image(); im.onload = () => { try { const x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); } catch (_) { /* rien */ } }; im.src = src; };
+    // la page rejouée n'exécute aucun script : le navigateur n'y affiche pas les toiles. L'image se pose donc en fond de la toile,
+    // et une image arrivée avant sa toile (un artefact qui s'ouvre) attend qu'elle soit là
+    let vues = new Map(); const dessiner = (rep, id) => { const x = vues.get(id), c = rep.getMirror().getNode(id); if (!x || !c?.style) return; const st = c.style; if (c.__vu === x.src && st.backgroundImage) return;
+      const w = c.ownerDocument.defaultView; if (!w) return; const cs = w.getComputedStyle(c); if (cs.display === "inline") st.display = "inline-block"; if (c.offsetWidth < 2 && cs.display !== "none") st.width = c.getAttribute("width") + "px"; if (c.offsetHeight < 2 && cs.display !== "none") st.height = Math.round((c.offsetWidth || +c.getAttribute("width")) * c.getAttribute("height") / c.getAttribute("width")) + "px";
+      st.backgroundImage = `url("${x.src}")`; st.backgroundSize = "100% 100%"; c.__vu = x.src; };
+    const pose = (rep, id, src) => { const im = new Image(); const ok = () => { vues.delete(id); vues.set(id, { src, im }); if (vues.size > 120) vues.delete(vues.keys().next().value); dessiner(rep, id); }; im.src = src; (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); };
+    const revoir = setInterval(() => { const rep = r.cur?.rep; if (rep) vues.forEach((_, id) => dessiner(rep, id)); }, 160);
     const neuf = () => { const el = document.createElement("div"); el.className = "cp-rep attend"; scene.current.append(el);
       const rep = new Rep([], { root: el, liveMode: true, mouseTail: false, showWarning: false, showDebug: false, triggerFocus: false, UNSAFE_replayCanvas: false, pauseAnimation: false, useVirtualDom: false });
       rep.on("resize", (d) => { r.w = d.width; r.h = d.height; setDim([d.width, d.height]); }); rep.startLive(Date.now() - 50);
@@ -27,14 +33,14 @@ export default function EcranEnDirect({ onFermer }) {
         try {
           const d = await v.get("/salle/ecran", { params: { serie, depuis: n }, timeout: 45000 }); if (!vie) return; rate = 0;
           if (!d.serie) { serie = ""; n = 0; await new Promise((x) => setTimeout(x, 600)); continue; }
-          if (d.serie !== serie) { serie = d.serie; neuf(); }
+          if (d.serie !== serie) { serie = d.serie; vues = new Map(); neuf(); }
           n = d.n; const rep = r.cur?.rep;
           for (const m of d.morceaux) { const L = JSON.parse(await desserrer(m)); if (!vie || !rep) return;
-            for (const e of L) { if (e.cv) { const go = () => pose(rep, e.cv, e.d); if (rep.getMirror().getNode(e.cv)) go(); else setTimeout(go, 250); } else { try { rep.addEvent({ ...e, timestamp: Date.now() - 40 }); } catch (x) { console.warn("écran", x); } } } }
+            for (const e of L) { if (e.cv) pose(rep, e.cv, e.d); else { try { rep.addEvent({ ...e, timestamp: Date.now() - 40 }); } catch (x) { console.warn("écran", x); } } } }
         } catch (e) { if (!vie) return; const s = e?.response?.status; if (s === 403 || s === 404 || s === 423) { toast.error(dit(e, "L'écran n'est plus visible")); onFermer(); return; } await new Promise((x) => setTimeout(x, Math.min(5000, 500 * 2 ** rate++))); }
       }
     })();
-    return () => { vie = false; [r.cur, r.avant].forEach((x) => { if (x) { try { x.rep.destroy(); } catch (_) { /* rien */ } x.el.remove(); } }); r.cur = r.avant = null; };
+    return () => { vie = false; clearInterval(revoir); [r.cur, r.avant].forEach((x) => { if (x) { try { x.rep.destroy(); } catch (_) { /* rien */ } x.el.remove(); } }); r.cur = r.avant = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const b = boite.current; const f = () => setK(Math.min(b.clientWidth / dim[0], b.clientHeight / dim[1])); f(); const o = new ResizeObserver(f); o.observe(b); return () => o.disconnect(); }, [dim]);
   // il a arrêté de montrer : on ferme doucement
