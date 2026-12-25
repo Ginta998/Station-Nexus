@@ -1,5 +1,4 @@
-import { useSyncExternalStore } from "react";
-import { BOOKS as RAW } from "@/data/alexandrie";
+import { useEffect, useSyncExternalStore } from "react";
 import VERSIONS_BUNDLED from "@/data/alexandrie/versions.json";
 
 // Alexandrie à jour sans republier la Station : « Actualiser la bibliothèque » va chercher les livres
@@ -26,7 +25,10 @@ idb("readonly", (s) => s.get(KEY)).then((v) => { if (v?.books) { LIVE = v; emit(
 
 // Les livres rangés en cassette sont des textes : la VHS est pour les films, un texte se range en Codex
 const asCodex = (b) => (b.format === "vhs" ? { ...b, format: "codex" } : b);
-const BUNDLED = RAW.map(asCodex);
+// 24 déc. : la bibliothèque pèse 4 Mo. Elle ne retarde plus l'ouverture de l'Atelier : elle vient quand un widget ou une page la demande
+let BUNDLED = []; let demande = null;
+export const donnerLivres = (RAW) => { if (BUNDLED.length) return; BUNDLED = RAW.map(asCodex); cache = { live: undefined, books: BUNDLED, versions: VERSIONS_BUNDLED }; emit(); };
+export const chargerLivres = () => { if (!demande) demande = import("@/data/alexandrie").then((m) => donnerLivres(m.BOOKS)).catch(() => { demande = null; }); return demande; };
 // Le catalogue : les livres de la Station, remplacés par leur version de GitHub quand elle est différente, puis les nouveaux
 let cache = { live: undefined, books: BUNDLED, versions: VERSIONS_BUNDLED };
 const compute = () => {
@@ -43,7 +45,7 @@ const compute = () => {
   return cache;
 };
 const sub = (f) => { subs.add(f); return () => subs.delete(f); };
-export const useAlexCatalog = () => useSyncExternalStore(sub, compute);
+export const useAlexCatalog = () => { useEffect(() => { if (!BUNDLED.length) chargerLivres(); }, []); return useSyncExternalStore(sub, compute); };
 export const alexCatalog = () => compute();
 export const liveInfo = () => LIVE && { at: LIVE.at, sha: LIVE.sha };
 
@@ -56,7 +58,7 @@ export async function refreshLibrary() {
   if (!r.ok) throw new Error("Le fichier des livres n'est pas encore sur GitHub");
   const data = await r.json();
   if (!Array.isArray(data.books) || !data.books.length) throw new Error("Fichier des livres vide");
-  const before = compute();
+  await chargerLivres(); const before = compute();
   const prevV = before.versions;
   const ids = new Set(before.books.map((b) => b.id));
   const nouveaux = data.books.filter((b) => !ids.has(b.id)).length;

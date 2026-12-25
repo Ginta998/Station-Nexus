@@ -9,6 +9,8 @@ les fichiers à la station. C'est l'administrateur qui choisit, dans les Réglag
 Si rien n'est publié, ou si une version demande un serveur plus récent, la station garde la version
 Emergent (le « socle »).
 """
+import asyncio
+import gzip
 import os
 import re
 import time
@@ -17,7 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -144,7 +146,7 @@ def build_live_router(db, require_admin, get_current_user) -> APIRouter:
         return out
 
     @r.get("/site/live-files/{version}/{path:path}")
-    async def live_file(version: str, path: str):
+    async def live_file(version: str, path: str, request: Request):
         if not VERSION_RE.match(version) or not PATH_RE.match(path) or ".." in path:
             raise HTTPException(400, "Chemin invalide")
         dest = CACHE_DIR / version / path
@@ -164,7 +166,18 @@ def build_live_router(db, require_admin, get_current_user) -> APIRouter:
             tmp.replace(dest)
         ext = dest.suffix.lower()
         ct = EXTRA_TYPES.get(ext) or mimetypes.guess_type(str(dest))[0] or "application/octet-stream"
-        return FileResponse(dest, media_type=ct, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+        h = {"Cache-Control": "public, max-age=31536000, immutable", "Vary": "Accept-Encoding"}
+        # le code et les styles se compressent très bien (trois fois plus légers sur un réseau lent) : une fois pour toutes, à côté
+        if ext in (".js", ".css", ".json", ".svg", ".html") and dest.stat().st_size > 2000 and "gzip" in (request.headers.get("accept-encoding") or ""):
+            gz = dest.with_name(dest.name + ".gz")
+            if not gz.is_file():
+                try:
+                    data = await asyncio.to_thread(lambda: gzip.compress(dest.read_bytes(), 6))
+                    tmp = gz.with_name(gz.name + ".part"); tmp.write_bytes(data); tmp.replace(gz)
+                except OSError:
+                    return FileResponse(dest, media_type=ct, headers=h)
+            return FileResponse(gz, media_type=ct, headers={**h, "Content-Encoding": "gzip"})
+        return FileResponse(dest, media_type=ct, headers=h)
 
     @r.get("/site/live-admin")
     async def live_admin(_a=Depends(require_admin)):

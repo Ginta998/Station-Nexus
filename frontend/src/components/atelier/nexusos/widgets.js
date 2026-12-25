@@ -12,6 +12,7 @@ import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
 import { ArcadeV, ARCADE_VARS } from "@/components/atelier/nexusos/arcadeWidgets";
 import { useAlexCatalog } from "@/lib/alexLive";
+import { ChezW, DiscussionW } from "@/components/atelier/nexusos/compagnieWidgets";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
 import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
@@ -32,7 +33,7 @@ import { useDecorCourant } from "@/lib/lumiere";
 export const SZ = { b: [4, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
 export const SZN = { b: "Bande", s: "S", m: "M", l: "L", xl: "XL" };
 // les familles de la page des widgets
-export const FAM_W = [["tout", "Tout"], ["temps", "L'heure et le jour"], ["musique", "Musique"], ["loisirs", "Lire, jouer, regarder"], ["creer", "Créer"], ["images", "Images"], ["cartouches", "Cartouches"], ["infos", "Tes chiffres"]];
+export const FAM_W = [["tout", "Tout"], ["autres", "Avec les autres"], ["temps", "L'heure et le jour"], ["musique", "Musique"], ["loisirs", "Lire, jouer, regarder"], ["creer", "Créer"], ["images", "Images"], ["cartouches", "Cartouches"], ["infos", "Tes chiffres"]];
 export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", vinyles: "musique", une: "infos", sorties: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
 const pad = (n) => String(n).padStart(2, "0");
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -603,6 +604,8 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
 }
 
 export const WIDGETS = {
+  discussion: { n: "Discussion", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, fam: "autres", exemple: { ex: 1 } },
+  chez: { n: "Chez les autres", d: "La porte de tes proches, et qui est dans son Atelier", z: ["s", "m", "l"], app: "@voyage", C: ChezW, fam: "autres", exemple: { ex: 1 } },
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },

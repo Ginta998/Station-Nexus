@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
+import { IoAirplaneOutline, IoChatbubblesOutline,
   IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFolderOpenOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
@@ -31,6 +31,8 @@ export const PAGES = {
   "@shop": { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
   "@galerie": { label: "Ma galerie", sub: "TES IMAGES · TES FONDS", Icon: IoImagesOutline, kj: "画" },
   "@web": { label: "Navigateur", sub: "INTERNET · RECHERCHES", Icon: IoGlobeOutline, kj: "網" },
+  "@voyage": { label: "Voyage", sub: "CHEZ LES AUTRES · TES INVITÉS", Icon: IoAirplaneOutline, kj: "旅" },
+  "@discussion": { label: "Discussion", sub: "ÉCRIRE, RÉPONDRE", Icon: IoChatbubblesOutline, kj: "話" },
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },
@@ -210,3 +212,6 @@ export function GroupTabs({ view, go, onFocus, onBunny, badges = {}, menu, menuF
     </nav>
   );
 }
+
+// Toutes les applis, rangées par usage (24 déc., Brichel : « ça prend tellement de place, c'est pas très lisible »)
+export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres", "templates"]], ["Avec les autres", ["@voyage", "@discussion", "ensemble"]], ["S'organiser", ["home", "creations", "universes", "inbox", "tasks", "vision", "bureau", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "kit", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];

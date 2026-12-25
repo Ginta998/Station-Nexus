@@ -21,11 +21,11 @@ import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/componen
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 
-import { ROOMS, TYPES, UPCOMING, COFFRETS, parseBook, readingTime } from "@/data/alexandrie";
+import { ROOMS, TYPES, UPCOMING, COFFRETS, parseBook, readingTime, BOOKS as LIVRES } from "@/data/alexandrie";
 // Les éditions en coffret de certains livres-journaux : leur reliure par défaut (on la change, ou on remet « Aucune », dans la jaquette)
 const COF = Object.fromEntries(COFFRETS.map((e) => [e.id, { reliure: "motif", relM: e.m, color: e.c, ink: e.i, inkSet: true, relX: e.x || "", etui: "oui", etuiS: "m-assorti" }]));
 const cofSpine = (id) => COF[id] || null;
-import { useAlexCatalog, refreshLibrary, resetLibrary, liveInfo, alexCatalog } from "@/lib/alexLive";
+import { useAlexCatalog, refreshLibrary, resetLibrary, liveInfo, alexCatalog, donnerLivres } from "@/lib/alexLive";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync, launchFormatOf } from "@/lib/launchSound";
@@ -37,7 +37,7 @@ import "@/components/atelier/alexandrie.css";
 import { EtuiLaunch, edOf } from "@/components/atelier/AlexEdition";
 import { relOf, FORMATS } from "@/lib/jaquette";
 import { NOTEK, AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
-setCatalog(alexCatalog().books);
+donnerLivres(LIVRES); setCatalog(alexCatalog().books);
 // compatibilité : les autres fichiers importaient ces pièces d'ici
 export { Face, Rail, Reader, CoverDialog, htmlToAlexBlocks } from "@/components/atelier/AlexCore";
 

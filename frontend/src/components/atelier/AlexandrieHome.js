@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ROOMS, TYPES } from "@/data/alexandrie";
+import { ROOMS, TYPES } from "@/data/alexandrie/meta";
 import { useAlexCatalog } from "@/lib/alexLive";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import "@/components/atelier/alexandrie.css";

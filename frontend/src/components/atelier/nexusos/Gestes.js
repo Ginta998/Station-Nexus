@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoColorPaletteOutline, IoAdd, IoArrowBack, IoCheckmark, IoClose, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoMoonOutline, IoCalendarOutline, IoWalletOutline } from "react-icons/io5";
+import { IoAirplaneOutline, IoColorPaletteOutline, IoAdd, IoArrowBack, IoCheckmark, IoClose, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoMoonOutline, IoCalendarOutline, IoWalletOutline } from "react-icons/io5";
 import { listCreations, posterUrl, bgUrl, uneUrl, mediaUrl, shareLink, getSettings, getAdminRevenue } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
@@ -9,6 +9,7 @@ import { copierTexte } from "@/lib/copier";
 import { urlIci } from "@/lib/station";
 import { decorOf } from "@/lib/decors";
 import { cp } from "@/components/compagnie/etat";
+import VoyageGeste from "./VoyageGeste";
 import { allTemplates, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/components/atelier/nexusos/gestes.css";
@@ -16,8 +17,8 @@ import "@/components/atelier/nexusos/gestes.css";
 // ============ Les quatre gestes du dock (24 déc. 2026, Brichel) ============
 // Créer, Partager, Planning, Mes comptes : quatre pages plein écran, posées par-dessus le bureau (il ne bouge pas).
 // Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
-export const GESTES = { creer: "Créer", partager: "Partager", planning: "Planning", comptes: "Mes comptes" };
-export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], partager: ["partager", <IoPaperPlaneOutline key="i" size={21} />], planning: ["planning", <IoCalendarOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
+export const GESTES = { creer: "Créer", partager: "Partager", voyage: "Voyage", planning: "Planning", comptes: "Mes comptes" };
+export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], partager: ["partager", <IoPaperPlaneOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], planning: ["planning", <IoCalendarOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
 
 const fond = (k) => { const d = decorOf(k); return d ? { backgroundImage: `url(${d.full || d.thumb})` } : undefined; };
 const url = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
@@ -175,8 +176,8 @@ export default function Gestes({ g, onClose, ...P }) {
   // le retour du téléphone : d'abord l'étape d'avant, puis le bureau
   useEffect(() => { const pousse = () => { try { window.history.pushState({ ...window.history.state, nxGeste: 1 }, ""); } catch (_) { /* rien */ } }; pousse();
     const f = () => { if (etR.current) { recule(); pousse(); } else onClose(); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const C = { creer: Creer, partager: Partager, planning: Planning, comptes: Comptes }[g];
+  const C = { creer: Creer, partager: Partager, voyage: VoyageGeste, planning: Planning, comptes: Comptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
     <button className="gs-x" onClick={() => (etape ? recule() : onClose())} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? "Retour" : "Bureau"}</button>
-    <C {...P} etape={etape} setEtape={setEtape} /></div></div>;
+    <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} /></div></div>;
 }

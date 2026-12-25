@@ -30,7 +30,6 @@ const sortie = (k) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
 
 export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre = false, sortir = false, onPasser }) {
   // 20 déc. : le splash est à l'écran : l'écran d'attente du HTML s'efface en fondu enchaîné
-  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } })); return () => cancelAnimationFrame(id); }, []);
   const cv = useRef(null); const [fin, setFin] = useState(false); const [th] = useState(() => lireTheme());
   const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 900); };
   const att = useRef(attendre); att.current = attendre;
@@ -38,7 +37,7 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
   useEffect(() => { if (sortir) finir.current(); }, [sortir]);
   useEffect(() => {
     const c = cv.current; if (!c) return undefined; const cx = c.getContext("2d"); let raf = 0; let alive = true;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; cx.scale(dpr, dpr);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth || window.innerWidth, H = c.clientHeight || window.innerHeight; c.width = W * dpr; c.height = H * dpr; cx.scale(dpr, dpr);
     const fs = Math.min(W * 0.05, 30); const X = W / 2, Y = H / 2; const fonte = `300 ${fs}px "Space Grotesk",sans-serif`;
     const reduit = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const mot = "NEXUS OS"; cx.font = fonte; const esp = fs * 0.55; const larg = [...mot].map((ch) => cx.measureText(ch).width); const total = larg.reduce((a, b) => a + b, 0) + esp * (mot.length - 1);
@@ -91,7 +90,7 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
     };
     let stopCompo = () => {};
     const go = () => { if (!muet()) stopCompo = jouerCompo(mode, son); t0 = performance.now(); raf = requestAnimationFrame(draw); };
-    const tm = setTimeout(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go), 100);
+    const tm = setTimeout(() => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 700))]).then(() => { if (!alive) return; go(); window.__nxSplashDessine = true; setTimeout(() => window.__nxPreFin?.(), 60); }), 100);
     const k = (e) => { if (["Escape", "Enter", " "].includes(e.key)) passer(); }; window.addEventListener("keydown", k);
     return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(tm); stopCompo(); window.removeEventListener("keydown", k); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

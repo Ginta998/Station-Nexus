@@ -1,5 +1,6 @@
+import { decorOf } from "@/lib/decors";
 import { useEffect, useState } from "react";
-import { PAGES } from "@/components/atelier/groups";
+import { RefIcon, PAGES } from "@/components/atelier/groups";
 
 // Les cartouches de Nexus OS : celles du Nexus Shop, à l'identique (même boîtier, même étiquette tramée au rond rouge).
 // Leur dessin vient de public/nexus-shop/cartouches.js (fabriqué depuis le Shop par tools/build_os_cartouches.py).
@@ -50,8 +51,10 @@ function useLabel(id, pret) {
     return () => { vivant = false; }; }, [id, pret, u]);
   return u;
 }
-export function Cartouche({ k, i = 0, S, pret, nu, cible, neuf, mat, ...rest }) {
-  const id = cartDe(k); const u = useLabel(id, pret); const perso = S?.cart?.[k];
+// les applis sans étiquette dans le Shop : leur couleur, leur image
+const SANS = { "@voyage": ["#2468a8", "nocturne-063"], "@discussion": ["#a83f6b", "vienne-033"], maquettes: ["#6d47c4", "nocturne-100"] };
+export function Cartouche({ k, i = 0, S, pret, nu, cible, neuf, mat, ligne, ...rest }) {
+  const id = cartDe(k); const u = useLabel(id, pret); const sans = SANS[k]; const perso = S?.cart?.[k] || (sans && decorOf(sans[1])?.thumb);
   const m = pret && window.NXCART ? window.NXCART.mod(id) : null; const P = PAGES[k];
   const nom = k === "station" ? "Ma Station" : P?.label || m?.n || k;
   const code = m && pret ? window.NXCART.code(m) : "NX";
@@ -60,12 +63,14 @@ export function Cartouche({ k, i = 0, S, pret, nu, cible, neuf, mat, ...rest }) 
   const body = (
     <div className={"nx on" + (frise ? " rn" : "")} data-nx={id} style={frise ? { "--rc": m?.c || "#e2453a" } : undefined}>
       <i className="nx-sd" /><i className="nx-bd" /><span className="nx-top"><i />NX</span><span className="nx-led" />
-      <div className="nx-lb">{perso ? <img className="nx-perso" src={perso} alt="" draggable="false" /> : u ? <img src={u} alt="" draggable="false" /> : null}</div>
+      <div className="nx-lb">{perso ? <img className="nx-perso" src={perso} alt="" draggable="false" /> : u ? <img src={u} alt="" draggable="false" /> : null}{sans && <span className="nx-nom">{nom}</span>}</div>
       <i className="nx-gl" />
       {frise && <i className="rn-w" style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: frise }} />}
       <div className="nx-bk"><b>{m?.j || P?.kj || "工"}</b><small>STATION NEXUS<br />{code} · V0</small><span className="pins"><i /><i /><i /><i /><i /><i /></span></div>
     </div>);
   if (nu) return body;
+  // dans « Toutes les applis » : l'image de l'étiquette et le nom, sur une ligne
+  if (ligne) return <button type="button" className={"nx-wrap ligne" + (cible ? " cible" : "") + (neuf ? " neuf" : "")} data-k={k} style={{ "--rc": sans?.[0] || m?.c || "#e2453a" }} aria-label={neuf ? nom + ", nouveau" : nom} {...rest}><span className="lg-v" aria-hidden="true">{S?.cart?.[k] ? <img className="nx-perso" src={perso} alt="" draggable="false" /> : <RefIcon r={k === "station" ? "ic:at-quitter" : k} size={24} fallback="home" />}</span><b>{nom}</b></button>;
   return (
     <button type="button" className={"nx-wrap" + (cible ? " cible" : "") + (neuf ? " neuf" : "") + (mat ? " mat" : "")} data-k={k} style={{ "--i": i, ...(neuf ? { "--rc": m?.c || "#e2453a" } : null) }} aria-label={neuf ? nom + ", nouveau" : nom} {...rest}>
       {/* 22 déc. (Brichel) : ce qu'on vient d'installer porte « Nouveau » et se matérialise une fois, à la première ouverture du panneau */}

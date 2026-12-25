@@ -15,8 +15,9 @@ const demSrc = (dem, theme) => { const k = `${dem.tile}|${dem.son}`; const c = w
 import { tirer } from "@/data/demarrage";
 import { configureSound, startPortalAmbience, PORTAL_AMBIENCES } from "@/lib/sound";
 
-const loadApp = () => import("@/components/atelier/AtelierApp");
-const AtelierApp = lazy(loadApp);
+// un morceau qui n'arrive pas (réseau faible) se redemande trois fois avant de parler d'incident
+const loadApp = async (n = 0) => { try { return await import("@/components/atelier/AtelierApp"); } catch (e) { if (n >= 3) throw e; await new Promise((r) => setTimeout(r, 700 * 2 ** n)); return loadApp(n + 1); } };
+const AtelierApp = lazy(() => loadApp());
 const preloadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = i.onerror = res; i.src = src; setTimeout(res, 8000); });
 const fadeOut = (a, ms, done) => {
   const v0 = a.volume; const t0 = performance.now();
@@ -41,7 +42,7 @@ export default function Atelier() {
   const [phase, setPhase] = useState("loading");
   // 20 déc. : le splash de l'Atelier est à l'écran : l'écran d'attente du HTML s'efface en fondu, sans rien laisser voir entre les deux
   // (c'est le splash qui l'efface en se montrant ; ceci n'est qu'un filet si aucun splash ne vient)
-  useEffect(() => { const t = setTimeout(() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } }, 2500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setInterval(() => { if (!document.querySelector(".at-dem,[data-testid=nxos-dock]") && !window.__nxSplashDessine && document.querySelector("#nx-pre")) return; clearInterval(t); try { window.__nxPreFin?.(); } catch (_) { /* rien */ } }, 120); return () => clearInterval(t); }, []);
   // 20 déc. (fluidité) : le bureau se dévoile SOUS le splash encore opaque (le gros recalcul de la page se fait là, invisible),
   // puis seulement le splash s'efface : le fondu ne saccade plus
   const [devoile, setDevoile] = useState(false);

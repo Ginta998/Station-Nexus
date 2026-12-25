@@ -34,14 +34,17 @@
         <!-- 19 déc. (Brichel : « l'ouverture n'est pas fluide, le splash arrive d'un coup après plusieurs pages ») : un écran d'attente
              immédiat, sans attendre le code de la Station ; il s'efface en fondu dès que la Station (et son splash) est prête -->
         <div id="nx-pre" aria-hidden="true" style="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#04060d;transition:opacity .45s ease">
-          <img src="/api/site/icon?size=192" alt="" width="96" height="96" style="width:96px;height:96px;opacity:.92;animation:nxPre 1.6s ease-in-out infinite" onerror="this.style.display='none'" />
-          <style>@keyframes nxPre{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:1}}@media (prefers-reduced-motion:reduce){#nx-pre img{animation:none}}</style>
+          <div style="display:grid;justify-items:center;gap:22px;color:#eef2f8;font:600 19px/1.3 system-ui,-apple-system,sans-serif;text-align:center;padding:0 24px"><img src="/api/site/icon?size=192" alt="" width="96" height="96" style="width:96px;height:96px;animation:nxPre 1.6s ease-in-out infinite" onerror="this.style.display='none'" /><span>Station Nexus</span><i style="display:block;width:150px;height:3px;background:rgba(238,242,248,.18);overflow:hidden"><i style="display:block;width:45%;height:100%;background:#eef2f8;animation:nxFil 1.3s ease-in-out infinite"></i></i><span id="nx-pre-mot" style="min-height:1.4em;font-weight:400;font-size:16px;opacity:.85"></span></div>
+          <style>@keyframes nxFil{from{transform:translateX(-110%)}to{transform:translateX(240%)}}@keyframes nxPre{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:1}}@media (prefers-reduced-motion:reduce){#nx-pre img{animation:none}}</style>
         </div>
         <script>
         /* 20 déc. (Brichel : « on a d'abord la Station qui se met en place, ensuite le splash ») : l'écran d'attente reste
            jusqu'à ce que l'intro (ou le splash de l'Atelier) soit à l'écran ; c'est elle qui l'efface (window.__nxPreFin) */
         window.__nxPreFin = function () { var e = document.getElementById("nx-pre"); if (!e || e.dataset.fin) return; e.dataset.fin = "1"; e.style.opacity = "0"; setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 480); };
-        setTimeout(function () { window.__nxPreFin(); }, 9000);
+        /* 24 déc. : rien ne le retire tant que la Station n'est pas montée (avant, il partait à 9 s et laissait un écran noir) */
+        (function () { var t0 = Date.now(), i = setInterval(function () { var s = (Date.now() - t0) / 1000, r = document.getElementById("root"), m = document.getElementById("nx-pre-mot"); if (!document.getElementById("nx-pre")) { clearInterval(i); return; }
+          if (r && r.childElementCount && s > 9) { clearInterval(i); window.__nxPreFin(); return; } if (m && s > 7 && !m.textContent) m.textContent = "Ton réseau est lent, ça arrive\u2026";
+          if (m && s > 30 && !m.dataset.b) { m.dataset.b = "1"; m.innerHTML = ""; var b = document.createElement("button"); b.textContent = "Réessayer"; b.style.cssText = "min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#eef2f8;color:#04060d;font:700 17px system-ui"; b.onclick = function () { location.reload(); }; m.appendChild(b); } }, 500); })();
         /* 20 déc. (fluidité) : pendant qu'on fait défiler, les animations décoratives en boucle (fonds, étoiles, voyants) se mettent en pause
            sans toucher aux styles, et repartent dès que le doigt s'arrête : le défilement garde toute la puissance du téléphone */
         (function(){var t=0,p=false;function boucle(a){try{return a.effect&&a.effect.getTiming().iterations===Infinity}catch(e){return false}}

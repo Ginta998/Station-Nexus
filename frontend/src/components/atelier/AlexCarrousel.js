@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IoPlay, IoChevronBack, IoChevronForward, IoDocumentTextOutline } from "react-icons/io5";
 import { pressMenu } from "@/components/atelier/ContextMenu";
-import { ROOMS } from "@/data/alexandrie";
+import { ROOMS } from "@/data/alexandrie/meta";
 import { Face } from "@/components/atelier/AlexCore";
 
 // Le hall d'Alexandrie dans Nexus OS (repris de l'essai) : un grand carrousel des vrais volumes de la Station.

@@ -3,7 +3,7 @@ import { IoChevronBack, IoChevronForward, IoArrowBack, IoArrowForward, IoVolumeH
 import { toast } from "sonner";
 import { jouerAmbiance, arreterAmbiance, ambianceOn, setAmbianceOn } from "@/components/atelier/alexAmbiance";
 import { pressMenu } from "@/components/atelier/ContextMenu";
-import { ROOMS } from "@/data/alexandrie";
+import { ROOMS } from "@/data/alexandrie/meta";
 import "@/components/atelier/alexLieux.css";
 
 // Les lieux d'Alexandrie dans Nexus OS (repris de l'essai, septième version) : la rotonde, où l'on entre dans la bibliothèque
