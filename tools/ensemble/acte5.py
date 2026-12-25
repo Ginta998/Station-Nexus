@@ -16,9 +16,9 @@ with sync_playwright() as p:
   # une seule œuvre
   Z.goto(f"{U}/sacha-levy/voyage/v/{z['cle']}"); Z.wait_for_selector('[data-testid=mq-onde]',timeout=40000); Z.wait_for_timeout(2500); shot(Z,'m6'); ok('Zoé ne voit que la maquette',Z.locator('.onglets').count()==0 and Z.locator('[data-testid=vt-regarder]').count()==0)
   # Sacha montre son écran : Ada regarde, Zoé non
-  S.evaluate("document.querySelector('[data-testid=cp-bouton]').click()"); T(S,'cp-montrer'); T(S,'cp-fermer'); A.wait_for_selector('[data-testid=vt-regarder]'); T(A,'vt-regarder'); A.wait_for_selector('.cp-rep:not(.attend) iframe'); A.wait_for_timeout(2500); shot(A,'m7'); ok("Zoé n'a pas l'écran",Z.locator('[data-testid=vt-regarder]').count()==0)
+  T(S,'cp-bouton'); T(S,'cp-montrer'); T(S,'cp-fermer'); A.wait_for_selector('[data-testid=vt-regarder]'); T(A,'vt-regarder'); A.wait_for_selector('.cp-rep:not(.attend) iframe'); A.wait_for_timeout(2500); shot(A,'m7'); ok("Zoé n'a pas l'écran",Z.locator('[data-testid=vt-regarder]').count()==0)
   # Sacha recharge sa page : l'écran d'Ada se ferme proprement, puis tout revient
-  S.reload(); A.wait_for_selector('[data-testid=cp-ecran]',state='detached',timeout=60000); ok("l'écran se ferme chez Ada quand Sacha recharge",True); S.wait_for_selector('.h-cp.monde',timeout=60000); ok('Sacha retrouve ses visiteurs après rechargement',True)
+  S.reload(); A.wait_for_selector('[data-testid=cp-ecran]',state='detached',timeout=60000); ok("l'écran se ferme chez Ada quand Sacha recharge",True); S.wait_for_selector('.rei-b.gens .la',timeout=60000); ok('Sacha retrouve ses visiteurs après rechargement',True)
   # le réseau de Lina coupe, puis revient
   L.context.set_offline(True); L.wait_for_timeout(4000); L.context.set_offline(False); S.evaluate("window.__nxSalle.v.post('/salle/messages',{fil:'tous',texte:'tu es revenue ?'})"); L.wait_for_selector('text=tu es revenue ?',timeout=30000); ok('Lina revient après une coupure',True)
   # le visa retiré en pleine visite

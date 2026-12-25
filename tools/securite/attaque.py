@@ -1041,6 +1041,26 @@ if atok:
     r=c.get(f"/api/maquettes/{mid}",headers=A);chk("Maquettes : le chemin du fichier ne sort jamais","chemin" not in r.text)
     for k,n in ((O,"« regard »"),(Z,"« une autre œuvre »"),({}, "personne")):
         r=c.get(f"/api/maquettes/{mid}/son/v1",headers=k);chk(f"Maquettes : le son reste fermé à {n} ({r.status_code})",r.status_code in (401,403))
+    # les livraisons : une copie confiée dans un fil, vue des deux côtés de ce fil et de personne d'autre
+    r=c.post("/api/salle/envois",data={"fil":lid,"type":"texte","titre":"<b>Scène</b>","html":"<p onclick=x()>secret-livre<script>alert(1)</script></p><p>deux</p><iframe src=x></iframe>"},headers=A);eid=r.json()["envoi"]["id"]
+    j=c.get(f"/api/salle/envois/{eid}",headers=L);chk("Livraisons : le texte arrive nettoyé",j.status_code==200 and "onclick" not in j.text and "<script" not in j.text and "iframe" not in j.text and "secret-livre" in j.text)
+    chk("Livraisons : le chemin des fichiers ne sort jamais","chemin" not in j.text and "chemin" not in r.text)
+    for m,u,b in (("get",f"/api/salle/envois/{eid}",None),("get",f"/api/salle/envois/{eid}/f/0",None),("post",f"/api/salle/envois/{eid}/retours",{"texte":"x"}),("put",f"/api/salle/envois/{eid}/retours/x",{"fait":True}),("delete",f"/api/salle/envois/{eid}",None)):
+        for h,q in ((O,"un autre invité"),({},"personne"),(V,"un compte sans visa"),({"X-Visa":faux},"une clé inventée")):
+            r=c.request(m.upper(),u,headers=h,**({"json":b} if b else {}));chk(f"Livraisons : {m} refusé à {q} ({r.status_code})",r.status_code in (401,403,404))
+    chk("Livraisons : la liste d'un autre invité ne la montre pas","secret-livre" not in c.get("/api/salle/envois",headers=O).text and eid not in c.get("/api/salle/envois",headers=O).text and eid not in c.get("/api/salle/attendre?depuis=0",headers=O).text)
+    r=c.delete(f"/api/salle/envois/{eid}",headers=L);chk(f"Livraisons : celui qui reçoit ne la retire pas ({r.status_code})",r.status_code==403)
+    x=c.post(f"/api/salle/envois/{eid}/retours",json={"texte":"<img src=x onerror=alert(1)>","bloc":1},headers=L);chk(f"Livraisons : il pose un retour ({x.status_code})",x.status_code==200)
+    r=c.put(f"/api/salle/envois/{eid}/retours/{x.json()['id']}",json={"fait":True},headers=L);chk(f"Livraisons : « c'est fait » est à celui qui a livré ({r.status_code})",r.status_code==403)
+    y=c.post(f"/api/salle/envois/{eid}/retours",json={"texte":"de l'hôte"},headers=A).json();c.delete(f"/api/salle/envois/{eid}/retours/{y['id']}",headers=L);chk("Livraisons : on n'efface pas le retour d'un autre",any(z["id"]==y["id"] for z in c.get(f"/api/salle/envois/{eid}",headers=A).json()["retours"]))
+    for b,q in (({"texte":"x","bloc":4000},"passage inventé"),({"texte":"x","x":9},"point hors de l'image"),({"texte":""},"retour vide")):
+        r=c.post(f"/api/salle/envois/{eid}/retours",json=b,headers=L);chk(f"Livraisons : {q} refusé ({r.status_code})",r.status_code==422)
+    r=c.post("/api/salle/envois",data={"fil":lid,"type":"texte","titre":"x","html":"<p>x</p>"},headers=O);chk(f"Livraisons : on ne livre pas dans le fil d'un autre ({r.status_code})",r.status_code==404)
+    for t,f,q in (("son",("x.mp3",b"<html>","audio/mpeg"),"faux son"),("son",("x.html",b"ID3","text/html"),"page déguisée en son"),("images",("x.svg",b"<svg onload=alert(1)>","image/svg+xml"),"SVG"),("images",("x.png",b"<html>","image/png"),"fausse image"),("programme",("x.exe",b"MZ","application/octet-stream"),"autre type")):
+        r=c.post("/api/salle/envois",data={"type":t,"titre":"x"},files=[("files",f)],headers=L);chk(f"Livraisons : {q} refusé ({r.status_code})",r.status_code in (415,422))
+    r=c.post("/api/salle/envois",data={"type":"texte","html":"<p> </p>"},headers=L);chk(f"Livraisons : un texte vide ne part pas ({r.status_code})",r.status_code==422)
+    r=c.post("/api/salle/envoyer",json={"evts":[{"t":"ecrit","d":{"fil":l2["id"],"nom":"Ada"}}]},headers=L);chk(f"« Écrit… » : pas dans le fil d'un autre ({r.status_code})",r.status_code==404)
+    c.delete(f"/api/salle/envois/{eid}",headers=A);r=c.get(f"/api/salle/envois/{eid}",headers=L);chk(f"Livraisons : reprise, elle disparaît des deux côtés ({r.status_code})",r.status_code==404 and "secret-livre" not in c.get("/api/salle/messages?fil=",headers=L).text)
     # retirer, refaire le lien
     n=c.post(f"/api/admin/voyage/{lid}/refaire-lien",headers=A).json()["cle"];r=c.get("/api/voyage/porte",headers=L);chk(f"Visa par lien : refait, l'ancien lien s'éteint ({r.status_code})",r.status_code==404 and c.get("/api/voyage/porte",headers={"X-Visa":n}).status_code==200)
     c.post(f"/api/admin/voyage/{lid}/retirer",headers=A)

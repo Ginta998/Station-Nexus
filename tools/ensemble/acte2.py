@@ -10,7 +10,7 @@ def encre_ici(C): return C.evaluate("()=>{const I={contentDocument:document};"+E
 with sync_playwright() as p:
   b=p.chromium.launch(args=ARGS); A=page(b,'Ada','ada'); L=page(b,'Lina',W=(1280,800))
   v=api('ada','ada-okonkwo','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); api(None,'ada-okonkwo','POST','/voyage/tampon',{},{'X-Visa':v['cle']}); pid=v['id']
-  os_(A,'ada-okonkwo'); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); A.wait_for_selector('.h-cp.monde',timeout=30000); T(A,'cp-bouton'); T(A,'cp-montrer'); A.wait_for_timeout(500); T(A,'cp-fermer')
+  os_(A,'ada-okonkwo'); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); A.wait_for_selector('.rei-b.gens .la',timeout=30000); T(A,'cp-bouton'); T(A,'cp-montrer'); A.wait_for_timeout(500); T(A,'cp-fermer')
   T(L,'vt-regarder'); L.wait_for_selector('.cp-rep:not(.attend) iframe',timeout=30000)
   A.evaluate("window.dispatchEvent(new CustomEvent('nx-cote',{detail:'carnet'}))"); A.wait_for_timeout(4000); C=fr(A,'carnet')
   C.get_by_text('Ton premier carnet').click(); C.wait_for_timeout(1200); C.get_by_role('button',name='Créer',exact=True).click(); C.wait_for_timeout(3500); shot(A,'c1')

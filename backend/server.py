@@ -4843,6 +4843,8 @@ _voyage = build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _
 api_router.include_router(_voyage)  # l'artefact Voyage : visas, titres de séjour, Atelier en visite
 from salle import build_salle  # noqa: E402
 api_router.include_router(build_salle(db, _voyage.nx))  # être ensemble dans un Atelier : présence, écran en direct, discussion, pages à plusieurs
+from envois import build_envois  # noqa: E402
+api_router.include_router(build_envois(db, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # les livraisons : confier un son, un texte, des images
 from maquettes import build_maquettes  # noqa: E402
 api_router.include_router(build_maquettes(db, require_admin, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # l'artefact des musiciens
 from stations import build_stations  # noqa: E402

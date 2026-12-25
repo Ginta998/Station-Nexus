@@ -28,7 +28,7 @@ ATTENTE = 20.0          # secondes d'une attente longue
 ABSENT = 45.0           # sans nouvelles depuis ce temps, la personne est partie
 ECRAN_MAX = 9_000_000  # octets gardés pour l'écran en direct ; au-delà, on redemande une image entière
 MORCEAU_MAX = 9_000_000
-EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "video", "jeu", "signal", "ou"}
+EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "video", "jeu", "signal", "ou", "ecrit"}
 SALLES: Dict[str, "Salle"] = {}
 _DEBIT: Dict[str, List[float]] = {}
 
@@ -300,6 +300,12 @@ def build_salle(db, nx):
                         raise HTTPException(422, "Vidéo inconnue")
                     s.video = {"id": vid, "titre": str(d.get("titre") or "")[:160], "t": max(0.0, min(864000.0, float(d.get("t") or 0))), "joue": bool(d.get("joue")), "de": m["nom"], "at": time.monotonic()} if vid else None
                     s.dire("video", {k: v for k, v in (s.video or {"id": ""}).items() if k != "at"} | {"nom": m["nom"]}, m["pid"], body.c); continue
+                if t == "ecrit":  # « Lina écrit… » : seulement à ceux du même fil
+                    f = str((d or {}).get("fil") or "")[:40]
+                    if f != "tous":
+                        f = f or m["pid"]
+                        await fil_ok(m, f)
+                    d = {"fil": f, "nom": m["nom"]}; a = None if f == "tous" else ["hote", f]
                 if t == "main-demande":
                     if not s.ecran:
                         continue
@@ -380,22 +386,30 @@ def build_salle(db, nx):
         elif fil != m["pid"]:
             raise HTTPException(404, "Discussion introuvable")
 
+    nx["moi"], nx["fil_ok"] = moi, fil_ok  # les livraisons (envois.py) suivent les mêmes règles
+
+    async def photo(uid):  # le portrait du passeport ; demandé une fois par visite, pas à chaque relève
+        return ((await db.passeports.find_one({"user_id": uid}, {"_id": 0, "photo": 1})) or {}).get("photo") or "" if uid and not str(uid).startswith("lien") else ""
+
     @r.get("/fils")
-    async def fils(station: str = "", u=Depends(voyageur)):
+    async def fils(station: str = "", photos: int = 0, u=Depends(voyageur)):
         with _Chez(await visee(station)):
             m = await moi(u, entree=False); f = salle_ici(); ici = set(f.presents)
             L = [{"fil": "tous", "nom": "Tous ensemble"}]; depuis = (m["visa"] or {}).get("debut") or ""
             if m["role"] == "hote":
-                async for v in db.visas.find({"statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "fin": 1}).sort("cree", -1).limit(120):
+                async for v in db.visas.find({"statut": "actif"}, {"_id": 0, "id": 1, "user_name": 1, "user_id": 1, "fin": 1}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
-                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici})
+                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"photo": await photo(v.get("user_id"))} if photos else {})})
             else:
                 h = f.presents.get("hote"); L.append({"fil": m["pid"], "nom": "", "la": bool(h), "hote": True})
+                if photos:
+                    st = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}
+                    L[-1]["photo"] = await photo((st.get("proprietaires") or [None])[0])
             lus = {x["fil"]: x["at"] async for x in db.salle_lus.find({"pid": m["pid"]}, {"_id": 0})}
             for x in L:
                 q = {"fil": x["fil"], **({"cree": {"$gte": depuis}} if x["fil"] == "tous" and depuis else {})}
                 d = await db.salle_messages.find_one(q, {"_id": 0}, sort=[("cree", -1)])
-                x["dernier"] = {"texte": d["texte"][:80] or "Une image", "nom": d["nom"], "cree": d["cree"], "moi": d["pid"] == m["pid"]} if d else None
+                x["dernier"] = {"texte": d["texte"][:80] or (f"Une livraison : {d['envoi']['titre']}"[:80] if d.get("envoi") else "Une image"), "nom": d["nom"], "cree": d["cree"], "moi": d["pid"] == m["pid"]} if d else None
                 q2 = {"fil": x["fil"], "pid": {"$ne": m["pid"]}, "cree": {"$gt": max(lus.get(x["fil"], ""), depuis if x["fil"] == "tous" else "")}}
                 x["neufs"] = await db.salle_messages.count_documents(q2)
             return {"moi": m["pid"], "nom": m["nom"], "fils": L, "presents": f.liste()}
@@ -413,7 +427,9 @@ def build_salle(db, nx):
             L = [x async for x in db.salle_messages.find(q, {"_id": 0}).sort("cree", -1).limit(60)]
             if not avant:
                 await db.salle_lus.update_one({"pid": m["pid"], "fil": fil}, {"$set": {"pid": m["pid"], "fil": fil, "at": _iso()}}, upsert=True)
-            return {"moi": m["pid"], "messages": L[::-1], "plus": len(L) == 60}
+            autre = "hote" if m["role"] != "hote" else fil  # jusqu'où l'autre a lu (un fil à deux seulement)
+            lu = await db.salle_lus.find_one({"pid": autre, "fil": fil}, {"_id": 0, "at": 1}) if fil != "tous" else None
+            return {"moi": m["pid"], "messages": L[::-1], "plus": len(L) == 60, "vu": (lu or {}).get("at") or ""}
 
     @r.post("/messages")
     async def ecrire(body: MsgIn, station: str = "", u=Depends(voyageur)):

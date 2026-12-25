@@ -6,7 +6,7 @@ with sync_playwright() as p:
   for g in (A,L): g.context.add_init_script("try{localStorage.setItem('sx_theme','%s')}catch(e){}"%(sys.argv[1] if len(sys.argv)>1 else 'cozy'))
   A.evaluate if 0 else None; n=[0,0]
   A.on('request',lambda r:n.__setitem__(0,n[0]+len(r.post_data_buffer or b'')) if '/salle/ecran' in r.url and r.method=='POST' else None)
-  os_(A,'ada-okonkwo'); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); L.wait_for_timeout(1500); shot(L,'k1'); A.wait_for_selector('.h-cp.monde',timeout=30000); T(A,'cp-bouton'); A.wait_for_timeout(900); shot(A,'k2'); T(A,'cp-montrer'); T(A,'cp-fermer'); T(L,'vt-regarder'); L.wait_for_selector('.cp-rep:not(.attend) iframe',timeout=30000); L.wait_for_timeout(2500); shot(L,'k3'); print('premier écran',n[0]//1024,'Ko')
+  os_(A,'ada-okonkwo'); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); L.wait_for_timeout(1500); shot(L,'k1'); A.wait_for_selector('.rei-b.gens .la',timeout=30000); T(A,'cp-bouton'); A.wait_for_timeout(900); shot(A,'k2'); T(A,'cp-montrer'); T(A,'cp-fermer'); T(L,'vt-regarder'); L.wait_for_selector('.cp-rep:not(.attend) iframe',timeout=30000); L.wait_for_timeout(2500); shot(L,'k3'); print('premier écran',n[0]//1024,'Ko')
   a=n[0]; A.wait_for_timeout(10000); print('au repos',round((n[0]-a)/10240,1),'Ko/s')
   # latence : Ada écrit une classe sur sa page, quand Lina la voit-elle ?
   D=[]

@@ -18,6 +18,9 @@ import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
 import { MINA_VISION } from "@/data/equipe/minaVision";
 import CHANGELOG from "@/data/changelog.json";
 import "@/components/equipe/equipe.css";
+import Gens, { useGlisse } from "@/components/compagnie/Gens";
+import { Tete } from "@/components/compagnie/Discussion";
+import { cp, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
 
 // L'Équipe Nexus dans la Station, à la place de Bunny : la même icône en bas à droite ; on la touche, elle parle.
 // Inès, la conservatrice, accueille partout dans la Station ; ce qu'elle dit dépend de qui écoute
@@ -91,17 +94,22 @@ export default function EquipeHost() {
   // sur téléphone, en descendant la page, elle se range à moitié au bord : elle ne couvre plus ce qu'on lit ; en remontant, elle revient
   const [rangee, setRangee] = useState(false);
   useEffect(() => { let y0 = window.scrollY; const f = () => { const y = window.scrollY, d = y - y0; if (Math.abs(d) < 24) return; y0 = y; setRangee(d > 0 && y > 200 && window.innerWidth <= 760); }; window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
-  if (!entered || hidden || settings?.cosmic_bunny_enabled === false || HIDE.some((p) => pathname.startsWith(p)) || !m) return null;
+  // les gens passent par la même bulle : la personne qui écrit prend la place du portrait
+  const la = !(!entered || hidden || settings?.cosmic_bunny_enabled === false || HIDE.some((p) => pathname.startsWith(p)) || !m); const { ouvert: chat } = useCp(); const avant = useAvant(); const glisse = useGlisse("eq");
+  useEffect(() => { if (!la) return undefined; cp.maj({ equipe: who }); return () => cp.maj({ equipe: "" }); }, [la, who]);
+  useEffect(() => { if (chat) { setOpen(false); setSay(null); } }, [chat]); useEffect(() => { if (open) cp.maj({ ouvert: false }); }, [open]);
+  if (!la) return null;
   // la bulle se referme en douceur (un fondu court), jamais d'un coup
   const close = () => { if (fermeR.current) return; fermeR.current = true; setFerme(true); setTimeout(() => { fermeR.current = false; setFerme(false); setOpen(false); setSay(null); }, 220); };
   return (
-    <div className={"eqh" + (ferme ? " ferme" : "") + (rangee && !open ? " rangee" : "")} data-testid="equipe-host" style={{ "--eq": m.couleur }}>
+    <div className={"eqh" + (ferme ? " ferme" : "") + (rangee && !open ? " rangee" : "")} data-testid="equipe-host" {...glisse} style={{ "--eq": m.couleur }}>
+      {open && <Gens ici="eq" />}
       {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.event) { try { window.dispatchEvent(new CustomEvent(say.cta.event)); } catch (_) { /* rien */ } close(); } else if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       {/* le point d'exclamation d'une quête : posé à l'extérieur du portrait, jamais rogné par son cadre */}
       {!open && quest && <span className="eq-quest eq-quest-out" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
-      <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
-        <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />
+      <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } if (chat) { cp.maj({ ouvert: false }); return; } if (!open && avant) { ouvrirDiscussion({ v: avant.l.v.id, fil: avant.f.fil }); return; } open ? close() : setOpen(true); }} aria-label={avant ? `Discussion avec ${avant.nom}` : `${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
+        {avant && !open ? <><Tete nom={avant.nom} photo={avant.photo} t={58} />{avant.f.neufs > 0 && <i className="cp-n eqh-n">{avant.f.neufs}</i>}</> : <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />}
         {!open && <span className="eqh-dot" aria-hidden="true" />}
       </button>
     </div>

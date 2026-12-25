@@ -27,6 +27,13 @@ def T(g,i):
     _T(g,i)
     if i=='vv-entrer' and g.hall: g.wait_for_selector('[data-testid=hall-atelier]'); _T(g,'hall-atelier')
 def _T(g,i):
+    if i=='cp-bouton' and not g.locator('[data-testid=cp-bouton]').count():  # la bulle : par le visage du dock (ou du bas), puis la personne, puis en grand
+        if not g.locator('[data-testid=bulle-chat]').count():
+            g.evaluate("()=>(document.querySelector('[data-testid=nxos-dock-rei]')||document.querySelector('[data-testid=eqh-btn]')).click()"); g.wait_for_timeout(700)
+            if not g.locator('[data-testid=bulle-chat]').count(): g.wait_for_selector('.gn button:not(.eq)'); g.evaluate("()=>document.querySelector('.gn button:not(.eq)').click()"); g.wait_for_timeout(500)
+        if g.locator('[data-testid=bl-grand]').count(): g.evaluate("()=>document.querySelector('[data-testid=bl-grand]').click()"); g.wait_for_selector('[data-testid=liaison]')
+        return
+    if i=='cp-bouton': g.evaluate("()=>document.querySelector('[data-testid=cp-bouton]').click()"); g.wait_for_timeout(500); g.locator('[data-testid=bl-grand]').count() and g.evaluate("()=>document.querySelector('[data-testid=bl-grand]').click()"); return
     if i.startswith('vt-og-') and g.locator('[data-testid=vt-accueil]').count(): g.evaluate("()=>document.querySelector('[data-testid=vt-accueil]').click()"); g.wait_for_timeout(200)
     g.wait_for_selector(f"[data-testid='{i}']",state='attached'); g.evaluate("i=>document.querySelector(`[data-testid='${i}']`).click()",i)
 def shot(g,n): g.screenshot(path=f'/tmp/v_{n}.png')

@@ -32,8 +32,8 @@ import "@/components/atelier/nexusos/nexusos.css";
 import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
 import Gestes, { GESTES, GS_IC } from "@/components/atelier/nexusos/Gestes";
-import { BoutonCompagnie } from "@/components/compagnie/CompagnieHost";
-import { ouvrirDiscussion } from "@/components/compagnie/etat";
+import { cp, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
+import { Tete } from "@/components/compagnie/Discussion";
 import "./voyage.css";
 import MotsBureau from "@/components/compagnie/MotsBureau";
 const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
@@ -47,6 +47,9 @@ const LS = "nx-os-1";
 const uid = () => Math.random().toString(36).slice(2, 9);
 const pc = () => typeof window !== "undefined" && window.innerWidth >= 900;
 // les pages de base de l'Atelier qui ne sont pas des applis (Rei a sa bulle, le Nexus Shop s'ouvre en grand)
+// les applis ouvertes dernièrement, sur cet appareil
+const lireRecents = () => { try { const L = JSON.parse(localStorage.getItem("nx-os-recents") || "[]"); return Array.isArray(L) ? L : []; } catch (_) { return []; } };
+const noterRecent = (k) => { try { localStorage.setItem("nx-os-recents", JSON.stringify([k, ...lireRecents().filter((x) => x !== k)].slice(0, 12))); } catch (_) { /* rien */ } };
 const HORS_APPS = new Set(["@bunny"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
@@ -157,10 +160,10 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // 19 déc. (ultra-large, texte agrandi : la fenêtre en grand dépassait de l'écran et cachait ses « … ») : on mesure en pixels CSS
   // (offsetWidth ne dépend pas du zoom de l'interface), pas en pixels d'écran
   const espace = () => { const el = root.current; const r = el ? { width: el.offsetWidth || el.getBoundingClientRect().width, height: el.offsetHeight || el.getBoundingClientRect().height } : { width: window.innerWidth, height: window.innerHeight }; const dh = parseFloat(getComputedStyle(root.current || document.body).getPropertyValue("--dockh")) || 96; return { x: 14, y: 42, w: r.width - 28, h: r.height - 42 - dh - 6 }; };
-  const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
+  const ouvrirApp = useCallback((k, view, depuis) => { if (k !== "@bunny") noterRecent(k); if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
     if (k === "@focus") return onFocus?.();
     if (k === "@voyage") { setTout(false); setPlein(null); return setGeste("voyage"); }
-    if (k === "@discussion") { setTout(false); return ouvrirDiscussion(); }
+    if (k === "@discussion" || k === "@livraisons") { setTout(false); return ouvrirDiscussion({ plein: true, onglet: k === "@livraisons" ? "livraisons" : "gens" }); }
     if (k === "@bunny") return onRei?.();
     if (k === "station") return window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "station" }));
     if (!PAGES[k]) return;
@@ -669,7 +672,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
   // Rei vit dans le dock (plus de doublon en bas à droite) ; par elle, on appelle les autres selon la question
   const questRei = useQuest("rei", "atelier", true, false);
-  const [bunnyOuvert, setBunnyOuvert] = useState(false);
+  const [bunnyOuvert, setBunnyOuvert] = useState(false); const avant = useAvant(); const { ouvert: chat } = useCp(); // le portrait mis en avant : une des filles, ou la personne avec qui l'on parle
   useEffect(() => { const t = setInterval(() => setBunnyOuvert(!!document.querySelector("[data-testid=eqa-bulle]")), 600); return () => clearInterval(t); }, []);
   // la mise en veille : après un moment sans bouger (Réglages › Ateliers, 5 minutes par défaut), l'écran de veille et son horloge
   // jamais pendant une vidéo qui joue, un plein écran ou le Focus ; un geste ramène le bureau
@@ -768,7 +771,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <button className="h-heure bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-heure">{notifs.calme && <span className="lune" aria-hidden="true">☾</span>}<Montre />{notifs.nonLus > 0 && <span className="pt pt-heure">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
         {/* 19 déc. (Brichel) : une vraie cloche, à côté de l'heure (l'heure ouvre toujours le même tiroir) */}
         <button className="h-cloche bt" onClick={() => setTiroir((x) => !x)} title="Notifications" aria-label={`Notifications${notifs.nonLus ? ", " + notifs.nonLus + " nouvelles" : ""}`} data-testid="nxos-cloche"><IoNotificationsOutline size={18} />{notifs.nonLus > 0 && <span className="pt">{notifs.nonLus > 9 ? "9+" : notifs.nonLus}</span>}</button>
-        <BoutonCompagnie className="h-cp" />
         <span className="h-tools">
           {radioMini}
           <span className="h-son"><SoundBtn /></span>
@@ -830,7 +832,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
             {S.cartT === "g" || q ? <>{!q && tdos.map((d, i) => (
               <button key={d.id} className={"dos-t" + (cible === "d:" + d.id ? " cible" : "")} data-tdos={d.id} style={{ "--i": i }} onClick={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} aria-label={"Dossier " + d.nom}>
                 <Eventail apps={d.apps} S={S} pret={pret} /><b>{d.nom}</b><small>{d.apps.length} cartouche{d.apps.length > 1 ? "s" : ""}</small></button>))}{tousLesApps.filter((k) => q || !ranges.has(k)).map((k, i) => carteTout(k, i + tdos.length))}</>
-              : <>{tdos.map((d) => <Rayon key={d.id} nom={d.nom} apps={d.apps.filter((k) => apps.includes(k))} S={S} pret={pret} carte={carteTout} data-tdos={d.id} ouvrir={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} />)}
+              : <>{(() => { const Rc = lireRecents().filter((k) => apps.includes(k)).slice(0, 8); return Rc.length > 1 && <Rayon key="recents" nom="Utilisées récemment" apps={Rc} S={S} pret={pret} carte={carteTout} recents />; })()}{tdos.map((d) => <Rayon key={d.id} nom={d.nom} apps={d.apps.filter((k) => apps.includes(k))} S={S} pret={pret} carte={carteTout} data-tdos={d.id} ouvrir={() => setDossier({ nom: d.nom, apps: d.apps, td: d })} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); showMenu(e.clientX, e.clientY, [{ label: "Ouvrir", onClick: () => setDossier({ nom: d.nom, apps: d.apps, td: d }) }, { label: "Modifier…", onClick: () => dosMenu(d, e.clientX, e.clientY) }, { label: "Mettre sur le bureau", onClick: () => bureauAjout({ t: "dossier", nom: d.nom, apps: d.apps.slice(), s: "m" }) }, { label: "Défaire le dossier", danger: true, onClick: () => { S.tdos = tdos.filter((x) => x !== d); save(); } }], d.nom); }} />)}
                 {(() => { const L = tousLesApps.filter((k) => !ranges.has(k)); const R = RAYONS.map(([t, K]) => [t, [...K.filter((k) => L.includes(k) && nouveaux[k]), ...K.filter((k) => L.includes(k) && !nouveaux[k])]]); const reste = L.filter((k) => !RAYONS.some(([, K]) => K.includes(k))); if (reste.length) R.push(["Le reste", reste]);
                   return R.filter(([, K]) => K.length).map(([t, K]) => <Rayon key={t} nom={t} apps={K} S={S} pret={pret} carte={carteTout} ouvrir={() => setDossier({ nom: t, apps: K })} />); })()}</>}
             {q && aInstaller.filter((k) => appLabel(k).toLowerCase().includes(q.toLowerCase())).length > 0 && <> {/* 18 déc. (Brichel) : les artefacts à installer restent dans le Nexus Shop ; ici, seulement quand on les cherche */}
@@ -854,7 +856,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {gestes && ["voyage", "planning", "comptes"].map(Gs)}{gestes && estPc && L.length > 0 && <span className="nxo-sep" />}
         {(gestes && !estPc ? [] : L.slice(m)).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         {estPc && fens.some((f) => !L.includes(f.k)) && <><span className="nxo-sep" />{fens.filter((f) => !L.includes(f.k)).map((f) => <Dk key={"o-" + f.k} k={f.k} on onClick={dockClic} icone={iconeDe(f.k, 22)} onDropItem={dockDrop} />)}</>}
-        <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert ? " on" : "")} onClick={() => { son("clic"); onRei?.(); }} aria-label="Rei, l'ingénieure de bord" data-testid="nxos-dock-rei"><span className="ico"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /></span>{questRei && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">Rei</span>{gestes && <span className="gs-nom">Rei</span>}</button>
+        <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert || chat ? " on" : "") + (avant ? " gens" : "")} onClick={() => { son("clic"); if (chat) cp.maj({ ouvert: false }); else if (avant && !bunnyOuvert) ouvrirDiscussion({ v: avant.l.v.id, fil: avant.f.fil }); else onRei?.(); }} aria-label={avant ? `Discussion avec ${avant.nom}${avant.f.neufs ? `, ${avant.f.neufs} message${avant.f.neufs > 1 ? "s" : ""}` : ""}` : "Rei, l'ingénieure de bord"} data-testid="nxos-dock-rei"><span className="ico" key={avant ? avant.l.v.id + avant.f.fil : "rei"}>{avant ? <Tete nom={avant.nom} photo={avant.photo} la={avant.f.la} /> : <img src={faceUrl("rei", "sourire")} alt="" draggable="false" />}</span>{avant?.f.neufs > 0 ? <i className="cp-n rei-n">{avant.f.neufs}</i> : questRei && !avant && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">{avant ? avant.nom : "Rei"}</span>{gestes && <span className="gs-nom">{avant ? avant.nom.split(" ")[0] : "Rei"}</span>}</button>
       </nav>
       
       </div>

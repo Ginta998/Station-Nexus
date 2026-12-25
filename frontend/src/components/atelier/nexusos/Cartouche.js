@@ -28,7 +28,7 @@ export function useCartouches() {
   return ok;
 }
 // l'artefact du Shop derrière une appli (les applis de base ont aussi leur étiquette)
-export const cartDe = (k) => ({ "@focus": "focus", "@shop": "shop", "@web": "web", "@galerie": "magal", "@voyage": "voyage", "@discussion": "discussion", bureau: "bureau", storyboard: "calques" })[k] || PAGES[k]?.module || k;
+export const cartDe = (k) => ({ "@focus": "focus", "@shop": "shop", "@web": "web", "@galerie": "magal", "@voyage": "voyage", "@discussion": "discussion", "@livraisons": "livraisons", bureau: "bureau", storyboard: "calques" })[k] || PAGES[k]?.module || k;
 const acc = () => { try { return getComputedStyle(document.documentElement).getPropertyValue("--nx-cart-acc").trim() || "#e2453a"; } catch (_) { return "#e2453a"; } };
 // 18 déc. : chaque cartouche garde la couleur de son artefact, comme dans le Nexus Shop (avant : toutes à l'accent du thème, toutes pareilles)
 // 20 déc. (fluidité) : les étiquettes se dessinent une par une, quand le navigateur est libre (et jamais pendant un splash) :
@@ -82,8 +82,8 @@ export function Eventail({ apps, S, pret, n = 3 }) {
 
 // Un rayon de « Toutes les applis » (24 déc., Brichel, comme le tiroir de son téléphone) : trois vraies cartouches, puis les autres
 // en petit dans la quatrième case, qui ouvre le rayon entier
-export function Rayon({ nom, apps, S, pret, carte, ouvrir, ...rest }) {
-  const deb = apps.length > 4, gr = deb ? apps.slice(0, 3) : apps, pt = deb ? apps.slice(3) : [];
-  return <section className="ray" {...rest}><h3>{nom}</h3><div className="ray-g">{gr.map((k, i) => carte(k, i))}
+export function Rayon({ nom, apps, S, pret, carte, ouvrir, recents, ...rest }) {
+  const deb = !recents && apps.length > 4, gr = deb ? apps.slice(0, 3) : apps, pt = deb ? apps.slice(3) : [];
+  return <section className={"ray" + (recents ? " rec" : "")} {...rest}><h3>{nom}</h3><div className="ray-g">{gr.map((k, i) => carte(k, i))}
     {deb && <button type="button" className="ray-p" onClick={ouvrir} aria-label={`${nom} : voir les ${apps.length} applis`}><span>{pt.slice(0, 4).map((k) => <Cartouche key={k} k={k} S={S} pret={pret} nu />)}</span><b>Tout voir</b></button>}</div></section>;
 }

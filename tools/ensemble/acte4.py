@@ -5,7 +5,7 @@ with sync_playwright() as p:
   it=api('ada','ada-okonkwo','POST','/atelier/items',{"title":"Le phare","kind":"document","content":"<h2>Scène 1</h2><p>La mer monte.</p><p>Ilé allume la lampe.</p>","tags":[]}); print('fiche',it.get('id'))
   v=api('ada','ada-okonkwo','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); api(None,'ada-okonkwo','POST','/voyage/tampon',{},{'X-Visa':v['cle']})
   # Ada invite Sacha par son compte, depuis l'écran
-  os_(A,'ada-okonkwo'); A.evaluate("document.querySelector('[data-testid=cp-bouton]').click()"); A.wait_for_timeout(1500); T(A,'cp-inviter')
+  os_(A,'ada-okonkwo'); T(A,'cp-bouton'); A.wait_for_timeout(1500); T(A,'cp-inviter')
   T(A,'iv-avec'); A.fill('[data-testid=iv-nom]','sacha@x.fr'); T(A,'iv-suite'); T(A,'iv-tout'); T(A,'iv-cles'); T(A,'iv-delivrer'); A.wait_for_selector('text=Terminer'); A.wait_for_timeout(800); shot(A,'s0'); A.get_by_text('Terminer').click()
   # Sacha voyage depuis son terminal, par l'accès rapide
   S.goto(U+'/sacha-levy/voyage'); S.wait_for_selector('[data-testid=vt-rapide-ada-okonkwo]',timeout=40000); S.wait_for_timeout(1200); shot(S,'s1'); T(S,'vt-rapide-ada-okonkwo'); S.wait_for_selector('[data-testid=vt-direct]'); S.wait_for_timeout(2000); shot(S,'s2')
@@ -22,7 +22,7 @@ with sync_playwright() as p:
   L.mouse.move(bx['x']+40,bx['y']+60); L.mouse.down(); [L.mouse.move(bx['x']+40+i*5,bx['y']+60+30*((i%8)/8)) for i in range(30)]; L.mouse.up(); L.fill('[data-testid=mot-texte]','Ne lâche rien, bon courage'); shot(L,'s6'); T(L,'mot-poser'); L.wait_for_selector('.mot-fait'); L.wait_for_timeout(700); shot(L,'s7')
   T(S,'vt-og-ecrire'); T(S,'mot-m-holo'); S.fill('[data-testid=mot-texte]','Ta planche 12 est folle'); S.wait_for_timeout(300); shot(S,'s8'); T(S,'mot-poser'); S.wait_for_selector('.mot-fait')
   # la discussion, à trois
-  T(S,'vt-discuter'); S.wait_for_timeout(1500); shot(S,'s9'); T(S,'cp-fil-tous') if S.locator('[data-testid=cp-fil-tous]').count() else None; S.fill('[data-testid=cp-texte]','Salut vous deux !'); T(S,'cp-envoyer'); S.wait_for_timeout(500)
-  t=time.time(); A.wait_for_selector('text=Salut vous deux',timeout=15000); print('message chez Ada en',round(time.time()-t,2)); shot(A,'s10'); T(L,'vt-discuter'); L.wait_for_timeout(1500); T(L,'cp-fil-tous'); L.wait_for_timeout(900); L.fill('[data-testid=cp-texte]','Coucou Sacha, ta maquette ?'); T(L,'cp-envoyer'); S.wait_for_selector('text=ta maquette ?'); ok('la discussion à trois',True); L.wait_for_timeout(500); shot(L,'s11'); T(L,'cp-fermer'); T(S,'cp-fermer')
+  T(S,'vt-discuter'); S.wait_for_timeout(1500); shot(S,'s9'); T(S,'gn-tous') if S.locator('[data-testid=gn-tous]').count() else None; S.fill('[data-testid=cp-texte]','Salut vous deux !'); T(S,'cp-envoyer'); S.wait_for_timeout(500)
+  t=time.time(); A.wait_for_selector('text=Salut vous deux',timeout=15000); print('message chez Ada en',round(time.time()-t,2)); shot(A,'s10'); T(L,'vt-discuter'); L.wait_for_timeout(1500); T(L,'gn-tous'); L.wait_for_timeout(900); L.fill('[data-testid=cp-texte]','Coucou Sacha, ta maquette ?'); T(L,'cp-envoyer'); S.wait_for_selector('text=ta maquette ?'); ok('la discussion à trois',True); L.wait_for_timeout(500); shot(L,'s11'); T(L,'cp-fermer'); T(S,'cp-fermer')
   b.close()
 print(len(ERR),'erreurs')

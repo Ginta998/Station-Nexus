@@ -2,21 +2,24 @@
 // On compare deux versions sans perdre sa place, et on met un passage en boucle en le traçant sur l'onde.
 // « Écouter ensemble » : quand quelqu'un est là, lecture, pause et position sont les mêmes pour tous.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { IoAdd, IoArrowBack, IoCheckmark, IoPause, IoPeopleOutline, IoPlay, IoTrashOutline, IoMicOutline, IoStop, IoRepeat } from "react-icons/io5";
+import { IoAdd, IoArrowBack, IoCheckmark, IoPause, IoPeopleOutline, IoPlay, IoTrashOutline, IoMicOutline, IoStop, IoRepeat, IoPaperPlaneOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { salle, useSalle, voie, dit } from "@/lib/salle";
+import { cp } from "@/components/compagnie/etat";
 import { labConfirm } from "@/components/atelier/LabDialog";
 import "./maquettes.css";
 
 const mmss = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, "0")}`;
 const BARRES = 200;
-async function formeDe(f) { // la forme d'onde, calculée ici : le serveur ne décode rien
+export async function formeDe(f) { // la forme d'onde, calculée ici : le serveur ne décode rien
   const C = window.AudioContext || window.webkitAudioContext; const c = new C(); try { const b = await c.decodeAudioData(await f.arrayBuffer()); const d = b.getChannelData(0), n = Math.max(1, Math.floor(d.length / BARRES)), P = []; let max = 0.01; for (let i = 0; i < BARRES; i++) { let m = 0; for (let j = i * n; j < (i + 1) * n; j += 16) m = Math.max(m, Math.abs(d[j] || 0)); P.push(m); max = Math.max(max, m); } return { duree: b.duration, pics: P.map((x) => Math.round(x / max * 100)) }; } finally { c.close(); }
 }
 const TYPES = { mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", aac: "audio/aac", flac: "audio/flac", ogg: "audio/ogg", webm: "audio/webm" };
 
-function Lecteur({ m, vers, v, retours, noter, onRetour, onFait, onEffacer, hote, place, versions, outils, cote }) {
+export const typeSon = (f) => { const ct = (f.type || "").split(";")[0]; return Object.values(TYPES).includes(ct) || /^audio\/(x-|mp3|wave)/.test(ct) ? ct : TYPES[(f.name || "").split(".").pop().toLowerCase()] || ct; };
+
+export function Lecteur({ m, vers, v, retours, noter, onRetour, onFait, onEffacer, hote, place, versions, outils, cote }) {
   const [bcl, setBcl] = useState(place.current.bcl || null); const bR = useRef(bcl); bR.current = bcl; const tire = useRef(null);
   const a = useRef(null); const [src, setSrc] = useState(""); const [joue, setJoue] = useState(false); const [t, setT] = useState(0); const [ens, setEns] = useState(false); const [txt, setTxt] = useState(""); const [ici, setIci] = useState(null); const [err, setErr] = useState(""); const S = useSalle(); const autres = S.presents.filter((p) => p.pid !== S.moi); const ensR = useRef(false); ensR.current = ens; const attend = useRef(null);
   const D = vers.duree || a.current?.duration || 1;
@@ -63,7 +66,7 @@ function Une({ id, v, hote, noter, onRetour, fin }) {
   useEffect(() => { lire(); const i = setInterval(lire, 10000); return () => clearInterval(i); }, [lire]);
   useEffect(() => () => { clearTimeout(t.current); try { M.current?.r.stop(); } catch (_) { /* rien */ } }, []);
   const garder = (x) => { const n = { ...m, ...x }; setM(n); clearTimeout(t.current); t.current = setTimeout(() => api.put(`/maquettes/${id}`, { titre: n.titre, paroles: n.paroles || "", tempo: n.tempo || "", ton: n.ton || "" }).catch((e) => toast.error(dit(e, "Pas enregistré"))), 600); };
-  const ajouter = async (f, nom) => { if (!f) return; setEnvoi("Lecture du son…"); try { const o = await formeDe(f); const ct = (f.type || "").split(";")[0]; const type = Object.values(TYPES).includes(ct) || /^audio\/(x-|mp3|wave)/.test(ct) ? ct : TYPES[(f.name || "").split(".").pop().toLowerCase()] || ct; const b = new FormData(); b.append("file", new File([f], f.name || "prise.webm", { type })); b.append("nom", nom || (f.name || "").replace(/\.[^.]+$/, "").slice(0, 80)); b.append("duree", String(o.duree)); b.append("pics", JSON.stringify(o.pics));
+  const ajouter = async (f, nom) => { if (!f) return; setEnvoi("Lecture du son…"); try { const o = await formeDe(f); const type = typeSon(f); const b = new FormData(); b.append("file", new File([f], f.name || "prise.webm", { type })); b.append("nom", nom || (f.name || "").replace(/\.[^.]+$/, "").slice(0, 80)); b.append("duree", String(o.duree)); b.append("pics", JSON.stringify(o.pics));
       const d = (await api.post(`/maquettes/${id}/versions`, b, { timeout: 600000, onUploadProgress: (e) => setEnvoi(`Envoi ${Math.round(e.loaded / (e.total || 1) * 100)} %`) })).data; setM((x) => ({ ...x, versions: d.versions })); setVid(d.versions[d.versions.length - 1].id); } catch (e) { toast.error(e?.response ? dit(e, "Le son n'est pas parti") : "Ce fichier ne se lit pas : essaie en MP3 ou en WAV"); } setEnvoi(""); };
   const prise = async () => { if (M.current) { M.current.r.stop(); return; } try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); const r = new MediaRecorder(s), L = []; r.ondataavailable = (e) => L.push(e.data); r.onstop = () => { s.getTracks().forEach((x) => x.stop()); clearInterval(M.current?.i); M.current = null; setMic(null); const ty = (r.mimeType || "audio/webm").split(";")[0]; ajouter(new File([new Blob(L, { type: ty })], `prise.${ty.includes("mp4") ? "m4a" : ty.includes("ogg") ? "ogg" : "webm"}`, { type: ty }), `Prise ${(m.versions.length || 0) + 1}`); }; r.start(); let n = 0; M.current = { r, i: setInterval(() => setMic(++n), 1000) }; setMic(0); } catch (_) { toast.error("Le micro n'est pas accessible. Autorise-le dans ton navigateur."); } };
   if (err) return <p role="alert">{err}</p>; if (!m) return <p>Ouverture…</p>;
@@ -78,7 +81,7 @@ function Une({ id, v, hote, noter, onRetour, fin }) {
   const depot = hote ? { onDragOver: (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); setSurvol(true); } }, onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setSurvol(false); }, onDrop: (e) => { e.preventDefault(); setSurvol(false); ajouter(e.dataTransfer.files?.[0]); } } : {};
   return <article className={"mq-une" + (survol ? " survol" : "")} {...depot}><header>{onRetour && <button className="mq-ret-b" onClick={onRetour} aria-label="Les maquettes" title="Les maquettes"><IoArrowBack size={24} /></button>}
     {hote ? <input className="mq-titre" value={m.titre} maxLength={160} onChange={(e) => garder({ titre: e.target.value })} aria-label="Titre" /> : <h2 className="mq-titre">{m.titre}</h2>}</header>
-    {vers ? <Lecteur key={vers.id} m={m} vers={vers} v={v} place={place} versions={versions} outils={hote && <>{micro}{choisir}</>} cote={cote} retours={m.retours || []} noter={noter || hote} hote={hote} onRetour={(k, x) => (k === "version" ? setVid(x) : lire())} onFait={async (r) => { await api.put(`/maquettes/${id}/retours/${r.id}`, { fait: !r.fait }); lire(); }} onEffacer={async (r) => { await api.delete(`/maquettes/${id}/retours/${r.id}`); lire(); }} />
+    {vers ? <Lecteur key={vers.id} m={m} vers={vers} v={v} place={place} versions={versions} outils={hote && <>{micro}<button type="button" className="mq-ens" onClick={() => cp.maj({ livrer: { type: "son", maquette: m, version: vers } })} data-testid="mq-livrer"><IoPaperPlaneOutline size={20} />Livrer</button>{choisir}</>} cote={cote} retours={m.retours || []} noter={noter || hote} hote={hote} onRetour={(k, x) => (k === "version" ? setVid(x) : lire())} onFait={async (r) => { await api.put(`/maquettes/${id}/retours/${r.id}`, { fait: !r.fait }); lire(); }} onEffacer={async (r) => { await api.delete(`/maquettes/${id}/retours/${r.id}`); lire(); }} />
       : <><div className="mq-studio vide">{hote ? <><h3>Fais entendre une idée</h3><div>{choisir}{micro}</div></> : <h3>Pas encore de son ici</h3>}</div>{cote && <div className="mq-bas">{cote}</div>}</>}
   </article>;
 }
