@@ -23,7 +23,7 @@ import "@/components/atelier/nexusos/gestes.css";
 // ============ Les étapes du dock (24 déc. 2026, Brichel) ============
 // Créer, Publier, Promouvoir, Mes comptes : le chemin d'une œuvre, de l'idée au public. Des pages plein écran, posées par-dessus le bureau (il ne bouge pas).
 // Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
-export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promouvoir", comptes: "Mes comptes", voyage: "Voyage" };
+export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promouvoir", comptes: "Comptes et services", voyage: "Voyage" };
 export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], promouvoir: ["partager", <IoMegaphoneOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
 
 const eur = (n) => Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Number(n || 0) % 1 ? 2 : 0 });

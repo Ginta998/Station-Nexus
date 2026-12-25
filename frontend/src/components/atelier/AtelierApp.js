@@ -29,7 +29,6 @@ import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import { Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
 import { ControleStation } from "@/components/atelier/Controle";
-const Offres = lazy(() => import("@/components/atelier/Offres"));
 const VisionViewL = lazy(() => import("@/components/atelier/VisionView")); // 18 déc. : la Vision s'ouvre dans sa fenêtre (on ne quitte plus Nexus OS)
 // la page Dev a déménagé dans la tour de contrôle (les paramètres ultimes) : un panneau y renvoie
 function DevDemenage() {
@@ -195,7 +194,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "maquettes" && <MaquettesView />}
           {vn === "devlog" && <DevDemenage />}
           {vn === "securite" && <SecuriteView at={at} />}
-          {MODULE_PAGES[vn] && ((at.config?.modules || []).includes(MODULE_PAGES[vn].mod) ? vn === "commandes" ? <Offres /> : <ModuleFrame page={vn} /> : <ArtefactAInstaller mod={MODULE_PAGES[vn].mod} nom={MODULE_PAGES[vn].n} />)}
+          {MODULE_PAGES[vn] && ((at.config?.modules || []).includes(MODULE_PAGES[vn].mod) ? <ModuleFrame page={vn} /> : <ArtefactAInstaller mod={MODULE_PAGES[vn].mod} nom={MODULE_PAGES[vn].n} />)}
   </Suspense>); };
   // une page de l'Atelier dans une fenêtre de Nexus OS : la même page, ses fonctions, son « go » (qui ouvre la bonne fenêtre)
   const pageOS = (v, k, goW) => { const c = { ...ctx, go: goW || go, inline: true };

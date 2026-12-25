@@ -278,7 +278,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
     { id: "salon", label: "Salon", sub: "DISCUTE EN DIRECT", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, badge: salonUnread, onClick: () => go("/salon") },
     { id: "membres", label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
     { id: "shop", label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="at-shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") },
-    ...(offres?.ouvert || isAdmin ? [{ id: "travailler", label: "Travailler avec moi", sub: offres?.ouvert ? "CE QUE JE PROPOSE" : "PAGE FERMÉE · TOI SEUL LA VOIS", icon: <NxIcon name="at-carnet"><IoCreateOutline size={18} /></NxIcon>, onClick: () => go("/travailler") }] : []),
+    ...(offres?.ouvert || isAdmin ? [{ id: "travailler", label: "Services", sub: offres?.ouvert ? "TRAVAILLER AVEC MOI" : "PAGE FERMÉE · TOI SEUL LA VOIS", icon: <NxIcon name="at-carnet"><IoCreateOutline size={18} /></NxIcon>, onClick: () => go("/services") }] : []),
     { id: "soutien", label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
     { id: "apropos", label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
     { id: "parametres", label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },

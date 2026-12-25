@@ -1,4 +1,4 @@
-"""« Travailler avec moi » : la page publique où l'on demande un travail à l'artiste (25 décembre 2026).
+"""Les services : la page publique où l'on demande un travail à l'artiste (25 décembre 2026).
 
 L'artiste écrit ses offres et ouvre sa page. Quelqu'un en choisit une et raconte son projet : la demande est une vraie discussion
 (la même que partout, salle.py), sans compte à créer. Son lien ne donne accès qu'à cette discussion, jamais à l'Atelier :
@@ -20,6 +20,17 @@ ETATS = ("nouvelle", "encours", "faite")
 MAIL = re.compile(r"^[^@\s<>\"']{1,64}@[^@\s<>\"']{1,120}\.[a-zA-Z]{2,24}$")
 
 
+IMAGE = re.compile(r"^/api/(~[a-z0-9-]{2,40}/)?[a-z-]+(/[a-z-]+)?/[A-Za-z0-9_.-]{8,80}$")   # une image déjà sur la Station, jamais une adresse extérieure
+
+
+def prix_mot(o):
+    n = float((o or {}).get("montant") or 0)
+    if not n or o.get("prix_type") == "parler":
+        return ""
+    t = (f"{n:.0f}" if n == int(n) else f"{n:.2f}".replace(".", ",")) + " €"
+    return f"À partir de {t}" if o.get("prix_type") == "des" else t
+
+
 def _iso(d=None):
     return (d or datetime.now(timezone.utc)).isoformat()
 
@@ -33,12 +44,18 @@ class Offre(BaseModel):
     id: str = Field("", max_length=32)
     titre: str = Field("", max_length=80)
     texte: str = Field("", max_length=600)
-    prix: str = Field("", max_length=40)      # écrit par l'artiste : « 80 € », « à partir de 200 € », « sur devis »
+    prix_type: str = Field("parler", max_length=8)     # fixe, des (à partir de), parler
+    montant: float = Field(0, ge=0, le=100000)
     delai: str = Field("", max_length=40)
+    besoin: str = Field("", max_length=300)            # ce que la personne doit raconter pour commencer
+    genre: str = Field("autre", max_length=12)         # le métier : il donne l'image tant que l'artiste n'en a pas mis
+    image: str = Field("", max_length=300)
+    oeuvres: List[str] = Field(default_factory=list, max_length=6)   # des œuvres de la Station, en exemple
 
 
 class PageIn(BaseModel):
     ouvert: bool = False
+    titre: str = Field("", max_length=80)
     mot: str = Field("", max_length=600)
     offres: List[Offre] = Field(default_factory=list, max_length=MAX_OFFRES)
 
@@ -59,12 +76,17 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
 
     async def page():
         d = await db.offres.find_one({"id": "page"}, {"_id": 0}) or {}
-        return {"ouvert": bool(d.get("ouvert")), "mot": d.get("mot") or "", "offres": d.get("offres") or []}
+        return {"ouvert": bool(d.get("ouvert")), "titre": d.get("titre") or "", "mot": d.get("mot") or "", "offres": d.get("offres") or []}
 
     @r.get("/offres")
     async def publique():
         p = await page()
-        return p if p["ouvert"] else {"ouvert": False, "mot": "", "offres": []}
+        if not p["ouvert"]:
+            return {"ouvert": False, "titre": "", "mot": "", "offres": []}
+        ids = [c for o in p["offres"] for c in (o.get("oeuvres") or [])]
+        vues = {c["id"]: {"id": c["id"], "titre": c.get("title") or "", "v": re.sub(r"[^0-9]", "", str(c.get("updated_at") or ""))}  # jamais un brouillon ni une œuvre à venir
+                async for c in db.creations.find({"id": {"$in": ids}, "brouillon": {"$ne": True}, "coming_soon": {"$ne": True}}, {"_id": 0, "id": 1, "title": 1, "updated_at": 1})}
+        return {**p, "offres": [{**o, "oeuvres": [vues[c] for c in (o.get("oeuvres") or []) if c in vues]} for o in p["offres"]]}
 
     @r.post("/offres/demandes", status_code=201)
     async def demander(body: DemandeIn, request: Request):
@@ -84,7 +106,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         i, now = uuid.uuid4().hex, _iso()
         v = {"id": i, "user_id": "lien:" + i, "user_name": nom, "niveau": "discussion", "duree": "resident", "acces": "sonne", "lien": secrets.token_hex(6), "origine": "lien",
              "message": "", "statut": "actif", "cree": now, "debut": now, "fin": None, "mail": mail,
-             "demande": {"offre": (o or {}).get("id", ""), "titre": (o or {}).get("titre") or "Autre chose", "prix": (o or {}).get("prix", ""), "etat": "nouvelle"}}
+             "demande": {"offre": (o or {}).get("id", ""), "titre": (o or {}).get("titre") or "Autre chose", "prix": prix_mot(o), "etat": "nouvelle"}}
         await db.visas.insert_one(dict(v))
         await db.salle_messages.insert_one({"id": uuid.uuid4().hex, "fil": i, "pid": i, "nom": nom, "texte": texte, "image": "", "cree": now})
         from salle import salle_ici
@@ -109,8 +131,10 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         for o in body.offres:
             if not _t(o.titre, 80):
                 continue
-            O.append({"id": o.id if re.fullmatch(r"[a-f0-9]{8,32}", o.id) else uuid.uuid4().hex[:12], "titre": _t(o.titre, 80), "texte": _t(o.texte, 600, True), "prix": _t(o.prix, 40), "delai": _t(o.delai, 40)})
-        await db.offres.update_one({"id": "page"}, {"$set": {"id": "page", "ouvert": body.ouvert, "mot": _t(body.mot, 600, True), "offres": O, "maj": _iso()}}, upsert=True)
+            O.append({"id": o.id if re.fullmatch(r"[a-f0-9]{8,32}", o.id) else uuid.uuid4().hex[:12], "titre": _t(o.titre, 80), "texte": _t(o.texte, 600, True), "delai": _t(o.delai, 40), "besoin": _t(o.besoin, 300, True),
+                      "prix_type": o.prix_type if o.prix_type in ("fixe", "des", "parler") else "parler", "montant": round(o.montant, 2), "genre": re.sub(r"[^a-z]", "", o.genre)[:12] or "autre",
+                      "image": o.image if IMAGE.match(o.image) else "", "oeuvres": [c for c in o.oeuvres if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", c)][:6]})
+        await db.offres.update_one({"id": "page"}, {"$set": {"id": "page", "ouvert": body.ouvert and bool(O), "titre": _t(body.titre, 80), "mot": _t(body.mot, 600, True), "offres": O, "maj": _iso()}}, upsert=True)
         return await page()
 
     @r.put("/admin/offres/demandes/{vid}")

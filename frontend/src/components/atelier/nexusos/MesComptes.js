@@ -1,25 +1,24 @@
-// Mes comptes (25 déc. 2026, Brichel : « simplifier et fusionner au maximum, pour qu'un dyslexique qui déteste la technologie puisse
+// Comptes et services (25 déc. 2026, Brichel : « simplifier et fusionner au maximum, pour qu'un dyslexique qui déteste la technologie puisse
 // bien se repérer ») : tout l'argent de la Station au même endroit. Trois grandes portes, un mot d'état sur chacune, une seule chose par écran.
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAdd, IoArrowForward, IoCheckmark, IoOpenOutline, IoTrashOutline } from "react-icons/io5";
+import { IoAdd, IoArrowForward, IoOpenOutline, IoTrashOutline } from "react-icons/io5";
 import { api, getAdminRevenue } from "@/lib/api";
 import { dit } from "@/lib/salle";
 import { urlIci } from "@/lib/station";
 import { goStation } from "@/components/atelier/StationLink";
 import { PAGES } from "@/components/atelier/groups";
 import { Attente } from "@/components/Reponse";
-import { fond, Porte } from "./gestesCommun";
+import ModuleFrame from "@/components/atelier/ModuleFrame";
+import EtSi from "./EtSi";
+import { fond, Porte, Inter } from "./gestesCommun";
 const Offres = lazy(() => import("@/components/atelier/Offres"));
 
 const eur = (n) => (Number(n) || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 });
 const MOT = { reel: "C'est prêt", essai: "Mode essai", verif: "En vérification", manque: "Il manque quelque chose", aucun: "À faire" };
 const useSoutien = () => useQuery({ queryKey: ["admin-soutien"], queryFn: () => api.get("/admin/soutien").then((r) => r.data), staleTime: 15000, retry: 1 });
 
-function Inter({ t, s, on, onChange, att, id }) {
-  return <button type="button" role="switch" aria-checked={on} className={`mc-i${on ? " on" : ""}`} disabled={att} onClick={() => onChange(!on)} data-testid={id}><span><b>{t}</b><small>{s}</small></span><strong><i aria-hidden="true">{on && <IoCheckmark size={24} />}</i>{on ? "Ouvert" : "Fermé"}</strong></button>;
-}
 const Panne = ({ refetch }) => <><p className="mc-p">La Station ne répond pas.</p><button className="gs-go mc-go" onClick={() => refetch()}>Réessayer</button></>;
 
 function Soutien({ setEtape, etape, recule }) {
@@ -68,11 +67,13 @@ export default function MesComptes({ apps, ouvrirApp, etape, setEtape, recule })
   const e = etape || "";
   if (e.startsWith("soutien")) return <Soutien etape={e} setEtape={setEtape} recule={recule} />;
   if (e === "argent") return <Argent />;
-  if (e === "travail") return <Suspense fallback={<Attente />}><Offres dans /></Suspense>;
+  if (e.startsWith("services")) return <Suspense fallback={<Attente />}><Offres etape={e} setEtape={setEtape} recule={recule} /></Suspense>;
+  if (e === "simuler") return <EtSi s={s} setEtape={setEtape} />;
+  if (e === "calcul") return <ModuleFrame page="simulateur" />;
   const q = isError ? "Ne répond pas" : "…"; const n = s?.demandes || 0;
-  const V = [["soutien", "Soutien", s ? (["aucun", "manque", "verif"].includes(s.paiements) ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["travail", "Travailler avec moi", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""} demande${n > 1 ? "s" : ""}` : s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["argent", "Recevoir l'argent", s ? MOT[s.paiements] : q, "nostalgie-030"]];
-  const L = ["stand", "comptes", "simulateur"].filter((k) => apps.includes(k));
-  return <><h1>Mes comptes</h1><button className="mc-total" onClick={() => setEtape("argent")} data-testid="mc-total"><small>{s?.paiements === "essai" ? "Tes ventes, en mode essai" : "Tes ventes et tes soutiens"}</small><b>{r ? eur(r.total_estimated) : "…"}</b></button>
-    <div className="gs-portes mc-portes" style={{ "--n": 3 }}>{V.map(([k, t, m, im], i) => <Porte key={k} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(k)} id={`mc-${k}`} />)}</div>
+  const V = [["services", "Mes services", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""} demande${n > 1 ? "s" : ""}` : s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (["aucun", "manque", "verif"].includes(s.paiements) ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["argent", "Recevoir l'argent", s ? MOT[s.paiements] : q, "nostalgie-030"], ["simuler", "Et si…", "Combien tu pourrais gagner", "nocturne-100"]];
+  const L = ["stand", "comptes"].filter((k) => apps.includes(k));
+  return <><h1>Comptes et services</h1><button className="mc-total" onClick={() => setEtape("argent")} data-testid="mc-total"><small>{s?.paiements === "essai" ? "Tes ventes, en mode essai" : "Tes ventes et tes soutiens"}</small><b>{r ? eur(r.total_estimated) : "…"}</b></button>
+    <div className="gs-portes mc-portes" style={{ "--n": 4 }}>{V.map(([k, t, m, im], i) => <Porte key={k} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(k)} id={`mc-${k}`} />)}</div>
     {L.length > 0 && <div className="mc-l">{L.map((k) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-c-${k}`}>{PAGES[k]?.label || k}</button>)}</div>}</>;
 }

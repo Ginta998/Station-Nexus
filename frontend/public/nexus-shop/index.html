@@ -1457,7 +1457,6 @@ const M=[
  {id:'drive',real:1,n:'Drive',c:'#0a7fc0',k:'orga',j:'庫',pr:2.99},{id:'inbox',real:1,n:'Inbox',c:'#7b3ced',k:'orga',j:'信',pr:2.99},{id:'cock',real:1,n:'Cockpit',c:'#0b88aa',k:'orga',j:'務',pr:3.99},{id:'vis',real:1,n:'Vision',c:'#cf740b',k:'orga',j:'志',pr:1.99},{id:'focus',real:1,n:'Focus',c:'#4f8513',k:'orga',j:'集',pr:2.99},
  {id:'emu',real:1,n:'Émulateur',c:'#9038ee',k:'detente',j:'遊',pr:3.99,nw:'2026-12-06',up:1},
  {id:'comptes',real:1,n:'Comptes',c:'#1f8a5b',k:'orga',j:'算',pr:4.99,nw:'2026-12-10',hot:1},
- {id:'simu',real:1,n:'Simulateur',c:'#2f6fd6',k:'orga',j:'試',pr:1.99,nw:'2026-12-10'},
  {id:'stand',real:1,nw:'2026-12-10',n:'Stand',c:'#b8862a',k:'vente',j:'屋',pr:4.99},
  {id:'sorties',real:1,nw:'2026-12-10',n:'Sorties',c:'#a3214a',k:'public',j:'幕',pr:3.99},
  {id:'presse',real:1,nw:'2026-12-23',n:'Présentation',c:'#3b3f4a',k:'public',j:'演',pr:3.99},
@@ -1943,7 +1942,7 @@ function vApp(){const TC=[['#0a0a0a','#f1ebe0','#e2453a'],['#f1ebe0','#0e0e0e','
 function vMine(){const mine=M.filter(m=>st(m)==='on');const sug=M.filter(m=>st(m)==='off').slice(0,4);return `<div class="chd">${ico('box')}<div><h1>Ton Atelier</h1><p>${mine.length} artefact${mine.length>1?'s':''} installé${mine.length>1?'s':''} · ${lots.size} lot${lots.size>1?'s':''} de thèmes</p></div></div>${REAL.admin?`<button class="get gh" data-v="gerer" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 22px">${ico('gear')} GÉRER LE SHOP</button>`:''}<div class="grid">${mine.map(card).join('')}</div>${lots.size?`<div class="sec"><h2>Tes lots</h2></div>${[...lots].map((id,i)=>lotCard(PACKS.find(p=>p.id===id),i)).join('')}`:''}${sug.length?`<div class="sec"><h2><small>+</small>Pour aller plus loin</h2></div><div class="grid">${sug.map(card).join('')}</div>`:''}`}
  // ce que c'est, et où ça vit : un vrai artefact, une façon de voir, ou une mise à jour d'un artefact
  const NAT={vue:['yt','avap','galerie'],maj:['calques']};const natOf=m=>NAT.vue.includes(m.id)?'Une façon de voir':NAT.maj.includes(m.id)?'Une mise à jour':'Un artefact';
- const OU={atelier:['alex','net','tpl','stats','drive','inbox','cock','vis','focus','emu','comptes','simu','stand','kit','candid','sorties','podcast','galerie','avap','mannequin','grib','ensemble'],station:[]};const ouOf=m=>OU.atelier.includes(m.id)?'Dans ton Atelier':OU.station.includes(m.id)?'Sur ta Station':'Atelier et Station';
+ const OU={atelier:['alex','net','tpl','stats','drive','inbox','cock','vis','focus','emu','comptes','stand','kit','candid','sorties','podcast','galerie','avap','mannequin','grib','ensemble'],station:[]};const ouOf=m=>OU.atelier.includes(m.id)?'Dans ton Atelier':OU.station.includes(m.id)?'Sur ta Station':'Atelier et Station';
  // Élise l'a fabriqué, Rei l'installe : leurs mots, sur chaque fiche
  const EQX={
   pen:["Ton livre s'écrit à son vrai format, page par page. Quand tu exportes, c'est prêt pour l'imprimeur.","Je l'installe dans ton Atelier, entre tes mondes et ta publication. Rien à régler."],

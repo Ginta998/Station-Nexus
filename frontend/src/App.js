@@ -255,7 +255,8 @@ function App() {
             <Route path="/partager" element={<SharePage />} />
             <Route path="/soutien" element={<SupportPage />} />
             <Route path="/bibliotheque" element={<Library />} />
-            <Route path="/travailler" element={<Travailler />} />
+            <Route path="/services" element={<Travailler />} />
+            <Route path="/travailler" element={<Navigate to="/services" replace />} />
             <Route path="/demande/:cle" element={<DemandeSuivie />} />
             <Route path="/a-propos" element={<About />} />
             <Route path="/atelier" element={<Garde nom="ATELIER"><Atelier /></Garde>} />

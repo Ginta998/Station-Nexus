@@ -37,7 +37,7 @@ GLOBALES = {
 RESERVES = {
     "a-propos", "atelier", "beta", "carnet", "contact", "d", "essai", "etagere", "journal", "legal", "marketplace", "membres",
     "nouveautes", "oeuvre", "parametres", "partage", "partager", "payment", "planning", "resiliation", "retractation", "revenus",
-    "salon", "shop", "soutien", "travailler", "demande", "bibliotheque", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
+    "salon", "shop", "soutien", "services", "travailler", "demande", "bibliotheque", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
     "nexus-shop", "alexandrie", "cosmic-bunny", "marque", "admin", "aide", "connexion", "inscription", "compte", "www", "app", "s",
 }
 

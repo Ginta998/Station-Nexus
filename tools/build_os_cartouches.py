@@ -28,7 +28,7 @@ BASE = {
     "magal": ("Ma galerie", "画", "#b0532f", "ギャラリー", "foret-peinte", .5, .5),
     "voyage": ("Voyage", "旅", "#2468a8", "トラベル", "nocturne-001", .5, .5),
     "discussion": ("Discussion", "話", "#a83f6b", "トーク", "vienne-033", .5, .5),
-    "mescomptes": ("Mes comptes", "計", "#a4472c", "カイケイ", "nostalgie-012", .5, .5),
+    "mescomptes": ("Comptes et services", "計", "#a4472c", "カイケイ", "nostalgie-012", .5, .5),
     "livraisons": ("Livraisons", "届", "#2f7d5b", "デリバリー", "nostalgie-078", .5, .5),
     "maquettes": ("Maquettes", "音", "#6d47c4", "デモテープ", "nocturne-100", .5, .5),
 }

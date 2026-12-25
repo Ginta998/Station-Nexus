@@ -80,7 +80,7 @@ export default function Contact() {
           </div>
         ) : (
           <div className="grid gap-3 mb-12">
-            {offres?.ouvert && <button type="button" onClick={() => { sfx("nav"); nav("/travailler"); }} className="p-5 text-left font-semibold text-lg" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }} data-testid="contact-travailler">Travailler avec moi</button>}
+            {offres?.ouvert && <button type="button" onClick={() => { sfx("nav"); nav("/services"); }} className="p-5 text-left font-semibold text-lg" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }} data-testid="contact-travailler">Travailler avec moi</button>}
             {social("Mail", s.mail, `mailto:${s.mail}`, IoMail)}
             {social("Instagram", "@" + (s.instagram || "").replace(/^@/, ""), igUrl, IoLogoInstagram)}
             {social("YouTube", s.youtube, ytUrl, IoLogoYoutube)}

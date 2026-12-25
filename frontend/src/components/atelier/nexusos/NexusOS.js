@@ -175,7 +175,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (!PAGES[k]) return;
     // 24 déc. (Brichel : « pas plein de manières de faire ») : Créations et Publication ne font plus qu'une page, Publier
     if ((k === "creations" && (!view || view.name === "creations")) || (k === "publish" && !view?.detail) || k === "sorties") return versR.current?.("publier");
-    if (k === "commandes") return versR.current?.("comptes", "travail"); // 25 déc. : une seule porte pour les demandes, dans Mes comptes
+    if (k === "commandes") return versR.current?.("comptes", "services"); if (k === "simulateur") return versR.current?.("comptes", "simuler"); // 25 déc. : une seule porte pour les demandes, dans Mes comptes
     setTout(false);
     const v = view || { name: k };
     appOuvre?.(k);
@@ -1029,7 +1029,7 @@ function DockEditeur({ S, apps, L, save, onClose, iconeDe }) {
   const [, b] = useReducer((x) => x + 1, 0);
   const op = (fn) => { fn(); save(); b(); };
   return (<div className="nxo-dk-ed" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="nxo-dk-ed-p" role="dialog" aria-label="Le dock"><header><b>Le dock</b><small>Toutes les applis reste toujours au centre</small><button className="nh-btn" onClick={onClose} aria-label="Fermer">✕</button></header>
-    <div className="nxo-dk-ed-l"><div className="nxo-dk-ed-r"><b>Les étapes<small style={{ display: "block", fontWeight: 400 }}>Créer, Publier, Promouvoir, Mes comptes, Voyage</small></b><button onClick={() => op(() => { S.dockG = S.dockG === false; })} aria-pressed={S.dockG !== false} data-testid="nxos-dock-gestes">{S.dockG !== false ? "Retirer" : "Ajouter"}</button></div>{[...L, ...apps.filter((a) => !L.includes(a))].map((k) => { const on = L.includes(k), i = L.indexOf(k); return (
+    <div className="nxo-dk-ed-l"><div className="nxo-dk-ed-r"><b>Les étapes<small style={{ display: "block", fontWeight: 400 }}>Créer, Publier, Promouvoir, Comptes et services, Voyage</small></b><button onClick={() => op(() => { S.dockG = S.dockG === false; })} aria-pressed={S.dockG !== false} data-testid="nxos-dock-gestes">{S.dockG !== false ? "Retirer" : "Ajouter"}</button></div>{[...L, ...apps.filter((a) => !L.includes(a))].map((k) => { const on = L.includes(k), i = L.indexOf(k); return (
       <div key={k} className={"nxo-dk-ed-r" + (on ? "" : " off")}><span className="ico">{iconeDe(k, 18)}</span><b>{appLabel(k)}</b>
         {on && <><button disabled={i === 0} onClick={() => op(() => { L.splice(i, 1); L.splice(i - 1, 0, k); })} aria-label="Plus à gauche">‹</button><button disabled={i === L.length - 1} onClick={() => op(() => { L.splice(i, 1); L.splice(i + 1, 0, k); })} aria-label="Plus à droite">›</button></>}
         <button onClick={() => op(() => { if (on) L.splice(i, 1); else L.push(k); })}>{on ? "Retirer" : "Ajouter"}</button></div>); })}</div></div></div>);
