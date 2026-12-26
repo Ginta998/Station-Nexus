@@ -25,7 +25,7 @@ from pydantic import BaseModel
 
 # Niveau du serveur : à augmenter quand le serveur gagne une fonction dont l'interface a besoin.
 # Une version de l'interface qui demande un niveau plus élevé ne se lance pas (elle attend la mise à jour Emergent).
-API_LEVEL = 9  # 9 : le Salon dans la Discussion, les réactions (26 décembre) ; 8 : prévenir quelqu'un, écrire à un membre ou à un prénom, les images de l'Atelier à envoyer (25 décembre) ; 7 : 6 : la discussion, les livraisons, le Voyage dans l'Atelier et les dates de sortie (24 décembre au soir) ; 5 : l'affiche composée et ses vidéos (24 décembre) ; 4 : livrets et présentations dans le journal, artefact Livret
+API_LEVEL = 10  # 10 : les paliers ont leur image, l'abonnement s'arrête et se reprend (26 décembre) ; 9 : le Salon dans la Discussion, les réactions (26 décembre) ; 8 : prévenir quelqu'un, écrire à un membre ou à un prénom, les images de l'Atelier à envoyer (25 décembre) ; 7 : 6 : la discussion, les livraisons, le Voyage dans l'Atelier et les dates de sortie (24 décembre au soir) ; 5 : l'affiche composée et ses vidéos (24 décembre) ; 4 : livrets et présentations dans le journal, artefact Livret
 
 REPO = os.environ.get("SITE_REPO", "Ginta998/Station-Nexus").strip()
 BRANCH = os.environ.get("SITE_BRANCH", "site").strip()

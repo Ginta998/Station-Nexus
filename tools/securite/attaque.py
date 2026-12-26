@@ -1138,6 +1138,39 @@ if atok:
     for mt in (0,-5,501,None):
         r=c.post("/api/payments/checkout",json={"kind":"soutien","montant":mt,"origin_url":"http://x","consents":{"cgv_accepted":True}},headers=V);chk(f"Soutenir une fois : {mt} € refusé ({r.status_code})",r.status_code==400)
     w=c.post("/api/creations",json={"title":"Crédit","category":"livre","credits":[{"name":"X","station":"ailleurs","ok":True,"adresse":"javascript:alert(1)"}]},headers=A).json();chk("Crédits : le navigateur ne pose pas de lien lui-même","javascript" not in str(w.get("credits")) and "javascript" not in c.get(f"/api/creations/{w['id']}").text)
+# ---------- 26 déc. : les paliers, arrêter et reprendre un abonnement ----------
+def _paliers():
+    import time as _tm
+    from types import SimpleNamespace as NS
+    vrai=server.stripe.Subscription; fin=int(_tm.time())+20*86400; ST={"arret":False,"fin":fin,"status":"active","appels":0}
+    def sub(): return {"id":"sub_x","status":ST["status"],"cancel_at_period_end":ST["arret"],"items":{"data":[{"current_period_end":ST["fin"]}]}}
+    def modify(i,**k): ST["arret"]=k["cancel_at_period_end"]; ST["appels"]+=1; return sub()
+    def retrieve(i,**k): ST["appels"]+=1; return sub()
+    server.stripe.Subscription=NS(modify=modify,retrieve=retrieve,delete=lambda *a,**k:None)
+    maj=lambda d,u=None:anyio.run(lambda:db.memberships.update_one({"user_id":uid41},{"$set":d,**({"$unset":u} if u else {})},upsert=True))
+    try:
+        T=[{"name":"Fan","price_eur":4,"perks":["Mes croquis"],"image":"https://pirate.example/x.png","couleur":"red;background:url(x)"},{"name":"Ami","price_eur":9,"image":"/api/journal/image/abcdef123456.jpg","couleur":"#A1B2C3"}]
+        avant=c.get("/api/admin/soutien",headers=A).json()["formules"]
+        for h,q in ((None,"visiteur"),(TK,"membre")):
+            r=c.put("/api/admin/soutien",json={"formules":T},headers=h or {});chk(f"Paliers : un {q} ne les change pas ({r.status_code})",r.status_code in (401,403))
+        maj({"tier_id":"fan"}); r=c.put("/api/admin/soutien",json={"formules":T},headers=A); F=r.json().get("formules") or [{},{}]
+        chk("Paliers : une image d'ailleurs et une fausse couleur sont refusées",F[0].get("image")=="" and F[0].get("couleur")=="")
+        chk("Paliers : une image de la Station et sa couleur sont gardées",F[1].get("image","").endswith("abcdef123456.jpg") and F[1].get("couleur")=="#a1b2c3")
+        P=c.get("/api/membership/plan").json()["tiers"]; chk("Paliers : ce qui est offert est compté par le serveur",all(set(t["offert"])=={"oeuvres","avance"} for t in P))
+        for u in ("cancel","reprendre"): r=c.post(f"/api/membership/{u}");chk(f"Abonnement : {u} sans compte ({r.status_code})",r.status_code in (401,403))
+        maj({"status":"active","stripe_subscription_id":"sub_x","tier_id":"fan"},{"current_period_end":"","vu_stripe":"","arret":""})
+        L=c.get("/api/me/library",headers=TK).json(); chk("Abonnement : la date de fin est lue chez Stripe",bool(L["membership"]["current_period_end"]) and L["membership"]["active"])
+        chk("Abonnement : rien de Stripe ne sort","sub_x" not in str(L))
+        r=c.post("/api/membership/reprendre",headers=TK);chk(f"Abonnement : rien à reprendre ({r.status_code})",r.status_code==404)
+        a=c.post("/api/membership/cancel",headers=TK).json();b=c.post("/api/membership/cancel",headers=TK).json();chk("Abonnement : arrêté deux fois, un seul reçu",a["ref"]==b["ref"] and ST["arret"])
+        L=c.get("/api/me/library",headers=TK).json()["membership"];chk("Abonnement : arrêté, l'accès reste jusqu'à la date",L["active"] and L["arret"]["ref"]==a["ref"])
+        r=c.post("/api/membership/reprendre",headers=TK);L=c.get("/api/me/library",headers=TK).json()["membership"];chk(f"Abonnement : repris ({r.status_code})",r.status_code==200 and not L["arret"] and not ST["arret"])
+        maj({"current_period_end":"2020-01-01T00:00:00+00:00"},{"vu_stripe":""});chk("Abonnement : renouvelé sans que Stripe prévienne, l'accès reste ouvert",c.get("/api/me/library",headers=TK).json()["membership"]["active"])
+        ST["status"]="canceled";maj({"current_period_end":"2020-01-01T00:00:00+00:00"},{"vu_stripe":""});chk("Abonnement : terminé chez Stripe, l'accès se ferme",not c.get("/api/me/library",headers=TK).json()["membership"]["active"])
+        n=ST["appels"]; [c.get("/api/me/library",headers=TK) for _ in range(5)]; chk("Abonnement : Stripe n'est pas rappelé à chaque page",ST["appels"]==n)
+    finally:
+        server.stripe.Subscription=vrai; anyio.run(lambda:db.settings.update_one({"key":"site"},{"$set":{"membership_tiers":avant}}))
+_paliers()
 # ---------- 25 déc. : prévenir quelqu'un, écrire à un membre ----------
 def _joindre():
     import asyncio,time as _tm

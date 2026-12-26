@@ -642,9 +642,9 @@ class SiteSettings(BaseModel):
         "Soutiens directement le créateur",
     ])
     membership_tiers: List[dict] = Field(default_factory=lambda: [
-        {"id": "soutien", "name": "Soutien", "price_eur": 5.0, "perks": ["Accès à tout le catalogue payant", "Tu soutiens la station 🚀"]},
-        {"id": "mecene", "name": "Mécène", "price_eur": 10.0, "perks": ["Tous les avantages Soutien", "Avantages exclusifs (à venir)"]},
-        {"id": "legende", "name": "Légende", "price_eur": 15.0, "perks": ["Tous les avantages Mécène", "Ton nom au générique (à venir)"]},
+        {"id": "soutien", "name": "Soutien", "price_eur": 5.0, "perks": []},
+        {"id": "mecene", "name": "Mécène", "price_eur": 10.0, "perks": [], "couleur": "#c98a2b"},
+        {"id": "legende", "name": "Légende", "price_eur": 15.0, "perks": [], "couleur": "#c23b5a"},
     ])
     membership_page_title: str = "L'abonnement Nexus — soutiens la station"
     membership_page_body: str = (
@@ -893,20 +893,51 @@ async def _optional_uid(authorization: Optional[str]):
         return None
 
 
+def _fin_periode(sub) -> Optional[str]:
+    """La fin du mois payé. Stripe la range sur l'abonnement (anciennes versions) ou sur sa première ligne (depuis 2025)."""
+    try:
+        t = sub.get("current_period_end") or ((sub.get("items") or {}).get("data") or [{}])[0].get("current_period_end")
+        return datetime.fromtimestamp(int(t), tz=timezone.utc).isoformat() if t else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _passee(iso: Optional[str], jours: int = 0) -> bool:
+    try:
+        return bool(iso) and datetime.fromisoformat(iso) + timedelta(days=jours) < datetime.now(timezone.utc)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+async def _abonnement(uid: Optional[str]) -> Optional[dict]:
+    """L'abonnement d'une personne, remis à l'heure chez Stripe quand sa date manque ou vient de passer (une fois par heure au plus) :
+    un renouvellement ne ferme jamais l'accès, même si Stripe ne nous a pas prévenus."""
+    m = await db.memberships.find_one({"user_id": uid}, {"_id": 0}) if uid else None
+    if not m or m.get("status") != "active":
+        return m
+    cpe, sid = m.get("current_period_end"), m.get("stripe_subscription_id")
+    if not sid or (cpe and not _passee(cpe)):
+        return m
+    if m.get("vu_stripe") and not _passee(m["vu_stripe"]):
+        return m
+    d: Dict[str, Any] = {"vu_stripe": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()}
+    try:
+        sub = await asyncio.to_thread(stripe.Subscription.retrieve, sid, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
+        if sub.get("status") in ("canceled", "unpaid", "incomplete_expired"):
+            d["status"] = "canceled"
+        d["current_period_end"] = _fin_periode(sub) or cpe
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("abonnement: %s", type(e).__name__)
+    await db.memberships.update_one({"user_id": uid, "stripe_subscription_id": sid}, {"$set": d})
+    return {**m, **d}
+
+
 async def _membership_active(uid: Optional[str]) -> bool:
-    if not uid:
+    m = await _abonnement(uid)
+    if not m or m.get("status") != "active":
         return False
-    m = await db.memberships.find_one({"user_id": uid, "status": "active"}, {"_id": 0})
-    if not m:
-        return False
-    cpe = m.get("current_period_end")
-    if cpe:
-        try:
-            if datetime.fromisoformat(cpe) < datetime.now(timezone.utc):
-                return False
-        except Exception:
-            pass
-    return True
+    # Stripe muet juste après un renouvellement : trois jours de confiance, sauf si la personne a arrêté
+    return not _passee(m.get("current_period_end"), 3 if m.get("stripe_subscription_id") and not m.get("arret") else 0)
 
 
 async def _user_owns(uid: Optional[str], cid: str) -> bool:
@@ -2508,13 +2539,8 @@ async def list_profiles():
     now = datetime.now(timezone.utc)
     mems = {}
     async for m in db.memberships.find({"status": "active"}, {"_id": 0, "user_id": 1, "tier_id": 1, "current_period_end": 1}):
-        cpe = m.get("current_period_end")
-        if cpe:
-            try:
-                if datetime.fromisoformat(cpe) < now:
-                    continue
-            except Exception:
-                pass
+        if _passee(m.get("current_period_end"), 3):
+            continue
         mems[m.get("user_id")] = m.get("tier_id")
     out = []
     for d in docs:
@@ -3345,7 +3371,7 @@ async def _grant(session_id: str):
         if sub_id:
             try:
                 sub = await asyncio.to_thread(stripe.Subscription.retrieve, sub_id, **sa)
-                cpe = datetime.fromtimestamp(sub["current_period_end"], tz=timezone.utc).isoformat()
+                cpe = _fin_periode(sub)
             except Exception:
                 pass
         # Un seul abonnement actif par compte : on résilie l'ancien si le palier change
@@ -3360,7 +3386,9 @@ async def _grant(session_id: str):
         await db.memberships.update_one(
             {"user_id": uid},
             {"$set": {"user_id": uid, "status": "active", "tier_id": rec.get("tier_id"), "stripe_subscription_id": sub_id,
-                      "current_period_end": cpe, "updated_at": now, "compte": compte}},
+                      "current_period_end": cpe, "updated_at": now, "compte": compte,
+                      "depuis": (existing or {}).get("depuis") if (existing or {}).get("status") == "active" and (existing or {}).get("depuis") else now},
+             "$unset": {"arret": "", "vu_stripe": ""}},
             upsert=True,
         )
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"granted": True}})
@@ -3639,6 +3667,22 @@ async def about_page():
             "chrono_edits": s.get("chrono_edits") or {}, "chrono_ajouts": s.get("chrono_ajouts") or []}
 
 
+async def _offerts(tiers: List[dict]) -> Dict[str, dict]:
+    """Ce que chaque palier ouvre vraiment, tout seul : les œuvres payantes comprises dans l'abonnement, et l'avance sur les prochaines sorties."""
+    out = {str(t.get("id")): {"oeuvres": 0, "avance": 0} for t in tiers}
+    now = datetime.now(timezone.utc)
+    proj = {"_id": 0, "is_paid": 1, "acces": 1, "acces_palier": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes") for f in ("release_at", "early_days", "early_tier", "masque")}}
+    async for c in db.creations.find({"brouillon": {"$ne": True}, "coming_soon": {"$ne": True}}, proj):
+        av = [(int(u.get("early_days") or 0), u.get("early_tier") or "") for k in ("chapters", "episodes") for u in (c.get(k) or [])
+              if not u.get("masque") and int(u.get("early_days") or 0) > 0 and (_parse_iso(u.get("release_at")) or now) > now]
+        for t in tiers:
+            o, r = out[str(t.get("id"))], _tier_rank(tiers, t.get("id"))
+            if c.get("is_paid") and c.get("acces") != "achat" and (not c.get("acces_palier") or r >= _tier_rank(tiers, c["acces_palier"])):
+                o["oeuvres"] += 1
+            o["avance"] = max([o["avance"]] + [d for d, x in av if not x or r >= _tier_rank(tiers, x)])
+    return out
+
+
 @api_router.get("/membership/plan")
 async def membership_plan():
     s = await db.settings.find_one({"key": "site"}, {"_id": 0}) or {}
@@ -3650,7 +3694,8 @@ async def membership_plan():
         body = SiteSettings().membership_page_body
     st = STATION.get()
     encaisse = bool(stripe.api_key) if st == DEFAULT_STATION else bool(await fin.compte_de_station(db, st))
-    return {"enabled": bool(s.get("membership_enabled")), "tiers": tiers,
+    offerts = await _offerts(tiers)
+    return {"enabled": bool(s.get("membership_enabled")), "tiers": [{**t, "offert": offerts[str(t.get("id"))]} for t in tiers],
             "soutien": {"voulu": s.get("soutien_libre") is not False, "encaisse": encaisse},
             "page_title": s.get("membership_page_title") or "L'abonnement Nexus",
             "page_body": body or "",
@@ -3716,12 +3761,14 @@ async def ecrire_soutien(body: SoutienIn, _a=Depends(require_admin)):
             except (TypeError, ValueError):
                 prix = 0
             if not nom or not 1 <= prix <= 500:
-                raise HTTPException(422, "Chaque formule a besoin d'un nom et d'un prix entre 1 et 500 €")
+                raise HTTPException(422, "Chaque palier a besoin d'un nom et d'un prix entre 1 et 500 €")
             i = str(t.get("id") or "") or re.sub(r"[^a-z0-9]+", "-", nom.lower()).strip("-")[:20] or "formule"
             while i in vus:
                 i = f"{i[:20]}-{uuid.uuid4().hex[:4]}"
             vus.add(i)
-            L.append({"id": i[:40], "name": nom, "price_eur": prix, "perks": [str(x).strip()[:140] for x in (t.get("perks") or []) if str(x).strip()][:12]})
+            L.append({"id": i[:40], "name": nom, "price_eur": prix, "perks": [str(x).strip()[:140] for x in (t.get("perks") or []) if str(x).strip()][:12],
+                      "image": str(t.get("image") or "") if IMAGE_ICI.match(str(t.get("image") or "")) else "",   # une image déjà sur la Station
+                      "couleur": str(t.get("couleur") or "").lower() if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("couleur") or "")) else ""})
         if body.formules is not None:
             for t in (await membership_plan())["tiers"]:
                 if t.get("id") not in vus and await db.memberships.count_documents({"status": "active", "tier_id": t.get("id")}):
@@ -3745,35 +3792,61 @@ async def my_library(user=Depends(get_current_user)):
     items = []
     if ids:
         items = await _light_creations({"id": {"$in": ids}})
-    m = await db.memberships.find_one({"user_id": user["id"]}, {"_id": 0})
     active = await _membership_active(user["id"])
-    return {"creations": items, "membership": {"active": active, "tier_id": (m or {}).get("tier_id"), "current_period_end": (m or {}).get("current_period_end")}}
+    m = await db.memberships.find_one({"user_id": user["id"]}, {"_id": 0}) or {}
+    dons = await db.payment_transactions.find({"user_id": user["id"], "kind": "soutien", "payment_status": "paid"}, {"_id": 0, "amount": 1, "mot": 1, "created_at": 1}).sort("created_at", -1).to_list(60)
+    return {"creations": items, "membership": {"active": active, **{k: m.get(k) for k in ("tier_id", "current_period_end", "depuis", "arret")}},
+            "soutiens": [{"montant": (d.get("amount") or 0) // 100, "mot": d.get("mot") or "", "le": d.get("created_at")} for d in dons]}
 
 
 @api_router.post("/membership/cancel")
 async def membership_cancel(user=Depends(get_current_user)):
-    m = await db.memberships.find_one({"user_id": user["id"]}, {"_id": 0})
-    if not m or not m.get("stripe_subscription_id"):
+    active = await _membership_active(user["id"])
+    m = await db.memberships.find_one({"user_id": user["id"]}, {"_id": 0}) or {}
+    if not active or not m.get("stripe_subscription_id"):
         raise HTTPException(404, "Aucun abonnement actif")
+    if m.get("arret"):  # déjà arrêté : on redonne le même reçu, sans deuxième mail
+        a = m["arret"]
+        return {"status": "cancel_scheduled", "current_period_end": m.get("current_period_end"), "ref": a.get("ref"), "at": a.get("le"), "mail": bool(a.get("mail"))}
     try:
-        await asyncio.to_thread(stripe.Subscription.modify, m["stripe_subscription_id"], cancel_at_period_end=True, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
+        sub = await asyncio.to_thread(stripe.Subscription.modify, m["stripe_subscription_id"], cancel_at_period_end=True, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
     except Exception as e:
-        raise HTTPException(500, f"Stripe: {e}")
+        logging.getLogger(__name__).warning("resiliation: %s", e)
+        raise HTTPException(502, "Stripe ne répond pas. Réessaie dans un instant, rien n'a changé.")
     now = datetime.now(timezone.utc)
     ref = f"RES-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
-    end = m.get("current_period_end")
+    end = _fin_periode(sub) or m.get("current_period_end")
     await db.cancellations.insert_one({"ref": ref, "user_id": user["id"], "created_at": now.isoformat(),
                                        "subscription_id": m["stripe_subscription_id"], "effective_at": end})
     try:
         end_txt = datetime.fromisoformat(end).strftime("%d/%m/%Y") if end else "la fin de la période en cours"
     except Exception:
         end_txt = "la fin de la période en cours"
-    await _send_email(user.get("email"), f"Résiliation de ton abonnement — {ref}", _mail_html("Résiliation enregistrée",
+    parti = await _send_email(user.get("email"), f"Résiliation de ton abonnement — {ref}", _mail_html("Résiliation enregistrée",
         f"<p>Nous avons bien reçu ta demande de résiliation le {now.strftime('%d/%m/%Y à %H:%M')} (UTC).</p>"
         f"<p><b>Référence :</b> {ref}<br><b>Fin de l'abonnement :</b> {end_txt}</p>"
         "<p>Tu gardes ton accès jusqu'à cette date, et aucun nouveau prélèvement n'aura lieu.</p>"
         "<p>Conserve cet email : il vaut accusé de réception.</p>"))
-    return {"status": "cancel_scheduled", "current_period_end": end, "ref": ref, "at": now.isoformat()}
+    await db.memberships.update_one({"user_id": user["id"]}, {"$set": {"arret": {"le": now.isoformat(), "ref": ref, "mail": bool(parti)}, "current_period_end": end}})
+    return {"status": "cancel_scheduled", "current_period_end": end, "ref": ref, "at": now.isoformat(), "mail": bool(parti)}
+
+
+@api_router.post("/membership/reprendre")
+async def membership_reprendre(user=Depends(get_current_user)):
+    """Changer d'avis avant la fin du mois payé : rien à repayer, l'abonnement continue."""
+    active = await _membership_active(user["id"])
+    m = await db.memberships.find_one({"user_id": user["id"]}, {"_id": 0}) or {}
+    if not active or not m.get("arret") or not m.get("stripe_subscription_id"):
+        raise HTTPException(404, "Il n'y a rien à reprendre")
+    try:
+        sub = await asyncio.to_thread(stripe.Subscription.modify, m["stripe_subscription_id"], cancel_at_period_end=False, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("reprise: %s", e)
+        raise HTTPException(502, "Stripe ne répond pas. Réessaie dans un instant, rien n'a changé.")
+    end = _fin_periode(sub) or m.get("current_period_end")
+    await db.memberships.update_one({"user_id": user["id"]}, {"$set": {"current_period_end": end}, "$unset": {"arret": ""}})
+    await db.cancellations.update_one({"ref": m["arret"].get("ref")}, {"$set": {"reprise": datetime.now(timezone.utc).isoformat()}})
+    return {"status": "active", "current_period_end": end}
 
 
 # ==================== Le Salon : salon.py ====================
@@ -4727,7 +4800,7 @@ from salle import build_salle  # noqa: E402
 api_router.include_router(build_salle(db, _voyage.nx))  # être ensemble dans un Atelier : présence, écran en direct, discussion, pages à plusieurs
 from envois import build_envois  # noqa: E402
 api_router.include_router(build_envois(db, _voyage.nx, _storage_put, _storage_get, OBJ_APP_NAME))  # les livraisons : confier un son, un texte, des images
-from offres import build_offres  # noqa: E402
+from offres import build_offres, IMAGE as IMAGE_ICI  # noqa: E402
 api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit, notifs.prevenir, _send_email, _mail_html, _base_ici))  # « Travailler avec moi » : les offres, les demandes
 from joindre import build_joindre  # noqa: E402
 api_router.include_router(build_joindre(db, _voyage.nx, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici, _bg))  # prévenir quelqu'un qui n'est pas là
