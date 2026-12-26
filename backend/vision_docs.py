@@ -39,6 +39,7 @@ DOCS = [
     ("essais", "essais-v3", "Essais — liens et changements"),
     ("essais", "tests-artistes", "Test des trois artistes"),
     ("vision", "soutien-cartes-collection", "Soutenir, les cartes et Ma collection (26 décembre)"),
+    ("vision", "equipe-guide", "L'Équipe guide pour de vrai (26 décembre, soir)"),
     ("vision", "bulle-voyage-envoyer", "La bulle, le Voyage, Mina et Inès, Envoyer (25 décembre)"),
     ("vision", "gestes-reponse", "Un geste a toujours une réponse (25 décembre)"),
     ("vision", "mission", "La mission de la Station"),

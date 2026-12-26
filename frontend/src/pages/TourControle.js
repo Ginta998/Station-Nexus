@@ -5,7 +5,7 @@ import CoeurNX from "@/components/nx/CoeurNX";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
+import { IoChatbubblesOutline, IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { api, getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -22,6 +22,7 @@ import Visage from "@/components/equipe/Visage";
 import Compte from "@/components/tour/Compte";
 import { DepotDA } from "@/components/tour/MarqueDA";
 import TourFinances from "@/pages/TourFinances";
+import TourProblemes from "@/pages/TourProblemes";
 import TourNouveautes from "@/pages/TourNouveautes";
 import TourVision from "@/pages/TourVision";
 import TourQuetes, { Cinematiques } from "@/pages/TourQuetes";
@@ -60,13 +61,13 @@ function Apparence({ app, setApp }) {
 // La Station de l'artiste, elle, reste un lieu de création : la gestion de la plateforme se fait ici.
 const ONGLETS = [
   { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "remplir", t: "À remplir", I: IoCheckboxOutline }, { k: "finances", t: "Finances", I: IoWalletOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "vision", t: "Vision", I: IoCompassOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
-  { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
+  { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "problemes", t: "Problèmes", I: IoChatbubblesOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
   { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "quetes", t: "Quêtes", I: IoMapOutline }, { k: "une", t: "Une du Nexus", I: IoMegaphoneOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "dev", t: "Dev", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
 // six espaces au lieu de seize onglets ; chaque espace a ses pages (onglets du dessous)
 const GROUPES = [
   { k: "accueil", t: "Accueil", I: IoGridOutline, p: ["vue", "remplir"] },
-  { k: "gens", t: "Communauté", I: IoPeopleOutline, p: ["comptes", "moderation", "une"] },
+  { k: "gens", t: "Communauté", I: IoPeopleOutline, p: ["comptes", "problemes", "moderation", "une"] },
   { k: "argent", t: "Argent", I: IoWalletOutline, p: ["finances", "licences"] },
   { k: "histoire", t: "Équipe", I: IoSparklesOutline, p: ["equipe", "quetes", "cine"] },
   { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "da", "demarrage", "carte", "nouveautes", "dev"] },
@@ -111,6 +112,7 @@ function Accueil({ d, go, ctx }) {
   const nouv = (() => { try { if (localStorage.getItem("nx-tour-vu") === CHANGELOG.version) return 0; } catch (_) { /* rien */ } return (CHANGELOG.patches?.[0]?.groups?.Nouveau || []).length; })();
   const todo = [
     d?.nuke && { I: IoTrashOutline, t: "Une suppression totale est programmée", s: `le ${when(d.nuke.at)} · tu peux l'annuler`, go: "donnees", urg: true },
+    d?.problemes > 0 && { I: IoChatbubblesOutline, t: pl(d.problemes, "personne a un problème", "personnes ont un problème"), s: "Dit à Mina", go: "problemes", urg: true },
     d?.signalements > 0 && { I: IoFlagOutline, t: pl(d.signalements, "signalement à traiter", "signalements à traiter"), s: "Modération", go: "moderation", urg: true },
     d?.suspects > 0 && { I: IoShieldHalfOutline, t: pl(d.suspects, "visite suspecte", "visites suspectes"), s: "à examiner avec moi", go: "sentinelle", urg: true },
     fAlerte && { I: IoWalletOutline, t: "Un seuil de revenus approche", s: "Finances", go: "finances", urg: true },
@@ -268,6 +270,7 @@ export default function TourControle() {
         {tab === "sentinelle" && <SecuriteView />}
         {tab === "verifs" && <TourVerifications />}
         {tab === "comptes" && <Comptes />}
+        {tab === "problemes" && <TourProblemes />}
         {tab === "moderation" && <div className="tc-card"><ReportsAdmin /></div>}
         {tab === "donnees" && <Donnees />}
         {tab === "journal" && <Journal />}

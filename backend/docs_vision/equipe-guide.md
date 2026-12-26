@@ -1,0 +1,37 @@
+# L'Équipe guide pour de vrai (26 décembre, soir)
+
+Demandes de Brichel, 18 h 08 et 18 h 14 : « il faut qu'elles aident vraiment, qu'elles guident, comme Rei qui mène directement là où il faut ». Jamais des encyclopédies, on reste court. Rien promis qui n'existe pas encore.
+
+## Qui fait quoi, chez l'artiste
+| | Ce qu'elle fait |
+|---|---|
+| **Mina** | « J'ai un problème » : la personne écrit avec ses mots, une capture si elle veut. Ouvert aussi au public. |
+| **Rei** | « Où est… ? » (un texte, un artefact, mes œuvres, mes ventes, un réglage) et « Aide-moi à habiller mon Atelier » (thème et fond, widgets, déplacer, barre du bas). Elle ouvre l'endroit exact. |
+| **Élise** | Deux questions, un seul artefact, avec la raison. S'il est installé, elle l'ouvre ; sinon, sa fiche au Nexus Shop. |
+| **Inès** | « Je fais quoi aujourd'hui ? » : une seule action, d'après la vraie Station. Trois au plus, l'une après l'autre. |
+
+## Ce qu'Inès regarde, dans l'ordre
+Une demande de travail sans réponse · un message non lu · une sortie dans la semaine · une sortie de la semaine passée · une œuvre prête mais cachée · rien sorti depuis un mois · une œuvre sans affiche · aucun prix et soutien fermé · services fermés · sinon, aller vers quelqu'un. Une règle ne parle que si elle est vraie.
+
+Idées reprises des documents de Brichel (agir avant l'inspiration, montrer un premier fragment, une date pour un duo, donner et connecter avant de vendre). Écarté : fausse urgence, dette morale, chiffres inventés.
+
+## « J'ai un problème »
+- Partent avec le message, et c'est écrit avant l'envoi : la page, la version, l'appareil. Jamais l'adresse IP.
+- La tour : Communauté, **Problèmes** (Nouveau, En cours, Réglé), et un rappel sur son accueil. Répondre fait passer en « En cours ».
+- La réponse arrive dans les **Messages** de la personne, avec un mail si elle en a donné un. Elle marche aussi pour un artiste dans sa propre Station.
+- Un message réglé s'efface au bout de 180 jours. Il suit le compte : dans l'export des données, et supprimé avec lui.
+
+## La bulle
+- Celle du lieu passe devant : Inès dans C.S.C, P.P et ses applis, Mina dans Voyage, Sayuri dans Sécurité, Rei ailleurs. Aucun dialogue ne se lance tout seul.
+- Le « ! » se voit au-dessus de celle qui a une quête, dans la liste et dans la rangée.
+- Onglets, visages et bulle : un seul bloc.
+- Messages : cinq visages au plus, puis « Tous ». Le portrait choisi par chacun, sa lettre sinon.
+
+## Corrigé au passage
+Quand une fille emmenait dans l'Atelier, la dernière appli ouverte se remettait par-dessus.
+
+## Plus tard
+Vidéos d'explication d'Élise. Annonce d'un nouvel artefact quand il est pertinent (le Shop ne sait pas encore ce qui est nouveau pour chacun).
+
+## Technique
+`data/equipe/agir.js` (tout ce qu'elles proposent), `lib/agirEquipe.js` (ouvrir l'endroit), `lib/elan.js` (ce qu'Inès lit), `components/atelier/pagesNoms.js` (qui est devant), `components/compagnie/Probleme.js`, `pages/TourProblemes.js`, `backend/problemes.py`. Niveau du serveur : **11**, donc mise à jour Emergent avant la version. Essais : `tools/ensemble/acte28.py`, `acte29.py`, `acte30.py`.

@@ -210,6 +210,7 @@ def build_legal_router(
             "resiliations": await many("cancellations", {"user_id": uid}),
             "retractations": await many("withdrawals", {"$or": [{"user_id": uid}, {"email": email}]}),
             "signalements_envoyes": await many("reports", {"reporter_id": uid}),
+            "problemes_signales": await many("problemes", {"uid": uid}),
             "messages_salon": await many("chat_messages", {"author_id": uid}),
             "messages_prives": await many("chat_dms", {"$or": [{"from_id": uid}, {"to_id": uid}]}),
             "newsletter": bool(email and await db.subscribers.find_one({"email": email})),
@@ -238,6 +239,7 @@ def build_legal_router(
         await db.chat_presence.delete_many({"user_id": uid})
         await db.push_subscriptions.delete_many({"user_id": uid})
         await db.profiles.delete_many({"account_id": uid})
+        await brute.problemes.delete_many({"uid": uid})
         await db.visas.update_many({"membre": uid}, {"$set": {"statut": "revoque"}, "$unset": {"membre": ""}})  # sa discussion avec l'artiste se ferme
         if email:
             await db.subscribers.delete_many({"email": email})

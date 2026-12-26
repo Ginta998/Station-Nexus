@@ -72,6 +72,8 @@ export default function AtelierApp({ onLeave }) {
     if (COTE) return { name: COTE }; // l'Atelier ouvert dans le volet de côté : une seule appli, en version réduite
     // un rechargement pendant que la page d'une œuvre était ouverte dans l'Atelier : on la rouvre, au même écran
     try { const r = JSON.parse(sessionStorage.getItem("nx-fiche") || "null"); if (r?.at && r.cid) { sessionStorage.removeItem("nx-fiche"); sessionStorage.setItem("nx-fiche-reprise", JSON.stringify(r)); return { name: "creations", fiche: r.cid }; } } catch (_) { /* rien */ }
+    // on arrive avec une destination (Inès, Rei, un lien) : la dernière appli ouverte ne se remet pas par-dessus
+    try { if (new URLSearchParams(window.location.search).get("etape") || sessionStorage.getItem("nx-at-etape") || sessionStorage.getItem("nx-os-faire")) { sessionStorage.removeItem("nx-at-view"); return { name: "home" }; } } catch (_) { /* rien */ }
     try { const v = sessionStorage.getItem("nx-at-view"); const ms = sessionStorage.getItem("nx-at-ms"); if (v) return ms && v === "manuscrit" ? { name: v, id: ms } : { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
   // un artefact mis en maintenance (ou indisponible) par l'admin, dans le Nexus Shop : sa page montre Rei et le mot de l'admin, rien d'autre
   const etatsArt = useEtatArtefacts();
@@ -84,6 +86,7 @@ export default function AtelierApp({ onLeave }) {
   const [viewing, setViewing] = useState(null);
   const [uForm, setUForm] = useState(null);
   const [palette, setPalette] = useState(false);
+  useEffect(() => { const f = () => setPalette(true); window.addEventListener("nx-recherche", f); return () => window.removeEventListener("nx-recherche", f); }, []);
   const [drop, setDrop] = useState(null);
   const [screen, setScreen] = useState(null);
   const [bunny, setBunny] = useState(false);

@@ -18,6 +18,7 @@ import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso, FondHorloge } from "@/com
 import { Cartouche, Eventail, Rayon, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ouvrirFicheShop } from "@/lib/shopFiche";
+import { filleDe } from "@/components/atelier/pagesNoms";
 import Habiller from "@/components/atelier/nexusos/Habiller";
 const ShopFen = lazy(() => import("@/pages/NexusShop"));
 const GalerieFen = lazy(() => import("@/components/atelier/nexusos/galerie"));
@@ -513,6 +514,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
   const [sortie, setSortie] = useState(null);
+  // Rei et les autres ouvrent l'endroit exact (lib/agirEquipe.js) ; venu de la Station, l'endroit attend que le bureau soit là
+  const faireR = useRef(null); faireR.current = (u) => { const [t, q, z] = String(u || "").split(":"); setGeste(null); setTout(false);
+    if (t === "app") return ouvrirApp(q); if (q === "recherche") return window.dispatchEvent(new Event("nx-recherche")); if (q === "reglage") return ouvrirApp("settings", { name: "settings", sec: z });
+    toutFermer?.(); if (q === "applis") setTout(true); else if (q === "habiller") setHabille(true); else if (q === "dock") setDockEd(true); else if (q === "modifier") modifier(true); else if (q === "widgets") { modifier(true); setGalerie(true); } return undefined; };
+  useEffect(() => { const f = (e) => faireR.current(e.detail); window.addEventListener("nx-os-faire", f); let x = ""; try { x = sessionStorage.getItem("nx-os-faire") || ""; sessionStorage.removeItem("nx-os-faire"); } catch (_) { /* rien */ } const t = x ? setTimeout(() => faireR.current(x), 200) : 0; return () => { window.removeEventListener("nx-os-faire", f); clearTimeout(t); }; }, []);
   useEffect(() => { const f = (e) => (e.detail === "shop" ? ouvrirApp("@shop") : setSortie(e.detail)); window.addEventListener("nx-os-sortie", f); return () => window.removeEventListener("nx-os-sortie", f); }, []);
   // la vue d'ensemble (comme Exposé) : toutes les fenêtres rangées en grille, on choisit d'un clic
   const [apercu, setApercu] = useState(false);
@@ -705,6 +711,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
 
   // Rei vit dans le dock (plus de doublon en bas à droite) ; par elle, on appelle les autres selon la question
   const questRei = useQuest("rei", "atelier", true, false);
+  // celle du lieu passe devant : Inès dans C.S.C, Mina dans Voyage, Rei ailleurs (26 déc., Brichel)
+  const devantApp = plein ? (typeof plein.view?.name === "string" ? plein.view.name : plein.k) : ([...fens].filter((x) => !x.min).sort((x, y) => (y.z || 0) - (x.z || 0))[0]?.k || "");
+  const chef = filleDe(geste, devantApp); useEffect(() => { cp.maj({ chef }); document.documentElement.dataset.nxGeste = geste || ""; return () => { document.documentElement.dataset.nxGeste = ""; }; }, [chef, geste]);
   const [bunnyOuvert, setBunnyOuvert] = useState(false); const avant = useAvant(); const { ouvert: chat, mode: modeB, lieux: lieuxB, neufs } = useCp(); const enMsg = modeB === "messages" && lieuxB.length > 0; // le portrait mis en avant : une des filles, ou la personne avec qui l'on parle
   useEffect(() => { const t = setInterval(() => setBunnyOuvert(!!document.querySelector("[data-testid=eqa-bulle],[data-testid=equipe-choix],[data-testid=pont-eq-bulle],[data-testid=contacter]")), 600); return () => clearInterval(t); }, []);
   // la mise en veille : après un moment sans bouger (Réglages › Ateliers, 5 minutes par défaut), l'écran de veille et son horloge
@@ -896,7 +905,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {gestes && ["comptes", "voyage"].map(Gs)}{gestes && estPc && L.length > 0 && <span className="nxo-sep" />}
         {(gestes && !estPc ? [] : L.slice(m)).map((k) => <Dk key={k} k={k} on={ouvertes.has(k)} onClick={dockClic} icone={iconeDe(k, 22)} onDropItem={dockDrop} />)}
         {estPc && fens.some((f) => !L.includes(f.k)) && <><span className="nxo-sep" />{fens.filter((f) => !L.includes(f.k)).map((f) => <Dk key={"o-" + f.k} k={f.k} on onClick={dockClic} icone={iconeDe(f.k, 22)} onDropItem={dockDrop} />)}</>}
-        <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert || chat ? " on" : "") + (enMsg ? " gens" : "")} onClick={() => { son("clic"); if (chat) cp.maj({ ouvert: false }); else if (enMsg && !bunnyOuvert) ouvrirDiscussion(); else window.dispatchEvent(new CustomEvent("nx-equipe-choix", { detail: "bascule" })); }} aria-label={(enMsg ? "Mes messages" : "Parler à l'Équipe") + (neufs ? `, ${neufs} message${neufs > 1 ? "s" : ""}` : "")} data-testid="nxos-dock-rei"><span className="ico" key={enMsg ? "msg" : "eq"}>{enMsg ? (avant ? <Tete nom={avant.nom} gens={avant.tous} photo={avant.photo} la={avant.f.la} /> : <span className="cp-tete"><IoChatbubbleOutline size={22} /></span>) : <img src={faceUrl("rei", "sourire")} alt="" draggable="false" />}</span>{neufs > 0 ? <i className="cp-n rei-n">{neufs > 9 ? "9+" : neufs}</i> : questRei && !enMsg && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">{enMsg ? "Messages" : "Équipe"}</span>{gestes && <span className="gs-nom">{enMsg ? "Messages" : "Équipe"}</span>}</button>
+        <span className="nxo-sep" /><button className={"nxo-dk rei-b" + (bunnyOuvert || chat ? " on" : "") + (enMsg ? " gens" : "")} onClick={() => { son("clic"); if (chat) cp.maj({ ouvert: false }); else if (enMsg && !bunnyOuvert) ouvrirDiscussion(); else window.dispatchEvent(new CustomEvent("nx-equipe-choix", { detail: "bascule" })); }} aria-label={(enMsg ? "Mes messages" : "Parler à l'Équipe") + (neufs ? `, ${neufs} message${neufs > 1 ? "s" : ""}` : "")} data-testid="nxos-dock-rei"><span className="ico" key={enMsg ? "msg" : "eq"}>{enMsg ? (avant ? <Tete nom={avant.nom} gens={avant.tous} photo={avant.photo} la={avant.f.la} /> : <span className="cp-tete"><IoChatbubbleOutline size={22} /></span>) : <img key={chef} src={faceUrl(chef, "sourire")} alt="" draggable="false" />}</span>{neufs > 0 ? <i className="cp-n rei-n">{neufs > 9 ? "9+" : neufs}</i> : questRei && !enMsg && <span className="rei-q" style={{ "--qt": TYPES_QUETE[questRei]?.couleur }} aria-label="Une quête t'attend">!</span>}<span className="nxo-bulle">{enMsg ? "Messages" : "Équipe"}</span>{gestes && <span className="gs-nom">{enMsg ? "Messages" : "Équipe"}</span>}</button>
       </nav>
       
       </div>

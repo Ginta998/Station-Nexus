@@ -3876,11 +3876,16 @@ def _bg(coro):
     t.add_done_callback(_BG_TASKS.discard)
 
 
+async def _avatar_de(uid: str) -> str:
+    """Le portrait choisi par quelqu'un : son profil ici, sinon celui de son compte, sinon celui de son profil dans une autre Station (la sienne)."""
+    p = await db.profiles.find_one({"account_id": uid}, {"_id": 0, "avatar": 1}) or {}
+    u = await db.users.find_one({"id": uid}, {"_id": 0, "avatar": 1}) or {}
+    return p.get("avatar") or u.get("avatar") or (await getattr(db, "brute", db).profiles.find_one({"account_id": uid, "avatar": {"$nin": ["", None]}}, {"_id": 0, "avatar": 1}) or {}).get("avatar") or ""
+
+
 @api_router.get("/chat/avatar/{uid}")
 async def chat_avatar(uid: str):
-    p = await db.profiles.find_one({"account_id": uid}, {"_id": 0, "avatar": 1})
-    u = await db.users.find_one({"id": uid}, {"_id": 0, "avatar": 1}) or {}
-    a = (p or {}).get("avatar") or u.get("avatar") or ""
+    a = await _avatar_de(uid)
     if not a.startswith("data:") or "," not in a:
         raise HTTPException(404, "Pas de photo")
     head, b64 = a.split(",", 1)
@@ -4796,6 +4801,11 @@ api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limi
 from voyage import adresse_de, build_voyage  # noqa: E402
 _voyage = build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _mint_token, JWT_SECRET)
 api_router.include_router(_voyage)  # l'artefact Voyage : visas, titres de séjour, Atelier en visite
+
+
+async def _portrait(uid: str) -> str:
+    return _avatar_url(uid, await _avatar_de(uid))
+_voyage.nx["portrait"] = _portrait
 from salle import build_salle  # noqa: E402
 api_router.include_router(build_salle(db, _voyage.nx))  # être ensemble dans un Atelier : présence, écran en direct, discussion, pages à plusieurs
 from envois import build_envois  # noqa: E402
@@ -4804,6 +4814,8 @@ from offres import build_offres, IMAGE as IMAGE_ICI  # noqa: E402
 api_router.include_router(build_offres(db, _voyage.nx, require_admin, rate_limit, notifs.prevenir, _send_email, _mail_html, _base_ici))  # « Travailler avec moi » : les offres, les demandes
 from joindre import build_joindre  # noqa: E402
 api_router.include_router(build_joindre(db, _voyage.nx, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici, _bg))  # prévenir quelqu'un qui n'est pas là
+from problemes import build_problemes  # noqa: E402
+api_router.include_router(build_problemes(db, _voyage.nx, _optional_user, get_current_user, require_plateforme, rate_limit, notifs.prevenir))  # « J'ai un problème » : dit à Mina, reçu dans la tour
 from salon import build_salon  # noqa: E402
 api_router.include_router(build_salon(db, _voyage.nx, _author_info, _avatar_url, _broadcast_chat_push, _bg))  # la discussion de tous les membres, dans la même liste que les autres
 from affaires import build_affaires  # noqa: E402

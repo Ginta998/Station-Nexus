@@ -23,6 +23,8 @@ import "@/components/equipe/equipe.css";
 import { scriptPont } from "@/data/equipe/pont";
 import { Choix, Filles, Onglets } from "@/components/compagnie/Gens";
 import { Tete } from "@/components/compagnie/Discussion";
+import { agirEquipe } from "@/lib/agirEquipe";
+import { useElan } from "@/lib/elan";
 import { cp, enMode, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
 
 // L'Équipe Nexus dans la Station, à la place de Bunny : la même icône en bas à droite ; on la touche, elle parle.
@@ -67,9 +69,10 @@ export default function EquipeHost() {
   useEffect(() => { if (!tourVie) return; const mm = memV(); mm.sout = (tourVie.abonnes_news || 0) + (tourVie.commentaires || 0) + 2 * (tourVie.comptes_7j || 0); memSaveV(mm); }, [tourVie]);
   const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
   const creator = !!isAdmin;
-  const questM = useQuest(who, "station", creator, open), questI = useQuest("ines", "station", creator, open); const quest = questM || questI; // Inès garde ses quêtes : on les trouve en lui parlant
+  const questM = useQuest(who, "station", creator, open), questI = useQuest("ines", "station", creator, open); const quest = questM || questI; const quetes = { mina: questM, ines: questI }; const chef = creator && /^\/(soutien|services)/.test(pathname) ? "ines" : who; // Inès garde ses quêtes : on les trouve en lui parlant
   const id = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; const cur = id ? all.find((x) => x.id === id) : null;
-  const ctx = useMemo(() => ({
+  const elan = useElan(creator);
+  const ctx = useMemo(() => ({ elan,
     h: new Date().getHours(), ici: pathname, station: settings?.name || "", nom: profile?.name || "", version: VERSION,
     lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
@@ -80,7 +83,7 @@ export default function EquipeHost() {
       return { sorties: rec.slice(0, 3), sortie: rec.find((x) => !ann.includes(x.k)) || null, prochaine: sorties?.next || null }; })(),
     pick: (() => { const l = all.filter((x) => x.id !== id && x.title); if (!l.length) return null; const x = l[Math.floor(Math.random() * l.length)]; return { id: x.id, titre: x.title, accroche: String(x.tagline || "").slice(0, 140) }; })(),
     manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
-  }), [settings, profile, all, cur, sorties, pathname]);
+  }), [settings, profile, all, cur, sorties, pathname, elan]);
   // 19 déc. (Brichel : « dis-moi bonjour, la base ; si tu as un truc important, une petite phrase d'une autre couleur ») :
   // une annonce ne remplace plus l'accueil. Elle dit bonjour comme d'habitude, et l'annonce attend dans une réplique à elle,
   // marquée « ! » à sa couleur ; un toucher la fait dire, avec son bouton (ouvrir les notifications…).
@@ -111,15 +114,15 @@ export default function EquipeHost() {
   return (
     <div className={"eqh" + (ferme ? " ferme" : "") + (rangee && !pris ? " rangee" : "")} data-testid="equipe-host" style={{ "--eq": m.couleur }}>
       {pris && <Onglets mode="equipe" visiteur={!creator} />}
-      {creator && (open || autre) && <Filles qui={autre || who} onQui={parler} />}
-      {choix && <Choix onQui={parler} onFermer={() => setChoix(false)} quete={questM ? who : questI ? "ines" : ""} />}
-      {autre && <Dialogue key={"a" + autre} who={autre} script={autre === "ines" && !creator ? INES_VISITEUR : scriptPont(autre, estPlateforme() ? "Capitaine" : profile?.name || "")} place={autre === "ines" ? "station" : ""} ctx={ctx} creator={creator} onClose={() => setAutre(null)} onAction={(a) => { if (a && String(a).startsWith("nav:")) nav(a.slice(4)); setAutre(null); }} testid="pont-eq-bulle" />}
+      {creator && (open || autre) && <Filles qui={autre || who} onQui={parler} quetes={quetes} />}
+      {choix && <Choix onQui={parler} onFermer={() => setChoix(false)} quetes={quetes} chef={chef} />}
+      {autre && <Dialogue key={"a" + autre} who={autre} script={autre === "ines" && !creator ? INES_VISITEUR : scriptPont(autre, estPlateforme() ? "Capitaine" : profile?.name || "")} place={autre === "ines" ? "station" : ""} ctx={ctx} creator={creator} onClose={() => setAutre(null)} onAction={(a) => { if (agirEquipe(a, nav)) { setAutre(null); return; } if (a && String(a).startsWith("nav:")) nav(a.slice(4)); setAutre(null); }} testid="pont-eq-bulle" />}
       {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqh-bulle"
-        onAction={(a) => { if (a === "cta" && say?.cta?.event) { try { window.dispatchEvent(new CustomEvent(say.cta.event)); } catch (_) { /* rien */ } close(); } else if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
+        onAction={(a) => { if (agirEquipe(a, nav)) { close(); return; } if (a === "cta" && say?.cta?.event) { try { window.dispatchEvent(new CustomEvent(say.cta.event)); } catch (_) { /* rien */ } close(); } else if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       {/* le point d'exclamation d'une quête : posé à l'extérieur du portrait, jamais rogné par son cadre */}
       {!pris && !messages && quest && <span className="eq-quest eq-quest-out" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       <button className={"eqh-btn" + (pris ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } if (chat) cp.maj({ ouvert: false }); else if (open) close(); else if (pris) { setChoix(false); setAutre(null); } else if (messages) ouvrirDiscussion(); else if (creator) setChoix(true); else setOpen(true); }} aria-label={(messages ? "Mes messages" : creator ? "Parler à l'Équipe" : `${m.nom}, ${m.role}`) + (neufs ? `, ${neufs} message${neufs > 1 ? "s" : ""}` : "")} aria-expanded={pris || chat} data-testid="eqh-btn">
-        {neufs > 0 && !pris && !chat && <i className="cp-n eqh-n">{neufs > 9 ? "9+" : neufs}</i>}{messages && !pris ? (avant ? <Tete nom={avant.nom} gens={avant.tous} photo={avant.photo} t={58} /> : <span className="cp-tete"><IoChatbubbleOutline size={26} /></span>) : <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />}
+        {neufs > 0 && !pris && !chat && <i className="cp-n eqh-n">{neufs > 9 ? "9+" : neufs}</i>}{messages && !pris ? (avant ? <Tete nom={avant.nom} gens={avant.tous} photo={avant.photo} t={58} /> : <span className="cp-tete"><IoChatbubbleOutline size={26} /></span>) : <Visage who={open ? mood.par || who : autre || chef} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />}
         {!open && <span className="eqh-dot" aria-hidden="true" />}
       </button>
     </div>

@@ -1,4 +1,5 @@
 import { avecAide } from "@/data/equipe/aide";
+import { avecAgir } from "@/data/equipe/agir";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { avecMission, avecAppel } from "@/data/equipe/mission";
 import { noterMission } from "@/lib/missions";
@@ -69,7 +70,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
   const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
   // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
-  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; const s1 = avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); return creator ? avecAide(who, s1, ctx) : s1; });
+  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; const s1 = avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); return creator ? avecAide(who, avecAgir(who, s1, ctx), ctx) : who === "mina" ? avecAgir(who, s1, ctx) : s1; });
   // un Effaceur dans la Station : la bulle est envahie (grise, un trou noir, les lignes qui glissent)
   const [inv, setInv] = useState(() => incursionActive());
   useEffect(() => { const f = () => setInv(incursionActive()); window.addEventListener("nx-incursion-etat", f); return () => window.removeEventListener("nx-incursion-etat", f); }, []);

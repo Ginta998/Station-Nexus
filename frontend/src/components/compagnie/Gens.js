@@ -1,10 +1,11 @@
 // En haut de la bulle : deux onglets, l'Équipe ou les Messages. Jamais les deux ensemble (25 déc., Brichel : « là, c'est trop mélangé »).
 // Sous l'onglet Messages, la rangée des gens ; sous l'onglet Équipe, la rangée des filles.
 import { useRef } from "react";
-import { IoAdd, IoChatbubbleOutline, IoClose, IoPeopleOutline, IoSparklesOutline } from "react-icons/io5";
+import { IoChatbubbleOutline, IoClose, IoListOutline, IoPeopleOutline, IoSparklesOutline } from "react-icons/io5";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { AIDE } from "@/data/equipe/aide";
-import { cleDe, cp, ouvrirDiscussion, ouvrirEquipe, useCp, useGens } from "./etat";
+import { TYPES_QUETE } from "@/lib/questTypes";
+import { cleDe, ouvrirDiscussion, ouvrirEquipe, useCp, useGens } from "./etat";
 import { Tete } from "./Discussion";
 
 // ce que chacune sait faire, en un mot (l'ordre : celle du lieu d'abord)
@@ -21,17 +22,23 @@ export function Onglets({ mode, visiteur }) {
   const T = [["equipe", visiteur ? EQUIPE[equipe].nom.split(" ")[0] : "Équipe", IoSparklesOutline, ouvrirEquipe], ["messages", "Messages", IoChatbubbleOutline, () => ouvrirDiscussion()]];
   return <div className="bm" role="tablist" aria-label="La bulle" data-testid="bulle-modes">{T.map(([k, t, I, f]) => <button type="button" key={k} role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => mode !== k && f()} data-testid={`bm-${k}`}><I size={19} aria-hidden="true" />{t}{k === "messages" && neufs > 0 && <i className="cp-n">{neufs > 9 ? "9+" : neufs}</i>}</button>)}</div>;
 }
-export function Filles({ qui, onQui }) {
-  return <nav className="gn fi" aria-label="À qui parler" data-testid="filles">{FILLES.map((k) => <button type="button" key={k} className={k === qui ? "on" : ""} aria-current={k === qui} onClick={() => k !== qui && onQui(k)} data-testid={`fi-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span>{EQUIPE[k].nom.split(" ")[0]}</span></button>)}</nav>;
+// le « ! » d'une quête, au-dessus de celle qui en a une (quetes : { ines: "secondaire" })
+const Q = ({ t }) => (t ? <i className="fi-q" style={{ "--qt": TYPES_QUETE[t]?.couleur }} title="Elle a une quête pour toi" aria-label="une quête">!</i> : null);
+export function Filles({ qui, onQui, quetes = {} }) {
+  return <nav className="gn fi" aria-label="À qui parler" data-testid="filles">{FILLES.map((k) => <button type="button" key={k} className={k === qui ? "on" : ""} aria-current={k === qui} onClick={() => k !== qui && onQui(k)} data-testid={`fi-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span>{EQUIPE[k].nom.split(" ")[0]}</span>{k !== qui && <Q t={quetes[k]} />}</button>)}</nav>;
 }
-export function Choix({ onQui, onFermer, quete }) {
+// chef : celle du lieu où l'on est, elle passe devant ; les autres restent juste en dessous
+export function Choix({ onQui, onFermer, quetes = {}, chef = "mina" }) {
   return <section className="eq-bulle ch-e" role="dialog" aria-label="Parler à l'Équipe" data-testid="equipe-choix"><header><h2>À qui veux-tu parler ?</h2><button type="button" className="cp-ic" onClick={onFermer} aria-label="Fermer"><IoClose size={23} /></button></header>
-    <div>{FILLES.map((k) => <button type="button" key={k} onClick={() => onQui(k)} data-testid={`ch-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{AIDE[k].liste}</small></span>{quete === k && <em aria-label="Elle a une quête pour toi">!</em>}</button>)}</div></section>;
+    <div>{[chef, ...FILLES.filter((k) => k !== chef)].map((k) => <button type="button" key={k} className={k === chef ? "chef" : ""} onClick={() => onQui(k)} data-testid={`ch-${k}`}><span className="ch-p"><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><Q t={quetes[k]} /></span><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{AIDE[k].liste}</small></span></button>)}</div></section>;
 }
+// cinq visages au plus (26 déc., Brichel : « il y a trop de bulles »), puis toutes ses conversations d'un geste
+const MAX = 5;
 export default function Gens({ ici }) {
-  const L = useGens(); const { lieux } = useCp(); const moi = lieux.some((l) => l.moi && l.v.id === "moi");
-  if (!L.length) return null;
+  const L = useGens(); if (!L.length) return null;
+  const cur = L.find((x) => cleDe(x) === ici); let V = L.slice(0, MAX); if (cur && !V.includes(cur)) V = [...V.slice(0, MAX - 1), cur];
+  const reste = L.filter((x) => !V.includes(x)).reduce((n, x) => n + x.f.neufs, 0);
   return <nav className="gn" aria-label="Mes discussions" data-testid="gens">
-    {L.slice(0, 12).map((x) => { const on = ici === cleDe(x); return <button type="button" key={cleDe(x)} className={on ? "on" : ""} aria-current={on} onClick={() => !on && aller(x)} data-testid={`gn-${x.f.fil}`}>{x.tous ? <span className="cp-tete"><IoPeopleOutline size={20} /></span> : <Tete nom={x.nom} photo={x.photo} la={x.f.la} />}<span>{x.salon ? "Salon" : x.tous ? "Invités" : x.nom.split(" ")[0]}</span>{x.f.neufs > 0 && !on && <i className="cp-n">{x.f.neufs}</i>}</button>; })}
-    {moi && <button type="button" onClick={() => cp.maj({ nouveau: {} })} aria-label="Écrire à quelqu'un d'autre" data-testid="gn-nouveau"><span className="cp-tete"><IoAdd size={22} /></span><span>Nouveau</span></button>}</nav>;
+    {V.map((x) => { const on = ici === cleDe(x); return <button type="button" key={cleDe(x)} className={on ? "on" : ""} aria-current={on} onClick={() => !on && aller(x)} data-testid={`gn-${x.f.fil}`}>{x.tous ? <span className="cp-tete"><IoPeopleOutline size={20} /></span> : <Tete nom={x.nom} photo={x.photo} la={x.f.la} />}<span>{x.salon ? "Salon" : x.tous ? "Invités" : x.nom.split(" ")[0]}</span>{x.f.neufs > 0 && !on && <i className="cp-n">{x.f.neufs}</i>}</button>; })}
+    <button type="button" className="tous" onClick={() => ouvrirDiscussion({ plein: true })} aria-label={`Tous tes messages${reste ? `, ${reste} non lus` : ""}`} data-testid="gn-tous"><span className="cp-tete"><IoListOutline size={22} /></span><span>Tous</span>{reste > 0 && <i className="cp-n">{reste > 9 ? "9+" : reste}</i>}</button></nav>;
 }

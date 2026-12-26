@@ -16,7 +16,7 @@ import { reduire } from "@/components/voyage/terminal/base";
 import { allerChez } from "@/components/voyage/proches";
 import "./liaison.css";
 
-export const Tete = ({ nom, photo, la, t, gens }) => <span className={"cp-tete" + (la ? " la" : "")} style={{ ...(photo ? { backgroundImage: `url(${JSON.stringify(photo)})` } : {}), ...(t ? { "--t": t + "px" } : {}) }} aria-hidden="true">{!photo && (gens ? <IoPeopleOutline size="52%" /> : (nom || "?").trim()[0]?.toUpperCase())}</span>;
+export const Tete = ({ nom, photo, la, t, gens }) => <span className={"cp-tete" + (la ? " la" : "")} style={{ ...(photo ? { backgroundImage: `url(${JSON.stringify(mediaUrl(photo))})` } : {}), ...(t ? { "--t": t + "px" } : {}) }} aria-hidden="true">{!photo && (gens ? <IoPeopleOutline size="52%" /> : (nom || "?").trim()[0]?.toUpperCase())}</span>;
 const h = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const jour = (d) => { const x = new Date(d), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? "Aujourd'hui" : n === 1 ? "Hier" : x.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); };
 const quand = (d) => (jour(d) === "Aujourd'hui" ? h(d) : jour(d) === "Hier" ? "Hier" : new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }));
@@ -119,6 +119,7 @@ export default function Discussion({ onFermer, haut, toi = "Toi" }) {
   const lire = useCallback(async () => { const R = {}; await Promise.all(lieux.map(async (l) => { try { R[l.v.id] = await l.v.get("/salle/fils"); } catch (_) { /* ce lieu ne répond plus */ } })); cp.maj({ data: { ...cp.lire().data, ...R }, neufs: Object.values(R).reduce((n, d) => n + d.fils.reduce((a, f) => a + f.neufs, 0), 0) }); }, [lieux]);
   useEffect(() => { lire(); const i = setInterval(lire, 12000), a = salle.sur("msg", () => setTimeout(lire, 400)); return () => { clearInterval(i); a(); }; }, [lire, S.presents.length]);
   // la personne demandée, ou celle qui vient d'écrire, ou la dernière à qui l'on a parlé
+  useEffect(() => { if (demande?.plein && !demande.fil && !demande.v && !demande.onglet) setListe(true); }, [demande]); // « Tous » depuis la bulle déjà ouverte
   const veut = demande && !demande.onglet ? (!demande.fil && demande.v && L.find((y) => y.l.v.id === demande.v && !y.tous)) || L.find((y) => y.f.fil === demande.fil && (!demande.v || y.l.v.id === demande.v)) || (demande.fil && L.find((y) => y.f.fil === demande.fil)) || null : null;
   const cur = veut || L.find((x) => cleDe(x) === choisi) || L.find((x) => x.f.neufs > 0) || L[0] || null; const ici = cur ? cleDe(cur) : "";
   useEffect(() => { if (veut) { cp.maj({ choisi: ici, fil: null }); setListe(false); } else if (ici && ici !== choisi) cp.maj({ choisi: ici }); }, [veut, ici, choisi]);

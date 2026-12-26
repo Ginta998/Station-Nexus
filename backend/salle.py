@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from beta import _Strict
-from tenancy import STATION
+from tenancy import DEFAULT_STATION, STATION
 
 ATTENTE = 20.0          # secondes d'une attente longue
 ABSENT = 45.0           # sans nouvelles depuis ce temps, la personne est partie
@@ -239,16 +239,23 @@ def build_salle(db, nx):
     r = APIRouter(prefix="/salle")
     voyageur, visee, _Chez, hote, exiger = nx["voyageur"], nx["visee"], nx["chez"], nx["hote"], nx["exiger"]
 
+    async def photo(uid):
+        """Le portrait que la personne a choisi : celui de son passeport, sinon celui de son profil ou de son compte. Rien pour quelqu'un sans compte."""
+        if not uid or str(uid).startswith("lien"):
+            return ""
+        p = ((await db.passeports.find_one({"user_id": uid}, {"_id": 0, "photo": 1})) or {}).get("photo") or ""
+        return p or (await nx["portrait"](uid) if nx.get("portrait") else "")
+
     async def moi(u, entree=True, niveau="regard"):
         """Qui parle, ici : l'hôte, ou un visa (et sa porte ouverte, si on entre)."""
         if await hote(u):
-            p = await db.passeports.find_one({"user_id": u["id"]}, {"_id": 0, "photo": 1}) or {}
+            p = {"photo": await photo(u["id"])}
             return {"pid": "hote", "nom": (u.get("name") or "L'artiste")[:60], "role": "hote", "rang": 3, "visa": None, "photo": p.get("photo") or ""}
         # sans entrer dans l'Atelier (la discussion, les livraisons), un lien de « Travailler avec moi » suffit : le niveau « discussion » est sous tous les autres
         v = await exiger(u, niveau if entree else "discussion")
         if entree:
             nx["exiger_entree"](v)
-        p = {} if u.get("cle") else (await db.passeports.find_one({"user_id": v["user_id"]}, {"_id": 0, "photo": 1}) or {})
+        p = {"photo": await photo(v.get("membre") or v["user_id"])}
         return {"pid": v["id"], "nom": v.get("user_name") or "Invité", "role": "visiteur", "rang": nx["rang"](v["niveau"]), "visa": v, "photo": p.get("photo") or ""}
 
     # ---------- être là ----------
@@ -412,8 +419,6 @@ def build_salle(db, nx):
 
     nx["moi"], nx["fil_ok"] = moi, fil_ok  # les livraisons (envois.py) suivent les mêmes règles
 
-    async def photo(uid):  # le portrait du passeport ; demandé une fois par visite, pas à chaque relève
-        return ((await db.passeports.find_one({"user_id": uid}, {"_id": 0, "photo": 1})) or {}).get("photo") or "" if uid and not str(uid).startswith("lien") else ""
 
     @r.get("/fils")
     async def fils(station: str = "", photos: int = 0, u=Depends(voyageur)):
@@ -423,7 +428,7 @@ def build_salle(db, nx):
             if m["role"] == "hote":
                 async for v in db.visas.find({"statut": "actif"}, {"_id": 0}).sort("cree", -1).limit(120):
                     if not v.get("fin") or v["fin"] > _iso():
-                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"lien": f"/demande/{nx['cle_de'](v)}" if v.get("demande") else f"/voyage/v/{nx['cle_de'](v)}"} if v.get("origine") == "lien" and not v.get("membre") else {}), **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("user_id"))} if photos else {})})
+                        L.append({"fil": v["id"], "nom": v.get("user_name") or "Invité", "la": v["id"] in ici, **({"lien": f"/demande/{nx['cle_de'](v)}" if v.get("demande") else f"/voyage/v/{nx['cle_de'](v)}"} if v.get("origine") == "lien" and not v.get("membre") else {}), **({"demande": {"titre": v["demande"].get("titre", "")}} if v.get("demande") else {}), **({"photo": await photo(v.get("membre") or v.get("user_id"))} if photos else {})})
             else:
                 if m["visa"]["niveau"] == "discussion":
                     L = []
@@ -433,13 +438,16 @@ def build_salle(db, nx):
                     L[-1]["demande"] = {k: d.get(k) or "" for k in ("titre", "etat", "montant", "echeance")} | {"recu": round(sum(x["montant"] for x in d.get("reglements") or []), 2)}
                 if photos:
                     st = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}
-                    L[-1]["photo"] = await photo((st.get("proprietaires") or [None])[0])
+                    uid = (st.get("proprietaires") or [None])[0]
+                    if not uid and STATION.get() == DEFAULT_STATION:  # la première Station : son administrateur
+                        uid = (await db.users.find_one({"is_admin": True}, {"_id": 0, "id": 1}) or {}).get("id")
+                    L[-1]["photo"] = await photo(uid)
             lus = {x["fil"]: x["at"] async for x in db.salle_lus.find({"pid": m["pid"]}, {"_id": 0})}
             if m["role"] == "hote":  # a-t-il déjà ouvert son lien ? sinon, l'artiste sait qu'il doit encore le lui envoyer
                 venus = {x["pid"] async for x in db.salle_lus.find({"pid": {"$in": [x["fil"] for x in L if x.get("lien")]}}, {"_id": 0, "pid": 1})}
                 for x in L:
                     if x.get("lien"):
-                        x["ouvert"] = x["fil"] in venus
+                        x["ouvert"] = x["fil"] in venus or bool(x.get("lien") and await db.salle_messages.find_one({"fil": x["fil"], "pid": x["fil"]}, {"_id": 1}))  # elle a écrit : elle a déjà son lien
             for x in L:
                 q = {"fil": x["fil"], **({"cree": {"$gte": depuis}} if x["fil"] == "tous" and depuis else {})}
                 d = await db.salle_messages.find_one(q, {"_id": 0}, sort=[("cree", -1)])

@@ -229,10 +229,10 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         await reponse(v["id"], quoi, important=True)
 
     # ---------- écrire le premier : à un membre, ou à quelqu'un dont on ne connaît que le prénom (25 déc.) ----------
-    async def fil_neuf(nom, membre=""):
+    async def fil_neuf(nom, membre="", mail=""):
         if await db.visas.count_documents({"demande.simple": True, "statut": "actif"}) >= MAX_DEMANDES:
             raise HTTPException(409, "Tu as beaucoup de discussions ouvertes : ferme-en une avant d'en commencer une autre")
-        i, v = visa(nom, "", {"simple": True, "titre": "Un message", "etat": "message", "direct": True})
+        i, v = visa(nom, mail, {"simple": True, "titre": "Un message", "etat": "message", "direct": True})
         if membre:
             v["membre"] = membre
         await db.visas.insert_one(dict(v))
@@ -244,6 +244,7 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
             if not v.get("fin") or v["fin"] > now:
                 return {"fil": v["id"], "nom": v.get("user_name") or nom}
         return await fil_neuf(_t(nom, 60) or "Membre", uid)
+    nx["fil_neuf"] = fil_neuf  # quelqu'un sans compte qui a un problème (problemes.py)
     nx["fil_membre"] = fil_membre  # les anciens messages privés du Salon y entrent (salon.py)
 
     @r.post("/admin/contacts", status_code=201)
