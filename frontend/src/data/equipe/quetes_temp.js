@@ -2,7 +2,7 @@
 // Elles portent des récompenses qu'on ne trouve pas ailleurs à ce moment-là. Une fois acceptée, la quête reste à toi.
 const t = (m, who) => (m.talks || {})[who] || 0;
 const aCreeAujourdhui = () => { try { const d = new Date().toLocaleDateString("sv-SE"); return ((JSON.parse(localStorage.getItem("sx_eq_mem") || "{}").gx) || []).includes(d); } catch (_) { return false; } };
-const AT = ["atelier"]; const SAY = ["securite", "tour", "parametres"];
+const AT = ["atelier"];
 
 export const QUETES_TEMP = [
   { id: "lanternes", type: "secondaire", temp: { periode: 40, dure: 4, decal: 0 }, quand: "Quatre nuits tous les quarante jours", recompense: { type: "fond", id: "anim-sakura-nuit", souvenir: "Une lanterne de papier" },

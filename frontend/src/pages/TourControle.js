@@ -5,7 +5,7 @@ import CoeurNX from "@/components/nx/CoeurNX";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoPlayCircleOutline, IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline, IoKeyOutline, IoColorPaletteOutline, IoFilmOutline, IoLocateOutline } from "react-icons/io5";
+import { IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { api, getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -73,7 +73,6 @@ const GROUPES = [
   { k: "securite", t: "Sécurité", I: IoShieldHalfOutline, p: ["sentinelle", "verifs", "code", "donnees", "journal"] },
 ];
 const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), verifs: "Vérifications", vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques", demarrage: "Démarrage" };
-const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, verifs: IoShieldHalfOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline, demarrage: IoPlayCircleOutline };
 
 const groupeDe = (k) => GROUPES.find((g) => g.p.includes(k)) || GROUPES[0];
 

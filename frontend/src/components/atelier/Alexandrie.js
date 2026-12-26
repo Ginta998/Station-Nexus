@@ -436,7 +436,6 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // la salle des étuis : tous les livres reliés dans un étui (les livres-journaux en coffret, et les tiens)
   const etuis = useMemo(() => all.filter((b) => edOf(b)?.etui), [all]);
   const inRoom = (k) => (k === "etuis" ? { here: etuis, up: [] } : { here: all.filter((b) => b.room === k), up: upcoming.filter((b) => b.room === k) });
-  const searchBtn = <button className="ax-find" onClick={() => setSearch(true)} data-testid="alex-find"><IoSearch size={15} /><span>Chercher un titre, un nom, un mot dans un livre…</span><kbd className="mono">/</kbd></button>;
 
   const cov = (b) => <Face b={b} cover={covers[b.id]} />;
   const avecCouv = (L) => [...L.filter((b) => covers[b.id]), ...L.filter((b) => !covers[b.id])].map((b) => (covers[b.id] ? { ...b, __cover: covers[b.id] } : b));

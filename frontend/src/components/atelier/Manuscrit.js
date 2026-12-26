@@ -687,11 +687,6 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const newPage = (atEnd = false) => { const fl = R.flow.current; if (!fl || read) return; const hr = document.createElement("hr"); const p = document.createElement("p"); p.innerHTML = "<br>";
     let at = atEnd ? null : curBlock() || (lastBlock.current && fl.contains(lastBlock.current) ? lastBlock.current : null); if (at && at.matches && at.matches("h1.ms-ch")) at = at.nextElementSibling || at;
     if (at) at.after(hr, p); else fl.append(hr, p); fl.focus(); caretIn(p, false); markDirty(); W.current.paginate(); setTimeout(() => { const w = W.current; if (atEnd) w.jump(Math.max(0, w.S.pc - 1)); w.follow(); }, 60); setWriting(true); };
-  // le récit : les scènes (ou les séquences) dans l'ordre, pour la grille des personnages et des causes
-  const goScene = async (sc) => { setPicker(null);
-    if (scr) { const [head, n] = [sc.title.toLocaleUpperCase("fr").replace(/\s+/g, " "), +(sc.key.split("#").pop() || 1)]; let k = 0; const h = [...R.flow.current.querySelectorAll("p.sh")].find((p) => p.textContent.trim().toLocaleUpperCase("fr").replace(/\s+/g, " ") === head && ++k === n); if (h) setTimeout(() => W.current.reveal(h), 80); return; }
-    if (sc.ch !== ciR.current) { await goCh(sc.ch); await new Promise((r) => setTimeout(r, 380)); }
-    const h = R.flow.current.querySelector(`h2.ms-sc[data-sc="${CSS.escape(sc.key)}"]`); if (h) W.current.reveal(h); };
   // aller à un passage (une note, un retour) : le bon chapitre, puis la citation dans le texte, sélectionnée
   const goTo = async (ci2, quote) => { if (ci2 != null && ci2 !== ciR.current && ci2 < chs.length) { await goCh(ci2); await new Promise((r) => setTimeout(r, 380)); }
     const q = String(quote || "").replace(/\s+/g, " ").trim().slice(0, 60).toLocaleLowerCase("fr"); if (!q) return; const fl = R.flow.current; const tw = document.createTreeWalker(fl, NodeFilter.SHOW_TEXT); let nd;

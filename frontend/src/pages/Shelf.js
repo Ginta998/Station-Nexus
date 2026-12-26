@@ -7,7 +7,6 @@ import { listCreations, listCategories, posterUrl } from "@/lib/api";
 import { shelfState, unmarkDone, markDone } from "@/lib/shelf";
 import Vignette from "@/components/nexus/Vignette";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
-import { useApp } from "@/context/AppContext";
 import "@/components/atelier/alexandrie.css";
 import Library from "@/pages/Library";
 import "@/pages/shelf.css";
@@ -19,7 +18,7 @@ import "@/pages/shelf.css";
 const when = (t) => (t ? new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
 
 export default function Shelf() {
-  const nav = useNavigate(); const { sfx } = useApp() || {};
+  const nav = useNavigate();
   const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const [tick, setTick] = useState(0);

@@ -761,8 +761,7 @@ export default function Settings() {
   const THEMES = useThemeList();
   const nav = useNavigate();
   const { theme, setTheme, isAdmin, realAdmin, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, sfx,
-    accent, setAccent, radius, setRadius, posterSize, setPosterSize, reduceMotion, setReduceMotion, cardTagline, setCardTagline, textScale, setTextScale,
-    posterDesktop, posterMobile, setPosterSizeFor, textDesktop, textMobile, setTextScaleFor, layout, setLayout } = useApp();
+    reduceMotion, setReduceMotion, textDesktop, textMobile, setTextScaleFor } = useApp();
   const { data: siteSettings, refetch: refetchSite } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const defTheme = siteSettings?.default_theme || "abysse";
   const hasard = siteSettings?.theme_hasard || [];
@@ -773,15 +772,6 @@ export default function Settings() {
 
 
 
-  const ACCENTS = [
-    { v: "", label: "Thème", c: "var(--brand)" }, { v: "#e60012", label: "Rouge", c: "#e60012" },
-    { v: "#ff7a00", label: "Orange", c: "#ff7a00" }, { v: "#ffd400", label: "Or", c: "#ffd400" },
-    { v: "#00e5a0", label: "Jade", c: "#00e5a0" }, { v: "#00fff5", label: "Cyan", c: "#00fff5" },
-    { v: "#4d8dff", label: "Bleu", c: "#4d8dff" }, { v: "#c4b5fd", label: "Lilas", c: "#c4b5fd" },
-    { v: "#ff4dcb", label: "Rose", c: "#ff4dcb" }, { v: "#ffffff", label: "Blanc", c: "#ffffff" },
-  ];
-  const RADII = [{ v: "", label: "Thème" }, { v: "0px", label: "Net" }, { v: "10px", label: "Arrondi" }, { v: "18px", label: "Doux" }, { v: "999px", label: "Pilule" }];
-  const POSTERS = [{ v: "compact", label: "Compact" }, { v: "normal", label: "Normal" }, { v: "grand", label: "Grand" }];
   const TEXT_SCALES = UI_SCALES.map((t) => ({ ...t, label: `${t.label} · ${t.pct}`, pct: "A" }));
   const TEXT_SCALE_SIZE = { petit: 12, normal: 15, grand: 17, xl: 20, max: 23, ultra: 27 };
 
@@ -1134,7 +1124,6 @@ function BranchementsPick({ vol }) {
   const { theme } = useApp();
   // 19 déc. : les clics suivent le thème (son pack : Bois pour Cozy, Piano pour Lanterne…) ou les sons de la Station
   const packTheme = themeDef(theme)?.sfx_pack; const nomPackTheme = packTheme && packTheme !== "auto" ? (SOUND_PACKS.find((x) => x.key === packTheme)?.label || "") : "";
-  const modeSon = (settings?.demarrage || {}).ui_son === "station" ? "station" : "theme";
   const choisirMode = async (m) => { const dm = { ...(settings?.demarrage || {}) }; if (m === "station") dm.ui_son = "station"; else delete dm.ui_son; configureSound({ uiTheme: m !== "station" });
     qc.setQueryData(["settings"], { ...(settings || {}), demarrage: dm }); ecoute(m === "station" ? "s099" : ""); try { await updateSettings({ ...(settings || {}), demarrage: dm }); } catch (e) { toast.error("Réglage non enregistré : " + raison(e)); } };
   useMusicStatus(); // un pack importé est choisissable tout de suite
@@ -1160,18 +1149,6 @@ function BranchementsPick({ vol }) {
   const candyDe = (m) => { const c = m.sug.find((x) => pack(x) === "candy"); if (c) return c; if (pack(m.def) === "candy") return m.def;
     if (CLICS.includes(m.k)) return m.k === "survol" || m.k === "clavier" ? "s038" : "s099";
     const memeFam = SONS_LISTE.find((x) => x.pack === "candy" && x.cat === (FAMILLES.find((ff) => ff.m.includes(m)) || {}).k); return memeFam ? memeFam.id : "s081"; };
-  const identite = async (k) => {
-    const next = k === "propose" ? {} : Object.fromEntries(tous.map((m) => [m.k, candyDe(m)]).filter(([mk, id]) => id && id !== MOMENTS_DEF[mk]));
-    setCur(next); setBranchements(next); ecoute(k === "propose" ? "s003" : "s001");
-    try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(k === "propose" ? "Retour aux sons proposés (Candy, avec Next Gen UI pour les machines)" : "Tous les moments jouent Candy"); }
-    catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
-  };
-  const nbCandy = tous.filter((m) => pack(cur[m.k] || m.def) === "candy").length;
-  const appliquerPack = async (p) => {
-    const next = { ...cur, ...branchementsDuPack(p) }; setCur(next); setBranchements(next); precharger(p);
-    try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(`${p.label} joue maintenant sur ${Object.keys(branchementsDuPack(p)).length} moments`); }
-    catch (e) { toast.error("Sons non enregistrés : " + raison(e)); }
-  };
   // la roulette des sons : chaque carte s'applique partout (les clics et les moments qu'elle sait jouer)
   const [roue, setRoue] = useState(false);
   const dm0 = settings?.demarrage || {}; const choix = dm0.ui_pack || (dm0.ui_son === "station" ? "nexus" : "theme");

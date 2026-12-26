@@ -45,7 +45,6 @@ const OBJ_NOM = { vhs: "cassette", vinyle: "pochette de disque", cd: "CD", bd: "
 const TYPE = { chapters: "Chapitres", episodes: "Série", film: "Film", link: "Film", album: "Album", reader: "Extrait", info: "Fiche" };
 const prix = (p) => (Number(p) || 0).toFixed(2).replace(".", ",") + " €";
 const acces = (c) => { const a = c.acces || (c.is_paid ? "achat" : "libre"); return a === "libre" ? "Gratuit" : a === "abonnement" ? "Avec l'abonnement" : a === "les_deux" ? `${prix(c.price_eur)} ou abonnement` : prix(c.price_eur); };
-const VITRINE = ["world", "themes", "media", "credits", "sound"];
 // un seul menu, comme avant : chaque tuile ouvre le même éditeur, sur la bonne section (dock en bas : Contenu · Sortie · Objet · Vitrine · Journal)
 const SECTION = { content: "content", publish: "publish", objet: "objet", id: "id", journal: "journal", historique: "id", world: "world", themes: "themes", media: "media", credits: "credits", sound: "sound" };
 const ECRAN = Object.fromEntries(Object.keys(SECTION).map((k) => [k, { dock: true, section: SECTION[k], hist: k === "historique" }]));
@@ -186,7 +185,6 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const livreish = ["livre", "codex"].includes(objVisiteur);
   const Mj = texte && ms && livreish ? ms.fields.manuscrit : null;
   const objCover = (Mj && Mj.cover) || img;
-  const ko = c.object_format || (c.launch_type === "album" ? "vinyle" : c.launch_type === "episodes" || c.launch_type === "film" ? "vhs" : "livre");
   const objet3d = Mj ? { id: "ms:" + ms.id, title: c.title, sub: Mj.sub || c.tagline || "", author: Mj.author || "", room: "atelier", roomLabel: "Manuscrit", mine: true, kind: (Mj.genre || "Roman").toUpperCase(), house: (c.univers || "STATION NEXUS").toUpperCase(), format: Mj.jaq?.format === "codex" ? "codex" : "livre", spine: Mj.jaq || { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre" }, words: 60000, cote: "SN" }
     : { id: c.id, title: c.title, sub: c.tagline || "", format: ["livre", "codex", "vhs", "vinyle", "cd", "bd", "manga"].includes(objVisiteur) ? objVisiteur : "livre", spine: legacyRel(c.jaquette) || {}, emblem: c.kanji || "核", house: (c.univers || "STATION NEXUS").toUpperCase(), cote: "SN" };
   const R = EQUIPE.rei;

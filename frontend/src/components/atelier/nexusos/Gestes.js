@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { IoAirplaneOutline, IoAdd, IoArrowBack, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { posterUrl, mediaUrl, shareLink, getSettings } from "@/lib/api";
-import { atelierApi } from "@/lib/atelier";
 import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
 import { copierTexte } from "@/lib/copier";
 import { urlIci } from "@/lib/station";

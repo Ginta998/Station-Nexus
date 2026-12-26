@@ -16,7 +16,6 @@ import { useApp } from "@/context/AppContext";
 import Vignette, { enCartes } from "./Vignette";
 import { Rail } from "@/components/atelier/AlexCore";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
-import Box3D from "@/components/nexus/Box3D";
 import "@/components/atelier/alexandrie.css";
 import "@/components/nexus/nexus.css";
 import { urlIci } from "@/lib/station";
@@ -79,7 +78,7 @@ function CartesRail({ code, label, list, kanji, covers, selId, onSel, onOpen, me
 export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, etat }) {
   useLaunchSync();
   const nav = useNavigate();
-  const { sfx, playAmbient, isAdmin, favorites = [], uiVolume = 0.6, muted, wishlist = [], toggleWish, isWished } = useApp();
+  const { sfx, playAmbient, isAdmin, favorites = [], wishlist = [], toggleWish, isWished } = useApp();
   const qc = useQueryClient();
   const [sel, setSel] = useState(null);       // œuvre choisie : sa notice est ouverte
   const [mapCat, setMapCat] = useState("__all__");

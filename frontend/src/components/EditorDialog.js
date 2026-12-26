@@ -45,7 +45,7 @@ const empty = {
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
   poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", world_menu: "", win_imgs: {}, units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
   launch_type: "reader", launch_label: "Lancer",
-  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, acces: "", acces_palier: "", fiche: "ouverte", status: "",
+  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, acces: "", acces_palier: "", fiche: "ouverte", status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
 };
 
@@ -875,7 +875,6 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </div>
           <div className="rl-row">
             <Field label="Taille des boutons"><Seg value={form.button_size || "md"} onChange={(v) => set("button_size", v)} options={[["md", "Normale"], ["lg", "Grande"], ["xl", "Très grande"]]} testid="editor-button-size" /></Field>
-            {units && <Field label="Taille des chapitres / épisodes"><Seg value={form.chapter_size || "md"} onChange={(v) => set("chapter_size", v)} options={[["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"]]} testid="editor-chapter-size" /></Field>}
           </div>
           {units && <Field label="Affichage de la liste"><Seg value={form.unit_display || "movix"} onChange={(v) => set("unit_display", v)} options={[["movix", "Menu + grande affiche"], ["list", "Liste complète"]]} testid="editor-unit-display" /></Field>}
         </details>

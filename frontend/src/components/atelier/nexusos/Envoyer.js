@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAdd, IoArrowForward, IoChatbubbleOutline, IoCheckmark, IoClose, IoCopyOutline, IoNotificationsOutline, IoPaperPlaneOutline, IoPersonAddOutline } from "react-icons/io5";
+import { IoAdd, IoArrowForward, IoChatbubbleOutline, IoCheckmark, IoClose, IoCopyOutline, IoNotificationsOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { shareLink } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { copierTexte } from "@/lib/copier";

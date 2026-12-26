@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IoClose, IoAdd, IoCloudUploadOutline, IoDownloadOutline, IoCopyOutline, IoPencil, IoTrashOutline, IoEyeOutline, IoEyeOffOutline, IoGlobeOutline, IoLockClosedOutline, IoRefresh, IoCheckmark } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";

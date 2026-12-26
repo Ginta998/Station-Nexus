@@ -253,7 +253,7 @@ export default function NexusWorld(p) {
   // Reliques : la carte ouverte en fiche (elle grandit depuis sa place)
   const [rqOpen, setRqOpen] = useState(null);
   const closeRq = () => { if (!rqOpen || rqOpen.closing) return; sfx("back"); setRqOpen({ ...rqOpen, closing: true }); setTimeout(() => setRqOpen(null), 430); };
-  const rootR = useRef(null); const dragR = useRef(null);
+  const rootR = useRef(null);
   useEffect(() => { // le décor suit la souris (Escadre, Veillée)
     if (ws !== "escadre" && ws !== "veillee") return;
     const el = rootR.current; if (!el) return;

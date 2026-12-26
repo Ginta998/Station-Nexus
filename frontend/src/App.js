@@ -29,7 +29,6 @@ const Journal = lazy(() => import("@/pages/Journal"));
 const JournalEntry = lazy(() => import("@/pages/JournalEntry"));
 const JournalEditor = lazy(() => import("@/pages/JournalEditor"));
 const Planning = lazy(() => import("@/pages/Planning"));
-const Tutorial = lazy(() => import("@/pages/Tutorial"));
 const Travailler = lazy(() => import("@/pages/Travailler"));
 const DemandeSuivie = lazy(() => import("@/pages/Travailler").then((m) => ({ default: m.DemandeSuivie })));
 const SupportPage = lazy(() => import("@/pages/SupportPage"));

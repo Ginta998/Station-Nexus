@@ -104,5 +104,4 @@ export function TaskCard({ at, t, onEdit, menu }) {
 
 
 // ---- Calendrier : semaine en heures (glisser dans un créneau) et agenda jour par jour
-const H0 = 7, H1 = 24, PH = 44;
 

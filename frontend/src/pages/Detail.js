@@ -232,15 +232,8 @@ export default function Detail() {
     return null;
   })();
 
-  const chSize = item.chapter_size || "md";
   const btnSizeCls = { md: "px-7 py-3.5 text-lg", lg: "px-9 py-4 text-xl", xl: "px-12 py-5 text-2xl" }[item.button_size || "md"];
   const secondaryBtnCls = { md: "px-5 py-3.5", lg: "px-6 py-4 text-lg", xl: "px-8 py-5 text-xl" }[item.button_size || "md"];
-  const imgGridCls = { sm: "grid-cols-3 sm:grid-cols-4", md: "grid-cols-2 sm:grid-cols-3", lg: "grid-cols-1 sm:grid-cols-2", xl: "grid-cols-1 sm:grid-cols-2" }[chSize];
-  const imgAspectCls = { sm: "aspect-video", md: "aspect-video", lg: "aspect-video", xl: "aspect-[16/7]" }[chSize];
-  const imgTitleCls = { sm: "text-xs", md: "text-sm", lg: "text-base", xl: "text-xl" }[chSize];
-  const rowPadCls = { sm: "p-2", md: "p-3", lg: "p-4", xl: "p-6" }[chSize];
-  const rowNumCls = { sm: "text-base w-6", md: "text-lg w-8", lg: "text-2xl w-10", xl: "text-4xl w-14" }[chSize];
-  const rowTitleCls = { sm: "text-sm", md: "text-base", lg: "text-lg", xl: "text-2xl" }[chSize];
 
   const ytEmbed = (url) => {
     const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);

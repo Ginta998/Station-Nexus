@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoArrowBack, IoHome, IoCheckmarkCircle, IoCreateOutline, IoHeart, IoStar, IoDiamond } from "react-icons/io5";
-import { getMembershipPlan, startCheckout, getLibrary, listProfiles } from "@/lib/api";
+import { getMembershipPlan, startCheckout, getLibrary } from "@/lib/api";
 import SoutenirUneFois from "@/components/SoutenirUneFois";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -22,8 +22,6 @@ export default function SupportPage() {
   const { user, openAuth } = useAuth();
   const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: lib } = useQuery({ queryKey: ["library"], queryFn: getLibrary, enabled: !!user });
-  const { data: allProfiles = [] } = useQuery({ queryKey: ["profiles"], queryFn: listProfiles });
-  const supporters = allProfiles.filter((p) => p.tier_name);
   const [busy, setBusy] = useState(false);
 
   const active = lib?.membership?.active;

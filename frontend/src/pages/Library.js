@@ -1,22 +1,15 @@
-import { useState } from "react";
-import LabHead from "@/components/LabHead";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { IoSparkles, IoCheckmarkCircle } from "react-icons/io5";
 import { getLibrary, getMembershipPlan, posterUrl } from "@/lib/api";
-import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import QuickControls from "@/components/QuickControls";
-import MobileMenu from "@/components/MobileMenu";
 
 // Tes achats et ton soutien : la deuxième moitié de « Ma collection » (Shelf.js)
 export default function Library() {
   const nav = useNavigate();
-  const { sfx } = useApp();
   const { user, openAuth } = useAuth();
   const { data, isLoading } = useQuery({ queryKey: ["library"], queryFn: getLibrary, enabled: !!user });
   const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
-  const [busy, setBusy] = useState(false);
 
   const btn = { border: "1px solid var(--border-c)", borderRadius: "var(--radius-base)", color: "var(--text-primary)", background: "var(--bg-secondary)" };
   const primary = { background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" };

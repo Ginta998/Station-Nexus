@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { IoCloudUploadOutline, IoClose } from "react-icons/io5";
 import { listCreations, getCreation, listJournalCategories, posterUrl, getMembershipPlan } from "@/lib/api";
 import { isOeuvre, isFolder, stripHtml } from "@/lib/atelier";
-import ChapterQuickEdit, {  } from "@/components/nexus/ChapterQuickEdit";
 import { publishBatch, publishChapter, publishJournal, publishedOf, publishedLabel, stationUrl, fetchRemote, syncState, pullRemote, SYNC_LABEL, videoOf, nextSunday, localToIso, relLabel } from "@/lib/publish";
 import { RatingFields, RatingBadge } from "@/components/Classement";
 import "@/components/atelier/station.css";

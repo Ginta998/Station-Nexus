@@ -22,7 +22,7 @@ import { uploadJournalImage, api } from "@/lib/api";
 import { sgdbTerm } from "@/data/alexandrie/covers";
 import { IoCheckmarkCircle, IoTimeOutline, IoPencil, IoPrintOutline, IoSwapHorizontal, IoArrowUndo, IoVolumeHighOutline, IoVolumeMuteOutline, IoPlaySkipForward, IoListOutline, IoVolumeHigh, IoVolumeMute, IoColorPaletteOutline } from "react-icons/io5";
 import { lookOf, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
-import { parsePaste, pasteToBook, bookToPaste } from "@/data/alexandrie/paste";
+import { pasteToBook, bookToPaste } from "@/data/alexandrie/paste";
 import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/components/atelier/Radio";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm } from "@/components/atelier/LabDialog";

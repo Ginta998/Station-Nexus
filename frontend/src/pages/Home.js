@@ -11,7 +11,7 @@ import AfficheVive from "@/components/affiche/AfficheVive";
 import UneReglages from "@/components/nexus/UneReglages";
 import { lireUne, dureeDe, vidOf, enAffiche, imageUne, dansLesDates, rangUne, estAnnonce, annonceDe, reglageDe, heroAnnonce, versAnnonce } from "@/lib/une";
 import { toast } from "sonner";
-import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
+import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
 import Banniere from "@/components/home/Banniere";
 import HomeVision from "@/components/HomeVision";
@@ -60,14 +60,6 @@ function Countdown({ compact }) {
   const p2 = (n) => String(n).padStart(2, "0");
   if (compact) return <span className="cd-num">{D}<small>J</small> {p2(H)}:{p2(M)}:{p2(S)}</span>;
   return <span className="cd-num">{D}<small>J</small> {p2(H)}<small>:</small>{p2(M)}<small>:</small>{p2(S)}</span>;
-}
-
-const MOIS = ["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"];
-function fmtDate(v) {
-  if (!v) return "—";
-  const d = new Date(v);
-  if (isNaN(d)) return String(v).slice(0, 8);
-  return `${String(d.getDate()).padStart(2, "0")} ${MOIS[d.getMonth()]}`;
 }
 
 const JOURNAL_SECTIONS = [
@@ -121,7 +113,7 @@ function Poster({ it, idx, catLabel, soon, isAdmin, featured, onOpen, onEdit, on
 export default function Home() {
   const THEMES = useThemeList();
   const nav = useNavigate();
-  const { isAdmin, sfx, theme, setTheme, playAmbient, toggleWish, isWished } = useApp();
+  const { isAdmin, sfx, theme, playAmbient, toggleWish, isWished } = useApp();
   const [tapeId, setTapeId] = useState(""); // une cassette du journal s'écoute sur place
   const nexus = useExperience() === "nexus"; // en Nexus, une entrée se lit directement (livre, VHS, vinyle, cassette)
   const openJournal = (e) => { sfx("select"); if (e.format === "cassette" || nexus) setTapeId(e.id); else nav(`/journal/${e.id}`); };
@@ -141,7 +133,6 @@ export default function Home() {
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   useEffect(() => { const on = () => refetchSettings(); window.addEventListener("sx-settings", on); return () => window.removeEventListener("sx-settings", on); }, [refetchSettings]);
-  const { data: announcements = [] } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
   const { data: homeJournal = [] } = useQuery({ queryKey: ["journal", "home"], queryFn: () => listJournal({ home: 1, limit: 4 }).then((l) => l.filter((e) => e.published)) });
   const { data: journalCats = [] } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
 
@@ -158,7 +149,6 @@ export default function Home() {
   const [mapCat, setMapCat] = useState("__all__");
   const [arcCat, setArcCat] = useState("__all__");
   const [arcSel, setArcSel] = useState(0);
-  const [openJ, setOpenJ] = useState(null);
   const [studioOpen, setStudioOpen] = useState(false);
   useEffect(() => { const h = () => setStudioOpen(true); window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
   const [univOpen, setUnivOpen] = useState(""); // fenêtre d'un univers
@@ -354,12 +344,6 @@ export default function Home() {
     let ids = []; try { ids = JSON.parse(localStorage.getItem("sx_recent") || "[]"); } catch (_) {}
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
   }, [all]);
-  const journal = useMemo(() => (announcements || []).slice(0, 6).map((a, i) => ({
-    id: a.id || i,
-    date: a.created_at || a.date || a.updated_at || "",
-    title: a.title || a.heading || a.name || "Note",
-    body: a.body || a.text || a.message || a.content || a.description || "",
-  })), [announcements]);
 
   const formeUne = (une.forme || blocs.v.une) === "cadre" ? "cadre" : "ecran"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 

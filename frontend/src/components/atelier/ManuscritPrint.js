@@ -39,7 +39,7 @@ export function measurePrintDetail({ chapters, P, font, front }) {
 /* --- la couverture complète, dessinée en millimètres (la même pour l'écran, la 3D et le PDF) --- */
 export function CoverFlat({ C, jaq, dims, guides = false, part = null, title, noSpineText = false }) {
   const { w, h, spine: s, bleed: b, totalW, totalH } = dims; const bg = C.bg || jaq?.color || "#1d2433"; const ink = C.ink || jaq?.ink || "#f3ecdd"; const font = C.font || jaq?.font || "Cormorant Garamond";
-  const T = C.title || title || "Sans titre"; const back = { left: 0, w: b + w }; const sp = { left: b + w, w: s }; const fr = { left: b + w + s, w: w + b };
+  const T = C.title || title || "Sans titre"; const sp = { left: b + w, w: s }; const fr = { left: b + w + s, w: w + b };
   const off = part === "front" ? -(b + w + s) : part === "spine" ? -(b + w) : part === "back" ? -b : 0;
   const tSize = Math.max(18, Math.min(44, 260 / Math.max(6, T.length))) * (w / 148);
   const titleBlock = (

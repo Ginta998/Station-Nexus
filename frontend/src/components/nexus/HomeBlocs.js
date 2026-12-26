@@ -3,7 +3,6 @@ import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { IoPlay, IoArrowForward } from "react-icons/io5";
 import { posterUrl, bgUrl } from "@/lib/api";
-import AfficheVive from "@/components/affiche/AfficheVive";
 import Vignette, { Carte, useCartes } from "@/components/nexus/Vignette";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
