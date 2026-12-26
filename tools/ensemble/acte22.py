@@ -16,7 +16,7 @@ with sync_playwright() as p:
   C.goto(lien); C.wait_for_timeout(6000); ok('Nora lit la réponse','ça me touche' in C.inner_text('body')); shot(C,'r8')
   # le Salon et ses discussions : un seul endroit
   A.goto(f"{U}/ada-okonkwo/salon"); A.wait_for_selector('[data-testid=liaison]',timeout=60000); A.wait_for_timeout(1500); shot(A,'r9'); ok('le Salon est dans la liste',A.locator('[data-testid=cp-fil-general]').count()==1)
-  C.goto(f"{U}/{st}/etagere"); C.wait_for_selector('[data-testid=library-page]'); C.wait_for_timeout(1500); shot(C,'r10'); ok('une seule collection','/bibliotheque' in C.url and C.locator('[data-testid=shelf-page]').count()==1)
+  C.goto(f"{U}/{st}/etagere"); C.wait_for_selector('[data-testid=ma-collection]'); C.wait_for_timeout(1500); shot(C,'r10'); ok('une seule collection','/bibliotheque' in C.url and C.locator('[data-testid=shelf-page]').count()==1)
   C.evaluate("()=>window.dispatchEvent(new Event('nx-open-menu'))"); C.wait_for_timeout(1000); C.set_viewport_size({'width':390,'height':1300}); C.wait_for_timeout(300); shot(C,'r11'); print('menu',C.evaluate("()=>[...document.querySelectorAll('.sx-menu-card .mc-t')].map(e=>e.textContent).join(', ')")); C.set_viewport_size({'width':390,'height':844})
   # dépenses, rendez-vous, Cockpit
   s2='ada-okonkwo'; j=lambda n:(dt.date.today()+dt.timedelta(n)).isoformat(); api('ada',s2,'POST','/atelier/records/budget',{"label":"Pinceaux","amount":40,"type":"expense","date":j(-1)}); api('ada',s2,'POST','/atelier/records/events',{"title":"Rendez-vous galerie","date":j(0),"time":"10:00","place":"Troyes"})

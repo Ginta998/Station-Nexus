@@ -1,5 +1,5 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
-import { LOGO } from "@/lib/logoPaths";
+import TamponBunny from "@/components/TamponBunny";
 import { useEffect, useMemo, useState } from "react";
 import { adapt } from "@/components/equipe/memoire";
 import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
@@ -53,25 +53,10 @@ export const Photo = ({ pp }) => (pp?.photo ? <span className="ph" style={{ back
 // l'avatar d'une Station : son emblème sur ses couleurs
 export const Av = ({ s, nom }) => { const t = teintes(s); return <span className="av" style={{ "--a": t.a, "--b": t.b }}>{(nom || s?.embleme || s?.nom || "?")[0]}</span>; };
 
-// le sceau : une forme et une teinte par Station, holographique
-export function Sceau({ st, nom, embleme, niveau, date, taille = 96, neuf = false, coul }) {
-  const h = hash(st), f = h % 4, c = coul || `hsl(${h % 360} 60% 55%)`, id = "s" + h.toString(36) + taille + String(date).replace(/\D/g, "").slice(-6);
-  const pt = (a, R) => (50 + R * Math.cos(a)).toFixed(1) + "," + (50 + R * Math.sin(a)).toFixed(1);
-  const poly = (n, R, o = 0) => Array.from({ length: n }, (_, i) => pt((i / n) * Math.PI * 2 + o, R)).join(" ");
-  const forme = (R) => (f === 0 ? <circle cx="50" cy="50" r={R} /> : f === 1 ? <polygon points={poly(8, R + 1, Math.PI / 8)} /> : f === 2 ? <polygon points={poly(6, R + 1)} /> : <polygon points={Array.from({ length: 40 }, (_, i) => pt((i / 40) * Math.PI * 2, i % 2 ? R - 4 : R + 1)).join(" ")} />);
-  return (
-    <svg className={`sceau${neuf ? " apparait" : ""}`} viewBox="0 0 100 100" width={taille} height={taille} style={{ "--sc": c }} role="img" aria-label={`Sceau de ${nom}`}>
-      <defs><path id={id} d="M50,50 m-34,0 a34,34 0 1,1 68,0 a34,34 0 1,1 -68,0" /><clipPath id={"c" + id}>{forme(46)}</clipPath></defs>
-      <g clipPath={`url(#c${id})`}><rect width="100" height="100" fill="url(#holo)" /><rect width="100" height="100" fill="url(#holoL)" /><rect className="reflet" x="-60" width="40" height="100" fill="url(#holoR)" /></g>
-      <g fill="none" stroke={c} strokeWidth="1.6" opacity=".9">{forme(45)}<circle cx="50" cy="50" r="27" strokeWidth=".8" /></g>
-      <g fill="#14161c" opacity=".82">
-        <text fontSize="6.6" letterSpacing="1.3" fontFamily="JetBrains Mono,monospace" fontWeight="700"><textPath href={"#" + id} startOffset="3%">{String(nom).toUpperCase().slice(0, 22)} · NEXUS ·</textPath></text>
-        <text x="50" y="62.5" textAnchor="middle" fontSize="4.7" fontWeight="700" letterSpacing=".3" fontFamily="JetBrains Mono,monospace">{NOMV[niveau]?.toUpperCase()}</text>
-        <text x="50" y="69" textAnchor="middle" fontSize="5" letterSpacing="1" fontFamily="JetBrains Mono,monospace">{date ? quand(date).toUpperCase() : ""}</text>
-      </g>
-      <svg x="37" y="24.5" width="26" height="33" viewBox="286 64 430 570" className="sceau-bn"><path d={LOGO.bodyP} fillRule="evenodd" fill="#14161c" /><path d={LOGO.visor} fillRule="evenodd" fill="#f4f1ea" /><path d={LOGO.eyes.sourire} fillRule="evenodd" fill="#14161c" /><path d={LOGO.nose} fill="#c22b2b" transform="rotate(-5 500 474)" /></svg>
-    </svg>
-  );
+// le sceau : le tampon de la Station, une encre et une forme à elle, Bunny au milieu
+export function Sceau({ st, nom, date, taille = 96, neuf = false, coul }) {
+  const h = hash(st), c = coul || `hsl(${h % 360} 60% 46%)`;
+  return <TamponBunny className={"sceau" + (neuf ? " apparait" : "")} haut={nom} bas={date ? quand(date) : ""} forme={h % 3} encre={c} taille={taille} label={`Tampon de ${nom}`} />;
 }
 
 // la carte d'embarquement

@@ -36,7 +36,7 @@ const Avatar = ({ p, color, size }) => (
 );
 
 // Clic droit / appui long sur un soutien : voir son profil chez les Membres, lui écrire
-const supMenu = (p, nav, isAdmin) => () => ({ title: p.name || "Soutien", entries: [
+export const supMenu = (p, nav, isAdmin) => () => ({ title: p.name || "Soutien", entries: [
   { label: "Voir son profil", onClick: () => nav(`/membres#m-${p.id}`) },
   ...(p.account_id && isAdmin ? [{ label: "Lui écrire", onClick: () => ecrireAuMembre(p).then((fil) => ouvrirDiscussion({ v: "moi", fil })).catch(() => toast.error("La discussion ne s'ouvre pas. Réessaie.")) }] : []),
   ...(p.instagram ? [{ label: "Son Instagram", onClick: () => window.open(`https://instagram.com/${String(p.instagram).replace(/^@/, "")}`, "_blank", "noopener") }] : []),

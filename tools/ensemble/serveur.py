@@ -32,6 +32,21 @@ async def _liste_legere(q):
     return R
 server._light_creations=_liste_legere
 app=server.app
+# un faux Stripe : la caisse rend tout de suite la main, l'abonnement s'arrête et se reprend (26 décembre)
+if not os.environ.get("VRAI"):
+    import time as _t, uuid as _uu
+    class _O(dict):
+        __getattr__=dict.get
+    _SES={}; _SUB={}
+    def _s_create(**k):
+        i="cs_"+_uu.uuid4().hex[:10]; sub=None
+        if k["mode"]=="subscription": sub="sub_"+_uu.uuid4().hex[:8]; _SUB[sub]={"id":sub,"status":"active","cancel_at_period_end":False,"items":{"data":[{"current_period_end":int(_t.time())+31*86400}]}}
+        _SES[i]=_O(id=i,url=k["success_url"].replace("{CHECKOUT_SESSION_ID}",i),payment_status="paid",status="complete",subscription=sub,payment_intent="pi_x"); return _SES[i]
+    def _sub_mod(i,**k): _SUB[i].update({x:y for x,y in k.items() if x!="stripe_account"}); return _O(_SUB[i])
+    _st=server.stripe
+    _st.checkout.Session.create=staticmethod(_s_create); _st.checkout.Session.retrieve=staticmethod(lambda i,**k:_SES[i])
+    _st.Subscription.retrieve=staticmethod(lambda i,**k:_O(_SUB[i])); _st.Subscription.modify=staticmethod(_sub_mod); _st.Subscription.delete=staticmethod(lambda i,**k:_sub_mod(i,status="canceled"))
+    server._ensure_price=lambda *a,**k:"price_x"; server._ensure_tax=lambda *a,**k:None
 U={"brichel":("ub","Brichel","brichel@x.fr"),"ada":("ua","Ada Okonkwo","ada@x.fr"),"sacha":("us","Sacha Levy","sacha@x.fr"),"mila":("um","Mila Roche","mila@x.fr"),"marie":("uz","Marie Duval","marie@x.fr")}
 @app.on_event("startup")
 async def graines():

@@ -1,0 +1,2 @@
+// une photo de téléphone n'arrive pas entière chez chaque visiteur
+export const legere = async (f, max = 1800) => { try { const b = await createImageBitmap(f), k = Math.min(1, max / Math.max(b.width, b.height)); if (k === 1 && f.size < 9e5) return f; const c = document.createElement("canvas"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return await new Promise((r) => c.toBlob((x) => r(x ? new File([x], "image.jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.86)); } catch (_) { return f; } };

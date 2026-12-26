@@ -38,6 +38,7 @@ DOCS = [
     ("outils", "alexandrie-reliures", "Alexandrie — mises en page et reliures"),
     ("essais", "essais-v3", "Essais — liens et changements"),
     ("essais", "tests-artistes", "Test des trois artistes"),
+    ("vision", "soutien-cartes-collection", "Soutenir, les cartes et Ma collection (26 décembre)"),
     ("vision", "bulle-voyage-envoyer", "La bulle, le Voyage, Mina et Inès, Envoyer (25 décembre)"),
     ("vision", "gestes-reponse", "Un geste a toujours une réponse (25 décembre)"),
     ("vision", "mission", "La mission de la Station"),

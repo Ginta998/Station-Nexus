@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/api";
 const COLORS = ["#ff5da2", "#ffd166", "#58c7ff", "#7cf5c4", "#c39bff", "#ff8f6b", "#ffffff"];
 
 // Overlay de célébration (abonnement) : feux d'artifice + Cosmic Bunny + message chaleureux modifiable.
-export default function Celebration({ onClose, overrideTitle, overrideBody }) {
+export default function Celebration({ onClose, overrideTitle, overrideBody, children }) {
   const nav = useNavigate();
   const canvasRef = useRef(null);
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -71,11 +71,12 @@ export default function Celebration({ onClose, overrideTitle, overrideBody }) {
         <button data-testid="celebration-close" onClick={onClose} className="absolute top-3 right-3 p-1.5" style={{ color: "var(--text-secondary)" }}><IoClose size={22} /></button>
 
         <div className="flex justify-center mb-3">
-          <div className="sx-celebrate-bounce" style={{ width: 132, height: 132, borderRadius: "50%", overflow: "hidden", border: "3px solid var(--brand)", boxShadow: "0 0 30px color-mix(in srgb, var(--brand) 45%, transparent)" }}>
+          <div className="sx-celebrate-bounce" style={{ width: children ? 84 : 132, height: children ? 84 : 132, borderRadius: "50%", overflow: "hidden", border: "3px solid var(--brand)", boxShadow: "0 0 30px color-mix(in srgb, var(--brand) 45%, transparent)" }}>
             <img src={bunny} alt="Cosmic Bunny" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.src = "/cosmic-bunny/wave.png"; }} />
           </div>
         </div>
 
+        {children && <div className="mb-6 mx-auto" style={{ maxWidth: 340 }} data-testid="celebration-objet">{children}</div>}
         <h2 className="font-display text-3xl mb-3 leading-tight" style={{ color: "var(--brand)" }} data-testid="celebration-title">{title}</h2>
         <p className="text-sm leading-relaxed whitespace-pre-line mb-6" style={{ color: "var(--text-primary)" }} data-testid="celebration-body">{body}</p>
 

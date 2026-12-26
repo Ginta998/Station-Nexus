@@ -926,7 +926,7 @@ c.delete(ca,headers=A);server._storage_put=_vp
 
 # 47 la une : ses réglages se gardent, et rien d'actif n'y passe
 # 24 déc. : les annonces de la une sont nettoyées, et les sorties ne disent rien d'un brouillon
-st=c.get("/api/settings",headers=A).json();st["une"]={"annonces":[{"id":"an-abcd","titre":"<b>Concert</b>","message":"x"*900,"lien":"javascript:alert(1)","image":"https://pirate.example/x.png","oeuvre":"../x"},{"id":"an-efgh","titre":"Ok","lien":"https://exemple.fr/a"},{"id":"an-ijkl","lien":"//pirate.example"},{"id":"<x>"}],"rang":["an-efgh","<script>"]}
+st=c.get("/api/settings",headers=A).json();st["une"]={"annonces":[{"id":"an-abcd","titre":"<b>Concert</b>","message":"x"*900,"lien":"javascript:alert(1)","image":"modele:../../x\");url(//pirate.example","oeuvre":"../x"},{"id":"an-efgh","titre":"Ok","lien":"https://exemple.fr/a"},{"id":"an-ijkl","lien":"//pirate.example"},{"id":"<x>"}],"rang":["an-efgh","<script>"]}
 c.put("/api/settings",json=st,headers=A);U=c.get("/api/settings").json()["une"];a1=U["annonces"][0]
 chk("annonces : ni balise, ni lien piégé, ni image d'ailleurs",len(U["annonces"])==3 and a1["titre"]=="bConcert/b" and len(a1["message"])==240 and not {"lien","image","oeuvre"}&set(a1) and "lien" not in U["annonces"][2] and U["annonces"][1]["lien"]=="https://exemple.fr/a" and U["rang"]==["an-efgh"])
 w=c.post("/api/creations",json={"title":"Sortie test","category":"series","launch_type":"episodes","episodes":[{"id":"e1","title":"Un"}]},headers=A).json();w["episodes"]=[{"id":"e1","title":"Un"},{"id":"e2","title":"Deux"}];c.put(f"/api/creations/{w['id']}",json=w,headers=A)
@@ -1149,7 +1149,7 @@ def _paliers():
     server.stripe.Subscription=NS(modify=modify,retrieve=retrieve,delete=lambda *a,**k:None)
     maj=lambda d,u=None:anyio.run(lambda:db.memberships.update_one({"user_id":uid41},{"$set":d,**({"$unset":u} if u else {})},upsert=True))
     try:
-        T=[{"name":"Fan","price_eur":4,"perks":["Mes croquis"],"image":"https://pirate.example/x.png","couleur":"red;background:url(x)"},{"name":"Ami","price_eur":9,"image":"/api/journal/image/abcdef123456.jpg","couleur":"#A1B2C3"}]
+        T=[{"name":"Fan","price_eur":4,"perks":["Mes croquis"],"image":"modele:../../x\");url(//pirate.example","couleur":"red;background:url(x)"},{"name":"Ami","price_eur":9,"image":"/api/journal/image/abcdef123456.jpg","couleur":"#A1B2C3"}]
         avant=c.get("/api/admin/soutien",headers=A).json()["formules"]
         for h,q in ((None,"visiteur"),(TK,"membre")):
             r=c.put("/api/admin/soutien",json={"formules":T},headers=h or {});chk(f"Paliers : un {q} ne les change pas ({r.status_code})",r.status_code in (401,403))

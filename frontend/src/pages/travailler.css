@@ -26,11 +26,6 @@
 .sv .sv-lien{display:flex;align-items:center;gap:10px;min-height:52px;margin-top:10px;font-size:17px;font-weight:600;cursor:pointer}.sv-err{margin:0;font-size:17px;font-weight:700;color:var(--brand)}.sv-note{margin:-6px 0 0;font-size:16px;color:var(--text-secondary)}
 @media(prefers-reduced-motion:reduce){.sv-c img{transition:none}}
 /* soutenir une fois */
-.sf{margin:0 0 44px}.sf h2{margin:0 0 6px;font-family:var(--font-display,inherit);font-size:clamp(26px,3.4vw,38px);line-height:1.1}.sf>p{margin:0 0 18px;font-size:17px;color:var(--text-secondary)}
-.sf-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sf .sf-m button{display:grid;place-items:center;min-height:92px;border:0;border-radius:6px;font-family:var(--font-display,inherit);font-size:clamp(23px,4vw,40px);font-weight:700;color:var(--text-primary);background:var(--bg-secondary);cursor:pointer}.sf .sf-m button[aria-pressed=true]{background:var(--text-primary);color:var(--bg-primary)}
-.sf-b{display:grid;gap:12px;margin-top:12px}@media(min-width:760px){.sf-b{grid-template-columns:190px minmax(0,1fr) auto;align-items:end}}
-.sf label{display:block;font-size:15px;font-weight:600;color:var(--text-primary)}.sf input{display:block;width:100%;box-sizing:border-box;min-height:54px;margin-top:6px;padding:0 16px;border:0;border-radius:6px;font-size:17px;color:var(--text-primary);background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary))}
-.sf-go{min-height:54px;padding:0 26px;border:0;border-radius:6px;font-weight:700;font-size:17px;background:var(--brand);color:var(--bg-primary);cursor:pointer}.sf-go:disabled{opacity:.6}
 .sv-suivi{margin:22px 0 26px}.sv-suivi div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;font-size:18px;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent)}.sv-suivi dt{opacity:.8}.sv-suivi dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
 .sv .sv-oui{display:block;width:100%;max-width:460px;text-align:center!important}.sv .sv-regle{margin:14px 0 10px;font-size:16px}
 .sv.sv-ecrire{min-height:0;background:none;margin-bottom:44px;text-align:left}.sv.sv-ecrire .sv-corps{display:block;padding:0}.sv.sv-ecrire form{position:static}

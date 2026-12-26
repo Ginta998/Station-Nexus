@@ -642,9 +642,9 @@ class SiteSettings(BaseModel):
         "Soutiens directement le créateur",
     ])
     membership_tiers: List[dict] = Field(default_factory=lambda: [
-        {"id": "soutien", "name": "Soutien", "price_eur": 5.0, "perks": []},
-        {"id": "mecene", "name": "Mécène", "price_eur": 10.0, "perks": [], "couleur": "#c98a2b"},
-        {"id": "legende", "name": "Légende", "price_eur": 15.0, "perks": [], "couleur": "#c23b5a"},
+        {"id": "soutien", "name": "Soutien", "price_eur": 5.0, "perks": [], "image": "modele:estampe-020", "couleur": "#4089ff"},
+        {"id": "mecene", "name": "Mécène", "price_eur": 10.0, "perks": [], "image": "modele:estampe-006", "couleur": "#e5484d"},
+        {"id": "legende", "name": "Légende", "price_eur": 15.0, "perks": [], "image": "modele:feony-galaxie", "couleur": "#7a5cff"},
     ])
     membership_page_title: str = "L'abonnement Nexus — soutiens la station"
     membership_page_body: str = (
@@ -3398,7 +3398,7 @@ async def _grant(session_id: str):
             cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1}) or {}
             await notifs.prevenir("achat", f"Nouvel achat : « {str(cr.get('title') or 'une création')[:60]} »", "Quelqu'un vient de l'acheter sur ta Station.", f"/oeuvre/{rec.get('creation_id')}", uid or "")
         elif rec.get("kind") == "soutien":
-            await notifs.prevenir("soutien", f"On te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/atelier?etape=comptes/chiffres", uid or "")
+            await notifs.prevenir("soutien", f"Quelqu'un te soutient : {(rec.get('amount') or 0) // 100} €", rec.get("mot") or "Quelqu'un vient de te soutenir, une fois.", "/atelier?etape=comptes/chiffres", uid or "")
         elif rec.get("kind") == "membership":
             await notifs.prevenir("abonnement", "Nouvel abonnement", "Quelqu'un vient de s'abonner à ta Station.", "/", uid or "")
     except Exception as e:  # noqa: BLE001
@@ -3691,7 +3691,7 @@ async def membership_plan():
         tiers = SiteSettings().membership_tiers
     body = s.get("membership_page_body")
     if body is None:
-        body = SiteSettings().membership_page_body
+        body = SiteSettings().membership_page_body if STATION.get() == DEFAULT_STATION else ""   # le texte d'origine parle de Station Nexus, pas des autres
     st = STATION.get()
     encaisse = bool(stripe.api_key) if st == DEFAULT_STATION else bool(await fin.compte_de_station(db, st))
     offerts = await _offerts(tiers)
@@ -3767,7 +3767,7 @@ async def ecrire_soutien(body: SoutienIn, _a=Depends(require_admin)):
                 i = f"{i[:20]}-{uuid.uuid4().hex[:4]}"
             vus.add(i)
             L.append({"id": i[:40], "name": nom, "price_eur": prix, "perks": [str(x).strip()[:140] for x in (t.get("perks") or []) if str(x).strip()][:12],
-                      "image": str(t.get("image") or "") if IMAGE_ICI.match(str(t.get("image") or "")) else "",   # une image déjà sur la Station
+                      "image": str(t.get("image") or "") if IMAGE_ICI.match(str(t.get("image") or "")) or re.fullmatch(r"modele:[a-z0-9-]{3,40}", str(t.get("image") or "")) else "",   # une image déjà sur la Station, ou un de nos modèles
                       "couleur": str(t.get("couleur") or "").lower() if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("couleur") or "")) else ""})
         if body.formules is not None:
             for t in (await membership_plan())["tiers"]:

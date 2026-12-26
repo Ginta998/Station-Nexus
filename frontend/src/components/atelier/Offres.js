@@ -11,6 +11,7 @@ import { dit } from "@/lib/salle";
 import { METIERS, PRIX, decorDe } from "@/lib/metiers";
 import { goStation } from "@/components/atelier/StationLink";
 import { Service } from "@/pages/Travailler";
+import { legere } from "@/lib/legere";
 import { useCreations } from "./nexusos/oeuvres";
 import { fond, Porte, Inter } from "./nexusos/gestesCommun";
 import "@/pages/travailler.css";
@@ -18,8 +19,6 @@ import "./offres.css";
 const ChoisirImage = lazy(() => import("@/components/image/ChoisirImage"));
 
 export const useOffres = () => useQuery({ queryKey: ["admin-offres"], queryFn: () => api.get("/admin/offres").then((r) => r.data), staleTime: 0, refetchInterval: 20000 });
-// une photo de téléphone n'arrive pas entière chez chaque visiteur
-const legere = async (f) => { try { const b = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(b.width, b.height)); if (k === 1 && f.size < 9e5) return f; const c = document.createElement("canvas"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return await new Promise((r) => c.toBlob((x) => r(x ? new File([x], "service.jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.86)); } catch (_) { return f; } };
 let brouillon = null; // le service qu'on vient de choisir dans « Que sais-tu faire ? »
 
 function Editeur({ o0, i, page, garder, att, fini }) {

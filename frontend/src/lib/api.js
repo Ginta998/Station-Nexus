@@ -221,6 +221,7 @@ export const getEntitlements = () => api.get("/me/entitlements").then((r) => r.d
 export const getLibrary = () => api.get("/me/library").then((r) => r.data);
 export const getMembershipPlan = () => api.get("/membership/plan").then((r) => r.data);
 export const getAboutPage = () => api.get("/about").then((r) => r.data);
+export const resumeMembership = () => api.post("/membership/reprendre").then((r) => r.data);
 export const cancelMembership = () => api.post("/membership/cancel").then((r) => r.data);
 
 // web push (notifications OS/système)

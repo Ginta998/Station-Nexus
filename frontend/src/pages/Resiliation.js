@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { IoPrintOutline } from "react-icons/io5";
 import LegalNav from "@/components/LegalNav";
 import { toast } from "sonner";
-import { getLibrary, getMembershipPlan, cancelMembership } from "@/lib/api";
+import { getLibrary, getMembershipPlan, cancelMembership, resumeMembership } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Fill } from "@/components/LegalText";
 
@@ -29,11 +29,13 @@ export default function Resiliation() {
     try {
       const r = await cancelMembership();
       const at = r?.at ? new Date(r.at) : new Date();
-      setAck({ at: at.toLocaleString("fr-FR"), ref: r?.ref || "RES-" + at.getTime().toString(36).toUpperCase(), end: fmtDate(r?.current_period_end) || end, emailed: !!r?.ref });
+      setAck({ at: at.toLocaleString("fr-FR"), ref: r?.ref || "RES-" + at.getTime().toString(36).toUpperCase(), end: fmtDate(r?.current_period_end) || end, emailed: !!r?.mail });
       setStep(3); refetch();
     } catch (e) { toast.error(e?.response?.data?.detail || "La résiliation n'a pas pu être enregistrée. Réessaie ou écris-nous."); }
     setBusy(false);
   };
+
+  const reprendre = async () => { setBusy(true); try { await resumeMembership(); await refetch(); toast.success("Ton abonnement continue. Merci."); } catch (e) { toast.error(e?.response?.data?.detail || "Ça n'a pas marché. Réessaie."); } setBusy(false); };
 
   return (
     <div className="lg-page" data-testid="resiliation-page">
@@ -52,6 +54,13 @@ export default function Resiliation() {
           <section className="lg-sec box">
             <p>Aucun abonnement actif n'est rattaché au compte <b>{user.email}</b>.</p>
             <p className="lg-small">Tu as souscrit avec un autre compte ? Connecte-toi avec celui-ci, ou écris à <Fill k="email" />.</p>
+          </section>
+        ) : m?.arret && step !== 3 ? (
+          <section className="lg-sec box" data-testid="resil-deja">
+            <h2>C'est déjà arrêté</h2>
+            <p>Ton abonnement s'arrête le <b>{end}</b>. Tu gardes ton accès jusque-là, et aucun nouveau prélèvement n'aura lieu.</p>
+            <dl className="lg-dl"><dt>Référence</dt><dd className="mono">{m.arret.ref}</dd></dl>
+            <button className="lg-btn ghost" disabled={busy} onClick={reprendre} data-testid="resil-reprendre">Finalement, je continue</button>
           </section>
         ) : (
           <>

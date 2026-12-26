@@ -3,13 +3,16 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAdd, IoArrowForward, IoOpenOutline, IoStorefrontOutline, IoTrashOutline } from "react-icons/io5";
+import { IoAdd, IoArrowForward, IoOpenOutline, IoStorefrontOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { dit } from "@/lib/salle";
 import { urlIci } from "@/lib/station";
 import { goStation } from "@/components/atelier/StationLink";
 import { Attente } from "@/components/Reponse";
 import ModuleFrame from "@/components/atelier/ModuleFrame";
+import Palier, { useCarte } from "./Palier";
+import { CarteMembre } from "@/components/CarteSoutien";
+import "./palier.css";
 import EtSi from "./EtSi";
 import Commandes from "./Commandes";
 import Chiffres from "./Chiffres";
@@ -24,32 +27,23 @@ const useSoutien = () => useQuery({ queryKey: ["admin-soutien"], queryFn: () => 
 const Panne = ({ refetch }) => <><p className="mc-p">La Station ne répond pas.</p><button className="gs-go mc-go" onClick={() => refetch()}>Réessayer</button></>;
 
 function Soutien({ setEtape, etape, recule }) {
-  const qc = useQueryClient(); const { data: s, isError, refetch } = useSoutien(); const [att, setAtt] = useState(false);
+  const qc = useQueryClient(); const { data: s, isError, refetch } = useSoutien(); const [att, setAtt] = useState(false); const carte = useCarte();
   const garder = async (x, mot, fini) => { if (att) return; setAtt(true); try { const r = (await api.put("/admin/soutien", x)).data; qc.setQueryData(["admin-soutien"], r); qc.invalidateQueries({ queryKey: ["membership-plan"] }); if (mot) toast.success(mot); fini?.(); } catch (e) { toast.error(dit(e, "Ce n'est pas enregistré. Réessaie.")); } finally { setAtt(false); } };
   if (!s) return <><h1>Soutien</h1>{isError ? <Panne refetch={refetch} /> : <p className="mc-p">Un instant…</p>}</>;
   if (etape === "soutien:texte") return <Texte s={s} att={att} garder={garder} fini={recule} />;
-  if (etape.startsWith("soutien:f")) return <Formule key={etape} s={s} i={Number(etape.slice(9))} att={att} garder={garder} fini={recule} />;
+  if (etape.startsWith("soutien:f")) return <Palier key={etape} s={s} i={Number(etape.slice(9))} att={att} garder={garder} fini={recule} />;
   return <><h1>Soutien</h1>
     {["aucun", "manque", "verif"].includes(s.paiements) && <button className="gs-l mc-avant" onClick={() => setEtape("argent")}><span><b>D'abord, reçois l'argent</b><small>Personne ne peut te soutenir tant que ce n'est pas prêt.</small></span><IoArrowForward size={22} aria-hidden="true" /></button>}
     <Inter t="Une fois" s="La personne choisit un montant et le donne une seule fois." on={s.une_fois} att={att} onChange={(v) => garder({ une_fois: v })} id="mc-une" />
-    <Inter t="Chaque mois" s="La personne paie une formule tous les mois." on={s.mois} att={att} onChange={(v) => garder({ mois: v })} id="mc-mois" />
-    {s.mois && <section><h2>Tes formules</h2><div className="mc-f">{s.formules.map((f, i) => <button key={f.id || i} onClick={() => setEtape(`soutien:f${i}`)} data-testid={`mc-f-${i}`}><b>{f.name}</b><strong>{eur(f.price_eur)} par mois</strong><IoArrowForward size={20} aria-hidden="true" /></button>)}
-      {s.formules.length < 6 && <button onClick={() => setEtape(`soutien:f${s.formules.length}`)} data-testid="mc-f-plus"><b><IoAdd size={22} aria-hidden="true" />Une autre formule</b></button>}</div></section>}
+    <Inter t="Chaque mois" s="La personne prend une carte et paie tous les mois." on={s.mois} att={att} onChange={(v) => garder({ mois: v })} id="mc-mois" />
+    {s.mois && <section><h2>Tes paliers</h2><div className="pal-g">{s.formules.map((f, i) => <CarteMembre key={f.id || i} {...carte(f)} testid={`mc-f-${i}`} nom={`${eur(f.price_eur)} par mois`} pied={f.perks?.length ? `${f.perks.length} avantage${f.perks.length > 1 ? "s" : ""}` : "Touche pour ajouter ses avantages"} onClick={() => setEtape(`soutien:f${i}`)} />)}
+      {s.formules.length < 6 && <button className="pal-n" onClick={() => setEtape(`soutien:f${s.formules.length}`)} data-testid="mc-f-plus"><IoAdd size={30} aria-hidden="true" />Un autre palier</button>}</div></section>}
     <div className="mc-l">{s.mois && <button onClick={() => setEtape("soutien:texte")} data-testid="mc-texte">Changer le texte de la page</button>}<button onClick={() => goStation("/soutien")} data-testid="mc-voir"><IoOpenOutline size={19} aria-hidden="true" />Voir la page</button></div></>;
 }
 function Texte({ s, att, garder, fini }) {
   const [t, setT] = useState(s.titre); const [x, setX] = useState(s.texte);
   return <form className="mc-form" onSubmit={(e) => { e.preventDefault(); garder({ titre: t, texte: x }, "Le texte est changé", fini); }}><h1>Le texte de la page</h1><label>Le titre<input value={t} maxLength={80} onChange={(e) => setT(e.target.value)} /></label><label>Pourquoi te soutenir<textarea rows={7} maxLength={1500} value={x} onChange={(e) => setX(e.target.value)} /></label><button className="gs-go mc-go" disabled={att}>Garder</button></form>;
 }
-function Formule({ s, i, att, garder, fini }) {
-  const f = s.formules[i]; const [n, setN] = useState(f?.name || ""); const [p, setP] = useState(f ? String(f.price_eur).replace(".", ",") : ""); const [a, setA] = useState((f?.perks || []).join("\n")); const [sur, setSur] = useState(false); const [err, setErr] = useState("");
-  const L = (x) => s.formules.flatMap((y, j) => (j === i ? (x ? [x] : []) : [y])).concat(!f && x ? [x] : []);
-  const ok = (e) => { e.preventDefault(); const prix = Number(p.replace(",", ".")); if (!n.trim()) { setErr("Donne un nom à ta formule."); return; } if (!(prix >= 1 && prix <= 500)) { setErr("Écris un prix entre 1 et 500 €."); return; } garder({ formules: L({ id: f?.id || "", name: n.trim(), price_eur: prix, perks: a.split("\n").map((x) => x.trim()).filter(Boolean) }) }, "Ta formule est gardée", fini); };
-  return <form className="mc-form" onSubmit={ok} noValidate><h1>{f ? f.name : "Une autre formule"}</h1><label>Son nom<input value={n} maxLength={40} onChange={(e) => { setN(e.target.value); setErr(""); }} data-testid="mc-nom" /></label><label>Le prix, par mois, en euros<input inputMode="decimal" value={p} maxLength={6} onChange={(e) => { setP(e.target.value.replace(/[^\d,.]/g, "")); setErr(""); }} data-testid="mc-prix" /></label>
-    <label>Ce que la personne reçoit <small>une chose par ligne</small><textarea rows={5} maxLength={900} value={a} onChange={(e) => setA(e.target.value)} /></label>{err && <p className="mc-err" role="alert">{err}</p>}<button className="gs-go mc-go" disabled={att} data-testid="mc-garder">Garder</button>
-    {f && s.formules.length > 1 && <div className="mc-l"><button type="button" onClick={() => (sur ? garder({ formules: L(null) }, "La formule est retirée", fini) : setSur(true))} data-testid="mc-retirer"><IoTrashOutline size={19} aria-hidden="true" />{sur ? "Touche encore pour la retirer" : "Retirer cette formule"}</button></div>}</form>;
-}
-
 function Argent() {
   const { data: s, isError, refetch } = useSoutien(); const [att, setAtt] = useState(false);
   const ouvrir = async () => { setAtt(true); try { const x = await api.post("/paiements/compte", { retour: urlIci("/atelier") }); window.location.assign(x.data.url); } catch (e) { toast.error(dit(e, "Stripe ne répond pas. Réessaie.")); setAtt(false); } };

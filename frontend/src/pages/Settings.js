@@ -1,3 +1,4 @@
+import { jourDit } from "@/lib/soutien";
 import { Attente } from "@/components/Reponse";
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { SecoursForm } from "@/components/equipe/SayuriGarde";
@@ -459,10 +460,10 @@ function MySubscription() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold uppercase tracking-widest mb-2" style={primary}>✓ Abonné actif</span>
-            <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Palier <b style={{ color: "var(--text-primary)" }}>{tierName}</b> · accès à tout le catalogue payant. Merci pour ton soutien ! 💛</p>
+            <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Palier <b style={{ color: "var(--text-primary)" }}>{tierName}</b> {m.arret ? ` · s'arrête le ${jourDit(m.current_period_end) || "à la fin du mois payé"}` : m.current_period_end ? ` · prochain paiement le ${jourDit(m.current_period_end)}` : ""}</p>
           </div>
           <div className="flex gap-2">
-            <button data-testid="settings-change-tier" onClick={() => nav("/soutien")} className="px-4 py-2 text-sm" style={btnStyle}>Changer de palier</button>
+            <button data-testid="settings-change-tier" onClick={() => nav("/bibliotheque#cartes")} className="px-4 py-2 text-sm" style={btnStyle}>Voir ma carte</button>
             <button data-testid="settings-cancel-sub" onClick={() => nav("/resiliation")} className="px-4 py-2 text-sm underline" style={{ color: "var(--text-secondary)" }}>Résilier votre contrat</button>
           </div>
         </div>
