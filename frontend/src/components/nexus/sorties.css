@@ -37,12 +37,8 @@ html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::before,html[data-nx
 /* la vitrine montre l'objet en entier, sur téléphone aussi */
 .sx-exp .hb-case .stage{top:22px;bottom:18px;align-items:flex-end}
 @media(max-width:899px){.sx-exp .hb-case .hb-obj-in{zoom:.8}}
-.sx-exp .hb-case dl{column-gap:0}.sx-exp .hb-case dd{padding-left:14px}
-/* la une en affiche : les accents ne touchent plus la ligne du dessus, la phrase ne passe plus sous l'objet, le point se voit sur la couleur */
-.sx-exp .hb-affiche .af-title{line-height:1.02}
-.sx-exp .hb-affiche .af-meta::before{background:currentColor;box-shadow:none}
-.sx-exp .hb-affiche .af-foot{margin-top:34px}
-.sx-exp .hb-affiche .af-img.an{aspect-ratio:auto;width:min(100%,520px)}.sx-exp .hb-affiche .af-img.an img{height:auto;object-fit:contain}
+.sx-exp .hb-case dl{column-gap:0}.sx-exp .hb-case dd{padding-left:14px}/* la une en affiche : les accents ne touchent plus la ligne du dessus, la phrase ne passe plus sous l'objet, le point se voit sur la couleur */
+
 /* tous les titres de section partent de la même ligne ; le kanji reste entier derrière */
 .sx-exp .nx-root .nx-pile .seclabel{padding-inline:0}
 .sx-exp .nb.nb-t-kanji .seclabel .kj{left:-4px}

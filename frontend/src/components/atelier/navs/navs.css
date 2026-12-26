@@ -12,7 +12,6 @@
 .nxv .k{font-family:var(--font-mono,"JetBrains Mono"),monospace;font-size:10.5px;letter-spacing:.2em;color:var(--acc);text-transform:uppercase}
 .nxv h2,.nxv h3{margin:0;font-weight:400}
 @keyframes ma-in{from{opacity:0;transform:translateY(10px)}}
-.nxv .ma-deco{position:absolute;inset:0;background:var(--deco) center/cover no-repeat}
 .nxv .noise{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .nxv .rail{position:absolute;z-index:6;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:grid;gap:4px;padding:8px 6px;background:var(--sf);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .nxv .rail button{display:grid;place-items:center;width:44px;height:44px;color:var(--mute)!important}
@@ -22,7 +21,6 @@
 .nxv .rail .sep{height:1px;margin:4px 8px;background:var(--line)}
 .nxv .ico{display:inline-grid;place-items:center}
 .nxv .bt{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;font:600 12.5px/1 var(--font-body,"Lexend"),system-ui,sans-serif!important;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:var(--sf2)!important;color:var(--ink)!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
-.nxv .bt.ma-go{background:var(--acc)!important;color:#0a0a0a!important}
 .nxv .bt svg{width:16px;height:16px}
 .nxv .bt.sq{width:42px;padding:0;justify-content:center}
 .nxv .bar{position:relative;height:4px;background:var(--line);overflow:hidden}
@@ -35,72 +33,11 @@
 .nxv .hrow::-webkit-scrollbar{display:none}
 .nxv .hrow>*{scroll-snap-align:start;flex:0 0 auto}
 .nxv .im{display:block;background:var(--im) center/cover no-repeat}
-.nxv .hv .ma-deco{filter:blur(22px) saturate(1.2) brightness(.62);transform:scale(1.12)}
-.nxv.clair .hv .ma-deco{filter:blur(22px) saturate(1.1) brightness(.95)}
-.nxv .hv-pane{position:absolute;inset:18px 18px 18px 92px;display:grid;grid-template-columns:minmax(250px,290px) minmax(0,1fr);gap:20px;padding:20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;background:var(--glass);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);box-shadow:0 30px 80px var(--shadow);--c:22px}
-.nxv .hv-pane>.noise{opacity:.1}
-.nxv .hv-col{display:flex;flex-direction:column;gap:20px;min-height:0;min-width:0}
-.nxv .hv-bloc{position:relative;padding:16px;background:var(--sf2);--c:14px}
-.nxv .hv-bloc h3{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font:600 15px var(--font-body,"Lexend"),system-ui,sans-serif}
-.nxv .hv-bloc h3 small{font:500 11px var(--font-body,"Lexend"),system-ui,sans-serif;color:var(--mute)}
-.nxv .hv-new{display:grid;gap:10px}
-.nxv .hv-new button{position:relative;display:block;height:118px;text-align:left;--c:10px;overflow:hidden}
-.nxv .hv-new button .im{position:absolute;inset:0;transition:transform .5s}
-.nxv .hv-new button:hover .im{transform:scale(1.05)}
-.nxv .hv-new button>span:not(.im){position:absolute;inset:auto 0 0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#f1ebe0;font:600 13px/1.3 var(--font-body,"Lexend"),system-ui,sans-serif}
-.nxv .hv-new button>span small{display:block;font:500 11px var(--font-body,"Lexend"),system-ui,sans-serif;color:rgba(241,235,224,.72)}
-.nxv .hv-cont{display:grid;gap:12px}
-.nxv .hv-cont button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;text-align:left}
-.nxv .hv-cont .im{width:48px;height:62px;--c:6px}
-.nxv .hv-cont b{display:block;font:600 13px/1.3 var(--font-body,"Lexend"),system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nxv .hv-cont small{display:block;margin:2px 0 6px;font-size:11.5px;color:var(--mute)}
 .nxv .hv-main{display:flex;flex-direction:column;gap:20px;min-width:0;min-height:0}
-.nxv .hv-hero{position:relative;flex:1 0 auto;min-height:clamp(280px,40vh,440px);display:flex;align-items:flex-end;padding:clamp(18px,3vw,36px);overflow:hidden;--c:20px;color:#f1ebe0}
-.nxv .hv-hero .im{position:absolute;inset:0;filter:blur(18px) brightness(.8);transform:scale(1.15)}
-.nxv .hv-art{position:absolute;top:0;bottom:0;right:4%;width:58%;background:var(--im) right center/contain no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent)}
-.nxv .hv-art.wide{inset:0;width:auto;background-size:cover;background-position:center;-webkit-mask:none;mask:none}
-.nxv .hv-hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.25) 50%,transparent),linear-gradient(0deg,rgba(0,0,0,.55),transparent 50%)}
-.nxv .hv-hero-in{position:relative;max-width:520px}
-.nxv .hv-tags{display:flex;gap:6px;margin-bottom:14px}
-.nxv .hv-tags span{padding:5px 10px;background:rgba(241,235,224,.16);backdrop-filter:blur(8px);font:600 10.5px var(--font-body,"Lexend"),system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;--c:6px}
-.nxv .hv-hero h2{font:400 clamp(34px,4.6vw,62px)/.98 var(--font-display,"Anton"),sans-serif;letter-spacing:.01em;text-wrap:balance}
-.nxv .hv-hero p{margin:12px 0 20px;font-size:14px;line-height:1.55;color:rgba(241,235,224,.82);max-width:440px}
-.nxv .hv-acts{display:flex;flex-wrap:wrap;gap:8px}
-.nxv .hv-hero .bt:not(.ma-go){background:rgba(241,235,224,.16)!important;color:#f1ebe0!important;backdrop-filter:blur(8px)}
-.nxv .hv-nav{position:absolute;right:clamp(14px,2vw,26px);bottom:clamp(14px,2vw,26px);display:flex;gap:6px}
-.nxv .hv-nav button{display:grid;place-items:center;width:42px;height:42px;background:rgba(241,235,224,.16);backdrop-filter:blur(8px);color:#f1ebe0;--c:8px}
-.nxv .hv-dots{position:absolute;top:clamp(14px,2vw,24px);right:clamp(14px,2vw,26px);display:flex;gap:5px}
-.nxv .hv-dots i{width:18px;height:3px;background:rgba(241,235,224,.3)}
-.nxv .hv-dots i.on{width:34px;background:var(--acc)}
-.nxv .hv-low{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;min-height:0}
-.nxv .hv-week{display:flex;flex-direction:column;gap:6px;min-width:0}
-.nxv .hv-week .big{font:300 clamp(30px,3.2vw,46px)/1 var(--font-body,"Lexend"),system-ui,sans-serif;letter-spacing:-.01em}
-.nxv .hv-week .big small{display:block;margin-top:6px;font:400 13px var(--font-body,"Lexend"),system-ui,sans-serif;color:var(--mute);letter-spacing:0}
-.nxv .hv-curve{position:relative;margin-top:auto}
-.nxv .hv-curve svg{display:block;width:100%;height:90px;overflow:visible}
-.nxv .hv-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:var(--mute)}
-.nxv .hv-days span b{display:block;margin-top:3px;font:500 14px var(--font-body,"Lexend"),system-ui,sans-serif;color:var(--ink)}
-.nxv .hv-days span.on{color:var(--ink)}
-.nxv .hv-days span.on b{color:var(--acc)}
-.nxv .hv-oe .hrow button{width:140px;text-align:left}
-.nxv .hv-oe .im{height:180px;--c:10px;transition:transform .35s}
-.nxv .hv-oe button:hover .im{transform:translateY(-4px)}
-.nxv .hv-oe b{display:block;margin-top:8px;font:600 13px var(--font-body,"Lexend"),system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nxv .hv-oe small{font-size:11px;color:var(--mute)}
 .nxv .hv-side{display:none}
-.nxv .hv-ven{display:grid;gap:12px}
-.nxv .hv-ven>div{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center}
-.nxv .hv-ven .d{display:grid;place-items:center;height:54px;background:color-mix(in srgb,var(--acc) 16%,transparent);font:400 24px/1 var(--font-display,"Anton"),sans-serif;--c:8px}
-.nxv .hv-ven .d small{font:600 9.5px var(--font-body,"Lexend"),system-ui,sans-serif;letter-spacing:.14em;color:var(--mute)}
-.nxv .hv-ven b{display:block;font:600 13px var(--font-body,"Lexend"),system-ui,sans-serif}
-.nxv .hv-ven span{font-size:11.5px;color:var(--mute)}
 @media (min-width:1600px){
-.nxv .hv-pane{grid-template-columns:300px minmax(0,1fr) 300px}
 .nxv .hv-side{display:flex}}
-@media (max-width:1100px){
-.nxv .hv-low{grid-template-columns:1fr}}
-.nxv .ln .ma-deco{filter:brightness(.28) saturate(1.3) blur(3px);transform:scale(1.04)}
-.nxv.clair .ln .ma-deco{filter:brightness(.98) saturate(.9) blur(3px)}
+
 .nxv .ln-glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 30%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%),radial-gradient(50% 50% at 90% 80%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 70%)}
 .nxv .ln-body{position:absolute;inset:0 96px 0 92px;overflow:auto;padding:22px 6px 30px 14px;scrollbar-width:none}
 .nxv .ln-body::-webkit-scrollbar{display:none}
@@ -155,14 +92,11 @@
 .nxv .ln-up .im{height:62px;--c:8px}
 .nxv .ln-up b{display:block;font:600 14px var(--font-body,"Lexend"),system-ui,sans-serif}
 .nxv .ln-up small{display:block;margin:2px 0 8px;font-size:11.5px;color:var(--mute)}
-.nxv .ln-up .ma-acts{display:flex;gap:6px}
 @media (min-width:1800px){
 .nxv .ln-grid{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr) minmax(300px,1fr)}
 .nxv .ln-col3{display:block!important}
 .nxv .ln-stat-up{display:none}}
 .nxv .ln-col3{display:none}
-.nxv .an .ma-deco{filter:brightness(.82)}
-.nxv.clair .an .ma-deco{filter:none}
 .nxv .an-body{position:absolute;inset:0 0 96px 92px;overflow:auto;padding:22px 22px 10px 14px;scrollbar-width:none}
 .nxv .an-body::-webkit-scrollbar{display:none}
 .nxv .an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,10.5vw,270px),1fr));grid-auto-rows:max(140px,calc((100dvh - 236px) / 4));grid-auto-flow:dense;gap:16px}
@@ -200,7 +134,6 @@
 .nxv .w-cal th{font-weight:500;color:var(--mute);padding:3px 0}
 .nxv .w-cal td{padding:clamp(4px,1.6cqh,12px) 0;position:relative;font-variant-numeric:tabular-nums}
 .nxv .w-cal td.out{opacity:0}
-.nxv .w-cal td.sor{color:var(--acc);font-weight:700}
 .nxv .w-cal td.auj span{display:inline-grid;place-items:center;width:24px;height:24px;background:var(--acc);color:#0a0a0a;font-weight:700;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
 .nxv .w-cal .leg{margin-top:6px;font-size:clamp(11px,3cqh,15px);color:var(--mute)}
 .nxv .w-cal .leg b{color:var(--acc)}
@@ -247,16 +180,6 @@
 }
 .nxv .pc h2{margin:6px 0 16px}
 .nxv .pc>.k{display:block}
-.nxv .pc-texte{padding:18px;background:#f4ede0;color:#2b2520;font:400 16px/1.7 var(--font-display,"Anton"),sans-serif;margin-bottom:18px}
-.nxv .pc-texte p{margin:0 0 10px;color:#2b2520;font-size:17px;line-height:1.7}
-.nxv .pc-planches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
-.nxv .pc-planches span{display:grid;place-items:center;align-content:center;aspect-ratio:2/3;background:var(--sf2);font-size:10px;color:var(--mute);--c:8px}
-.nxv .pc-planches span.ok{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
-.nxv .pc-planches b{font:400 20px var(--font-display,"Anton"),sans-serif}
-.nxv .pc-dec{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:13px}
-.nxv .pc-dec th{text-align:left;font:600 10px var(--font-mono,"JetBrains Mono"),monospace;letter-spacing:.14em;color:var(--mute);padding:6px 4px}
-.nxv .pc-dec td{padding:9px 4px;border-top:1px solid var(--line)}
-.nxv .pc-note{padding:16px;background:var(--sf2);font-size:14px;line-height:1.6;margin-bottom:18px}
 .nxv .rg{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
 .nxv .rg li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:12px;background:var(--sf2)}
 .nxv .rg em{font:500 11px var(--font-mono,"JetBrains Mono"),monospace;font-style:normal;color:var(--acc)}
@@ -271,36 +194,18 @@
 .nxv .pl-vide{margin:10px 4px;font-size:13px;color:var(--mute)}
 .nxv .ln-all{margin-left:auto}
 .nxv .ln-all svg{width:16px;height:16px}
-.nxv .lib-ic{display:grid!important;place-items:center;height:52px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink)}
-.nxv .lib-ic svg{width:22px;height:22px}
-.nxv .hv-cont-m{display:none}
 .nxv .dock .dk-menu .ico{color:var(--acc)}
 @media (max-width:760px){
-.nxv .hv-pane.en-app{padding:12px 12px 140px}
 .nxv{--sf:rgba(16,15,14,.9);--glass:rgba(24,24,30,.86)}
 .nxv.clair{--sf:rgba(250,245,235,.95);--glass:rgba(250,245,235,.92)}
 .nxv .lay *,.nxv .lay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.nxv .hv .ma-deco{filter:blur(8px) saturate(1.1) brightness(.55)!important}
 .nxv .rail{display:none!important}
 .nxv .an .dock{display:none}
 .nxv .an .an-body{bottom:62px!important}
-.nxv .hv-cont-m{display:block}
-.nxv .hv-cont-d{display:none!important}
 .nxv .ln-all span{display:none}
 .nxv .ln-all{padding:0 12px}
 .nxv .rail{top:auto;bottom:0;left:0;right:0;transform:none;display:flex;justify-content:space-around;gap:0;padding:4px 4px max(4px,env(safe-area-inset-bottom))}
 .nxv .rail .sep,.nxv .rail .opt{display:none}
-.nxv .hv-pane{inset:10px 10px 66px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:12px;scrollbar-width:none}
-.nxv .hv-pane::-webkit-scrollbar{display:none}
-.nxv .hv-pane>.hv-col,.nxv .hv-pane>.hv-main{display:flex;flex-direction:column;gap:14px;flex:0 0 auto;min-height:auto}
-.nxv .hv-pane>.hv-main{order:-1}
-.nxv .hv-pane>.hv-side{display:none!important}
-.nxv .hv-hero{flex:0 0 auto;min-height:400px;align-items:flex-end}
-.nxv .hv-low{display:flex;flex-direction:column;gap:14px}
-.nxv .hv-bloc{flex:0 0 auto}
-.nxv .hv-new{grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scrollbar-width:none}
-.nxv .hv-nav{bottom:auto;top:14px;right:14px}
-.nxv .hv-dots{top:auto;bottom:-12px;display:none}
 .nxv .ln-body{inset:0 0 62px;padding:16px 14px 24px}
 .nxv .ln-thumbs{margin-left:0;width:100%;overflow-x:auto;padding:4px 0 10px}
 .nxv .ln-cards{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
@@ -324,7 +229,6 @@
 
 }
 .nxv .an-pc .an-body{overflow:hidden;padding:18px 22px 12px 14px}
-.nxv .an-pc .an-body.en-app{overflow:auto}
 .nxv .ag{display:grid;grid-template-columns:minmax(230px,.95fr) minmax(0,2.5fr) minmax(270px,1.1fr);gap:16px;height:100%}
 .nxv .ag-l,.nxv .ag-c,.nxv .ag-r{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
 .nxv .ag .w{flex:0 0 auto;container-type:inline-size}
@@ -464,15 +368,6 @@
 .nxv .vs svg{width:100%;height:100%;overflow:visible}
 .nxv .va{display:grid;justify-items:center;gap:18px}
 .nxv .va svg{width:min(62vmin,520px);height:auto;overflow:visible;filter:drop-shadow(0 30px 60px rgba(0,0,0,.5))}
-.nxv .va-face{fill:rgba(10,10,12,.45);stroke:rgba(241,235,224,.12);stroke-width:1}
-.nxv .va-m{stroke:rgba(241,235,224,.3);stroke-width:1;stroke-linecap:round}
-.nxv .va-m.h{stroke:#f1ebe0;stroke-width:2.4}
-.nxv .va-n{fill:#f1ebe0;font:400 15px var(--font-display,"Anton"),sans-serif;text-anchor:middle;dominant-baseline:middle}
-.nxv .va-hh{stroke:#f1ebe0;stroke-width:5;stroke-linecap:round}
-.nxv .va-mm{stroke:#f1ebe0;stroke-width:3;stroke-linecap:round}
-.nxv .va-ss{stroke:var(--v);stroke-width:1.4;stroke-linecap:round}
-.nxv .va-sc{fill:var(--v)}
-.nxv .va-c{fill:#0a0a0a;stroke:var(--v);stroke-width:2.4}
 @keyframes vpHaut{to{transform:rotateX(-90deg)}}
 @keyframes vpBas{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 @media (max-width:760px){
@@ -486,45 +381,15 @@
 /* ======== ce que la vraie Station ajoute aux mises en page ======== */
 .nxv{z-index:36;font-family:var(--font-body,"Lexend"),system-ui,sans-serif}
 .nxv .lay{position:absolute;inset:0}
-.nxv .ma-deco{filter:brightness(.55) saturate(1.05)}
 .nxv .im:not([style]){background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 40%,#111),#111)}
-.nxv .nxv-vide{margin:6px 0;color:var(--mute);font-size:13.5px}
-.nxv .nxv-kj{font:700 16px/1 "Shippori Mincho",serif}
-.nxv .nxv-todo{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px;font-size:14px}
-.nxv .nxv-todo li::before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;background:var(--acc);transform:rotate(45deg)}
-.nxv .nxv-fond{position:absolute;z-index:7;right:16px;top:14px;width:40px;height:40px;display:grid;place-items:center;background:var(--sf);color:var(--mute)}
-.nxv .nxv-fond:hover{color:var(--ink)}
-.nxv .nxv-fond svg{width:18px;height:18px}
-/* l'Équipe au Pont */
-.nxv .nxv-eq{display:grid;gap:10px;padding:16px 18px;background:var(--sf);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.nxv .hv-col .nxv-eq{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
-.nxv .ln-sec .nxv-eq,.nxv .ag-eq .nxv-eq{background:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-.nxv .nxv-eq-l{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.nxv .nxv-eq-l button{display:grid;justify-items:center;gap:4px;padding:6px 0 4px;background:var(--sf2);min-width:0;--c:8px;transition:background .2s}
-.nxv .nxv-eq-l button:hover,.nxv .nxv-eq-l button:focus-visible{background:color-mix(in srgb,var(--acc) 22%,transparent)}
-.nxv .nxv-eq-l img{width:100%;max-width:64px;aspect-ratio:1;object-fit:cover;object-position:center 18%;image-rendering:pixelated}
-.nxv .nxv-eq-l small{font:600 11.5px var(--font-body,"Lexend"),system-ui,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nxv-bulle{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right));bottom:max(90px,calc(env(safe-area-inset-bottom) + 90px));width:min(420px,calc(100vw - 32px))}
-.nxv-bulle .eq-bulle{position:relative!important;inset:auto!important}
-.nxv .ag-eq{padding:14px 16px}
-/* le menu de gauche,aussi sur les pages */
-.nxv-page{position:fixed!important;inset:0 auto 0 0!important;width:0;overflow:visible!important;background:none!important;z-index:40}
-.at-app.nav-lay .at-sidebar,.at-app.nav-lay .at-dock{display:none!important}
-@media (max-width:760px){
-.nxv .nxv-rail{display:none}
-.at-app.nav-lay .at-main{padding-left:0}
-.nxv-page{display:none}}
+.nxv .nxv-vide{margin:6px 0;color:var(--mute);font-size:13.5px}/* l'Équipe au Pont */
+
+.nxv .ag-eq{padding:14px 16px}/* le menu de gauche,aussi sur les pages */
+
 /* toutes tes applis */
-.nxv .nxv-pop,.nxv-page .nxv-pop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(6,6,8,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.nxv .nxv-popin{width:min(760px,100%);max-height:84vh;overflow:auto;display:grid;gap:16px;padding:22px;background:#141311;color:#f1ebe0;--c:16px}
-.nxv .nxv-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:16px 8px}
-.nxv .nxv-apps button{display:grid;justify-items:center;gap:6px;font:500 12px/1.15 var(--font-body,"Lexend"),system-ui,sans-serif;color:#f1ebe0;min-width:0}
-.nxv .nxv-apps button span{width:54px;height:54px;display:grid;place-items:center;background:rgba(255,255,255,.08);--c:10px;transition:background .2s}
-.nxv .nxv-apps button.fav span{background:var(--acc);color:#0a0a0a}
-.nxv .nxv-apps button:hover span{background:rgba(255,255,255,.16)}
-.nxv .nxv-apps small{max-width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* le téléphone : l'accueil défile,le dock de l'Atelier reste en bas */
-@media (max-width:760px){.nxv{bottom:calc(72px + env(safe-area-inset-bottom,0px))}.nxv-bulle{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:760px){.nxv{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
 /* ======== l'écran de veille ======== */
 .nxv-veille{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#060606;color:#f1ebe0;overflow:hidden;cursor:none;animation:nxvIn .5s both;--acc:var(--brand,#e2453a)}
 @keyframes nxvIn{from{opacity:0}}
@@ -580,10 +445,8 @@
 /* le Hall : la radio et l'Équipe dans la colonne de droite (grands écrans),l'Équipe aussi sur téléphone */
 .nxv .hv-side .w-radio,.nxv .ln-sec .w-radio{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;padding:16px;background:var(--sf);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .nxv .hv-side .w-radio .im,.nxv .ln-sec .w-radio .im{width:84px;height:84px}
-.nxv .nxv-eq-m{display:none}
-@media (max-width:760px){.nxv .hv-col .nxv-eq{display:none}}
+
 @media (max-width:760px){
-.nxv .nxv-eq-m{display:grid;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
 /* l'Antre sur téléphone : les widgets l'un sous l'autre,ça défile */
   .nxv .an .an-body{position:absolute;inset:0;overflow:auto;padding:14px 14px 24px}
 .nxv .ag{display:flex!important;flex-direction:column;gap:12px;height:auto}
@@ -594,107 +457,31 @@
 .nxv .ag-card{flex:0 0 46%;height:100%;position:relative}
 .nxv .w-cal td,.nxv .w-cal th{padding:4px 0}
 .nxv .ln-thumbs{display:none}
-}
-/* ======== les pages dans la navigation : ton décor derrière,la page dans un panneau de verre ======== */
+}/* ======== les pages dans la navigation : ton décor derrière,la page dans un panneau de verre ======== */
 
-.nxv-page .nxv-rail{z-index:6}
-@media (min-width:761px){
-.at-app.nav-lay .at-main{margin:8px 16px 16px calc(86px + env(safe-area-inset-left,0px));padding:clamp(18px,2.4vw,34px) clamp(18px,3vw,44px) 40px;background:color-mix(in srgb,var(--bg-primary,#101012) 86%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.7);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
-.at-app.nav-lay .at-top{position:relative;z-index:3;margin:8px 16px 0 calc(86px + env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg-primary,#101012) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.at-app.nav-lay .at-hudlines{display:none}
-}
 /* la semaine d'écriture et « à venir »,branchées sur tes vraies données */
-.nxv .nxv-week{display:grid;gap:8px;padding:16px 18px;background:var(--sf);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.nxv .nxv-week.nxv-in{background:none;padding:14px 0 0;-webkit-backdrop-filter:none;backdrop-filter:none;clip-path:none}
-.nxv .nxv-week .tot{font:400 clamp(26px,2.4vw,36px)/1 var(--font-display,"Anton"),sans-serif}
-.nxv .nxv-week .tot small{font:500 12px var(--font-body,"Lexend"),system-ui,sans-serif;color:var(--mute);margin-left:6px}
-.nxv .nxv-week .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:78px;align-items:end}
-.nxv .nxv-week .bars span{display:grid;justify-items:center;align-content:end;gap:4px;height:100%;font:500 10px var(--font-mono,"JetBrains Mono"),monospace;color:var(--mute)}
-.nxv .nxv-week .bars i{width:100%;max-height:calc(100% - 16px);background:var(--line)}
-.nxv .nxv-week .bars span.on{color:var(--acc)}
-.nxv .nxv-week .bars span.on i{background:var(--acc)}
-.nxv .nxv-avenir .hv-ven button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:6px 0}
-.nxv .nxv-avenir.nxv-plat{background:none;padding:0;margin-bottom:14px;clip-path:none}
-.nxv .hv-new button .im:not([style]){background:linear-gradient(135deg,color-mix(in srgb,var(--uc) 55%,#111),#111)}
+
 .nxv .hv-side>*{flex:0 0 auto}
 .nxv .hv-side .w-radio{min-height:116px}
-.at-app.nav-lay .at-scbar,.at-app.nav-lay .at-sc-tab{display:none!important}
-.at-app.nav-lay .at-main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-@media (min-width:761px){.at-app.nav-lay .at-main{padding-bottom:24px}}
+
 @media (max-width:760px){.nxv .ag-cards>.ag-card{flex:0 0 46%!important;width:46%!important;min-width:46%}}
 
 /* ======== le thème de ta Station : ses couleurs, et son décor derrière (comme dans le prototype) ======== */
 .nxv,.nxl{--acc:var(--brand,#e2453a);--ink:var(--text-primary,#f1ebe0);--mute:color-mix(in srgb,var(--text-primary,#f1ebe0) 62%,transparent);--sf:color-mix(in srgb,var(--bg-primary,#0e0d0c) 70%,transparent);--sf2:color-mix(in srgb,var(--text-primary,#f1ebe0) 7%,transparent);--glass:color-mix(in srgb,var(--text-primary,#fff) 8%,transparent);--line:color-mix(in srgb,var(--text-primary,#f1ebe0) 12%,transparent);--shadow:rgba(0,0,0,.45)}
-.nxv{background:transparent!important;color:var(--ink)}
-.nxv .ma-deco{display:none}
-.nxv .bt.ma-go,.nxv .lx-bar .lx-menu{color:var(--bg-primary,#0a0a0a)!important}
-.nxv .nxv-popin{background:var(--bg-primary,#141311);color:var(--ink)}
-.nxv .nxv-apps button{color:var(--ink)}
+.nxv{background:transparent!important;color:var(--ink)}/* ======== le lanceur du téléphone (repris du prototype) ======== */
 
-/* ======== le lanceur du téléphone (repris du prototype) ======== */
-.nxl{display:none}
-@media (max-width:760px){
-  .nxl{display:block;position:fixed;inset:0;z-index:1150;pointer-events:none;font-family:var(--font-body,"Lexend"),system-ui,sans-serif;color:var(--ink)}
-  .nxl>*{pointer-events:auto}
-  .nxl .lx-voile{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s}
-  .nxl.open .lx-voile{opacity:1;pointer-events:auto}
-  .nxl .lx-sheet{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:calc(100% - 16px);max-height:calc(100% - 100px);display:flex;flex-direction:column;gap:10px;padding:10px 16px 14px;background:var(--bg-primary,#141311);box-shadow:0 -20px 60px rgba(0,0,0,.4);transform:translate(-50%,calc(100% + 140px));visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
-  .nxl.open .lx-sheet{transform:translate(-50%,0);visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-  .nxl button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
-  .nxl .lx-grab{display:block;width:100%;height:22px;position:relative}
-  .nxl .lx-grab::after{content:"";position:absolute;left:50%;top:8px;width:44px;height:4px;margin-left:-22px;background:var(--line)}
-  .nxl .lx-q{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;background:var(--sf2);color:var(--mute)}
-  .nxl .lx-q svg{width:18px;height:18px;flex:0 0 auto}
-  .nxl .lx-q input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:500 14px var(--font-body,"Lexend"),system-ui,sans-serif;outline:0}
-  .nxl .lx-body{overflow-y:auto;overscroll-behavior:contain;min-height:0}
-  .nxl .lx-k{margin:10px 2px 8px;font:600 10px var(--font-mono,"JetBrains Mono"),monospace;letter-spacing:.2em;color:var(--acc)}
-  .nxl .lx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
-  .nxl .lx-grid button{display:grid;justify-items:center;gap:6px;font-size:11px;text-align:center;color:var(--ink);min-width:0}
-  .nxl .lx-grid i{display:grid;place-items:center;width:56px;height:56px;background:var(--sf2);color:var(--ink);font-style:normal;--c:12px}
-  .nxl .lx-grid i svg{width:24px;height:24px}
-  .nxl .lx-grid button.on i{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
-  .nxl .lx-grid button.on small{color:var(--acc)}
-  .nxl .lx-grid small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .nxl .cut{clip-path:polygon(0 0,calc(100% - var(--c,12px)) 0,100% var(--c,12px),100% 100%,var(--c,12px) 100%,0 calc(100% - var(--c,12px)))}
-  .nxl .im{display:block;background:var(--im) center/cover no-repeat,linear-gradient(135deg,color-mix(in srgb,var(--acc) 40%,#111),#111)}
-  .nxl .lx-r{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;padding:8px;margin-bottom:6px;background:var(--sf2);text-align:left}
-  .nxl .lx-r .im{height:56px;--c:8px}
-  .nxl .lx-r b{display:block;font:600 13.5px var(--font-body,"Lexend"),system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .nxl .lx-r small{font-size:11px;color:var(--mute)}
-  .nxl .lx-r svg{width:16px;height:16px;color:var(--mute)}
-  .nxl .lx-dots{display:flex;justify-content:center;align-items:center;gap:6px}
-  .nxl .lx-dots button{width:22px;height:4px;background:var(--line)}
-  .nxl .lx-dots button.on{width:36px;background:var(--acc)}
-  .nxl .lx-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;height:calc(62px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px);background:var(--sf);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-  .nxl .lx-bar button{display:grid;place-items:center;width:48px;height:48px;color:var(--mute)}
-  .nxl .lx-bar button.on{color:var(--acc)}
-  .nxl .lx-bar button svg{width:22px;height:22px}
-  .nxl .lx-bar .lx-menu{width:58px;height:46px;background:var(--acc);color:var(--bg-primary,#0a0a0a);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
-  .nxl.open .lx-bar .lx-menu{background:var(--ink)}
-  .nxl .lx-rei img{width:34px;height:34px;object-fit:cover;object-position:center 18%;image-rendering:pixelated;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
-  .nxl .nxv-vide{color:var(--mute);font-size:13.5px}
-}
-@media (max-width:760px){.at-app.nav-lay .at-main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}.at-app.nav-lay .rd-bar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}.nxv{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}}
+@media (max-width:760px){.nxv{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}}
 /* l'accueil d'une navigation prend tout l'écran : la barre de l'Atelier s'efface ; les cartes du Lanceur restent sombres sur un thème clair */
-@media (max-width:760px){.at-app.lay-home .at-top{visibility:hidden}}
-@media (min-width:761px){.at-app.lay-home .nxv{top:86px}}
+
 .nxv .ln-card{--tint:#1d1b22}
 .nxv .ln-card .in,.nxv .hv-hero-in,.nxv .ag-txt{color:#f1ebe0}
 .nxv .ln-card .in p,.nxv .hv-hero-in p,.nxv .ag-txt p{color:rgba(241,235,224,.78)}
 .nxv .ln-hi{color:var(--ink)}
 /* les flèches du lanceur, et le verre : sombre comme le prototype, crème si le thème est clair */
-@media (max-width:760px){
-  .nxl .lx-dots .lx-fl{display:grid;place-items:center;width:34px;height:30px;color:var(--mute)}
-  .nxl .lx-dots .lx-fl svg{width:16px;height:16px}
-  .nxl .lx-grid i svg,.nxl .lx-bar svg,.nxl .lx-q svg{width:22px;height:22px}
-}
+
 .nxv,.nxl{--ink:#f1ebe0;--mute:rgba(241,235,224,.62);--sf:rgba(14,13,12,.66);--sf2:rgba(255,255,255,.06);--glass:rgba(255,255,255,.075);--line:rgba(241,235,224,.1)}
 .nxv.clair,.nxl.clair{--ink:#2b2520;--mute:rgba(43,37,32,.62);--sf:rgba(250,245,235,.86);--sf2:rgba(43,37,32,.05);--glass:rgba(255,250,240,.58);--line:rgba(43,37,32,.12)}
-.nxl .lx-sheet{background:#141311}.nxl.clair .lx-sheet{background:#f6efe2}
-.nxv .nxv-popin{background:#141311;color:#f1ebe0}.nxv.clair .nxv-popin{background:#f6efe2;color:#2b2520}
-.nxv .nxv-apps button{color:inherit}
-.nxv .bt.ma-go,.nxl .lx-bar .lx-menu{color:#0a0a0a!important}
-@media (max-width:760px){.nxl .im:not([style]){background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 45%,#111),#1a1816)}.nxl .lx-q input{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}}
+
 /* la barre du haut de l'Atelier sur téléphone : l'essentiel seulement, rien ne déborde (le reste est dans le menu ou les réglages) */
 @media (max-width:760px){
   .at-top{flex-wrap:nowrap;gap:6px;overflow:hidden}
@@ -704,67 +491,35 @@
   .at-top-r{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
   .at-top-r .at-aa,.at-top-r .at-fsb,.at-top-r [data-testid=atelier-settings-top]{display:none!important}
   .at-top-r>*{flex:0 0 auto}
-  .at-app.nav-lay .at-top-r .at-burger{display:none}
 }
 /* les pages sur téléphone : un bouton trop long passe à la ligne au lieu d'être coupé */
 @media (max-width:760px){
   /* sans force (:where) : une porte, une tranche ou un livre qui ont leur propre taille la gardent */
   :where(.at-main) :where(button,.at-btn){max-width:100%}
   :where(.at-main) :where(.at-btn,.ax-ghost,.at-ghost){white-space:normal;height:auto;min-height:40px;text-align:center}
-}
-/* toutes tes applis : lisibles, avec l'épingle du menu ; le menu de gauche en deux styles */
-.nxv .nxv-pop-h{display:grid;gap:4px}.nxv .nxv-pop-h small{font-size:12.5px;opacity:.7}
-.nxv .nxv-apps{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:18px 10px}
-.nxv .nxv-app{display:grid;justify-items:center;gap:6px;min-width:0}
-.nxv .nxv-app .go{display:grid;justify-items:center;gap:6px;min-width:0;width:100%;font:500 12.5px/1.2 var(--font-body,"Lexend"),system-ui,sans-serif;color:inherit}
-.nxv .nxv-app .go span{width:56px;height:56px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit;--c:10px}
-.nxv .nxv-app.fav .go span{background:var(--acc);color:#0a0a0a}
-.nxv .nxv-app .go small{max-width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nxv .nxv-app .pin{min-height:26px;padding:0 8px;font:600 10.5px var(--font-mono,"JetBrains Mono"),monospace;letter-spacing:.06em;color:inherit;opacity:.65;background:color-mix(in srgb,currentColor 7%,transparent)}
-.nxv .nxv-app .pin:hover,.nxv .nxv-app.fav .pin{opacity:1}
-.nxv .nxv-app.fav .pin{color:var(--acc)}
+}/* toutes tes applis : lisibles, avec l'épingle du menu ; le menu de gauche en deux styles */
+
 /* menu de gauche « icônes et noms » : toujours ouvert, avec les libellés */
-@media (min-width:761px){
-  .nxv .nxv-rail.r-noms,.nxv .nxv-rail.r-noms:hover{width:200px}
-  .nxv .nxv-rail.r-noms button>span{display:block;justify-self:start;padding-right:14px;font:600 13px var(--font-body,"Lexend"),system-ui,sans-serif;white-space:nowrap;text-align:left}
-  .at-app.nav-lay:has(.nxv-rail.r-noms) .at-main,.at-app.nav-lay:has(.nxv-rail.r-noms) .at-top{margin-left:calc(228px + env(safe-area-inset-left,0px))}
-}
+
 /* lanceur : à la une avec ses flèches (elle défile seule toutes les 7 s) */
 .nxv .ln-une{position:relative}
 .nxv .ln-fl{position:absolute;z-index:3;top:calc(50% + 10px);transform:translateY(-50%);width:46px;height:46px;display:grid;place-items:center;font-size:22px;color:#f1ebe0;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:background .15s}
 .nxv .ln-fl:hover{background:var(--acc);color:#0a0a0a}
 .nxv .ln-fl.g{left:8px}.nxv .ln-fl.d{right:8px}
-@media (max-width:760px){.nxv .ln-fl{width:38px;height:38px;font-size:18px}}
-/* la barre du haut passe au-dessus de l’accueil : ses menus (Aa, son…) s’ouvrent en entier */
-.at-app.nav-lay .at-top{z-index:40}
+@media (max-width:760px){.nxv .ln-fl{width:38px;height:38px;font-size:18px}}/* la barre du haut passe au-dessus de l’accueil : ses menus (Aa, son…) s’ouvrent en entier */
+
 /* ---- texture « verre Apple » : très transparent, flouté, un reflet clair en haut ---- */
 .nxv.verre,.nxl.verre{--sf:rgba(30,30,36,.28);--sf2:rgba(255,255,255,.1);--glass:rgba(255,255,255,.12);--line:rgba(255,255,255,.18)}
 .nxv.verre.clair,.nxl.verre.clair{--sf:rgba(255,255,255,.34);--sf2:rgba(255,255,255,.28);--glass:rgba(255,255,255,.4);--line:rgba(255,255,255,.55)}
 .nxv.verre :is(.rail,.hv-pane,.hv-bloc,.w,.dock,.ln-rp,.ln-cr,.ln-stat,.ln-up,.nxv-eq,.nxv-week,.ag-h,.pl-r),.nxl.verre :is(.lx-bar,.lx-r,.lx-q){
   -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
   background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%)!important;
-  box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
-.nxv.verre .hv-pane{background-color:rgba(255,255,255,.08)}
-.nxv.verre.clair .hv-pane{background-color:rgba(255,255,255,.22)}
-/* pages : le panneau suit la texture */
-html[data-nx-tex=verre] .at-app.nav-lay .at-main,html[data-nx-tex=verre] .at-app.nav-lay .at-top{background:color-mix(in srgb,var(--bg-primary,#101012) 42%,transparent)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 160px)!important}
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}/* pages : le panneau suit la texture */
 /* « sombre » : le verre noir partout, même sur un thème clair (les pages passent en encre claire) */
-html[data-nx-tex=sombre] .at-app.nav-lay .at-main,html[data-nx-tex=sombre] .at-app.nav-lay .at-top{--bg-primary:#121214;--bg-secondary:#1b1b20;--bg-tertiary:#24242a;--text-primary:#f1ebe0;--text-secondary:rgba(241,235,224,.66);--border-c:rgba(241,235,224,.12);background:rgba(16,15,14,.88)!important;color:#f1ebe0}
 /* menu du clic droit sur le menu de gauche */
-.nxv-cm{position:fixed;z-index:2147482000;min-width:200px;display:grid;padding:8px;background:#141311;color:#f1ebe0;box-shadow:0 18px 40px rgba(0,0,0,.5);font:500 13.5px var(--font-body,"Lexend"),system-ui,sans-serif;--c:10px}
-.nxv-cm .k{padding:4px 10px 8px;font:600 10.5px var(--font-mono,"JetBrains Mono"),monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brand,#e2453a)}
-.nxv-cm button{text-align:left;padding:9px 10px;color:inherit;background:none}
-.nxv-cm button:hover,.nxv-cm button:focus-visible{background:rgba(241,235,224,.09)}
-.nxv-ic{display:inline-grid;place-items:center}.nxv-ic svg{width:100%;height:100%}
+
 /* menu de gauche « classique » : la colonne de l'Atelier revient, dans toutes les navigations (PC) */
-@media (min-width:761px){
-  .at-app.nav-lay.rail-classique .at-dock{display:flex!important;z-index:41}
-  .at-app.nav-lay.rail-classique .nxv-rail{display:none!important}
-  .at-app.nav-lay.rail-classique .at-main{margin-left:16px}
-  .at-app.nav-lay.rail-classique .at-top{margin-left:16px}
-  .at-app.rail-classique .nxv{left:240px}
-  .at-app.rail-classique .nxv :is(.hv-pane){left:18px}
-}
+
 /* menu de gauche ouvert : rien ne dépasse (le surlignage reste dans le menu, Ctrl K a sa place) */
 @media (min-width:761px){
   .nxv .rail{overflow:hidden;box-sizing:border-box}
@@ -772,13 +527,9 @@ html[data-nx-tex=sombre] .at-app.nav-lay .at-main,html[data-nx-tex=sombre] .at-a
   .nxv .rail button{min-width:0;box-sizing:border-box;max-width:100%}
   .nxv .rail:hover button>span,.nxv .nxv-rail.r-noms button>span{padding-right:10px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .nxv .rail:hover button.opt:first-child>span,.nxv .nxv-rail.r-noms button.opt:first-child>span{padding-right:58px!important}
-  .nxv .nxv-rail.r-noms kbd{display:block;position:absolute;right:8px;top:50%;transform:translateY(-50%);font:500 9.5px var(--font-mono,"JetBrains Mono"),monospace;color:var(--mute)}
-  .at-app.nav-lay:has(.nxv-rail.r-noms) .at-main,.at-app.nav-lay:has(.nxv-rail.r-noms) .at-top{margin-left:calc(252px + env(safe-area-inset-left,0px))}
 }
-html[data-nx-tex=sombre] .at-app.nav-lay .at-main{--lab-ink:#f1ebe0;--lab-mute:rgba(241,235,224,.66);--lab-hair:rgba(241,235,224,.13);--lab-hair-2:rgba(241,235,224,.26);--lab-panel:rgba(18,18,20,.88);--ink:#f1ebe0;--ink2:rgba(241,235,224,.66)}
-@media (min-width:761px){.at-app.rail-classique .nxv{left:300px}}
 /* avec les polices du thème (plus larges que celles du prototype), rien ne déborde */
-.nxv .nxv-week .tot{position:static;display:block;margin:6px 0 4px;overflow-wrap:anywhere}
+
 .nxv .ag-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
 .nxv .ag-card .tag{max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxv :is(h1,h2,h3,.k,b,small){overflow-wrap:anywhere}
@@ -794,83 +545,44 @@ html[data-nx-tex=sombre] .at-app.nav-lay .at-main{--lab-ink:#f1ebe0;--lab-mute:r
 /* dans le volet, les pages se mettent en version étroite */
 .at-cote-in .at-view{max-width:100%!important;padding:0!important}
 .at-cote-in .at-head h1{font-size:clamp(24px,8cqi,34px)!important}
-.at-app.nav-lay .at-cote{margin:8px 16px 16px 0}
-.at-app.has-cote.nav-lay .at-main{margin-right:12px}
 @media (max-width:760px){.at-cote{position:fixed;inset:auto 0 0 0;height:78vh;margin:0!important;flex:none;z-index:80;clip-path:none;box-shadow:0 -20px 40px rgba(0,0,0,.4)}}
-html[data-nx-tex=sombre] .at-app.nav-lay .at-cote{--bg-primary:#121214;--bg-secondary:#1b1b20;--text-primary:#f1ebe0;--text-secondary:rgba(241,235,224,.66);--lab-ink:#f1ebe0;--lab-mute:rgba(241,235,224,.66)}
 /* verre Apple : lisible avant tout — verre plus dense derrière le texte, encre pleine */
 .nxv.verre,.nxl.verre{--sf:rgba(22,22,28,.52);--glass:rgba(24,24,30,.46);--ink:#fff;--mute:rgba(255,255,255,.82)}
 .nxv.verre.clair,.nxl.verre.clair{--sf:rgba(255,255,255,.66);--glass:rgba(255,255,255,.62);--ink:#16140f;--mute:rgba(22,20,15,.78)}
-.nxv.verre .hv-pane{background-color:rgba(20,20,26,.3)}
-.nxv.verre.clair .hv-pane{background-color:rgba(255,255,255,.36)}
 .nxv.verre :is(.rail,.hv-bloc,.w,.dock,.ln-rp,.ln-cr,.ln-stat,.ln-up,.nxv-eq,.nxv-week,.ag-h,.pl-r){-webkit-backdrop-filter:blur(36px) saturate(1.6) brightness(.92);backdrop-filter:blur(36px) saturate(1.6) brightness(.92)}
-.nxv.verre.clair :is(.rail,.hv-bloc,.w,.dock,.ln-rp,.ln-cr,.ln-stat,.ln-up,.nxv-eq,.nxv-week,.ag-h,.pl-r){-webkit-backdrop-filter:blur(36px) saturate(1.6) brightness(1.08);backdrop-filter:blur(36px) saturate(1.6) brightness(1.08)}
-html[data-nx-tex=verre] .at-app.nav-lay .at-main,html[data-nx-tex=verre] .at-app.nav-lay .at-top{background:color-mix(in srgb,var(--bg-primary,#101012) 72%,transparent)!important}
-/* volet de côté : les mises en page larges passent en colonne */
-.at-cote-in .rd-hero-in,.at-cote-in .rd-full,.at-cote-in .rd-full2{flex-direction:column;align-items:flex-start;grid-template-columns:1fr!important}
-.at-cote-in .rd-hero-in>*{max-width:100%}
+.nxv.verre.clair :is(.rail,.hv-bloc,.w,.dock,.ln-rp,.ln-cr,.ln-stat,.ln-up,.nxv-eq,.nxv-week,.ag-h,.pl-r){-webkit-backdrop-filter:blur(36px) saturate(1.6) brightness(1.08);backdrop-filter:blur(36px) saturate(1.6) brightness(1.08)}/* volet de côté : les mises en page larges passent en colonne */
+
 .at-cote-in .rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .at-cote-in .rd-bar{display:none}
 .at-cote-in :is(.at-head,.at-view>header){flex-wrap:wrap}
 .at-cote-in :is(h1,h2){overflow-wrap:anywhere}
 /* ---- de l'air entre les sections : l'image de fond se voit, comme dans le thème classique ---- */
 @media (min-width:761px){
-  .nxv .hv-pane{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;gap:30px;padding:8px 10px}
   .nxv .hv-col,.nxv .hv-main{gap:30px}
-  .nxv .hv-bloc{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 16px 36px -22px var(--shadow)}
   .nxv .ag{gap:30px}.nxv .ag-l,.nxv .ag-c,.nxv .ag-r{gap:26px}
   .nxv .ln-pont{gap:34px}.nxv .ln-pont-g{gap:30px}
 }
-@media (max-width:760px){.nxv .hv-pane{gap:20px;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}.nxv .hv-bloc{background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}}
 /* verre : aussi dans les cartes des pages (les panneaux du thème deviennent du verre) */
-html[data-nx-tex=verre] .at-app.nav-lay .at-main{--bg-secondary:color-mix(in srgb,var(--bg-primary,#101012) 58%,transparent);--lab-panel:color-mix(in srgb,var(--bg-primary,#101012) 52%,transparent)}
+
 html[data-nx-tex=verre] .at-app.nav-lay .at-main :is(.at-head,.at-card,.ow-card,.ck-col,.lb-panel,.at-panel,[class$=-card],[class*="-card "]){-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
-.nxv.verre :is(.hv-bloc,.bt:not(.ma-go),.ln-cap,.ln-ec,.ag-card .tag){-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7)}
-.nxv.verre .hv-bloc{background:var(--glass) linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%)}
-/* ---- toutes tes applis : les styles de tuiles du téléphone ---- */
-.nxv .nxv-app{--c2:var(--acc)}.nxv .nxv-apps[data-skin] .go>span{position:relative;overflow:hidden}.nxv .nxv-apps[data-skin=glossy] .nxv-app.fav .go>span,.nxv .nxv-apps[data-skin=glass] .nxv-app.fav .go>span,.nxv .nxv-apps[data-skin=prisme] .nxv-app.fav .go>span{color:inherit}
-.nxv .nxv-apps[data-skin=glossy] .go>span{background:linear-gradient(155deg,color-mix(in srgb,var(--c2) 34%,transparent),color-mix(in srgb,var(--c2) 9%,transparent));box-shadow:0 4px 16px color-mix(in srgb,var(--c2) 22%,transparent)}
-.nxv .nxv-apps[data-skin=glossy] .go>span::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 45%)}
-.nxv .nxv-apps[data-skin=glass] .go>span{background:linear-gradient(145deg,color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 4%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.nxv .nxv-apps[data-skin=glass] .go>span::after{content:"";position:absolute;inset:0;background:linear-gradient(140deg,rgba(255,255,255,.28),transparent 46%)}
-.nxv .nxv-apps[data-skin=neon] .go>span{color:var(--c2);background:radial-gradient(120% 120% at 50% 15%,color-mix(in srgb,var(--c2) 14%,#0a0b12),#080910);box-shadow:0 0 14px color-mix(in srgb,var(--c2) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--c2) 30%,transparent)}
-.nxv .nxv-apps[data-skin=neon] .go>span svg{filter:drop-shadow(0 0 4px var(--c2))}
-.nxv .nxv-apps[data-skin=aurore] .go>span{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 70%,#1a1a2a),#3fbfa0 55%,#8f6cf0)}
-.nxv .nxv-apps[data-skin=encre] .go>span{color:var(--bg-primary,#f1ebe0);background:linear-gradient(160deg,color-mix(in srgb,currentColor 0%,#1d1a16),#3a342c)}
-.nxv.clair .nxv-apps[data-skin=encre] .go>span{color:#f6efe2;background:linear-gradient(160deg,#2b2520,#4a4038)}
-.nxv .nxv-apps[data-skin=prisme] .go>span{background:linear-gradient(color-mix(in srgb,currentColor 6%,var(--pop-bg,#141311)),color-mix(in srgb,currentColor 6%,var(--pop-bg,#141311))) padding-box,conic-gradient(from 130deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#c77dff,#ff6b6b) border-box;border:2px solid transparent}
-.nxv.clair .nxv-apps[data-skin=prisme] .go>span{--pop-bg:#f6efe2}
-.nxv .nxv-app.fav .go>span{outline:2px solid var(--acc);outline-offset:2px}
-.nxv .nxv-skins{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
-.nxv .nxv-skins button{padding:6px 10px;font:600 11.5px var(--font-body,"Lexend"),sans-serif;color:inherit;background:color-mix(in srgb,currentColor 7%,transparent)}
-.nxv .nxv-skins button[aria-pressed=true]{background:var(--acc);color:#0a0a0a}
+.nxv.verre :is(.hv-bloc,.bt:not(.ma-go),.ln-cap,.ln-ec,.ag-card .tag){-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7)}/* ---- toutes tes applis : les styles de tuiles du téléphone ---- */
 /* ===== opacité et flou du verre, réglables (Réglages › Navigation › La texture) ===== */
-.nxv.verre .hv-pane{background-image:none!important;background-color:transparent!important;box-shadow:none!important}
+
 .nxv,.nxl{--gb:#16161b;--op:var(--nx-op,72)}
 .nxv.clair,.nxl.clair{--gb:#fffaf2}
 .nxv.verre,.nxl.verre{--op:var(--nx-op,48)}
 html[data-nx-tex=sombre] :is(.nxv,.nxl){--gb:#111113;--op:var(--nx-op,86)}
 .nxv,.nxl,.nxv.clair,.nxl.clair,.nxv.verre,.nxl.verre,.nxv.verre.clair,.nxl.verre.clair{--glass:color-mix(in srgb,var(--gb) calc(var(--op) * 1%),transparent);--sf:color-mix(in srgb,var(--gb) calc(var(--op) * 1% + 10%),transparent)}
-.nxv :is(.rail,.hv-bloc,.w,.dock,.ln-rp,.ln-cr,.ln-stat,.ln-up,.nxv-eq,.nxv-week,.ag-h,.pl-r),.nxl :is(.lx-bar,.lx-r,.lx-q){-webkit-backdrop-filter:blur(var(--nx-flou,22px)) saturate(1.5)!important;backdrop-filter:blur(var(--nx-flou,22px)) saturate(1.5)!important}
-.nxv.verre .hv-bloc{background-color:var(--glass)}
-/* les pages suivent les mêmes réglages */
-.at-app.nav-lay .at-main,.at-app.nav-lay .at-top{background:color-mix(in srgb,var(--bg-primary,#101012) calc(var(--nx-op,86) * 1%),transparent)!important;-webkit-backdrop-filter:blur(var(--nx-flou,18px));backdrop-filter:blur(var(--nx-flou,18px))}
+.nxv :is(.rail,.hv-bloc,.w,.dock,.ln-rp,.ln-cr,.ln-stat,.ln-up,.nxv-eq,.nxv-week,.ag-h,.pl-r),.nxl :is(.lx-bar,.lx-r,.lx-q){-webkit-backdrop-filter:blur(var(--nx-flou,22px)) saturate(1.5)!important;backdrop-filter:blur(var(--nx-flou,22px)) saturate(1.5)!important}/* les pages suivent les mêmes réglages */
+
 html[data-nx-tex=verre] .at-app.nav-lay :is(.at-main,.at-top){background:color-mix(in srgb,var(--bg-primary,#101012) calc(var(--nx-op,60) * 1%),transparent) linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 160px)!important}
-html[data-nx-tex=verre] .at-app.nav-lay .at-main{--bg-secondary:color-mix(in srgb,var(--bg-primary,#101012) calc(var(--nx-op,60) * .9%),transparent);--lab-panel:color-mix(in srgb,var(--bg-primary,#101012) calc(var(--nx-op,60) * .85%),transparent)}
-html[data-nx-tex=sombre] .at-app.nav-lay :is(.at-main,.at-top){background:color-mix(in srgb,#101012 calc(var(--nx-op,88) * 1%),transparent)!important}
-/* à l'accueil d'une navigation, le panneau des pages (vide) ne doit pas faire de cadre derrière */
-.at-app.nav-lay.lay-home .at-main,.at-app.nav-lay.lay-home .at-main *{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
-.at-app.nav-lay.lay-home .at-main{visibility:hidden}
+html[data-nx-tex=sombre] .at-app.nav-lay :is(.at-main,.at-top){background:color-mix(in srgb,#101012 calc(var(--nx-op,88) * 1%),transparent)!important}/* à l'accueil d'une navigation, le panneau des pages (vide) ne doit pas faire de cadre derrière */
 /* hall : l'œuvre à la une change en fondu, le titre respire au-dessus des boutons */
-.nxv .hv-fade{position:absolute;inset:0;animation:hvFade .7s ease both}
+
 @keyframes hvFade{from{opacity:0;transform:scale(1.02)}}
-.nxv .hv-hero-in{animation:hvTxt .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes hvTxt{from{opacity:0;transform:translateY(12px)}}
-.nxv .hv-hero h2{margin-bottom:22px}
-.nxv .hv-hero h2+.hv-acts{margin-top:0}
-.nxv .hv-hero p{margin:0 0 22px}
 .nxv .bt,.nxv .bt.ma-go{text-shadow:none!important}
-@media (prefers-reduced-motion:reduce){.nxv .hv-fade,.nxv .hv-hero-in{animation:none}}
+
 /* défilement fluide : le flou ne s'applique qu'aux grands panneaux */
 .nxv.verre :is(.bt:not(.ma-go),.ln-cap,.ln-ec,.ag-card .tag){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .nxv .hv-pane,.nxv .ln-body{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
@@ -885,44 +597,20 @@ html[data-nx-tex=sombre] .at-app.nav-lay :is(.at-main,.at-top){background:color-
 .nxv .noise{mix-blend-mode:normal!important;opacity:.05!important}
 /* la barre du haut et les pages : le même flou réglable, partout */
 html .at-app.nav-lay :is(.at-top,.at-main):not(.x){-webkit-backdrop-filter:blur(var(--nx-flou,18px)) saturate(1.4)!important;backdrop-filter:blur(var(--nx-flou,18px)) saturate(1.4)!important}
-html .at-app.nav-lay.lay-home .at-main:not(.x){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.eco .at-app.nav-lay :is(.at-top,.at-main):not(.x){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* navigation classique avec le nouveau menu de gauche */
-@media (min-width:761px){
-  .at-app.rail-neuf .at-dock{display:none!important}
-  .at-app.rail-neuf .at-main{margin-left:calc(86px + env(safe-area-inset-left,0px))}
-  .at-app.rail-neuf:has(.nxv-rail.r-noms) .at-main{margin-left:calc(252px + env(safe-area-inset-left,0px))}
-  .at-app.rail-neuf .at-top{margin-left:calc(86px + env(safe-area-inset-left,0px))}
-  .at-app.rail-neuf:has(.nxv-rail.r-noms) .at-top{margin-left:calc(252px + env(safe-area-inset-left,0px))}
-}
 /* ===== styles d'icônes (comme sur le téléphone) : menu de gauche, Toutes tes applis, aperçus ===== */
-.skt{--c2:var(--acc,var(--brand,#e2453a));display:grid;place-items:center;position:relative;overflow:hidden}
-.nxv-rail .skt{width:36px;height:36px;--c:8px;justify-self:center}
-.nxv-rail:not([data-skin]) .skt{width:auto;height:auto;background:none!important}
-[data-skin=glossy] .skt{color:#fff;background:linear-gradient(155deg,color-mix(in srgb,var(--c2) 85%,#fff 0%),color-mix(in srgb,var(--c2) 55%,#000));box-shadow:0 4px 14px color-mix(in srgb,var(--c2) 35%,transparent)}
-[data-skin=glossy] .skt::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.38),transparent 46%);pointer-events:none}
-[data-skin=glass] .skt{color:inherit;background:linear-gradient(145deg,color-mix(in srgb,currentColor 16%,transparent),color-mix(in srgb,currentColor 5%,transparent));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-[data-skin=neon] .skt{color:var(--c2);background:radial-gradient(120% 120% at 50% 15%,color-mix(in srgb,var(--c2) 16%,#0a0b12),#080910);box-shadow:0 0 12px color-mix(in srgb,var(--c2) 50%,transparent),inset 0 0 8px color-mix(in srgb,var(--c2) 35%,transparent)}
+
 [data-skin=neon] .skt :is(svg,img){filter:drop-shadow(0 0 4px var(--c2))}
-[data-skin=aurore] .skt{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 75%,#1a1a2a),#3fbfa0 58%,#8f6cf0)}
-[data-skin=encre] .skt{color:#f6efe2;background:linear-gradient(160deg,#1f1b17,#3e362d)}
-[data-skin=prisme] .skt{color:inherit;background:linear-gradient(#141311,#141311) padding-box,conic-gradient(from 130deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#c77dff,#ff6b6b) border-box;border:2px solid transparent}
-.clair [data-skin=prisme] .skt,.clair[data-skin=prisme] .skt{background:linear-gradient(#f6efe2,#f6efe2) padding-box,conic-gradient(from 130deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#c77dff,#ff6b6b) border-box}
-.nxv-rail[data-skin] button.on .skt{outline:2px solid var(--acc);outline-offset:2px}
-.nxv-rail[data-skin] button.on{background:none!important}
 /* ===== verre dans les artefacts : les panneaux des pages deviennent du verre réglable (opacité, flou) ===== */
 html[data-nx-tex=verre] .at-app.nav-lay .at-main > .at-view > :is(section,div,form,header,ul,nav,aside):not(#nx-a):not(#nx-b):not(.at-frame):not(.at-coord):not(.nx-noglass):not(:empty),
 html[data-nx-tex=verre] .at-app.nav-lay .at-main > .at-view > :is(section,div):not(#nx-a):not(#nx-b) :is(.at-panel,.at-card,.ax-room,.ax-upd,.ck-col,.rd-card,.cn-card,.ow-card):not(#nx-c){
   background:color-mix(in srgb,var(--bg-primary,#101012) calc(var(--nx-op,60) * 1%),transparent)!important;
   -webkit-backdrop-filter:blur(var(--nx-flou,18px)) saturate(1.4)!important;backdrop-filter:blur(var(--nx-flou,18px)) saturate(1.4)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -26px rgba(0,0,0,.5)}
-/* le panneau des pages lui-même s'efface un peu plus : ce sont les sections qui portent le verre */
-html[data-nx-tex=verre] .at-app.nav-lay .at-main:not(#nx-a){background:color-mix(in srgb,var(--bg-primary,#101012) calc(var(--nx-op,60) * .45%),transparent)!important}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -26px rgba(0,0,0,.5)}/* le panneau des pages lui-même s'efface un peu plus : ce sont les sections qui portent le verre */
+
 /* le volet de côté et le menu de gauche restent toujours lisibles, quel que soit le réglage */
 html[data-nx-tex=verre] .at-cote{background:color-mix(in srgb,var(--bg-primary,#101012) 90%,transparent);-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4)}
-.nxv.verre .nxv-rail{background-color:color-mix(in srgb,var(--gb) max(60%,calc(var(--op) * 1%)),transparent)!important}
-.nxv.verre:not(.clair) .nxv-rail{background-color:rgba(20,20,26,.62)!important}
-.nxv.verre .nxv-rail button{color:var(--ink)!important}
 /* l'Antre : plus d'air, mais aucun widget écrasé (la colonne défile si besoin) */
 @media (min-width:761px){
   .nxv .ag{gap:26px}.nxv .ag-l,.nxv .ag-c,.nxv .ag-r{gap:20px;overflow-y:auto;scrollbar-width:none;padding-bottom:6px}
@@ -933,14 +621,8 @@ html[data-nx-tex=verre] .at-cote{background:color-mix(in srgb,var(--bg-primary,#
 .nxv .bt.ma-go,.nxv .nxv-skins button[aria-pressed=true],.nxv .ln-fl:hover,.nxv .nxv-app.fav .go>span:not(.skt),.at-cote-h button:hover{color:var(--acc-ink)!important}
 :is(.nxv,.nxl,.at-cote,.nxv-cm,.nxv-pop) :is(button,a,input,[role=radio],[role=menuitem]):focus-visible{outline:2px solid var(--acc,var(--brand,#e2453a))!important;outline-offset:2px!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc,var(--brand)) 25%,transparent)}
 .nxv .bt{min-height:42px;font-weight:600;letter-spacing:.04em}
-.nxv .hv-hero .bt:not(.ma-go){background:rgba(10,10,10,.58)!important;color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .nxv .hv-nav button,.nxv .ag-nav button{min-width:42px;min-height:42px;color:#fff;background:rgba(10,10,10,.6)}
 .nxv .hv-nav button:hover,.nxv .ag-nav button:hover{background:var(--acc);color:var(--acc-ink)}
-.nxv .nxv-app .pin{min-height:32px;padding:0 10px;font-size:11px;opacity:.9}
-.nxv .nxv-app .pin:hover{opacity:1;background:color-mix(in srgb,var(--acc) 20%,transparent)}
-.nxv .nxv-skins button{min-height:36px;padding:0 12px}
-.nxv-cm button{min-height:40px}
-.nxv .nxv-rail button{min-height:44px}
 .at-cote-h button{min-height:38px;min-width:38px}
 @media (pointer:coarse){.nxv .bt,.nxv .nxv-app .pin,.nxv .nxv-skins button,.at-cote-h button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.nxv *,.nxl *,.at-cote{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -964,10 +646,8 @@ html[data-nx-tex=verre] .at-app.nav-lay .at-main :is(.ax-maj-c,.ax-door,.ax-find
 /* widgets de côté (Hall, Lanceur) : leur hauteur suit leur contenu (la « taille contenue » les écrasait) */
 .nxv :is(.hv-side,.ln-sec) .w{container-type:inline-size!important;height:auto!important;min-height:0;flex-shrink:0}
 .nxv :is(.hv-side,.ln-sec) .w-week .bars{height:78px}
-.nxv .hv-side{overflow-y:auto;scrollbar-width:none}
-/* grand écran : la colonne de droite du Hall a sa vraie place, rien ne dépasse */
-.nxv .hv-pane>.hv-side{min-width:0!important;width:auto!important}
-@media (min-width:1800px){.nxv .hv-pane{grid-template-columns:minmax(280px,340px) minmax(0,1fr) minmax(320px,400px)!important}}
+.nxv .hv-side{overflow-y:auto;scrollbar-width:none}/* grand écran : la colonne de droite du Hall a sa vraie place, rien ne dépasse */
+
 .nxv .hv-side .w{overflow:hidden}.nxv .hv-side .w p{overflow-wrap:anywhere}
 html.nx-en-cote :is(.at-shortcuts,.at-scbar,.at-sc-tab,[data-testid=atelier-shortcuts],[data-testid=atelier-shortcuts-hide]){display:none!important}
 /* verre sombre : les petites étiquettes en couleur d'accent restent lisibles */
@@ -975,13 +655,8 @@ html.nx-en-cote :is(.at-shortcuts,.at-scbar,.at-sc-tab,[data-testid=atelier-shor
 .nxv.verre:not(.clair) .w-week .bars span{color:rgba(255,255,255,.78)}
 /* ===== les images des œuvres : pleines, bord à bord, jamais de noir autour ni de débord =====
    (inspiration : cartes de jeu, choix de classe, Spider-Verse) — un voile teinté porte le texte */
-.nxv{--voile:color-mix(in srgb,var(--acc) 14%,#06060a)}
-/* Hall : l'affiche remplit la scène */
-.nxv .hv-hero{overflow:hidden}
-.nxv .hv-hero .im{display:none}
-.nxv .hv-art,.nxv .hv-art.wide{inset:0!important;width:auto!important;right:0!important;background:var(--im) center 22%/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;transform:scale(1.02);transition:transform 6s ease-out}
-.nxv .hv-hero:hover .hv-art{transform:scale(1.06)}
-.nxv .hv-hero .shade{background:linear-gradient(90deg,color-mix(in srgb,var(--voile) 92%,transparent) 0%,color-mix(in srgb,var(--voile) 70%,transparent) 32%,transparent 66%),linear-gradient(0deg,color-mix(in srgb,var(--voile) 85%,transparent) 0%,transparent 55%)!important}
+.nxv{--voile:color-mix(in srgb,var(--acc) 14%,#06060a)}/* Hall : l'affiche remplit la scène */
+
 /* Lanceur : chaque carte est une affiche entière */
 .nxv .ln-card{overflow:hidden;isolation:isolate}
 .nxv .ln-card .art{inset:0!important;top:0!important;bottom:0!important;right:0!important;width:auto!important;background:var(--im) center 20%/cover no-repeat!important;-webkit-mask-image:none!important;mask-image:none!important;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));z-index:0;transition:transform 6s ease-out}
@@ -1002,39 +677,13 @@ html.nx-en-cote :is(.at-shortcuts,.at-scbar,.at-sc-tab,[data-testid=atelier-shor
 .pr{position:fixed;z-index:85;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));bottom:14px;width:min(400px,calc(100vw - 28px));display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg-primary,#121214) 94%,transparent);color:var(--text-primary,#f1ebe0);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:-24px 0 60px -20px rgba(0,0,0,.55);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);animation:prIn .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes prIn{from{transform:translateX(30px);opacity:0}}
 .pr .k{font:600 10px var(--font-mono,"JetBrains Mono"),monospace;letter-spacing:.16em;color:var(--brand,#e2453a)}
-.pr-h{display:flex;align-items:center;gap:6px;padding:14px 12px 12px 20px;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 10%,transparent)}
-.pr-h b{flex:1;min-width:0;margin-left:6px;font:600 17px var(--font-body,"Lexend"),sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr-h button{display:grid;place-items:center;width:40px;height:40px;color:inherit;background:color-mix(in srgb,var(--text-primary) 7%,transparent);font-size:18px;cursor:pointer}
-.pr-h button:hover{background:var(--brand);color:var(--nx-acc-ink,#0a0a0a)}
-.pr-b{flex:1;min-height:0;overflow:auto;padding:14px 14px 10px;display:grid;align-content:start;gap:6px}
-.pr-k{margin:12px 6px 4px}
-.pr-d{margin:4px 6px 8px;font-size:14px;line-height:1.55;color:var(--text-secondary)}
-.pr-li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;padding:8px;text-align:left;color:inherit;background:none;cursor:pointer}
-.pr-li:hover,.pr-li:focus-visible{background:color-mix(in srgb,var(--text-primary) 7%,transparent)}
-.pr-li b{display:block;font:600 14.5px var(--font-body,"Lexend"),sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr-li small{display:block;margin-top:2px;font-size:12.5px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr-im{display:block;width:54px;height:54px;background:color-mix(in srgb,var(--brand) 20%,var(--bg-secondary,#222)) center 20%/cover no-repeat;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-.pr-im.big{width:96px;height:96px}
-.pr-radio{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:6px}
-.pr-radio b{display:block;margin:4px 0 10px;font:600 16px var(--font-body),sans-serif}
 .pr-ctl{display:flex;gap:6px}.pr-ctl button{display:grid;place-items:center;width:42px;height:42px;color:inherit;background:color-mix(in srgb,var(--text-primary) 8%,transparent);cursor:pointer}
 .pr-ctl .go{background:var(--brand);color:var(--nx-acc-ink,#0a0a0a)}
-.pr-todo{list-style:none;margin:0;padding:0;display:grid;gap:2px}.pr-todo li{display:flex;gap:12px;align-items:center;padding:10px 8px}
-.pr-todo b{display:block;font-weight:600}.pr-todo small{color:var(--text-secondary)}
-.pr-dot{width:10px;height:10px;flex:none;background:var(--brand);transform:rotate(45deg)}
-.pr-f{display:grid;gap:8px;padding:12px 14px 16px;border-top:1px solid color-mix(in srgb,var(--text-primary) 10%,transparent)}
-.pr-go{min-height:46px;background:var(--brand);color:var(--nx-acc-ink,#0a0a0a);font:700 14px var(--font-body),sans-serif;letter-spacing:.04em;cursor:pointer}
-.pr-opts summary{cursor:pointer;padding:8px 4px;font-size:13px;color:var(--text-secondary)}
-.pr-opts button{display:block;width:100%;text-align:left;padding:10px 8px;color:inherit;background:none;cursor:pointer}.pr-opts button:hover{background:color-mix(in srgb,var(--text-primary) 7%,transparent)}
 .pr :is(button,summary):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.pr.pr-bas{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;clip-path:none;padding-bottom:env(safe-area-inset-bottom);animation:prUp .28s cubic-bezier(.2,.8,.2,1)}
-@keyframes prUp{from{transform:translateY(40px);opacity:0}}
-.at-app.nav-lay .pr{top:96px}
-/* ===== côte à côte (jusqu'à 3), et la zone de dépôt bien visible ===== */
-.at-main.has-split,.at-app.has-split .at-main{overflow:hidden!important}
+@keyframes prUp{from{transform:translateY(40px);opacity:0}}/* ===== côte à côte (jusqu'à 3), et la zone de dépôt bien visible ===== */
+
 .sp-root{position:relative;display:flex;flex-direction:column;min-height:0;height:100%}
 .sp-root.actif{height:calc(100vh - 130px);min-height:420px}
-.at-app.nav-lay .sp-root.actif{height:calc(100vh - 150px)}
 .sp-zone-tree{flex:1;min-height:0;display:flex}
 .sp-zone-tree>*{flex:1;min-width:0;min-height:0}
 .sp-row,.sp-col{display:flex;min-width:0;min-height:0;width:100%;height:100%}
@@ -1070,41 +719,11 @@ body.sp-tire iframe{pointer-events:none}
 .sp-zone{position:absolute;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--brand) 30%,transparent);outline:3px solid var(--brand);outline-offset:-3px;transition:all .14s ease;pointer-events:none;box-shadow:inset 0 0 60px color-mix(in srgb,var(--brand) 35%,transparent)}
 .sp-zone span{padding:10px 16px;background:var(--brand);color:var(--nx-acc-ink,#0a0a0a);font:700 14px var(--font-body),sans-serif;text-align:center;max-width:90%}
 .sp-zone.z-plein{background:color-mix(in srgb,#888 25%,transparent);outline-color:#888}.sp-zone.z-plein span{background:#333;color:#fff}
-.nxv-pop.glisse{opacity:0;pointer-events:none}
 html.nx-en-cote .pr{display:none!important}
 .sp-astuce{z-index:3}.sp-zone{z-index:2}
-@media (min-width:761px){.pr{top:92px!important}}
-/* ===== modifier le menu de gauche ===== */
-.nxv-gere-fond{position:fixed;inset:0;z-index:2147481000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.nxv-gere{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;background:var(--bg-primary,#141311);color:var(--text-primary,#f1ebe0);box-shadow:0 30px 80px rgba(0,0,0,.5);--c:16px;font-family:var(--font-body,"Lexend"),system-ui,sans-serif}
-.nxv-gere .k{font:600 10.5px var(--font-mono,"JetBrains Mono"),monospace;letter-spacing:.16em;color:var(--brand,#e2453a)}
-.nxv-gere header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}
-.nxv-gere header b{grid-column:1;font:600 22px var(--font-display),serif}
-.nxv-gere header button{grid-row:1/3;grid-column:2;width:42px;height:42px;display:grid;place-items:center;color:inherit;background:color-mix(in srgb,var(--text-primary) 8%,transparent);font-size:20px;cursor:pointer}
-.nxv-gere .g-d{margin:10px 0 16px;color:var(--text-secondary);line-height:1.5}
-.nxv-gere .g-k{margin:16px 0 8px}
-.nxv-gere .g-l{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.nxv-gere .g-l li{display:grid;grid-template-columns:40px minmax(0,1fr) 40px 40px auto;gap:6px;align-items:center;padding:6px 6px 6px 8px;background:color-mix(in srgb,var(--text-primary) 5%,transparent)}
-.nxv-gere .g-l li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nxv-gere .g-l button{min-height:40px;min-width:40px;color:inherit;background:color-mix(in srgb,var(--text-primary) 8%,transparent);font-size:16px;font-weight:700;cursor:pointer}
-.nxv-gere .g-l button:disabled{opacity:.3;cursor:default}
-.nxv-gere .g-l .g-x{padding:0 12px;font-size:13px}
-.nxv-gere .g-l button:not(:disabled):hover{background:var(--brand);color:var(--nx-acc-ink,#0a0a0a)}
-.nxv-gere .g-vide{display:block!important;padding:14px!important;color:var(--text-secondary)}
-.nxv-gere .g-ic{display:grid;place-items:center;width:36px;height:36px;color:var(--brand)}
-.nxv-gere .g-a{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
-.nxv-gere .g-a button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 4px;text-align:left;color:inherit;background:color-mix(in srgb,var(--text-primary) 5%,transparent);cursor:pointer;font-size:13.5px}
-.nxv-gere .g-a button em{font-style:normal;font-weight:700;color:var(--brand)}
-.nxv-gere .g-a button:hover:not(:disabled){background:color-mix(in srgb,var(--brand) 18%,transparent)}
-.nxv-gere .g-a button:disabled{opacity:.4}
-.nxv-gere .g-a .g-ic{width:30px;height:30px}
-.nxv-gere footer{display:flex;justify-content:flex-end;margin-top:18px}
-.nxv-gere :is(button):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.nxv .nxv-pop-h{grid-template-columns:1fr auto}.nxv .nxv-pop-h small{grid-column:1/-1}
-.nxv .nxv-pop-gere{min-height:36px;padding:0 12px;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);font-weight:600;font-size:12.5px}
-.nxv .nxv-pop-gere:hover{background:var(--acc);color:var(--acc-ink)}
+@media (min-width:761px){.pr{top:92px!important}}/* ===== modifier le menu de gauche ===== */
 /* ===== bien voir la différence : panneau rapide, fenêtres côte à côte, ta page ===== */
-.pr-h{background:color-mix(in srgb,var(--brand) 12%,transparent)}
+
 .pr::before{content:"";position:absolute;left:0;top:16px;bottom:0;width:4px;background:var(--brand)}
 .sp-h{background:color-mix(in srgb,var(--text-primary) 10%,var(--bg-primary))!important}
 .sp-main-k{display:none}
@@ -1112,41 +731,19 @@ html.nx-en-cote .pr{display:none!important}
 /* petites étiquettes en couleur d'accent : mêlées à l'encre pour rester lisibles (contraste AA) */
 :root{--acc-texte:color-mix(in srgb,var(--brand,#e2453a) 62%,var(--text-primary,#111))}
 :is(.pr,.nxv-gere,.sp-h,.sp-barre,.sp-main-k,.at-cote-h) .k,.pr-k,.g-k,.sp-main-k,.nxv-gere .g-a em{color:var(--acc-texte)!important}
-.nxv .nxv-pop .k{color:color-mix(in srgb,var(--acc) 62%,currentColor)!important}
-.nxv .nxv-app.fav .pin{color:color-mix(in srgb,var(--acc) 60%,currentColor)!important}
-.nxv .nxv-skins button{font-size:12.5px;opacity:1}
 .pr .k,.nxv-gere .k{font-size:11px}
-.nxv .nxv-skins button[aria-pressed=true]{font-weight:700;font-size:14px}
-.nxv-gere footer .bt{min-height:46px;padding:0 22px;background:var(--brand);color:var(--nx-acc-ink,#0a0a0a);font:700 14px var(--font-body),sans-serif;letter-spacing:.04em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 /* panneau rapide : à la racine, au-dessus de tout, avec un fond qui le ferme */
 .pr{z-index:2147480500}
-.pr-fond{position:fixed;inset:0;z-index:2147480400;background:rgba(0,0,0,.18)}
-.pr-fond.bas{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.pr.pr-bas{max-height:78vh;bottom:0}
-.pr-cote{display:flex;align-items:center;gap:6px}
-.pr-cote span{flex:1;font-size:13px;color:var(--text-secondary)}
-.pr-cote button{width:44px;height:44px;display:grid;place-items:center;font-size:18px;font-weight:700;color:inherit;background:color-mix(in srgb,var(--text-primary) 8%,transparent);cursor:pointer}
-.pr-cote button:hover,.pr-cote button:focus-visible{background:var(--brand);color:var(--nx-acc-ink,#0a0a0a)}
-.pr-choix{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}
-.pr-choix button{min-height:44px;padding:0 14px;color:inherit;background:color-mix(in srgb,var(--text-primary) 8%,transparent);font-weight:600;cursor:pointer}
-.pr-choix button[aria-pressed=true]{background:var(--brand);color:var(--nx-acc-ink,#0a0a0a)}
 /* appui long : pas de loupe ni de sélection de texte qui gênent */
 :is(.nxv-rail,.nxl,.nxv-apps,.at-dock) button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* téléphone : les pages respirent, rien ne colle au bord */
 @media (max-width:760px){
-  .at-app.nav-lay .at-main{padding-left:max(18px,env(safe-area-inset-left))!important;padding-right:max(18px,env(safe-area-inset-right))!important}
   .at-app .at-main>.at-view,.at-app .at-main .sp-main>.at-view{padding-left:0;padding-right:0}
 }
 /* éditeurs posés dans les Réglages, et l'éditeur du menu classique toujours au premier plan */
 .mn-wrap{z-index:2147480000!important}
-.nxv-gere-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
-.nxv-gere.inline{width:auto;max-height:none;overflow:visible;padding:18px;box-shadow:none;background:color-mix(in srgb,var(--text-primary) 4%,transparent);clip-path:none}
-.nxv-gere.inline header{grid-template-columns:1fr}
-@media (max-width:560px){.nxv-gere .g-l li{grid-template-columns:32px minmax(0,1fr) 40px 40px auto;padding-left:4px}.nxv-gere .g-a{grid-template-columns:1fr 1fr}.nxv-gere{padding:16px}}
 /* lanceur : le bouton Modifier à côté de « Tes espaces » */
-.nxl .lx-k-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.nxl .lx-modif{min-height:36px;padding:0 14px;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);font:600 13px var(--font-body,"Lexend"),sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
-.nxl .lx-modif:hover,.nxl .lx-modif:focus-visible{background:var(--acc,var(--brand));color:var(--nx-acc-ink,#0a0a0a)}
+
 /* 17 déc. : les grands chiffres tiennent dans l'écran (ils débordaient en 1280×800) */
 .nxv-veille .vc-g{font-size:min(24vw,40vh);line-height:1}
 .nxv-veille .vc-simple-in b{font-size:clamp(70px,min(16vw,30vh),220px)}
@@ -1177,6 +774,5 @@ html.nx-en-cote .pr{display:none!important}
 .nx-murmure.vu{opacity:1;transform:none}
 .nx-murmure small{display:block;margin-top:8px;font:500 11px var(--font-mono,ui-monospace,monospace);letter-spacing:.2em;text-transform:uppercase;color:rgba(241,235,224,.55)}
 .nxv-veille .vl-murmure{position:absolute!important;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:0 20px;z-index:2}
-.fx-root .fx-murmure{margin-top:26px;color:var(--text-secondary)}
 @media (prefers-reduced-motion:reduce){.nx-murmure{transition:none}}
 .nxv-veille .vl-ombre{background:radial-gradient(90% 80% at 50% 45%,rgba(0,0,0,.2),rgba(0,0,0,.55)),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}

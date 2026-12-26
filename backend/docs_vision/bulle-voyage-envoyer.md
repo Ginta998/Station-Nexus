@@ -31,7 +31,7 @@ Message, fichier, retour sur un fichier, coup de sonnette, demande de visa, mot 
 - Quelqu'un venu par un lien, sans compte ni mail : personne ne peut le prévenir. L'artiste lui envoie son lien. En arrivant, il voit d'abord ce qu'il a reçu.
 
 ## Voyage : l'embarquement une seule fois
-La première visite joue l'embarquement. Ensuite, la porte d'un proche mène droit chez lui. « Mon visa » garde la carte et permet de revoir l'embarquement.
+La première visite joue l'embarquement en entier. Ensuite, seulement l'arrivée (deux secondes, un toucher la passe), puis sa porte (Brichel, 26 décembre : le voyage rapide garde sa cinématique). C'est pareil depuis le widget, une discussion ou une Station amie. L'arrivée montre l'image de la porte. « Mon visa » garde la carte et permet de revoir l'embarquement.
 
 ## Retirés le 25 décembre
 Le menu sur le côté et la une en « Affiche ».

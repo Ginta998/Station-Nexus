@@ -402,25 +402,11 @@ html.in-atelier [data-sonner-toast] [data-title]{font-size:13.5px;letter-spacing
 /* Curseur fin en croix (thèmes Laboratoire, dans l'Atelier) */
 html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg stroke='%23e8833a' stroke-width='1'%3E%3Cpath d='M12 2v7M12 15v7M2 12h7M15 12h7'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%23e8833a'/%3E%3C/svg%3E") 12 12,crosshair}
 html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(button,a,[role=button],select,label){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg fill='none' stroke='%23e8833a' stroke-width='1.2'%3E%3Cpath d='M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23e8833a'/%3E%3C/svg%3E") 12 12,pointer}
-html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(input,textarea,[contenteditable=true],.ProseMirror){cursor:text}
-/* Radio : vinyle (picture disc) — la pochette remplit le disque, sillons fins, reflet fixe, tourne pendant la lecture */
-.at-root .rd-hero{border-radius:var(--radius-base)}
-.at-root .rd-hero-art.rd-disc{position:relative;border-radius:50%!important;overflow:hidden;background:#0d0d10!important;isolation:isolate;
-  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 0 7px rgba(10,10,12,.85),0 0 0 8px rgba(255,255,255,.07),0 30px 70px -18px rgba(0,0,0,.85)!important;transition:transform .4s ease}
-.at-root .rd-hero-art.rd-disc:hover{transform:none}
-.rd-disc-art{position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:center;will-change:transform}
-.rd-disc-art.yt{transform:scale(1.36)}
-.rd-disc.spin .rd-disc-art,.rd-disc.spin .rd-disc-grooves{animation:rdSpin 7s linear infinite}
-.rd-disc.spin .rd-disc-art.yt{animation:rdSpinYt 7s linear infinite}
+html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(input,textarea,[contenteditable=true],.ProseMirror){cursor:text}/* Radio : vinyle (picture disc) — la pochette remplit le disque, sillons fins, reflet fixe, tourne pendant la lecture */
+
 @keyframes rdSpin{to{transform:rotate(360deg)}}
 @keyframes rdSpinYt{from{transform:scale(1.36) rotate(0)}to{transform:scale(1.36) rotate(360deg)}}
-.rd-disc-grooves{position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:soft-light;
-  background:repeating-radial-gradient(circle at 50% 50%,rgba(0,0,0,.13) 0 .5px,transparent .5px 3px);
-  -webkit-mask-image:radial-gradient(circle,transparent 0 20%,#000 21%,#000 96%,transparent 97%);mask-image:radial-gradient(circle,transparent 0 20%,#000 21%,#000 96%,transparent 97%)}
-.rd-disc-gloss{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:conic-gradient(from 20deg,transparent 0deg,rgba(255,255,255,.16) 28deg,transparent 62deg,transparent 180deg,rgba(255,255,255,.1) 212deg,transparent 246deg),radial-gradient(circle at 50% 50%,transparent 60%,rgba(0,0,0,.28) 100%)}
-.rd-disc-hole{position:absolute;left:50%;top:50%;width:7%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#0b0b0d;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 0 4px rgba(0,0,0,.4),inset 0 1px 2px rgba(0,0,0,.8)}
-@media (prefers-reduced-motion:reduce){.rd-disc.spin :is(.rd-disc-art,.rd-disc-grooves){animation:none}}
+
 /* Formats de texte (A4, page web, tiroirs, onglets, diaporama, moodboard) : sans style choisi, plus de fond gris/blanc — le texte est posé sur l'Atelier */
 .at-root .de-doc.dz-plain{--dz-bg:transparent;background:transparent;box-shadow:none!important;border:1px solid var(--lab-hair)}
 .at-root .de-doc.dz-plain :is(.dz-slide,.dz-drawer,.dz-tab,.dz-card,.dz-panel,.dz-tile){background:color-mix(in srgb,var(--bg-primary) 35%,transparent)!important;border:1px solid var(--lab-hair)!important;box-shadow:none!important}
@@ -451,14 +437,6 @@ html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(in
   .at-root .nx-tools>.nx-menu.on{background:color-mix(in srgb,var(--lab-acc) 12%,transparent);color:var(--lab-acc)}
   /* Mode focus sur téléphone : rien ne passe par-dessus, en-tête sur deux lignes, tout tient à l'écran */
   body:has(.fx-root) :is(.nx-tools,.bn-fab,.at-coord){display:none!important}
-  .fx-root{z-index:1300}
-  .fx-top{flex-wrap:wrap;gap:10px;padding:14px 14px 6px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
-  .fx-top .fx-modes{order:3;width:100%;justify-content:space-between}
-  .fx-top .fx-modes button{flex:1;padding:8px 6px;font-size:13px}
-  .fx-icon{padding:7px 11px;font-size:12px}
-  .fx-center{gap:16px;padding:10px 14px}
-  .fx-dial{width:min(62vw,250px)}
-  .fx-bottom{gap:10px 14px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px))}
 }
 /* Éditeur : fond du thème (il était sombre en dur, illisible sur les thèmes clairs) */
 .at-root .at-editor{background:color-mix(in srgb,var(--bg-primary) 92%,transparent)}

@@ -112,3 +112,9 @@ frontend/node_modules/.cache/default-development/14.pack
 
 # Images des packs achetés (assets/prives, assets/decors-prives, carnet/img/ch-*) : dans le dépôt depuis le 22 décembre
 # (décision de Brichel), sinon la version construite par Emergent ne les a pas.
+
+# 26 déc. 2026 : jamais de sauvegarde ni de rapport de test dans un dépôt public
+memory/backups/
+test_reports/
+.screenshots/
+.emergent/testing/

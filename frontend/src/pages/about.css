@@ -121,7 +121,6 @@ body.mna-ouvert{overflow:hidden}
 .mna-edit-in label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--dim)}
 .mna-edit-in input,.mna-edit-in textarea{border:0;background:rgba(241,235,224,.08);color:var(--ink);font:15px "Lexend",system-ui,sans-serif;padding:10px 12px}
 .mna-edit-2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-.mna-fichier{flex-direction:row!important;align-items:center;gap:8px!important}
 
 @media (prefers-reduced-motion:reduce){.mna *{animation:none!important;transition:none!important}.mna-app,.mna-rep{opacity:1;transform:none}}
 

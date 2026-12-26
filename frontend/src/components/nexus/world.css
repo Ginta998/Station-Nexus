@@ -235,10 +235,6 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-yorha .nw-menu button.on::before{background:var(--cream)}
 .ws-yorha .nw-menu button.on::after{content:"";position:absolute;left:-14px;top:50%;width:8px;height:8px;translate:0 -50%;border:1px solid var(--ink);rotate:45deg}
 .ws-yorha .nw-mk{border-color:currentColor}
-.hy-win{background:var(--cream);box-shadow:6px 6px 0 rgba(78,75,66,.22);animation:nwUp .6s .1s both}
-.hy-win>header{padding:9px 16px;background:var(--ink);color:var(--cream);font-size:12px;letter-spacing:.3em;text-transform:uppercase}
-.hy-win-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;padding:20px}
-.hy-img{display:block;aspect-ratio:3/4;max-height:calc(52 * var(--vh,1vh));background:center/cover;filter:grayscale(.7) sepia(.35) contrast(1.05);border:1px solid var(--line)}
 .ws-yorha .nw-tag{font-size:16px;letter-spacing:.06em}
 .ws-yorha .nw-desc{font-size:14.5px;opacity:1}
 .ws-yorha .nw-prog b{background:var(--bar)}.ws-yorha .nw-prog i{background:var(--ink);box-shadow:none}
@@ -252,7 +248,7 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-yorha .nw-gal button.on,.ws-yorha .nw-gal button:hover{filter:none}
 .ws-yorha .nw-img-p,.ws-yorha .nw-img-n{border-radius:0;background:var(--cream)}
 .ws-yorha .nw-keys kbd{border-radius:0;background:var(--ink);color:var(--cream);border-color:var(--ink)}
-@media (max-width:760px){.ws-yorha .nw-hud{margin:0 16px}.hy-grid{grid-template-columns:1fr;overflow-y:auto}.hy-win-in{grid-template-columns:1fr}.hy-img{aspect-ratio:16/9}.hy-head .nw-title{letter-spacing:.18em}}
+@media (max-width:760px){.ws-yorha .nw-hud{margin:0 16px}.hy-grid{grid-template-columns:1fr;overflow-y:auto}.hy-head .nw-title{letter-spacing:.18em}}
 
 /* =====================================================================
    5. ORBITE — verre sombre, lignes fines, losanges lumineux
@@ -277,10 +273,6 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-eve .nw-menu button.on::after{transform:scaleX(1)}
 .ws-eve .nw-menu button.go .nw-l{color:var(--gold)}
 .ws-eve .nw-menu .nw-s{letter-spacing:.2em;font-size:10px}
-.he-card{position:relative;padding:26px 26px 28px;background:rgba(8,14,24,.42);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--line);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);animation:nwPane .7s .15s both}
-.he-card h2{margin:10px 0 0;font-weight:300;font-size:clamp(24px,calc(2.6 * var(--vw,1vw)),34px);letter-spacing:.12em;text-transform:uppercase}
-.he-corner{position:absolute;width:16px;height:16px;border:1px solid var(--hl)}
-.he-corner.tl{top:8px;right:8px;border-left:0;border-bottom:0}.he-corner.br{bottom:8px;left:8px;border-right:0;border-top:0}
 .ws-eve .nw-desc{font-weight:300;font-size:15.5px}
 .ws-eve .nw-pane{padding:24px;background:rgba(8,14,24,.42);backdrop-filter:blur(18px);border:1px solid var(--line);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
 .ws-eve .nw-pane h2{font-weight:300;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(22px,calc(2.8 * var(--vw,1vw)),38px)}
@@ -290,7 +282,7 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-eve .nw-read{background:rgba(8,14,24,.6);border:1px solid var(--line)}
 .ws-eve .nw-rt{font-weight:300;letter-spacing:.08em}
 .ws-eve .nw-gal button{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-@media (max-width:760px){.h-eve{grid-template-columns:1fr;align-content:end}.he-card{display:none}.ws-eve .nw-title{letter-spacing:.1em}.m-line{margin-top:20px}.ws-eve .nw-fx{background:linear-gradient(0deg,rgba(4,6,11,.95) 10%,rgba(4,6,11,.35) 70%)}}
+@media (max-width:760px){.h-eve{grid-template-columns:1fr;align-content:end}.ws-eve .nw-title{letter-spacing:.1em}.m-line{margin-top:20px}.ws-eve .nw-fx{background:linear-gradient(0deg,rgba(4,6,11,.95) 10%,rgba(4,6,11,.35) 70%)}}
 
 /* =====================================================================
    6. ARÈNE — panneaux inclinés, grands caractères, couleurs vives
@@ -315,15 +307,8 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-hero .nw-menu button.go.on{background:#ffb13b;color:#fff}
 .ws-hero .nw-menu button.on::after{content:"";position:absolute;left:-10px;top:0;bottom:0;width:5px;background:var(--hl)}
 .ws-hero .nw-menu .nw-s{font-size:12px;font-weight:600}
-.hh-right{--z:1.15;--zv:.85;position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}
-.hh-right .nx-box{animation:nwHeroIn .9s .1s cubic-bezier(.16,1,.3,1) both}
-.hh-right .nx-box-in{transform:rotateY(-24deg) rotateX(4deg);animation:nwFloat 6s ease-in-out infinite alternate}
 @keyframes nwHeroIn{from{opacity:0;transform:translateX(60px)}}
 @keyframes nwFloat{to{transform:rotateY(-14deg) rotateX(2deg) translateY(-8px)}}
-.hh-card{width:min(100%,420px);padding:16px 22px;background:rgba(255,255,255,.88);box-shadow:0 14px 40px rgba(28,35,51,.18);border-left:6px solid var(--hl);transform:skewX(-6deg)}
-.hh-card>*{transform:skewX(6deg)}
-.hh-card b{display:block;font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
-.hh-card .nw-desc{margin-top:6px;font-size:15px;font-weight:500}
 .ws-hero .nw-desc{font-family:"Manrope",sans-serif;opacity:1}
 .ws-hero .nw-prog i{background:var(--hl);box-shadow:none}
 .ws-hero .nw-list{gap:8px;padding-left:16px;padding-right:22px}
@@ -339,7 +324,7 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-hero .nw-keys{font-weight:700}
 .ws-hero .nw-keys kbd{border-radius:0;background:var(--ink);color:#fff;border-color:var(--ink)}
 .ws-hero .nw-img-p,.ws-hero .nw-img-n{background:rgba(255,255,255,.85);color:var(--ink)}
-@media (max-width:760px){.h-hero{grid-template-columns:1fr;align-content:end}.hh-right{display:none}.ws-hero .nw-fx{background:linear-gradient(0deg,rgba(232,237,243,.97) 35%,rgba(232,237,243,.3) 80%)}.ws-hero .nw-title{font-size:clamp(46px,calc(15 * var(--vw,1vw)),80px)}.ws-hero .nw-menu button{font-size:19px;min-height:44px}.ws-hero .nw-menu button.go{font-size:26px;min-height:54px}}
+@media (max-width:760px){.h-hero{grid-template-columns:1fr;align-content:end}.ws-hero .nw-fx{background:linear-gradient(0deg,rgba(232,237,243,.97) 35%,rgba(232,237,243,.3) 80%)}.ws-hero .nw-title{font-size:clamp(46px,calc(15 * var(--vw,1vw)),80px)}.ws-hero .nw-menu button{font-size:19px;min-height:44px}.ws-hero .nw-menu button.go{font-size:26px;min-height:54px}}
 
 @media (prefers-reduced-motion:reduce){.nw *,.nw *::before,.nw *::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.nw-scr.out-f,.nw-scr.out-b{display:none}}
 
@@ -489,8 +474,6 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-cathedrale .nw-menu button.on::before,.ws-cathedrale .nw-menu button.on::after{content:"";position:absolute;top:50%;width:6px;height:6px;background:var(--hl);transform:translateY(-50%) rotate(45deg);box-shadow:0 0 10px var(--hl)}
 .ws-cathedrale .nw-menu button.on::before{left:8px}.ws-cathedrale .nw-menu button.on::after{right:8px}
 .ws-cathedrale .nw-colmenu button.on::after,.ws-cathedrale .nw-list button.on::after{display:none}
-.hk-foot{display:flex;flex-direction:column;align-items:center;max-width:620px}
-.hk-foot .nw-desc{text-align:center;font-family:var(--fb);min-height:3.2em}
 .ws-cathedrale .nw-act{background:transparent;color:#f6ecdc;border-color:var(--hl);font-family:var(--fu);letter-spacing:.24em}
 .ws-cathedrale .nw-act:hover{background:var(--hl)}
 .ws-cathedrale .nw-read,.ws-cathedrale .nw-pane{background:rgba(7,5,6,.86);font-family:var(--fb);border:1px solid rgba(179,18,30,.3)}
@@ -518,10 +501,6 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-couronne .nw-menu button{font-family:var(--fu);font-size:17px;letter-spacing:.12em;color:rgba(239,230,207,.6);padding:11px 16px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,rgba(212,176,98,.35),transparent) 1}
 .ws-couronne .nw-menu button.on{color:#fff6dc;background:linear-gradient(90deg,rgba(212,176,98,.18),transparent)}
 .ws-couronne .nw-menu button.on::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:2px;background:var(--hl);box-shadow:0 0 10px var(--hl)}
-.hr-panel{position:relative;padding:26px 28px;border:1px solid var(--line);background:rgba(8,7,10,.55);backdrop-filter:blur(10px);animation:nwPane .7s .1s both}
-.hr-panel::before,.hr-panel::after{content:"";position:absolute;width:22px;height:22px;border:1px solid var(--hl)}
-.hr-panel::before{top:-6px;left:-6px;border-right:0;border-bottom:0}.hr-panel::after{bottom:-6px;right:-6px;border-left:0;border-top:0}
-.hr-panel h2{margin:8px 0 0;font-family:var(--ft);font-weight:400;font-size:26px;letter-spacing:.06em}
 .ws-couronne .nw-desc{font-family:var(--fb);font-size:17px}
 .ws-couronne .nw-act{background:transparent;color:var(--hl);border-color:var(--hl);font-family:var(--fu);letter-spacing:.2em}
 .ws-couronne .nw-act:hover{background:var(--hl);color:#08070a}
@@ -531,7 +510,7 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-couronne .nw-u-img{outline:0;box-shadow:0 0 0 1px var(--line)}
 .ws-couronne .nw-u.on .nw-u-img{box-shadow:0 0 0 1px var(--hl),0 0 24px rgba(212,176,98,.35)}
 .ws-couronne .nw-u-t b{font-family:var(--fu);font-weight:400;letter-spacing:.06em}
-@media (max-width:760px){.h-crown{grid-template-columns:1fr;align-content:end}.hr-panel{display:none}.ws-couronne .nw-fx{background:linear-gradient(0deg,rgba(8,7,10,.95) 15%,rgba(8,7,10,.35) 75%)}}
+@media (max-width:760px){.h-crown{grid-template-columns:1fr;align-content:end}.ws-couronne .nw-fx{background:linear-gradient(0deg,rgba(8,7,10,.95) 15%,rgba(8,7,10,.35) 75%)}}
 
 /* =====================================================================
    9. TRAIT — aplats francs, contours encrés, trames
@@ -626,7 +605,6 @@ body:has(.nw) :is(.bn-fab,.sx-global-sound,.nx-tools){display:none!important}
 .ws-survivance .nw-u-img{filter:saturate(.6);outline-color:transparent}
 .ws-survivance .nw-u.on .nw-u-img{filter:none;outline-color:var(--hl)}
 @media (max-width:760px){.h-surv{grid-template-columns:1fr}.hv2-note{display:none}}
-
 
 /* la barre du haut passe au-dessus de la scène : ses menus (son…) se ferment d'un clic ailleurs */
 .nw-hud{z-index:5}

@@ -22,7 +22,7 @@ import { cp, ouvrirDiscussion } from "@/components/compagnie/etat";
 import { METIERS, prixDe } from "@/lib/metiers";
 import { imageDe } from "@/pages/Travailler";
 import { decorOf } from "@/lib/decors";
-import { allerChez, PorteDe, useProches } from "./proches";
+import { allerChez, ouvrir, PorteDe, useProches } from "./proches";
 import "@/components/atelier/codex.css";
 import "@/components/voyage/terminal/terminal.css";
 import "@/components/voyage/terminal/inviter.css";
@@ -72,10 +72,10 @@ export default function VoyagePage({ etape: e0, setEtape: s0 }) {
   const partir = (s) => {
     if (s.ici) return nav("/");
     if (s.demo) { setDemo(s); return; }
-    if (s.adresse) { window.location.assign(s.adresse); return; }
+    if (s.adresse) { allerChez(s); return; }
     toast(`Dans la plateforme en ligne, la Station de ${s.artiste || s.nom} s'ouvre ici, à son adresse.`);
   };
-  // chez un proche : la première fois, l'embarquement ; ensuite, sa porte tout de suite (25 déc.)
+  // chez un proche : la première fois, l'embarquement en entier ; ensuite, son arrivée seulement, puis sa porte
   const entrer = (s) => { const v = pp?.visas?.[s.slug]; if (dejaVenu(s.slug)) { allerChez(s, true); return; } if (actif(v)) setEmb({ s, v, porte: true }); else aller("chez:" + s.slug); };
   const recharger = () => Promise.all([pq.refetch(), dq.refetch()]);
   // ce que dit Mina, une phrase par endroit
@@ -119,7 +119,7 @@ export default function VoyagePage({ etape: e0, setEtape: s0 }) {
       {perso && pp && <Personnaliser pp={pp} onMaj={(patch) => setPp((x) => ({ ...x, ...patch }))} onFermer={() => setPerso(false)} />}
       {demo && !retour && <StationDemo s={demo} onRentrer={() => setRetour(true)} />}
       {retour && <Embarquement s={{ slug: ici?.slug || "ici", nom: ici?.nom || "Ta Station", artiste: "Retour chez toi", couleurs: ici?.couleurs, arrivee: ici?.arrivee || "futuriste" }} visa={null} pp={pp} porte="A01" etape0={3} onFin={() => { setRetour(false); setDemo(null); aller(null); }} />}
-      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); if (e.porte) allerChez(e.s, true); else partir(e.s); }} />}
+      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} tenir={!emb.s.ici && !emb.s.demo && !!emb.s.adresse} onFin={() => { const e = emb; if (!e.s.ici && !e.s.demo && e.s.adresse) { ouvrir(e.s, e.porte); return; } setEmb(null); partir(e.s); }} />}
     </div>
   );
 }

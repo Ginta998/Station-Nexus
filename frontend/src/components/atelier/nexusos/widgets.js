@@ -607,7 +607,7 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
 export const WIDGETS = {
   colle: { n: "Un mot", d: "Un mot collé sur ton bureau", z: ["s", "l"], C: MotW, cache: true },
   gens: { n: "Autour de toi", d: "Qui t'a écrit, commenté, commandé, soutenu", z: ["s", "m", "l"], C: GensW, fam: "autres", exemple: { ex: 1 } },
-  discussion: { n: "Discussion", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, fam: "autres", exemple: { ex: 1 } },
+  discussion: { n: "Messages", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, fam: "autres", exemple: { ex: 1 } },
   chez: { n: "Chez les autres", d: "La porte de tes proches, et qui est dans son Atelier", z: ["s", "m", "l"], app: "@voyage", C: ChezW, fam: "autres", exemple: { ex: 1 } },
   horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },

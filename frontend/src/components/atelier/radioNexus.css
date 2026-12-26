@@ -155,11 +155,6 @@ color:var(--ink);font:15px/1.45 var(--fu);-webkit-font-smoothing:antialiased}
 .rn .mot h3{margin:0 0 10px;font:700 10px var(--fm);letter-spacing:.18em;color:var(--ink2)}
 .rn .mot p{position:relative;margin:0;font:700 clamp(19px,1.4cqi,26px)/1.4 var(--ft)}
 .rn .mot .k{position:absolute;right:-6px;bottom:-34px;font:800 130px/1 var(--fk);color:color-mix(in srgb,var(--dc) 22%,transparent)}
-.rn .cred{padding:16px 18px;border-radius:16px;background:#0a0d0e;color:#e9fbf4;font:500 11.5px/1.9 var(--fm);letter-spacing:.06em}
-.rn .cred div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed rgba(233,251,244,.12)}
-.rn .cred div:last-child{border:0}
-.rn .cred span{color:rgba(233,251,244,.55)}
-.rn .cred b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .rn .meme{margin-top:34px}
 .rn .meme h2{margin:0 0 18px;font:800 clamp(26px,2cqi,38px) var(--ft)}
 .rn .dock{display:none}
@@ -412,7 +407,6 @@ color:var(--ink);font:15px/1.45 var(--fu);-webkit-font-smoothing:antialiased}
 .rn .rx-plq em{font:600 9.5px var(--fm);font-style:normal;letter-spacing:.3em;color:var(--ink2)}
 .rn .rx-bay.ouvert .rx-plq{transform:translateY(100%)}
 .rn .rx-sort{transform:translateY(-118%) scale(.9)!important;opacity:0}
-.rn .rx-cache{opacity:0}
 .rn .rx-ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 12px;border-radius:10px;background:#0a0d0e;color:#e9fbf4;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.14)}
 .rn .rx-ligne b{font:700 13px/1.25 var(--fm);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
 .rn .rx-ligne .tps{font:600 19px/1 var(--fd);color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 55%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -534,8 +528,6 @@ body.rd-fullyt .rd-engine{left:var(--rfx);top:var(--rfy);bottom:auto;width:max(2
 .rn.tel .pied .tabs{position:relative;left:auto;right:auto;bottom:auto}
 .rn.tel main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))!important}
 .rn .it .poch img,.rn .reprise .poch img,.rn .manche .poch img,.rn .file img,.rn .sc-file img{width:100%;height:100%;object-fit:cover;display:block}
-.rn .poch.vide-img{display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--dc) 70%,#fff 10%),color-mix(in srgb,var(--dc) 40%,#000))}
-.rn .poch.vide-img b{padding:12px;font:800 clamp(16px,1.4cqi,24px)/1.1 var(--ft);color:#fff;text-align:center}
 .rd-view.rd-nexus{padding-bottom:0}
 /* les champs gardent le dessin de la Radio, pas celui des formulaires de la Station */
 .rn .cherche input:not(#rn-z),.rn .lien input:not(#rn-z),.rn .fl input:not(#rn-z){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;outline:none!important;height:100%!important;min-height:0!important}

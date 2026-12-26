@@ -28,16 +28,8 @@ html:not(.nx-18ok) .rate-blur-img{filter:blur(22px)}
 .cl-gbox.left .cl-gact{justify-content:flex-end}
 .cl-pri,.cl-gh{height:40px;padding:0 16px;font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--brand)}
 .cl-pri{background:var(--brand);color:#fff}.cl-pri:disabled{opacity:.45}.cl-gh{background:none;color:inherit;border-color:color-mix(in srgb,var(--text-primary) 25%,transparent)}
-.cl-reasons{display:grid;gap:5px}
-.cl-reasons button{padding:10px;text-align:left;background:none;border:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent);color:inherit;font:inherit;font-size:14px;cursor:pointer}
-.cl-reasons button.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
 .cl-gbox textarea{width:100%;box-sizing:border-box;padding:10px;background:transparent;color:inherit;border:1px solid color-mix(in srgb,var(--text-primary) 20%,transparent);font:inherit;font-size:14px;resize:vertical}
-.cl-small{font-size:12px!important;opacity:.65!important}
 .cl-note{display:grid;gap:6px;margin-top:14px;padding:12px;border:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent)}
 .cl-k{margin:0;font-size:9.5px;letter-spacing:.2em;opacity:.65}
 .cl-n{margin:0;display:flex;align-items:center;gap:8px;font-size:14px}.cl-d{margin:0;font-size:13px;opacity:.75}
 .cl-rep{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;background:none;border:1px solid color-mix(in srgb,var(--text-primary) 20%,transparent);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;opacity:.8}
-.cl-admin{display:grid;gap:8px}
-.cl-arow{display:grid;gap:5px;padding:10px;border:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent)}
-.cl-arow.done{opacity:.55}.cl-arow small{opacity:.7;font-size:12px}.cl-arow p{margin:0;font-size:13.5px}
-.cl-arow .cl-gh{height:32px;font-size:13px}

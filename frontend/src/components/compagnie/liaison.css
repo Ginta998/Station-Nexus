@@ -14,7 +14,6 @@
 .eqh.bl .eq-bulle.bl-b{height:min(56vh,480px);max-height:calc(min(100vh - 150px,520px)/var(--eq-zoom,1));animation:blv .32s cubic-bezier(.2,.8,.2,1) both}@keyframes blv{from{opacity:0;transform:translateX(26px)}}
 .bl-h{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 12px}.bl-h>div{flex:1;min-width:0}.bl-h b{display:block;font:700 18px/1.2 var(--font-display,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl-h small{display:block;color:var(--i2);font-size:14px}
 .bl-h .cp-tete{transition:transform .3s}.bl-h.vient .cp-tete{transform:scale(1.12)}
-.eq-ecrire-a{display:flex;align-items:center;gap:10px}
 @media(max-width:899px){.eqh.bl:not(.au-dock){left:12px!important;right:12px!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--bl-bas,0px))!important;align-items:stretch}.eqh.bl .eq-bulle.bl-b{width:100%;height:min(58dvh,520px);max-height:none}.eqh.bl .gn{max-width:100%;align-self:stretch}}
 html:has([data-testid=nexus-os]){--bl-bas:78px}
 /* le fil : la même chose partout, en petit comme en grand */

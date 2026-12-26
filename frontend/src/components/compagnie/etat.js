@@ -2,7 +2,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 // le mode de la bulle : « equipe » (parler à une fille) ou « messages » (parler aux gens). Le dernier utilisé est gardé sur l'appareil.
 const MODE = "nx-bulle-mode"; const modeLu = () => { try { return localStorage.getItem(MODE) === "messages" ? "messages" : "equipe"; } catch (_) { return "equipe"; } };
-let E = { mode: modeLu(), ouvert: false, plein: false, onglet: "gens", fil: null, choisi: "", lieux: [], neufs: 0, data: {}, photos: {}, equipe: "", regarde: false, voyage: false, inviter: false, page: null, video: false, chez: null, maPorte: false, livrer: null, envoi: null, nouveau: null };
+let E = { mode: modeLu(), ouvert: false, plein: false, onglet: "gens", fil: null, choisi: "", lieux: [], neufs: 0, data: {}, photos: {}, equipe: "", regarde: false, voyage: false, inviter: false, page: null, video: false, chez: null, maPorte: false, livrer: null, envoi: null, nouveau: null, arrivee: null };
 const F = new Set();
 export const cp = { lire: () => E, maj: (x) => { E = { ...E, ...x }; F.forEach((f) => f()); }, abonner: (f) => { F.add(f); return () => F.delete(f); } };
 export const useCp = () => useSyncExternalStore(cp.abonner, cp.lire);

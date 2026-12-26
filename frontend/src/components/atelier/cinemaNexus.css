@@ -3,22 +3,8 @@
    Les tailles se mesurent sur le Cinéma lui-même (cqi), pas sur tout l'écran. Tout est limité à .cnx. */
 .cnx{--bg:var(--bg-primary);--surf:color-mix(in srgb,var(--text-primary) 4%,var(--bg-primary));--w2:color-mix(in srgb,var(--text-primary) 9%,var(--bg-primary));--ink:var(--text-primary);--ink2:var(--text-secondary);--acc:var(--brand);
  container:cnx/inline-size;color:var(--ink);background:none!important;padding:0 clamp(14px,2.4cqi,44px) 40px!important;min-height:0!important;overflow:visible!important}
-.cnx .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.cnx .mono{font-family:"JetBrains Mono",ui-monospace,monospace}/* ——— la capsule ——— */
 
-/* ——— la capsule ——— */
-.cnx-top{position:sticky;top:6px;z-index:30;display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:6px;border-radius:20px;background:var(--surf);
- box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 12px 30px -14px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.cnx-top.hid{transform:translateY(calc(-100% - 40px));opacity:0;pointer-events:none}
-.cnx-ong{flex:none;display:flex;gap:2px}
-.cnx-ong button{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:0;border-radius:14px;background:none;font:600 15px var(--font-body,inherit);color:var(--ink2);white-space:nowrap;cursor:pointer}
-.cnx-ong button svg{width:18px;height:18px}
-.cnx-ong button:hover{color:var(--ink);background:var(--w2)}
-.cnx-ong button.on{background:var(--ink);color:var(--bg)}
-.cnx-cherche{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 10px 0 16px;border-radius:14px;background:var(--w2);cursor:text}
-.cnx-cherche:focus-within{box-shadow:inset 0 0 0 2px var(--acc)}
-.cnx-cherche svg{width:18px;height:18px;flex:none;color:var(--ink2)}
-.cnx-cherche input:not(#cnx-z){flex:1;min-width:0;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);font:500 16px var(--font-body,inherit);outline:none!important}
-.cnx-cherche button{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--surf);color:var(--ink2);cursor:pointer}
 .cnx-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--w2);color:var(--ink);font:600 15px var(--font-body,inherit);white-space:nowrap;cursor:pointer}
 .cnx-btn svg{width:18px;height:18px}
 .cnx-btn.prim{background:var(--acc);color:#fff}
@@ -27,9 +13,6 @@
 .cnx-btn.verre:hover{background:rgba(255,255,255,.28)}
 .cnx-btn.ic{width:50px;padding:0}
 .cnx-btn.on svg{color:var(--acc)}
-@container cnx (max-width:980px){.cnx-ong button span{display:none}.cnx-ong button{padding:0 12px}}
-@container cnx (max-width:640px){.cnx-top .cnx-btn.prim span{display:none}.cnx-top .cnx-btn.prim{width:46px;padding:0}.cnx-ong button{padding:0 10px}}
-@container cnx (max-width:460px){.cnx-ong{display:none}}
 
 /* ——— la une et l'écran des bandes-annonces, d'un seul tenant ———
    un fond sombre (l'image de l'œuvre, floutée) : le texte se lit sur tous les thèmes ; l'écran à droite, rien par-dessus la vidéo */
@@ -67,37 +50,20 @@
 .cnx-ecran .nh-bar{margin-top:12px;padding:0;color:rgba(255,255,255,.85)}
 .cnx-ecran .nh-bar b{color:#fff}
 .cnx-ecran .nh-bar .mono{color:var(--acc)}
-.cnx-ecran .nh-btn{color:#fff;border-color:rgba(255,255,255,.25)}
+.cnx-ecran .nh-btn{color:#fff;border-color:rgba(255,255,255,.25)}/* ——— les rangées : un titre, ses flèches, « Tout voir » ——— */
 
-/* ——— les rangées : un titre, ses flèches, « Tout voir » ——— */
-.cnx .cn-row{margin-top:clamp(28px,3cqi,52px)}
-.cnx .cn-row header{padding:0;margin-bottom:14px;align-items:center}
-.cnx .cn-row header h3{margin:0;font:800 clamp(24px,2cqi,36px) var(--font-display,serif);color:var(--ink)}
-.cnx .cn-row header small{color:var(--ink2);opacity:.7}
 .cnx .cn-kj{color:var(--acc)}
-.cnx-voir{margin-left:auto;border:0;background:none;color:var(--ink2);font:600 15px var(--font-body,inherit);cursor:pointer}
-.cnx-voir:hover{color:var(--acc)}
-.cnx-voir+.cn-row-nav{margin-left:12px}
 .cnx .cn-row-nav button{width:40px;height:40px;border:0;background:var(--surf);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
 .cnx .cn-row-nav button:hover{background:var(--ink);color:var(--bg)}
-.cnx .cn-strip{padding:8px 4px 18px;margin:0 -4px;gap:clamp(16px,1.8cqi,34px)}
 .cnx .cn-grid{padding:18px 0;gap:clamp(24px,2.4cqi,44px) clamp(16px,1.8cqi,34px)}
-.cnx .cn-tape{cursor:pointer;color:var(--ink)}
-.cnx .cn-tape b{color:var(--ink)}
-.cnx .cn-tape small{color:var(--ink2)}
-.cnx .cn-post.wide{width:clamp(260px,24cqi,460px);border-radius:16px}
-.cnx-jouer{position:absolute;z-index:3;top:50%;left:50%;width:58px;height:58px;margin:-29px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.92);color:#111;opacity:0;transform:scale(.9);transition:.2s}
-.cnx-jouer svg{width:22px;height:22px;margin-left:3px}
-.cnx .cn-post.wide:hover .cnx-jouer{opacity:1;transform:none}
 /* ▶ sur la cassette : lancer sans ouvrir la fiche */
 .cnx-lire{position:absolute;z-index:5;right:6px;top:8px;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:0;border-radius:17px;background:rgba(10,10,12,.8);color:#fff;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;opacity:0;transform:translateY(4px);transition:.2s;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .cnx-lire svg{width:13px;height:13px}
-.cnx .cn-tape:hover .cnx-lire,.cnx .cn-tape:focus-within .cnx-lire{opacity:1;transform:none}
 .cnx-lire:hover{background:var(--acc)}
 @media (hover:none){.cnx-lire{opacity:1;transform:none;width:36px;padding:0;justify-content:center;border-radius:50%}.cnx-lire span{display:none}}
 /* les cassettes grandissent avec le Cinéma */
-@container cnx (min-width:1500px){.cnx .cn-tape{width:190px}.cnx .cn-tape-box{--z:.7}.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
-@container cnx (min-width:2100px){.cnx .cn-tape{width:224px}.cnx .cn-tape-box{--z:.84}.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(224px,1fr))}}
+@container cnx (min-width:1500px){.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@container cnx (min-width:2100px){.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(224px,1fr))}}
 
 /* ——— les pages ——— */
 .cnx-tete{margin:28px 0 8px}
@@ -161,17 +127,10 @@
   .cnx-eps button{grid-template-columns:118px minmax(0,1fr)}.cnx-eps button>svg{display:none}
 }
 /* « Sur l'écran » (les bandes-annonces en boucle) et la scène « À l'affiche » restent, à une taille raisonnable sur grand écran */
-.cnx>.nh-wrap{margin-top:16px}
-.cnx .cn-sc{margin-top:clamp(28px,3cqi,52px);border-radius:22px}
+.cnx>.nh-wrap{margin-top:16px}/* lisibilité : plus de bandeaux de couleur derrière les rangées ; chaque texte prend les couleurs du thème */
 
-/* lisibilité : plus de bandeaux de couleur derrière les rangées ; chaque texte prend les couleurs du thème */
-.cnx .cn-row{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 .cnx .cn-row header h3,.cnx .cnx-tete h1,.cnx .cn-sc-tx b,.cnx .cn-tape b,.cnx .cn-note-t b{color:var(--ink)!important}
 .cnx .cn-row header small,.cnx .cn-tape small,.cnx .cnx-tete p,.cnx .cn-sc-tx small{color:var(--ink2)!important}
-.cnx .cn-sc-tx small{color:var(--acc)!important}
-.cnx .cn-sc-a button:not(.main){color:var(--ink)!important;background:var(--w2)!important;border:0!important}
-.cnx .cn-sc-tx{animation:none!important}
-.cnx .cn-sc-it{filter:none!important}
 .cnx .cn-note{background:var(--surf)!important;color:var(--ink)!important}
 .cnx .cn-note-t p,.cnx .cn-note-t small{color:var(--ink2)!important}
 /* le fond flouté de la une ne prend pas de place dans la grille */
@@ -180,25 +139,11 @@
 .cnx-une{min-height:clamp(420px,38cqi,860px)}
 .cnx-une h1,.cnx-fh h1{font-size:clamp(40px,5cqi,116px)}
 .cnx-syn{font-size:clamp(16px,1.2cqi,21px)}
-.cnx .cn-row header h3{font-size:clamp(28px,2.4cqi,48px)!important}
-.cnx .cn-tape{width:190px}.cnx .cn-tape-box{--z:.7}
-.cnx .cn-tape b{font-size:clamp(15px,1cqi,19px)}
 .cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-@container cnx (min-width:1300px){.cnx .cn-tape{width:230px}.cnx .cn-tape-box{--z:.86}.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
-@container cnx (min-width:1900px){.cnx .cn-tape{width:280px}.cnx .cn-tape-box{--z:1.05}.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
-@container cnx (max-width:640px){.cnx .cn-tape{width:150px}.cnx .cn-tape-box{--z:.56}.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
-/* la scène des cassettes qui tournent : grande, jamais coupée */
-.cnx .cn-sc{margin-top:clamp(30px,3cqi,56px);padding:clamp(18px,2cqi,36px) 0;border-radius:26px;background:var(--surf);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
-.cnx .cn-sc-scene{height:clamp(320px,30cqi,640px);overflow:visible;perspective:1600px}
-.cnx .cn-sc .cn-tape{width:auto}
-.cnx .cn-sc .cn-tape-box{--z:.78}
-.cnx .cn-sc-it{transform:translateX(calc(-50% + var(--d)*clamp(150px,13cqi,330px))) translateZ(calc(var(--ad)*-120px)) rotateY(calc(var(--d)*-28deg))}
-@container cnx (min-width:1300px){.cnx .cn-sc .cn-tape-box{--z:1}}
-@container cnx (min-width:1900px){.cnx .cn-sc .cn-tape-box{--z:1.3}}
-@container cnx (max-width:640px){.cnx .cn-sc-scene{height:290px}.cnx .cn-sc .cn-tape-box{--z:.6}.cnx .cn-sc-it{transform:translateX(calc(-50% + var(--d)*118px)) translateZ(calc(var(--ad)*-110px)) rotateY(calc(var(--d)*-30deg))}}
-.cnx .cn-sc-tx b{font-size:clamp(26px,2.6cqi,52px)!important}
-.cnx .cn-sc-a .cn-btn{height:clamp(46px,3cqi,56px);padding:0 20px;font-size:clamp(15px,1cqi,17px);border-radius:14px}
-@container cnx (max-width:640px){.cnx .cn-sc{overflow:hidden}}
+@container cnx (min-width:1300px){.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@container cnx (min-width:1900px){.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
+@container cnx (max-width:640px){.cnx .cn-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}/* la scène des cassettes qui tournent : grande, jamais coupée */
+
 /* ===== 20 déc. (Brichel : « fais exactement comme Alexandrie, entrepose bien les cassettes ») ===== */
 .cnx.cnx-ax{padding-top:clamp(14px,1.6cqi,28px)!important}
 .cnx-ax .ax-rail2{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -208,23 +153,10 @@
 .cnx-ax .cnx-qb button{border:0;background:none;color:var(--text-secondary);display:grid;place-items:center;cursor:pointer}
 .cnx-ax .ax-sh h3{font-size:clamp(19px,1.5cqi,26px)}
 .cnx-ax .ax-sh h3 i{font-size:clamp(21px,1.7cqi,29px)}
-.cnx-ax .cn-row-nav{display:flex;gap:6px}
-/* la cassette, de face */
-.cnx-vh{position:relative;display:block;width:100%;aspect-ratio:.6;overflow:hidden;border-radius:3px 5px 5px 3px;background:hsl(var(--h) 28% 22%);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 14px 26px -10px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.25)}
-.cnx-vh .pic{position:absolute;inset:0;background:50% 30%/cover no-repeat}
-.cnx-vh .art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:16% 12% 14% 16%;color:#fff;background:radial-gradient(120% 80% at 80% 10%,hsl(var(--h) 60% 52% / .55),transparent 60%),linear-gradient(170deg,hsl(var(--h) 40% 30%),hsl(var(--h) 45% 12%))}
-.cnx-vh .art small{font:700 8px/1.3 var(--font-mono,monospace);letter-spacing:.16em;opacity:.75}
-.cnx-vh .art b{font:400 clamp(17px,1.6cqi,30px)/.95 "Bebas Neue","Oswald",sans-serif;letter-spacing:.02em;text-wrap:balance;overflow-wrap:anywhere}
-.cnx-vh .art em{font:700 9px var(--font-mono,monospace);font-style:normal;letter-spacing:.2em;opacity:.7}
-.cnx-vh .raies{display:flex;flex-direction:column;gap:3px;margin:4px 0 2px}
-.cnx-vh .raies i{display:block;height:3px;background:hsl(var(--h) 85% 62%)}.cnx-vh .raies i:nth-child(2){background:hsl(calc(var(--h) + 40) 85% 62%)}.cnx-vh .raies i:nth-child(3){background:hsl(calc(var(--h) + 80) 85% 62%)}
-.cnx-vh .bd{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;height:11%;min-height:18px;padding:0 8% 0 12%;background:linear-gradient(180deg,rgba(10,10,12,.92),rgba(10,10,12,.78));color:#fff}
-.cnx-vh .bd b{font:900 italic clamp(10px,.8cqi,14px)/1 var(--font-body);letter-spacing:.04em;padding:1px 4px;background:#fff;color:#111;border-radius:2px}
-.cnx-vh .bd small{font:700 clamp(7px,.55cqi,9px)/1 var(--font-mono,monospace);letter-spacing:.2em;opacity:.8}
-.cnx-vh .tr{position:absolute;left:0;top:0;bottom:0;width:6%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 70%,rgba(255,255,255,.12));pointer-events:none}
-.cnx-vh .lu{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 32%,transparent 70%,rgba(255,255,255,.05));pointer-events:none}
+.cnx-ax .cn-row-nav{display:flex;gap:6px}/* la cassette, de face */
+
 /* les cassettes dans les rangées : grandes, alignées, une ombre au sol comme les livres */
-.cnx .cnx-rc{width:168px}.cnx .cnx-rc .cw{width:100%}.cnx .cnx-rc .cw>.cnx-vh{width:100%}
+.cnx .cnx-rc{width:168px}.cnx .cnx-rc .cw{width:100%}
 @container (min-width:900px){.cnx .cnx-rc{width:190px}}
 @container (min-width:1500px){.cnx .cnx-rc{width:224px}}
 @container (min-width:2100px){.cnx .cnx-rc{width:262px}}
@@ -243,7 +175,7 @@
 .cnx-ax .cn-wl-salle .cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:30px 20px}
 .cnx-ax .cn-wl-salle .cnx-rc{width:auto}
 /* les salles : les cassettes en éventail */
-.cnx-ax .ax-sp .fb{width:96px}.cnx-ax .ax-sp .fb>.cnx-vh{width:100%}
+.cnx-ax .ax-sp .fb{width:96px}
 @container (min-width:1500px){.cnx-ax .ax-sp.c{width:360px;min-height:380px}.cnx-ax .ax-sp .fb{width:112px;margin-left:-44px}.cnx-ax .ax-sp .fb:first-child{margin-left:0}}
 .cnx-ax .ax-sp .tx>b{color:#fff}
 @container (min-width:1500px){

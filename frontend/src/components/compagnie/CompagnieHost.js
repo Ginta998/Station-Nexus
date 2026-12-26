@@ -21,6 +21,7 @@ import Curseurs from "./Curseurs";
 import VideoEnsemble from "./VideoEnsemble";
 import { montrer, arreter, montre, surMontrer, rejouerClic, rejouerTouche } from "./montrer";
 import { VeilleChez } from "./Chez";
+import { VoyageRapide } from "@/components/voyage/proches";
 import Passages from "./Passages";
 import { notifier } from "@/components/atelier/nexusos/systeme";
 import MaPorte from "@/components/voyage/terminal/MaPorte";
@@ -63,7 +64,7 @@ export default function CompagnieHost() {
   useEffect(() => { if (voyage || enVoyage) return; const l = lieux.find((x) => x.moi); if (isAdmin && porte.actifs > 0 && l) salle.entrer(l.v); else if (salle.v && !voyage) { arreter(); salle.partir(); } }, [porte.actifs > 0, cleL, voyage, enVoyage, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { salle.ou = splash ? "Dans Nexus OS" : loc.pathname.startsWith("/voyage") ? "En voyage" : "Sur la Station"; }, [splash, loc.pathname]);
   // les amis au travail, chez eux : on n'est pas seul (dit une fois par visite), et les messages quand la discussion est fermée
-  const [amis, setAmis] = useState([]); const dits = useRef(new Set()); const visiter = (l) => window.location.assign(`${l.adresse.replace(/\/$/, "")}/voyage/chez`);
+  const [amis, setAmis] = useState([]); const dits = useRef(new Set());
   useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = [], R = {}; await Promise.all(lieuxR.current.map((l) => l.v.get("/salle/fils").then((d) => { R[l.v.id] = d; n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch((e) => { if (l.v.cle && [403, 404].includes(e?.response?.status)) { oublierVisa(l.v.cle); setPerdu((k) => k + 1); } }))); cp.maj({ neufs: n, data: R }); setAmis(la); /* 25 déc. (Brichel : « les messages vont dans tous les sens ») : la pastille verte et la cloche le disent, rien ne se pose sur le bureau */ const dire = (l) => { if (isAdmin) notifier({ titre: `${l.nom} est dans son Atelier`, cle: "ami-" + l.v.id, silence: true, app: "@voyage" }); }; la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); dire(l); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, nomsL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
   // les portraits, une fois par lieu (ils pèsent), gardés pour toute la visite
   useEffect(() => { lieuxR.current.forEach((l) => l.v.get("/salle/fils", { params: { photos: 1 } }).then((d) => { const P = {}; d.fils.forEach((x) => { if (x.photo) P[`${l.v.id}|${x.fil}`] = x.photo; }); cp.maj({ photos: { ...cp.lire().photos, ...P, ...(pq.data?.photo ? { moi: pq.data.photo } : {}) } }); }).catch(() => {})); }, [cleL, porte.actifs, pq.data?.photo]);
@@ -107,7 +108,7 @@ export default function CompagnieHost() {
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && !livrer && !envoi && <Discussion onFermer={() => cp.maj({ ouvert: false, plein: false })} haut={haut} toi={user?.name || salle.e.presents.find((p) => p.pid === salle.e.moi)?.nom || "Toi"} />}
     <Suspense fallback={<Attente />}>{livrer && <Livrer d={livrer} />}{nouveau && isAdmin && <Nouveau d={nouveau} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>
-    {m && <Curseurs />}
+    <VoyageRapide />{m && <Curseurs />}
     {video && S.la && <VideoEnsemble onFermer={() => cp.maj({ video: false })} />}
     {maPorte && isAdmin && <MaPorte onFermer={() => cp.maj({ maPorte: false })} />}
     {inviter && isAdmin && <Inviter onFermer={() => cp.maj({ inviter: false })} />}

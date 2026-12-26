@@ -321,8 +321,6 @@
 .ed-mx{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .ed-etui,.et3 .et3-face{isolation:isolate}
 .et3-open .ed-sp{inset:0}
-.et3-vt{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;font-size:calc(11px * var(--z,1))}
-.et3.fill .et3-vt{font-size:5cqw}
 
 /* l'étui sur l'étagère : sa tranche quand le livre est rangé, le coffret en volume quand on le choisit */
 .ax-vol.in-etui{overflow:visible}

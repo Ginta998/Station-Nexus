@@ -722,7 +722,6 @@ body:has(.ax-reader) .at-main{overflow:hidden!important}
 @media (max-width:900px){.ax-flow{padding-bottom:6px!important}}
 @media (max-width:900px),(pointer:coarse){.ax-full:not(.ui) .ax-rbar,.ax-full:not(.ui) .ax-rfoot{opacity:1;transform:none;pointer-events:auto}.ax-full:not(.ui){cursor:auto}}
 
-
 .ax-music-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .ax-music-h p{margin:0}
 
@@ -937,17 +936,11 @@ button.ax-pd-file{background:none}
 
 /* ===== Format livre : la vraie page qui tourne, l'épaisseur du livre, le signet (technologie du Carnet) ===== */
 .fmt-livre .ax-book{perspective:2600px}
-.ax-flipwrap{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden;transform-style:preserve-3d}
-.ax-flipwrap.on{visibility:visible}
-.ax-flipwrap .pl-under,.ax-flipwrap .pl-face{position:absolute;inset:0;background:inherit;background:var(--paper);overflow:hidden}
-.ax-flipwrap .pl-ghost{position:absolute;inset:0;display:block;pointer-events:none;user-select:none}
-.ax-flipwrap .pl-ghost iframe{display:none}
 .pl-leaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .pl-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .pl-face.b{transform:rotateY(180deg)}
 .pl-face .pl-shade{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(30,20,5,.0),rgba(30,20,5,.55) 50%,rgba(255,250,235,.25) 51%,rgba(30,20,5,.0))}
 .pl-cast{position:absolute;top:0;bottom:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 70%)}
-.ax-book.single .ax-flipwrap .pl-face{box-shadow:12px 0 30px -10px rgba(0,0,0,.45)}
 /* l'épaisseur : les pages lues s'empilent à gauche, celles qui restent à droite */
 .ax-stk{position:absolute;top:3px;bottom:3px;width:calc(3px + var(--n,0) * 9px);pointer-events:none;z-index:-1;
   background:repeating-linear-gradient(90deg,var(--paper-2,#e8dcc3) 0 1px,var(--paper-3,#d6c7a8) 1px 2px);box-shadow:0 10px 20px -10px rgba(0,0,0,.6)}
@@ -957,31 +950,13 @@ button.ax-pd-file{background:none}
 .ax-ribbon{position:absolute;top:-6px;left:calc(50% + 26px);width:14px;height:54px;z-index:6;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 30%,rgba(255,255,255,.12) 60%,rgba(0,0,0,.2)),hsl(var(--h,8) 55% 36%);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);opacity:.55;transition:height .45s cubic-bezier(.2,1.2,.4,1),opacity .3s}
 .ax-ribbon.on{height:clamp(110px,22vh,190px);opacity:1}
 .ax-book.single .ax-ribbon{left:auto;right:28px}
-@media (prefers-reduced-motion:reduce){.ax-flipwrap{display:none}}
 /* 1.3.4 · le feuillet en deux segments (près du dos, puis le bord qui se courbe), comme dans le Carnet */
-.ax-flipwrap .pl-leaf{inset:0 auto 0 0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
-.ax-flipwrap .pl-seg{position:absolute;top:0;bottom:0;left:0;width:50%;transform-style:preserve-3d}
-.ax-flipwrap .pl-seg.out{left:100%;width:100%;transform-origin:0 50%}
-.ax-flipwrap .pl-face{background-repeat:no-repeat}
-.ax-flipwrap .pl-ghost{inset:auto;top:0}
-.ax-flipwrap .pl-seg.in>.pl-face .pl-shade{background:linear-gradient(90deg,rgba(30,20,5,.28),rgba(30,20,5,0) 70%)}
-.ax-flipwrap .pl-seg.out .pl-face .pl-shade{background:linear-gradient(90deg,rgba(30,20,5,0),rgba(255,250,235,.22) 35%,rgba(30,20,5,.4) 100%)}
-.ax-flipwrap .pl-cast{right:auto}
-.ax-book.single .ax-flipwrap .pl-face{box-shadow:none}
-.ax-book.single .ax-flipwrap .pl-seg.out>.pl-face.f{box-shadow:10px 0 26px -12px rgba(0,0,0,.45)}
-.fmt-livre .ax-book.single{perspective:1400px}
-/* fluidité : les copies du livre restent mises en page (cachées) ; tourner une page ne recalcule rien */
-.ax-flipwrap{visibility:hidden;contain:layout paint}
-.ax-flipwrap.on{visibility:visible}
-.ax-flipwrap .pl-leaf{will-change:auto}
+
+.fmt-livre .ax-book.single{perspective:1400px}/* fluidité : les copies du livre restent mises en page (cachées) ; tourner une page ne recalcule rien */
+
 /* format livre : comme le Carnet, rien ne défile, le doigt tourne la page */
 .ax-reader.fmt-livre .ax-book,.ax-reader.fmt-livre .ax-flow{touch-action:none;overscroll-behavior:contain}
-@media (pointer:coarse){.ax-reader.fmt-livre .ax-flow{-webkit-user-select:none;user-select:none}}
-/* téléphone : le feuillet à plat (aucune 3D : plus d'écran noir), le bord qui se replie fait la courbe */
-.ax-flipwrap.flat,.ax-flipwrap.flat .pl-leaf,.ax-flipwrap.flat .pl-seg{transform-style:flat}
-.ax-flipwrap.flat .pl-face{backface-visibility:visible;-webkit-backface-visibility:visible}
-.ax-flipwrap.flat .pl-face.b{display:none}
-.ax-flipwrap.flat .pl-seg.out .pl-face .pl-shade{background:linear-gradient(90deg,rgba(30,20,5,.05),rgba(255,250,235,.25) 30%,rgba(30,20,5,.5))}
+@media (pointer:coarse){.ax-reader.fmt-livre .ax-flow{-webkit-user-select:none;user-select:none}}/* téléphone : le feuillet à plat (aucune 3D : plus d'écran noir), le bord qui se replie fait la courbe */
 
 /* ===== Le feuilleteur : les livres se lisent exactement comme un Carnet (même livre posé, mêmes feuillets) ===== */
 .ax-reader.lb .ax-turn{display:none}

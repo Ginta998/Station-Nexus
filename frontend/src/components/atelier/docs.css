@@ -110,21 +110,7 @@ body:has(.dv-root) .bn-fab,body:has(.dv-root) .rd-bar,body:has(.dsp) .bn-fab{dis
 .de-ol-empty{font-size:13px;opacity:.55;margin:4px 2px}
 /* Panneau de droite repliable (PC) */
 .at-side-tgl.on{color:var(--brand)}
-@media(min-width:861px){
-  .at-ed-body.side-off .at-ed-side{display:none}
-  .at-ed-body.side-off{grid-template-columns:1fr!important}
-  .at-ed-body.side-off .at-ed-main{max-width:none}
-}
-
 /* Modes d'édition — barre de sections (Onglets) / tiroirs repliables */
-.rte-secbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px;margin-bottom:8px;border-bottom:1px solid var(--border-c)}
-.rte-sectab{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--border-c);background:transparent;color:var(--text-secondary);cursor:pointer;font:inherit;font-size:13px;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s}
-.rte-sectab:hover{color:var(--text-primary)}
-.rte-sectab.on{background:color-mix(in srgb,var(--brand) 14%,transparent);border-color:var(--brand);color:var(--brand)}
-.rte-secbar.drawers .rte-sectab{border-radius:9px}
-.rte-secbar.drawers .rte-sectab:not(.on){opacity:.6}
-.rte-modes .rte-btn.on{border-color:var(--brand)!important;color:var(--brand)}
-.rte-mode-tabs .rte-area [data-head="1"],.rte-mode-drawers .rte-area [data-head="1"]{scroll-margin-top:84px}
 
 /* Sommaire en édition — panneau de chapitres, navigation rapide */
 .rte-outline{position:fixed;right:16px;top:84px;bottom:16px;z-index:94;width:min(290px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--bg-primary) 96%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--border-c);box-shadow:0 30px 80px -30px #000;animation:atView .25s both}

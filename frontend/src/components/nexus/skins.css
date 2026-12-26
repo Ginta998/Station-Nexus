@@ -7,10 +7,8 @@
   box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 0 18px rgba(40,240,200,.12))}
 /* le menu du haut */
 html[data-menu-mat="cozy"] .sx-header{background:#fff8e6;border-bottom:4px solid #c98a6a;box-shadow:0 3px 0 #a5604a,0 16px 30px -20px rgba(74,47,36,.6);--on-media:#4a2f24;--on-media-2:#8a6a55}
-html[data-menu-mat="holo"] .sx-header{background:none;border:0;border-image:url("../../assets/skins/holo/barre.webp") 30 60 fill / 14px 28px stretch;box-shadow:0 0 30px -10px rgba(40,240,200,.35)}
-/* les boutons principaux en Holo : la plaque lumineuse du pack */
-html[data-pg-panneaux="holo"] :is(.btn-primary,.sx-btn.main){border:0!important;background:none!important;border-image:url("../../assets/skins/holo/bouton.webp") 20 40 fill / 12px 22px stretch!important}
-html[data-pg-panneaux="holo"] :is(.btn-primary,.sx-btn.main):hover{border-image-source:url("../../assets/skins/holo/bouton-survol.webp")!important}/* ===== 0.82 : corrections ===== */
+html[data-menu-mat="holo"] .sx-header{background:none;border:0;border-image:url("../../assets/skins/holo/barre.webp") 30 60 fill / 14px 28px stretch;box-shadow:0 0 30px -10px rgba(40,240,200,.35)}/* les boutons principaux en Holo : la plaque lumineuse du pack */
+/* ===== 0.82 : corrections ===== */
 /* les cadres ne s'appliquent qu'aux vrais panneaux{border:1px solid var(--border-c)!important;border-image:none!important;filter:none!important}
 /* thèmes clairs : textes lisibles là où l'app les met en blanc sur image */
 html[data-clair] .at-hero-mid .at-sub{color:var(--text-secondary)}
@@ -71,8 +69,6 @@ html[data-menu-mat="terminal"] .sx-header{background:repeating-linear-gradient(1
   box-shadow:none!important;filter:drop-shadow(0 16px 20px rgba(30,18,8,.45))}
 html[data-menu-mat="artiste"] .sx-header{background:url("../../assets/skins/artiste/bois.webp") 0 0/50px auto,#7a4e2c;border-bottom:3px solid #d4a74e;box-shadow:0 2px 0 #6e4a1c,0 16px 30px -18px rgba(0,0,0,.75);--on-media:#fbeedb;--on-media-2:#e3cba8}/* les cadres ne s'appliquent qu'aux vrais panneaux{border:1px solid var(--border-c)!important;border-image:none!important;filter:none!important}
 
-
-
 /* aperçus dans l'éditeur d'habillage */
 .ts-hab-c.h-musee i{background:url("../../assets/skins/musee/velours.webp") 0 0/32px,#2a0e14;border:10px solid transparent;border-image:url("../../assets/skins/musee/cadre-or.webp") 40 / 10px round}
 .ts-hab-c.h-grimoire i{border:12px solid transparent;border-image:url("../../assets/skins/grimoire/cadre.webp") 50 fill / 12px round;border-radius:0;background:none}
@@ -89,7 +85,6 @@ html[data-clair] .at-root .at-search{background:color-mix(in srgb,var(--bg-secon
 /* Boutons « fantômes » (blancs sur fond sombre) : sur un thème clair, ils prennent l'encre du thème */
 html[data-clair] .at-root :is(.rd-btn.ghost,.at-btn.ghost,.at-meteo){color:var(--text-primary)!important;background:color-mix(in srgb,var(--bg-secondary) 72%,transparent)!important;border:1px solid var(--border-c)!important}
 html[data-clair] .at-root .rd-btn:not(.ghost){background:var(--brand);color:var(--bg-primary)}
-html[data-clair] .at-root .rd-cats button{border-color:var(--border-c)}
 
 /* ===== Gothique (21 déc.) : laque noire, double filet d'argent, coins gravés, capitales ; tout en CSS (aucune image) ===== */
 html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="gothique"] :is(div,section,article)[style*="background: var(--bg-secondary)"]{

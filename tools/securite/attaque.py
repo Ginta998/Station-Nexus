@@ -819,7 +819,7 @@ r=c.get("/api/creations/abo1/planches/c2/0",headers=H41) if False else None
 
 # 43 YouTube : chaînes suivies, nouveautés, « dans le même esprit », abonnements Google (rien ne sort vers Internet : tout est simulé)
 import youtube_api as YT
-for m,p in [("get","/api/atelier/yt/etat"),("get","/api/atelier/yt/suivis"),("post","/api/atelier/yt/suivis"),("get","/api/atelier/yt/nouveautes"),("get","/api/atelier/yt/autour?v=aaaaaaaaaaa"),("get","/api/atelier/yt/brancher"),("post","/api/atelier/yt/finir"),("post","/api/atelier/yt/importer"),("delete","/api/atelier/yt/compte")]:
+for m,p in [("get","/api/atelier/yt/etat"),("get","/api/atelier/yt/suivis"),("post","/api/atelier/yt/suivis"),("get","/api/atelier/yt/nouveautes"),("get","/api/atelier/yt/autour?v=aaaaaaaaaaa"),("get","/api/atelier/yt/brancher"),("post","/api/atelier/yt/finir"),("delete","/api/atelier/yt/compte")]:
     r=getattr(c,m)(p,json={}) if m=="post" else getattr(c,m)(p);chk(f"YouTube : {m.upper()} {p.split('?')[0]} fermé sans l'artiste ({r.status_code})",r.status_code in (401,403))
 if atok:
     os.environ.update(YOUTUBE_API_KEY="YT-SECRET-CLE",GOOGLE_CLIENT_ID="gid",GOOGLE_CLIENT_SECRET="gsecret")

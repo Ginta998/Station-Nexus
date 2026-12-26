@@ -23,4 +23,3 @@
 .at-card { position: relative; }
 .at-card.at-sel, .rd-card.bk-on, .sx-card.bk-on { outline: 2px solid var(--brand, #3f86ff); outline-offset: 2px; }
 .at-card.at-sel .at-selbox, .bk-on .bk-selbox { background: var(--brand, #3f86ff); border-color: var(--brand, #3f86ff); }
-.rd-card .rd-cov, .sx-card .art { position: relative; }

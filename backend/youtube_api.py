@@ -392,10 +392,6 @@ def build_youtube_router(db, require_admin) -> APIRouter:
             return await importer(await jeton_neuf())
         return 0
 
-    @r.post("/atelier/yt/importer", dependencies=admin)
-    async def maintenant():
-        return {"n": await rafraichir(True)}
-
     @r.delete("/atelier/yt/compte", dependencies=admin)
     async def debrancher():
         d = await db.yt_compte.find_one({"_id": "main"})

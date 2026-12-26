@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PassObj, Sceau } from "./Objets";
-import { NOMV, ARR, ARRSON, fondDe, calme, son, sonScan, portrait } from "./base";
+import { NOMV, ARR, ARRSON, calme, son, sonScan, portrait } from "./base";
+import { styleLieu } from "./lieu";
 
 const VUES = "sx_voyage_visitees";
 export const dejaVenu = (slug) => { try { return JSON.parse(localStorage.getItem(VUES) || "[]").includes(slug); } catch (_) { return false; } };
@@ -11,7 +12,7 @@ export const marquerVenu = (slug, oui = true) => {
   try { const L = new Set(JSON.parse(localStorage.getItem(VUES) || "[]")); oui ? L.add(slug) : L.delete(slug); localStorage.setItem(VUES, JSON.stringify([...L])); } catch (_) { /* rien */ }
 };
 
-export default function Embarquement({ s, visa, pp, porte, complet, onFin, etape0 }) {
+export default function Embarquement({ s, visa, pp, porte, complet, onFin, etape0, tenir }) {
   const [etape, setEtape] = useState(() => etape0 || (complet || !dejaVenu(s.slug) ? 1 : 3));
   const fini = useRef(false);
   const doux = calme(), st = ARR[s.arrivee] ? s.arrivee : "futuriste";
@@ -20,12 +21,12 @@ export default function Embarquement({ s, visa, pp, porte, complet, onFin, etape
     let t;
     if (etape === 1) { son("open", { rate: 0.6, lp: 1500, gain: 0.8 }); sonScan(1.1, 1.25); t = setTimeout(() => setEtape(2), doux ? 900 : 2000); }
     if (etape === 2) { son("select", { gain: 1 }); son("select", { at: 0.32, rate: 0.75, gain: 1 }); t = setTimeout(() => setEtape(3), doux ? 900 : 1900); }
-    if (etape === 3) { const [r, lp] = ARRSON[st]; son("open", { rate: r, lp, gain: 1.2, verb: 0.4 }); son("grant", { at: 1.45, rate: r + 0.2, gain: 1.1, verb: 0.4 }); t = setTimeout(() => setEtape(4), doux ? 600 : 2300); }
+    if (etape === 3) { const [r, lp] = ARRSON[st]; son("open", { rate: r, lp, gain: 1.2, verb: 0.4 }); son("grant", { at: 1.45, rate: r + 0.2, gain: 1.1, verb: 0.4 }); t = setTimeout(tenir ? finir : () => setEtape(4), doux ? 600 : 2300); }
     if (etape === 4) { t = setTimeout(finir, 380); }
     return () => clearTimeout(t);
   }, [etape]); // eslint-disable-line react-hooks/exhaustive-deps
   const suite = () => setEtape((e) => Math.min(4, e + 1));
-  const bg = { backgroundImage: fondDe(s) };
+  const bg = styleLieu(s); // le même lieu que sa porte : on y arrive, puis elle est là
   const fin = visa?.fin ? new Date(visa.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
   let corps = null;
   if (etape === 1) corps = (
@@ -46,7 +47,7 @@ export default function Embarquement({ s, visa, pp, porte, complet, onFin, etape
         : <i className="fond" style={bg} />;
     const poussiere = st === "cozy" || st === "fantasy" ? Array.from({ length: 22 }, (_, i) => <b key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${(i % 7) * 0.12}s`, "--y": `${60 + ((i * 13) % 40)}%` }} />) : null;
     corps = (
-      <div className={`arr-fx arr-${st}${etape === 4 ? " sort" : ""}`} onClick={() => setEtape(4)} role="dialog" aria-label={`Arrivée sur ${s.nom}`}>
+      <div className={`arr-fx arr-${st}${etape === 4 ? " sort" : ""}`} onClick={() => (tenir ? finir() : setEtape(4))} role="dialog" aria-label={`Arrivée sur ${s.nom}`}>
         {couches}{poussiere}
         <div className="arr-t"><small>Arrivée · {ARR[st]}</small><h2 style={{ fontFamily: "var(--fd)" }}>{s.nom}</h2><p>{s.artiste}</p></div>
       </div>

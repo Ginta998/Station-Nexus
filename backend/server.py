@@ -2905,16 +2905,6 @@ async def ensure_seed():
                 logger.info("Migrated %s to chapters", c["title"])
 
 
-@api_router.post("/seed")
-async def seed(force: bool = False, _admin=Depends(require_admin)):
-    if force:
-        await db.creations.delete_many({})
-        await db.categories.delete_many({})
-        await db.media.delete_many({})
-    await ensure_seed()
-    return {"ok": True}
-
-
 # ==================== AUTH (comptes visiteurs) ====================
 JWT_SECRET = os.environ['JWT_SECRET']
 JWT_ALG = "HS256"

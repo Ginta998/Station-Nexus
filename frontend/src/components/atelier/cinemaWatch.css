@@ -1,20 +1,8 @@
 /* Le Cinéma de Nexus OS : la barre de sections (bloc plein qui glisse) et la Watchlist, repris de l'essai, aux couleurs du thème */
 .cn{--ink:var(--text-primary);--ink2:var(--text-secondary);--acc:var(--brand);--fen:var(--bg-primary);--srf:color-mix(in srgb,var(--text-primary) 7%,transparent);--srf2:color-mix(in srgb,var(--text-primary) 13%,transparent);--fu:var(--font-body);--ft:var(--font-display);container-type:inline-size}
-@keyframes swTin{from{opacity:0;transform:translateY(26px) scale(.94)}}
-/* ===== Cinéma v6 : la barre de sections, la Watchlist, les transitions ===== */
-.cn .cn-bar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;padding:12px 0;border:0;border-radius:0;background:var(--fen);-webkit-backdrop-filter:none;backdrop-filter:none}
-.cn .cn-tabs{position:relative;display:flex;gap:2px;padding:4px;border-radius:min(var(--r,14px),14px);background:var(--srf);overflow-x:auto;scrollbar-width:none;max-width:100%}
-.cn .cn-tabs::-webkit-scrollbar{display:none}
-.cn .cn-tabs::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:var(--iw,0);transform:translateX(var(--ix,0));border-radius:min(calc(var(--r,14px) - 4px),10px);background:var(--ink);opacity:0;pointer-events:none}
-.cn .cn-tabs.pret::before{opacity:1}
-.cn .cn-tabs.glisse::before{transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1)}
-.cn .cn-tabs button{position:relative;z-index:1;flex:none;padding:9px 16px;border:0;border-radius:10px;background:none;color:var(--ink2);font:600 14px var(--fu);cursor:pointer;white-space:nowrap;transition:color .3s}
-.cn .cn-tabs button:hover{color:var(--ink)}
-.cn .cn-tabs button.on{color:var(--fen,#fff)}
-.cn .cn-tabs button.on::after{display:none}
-.cn .cn-tabs button i{margin-left:6px;padding:1px 6px;border-radius:5px;background:var(--acc);color:#fff;font:700 10px var(--fu);font-style:normal}
+@keyframes swTin{from{opacity:0;transform:translateY(26px) scale(.94)}}/* ===== Cinéma v6 : la barre de sections, la Watchlist, les transitions ===== */
+
 .cn .cn-search{flex:1 1 200px;max-width:340px;margin-left:auto;height:40px;border:0;border-radius:min(var(--r,12px),12px);clip-path:none;background:var(--srf)}
-.cn .cn-sp{flex:1}
 .cn-page.in{animation:cnPg .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cnPg{from{opacity:0;transform:translateY(16px)}}
 .cn-page.in .wl-list,.cn-page.in .wl-card,.cn-page.in .cn-tape-box,.cn-page.in .cn-post{animation:swTin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*40ms + 80ms)}
@@ -62,22 +50,11 @@
 .wl-r-add{display:inline-flex;align-items:center;gap:8px;height:40px;min-width:40px;justify-content:center;padding:0 12px;border:0;border-radius:11px;background:var(--ink);color:var(--fen,#fff);font:600 13px var(--fu);cursor:pointer}
 .wl-r-add.ok{background:var(--srf2);color:var(--ink)}.wl-r-add svg.ic{width:16px;height:16px}
 @container (max-width:560px){.wl-r-add span{display:none}.wl-seg{flex:1 1 100%}.wl-seg button{flex:1;justify-content:center;padding:0 10px}.wl-q{flex-basis:100%}}
-@media (prefers-reduced-motion:reduce){.cn-page.in,.cn-page.in *,.wl-open,.wl-r{animation:none!important}.cn .cn-tabs.glisse::before{transition:none}}
-
+@media (prefers-reduced-motion:reduce){.cn-page.in,.cn-page.in *,.wl-open,.wl-r{animation:none!important}}
 
 .wl-q svg,.wl-r-add svg,.wl-plus svg{flex:none}
 .wl-list,.wl-r,.wl-q,.wl-r-add,.cn .cn-tabs,.wl-seg{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .wl-po{border-radius:0}
 .cn .cn-tabs::before,.cn .cn-tabs button,.wl-seg button{border-radius:0}
-.cn-wl-salle{margin-bottom:26px}
-/* la scène « À l'affiche » : les cassettes en volume défilent */
-.cn-sc{position:relative;margin:4px 0 30px;outline:0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.cn-sc-scene{position:relative;height:clamp(240px,30cqw,300px);perspective:1100px;overflow:hidden}
-.cn-sc-it{position:absolute;left:50%;bottom:16px;transform:translateX(calc(-50% + var(--d)*clamp(120px,16cqw,180px))) translateZ(calc(var(--ad)*-110px)) rotateY(calc(var(--d)*-30deg));opacity:calc(1 - var(--ad)*.22);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s;filter:brightness(calc(1 - var(--ad)*.15))}
-.cn-sc-it.on{filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
-.cn-sc-tx{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:cnPg .5s cubic-bezier(.2,.8,.2,1) both}
-.cn-sc-tx small{font-size:10.5px;letter-spacing:.2em;color:var(--acc)}
-.cn-sc-tx b{font:700 clamp(22px,3.2cqw,34px)/1.1 var(--ft);color:var(--ink);text-wrap:balance}
-.cn-sc-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
-.cn-sc-p{display:flex;gap:5px;margin-top:8px}.cn-sc-p i{width:16px;height:3px;background:var(--srf2)}.cn-sc-p i.on{width:28px;background:var(--acc);transition:width .4s}
-@media (prefers-reduced-motion:reduce){.cn-sc-it{transition:none}.cn-sc-tx{animation:none}}
+.cn-wl-salle{margin-bottom:26px}/* la scène « À l'affiche » : les cassettes en volume défilent */
+

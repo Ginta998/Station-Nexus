@@ -589,19 +589,6 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         await db.voyage_commun.insert_one(dict(c))
         return c
 
-    @r.put("/voyage/commun/{cid}")
-    async def commun_modif(cid: str, body: CommunIn, station: str = "", u=Depends(voyageur)):
-        with _Chez(await visee(station)):
-            return await _commun_modif(cid, body, u)
-
-    async def _commun_modif(cid, body, u):
-        if not await hote(u):
-            v = await exiger(u, "ensemble"); exiger_entree(v); u = {**u, "name": v.get("user_name")}
-        res = await db.voyage_commun.update_one({"id": cid}, {"$set": {"titre": body.titre.strip(), "texte": body.texte, "auteur": (u.get("name") or "Artiste")[:60], "maj": _iso(_now())}})
-        if not res.matched_count:
-            raise HTTPException(404, "Page introuvable")
-        return {"ok": True}
-
     # ---------- l'affiche de la Station au registre (ce que voient les voyageurs) et ses Stations amies ----------
     PUBLIC = {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "banniere": 1}
 
@@ -696,11 +683,12 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     async def amies():
         """Les Stations amies de celle-ci (choisies par son artiste) : le chemin des lecteurs d'une Station à l'autre."""
         f = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "amies": 1}) or {}
-        out = []
+        out = []; brute = getattr(db, "brute", db)
         for x in (f.get("amies") or [])[:3]:
             s = await db.stations.find_one({"slug": x, "ouverte": True}, PUBLIC)
             if s:
-                out.append(s | {"adresse": adresse_de(x)})
+                c = await brute.voyage_cfg.find_one({"id": "cfg", "station": x}, {"_id": 0, "arrivee": 1}) or {}
+                out.append(s | {"adresse": adresse_de(x), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste"})
         return out
 
     # ---------- le billet : la carte d'embarquement qui ouvre la vraie Station, à sa propre adresse, sans se reconnecter ----------

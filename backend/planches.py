@@ -144,15 +144,6 @@ def build_planches(db, require_admin: Callable, optional_uid: Callable, has_acce
         await _poser(cid, chs, i, [])
         return {"ok": True}
 
-    @r.put("/creations/{cid}/chapters/{chid}/planches/ordre")
-    async def ordonner(cid: str, chid: str, body: dict, _a=Depends(require_admin)):
-        cr, chs, i = await _chapitre(cid, chid)
-        ids = [str(x) for x in (body.get("ids") or [])]
-        if sorted(ids) != sorted(chs[i].get("planches") or []):
-            raise HTTPException(400, "L'ordre doit contenir exactement les pages du chapitre")
-        await _poser(cid, chs, i, ids)
-        return {"ok": True}
-
     @r.post("/creations/{cid}/chapters/{chid}/planches/lien")
     async def liens(cid: str, chid: str, authorization: Optional[str] = Header(None)):
         """Les adresses des pages pour ce lecteur, valables le temps d'une lecture."""

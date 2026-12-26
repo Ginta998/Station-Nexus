@@ -25,7 +25,7 @@ export const PAGES = {
   "@galerie": { label: "Ma galerie", sub: "TES IMAGES · TES FONDS", Icon: IoImagesOutline, kj: "画" },
   "@web": { label: "Navigateur", sub: "INTERNET · RECHERCHES", Icon: IoGlobeOutline, kj: "網" },
   "@voyage": { label: "Voyage", sub: "CHEZ LES AUTRES · TES INVITÉS", Icon: IoAirplaneOutline, kj: "旅" },
-  "@discussion": { label: "Discussion", sub: "ÉCRIRE, RÉPONDRE", Icon: IoChatbubblesOutline, kj: "話" },
+  "@discussion": { label: "Messages", sub: "ÉCRIRE, RÉPONDRE", Icon: IoChatbubblesOutline, kj: "話" },
   "@comptes": { label: "Comptes, services, commandes", tab: "C.S.C", sub: "TOUTE TON ACTIVITÉ", Icon: IoWalletOutline, kj: "計" },
   "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },

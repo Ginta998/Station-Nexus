@@ -50,12 +50,9 @@
 .eq-head .eq-face{width:58px;height:58px}
 /* le temps de lire : un petit trait qui se remplit avant la suite */
 .eq-wait{display:block;height:2px;width:0;margin-top:8px;background:var(--eqt);opacity:.55;animation:eqwait 2s linear forwards}
-@keyframes eqwait{to{width:100%}}
-/* Rei dans l'Atelier, et son petit visage dans les annonces / le dock */
-.eq-mini{width:22px;height:22px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;border-radius:3px;vertical-align:middle;margin-right:7px;border:1px solid rgba(255,255,255,.25)}
-.eq-mini.sm{width:18px;height:18px;margin:0}
+@keyframes eqwait{to{width:100%}}/* Rei dans l'Atelier, et son petit visage dans les annonces / le dock */
+
 .eqh-btn .eq-visage{width:100%;height:100%;object-fit:cover;object-position:50% 16%;image-rendering:pixelated}
-.eq-mini.rei-live{display:inline-block;overflow:hidden;width:30px;height:30px}
 
 /* lisibilité : la réplique en cours est toujours visible ; les choix défilent s'il y en a beaucoup */
 .eq-log{min-height:4.8em}
