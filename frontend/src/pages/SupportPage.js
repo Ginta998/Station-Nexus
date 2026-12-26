@@ -56,12 +56,13 @@ export default function SupportPage() {
       <header className="st-h"><button className="st-ic" data-testid="support-back" aria-label="Retour" onClick={() => { sfx("back"); nav(-1); }}><IoArrowBack size={20} /></button>
         {isAdmin && <button className="st-ic" style={{ width: "auto", padding: "0 16px", display: "flex", alignItems: "center", gap: 8 }} data-testid="support-edit" onClick={() => versEtape(nav, "comptes", "soutien")}><IoCreateOutline size={18} /> Régler</button>}<MobileMenu /></header>
       <div className="st-c">
-        <div className="st-t"><h1>{parMois ? plan.page_title : "Fais vivre la suite."}</h1><p className="st-p">{prochaine ? `${nom} prépare ${prochaine.title}.` : `Ton soutien va à ${nom}.`}</p></div>
+        <div className="st-t"><h1>Fais vivre la suite.</h1><p className="st-p">{prochaine ? `${nom} prépare ${prochaine.title}.` : `Ton soutien va à ${nom}.`}</p></div>
         <CarteSoutien station={nom} kanji={prochaine?.kanji || "核"} montant={montant} mois={parMois} nom={user?.name || "toi"}><textarea className="st-mot" rows={1} value={mot} maxLength={60} onChange={(e) => setMot(e.target.value)} placeholder="Écris ton mot ici" aria-label="Ton mot pour l'artiste" data-testid="sf-mot" /></CarteSoutien>
         <div className="st-b">
           {plan?.enabled && <div className="st-quand"><button aria-pressed={!parMois} onClick={() => setQuand("fois")}>Une fois</button><button aria-pressed={parMois} onClick={() => setQuand("mois")}>Chaque mois</button></div>}
           <div className="st-m">{parMois ? tiers.map((x) => <button key={x.id} aria-pressed={t?.id === x.id} onClick={() => setPalier(x.id)}>{x.price_eur}€</button>) : <>{[3, 5, 10, 20].map((x) => <button key={x} aria-pressed={libre === null && m === x} onClick={() => { sfx("nav"); setM(x); setLibre(null); }} data-testid={`sf-${x}`}>{x}€</button>)}
             {libre === null ? <button className="autre" onClick={() => setLibre("")} data-testid="sf-autre">Autre</button> : <input autoFocus inputMode="numeric" value={libre} maxLength={3} onChange={(e) => setLibre(e.target.value.replace(/\D/g, ""))} aria-label="Un autre montant" data-testid="sf-libre" />}</>}</div>
+          {parMois && t && <div className="st-av"><b>{t.name}</b>{(t.perks || []).map((x) => <span key={x}>{x}</span>)}</div>}
           <button className="st-go" disabled={busy} onClick={donner} data-testid="sf-go">{parMois ? `Soutenir chaque mois, ${montant} €` : `Donner ${montant || 0} €`}</button>
           <p className="st-n">{parMois ? "Tu arrêtes quand tu veux." : "Un seul paiement."} Ta carte rejoint ta collection.</p>
         </div>

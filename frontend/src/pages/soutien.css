@@ -50,3 +50,7 @@
 .st .st-carte,.cl .st-carte{container-type:inline-size}
 .st-carte .st-g b{font-size:clamp(20px,6.4cqw,46px)}.st-carte .st-d strong{font-size:11.5cqw}.st-carte .st-d strong.g{font-size:9cqw}
 .st-carte .st-mot{font-size:clamp(17px,4.7cqw,30px);line-height:1.25;resize:none;overflow:hidden;field-sizing:content;max-height:2.9em;box-sizing:border-box}
+/* une fois ou chaque mois : le premier choix, en grand */
+.st-quand{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:10px}.st-quand button{min-height:60px;font-size:20px;font-weight:700;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--text-primary) 16%,transparent)}.st-quand button[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--brand)}
+.st-av{display:grid;gap:6px;margin:6px 0 4px;font-size:17px;line-height:1.35;color:var(--text-secondary)}.st-av b{font-size:22px;color:var(--text-primary)}
+@media(max-width:720px){.st-quand button{font-size:26px;min-height:72px}.st-av{font-size:21px}.st-av b{font-size:27px}}
