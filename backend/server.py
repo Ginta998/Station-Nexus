@@ -2649,7 +2649,7 @@ def _clean_branchements(d):
     return out
 
 
-_UNE_CHOIX = {"passage": ("glisse", "zoom", "coupe"), "ordre": ("hasard",), "forme": ("ecran", "cadre", "affiche")}
+_UNE_CHOIX = {"passage": ("glisse", "zoom", "coupe"), "ordre": ("hasard",), "forme": ("ecran", "cadre", "affiche", "eventail")}
 _UNE_YT = re.compile(r"^https://([a-z]+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)/[\w\-/?=&.%]{0,200}$")
 
 

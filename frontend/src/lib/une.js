@@ -4,7 +4,7 @@ import { posterUrl, bgUrl, uneUrl, mediaUrl } from "@/lib/api";
 // { defaut, passage, ordre, forme, slides: { [id]: { d, yt, mode, debut, vue, titre, phrase, bouton, du, au } } }
 export const vidOf = (u = "") => (String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1] || "";
 export const PASSAGES = [["", "Fondu"], ["glisse", "Glisse"], ["zoom", "Zoom"], ["coupe", "Coupe"]];
-export const FORMES = [["", "Du thème"], ["ecran", "Écran"], ["cadre", "Encadrée"], ["affiche", "Affiche"]];
+export const FORMES = [["", "Du thème"], ["ecran", "Écran"], ["cadre", "Encadrée"], ["eventail", "Éventail"]];
 export const lireUne = (settings) => { const u = (settings?.une && Object.keys(settings.une).length ? settings.une : (settings?.demarrage || {}).une) || {}; return { ...u, defaut: Math.max(3, Math.min(120, +u.defaut || 6)), slides: u.slides || {}, annonces: Array.isArray(u.annonces) ? u.annonces : [] }; };
 // une annonce : un message à soi, avec ou sans œuvre derrière. Rangées dans une.annonces ; une.rang mêle œuvres et annonces.
 export const estAnnonce = (id) => /^an-/.test(id || "");

@@ -35,6 +35,7 @@ import { useExperience } from "@/lib/experience";
 import { useBlocs, blocOf } from "@/lib/blocs";
 import Sorties from "@/components/nexus/Sorties";
 import { useSorties } from "@/lib/sorties";
+import UneEventail from "@/components/nexus/UneEventail";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
 import UniversWindow from "@/components/nexus/UniversWindow";
@@ -345,7 +346,7 @@ export default function Home() {
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
   }, [all]);
 
-  const formeUne = (une.forme || blocs.v.une) === "cadre" ? "cadre" : "ecran"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail" }[une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   let gi = 0; // compteur d'index global pour les affiches
 
@@ -386,6 +387,8 @@ export default function Home() {
                   <button onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} data-testid="une-regler"><IoOptionsOutline size={14} /> Régler la une</button>
                 </div>
   );
+  const videoUne = heroYt && <div className="vp-yt" key={hero.id + heroYt.v} data-testid="une-video"><iframe title={`Bande-annonce · ${hero.title}`} allow="autoplay; encrypted-media" onLoad={(e) => { try { e.currentTarget.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (_) { /* rien */ } }}
+                  src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>;
   const S = {
     entete: (<>
           {/* LA BANNIÈRE : le nom de la Station, un sous-titre, une image ou non (à la place du nom et de la phrase du thème) */}
@@ -396,7 +399,9 @@ export default function Home() {
           {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
           {hero && (
-            <section className={"hero p-" + (une.passage || "fondu") + (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "") + (uneS.titre === "non" ? " sans-titre" : "")}>
+            <section className={"hero p-" + (une.passage || "fondu") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
+              {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={(h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(h); }}
+                surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> :
               <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }}
                 style={{ background: `radial-gradient(85% 120% at 74% 6%, var(--glow), transparent 55%), linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))` }}>
                 {heroes.map((h, i) => {
@@ -409,8 +414,7 @@ export default function Home() {
                     </div>
                   ) : null;
                 })}
-                {heroYt && <div className="vp-yt" key={hero.id + heroYt.v} data-testid="une-video"><iframe title={`Bande-annonce · ${hero.title}`} allow="autoplay; encrypted-media" onLoad={(e) => { try { e.currentTarget.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (_) { /* rien */ } }}
-                  src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>}
+                {videoUne}
                 {!heroYt && <><div className="vp-shade" />
                 <span className="idx mono">{String(heroIdx + 1).padStart(3, "0")} / {String(heroes.length).padStart(2, "0")}</span>
                 <span className="tick t1" /><span className="tick t2" />
@@ -422,11 +426,11 @@ export default function Home() {
                     <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />
                   ))}
                 </div></>}
-              </div>
+              </div>}
               <div className="hmeta herofade" key={hero.id}>
-                {heroes.length > 1 && <div className={"hdots hdots-yt" + (heroYt ? "" : " hdots-aff")}>{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
-                <div className="cat mono"><b>{hero.annonce ? heroCat : catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>
-                {uneS.titre !== "non" && <h1>{hero.title}</h1>}
+                {heroes.length > 1 && !evt && <div className={"hdots hdots-yt" + (heroYt ? "" : " hdots-aff")}>{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
+                {!evt && <div className="cat mono"><b>{hero.annonce ? heroCat : catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>}
+                {uneS.titre !== "non" && !evt && <h1>{hero.title}</h1>}
                 <p>{uneS.phrase || hero.tagline || hero.synopsis || ""}</p>
                 <div className="herobtns">
                   {uneVa && <span className="btn p" onClick={() => ouvrirUne(hero)}>{uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer dans l'univers")} <span className="ar">→</span></span>}

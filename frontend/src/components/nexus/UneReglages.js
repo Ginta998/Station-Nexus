@@ -80,10 +80,10 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
           <button type="button" className="une-plus" onClick={() => { setQ(""); setEcran("ajout"); }} data-testid="une-ajouter"><IoAdd size={22} /> Ajouter des créations</button>
           <button type="button" className="une-plus deux" onClick={() => creerA()} data-testid="une-ecrire"><IoMegaphoneOutline size={21} /> Écrire une annonce</button>
           <section className="une-g">
-            {seg("Présentation", FORMES, une.forme || "", (k) => general({ forme: k || undefined }), "une-forme")}
+            {seg("Présentation", FORMES, une.forme === "affiche" ? "eventail" : une.forme || "", (k) => general({ forme: k || undefined }), "une-forme")}
             {vus.length > 1 && <>
               <label className="une-champ"><span className="une-nom">Temps par écran</span><select value={une.defaut} onChange={(e) => general({ defaut: +e.target.value })} data-testid="une-defaut">{DUREES.map((x) => <option key={x} value={x}>{x} secondes</option>)}</select></label>
-              {seg("Passage de l'une à l'autre", PASSAGES, une.passage || "", (k) => general({ passage: k || undefined }), "une-passage")}
+              {!["eventail", "affiche"].includes(une.forme) && seg("Passage de l'une à l'autre", PASSAGES, une.passage || "", (k) => general({ passage: k || undefined }), "une-passage")}
               {seg("Ordre", [["", "Le mien"], ["hasard", "Au hasard"]], une.ordre || "", (k) => general({ ordre: k || undefined }), "une-ordre")}
               <p className="une-n">Un tour complet : {mmss(total)}{vus.some((id) => une.slides[id]?.mode === "entier" && une.slides[id]?.yt) ? ", plus les bandes-annonces en entier" : ""}.</p></>}
           </section>
