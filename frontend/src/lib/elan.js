@@ -12,8 +12,8 @@ export function lireElan({ L, sorties, s, neufs, t = Date.now() }) {
   const rec = (sorties.recent || [])[0], neuf = rec && t - new Date(rec.at) < 7 * J ? rec : null;
   const br = L.find((x) => x.brouillon && aff(x) && (x.units_count > 0 || x.has_film || x.launch_url || x.film_url)), sa = vis.find((x) => !aff(x));
   return { oeuvres: vis.length, commandes: s.demandes || 0, messages: neufs || 0,
-    bientot: pr ? { titre: pr.title, quand: dans(pr.next_release.at) } : null, neuf: neuf ? { titre: neuf.titre, quand: dans(neuf.at) } : null,
-    pret: br ? { titre: br.title } : null, silence: !(sorties.recent || []).length && !pr, sansAffiche: sa ? { titre: sa.title } : null,
+    bientot: pr ? { id: pr.id, titre: pr.title, quand: dans(pr.next_release.at) } : null, neuf: neuf ? { id: neuf.id + (neuf.uid || ""), titre: neuf.titre, quand: dans(neuf.at) } : null,
+    pret: br ? { id: br.id, titre: br.title } : null, silence: !(sorties.recent || []).length && !pr, sansAffiche: sa ? { id: sa.id, titre: sa.title } : null,
     sansPrix: vis.length > 0 && !vis.some((x) => x.is_paid || (x.acces && x.acces !== "libre")) && !s.une_fois && !s.mois, sansService: !s.travail };
 }
 export function useElan(actif) {

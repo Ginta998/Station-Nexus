@@ -41,3 +41,12 @@ Vidéos d'explication d'Élise.
 
 ## Technique
 `data/equipe/agir.js` (tout ce qu'elles proposent), `lib/agirEquipe.js` (ouvrir l'endroit), `lib/elan.js` (ce qu'Inès lit), `components/atelier/pagesNoms.js` (qui est devant), `components/compagnie/Probleme.js`, `pages/TourProblemes.js`, `backend/problemes.py`. Niveau du serveur : **11**, donc mise à jour Emergent avant la version. Essais : `tools/ensemble/acte28.py`, `acte29.py`, `acte30.py`.
+
+## Corrigé après l'autocritique (21 h 38)
+- Les problèmes ne vont plus dans les Messages de Brichel : seulement dans la tour. La discussion y arrive si la personne écrit de nouveau.
+- La recherche de l'Atelier trouve tout sans signe à taper : artefacts (même pas installés), réglages, œuvres de la Station, textes, univers, livres. Elle s'appelle « Rechercher ».
+- Inès ouvre l'œuvre elle-même (sur son affiche si elle manque), plus la page Publier.
+- Inès ne se répète pas : un sujet noté ou ouvert attend une semaine (un jour si quelqu'un attend une réponse). Gardé sur l'appareil.
+- Pas retenu pour l'instant par Brichel : la taille du texte de la bulle, le nom C.S.C, les nouveautés d'Élise selon l'art. À décider : le nom de « Partager à tous ».
+- Essai : `tools/ensemble/acte31.py`.
+- L'affiche se télécharge là où on la compose : « Télécharger » est écrit en toutes lettres (debout, 16/9, fond de téléphone, fond animé, fichier modifiable). Essai : `affiche_telecharger.py`.

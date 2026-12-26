@@ -7,6 +7,6 @@ export function agirEquipe(a, nav) {
   if (u === "probleme") { window.dispatchEvent(new Event("nx-probleme")); return true; }
   if (u === "messages") { ouvrirDiscussion({ plein: true }); return true; }
   if (u.startsWith("fiche:")) { ouvrirFicheShop(u.slice(6), nav); return true; }
-  if (u.startsWith("os:") || u.startsWith("app:")) { if (la) window.dispatchEvent(new CustomEvent("nx-os-faire", { detail: u })); else { try { sessionStorage.setItem("nx-os-faire", u); } catch (_) { /* l'Atelier s'ouvre sur son bureau */ } nav?.("/atelier"); } return true; }
+  if (/^(os|app|oeuvre):/.test(u)) { if (la) window.dispatchEvent(new CustomEvent("nx-os-faire", { detail: u })); else { try { sessionStorage.setItem("nx-os-faire", u); } catch (_) { /* l'Atelier s'ouvre sur son bureau */ } nav?.("/atelier"); } return true; }
   return false;
 }

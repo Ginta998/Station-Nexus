@@ -57,7 +57,7 @@ def build_problemes(db, nx, optional_user, get_current_user, require_plateforme,
 
     async def au_fil(fil, pid, nom, texte, image=""):
         """Un message dans la discussion, chez la plateforme."""
-        m = {"id": uuid.uuid4().hex, "fil": fil, "pid": pid, "nom": nom, "texte": texte, "image": image, "cree": _iso()}
+        m = {"id": uuid.uuid4().hex, "fil": fil, "pid": pid, "nom": nom, "texte": texte, "image": image, "cree": _iso(), "pb": True}  # pb : vit dans la tour ; la personne le voit dans sa discussion (salle.py)
         await db.salle_messages.insert_one(dict(m))
         from salle import salle_ici
         salle_ici().dire("msg", {**m, "image": "", "a_image": bool(image)}, pid, "", ["hote", fil])
@@ -110,7 +110,7 @@ def build_problemes(db, nx, optional_user, get_current_user, require_plateforme,
         L = []
         with chez(DEFAULT_STATION):
             async for p in getattr(db, "brute", db).problemes.find({}, {"_id": 0, "uid": 0}).sort("cree", -1).limit(300):
-                d = await db.salle_messages.find_one({"fil": p["fil"], "cree": {"$gt": p["cree"]}, "texte": {"$not": re.compile("^J'ai un problème : ")}}, {"_id": 0, "texte": 1, "pid": 1, "cree": 1}, sort=[("cree", -1)]) if p.get("fil") else None
+                d = await db.salle_messages.find_one({"fil": p["fil"], "cree": {"$gt": p["cree"]}, "$or": [{"pb": {"$ne": True}}, {"pid": "hote"}]}, {"_id": 0, "texte": 1, "pid": 1, "cree": 1}, sort=[("cree", -1)]) if p.get("fil") else None
                 L.append({**p, "image": bool(p.get("image")), "dernier": {"texte": d["texte"][:160], "moi": d["pid"] == "hote", "cree": d["cree"]} if d else None})
         return L
 

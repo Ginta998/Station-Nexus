@@ -516,7 +516,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [sortie, setSortie] = useState(null);
   // Rei et les autres ouvrent l'endroit exact (lib/agirEquipe.js) ; venu de la Station, l'endroit attend que le bureau soit là
   const faireR = useRef(null); faireR.current = (u) => { const [t, q, z] = String(u || "").split(":"); setGeste(null); setTout(false);
-    if (t === "app") return ouvrirApp(q); if (q === "recherche") return window.dispatchEvent(new Event("nx-recherche")); if (q === "reglage") return ouvrirApp("settings", { name: "settings", sec: z });
+    if (t === "app") return ouvrirApp(q); if (t === "oeuvre") return setVeutO({ cid: q, id: "", sec: z || "" }); if (q === "recherche") return window.dispatchEvent(new Event("nx-recherche")); if (q === "reglage") return ouvrirApp("settings", { name: "settings", sec: z });
     toutFermer?.(); if (q === "applis") setTout(true); else if (q === "habiller") setHabille(true); else if (q === "dock") setDockEd(true); else if (q === "modifier") modifier(true); else if (q === "widgets") { modifier(true); setGalerie(true); } return undefined; };
   useEffect(() => { const f = (e) => faireR.current(e.detail); window.addEventListener("nx-os-faire", f); let x = ""; try { x = sessionStorage.getItem("nx-os-faire") || ""; sessionStorage.removeItem("nx-os-faire"); } catch (_) { /* rien */ } const t = x ? setTimeout(() => faireR.current(x), 200) : 0; return () => { window.removeEventListener("nx-os-faire", f); clearTimeout(t); }; }, []);
   useEffect(() => { const f = (e) => (e.detail === "shop" ? ouvrirApp("@shop") : setSortie(e.detail)); window.addEventListener("nx-os-sortie", f); return () => window.removeEventListener("nx-os-sortie", f); }, []);

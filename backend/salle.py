@@ -443,6 +443,10 @@ def build_salle(db, nx):
                         uid = (await db.users.find_one({"is_admin": True}, {"_id": 0, "id": 1}) or {}).get("id")
                     L[-1]["photo"] = await photo(uid)
             lus = {x["fil"]: x["at"] async for x in db.salle_lus.find({"pid": m["pid"]}, {"_id": 0})}
+            if m["role"] == "hote":  # 26 déc. (Brichel : « les problèmes encombrent tes Messages ») : ils vivent dans la tour. La discussion n'arrive ici que si la personne y écrit vraiment
+                pb = await db.salle_messages.distinct("fil", {"pb": True})
+                vrais = set(await db.salle_messages.distinct("fil", {"fil": {"$in": pb}, "pb": {"$ne": True}})) if pb else set()
+                L = [x for x in L if x["fil"] not in pb or x["fil"] in vrais]
             if m["role"] == "hote":  # a-t-il déjà ouvert son lien ? sinon, l'artiste sait qu'il doit encore le lui envoyer
                 venus = {x["pid"] async for x in db.salle_lus.find({"pid": {"$in": [x["fil"] for x in L if x.get("lien")]}}, {"_id": 0, "pid": 1})}
                 for x in L:
@@ -452,7 +456,7 @@ def build_salle(db, nx):
                 q = {"fil": x["fil"], **({"cree": {"$gte": depuis}} if x["fil"] == "tous" and depuis else {})}
                 d = await db.salle_messages.find_one(q, {"_id": 0}, sort=[("cree", -1)])
                 x["dernier"] = {"texte": d["texte"][:80] or (f"Une livraison : {d['envoi']['titre']}"[:80] if d.get("envoi") else "Une image"), "nom": d["nom"], "cree": d["cree"], "moi": d["pid"] == m["pid"]} if d else None
-                q2 = {"fil": x["fil"], "pid": {"$ne": m["pid"]}, "cree": {"$gt": max(lus.get(x["fil"], ""), depuis if x["fil"] == "tous" else "")}}
+                q2 = {"fil": x["fil"], "pid": {"$ne": m["pid"]}, **({"pb": {"$ne": True}} if m["role"] == "hote" else {}), "cree": {"$gt": max(lus.get(x["fil"], ""), depuis if x["fil"] == "tous" else "")}}
                 x["neufs"] = await db.salle_messages.count_documents(q2)
             return {"moi": m["pid"], "nom": m["nom"], "fils": L, "presents": f.liste()}
 

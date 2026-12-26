@@ -7,8 +7,8 @@ from PIL import Image,ImageDraw; import io,base64
 def img(c): i=Image.new('RGB',(96,96),c); ImageDraw.Draw(i).ellipse((26,18,70,62),fill='#f2d0b0'); o=io.BytesIO(); i.save(o,'JPEG'); return 'data:image/jpeg;base64,'+base64.b64encode(o.getvalue()).decode()
 def uid(q): m=api(q,"","GET","/auth/me"); return (m.get("user") or m)["id"]
 for q,st,c in (('mila','', '#a33'),('ada','ada-okonkwo','#383'),('brichel','','#338')): print('  portrait',q,str(api(q,st,'POST','/profiles',{"id":"pf-"+q,"account_id":uid(q),"name":q.capitalize(),"avatar":img(c)}))[:70])
-for q in ('mila','ada','sacha','marie'): r=api(q,'','POST','/problemes',{"texte":f"Un souci, dit par {q}"}); print('  ',q,str(r)[:60])
-for i,n in enumerate(('Noé','Lina','Théo','Inaya')): api(None,'','POST','/problemes',{"texte":f"Bonjour, un souci {i}","nom":n})
+for q in ('mila','ada','sacha','marie'): r=api(q,'','POST','/problemes',{"texte":f"Un souci, dit par {q}"}); h={"X-Visa":r['cle']}; f=api(None,'','GET','/salle/fils',None,h)['fils'][0]['fil']; api(None,'','POST','/salle/messages',{"fil":f,"texte":f"Un mot de {q}"},h); print('  ',q,str(r)[:60])
+for i,n in enumerate(('Noé','Lina','Théo','Inaya')): print(str(api(None,'','POST','/ecrire',{"message":f"Bonjour {i}","nom":n}))[:60])
 CH="()=>{const e=document.querySelector('.eqh:has(>.bm)');if(!e)return 'rien';const k=[...e.children].filter(x=>!x.matches('.eqh-btn')&&x.offsetWidth).map(x=>x.getBoundingClientRect());return [Math.min(...k.map(r=>r.left)),Math.max(...k.map(r=>r.right)),Math.max(...k.map(r=>r.width))-Math.min(...k.map(r=>r.width)),innerWidth,Math.min(...k.map(r=>r.top)),Math.max(...k.map(r=>r.bottom)),innerHeight].map(Math.round)}"
 def cadre(g,n): x=g.evaluate(CH); ok(f'{n} : dans l’écran, un seul bloc {x}',x!='rien' and x[0]>=0 and x[1]<=x[3]+1 and x[2]<=2 and x[4]>=0 and x[5]<=x[6]+1)
 with sync_playwright() as pw:

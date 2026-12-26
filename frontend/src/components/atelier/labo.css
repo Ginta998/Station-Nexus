@@ -475,3 +475,8 @@ html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(in
 .ai-ap small{font:600 10px var(--lab-mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--lab-mute,var(--text-secondary))}
 .ai-ap b{font:700 18px/1.2 var(--font-display)}
 .ai-ap p{margin:0;font-size:13.5px;line-height:1.55;white-space:pre-wrap}}
+
+/* 26 déc. : le titre et Fermer sur une ligne, des mots simples */
+.ai-top .ai-title{margin:0;letter-spacing:0}.ai-top{padding-bottom:16px}.ai-top button{min-height:44px;font-size:13px;letter-spacing:.06em}
+.ai-top .ai-title{color:var(--lab-ink)}
+@media(max-width:760px){.ai-in kbd,.ai-row .code,.ai-row .ty,.ai-row .dt,.ai-foot{display:none}.ai .ai-row{grid-template-columns:minmax(0,1fr);min-height:64px}.ai-row .tx b{font-size:19px}.ai-row .tx small{font-size:14px;letter-spacing:.04em}.ai-act{font-size:15px!important;min-height:48px}.ai-tabs button{font-size:14px!important;letter-spacing:.04em!important;min-height:44px}}
