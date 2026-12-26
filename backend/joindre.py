@@ -8,6 +8,7 @@ le téléphone (push, selon ses réglages) et un mail, un par heure au plus. Jam
 - Quelqu'un venu par un lien, sans mail : personne ne peut le joindre. L'artiste lui renvoie son lien (« Prévenir »).
 """
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 from html import escape
 
@@ -26,27 +27,35 @@ def _t(v, n):
     return " ".join(str(v or "").split())[:n]
 
 
+def bouton(lien, texte):
+    """Le bouton d'un mail : assez grand pour le doigt."""
+    return f'<p style="margin:22px 0"><a href="{escape(lien)}" style="display:inline-block;padding:14px 22px;border-radius:8px;background:#ffffff;color:#0a0a0a;font-weight:bold;text-decoration:none">{escape(texte)}</a></p>'
+
+
 def build_joindre(db, nx, require_admin, send_push, send_email, mail_html, base_ici, subs_ici, bg):
     r = APIRouter()
     chez = nx["chez"]
 
     async def il_lit(pid, fil):
-        """Il a la discussion sous les yeux (la page ouverte la relit sans cesse : moins de 40 secondes)."""
-        lu = await db.salle_lus.find_one({"pid": pid, "fil": fil}, {"_id": 0, "at": 1}) or {}
-        return (lu.get("at") or "") > _iso(datetime.now(timezone.utc) - timedelta(seconds=40))
+        """Il a la discussion sous les yeux : la page ouverte la relit sans cesse, et le dit quand elle se ferme (PUT /salle/ferme).
+        26 déc. : avoir écrit il y a un instant ne compte pas ; on écrit, on range son téléphone, et la réponse doit sonner."""
+        lu = await db.salle_lus.find_one({"pid": pid, "fil": fil}, {"_id": 0, "la": 1}) or {}
+        return (lu.get("la") or "") > _iso(datetime.now(timezone.utc) - timedelta(seconds=20))
 
     async def appareils(uid, titre, texte, url, tag):
         for sub in await db.push_subscriptions.find(subs_ici({"user_id": uid, "pref": {"$ne": "off"}}), {"_id": 0}).to_list(20):
             await send_push(sub, {"title": titre, "body": texte[:140], "url": url, "tag": tag, "kind": "message"})
 
-    async def courrier(uid, titre, texte, lien, bouton, pied=""):
+    async def courrier(uid, titre, texte, lien, geste, pied=""):
         u = await db.users.find_one({"id": uid}, {"_id": 0, "email": 1, "notif_mail": 1, "joint_le": 1})
         now = datetime.now(timezone.utc)
         if not u or not u.get("email") or u.get("notif_mail") is False or (u.get("joint_le") or "") > _iso(now - timedelta(hours=1)):
             return
         await db.users.update_one({"id": uid}, {"$set": {"joint_le": _iso(now)}})
-        corps = (f"<p>{escape(texte)}</p>" if texte else "") + f"<p><a href=\"{escape(lien)}\" style=\"color:#9ecbff\">{escape(bouton)}</a></p><p style=\"color:#888\">Un mail par heure au plus. {pied}</p>"
-        await send_email(u["email"], titre, mail_html(escape(titre), corps))
+        texte = re.sub(r" ([?!:;»])", "\u00a0\\1", texte)
+        corps = (f"<p>{escape(texte)}</p>" if texte else "") + bouton(lien, geste) + f"<p style=\"color:#8a8a8a;font-size:13px\">Un mail par heure au plus. {pied}</p>"
+        if not await send_email(u["email"], titre, mail_html(escape(titre), corps, False)):  # pas parti : le prochain message réessaie, sans attendre une heure
+            await db.users.update_one({"id": uid}, {"$unset": {"joint_le": ""}})
 
     async def nom_station():
         s = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "artiste": 1, "nom": 1}) or {}

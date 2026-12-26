@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 import garde
+from joindre import bouton
 from tenancy import DEFAULT_STATION, STATION
 MAX_OFFRES, MAX_DEMANDES = 12, 400
 ETATS = ("nouvelle", "parle", "propose", "encours", "livree", "faite")   # à répondre, en discussion, prix proposé (la personne doit accepter), en cours, livrée, terminée
@@ -393,8 +394,9 @@ def build_offres(db, nx, require_admin, rate_limit, prevenir, send_email, mail_h
         await db.visas.update_one({"id": fil}, {"$set": {"mail_le": _iso(now)}})
         s = await db.settings.find_one({"key": "site"}, {"_id": 0, "name": 1}) or {}
         qui = _t(s.get("name"), 60) or "L'artiste"
-        await send_email(v["mail"], f"{qui} {quoi}", mail_html(f"{qui} {quoi}", f"<p>Bonjour {escape(v['user_name'])},</p><p>{escape(qui)} {quoi} à propos de « {escape(v['demande']['titre'])} ».</p>"
-                         f"<p><a href=\"{base_ici()}/demande/{nx['cle_de'](v)}\" style=\"color:#9ecbff\">Ouvrir la discussion</a></p><p style=\"color:#999\">Ce lien est à toi : garde-le pour revenir.</p>"))
+        sujet = "" if v["demande"].get("simple") else f" à propos de « {escape(v['demande']['titre'])} »"
+        await send_email(v["mail"], f"{qui} {quoi}", mail_html(f"{qui} {quoi}", f"<p>Bonjour {escape(v['user_name'])},</p><p>{escape(qui)} {quoi}{sujet}.</p>"
+                         + bouton(f"{base_ici()}/demande/{nx['cle_de'](v)}", "Lire et répondre") + "<p style=\"color:#8a8a8a;font-size:13px\">Ce lien est à toi : garde-le pour revenir.</p>", important))
 
     nx["reponse"] = reponse
     return r

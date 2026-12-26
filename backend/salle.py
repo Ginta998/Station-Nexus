@@ -125,6 +125,10 @@ class MsgIn(BaseModel):
     image: str = Field("", max_length=2_500_000)
 
 
+class FermeIn(BaseModel):
+    fil: str = Field("", max_length=40)
+
+
 class ReagirIn(BaseModel):
     emoji: str = Field(max_length=16)
 
@@ -456,7 +460,7 @@ def build_salle(db, nx):
                 q["cree"] = cr
             L = [x async for x in db.salle_messages.find(q, {"_id": 0}).sort("cree", -1).limit(60)]
             if not avant:
-                await db.salle_lus.update_one({"pid": m["pid"], "fil": fil}, {"$set": {"pid": m["pid"], "fil": fil, "at": _iso()}}, upsert=True)
+                await db.salle_lus.update_one({"pid": m["pid"], "fil": fil}, {"$set": {"pid": m["pid"], "fil": fil, "at": _iso(), "la": _iso()}}, upsert=True)
             autre = "hote" if m["role"] != "hote" else fil  # jusqu'où l'autre a lu (un fil à deux seulement)
             lu = await db.salle_lus.find_one({"pid": autre, "fil": fil}, {"_id": 0, "at": 1}) if fil != "tous" else None
             return {"moi": m["pid"], "messages": L[::-1], "plus": len(L) == 60, "vu": (lu or {}).get("at") or ""}
@@ -476,6 +480,14 @@ def build_salle(db, nx):
                 await nx["reponse"](fil)
             nx["echange"](m, fil, "t'a écrit" if t else "t'a envoyé une image", t)
             return x
+
+    @r.post("/ferme")
+    async def ferme(body: FermeIn, station: str = "", u=Depends(voyageur)):
+        """La page se cache ou se ferme : il n'a plus la discussion sous les yeux, la réponse le préviendra."""
+        with _Chez(await visee(station)):
+            m = await moi(u, entree=False); fil = body.fil or m["pid"]; await fil_ok(m, fil)
+            await db.salle_lus.update_one({"pid": m["pid"], "fil": fil}, {"$set": {"la": ""}})
+            return {"ok": True}
 
     @r.post("/messages/{mid}/reagir")
     async def reagir(mid: str, body: ReagirIn, station: str = "", u=Depends(voyageur)):

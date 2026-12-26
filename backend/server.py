@@ -2229,7 +2229,8 @@ SELLER_LINE = "Brichel-Paul Louzala, EI — SIRET 851 984 690 00012 — 18 Squar
 
 
 def _site_url() -> str:
-    return (os.environ.get("PUBLIC_APP_URL") or "https://tengoku-launcher.preview.emergentagent.com").rstrip("/")
+    # les liens des mails : sans réglage, la vraie adresse, jamais celle de l'aperçu d'Emergent
+    return (os.environ.get("PUBLIC_APP_URL") or f"https://{os.environ.get('STATION_DOMAINE', 'stationexus.store')}").rstrip("/")
 
 
 def _base_ici() -> str:
@@ -2266,24 +2267,25 @@ async def _dans_chaque_station(nom: str, passe):
             STATION.reset(jeton)
 
 
-def _mail_html(title: str, body_html: str) -> str:
+def _mail_html(title: str, body_html: str, vendeur: bool = True) -> str:
+    """Le mail tient sur un téléphone. L'identité du vendeur (adresse, SIRET) n'accompagne que les achats et les lettres,
+    jamais un simple message entre deux personnes."""
     return (
-        '<table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;padding:32px 0">'
-        '<tr><td align="center">'
-        '<table width="520" cellpadding="0" cellspacing="0" style="background:#141414;border-radius:10px;padding:32px;font-family:Arial,Helvetica,sans-serif">'
-        '<tr><td style="color:#d4b26a;font-size:13px;font-weight:bold;letter-spacing:3px">STATION NEXUS</td></tr>'
-        f'<tr><td style="color:#ffffff;font-size:20px;font-weight:bold;padding-top:16px">{title}</td></tr>'
-        f'<tr><td style="color:#d0d0d0;font-size:14px;line-height:1.6;padding-top:10px">{body_html}</td></tr>'
-        f'<tr><td style="color:#777;font-size:11px;padding-top:26px;border-top:1px solid #2a2a2a">{SELLER_LINE}</td></tr>'
-        '</table></td></tr></table>'
+        '<div style="background:#0a0a0a;padding:24px 10px">'
+        '<div style="max-width:520px;margin:0 auto;box-sizing:border-box;background:#141414;border-radius:10px;padding:28px 22px;font-family:Arial,Helvetica,sans-serif;overflow-wrap:anywhere">'
+        '<div style="color:#d4b26a;font-size:13px;font-weight:bold;letter-spacing:3px">STATION NEXUS</div>'
+        f'<div style="color:#ffffff;font-size:22px;line-height:1.25;font-weight:bold;padding-top:16px">{title}</div>'
+        f'<div style="color:#d0d0d0;font-size:16px;line-height:1.6;padding-top:10px">{body_html}</div>'
+        + (f'<div style="color:#8a8a8a;font-size:12px;margin-top:26px;padding-top:14px;border-top:1px solid #2a2a2a">{SELLER_LINE}</div>' if vendeur else "")
+        + '</div></div>'
     )
 
 
 async def _send_email(to: str, subject: str, html: str, headers: Optional[dict] = None) -> bool:
-    if not RESEND_API_KEY or not to:
+    if not _resend_key() or not to:
         logger.warning("Email non envoyé (Resend non configuré ou destinataire vide) : %s", subject)
         return False
-    params = {"from": SENDER_EMAIL, "to": [to], "subject": subject, "html": html}
+    params = {"from": _sender(), "to": [to], "subject": subject, "html": html}
     if headers:
         params["headers"] = headers
     if REPLY_TO_EMAIL:
@@ -3830,20 +3832,22 @@ def _webpush_send(subscription: dict, data: str):
             ttl=86400)
 
 
-async def _send_push_sub(sub_doc: dict, data: dict):
+async def _send_push_sub(sub_doc: dict, data: dict) -> bool:
     if not VAPID_PRIVATE_KEY:
-        return
+        return False
     st = STATION.get()
     if st != DEFAULT_STATION and str(data.get("url") or "").startswith("/") and not str(data["url"]).startswith(f"/{st}/"):
         data = {**data, "url": f"/{st}{data['url']}"}  # la notification ouvre la page dans SA Station
     try:
         await asyncio.to_thread(_webpush_send, sub_doc["subscription"], json.dumps(data))
+        return True
     except WebPushException as e:
         code = getattr(getattr(e, "response", None), "status_code", None)
         if code in (404, 410):
             await db.push_subscriptions.delete_one({"id": sub_doc["id"]})
     except Exception as e:  # noqa: BLE001
         logger.error("web push send failed: %s", e)
+    return False
 
 
 async def _broadcast_chat_push(msg: dict):
@@ -3905,15 +3909,29 @@ async def push_unsubscribe(payload: Dict[str, str], user=Depends(get_current_use
 
 
 @api_router.post("/push/test")
-async def push_test(user=Depends(get_current_user)):
-    subs = await db.push_subscriptions.find({"user_id": user["id"], "pref": {"$ne": "off"}}, {"_id": 0}).to_list(50)
-    if not subs:
-        raise HTTPException(400, "Aucun appareil abonné aux notifications")
-    data = {"title": "🔔 Test Stationexus", "body": "Les notifications fonctionnent ! 🐰", "url": "/salon", "tag": "test", "kind": "test"}
-    for s in subs:
-        await _send_push_sub(s, data)
-    return {"ok": True, "sent": len(subs)}
-
+async def push_test(request: Request, user=Depends(get_current_user)):
+    """Un vrai essai : une notification sur ses appareils, un mail à son adresse, et la raison exacte si l'un des deux ne part pas."""
+    rate_limit(request, "essai", 6, 3600)
+    subs = await db.push_subscriptions.find({"user_id": user["id"], "pref": {"$ne": "off"}}, {"_id": 0}).to_list(20)
+    n = sum([await _send_push_sub(s, {"title": "Ton essai est arrivé", "body": "C'est ici que tu verras tes messages.", "url": "/salon", "tag": "test", "kind": "test"}) for s in subs])
+    tel = (f"Sur {n} appareil{'s' if n > 1 else ''}. Si rien n'apparaît, regarde les réglages de ton téléphone." if n else
+           "La Station n'a pas ses clés de notification (VAPID, dans Emergent)." if not VAPID_PRIVATE_KEY else
+           "Active d'abord les notifications sur cet appareil, juste en dessous." if not subs else "Ton appareil ne répond plus. Désactive les notifications, puis active-les de nouveau.")
+    to = user.get("email") or ""; ok = False
+    if not _resend_key():
+        mot = "La Station n'a pas de service de mail (RESEND_API_KEY, dans Emergent)."
+    elif not to:
+        mot = "Ton compte n'a pas d'adresse mail."
+    else:
+        try:
+            await asyncio.to_thread(resend.Emails.send, {"from": _sender(), "to": [to], "subject": "Ton essai est arrivé", "html": _mail_html("Ton essai est arrivé", "<p>Tes messages arriveront comme ça, un mail par heure au plus.</p>", False)})
+            ok = True; mot = "À ton adresse. Regarde aussi dans les indésirables."
+            if "@resend.dev" in _sender() and user.get("is_admin"):
+                ok = False; mot = "Il part, mais seulement vers toi : l'adresse d'envoi est encore celle d'essai de Resend. Tes membres ne reçoivent rien. Il faut une adresse à toi (SENDER_EMAIL, dans Emergent)."
+        except Exception as e:  # noqa: BLE001
+            logger.error("essai mail : %s", e); s = str(e)
+            mot = ("Resend refuse : ton nom de domaine n'est pas encore vérifié chez eux." if re.search("domain|testing emails|verif", s, re.I) else "Resend refuse la clé (RESEND_API_KEY)." if re.search("api key|401", s, re.I) else "Le service de mail a refusé l'envoi.") + (f" Sa réponse : {s[:140]}" if user.get("is_admin") else "")
+    return {"ok": bool(n) and ok, "telephone": {"ok": bool(n), "mot": tel}, "mail": {"ok": ok, "mot": mot}}
 
 
 # ---------------- Journal de bord ----------------

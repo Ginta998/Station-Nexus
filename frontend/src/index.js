@@ -49,9 +49,9 @@ if (ESSAI) import("@/lib/essai/mock").then((m) => Promise.race([m.ready, new Pro
 if (process.env.NODE_ENV === "production" && !ESSAI) {
   // Production uniquement : on active le service worker (mode hors-ligne / cache)
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
-    });
+    // 26 déc. : le lanceur charge la Station en deux temps ; « load » est souvent déjà passé, et l'installation n'avait jamais lieu (pas de notifications)
+    const poser = () => navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    if (document.readyState === "complete") poser(); else window.addEventListener("load", poser);
   }
 } else if ("serviceWorker" in navigator) {
   // Développement : on purge tout service worker + cache pour toujours voir les derniers changements

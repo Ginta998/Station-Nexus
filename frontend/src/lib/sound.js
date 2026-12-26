@@ -420,17 +420,20 @@ export function playMoment(k, o = {}) {
 export const warmMoments = (ks) => { const c = getCtx(); if (!c) return; ks.forEach((k) => { const u = sonUrl(sonDuMoment(k)); if (u) sfxGet(c, u); }); };
 // à l'ouverture de la Station : les sons des clics et des grands moments sont chargés tout de suite, les autres quand le navigateur souffle.
 // Un son déjà en mémoire part à l'image près ; c'était la cause des sons en retard (chargés seulement au moment de les jouer).
-const MOMENTS_VITE = ["survol", "onglet", "choisir", "revenir", "ouvrir", "fermer", "enregistrer", "erreur", "message", "clavier", "splash", "atelier_entrer", "materialisation", "shop_entrer", "lancer_jeu", "lancer_livre", "lancer_vinyle", "lancer_vhs", "lancer_codex", "monde_ouvrir"];
+const MOMENTS_VITE = ["survol", "onglet", "choisir", "revenir", "ouvrir", "fermer", "enregistrer", "erreur", "message", "clavier", "splash", "atelier_entrer"];
+// les grands moments (lancer une œuvre, entrer au Shop) : juste après, une fois le code de la page arrivé ; sur une 4G moyenne, ils passaient devant lui
+const MOMENTS_ENSUITE = ["lancer_livre", "lancer_codex", "lancer_vhs", "lancer_vinyle", "lancer_jeu", "monde_ouvrir", "materialisation", "shop_entrer"];
 export const prechargerSon = (id) => { const c = getCtx(); const u = sonUrl(id); if (c && u) sfxGet(c, u); };
 let precharge = false;
 export function prechargerSons() {
   if (precharge || typeof window === "undefined") return; precharge = true;
   warmMoments(MOMENTS_VITE.filter((k) => MOMENTS[k]));
   const pk = settings.pack === "auto" ? packForTheme(settings.theme) : settings.pack; if (pk === "s-crepuscule") warmPack("s-crepuscule");
-  const reste = Object.keys(MOMENTS).filter((k) => !MOMENTS_VITE.includes(k));
+  const reste = Object.keys(MOMENTS).filter((k) => !MOMENTS_VITE.includes(k) && !MOMENTS_ENSUITE.includes(k));
+  const suite = () => setTimeout(() => warmMoments(MOMENTS_ENSUITE.filter((k) => MOMENTS[k])), 1200); if (document.readyState === "complete" && !document.getElementById("nx-pre")) suite(); else { let n = 0; const i = setInterval(() => { if (document.getElementById("nx-pre") && ++n < 40) return; clearInterval(i); suite(); }, 250); }
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
   const lot = () => { const l = reste.splice(0, 6); if (!l.length) return; warmMoments(l); idle(lot); };
-  setTimeout(() => idle(lot), 1500);
+  setTimeout(() => idle(lot), 5000);
 }
 if (typeof window !== "undefined") window.__nxMoment = (k) => playMoment(k);
 const UI_MOMENT = { hover: "survol", nav: "onglet", select: "choisir", back: "revenir", open: "ouvrir", close: "fermer", grant: "enregistrer", oops: "erreur", chirp: "message", type: "clavier" };

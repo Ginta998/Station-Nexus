@@ -1,4 +1,8 @@
 import os,sys
+if os.environ.get("VRAI"):
+    from py_vapid import Vapid; from cryptography.hazmat.primitives import serialization as _s; import base64 as _b
+    _v=Vapid(); _v.generate_keys(); _u=lambda b:_b.urlsafe_b64encode(b).rstrip(b"=").decode()
+    os.environ.update(RESEND_API_KEY="re_essai",SENDER_EMAIL="bonjour@stationexus.store",VAPID_PRIVATE_KEY=_u(_v.private_key.private_numbers().private_value.to_bytes(32,"big")),VAPID_PUBLIC_KEY=_u(_v.public_key.public_bytes(_s.Encoding.X962,_s.PublicFormat.UncompressedPoint)))
 os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999",GARDE="off",CORS_ORIGINS="http://station.test:8790")
 import mongomock_motor, motor.motor_asyncio
 motor.motor_asyncio.AsyncIOMotorClient=mongomock_motor.AsyncMongoMockClient
@@ -41,7 +45,10 @@ async def graines():
 MAILS=[]
 async def _mail(to,subject,html,headers=None):
     import __main__; __main__.MAILS.append({"to":to,"sujet":subject,"html":html}); return True
-server._send_email.__code__=_mail.__code__
+if not os.environ.get("VRAI"): server._send_email.__code__=_mail.__code__
+else:  # les vrais envois, vers un faux Resend et un faux service de notifications sur cette machine
+    import resend; resend.api_url="http://127.0.0.1:8791"
+    from starlette.middleware.gzip import GZipMiddleware; app.add_middleware(GZipMiddleware,minimum_size=1500)
 @app.get("/_mails")
 async def mails(): return MAILS
 @app.get("/_anciens")

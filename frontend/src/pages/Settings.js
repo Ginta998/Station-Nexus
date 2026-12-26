@@ -42,7 +42,7 @@ import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
 import AlbumBrowser, { useMusicStatus } from "@/components/AlbumBrowser";
 import { IoArrowForward } from "react-icons/io5";
-import { pushSupported, getPermission, getNotifPref, getSoundPref, setSoundPref, enablePush, updatePref, disablePush, isSubscribed } from "@/lib/push";
+import { pushSupported, getPermission, getNotifPref, enablePush, updatePref, disablePush, isSubscribed } from "@/lib/push";
 import { IoPhonePortraitOutline, IoSaveOutline, IoSparkles, IoMoonOutline, IoSunnyOutline, IoPartlySunnyOutline } from "react-icons/io5";
 import { ficheMode, setFicheMode, nextFicheMode } from "@/lib/ficheTheme";
 import Celebration from "@/components/Celebration";
@@ -489,7 +489,7 @@ function MailCommentaires() {
   const set = async (v) => { setOn(v); try { localStorage.setItem("nx-notif-mail", v ? "1" : "0"); await notifsMail(v); toast.success(v ? "Tu recevras un mail pour les nouveaux commentaires" : "Plus de mail pour les commentaires"); } catch (_) { toast.error("Réglage non enregistré"); } };
   return (
     <label className="flex items-center justify-between gap-3 p-3 border mb-4 cursor-pointer" style={{ borderColor: "var(--border)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)" }} data-testid="notif-mail-commentaires">
-      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Les commentaires sur mes créations, aussi par mail
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Mes messages et les commentaires, aussi par mail
         <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Au plus un mail par heure. Dans la Station, un bandeau t'attend toujours à l'arrivée.</span></span>
       <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
     </label>
@@ -501,7 +501,6 @@ function NotificationsManager() {
   const [perm, setPerm] = useState("default");
   const [subscribed, setSubscribed] = useState(false);
   const [pref, setPref] = useState(() => getNotifPref());
-  const [sound, setSound] = useState(() => getSoundPref());
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -522,7 +521,7 @@ function NotificationsManager() {
     } catch (e) {
       if (e.message === "denied") toast.error("Autorisation refusée. Active les notifications dans les réglages de ton navigateur.");
       else if (e.message === "unsupported") toast.error("Ton navigateur ne supporte pas les notifications push.");
-      else toast.error("Impossible d'activer les notifications.");
+      else toast.error(e.message === "server-disabled" ? "La Station n'est pas encore réglée pour envoyer des notifications." : "Les notifications ne s'activent pas ici. Recharge la page et réessaie.");
     } finally { setBusy(false); }
   };
 
@@ -541,12 +540,11 @@ function NotificationsManager() {
     toast.success("Préférence enregistrée");
   };
 
-  const toggleSound = (on) => { setSound(on); setSoundPref(on); };
-
+  // un vrai essai : une notification sur tes appareils et un mail à ton adresse, et ce qui s'est passé, dit en mots
+  const [essai, setEssai] = useState(null);
   const test = async () => {
-    setBusy(true);
-    try { const r = await pushTest(); toast.success(`Notification envoyée à ${r.sent} appareil(s) 🎉`); }
-    catch (e) { toast.error(e?.response?.data?.detail || "Abonne d'abord cet appareil."); }
+    setBusy(true); setEssai(null);
+    try { setEssai(await pushTest()); } catch (e) { toast.error(e?.response?.data?.detail || "L'essai n'est pas parti. Vérifie ta connexion et réessaie."); }
     finally { setBusy(false); }
   };
 
@@ -571,6 +569,11 @@ function NotificationsManager() {
         <p className="text-sm mb-4" style={{ color: "var(--brand)" }} data-testid="notif-unsupported">⚠ Ton navigateur ne prend pas en charge les notifications push. Sur iPhone, installe d'abord l'app sur l'écran d'accueil (Partager → « Sur l'écran d'accueil »).</p>
       )}
 
+      {user && <div className="p-3 border mb-4" style={{ ...fs, background: "var(--bg-secondary)" }}>
+        <button data-testid="notif-test" onClick={test} disabled={busy} className="w-full px-4 py-3 text-sm font-semibold border" style={fs}>{busy ? "Un instant…" : "Faire un vrai essai"}</button>
+        <p className="text-xs mt-2" style={{ color: "var(--text-secondary)" }}>Une notification sur tes appareils, et un mail à ton adresse.</p>
+        {essai && <div className="mt-3 space-y-2 text-sm" role="status" data-testid="notif-essai" style={{ color: "var(--text-primary)" }}>{[essai.telephone, essai.mail].map((x, i) => <p key={i}><b>{i ? `Mail : ${x.ok ? "parti" : "pas parti"}` : `Notification : ${x.ok ? "partie" : "pas partie"}`}.</b> {x.mot}</p>)}</div>}
+      </div>}
       {supported && (
         <>
           <div className="flex items-center justify-between gap-3 p-3 border mb-4" style={{ ...fs, background: "var(--bg-secondary)" }}>
@@ -583,10 +586,8 @@ function NotificationsManager() {
                 </span>
               </span>
             </span>
-            {subscribed ? (
-              <button data-testid="notif-test" onClick={test} disabled={busy} className="px-4 py-2 text-sm border" style={fs}>Tester 🔔</button>
-            ) : (
-              <button data-testid="notif-enable" onClick={enable} disabled={busy || perm === "denied"} className="px-4 py-2 text-sm font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)", opacity: perm === "denied" ? 0.5 : 1 }}>Activer</button>
+            {!subscribed && (
+              <button data-testid="notif-enable" onClick={enable} disabled={busy || perm === "denied"} className="px-4 py-2 text-sm font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)", opacity: perm === "denied" ? 0.5 : 1 }}>{busy ? "Un instant…" : "Activer"}</button>
             )}
           </div>
 
@@ -603,12 +604,6 @@ function NotificationsManager() {
               </button>
             ))}
           </div>
-
-          <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="notif-sound-toggle">
-            <span className="text-sm" style={{ color: "var(--text-primary)" }}>Son de notification (dans l'app)
-              <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Petit bip quand un message arrive et que l'app est ouverte.</span></span>
-            <input type="checkbox" checked={sound} onChange={(e) => toggleSound(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-          </label>
         </>
       )}
     </div>

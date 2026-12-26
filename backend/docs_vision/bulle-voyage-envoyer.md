@@ -48,3 +48,14 @@ Ouvrir, ou Pas maintenant. « Montrer mon écran » se propose une fois la perso
 
 ## Une Station plus légère (26 décembre)
 La première page charge environ 40 % de code en moins : l'historique des versions, le Manuscrit, l'éditeur du journal, la Radio et les quêtes ne partent plus chez chaque visiteur avant d'être utiles. 49 outils inutilisés retirés du projet, l'ancien chat supprimé.
+
+## Essayé au plus près du réel (26 décembre)
+`tools/ensemble/vrai.sh vrai` : la vraie bibliothèque de mail et de vraies notifications chiffrées, reçues et ouvertes par un « facteur » local, dans un vrai Chromium de téléphone. Trouvé et corrigé :
+- Le service qui reçoit les notifications ne s'installait pas sur un appareil neuf (la Station se charge en deux temps).
+- Toucher une notification, Station ouverte, ramenait à l'accueil dans les Stations autres que la première.
+- Une réponse dans les 40 secondes ne prévenait pas. La page dit maintenant quand elle se cache (`/salle/ferme`).
+- Le chiffre sur l'icône ne redescendait plus ; un message reçu téléphone rangé était marqué comme lu.
+- Le mail débordait sur téléphone et portait l'adresse postale de Brichel, pour toutes les Stations.
+- Un mail refusé par le service bloquait les suivants pendant une heure.
+Temps mesurés, 4G moyenne et téléphone moyen : la Station en 6 s, les messages en 4 à 5 s, l'Atelier en 10 s.
+Reste à faire avec de vraies personnes : la vraie boîte mail, un vrai téléphone, le micro, un paiement.

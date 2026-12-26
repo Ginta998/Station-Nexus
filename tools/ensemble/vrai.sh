@@ -1,0 +1,2 @@
+cd /home/claude/reel; . /home/claude/venv/bin/activate; export PLAYWRIGHT_BROWSERS_PATH=/home/claude/pw VRAI=1; pkill -f "^python3 facteur.py"; setsid nohup python3 facteur.py > /tmp/facteur.log 2>&1 & 
+sleep 1; cd /home/claude/reel; . /home/claude/venv/bin/activate; export PLAYWRIGHT_BROWSERS_PATH=/home/claude/pw VRAI=1; bash neuf.sh; rm -f /tmp/n/*; W=360 timeout 400 python3 -W ignore $1.py 2>&1 | cut -c1-420; cd /tmp/n; C=${C:-7} python3 /tmp/planche.py /tmp/pl.jpg $(ls *.png)

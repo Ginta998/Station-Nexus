@@ -80,7 +80,8 @@ const QuestBanner = lazy(() => import("@/components/equipe/QuestBanner"));
 import AlbumHost from "@/components/nexus/AlbumHost";
 const Incursion = lazy(() => import("@/components/equipe/Incursion"));
 import Saison from "@/components/Saison";
-import { BASE, urlIci } from "@/lib/station";
+import { BASE } from "@/lib/station";
+import { ouvrirDiscussion } from "@/components/compagnie/etat";
 import RetourEssai from "@/components/RetourEssai";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
@@ -92,7 +93,14 @@ function PushClickNav() {
     if (!("serviceWorker" in navigator)) return;
     const onMsg = (e) => {
       if (e.data && e.data.type === "navigate" && e.data.url) {
-        try { nav(e.data.url.replace(urlIci(), "").replace(window.location.origin, "")); } catch (_) {}
+        // 26 déc. : l'adresse porte déjà le nom de la Station (/ada/…) ; on l'enlève, sinon elle comptait deux fois et on retombait à l'accueil
+        const u = new URL(e.data.url, window.location.origin), c = u.pathname + u.search + u.hash;
+        if (u.origin !== window.location.origin) return;
+        // un message, la Station déjà ouverte : la discussion s'ouvre là où il est, sans repasser par l'Atelier
+        const fil = u.searchParams.get("discussion"), ici = (u.pathname === BASE + "/atelier"); if (fil && ici) { ouvrirDiscussion({ v: "moi", fil, plein: true }); return; }
+        const et = u.searchParams.get("etape"); if (et && ici && window.location.pathname === u.pathname) { const [g, etape] = et.split("/"); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g, etape } })); return; }
+        if (!BASE) { if (/^\/(voyage|demande|atelier|salon|oeuvre|journal|parametres|tour|planning|membres|soutien|contact|services|bibliotheque)?(\/|\?|$)/.test(c)) nav(c); else window.location.assign(c); }
+        else if (c === BASE || c.startsWith(BASE + "/") || c.startsWith(BASE + "?")) nav(c.slice(BASE.length) || "/"); else window.location.assign(c);
       }
     };
     navigator.serviceWorker.addEventListener("message", onMsg);

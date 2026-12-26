@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { IoChatbubbleEllipsesOutline, IoDesktopOutline, IoEnterOutline, IoHandLeftOutline, IoLogoYoutube } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { ICI } from "@/lib/station";
+import { setAppBadge } from "@/lib/push";
 import { useAuth } from "@/context/AuthContext";
 import { useApp } from "@/context/AppContext";
 import { SALON, salle, useSalle, voie, mesVisas, garderVisa, oublierVisa, dit } from "@/lib/salle";
@@ -41,6 +42,7 @@ export default function CompagnieHost() {
   useEffect(() => { if (!user || isAdmin) return undefined; const f = () => { if (document.visibilityState !== "visible") return; api.get("/membres/fil").then(({ data }) => { if (data.cle && !mesVisas().some((x) => x.cle === data.cle)) api.get("/settings").then((r) => garderVisa({ cle: data.cle, station: ICI, nom: r.data?.name || "L'artiste", artiste: r.data?.name || "L'artiste", demande: true })); }).catch(() => {}); }; f(); const i = setInterval(f, 60000); return () => clearInterval(i); }, [user?.id, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   // un lien éteint par l’artiste : on cesse de l’appeler
   const nav = useNavigate(); useEffect(() => { const f = (e) => nav(e.detail); window.addEventListener("nx-aller", f); return () => window.removeEventListener("nx-aller", f); }, [nav]);
+  const { neufs: aLire } = useCp(); useEffect(() => { setAppBadge(aLire); }, [aLire]); // le chiffre sur l'icône du téléphone suit les messages lus
   const enVoyage = loc.pathname.startsWith("/voyage/v/") || loc.pathname === "/voyage/chez"; const splash = loc.pathname === "/atelier";
   const pq = useQuery({ queryKey: ["vt-passeport", user?.id], queryFn: () => api.get("/voyage/passeport").then((r) => r.data), enabled: !!user, retry: false, staleTime: 60000, refetchInterval: 120000 });
   const dq = useQuery({ queryKey: ["vt-dest", user?.id], queryFn: () => api.get("/voyage/destinations").then((r) => r.data), enabled: !!user && !!pq.data, retry: false, staleTime: 300000 });

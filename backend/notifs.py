@@ -13,6 +13,8 @@ from typing import Optional
 
 from fastapi import APIRouter, Body, Depends
 
+from joindre import bouton
+
 logger = logging.getLogger(__name__)
 _PREVENIR = None  # rempli par build_notifs : les autres modules (partages de l'Atelier) l'appellent sans dépendance circulaire
 
@@ -58,8 +60,8 @@ def build_notifs(db, require_admin, send_push, send_email, mail_html, base_ici, 
                     recent = await db.notifications.find_one({"user_id": u["id"], "mail": True, "at": {"$gt": (now - timedelta(hours=1)).isoformat()}}, {"_id": 0, "id": 1})
                     if not recent:
                         lien = f"{base_ici()}{url}"
-                        corps = f"<p>{_h.escape(texte)}</p><p><a href=\"{_h.escape(lien)}\">Voir et répondre</a></p><p style=\"color:#888\">Tu reçois au plus un mail par heure. Les suivantes t'attendent dans ta Station.</p>"
-                        if await send_email(u["email"], titre, mail_html(titre, corps)):
+                        corps = f"<p>{_h.escape(texte)}</p>{bouton(lien, 'Voir et répondre')}<p style=\"color:#8a8a8a;font-size:13px\">Tu reçois au plus un mail par heure. Les suivantes t'attendent dans ta Station.</p>"
+                        if await send_email(u["email"], titre, mail_html(titre, corps, False)):
                             await db.notifications.update_one({"id": doc["id"]}, {"$set": {"mail": True}})
             # on garde les 200 dernières par Station
             vieilles = await db.notifications.find({}, {"_id": 0, "id": 1}).sort("at", -1).skip(200).to_list(500)

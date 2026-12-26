@@ -1,7 +1,6 @@
 import { pushPublicKey, pushSubscribe, pushUnsubscribe, pushPref } from "@/lib/api";
 
 const NOTIF = "sx_chat_notif";            // "all" | "dm" | "off"
-const NOTIF_SOUND = "sx_chat_notif_sound"; // "1" | "0"
 
 export const pushSupported = () =>
   typeof window !== "undefined" &&
@@ -18,9 +17,12 @@ function urlBase64ToUint8Array(base64String) {
   return arr;
 }
 
+// le service qui reçoit les notifications, installé s'il ne l'est pas ; jamais d'attente sans fin
+async function service() {
+  await navigator.serviceWorker.register("/service-worker.js");
+  return Promise.race([navigator.serviceWorker.ready, new Promise((_, non) => setTimeout(() => non(new Error("service")), 12000))]);
+}
 export const getNotifPref = () => localStorage.getItem(NOTIF) || "all";
-export const getSoundPref = () => (localStorage.getItem(NOTIF_SOUND) || "1") === "1";
-export const setSoundPref = (on) => localStorage.setItem(NOTIF_SOUND, on ? "1" : "0");
 
 export async function getPermission() {
   if (!pushSupported()) return "unsupported";
@@ -36,7 +38,7 @@ export async function enablePush(pref = "all") {
   const { key, enabled } = await pushPublicKey();
   if (!enabled || !key) throw new Error("server-disabled");
 
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await service();
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
     sub = await reg.pushManager.subscribe({
@@ -62,7 +64,7 @@ export async function disablePush() {
   localStorage.setItem(NOTIF, "off");
   try {
     if (pushSupported()) {
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return false;
       const sub = await reg.pushManager.getSubscription();
       if (sub) {
         await pushUnsubscribe(sub.endpoint);
@@ -76,7 +78,7 @@ export async function disablePush() {
 export async function isSubscribed() {
   if (!pushSupported()) return false;
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return false;
     const sub = await reg.pushManager.getSubscription();
     return !!sub;
   } catch (_) {

@@ -1116,6 +1116,7 @@ if atok:
             r=c.request(m.upper(),u,headers=h,**({"json":{}} if m=="put" else {}));chk(f"Offres et crédits : {m} {u} refusé à {q} ({r.status_code})",r.status_code in (401,403))
     r=c.get("/api/voyage/services");chk(f"Voyage : chercher un service demande un compte ({r.status_code})",r.status_code in (401,403))
     r=c.post("/api/ecrire",json={"nom":"P","message":"x","mail":"a@b.fr\nBcc: z@z.fr"});chk(f"Écrire : un mail piégé est refusé ({r.status_code})",r.status_code in (403,422,429))
+    r=c.post("/api/salle/ferme",json={"fil":"celui-d-un-autre"},headers=V);chk(f"Discussion : on ne ferme pas celle d'un autre ({r.status_code})",r.status_code in (403,404));r=c.post("/api/push/test");chk(f"Essai des notifications : un compte ({r.status_code})",r.status_code in (401,403))
     r=c.post("/api/salle/messages/inconnu/reagir",json={"emoji":"🔥"},headers=V);chk(f"Discussion : réagir à un message qui n'existe pas ({r.status_code})",r.status_code in (403,404))
     r=c.post("/api/offres/accord",json={"montant":0},headers={"X-Visa":"a"*36});chk(f"Accord : un faux lien n'accepte rien ({r.status_code})",r.status_code in (403,404))
     c.put("/api/admin/offres",json={"ouvert":False,"mot":"secret-ferme","offres":[{"titre":"secret-offre"}]},headers=A);chk("Offres : une page fermée ne montre rien","secret" not in c.get("/api/offres").text)
