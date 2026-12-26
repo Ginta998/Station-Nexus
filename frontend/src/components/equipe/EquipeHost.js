@@ -1,3 +1,4 @@
+import { estPlateforme } from "@/lib/plateforme";
 import { lent, eco } from "@/lib/eco";
 import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { getTour } from "@/lib/api";
@@ -14,7 +15,7 @@ import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
 import { useQuest, mem } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
-import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
+import { INES_VISITEUR } from "@/data/equipe/ines";
 import { MINA_VISITEUR, MINA_CREATEUR } from "@/data/equipe/mina";
 import { VERSION } from "@/data/version";
 import { IoChatbubbleOutline } from "react-icons/io5";
@@ -112,7 +113,7 @@ export default function EquipeHost() {
       {pris && <Onglets mode="equipe" visiteur={!creator} />}
       {creator && (open || autre) && <Filles qui={autre || who} onQui={parler} />}
       {choix && <Choix onQui={parler} onFermer={() => setChoix(false)} quete={questM ? who : questI ? "ines" : ""} />}
-      {autre && <Dialogue key={"a" + autre} who={autre} script={autre === "ines" ? (creator ? INES_CREATEUR : INES_VISITEUR) : scriptPont(autre, "Capitaine")} place={autre === "ines" ? "station" : ""} ctx={ctx} creator={creator} onClose={() => setAutre(null)} onAction={(a) => { if (a && String(a).startsWith("nav:")) nav(a.slice(4)); setAutre(null); }} testid="pont-eq-bulle" />}
+      {autre && <Dialogue key={"a" + autre} who={autre} script={autre === "ines" && !creator ? INES_VISITEUR : scriptPont(autre, estPlateforme() ? "Capitaine" : profile?.name || "")} place={autre === "ines" ? "station" : ""} ctx={ctx} creator={creator} onClose={() => setAutre(null)} onAction={(a) => { if (a && String(a).startsWith("nav:")) nav(a.slice(4)); setAutre(null); }} testid="pont-eq-bulle" />}
       {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.event) { try { window.dispatchEvent(new CustomEvent(say.cta.event)); } catch (_) { /* rien */ } close(); } else if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       {/* le point d'exclamation d'une quête : posé à l'extérieur du portrait, jamais rogné par son cadre */}

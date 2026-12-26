@@ -1,3 +1,4 @@
+import { estPlateforme } from "@/lib/plateforme";
 import { lent, eco } from "@/lib/eco";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -44,7 +45,9 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
   useEffect(() => { if (chat) { setAutre(null); setContact(false); setChoix(false); setOpen(false); } }, [chat]); // eslint-disable-line react-hooks/exhaustive-deps
   // une appli s'ouvre dans Nexus OS : la bulle se range, elle ne recouvre jamais ce qu'on vient d'ouvrir
   useEffect(() => { const f = () => { setAutre(null); setContact(false); setChoix(false); setOpen(false); }; window.addEventListener("nx-bulle-ranger", f); return () => window.removeEventListener("nx-bulle-ranger", f); }, [setOpen]);
-  const nomC = "Capitaine"; // l'Atelier, c'est toujours toi
+  const nomC = estPlateforme() ? "Capitaine" : pseudo || ""; // « Capitaine », c'est leur créateur, et lui seul
+  // une réponse qui emmène quelque part : la page s'ouvre par-dessus le bureau, sans quitter l'Atelier
+  const aller = (a) => { setAutre(null); const u = String(a || ""); if (u.startsWith("nav:/atelier?etape=")) { const [g, etape] = u.slice(19).split("/"); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g, etape } })); } else if (u === "nav:/voyage") window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "voyage" } })); else if (u === "nav:/shop") window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "shop" })); };
   // 19 déc. (Brichel : « Rei s'ouvre à 3 km, tout à droite ») : sur PC, la bulle s'ouvre juste au-dessus du visage de Rei dans le dock
   const [pos, setPos] = useState(null);
   useEffect(() => { if (!(open || autre || contact || choix)) { setPos(null); return undefined; } const caler = () => { const b = document.querySelector("[data-testid=nxos-dock-rei]"); if (!b || window.innerWidth < 900) { setPos(null); return; }
@@ -56,7 +59,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
       {(open || autre) && <Filles qui={open ? "rei" : autre} onQui={parler} />}
       {choix && !open && !autre && !contact && <Choix onQui={parler} onFermer={() => setChoix(false)} quete={quest ? "rei" : ""} />}
       {contact && !open && !autre && <Contacter onFermer={() => setContact(false)} />}
-      {!open && autre && <Dialogue key={autre} who={autre} script={scriptPont(autre, nomC)} ctx={ctx} creator onClose={() => setAutre(null)} onAction={() => setAutre(null)} testid="pont-eq-bulle" />}
+      {!open && autre && <Dialogue key={autre} who={autre} script={scriptPont(autre, nomC)} ctx={{ ...ctx, nom: pseudo }} creator onClose={() => setAutre(null)} onAction={aller} testid="pont-eq-bulle" />}
       {open && <Dialogue who="rei" script={SCRIPT} ctx={ctx} place="atelier" creator onClose={close} onAction={(a) => { if (a === "contacter") setTimeout(() => setContact(true), 420); else onAction(a); }} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqa-bulle" />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
         <Visage who={open && mood.par ? mood.par : "rei"} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />

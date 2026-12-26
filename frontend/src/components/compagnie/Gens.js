@@ -3,11 +3,11 @@
 import { useRef } from "react";
 import { IoAdd, IoChatbubbleOutline, IoClose, IoPeopleOutline, IoSparklesOutline } from "react-icons/io5";
 import { EQUIPE, faceUrl } from "@/data/equipe";
+import { AIDE } from "@/data/equipe/aide";
 import { cleDe, cp, ouvrirDiscussion, ouvrirEquipe, useCp, useGens } from "./etat";
 import { Tete } from "./Discussion";
 
 // ce que chacune sait faire, en un mot (l'ordre : celle du lieu d'abord)
-export const SAIT = { mina: "L'accueil, les Stations, le Voyage", rei: "Ton Atelier", ines: "Tes comptes, tes ventes", sayuri: "La sécurité", elise: "Les artefacts" };
 const FILLES = ["mina", "rei", "ines", "sayuri", "elise"];
 const aller = (x) => ouvrirDiscussion({ v: x.l.v.id, fil: x.f.fil });
 // dans les messages, glisser la bulle : la personne d'à côté
@@ -26,7 +26,7 @@ export function Filles({ qui, onQui }) {
 }
 export function Choix({ onQui, onFermer, quete }) {
   return <section className="eq-bulle ch-e" role="dialog" aria-label="Parler à l'Équipe" data-testid="equipe-choix"><header><h2>À qui veux-tu parler ?</h2><button type="button" className="cp-ic" onClick={onFermer} aria-label="Fermer"><IoClose size={23} /></button></header>
-    <div>{FILLES.map((k) => <button type="button" key={k} onClick={() => onQui(k)} data-testid={`ch-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{quete === k ? "Elle a une quête pour toi" : SAIT[k]}</small></span></button>)}</div></section>;
+    <div>{FILLES.map((k) => <button type="button" key={k} onClick={() => onQui(k)} data-testid={`ch-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{AIDE[k].liste}</small></span>{quete === k && <em aria-label="Elle a une quête pour toi">!</em>}</button>)}</div></section>;
 }
 export default function Gens({ ici }) {
   const L = useGens(); const { lieux } = useCp(); const moi = lieux.some((l) => l.moi && l.v.id === "moi");
