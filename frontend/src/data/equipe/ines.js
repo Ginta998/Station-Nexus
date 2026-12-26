@@ -68,7 +68,7 @@ export const INES_CREATEUR = {
   nodes: {
     bonjour: { expr: "sourire",
       say: (c) => { const bj = c.h >= 18 || c.h < 5 ? "Bonsoir" : "Bonjour"; const nm = c.nom ? " " + String(c.nom).split(" ")[0] : "";
-        return [`${bj}${nm}. Inès. *Elle lève les yeux de son registre.* ⟨Assieds-toi¦Asseyez-vous⟩.`, `${bj}${nm}. *Elle ouvre son registre à une page neuve.* ⟨Dis-moi¦Dites-moi⟩.`, `${bj}${nm}. ⟨Ton¦Votre⟩ travail mérite d'être vu. Et payé.`]; },
+        return [`${bj}${nm}. Inès. On parle argent, ou ⟨tu passes¦vous passez⟩ dire bonjour ? Les deux me vont.`, `${bj}${nm}. *Elle ouvre son registre à la page des comptes.* ⟨Dis-moi¦Dites-moi⟩.`, `${bj}${nm}. ⟨Ton¦Votre⟩ travail a un prix. On regarde lequel ?`]; },
       choices: [
         { me: "Faire connaître ma Station.", go: "promo" },
         { me: "Annoncer une création.", go: "annoncer" },

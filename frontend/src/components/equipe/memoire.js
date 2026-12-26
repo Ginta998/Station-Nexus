@@ -276,7 +276,9 @@ export function compose(who, base0, ctx, place, creator) {
   base = { ...base, who };
   // trop tôt pour parler d'elle : elle le dit, à sa façon, et la conversation reprend
   const R = RETICENCE[who]; if (R && base.nodes.perso && lienDe(m, who).n < R.niveau) { // même règle que le lien (src/lib/lien.js)
-    const st = base.start(ctx); base = { ...base, nodes: { ...base.nodes, perso: { expr: R.expr, say: R.say, choices: [{ me: "D'accord. Une autre fois.", go: st }] } } };
+    const st = base.start(ctx); const non = { expr: R.expr, say: R.say, choices: [{ me: "D'accord. Une autre fois.", go: st }] };
+    // « Qui êtes-vous ? » : elle dit toujours qui elle est et ce qu'elle fait ; seule sa vie privée attend (26 déc., Brichel)
+    base = { ...base, nodes: { ...base.nodes, ...(R.metier ? { perso: { ...base.nodes.perso, choices: [{ me: "Et ⟨toi¦vous⟩, au fond ?", go: "perso_non" }, { me: "Je vois. Merci.", go: "menu" }] }, perso_non: non } : { perso: non }) } };
   }
   // le fil de Silence : tant que rien n'a été créé, elle ne peut pas parler ; après, elle reparle (une fois, la libération)
   if (m.muet && m.muet.who === who) {

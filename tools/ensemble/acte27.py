@@ -1,8 +1,9 @@
-"""L'Équipe dit toujours ce qu'elle fait : la liste, le bonjour, le détail ; Inès aide à se faire connaître et emmène au bon endroit."""
+"""Le bonjour reste une petite phrase ; si on demande, chacune dit toujours ce qu'elle fait ; Inès aide à se faire connaître et emmène au bon endroit."""
 from base import *
 import os,re
 W=int(os.environ.get('W','390')); TEL=W<700; H=844 if TEL else 900
-DIT={'mina':'Je vous aide à accueillir','rei':'à créer, à ranger et à publier','ines':'à faire connaître','sayuri':'à protéger','elise':'à choisir et à installer'}
+NOM={'mina':'votre guide','rei':'ingénieure de bord','ines':'Faire connaître, vendre','sayuri':'Je garde la porte','elise':'je fabrique les artefacts'}
+DIT={'mina':'Vous aider à écrire','rei':'Publier une œuvre','ines':'Annoncer une création, avant','sayuri':'Retrouver une sauvegarde','elise':'quoi sert un artefact'}
 def ok(n,c): print(('  OK ' if c else '  FAIL '),n,flush=True)
 def lire(g,t=12000):
     a=''
@@ -17,13 +18,15 @@ def rep(g,t):
 def ouvrir(g,sel): g.evaluate("()=>window.dispatchEvent(new Event('nx-equipe-choix'))"); g.wait_for_selector(sel); g.wait_for_timeout(400)
 def tour(g,ou,nom):
     for k,d in DIT.items():
-        ouvrir(g,f'[data-testid=ch-{k}]'); g.locator(f'[data-testid=ch-{k}]').click(); t=lire(g); ok(f'{nom} · {k} dit ce qu elle fait',d in t or (print('     ',t[-260:]) or False))
-        rep(g,'à quoi, exactement'); t=lire(g); r=g.evaluate("()=>{const b=document.querySelector('.eq-bulle').getBoundingClientRect();return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1}"); ok(f'{nom} · {k} détaille, bulle entière',r and len(t)>120); g.screenshot(path=f'/tmp/n/{W}_{ou}_{k}.png')
+        ouvrir(g,f'[data-testid=ch-{k}]'); g.locator(f'[data-testid=ch-{k}]').click(); t=lire(g); d0=t.split('▸')[0].split('+')[-1]; print('     ',d0[:150]); ok(f'{nom} · {k} : une petite phrase, pas de pavé',d not in d0 and len(d0)<190)
+        rep(g,'à quoi, exactement'); t=lire(g); r=g.evaluate("()=>{const b=document.querySelector('.eq-bulle').getBoundingClientRect();return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1}"); ok(f'{nom} · {k} détaille, bulle entière',r and d in t); g.screenshot(path=f'/tmp/n/{W}_{ou}_{k}.png')
+        rep(g,re.compile('qui')); q=lire(g); ok(f'{nom} · {k} dit qui elle est',NOM[k] in q)
         if k!='mina': ok(f'{nom} · {k} : « Capitaine » pour toi seul',('Capitaine' not in t) or ou[0]=='b')
 with sync_playwright() as pw:
   b=pw.chromium.launch(args=ARGS); AS="localStorage.setItem('nx-bulle-mode','equipe');localStorage.removeItem('sx_eq_mem');Math.random=()=>0.97"
   A=page(b,'Brichel','brichel',tel=TEL,W=(W,H)); A.add_init_script(AS); A.goto(U+'/'); A.wait_for_selector('[data-testid=eqh-btn]',timeout=60000); A.wait_for_timeout(2500)
   ouvrir(A,'[data-testid=equipe-choix]'); print('   ',A.locator('[data-testid=equipe-choix]').inner_text().replace('\n',' | ')); A.screenshot(path=f'/tmp/n/{W}_liste.png'); tour(A,'bs','Station')
+  A.goto(U+'/'); A.wait_for_selector('[data-testid=eqh-btn]',timeout=60000); A.wait_for_timeout(2500); ouvrir(A,'[data-testid=ch-ines]'); A.locator('[data-testid=ch-ines]').click(); lire(A); rep(A,'êtes-vous'); t=lire(A); ok('« Qui êtes-vous ? » : Inès répond, dès la première fois','Faire connaître, vendre, compter' in t and 'à peine' not in t); rep(A,'au fond'); ok('sa vie privée, elle, attend','à peine' in lire(A))
   for via,cible,sel in ((['Faire connaître','où partager'],'montrer','.gs h1,h1'),(['Annoncer une création','Fixer la date'],'planning','h1'),(['Gagner ma vie','Ouvrir le soutien','-moi'],'soutien','h1')):
     A.goto(U+'/'); A.wait_for_selector('[data-testid=eqh-btn]',timeout=60000); A.wait_for_timeout(2500); ouvrir(A,'[data-testid=ch-ines]'); A.locator('[data-testid=ch-ines]').click(); lire(A)
     for v in via: rep(A,v); (v!=via[-1]) and lire(A)
