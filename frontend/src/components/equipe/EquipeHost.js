@@ -84,7 +84,7 @@ export default function EquipeHost() {
   // une annonce ne remplace plus l'accueil. Elle dit bonjour comme d'habitude, et l'annonce attend dans une réplique à elle,
   // marquée « ! » à sa couleur ; un toucher la fait dire, avec son bouton (ouvrir les notifications…).
   const base = creator ? MINA_CREATEUR : MINA_VISITEUR;
-  const script = useMemo(() => { const s = say ? avecAnnonce(base, say) : base; if (creator || !questI) return s; const opt = { me: "Inès a besoin d'un coup de main. Je vous la passe ?", elle: true, go: "vers_ines" }; return { ...s, nodes: { ...s.nodes, bonjour: { ...s.nodes.bonjour, choices: [opt, ...s.nodes.bonjour.choices] }, vers_ines: { expr: "sourire", say: "Elle est un peu abrupte, mais elle a bon cœur. Je vous la passe.", choices: [{ me: "D'accord.", act: "appel:ines", go: null }, { me: "Plus tard.", go: "menu" }] } } }; }, [base, say, questI, creator]);
+  const script = useMemo(() => (say ? avecAnnonce(base, say) : base), [base, say]);
   // un bonjour, une fois par visite, juste après l'entrée
   useEffect(() => {
     if (!entered || hidden || settings?.cosmic_bunny_enabled === false || (!isAdmin && !sortiesLues)) return undefined; // elle attend de savoir s'il y a du nouveau

@@ -52,8 +52,9 @@ html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::before,html[data-nx
 @media(max-width:760px){.sx-exp .nx-pile .nx-qrow{grid-auto-columns:minmax(240px,88%)}}
 .sx-exp .nb.nb-t-kanji .nx-pile .seclabel .kj{top:14px}
 .sx-exp .nx-toolbar :is(.sx-explore-head,.sx-search){padding-inline:0;margin-inline:0}
-.eqh>.eqh-btn,.eqh>.eq-quest-out{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.eqh.rangee>.eqh-btn{transform:translateX(62%)}.eqh.rangee>.eq-quest-out{transform:translateX(26px)}
+/* « translate » et non « transform » : le petit saut du « ! » occupe déjà transform, et l'empêchait de suivre le portrait */
+.eqh>.eqh-btn,.eqh>.eq-quest-out{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+.eqh.rangee>:is(.eqh-btn,.eq-quest-out){translate:38px 0}body:has(.nw) .eqh.rangee>:is(.eqh-btn,.eq-quest-out){translate:27px 0}
 @media(prefers-reduced-motion:reduce){.eqh>.eqh-btn,.eqh>.eq-quest-out{transition:none}}
 /* un CD, une BD ou un vinyle sont plus larges qu'un livre : ils tiennent dans leur place */
 .so-v .ax-face.f-cd{zoom:.74}.so-v .ax-face:is(.f-bd,.f-manga,.f-tableau){zoom:.88}

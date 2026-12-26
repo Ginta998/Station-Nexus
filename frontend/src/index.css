@@ -2557,8 +2557,8 @@ html[data-scene="abysse"] .cb-halo{opacity:.2}/* ===== Salon : flèches de défi
 .lg-dl dt{color:var(--text-secondary)}
 .lg-dl dd{margin:0}
 .lg-field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--text-secondary);margin-bottom:12px}
-.lg-field input,.lg-field select{background:rgba(0,0,0,.3);border:1px solid var(--border-c);border-radius:var(--radius-base);color:var(--text-primary);padding:9px 12px;font-size:14px;color-scheme:dark}
-.lg-pre{white-space:pre-wrap;font-size:12.5px;background:rgba(0,0,0,.3);border:1px solid var(--border-c);border-radius:var(--radius-base);padding:12px;margin:8px 0 12px}
+.lg-field input,.lg-field select{background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary));border:1px solid var(--border-c);border-radius:var(--radius-base);color:var(--text-primary);padding:9px 12px;font-size:14px}
+.lg-pre{white-space:pre-wrap;font-size:12.5px;background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary));border:1px solid var(--border-c);border-radius:var(--radius-base);padding:12px;margin:8px 0 12px}
 .lg-foot{position:relative;z-index:1;border-top:1px solid var(--border-c);padding:22px 18px calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--text-secondary)}
 .lg-foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-bottom:9px}
 .lg-foot a{color:var(--text-secondary);text-decoration:none}

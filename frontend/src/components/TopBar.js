@@ -71,7 +71,7 @@ export default function TopBar({ onAdd, onProfile }) {
             className="relative hidden md:flex items-center gap-1.5 pl-1.5 pr-4 py-1.5 border transition-transform hover:scale-105 text-sm font-medium" style={btn}>
             {profile?.avatar
               ? <img src={profile.avatar} alt="" className="w-7 h-7 rounded-full object-cover" style={{ border: "1px solid var(--brand)" }} />
-              : <NxIcon name="profil" size={24} style={{ color: profile ? "var(--brand)" : "var(--on-media-2)" }}><IoPersonCircle size={24} style={{ color: profile ? "var(--brand)" : "var(--on-media-2)" }} /></NxIcon>}
+              : <NxIcon name="profil" size={24} style={{ color: profile ? "var(--brand)" : "var(--text-primary)" }}><IoPersonCircle size={24} style={{ color: profile ? "var(--brand)" : "var(--text-primary)" }} /></NxIcon>}
             <span className="hidden sm:inline max-w-[160px] truncate">{profile?.name || "Profil"}</span>
             <Dot n={unread} />
           </button>

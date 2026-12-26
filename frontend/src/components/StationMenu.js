@@ -108,7 +108,7 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   return (
     <div className="relative">
       <button data-testid="sound-btn" onClick={() => { sfx("nav"); setOpen((o) => !o); }} title="Musique / ambiance"
-        className={className ? className + (playing ? " on" : "") : "p-2.5 border transition-colors"} style={className ? undefined : { ...bstyle, color: playing ? "var(--brand)" : "var(--on-media-2)" }}>
+        className={className ? className + (playing ? " on" : "") : "p-2.5 border transition-colors"} style={className ? undefined : { ...bstyle, color: playing ? "var(--brand)" : "var(--text-primary)" }}>
         {playing ? <span className="sx-eq"><i /><i /><i /><i /></span> : (muted ? <NxIcon name="muet"><IoVolumeMute size={18} /></NxIcon> : <NxIcon name="son"><IoMusicalNotes size={18} /></NxIcon>)}
       </button>
       {open && (<>
