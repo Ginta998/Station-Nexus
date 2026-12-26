@@ -30,9 +30,9 @@ with sync_playwright() as p:
   # partager à tous
   A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-publier'); tap(A,'pub-ti-partager'); A.wait_for_timeout(600)
   for _ in range(6):
-    if A.locator('text=Partager à tous').count(): break
+    if A.locator('text=Sur tes réseaux').count(): break
     tap(A,'geste-retour')
-  A.locator('text=Partager à tous').first.click(); voir(A,'partager'); c=A.locator('.pl-c,.es,.gs-deux').count(); print('blocs',c); A.evaluate("()=>{const e=document.querySelector('.gs')||document.scrollingElement;e.scrollTo(0,9999)}"); voir(A,'partager-bas')
+  A.locator('text=Sur tes réseaux').first.click(); voir(A,'partager'); c=A.locator('.pl-c,.es,.gs-deux').count(); print('blocs',c); A.evaluate("()=>{const e=document.querySelector('.gs')||document.scrollingElement;e.scrollTo(0,9999)}"); voir(A,'partager-bas')
   # toutes les pages du dock
   for d in ('nxos-dock-geste-creer','nxos-dock-geste-publier','nxos-dock-tout','nxos-dock-geste-comptes','nxos-dock-geste-voyage','nxos-dock-rei'):
     if A.locator(f'[data-testid={d}]').count(): tap(A,d); A.wait_for_timeout(1200); voir(A,d[10:]); d=='nxos-dock-tout' and (tap(A,'nxos-tout-fermer') if A.locator('[data-testid=nxos-tout-fermer]:visible').count() else A.keyboard.press('Escape'),A.wait_for_timeout(600))

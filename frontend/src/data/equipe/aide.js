@@ -4,10 +4,10 @@
 export const AIDE = {
   mina: { qui: "Mina Akami, votre guide. J'accueille ceux qui viennent vous voir, et je veille à ce que ce soit beau quand ils entrent.",
     liste: "Accueillir tes visiteurs, soigner tes œuvres",
-    quoi: "Vous dire ce qu'il manque à vos œuvres : affiche, résumé, classification.\nVous aider à écrire une bonne fiche.\nInviter quelqu'un, par le Voyage.\nVous montrer votre Station comme la voit un visiteur.\nTransmettre un problème, et vous rapporter la réponse." },
+    quoi: "Vous rassurer, et ne garder qu'une chose à faire.\nVous dire ce qu'il manque à vos œuvres : affiche, résumé, classification.\nVous aider à écrire une bonne fiche.\nInviter quelqu'un, par le Voyage.\nVous montrer votre Station comme la voit un visiteur.\nTransmettre un problème, et vous rapporter la réponse." },
   rei: { qui: "Rei Tesla, ingénieure de bord. L'Atelier, c'est mon coin. *Elle montre sa clé.* Si ça coince, c'est moi qu'on appelle.",
     liste: "Te guider dans tout ton Atelier",
-    quoi: "Retrouver un texte, un artefact, un réglage.\nHabiller ⟨ton¦votre⟩ Atelier.\n⟨Te¦Vous⟩ débloquer avec une idée.\nPublier une œuvre.\nRéparer, quand quelque chose ne marche pas." },
+    quoi: "Retrouver un texte, un artefact, un réglage.\nHabiller ⟨ton¦votre⟩ Atelier.\n⟨Te¦Vous⟩ débloquer, ou trouver avec qui créer.\nPublier une œuvre.\nRéparer, quand quelque chose ne marche pas." },
   ines: { qui: "Inès Kjoran. Faire connaître, vendre, compter. Je me bats pour que les artistes soient vus, et payés.",
     liste: "Te faire connaître, vendre, tes comptes",
     quoi: "⟨Te¦Vous⟩ dire une chose à faire aujourd'hui.\nFaire connaître ⟨ta¦votre⟩ Station.\nAnnoncer une création, avant et après la sortie.\nFixer ⟨tes¦vos⟩ prix et vendre plus.\nProposer un service, ouvrir le soutien.\nComprendre ⟨tes¦vos⟩ comptes." },

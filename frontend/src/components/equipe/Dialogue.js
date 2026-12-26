@@ -70,7 +70,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
   const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
   // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
-  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; const s1 = avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); return creator ? avecAide(who, avecAgir(who, s1, ctx), ctx) : who === "mina" ? avecAgir(who, s1, ctx) : s1; });
+  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; const s1 = avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); return creator ? avecAide(who, avecAgir(who, s1, ctx, true), ctx) : who === "mina" ? avecAgir(who, s1, ctx) : s1; });
   // un Effaceur dans la Station : la bulle est envahie (grise, un trou noir, les lignes qui glissent)
   const [inv, setInv] = useState(() => incursionActive());
   useEffect(() => { const f = () => setInv(incursionActive()); window.addEventListener("nx-incursion-etat", f); return () => window.removeEventListener("nx-incursion-etat", f); }, []);
@@ -125,8 +125,8 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // « Elles parlent d'elles-mêmes » : le petit bouton de la bulle (le même réglage que Paramètres › Équipe)
   const [seule, setSeule] = useState(() => { try { return localStorage.getItem("sx_eq_auto") !== "off"; } catch (_) { return true; } });
   const basculeSeule = () => { const v = !seule; try { localStorage.setItem("sx_eq_auto", v ? "on" : "off"); window.dispatchEvent(new Event("nx-eq-auto")); } catch (_) { /* rien */ } setSeule(v); };
-  // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » et la dernière (pour partir)
-  const [deplie, setDeplie] = useState(false); const plie = choices.length > 5;
+  // trop de réponses cachent ce qu'elle dit : au-delà de six, les quatre premières, « Autre chose… » et la dernière (pour partir)
+  const [deplie, setDeplie] = useState(false); const plie = choices.length > 6;
   useEffect(() => { setDeplie(false); }, [node, tick]);
   const hist = useRef([]); // les répliques passées, pour revenir en arrière
   const [paused, setPaused] = useState(false); const [run, setRun] = useState(0);
@@ -182,7 +182,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {N.carte.recompense && N.carte.recompense.type !== "aucune" && <div className="eq-qrec"><span>RÉCOMPENSE</span><em>{SORTES[N.carte.recompense.type]}</em><strong>{nomDe(N.carte.recompense)}</strong></div>}
       </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">
-        {choices.map((c, i) => (plie && !deplie && i >= 3 && i < choices.length - 1) ? null : <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`} className={c.elle ? "eq-ch-elle" : undefined} style={c.couleur ? { "--eqq": c.couleur } : undefined}><span aria-hidden="true">{c.elle ? "!" : "▸"}</span>{adapt(fn(c.me), who)}</button>).flatMap((b, i) => (plie && !deplie && i === choices.length - 1 ? [<button key="autre" className="eq-autre" onClick={() => setDeplie(true)} data-testid={`${testid}-autre`}><span aria-hidden="true">▸</span>Autre chose…</button>, b] : [b]))}
+        {choices.map((c, i) => (plie && !deplie && i >= 4 && i < choices.length - 1) ? null : <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`} className={c.elle ? "eq-ch-elle" : undefined} style={c.couleur ? { "--eqq": c.couleur } : undefined}><span aria-hidden="true">{c.elle ? "!" : "▸"}</span>{adapt(fn(c.me), who)}</button>).flatMap((b, i) => (plie && !deplie && i === choices.length - 1 ? [<button key="autre" className="eq-autre" onClick={() => setDeplie(true)} data-testid={`${testid}-autre`}><span aria-hidden="true">▸</span>Autre chose…</button>, b] : [b]))}
 
       </div>}
     </div>

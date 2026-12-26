@@ -50,3 +50,10 @@ Vidéos d'explication d'Élise.
 - Pas retenu pour l'instant par Brichel : la taille du texte de la bulle, le nom C.S.C, les nouveautés d'Élise selon l'art. À décider : le nom de « Partager à tous ».
 - Essai : `tools/ensemble/acte31.py`.
 - L'affiche se télécharge là où on la compose : « Télécharger » est écrit en toutes lettres (debout, 16/9, fond de téléphone, fond animé, fichier modifiable). Essai : `affiche_telecharger.py`.
+
+## Qui porte quoi (22 h 45, Brichel)
+- **Rei** : créer, et s'entourer (Module 3). « Je bloque » : page vide (huit minutes), trop de projets (un grand, deux petits), personne avec moi (à deux, petit, une date), je n'avance plus (une phrase par jour), je n'y arrive pas (en tout petit, puis dormir dessus, Module 4).
+- **Mina** : rassurer et faire simple. « J'ai peur que ce ne soit pas assez bien », « C'est trop compliqué », et une seule chose à faire.
+- **Inès** : les gens qui attendent, les sorties, les prix.
+- « Partager à tous » s'appelle « Sur tes réseaux ».
+- Essai : `tools/ensemble/acte32.py`.
