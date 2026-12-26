@@ -1,0 +1,224 @@
+{
+ "versions": [
+  {
+   "version": "1.47.0-20261226-1415",
+   "built_at": "2026-12-26T14:17:02.014349+00:00",
+   "base_commit": "e578482a",
+   "requires_api": 10,
+   "js": [
+    "static/js/main.7c87f317.js"
+   ],
+   "css": [
+    "static/css/main.b326b306.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "La une a trois présentations : Écran, Encadrée et Éventail. En éventail, la création est en grand et les autres dépassent derrière ; la suivante glisse devant, au doigt, aux flèches ou en touchant la carte qui dépasse.",
+    "La page Soutenir est refaite. Une fois : un coupon où la personne écrit son mot, choisit son montant, et dont le talon se déchire. Chaque mois : une carte gravée, dont le reflet suit le doigt.",
+    "C.S.C, Soutien : chaque palier a son nom, son prix, ses avantages, son image et sa couleur. Vingt-cinq modèles tout prêts, rangés par univers : Japon, Espace, Nature, Ville, Rêve.",
+    "Les avantages automatiques se montrent tout seuls : les œuvres payantes comprises, et les suites en avance quand tu en as réglé.",
+    "Ma collection est refaite : l'œuvre en cours en grand, de vraies étagères, tes achats, tes coupons et ta carte.",
+    "Arrêter un abonnement : la personne touche sa carte, elle se retourne, « Arrêter ». La date de fin est écrite, et « Reprendre » marche jusqu'au bout.",
+    "Bunny est sur les tampons : celui des visas et du passeport, et celui du coupon.",
+    "Voyage : une demande de visa sans réponse se lit simplement, « Brichel n'a pas encore répondu à votre demande ». Le tampon reste.",
+    "Les notifications s'activent aussi sur un téléphone neuf : avant, le bouton tournait dans le vide.",
+    "Toucher une notification ouvre la discussion, même quand la Station est déjà ouverte. Et une réponse immédiate te prévient, même si tu viens de ranger ton téléphone.",
+    "Paramètres, Mon compte : « Faire un vrai essai » envoie une notification et un mail, et dit ce qui est parti ou pourquoi ça bloque.",
+    "Les mails se lisent bien sur téléphone, avec un vrai bouton. Ton adresse postale n'accompagne plus un simple message.",
+    "Voyager vers une Station joue toujours son arrivée : en entier la première fois, deux secondes ensuite, avec l'image de sa porte. Un toucher la passe.",
+    "Le Salon et tes discussions sont au même endroit : dans la bulle, et dans le menu, Messages. Tes anciens messages y sont.",
+    "Des réactions sur chaque message : touche le petit visage, ou le message. Sur ordinateur, une grille d'emojis à côté du champ.",
+    "Quand quelqu'un sonne : Ouvrir, ou Pas maintenant. Montrer ton écran se propose une fois la personne là.",
+    "La Station s'ouvre plus vite : environ 40 % de code en moins à la première visite.",
+    "Quelqu'un t'écrit, t'envoie un fichier, sonne ou demande un visa : tu es prévenu sur ton téléphone et par mail, même Station fermée. Un mail par heure au plus. Les autres artistes et tes membres aussi.",
+    "Membres : un bouton Écrire sur chaque membre qui a un compte. Il est prévenu, et retrouve la discussion en revenant.",
+    "Écrire à quelqu'un pour la première fois se fait à un seul endroit : un membre, ou un prénom. Inviter dans ton Atelier est dans Voyage.",
+    "Envoyer à quelqu'un te laisse choisir la personne avant tout. Livraisons n'est plus une appli à part : tout est dans Discussion.",
+    "Voyage : l'embarquement se joue la première fois. Ensuite, la porte d'un proche t'emmène chez lui, avec son arrivée.",
+    "Le menu sur le côté et la une en Affiche n'existent plus. Les thèmes qui s'en servaient passent au menu en haut et à la une en Écran. Sur téléphone, les visages des affiches ne sont plus coupés en haut.",
+    "Envoyer à quelqu'un tient sur un seul écran : tes contacts en haut, un message, puis une grille avec tous tes fichiers, de tous les métiers (planches, illustrations, sons, manuscrits) ou un fichier de ton appareil. Dessous, ce que tu as déjà envoyé, avec Vu ou Pas encore ouvert.",
+    "La personne qui reçoit le voit en arrivant : « Ada t'a envoyé La gardienne ». Si elle n'a pas de Station, un bouton la prévient avec son lien.",
+    "La bulle a deux modes : Équipe, pour parler aux filles, et Messages, pour tes discussions. Rien ne se lance tout seul.",
+    "Voyage est une seule page, la même dans la barre et dans le menu : Partir, Inviter, Visiteurs, Passeport. La carte d'embarquement et l'embarquement restent.",
+    "Mina accueille dans les Stations et au Voyage : à « Qui êtes-vous ? », elle répond simplement. Inès tient le Marketplace, les prix et les comptes.",
+    "La barre du bas : Applis au milieu, trois boutons de chaque côté. P.P veut dire Promouvoir et partager. Les pages ne débordent plus sur téléphone."
+   ]
+  },
+  {
+   "version": "1.47.0-20261226-0844",
+   "built_at": "2026-12-26T08:45:28.391514+00:00",
+   "base_commit": "84651250",
+   "requires_api": 9,
+   "js": [
+    "static/js/main.02420cc5.js"
+   ],
+   "css": [
+    "static/css/main.ca26a1e8.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Voyage : une demande de visa sans réponse se lit simplement, « Brichel n'a pas encore répondu à votre demande ». Le tampon reste.",
+    "Les notifications s'activent aussi sur un téléphone neuf : avant, le bouton tournait dans le vide.",
+    "Toucher une notification ouvre la discussion, même quand la Station est déjà ouverte. Et une réponse immédiate te prévient, même si tu viens de ranger ton téléphone.",
+    "Paramètres, Mon compte : « Faire un vrai essai » envoie une notification et un mail, et dit ce qui est parti ou pourquoi ça bloque.",
+    "Les mails se lisent bien sur téléphone, avec un vrai bouton. Ton adresse postale n'accompagne plus un simple message.",
+    "Voyager vers une Station joue toujours son arrivée : en entier la première fois, deux secondes ensuite, avec l'image de sa porte. Un toucher la passe.",
+    "Le Salon et tes discussions sont au même endroit : dans la bulle, et dans le menu, Messages. Tes anciens messages y sont.",
+    "Des réactions sur chaque message : touche le petit visage, ou le message. Sur ordinateur, une grille d'emojis à côté du champ.",
+    "Quand quelqu'un sonne : Ouvrir, ou Pas maintenant. Montrer ton écran se propose une fois la personne là.",
+    "La Station s'ouvre plus vite : environ 40 % de code en moins à la première visite.",
+    "Quelqu'un t'écrit, t'envoie un fichier, sonne ou demande un visa : tu es prévenu sur ton téléphone et par mail, même Station fermée. Un mail par heure au plus. Les autres artistes et tes membres aussi.",
+    "Membres : un bouton Écrire sur chaque membre qui a un compte. Il est prévenu, et retrouve la discussion en revenant.",
+    "Écrire à quelqu'un pour la première fois se fait à un seul endroit : un membre, ou un prénom. Inviter dans ton Atelier est dans Voyage.",
+    "Envoyer à quelqu'un te laisse choisir la personne avant tout. Livraisons n'est plus une appli à part : tout est dans Discussion.",
+    "Voyage : l'embarquement se joue la première fois. Ensuite, la porte d'un proche t'emmène chez lui, avec son arrivée.",
+    "Le menu sur le côté et la une en Affiche n'existent plus. Les thèmes qui s'en servaient passent au menu en haut et à la une en Écran. Sur téléphone, les visages des affiches ne sont plus coupés en haut.",
+    "Envoyer à quelqu'un tient sur un seul écran : tes contacts en haut, un message, puis une grille avec tous tes fichiers, de tous les métiers (planches, illustrations, sons, manuscrits) ou un fichier de ton appareil. Dessous, ce que tu as déjà envoyé, avec Vu ou Pas encore ouvert.",
+    "La personne qui reçoit le voit en arrivant : « Ada t'a envoyé La gardienne ». Si elle n'a pas de Station, un bouton la prévient avec son lien.",
+    "La bulle a deux modes : Équipe, pour parler aux filles, et Messages, pour tes discussions. Rien ne se lance tout seul.",
+    "Voyage est une seule page, la même dans la barre et dans le menu : Partir, Inviter, Visiteurs, Passeport. La carte d'embarquement et l'embarquement restent.",
+    "Mina accueille dans les Stations et au Voyage : à « Qui êtes-vous ? », elle répond simplement. Inès tient le Marketplace, les prix et les comptes.",
+    "La barre du bas : Applis au milieu, trois boutons de chaque côté. P.P veut dire Promouvoir et partager. Les pages ne débordent plus sur téléphone.",
+    "Une seule façon de faire chaque chose. On écrit à l'artiste depuis Contact, sans compte. L'étagère et la bibliothèque sont une seule page, Ma collection. Paramètres passe de neuf parties à six.",
+    "Tes rendez-vous sont dans Publier › Planning, visibles par toi seul. Tes dépenses sont dans C.S.C › Mes chiffres : tu vois ce qu'il te reste.",
+    "Autour de toi, un nouveau widget : qui t'a écrit, commenté, commandé ou soutenu.",
+    "Un nouvel artiste commence avec le minimum : cinq artefacts, six thèmes, quatre widgets. Le reste attend dans le Nexus Shop.",
+    "Sur ordinateur, les widgets ne partent plus tout seuls sur une deuxième page quand il reste de la place.",
+    "Les mots que tu reçois se collent dans la grille de ton bureau, à la première place libre, ou sur une nouvelle page. Ils ne recouvrent plus rien. Voyage › Les mots reçus : tu les relis tous, tu les recolles, tu les jettes.",
+    "Moins de messages posés sur l'écran : qui est passé, qui est dans son Atelier, ce qui vient d'être installé, tout est dans la cloche."
+   ]
+  },
+  {
+   "version": "1.47.0-20261226-0832",
+   "built_at": "2026-12-26T08:33:31.140713+00:00",
+   "base_commit": "f8667c6a",
+   "requires_api": 9,
+   "js": [
+    "static/js/main.28f5e9b2.js"
+   ],
+   "css": [
+    "static/css/main.ca26a1e8.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Les notifications s'activent aussi sur un téléphone neuf : avant, le bouton tournait dans le vide.",
+    "Toucher une notification ouvre la discussion, même quand la Station est déjà ouverte. Et une réponse immédiate te prévient, même si tu viens de ranger ton téléphone.",
+    "Paramètres, Mon compte : « Faire un vrai essai » envoie une notification et un mail, et dit ce qui est parti ou pourquoi ça bloque.",
+    "Les mails se lisent bien sur téléphone, avec un vrai bouton. Ton adresse postale n'accompagne plus un simple message.",
+    "Voyager vers une Station joue toujours son arrivée : en entier la première fois, deux secondes ensuite, avec l'image de sa porte. Un toucher la passe.",
+    "Le Salon et tes discussions sont au même endroit : dans la bulle, et dans le menu, Messages. Tes anciens messages y sont.",
+    "Des réactions sur chaque message : touche le petit visage, ou le message. Sur ordinateur, une grille d'emojis à côté du champ.",
+    "Quand quelqu'un sonne : Ouvrir, ou Pas maintenant. Montrer ton écran se propose une fois la personne là.",
+    "La Station s'ouvre plus vite : environ 40 % de code en moins à la première visite.",
+    "Quelqu'un t'écrit, t'envoie un fichier, sonne ou demande un visa : tu es prévenu sur ton téléphone et par mail, même Station fermée. Un mail par heure au plus. Les autres artistes et tes membres aussi.",
+    "Membres : un bouton Écrire sur chaque membre qui a un compte. Il est prévenu, et retrouve la discussion en revenant.",
+    "Écrire à quelqu'un pour la première fois se fait à un seul endroit : un membre, ou un prénom. Inviter dans ton Atelier est dans Voyage.",
+    "Envoyer à quelqu'un te laisse choisir la personne avant tout. Livraisons n'est plus une appli à part : tout est dans Discussion.",
+    "Voyage : l'embarquement se joue la première fois. Ensuite, la porte d'un proche t'emmène chez lui, avec son arrivée.",
+    "Le menu sur le côté et la une en Affiche n'existent plus. Les thèmes qui s'en servaient passent au menu en haut et à la une en Écran. Sur téléphone, les visages des affiches ne sont plus coupés en haut.",
+    "Envoyer à quelqu'un tient sur un seul écran : tes contacts en haut, un message, puis une grille avec tous tes fichiers, de tous les métiers (planches, illustrations, sons, manuscrits) ou un fichier de ton appareil. Dessous, ce que tu as déjà envoyé, avec Vu ou Pas encore ouvert.",
+    "La personne qui reçoit le voit en arrivant : « Ada t'a envoyé La gardienne ». Si elle n'a pas de Station, un bouton la prévient avec son lien.",
+    "La bulle a deux modes : Équipe, pour parler aux filles, et Messages, pour tes discussions. Rien ne se lance tout seul.",
+    "Voyage est une seule page, la même dans la barre et dans le menu : Partir, Inviter, Visiteurs, Passeport. La carte d'embarquement et l'embarquement restent.",
+    "Mina accueille dans les Stations et au Voyage : à « Qui êtes-vous ? », elle répond simplement. Inès tient le Marketplace, les prix et les comptes.",
+    "La barre du bas : Applis au milieu, trois boutons de chaque côté. P.P veut dire Promouvoir et partager. Les pages ne débordent plus sur téléphone.",
+    "Une seule façon de faire chaque chose. On écrit à l'artiste depuis Contact, sans compte. L'étagère et la bibliothèque sont une seule page, Ma collection. Paramètres passe de neuf parties à six.",
+    "Tes rendez-vous sont dans Publier › Planning, visibles par toi seul. Tes dépenses sont dans C.S.C › Mes chiffres : tu vois ce qu'il te reste.",
+    "Autour de toi, un nouveau widget : qui t'a écrit, commenté, commandé ou soutenu.",
+    "Un nouvel artiste commence avec le minimum : cinq artefacts, six thèmes, quatre widgets. Le reste attend dans le Nexus Shop.",
+    "Sur ordinateur, les widgets ne partent plus tout seuls sur une deuxième page quand il reste de la place.",
+    "Les mots que tu reçois se collent dans la grille de ton bureau, à la première place libre, ou sur une nouvelle page. Ils ne recouvrent plus rien. Voyage › Les mots reçus : tu les relis tous, tu les recolles, tu les jettes.",
+    "Moins de messages posés sur l'écran : qui est passé, qui est dans son Atelier, ce qui vient d'être installé, tout est dans la cloche.",
+    "Le Pont, Vision, Templates, le Kit de promotion et la page Partager n'existent plus : ils faisaient ce que font déjà le bureau, la tour, Créer et Promouvoir. Tes modèles se changent, se copient et s'écrivent dans Créer › Un document."
+   ]
+  },
+  {
+   "version": "1.47.0-20261225-2209",
+   "built_at": "2026-12-25T22:11:18.609212+00:00",
+   "base_commit": "b71cb3c3",
+   "requires_api": 8,
+   "js": [
+    "static/js/main.8511e049.js"
+   ],
+   "css": [
+    "static/css/main.55430b6f.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Quelqu'un t'écrit, t'envoie un fichier, sonne ou demande un visa : tu es prévenu sur ton téléphone et par mail, même Station fermée. Un mail par heure au plus. Les autres artistes et tes membres aussi.",
+    "Membres : un bouton Écrire sur chaque membre qui a un compte. Il est prévenu, et retrouve la discussion en revenant.",
+    "Écrire à quelqu'un pour la première fois se fait à un seul endroit : un membre, ou un prénom. Inviter dans ton Atelier est dans Voyage.",
+    "Envoyer à quelqu'un te laisse choisir la personne avant tout. Livraisons n'est plus une appli à part : tout est dans Discussion.",
+    "Voyage : l'embarquement se joue la première fois. Ensuite, toucher la porte d'un proche t'emmène directement chez lui.",
+    "Le menu sur le côté et la une en Affiche n'existent plus. Les thèmes qui s'en servaient passent au menu en haut et à la une en Écran. Sur téléphone, les visages des affiches ne sont plus coupés en haut.",
+    "Envoyer à quelqu'un tient sur un seul écran : tes contacts en haut, un message, puis une grille avec tous tes fichiers, de tous les métiers (planches, illustrations, sons, manuscrits) ou un fichier de ton appareil. Dessous, ce que tu as déjà envoyé, avec Vu ou Pas encore ouvert.",
+    "La personne qui reçoit le voit en arrivant : « Ada t'a envoyé La gardienne ». Si elle n'a pas de Station, un bouton la prévient avec son lien.",
+    "La bulle a deux modes : Équipe, pour parler aux filles, et Messages, pour tes discussions. Rien ne se lance tout seul.",
+    "Voyage est une seule page, la même dans la barre et dans le menu : Partir, Inviter, Visiteurs, Passeport. La carte d'embarquement et l'embarquement restent.",
+    "Mina accueille dans les Stations et au Voyage : à « Qui êtes-vous ? », elle répond simplement. Inès tient le Marketplace, les prix et les comptes.",
+    "La barre du bas : Applis au milieu, trois boutons de chaque côté. P.P veut dire Promouvoir et partager. Les pages ne débordent plus sur téléphone.",
+    "Une seule façon de faire chaque chose. Le Salon se relit, et on écrit à l'artiste depuis Contact, sans compte. L'étagère et la bibliothèque sont une seule page, Ma collection. Paramètres passe de neuf parties à six.",
+    "Tes rendez-vous sont dans Publier › Planning, visibles par toi seul. Tes dépenses sont dans C.S.C › Mes chiffres : tu vois ce qu'il te reste.",
+    "Autour de toi, un nouveau widget : qui t'a écrit, commenté, commandé ou soutenu.",
+    "Un nouvel artiste commence avec le minimum : cinq artefacts, six thèmes, quatre widgets. Le reste attend dans le Nexus Shop.",
+    "Sur ordinateur, les widgets ne partent plus tout seuls sur une deuxième page quand il reste de la place.",
+    "Les mots que tu reçois se collent dans la grille de ton bureau, à la première place libre, ou sur une nouvelle page. Ils ne recouvrent plus rien. Voyage › Les mots reçus : tu les relis tous, tu les recolles, tu les jettes.",
+    "Moins de messages posés sur l'écran : qui est passé, qui est dans son Atelier, ce qui vient d'être installé, tout est dans la cloche.",
+    "Le Pont, Vision, Templates, le Kit de promotion et la page Partager n'existent plus : ils faisaient ce que font déjà le bureau, la tour, Créer et Promouvoir. Tes modèles se changent, se copient et s'écrivent dans Créer › Un document.",
+    "Cockpit : tes tâches en liste ou en tableau, tes objectifs avec leurs étapes, tes contacts. Rien d'autre.",
+    "Réparé : la mosaïque et la pellicule d'À la une, la porte d'un proche en petit widget, la barre de création trop transparente.",
+    "C.S.C : comptes, services, commandes. Toute ton activité au même endroit, dans la barre du bas, sur ordinateur comme sur téléphone. Le Stand, l'Urssaf et les Candidatures y prennent leur place une fois installés.",
+    "Commandes : du premier message au dernier euro. Tu proposes un prix et une date, ton client accepte d'un geste, et il est prévenu à chaque étape. Tu vois ce qui est payé, ce qui reste et ce qui est en retard.",
+    "Voyage : cherche un artiste par métier (dessin, musique, voix, vidéo…), dans toutes les Stations qui ont ouvert leurs services.",
+    "Mes chiffres : ce qui te revient, frais retirés, mois par mois, avec d'où ça vient et un fichier pour ta déclaration. Échéances et Urssaf reprend tes montants, dans la case que tu choisis.",
+    "Le planning, dans Publier : un calendrier avec tout ce qui a une date. Tu choisis un jour, tu choisis une œuvre, elle sort toute seule. Il n'y a plus qu'un planning : ton public voit le même, sans ce que tu gardes caché.",
+    "Tes services : tu dis ce que tu sais faire (dessin, musique, voix, écriture, vidéo…), avec ton image, ton prix et tes œuvres en exemple. On te le demande depuis ta Station, sans compte à créer, et vous en parlez aussitôt.",
+    "Soutenir une fois : un montant au choix et un mot, à côté de l'abonnement. La page Soutien n'est plus vide quand l'abonnement est éteint."
+   ]
+  },
+  {
+   "version": "1.47.0-20261225-2011",
+   "built_at": "2026-12-25T20:12:15.234533+00:00",
+   "base_commit": "5c255279",
+   "requires_api": 7,
+   "js": [
+    "static/js/main.07f73186.js"
+   ],
+   "css": [
+    "static/css/main.dcaaeccf.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Envoyer à quelqu'un tient sur un seul écran : tes contacts en haut, un message, puis une grille avec tous tes fichiers, de tous les métiers (planches, illustrations, sons, manuscrits) ou un fichier de ton appareil. Dessous, ce que tu as déjà envoyé, avec Vu ou Pas encore ouvert.",
+    "La personne qui reçoit le voit en arrivant : « Ada t'a envoyé La gardienne ». Si elle n'a pas de Station, un bouton la prévient avec son lien.",
+    "La bulle a deux modes : Équipe, pour parler aux filles, et Messages, pour tes discussions. Rien ne se lance tout seul.",
+    "Voyage est une seule page, la même dans la barre et dans le menu : Partir, Inviter, Visiteurs, Passeport. La carte d'embarquement et l'embarquement restent.",
+    "Mina accueille dans les Stations et au Voyage : à « Qui êtes-vous ? », elle répond simplement. Inès tient le Marketplace, les prix et les comptes.",
+    "La barre du bas : Applis au milieu, trois boutons de chaque côté. P.P veut dire Promouvoir et partager. Les pages ne débordent plus sur téléphone.",
+    "Une seule façon de faire chaque chose. Le Salon se relit, et on écrit à l'artiste depuis Contact, sans compte. L'étagère et la bibliothèque sont une seule page, Ma collection. Paramètres passe de neuf parties à six.",
+    "Tes rendez-vous sont dans Publier › Planning, visibles par toi seul. Tes dépenses sont dans C.S.C › Mes chiffres : tu vois ce qu'il te reste.",
+    "Autour de toi, un nouveau widget : qui t'a écrit, commenté, commandé ou soutenu.",
+    "Un nouvel artiste commence avec le minimum : cinq artefacts, six thèmes, quatre widgets. Le reste attend dans le Nexus Shop.",
+    "Sur ordinateur, les widgets ne partent plus tout seuls sur une deuxième page quand il reste de la place.",
+    "Les mots que tu reçois se collent dans la grille de ton bureau, à la première place libre, ou sur une nouvelle page. Ils ne recouvrent plus rien. Voyage › Les mots reçus : tu les relis tous, tu les recolles, tu les jettes.",
+    "Moins de messages posés sur l'écran : qui est passé, qui est dans son Atelier, ce qui vient d'être installé, tout est dans la cloche.",
+    "Le Pont, Vision, Templates, le Kit de promotion et la page Partager n'existent plus : ils faisaient ce que font déjà le bureau, la tour, Créer et Promouvoir. Tes modèles se changent, se copient et s'écrivent dans Créer › Un document.",
+    "Cockpit : tes tâches en liste ou en tableau, tes objectifs avec leurs étapes, tes contacts. Rien d'autre.",
+    "Réparé : la mosaïque et la pellicule d'À la une, la porte d'un proche en petit widget, la barre de création trop transparente.",
+    "C.S.C : comptes, services, commandes. Toute ton activité au même endroit, dans la barre du bas, sur ordinateur comme sur téléphone. Le Stand, l'Urssaf et les Candidatures y prennent leur place une fois installés.",
+    "Commandes : du premier message au dernier euro. Tu proposes un prix et une date, ton client accepte d'un geste, et il est prévenu à chaque étape. Tu vois ce qui est payé, ce qui reste et ce qui est en retard.",
+    "Voyage : cherche un artiste par métier (dessin, musique, voix, vidéo…), dans toutes les Stations qui ont ouvert leurs services.",
+    "Mes chiffres : ce qui te revient, frais retirés, mois par mois, avec d'où ça vient et un fichier pour ta déclaration. Échéances et Urssaf reprend tes montants, dans la case que tu choisis.",
+    "Le planning, dans Publier : un calendrier avec tout ce qui a une date. Tu choisis un jour, tu choisis une œuvre, elle sort toute seule. Il n'y a plus qu'un planning : ton public voit le même, sans ce que tu gardes caché.",
+    "Tes services : tu dis ce que tu sais faire (dessin, musique, voix, écriture, vidéo…), avec ton image, ton prix et tes œuvres en exemple. On te le demande depuis ta Station, sans compte à créer, et vous en parlez aussitôt.",
+    "Soutenir une fois : un montant au choix et un mot, à côté de l'abonnement. La page Soutien n'est plus vide quand l'abonnement est éteint.",
+    "Les crédits vivants : relie une personne créditée à sa Station. Si elle accepte, son nom mène chez elle et l'œuvre apparaît aussi sur sa Station.",
+    "Un geste a toujours une réponse : une ligne avance quand la Station tarde, et un message clair s'affiche quand un geste n'est pas passé.",
+    "Le dock suit le chemin d'une œuvre : Créer, Publier, Promouvoir, Mes comptes. Voyage, Applis et ton Équipe restent à côté.",
+    "Publier réunit Créations et Publication en une seule page : toutes tes œuvres en affiches, avec la prochaine chose à faire sous chacune.",
+    "Une œuvre n'a qu'une page, d'où que tu viennes : ce qui lui reste, tes choses à faire, sa date et le bouton Publier.",
+    "Une seule date de sortie par œuvre : l'œuvre sort toute seule ce jour-là, Rei te prévient, et d'ici là ton public ne voit rien, ou voit « Bientôt » avec un compte à rebours."
+   ]
+  }
+ ]
+}

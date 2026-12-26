@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkfrontend)?globalThis.webpackChunkfrontend:globalThis.webpackChunkfrontend=[]).push([[7179],{71992(n,e,o){o.r(e),o.d(e,{default:()=>u});var r=o(31258),a=o(57160),t=o(57561),s=o(29696);function u(){const{token:n}=r.g();return(0,s.jsx)(a.Ay,{token:n,load:t.ju,send:t.No})}}}]);
