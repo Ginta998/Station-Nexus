@@ -36,7 +36,7 @@
 .gs-taches{display:grid;gap:6px}.nxo-geste .gs-taches>button{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:6px;background:color-mix(in srgb,var(--text-primary) 7%,var(--bg-primary))}.gs-taches i{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:5px;background:color-mix(in srgb,var(--text-primary) 14%,transparent);color:transparent}.gs-taches button:hover i{color:var(--text-primary)}.gs-taches b,.gs-taches small{display:block}.gs-taches b{font-weight:600}
 .gs-taches form{display:flex;gap:6px}.nxo-geste .gs-taches form input{flex:1;margin:0}.gs-taches form button{display:grid;place-items:center;width:50px;min-height:50px;border-radius:6px;background:color-mix(in srgb,var(--text-primary) 12%,var(--bg-primary))!important}
 .gs-liens{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:16px}.gs-liens button{min-height:56px}.gs-liens b,.gs-liens small{display:block}
-/* le dock : les étapes, nommées. Créer d'abord, et de loin le plus grand ; Applis et Rei ont la même taille que les autres */
+/* le dock : les étapes, nommées. tous de la même taille */
 .nxos .nxo-dock.gestes{height:auto;align-items:center;gap:4px;padding:7px;max-width:calc(100vw - 16px);box-sizing:border-box}
 .nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){display:grid;grid-template-rows:26px auto;justify-items:center;align-items:center;align-content:center;gap:4px;width:auto;min-width:66px;height:56px;padding:0 6px;border:0;background:none;color:var(--ink);border-radius:14px;font:600 12px/1.1 var(--fu);white-space:nowrap;cursor:pointer;transition:background .2s}
 .nxos .nxo-gs svg,.nxos .nxo-gs img{width:23px;height:23px}.nxos .nxo-gs .nx-pack{display:grid;place-items:center}
@@ -44,15 +44,15 @@
 .nxos .nxo-dock.gestes .tout-b .ico{width:26px;height:26px;border-radius:0;background:none;color:inherit}.nxos .nxo-dock.gestes .tout-b .ico svg{width:23px;height:23px}
 .nxos .nxo-dock.gestes .rei-b .ico{width:28px;height:28px;border-radius:7px;box-shadow:none}.nxos .nxo-dock.gestes .rei-q{top:2px;right:6px;width:17px;height:17px;font-size:12px}
 .nxos .nxo-dock.gestes .nxo-dk:is(.tout-b,.rei-b) .nxo-bulle{display:none}
-.nxos .nxo-gs.cr{grid-template-rows:auto;grid-template-columns:auto auto;gap:9px;min-width:132px;height:60px;padding:0 20px 0 16px;background:var(--ink);color:var(--fen,#111);font-size:17px;font-weight:700}.nxos .nxo-gs.cr svg,.nxos .nxo-gs.cr img{width:27px;height:27px}
+/* 26 déc. (Brichel) : Créer a la même taille que les autres et ne dépasse plus ; seule sa couleur le distingue */
+.nxos .nxo-gs.cr{background:var(--ink);color:var(--fen,#111);font-weight:700}
 .nxos .nxo-gs.cr:hover,.nxos .nxo-gs.cr.on{background:color-mix(in srgb,var(--ink) 86%,var(--acc))}
 @media(max-width:899px){.nxos .nxo-dock.gestes{width:min(520px,calc(100vw - 12px));gap:0;padding:6px}.nxos .nxo-dock.gestes .nxo-sep{display:none}
 .nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){flex:1 1 0;min-width:0;padding:0;margin:0;font-size:12px;letter-spacing:0}
-.nxos .nxo-gs.cr{flex:0 0 92px;min-width:0;grid-template-columns:auto;grid-template-rows:30px auto;gap:2px;height:66px;margin:-8px 4px -2px 0;padding:0;font-size:15px;border-radius:16px}.nxos .nxo-gs.cr svg,.nxos .nxo-gs.cr img{width:30px;height:30px}
-.nxos .nxo-dock.serre :is(.nxo-gs,.tout-b,.rei-b){font-size:11px;letter-spacing:-.01em}.nxos .nxo-dock.serre .nxo-gs.cr{flex-basis:74px;font-size:13.5px}
-.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b):not(.cr){grid-template-rows:1fr;gap:0}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b):not(.cr) .gs-nom{position:absolute;visibility:hidden}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b):not(.cr) svg{width:27px;height:27px}}
+.nxos .nxo-dock.gestes.serre :is(.nxo-gs,.tout-b,.rei-b){font-size:12px;letter-spacing:-.01em}
+.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b){grid-template-rows:1fr;gap:0}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b) .gs-nom{position:absolute;visibility:hidden}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b) svg{width:27px;height:27px}}
 .nxos .nxo-dock.gestes .gs-nom{display:block;white-space:nowrap}
-@media(min-width:900px){.nxos.mise-studio .nxo-gs,.nxos.mise-studio .nxo-gs.cr{min-width:66px;grid-template-columns:auto;grid-template-rows:auto auto;padding:0 6px;font-size:12px}}
+@media(min-width:900px){.nxos.mise-studio .nxo-gs{min-width:66px;grid-template-columns:auto;grid-template-rows:auto auto;padding:0 6px;font-size:12px}}
 /* le bureau reste dessous, ses propres boutons ne passent pas par-dessus une page */
 .nxos.geste :is(.nxo-points,.nxo-suite,.nxo-astuce){visibility:hidden}
 @media(prefers-reduced-motion:reduce){.nxos .nxo-geste,.nxo-geste .gs-p{animation:none}.gs-p::before,.gs-im{transition:none}}
@@ -73,8 +73,8 @@
 .nxo-geste .pb-non{min-height:44px;font-weight:600;color:var(--text-secondary)}
 .gs-taches .tard{color:var(--text-primary);font-weight:700}
 .pb-bas .gs-liens{align-content:start;margin-top:0}.pb-bas{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.pb-bas{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-/* sur téléphone, chaque nom du dock prend la largeur de son mot */
-@media(max-width:899px){.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){flex:1 1 auto;min-width:40px}.nxos .nxo-gs.cr{flex:0 0 84px}}
+/* sur téléphone, six boutons, tous de la même largeur */
+@media(max-width:899px){.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){flex:1 1 0;min-width:40px;height:60px;font-size:13.5px}}
 .gs-deux .gs-l+h2,.gs-liens+.gs-l{margin-top:30px}
 /* le widget Publier, en petit : une seule œuvre, son affiche en grand */
 .nxos .pbw.s button{flex:1;min-height:0;align-items:flex-end}.nxos .pbw.s .wso-i{width:auto;height:100%;max-width:56%}.nxos .pbw.s .wso-t{flex:1}.nxos .pbw.s .wso-t :is(b,small){white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
@@ -124,7 +124,7 @@
 .pl-l h3{margin:0 0 10px;font:700 22px/1.2 var(--ft)}.pl-l>p{margin:0;font-size:18px;color:var(--text-secondary)}.nxo-geste .pl-e{display:flex;align-items:center;gap:14px;width:100%;min-height:70px;padding:5px 0;text-align:left}.pl-e .gs-im{flex:0 0 46px;width:46px;aspect-ratio:2/3;margin:0}.pl-e .gs-im i{font-size:22px}.pl-e b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.pl-e small{display:block;margin-top:3px;font-size:15px;color:var(--text-secondary)}
 .nxo-geste .gs-l small{font-size:15px}.nxo-geste .pl-porte{min-height:88px;margin:0 0 26px;gap:18px}.pl-porte b{font:700 25px/1.15 var(--ft)}.nxo-geste .pl-porte small{font-size:17px;margin-top:4px}
 @media(max-width:899px){.nxo-geste .mc-go{max-width:none}}
-@media(max-width:345px){.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){min-width:34px}.nxos .nxo-dock.gestes .nxo-gs.cr{flex-basis:70px}}
+@media(max-width:345px){.nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){min-width:34px}}
 .nxo-geste .mc-f button span{flex:1;font-size:16px;color:var(--text-secondary)}.pl .mc-l{margin-top:26px}
 /* envoyer à quelqu'un */
 .gs-gens button>span:nth-child(2){flex:1;min-width:0}.gs-gens b,.gs-gens small{overflow:hidden;text-overflow:ellipsis}.gs-gens .cp-tete,.env-q .cp-tete{flex:none}
@@ -137,3 +137,6 @@
 .nxo-geste .env-m button{display:grid;place-items:center;flex:none;width:56px;border-radius:6px;background:var(--text-primary);color:var(--bg-primary)}.env-m button:disabled{opacity:.45}
 .env-d{list-style:none;margin:8px 0 0;padding:0;max-width:640px}.nxo-geste .env-d button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left}.env-d span{flex:1;min-width:0}.env-d b,.env-d small{display:block;overflow:hidden;text-overflow:ellipsis}.env-d small{font-size:13.5px;color:var(--text-secondary)}
 .env-p{margin:22px 0 0;font-size:15px;line-height:1.45;color:var(--text-secondary)}.nxo-geste .env-pv{margin-top:10px;max-width:640px}
+
+/* Publier et Partager : une page, deux mots en haut (26 déc.) */
+.pb-ti{display:flex;gap:clamp(20px,3vw,44px);margin:0 0 24px}.nxo-geste .pb-ti :is(h1,button){display:flex;align-items:center;box-sizing:border-box;margin:0;padding:4px 0 8px;min-height:48px;background:none;text-align:left;font:700 clamp(29px,4.6vw,58px)/1.1 var(--ft);color:var(--text-primary)}.nxo-geste .pb-ti h1{box-shadow:inset 0 -4px 0 var(--acc,var(--brand))}.nxo-geste .pb-ti button{opacity:.62}.nxo-geste .pb-ti button:hover{opacity:1}

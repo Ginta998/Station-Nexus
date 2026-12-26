@@ -53,7 +53,25 @@ const CONSEILS = {
     ["Écrire à ceux qui me suivent.", "news", "newsletter", "La Newsletter", "Parce que ce lien-là est à ⟨toi¦vous⟩. Aucun réseau ne peut ⟨te¦vous⟩ le prendre."]]],
 };
 export const MODULES_CONSEILLES = Object.values(CONSEILS).flatMap(([, , L]) => L.map(([, mod, page]) => [mod, page]));
-const ELISE = { tete: [{ me: "Quel artefact pour moi ?", go: "e_quoi" }], fin: [{ me: "Quel artefact pour moi ?", go: "e_quoi" }], nodes: { e_quoi: { expr: "heureuse", say: "*Elle sort son carnet.* Deux questions, pas plus. ⟨Tu fais¦Vous faites⟩ quoi, en ce moment ?", choices: Object.entries(CONSEILS).map(([k, [me]]) => ({ me, go: "e_" + k })) } } };
+// Les nouveautés (26 déc., Brichel : « pour Élise c'est surtout les nouveautés ou artefacts récents »). Les dates sont celles du Nexus Shop (nw) ; le reste vient avec l'Atelier.
+// [module ("" : déjà là), page, date, nom, ce qu'il change pour l'artiste]
+export const NEUFS = [
+  ["", "maquettes", "2026-12-24", "Les Maquettes", "⟨Tes¦Vos⟩ morceaux en travail, version par version, et quelqu'un peut les écouter avant tout le monde."],
+  ["presse", "presse", "2026-12-23", "La Présentation, refaite", "Des diapos, un dossier, un pitch : de quoi convaincre quelqu'un sans chercher ⟨tes¦vos⟩ mots."],
+  ["livret", "livret", "2026-12-23", "Le Livret, refait", "Des pages qu'on tourne vraiment. On feuillette ⟨ton¦votre⟩ travail au lieu de le faire défiler."],
+  ["mannequin", "mannequin", "2026-12-22", "Le Mannequin", "Il prend la pose aussi longtemps qu'il ⟨te¦vous⟩ faut, sous la lumière que ⟨tu choisis¦vous choisissez⟩."],
+  ["", "@galerie", "2026-12-18", "Ma galerie", "Toutes ⟨tes¦vos⟩ images au même endroit, et ⟨tes¦vos⟩ murs d'inspiration."],
+  ["", "@web", "2026-12-18", "Le Navigateur", "Internet dans une fenêtre, à côté de ⟨ton¦votre⟩ travail."],
+];
+const RECENT = 45 * 864e5;
+// du plus récent au plus ancien, en commençant par ce que l'artiste n'a pas encore ; trois, pas plus
+export const neufs = (t = Date.now()) => NEUFS.filter(([, , d]) => t - new Date(d) < RECENT && t >= new Date(d)).sort((a, b) => (!!a[0] && !aModule(a[0]) ? 0 : 1) - (!!b[0] && !aModule(b[0]) ? 0 : 1) || b[2].localeCompare(a[2])).slice(0, 3);
+// dans « À qui veux-tu parler ? », une ligne sous son nom, tant qu'on n'est pas allé la voir
+const VU = "nx-elise-vu";
+export const neufElise = () => { const L = NEUFS.filter(([, , d]) => Date.now() - new Date(d) < RECENT); if (!L.length) return ""; const x = L.reduce((a, b) => (b[2] > a[2] ? b : a)); try { if ((localStorage.getItem(VU) || "") >= x[2]) return ""; } catch (_) { return ""; } return "Nouveau : " + x[3].replace(/, refaite?$/, ""); };
+const vuElise = () => { try { localStorage.setItem(VU, new Date().toISOString().slice(0, 10)); } catch (_) { /* rien */ } };
+const Q_NEUF = { me: "Quoi de neuf ?", go: "e_neuf_0" }, Q_QUOI = { me: "Quel artefact pour moi ?", go: "e_quoi" };
+const ELISE = { tete: [Q_NEUF, Q_QUOI], fin: [], nodes: { e_quoi: { expr: "heureuse", say: "*Elle sort son carnet.* Deux questions, pas plus. ⟨Tu fais¦Vous faites⟩ quoi, en ce moment ?", choices: Object.entries(CONSEILS).map(([k, [me]]) => ({ me, go: "e_" + k })) } } };
 Object.entries(CONSEILS).forEach(([k, [, q, L]]) => {
   ELISE.nodes["e_" + k] = { expr: "sourire", say: q, choices: L.map(([me], i) => ({ me, go: `e_${k}_${i}` })) };
   L.forEach(([, mod, page, nom, pourquoi], i) => {
@@ -63,20 +81,23 @@ Object.entries(CONSEILS).forEach(([k, [, q, L]]) => {
   });
 });
 
+const nouveautes = () => { const L = neufs(); const N = {}; if (!L.length) N.e_neuf_0 = { expr: "sourire", say: "Rien de neuf ce mois-ci. *Elle montre l'établi du fond.* Ça sèche encore. ⟨Tu veux¦Vous voulez⟩ que je ⟨te¦vous⟩ conseille plutôt ?", choices: [Q_QUOI, { me: "Une autre fois.", go: "menu" }] };
+  L.forEach(([mod, page, , nom, dit], i) => { const la = !mod || aModule(mod); N["e_neuf_" + i] = { expr: "heureuse", say: `${nom}. ${dit}`, choices: [la ? { me: "⟨Ouvre-le-moi¦Ouvrez-le-moi⟩.", act: "app:" + page, go: null } : { me: "⟨Montre-le-moi¦Montrez-le-moi⟩.", act: "fiche:" + mod, go: null }, ...(L[i + 1] ? [{ me: "Et avant ça ?", go: "e_neuf_" + (i + 1) }] : []), { me: "Merci.", go: "menu" }] }; }); return N; };
+
 /* ---------- Inès : une seule chose à faire aujourd'hui, d'après la vraie Station ---------- */
 // ctx.elan : voir lib/elan.js. Une règle ne parle que si elle est vraie ; la première passe devant.
 const T = (x) => `« ${x} »`;
 export const ELANS = [
   { si: (e) => e.commandes > 0, dit: (e) => `${e.commandes > 1 ? `${e.commandes} personnes ⟨t'ont¦vous ont⟩ demandé` : "Quelqu'un ⟨t'a¦vous a⟩ demandé"} un travail, et ⟨attend¦attend⟩ encore. ⟨Réponds¦Répondez⟩ aujourd'hui, même pour dire quand.`.replace("⟨attend¦attend⟩", e.commandes > 1 ? "attendent" : "attend"), me: "J'y vais.", act: "nav:/atelier?etape=comptes/commandes" },
   { si: (e) => e.messages > 0, dit: (e) => `${e.messages > 1 ? `${e.messages} messages ⟨t'attendent¦vous attendent⟩` : "Un message ⟨t'attend¦vous attend⟩"}. Avant de chercher du monde, ⟨réponds¦répondez⟩ à ceux qui sont là.`, me: "⟨Ouvre-les¦Ouvrez-les⟩.", act: "messages" },
-  { si: (e) => e.bientot, dit: (e) => `La sortie de ${T(e.bientot.titre)}, c'est ${e.bientot.quand}. ⟨Préviens¦Prévenez⟩ une personne aujourd'hui. Une vraie, par son prénom. Pas une annonce.`, me: "⟨Écris¦Écrivez⟩ à quelqu'un.", act: "nav:/atelier?etape=promouvoir/gens" },
-  { si: (e) => e.neuf, dit: (e) => `La sortie de ${T(e.neuf.titre)}, ${e.neuf.quand === "aujourd'hui" ? "c'est" : "c'était"} ${e.neuf.quand}. Presque tout le monde s'arrête là. ⟨Demande¦Demandez⟩ à quelqu'un ce qu'il en a pensé.`, me: "⟨Montre-moi¦Montrez-moi⟩ où.", act: "nav:/atelier?etape=promouvoir/gens" },
+  { si: (e) => e.bientot, dit: (e) => `La sortie de ${T(e.bientot.titre)}, c'est ${e.bientot.quand}. ⟨Préviens¦Prévenez⟩ une personne aujourd'hui. Une vraie, par son prénom. Pas une annonce.`, me: "⟨Écris¦Écrivez⟩ à quelqu'un.", act: "nav:/atelier?etape=publier/gens" },
+  { si: (e) => e.neuf, dit: (e) => `La sortie de ${T(e.neuf.titre)}, ${e.neuf.quand === "aujourd'hui" ? "c'est" : "c'était"} ${e.neuf.quand}. Presque tout le monde s'arrête là. ⟨Demande¦Demandez⟩ à quelqu'un ce qu'il en a pensé.`, me: "⟨Montre-moi¦Montrez-moi⟩ où.", act: "nav:/atelier?etape=publier/gens" },
   { si: (e) => e.pret, dit: (e) => `${T(e.pret.titre)} a son affiche, et personne ne peut la voir. ⟨Relis¦Relisez⟩ une fois, puis ⟨publie¦publiez⟩.`, me: "J'y vais.", act: "nav:/atelier?etape=publier" },
   { si: (e) => e.silence, dit: (e) => (e.oeuvres ? "Rien n'est sorti depuis plus d'un mois. Pas besoin d'une œuvre finie. Un détail, un raté, une page du journal, montré à quelqu'un aujourd'hui." : "⟨Ta¦Votre⟩ Station attend sa première œuvre. ⟨Mets¦Mettez⟩ un fragment, même court. On corrige en marchant."), me: "Écrire dans le journal.", act: "app:journal", me0: "Créer.", act0: "nav:/atelier?etape=creer" },
   { si: (e) => e.sansAffiche, dit: (e) => `${T(e.sansAffiche.titre)} n'a pas d'affiche. C'est la première chose qu'on regarde. Ça se règle aujourd'hui.`, me: "J'y vais.", act: "nav:/atelier?etape=publier" },
   { si: (e) => e.sansPrix, dit: () => "Aucune de ⟨tes¦vos⟩ œuvres n'a de prix, et le soutien est fermé. Quelqu'un voudrait peut-être ⟨t'aider¦vous aider⟩, et il n'a aucune porte. ⟨Ouvre-en¦Ouvrez-en⟩ une.", me: "Ouvrir le soutien.", act: "nav:/atelier?etape=comptes/soutien" },
   { si: (e) => e.sansService, dit: () => "⟨Tes¦Vos⟩ services sont fermés. ⟨Écris¦Écrivez⟩ une seule chose que ⟨tu sais¦vous savez⟩ faire pour quelqu'un, avec un prix de départ.", me: "J'y vais.", act: "nav:/atelier?etape=comptes/services" },
-  { si: () => true, dit: ["Tout est en ordre ici. Alors ⟨sors¦sortez⟩. ⟨Écris¦Écrivez⟩ à un artiste que ⟨tu admires¦vous admirez⟩, sans rien demander.", "⟨Choisis¦Choisissez⟩ une personne qui ⟨te¦vous⟩ suit depuis longtemps. ⟨Dis-lui¦Dites-lui⟩ merci, aujourd'hui.", "⟨Propose¦Proposez⟩ à un artiste de créer quelque chose à deux. Petit, avec une date. C'est la date qui fait tout."], me: "⟨Écris¦Écrivez⟩ à quelqu'un.", act: "nav:/atelier?etape=promouvoir/gens" },
+  { si: () => true, dit: ["Tout est en ordre ici. Alors ⟨sors¦sortez⟩. ⟨Écris¦Écrivez⟩ à un artiste que ⟨tu admires¦vous admirez⟩, sans rien demander.", "⟨Choisis¦Choisissez⟩ une personne qui ⟨te¦vous⟩ suit depuis longtemps. ⟨Dis-lui¦Dites-lui⟩ merci, aujourd'hui.", "⟨Propose¦Proposez⟩ à un artiste de créer quelque chose à deux. Petit, avec une date. C'est la date qui fait tout."], me: "⟨Écris¦Écrivez⟩ à quelqu'un.", act: "nav:/atelier?etape=publier/gens" },
 ];
 const ines = (ctx) => {
   const e = ctx?.elan; if (!e) return null; const L = ELANS.filter((x) => x.si(e)).slice(0, 3); const nodes = {};
@@ -90,8 +111,8 @@ export const N_PROBLEME = { expr: "inquiete", say: ["Je suis désolée. Écrivez
 
 const mettre = (n, tete, fin) => { if (!n?.choices) return n; const f = (L) => { const deja = new Set([...tete, ...fin].map((x) => x.go)); const R = L.filter((x) => !deja.has(x.go)); return [...tete, ...R.slice(0, -1), ...fin, ...R.slice(-1)]; }; const c = n.choices; return { ...n, choices: typeof c === "function" ? (x) => f(c(x)) : f(c) }; };
 export function avecAgir(who, s, ctx) {
-  const G = who === "rei" ? REI : who === "elise" ? ELISE : who === "ines" ? ines(ctx) : who === "mina" ? { tete: [], fin: [PROBLEME], nodes: { probleme: N_PROBLEME } } : null;
-  if (!G) return s; const nodes = { ...s.nodes, ...G.nodes };
+  const G = who === "rei" ? REI : who === "elise" ? { ...ELISE, nodes: { ...ELISE.nodes, ...nouveautes() } } : who === "ines" ? ines(ctx) : who === "mina" ? { tete: [], fin: [PROBLEME], nodes: { probleme: N_PROBLEME } } : null;
+  if (!G) return s; if (who === "elise") vuElise(); const nodes = { ...s.nodes, ...G.nodes };
   if (!nodes.menu) nodes.menu = { ...(nodes.salut || nodes.bonjour), say: who === "mina" ? "Autre chose ?" : ["Autre chose ?", "Je ⟨t'écoute¦vous écoute⟩."] };
   // au bonjour, ce qui aide passe devant ; au menu aussi, une fois. Chez Mina, « J'ai un problème » se trouve dès sa première phrase, quelle qu'elle soit
   const d = s.start(ctx); const accueil = d === "acc_q" ? Object.keys(nodes).filter((k) => /^acc_(?!q$)/.test(k)) : [];

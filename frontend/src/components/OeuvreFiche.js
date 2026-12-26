@@ -148,7 +148,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   };
   // la règle de la Station : rien ne sort sans dire à partir de quel âge
   const classer = () => { if (c.rating) return true; toast("Dis d'abord à partir de quel âge"); ouvre(ecranDe("credits", "rl-classif")); return false; };
-  const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "promouvoir", etape: "c:" + c.id } })); };
+  const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "publier", etape: "c:" + c.id } })); };
   const enLigne = async (v) => {
     if (busy || (v && !classer())) return; setBusy(true);
     try { await setBrouillon(c.id, !v, true); setRetire(false); setC((x) => ({ ...x, brouillon: !v, coming_soon: false, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "L'œuvre est sur ta Station" : "L'œuvre n'est plus sur ta Station"); }

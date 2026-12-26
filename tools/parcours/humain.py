@@ -30,7 +30,7 @@ with sync_playwright() as p:
         n = g.evaluate(POSE, tel); g.wait_for_timeout(2500); np = g.locator(".nxo-pages > *").count(); print(f"-- {w} : {n} widgets posés, {np} pages", flush=True)
         for i in range(np):
             rouge(); g.evaluate("i=>{const e=document.querySelector('.nxo-pages');e.scrollTo({left:i*e.clientWidth,behavior:'instant'})}", i); g.wait_for_timeout(700); voir(g, w, f"page{i:02d}")
-        for k in ("creer", "publier", "promouvoir", "comptes", "voyage"):
+        for k in ("creer", "publier", "comptes", "voyage"):
             try: (g.locator(f"[data-testid=nxos-dock-geste-{k}]").tap if tel else g.locator(f"[data-testid=nxos-dock-geste-{k}]").click)(timeout=4000)
             except Exception as e: print(f"  {w} dock {k} : intouchable {str(e).splitlines()[0][:80]}"); total += 1; continue
             g.wait_for_timeout(900); voir(g, w, k)

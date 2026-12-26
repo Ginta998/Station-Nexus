@@ -23,7 +23,7 @@ with sync_playwright() as pw:
   A.evaluate("()=>window.dispatchEvent(new Event('nx-equipe-choix'))"); A.wait_for_timeout(900); A.screenshot(path=f'/tmp/n/{W}_at_liste.png'); A.locator('[data-testid=ch-rei]').click(); dit(A); A.screenshot(path=f'/tmp/n/{W}_at_rei.png')
   chef=lambda: A.locator('[data-testid=nxos-dock-rei] img').first.get_attribute('src') or ''
   ok('au bureau, Rei devant','rei' in chef())
-  for g_,k in (('promouvoir','ines'),('comptes','ines'),('voyage','mina'),('creer','rei')):
+  for g_,k in (('publier','rei'),('promouvoir','ines'),('comptes','ines'),('voyage','mina'),('creer','rei')):
     A.evaluate("g=>window.dispatchEvent(new CustomEvent('nx-etape',{detail:{g}}))",g_); A.wait_for_timeout(1500); c=chef(); ok(f'{g_} : {k} devant',k in c)
     A.evaluate("()=>window.dispatchEvent(new Event('nx-equipe-choix'))"); A.wait_for_timeout(700); p=A.locator('[data-testid=equipe-choix] button.chef').get_attribute('data-testid'); ok(f'   et première de la liste ({p})',p=='ch-'+k)
     if g_=='comptes': A.screenshot(path=f'/tmp/n/{W}_csc.png')

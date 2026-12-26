@@ -21,7 +21,7 @@ with sync_playwright() as p:
         n += len(L)
     charge()
     if QUOI == "dock":
-        for G in sys.argv[3:] or ("creer", "publier", "promouvoir", "comptes", "voyage"):
+        for G in sys.argv[3:] or ("creer", "publier", "comptes", "voyage"):
             quand[0] = G; touche(g.locator(f"[data-testid=nxos-dock-geste-{G}]")); voir(G); P = g.evaluate("()=>[...document.querySelectorAll('.nxo-geste button[data-testid]')].map(e=>e.dataset.testid).filter(x=>x!=='geste-retour')"); P = list(dict.fromkeys(P))[:22]
             for t in P:
                 quand[0] = f"{G}>{t}"

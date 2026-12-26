@@ -25,7 +25,7 @@ const Q = {
   }),
   elise: (n) => ({
     salut: `Élise, à l'établi. Prends ton temps${n ? ", " + n : ""}, je t'écoute.`,
-    q: [["Quoi de neuf au Shop ?", "Des artefacts t'attendent peut-être au Nexus Shop. Rien ne presse : je les garde au chaud.", ["Emmène-moi au Shop.", "nav:/shop"]],
+    q: [["Emmène-moi au Shop.", "Viens. Rien ne presse, je garde tout au chaud.", ["J'y vais.", "nav:/shop"]],
       ["Comment installer un artefact ?", "Tu l'obtiens au Nexus Shop, je l'installe dans ton Atelier, Rei vérifie qu'il tourne. Ensuite il t'attend dans ton menu."],
       ["Je peux en retirer un ?", "Bien sûr. Clic droit sur l'artefact au Shop, « Retirer de mon Atelier ». Tes données restent, si tu changes d'avis."],
       ["Tu tiens un carnet ?", "Toujours. Chaque essai, chaque chose qui marche, la date où on l'a validée. Comme ça, rien ne se perd."]],

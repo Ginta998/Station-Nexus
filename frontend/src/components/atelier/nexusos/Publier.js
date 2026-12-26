@@ -15,7 +15,7 @@ import Planning, { Annonce, PortePlanning, Programmer, TextePlanning } from "./P
 
 const date = (a, b) => String(a.date || "9").localeCompare(String(b.date || "9"));
 const frais = (a, b) => String(b.maj).localeCompare(String(a.maj));
-export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre, surOeuvre, etape, setEtape, recule, versCommande }) {
+export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre, surOeuvre, etape, setEtape, recule, versCommande, titres }) {
   const qc = useQueryClient(); const { W, libres } = useOeuvres(at); const [tout, setTout] = useState(""); const [att, setAtt] = useState("");
   const orphelines = W.filter((w) => w.c && !w.o); // sur la Station, sans dossier dans l'Atelier
   const ouvrir = async (w) => {
@@ -34,7 +34,7 @@ export default function Publier({ at, apps, ouvrirApp, ouvrirVue, nouvelleOeuvre
   const V = [["detail", "Chapitre par chapitre", "Mettre à jour ce qui a changé", () => ouvrirVue({ name: "publish", detail: 1 })], ["controle", "Contrôle", "Ce qui demande ton attention", () => ouvrirVue({ name: "controle" })]];
   if (at.items?.length > 0 && orphelines.length) V.push(["ramener", orphelines.length > 1 ? `Ramener ${orphelines.length} œuvres` : "Ramener une œuvre", "De ta Station vers l'Atelier", () => ouvrirVue({ name: "rapatriement" })]);
   const Neuve = <button className="gs-t pb-neuve" onClick={() => nouvelleOeuvre?.()} data-testid="pub-nouvelle"><span className="gs-im"><IoAdd size={44} aria-hidden="true" /></span><b>Nouvelle œuvre</b></button>;
-  return <><h1>Publier</h1><PortePlanning onClick={() => setEtape("planning")} /><CreditsRecus />
+  return <>{titres}<PortePlanning onClick={() => setEtape("planning")} /><CreditsRecus />
     {G.map(([k, t, L]) => <section key={k}><header className="pb-h"><h2>{t}</h2>{L.length + (k === "cours") > n && <button className="pb-non" onClick={() => setTout(tout === k ? "" : k)} aria-expanded={tout === k} data-testid={`pub-tout-${k}`}>{tout === k ? "Replier" : `Tout voir (${L.length})`}</button>}</header>
       <div className={tout === k ? "gs-grille pb-g" : "gs-rang pb-r"}>{k === "cours" && Neuve}{L.map((x) => <Tuile key={x.id} t={x.titre} s={att === x.id ? "J'ouvre sa page…" : suiteDe(x)} im={url(x.im)} onClick={() => ouvrir(x)} id={`pub-o-${x.id}`} />)}</div></section>)}
     <section className="pb-bas"><div><h2>À faire aussi</h2><Taches L={libres.slice(0, 3)} at={at} />{apps.includes("tasks") && <button className="pb-non" onClick={() => ouvrirApp("tasks")} data-testid="pub-v-tasks">{libres.length > 3 ? `Les ${libres.length} dans le Cockpit` : "Ouvrir le Cockpit"}</button>}</div>

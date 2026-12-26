@@ -21,12 +21,13 @@ import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/components/atelier/nexusos/gestes.css";
 
 // ============ Les étapes du dock (24 déc. 2026, Brichel) ============
-// Créer, Publier, Promouvoir, Mes comptes : le chemin d'une œuvre, de l'idée au public. Des pages plein écran, posées par-dessus le bureau (il ne bouge pas).
+// 26 déc. (Brichel) : Publier et Promouvoir ne font plus qu'un. « Tu fais la promotion de ce que tu as publié ». Les étapes de partage vivent dans Publier.
+// Créer, Publier, Mes comptes : le chemin d'une œuvre, de l'idée au public. Des pages plein écran, posées par-dessus le bureau (il ne bouge pas).
 // Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
-export const GESTES = { creer: "Créer", publier: "Publier", promouvoir: "Promouvoir et partager", comptes: "Comptes, services, commandes", voyage: "Voyage" };
+export const GESTES = { creer: "Créer", publier: "Publier", comptes: "Comptes, services, commandes", voyage: "Voyage" };
 // dans la barre, la place est comptée (Brichel : « abrégé dans la barre avec C.S.C »)
-export const GS_COURT = { comptes: "C.S.C", promouvoir: "P.P" };
-export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], promouvoir: ["partager", <IoMegaphoneOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
+export const GS_COURT = { comptes: "C.S.C" };
+export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
 
 const quand = (d) => { const s = (Date.now() - new Date(d).getTime()) / 864e5; return s < 1 ? "Aujourd'hui" : s < 2 ? "Hier" : `Il y a ${Math.floor(s)} jours`; };
 
@@ -100,7 +101,7 @@ function Creer({ onClose, at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, 
     <button className="gs-l" onClick={() => ouvrirApp("@shop")} data-testid="geste-shop"><IoStorefrontOutline size={20} /><span><b>Ajouter un artefact</b><small>Il prend sa place sur cette page</small></span></button></>;
 }
 
-/* ---------- Promouvoir et partager (P.P) : à tous (le lien, les visuels), à la une, ou à quelqu'un (Envoyer.js) ---------- */
+/* ---------- Partager, dans la page Publier : à tous (le lien, les visuels), à la une, ou à quelqu'un (Envoyer.js) ---------- */
 function Visuels({ c, poster }) {
   const [V, setV] = useState({}); const faits = useRef([]);
   useEffect(() => { let ok = true; const pal = palOf(c) || { paper: "#0b0c10", ink: "#f1f2f5", hl: "#d4b26a", ft: "Playfair Display", fu: "Manrope", fb: "Manrope", ws: "" };
@@ -113,7 +114,8 @@ function Lien({ v, dit }) {
 }
 // l'annonce vit dans la une de la Station, et nulle part ailleurs : on y arrive avec le réglage déjà ouvert
 const annoncer = (c) => { try { sessionStorage.setItem("nx-une", c ? JSON.stringify({ id: c.id, titre: c.title, unit: "oeuvre", cles: [], it: { tagline: c.tagline || "" }, index: 0, uid: "", title: "", at: new Date().toISOString() }) : "1"); } catch (_) { /* rien */ } goStation("/"); };
-function Promouvoir({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
+const PARTAGE = /^(partager|tous|station|gens|c:|gens:|i:)/;
+function Partager({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
   const cr = useCreations(); const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const [carte, setCarte] = useState(null);
   const ligne = cr.filter((c) => !c.brouillon && c.category !== "avenir"), ms = enCours(at.items);
   const station = { id: "", title: st?.name || "Ma Station", tagline: st?.bio || "", synopsis: st?.bio || "" };
@@ -129,18 +131,22 @@ function Promouvoir({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
   const L = [["presse", "Pour la presse et les pros"], ["livret", "À feuilleter"], ["podcasts", "Ta voix"], ["stats", "Ce que ton public lit"]].filter(([k]) => apps.includes(k));
   const P = [{ t: "Partager à tous", s: "Un lien et des visuels", im: "nostalgie-007", id: "geste-tous", f: () => setEtape("tous") }, { t: "Annoncer à la une", s: "La première chose que voit ton public", im: "vienne-005", id: "geste-une", f: () => annoncer() },
     apps.includes("newsletter") && { t: "Écrire à tes abonnés", s: "La newsletter", im: "estampe-006", id: "geste-lettre", f: () => ouvrirApp("newsletter") }, { t: "Envoyer à quelqu'un", s: "Tu choisis la personne", im: "nocturne-100", id: "geste-gens", f: () => setEtape("gens") }].filter(Boolean);
-  return <><h1>Promouvoir et partager</h1><div className="gs-portes" style={{ "--n": P.length }}>{P.map((x, i) => <Porte key={x.id} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={x.id} />)}</div>
-    {L.length > 0 && <div className="gs-liens">{L.map(([k, d]) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-l-${k}`}><b>{PAGES[k]?.label || k}</b><small>{d}</small></button>)}</div>}</>;
+  return <div data-testid="pub-partager"><Titres la="partager" setEtape={setEtape} /><div className="gs-portes" style={{ "--n": P.length }}>{P.map((x, i) => <Porte key={x.id} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={x.id} />)}</div>
+    {L.length > 0 && <div className="gs-liens">{L.map(([k, d]) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-l-${k}`}><b>{PAGES[k]?.label || k}</b><small>{d}</small></button>)}</div>}</div>;
 }
+// les deux mots en haut de la page : ce que tu publies, puis ce que tu en montres
+function Titres({ la, setEtape }) { return <nav className="pb-ti" aria-label="Publier ou partager">{[["publier", "Publier"], ["partager", "Partager"]].map(([k, t]) => (la === k ? <h1 key={k} className="on" data-testid={`pub-ti-${k}`}>{t}</h1> : <button key={k} onClick={() => setEtape(k === "partager" ? k : null, true)} data-testid={`pub-ti-${k}`}>{t}</button>))}</nav>; }
+const PublierPartager = (P) => (PARTAGE.test(P.etape || "") ? <Partager {...P} /> : <Publier {...P} titres={<Titres la="publier" setEtape={P.setEtape} />} />);
 
-export default function Gestes({ g, onClose, depart, ...P }) {
+export default function Gestes({ g, onClose, depart, onEtape, ...P }) {
   const [etape, setEtape0] = useState(null); const pile = useRef([]); const setEtape = useCallback((x, remplace) => { if (remplace) { setEtape0(x); return; } if (x) pile.current.push(etR.current); else pile.current = []; setEtape0(x); }, []); const recule = () => setEtape0(pile.current.pop() || null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
   useEffect(() => { pile.current = []; setEtape0(depart?.current || null); if (depart) depart.current = null; }, [g, depart?.tour]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]);
+  useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]); useEffect(() => { onEtape?.(g === "publier" && PARTAGE.test(etape || "")); }, [g, etape]); // eslint-disable-line react-hooks/exhaustive-deps
   // le retour du téléphone : d'abord l'étape d'avant, puis le bureau (le même fil que toutes les couches de la Station)
-  useCouche(true, () => { if (etR.current) { recule(); return false; } onClose(); return true; });
-  const C = { creer: Creer, publier: Publier, promouvoir: Promouvoir, voyage: VoyagePage, comptes: MesComptes }[g];
+  useCouche(true, () => { if (etR.current && etR.current !== "partager") { recule(); return false; } onClose(); return true; });
+  const dedans = etape && etape !== "partager"; // Partager est l'autre moitié de la page, pas une étape
+  const C = { creer: Creer, publier: PublierPartager, voyage: VoyagePage, comptes: MesComptes }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
-    <button className="gs-x" onClick={() => (etape ? recule() : onClose())} aria-label={etape ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{etape ? "Retour" : "Bureau"}</button>
+    <button className="gs-x" onClick={() => (dedans ? recule() : onClose())} aria-label={dedans ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{dedans ? "Retour" : "Bureau"}</button>
     <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} recule={recule} versCommande={(id) => window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "comptes", etape: "commandes:" + id } }))} /></div></div>;
 }

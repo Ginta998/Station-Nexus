@@ -1,5 +1,5 @@
 // Les fichiers de l'Atelier, tous métiers ensemble, dans une grille (25 déc., Brichel : « à quoi bon avoir un long truc, fais une grille »).
-// La même partout : dans P.P, « Envoyer à quelqu'un », et derrière le + d'une discussion.
+// La même partout : dans Publier, « Envoyer à quelqu'un », et derrière le + d'une discussion.
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IoAdd, IoImagesOutline, IoMusicalNotesOutline, IoReaderOutline } from "react-icons/io5";

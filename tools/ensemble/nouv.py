@@ -13,7 +13,7 @@ with sync_playwright() as p:
   api('ada','ada-okonkwo','POST','/creations',{"title":"Aube sur Lagos","category":"manga","launch_type":"info"})
   os_(A,'ada-okonkwo'); voir(A,'bureau'); print('dock',A.evaluate("()=>[...document.querySelectorAll('[data-testid=nxos-dock] button')].map(b=>b.innerText.trim()||b.getAttribute('aria-label'))"))
   # P.P
-  tap(A,'nxos-dock-geste-promouvoir'); voir(A,'pp')
+  tap(A,'nxos-dock-geste-publier'); tap(A,'pub-ti-partager'); voir(A,'pp')
   for t in ('geste-envoyer','geste-envoyer-qui'):
     if A.locator(f'[data-testid={t}]').count(): tap(A,t); break
   else: A.get_by_text("Envoyer à quelqu'un").first.click()
@@ -22,13 +22,13 @@ with sync_playwright() as p:
   # chez Lina, qui n'a pas de Station : elle ouvre son lien
   L=humain(b,'Lina',None,W,780 if tel else 900,tel); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_timeout(3500); voir(L,'lina-arrive'); print('pastille',L.evaluate("()=>[...document.querySelectorAll('.cp-n')].map(e=>e.innerText)"))
   ok('Lina voit tout de suite ce qui est arrivé','La gardienne' in L.inner_text('[data-testid=vt-recu]')); tap(L,'vt-recu'); L.wait_for_timeout(1500); voir(L,'lina-planches')
-  A.locator('.cp-fil').first.wait_for(); A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-promouvoir'); A.wait_for_timeout(800)
+  A.locator('.cp-fil').first.wait_for(); A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-publier'); tap(A,'pub-ti-partager'); A.wait_for_timeout(800)
   if not A.locator('.env').count(): tap(A,'geste-gens')
   tap(A,'env-lina'); A.wait_for_timeout(1500); ok('Ada voit que Lina a ouvert','Vu' in A.inner_text('.env-d')); A.locator('.env').evaluate("e=>e.scrollIntoView({block:'end'})"); voir(A,'deja-envoye'); A.fill('[data-testid=env-message]','Coucou Lina'); tap(A,'env-dire'); A.wait_for_timeout(1200); voir(A,'message-parti')
 
-  tap(A,'nxos-dock-geste-promouvoir') if False else None
+  tap(A,'nxos-dock-geste-publier'); tap(A,'pub-ti-partager') if False else None
   # partager à tous
-  A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-promouvoir'); A.wait_for_timeout(600)
+  A.reload(); A.wait_for_selector('[data-testid=nxos-dock]'); A.wait_for_timeout(6000); tap(A,'nxos-dock-geste-publier'); tap(A,'pub-ti-partager'); A.wait_for_timeout(600)
   for _ in range(6):
     if A.locator('text=Partager à tous').count(): break
     tap(A,'geste-retour')

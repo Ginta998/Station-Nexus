@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { IoChatbubbleOutline, IoClose, IoListOutline, IoPeopleOutline, IoSparklesOutline } from "react-icons/io5";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { AIDE } from "@/data/equipe/aide";
+import { neufElise } from "@/data/equipe/agir";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { cleDe, ouvrirDiscussion, ouvrirEquipe, useCp, useGens } from "./etat";
 import { Tete } from "./Discussion";
@@ -30,7 +31,7 @@ export function Filles({ qui, onQui, quetes = {} }) {
 // chef : celle du lieu où l'on est, elle passe devant ; les autres restent juste en dessous
 export function Choix({ onQui, onFermer, quetes = {}, chef = "mina" }) {
   return <section className="eq-bulle ch-e" role="dialog" aria-label="Parler à l'Équipe" data-testid="equipe-choix"><header><h2>À qui veux-tu parler ?</h2><button type="button" className="cp-ic" onClick={onFermer} aria-label="Fermer"><IoClose size={23} /></button></header>
-    <div>{[chef, ...FILLES.filter((k) => k !== chef)].map((k) => <button type="button" key={k} className={k === chef ? "chef" : ""} onClick={() => onQui(k)} data-testid={`ch-${k}`}><span className="ch-p"><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><Q t={quetes[k]} /></span><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{AIDE[k].liste}</small></span></button>)}</div></section>;
+    <div>{[chef, ...FILLES.filter((k) => k !== chef)].map((k) => <button type="button" key={k} className={k === chef ? "chef" : ""} onClick={() => onQui(k)} data-testid={`ch-${k}`}><span className="ch-p"><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><Q t={quetes[k]} /></span><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{(k === "elise" && neufElise()) || AIDE[k].liste}</small></span></button>)}</div></section>;
 }
 // cinq visages au plus (26 déc., Brichel : « il y a trop de bulles »), puis toutes ses conversations d'un geste
 const MAX = 5;
