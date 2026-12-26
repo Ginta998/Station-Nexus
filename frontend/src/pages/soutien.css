@@ -1,0 +1,52 @@
+/* Soutenir : une carte qui se fabrique sous les yeux, un montant, un bouton */
+.st{position:relative;min-height:100vh;width:100%;max-width:100vw;overflow:hidden;overflow:clip;color:var(--text-primary)}
+.st-h{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,4vw) 0}
+.st-ic{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:6px;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:inherit;cursor:pointer}
+.st-h>:last-child{margin-left:auto}
+.st-halo{position:absolute;z-index:0;left:50%;top:-10vh;width:min(1500px,190vw);aspect-ratio:1.5;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 42%,transparent),transparent);opacity:.75;pointer-events:none}
+.st-c{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:18px max(20px,4vw) 90px}
+.st h1{margin:0;font-family:var(--font-display,inherit);font-weight:700;font-size:clamp(38px,10.5vw,84px);line-height:.98;letter-spacing:-.02em;text-wrap:balance}
+.st-p{margin:12px 0 0;font-size:18px;line-height:1.45;color:var(--text-secondary);max-width:32ch}
+/* la carte */
+.st-carte{position:relative;display:flex;aspect-ratio:1.62;width:100%;max-width:620px;margin:0 auto;border-radius:14px;overflow:hidden;color:#fff;isolation:isolate;transform:perspective(1100px) rotateX(5deg) rotateY(-7deg) rotateZ(-1.2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);
+ background:linear-gradient(118deg,color-mix(in srgb,var(--brand) 62%,#05060b),color-mix(in srgb,var(--brand) 20%,#07080e) 58%,#07080e);-webkit-mask:radial-gradient(circle 15px at 68% 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 15px at 68% 100%,#0000 97%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 15px at 68% 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 15px at 68% 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+.st-carte:hover{transform:perspective(1100px) rotateX(0) rotateY(0)}
+.st-kj{position:absolute;z-index:-1;left:0;top:0;bottom:0;width:68%;overflow:hidden;display:grid;place-items:center end;font:900 min(62vw,360px)/1 "Shippori Mincho",serif;color:#fff;opacity:.13;white-space:nowrap}
+.st-carte::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:repeating-linear-gradient(97deg,#fff0 0 2px,#ffffff12 2px 3px),repeating-radial-gradient(circle at 104% 118%,#fff0 0 7px,#ffffff14 7px 8px)}
+.st-carte::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 3px #0009}
+.st-holo{position:absolute;inset:-20%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.34;background:linear-gradient(112deg,transparent 40%,color-mix(in srgb,var(--brand) 60%,#fff) 46%,#fff 50%,color-mix(in srgb,var(--brand) 70%,#ffd9a0) 54%,transparent 66%);transform:translateX(-46%);animation:stHolo 7s ease-in-out infinite}
+@keyframes stHolo{0%,55%{transform:translateX(-62%)}100%{transform:translateX(62%)}}
+.st-g{flex:0 0 68%;display:flex;flex-direction:column;justify-content:space-between;padding:6.2% 5% 5.4% 6.2%;min-width:0}
+.st-g small,.st-d small{font-size:12px;letter-spacing:.02em;opacity:.78}
+.st-g b{display:block;font:700 clamp(19px,5.6vw,33px)/1.05 var(--font-display,inherit);margin-top:4px}
+.st-mot{display:block;width:100%;padding:8px 0;border:0;border-bottom:2px solid rgba(255,255,255,.34);border-radius:0;background:none;color:#fff;font:500 clamp(16px,4.3vw,21px)/1.3 var(--font-body,inherit);outline:0}
+.st-mot::placeholder{color:rgba(255,255,255,.72)}.st-mot:focus{border-color:#fff}
+.st-d{flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6% 0 5.4%;position:relative}
+.st-d::before{content:"";position:absolute;left:-1px;top:17px;bottom:17px;width:2px;background:repeating-linear-gradient(#fff6 0 6px,#0000 6px 13px)}
+.st-d strong{font:700 clamp(38px,11.5vw,70px)/1 var(--font-display,inherit);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.st-d strong.g{font-size:clamp(28px,8vw,50px)}
+/* le montant */
+.st-quand{display:flex;gap:26px;margin-bottom:6px}
+.st-quand button{padding:10px 0;border:0;background:none;color:var(--text-secondary);font-family:inherit;font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 3px 0 -1px transparent}
+.st-quand button[aria-pressed=true]{color:var(--text-primary);box-shadow:0 3px 0 var(--brand)}
+.st-m{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;min-height:92px}
+.st-m button{flex:1;padding:14px 0 10px;border:0;background:none;color:var(--text-secondary);font:600 clamp(24px,6.6vw,34px)/1 var(--font-display,inherit);cursor:pointer;transition:color .2s}
+.st-m button[aria-pressed=true]{color:var(--text-primary);font-size:clamp(42px,12.5vw,68px);font-weight:700}
+.st-m .autre{font-size:17px;font-family:inherit;padding-bottom:14px}
+.st-m input{width:3.2ch;border:0;border-bottom:3px solid var(--brand);background:none;color:var(--text-primary);font:700 clamp(38px,11vw,60px)/1 var(--font-display,inherit);text-align:center;outline:0}
+.st-go{display:block;width:100%;min-height:64px;margin-top:14px;border:0;border-radius:6px;background:var(--brand);color:var(--bg-primary);font-family:inherit;font-weight:700;font-size:21px;line-height:1.2;cursor:pointer}
+.st-n{margin:14px 0 0;font-size:15px;color:var(--text-secondary);text-align:center}
+.st-merci{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 max(20px,4vw) 120px}
+.st-merci h2{margin:0 0 14px;font:700 24px/1.2 var(--font-display,inherit)}
+.st-merci p{margin:0;font:600 clamp(26px,7vw,52px)/1.22 var(--font-display,inherit);letter-spacing:-.01em}
+.st-merci p span{margin-right:.55em;white-space:nowrap}.st-merci p span:nth-child(3n+2){opacity:.62}.st-merci p span:nth-child(4n+3){color:var(--brand)}
+@media(min-width:960px){.st-c{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:7vw;align-items:center;padding-top:5vh;min-height:calc(100vh - 90px);box-sizing:border-box}
+ .st-t{align-self:end}.st-b{align-self:start}.st-carte{grid-column:2;grid-row:1/span 2;max-width:none}.st-g b{font-size:clamp(24px,2.4vw,38px)}.st-d strong{font-size:clamp(50px,5.4vw,96px)}.st h1{font-size:clamp(48px,5.6vw,96px)}.st-m button{font-size:30px}.st-m button[aria-pressed=true]{font-size:64px}.st-mot{font-size:20px}.st-kj{font-size:min(30vw,460px)}.st-n{text-align:left}}
+@media(prefers-reduced-motion:reduce){.st-holo{animation:none;transform:translateX(12%)}}
+.st-fait{position:relative;z-index:1;padding-bottom:90px}
+/* sur téléphone, la Station s'affiche à 76 % : les petits textes doivent rester lisibles */
+@media(max-width:720px){.st-g small,.st-d small{font-size:16px}.st-p,.cl-une p{font-size:22px}.st-n{font-size:19px}.st-go{min-height:78px;font-size:26px}.st-quand button{font-size:23px}.st-m .autre{font-size:22px}.st-mot{font-size:23px}.st-g b{font-size:29px}.st-c{padding-bottom:56px}.st-merci h2,.cl-e h3{font-size:28px}}
+/* la carte : tout se mesure sur elle, à toutes les tailles */
+.st .st-carte,.cl .st-carte{container-type:inline-size}
+.st-carte .st-g b{font-size:clamp(20px,6.4cqw,46px)}.st-carte .st-d strong{font-size:11.5cqw}.st-carte .st-d strong.g{font-size:9cqw}
+.st-carte .st-mot{font-size:clamp(17px,4.7cqw,30px);line-height:1.25;resize:none;overflow:hidden;field-sizing:content;max-height:2.9em;box-sizing:border-box}
