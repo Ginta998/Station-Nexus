@@ -14,7 +14,7 @@ import { SALON, salle, useSalle, voie, mesVisas, garderVisa, oublierVisa, dit } 
 import { actif, de, son } from "@/components/voyage/terminal/base";
 import { cp, useCp, ouvrirDiscussion } from "./etat";
 import Discussion, { Tete } from "./Discussion";
-const Envoi = lazy(() => import("./Envoi")), Livrer = lazy(() => import("./Livrer")), Nouveau = lazy(() => import("./Nouveau")), Probleme = lazy(() => import("./Probleme"));
+const Envoi = lazy(() => import("./Envoi")), Livrer = lazy(() => import("./Livrer")), Nouveau = lazy(() => import("./Nouveau")), Probleme = lazy(() => import("./Probleme")), Feuille = lazy(() => import("./Feuille"));
 import Inviter from "@/components/voyage/terminal/Inviter";
 import { PageLive } from "./PagesEnsemble";
 import EcranEnDirect from "./Ecran";
@@ -42,6 +42,7 @@ export default function CompagnieHost() {
   useEffect(() => { if (!user || isAdmin) return undefined; const f = () => { if (document.visibilityState !== "visible") return; api.get("/membres/fil").then(({ data }) => { if (data.cle && !mesVisas().some((x) => x.cle === data.cle)) api.get("/settings").then((r) => garderVisa({ cle: data.cle, station: ICI, nom: r.data?.name || "L'artiste", artiste: r.data?.name || "L'artiste", demande: true })); }).catch(() => {}); }; f(); const i = setInterval(f, 60000); return () => clearInterval(i); }, [user?.id, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   // la réponse à un problème signalé : la même discussion, sur tous ses appareils et dans sa propre Station
   useEffect(() => { if (!user || user.plateforme) return; api.get("/problemes/miens").then(({ data }) => { if (data.cle && !mesVisas().some((x) => x.cle === data.cle)) garderVisa({ cle: data.cle, station: data.station, nom: "Station Nexus", artiste: "Station Nexus", demande: true, probleme: true }); }).catch(() => {}); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [feuille, setFeuille] = useState(null); useEffect(() => { const f = (e) => setFeuille(e.detail || {}); window.addEventListener("nx-feuille", f); return () => window.removeEventListener("nx-feuille", f); }, []); // écrire ou dessiner tout de suite
   const [souci, setSouci] = useState(false); useEffect(() => { const f = () => setSouci(true); window.addEventListener("nx-probleme", f); return () => window.removeEventListener("nx-probleme", f); }, []);
   // un lien éteint par l’artiste : on cesse de l’appeler
   const nav = useNavigate(); useEffect(() => { const f = (e) => nav(e.detail); window.addEventListener("nx-aller", f); return () => window.removeEventListener("nx-aller", f); }, [nav]);
@@ -113,7 +114,7 @@ export default function CompagnieHost() {
     {m && <div className="cp-temoin" role="status"><i /><span>{S.main && S.main !== S.moi ? `${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : P.length ? `${P.map((p) => p.nom.split(" ")[0]).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && !livrer && !envoi && <Discussion onFermer={() => cp.maj({ ouvert: false, plein: false })} haut={haut} toi={user?.name || salle.e.presents.find((p) => p.pid === salle.e.moi)?.nom || "Toi"} />}
-    <Suspense fallback={<Attente />}>{livrer && <Livrer d={livrer} />}{nouveau && isAdmin && <Nouveau d={nouveau} />}{souci && <Probleme onFermer={() => setSouci(false)} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>
+    <Suspense fallback={<Attente />}>{livrer && <Livrer d={livrer} />}{nouveau && isAdmin && <Nouveau d={nouveau} />}{feuille && isAdmin && <Feuille d={feuille} onFermer={() => setFeuille(null)} />}{souci && <Probleme onFermer={() => setSouci(false)} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>
     <VoyageRapide />{m && <Curseurs />}
     {video && S.la && <VideoEnsemble onFermer={() => cp.maj({ video: false })} />}
     {maPorte && isAdmin && <MaPorte onFermer={() => cp.maj({ maPorte: false })} />}

@@ -32,7 +32,7 @@ import { TYPES_QUETE } from "@/lib/questTypes";
 import { decorOf } from "@/lib/decors";
 import { toScreen } from "@/lib/embed";
 import { urlIci } from "@/lib/station";
-import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli, modeCalme, estCalme } from "@/components/atelier/nexusos/systeme";
+import { Tiroir, useNotifs, useBanniere, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli, modeCalme, estCalme } from "@/components/atelier/nexusos/systeme";
 import "@/components/atelier/nexusos/nexusos.css";
 import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
@@ -474,7 +474,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const nFens = useRef(0); useEffect(() => { if (fens.length > nFens.current) setGeste(null); nFens.current = fens.length; }, [fens.length]);
   const noteRapide = async (kind) => { const t = await labPrompt(kind === "document" ? "Le titre du document" : "Ton idée, en une ligne", ""); if (!t || !String(t).trim()) return; try { const it = await at.createItem({ kind: kind === "document" ? "document" : "note", title: String(t).trim().slice(0, 140), content: "" }); son("pose"); if (kind === "document" && it?.id) ouvrirItem?.(it.id); } catch (_) { /* rien */ } };
   const creerEntrees = () => [
-    { label: "Capture express", onClick: () => setCapture(true) },
+    { label: "Une feuille : écrire, dessiner", onClick: () => setCapture(true) },
     "-",
     { label: "Nouvelle œuvre", onClick: () => ouvrirVue({ name: "nouvelle" }) },
     { label: "Nouvel univers", onClick: () => nouvelUnivers?.() },
@@ -536,7 +536,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       { label: "Nouvelle œuvre", onClick: () => ouvrirVue({ name: "nouvelle" }) },
       { label: "Nouvel univers", onClick: () => nouvelUnivers?.() },
       ...(apps.includes("carnet") ? [{ label: "Un carnet", onClick: () => ouvrirApp("carnet") }] : []),
-      { label: "Capture express (photo, voix, lien)", onClick: () => setCapture(true) }] },
+      { label: "Une feuille : écrire, dessiner, dicter", onClick: () => setCapture(true) }] },
     publier: { t: "Publier", s: "Montrer ton travail au monde", img: "anim-tour-nuit", L: [
       { label: "Mes œuvres", onClick: () => versGeste("publier") },
       ] },
@@ -621,7 +621,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     return () => { dock.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); dock.removeEventListener("touchstart", tsd); ["touchend", "touchmove", "touchcancel"].forEach((k) => dock.removeEventListener(k, tce)); }; });
 
   /* ---------- le système : notifications, reprise, capture, raccourcis, Rei, accessibilité, gestes ---------- */
-  const [tiroir, setTiroir] = useState(false); const [capture, setCapture] = useState(false);
+  const [tiroir, setTiroir] = useState(false); const setCapture = () => window.dispatchEvent(new CustomEvent("nx-feuille", { detail: {} }));
   const notifs = useNotifs();
   useBanniere(ouvrirApp); useReiPropose(at);
   useEffect(() => { appliquerAcces(S); }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -936,7 +936,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />
       {pickImg && <Suspense fallback={<Attente />}><ChoisirGalerie wide={pickImg.cible === "d" || pickImg.cible === "ajout"} multi={pickImg.cible === "ajout"} max={Math.max(1, 8 - (S.imgs?.length || 0))} titre={pickImg.cible === "p" ? "Le fond du téléphone" : pickImg.cible === "ajout" ? "Des fonds qui tournent" : pickImg.cible === "cart" ? "L'image de la cartouche" : "Le fond de l'ordinateur"} onClose={() => setPickImg(null)} onChoisir={pickFini} /></Suspense>}
       {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={new Date()} />}
-      {capture && <Capture at={at} onClose={() => setCapture(false)} />}
       <NexusSons S={S} />
       {boot > 0 && !focusMode && <NexusSplash key={boot} onFin={() => setBoot(0)} />}
     </div>

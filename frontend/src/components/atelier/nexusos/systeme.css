@@ -21,17 +21,6 @@
 .nxt-n p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--text-secondary)}
 .nxt-n>button{border:0;background:none;color:var(--text-secondary);cursor:pointer;padding:4px;opacity:.6}
 .nxt-vide{color:var(--text-secondary);padding:20px 8px;margin:0}
-.nxc{width:min(520px,100%);background:var(--bg-primary,#101114);color:var(--text-primary,#f1ebe0);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);animation:nxtIn .25s ease both}
-.nxc header{display:flex;flex-direction:column;gap:2px}
-.nxc header b{font:700 20px var(--font-display)}
-.nxc header small{color:var(--text-secondary);font-size:13px}
-.nxc textarea{min-height:120px;resize:vertical;border:0;outline:0;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:16px/1.5 var(--font-body);padding:12px}
-.nxc-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.nxc-act span{flex:1}
-.nxc-act button{display:inline-flex;align-items:center;gap:6px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:600 13px var(--font-body);padding:10px 13px;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
-.nxc-act button.on{background:#e2453a;color:#fff}
-.nxc-act .go{background:var(--brand,#e2453a);color:#fff;padding:10px 20px}
-.nxc-ph{margin:0;font-size:13px;color:var(--text-secondary)}.nxc-ph button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer}
 .nxk header{flex-direction:row;justify-content:space-between;align-items:center}
 .nxk dl{margin:0;display:flex;flex-direction:column}
 .nxk dl div{display:grid;grid-template-columns:minmax(130px,auto) 1fr;gap:14px;padding:8px 0;align-items:center}

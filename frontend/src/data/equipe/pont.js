@@ -18,10 +18,7 @@ const Q = {
   }),
   rei: (n) => ({
     salut: `*essuie ses mains sur sa combinaison* Je suis là${n ? ", " + n : ""}. Dis-moi.`,
-    q: [["Comment je range mon menu ?", "Clic droit sur le menu, ou appui long sur téléphone, puis « Organiser ». Tu poses une page sur une autre pour en faire des onglets."],
-      ["Comment je publie une œuvre ?", "Tu crées l'œuvre, tu lui poses une affiche, un résumé, un prix si tu veux. Elle reste en brouillon tant que tu n'as pas appuyé sur Publier. C'est toi qui tiens l'interrupteur.", ["Emmène-moi.", "nav:/atelier?etape=publier"]],
-      ["Une idée pour écrire ?", "Reprends là où tu t'es arrêté, même trois lignes. Le plus dur, c'est la porte, pas la pièce."],
-      ["Quelque chose ne marche pas", "Dis-moi où, je descends voir. Si c'est l'écran, recharge une fois : la plupart des pannes s'en vont toutes seules."]],
+    q: [], // « Où est… ? », « Je bloque », habiller, réparer : data/equipe/agir.js
   }),
   elise: (n) => ({
     salut: `Élise, à l'établi. Prends ton temps${n ? ", " + n : ""}, je t'écoute.`,

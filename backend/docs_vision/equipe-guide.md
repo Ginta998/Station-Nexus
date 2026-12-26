@@ -57,3 +57,10 @@ Vidéos d'explication d'Élise.
 - **Inès** : les gens qui attendent, les sorties, les prix.
 - « Partager à tous » s'appelle « Sur tes réseaux ».
 - Essai : `tools/ensemble/acte32.py`.
+
+## Fusion et feuille (23 h 13, Brichel)
+- **La feuille** (`components/compagnie/Feuille.js`) : écrire ou dessiner tout de suite, sur place. Une idée tirée des papiers de Rei, un trait discret de huit minutes, dictée, photo. Gardé dans l'Inbox, en privé ; fermée par erreur, elle se rouvre pareille. Elle remplace la « capture express » (appui long sur Créer). Pendant une incursion, « Créer, ici » l'ouvre et le geste compte : c'est l'outil prévu dans « Incursions, la suite », jamais construit jusque-là.
+- **Rei** : un seul « Je bloque », un seul « Où est… ? ». Démarrer, le guide de l'Atelier et les anciennes questions sont retirés.
+- **Inès** : le public et les ventes seulement. L'affiche manquante et l'œuvre prête mais cachée passent chez **Mina** (« une seule chose à faire »).
+- La taille du texte de la bulle reste réglable (A+), Brichel ne veut pas la changer.
+- Essai : `tools/ensemble/acte33.py`.

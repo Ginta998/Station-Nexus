@@ -1,3 +1,4 @@
+import { tirerDefi } from "@/data/equipe/defis";
 // Rei Tesla, l'ingénieure de bord : l'Atelier, l'espace privé du créateur (et la mécanique de la Station).
 // Un peu gauche, sincère, très compétente : elle se détend en tête-à-tête. Elle ne parle qu'au créateur. Tutoie. Gestes entre astérisques.
 // Lore : la cadette des Tesla. Elle a grandi dans les salles des machines du Nexus, en l'an 4026, à réparer ce que les autres jetaient.
@@ -5,34 +6,6 @@
 // Sa sœur Sayuri garde les portes ; Élise invente les artefacts, Rei les installe. Elle relit les œuvres en cachette (« ne le dis pas à Inès »).
 // ctx : { h, pseudo, taches, inbox, ms (dernier manuscrit) }
 const qui = (c) => (c.pseudo ? ", " + c.pseudo : "");
-
-// Des idées pour écrire ou dessiner, quand la page reste blanche (écrites à la main, pas d'IA)
-const DEFIS = [
-  "⟨Écris¦Écrivez⟩ la scène juste avant le début de ⟨ton¦votre⟩ histoire. Celle que personne ne lira.",
-  "Un personnage ouvre une porte qu'il s'était juré de ne jamais ouvrir. Qu'y a-t-il derrière ?",
-  "⟨Raconte¦Racontez⟩ un souvenir de ⟨ton¦votre⟩ héros à travers une odeur. Une seule.",
-  "Deux personnages se disputent, mais aucun ne dit vraiment ce qu'il pense. ⟨Écris¦Écrivez⟩ leurs phrases, puis ce qu'ils taisent.",
-  "⟨Décris¦Décrivez⟩ ⟨ta¦votre⟩ ville préférée sans jamais la nommer.",
-  "⟨Ton¦Votre⟩ méchant a un rituel du matin. Lequel ?",
-  "⟨Écris¦Écrivez⟩ une lettre qu'un personnage n'enverra jamais.",
-  "Une scène entière sous la pluie. Que la pluie change quelque chose.",
-  "⟨Dessine¦Dessinez⟩ (ou ⟨décris¦décrivez⟩) l'objet que ⟨ton¦votre⟩ héros garde toujours dans sa poche.",
-  "Un dialogue de six répliques, sans aucune description. Que tout passe par les mots.",
-  "La première fois que ⟨ton¦votre⟩ héros a eu peur. Il avait quel âge ?",
-  "Un lieu de ⟨ton¦votre⟩ univers, la nuit, quand plus personne n'y est.",
-  "⟨Ton¦Votre⟩ personnage reçoit une très bonne nouvelle au pire moment. ⟨Écris¦Écrivez⟩ la seconde qui suit.",
-  "⟨Raconte¦Racontez⟩ la même scène du point de vue de quelqu'un qui passait par là.",
-  "Une chanson passe à la radio. Pourquoi ⟨ton¦votre⟩ personnage s'arrête-t-il net ?",
-  "⟨Écris¦Écrivez⟩ la fin. Juste la dernière page. ⟨Tu¦Vous⟩ ⟨verras,¦verrez,⟩ le reste viendra.",
-  "Un repas de famille dans ⟨ton¦votre⟩ univers. Qui ne parle à personne ?",
-  "Un objet banal devient le centre d'une scène : une clé, un ticket, une chaussure.",
-  "Le plus beau mensonge de ⟨ton¦votre⟩ héros. À qui l'a-t-il dit ?",
-  "Une scène en cinq phrases. Pas une de plus.",
-  "⟨Ton¦Votre⟩ personnage revient dans un endroit de son enfance. Qu'est-ce qui a changé ? Qu'est-ce qui n'a pas changé ?",
-  "⟨Écris¦Écrivez⟩ une rencontre où les deux personnages se reconnaissent sans s'être jamais vus.",
-  "Le silence après une catastrophe. Avant que quelqu'un parle.",
-  "⟨Dessine¦Dessinez⟩ une case de BD avec une seule bulle. Que dit-elle ?",
-];
 
 export const REI_ATELIER = {
   id: "rei_atelier",
@@ -49,11 +22,7 @@ export const REI_ATELIER = {
         : [`Bonsoir${qui(c)}. Une dernière session avant de dormir ?`, `Bonsoir${qui(c)} ! L'Atelier est tout à ⟨toi.¦vous.⟩ Moi, je reste dans le coin.`, `*baisse la lumière du couloir* Bonsoir${qui(c)}. C'est calme, ce soir. Parfait pour créer.`, `Bonsoir${qui(c)}. *allume la petite lampe orange* Celle-là, c'est pour les idées du soir.`, `*s'étire* Bonsoir${qui(c)} ! Longue journée ? On peut juste faire une petite chose, tu sais.`]),
       choices: [
         { me: "Qu'est-ce qui m'attend aujourd'hui ?", go: "jour" },
-        { me: "⟨Emmène-moi¦Emmenez-moi⟩ quelque part.", go: "ou" },
-        { me: "⟨Aide-moi¦Aidez-moi⟩ à démarrer.", go: "demarrer" },
-        { me: "Je bloque. Une idée ?", go: "defi" },
         { me: "On parle de mes univers ?", go: "ia" },
-        { me: "⟨Explique-moi¦Expliquez-moi⟩ l'Atelier.", go: "guide" },
         { me: "Tu peux me laisser bosser deux minutes ?", lien: { rei: -1 }, go: "p_laisse" },
         { me: "On discute un peu ?", go: "perso" },
       ],
@@ -69,65 +38,13 @@ export const REI_ATELIER = {
       ],
     },
     ordre: { expr: "neutre", say: "Ma méthode de mécano : la tâche la plus petite d'abord. Ça lance la machine. Ensuite la plus importante, pendant que ⟨tu¦vous⟩ ⟨es¦êtes⟩ chaud. Et les autres… elles peuvent souvent attendre demain.", next: "menu" },
-    ou: { expr: "sourire", say: ["Où ⟨tu¦vous⟩ ⟨veux.¦voulez.⟩ Je connais chaque couloir.", "⟨Dis-moi.¦Dites-moi.⟩ *sort son trousseau de clés*"],
-      choices: [
-        { me: "Mes œuvres et mes fichiers.", act: "go:universes", go: "emmene" },
-        { me: "Le Manuscrit.", act: "go:manuscrit", go: "emmene" },
-        { me: "La Publication.", act: "go:publish", go: "emmene" },
-        { me: "Le mode Focus.", act: "focus", go: "emmene" },
-        { me: "Le poste de Sayuri (Sécurité).", act: "securite", go: "chezelle" },
-        { me: "Les réglages.", act: "go:settings", go: "emmene" },
-        { me: "Nulle part, finalement.", go: "menu" },
-      ],
-    },
     emmene: { expr: "heureuse", say: ["C'est parti !", "Voilà. Je reste à côté si ⟨tu¦vous⟩ ⟨as¦avez⟩ besoin.", "Hop. ⟨Tu¦Vous⟩ y ⟨es.¦êtes.⟩"], next: "menu" },
 
-    // démarrer une session
-    demarrer: { expr: "sourire", say: "Par où on commence ? Écrire, ranger, ou publier ?",
-      choices: [{ me: "Écrire.", go: "ecrire" }, { me: "Ranger mes idées.", go: "ranger" }, { me: "Publier.", go: "publier" }, { me: "Je ne sais pas trop.", go: "flou" }] },
-    ecrire: { expr: "heureuse", say: "Le Manuscrit ⟨t'attend.¦vous attend.⟩ Un chapitre par jour, même petit, et dans un mois ⟨tu¦vous⟩ ⟨as¦avez⟩ un livre. *Elle ⟨te¦vous⟩ tape sur l'épaule.* Allez.",
-      choices: [{ me: "⟨Ouvre-le.¦Ouvrez-le.⟩", act: "go:manuscrit", go: "emmene" }, { me: "Avec le mode Focus.", act: "focus", go: "focus" }, { me: "Pas tout de suite.", go: "menu" }] },
-    focus: { expr: "sourire", say: "Vingt-cinq minutes. Rien d'autre que ⟨toi¦vous⟩ et ⟨ta¦votre⟩ page. Je ferme les portes du couloir, personne ne ⟨te¦vous⟩ dérangera. *chuchote* Même pas moi.", next: "menu" },
-    ranger: { expr: "sourire", say: "Le Drive : un univers, des œuvres, des fiches. Une idée par fiche, et ⟨tu¦vous⟩ la ⟨retrouveras¦retrouverez⟩ dans un an. L'Inbox, c'est pour ce qui arrive en vrac.",
-      choices: [{ me: "⟨Ouvre¦Ouvrez⟩ le Drive.", act: "go:universes", go: "emmene" }, { me: "Comment je range bien ?", go: "rangerbien" }, { me: "Merci.", go: "menu" }] },
-    rangerbien: { expr: "neutre", say: "Un univers par monde que ⟨tu¦vous⟩ ⟨inventes.¦inventez.⟩ Dedans, une œuvre par histoire. Et dans chaque œuvre, les fiches : personnages, lieux, notes. Si ⟨tu¦vous⟩ ne ⟨sais¦savez⟩ pas où mettre une idée, ⟨mets-la¦mettez-la⟩ dans l'Inbox. ⟨Tu¦Vous⟩ ⟨trieras¦trierez⟩ un jour de pluie.", next: "menu" },
-    publier: { expr: "sourire", say: "La Publication : ⟨tes¦vos⟩ créations, leur témoin, ce qui a bougé. Tout part par la même fenêtre, et rien ne part sans ⟨toi.¦vous.⟩",
-      choices: [{ me: "⟨Ouvre¦Ouvrez⟩ la Publication.", act: "go:publish", go: "emmene" }, { me: "Et les témoins ?", go: "temoins" }, { me: "Merci.", go: "menu" }] },
-    temoins: { expr: "neutre", say: "Vert, c'est en ligne et à jour. Orange, ⟨tu¦vous⟩ ⟨as¦avez⟩ changé quelque chose dans l'Atelier qui n'est pas encore sur ⟨ta¦votre⟩ Station. Éteint, ce n'est pas encore publié. *tapote une lampe* Je les ai réglées moi-même.", next: "menu" },
-    flou: { expr: "rougit", say: "*se gratte la tête* Ça m'arrive aussi, avec les moteurs. Dans ce cas, je fais un petit truc facile, pour me mettre en route. Ranger cinq fiches. Relire une page. Ça suffit souvent à lancer la machine.",
-      choices: [{ me: "Donne-moi un petit défi.", go: "defi" }, { me: "Je vais ranger un peu.", act: "go:inbox", go: "emmene" }, { me: "D'accord.", go: "menu" }] },
-
     // les défis
-    defi: { expr: "heureuse", say: DEFIS.map((d) => `*sort un papier plié de sa poche* « ${d} »`),
-      choices: [{ me: "Tes défis, c'est pour les débutants.", lien: { rei: -1 }, go: "p_defi" }, { me: "Un autre !", go: "defi" }, { me: "J'essaie, merci.", act: "go:manuscrit", go: "courage" }, { me: "D'où ⟨tu¦vous⟩ ⟨sors¦sortez⟩ ces papiers ?", go: "papiers" }] },
-    courage: { expr: "heureuse", say: ["⟨Vas-y.¦Allez-y.⟩ Je ne regarde pas. *regarde*", "Pas besoin que ce soit bien. Il faut juste que ce soit écrit."], next: "menu" },
+    defi: { expr: "heureuse", say: () => `*sort un papier plié de sa poche* « ${tirerDefi()} »`,
+      choices: [{ me: "Tes défis, c'est pour les débutants.", lien: { rei: -1 }, go: "p_defi" }, { me: "Un autre !", go: "defi" }, { me: "J'essaie.", act: "feuille:defi", go: null }, { me: "D'où ⟨tu¦vous⟩ ⟨sors¦sortez⟩ ces papiers ?", go: "papiers" }] },
     papiers: { expr: "rougit", say: "Je les écris le soir, quand les machines dorment. J'en ai des boîtes entières. Inès dit que certains sont « presque littéraires ». Venant d'elle, c'est une médaille.", next: "menu" },
 
-    // le guide de l'Atelier
-    guide: { expr: "sourire", say: "L'Atelier, c'est ⟨ton¦votre⟩ vaisseau. Chaque pièce a son usage. Laquelle je ⟨te¦vous⟩ présente ?",
-      choices: [
-        { me: "Le bureau et le Cockpit.", go: "g_pont" },
-        { me: "Le Drive et l'Inbox.", go: "g_drive" },
-        { me: "Le Manuscrit et le Carnet.", go: "g_ecrire" },
-        { me: "La Publication.", go: "publier" },
-        { me: "Les pièces pour souffler.", go: "g_souffler" },
-        { me: "Les raccourcis.", go: "g_raccourcis" },
-      ] },
-    g_pont: { expr: "neutre", say: "Le bureau, c'est l'accueil de l'Atelier : ⟨tes¦vos⟩ widgets, et ce que ⟨tu¦vous⟩ ⟨as¦avez⟩ laissé en route. Le Cockpit, ce sont ⟨tes¦vos⟩ tâches, avec des échéances, et ⟨tes¦vos⟩ objectifs, étape par étape.", next: "guide2" },
-    g_drive: { expr: "neutre", say: "Le Drive range ⟨tes¦vos⟩ univers, ⟨tes¦vos⟩ œuvres et ⟨tes¦vos⟩ fiches. L'Inbox reçoit tout ce qui arrive en vrac. Rien ne se perd : même supprimé, ça passe d'abord par la corbeille.", next: "guide2" },
-    g_ecrire: { expr: "heureuse", say: "Le Manuscrit écrit ⟨ton¦votre⟩ livre ou ⟨ton¦votre⟩ scénario directement à son vrai format, avec ses versions. Le Carnet, c'est pour dessiner, coller, griffonner : des pages comme sur une vraie table. *sourit* Élise a passé des semaines sur le papier aquarelle.", next: "guide2" },
-    g_souffler: { expr: "sourire", say: "Le Salon, la Radio, le Cinéma, l'Arcade, Alexandrie : des pièces pour souffler entre deux sessions. Une pause, ce n'est pas du temps perdu. Un moteur qui ne refroidit jamais finit par casser.", next: "guide2" },
-    g_raccourcis: { expr: "neutre", say: "Ctrl K (ou Cmd K) ouvre la recherche : un univers, une fiche, une scène, en trois lettres. Le mode Focus éteint tout le reste. Et un appui long sur un élément du menu le range où ⟨tu¦vous⟩ ⟨veux.¦voulez.⟩", act: null,
-      choices: [{ me: "⟨Ouvre¦Ouvrez⟩ la recherche.", act: "search", go: "emmene" }, { me: "Merci.", go: "guide2" }] },
-    guide2: { expr: "sourire", say: ["Une autre pièce ?", "Je continue la visite ?"],
-      choices: [
-        { me: "Le bureau et le Cockpit.", go: "g_pont" },
-        { me: "Le Drive et l'Inbox.", go: "g_drive" },
-        { me: "Le Manuscrit et le Carnet.", go: "g_ecrire" },
-        { me: "Les pièces pour souffler.", go: "g_souffler" },
-        { me: "Les raccourcis.", go: "g_raccourcis" },
-        { me: "C'est bon, merci.", go: "menu" },
-      ] },
 
     // conseils
     conseil: { expr: "neutre",
@@ -200,11 +117,8 @@ export const REI_ATELIER = {
     menu: { expr: "sourire", say: ["Autre chose ?", "Je ⟨t'écoute.¦vous écoute.⟩", "On continue ?"],
       choices: [
         { me: "Qu'est-ce qui m'attend ?", go: "jour" },
-        { me: "⟨Emmène-moi¦Emmenez-moi⟩ quelque part.", go: "ou" },
         { me: "On parle de mes univers ?", go: "ia" },
-        { me: "Une idée pour créer ?", go: "defi" },
         { me: "Un conseil ?", go: "conseil" },
-        { me: "⟨Explique-moi¦Expliquez-moi⟩ l'Atelier.", go: "guide" },
         { me: "C'est tout, merci.", go: "fin" },
       ] },
     ia: { expr: "sourire", say: ["*Rei tire vers elle un vieux terminal, souffle sur le clavier, le branche.* Le terminal de bord. Je lis ⟨ton¦votre⟩ lore, j'aide à écrire une scène, à résumer un document, à ranger les tâches. ⟨Vas-y¦Allez-y⟩, je ⟨t'écoute¦vous écoute⟩.", "*Elle allume le terminal d'un coup de poing sur le côté. Il démarre.* Voilà. ⟨Dis-moi¦Dites-moi⟩ tout. Je connais ⟨tes¦vos⟩ univers par cœur. Enfin, presque."], choices: [{ me: "C'est parti.", act: "ia" }, { me: "Plus tard.", go: "menu" }] },

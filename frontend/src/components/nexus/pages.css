@@ -53,4 +53,4 @@ html[data-pg-panneaux="relief"] .nxos .wi{background:linear-gradient(145deg,colo
 html[data-pg-panneaux="relief"] :is(.clv button,.nxos-reg button,.es-themes button){box-shadow:inset -3px -3px 7px color-mix(in srgb,#fff 6%,transparent),inset 3px 3px 8px rgba(0,0,0,.35)}
 html[data-pg-panneaux="relief"] :is(.clv button.on,.nxos-reg button.on){box-shadow:0 0 18px color-mix(in srgb,var(--brand) 55%,transparent)}
 /* Contact : le texte secondaire reste lisible sur un décor coloré */
-[data-testid=contact-page]{--text-secondary:color-mix(in srgb,var(--text-primary) 82%,var(--bg-primary))}
+[data-testid=contact-page]{--text-secondary:color-mix(in srgb,var(--text-primary) 96%,var(--bg-primary))}

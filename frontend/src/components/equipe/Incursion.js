@@ -178,7 +178,7 @@ export default function Incursion() {
         {!fin && !ligne?.aide && <p className="inc-faible"><span>Ce qui {x.elle ? "la" : "le"} chasse</span>{x.faiblesse}</p>}
         <div className="inc-bar" aria-label={`Couleur rendue : ${Math.round(couleur * 100)} %`}><i style={{ width: `${couleur * 100}%` }} /><span>{fin ? "La couleur est revenue" : `${n} / ${B} gestes`}</span></div>
         {!fin && modeEssai() && <div className="inc-essai"><small>ESSAI · TOUR DE CONTRÔLE</small>{Object.keys(GESTES).map((g) => <button key={g} onClick={() => { last.current = 0; window.dispatchEvent(new CustomEvent("nx-geste", { detail: { g: [g] } })); }} data-testid={`inc-g-${g}`}>{g}</button>)}<button onClick={() => window.dispatchEvent(new Event("nx-eq-ouvrir"))} data-testid="inc-ouvrir-ines">Ouvrir Inès</button></div>}
-        {!fin && <div className="inc-acts"><button onClick={ecouter} data-testid="inc-ear">Tendre l'oreille</button><button onClick={plusTard} data-testid="inc-later">Pas maintenant</button><small>{x.elle ? "Elle" : "Il"} revient {x.horaire}.</small></div>}
+        {!fin && <div className="inc-acts"><button className="inc-creer" onClick={() => window.dispatchEvent(new CustomEvent("nx-feuille", { detail: {} }))} data-testid="inc-creer">Créer, ici</button><button onClick={ecouter} data-testid="inc-ear">Tendre l'oreille</button><button onClick={plusTard} data-testid="inc-later">Pas maintenant</button><small>{x.elle ? "Elle" : "Il"} revient {x.horaire}.</small></div>}
       </div>}
     </aside>
   </>);

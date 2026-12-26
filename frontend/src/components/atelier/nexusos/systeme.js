@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { momentNX } from "@/lib/nx";
-import { IoClose, IoMicOutline, IoCameraOutline, IoLinkOutline, IoMoonOutline, IoNotificationsOutline, IoTrashOutline, IoVolumeHighOutline } from "react-icons/io5";
+import { IoClose, IoMoonOutline, IoNotificationsOutline, IoTrashOutline, IoVolumeHighOutline } from "react-icons/io5";
 import Visage from "@/components/equipe/Visage";
-import { atelierApi, mediaFromUpload } from "@/lib/atelier";
 import "./systeme.css";
 
 // Le système de Nexus OS : les notifications (un seul tiroir, « Ne pas déranger »), la reprise de session,
-// les mises en page selon l'heure, la capture express, la feuille des raccourcis, Rei qui propose au bon moment,
+// les mises en page selon l'heure, la feuille des raccourcis, Rei qui propose au bon moment,
 // les réactions de l'Équipe, l'accessibilité et les gestes du téléphone.
 
 /* ---------- notifications ---------- */
@@ -73,43 +72,6 @@ export function lireDefil(k) { try { return (JSON.parse(localStorage.getItem("nx
 export const MOMENTS = [["matin", "Matin", 5, 12], ["aprem", "Après-midi", 12, 18], ["soir", "Soir", 18, 23], ["nuit", "Nuit", 23, 5]];
 export const momentDe = (h = new Date().getHours()) => (MOMENTS.find(([, , a, b]) => (a < b ? h >= a && h < b : h >= a || h < b)) || MOMENTS[0])[0];
 export const miseAuto = (S) => (S.auto && S.auto[momentDe()]) || null;
-
-/* ---------- la capture express : une idée, dite, photographiée ou collée, file dans l'Inbox ---------- */
-export function Capture({ at, onClose }) {
-  const [t, setT] = useState(""); const [ecoute, setEcoute] = useState(false); const [photo, setPhoto] = useState(null); const rec = useRef(null); const fi = useRef(null);
-  const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
-  useEffect(() => () => { try { rec.current?.stop(); } catch (_) { /* rien */ } }, []);
-  const dicter = () => {
-    if (ecoute) { rec.current?.stop(); return; }
-    try { const r = new SR(); r.lang = "fr-FR"; r.interimResults = true; r.continuous = true; const base = t ? t + " " : "";
-      r.onresult = (e) => setT(base + [...e.results].map((x) => x[0].transcript).join(" ")); r.onend = () => setEcoute(false); r.onerror = () => setEcoute(false); r.start(); rec.current = r; setEcoute(true); }
-    catch (_) { toast("La dictée n'est pas disponible dans ce navigateur."); }
-  };
-  const garder = async () => {
-    const txt = t.trim(); if (!txt && !photo) return;
-    try {
-      const lien = /^https?:\/\/\S+$/.test(txt);
-      let media = [];
-      if (photo) { const up = await atelierApi.upload(photo).catch(() => null); if (up?.url) media = [mediaFromUpload(up)]; }
-      await at.createItem?.({ kind: media.length ? "file" : "note", title: (txt.split("\n")[0] || photo?.name || "Photo").slice(0, 80), content: txt, links: lien ? [txt] : [], media, universe_id: null, fields: { capture: true } });
-      toast.success("Rangé dans l'Inbox"); onClose();
-    } catch (_) { toast.error("La capture n'a pas pu être gardée."); }
-  };
-  return (<div className="nxt-voile c" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-    <div className="nxc" role="dialog" aria-label="Capture express" data-testid="nxos-capture">
-      <header><b>Une idée, vite</b><small>Elle part dans l'Inbox · tu la trieras plus tard</small></header>
-      <textarea autoFocus value={t} onChange={(e) => setT(e.target.value)} placeholder="Écris, colle un lien, ou dicte…" onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) garder(); if (e.key === "Escape") onClose(); }} />
-      {photo && <p className="nxc-ph">Photo : {photo.name} <button onClick={() => setPhoto(null)}>Retirer</button></p>}
-      <div className="nxc-act">
-        {SR && <button className={ecoute ? "on" : ""} onClick={dicter} aria-pressed={ecoute}><IoMicOutline size={16} />{ecoute ? "J'écoute…" : "Dicter"}</button>}
-        <button onClick={() => fi.current?.click()}><IoCameraOutline size={16} />Photo</button>
-        <button onClick={async () => { try { const c = await navigator.clipboard.readText(); if (c) setT((x) => (x ? x + "\n" : "") + c); } catch (_) { toast("Colle avec Ctrl V dans la zone de texte."); } }}><IoLinkOutline size={16} />Coller</button>
-        <span />
-        <button className="go" onClick={garder} data-testid="nxos-capture-ok">Garder</button>
-      </div>
-      <input ref={fi} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { setPhoto(e.target.files?.[0] || null); e.target.value = ""; }} />
-    </div></div>);
-}
 
 /* ---------- Rei propose, l'Équipe réagit ---------- */
 const VISAGES = { Rei: "rei", Mina: "mina", "Élise": "elise", Sayuri: "sayuri", "Inès": "ines" };

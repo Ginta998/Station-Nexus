@@ -34,9 +34,8 @@ with sync_playwright() as pw:
     cherche(q); l=A.locator('.ai-row').first; (l.tap if TEL else l.click)(); A.wait_for_timeout(3000); ok(f'toucher « {q} » ouvre {n}',A.locator(sel).first.is_visible() and A.locator('.ai-wrap').count()==0); A.screenshot(path=f'/tmp/n/{W}_cho_{q[:3]}.png'); A.keyboard.press('Escape'); A.wait_for_timeout(900); A.goto(U+'/'); A.wait_for_timeout(900); A.evaluate("()=>['nx-at-view','nx-fiche','nx-fiche-reprise'].forEach(k=>sessionStorage.removeItem(k))"); A.goto(U+'/atelier'); A.wait_for_selector('[data-testid=nxos-dock]',timeout=60000); A.wait_for_timeout(6000)
   def ines(): A.evaluate("()=>window.dispatchEvent(new Event('nx-equipe-choix'))"); A.locator('[data-testid=ch-ines]').click(); dit(A); rep(A,"aujourd'hui"); return dit(A)
   vus=[]
-  for i in range(4):
-    t=ines(); vus.append(t); print('     ',t[:120])
-    if "pas d'affiche" in t: break
-    rep(A,"C'est noté"); A.evaluate("()=>window.dispatchEvent(new Event('nx-bulle-ranger'))"); A.wait_for_timeout(600)
-  ok('elle ne redit jamais la même chose',len(set(vus))==len(vus)); ok('elle parle de l’affiche',"pas d'affiche" in vus[-1]); rep(A,"y vais"); A.wait_for_timeout(4500); A.screenshot(path=f'/tmp/n/{W}_ines_aff.png'); T0=A.locator('body').inner_text(); ok('elle ouvre l’œuvre, sur son affiche','Born X Burn' in T0 and not A.locator('.nxo-geste').count() and A.locator('[class^=of-],[class*=" of-"]').count()>0)
+  for i in range(5):
+    t=ines(); vus.append(t); print('     ',t[:130]); rep(A,"C'est noté"); A.evaluate("()=>window.dispatchEvent(new Event('nx-bulle-ranger'))"); A.wait_for_timeout(600)
+  ok('elle ne redit jamais la même chose',len(set(vus))==len(vus)); ok('public et ventes, pas les affiches',not any('affiche' in x for x in vus))
+  A.evaluate("()=>window.dispatchEvent(new Event('nx-equipe-choix'))"); A.locator('[data-testid=ch-mina]').click(); dit(A); rep(A,'trop compliqué'); dit(A); rep(A,'une seule chose'); t=dit(A); print('      Mina :',t); ok('Mina : l’affiche, et rien d’autre','affiche' in t); rep(A,"y vais"); A.wait_for_timeout(4500); T0=A.locator('body').inner_text(); ok('elle ouvre l’œuvre','Born X Burn' in T0 and A.locator('[class^=of-],[class*=" of-"]').count()>0); A.screenshot(path=f'/tmp/n/{W}_ines_aff.png')
   print(len([e for e in ERR if e[1]=='JS']),'erreurs',ERR[:4])

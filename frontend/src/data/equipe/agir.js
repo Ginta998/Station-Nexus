@@ -1,8 +1,9 @@
 // 26 déc. 2026 (Brichel) : « il faut qu'elles aident vraiment, qu'elles guident, qui mène directement là où il faut ».
 // Une phrase, puis l'endroit exact. Jamais une encyclopédie. Pour l'artiste, chez lui.
 //   Rei : où sont les choses, habiller, réparer · Élise : un seul artefact, avec la raison · Inès : une chose à faire aujourd'hui · Mina : « J'ai un problème »
-// Actes : os:x (NexusOS ouvre l'endroit) · app:page · fiche:module (Nexus Shop) · probleme · messages · nav:/…  (lib/agirEquipe.js)
+// Actes : feuille:mode:minutes (la feuille, sur place) · os:x (NexusOS ouvre l'endroit) · app:page · fiche:module (Nexus Shop) · probleme · messages · nav:/…  (lib/agirEquipe.js)
 import { aModule } from "@/lib/modulesEtat";
+import { tirerDefi } from "@/data/equipe/defis";
 
 const PB = "probleme";
 const T = (x) => `« ${x} »`;
@@ -26,16 +27,17 @@ const REI = {
     bloque: { expr: "sourire", say: ["*Elle pousse un tabouret vers ⟨toi¦vous⟩.* Ça arrive à toutes les machines. Qu'est-ce qui coince ?", "On regarde ça ensemble. Ça coince où ?"],
       choices: [{ me: "Ma page est vide.", go: "b_vide" }, { me: "J'ai trop de projets.", go: "b_trop" }, { me: "Je n'ai personne avec moi.", go: "b_seul" }, { me: "Je n'avance plus.", go: "b_lent" }, { me: "Je n'arrive pas à le faire bien.", go: "b_dur" }] },
     b_vide: { expr: "heureuse", say: "Huit minutes. ⟨Écris¦Écrivez⟩ ou ⟨dessine¦dessinez⟩ n'importe quoi, sans ⟨t'arrêter¦vous arrêter⟩. L'envie vient après le premier trait, jamais avant.",
-      choices: [{ me: "⟨Donne-moi¦Donnez-moi⟩ une idée.", go: "defi" }, { me: "J'écris.", act: "app:manuscrit", go: null }, { me: "Je dessine.", act: "app:carnet", go: null }] },
+      choices: [{ me: "J'écris.", act: "feuille:ecrire:8", go: null }, { me: "Je dessine.", act: "feuille:dessiner:8", go: null }, { me: "⟨Donne-moi¦Donnez-moi⟩ une idée.", go: "b_idee" }] },
+    b_idee: { expr: "heureuse", say: () => `*Elle sort un papier plié de sa poche.* « ${tirerDefi()} »`, choices: [{ me: "J'essaie.", act: "feuille:defi", go: null }, { me: "Une autre.", go: "b_idee" }, { me: "Merci, Rei.", go: "menu" }] },
     b_trop: { expr: "neutre", say: "Un grand, deux petits. Pas plus. Le grand avance chaque semaine, les petits ⟨te¦vous⟩ reposent du grand. Les autres ne sont pas morts, ils attendent dans l'Inbox.",
       choices: [{ me: "Je range ça.", act: "app:tasks", go: null }, { me: "Et si je me trompe ?", go: "b_trompe" }, { me: "Merci, Rei.", go: "menu" }] },
     b_trompe: { expr: "sourire", say: "Alors ⟨tu échangeras¦vous échangerez⟩ dans un mois. Une pièce mal montée, ça se démonte. Une pièce jamais montée, on ne saura jamais.", next: "menu" },
     b_seul: { expr: "heureuse", say: "Moi, je répare mieux quand Élise me passe les outils. ⟨Trouve¦Trouvez⟩ une personne. ⟨Proposez¦Proposez⟩ quelque chose de petit, à deux, avec une date.".replace("⟨Proposez¦Proposez⟩", "⟨Propose¦Proposez⟩"),
       choices: [{ me: "J'écris à quelqu'un.", act: "nav:/atelier?etape=publier/gens", go: null }, { me: "Je l'invite dans mon Atelier.", act: "nav:/voyage", go: null }, { me: "Plus tard.", go: "menu" }] },
     b_lent: { expr: "sourire", say: "Une phrase par jour. Ou un trait. Toujours à la même heure. Si ⟨tu rates¦vous ratez⟩ un jour, ⟨tu reprends¦vous reprenez⟩ le lendemain, et on n'en parle plus.",
-      choices: [{ me: "Je fais celle d'aujourd'hui.", act: "app:manuscrit", go: null }, { me: "Merci, Rei.", go: "menu" }] },
+      choices: [{ me: "Je fais celle d'aujourd'hui.", act: "feuille:ecrire", go: null }, { me: "⟨Ferme-moi¦Fermez-moi⟩ la porte vingt-cinq minutes.", act: "app:@focus", go: null }, { me: "Merci, Rei.", go: "menu" }] },
     b_dur: { expr: "neutre", say: "⟨Refais-le¦Refaites-le⟩ en tout petit, une seule difficulté à la fois. Puis ⟨dors¦dormez⟩ dessus. Je te jure, la nuit serre des boulons.".replace("Je te jure", "Je ⟨te¦vous⟩ jure"),
-      choices: [{ me: "Je réessaie en petit.", act: "app:carnet", go: null }, { me: "Merci, Rei.", go: "menu" }] },
+      choices: [{ me: "Je réessaie en petit.", act: "feuille:dessiner", go: null }, { me: "Merci, Rei.", go: "menu" }] },
     panne: { expr: "serieuse", say: "*Elle pose sa clé.* ⟨Écris-le¦Écrivez-le⟩ avec ⟨tes¦vos⟩ mots, même vite. Ça part à la tour, avec la page où ⟨tu es¦vous êtes⟩. La réponse arrive dans ⟨tes¦vos⟩ Messages.",
       choices: [{ me: "Je l'écris.", act: PB, go: null }, { me: "Plus tard.", go: "menu" }] },
   },
@@ -102,13 +104,20 @@ const nouveautes = () => { const L = neufs(); const N = {}; if (!L.length) N.e_n
 
 /* ---------- Inès : une seule chose à faire aujourd'hui, d'après la vraie Station ---------- */
 // ctx.elan : voir lib/elan.js. Une règle ne parle que si elle est vraie ; la première passe devant.
-// quand tout est en ordre : aller vers quelqu'un, et jamais deux fois la même idée de suite
-const LIENS = ["Tout est en ordre ici. Alors ⟨sors¦sortez⟩. ⟨Écris¦Écrivez⟩ à un artiste que ⟨tu admires¦vous admirez⟩, sans rien demander.", "⟨Choisis¦Choisissez⟩ une personne qui ⟨te¦vous⟩ suit depuis longtemps. ⟨Dis-lui¦Dites-lui⟩ merci, aujourd'hui.", "⟨Montre¦Montrez⟩ un travail pas fini à une seule personne. ⟨Demande-lui¦Demandez-lui⟩ où elle s'est arrêtée.", "Quelqu'un ⟨t'a¦vous a⟩ aidé cette année. ⟨Envoie-lui¦Envoyez-lui⟩ ce que ⟨tu as¦vous avez⟩ fait depuis.", "⟨Parle¦Parlez⟩ du travail d'un autre artiste aujourd'hui. Pas du ⟨tien¦vôtre⟩. On se souvient de ceux qui font ça."];
+// quand tout est en ordre : une chose pour ton public ou tes ventes, jamais deux fois la même de suite.
+// Créer et s'entourer, c'est Rei ; rassurer et finir une œuvre, c'est Mina (26 déc., Brichel).
+const LIENS = [
+  ["⟨Choisis¦Choisissez⟩ une personne qui ⟨te¦vous⟩ suit depuis longtemps. ⟨Dis-lui¦Dites-lui⟩ merci, par son prénom.", "⟨Écris-lui¦Écrivez-lui⟩.", "nav:/atelier?etape=publier/gens"],
+  ["Une seule œuvre cette semaine. Un détail aujourd'hui sur ⟨tes¦vos⟩ réseaux, le lien vendredi.", "⟨Montre-moi¦Montrez-moi⟩ les images.", "nav:/atelier?etape=publier/tous"],
+  ["Une lettre à ⟨tes¦vos⟩ abonnés, sans rien vendre. Trois lignes sur ⟨ta¦votre⟩ semaine. C'est celle-là qu'on ouvre.", "J'écris la lettre.", "app:newsletter", "news"],
+  ["⟨Regarde¦Regardez⟩ ce que ⟨ton¦votre⟩ public lit vraiment. C'est souvent autre chose que ce qu'on croit.", "⟨Montre-moi¦Montrez-moi⟩.", "app:stats", "stats"],
+  ["⟨Relis tes¦Relisez vos⟩ prix. S'ils n'ont pas bougé depuis un an, ⟨tu gagnes¦vous gagnez⟩ moins qu'avant.", "J'y vais.", "nav:/atelier?etape=comptes/chiffres"]];
+const lien = (e) => { const L = LIENS.filter((x) => !x[3] || aModule(x[3])); return L[e.tour % L.length]; };
 /* 26 déc. (Brichel : « Inès se répète ») : ce que tu as noté, ou là où tu es allé, elle n'en reparle pas avant une semaine ; quelqu'un qui attend, le lendemain.
    Si c'est réglé, la règle ne parle plus d'elle-même. Une autre œuvre dans le même cas, c'est un autre sujet. */
 const MEM = "nx-ines-notes", J1 = 864e5;
 const lireNotes = () => { try { return JSON.parse(localStorage.getItem(MEM) || "{}") || {}; } catch (_) { return {}; } };
-const sujet = (x, e) => { const o = { bientot: e.bientot, neuf: e.neuf, pret: e.pret, affiche: e.sansAffiche }[x.k]; return x.k + (o ? "." + o.id : x.k === "commandes" || x.k === "messages" ? "." + e[x.k] : ""); };
+const sujet = (x, e) => { const o = { bientot: e.bientot, neuf: e.neuf }[x.k]; return x.k + (o ? "." + o.id : x.k === "commandes" || x.k === "messages" ? "." + e[x.k] : ""); };
 export const noterElan = (cle) => { const n = lireNotes(), t = Date.now(); Object.keys(n).forEach((k) => { if (typeof n[k] !== "number" || (k !== "tour" && t - n[k] > 30 * J1)) delete n[k]; }); if (cle === "lien") n.tour = (n.tour || 0) + 1; else n[cle] = t; try { localStorage.setItem(MEM, JSON.stringify(n)); } catch (_) { /* rien */ } };
 export const elansDuJour = (e0, t = Date.now(), n = lireNotes()) => { const e = { ...e0, tour: n.tour || 0 }; return ELANS.filter((x) => x.si(e) && !(n[sujet(x, e)] && t - n[sujet(x, e)] < (x.k === "commandes" || x.k === "messages" ? J1 : 7 * J1))).slice(0, 3).map((x) => ({ x, e, cle: sujet(x, e) })); };
 export const ELANS = [
@@ -116,23 +125,21 @@ export const ELANS = [
   { k: "messages", si: (e) => e.messages > 0, dit: (e) => `${e.messages > 1 ? `${e.messages} messages ⟨t'attendent¦vous attendent⟩` : "Un message ⟨t'attend¦vous attend⟩"}. Avant de chercher du monde, ⟨réponds¦répondez⟩ à ceux qui sont là.`, me: "⟨Ouvre-les¦Ouvrez-les⟩.", act: "messages" },
   { k: "bientot", si: (e) => e.bientot, dit: (e) => `La sortie de ${T(e.bientot.titre)}, c'est ${e.bientot.quand}. ⟨Préviens¦Prévenez⟩ une personne aujourd'hui. Une vraie, par son prénom. Pas une annonce.`, me: "⟨Écris¦Écrivez⟩ à quelqu'un.", act: "nav:/atelier?etape=publier/gens" },
   { k: "neuf", si: (e) => e.neuf, dit: (e) => `La sortie de ${T(e.neuf.titre)}, ${e.neuf.quand === "aujourd'hui" ? "c'est" : "c'était"} ${e.neuf.quand}. Presque tout le monde s'arrête là. ⟨Demande¦Demandez⟩ à quelqu'un ce qu'il en a pensé.`, me: "⟨Montre-moi¦Montrez-moi⟩ où.", act: "nav:/atelier?etape=publier/gens" },
-  { k: "pret", si: (e) => e.pret, dit: (e) => `${T(e.pret.titre)} a son affiche, et personne ne peut la voir. ⟨Relis¦Relisez⟩ une fois, puis ⟨publie¦publiez⟩.`, me: "J'y vais.", act: (e) => `oeuvre:${e.pret.id}` },
   { k: "silence", si: (e) => e.silence, dit: (e) => (e.oeuvres ? "Rien n'est sorti depuis plus d'un mois. Pas besoin d'une œuvre finie. Un détail, un raté, une page du journal, montré à quelqu'un aujourd'hui." : "⟨Ta¦Votre⟩ Station attend sa première œuvre. ⟨Mets¦Mettez⟩ un fragment, même court. On corrige en marchant."), me: "Écrire dans le journal.", act: "app:journal", me0: "Créer.", act0: "nav:/atelier?etape=creer" },
-  { k: "affiche", si: (e) => e.sansAffiche, dit: (e) => `${T(e.sansAffiche.titre)} n'a pas d'affiche. C'est la première chose qu'on regarde. Ça se règle aujourd'hui.`, me: "J'y vais.", act: (e) => `oeuvre:${e.sansAffiche.id}:id` },
   { k: "prix", si: (e) => e.sansPrix, dit: () => "Aucune de ⟨tes¦vos⟩ œuvres n'a de prix, et le soutien est fermé. Quelqu'un voudrait peut-être ⟨t'aider¦vous aider⟩, et il n'a aucune porte. ⟨Ouvre-en¦Ouvrez-en⟩ une.", me: "Ouvrir le soutien.", act: "nav:/atelier?etape=comptes/soutien" },
   { k: "service", si: (e) => e.sansService, dit: () => "⟨Tes¦Vos⟩ services sont fermés. ⟨Écris¦Écrivez⟩ une seule chose que ⟨tu sais¦vous savez⟩ faire pour quelqu'un, avec un prix de départ.", me: "J'y vais.", act: "nav:/atelier?etape=comptes/services" },
-  { k: "lien", si: () => true, dit: (e) => LIENS[e.tour % LIENS.length], me: "⟨Écris¦Écrivez⟩ à quelqu'un.", act: "nav:/atelier?etape=publier/gens" },
+  { k: "lien", si: () => true, dit: (e) => lien(e)[0], me: (e) => lien(e)[1], act: (e) => lien(e)[2] },
 ];
 const ines = (ctx) => {
   if (!ctx?.elan) return null; const L = elansDuJour(ctx.elan); const nodes = {};
   L.forEach(({ x, e, cle }, i) => { const zero = x.act0 && !e.oeuvres; const act = zero ? x.act0 : typeof x.act === "function" ? x.act(e) : x.act;
-    nodes["i_" + i] = { expr: "serieuse", say: x.dit(e), choices: [{ me: zero ? x.me0 : x.me, act: ["elan:" + cle, act], go: null }, ...(L[i + 1] ? [{ me: "Et à part ça ?", go: "i_" + (i + 1) }] : []), { me: "C'est noté.", act: "elan:" + cle, go: "menu" }] }; });
+    nodes["i_" + i] = { expr: "serieuse", say: x.dit(e), choices: [{ me: zero ? x.me0 : typeof x.me === "function" ? x.me(e) : x.me, act: ["elan:" + cle, act], go: null }, ...(L[i + 1] ? [{ me: "Et à part ça ?", go: "i_" + (i + 1) }] : []), { me: "C'est noté.", act: "elan:" + cle, go: "menu" }] }; });
   const q = { me: "Je fais quoi aujourd'hui ?", go: "i_0" }; return { tete: [q], fin: [q], nodes };
 };
 
 /* ---------- Mina : rassurer, faire simple (26 déc., Brichel) ; et « J'ai un problème », pour tout le monde ---------- */
-const mina = (c) => { const m = (c.manquants || [])[0], a = c.elan?.sansAffiche;
-  const simple = c.elan && !c.elan.oeuvres && !c.elan.pret ? { say: "Une seule chose : commencer. Un titre suffit, même provisoire. Personne ne le verra tant que vous ne l'avez pas décidé.", me: "Je commence.", act: "nav:/atelier?etape=creer" } : a ? { say: `Une seule chose : l'affiche de ${T(a.titre)}. Le reste peut attendre, je vous le promets.`, me: "J'y vais.", act: `oeuvre:${a.id}:id` } : m ? { say: `Une seule chose : ${m.manque[0]} de ${T(m.titre)}. Deux minutes, et c'est derrière vous.`, me: "J'y vais.", act: `oeuvre:${m.id}` } : !c.elan ? { say: "Une seule chose : la montrer à une personne qui vous veut du bien.", me: "Je choisis quelqu'un.", act: "nav:/atelier?etape=publier/gens" } : { say: "Rien ne manque. Il ne reste qu'à la montrer à une personne qui vous veut du bien.", me: "Je choisis quelqu'un.", act: "nav:/atelier?etape=publier/gens" };
+const mina = (c) => { const m = (c.manquants || [])[0], a = c.elan?.sansAffiche, p = c.elan?.pret;
+  const simple = c.elan && !c.elan.oeuvres && !c.elan.pret ? { say: "Une seule chose : commencer. Un titre suffit, même provisoire. Personne ne le verra tant que vous ne l'avez pas décidé.", me: "Je commence.", act: "nav:/atelier?etape=creer" } : p ? { say: `Une seule chose : ${T(p.titre)}. Tout y est, et personne ne peut encore la voir. Relisez-la une fois, puis publiez-la.`, me: "J'y vais.", act: `oeuvre:${p.id}` } : a ? { say: `Une seule chose : l'affiche de ${T(a.titre)}. Le reste peut attendre, je vous le promets.`, me: "J'y vais.", act: `oeuvre:${a.id}:id` } : m ? { say: `Une seule chose : ${m.manque[0]} de ${T(m.titre)}. Deux minutes, et c'est derrière vous.`, me: "J'y vais.", act: `oeuvre:${m.id}` } : !c.elan ? { say: "Une seule chose : la montrer à une personne qui vous veut du bien.", me: "Je choisis quelqu'un.", act: "nav:/atelier?etape=publier/gens" } : { say: "Rien ne manque. Il ne reste qu'à la montrer à une personne qui vous veut du bien.", me: "Je choisis quelqu'un.", act: "nav:/atelier?etape=publier/gens" };
   return { tete: [{ me: "J'ai peur que ce ne soit pas assez bien.", go: "m_peur" }, { me: "C'est trop compliqué.", go: "m_simple" }], fin: [PROBLEME], nodes: { probleme: N_PROBLEME,
     m_peur: { expr: "sourire", say: ["Presque tous ceux que j'accueille me disent cela, juste avant qu'un visiteur s'arrête devant leur œuvre. Elle n'a pas besoin d'être parfaite. Elle a besoin d'être vue.", "C'est le signe que vous y tenez. Montrez-la à une seule personne d'abord. Pas à tout le monde. On ira doucement."], choices: [{ me: "Par quoi je commence ?", go: "m_une" }, { me: "Je la montre à quelqu'un.", act: "nav:/atelier?etape=publier/gens", go: null }, { me: "Merci, Mina.", go: "menu" }] },
     m_simple: { expr: "sourire", say: "Alors oublions tout le reste. Deux boutons suffisent : Créer, et Publier. Vous apprendrez les autres le jour où vous en aurez envie.", choices: [{ me: "Créer.", act: "nav:/atelier?etape=creer", go: null }, { me: "Publier.", act: "nav:/atelier?etape=publier", go: null }, { me: "Dites-moi une seule chose à faire.", go: "m_une" }] },
