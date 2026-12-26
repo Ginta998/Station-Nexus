@@ -8,7 +8,8 @@ import { shelfState } from "@/lib/shelf";
 import Vignette from "@/components/nexus/Vignette";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import "@/components/atelier/alexandrie.css";
-import CarteSoutien from "@/components/CarteSoutien";
+import { Coupon, CarteMembre } from "@/components/CarteSoutien";
+import "@/pages/soutien.css";
 import "@/pages/collection.css";
 
 /*
@@ -37,7 +38,7 @@ export default function Shelf() {
         <div><h2>{une.c.title}</h2><p>{enCours ? (une.s.total ? `Chapitre ${une.s.unit} sur ${une.s.total}` : "Tu l'as commencé") : "La première pièce de ta collection ?"}</p>{enCours && <span className="cl-pr"><i style={{ width: `${Math.round((une.s.ratio || 0) * 100)}%` }} /></span>}
           <button className="st-go" onClick={() => open(une.c)} data-testid="cl-reprendre">{enCours ? "Reprendre" : "Commencer"}</button></div></section>}
       <Rangee titre="En cours" L={reading.slice(1)} /><Rangee titre="Terminé" L={done} /><Rangee titre="Vu" L={seen} />
-      {window.__cartes && <section className="cl-e"><h3>Tes soutiens <small>{window.__cartes.length}</small></h3><div className="cl-cs">{window.__cartes.map((k, i) => <CarteSoutien key={i} {...k}><span className="st-mot">{k.mot}</span></CarteSoutien>)}</div></section>}
+      {window.__cartes && <section className="cl-e"><h3>Tes soutiens <small>{window.__cartes.length}</small></h3><div className="cl-cs">{window.__cartes.map((k, i) => (k.mois ? <CarteMembre key={i} {...k} /> : <Coupon key={i} {...k} garde><span className="st-mot">{k.mot}</span></Coupon>))}</div></section>}
       <Rangee titre="À découvrir" L={autres} dort />
     </main>
   );

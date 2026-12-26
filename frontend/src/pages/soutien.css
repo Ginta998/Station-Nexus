@@ -7,24 +7,6 @@
 .st-c{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:18px max(20px,4vw) 90px}
 .st h1{margin:0;font-family:var(--font-display,inherit);font-weight:700;font-size:clamp(38px,10.5vw,84px);line-height:.98;letter-spacing:-.02em;text-wrap:balance}
 .st-p{margin:12px 0 0;font-size:18px;line-height:1.45;color:var(--text-secondary);max-width:32ch}
-/* la carte */
-.st-carte{position:relative;display:flex;aspect-ratio:1.62;width:100%;max-width:620px;margin:0 auto;border-radius:14px;overflow:hidden;color:#fff;isolation:isolate;transform:perspective(1100px) rotateX(5deg) rotateY(-7deg) rotateZ(-1.2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);
- background:linear-gradient(118deg,color-mix(in srgb,var(--brand) 62%,#05060b),color-mix(in srgb,var(--brand) 20%,#07080e) 58%,#07080e);-webkit-mask:radial-gradient(circle 15px at 68% 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 15px at 68% 100%,#0000 97%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 15px at 68% 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 15px at 68% 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
-.st-carte:hover{transform:perspective(1100px) rotateX(0) rotateY(0)}
-.st-kj{position:absolute;z-index:-1;left:0;top:0;bottom:0;width:68%;overflow:hidden;display:grid;place-items:center end;font:900 min(62vw,360px)/1 "Shippori Mincho",serif;color:#fff;opacity:.13;white-space:nowrap}
-.st-carte::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:repeating-linear-gradient(97deg,#fff0 0 2px,#ffffff12 2px 3px),repeating-radial-gradient(circle at 104% 118%,#fff0 0 7px,#ffffff14 7px 8px)}
-.st-carte::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 3px #0009}
-.st-holo{position:absolute;inset:-20%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.34;background:linear-gradient(112deg,transparent 40%,color-mix(in srgb,var(--brand) 60%,#fff) 46%,#fff 50%,color-mix(in srgb,var(--brand) 70%,#ffd9a0) 54%,transparent 66%);transform:translateX(-46%);animation:stHolo 7s ease-in-out infinite}
-@keyframes stHolo{0%,55%{transform:translateX(-62%)}100%{transform:translateX(62%)}}
-.st-g{flex:0 0 68%;display:flex;flex-direction:column;justify-content:space-between;padding:6.2% 5% 5.4% 6.2%;min-width:0}
-.st-g small,.st-d small{font-size:12px;letter-spacing:.02em;opacity:.78}
-.st-g b{display:block;font:700 clamp(19px,5.6vw,33px)/1.05 var(--font-display,inherit);margin-top:4px}
-.st-mot{display:block;width:100%;padding:8px 0;border:0;border-bottom:2px solid rgba(255,255,255,.34);border-radius:0;background:none;color:#fff;font:500 clamp(16px,4.3vw,21px)/1.3 var(--font-body,inherit);outline:0}
-.st-mot::placeholder{color:rgba(255,255,255,.72)}.st-mot:focus{border-color:#fff}
-.st-d{flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6% 0 5.4%;position:relative}
-.st-d::before{content:"";position:absolute;left:-1px;top:17px;bottom:17px;width:2px;background:repeating-linear-gradient(#fff6 0 6px,#0000 6px 13px)}
-.st-d strong{font:700 clamp(38px,11.5vw,70px)/1 var(--font-display,inherit);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.st-d strong.g{font-size:clamp(28px,8vw,50px)}
 /* le montant */
 .st-quand{display:flex;gap:26px;margin-bottom:6px}
 .st-quand button{padding:10px 0;border:0;background:none;color:var(--text-secondary);font-family:inherit;font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 3px 0 -1px transparent}
@@ -41,16 +23,13 @@
 .st-merci p{margin:0;font:600 clamp(26px,7vw,52px)/1.22 var(--font-display,inherit);letter-spacing:-.01em}
 .st-merci p span{margin-right:.55em;white-space:nowrap}.st-merci p span:nth-child(3n+2){opacity:.62}.st-merci p span:nth-child(4n+3){color:var(--brand)}
 @media(min-width:960px){.st-c{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:7vw;align-items:center;padding-top:5vh;min-height:calc(100vh - 90px);box-sizing:border-box}
- .st-t{align-self:end}.st-b{align-self:start}.st-carte{grid-column:2;grid-row:1/span 2;max-width:none}.st-g b{font-size:clamp(24px,2.4vw,38px)}.st-d strong{font-size:clamp(50px,5.4vw,96px)}.st h1{font-size:clamp(48px,5.6vw,96px)}.st-m button{font-size:30px}.st-m button[aria-pressed=true]{font-size:64px}.st-mot{font-size:20px}.st-kj{font-size:min(30vw,460px)}.st-n{text-align:left}}
-@media(prefers-reduced-motion:reduce){.st-holo{animation:none;transform:translateX(12%)}}
+ .st-t{align-self:end}.st-b{align-self:start}.st-obj{grid-column:2;grid-row:1/span 2}.st-obj>*{max-width:none}.st h1{font-size:clamp(48px,5.6vw,96px)}.st-m button{font-size:30px}.st-m button[aria-pressed=true]{font-size:64px}.st-n{text-align:left}}
+
 .st-fait{position:relative;z-index:1;padding-bottom:90px}
 /* sur téléphone, la Station s'affiche à 76 % : les petits textes doivent rester lisibles */
-@media(max-width:720px){.st-g small,.st-d small{font-size:16px}.st-p,.cl-une p{font-size:22px}.st-n{font-size:19px}.st-go{min-height:78px;font-size:26px}.st-quand button{font-size:23px}.st-m .autre{font-size:22px}.st-mot{font-size:23px}.st-g b{font-size:29px}.st-c{padding-bottom:56px}.st-merci h2,.cl-e h3{font-size:28px}}
-/* la carte : tout se mesure sur elle, à toutes les tailles */
-.st .st-carte,.cl .st-carte{container-type:inline-size}
-.st-carte .st-g b{font-size:clamp(20px,6.4cqw,46px)}.st-carte .st-d strong{font-size:11.5cqw}.st-carte .st-d strong.g{font-size:9cqw}
-.st-carte .st-mot{font-size:clamp(17px,4.7cqw,30px);line-height:1.25;resize:none;overflow:hidden;field-sizing:content;max-height:2.9em;box-sizing:border-box}
+@media(max-width:720px){.st-p,.cl-une p{font-size:22px}.st-n{font-size:19px}.st-go{min-height:78px;font-size:26px}.st-quand button{font-size:23px}.st-m .autre{font-size:22px}.st-c{padding-bottom:56px}.st-merci h2,.cl-e h3{font-size:28px}}
 /* une fois ou chaque mois : le premier choix, en grand */
 .st-quand{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:10px}.st-quand button{min-height:60px;font-size:20px;font-weight:700;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--text-primary) 16%,transparent)}.st-quand button[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--brand)}
 .st-av{display:grid;gap:6px;margin:6px 0 4px;font-size:17px;line-height:1.35;color:var(--text-secondary)}.st-av b{font-size:22px;color:var(--text-primary)}
 @media(max-width:720px){.st-quand button{font-size:26px;min-height:72px}.st-av{font-size:21px}.st-av b{font-size:27px}}
+.st-obj{display:grid;place-items:center;aspect-ratio:1.586;min-width:0}.st-obj>*{animation-delay:0s}

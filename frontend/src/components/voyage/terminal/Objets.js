@@ -1,4 +1,5 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
+import { LOGO } from "@/lib/logoPaths";
 import { useEffect, useMemo, useState } from "react";
 import { adapt } from "@/components/equipe/memoire";
 import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
@@ -65,10 +66,10 @@ export function Sceau({ st, nom, embleme, niveau, date, taille = 96, neuf = fals
       <g fill="none" stroke={c} strokeWidth="1.6" opacity=".9">{forme(45)}<circle cx="50" cy="50" r="27" strokeWidth=".8" /></g>
       <g fill="#14161c" opacity=".82">
         <text fontSize="6.6" letterSpacing="1.3" fontFamily="JetBrains Mono,monospace" fontWeight="700"><textPath href={"#" + id} startOffset="3%">{String(nom).toUpperCase().slice(0, 22)} · NEXUS ·</textPath></text>
-        <text x="50" y="44" textAnchor="middle" fontSize="5" letterSpacing="1.2" fontFamily="JetBrains Mono,monospace">{NOMV[niveau]?.toUpperCase()}</text>
-        <text x="50" y="60" textAnchor="middle" fontSize="19" fontWeight="700" fontFamily="Chakra Petch,sans-serif">{(embleme || nom || "?")[0]}</text>
+        <text x="50" y="62.5" textAnchor="middle" fontSize="4.7" fontWeight="700" letterSpacing=".3" fontFamily="JetBrains Mono,monospace">{NOMV[niveau]?.toUpperCase()}</text>
         <text x="50" y="69" textAnchor="middle" fontSize="5" letterSpacing="1" fontFamily="JetBrains Mono,monospace">{date ? quand(date).toUpperCase() : ""}</text>
       </g>
+      <svg x="37" y="24.5" width="26" height="33" viewBox="286 64 430 570" className="sceau-bn"><path d={LOGO.bodyP} fillRule="evenodd" fill="#14161c" /><path d={LOGO.visor} fillRule="evenodd" fill="#f4f1ea" /><path d={LOGO.eyes.sourire} fillRule="evenodd" fill="#14161c" /><path d={LOGO.nose} fill="#c22b2b" transform="rotate(-5 500 474)" /></svg>
     </svg>
   );
 }

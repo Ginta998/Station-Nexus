@@ -1,0 +1,49 @@
+/* ---------- Le coupon ---------- */
+.cp{container-type:inline-size;position:relative;display:flex;width:100%;max-width:640px;aspect-ratio:1.62;margin:0 auto;color:#fff;transform:perspective(1100px) rotateX(5deg) rotateY(-7deg) rotateZ(-1.2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cp:hover{transform:perspective(1100px) rotateX(0) rotateY(0)}
+.cp-g,.cp-d{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;isolation:isolate;overflow:hidden}
+.cp-g{flex:0 0 68%;padding:5.6cqw 4cqw 4.6cqw 6cqw;border-radius:14px 0 0 14px;--n:100%}
+.cp-d{flex:1;align-items:center;padding:5.6cqw 0 4.6cqw;border-radius:0 14px 14px 0;--n:0%;transform-origin:0 100%}
+.cp-g,.cp-d{-webkit-mask:radial-gradient(circle 2.9cqw at var(--n) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 2.9cqw at var(--n) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 2.9cqw at var(--n) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 2.9cqw at var(--n) 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+.cp-d::before{content:"";position:absolute;left:0;top:4cqw;bottom:4cqw;width:2px;background:repeating-linear-gradient(#fff9 0 6px,#0000 6px 13px)}
+/* une seule feuille, coupée en deux : le dégradé, la gravure et le reflet passent d'une moitié à l'autre */
+.cp-f{position:absolute;z-index:-2;inset:0 auto 0 0;width:100cqw;overflow:hidden;background:repeating-linear-gradient(97deg,#fff0 0 2px,#ffffff0e 2px 3px),repeating-radial-gradient(circle at 104% 118%,#fff0 0 7px,#ffffff12 7px 8px),linear-gradient(118deg,color-mix(in srgb,var(--brand) 66%,#05060b),color-mix(in srgb,var(--brand) 24%,#07080e) 58%,#07080e);box-shadow:inset 0 1.5px 0 #ffffff66,inset 0 -2px 3px #0009}
+.cp-f.d{left:-68cqw}
+.cp-f i{position:absolute;inset:-20%;opacity:.55;background:linear-gradient(112deg,transparent 36%,color-mix(in srgb,var(--brand) 60%,#fff) 46%,#fff 50%,color-mix(in srgb,var(--brand) 60%,#ffd9a0) 54%,transparent 64%);transform:translateX(-62%);animation:cpHolo 6s ease-in-out infinite}
+@keyframes cpHolo{0%,30%{transform:translateX(-62%)}100%{transform:translateX(62%)}}
+.cp-kj{position:absolute;z-index:-1;right:-1cqw;top:50%;transform:translateY(-50%);font:900 58cqw/1 "Shippori Mincho",serif;opacity:.12;white-space:nowrap}
+.cp small{font-size:max(13px,2.8cqw);opacity:.82}.cp-g b{display:block;max-width:43cqw;margin-top:2px;font:700 clamp(20px,6.2cqw,46px)/1.05 var(--font-display,inherit)}
+.cp-d strong{font:700 11.6cqw/1 var(--font-display,inherit);letter-spacing:-.03em}.cp-d strong.g{font-size:9cqw}
+/* Bunny */
+.tb{position:relative;display:block;color:#f3ead9;--lg-body:currentColor;--lg-inner:#0000;--lg-visor:color-mix(in srgb,var(--brand) 30%,#07080e80);--lg-eyes:currentColor;--lg-nose:currentColor}
+.tb>svg:first-child{display:block;width:100%;height:auto}.tb .stx-mark{position:absolute;left:50%;top:49%;height:54%;width:auto;transform:translate(-50%,-50%)}
+.cp .tb{position:absolute;right:4cqw;top:5cqw;width:16.5cqw;transform:rotate(13deg);color:#fff;opacity:.44;transition:opacity .4s}
+.cp.dechire .tb{opacity:.8;animation:cpContent .5s .32s cubic-bezier(.3,1.6,.5,1)}@keyframes cpContent{0%{transform:rotate(13deg)}40%{transform:rotate(2deg) scale(1.12);opacity:.95}100%{transform:rotate(13deg)}}
+/* gravé dans la carte, comme le signe : de la lumière, pas de la peinture */
+.cm-bn{z-index:1;right:6cqw;bottom:5.4cqw;width:8cqw;opacity:.95;--lg-body:#ffffff8c;--lg-inner:#0000;--lg-visor:#ffffff14;--lg-eyes:#ffffffa6;--lg-nose:#ffffffa6}.cm-bn svg{display:block;width:100%;height:auto;filter:drop-shadow(0 .16cqw 0 #0000004d)}
+.cp .st-mot{display:block;width:100%;box-sizing:border-box;max-height:2.9em;padding:6px 0;margin-bottom:6px;border:0;border-bottom:2px solid #fff6;border-radius:0;background:none;color:#fff;font:500 clamp(17px,4.7cqw,30px)/1.25 var(--font-body,inherit);resize:none;overflow:hidden;field-sizing:content;outline:0}
+.cp .st-mot::placeholder{color:#ffffffc4}.cp .st-mot:focus{border-color:#fff}
+/* il se déchire : ça tire, ça cède par le haut, le talon part */
+.cp.dechire .cp-d,.cp.dechire .cp-g{-webkit-mask:radial-gradient(circle 4px at var(--n) 50%,#0000 96%,#000) 0 0/100% 13px;mask:radial-gradient(circle 4px at var(--n) 50%,#0000 96%,#000) 0 0/100% 13px}.cp.dechire .cp-d::before{opacity:0}
+.cp.dechire .cp-d{animation:cpTalon 1.15s cubic-bezier(.45,.05,.5,1) forwards}.cp.dechire .cp-g{animation:cpReste 1.15s ease-out forwards}
+@keyframes cpTalon{0%{transform:none}10%{transform:translateX(-1px)}18%{transform:translateX(2px) rotate(.6deg)}34%{transform:translateX(3px) rotate(5deg)}46%{transform:translateX(5px) rotate(7deg)}62%{transform:translate(14px,2px) rotate(16deg)}100%{transform:translate(38%,95%) rotate(38deg);opacity:0}}
+@keyframes cpReste{0%,14%{transform:none}30%{transform:translateX(-3px) rotate(-.8deg)}60%{transform:translateX(-6px) rotate(-1.6deg)}100%{transform:none}}
+.cp.garde{aspect-ratio:1.1}.cp.garde .cp-d{display:none}.cp.garde .cp-g{flex:1;-webkit-mask:radial-gradient(circle 4px at 100% 50%,#0000 96%,#000) 0 0/100% 13px;mask:radial-gradient(circle 4px at 100% 50%,#0000 96%,#000) 0 0/100% 13px}.cp.garde .cp-g b{font-size:9cqw;max-width:62cqw}.cp.garde .tb{width:28cqw}.cp.garde small{font-size:5.4cqw}.cp.garde .st-mot{font-size:7cqw}
+/* ---------- La carte de membre ---------- */
+@property --cx{syntax:"<number>";inherits:true;initial-value:.2}
+.cm{--cx:.2;--px:var(--x,var(--cx));--py:var(--y,.4);container-type:inline-size;position:relative;display:block;width:100%;max-width:640px;aspect-ratio:1.586;margin:0 auto;padding:0;border:0;border-radius:18px;overflow:hidden;isolation:isolate;color:#fff;text-align:left;font-family:inherit;background:radial-gradient(120% 130% at 15% 0,color-mix(in srgb,var(--brand) 48%,#0b0d16),#07080e 72%);box-shadow:0 30px 60px -18px color-mix(in srgb,var(--brand) 60%,#000);transform:perspective(1100px) rotateX(calc((.5 - var(--py))*14deg)) rotateY(calc((var(--px) - .5)*18deg));animation:cmGlisse 7s ease-in-out infinite alternate;touch-action:pan-y}
+.cm.suivi{animation:none}
+@keyframes cmGlisse{from{--cx:.12}to{--cx:.88}}
+.cm>span{position:absolute}
+.cm-foil{inset:0;z-index:0;
+ background:repeating-linear-gradient(115deg,#0000 0 .9cqw,#ffffff14 .9cqw 1.05cqw),repeating-linear-gradient(65deg,#0000 0 .9cqw,#0000001f .9cqw 1.05cqw),
+ radial-gradient(60% 90% at calc(var(--px)*100%) calc(var(--py)*100%),#ffffff66,#fff0 70%),
+ linear-gradient(115deg,color-mix(in oklch,var(--brand) 78%,#0b0d16) 0,oklch(from var(--brand) .5 .13 calc(h + 38)) 16%,oklch(from var(--brand) .66 .11 calc(h + 78)) 27%,oklch(from var(--brand) .8 .07 calc(h + 110)) 35%,oklch(from var(--brand) .7 .1 calc(h - 62)) 46%,oklch(from var(--brand) .5 .14 calc(h - 20)) 60%,color-mix(in oklch,var(--brand) 60%,#0b0d16) 78%,oklch(from var(--brand) .55 .13 calc(h + 50)) 100%);
+ background-size:auto,auto,auto,230% 230%;background-position:0 0,0 0,0 0,calc(var(--px)*100%) calc(20% + var(--py)*50%)}
+.cm::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#05060bb8,#05060b00 46%),linear-gradient(180deg,#05060b80,#05060b00 34%)}
+.cm-kj{z-index:1;right:20cqw;top:47%;transform:translateY(-50%);font:900 37cqw/1 "Shippori Mincho",serif;white-space:nowrap;color:#ffffff30;-webkit-text-stroke:.32cqw #ffffffb3;paint-order:stroke;opacity:.95}
+.cm-lum{inset:0;z-index:3;border-radius:inherit;pointer-events:none;background:radial-gradient(48% 70% at calc(var(--px)*100%) calc(var(--py)*100%),#ffffff4d,#fff0 70%);mix-blend-mode:overlay;box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 1.5px 0 #ffffff8c}
+.cm-h{z-index:3;left:6cqw;top:5cqw;right:6cqw;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cm-h b{font:700 clamp(19px,5.4cqw,38px)/1.1 var(--font-display,inherit)}
+.cm-b{z-index:3;left:6cqw;right:6cqw;bottom:5.2cqw;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.cm-b b{display:block;font:700 clamp(21px,6.6cqw,46px)/1.1 var(--font-display,inherit)}.cm small{display:block;font-size:max(15px,3.7cqw);line-height:1.3;color:#fff;text-shadow:none}
+@media(prefers-reduced-motion:reduce){.cp-f i{animation:none;transform:translateX(10%)}.cm{animation:none}.cp.dechire .cp-d,.cp.dechire .cp-g{animation-duration:.01s}}
+@media(max-width:720px){.cp small{font-size:17px}.cm small{font-size:19px}}
