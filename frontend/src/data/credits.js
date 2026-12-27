@@ -49,7 +49,7 @@ export const CREDITS = [
   { cat: "apparence", what: "Habillage Borne d'arcade (cadres à hachures)", pack: "Game UI collection (FREE version)", by: "SunGraphica", license: "Licence GameDev Market : intégré à un produit, fichiers non redistribués", url: "https://www.gamedevmarket.net/member/sgasset" },
   { cat: "apparence", what: "Habillages Musée (or martelé), Grimoire, Washi, Terminal, Atelier d'artiste, tampon du Grand Tour", pack: "Textures générées pour la Station (tools/build_skins.py)", by: "Station Nexus", license: "Libre", url: "" },
   { cat: "apparence", what: "Jeux de la Station : planches et pions", pack: "Assets Chess Board 2048", by: "Wenrexa", license: "Licence achetée", url: "https://wenrexa.itch.io" },
-  { cat: "apparence", what: "Échecs de la Station : les armées", pack: "Chess Piece Mega Pack et Starter Templates", by: "Out of Tokens Studio", license: "Licence du pack : utilisable dans un jeu, fichiers non redistribués", url: "", note: "Dessins réalisés avec l'aide de l'IA, selon leur auteur ; croix des rois retirées." },
+  { cat: "arcade", what: "Échecs de la Station : les armées", pack: "Chess Piece Mega Pack et Starter Templates", by: "Out of Tokens Studio", license: "Licence du pack : utilisable dans un jeu, fichiers non redistribués", url: "" },
   { cat: "apparence", what: "Échecs de la Station : la police des grands titres", pack: "Cinzel", by: "Natanael Gama", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Cinzel" },
   { cat: "arcade", what: "Échecs de la Station : les problèmes", pack: "Lichess open database", by: "Lichess et ses joueurs", license: "CC0", url: "https://database.lichess.org" },
   { cat: "apparence", what: "Jeux de la Station : sorts du Duel et de la Mémoire", pack: "Skill Icon Pack 1 et 2", by: "Wenrexa", license: "Licence achetée", url: "https://wenrexa.itch.io" },
@@ -65,6 +65,8 @@ export const CREDITS = [
 
 // Ce que chaque artiste a fait, dit en quelques mots, et le vrai travail qui le montre dans la galerie.
 // d : décors · p : portraits (dossier/fichier) · i : icônes [pack, noms] · a : albums · e : armées d'échecs · s : sons à écouter
+// La phrase de la page parle des décors, des portraits et des sons : les pièces d'échecs (aide de l'IA selon leur auteur) sont rangées avec les jeux,
+// sans commentaire (Brichel, 27 déc.). Ne pas étendre la phrase « sans intelligence artificielle » à toute la page tant qu'elles y sont.
 export const VISUELS = {
   "CraftPix": { r: "Décors, portraits et icônes", d: ["ete-foret", "ete-plaine", "ocean-couchant", "ville-violette", "hiver-sapins", "nuages-rose", "ville-ambre", "ocean-nuit", "ete-orage"], p: ["aventure/001.png", "aventure/013.png", "bestiaire/004.png", "bestiaire/021.png", "bestiaire/030.png", "bestiaire/038.png"] },
   "Wenrexa": { r: "Espace, paysages, planches et sorts", d: ["esp-03", "cha-02", "esp-07", "cha-06", "esp-11", "cha-09"] },
@@ -84,7 +86,7 @@ export const VISUELS = {
   "Corwin-zx": { r: "Les six classes d'aventuriers", p: ["aventure/c-magelady.png", "aventure/c-palman.png", "aventure/c-rangerlady.png", "aventure/c-mageman.png", "aventure/c-pallady.png", "aventure/c-rangerman.png"] },
   "GabrielaTot": { r: "Douze héros rétro", p: ["retro/h-01.png", "retro/h-03.png", "retro/h-05.png", "retro/h-07.png", "retro/h-09.png", "retro/h-11.png"] },
   "JJ99": { r: "Les visages des Effaceurs", p: ["mono/n01.webp", "mono/n03.webp", "mono/n05.webp", "mono/n07.webp", "mono/n09.webp", "mono/n11.webp"] },
-  "Out of Tokens Studio": { ia: true, r: "Les armées d'échecs, avec l'aide d'une IA", e: ["samourais", "vikings", "or", "pirates"] },
+  "Out of Tokens Studio": { r: "Les armées d'échecs", e: ["samourais", "vikings", "or", "pirates"] },
   "Nikoichu": { r: "Icônes en pixels", i: "pixel" },
   "Limofeus": { r: "Icônes dessinées à la main", i: "carnet" },
   "Nieobie": { r: "Icônes arrondies", i: "arrondi" },

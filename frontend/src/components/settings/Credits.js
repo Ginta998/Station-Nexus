@@ -95,10 +95,9 @@ export default function Credits() {
   return (
     <div className="cr" ref={ici} data-testid="credits">
       {a ? <Artiste a={a} retour={() => setK("")} /> : <>
-        <p className="cr-intro"><b>Des artistes, sans intelligence artificielle.</b> Chaque décor, chaque portrait, chaque son a été fait par quelqu'un. Merci à eux.</p>
+        <p className="cr-intro"><b>Chaque décor, chaque portrait, chaque son a été fait par un artiste, sans intelligence artificielle.</b> Merci à eux.</p>
         {une && <button type="button" className="cr-une" onClick={() => ouvrir(une.k)} data-testid="cr-une"><Vue a={une} grand /><span><small>{une.role}</small><b>{une.nom}</b></span></button>}
         {bloc("Les images", de(VUS, "image").filter((x) => x !== une), de(LISTE, "image"))}
-        {autres.some((x) => x.v.ia) && <p className="cr-ex" data-testid="cr-ia">Une seule exception : les pièces d'échecs, faites avec l'aide d'une IA selon leur auteur.</p>}
         {bloc("Les icônes", [], de(VUS, "icone"))}
         {bloc("La musique et les sons", de(VUS, "son"), de(LISTE, "son"))}
         {bloc("Les jeux et les moteurs", de(VUS, "outil"), de(LISTE, "outil"))}

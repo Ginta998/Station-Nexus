@@ -10,7 +10,7 @@ with sync_playwright() as pw:
   A.goto(U+'/parametres'); A.wait_for_selector('[data-testid=settings-tab-credits]',timeout=60000); A.wait_for_timeout(2500)
   for t in ('apparence','son'):
     A.locator(f'[data-testid=settings-tab-{t}]').click(); A.wait_for_timeout(1500); ok(f'plus de crédits dans {t}',A.locator('[data-testid^=credits]').count()==0)
-  A.locator('[data-testid=settings-tab-credits]').click(); A.wait_for_selector('[data-testid=credits]'); A.wait_for_timeout(2500); S('1'); ok('sans IA, et l’exception est dite',A.locator('text=sans intelligence artificielle').count()==1 and A.locator('[data-testid=cr-ia]').count()==1)
+  A.locator('[data-testid=settings-tab-credits]').click(); A.wait_for_selector('[data-testid=credits]'); A.wait_for_timeout(2500); S('1'); ok('sans IA, pour les décors, les portraits et les sons',A.locator('text=chaque son a été fait par un artiste, sans intelligence artificielle').count()==1)
   M="(()=>{let x=document.querySelector('.cr');while(x&&!(x.scrollHeight>x.clientHeight+4&&/auto|scroll/.test(getComputedStyle(x).overflowY)))x=x.parentElement;return x||document.scrollingElement})()"
   print('hauteur',A.evaluate(f"()=>{M}.scrollHeight"),'tuiles',A.locator('.cr-t').count(),'lignes',A.locator('.cr-l li').count())
   for i in range(1,5): A.evaluate(f"i=>{{{M}.scrollTop=i*({M}.clientHeight-60)}}",i); S(f'1{i}')

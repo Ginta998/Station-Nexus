@@ -4,7 +4,6 @@
 .cr .px{image-rendering:pixelated}
 .cr button:focus-visible,.cr a:focus-visible{outline:2px solid var(--rl-acc);outline-offset:3px}
 .cr-intro{margin:10px 0 20px;font-size:17px;line-height:1.5;color:var(--rl-mute);max-width:52ch}.cr-intro b{color:var(--rl-ink);font-weight:600}
-.cr-ex{margin:16px 0 0;font-size:14px;line-height:1.45;color:var(--rl-mute)}
 .cr .cr-une{position:relative;display:block;width:100%;aspect-ratio:16/9;max-height:440px;overflow:hidden;border-radius:14px;background:#14161a}
 .cr-im,.cr-une>img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .cr-une>span{position:absolute;inset:auto 0 0;padding:84px 20px 16px;display:grid;gap:2px;color:#fff;background:linear-gradient(transparent,rgba(8,9,12,.72) 48%,rgba(8,9,12,.92))}
