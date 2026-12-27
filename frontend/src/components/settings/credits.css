@@ -21,7 +21,6 @@
 .cr-ap{flex:none;overflow:hidden;display:flex;gap:9px}@media (max-width:360px){.cr-ap>:nth-child(n+3){display:none}}
 .cr-l{list-style:none;margin:20px 0 0;padding:0}.cr-l li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rl-hair)}.cr-l li:last-child{border-bottom:1px solid var(--rl-hair)}
 .cr .cr-l li>button:first-child{flex:1;min-width:0;padding:13px 0;min-height:44px}
-.cr-nx{margin-top:40px}
 .cr .cr-play{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--rl-ink);color:var(--rl-bg)}
 .cr .cr-ret{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--rl-mute)}
 .cr .cr-nom{margin:6px 0 2px;font-family:var(--rl-head);font-size:clamp(32px,8vw,56px);line-height:1.05;font-weight:600;letter-spacing:-.025em;color:var(--rl-ink);overflow-wrap:anywhere}

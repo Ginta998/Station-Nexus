@@ -17,6 +17,7 @@ with sync_playwright() as pw:
   ok('rien ne dépasse',A.evaluate(f"()=>{M}.scrollWidth<={M}.clientWidth+2 && document.documentElement.scrollWidth<=innerWidth+2"))
   A.evaluate(f"()=>{{{M}.scrollTop=1e6}}"); S('fin')
   A.locator('[data-testid="cr-Caz"]').scroll_into_view_if_needed(); S('jeux')
+  ok('la Station ne se crédite pas elle-même',A.locator('[data-testid="cr-Station Nexus"]').count()==0)
   bad=A.evaluate("()=>[...document.querySelectorAll('.cr img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)"); ok(f'toutes les images existent {bad[:5]}',not bad)
   petit=A.evaluate("()=>[...document.querySelectorAll('.cr *')].filter(x=>x.children.length==0&&x.textContent.trim()&&parseFloat(getComputedStyle(x).fontSize)<12).length"); ok('aucun texte sous 12 px',petit==0)
   n=A.evaluate("()=>[...document.querySelectorAll('.cr-t,.cr-l button,.cr-une')].map(x=>x.dataset.testid).filter(x=>x&&x!='cr-une'&&!x.startsWith('cr-play'))"); vides=[]

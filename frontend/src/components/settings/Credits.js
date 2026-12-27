@@ -15,12 +15,12 @@ const pion = require.context("@/assets/prives", false, /(armee-.*|cartes)\.webp$
 const son = require.context("@/assets/sfx", true, /(open0|select0|grant0)\.mp3$/);
 const lire = (ctx, k) => { try { const m = ctx(k); return m.default || m; } catch (_) { return ""; } };
 const CARTES = lire(pion, "./cartes.webp");
-const LA_STATION = "Station Nexus";
+const LA_STATION = "Station Nexus"; // ce qui a été fait pour la Station ne s'affiche pas ici (Brichel, 27 déc.) : la page est aux artistes
 const cleDe = (c) => c.grp || c.by.split(" (")[0];
 
 const ARTISTES = (() => {
   const m = new Map();
-  CREDITS.forEach((c) => { const k = cleDe(c); if (!m.has(k)) m.set(k, { k, v: VISUELS[k] || {}, L: [] }); m.get(k).L.push(c); });
+  CREDITS.filter((c) => c.by !== LA_STATION).forEach((c) => { const k = cleDe(c); if (!m.has(k)) m.set(k, { k, v: VISUELS[k] || {}, L: [] }); m.get(k).L.push(c); });
   return [...m.values()].map((a) => {
     const v = a.v, decors = (v.d || []).map(decorOf).filter(Boolean), armees = (v.e || []).map((x) => lire(pion, `./armee-${x}.webp`)).filter(Boolean);
     const visuel = !!(decors.length || v.p?.length || (v.i && packNames(v.i).length) || v.a?.length || v.c?.length || armees.length);
@@ -30,8 +30,7 @@ const ARTISTES = (() => {
 })();
 const RANG = Object.keys(VISUELS);
 const tri = (L) => L.slice().sort((a, b) => (RANG.indexOf(a.k) + 1 || 99) - (RANG.indexOf(b.k) + 1 || 99));
-const autres = ARTISTES.filter((a) => a.k !== LA_STATION);
-const VUS = tri(autres.filter((a) => a.visuel)), LISTE = tri(autres.filter((a) => !a.visuel));
+const VUS = tri(ARTISTES.filter((a) => a.visuel)), LISTE = tri(ARTISTES.filter((a) => !a.visuel));
 const VEDETTES = VUS.filter((a) => a.decors.length && a.decors[0].w >= 480);
 
 // une carte de la planche : 13 colonnes, 5 lignes
@@ -96,7 +95,7 @@ export default function Credits() {
   const Tuile = (x) => <button type="button" key={x.k} className="cr-t" onClick={() => ouvrir(x.k)} data-testid={`cr-${x.k}`}><span className="cr-v"><Vue a={x} /></span><b>{x.nom}</b><small>{x.role}</small></button>;
   const Ligne = (x) => <li key={x.k}><button type="button" onClick={() => ouvrir(x.k)} data-testid={`cr-${x.k}`}><b>{x.nom}</b><small>{x.role}</small></button>{x.v.i && <span className="cr-ap" aria-hidden="true">{packNames(x.v.i).slice(0, 4).map((n) => <PackIcon key={n} pack={x.v.i} name={n} size={22} />)}</span>}<Ecouter a={x} /></li>;
   const bloc = (t, V, R) => (V.length || R.length) > 0 && <section><h3 className="cr-h">{t}</h3>{V.length > 0 && <div className="cr-g">{V.map(Tuile)}</div>}{R.length > 0 && <ul className="cr-l">{R.map(Ligne)}</ul>}</section>;
-  const de = (L, c) => L.filter((x) => x.cat === c), nx = ARTISTES.find((x) => x.k === LA_STATION);
+  const de = (L, c) => L.filter((x) => x.cat === c);
   return (
     <div className="cr" ref={ici} data-testid="credits">
       {a ? <Artiste a={a} retour={() => setK("")} /> : <>
@@ -106,7 +105,6 @@ export default function Credits() {
         {bloc("Les icônes", [], de(VUS, "icone"))}
         {bloc("La musique et les sons", de(VUS, "son"), de(LISTE, "son"))}
         {bloc("Les jeux et les moteurs", de(VUS, "outil"), de(LISTE, "outil"))}
-        {nx && <ul className="cr-l cr-nx">{Ligne({ ...nx, role: "Ce qui a été fait exprès pour la Station" })}</ul>}
       </>}
     </div>
   );
