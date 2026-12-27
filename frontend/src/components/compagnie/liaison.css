@@ -11,7 +11,7 @@
 .ch-e.ch-e>div button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--text-primary);text-align:left;cursor:pointer}.ch-e>div button:hover{background:color-mix(in srgb,var(--text-primary) 8%,transparent)}.ch-e img{flex:none;width:48px;height:48px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;border-radius:10px;background:color-mix(in srgb,var(--brand) 40%,var(--bg-secondary))}.ch-e b{display:block;font-size:17px}.ch-e small{display:block;margin-top:2px;font-size:14.5px;color:var(--text-secondary)}
 /* la bulle : la même que celle des filles */
 .eqh.bl{--a:var(--brand);--i:var(--text-primary);--i2:var(--text-secondary);--h:var(--border-c);z-index:1301;color:var(--i);font:16px/1.45 var(--font-body,inherit)}.bl *{box-sizing:border-box}.bl button{color:inherit;cursor:pointer}
-.eqh.bl .eq-bulle.bl-b{height:min(56vh,480px);max-height:calc(min(100vh - 150px,520px)/var(--eq-zoom,1));animation:blv .32s cubic-bezier(.2,.8,.2,1) both}@keyframes blv{from{opacity:0;transform:translateX(26px)}}
+.eqh.bl .eq-bulle.bl-b{height:min(56vh,480px);max-height:min(100vh - 150px,520px);animation:blv .32s cubic-bezier(.2,.8,.2,1) both}@keyframes blv{from{opacity:0;transform:translateX(26px)}}
 .bl-h{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 12px}.bl-h>div{flex:1;min-width:0}.bl-h b{display:block;font:700 18px/1.2 var(--font-display,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl-h small{display:block;color:var(--i2);font-size:14px}
 .bl-h .cp-tete{transition:transform .3s}.bl-h.vient .cp-tete{transform:scale(1.12)}
 @media(max-width:899px){.eqh.bl:not(.au-dock){left:12px!important;right:12px!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--bl-bas,0px))!important;align-items:stretch}.eqh.bl .eq-bulle.bl-b{width:100%;height:min(58dvh,520px);max-height:none}.eqh.bl .gn{max-width:100%;align-self:stretch}}
@@ -103,7 +103,7 @@ html:has([data-testid=nexus-os]){--bl-bas:78px}
 
 /* 26 déc. : un seul bloc. Les onglets, la rangée et la bulle ont la même largeur et le même fond, sans coupure entre eux */
 .eqh:has(>.bm)>.eq-bulle,.eqh:has(>.gn)>.eq-bulle{clip-path:none;border-top:0;border-radius:0 0 14px 14px;width:100%}.eqh:has(>.bm)>.eq-bulle::before,.eqh:has(>.gn)>.eq-bulle::before{display:none}
-.eqh:has(>.bm),.eqh:has(>.gn){width:min(400px,calc((100vw - 24px)/var(--eq-zoom,1)))}@media(max-width:760px){.eqh:has(>.bm),.eqh:has(>.gn){width:calc((100vw - 24px)/var(--eq-zoom,1))}}
+.eqh:has(>.bm),.eqh:has(>.gn){width:min(400px,calc(100vw - 24px))}@media(max-width:760px){.eqh:has(>.bm),.eqh:has(>.gn){width:calc(100vw - 24px)}}
 .gn+.eq-bulle{border-top:1px solid var(--border-c)!important}
 .eqh:has(>.bm)>:is(.bm,.gn,.eq-bulle),.eqh:has(>.gn)>:is(.gn,.eq-bulle){box-sizing:border-box;border:1px solid color-mix(in srgb,var(--text-primary) 22%,var(--bg-primary))!important;background:linear-gradient(var(--bg-secondary),var(--bg-secondary)),var(--bg-primary)!important;box-shadow:none!important}
 .eqh>.bm{border-bottom:0!important}.eqh>.gn{border-bottom:0!important}.eqh>.bm+.gn,.eqh>.bm+.eq-bulle{border-top:0!important}

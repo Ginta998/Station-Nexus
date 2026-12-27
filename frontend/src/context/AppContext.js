@@ -247,10 +247,10 @@ export function AppProvider({ children }) {
       if (small || tablet) {
         const z = zoomOf(textScale, tablet ? "tablet" : true); const land = window.matchMedia?.("(orientation: landscape)").matches;
         const w = (land ? Math.max : Math.min)(s.width, s.height);
-        h.style.setProperty("--uiz", "1");
+        h.style.setProperty("--uiz", "1"); h.style.setProperty("--pz", String(z)); // --pz : combien le téléphone réduit la page ; les textes à lire de près s'en servent pour garder leur vraie taille
         mv?.setAttribute("content", z === 1 ? "width=device-width, initial-scale=1, viewport-fit=cover" : `width=${Math.round(w / z)}, initial-scale=${z}, viewport-fit=cover`);
       } else {
-        h.style.setProperty("--uiz", String(zoomOf(textScale, false)));
+        h.style.setProperty("--uiz", String(zoomOf(textScale, false))); h.style.setProperty("--pz", "1");
         mv?.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
       }
       resetUiRatio(); window.dispatchEvent(new Event("resize"));

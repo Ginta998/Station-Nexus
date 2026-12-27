@@ -574,13 +574,16 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     const finG = (ouvre) => { cible = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } const p = P(); const v = voile(); T.classList.remove("drag"); if (p) p.style.transform = ""; if (v) v.style.opacity = ""; dernier = 0; setTout(ouvre); g = null; };
     const ts = (e) => { if (!tel() || e.touches.length !== 1 || cartDrag.current?.on) return; const y = e.touches[0].clientY;
       if (T.classList.contains("on")) { const surPoi = e.target.closest(".tout-poi,.tout-hd"); const G = T.querySelector(".tout-g"); if (surPoi || (e.target.closest(".tout-g") && G.scrollTop <= 0)) g = { m: "ferme", y0: y, h: P().offsetHeight, actif: !!surPoi, lp: y, lt: Date.now() }; return; }
-      if (e.target.closest(".nxo-plein,.nxo-fen,.at-ctx-wrap,.nxo-feuille,.nxo-dock")) return;
-      if (y > window.innerHeight - 130 && root.current?.contains(e.target)) g = { m: "ouvre", y0: y, h: 0, actif: false, lp: y, lt: Date.now() }; };
+      // 28 déc. (Brichel : « la zone est trop petite ») : on glisse vers le haut depuis tout le bureau, le dock compris. Si le doigt est sur
+      // quelque chose qui peut encore défiler, ça défile ; le bas de l'écran (le dock et ce qui est juste au-dessus) ouvre toujours les applis.
+      const R0 = root.current, c0 = e.target; if (!R0?.contains(c0) || !c0.closest(".nxo-zone,.nxo-dockz") || R0.matches(".edit,.geste,.habille") || c0.closest(".nxo-plein,.nxo-fen,.at-ctx-wrap,.nxo-feuille,input,textarea,select,iframe,canvas,[contenteditable=true],.wg-nodrag")) return;
+      if (y < window.innerHeight - 210) for (let n = c0; n && n !== R0; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 2 && n.scrollTop + n.clientHeight < n.scrollHeight - 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return; }
+      g = { m: "ouvre", x0: e.touches[0].clientX, y0: y, h: 0, actif: false, lp: y, lt: Date.now() }; };
     const tm = (e) => { if (!g) return; const y = e.touches[0].clientY, d = y - g.y0;
-      if (g.m === "ouvre") { if (!g.actif) { if (d < -10) { g.actif = true; T.classList.add("drag"); g.h = P().offsetHeight || window.innerHeight * 0.8; } else return; } e.preventDefault(); pose(g.h + d, g.h); }
+      if (g.m === "ouvre") { if (!g.actif) { const dx = Math.abs(e.touches[0].clientX - g.x0); if (dragR.current?.on || dragR.current?.pret || e.touches.length > 1 || d > 12 || (dx > 12 && dx > -d)) { g = null; return; } if (d < -12 && -d > dx * 1.3) { clearTimeout(window.__nxLongT); if (appuiLong.current) { clearTimeout(appuiLong.current); appuiLong.current = 0; } g.y0 = y; g.actif = true; T.classList.add("drag"); g.h = P().offsetHeight || window.innerHeight * 0.8; } else return; } e.preventDefault(); pose(g.h + (y - g.y0), g.h); }
       else { if (!g.actif) { if (d > 8) { g.actif = true; T.classList.add("drag"); } else if (d < -4) { g = null; return; } else return; } e.preventDefault(); pose(d, g.h); }
       g.v = (y - g.lp) / Math.max(1, Date.now() - g.lt); g.lp = y; g.lt = Date.now(); };
-    const te = () => { if (!g) return; if (!g.actif) { g = null; return; } const dy = cible ? cible[0] : dernier, v = g.v || 0; if (g.m === "ouvre") finG(v < -0.35 || dy < g.h * 0.65); else finG(!(v > 0.35 || dy > g.h * 0.28)); };
+    const te = () => { if (!g) return; if (!g.actif) { g = null; return; } const dy = cible ? cible[0] : dernier, v = g.v || 0; if (g.m === "ouvre") finG(v < -0.3 || (dy < g.h - 30 && v < 0.15)); else finG(!(v > 0.35 || dy > g.h * 0.28)); };
     window.addEventListener("touchstart", ts, { passive: true }); zonesTactiles(root.current).forEach((z) => z.addEventListener("touchmove", tm, { passive: false })); window.addEventListener("touchend", te); window.addEventListener("touchcancel", te);
     return () => { window.removeEventListener("touchstart", ts); zonesTactiles(root.current).forEach((z) => z.removeEventListener("touchmove", tm)); window.removeEventListener("touchend", te); window.removeEventListener("touchcancel", te); }; }, []);
 

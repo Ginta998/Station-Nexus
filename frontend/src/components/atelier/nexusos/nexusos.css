@@ -780,7 +780,8 @@ body:has(.nxo-astuce,.nxo-creer-ov) .eqh{display:none}
 .nxos .nxo-corps .at-empty::before{content:"空";position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);font:400 120px/1 "Shippori Mincho","Noto Serif JP",serif;color:currentColor;opacity:.07;pointer-events:none}
 
 /* 18 déc. (Yaro) : avec ton image en fond, le bureau passe en encre claire (les widgets sont sombres) ; le widget ajouté se montre */
-.nxos[data-t=image] :is(.nxo-pages,.nxo-haut,.nxo-dock,.nxo-points,.hp-p,.nxo-astuce){--ink:#f4efe6;--ink2:rgba(244,239,230,.72);--text-primary:#f4efe6;--text-secondary:rgba(244,239,230,.74);--text-muted:rgba(244,239,230,.56);--bg-primary:#141416;--bg-secondary:#1d1d20;color:var(--ink)}
+.nxos[data-t=image] :is(.gx,.nxo-pages,.nxo-haut,.nxo-dock,.nxo-points,.hp-p,.nxo-astuce){--ink:#f4efe6;--ink2:rgba(244,239,230,.72);--text-primary:#f4efe6;--text-secondary:rgba(244,239,230,.74);--text-muted:rgba(244,239,230,.56);--bg-primary:#141416;--bg-secondary:#1d1d20;color:var(--ink)}
+.nxos[data-t=image] .wi:not(.w-img) :is(.wa-cal-m,.k){color:color-mix(in srgb,var(--acc) 55%,#f4efe6)!important}
 .nxos[data-t=image] .hp-p{background:rgba(20,20,22,.94)}
 .nxos .wg.vient{animation:nxo-vient 1.6s ease}
 @keyframes nxo-vient{0%{transform:scale(.92);opacity:.2}30%{transform:scale(1.03);opacity:1}100%{transform:none}}

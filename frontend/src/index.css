@@ -430,6 +430,8 @@ html[data-intro] .intro-root{visibility:visible}
 .sx-exp .viewport .ring::before{content:"";position:absolute;inset:18px;border:1px dashed color-mix(in srgb,var(--accent) 30%,transparent);border-radius:50%}
 @keyframes sxeSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .sx-exp .viewport .k2{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);font-size:52px;color:var(--ink);text-shadow:0 0 30px var(--glow);font-family:var(--fontd)}
+/* la une est toujours sur fond sombre : ce qui est posé dessus reste clair, même en thème clair */
+.sx-exp .viewport{--on-media:#fff;--on-media-2:rgba(255,255,255,.78)}
 .sx-exp .viewport .idx{position:absolute;top:12px;left:14px;font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--on-media)}
 .sx-exp .tick{position:absolute;width:13px;height:13px;border:1px solid color-mix(in srgb,var(--on-media) 55%,transparent)}
 .sx-exp .t1{top:10px;right:10px;border-left:0;border-bottom:0}
@@ -3443,3 +3445,5 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
   .sx-header [data-testid="profile-btn"] .truncate{display:none}
   .sx-header [data-testid="profile-btn"]{padding-right:6px}
 }
+/* 28 déc. : l'heure et le bouton du son prennent la même encre que leurs voisins (ils restaient foncés sur un bandeau foncé, en thème clair) */
+.sx-header .nx-cadran b,.sx-header [data-testid=sound-btn]{color:var(--on-media)!important}
