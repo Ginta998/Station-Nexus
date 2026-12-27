@@ -11,9 +11,10 @@ import "@/components/settings/credits.css";
    Un artiste = une seule entrée, montrée par son vrai travail ; on la touche, et tout est dit : ce qu'il a fait, la licence, où le retrouver.
    Un crédit ajouté dans data/credits.js apparaît ici tout seul, avec ou sans image. */
 const cov = require.context("@/assets/albums", false, /\.webp$/);
-const pion = require.context("@/assets/prives", false, /armee-.*\.webp$/);
+const pion = require.context("@/assets/prives", false, /(armee-.*|cartes)\.webp$/);
 const son = require.context("@/assets/sfx", true, /(open0|select0|grant0)\.mp3$/);
 const lire = (ctx, k) => { try { const m = ctx(k); return m.default || m; } catch (_) { return ""; } };
+const CARTES = lire(pion, "./cartes.webp");
 const LA_STATION = "Station Nexus";
 const cleDe = (c) => c.grp || c.by.split(" (")[0];
 
@@ -22,7 +23,7 @@ const ARTISTES = (() => {
   CREDITS.forEach((c) => { const k = cleDe(c); if (!m.has(k)) m.set(k, { k, v: VISUELS[k] || {}, L: [] }); m.get(k).L.push(c); });
   return [...m.values()].map((a) => {
     const v = a.v, decors = (v.d || []).map(decorOf).filter(Boolean), armees = (v.e || []).map((x) => lire(pion, `./armee-${x}.webp`)).filter(Boolean);
-    const visuel = !!(decors.length || v.p?.length || (v.i && packNames(v.i).length) || v.a?.length || armees.length);
+    const visuel = !!(decors.length || v.p?.length || (v.i && packNames(v.i).length) || v.a?.length || v.c?.length || armees.length);
     const cat = a.L.every((c) => c.cat === "son") ? "son" : a.L.every((c) => c.cat === "arcade") ? "outil" : v.i ? "icone" : "image";
     return { ...a, nom: v.n || a.k, role: v.r || a.L[0].what.split(" · ")[0], decors, armees, visuel, cat, url: a.L.find((c) => c.url)?.url || "" };
   });
@@ -33,9 +34,13 @@ const autres = ARTISTES.filter((a) => a.k !== LA_STATION);
 const VUS = tri(autres.filter((a) => a.visuel)), LISTE = tri(autres.filter((a) => !a.visuel));
 const VEDETTES = VUS.filter((a) => a.decors.length && a.decors[0].w >= 480);
 
+// une carte de la planche : 13 colonnes, 5 lignes
+const Carte = ({ n }) => <i className="cr-carte px" style={{ backgroundImage: `url(${CARTES})`, backgroundPosition: `${(n % 13) / 12 * 100}% ${Math.floor(n / 13) / 4 * 100}%` }} />;
+
 function Vue({ a, grand }) {
   if (a.decors.length) { const d = a.decors[0]; return <img className={"cr-im" + (d.pixel ? " px" : "")} src={grand ? d.full : d.thumb || d.full} alt="" loading={grand ? "eager" : "lazy"} draggable="false" />; }
   if (a.v.p) return <span className={"cr-mos n" + Math.min(a.v.p.length, 6)}>{a.v.p.slice(0, 6).map((p) => <img key={p} className={/png$|mono/.test(p) ? "px" : ""} src={`/portraits/${p}`} alt="" loading="lazy" draggable="false" />)}</span>;
+  if (a.v.c) return <span className="cr-main">{a.v.c.slice(0, 3).map((n) => <Carte key={n} n={+n} />)}</span>;
   if (a.v.a) return <span className={"cr-mos n" + a.v.a.length}>{a.v.a.map((k) => <img key={k} src={lire(cov, `./${k}.webp`)} alt="" loading="lazy" draggable="false" />)}</span>;
   return <span className="cr-pion px" style={{ backgroundImage: `url(${a.armees[0]})` }} />;
 }
@@ -58,7 +63,7 @@ function Artiste({ a, retour }) {
   // les peintres : un tableau par peintre, avec son nom et son titre
   const L = useMemo(() => { if (!a.v.peintres) return a.decors; const vu = new Set(); return [...a.decors, ...DECORS].filter((d) => d.fam === "tableaux" && d.artist && !vu.has(d.artist) && vu.add(d.artist)); }, [a]);
   const [n, setN] = useState(() => Math.max(0, L.findIndex((x) => x.id === a.decors[0]?.id)));
-  const d = L[n], titre = (x) => { const t = x.label.replace(/^[^·]+· /, ""); return t[0].toUpperCase() + t.slice(1); };
+  const d = L[n], titre = (x) => { const t = x.label.replace(/^[^·]+· (?!\d+$)/, "").replace(" · ", " "); return t[0].toUpperCase() + t.slice(1); };
   return (
     <div className="cr-un" data-testid="cr-artiste">
       <button type="button" className="cr-ret" onClick={() => { sfx("back"); retour(); }} data-testid="cr-retour"><IoArrowBack size={18} /> Tous les artistes</button>
@@ -70,7 +75,7 @@ function Artiste({ a, retour }) {
         {L.length > 1 && <div className="cr-min">{L.map((x, i) => <button type="button" key={x.id} className={i === n ? "on" : ""} aria-label={titre(x)} onClick={() => { setN(i); sfx("nav"); }}><img className={x.pixel ? "px" : ""} src={x.thumb || x.full} alt="" loading="lazy" draggable="false" /></button>)}</div>}
       </> : a.armees.length ? a.armees.map((u) => <img key={u} className="cr-armee px" src={u} alt="" loading="lazy" />)
         : a.v.i ? <div className="cr-icos">{packNames(a.v.i).slice(0, 24).map((x) => <PackIcon key={x} pack={a.v.i} name={x} size={38} />)}</div>
-          : a.v.a ? <div className="cr-alb">{ALBUMS.albums.filter((x) => x.by === a.k).map((x) => <span key={x.key}><img src={lire(cov, `./${x.key}.webp`)} alt="" loading="lazy" /><b>{x.title}</b></span>)}</div> : null}
+          : a.v.a ? <div className="cr-alb">{ALBUMS.albums.filter((x) => x.by === a.k).map((x) => <span key={x.key}><img src={lire(cov, `./${x.key}.webp`)} alt="" loading="lazy" /><b>{x.title}</b></span>)}</div> : a.v.c ? <div className="cr-cartes">{a.v.c.map((n) => <Carte key={n} n={+n} />)}</div> : null}
       {a.v.p && <div className="cr-port">{a.v.p.map((p) => <img key={p} className={/png$|mono/.test(p) ? "px" : ""} src={`/portraits/${p}`} alt="" loading="lazy" />)}</div>}
       <Ecouter a={a} />
       {a.url && <a className="cr-lien" href={a.url} target="_blank" rel="noopener noreferrer" data-testid="cr-lien">Voir son travail <IoOpenOutline size={17} /></a>}
