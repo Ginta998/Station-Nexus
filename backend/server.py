@@ -4605,7 +4605,8 @@ async def _release_pass():
         await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
         await _credits.accorder(c["id"])  # les personnes créditées l'apprennent à la sortie, pas avant
         await _notify_release(c, {"id": c["id"]}, "oeuvre", 0)
-        async for a in db.users.find({"is_admin": True}, {"_id": 0, "id": 1}):  # l'artiste aussi, sur ses appareils
+        siens = (await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}).get("proprietaires") or []
+        async for a in db.users.find({"$or": [{"is_admin": True}, {"id": {"$in": siens}}]}, {"_id": 0, "id": 1}):  # l'artiste aussi, sur ses appareils
             if not await _admin_ici(a["id"]):
                 continue
             for sub in await db.push_subscriptions.find({"user_id": a["id"], "pref": {"$ne": "off"}}, {"_id": 0}).to_list(20):

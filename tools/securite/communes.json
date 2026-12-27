@@ -1,0 +1,1485 @@
+{
+ "affaires.py completer": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "bf16313f5e56",
+  "sur": "filtré par la Station où l'on est"
+ },
+ "affaires.py mouvements": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "783638eb6033",
+  "sur": "filtré par la Station où l'on est"
+ },
+ "backfill_profiles.py main": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "f4b11c6c4af4",
+  "sur": "un script lancé à la main sur le serveur, aucune adresse n'y mène"
+ },
+ "credits_vivants.py build_credits": {
+  "touche": [
+   "credits_vivants"
+  ],
+  "qui": [],
+  "empreinte": "4bac5822f02b",
+  "sur": "le registre des crédits : le nom public des Stations, et les crédits donnés ou reçus par celle où l'on est"
+ },
+ "credits_vivants.py station": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "3cd73bfbd27c",
+  "sur": "le registre des crédits : le nom public des Stations, et les crédits donnés ou reçus par celle où l'on est"
+ },
+ "finances.py cfg": {
+  "touche": [
+   "finances_config"
+  ],
+  "qui": [],
+  "empreinte": "87bcf4520754",
+  "sur": "le cœur de l'argent : écrit une ligne avec sa Station, ou lit un réglage ; ne rend pas les lignes d'une autre"
+ },
+ "finances.py compte_de_station": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "43ec99138704",
+  "sur": "le cœur de l'argent : écrit une ligne avec sa Station, ou lit un réglage ; ne rend pas les lignes d'une autre"
+ },
+ "finances.py enregistrer": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "9b3fde54ffea",
+  "sur": "le cœur de l'argent : écrit une ligne avec sa Station, ou lit un réglage ; ne rend pas les lignes d'une autre"
+ },
+ "finances.py finances": {
+  "touche": [
+   "finances_alertes",
+   "revenus",
+   "stations"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "b47ca1dff856",
+  "sur": "les comptes de la plateforme : ses routes sont réservées à la plateforme, les autres appels filtrent par Station"
+ },
+ "finances.py finances_config": {
+  "touche": [
+   "finances_config"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "11ea632ff7b9",
+  "sur": "les comptes de la plateforme : ses routes sont réservées à la plateforme, les autres appels filtrent par Station"
+ },
+ "finances.py lignes_de": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "eb70fa16d9aa",
+  "sur": "les comptes de la plateforme : ses routes sont réservées à la plateforme, les autres appels filtrent par Station"
+ },
+ "finances.py mon_compte": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "cb5f1f95e55f",
+  "sur": "la fiche Stripe de la Station où l'on est propriétaire"
+ },
+ "finances.py ouvrir_compte": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "6a5157b91b62",
+  "sur": "la fiche Stripe de la Station où l'on est propriétaire"
+ },
+ "finances.py rembourser": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "4a1967ea2bef",
+  "sur": "le cœur de l'argent : écrit une ligne avec sa Station, ou lit un réglage ; ne rend pas les lignes d'une autre"
+ },
+ "finances.py station_de_compte": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "51e0004569ae",
+  "sur": "le cœur de l'argent : écrit une ligne avec sa Station, ou lit un réglage ; ne rend pas les lignes d'une autre"
+ },
+ "finances.py verifier_alertes": {
+  "touche": [
+   "finances_alertes"
+  ],
+  "qui": [],
+  "empreinte": "abdc277f9769",
+  "sur": "les comptes de la plateforme : ses routes sont réservées à la plateforme, les autres appels filtrent par Station"
+ },
+ "joindre.py appareils": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "2a68cf757712",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "joindre.py courrier": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "1198004afa9d",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "joindre.py hote": {
+  "touche": [
+   "stations",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "6e456fe4bcf3",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "joindre.py nom_station": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "b2ade0f992eb",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "joindre.py sa_station": {
+  "touche": [
+   "stations",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "4b11a73aa76b",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "legal_api.py admin_emails": {
+  "touche": [
+   "stations",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "af8577820a90",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "legal_api.py decide_report": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "a6effdb6bb70",
+  "sur": "le signalement est cloisonné ; l'adresse de l'auteur sert au mail, elle ne sort pas"
+ },
+ "legal_api.py delete_me": {
+  "touche": [
+   "deleted_accounts",
+   "memberships (sans cloison)",
+   "problemes (sans cloison)",
+   "push_subscriptions",
+   "users"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "b459f2a425ca",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "legal_api.py export_me.many": {
+  "touche": [
+   "*"
+  ],
+  "qui": [],
+  "empreinte": "285731a72ff0",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "legal_api.py set_age": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "5a539275354e",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "licences.py ajouter_preuve": {
+  "touche": [
+   "licences",
+   "licences_preuves"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "a30e1af24c38",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py creer": {
+  "touche": [
+   "licences"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "4c8b32520e36",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py exporter": {
+  "touche": [
+   "licences"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "44a667032702",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py lire_preuve": {
+  "touche": [
+   "licences_preuves"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "4872bfde1b21",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py lister": {
+  "touche": [
+   "licences"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "5edf16bd0186",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py modifier": {
+  "touche": [
+   "licences"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "43a1394f3bb2",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py preuves_de": {
+  "touche": [
+   "licences_preuves"
+  ],
+  "qui": [],
+  "empreinte": "e6a49a67706c",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "licences.py retirer": {
+  "touche": [
+   "licences"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "20f269beafa8",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "notifs.py _prevenir": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "7c531e688e9f",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "notifs.py createurs": {
+  "touche": [
+   "stations",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "cb45a5d29645",
+  "sur": "sert à prévenir quelqu'un ; l'adresse et l'appareil restent sur le serveur"
+ },
+ "notifs.py reglage_mail": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "75d356aa2509",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "offres.py a_un_membre": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "401fcbc2c525",
+  "sur": "vérifie seulement que le compte existe, pour un membre de cette Station"
+ },
+ "offres.py ailleurs": {
+  "touche": [
+   "offres (sans cloison)",
+   "stations"
+  ],
+  "qui": [
+   "nx['compte']"
+  ],
+  "empreinte": "f9323e2f00bb",
+  "sur": "les services que chaque artiste a ouverts au public"
+ },
+ "prives_api.py combien": {
+  "touche": [
+   "prives"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "b648e27b5a4a",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "prives_api.py deposer": {
+  "touche": [
+   "prives"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "37531627c899",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "prives_api.py une": {
+  "touche": [
+   "prives"
+  ],
+  "qui": [],
+  "empreinte": "24142f70f0b7",
+  "sur": "les décors achetés, servis à qui a le nom du fichier : aucune donnée de personne"
+ },
+ "problemes.py dire": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [
+   "qui"
+  ],
+  "empreinte": "789b5399a88c",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "problemes.py effacer": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "8ea4862d3fc9",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "problemes.py liste": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "38ec183f5317",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "problemes.py miens": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "b0640f362572",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "problemes.py ranger": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "bb34c8982aa4",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "problemes.py repondre": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "fc67c212d16e",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "problemes.py un": {
+  "touche": [
+   "problemes (sans cloison)"
+  ],
+  "qui": [],
+  "empreinte": "54f471af87c1",
+  "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
+ },
+ "remparts.py _remparts": {
+  "touche": [
+   "admin_journal",
+   "defense_hits"
+  ],
+  "qui": [],
+  "empreinte": "a0555b97a2b7",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py decode": {
+  "touche": [
+   "filigranes"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "0d41b787f75f",
+  "sur": "un lecteur d'une autre Station reste inconnu"
+ },
+ "remparts.py device_check": {
+  "touche": [
+   "admin_devices"
+  ],
+  "qui": [],
+  "empreinte": "0a43d633cf14",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py disable": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "7a21282bc2d9",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "remparts.py enable": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "0708f35a729f",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "remparts.py forget_device": {
+  "touche": [
+   "admin_devices"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "864a71be33ca",
+  "sur": "un artiste n'oublie que ses propres appareils"
+ },
+ "remparts.py journal": {
+  "touche": [
+   "admin_devices",
+   "admin_journal"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "d4ca655260ca",
+  "sur": "chacun ses actions (sa Station) et ses connexions ; vérifié par Communes, dans attaque.py"
+ },
+ "remparts.py login_failed": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "808243370197",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py note": {
+  "touche": [
+   "admin_journal"
+  ],
+  "qui": [],
+  "empreinte": "4e83c633f8ea",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py reader_mark": {
+  "touche": [
+   "filigranes"
+  ],
+  "qui": [],
+  "empreinte": "53d673238146",
+  "sur": "pose la marque du lecteur, avec la Station"
+ },
+ "remparts.py retenir_appareil": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "514f80ec8879",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py secours_poser": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "1573102df93e",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "remparts.py secours_verify": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "e7ab087715e5",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py setup": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "0470d702266e",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "remparts.py suspecte": {
+  "touche": [
+   "defense_hits"
+  ],
+  "qui": [],
+  "empreinte": "ebefa6b839e4",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "remparts.py verify": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "e7427e65bddd",
+  "sur": "la connexion : le compte qui se présente et son adresse, rien n'est rendu à un autre"
+ },
+ "retours_equipe.py liste": {
+  "touche": [
+   "eq_retours"
+  ],
+  "qui": [
+   "require_plateforme"
+  ],
+  "empreinte": "e190e78ac504",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "retours_equipe.py retour": {
+  "touche": [
+   "eq_retours"
+  ],
+  "qui": [],
+  "empreinte": "00b4f84ae832",
+  "sur": "un compteur anonyme"
+ },
+ "salle.py fils": {
+  "touche": [
+   "stations",
+   "users"
+  ],
+  "qui": [
+   "voyageur"
+  ],
+  "empreinte": "49ca10f0449d",
+  "sur": "l'identité de l'hôte de la Station, jamais son adresse"
+ },
+ "salle.py photo": {
+  "touche": [
+   "passeports"
+  ],
+  "qui": [],
+  "empreinte": "033dfa867d93",
+  "sur": "la photo du passeport, montrée à ceux avec qui on parle"
+ },
+ "salon.py _rejoindre": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "ed1e8d194c4a",
+  "sur": "le nom et la photo de ceux qui ont écrit dans ce Salon"
+ },
+ "salon.py fils": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "membre"
+  ],
+  "empreinte": "26e891341ec8",
+  "sur": "le nom et la photo de ceux qui ont écrit dans ce Salon"
+ },
+ "salon.py messages": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "membre"
+  ],
+  "empreinte": "f392d6ff8c24",
+  "sur": "le nom et la photo de ceux qui ont écrit dans ce Salon"
+ },
+ "salon.py sourdine": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "membre"
+  ],
+  "empreinte": "732fdc898b6d",
+  "sur": "la sourdine ne vaut que dans la Station qui la pose (27 déc.)"
+ },
+ "sentinelle.py _load": {
+  "touche": [
+   "defense_blocks"
+  ],
+  "qui": [],
+  "empreinte": "9326400c7016",
+  "sur": "la défense elle-même : écrit ou relit les visites d'une adresse, ne rend rien à personne"
+ },
+ "sentinelle.py _quarantine": {
+  "touche": [
+   "defense_hits"
+  ],
+  "qui": [],
+  "empreinte": "817e1cd4e1f5",
+  "sur": "la défense elle-même : écrit ou relit les visites d'une adresse, ne rend rien à personne"
+ },
+ "sentinelle.py bait": {
+  "touche": [
+   "defense_hits"
+  ],
+  "qui": [],
+  "empreinte": "bdd445bad73b",
+  "sur": "la défense elle-même : écrit ou relit les visites d'une adresse, ne rend rien à personne"
+ },
+ "sentinelle.py block": {
+  "touche": [
+   "defense_blocks"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "1cf282fb7c5d",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "sentinelle.py bloquer_auto": {
+  "touche": [
+   "defense_blocks"
+  ],
+  "qui": [],
+  "empreinte": "1581838e4367",
+  "sur": "la défense elle-même : écrit ou relit les visites d'une adresse, ne rend rien à personne"
+ },
+ "sentinelle.py defense": {
+  "touche": [
+   "defense_blocks",
+   "defense_hits",
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "c124ef88cd1f",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "sentinelle.py dismiss": {
+  "touche": [
+   "defense_hits"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "b291d94d903c",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "sentinelle.py juger": {
+  "touche": [
+   "defense_hits"
+  ],
+  "qui": [],
+  "empreinte": "8f0601d874b4",
+  "sur": "la défense elle-même : écrit ou relit les visites d'une adresse, ne rend rien à personne"
+ },
+ "sentinelle.py lever_compte": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "76fc06fda19c",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "sentinelle.py unblock": {
+  "touche": [
+   "defense_blocks",
+   "defense_hits"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "b0727a4b6eef",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "server.py _admin_ici": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "dd9a2209feb9",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py _avatar_de": {
+  "touche": [
+   "profiles (sans cloison)",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "e00878ad8615",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py _broadcast_chat_push": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "bdd01523171c",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+ },
+ "server.py _chat_tune": {
+  "touche": [
+   "users",
+   "yt_cache",
+   "yt_compteur",
+   "yt_etats"
+  ],
+  "qui": [],
+  "empreinte": "06aca35e8771",
+  "sur": "pose des index, ne lit rien"
+ },
+ "server.py _etat_paiements": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "67b9e36d332c",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "server.py _evenement_connect": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "93b37979a7d5",
+  "sur": "Stripe et les mails du serveur : signature vérifiée, rien n'est rendu à un artiste"
+ },
+ "server.py _evenement_revenus": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "3692f5d62786",
+  "sur": "Stripe et les mails du serveur : signature vérifiée, rien n'est rendu à un artiste"
+ },
+ "server.py _fiche_ici": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "f8e454dff2dc",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "server.py _finances_loop.notifier": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "73c6ca67d526",
+  "sur": "Stripe et les mails du serveur : signature vérifiée, rien n'est rendu à un artiste"
+ },
+ "server.py _frais_stripe": {
+  "touche": [
+   "revenus"
+  ],
+  "qui": [],
+  "empreinte": "9b5d000ccd42",
+  "sur": "Stripe et les mails du serveur : signature vérifiée, rien n'est rendu à un artiste"
+ },
+ "server.py _journal_push": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "ed2cc14b927e",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+ },
+ "server.py _notify_release": {
+  "touche": [
+   "push_subscriptions",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "5aa7b708e80e",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+ },
+ "server.py _proprietaire_ici": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "78fd9911f911",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py _reglages_propres": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "f489376f7c1d",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "server.py _release_pass": {
+  "touche": [
+   "push_subscriptions",
+   "stations",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "e71bc3bb3d10",
+  "sur": "prévient l'artiste de cette Station sur ses propres appareils ; _admin_ici vérifie qu'elle est à lui"
+ },
+ "server.py _roadmap_pass": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "2f153e34cbd9",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+ },
+ "server.py _send_order_confirmation": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "565c49ad986a",
+  "sur": "Stripe et les mails du serveur : signature vérifiée, rien n'est rendu à un artiste"
+ },
+ "server.py _send_push_sub": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "a7abbc67088f",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+ },
+ "server.py _station_courante": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "193dfc602e0a",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py _stations_actives": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "47d397c5d9a1",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py _viewer_minor": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "e8f25275b820",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py auth_google_session": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "0aaa1d3d440c",
+  "sur": "la connexion : le compte de la personne qui présente son mot de passe ou son jeton"
+ },
+ "server.py auth_login": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "59e917c01cc4",
+  "sur": "la connexion : le compte de la personne qui présente son mot de passe ou son jeton"
+ },
+ "server.py auth_register": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "8fd06089d59e",
+  "sur": "la connexion : le compte de la personne qui présente son mot de passe ou son jeton"
+ },
+ "server.py auth_sync": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "c7f7989b0ab0",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "server.py auth_verify": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "3b1c51c8a084",
+  "sur": "la connexion : le compte de la personne qui présente son mot de passe ou son jeton"
+ },
+ "server.py auth_verify_resend": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "9a0eaefd3918",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "server.py backup": {
+  "touche": [
+   "*",
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "1759900e556e",
+  "sur": "les comptes ne partent qu'avec la plateforme ; le reste est cloisonné (liste fixe)"
+ },
+ "server.py create_comment": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [],
+  "empreinte": "29b26d7885d1",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+ },
+ "server.py delete_creation": {
+  "touche": [
+   "credits_vivants"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "6221ddc1091c",
+  "sur": "n'efface que les crédits donnés par cette Station pour cette œuvre"
+ },
+ "server.py get_current_user": {
+  "touche": [
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "8f5868001a19",
+  "sur": "sert à savoir qui parle et où ; ne rend rien d'autre qu'un oui, un non ou une image de profil"
+ },
+ "server.py push_pref": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "c6ea8b953168",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "server.py push_subscribe": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "fd74a386d83b",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "server.py push_test": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "a9b63c46c002",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "server.py push_unsubscribe": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "497c849f8190",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "server.py share_station_card": {
+  "touche": [
+   "bannieres"
+  ],
+  "qui": [],
+  "empreinte": "f8ecb8de510c",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "stations.py chercher": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "6aca76b4f8c8",
+  "sur": "la fiche publique du registre (liste PUBLIC)"
+ },
+ "stations.py essais": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "935fceac3bf1",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "stations.py ici": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "9a7a15b2583f",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "stations.py ouvrir": {
+  "touche": [
+   "stations",
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "818284f43784",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "stations.py sans_essais": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "a99c24cdb286",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "stations.py une": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "ccc40de69c88",
+  "sur": "la fiche publique du registre (liste PUBLIC)"
+ },
+ "themes.py depart_leger": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "bbbe22320964",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "tour.py checklist": {
+  "touche": [
+   "tour_checklist"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "1109bf9667c3",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "tour.py checklist_save": {
+  "touche": [
+   "tour_checklist"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "555fba031921",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "tour.py comptes": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "f7f36bd17c2d",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "tour.py legal_info": {
+  "touche": [
+   "legal_info"
+  ],
+  "qui": [],
+  "empreinte": "bc35be586da6",
+  "sur": "l'identité légale, publique par la loi"
+ },
+ "tour.py legal_info_save": {
+  "touche": [
+   "legal_info"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "f62bf22fa389",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "tour.py overview": {
+  "touche": [
+   "admin_journal",
+   "defense_blocks",
+   "defense_hits",
+   "problemes",
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "c3f294abebbf",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "tour.py poids": {
+  "touche": [
+   "*"
+  ],
+  "qui": [],
+  "empreinte": "21fa75d0c17c",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "tour.py run_due": {
+  "touche": [
+   "*",
+   "admin_journal"
+  ],
+  "qui": [],
+  "empreinte": "5f7b361a65b5",
+  "sur": "vide la Station supprimée ; KEEP protège tout ce qui est commun (27 déc.)"
+ },
+ "vision_docs.py deposer": {
+  "touche": [
+   "vision_medias"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "f15766741253",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "vision_docs.py ecrire": {
+  "touche": [
+   "vision_docs"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "b280def9dcdd",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "vision_docs.py lire_media": {
+  "touche": [
+   "vision_medias"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "9558d265f42c",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "vision_docs.py liste": {
+  "touche": [
+   "vision_docs"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "ef870de61d3f",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "vision_docs.py medias": {
+  "touche": [
+   "vision_medias"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "f8cc0eb01c68",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "vision_docs.py police_marque": {
+  "touche": [
+   "vision_medias"
+  ],
+  "qui": [],
+  "empreinte": "c58e787b16a7",
+  "sur": "la police de la marque, publique sur le site"
+ },
+ "vision_docs.py retirer": {
+  "touche": [
+   "vision_medias"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "c4b45d02cfd4",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "vision_docs.py revenir": {
+  "touche": [
+   "vision_docs"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "db11e8dcd610",
+  "sur": "réservée à la plateforme : construite avec require_plateforme (server.py), essayée par attaque_artiste.py"
+ },
+ "voyage.py amies": {
+  "touche": [
+   "stations",
+   "voyage_cfg (sans cloison)"
+  ],
+  "qui": [],
+  "empreinte": "bda533c0454d",
+  "sur": "la fiche publique des Stations ouvertes ; les propriétaires ne sortent jamais"
+ },
+ "voyage.py banniere": {
+  "touche": [
+   "bannieres"
+  ],
+  "qui": [],
+  "empreinte": "ff223fee1ff6",
+  "sur": "la fiche publique des Stations ouvertes ; les propriétaires ne sortent jamais"
+ },
+ "voyage.py billet": {
+  "touche": [
+   "billets",
+   "stations"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "049e396ab745",
+  "sur": "un billet signé, à usage unique, pour la personne qui le demande"
+ },
+ "voyage.py createur": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "7a98bcd94ce9",
+  "sur": "la fiche publique des Stations ouvertes ; les propriétaires ne sortent jamais"
+ },
+ "voyage.py destinations": {
+  "touche": [
+   "stations",
+   "voyage_cfg (sans cloison)"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "9c562659c8ea",
+  "sur": "la fiche publique des Stations ouvertes ; les propriétaires ne sortent jamais"
+ },
+ "voyage.py echange": {
+  "touche": [
+   "billets",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "91bdd1e31d79",
+  "sur": "un billet signé, à usage unique, pour la personne qui le demande"
+ },
+ "voyage.py inviter": {
+  "touche": [
+   "users"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "7ab568ee457b",
+  "sur": "cherche un créateur par l'adresse que l'artiste tape ; ne rend que son nom affiché"
+ },
+ "voyage.py ma_banniere": {
+  "touche": [
+   "bannieres",
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "7d5cb8309bff",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "voyage.py ma_station": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "30c9459ff936",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "voyage.py ma_station_regler": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "38bac8bb94c0",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "voyage.py passeport": {
+  "touche": [
+   "passeports",
+   "stations",
+   "visas (sans cloison)"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "968a128439bf",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "voyage.py passeport_regler": {
+  "touche": [
+   "passeports"
+  ],
+  "qui": [
+   "get_current_user"
+  ],
+  "empreinte": "ea243af83d91",
+  "sur": "ne touche que le compte de la personne connectée"
+ },
+ "voyage.py station_ici": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "b1ceebfc844a",
+  "sur": "ne lit que la fiche de la Station où l'on est"
+ },
+ "voyage.py visee": {
+  "touche": [
+   "stations"
+  ],
+  "qui": [],
+  "empreinte": "68b2e2181020",
+  "sur": "la fiche publique des Stations ouvertes ; les propriétaires ne sortent jamais"
+ },
+ "youtube_api.py _compter": {
+  "touche": [
+   "yt_compteur (sans cloison)"
+  ],
+  "qui": [],
+  "empreinte": "6951f8ee589b",
+  "sur": "des réponses publiques de YouTube, et un compteur"
+ },
+ "youtube_api.py _garde": {
+  "touche": [
+   "yt_cache (sans cloison)"
+  ],
+  "qui": [],
+  "empreinte": "713a10f907da",
+  "sur": "des réponses publiques de YouTube, et un compteur"
+ },
+ "youtube_api.py brancher": {
+  "touche": [
+   "yt_etats"
+  ],
+  "qui": [],
+  "empreinte": "e9baea67d708",
+  "sur": "un branchement à usage unique, lié à la Station qui l'a ouvert"
+ },
+ "youtube_api.py callback": {
+  "touche": [
+   "yt_etats"
+  ],
+  "qui": [],
+  "empreinte": "225a6e519acc",
+  "sur": "un branchement à usage unique, lié à la Station qui l'a ouvert"
+ },
+ "youtube_api.py esprit": {
+  "touche": [
+   "yt_cache (sans cloison)"
+  ],
+  "qui": [],
+  "empreinte": "3129adf54e63",
+  "sur": "des réponses publiques de YouTube, et un compteur"
+ },
+ "youtube_api.py finir": {
+  "touche": [
+   "yt_etats"
+  ],
+  "qui": [],
+  "empreinte": "a8dfa50aa5db",
+  "sur": "un branchement à usage unique, lié à la Station qui l'a ouvert"
+ }
+}

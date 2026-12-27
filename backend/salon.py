@@ -13,7 +13,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from salle import REACTIONS, _iso, debit, reagir_a
-from tenancy import STATION
+from tenancy import DEFAULT_STATION, STATION
+
+
+def muet(u) -> bool:
+    """En sourdine ICI : un artiste ne fait taire quelqu'un que dans sa Station (27 déc.). L'ancien « chat_muted » valait pour la première."""
+    st = STATION.get()
+    return st in (u.get("muet_dans") or []) or (st == DEFAULT_STATION and bool(u.get("chat_muted")))
 
 
 class MsgIn(BaseModel):
@@ -127,13 +133,13 @@ def build_salon(db, nx, qui, photo_de, pousser, bg):
         L = [x async for x in db.chat_messages.find({"channel_id": fil, **av}, {"_id": 0}).sort("created_at", -1).limit(60)]
         if not avant:
             await db.salle_lus.update_one({"pid": "salon:" + moi, "fil": fil}, {"$set": {"pid": "salon:" + moi, "fil": fil, "at": _iso()}}, upsert=True)
-        muets = {x["id"] async for x in db.users.find({"id": {"$in": list({m["author_id"] for m in L})}, "chat_muted": True}, {"_id": 0, "id": 1})} if artiste else set()
-        return {"moi": moi, "plus": len(L) == 60, "vu": "", "artiste": artiste, "sourdine": bool(u.get("chat_muted")), "messages": [vu(m, artiste, muets) for m in L[::-1]]}
+        muets = {x["id"] async for x in db.users.find({"id": {"$in": list({m["author_id"] for m in L})}}, {"_id": 0, "id": 1, "chat_muted": 1, "muet_dans": 1}) if muet(x)} if artiste else set()
+        return {"moi": moi, "plus": len(L) == 60, "vu": "", "artiste": artiste, "sourdine": muet(u), "messages": [vu(m, artiste, muets) for m in L[::-1]]}
 
     @r.post("/messages")
     async def ecrire(body: MsgIn, u=Depends(membre)):
         await salon_ok(body.fil); debit("salon:" + STATION.get() + u["id"], 12, 20)
-        if u.get("chat_muted"):
+        if muet(u):
             raise HTTPException(403, "L'artiste t'a mis en sourdine : tu peux lire, pas écrire")
         t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", body.texte).strip(); im = ""
         if not t and not body.image:
@@ -195,7 +201,11 @@ def build_salon(db, nx, qui, photo_de, pousser, bg):
             raise HTTPException(403, "Seul l'artiste peut le faire")
         if uid == u["id"]:
             raise HTTPException(400, "C'est toi")
-        if not (await db.users.update_one({"id": uid}, {"$set": {"chat_muted": body.oui}})).matched_count:
+        st = STATION.get()
+        geste = {("$addToSet" if body.oui else "$pull"): {"muet_dans": st}}
+        if st == DEFAULT_STATION and not body.oui:
+            geste["$unset"] = {"chat_muted": ""}
+        if not (await db.users.update_one({"id": uid}, geste)).matched_count:
             raise HTTPException(404, "Ce compte n'existe plus")
         return {"muet": body.oui}
 

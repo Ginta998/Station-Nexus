@@ -21,6 +21,9 @@ LEGAL_KEYS = ("editeur", "statut", "adresse", "siren", "siret", "rcs", "ape", "t
 # ce que la loi ou la sécurité imposent de garder, même après la suppression de la Station
 KEEP = {"users", "payment_transactions", "purchases", "memberships", "withdrawals", "cancellations", "deleted_accounts",
         "admin_journal", "admin_devices", "defense_hits", "defense_blocks", "station_nuke", "filigranes",
+        # ce qui appartient à tout le monde : supprimer une Station n'efface ni l'annuaire, ni les passeports, ni l'argent des autres
+        "stations", "bannieres", "passeports", "billets", "credits_vivants", "push_subscriptions", "problemes", "eq_retours",
+        "revenus", "finances_config", "finances_alertes", "legal_info",
         "licences", "licences_preuves"}  # les preuves de licence : ce qui protège la Station, même après
 
 

@@ -108,8 +108,21 @@ def retirer_prives(static):
     return z
 
 
+def verrou():
+    """27 déc. : aucune version ne sort si une attaque passe, ou si une fonction qui touche aux données communes n'a pas été relue."""
+    if not (ROOT / "backend/server.py").exists():
+        return
+    for t in ("controle_communes.py", "attaque.py", "attaque_artiste.py"):
+        r = subprocess.run([sys.executable, "-W", "ignore", str(ROOT / "tools/securite" / t)], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode:
+            print("\n".join(x for x in r.stdout.splitlines() if x.startswith(("FAIL", "      ", "à relire")))[:3000])
+            sys.exit(f"PUBLICATION ARRÊTÉE : {t} a trouvé quelque chose.")
+        print(f"Sécurité : {t} OK", flush=True)
+
+
 def main():
     sh([sys.executable, os.path.join(ROOT, "tools/parcours/syntaxe.py")])  # une faute dans un script du Shop = un Shop vide
+    verrou()
     send = "--envoyer" in sys.argv
     base_commit = sh(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture=True)
     if sh(["git", "status", "--porcelain", "--", "frontend", "backend"], cwd=ROOT, capture=True):

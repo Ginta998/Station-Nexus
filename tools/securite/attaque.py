@@ -452,6 +452,10 @@ if atok:
     chk("Communes : Brichel ne lit pas les actions de Ada",not any(x.get("station")=="ada-okonkwo" and x.get("kind")=="action" for x in c.get("/api/admin/journal",headers=A).json()["items"]))
     r=c.get("/api/~ada-okonkwo/admin/backup",headers=V);chk(f"Communes : la sauvegarde de Ada ne contient aucun compte ({r.status_code})",r.status_code==200 and "users" not in r.json()["collections"] and "adm2@b.fr" not in r.text and "film1" not in r.text)
     r=c.get("/api/admin/backup",headers=A);chk(f"Communes : la sauvegarde de la plateforme garde les comptes ({r.status_code})",r.status_code==200 and len(r.json()["collections"].get("users",[]))>0)
+    TT={"Authorization":f"Bearer {tok}"};moi=c.get("/api/salon/fils",headers=TT).json()["moi"]
+    r=c.put(f"/api/~ada-okonkwo/salon/sourdine/{moi}",json={"oui":True},headers=V);r1=c.post("/api/~ada-okonkwo/salon/messages",json={"texte":"y"},headers=TT);r2=c.post("/api/salon/messages",json={"texte":"y"},headers=TT)
+    chk(f"Communes : la sourdine de Ada vaut chez elle, pas chez Brichel ({r.status_code} {r1.status_code} {r2.status_code})",r1.status_code==403 and r2.status_code==200)
+    c.put(f"/api/~ada-okonkwo/salon/sourdine/{moi}",json={"oui":False},headers=V);r1=c.post("/api/~ada-okonkwo/salon/messages",json={"texte":"y"},headers=TT);chk(f"Communes : Ada rend la parole ({r1.status_code})",r1.status_code==200)
     _fm=remparts.find_marks;remparts.find_marks=lambda t:["chez-b"]
     r=c.post("/api/~ada-okonkwo/admin/filigrane/decode",json={"text":"x"},headers=V);chk(f"Communes : Ada ne découvre pas un lecteur de Brichel ({r.status_code})",r.status_code==200 and "lecteur-b" not in r.text)
     r=c.post("/api/admin/filigrane/decode",json={"text":"x"},headers=A);chk(f"Communes : Brichel retrouve son lecteur ({r.status_code})","lecteur-b" in r.text);remparts.find_marks=_fm
@@ -1003,10 +1007,10 @@ AT._get_public=_gp
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
-    nu=await db.users.count_documents({})
-    ok=await server.TOUR_RUN_DUE()
+    nu=await db.users.count_documents({});await db.passeports.insert_one({"user_id":"voisin"});await db.revenus.insert_one({"ref":"voisin","station":"ada-okonkwo"})
+    ok=await server.TOUR_RUN_DUE();R28.append(await db.stations.count_documents({"slug":"ada-okonkwo"})==1 and await db.passeports.count_documents({"user_id":"voisin"})==1 and await db.revenus.count_documents({"ref":"voisin"})==1)
     return ok,nu,await db.users.count_documents({}),await db.creations.count_documents({}),await db.admin_journal.count_documents({"kind":"station_supprimee"})
-ok,nu,nu2,nc,nj=anyio.run(due)
+R28=[];ok,nu,nu2,nc,nj=anyio.run(due);chk("suppression échue : l'annuaire, les passeports et l'argent des autres artistes restent",R28==[True])
 chk("suppression échue : le contenu est effacé, les comptes et le journal restent",ok and nc==0 and nu==nu2 and nj==1)
 # 44 le titre de séjour, la porte, la salle et les maquettes (24 déc.) : sans visa rien, avec un visa pas plus que ce qu'il dit
 if atok:
@@ -1217,4 +1221,4 @@ def _joindre():
 from fastapi.testclient import TestClient as server_client_
 server_client=lambda:server_client_(server.app)
 _joindre()
-print("\n",sum(1 for _,x in res if x),"/",len(res))
+print("\n",sum(1 for _,x in res if x),"/",len(res));sys.stdout.flush();os._exit(0 if all(x for _,x in res) else 1)

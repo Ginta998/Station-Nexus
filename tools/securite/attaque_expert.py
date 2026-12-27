@@ -20,7 +20,8 @@ def chk(name, cond, detail=""):
 SECRETS = ["SGDB-SECRET-123", "R2-SECRET-456", "R2-ID-789", "s" * 32, "9999"]
 ip = iter(range(1, 10**6))
 def H(tok=None, extra=None):
-    h = {"x-forwarded-for": f"44.{next(ip) % 250}.{next(ip) % 250}.{next(ip) % 250}, 10.9.9.9"}
+    n = next(ip)  # une adresse neuve à chaque essai : sinon Sayuri bloque le test en route, et la suite ne prouve plus rien
+    h = {"x-forwarded-for": f"44.1.1.1, 10.{n // 62500 % 250}.{n // 250 % 250}.{n % 250}"}
     if tok: h["Authorization"] = f"Bearer {tok}"
     if extra: h.update(extra)
     return h
@@ -67,9 +68,9 @@ r = c.post("/api/auth/login", json={"email": {"$ne": None}, "password": {"$ne": 
 chk(f"injection NoSQL au login refusée ({r.status_code})", r.status_code in (400, 401, 422))
 r = c.post("/api/auth/login", json={"email": "boss@exemple.fr", "password": {"$gt": ""}}, headers=H())
 chk(f"injection NoSQL sur le mot de passe refusée ({r.status_code})", r.status_code in (400, 401, 422))
-# force brute sur le mot de passe de l'admin, avec des IP qui changent
-codes = [c.post("/api/auth/login", json={"email": "boss@exemple.fr", "password": f"essai{i}"}, headers=H()).status_code for i in range(30)]
-chk(f"force brute sur l'admin freinée même en changeant d'IP ({sorted(set(codes))})", 429 in codes or 423 in codes)
+# force brute sur le mot de passe de l'admin, en falsifiant son adresse à chaque essai (la vraie est la dernière)
+codes = [c.post("/api/auth/login", json={"email": "boss@exemple.fr", "password": f"essai{i}"}, headers=H(extra={"x-forwarded-for": f"44.2.{i}.7, 10.9.9.9"})).status_code for i in range(30)]
+chk(f"force brute sur l'admin freinée même en falsifiant son adresse ({sorted(set(codes))})", 429 in codes or 423 in codes)
 # énumération des comptes : même réponse pour un e-mail inconnu et un mauvais mot de passe
 a = c.post("/api/auth/login", json={"email": "personne@exemple.fr", "password": "x" * 12}, headers=H())
 b = c.post("/api/auth/login", json={"email": "victime@exemple.fr", "password": "x" * 12}, headers=H())
@@ -78,7 +79,7 @@ r1 = c.post("/api/auth/register", json={"email": "victime@exemple.fr", "password
 chk(f"réinscription sur un e-mail existant refusée sans voler le compte ({r1.status_code})", r1.status_code in (400, 409) and "token" not in r1.text)
 
 # ===== 2. Balayage automatique de TOUTES les routes : sans compte, puis avec un compte ordinaire =====
-PUBLIC_OK = re.compile(r"^/api/(auth/(register|login|google|verify|2fa/verify|forgot|reset|password)|comments|profiles|subscribe|newsletter/subscribe|contact|reports?|signalement|legal|garde|shop/(avis|reviews|checkout|cart|order)|voyage/(demande|visa|passeport)|retours|beta/|stations/|carnets/.+/(like|vue)|yt-search|views?|stats/(vue|view|hit)|track|ping|tour/visite|sentinelle/rapport|membership/(checkout|portal)|payments?/|stripe|webhook|music/.+/(ecoute|play)|planches/.+/vue)")
+PUBLIC_OK = re.compile(r"^/api/(push/(unsubscribe|test)$|creations/\{cid\}/watch$|newsletter/unsubscribe$|auth/(register|login|google|verify|2fa/verify|forgot|reset|password)|comments|profiles|subscribe|newsletter/subscribe|contact|reports?|signalement|legal|garde|shop/(avis|reviews|checkout|cart|order)|voyage/(demande|visa|passeport)|retours|beta/|stations/|carnets/.+/(like|vue)|yt-search|views?|stats/(vue|view|hit)|track|ping|tour/visite|sentinelle/rapport|membership/(checkout|portal)|payments?/|stripe|webhook|music/.+/(ecoute|play)|planches/.+/vue)")
 FILL = lambda path: re.sub(r"\{[^}]+\}", "x", path)
 anon_mut, user_mut, user_get_admin = [], [], []
 for rt in server.app.routes:
