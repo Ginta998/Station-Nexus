@@ -71,6 +71,7 @@ export const INES_CREATEUR = {
         return [`${bj}${nm}. Inès. On parle argent, ou ⟨tu passes¦vous passez⟩ dire bonjour ? Les deux me vont.`, `${bj}${nm}. *Elle ouvre son registre à la page des comptes.* ⟨Dis-moi¦Dites-moi⟩.`, `${bj}${nm}. ⟨Ton¦Votre⟩ travail a un prix. On regarde lequel ?`]; },
       choices: [
         { me: "Faire connaître ma Station.", go: "promo" },
+        { me: "Travailler mon image.", go: "image" },
         { me: "Annoncer une création.", go: "annoncer" },
         { me: "Comment vendre plus ?", go: "vendre" },
         { me: "À quel prix vendre ?", go: "prix" },
@@ -79,6 +80,11 @@ export const INES_CREATEUR = {
         { me: "Qui ⟨es-tu¦êtes-vous⟩ ?", go: "perso" },
       ],
     },
+    // 27 déc. (Brichel : « elle aide aussi sur le branding »)
+    image: { expr: "serieuse", say: "Une image, c'est ce qu'on retient quand ⟨tu n'es¦vous n'êtes⟩ plus là. Un nom, une couleur, un portrait, une phrase. Les mêmes partout : ici, sur ⟨tes¦vos⟩ réseaux, sur ⟨tes¦vos⟩ affiches.", choices: [{ me: "Quelle phrase ?", go: "image_phrase" }, { me: "Quelle couleur ?", go: "image_couleur" }, { me: "Comment savoir si ça marche ?", go: "image_test" }, { me: "C'est noté.", go: "menu" }] },
+    image_phrase: { expr: "sourire", say: "Ce que ⟨tu fais¦vous faites⟩, et pour qui. « Je raconte des histoires de fantômes à ceux qui n'ont pas peur. » Si un enfant la répète sans se tromper, elle est bonne.", choices: [{ me: "J'essaie de l'écrire.", act: "feuille:ecrire", go: null }, { me: "Quelle couleur ?", go: "image_couleur" }, { me: "C'est noté.", go: "menu" }] },
+    image_couleur: { expr: "neutre", say: "Celle qui revient déjà dans ⟨tes¦vos⟩ œuvres. Pas la plus jolie, la ⟨tienne¦vôtre⟩. ⟨Mets-la¦Mettez-la⟩ sur ⟨ta¦votre⟩ Station, et on ⟨te¦vous⟩ reconnaîtra avant de lire ⟨ton¦votre⟩ nom.", choices: [{ me: "Les couleurs de ma Station.", act: "param:apparence", go: null }, { me: "Quelle phrase ?", go: "image_phrase" }, { me: "C'est noté.", go: "menu" }] },
+    image_test: { expr: "serieuse", say: "⟨Montre¦Montrez⟩ trois de ⟨tes¦vos⟩ images à quelqu'un, sans ⟨ton¦votre⟩ nom. S'il dit « c'est la même personne », c'est gagné. Sinon, ⟨garde¦gardez⟩ la plus forte, et ⟨aligne¦alignez⟩ les deux autres.", choices: [{ me: "Quelle phrase ?", go: "image_phrase" }, { me: "C'est noté.", go: "menu" }] },
     // 26 déc. (Brichel) : Inès, c'est aussi le marketing et la promotion, de la Station et des créations
     promo: { expr: "serieuse", say: "Trois choses, dans cet ordre. Une affiche nette. Un lien, partout où ⟨tu parles de toi¦vous parlez de vous⟩. Et un rendez-vous : le même jour, chaque semaine.\nLe talent fait rester. L'habitude fait venir.",
       choices: [{ me: "⟨Montre-moi¦Montrez-moi⟩ où partager.", act: "nav:/atelier?etape=publier/tous", go: null }, { me: "Je commence par quoi ?", go: "semaine" }, { me: "Sur quel réseau ?", go: "reseau" }, { me: "Comment faire revenir les gens ?", go: "fideles" }, { me: "Et le Marketplace ?", go: "market" }, { me: "C'est noté.", go: "menu" }] },

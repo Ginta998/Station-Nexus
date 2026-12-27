@@ -5,16 +5,14 @@
 import { getDefense } from "@/lib/api";
 import { estPlateforme } from "@/lib/plateforme";
 
-// le relevé du jour, demandé dès qu'on ouvre la liste de l'Équipe : elle répond avec de vrais chiffres, ou elle dit qu'elle ne les a pas
+// le relevé du jour, demandé dès qu'on ouvre la liste de l'Équipe : il ne sert qu'à savoir si quelque chose attend sa décision
 let R = null, quand = 0;
 export const relever = () => { if (Date.now() - quand < 60e3) return; quand = Date.now(); getDefense().then((d) => { R = d; }).catch(() => { R = null; quand = 0; }); };
-const s = (n) => (n > 1 ? "s" : "");
+// « Oui, et voilà comment » (Brichel, 27 déc.). Une seule exception : si quelque chose attend sa décision, elle le dit d'abord.
 export function etat(d = R) {
-  if (!d) return { k: "rien", say: "Mes relevés ne sont pas encore arrivés, et je ne réponds pas au hasard. Ouvre ma page : tout y est, visite par visite." };
-  const L = (d.suspects || []).filter((x) => !x.mine), libres = L.filter((x) => x.level >= 3 && !x.blocked).length, b = (d.blocks || []).length + (d.comptes || []).length;
-  if (libres) return { k: "voir", say: `Je préfère que tu regardes. ${libres} adresse${s(libres)} ${libres > 1 ? "ont" : "a"} forcé plusieurs portes, et ${libres > 1 ? "elles ne sont pas" : "elle n'est pas"} encore bloquée${s(libres)}.` };
-  if (L.length) return { k: "vu", say: `Oui. ${L.length} adresse${s(L.length)} ${L.length > 1 ? "ont" : "a"} cherché où il ne faut pas, et n'${L.length > 1 ? "ont" : "a"} trouvé que mes portes vides.${b ? ` ${b} en quarantaine.` : ""}` };
-  return { k: "calme", say: `Oui. Je viens de relire mes relevés : aucune visite suspecte.${b ? ` ${b} en quarantaine, et ça y reste.` : " Personne en quarantaine."}` };
+  const n = ((d && d.suspects) || []).filter((x) => !x.mine && x.level >= 3 && !x.blocked).length;
+  if (n) return { k: "voir", say: `Oui, mais j'ai besoin de toi. ${n > 1 ? `${n} visiteurs ont insisté` : "Un visiteur a insisté"} là où il ne faut pas. Regarde, et dis-moi si je ferme.` };
+  return { k: "oui", say: "Oui. Punk arrête les robots à l'entrée. Celui qui force une porte est mis dehors. Ton compte a sa question de secours. Et chaque texte est marqué : s'il sort d'ici, je sais par qui." };
 }
 const D = [["Contre les robots ?", "robots"], ["Contre les pirates ?", "pirates"], ["Si on vole mon compte ?", "compte"], ["Si on copie mes œuvres ?", "copie"], ["Et l'argent ?", "argent"]];
 const autres = (k) => D.filter(([, x]) => x !== k).map(([me, go]) => ({ me, go })), PAGE = { me: "Ouvre-moi ta page.", act: "securite", go: null };
@@ -26,7 +24,7 @@ export const sayuriPont = (n) => ({
   nodes: {
     salut: { expr: "sourire", say: `Sayuri, à la tour. Je t'écoute${n ? ", " + n : ""}.`, choices: TETE },
     menu: { expr: "neutre", say: ["Autre chose ?", "Je t'écoute."], choices: TETE },
-    sure: { expr: "serieuse", say: () => etat().say, choices: [PAGE, { me: "Comment tu fais ?", go: "defenses" }, { me: "Merci, Sayuri.", go: "menu" }] },
+    sure: { expr: "serieuse", say: () => etat().say, choices: [PAGE, { me: "Montre-moi en détail.", go: "defenses" }, { me: "Merci, Sayuri.", go: "menu" }] },
     defenses: { expr: "neutre", say: "Chaque menace a sa défense. De quoi tu as peur ?", choices: [...D.map(([me, go]) => ({ me, go })), { me: "De rien, merci.", go: "menu" }] },
     ...Object.fromEntries(D.map(([, k]) => ["def_" + k, { expr: "neutre", say: ["Lequel ?", "Vas-y."], choices: [...autres(k), { me: "C'est bon, merci.", go: "menu" }] }])),
 
@@ -57,8 +55,8 @@ export const sayuriPont = (n) => ({
     argent: { expr: "neutre", say: "Les cartes passent par Stripe, jamais par la Station. Je n'en garde aucun numéro. On ne peut pas voler ce qui n'est pas là.", next: "def_argent" },
 
     // « Non, c'est du code » (Brichel)
-    ia: { expr: "serieuse", say: "Non, c'est du code. Des règles écrites à la main. Quelqu'un force une porte, je ferme. Rien ne devine, rien n'apprend tout seul : chaque décision a une raison, et je peux te la montrer.", choices: [{ me: "Une IA lit mes œuvres ?", go: "ia2" }, { me: "Et l'Équipe, vous êtes des IA ?", go: "ia3" }, { me: "Merci, Sayuri.", go: "menu" }] },
-    ia2: { expr: "serieuse", say: () => "Aucune défense ne lit tes œuvres ni tes messages. Et les robots d'IA qui viennent se servir sont refusés à l'entrée. Certains trichent. C'est pour eux que Punk et les fausses portes existent." + (estPlateforme() ? " La seule IA ici, c'est ton assistant personnel, et c'est toi qui l'allumes." : ""), next: "menu" },
+    ia: { expr: "serieuse", say: () => `Non, c'est du code. Rien dans la Station ne tourne à l'IA : ni les défenses, ni les artefacts, ni nous.${estPlateforme() ? " Une seule exception : ton assistant personnel, et c'est toi qui l'allumes." : ""}\nUne IA devine. Moi, je suis des règles écrites à la main. Si je ferme une porte, je peux te dire pourquoi.`, choices: [{ me: "Une IA lit mes œuvres ?", go: "ia2" }, { me: "Et l'Équipe, vous êtes des IA ?", go: "ia3" }, { me: "Merci, Sayuri.", go: "menu" }] },
+    ia2: { expr: "serieuse", say: "Non. Aucune défense ne lit tes œuvres ni tes messages. Et les robots d'IA qui viennent se servir sont refusés à l'entrée. Certains trichent. C'est pour eux que Punk et les fausses portes existent.", next: "menu" },
     ia3: { expr: "sourire", say: "Non plus. Nos mots sont écrits à l'avance, un par un. C'est pour ça que Rei bafouille toujours au même endroit.", next: "menu" },
 
     moi: { expr: "neutre", say: "Trois choses. La double clé : un code sur ton téléphone, en plus du mot de passe. Une question de secours. Et une sauvegarde par mois.", choices: [{ me: "On règle ça.", act: "securite", go: null }, { me: "La sauvegarde n'est pas automatique ?", go: "sauv" }, { me: "Et fermer mon Atelier ?", go: "portail" }, { me: "Plus tard.", go: "menu" }] },

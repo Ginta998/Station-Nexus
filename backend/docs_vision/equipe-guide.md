@@ -66,8 +66,8 @@ Vidéos d'explication d'Élise.
 - Essai : `tools/ensemble/acte33.py`.
 
 ## Leur rôle, dit clairement (27 décembre, Brichel)
-- **La liste « À qui veux-tu parler ? » dit le rôle, pas une liste de tâches.** Mina, ta guide. Rei, l'ingénieure de Nexus OS. Inès, ton agente. Sayuri, la Sentinelle. Élise, l'inventrice des artefacts. La nouveauté d'Élise est un « ! » sur son portrait.
-- **Sayuri** (`data/equipe/defenses.js`) : elle répond avec le vrai relevé du jour, jamais « tout va bien » par principe. IA : « Non, c'est du code ». Punk : le même principe que les CAPTCHA invisibles (une preuve de travail, chez nous). Sa mission : l'art est précieux. Elle dit ce qui protège, jamais où ni à partir de combien. Les Effaceurs : elle prévient, elle ne raconte pas la suite de l'histoire.
+- **La liste « À qui veux-tu parler ? » dit le rôle, pas une liste de tâches.** Mina, ta guide. Rei, l'ingénieure de Nexus OS. Inès, ta conseillère : ton image, ton public, tes ventes (« agente » jugé pas clair). Sayuri, la Sentinelle. Élise, l'inventrice des artefacts. La nouveauté d'Élise est un « ! » sur son portrait.
+- **Sayuri** (`data/equipe/defenses.js`) : « Oui, et voilà comment » ; le relevé du jour ne sert qu'à dire si quelque chose attend sa décision. IA : « Non, c'est du code. Rien dans la Station ne tourne à l'IA », sauf l'assistant personnel de Brichel, dit seulement chez lui. Punk : le même principe que les CAPTCHA invisibles (une preuve de travail, chez nous). Sa mission : l'art est précieux. Elle dit ce qui protège, jamais où ni à partir de combien. Les Effaceurs : elle prévient, elle ne raconte pas la suite de l'histoire.
 - **Corrigé :** elle disait qu'une sauvegarde se faisait chaque nuit. C'est faux : elle se télécharge à la main, depuis sa page.
 - **Punk** se montre quand on parle de lui, et attend qu'on lui réponde.
 - **Rei** fait visiter Nexus OS : applis, widgets, profils, barre, recherche, Focus. Une phrase, puis elle y emmène.
