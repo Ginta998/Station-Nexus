@@ -13,7 +13,7 @@ import Dialogue from "@/components/equipe/Dialogue";
 import { SAYURI_PUBLIC } from "@/data/equipe/sayuri";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline  } from "react-icons/io5";
+import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoHeartOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline  } from "react-icons/io5";
 import { toast } from "sonner";
 import { raison } from "@/lib/raison";
 import { useThemeList, themeDef } from "@/lib/themeStore";
@@ -40,7 +40,7 @@ import {
   listAnnouncements, deleteAnnouncement, listCreations,   getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, notifsMail } from "@/lib/api";
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
-import { CREDITS } from "@/data/credits";
+import Credits from "@/components/settings/Credits";
 import AlbumBrowser, { useMusicStatus } from "@/components/AlbumBrowser";
 import { IoArrowForward } from "react-icons/io5";
 import { pushSupported, getPermission, getNotifPref, enablePush, updatePref, disablePush, isSubscribed } from "@/lib/push";
@@ -163,21 +163,6 @@ export function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard, onPic
             </div>);
         })}</div>
         </section>
-      ))}
-    </div>
-  );
-}
-
-function CreditList({ cat, testid }) {
-  return (
-    <div className="grid gap-2" data-testid={testid}>
-      {CREDITS.filter((c) => (c.cat === "arcade" ? "apparence" : c.cat || "apparence") === cat).map((c) => (
-        <div key={c.what} className="p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
-          <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "var(--brand)" }}>{c.what}</div>
-          <div className="font-semibold" style={{ color: "var(--text-primary)" }}>{c.by}</div>
-          <div className="text-sm" style={{ color: "var(--text-secondary)" }}>{c.pack} · {c.license}{c.note ? ` · ${c.note}` : ""}</div>
-          {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-xs underline" style={{ color: "var(--text-secondary)" }}>{c.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>}
-        </div>
       ))}
     </div>
   );
@@ -792,6 +777,7 @@ export default function Settings() {
     { key: "compte", label: "Mon compte", icon: <IoPersonOutline size={15} /> },
     { key: "admin", label: "Ma Station", icon: <IoShieldHalfOutline size={15} />, admin: true },
     { key: "maj", label: "Mises à jour", icon: <IoCloudUploadOutline size={15} />, admin: true },
+    { key: "credits", label: "Crédits", icon: <IoHeartOutline size={15} /> },
   ];
   const tabs = TABS.filter((t) => !t.admin || isAdmin);
   useEffect(() => { if (!tabs.some((t) => t.key === tab)) setTabRaw("apparence"); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -880,11 +866,6 @@ export default function Settings() {
             <ModeEconome fs={fs} />
         </Section>
 
-        <Section title="Crédits" extra="— les artistes derrière l'apparence">
-          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Portraits, icônes, interfaces, décors et tableaux de la Station viennent d'artistes qui partagent leur travail. Merci à eux.</p>
-          <CreditList cat="apparence" testid="credits" />
-        </Section>
-
         </>)}
 
         {/* Démarrage : le même réglage que dans l'Atelier (Réglages › Démarrage). L'écran de démarrage de Station Nexus (Bunny) pour le compte de la plateforme. */}
@@ -915,12 +896,9 @@ export default function Settings() {
           <h3 className="text-xs uppercase tracking-widest mt-6 mb-2" style={{ color: "var(--text-secondary)" }}>Les pistes et ambiances</h3>
           <AmbienceManager />
         </Section>
-
-        <Section title="Crédits" extra="— les artistes derrière le son">
-          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Bruitages, musiques et sons d'ambiance : qui les a faits, sous quelle licence, et où les retrouver.</p>
-          <CreditList cat="son" testid="credits-son" />
-        </Section>
         </>)}
+
+        {est("credits") && <Credits />}
 
         {est("compte") && (<>
         <Section title="Mon compte" extra="— sauvegarde partout">
