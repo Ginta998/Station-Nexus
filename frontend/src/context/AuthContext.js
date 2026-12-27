@@ -31,6 +31,32 @@ const applyPrefs = (prefs) => {
 const readFavorites = () => { try { return JSON.parse(localStorage.getItem("sx_favorites") || "[]"); } catch { return []; } };
 const snapshot = () => JSON.stringify({ p: buildPrefs(), f: readFavorites() });
 
+// 27 déc. (Brichel : « les choix sont liés et enregistrés avec le compte ») : le choix de chacun suit SON compte, d'un appareil à l'autre.
+// Pour chaque réglage, l'appareil retient ce que le compte avait la dernière fois. S'il a changé ici, il part vers le compte ; s'il a changé
+// ailleurs, c'est celui du compte qui arrive ici. Le créateur de la plateforme a déjà son suivi, plus complet (lib/suitCompte.js).
+const BASE = "sx_auth_base"; // { u: le compte, h: { réglage: empreinte } }
+const RESTE_ICI = ["sx_textscale", "sx_postersize", "sx_layout", "sx_profile", "sx_visitor_id"]; // la taille dépend de l'écran ; le profil a son propre chemin
+const empreinte = (v) => { if (v == null) return ""; let h = 5381; for (let i = 0; i < v.length; i++) h = ((h * 33) ^ v.charCodeAt(i)) >>> 0; return v.length + "." + h; };
+const lireBase = (uid) => { try { const b = JSON.parse(localStorage.getItem(BASE) || "null"); return b && b.u === uid ? b.h : null; } catch (_) { return null; } };
+const poserBase = (uid, p, fav = readFavorites()) => { const h = {}; Object.entries(p || {}).forEach(([k, v]) => { h[k] = empreinte(v); }); h._fav = empreinte(JSON.stringify(fav)); try { localStorage.setItem(BASE, JSON.stringify({ u: uid, h })); } catch (_) { /* rien */ } };
+const accorder = (u) => {
+  const S = u?.preferences || {}, B = lireBase(u.id); let theme = false;
+  PREF_KEYS.forEach((k) => {
+    if (RESTE_ICI.includes(k) || typeof S[k] !== "string") return;
+    const L = localStorage.getItem(k); if (L === S[k]) return;
+    if (B && empreinte(L) !== (B[k] || "")) return; // changé ici depuis : c'est ce choix qui partira
+    localStorage.setItem(k, S[k]); if (k === "sx_theme") theme = true;
+  });
+  // les favoris : ajoutés ici et ailleurs, ils se rejoignent
+  const F = Array.isArray(u?.favorites) ? u.favorites : [], l = readFavorites(), ici = JSON.stringify(l);
+  if (ici !== JSON.stringify(F)) {
+    const n = !B || empreinte(ici) === (B._fav || "") ? F : [...new Set([...F, ...l])];
+    if (JSON.stringify(n) !== ici) { localStorage.setItem("sx_favorites", JSON.stringify(n)); window.dispatchEvent(new Event("nx-favoris-compte")); }
+  }
+  poserBase(u.id, S, F); // dès maintenant : le premier choix fait sur un appareil neuf doit gagner
+  if (theme) window.dispatchEvent(new Event("nx-theme-compte"));
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   useEffect(() => { setPlateforme(!!user?.plateforme); }, [user]); // la voix de l'Équipe pour son créateur
@@ -39,6 +65,7 @@ export function AuthProvider({ children }) {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const lastSync = useRef("");
+  const garderRef = useRef(null);
   const [twoFa, setTwoFa] = useState(null); // { ticket, greet, resolve } : la double clé attend son code
   const [secours, setSecours] = useState(null); // { ticket, question, indice, restants, greet, resolve } : Sayuri pose la question de secours
 
@@ -49,7 +76,7 @@ export function AuthProvider({ children }) {
     const hasData = (u.preferences && Object.keys(u.preferences).length) || (u.favorites && u.favorites.length);
     if (hasData) {
       if (!(u.preferences || {}).sx_eq_mem) { try { localStorage.removeItem("sx_eq_mem"); } catch (_) { /* rien */ } } // sa propre mémoire, pas celle du compte d'avant
-      applyPrefs(u.preferences);
+      applyPrefs(u.preferences); poserBase(u.id, u.preferences);
       if (Array.isArray(u.favorites)) localStorage.setItem("sx_favorites", JSON.stringify(u.favorites));
       sessionStorage.setItem("sx_auth_applied", "1");
       window.location.reload();
@@ -70,8 +97,8 @@ export function AuthProvider({ children }) {
       try { localStorage.removeItem("sx_eq_mem"); } catch (_) { /* rien */ }
       // first time on account -> push this device's data up
       try {
-        const up = await authSync({ favorites: readFavorites(), preferences: buildPrefs(), name: u.name, avatar: u.avatar });
-        setUser(up.user);
+        const p0 = buildPrefs(); const up = await authSync({ favorites: readFavorites(), preferences: p0, name: u.name, avatar: u.avatar });
+        poserBase(u.id, p0); setUser(up.user);
       } catch { setUser(u); }
       lastSync.current = snapshot();
       
@@ -115,11 +142,14 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     if (user?.plateforme) await quitterSuivi(); // 20 déc. : ses réglages partent sur son compte, puis l'appareil les oublie
+    // ses choix partent sur son compte, puis l'appareil les oublie : la personne d'après ne reprend ni son thème ni ses favoris
+    let parti = false; try { await authSync({ favorites: readFavorites(), preferences: buildPrefs() }); parti = true; } catch (e) { parti = e?.response?.status === 401; /* compte supprimé : tout s'efface ; hors ligne : rien n'est effacé, pour ne rien perdre */ }
     setToken(null); setUser(null); lastSync.current = "";
     // compte = profil : se déconnecter déconnecte aussi le profil
     localStorage.removeItem("sx_profile"); localStorage.removeItem("sx_visitor_id");
     window.dispatchEvent(new CustomEvent("sx-clear-profile"));
     toast.success("Déconnecté·e");
+    if (parti) { [...PREF_KEYS, "sx_favorites", BASE].forEach((k) => localStorage.removeItem(k)); setTimeout(() => window.location.reload(), 700); }
   }, [user?.plateforme]);
 
   const claimAdmin = useCallback(async (pin) => {
@@ -155,7 +185,7 @@ export function AuthProvider({ children }) {
         }
       } catch (_) { toast.error("Ce billet n'est plus valable : connecte-toi pour entrer"); }
       if (localStorage.getItem("sx_token")) {
-        try { const d = await authMe(); setUser(d.user); lastSync.current = snapshot();  }
+        try { const d = await authMe(); setUser(d.user); if (!d.user?.plateforme) accorder(d.user); lastSync.current = JSON.stringify({ p: d.user?.preferences || {}, f: d.user?.favorites || [] }); }
         catch (e) { if (e?.response?.status === 401) setToken(null); }
       }
       setReady(true);
@@ -166,13 +196,24 @@ export function AuthProvider({ children }) {
   // Autosave favorites/preferences to the account while logged in
   useEffect(() => {
     if (!user) return;
-    const id = setInterval(async () => {
-      const snap = snapshot();
-      if (snap === lastSync.current) return;
-      lastSync.current = snap;
-      try { await authSync({ favorites: readFavorites(), preferences: buildPrefs() }); } catch { /* silent */ }
-    }, 6000);
-    return () => clearInterval(id);
+    let enCours = false, encore = false;
+    const garder = async () => {
+      if (snapshot() === lastSync.current) return;
+      if (enCours) { encore = true; return; } enCours = true;
+      try {
+        // un autre appareil a pu changer quelque chose entre-temps : son choix n'est pas écrasé par le vieux réglage d'ici
+        if (!user.plateforme) { const d = await authMe(); if (d.user?.id === user.id) accorder(d.user); }
+        const snap = snapshot(), p = buildPrefs();
+        await authSync({ favorites: readFavorites(), preferences: p }); lastSync.current = snap; poserBase(user.id, p);
+      } catch { /* hors ligne : on réessaie au prochain passage */ }
+      enCours = false; if (encore) { encore = false; garder(); }
+    };
+    garderRef.current = garder;
+    const id = setInterval(garder, 6000);
+    let t = 0; const vite = () => { clearTimeout(t); t = setTimeout(garder, 150); }; // un choix visible part tout de suite, même si la page se ferme
+    const vue = () => { if (document.hidden) garder(); else if (!user.plateforme) authMe().then((d) => { if (d.user?.id === user.id) accorder(d.user); }).catch(() => {}); };
+    window.addEventListener("nx-prefs-maj", vite); document.addEventListener("visibilitychange", vue);
+    return () => { clearInterval(id); clearTimeout(t); garderRef.current = null; window.removeEventListener("nx-prefs-maj", vite); document.removeEventListener("visibilitychange", vue); };
   }, [user]);
 
   // Link the local profile to this account (for public subscription-tier display) or hydrate it from the server

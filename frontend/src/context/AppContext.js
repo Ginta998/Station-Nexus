@@ -415,7 +415,9 @@ export function AppProvider({ children }) {
 
   // temp : un essai (éditeur de thème, aperçu) qui ne devient jamais le thème enregistré du visiteur
   // Dans l'Atelier avec son thème à soi, changer de thème change celui de l'Atelier, pas celui que voient les visiteurs
-  const setTheme = (t, temp = false) => { if (isAtelierThemed() && !temp) { setAtThemePref(t); return; } setThemeState(t); if (!temp) localStorage.setItem(LS.theme, t); };
+  const setTheme = (t, temp = false) => { if (isAtelierThemed() && !temp) { setAtThemePref(t); return; } setThemeState(t); if (!temp) { localStorage.setItem(LS.theme, t); window.dispatchEvent(new Event("nx-prefs-maj")); } };
+  // le thème choisi par ce compte sur un autre appareil arrive ici
+  useEffect(() => { const f = () => { const k = localStorage.getItem(LS.theme); if (k && (THEMES.some((t) => t.key === k) || isCustomKey(k) || isOsKey(k))) setThemeState(k); }; const g = () => { try { setFavorites(JSON.parse(localStorage.getItem("sx_favorites") || "[]")); } catch (_) { /* rien */ } }; window.addEventListener("nx-theme-compte", f); window.addEventListener("nx-favoris-compte", g); return () => { window.removeEventListener("nx-theme-compte", f); window.removeEventListener("nx-favoris-compte", g); }; }, []);
   const setMusicVolume = (v) => setMusicVolumeState(v);
   const setUiVolume = (v) => setUiVolumeState(v);
   const setPack = (p) => { setSoundPack(p); localStorage.setItem(LS.pack, p); };
