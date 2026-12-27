@@ -3,19 +3,8 @@
 // Le créateur de la Station est « Capitaine » ; quelqu'un qui a sa propre Station est appelé par son pseudo.
 // Mina vouvoie toujours.
 import { INES_CREATEUR } from "@/data/equipe/ines";
+import { sayuriPont } from "@/data/equipe/defenses";
 const Q = {
-  sayuri: (n) => ({
-    salut: `Sayuri, à la tour. Je t'écoute${n ? ", " + n : ""}.`,
-    q: [["Tout est sûr ?", "Oui. Personne n'est entré cette nuit. Si un appareil inconnu se connecte, tu le sauras avant moi. Enfin, presque."],
-      ["Où sont mes sauvegardes ?", "À l'abri, chaque nuit, avec une copie hors de la Station. Si tu perds quelque chose, tu m'appelles avant de paniquer."],
-      ["Comment protéger mon Atelier ?", "Mets un code au portail : Réglages de l'Atelier, Sécurité. Quatre chiffres suffisent, je fais le reste."],
-      ["Tu fais quoi, là ?", "Je regarde. C'est tout le travail : regarder longtemps, pour voir ce qui change."],
-      ["Et si quelqu'un fouille la Station ?", "Il trouve des portes. Elles ne mènent nulle part, mais moi je sais qui a frappé. Un curieux, je te le montre. Un outil qui force plusieurs portes, ou qui essaie trente adresses au hasard, je ferme tout de suite et je sonne l'alerte. Toi seul rouvres."],
-      ["Et si on vole le compte d'un artiste ?", "Je pose sa question de secours. Celle qu'il a choisie en s'inscrivant. Je coupe la parole à qui parlait, et rien ne s'ouvre avant. Trois erreurs : quarantaine, et tu es prévenu."],
-      ["Tout ça, c'est de l'IA ?", "Non. Des pièges, des seuils, des énigmes. Des règles écrites à la main. Le seul cerveau artificiel ici, c'est ton assistant personnel, et il n'est qu'à toi."],
-      ["Et s'ils sont des milliers ?", "Alors je ne note pas tout, je note assez. Mon carnet a une limite, exprès : une foule ne le remplira jamais. Le reste, Punk s'en charge."],
-      ["Et Punk, il fait quoi ?", "Il pose une petite énigme à chaque visiteur. Toi, tu ne la vois pas. Un robot qui revient cent fois, lui, reçoit des énigmes de plus en plus dures. Punk n'aime pas qu'on fasse la queue."]],
-  }),
   rei: (n) => ({
     salut: `*essuie ses mains sur sa combinaison* Je suis là${n ? ", " + n : ""}. Dis-moi.`,
     q: [], // « Où est… ? », « Je bloque », habiller, réparer : data/equipe/agir.js
@@ -38,6 +27,7 @@ const Q = {
 };
 export function scriptPont(who, nom) {
   if (who === "ines") return INES_CREATEUR; // une seule Inès, dans la Station comme dans l'Atelier
+  if (who === "sayuri") return sayuriPont(nom);
   const d = (Q[who] || Q.rei)(nom); const nodes = {};
   const menu = (i0) => [...d.q.map(([me], i) => ({ me, go: "r" + i })).filter((_, i) => i !== i0), { me: "Merci, c'est tout", go: null }];
   nodes.salut = { expr: "sourire", say: d.salut, choices: menu(-1) };

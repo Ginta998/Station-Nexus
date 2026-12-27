@@ -236,6 +236,7 @@ export default function Home() {
   useEffect(() => { if (heroIdx >= heroes.length) setHeroIdx(0); }, [heroes.length, heroIdx]);
   // 19 déc. : la une se règle comme un écran de cinéma (UneReglages) : chaque œuvre a son temps, son image ou sa bande-annonce
   const [uneOpen, setUneOpen] = useState(false); // true, ou { ecran } / { sortie } pour arriver au bon endroit
+  useEffect(() => { if (!isAdmin) return undefined; const f = () => { try { if (sessionStorage.getItem("nx-une") !== "1") return; sessionStorage.removeItem("nx-une"); } catch (_) { return; } setUneOpen(true); }; window.addEventListener("nx-une", f); return () => window.removeEventListener("nx-une", f); }, [isAdmin]); // Mina y emmène, déjà sur l'accueil (lib/agirEquipe.js) ; d'ailleurs, l'effet suivant s'en charge
   // arrivé depuis « Promouvoir » : le réglage de la une s'ouvre tout seul, sur l'annonce de l'œuvre choisie
   useEffect(() => { if (!isAdmin || !settings || isLoading) return; try { const v = sessionStorage.getItem("nx-une"); if (!v) return; sessionStorage.removeItem("nx-une"); setUneOpen(v === "1" ? true : { sortie: JSON.parse(v) }); } catch (_) { /* rien */ } }, [isAdmin, !!settings, isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = (e) => setUneOpen({ sortie: e.detail }); window.addEventListener("nx-annoncer", f); return () => window.removeEventListener("nx-annoncer", f); }, []);

@@ -2,6 +2,7 @@ import { estPlateforme } from "@/lib/plateforme";
 import { lent, eco } from "@/lib/eco";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { scriptPont } from "@/data/equipe/pont";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
@@ -23,7 +24,7 @@ const SCRIPT = { ...REI_ATELIER, nodes: { ...REI_ATELIER.nodes, bonjour: { ...RE
 // ce qui t'attend (tâches, Inbox, manuscrit) et t'emmène où tu veux.
 // docked : sur téléphone, Rei est déjà dans la barre du bas ; son icône flottante ne s'affiche alors que bulle ouverte (pour la refermer)
 export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, docked = false }) {
-  const m = EQUIPE.rei; const [mood, setMood] = useState({ expr: "neutre", talking: false });
+  const nav = useNavigate(); const m = EQUIPE.rei; const [mood, setMood] = useState({ expr: "neutre", talking: false });
   const ms = useMemo(() => (at?.docs || at?.items || []).filter((d) => d?.fields?.kind === "manuscrit" || d?.type === "manuscrit").map((d) => d.title).find(Boolean) || "", [at]);
   const { lieux, ouvert: chat, chef = "rei" } = useCp(); const [contact, setContact] = useState(false); const [choix, setChoix] = useState(false);
   useEffect(() => { cp.maj({ equipe: "rei" }); return () => cp.maj({ equipe: "" }); }, []);
@@ -50,7 +51,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
   useEffect(() => { const f = () => { setAutre(null); setContact(false); setChoix(false); setOpen(false); }; window.addEventListener("nx-bulle-ranger", f); return () => window.removeEventListener("nx-bulle-ranger", f); }, [setOpen]);
   const nomC = estPlateforme() ? "Capitaine" : pseudo || ""; // « Capitaine », c'est leur créateur, et lui seul
   // une réponse qui emmène quelque part : la page s'ouvre par-dessus le bureau, sans quitter l'Atelier
-  const aller = (a) => { setAutre(null); const u = String(a || ""); if (agirEquipe(u)) return; if (u.startsWith("nav:/atelier?etape=")) { const [g, etape] = u.slice(19).split("/"); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g, etape } })); } else if (u === "nav:/voyage") window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "voyage" } })); else if (u === "nav:/shop") window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "shop" })); };
+  const aller = (a) => { setAutre(null); const u = String(a || ""); if (agirEquipe(u, /^(une$|param:)/.test(u) ? nav : undefined)) return; if (u.startsWith("nav:/atelier?etape=")) { const [g, etape] = u.slice(19).split("/"); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g, etape } })); } else if (u === "nav:/voyage") window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "voyage" } })); else if (u === "nav:/shop") window.dispatchEvent(new CustomEvent("nx-os-sortie", { detail: "shop" })); else if (u.startsWith("nav:/")) nav(u.slice(4)); };
   // 19 déc. (Brichel : « Rei s'ouvre à 3 km, tout à droite ») : sur PC, la bulle s'ouvre juste au-dessus du visage de Rei dans le dock
   const [pos, setPos] = useState(null);
   useEffect(() => { if (!(open || autre || contact || choix)) { setPos(null); return undefined; } const caler = () => { const b = document.querySelector("[data-testid=nxos-dock-rei]"); if (!b || window.innerWidth < 900) { setPos(null); return; }

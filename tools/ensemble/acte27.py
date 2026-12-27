@@ -2,8 +2,8 @@
 from base import *
 import os,re
 W=int(os.environ.get('W','390')); TEL=W<700; H=844 if TEL else 900
-NOM={'mina':'votre guide','rei':'ingénieure de bord','ines':'Faire connaître, vendre','sayuri':'Je garde la porte','elise':'je fabrique les artefacts'}
-DIT={'mina':'Vous aider à écrire','rei':'Publier une œuvre','ines':'Annoncer une création, avant','sayuri':'Retrouver une sauvegarde','elise':'quoi sert un artefact'}
+NOM={'mina':'votre guide','rei':'ingénieure de bord','ines':'agente','sayuri':'Je garde les portes','elise':'je fabrique les artefacts'}
+DIT={'mina':'Vous aider à écrire','rei':'Publier une œuvre','ines':'Annoncer une création, avant','sayuri':'Arrêter les robots','elise':'quoi sert un artefact'}
 def ok(n,c): print(('  OK ' if c else '  FAIL '),n,flush=True)
 def lire(g,t=12000):
     a=''

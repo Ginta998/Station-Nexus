@@ -1,10 +1,11 @@
 // En haut de la bulle : deux onglets, l'Équipe ou les Messages. Jamais les deux ensemble (25 déc., Brichel : « là, c'est trop mélangé »).
 // Sous l'onglet Messages, la rangée des gens ; sous l'onglet Équipe, la rangée des filles.
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { IoChatbubbleOutline, IoClose, IoListOutline, IoPeopleOutline, IoSparklesOutline } from "react-icons/io5";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { AIDE } from "@/data/equipe/aide";
 import { neufElise } from "@/data/equipe/agir";
+import { relever } from "@/data/equipe/defenses";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { cleDe, ouvrirDiscussion, ouvrirEquipe, useCp, useGens } from "./etat";
 import { Tete } from "./Discussion";
@@ -24,14 +25,16 @@ export function Onglets({ mode, visiteur }) {
   return <div className="bm" role="tablist" aria-label="La bulle" data-testid="bulle-modes">{T.map(([k, t, I, f]) => <button type="button" key={k} role="tab" aria-selected={mode === k} className={mode === k ? "on" : ""} onClick={() => mode !== k && f()} data-testid={`bm-${k}`}><I size={19} aria-hidden="true" />{t}{k === "messages" && neufs > 0 && <i className="cp-n">{neufs > 9 ? "9+" : neufs}</i>}</button>)}</div>;
 }
 // le « ! » d'une quête, au-dessus de celle qui en a une (quetes : { ines: "secondaire" })
-const Q = ({ t }) => (t ? <i className="fi-q" style={{ "--qt": TYPES_QUETE[t]?.couleur }} title="Elle a une quête pour toi" aria-label="une quête">!</i> : null);
+const Q = ({ t }) => (t === "neuf" ? <i className="fi-q" style={{ "--qt": TYPES_QUETE.artefact.couleur }} title={neufElise()} aria-label={neufElise()}>!</i> : t ? <i className="fi-q" style={{ "--qt": TYPES_QUETE[t]?.couleur }} title="Elle a une quête pour toi" aria-label="une quête">!</i> : null);
 export function Filles({ qui, onQui, quetes = {} }) {
-  return <nav className="gn fi" aria-label="À qui parler" data-testid="filles">{FILLES.map((k) => <button type="button" key={k} className={k === qui ? "on" : ""} aria-current={k === qui} onClick={() => k !== qui && onQui(k)} data-testid={`fi-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span>{EQUIPE[k].nom.split(" ")[0]}</span>{k !== qui && <Q t={quetes[k]} />}</button>)}</nav>;
+  useEffect(relever, []);
+  return <nav className="gn fi" aria-label="À qui parler" data-testid="filles">{FILLES.map((k) => <button type="button" key={k} className={k === qui ? "on" : ""} aria-current={k === qui} onClick={() => k !== qui && onQui(k)} data-testid={`fi-${k}`}><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><span>{EQUIPE[k].nom.split(" ")[0]}</span>{k !== qui && <Q t={quetes[k] || (k === "elise" && neufElise() ? "neuf" : "")} />}</button>)}</nav>;
 }
 // chef : celle du lieu où l'on est, elle passe devant ; les autres restent juste en dessous
 export function Choix({ onQui, onFermer, quetes = {}, chef = "mina" }) {
+  useEffect(relever, []); // Sayuri relit ses relevés pendant qu'on choisit
   return <section className="eq-bulle ch-e" role="dialog" aria-label="Parler à l'Équipe" data-testid="equipe-choix"><header><h2>À qui veux-tu parler ?</h2><button type="button" className="cp-ic" onClick={onFermer} aria-label="Fermer"><IoClose size={23} /></button></header>
-    <div>{[chef, ...FILLES.filter((k) => k !== chef)].map((k) => <button type="button" key={k} className={k === chef ? "chef" : ""} onClick={() => onQui(k)} data-testid={`ch-${k}`}><span className="ch-p"><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><Q t={quetes[k]} /></span><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{(k === "elise" && neufElise()) || AIDE[k].liste}</small></span></button>)}</div></section>;
+    <div>{[chef, ...FILLES.filter((k) => k !== chef)].map((k) => <button type="button" key={k} className={k === chef ? "chef" : ""} onClick={() => onQui(k)} data-testid={`ch-${k}`}><span className="ch-p"><img src={faceUrl(k, "sourire")} alt="" draggable="false" /><Q t={quetes[k] || (k === "elise" && neufElise() ? "neuf" : "")} /></span><span><b>{EQUIPE[k].nom.split(" ")[0]}</b><small>{AIDE[k].liste}</small></span></button>)}</div></section>;
 }
 // cinq visages au plus (26 déc., Brichel : « il y a trop de bulles »), puis toutes ses conversations d'un geste
 const MAX = 5;

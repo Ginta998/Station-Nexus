@@ -229,7 +229,7 @@ export const MINA_CREATEUR = {
     c_fiche: { expr: "neutre",
       say: ["Une fiche, c'est ce qu'on voit avant d'ouvrir l'œuvre : le titre, l'accroche, le résumé, l'affiche, la classification, la licence. Si l'une manque, le visiteur hésite.",
         "L'accroche tient en une ligne. Le résumé, en trois phrases. Ne ⟨mélange¦mélangez⟩ pas les deux : l'accroche attrape, le résumé raconte.",
-        "Choisis bien la catégorie : Livres, Films, Séries, Tengoku Dojo, ou À venir. C'est elle qui range l'œuvre dans le bon rayon.".replace("Choisis", "⟨Choisis¦Choisissez⟩"),
+        "Choisis bien la catégorie. C'est elle qui range l'œuvre sur la bonne étagère, et les catégories, c'est ⟨toi¦vous⟩ qui les ⟨crées¦créez⟩.".replace("Choisis", "⟨Choisis¦Choisissez⟩"),
         "L'image de fond n'est pas l'affiche. L'affiche se lit en petit, dans la grille ; l'image de fond habille la page de l'œuvre quand on y entre.",
         "Les « intentions de l'auteur » : quelques lignes sur pourquoi ⟨tu as¦vous avez⟩ fait cette œuvre. Les lecteurs les lisent plus qu'on ne croit.",
         "Les crédits, c'est sérieux. Chaque personne qui a aidé (illustration, musique, correction) a son nom et son rôle. Personne ne doit être oublié.",
