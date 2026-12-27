@@ -17,7 +17,7 @@ import EtSi from "./EtSi";
 import Commandes from "./Commandes";
 import Chiffres from "./Chiffres";
 import Depenses from "./Depenses";
-import { fond, Porte, Inter } from "./gestesCommun";
+import { fond, Porte, Inter, VersSimu } from "./gestesCommun";
 const Offres = lazy(() => import("@/components/atelier/Offres"));
 
 const eur = (n) => (Number(n) || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 });
@@ -38,6 +38,7 @@ function Soutien({ setEtape, etape, recule }) {
     <Inter t="Chaque mois" s="La personne prend une carte et paie tous les mois." on={s.mois} att={att} onChange={(v) => garder({ mois: v })} id="mc-mois" />
     {s.mois && <section><h2>Tes paliers</h2><div className="pal-g">{s.formules.map((f, i) => <CarteMembre key={f.id || i} {...carte(f)} testid={`mc-f-${i}`} nom={`${eur(f.price_eur)} par mois`} pied={f.perks?.length ? `${f.perks.length} avantage${f.perks.length > 1 ? "s" : ""}` : "Touche pour ajouter ses avantages"} onClick={() => setEtape(`soutien:f${i}`)} />)}
       {s.formules.length < 6 && <button className="pal-n" onClick={() => setEtape(`soutien:f${s.formules.length}`)} data-testid="mc-f-plus"><IoAdd size={30} aria-hidden="true" />Un autre palier</button>}</div></section>}
+    <VersSimu setEtape={setEtape} de="soutien" s="Combien tes soutiens peuvent te rapporter" />
     <div className="mc-l">{s.mois && <button onClick={() => setEtape("soutien:texte")} data-testid="mc-texte">Changer le texte de la page</button>}<button onClick={() => goStation("/soutien")} data-testid="mc-voir"><IoOpenOutline size={19} aria-hidden="true" />Voir la page</button></div></>;
 }
 function Texte({ s, att, garder, fini }) {
@@ -67,14 +68,14 @@ export default function MesComptes({ at, apps, ouvrirApp, etape, setEtape, recul
   if (e.startsWith("depenses")) return <Depenses at={at} etape={e} setEtape={setEtape} recule={recule} />;
   if (e.startsWith("commandes")) return <Commandes etape={e} setEtape={setEtape} recule={recule} />;
   if (e.startsWith("services")) return <Suspense fallback={<Attente />}><Offres etape={e} setEtape={setEtape} recule={recule} /></Suspense>;
-  if (e === "simuler") return <EtSi s={s} setEtape={setEtape} />;
+  if (e.startsWith("simuler")) return <EtSi key={e} de={e.slice(8)} s={s} setEtape={setEtape} />;
   if (e === "calcul") return <ModuleFrame page="simulateur" />;
   const q = isError ? "Ne répond pas" : "…"; const n = s?.demandes || 0, k = s?.commandes || 0; const pret = s && !["aucun", "manque", "verif"].includes(s.paiements);
-  const V = [["commandes", "Commandes", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""}` : k ? `${k} en cours` : "Aucune en cours") : q, "nostalgie-078"], ["services", "Mes services", s ? (s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (!pret ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["chiffres", "Mes chiffres", s ? (pret ? "Ce qui te revient" : "Reçois ton argent") : q, "nostalgie-030"]];
+  const V = [["commandes", "Commandes", s ? (n ? `${n} nouvelle${n > 1 ? "s" : ""}` : k ? `${k} en cours` : "Aucune en cours") : q, "nostalgie-078"], ["services", "Mes services", s ? (s.travail ? "Ouvert" : "Fermé") : q, "vienne-005"], ["soutien", "Soutien", s ? (!pret ? "Pas encore prêt" : s.une_fois || s.mois ? "Ouvert" : "Fermé") : q, "nostalgie-012"], ["chiffres", "Mes chiffres", s ? (pret ? "Ce qui te revient" : "Reçois ton argent") : q, "nostalgie-030"], ["simuler", "Simulateur", "Combien tu pourrais gagner", "nocturne-100"]];
   // les artefacts qui servent à gérer prennent leur place ici, comme ceux qui créent la prennent dans Créer
   const A = [["stand", "Stand", "Ta caisse de salon", "licinio-35"], ["comptes", "Échéances et Urssaf", "Ce qu'il faut déclarer, et quand", "estampe-018"], ["candidatures", "Candidatures", "Résidences, prix, festivals", "nocturne-018"]].filter(([x]) => apps.includes(x));
   return <><h1>Comptes, services, commandes</h1>
-    <div className="gs-portes mc-portes" style={{ "--n": 4 }}>{V.map(([x, t, m, im], i) => <Porte key={x} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(x)} id={`mc-${x}`} />)}</div>
+    <div className="gs-portes mc-portes" style={{ "--n": 5 }}>{V.map(([x, t, m, im], i) => <Porte key={x} i={i} im={fond(im)} t={t} s={m} onClick={() => setEtape(x)} id={`mc-${x}`} />)}</div>
     {A.length > 0 && <section><h2>Tes artefacts</h2><div className="gs-portes mc-art" style={{ "--n": 3 }}>{A.map(([x, t, m, im], i) => <Porte key={x} i={i} im={fond(im)} t={t} s={m} onClick={() => ouvrirApp(x)} id={`geste-c-${x}`} />)}</div></section>}
     <button className="gs-l" onClick={() => ouvrirApp("@shop")} data-testid="mc-shop"><IoStorefrontOutline size={22} /><span><b>Ajouter un artefact</b><small>Il prend sa place sur cette page</small></span></button></>;
 }

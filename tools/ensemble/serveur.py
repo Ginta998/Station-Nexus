@@ -78,6 +78,22 @@ async def anciens():
         await d.chat_dms.insert_many([m("d1","uz","ua","Marie Duval","Ton tome 2 m'a fait pleurer.","09"),m("d2","ua","uz","Ada Okonkwo","Ça me touche, Marie.","10"),m("d3","us","uz","Sacha Levy","Tu viens samedi ?","11")])
     finally: STATION.reset(k)
     return {"ok":True}
+@app.get("/_argent")
+async def argent(reel:int=1):
+    """Trois vrais soutiens à 10 €, plus trois vieux paiements d'essai (259,97 €) : comme chez Brichel."""
+    import stripe, finances as fi; k=STATION.set("brichel"); d=server.db; stripe.api_key="sk_live_faux" if reel else "sk_test_faux"
+    try:
+        for c in (d.payment_transactions,d.memberships,d.revenus): await c.delete_many({})
+        await d.settings.update_one({"key":"site"},{"$set":{"key":"site","membership_enabled":True,"membership_tiers":[{"id":"ami","name":"Ami","price_eur":10,"perks":[]}]}},upsert=True)
+        for j,(u,n) in enumerate((("ua","Ada Okonkwo"),("us","Sacha Levy"),("uz","Marie Duval"))):
+            await d.profiles.update_one({"account_id":u},{"$set":{"id":"pp"+u,"account_id":u,"name":n}},upsert=True)
+            for q,a in (("cs_live_",1000),("cs_test_",[23999,999,999][j])):
+                await d.payment_transactions.insert_one({"session_id":q+u,"kind":"membership","tier_id":"ami","user_id":u,"amount":a,"payment_status":"paid","stripe_subscription_id":"sub_"+q+u})
+                await fi.enregistrer(d,"propre_abonnement",a,a,"cs:"+q+u,"brichel")
+            await d.memberships.insert_one({"user_id":u,"status":"active","tier_id":"ami","stripe_subscription_id":"sub_cs_live_"+u})
+        await d.memberships.insert_one({"user_id":"um","status":"active","tier_id":"ami","stripe_subscription_id":None})
+    finally: STATION.reset(k)
+    return {"ok":True}
 @app.get("/_jetons")
 async def jetons(): return {k:server._mint_token(i,e) for k,(i,n,e) in U.items()}
 @app.get("/{p:path}")

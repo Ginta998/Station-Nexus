@@ -681,6 +681,7 @@ L=[{"annee":2026,"mois":3,"at":"2026-03-01T10:00:00+00:00","source":"commission_
    {"annee":2025,"mois":6,"at":"2025-06-02T10:00:00+00:00","source":"propre_vente","montant":99_000_00,"brut":99_000_00}]
 B=_fin.bilan(L,_fin.config_propre({}),2026,_date(2026,7,1))
 tva=next(x for x in B["seuils"] if x["k"]=="tva_services")
+chk("Finances : un paiement d'essai se reconnaît, un vrai jamais écarté",server.fin.est_essai({"ref":"cs:cs_test_a"}) and server.fin.est_essai({"ref":"inv:in_1","essai":True}) and not server.fin.est_essai({"ref":"cs:cs_live_a"}) and not server.fin.est_essai({"ref":"inv:in_1"}))
 chk("Finances : seuls les revenus de l'année comptent, remboursements déduits",B["total"]==37_500_00)
 chk("Finances : la franchise de TVA est atteinte le jour où le cumul la touche",tva["etat"]=="depasse" and tva["depasse_le"]=="2026-06-02")
 chk("Finances : le scénario prudent ajoute les ventes des créateurs",B["scenario_tva"]["total"]==36_000_00+10_000_00+5_000_00)

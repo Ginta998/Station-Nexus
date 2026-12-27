@@ -3596,13 +3596,13 @@ async def _evenement_revenus(event):
             return  # le premier mois : déjà compté à l'achat
         at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
         await fin.enregistrer(db, "commission_abonnement", int(obj.get("amount") or 0), int(ch.get("amount") or 0), f"fee:{obj['id']}", st, at,
-                              extra={"pi": ch.get("payment_intent") or ""})
+                              extra={"pi": ch.get("payment_intent") or "", **({"essai": True} if obj.get("livemode") is False else {})})
     elif t == "invoice.paid" and obj.get("billing_reason") == "subscription_cycle":
         # le renouvellement mensuel d'un abonnement de la première Station
         at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
         amt = int(obj.get("amount_paid") or 0)
         if amt > 0:
-            await fin.enregistrer(db, "propre_abonnement", amt, amt, f"inv:{obj['id']}", DEFAULT_STATION, at, extra={"pi": obj.get("payment_intent") or ""})
+            await fin.enregistrer(db, "propre_abonnement", amt, amt, f"inv:{obj['id']}", DEFAULT_STATION, at, extra={"pi": obj.get("payment_intent") or "", **({"essai": True} if obj.get("livemode") is False else {})})
     elif t == "charge.refunded":
         pi = obj.get("payment_intent")
         if pi:
@@ -4843,6 +4843,8 @@ async def _frais_stripe(x: dict) -> Optional[int]:
     try:
         return await asyncio.to_thread(lire)
     except Exception as e:  # noqa: BLE001
+        if fin.stripe_reel() and "exists in test mode" in str(e):  # Stripe le dit lui-même : ce paiement vient des clés d'essai
+            await db.revenus.update_one({"ref": x.get("ref")}, {"$set": {"essai": True}})
         logger.warning("frais Stripe (%s) : %s", x.get("ref"), e)
         return None
 

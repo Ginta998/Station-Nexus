@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 
+from finances import est_essai
 from tenancy import STATION
 
 PARIS = ZoneInfo("Europe/Paris")
@@ -62,11 +63,38 @@ def build_affaires(db, require_admin, en_essai, frais_de):
         finally:
             cours.discard(st)
 
-    async def mouvements():
-        tx = {t["session_id"]: t async for t in db.payment_transactions.find({"payment_status": "paid"}, {"_id": 0, "session_id": 1, "kind": 1, "creation_id": 1})}
+    async def noms(ids):
+        return {u["account_id"]: u.get("name") or "" async for u in db.profiles.find({"account_id": {"$in": [i for i in ids if i]}, "hide_tier": {"$ne": True}}, {"_id": 0, "account_id": 1, "name": 1})}
+
+    async def paliers():
+        return {str(t.get("id")): t for t in (await db.settings.find_one({"key": "site"}, {"_id": 0, "membership_tiers": 1}) or {}).get("membership_tiers") or []}
+
+    async def soutiens(essai):
+        """Qui soutient chaque mois en ce moment, et combien ça fait : le prix payé, une ligne par personne. Un accès offert ou un essai ne compte pas."""
+        M = [m async for m in db.memberships.find({"status": "active", "stripe_subscription_id": {"$nin": [None, ""]}}, {"_id": 0, "user_id": 1, "tier_id": 1, "stripe_subscription_id": 1, "arret": 1})]
+        T = {t["stripe_subscription_id"]: t async for t in db.payment_transactions.find({"stripe_subscription_id": {"$in": [m["stripe_subscription_id"] for m in M]}}, {"_id": 0, "stripe_subscription_id": 1, "session_id": 1, "amount": 1})}
+        N, P = await noms([m["user_id"] for m in M]), await paliers()
+        vrais, faux = [], 0
+        for m in M:
+            t = T.get(m["stripe_subscription_id"]) or {}
+            if not essai and str(t.get("session_id") or "").startswith("cs_test_"):
+                faux += 1
+                continue
+            p = P.get(str(m.get("tier_id"))) or {}
+            vrais.append({"qui": N.get(m["user_id"], ""), "palier": p.get("name") or "", "prix": round((t.get("amount") or 0) / 100, 2) or p.get("price_eur") or 0, "arrete": bool(m.get("arret"))})
+        return {"liste": sorted(vrais, key=lambda x: -x["prix"]), "total": round(sum(x["prix"] for x in vrais if not x["arrete"]), 2), "essais": faux}
+
+    async def mouvements(essai):
+        tx = {t["session_id"]: t async for t in db.payment_transactions.find({"payment_status": "paid"}, {"_id": 0, "session_id": 1, "kind": 1, "creation_id": 1, "tier_id": 1, "user_id": 1})}
+        N, P = await noms({t.get("user_id") for t in tx.values()}), await paliers()
+        faux = {"n": 0, "total": 0}
         titres = {c["id"]: c.get("title") or "" async for c in db.creations.find({}, {"_id": 0, "id": 1, "title": 1})}
         L = []
         async for x in db.revenus.find({"station": STATION.get()}, {"_id": 0}):
+            if not essai and est_essai(x):  # jamais mêlé au vrai argent : dit à part
+                faux["n"] += 1
+                faux["total"] = round(faux["total"] + (int(x.get("brut") or 0) - int(x.get("brut_rembourse") or 0)) / 100, 2)
+                continue
             brut = (int(x.get("brut") or 0) - int(x.get("brut_rembourse") or 0)) / 100
             if not brut and not x.get("stripe"):
                 continue
@@ -78,18 +106,21 @@ def build_affaires(db, require_admin, en_essai, frais_de):
             d = _date(x.get("at"))
             if d:
                 quoi = {"mois": "Soutien, chaque mois", "soutien": "Soutien, une fois"}.get(k) or titres.get(str((t or {}).get("creation_id") or "").split("#")[0]) or "Une œuvre"
-                L.append({"le": d.date().isoformat(), "genre": k, "quoi": quoi, "qui": "", "montant": round(brut, 2), "frais": round(frais, 2), "net": round(brut - frais, 2), **({} if "stripe" in x else {"avant": True})})
+                if k == "mois" and (P.get(str((t or {}).get("tier_id"))) or {}).get("name"):
+                    quoi = f"Soutien, {P[str(t['tier_id'])]['name']}"
+                L.append({"le": d.date().isoformat(), "genre": k, "quoi": quoi, "qui": N.get((t or {}).get("user_id"), "") if k == "mois" else "", "montant": round(brut, 2), "frais": round(frais, 2), "net": round(brut - frais, 2), **({} if "stripe" in x else {"avant": True})})
         async for v in db.visas.find({"demande.reglements.0": {"$exists": True}}, {"_id": 0, "user_name": 1, "demande": 1}):  # une commande retirée garde ses paiements
             for p in v["demande"]["reglements"]:
                 L.append({"le": p["le"], "genre": "commandes", "quoi": v["demande"].get("titre") or "", "qui": v["user_name"], "montant": p["montant"], "frais": 0, "net": p["montant"]})
         L += ventes_stand((await db.atelier_modules.find_one({"id": "stand"}, {"_id": 0, "data": 1}) or {}).get("data"))
-        return sorted(L, key=lambda x: x["le"], reverse=True)
+        return sorted(L, key=lambda x: x["le"], reverse=True), faux
 
     @r.get("/admin/chiffres")
     async def chiffres(annee: Optional[int] = Query(None, ge=2020, le=2100), _a=Depends(require_admin)):
         auj = datetime.now(PARIS).date()
         an = annee or auj.year
-        tout = await mouvements()
+        essai = await en_essai()
+        tout, faux = await mouvements(essai)
         if any(x.get("avant") for x in tout):
             asyncio.get_running_loop().create_task(completer())  # la prochaine lecture les aura
         mois = [{g: 0 for g in GENRES} for _ in range(12)]
@@ -110,7 +141,7 @@ def build_affaires(db, require_admin, en_essai, frais_de):
             par[k] = par.get(k, 0) + x["net"]
         prec = f"{auj.year - (auj.month == 1)}-{(auj.month - 2) % 12 + 1:02d}"
         som = lambda p: round(sum(x["net"] for x in tout if x["le"].startswith(p)), 2)  # noqa: E731
-        return {"annee": an, "essai": await en_essai(), "annees": sorted({int(x["le"][:4]) for x in tout} | {auj.year}, reverse=True), "mois": mois, "total": round(sum(x["net"] for x in A), 2), "paye": round(sum(x["montant"] for x in A), 2), "sans_frais": sum(1 for x in A if x.get("avant")), "frais": round(sum(x["frais"] for x in A), 2),
+        return {"annee": an, "essai": essai, "essais": faux, "soutiens": await soutiens(essai), "annees": sorted({int(x["le"][:4]) for x in tout} | {auj.year}, reverse=True), "mois": mois, "total": round(sum(x["net"] for x in A), 2), "paye": round(sum(x["montant"] for x in A), 2), "sans_frais": sum(1 for x in A if x.get("avant")), "frais": round(sum(x["frais"] for x in A), 2),
                 "ce_mois": som(auj.isoformat()[:7]), "mois_avant": som(prec), "attendu": round(attendu, 2), "encours": encours, "retard": retard,
                 "meilleurs": [{"genre": k[0], "quoi": k[1], "montant": round(v, 2)} for k, v in sorted(par.items(), key=lambda z: -z[1])[:5] if v > 0], "mouvements": A[:2000]}
 

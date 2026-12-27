@@ -11,6 +11,7 @@ import { ouvrirDiscussion } from "@/components/compagnie/etat";
 import { useOffres } from "@/components/atelier/Offres";
 import { teinte } from "@/components/OeuvreSortie";
 import { jour } from "./Taches";
+import { VersSimu } from "./gestesCommun";
 
 export const eur = (n) => (Number(n) || 0).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }) + " €";
 export const leJour = (x, an) => (x ? new Date(x + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", ...(an ? { year: "numeric" } : {}) }) : "");
@@ -59,5 +60,6 @@ export default function Commandes({ etape, setEtape, recule }) {
     {!L.length && <p className="mc-p">Les commandes arrivent ici quand quelqu'un demande un de tes services. Tu peux aussi ajouter celles que tu as déjà.</p>}
     <div className="cm">{A.map((d) => <Ligne key={d.id} d={d} onClick={() => setEtape("commandes:" + d.id)} />)}</div>
     <div className="mc-l"><button onClick={() => setEtape("commandes:neuve")} data-testid="cm-neuve"><IoAdd size={23} aria-hidden="true" />Ajouter une commande</button>{!data.page.ouvert && <button onClick={() => setEtape("services")}>Ouvrir mes services au public</button>}{T.length > 0 && <button onClick={() => setVieux(!vieux)} aria-expanded={vieux}>{vieux ? "Cacher les terminées" : `Terminées (${T.length})`}</button>}</div>
+    <VersSimu setEtape={setEtape} de="services" />
     {vieux && <div className="cm">{T.map((d) => <Ligne key={d.id} d={d} onClick={() => setEtape("commandes:" + d.id)} />)}</div>}</div>;
 }

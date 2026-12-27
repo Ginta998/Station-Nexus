@@ -105,6 +105,11 @@ def _valider(body: dict) -> dict:
     return out
 
 
+def est_essai(x: dict) -> bool:
+    """Un paiement fait avec les clés d'essai de Stripe : aucun vrai argent. Sa référence le dit (cs_test_), ou Stripe l'a dit (essai)."""
+    return x.get("essai") is True or str(x.get("ref") or "").startswith("cs:cs_test_")
+
+
 def fee_de(montant_cents: int, pct: float) -> int:
     """La commission en centimes, jamais nulle ni égale au prix (Stripe l'exige strictement inférieure)."""
     f = int(round(montant_cents * (pct or 0) / 100))
@@ -211,6 +216,17 @@ def bilan(lignes: list, cfg: dict, annee: int, aujourdhui: Optional[date] = None
             "sources": {k: v[0] for k, v in SOURCES.items()}}
 
 
+def stripe_reel() -> bool:
+    import stripe
+    return bool(re.match(r"^(sk|rk)_live_", stripe.api_key or ""))
+
+
+async def lignes_de(db, annee: int) -> list:
+    """Le registre d'une année. Une fois la vraie clé posée, les essais n'y comptent plus : ils fausseraient les seuils et la déclaration."""
+    reel = stripe_reel()
+    return [x async for x in db.revenus.find({"annee": annee}, {"_id": 0}) if not (reel and est_essai(x))]
+
+
 def build_finances(db, require_plateforme, require_admin, get_current_user, site_url):
     import stripe
     r = APIRouter()
@@ -231,7 +247,7 @@ def build_finances(db, require_plateforme, require_admin, get_current_user, site
         if not 2020 <= a <= 2100:
             raise HTTPException(422, "Année invalide")
         c = await cfg()
-        lignes = [x async for x in db.revenus.find({"annee": a}, {"_id": 0})]
+        lignes = await lignes_de(db, a)
         b = bilan(lignes, c, a)
         noms = {s["slug"]: s.get("nom") or s["slug"] async for s in db.stations.find({}, {"_id": 0, "slug": 1, "nom": 1})}
         for p in b["par_station"]:
@@ -314,7 +330,7 @@ async def station_de_compte(db, acc_id: str) -> Optional[str]:
 async def verifier_alertes(db, cfg: dict, notifier):
     """Une fois par jour : prévenir (une seule fois par seuil, par niveau et par année) quand un seuil approche ou est dépassé."""
     a = _now().year
-    lignes = [x async for x in db.revenus.find({"annee": a}, {"_id": 0})]
+    lignes = await lignes_de(db, a)
     b = bilan(lignes, cfg, a)
     euros = lambda c: f"{c / 100:,.0f} €".replace(",", " ")  # noqa: E731
     msgs = [(s["k"], s["etat"], s["t"], s["pct"], s["seuil"]) for s in b["seuils"] if s["etat"] != "ok"]

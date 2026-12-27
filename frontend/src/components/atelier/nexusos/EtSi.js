@@ -5,13 +5,13 @@ import { useOffres } from "@/components/atelier/Offres";
 import { STATUTS } from "@/components/simulateur/modeles";
 const CLE = "nx-et-si"; const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (_) { return {}; } };
 const eur = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
-export default function EtSi({ s, setEtape }) {
+export default function EtSi({ s, setEtape, de }) {
   const cr = useCreations(); const { data: off } = useOffres(); const [V, setV] = useState(lire);
   const maj = (k, v) => setV((x) => { const y = { ...x, [k]: v }; try { localStorage.setItem(CLE, JSON.stringify(y)); } catch (_) { /* rien */ } return y; });
   const L = useMemo(() => { const px = cr.filter((c) => Number(c.price_eur) > 0).map((c) => Number(c.price_eur)); const moy = px.length ? px.reduce((a, b) => a + b, 0) / px.length : 0;
-    return [...(s?.formules || []).map((f) => ({ k: "f-" + f.id, t: f.name, u: "personnes chaque mois", p: Number(f.price_eur) || 0, max: 200, st: 1 })),
-      ...(off?.page?.offres || []).filter((o) => o.montant > 0 && o.prix_type !== "parler").map((o) => ({ k: "s-" + o.id, t: o.titre, u: "fois par mois", p: o.montant, max: 20, st: 0 })),
-      ...(moy ? [{ k: "ventes", t: "Tes œuvres", u: "ventes par mois", p: moy, max: 200, st: 1 }] : [])]; }, [cr, s, off]);
+    return [...(s?.formules || []).map((f) => ({ d: "soutien", k: "f-" + f.id, t: f.name, u: "personnes chaque mois", p: Number(f.price_eur) || 0, max: 200, st: 1 })),
+      ...(off?.page?.offres || []).filter((o) => o.montant > 0 && o.prix_type !== "parler").map((o) => ({ d: "services", k: "s-" + o.id, t: o.titre, u: "fois par mois", p: o.montant, max: 20, st: 0 })),
+      ...(moy ? [{ k: "ventes", t: "Tes œuvres", u: "ventes par mois", p: moy, max: 200, st: 1 }] : [])].sort((a, b) => (b.d === de) - (a.d === de)); }, [cr, s, off, de]);
   const n = (l) => Math.min(l.max, Number(V[l.k]) || 0); const brut = L.reduce((a, l) => a + n(l) * l.p, 0); const parSt = L.filter((l) => l.st);
   const st = parSt.reduce((a, l) => a + n(l) * l.p, 0); const part = st * (s?.commission_vente || 0) / 100; const carte = st * 0.015 + parSt.reduce((a, l) => a + n(l), 0) * 0.25; const cote = brut * STATUTS.bnc.cotis; const reste = Math.max(0, brut - part - carte - cote); const but = Number(V.but) || 0;
   const Bar = ({ k, t, u, max, v, p, pas = 1 }) => <label className="es-l"><span><b>{t}</b><small>{p ? `${p.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €` : ""}</small></span><strong>{p === undefined ? eur(v) : v}<small>{u}</small></strong><input type="range" min="0" max={max} step={pas} value={v} onChange={(e) => maj(k, Number(e.target.value))} style={{ "--v": `${(v / max) * 100}%` }} data-testid={`es-${k}`} /></label>;

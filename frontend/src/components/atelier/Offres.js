@@ -13,7 +13,7 @@ import { goStation } from "@/components/atelier/StationLink";
 import { Service } from "@/pages/Travailler";
 import { legere } from "@/lib/legere";
 import { useCreations } from "./nexusos/oeuvres";
-import { fond, Porte, Inter } from "./nexusos/gestesCommun";
+import { fond, Porte, Inter, VersSimu } from "./nexusos/gestesCommun";
 import "@/pages/travailler.css";
 import "./offres.css";
 const ChoisirImage = lazy(() => import("@/components/image/ChoisirImage"));
@@ -59,5 +59,6 @@ export default function Offres({ etape, setEtape, recule }) {
       <div className="sv"><div className="sv-mes">{page.offres.map((o, i) => <Service key={o.id || i} o={o} onClick={() => setEtape(`services:s${i}`)} id={`sv-mien-${i}`} />)}{page.offres.length < 12 && <button type="button" className="sv-plus" onClick={() => setEtape("services:neuf")} data-testid="sv-ajouter"><IoAdd size={44} aria-hidden="true" /><b>{page.offres.length ? "Un autre service" : "Mon premier service"}</b></button>}</div></div></section>
     {page.offres.length > 0 && <section><Inter t="Ma page" s={page.ouvert ? "Ton public voit tes services et peut t'écrire." : "Personne ne voit encore tes services."} on={page.ouvert} att={att} onChange={(v) => garder({ ...page, ouvert: v })} id="sv-ouvert" />
       <div className="mc-l">{page.ouvert && <button onClick={async () => { (await copierTexte(lien)) ? toast.success("Lien copié") : toast(lien, { duration: 9000 }); }} data-testid="ofr-lien"><IoCopyOutline size={20} aria-hidden="true" />Copier le lien</button>}{page.ouvert && <button onClick={() => goStation("/services")} data-testid="ofr-voir"><IoOpenOutline size={20} aria-hidden="true" />Voir la page</button>}<button onClick={() => setEtape("services:texte")} data-testid="ofr-texte">Changer le texte</button></div>
-      <p className="mc-p petit">Le paiement ne passe pas encore par la Station : vous le réglez entre vous.</p></section>}</div>;
+      <p className="mc-p petit">Le paiement ne passe pas encore par la Station : vous le réglez entre vous.</p></section>}
+    <VersSimu setEtape={setEtape} de="services" s="Combien tes services peuvent te rapporter" /></div>;
 }
