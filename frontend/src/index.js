@@ -14,6 +14,11 @@ import App from "@/App";
 import { Garde } from "@/components/garde/Garde";
 import { guardHost } from "@/lib/defense";
 
+// 27 déc. : une toile dont le téléphone a coupé le dessin (mémoire) est peinte en blanc par le navigateur. On la cache, et elle revient si le dessin revient.
+["webglcontextlost", "contextlost"].forEach((e) => window.addEventListener(e, (x) => { if (x.target?.style) x.target.style.visibility = "hidden"; }, true));
+["webglcontextrestored", "contextrestored"].forEach((e) => window.addEventListener(e, (x) => { if (x.target?.style) x.target.style.visibility = ""; }, true));
+
+
 // 19 déc. : un morceau de l'ancienne version introuvable après une mise à jour : on recharge une seule fois (voir Garde)
 try { window.addEventListener("unhandledrejection", (e) => { const m = String(e?.reason?.message || e?.reason || ""); if (/Loading (CSS )?chunk|ChunkLoadError|Failed to fetch dynamically imported module/i.test(m)) { const k = "nx_chunk_reload", t = +sessionStorage.getItem(k) || 0; if (Date.now() - t > 60000) { sessionStorage.setItem(k, String(Date.now())); window.location.reload(); } } }); } catch (_) { /* rien */ }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { decorOf } from "@/lib/decors";
 import { useApp } from "@/context/AppContext";
 import { vieDe } from "@/lib/decorsVivants";
@@ -16,6 +16,8 @@ export const DEFAULT_LAYERS = { decor: "ete-pic", ciel: ["#0b1530", "#3b4a7a", "
 const FINE = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
 // Le réglage lumière/saturation va sur chaque image, pas sur le conteneur : sinon tout le décor est recalculé
 // à chaque image dès qu'un calque bouge (souris, dérive), ce qui alourdit le défilement.
+// 27 déc. : si le téléphone coupe l'animation (mémoire), le fond revient tout seul en plus léger ; s'il la coupe encore, l'image fixe reste. Retenu jusqu'à la fermeture de la Station.
+let effort = 0;
 function Decor({ d, mouse, f, L, vivant }) {
   const el = useRef(null);
   const layered = mouse && FINE && d.layers.length > 1 && !window.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
@@ -32,9 +34,14 @@ function Decor({ d, mouse, f, L, vivant }) {
   // plein écran : la version 4K quand elle existe (un téléphone agrandissait trois fois la petite) ; la petite s'affiche en attendant
   const grand = d.hd && !navigator.connection?.saveData ? d.hd : d.full;
   const vie = vieDe(d.id), force = (L.vie ?? 100) / 100;
-  // les fonds de l'espace et des ombres : l'image fixe, et par-dessus la même qui vit (la teinte y est faite dans le dessin)
-  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: grand !== d.full ? `url("${grand}"),url("${d.full}")` : `url("${d.full}")`, filter: f || undefined }} />
-    {vie && vivant && !reduceMotion && force > 0 && <DecorVivant src={grand} vie={vie} force={force} sat={L.sat ?? 100} lum={L.lum ?? 100} teinte={L.teinte || 0} mouse={mouse} />}</div>;
+  const [etat, setEtat] = useState(() => ({ e: effort, n: 0 })); const [fixe, setFixe] = useState(false);
+  const perdu = (cache) => { if (!cache) effort = Math.min(2, effort + 1); const reprendre = () => setEtat((x) => ({ e: effort, n: x.n + 1 }));
+    if (cache) document.addEventListener("visibilitychange", reprendre, { once: true }); else setTimeout(reprendre, 1500); };
+  // les fonds de l'espace et des ombres : l'image fixe, et par-dessus la même qui vit (la teinte y est faite dans le dessin).
+  // Tant que l'animation tourne, l'image du dessous est la petite : la grande n'est pas gardée deux fois en mémoire.
+  const bouge = vie && vivant && !reduceMotion && force > 0 && etat.e < 2 && !fixe;
+  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: grand !== d.full && !bouge ? `url("${grand}"),url("${d.full}")` : `url("${d.full}")`, filter: f || undefined }} />
+    {bouge && <DecorVivant key={etat.n} src={etat.e ? d.full : grand} leger={etat.e > 0} onImpossible={() => setFixe(true)} onPerdu={perdu} vie={vie} force={force} sat={L.sat ?? 100} lum={L.lum ?? 100} teinte={L.teinte || 0} mouse={mouse} />}</div>;
   const n = d.layers.length;
   return (
     <div className={cls + " deep"} ref={el} style={{ "--ar": d.w / d.h }}>
