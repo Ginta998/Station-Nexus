@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
+import { IoCheckmarkCircle, IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
 import { IoPlay, IoPause, IoSettingsOutline, IoCreateOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -39,6 +39,7 @@ export function ThemeBtn({ btn: bstyle = btn }) {
   const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
   const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
   const decors = L && L.decorPublic !== false ? decorList(L) : [];
+  const actif = THEMES.find((t) => t.key === theme);
   const [open, setOpen] = useState(false);
   useFermeSeul(open, setOpen);
   useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
@@ -51,19 +52,20 @@ export function ThemeBtn({ btn: bstyle = btn }) {
       {open && createPortal(<>
         <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} />
         <div className="sx-sound-menu sx-theme-menu" data-testid="theme-menu">
+          <p className="stm-act" data-testid="theme-actuel"><span className="sw" style={{ background: actif ? `linear-gradient(135deg, ${actif.swatch[0]}, ${actif.swatch[1]} 55%, ${actif.swatch[2]})` : "var(--brand)" }} /><span>Ton thème : <b>{actif?.name || d?.name || "Abysse"}</b></span></p>
           {decors.length > 1 && <>
             <p className="stm-h mono">DÉCOR</p>
             <div className="stm-dec">
-              {decors.map((id) => { const x = decorOf(id); return x && <button key={id} type="button" className={id === cur ? "on" : ""} title={x.label} onClick={() => { sfx("select"); setDecorPick(theme, id); }}><img src={x.thumb} alt="" /></button>; })}
+              {decors.map((id) => { const x = decorOf(id); return x && <button key={id} type="button" className={picked && id === cur ? "on" : ""} title={x.label} onClick={() => { sfx("select"); setDecorPick(theme, id); }}><img src={x.thumb} alt="" /></button>; })}
               <button type="button" className={"auto" + (!picked ? " on" : "")} onClick={() => { sfx("select"); setDecorPick(theme, ""); }}>Auto</button>
             </div>
           </>}
           <p className="stm-h mono">THÈMES · {THEMES.length}</p>
           <div className="sx-themepick stm-list">
             {THEMES.map((t) => (
-              <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} onClick={() => { sfx("select"); setTheme(t.key); }}>
+              <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} aria-pressed={t.key === theme} onClick={() => { sfx("select"); setTheme(t.key); }}>
                 <span className="sw" style={{ background: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]} 55%, ${t.swatch[2]})` }} />
-                <span className="nm">{t.name}</span><span className="kj">{t.kanji}</span>
+                <span className="nm">{t.name}</span>{t.key === theme ? <IoCheckmarkCircle className="ok" size={20} aria-hidden="true" /> : <span className="kj">{t.kanji}</span>}
               </button>))}
             {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Nexus OS</span><span className="kj">→</span></button>}
           </div>

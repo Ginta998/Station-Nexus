@@ -11,6 +11,6 @@ const PRIV = ctxP.keys().includes("./prives.json") ? (ctxP("./prives.json").defa
 const urlP = (p) => { try { const m = ctxP(`./${p}`); return m.default || m; } catch (_) { return ""; } };
 export const DECORS = [
   ...MAN.map((d) => ({ ...d, thumb: url(`${d.id}/thumb.webp`), full: url(`${d.id}/full.webp`), layers: d.layers.map((l, i) => ({ ...l, src: url(`${d.id}/${i}.webp`) })) })),
-  ...(Array.isArray(PRIV) ? PRIV : []).map((d) => ({ ...d, thumb: urlP(`${d.id}/thumb.webp`), full: urlP(`${d.id}/full.webp`), layers: [] })).filter((d) => d.full),
+  ...(Array.isArray(PRIV) ? PRIV : []).map((d) => ({ ...d, thumb: urlP(`${d.id}/thumb.webp`), full: urlP(`${d.id}/full.webp`), hd: urlP(`${d.id}/hd.webp`), layers: [] })).filter((d) => d.full),
 ];
 export const decorOf = (id) => DECORS.find((d) => d.id === id) || null;

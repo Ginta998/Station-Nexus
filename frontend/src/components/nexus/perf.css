@@ -26,7 +26,7 @@ html[data-tblur] header:not(.sx-header){-webkit-backdrop-filter:none!important;b
 /* Défilement plus fluide partout (thèmes clairs à brume et nuages comme Heure mauve) :
    la brume et les nuages n'utilisent plus de flou en direct (un dégradé déjà doux suffit, recalculé zéro fois),
    la carte de vision n'a plus de verre en temps réel, et le fond flouté de la une est figé dans son propre calque. */
-.scx-mist i{filter:none!important;background:radial-gradient(70% 100% at 50% 100%,color-mix(in srgb,var(--hz) 62%,#fff),color-mix(in srgb,var(--hz) 30%,transparent) 38%,transparent 78%)}
+.scx-mist i{filter:none!important;border-radius:0!important;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--hz) 12%,transparent) 25%,color-mix(in srgb,var(--hz) 34%,transparent) 50%,color-mix(in srgb,var(--hz) 12%,transparent) 75%,transparent)}/* une nappe sur toute la largeur, fondue en haut et en bas : ni ligne, ni ovale */
 .scx-clouds span{filter:none!important;background:radial-gradient(closest-side,rgba(255,255,255,.62),rgba(255,255,255,.28) 45%,rgba(255,255,255,0))}
 .sx-exp .vz-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .sx-exp .viewport .vp-blur{will-change:transform;contain:paint}

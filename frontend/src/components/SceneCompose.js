@@ -29,10 +29,12 @@ function Decor({ d, mouse, f, L, vivant }) {
   }, [layered]);
   const cls = "scx-decor" + (d.pixel ? " px" : "") + (d.fam === "tableaux" ? " toile" : "");
   const { reduceMotion } = useApp() || {};
+  // plein écran : la version 4K quand elle existe (un téléphone agrandissait trois fois la petite) ; la petite s'affiche en attendant
+  const grand = d.hd && !navigator.connection?.saveData ? d.hd : d.full;
   const vie = vieDe(d.id), force = (L.vie ?? 100) / 100;
   // les fonds de l'espace et des ombres : l'image fixe, et par-dessus la même qui vit (la teinte y est faite dans le dessin)
-  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: `url("${d.full}")`, filter: f || undefined }} />
-    {vie && vivant && !reduceMotion && force > 0 && <DecorVivant src={d.full} vie={vie} force={force} sat={L.sat ?? 100} lum={L.lum ?? 100} teinte={L.teinte || 0} mouse={mouse} />}</div>;
+  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: grand !== d.full ? `url("${grand}"),url("${d.full}")` : `url("${d.full}")`, filter: f || undefined }} />
+    {vie && vivant && !reduceMotion && force > 0 && <DecorVivant src={grand} vie={vie} force={force} sat={L.sat ?? 100} lum={L.lum ?? 100} teinte={L.teinte || 0} mouse={mouse} />}</div>;
   const n = d.layers.length;
   return (
     <div className={cls + " deep"} ref={el} style={{ "--ar": d.w / d.h }}>

@@ -76,7 +76,7 @@ export default function DecorVivant({ src, vie, force = 1, sat = 100, lum = 100,
     ["nuage", "derive", "flammes", "ombres", "etoiles", "filantes", "anneau", "souffle"].forEach((k) => u(k, vie[k] || 0));
     u("coule", vie.coule ?? 1.5); u("E", ...(vie.ellipse || [0, 0, 0])); const g = vie.galaxie || [0, 0, 0, 1, 0]; u("G", ...g.slice(0, 4)); u("GI", g[4]); u("L", ...(vie.flamme || z4));
     let W = 0, H = 0;
-    const taille = () => { const w = c.clientWidth || window.innerWidth, h = c.clientHeight || window.innerHeight; if (!w || !h) return; const d = Math.min(window.devicePixelRatio || 1, doigt ? 1.4 : 1) * ech * Math.min(1, 1920 / w); W = w; H = h; c.width = Math.round(w * d); c.height = Math.round(h * d); gl.viewport(0, 0, c.width, c.height); u("V", c.width, c.height); };
+    const taille = () => { const w = c.clientWidth || window.innerWidth, h = c.clientHeight || window.innerHeight; if (!w || !h) return; const d = Math.min(window.devicePixelRatio || 1, doigt ? 2 : 1.5) * ech * Math.min(1, 2560 / w); W = w; H = h; c.width = Math.round(w * d); c.height = Math.round(h * d); gl.viewport(0, 0, c.width, c.height); u("V", c.width, c.height); };
     const dessine = () => { const R = val.current, r = W / H, ir = 1600 / 900; let vw = r > ir ? 1600 : 900 * r, vh = r > ir ? 1600 / r : 900; const etroit = 1 - Math.min(1, vw / 1600);
       // le cadre : un zoom très lent, et une dérive qui ne sort jamais de l'image
       const z = 1.055 + 0.03 * Math.sin(t * 0.045) * R.force; vw /= z; vh /= z; const fx = 800 + (vie.foyer - 800) * doux(Math.min(1, etroit * 1.6)); const jx = (1600 - vw) / 2, jy = (900 - vh) / 2;
@@ -86,7 +86,7 @@ export default function DecorVivant({ src, vie, force = 1, sat = 100, lum = 100,
     const boucle = (n) => { if (mort) return; raf = requestAnimationFrame(boucle); if (n - der < pas - 3) return; const dt = Math.min(70, n - der || 16); der = n;
       if (document.hidden || couvert || (doigt && n < defile)) return; t += dt / 1000; sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
       const brut = n - vu; vu = n; dessine();
-      // un appareil qui peine : on dessine plus petit, le fond est flou de toute façon
+      // un appareil qui peine : le dessin devient plus petit
       lent = brut > pas * 1.8 && brut < 400 ? lent + 1 : Math.max(0, lent - 0.4); if (lent > 40 && ech > 0.55) { ech *= 0.75; lent = 0; taille(); }
       if (!pret) { pret = true; c.classList.add("la"); } };
     const im = new Image(); im.decoding = "async"; im.crossOrigin = "anonymous";
