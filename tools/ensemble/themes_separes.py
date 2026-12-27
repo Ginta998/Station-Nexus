@@ -11,19 +11,14 @@ with sync_playwright() as pw:
   def va(g,u='/'): g.goto(U+u); g.wait_for_timeout(4500)
   def choisir(g,k):
     va(g,'/parametres'); l=g.locator('[data-testid=settings-tab-apparence]'); l.wait_for(timeout=40000); l.click(); g.wait_for_timeout(1200)
-    p=g.locator(f'[data-testid=theme-pick-{k}]').first
-    if not p.count():
-      for t in g.locator('.tha-fam,[data-testid^=theme-fam-]').all(): 
-        try: t.click(timeout=800)
-        except Exception: pass
-        if p.count(): break
-    p.scroll_into_view_if_needed(); g.wait_for_timeout(300)
-    c=p.bounding_box(); g.mouse.move(c['x']+c['width']/2,c['y']-20); g.wait_for_timeout(700); c=p.bounding_box(); g.mouse.click(c['x']+c['width']/2,c['y']+c['height']/2); g.wait_for_timeout(900)
+    p=g.locator(f'[data-testid=theme-{k}]'); p.wait_for(state='attached',timeout=20000); p.evaluate("e=>e.closest('.tha-fam').scrollIntoView({block:'center'})"); g.wait_for_timeout(500)
+    if p.get_attribute('aria-expanded')!='true': p.evaluate('e=>e.click()'); g.wait_for_timeout(1300)  # le panneau s'ouvre, puis on choisit à la souris
+    c=p.locator('em').bounding_box(); g.mouse.move(c['x']+c['width']/2,c['y']+c['height']/2); g.wait_for_timeout(700); g.mouse.down(); g.mouse.up(); g.wait_for_timeout(900)
     ok(f'{g.nom} choisit {k}',g.evaluate("()=>localStorage.getItem('sx_theme')")==k); V[k]=TH(g) if g.evaluate("()=>localStorage.getItem('sx_theme')")==k else 'pas choisi'
   A=app('Brichel','brichel'); M=app('Marie','marie'); S=app('Sacha','sacha'); I=app('Inconnu',None)
   d0=DEF(); t0={g.nom:TH(g) for g in (A,M,S,I)}; print('   au départ',t0,'défaut',d0)
   va(M,'/parametres'); M.locator('[data-testid=settings-tab-apparence]').click(); M.wait_for_timeout(1500)
-  K=M.evaluate("()=>[...document.querySelectorAll('[data-testid^=theme-pick-]')].map(x=>x.dataset.testid.slice(11))"); print('   thèmes offerts au public',len(K)); K=[k for k in ('os-hiver-neige','os-tokyo','os-terres','os-labo') if k in K]; print('  ',K)
+  K=M.evaluate("()=>[...document.querySelectorAll('.tha .acc-b')].map(x=>x.dataset.testid.slice(6))"); print('   thèmes offerts au public',len(K)); K=[k for k in ('os-hiver-neige','os-tokyo','os-terres','os-labo') if k in K]; print('  ',K)
   choisir(M,K[0]); ok('Marie voit son choix',TH(M)==V[K[0]],TH(M))
   M.wait_for_timeout(8000)
   for g in (A,S,I): va(g)
