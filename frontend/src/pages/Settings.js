@@ -3,6 +3,7 @@ import { Attente } from "@/components/Reponse";
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { SecoursForm } from "@/components/equipe/SayuriGarde";
 import { useLaunchSync } from "@/lib/launchSound";
+import Accordeon from "@/components/atelier/nexusos/Accordeon";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
@@ -94,18 +95,11 @@ function PlayModePicker({ settings, onSaved }) {
 }
 
 // Les crédits, rangés là où l'on profite du travail des artistes (Son ou Apparence), avec un lien vers leur page
-// Les thèmes en accordéon : des bandeaux nets taillés dans leur décor, nom dans leur police.
-// Téléphone : bandeaux empilés, on touche pour ouvrir, on retouche (ou « Choisir ») pour l'appliquer.
-// Ordinateur : rangées de panneaux côte à côte qui s'ouvrent au survol.
-const FINE = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
-function themeLook(t) {
-  const d = themeDef(t.key) || {};
-  const c = d.colors || {}; const [bg, brand, b2] = [c.bg || t.swatch?.[0], c.brand || t.swatch?.[1], c.brand2 || t.swatch?.[2]];
-  const b = d.bg || {}; const dec = b.type === "compose" ? decorOf(b.layers?.decor) : null;
-  const img = dec?.full || (b.type === "image" && b.url) || "";
-  const grad = b.type === "gradient" && b.g?.length ? `linear-gradient(${b.angle ?? 160}deg, ${b.g.join(",")})` : `radial-gradient(ellipse at 30% 20%, ${b2 || brand}66, transparent 60%), linear-gradient(160deg, ${bg}, ${brand}99)`;
-  const font = d.font_display ? `"${d.font_display}", var(--font-display)` : "var(--font-display)";
-  return { img, grad, bg, brand, c, font };
+// Les thèmes en accordéon : une rangée par famille, avec le même accordéon que « Habiller » (rien ne change de taille, ça glisse).
+function lameTheme(t) {
+  const d = themeDef(t.key) || {}; const c = d.colors || {}; const b = d.bg || {}; const dec = b.type === "compose" ? decorOf(b.layers?.decor) : null;
+  return { id: t.key, img: dec?.full || (b.type === "image" && b.url) || "", nom: t.name, sous: t.tagline, kanji: t.kanji, coul: [c.bg || t.swatch?.[0], c.brand || t.swatch?.[1]], testid: `theme-${t.key}`,
+    police: d.font_display ? `"${d.font_display}", var(--font-display)` : "var(--font-display)" };
 }
 // Quatre familles au plus : la nature en pixel, la ville et les néons, les tableaux, et les thèmes à toi
 // Quatre familles au plus. L'admin range chaque thème où il veut (réglage commun à tous les visiteurs) ; sinon un rangement par défaut.
@@ -122,48 +116,22 @@ function themeFam(k, over = {}) {
   return "nature";
 }
 export function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard, onPick, onDefault, onHasard, fams = {}, onFam }) {
-  const [open, setOpen] = useState(theme);
-  // le thème actif est ouvert et amené à l'écran dans sa rangée
-  useEffect(() => { document.querySelectorAll(".tha-row .tha-p.op").forEach((el) => { el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - el.parentElement.offsetLeft - 8); }); }, []);
-  // Une rangée par famille (4 au plus), qu'on fait glisser au doigt ; dans chaque rangée, l'accordéon s'ouvre sur un thème
   const rows = THEME_FAMS.map(([k, label]) => ({ k, label, list: themes.filter((t) => themeFam(t.key, fams) === k) })).filter((r) => r.list.length);
+  // les deux réglages de l'artiste : au hasard, par défaut ; et la famille où ranger le thème
+  const reglages = (x, on) => (<>
+    <span className={"tha-chips" + (on ? " on" : "")}>
+      {(on || hasard.includes(x.id)) && <button type="button" tabIndex={on ? 0 : -1} className={"th-chip" + (hasard.includes(x.id) ? " on" : "")} aria-pressed={hasard.includes(x.id)} data-testid={`theme-hasard-${x.id}`} title={hasard.includes(x.id) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"} aria-label={hasard.includes(x.id) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"} onClick={() => onHasard(x.id)}><IoShuffle size={17} /></button>}
+      {(on || defTheme === x.id) && <button type="button" tabIndex={on ? 0 : -1} className={"th-chip" + (defTheme === x.id ? " def" : "")} aria-pressed={defTheme === x.id} data-testid={`theme-default-${x.id}`} title="Définir par défaut" aria-label="Définir par défaut" onClick={() => onDefault(x.id)}>{defTheme === x.id ? <IoStar size={17} /> : <IoStarOutline size={17} />}</button>}
+    </span>
+    {on && onFam && <select className="tha-fam-sel" aria-label="Famille" value={themeFam(x.id, fams)} onChange={(e) => onFam(x.id, e.target.value)} data-testid={`theme-fam-sel-${x.id}`}>{THEME_FAMS.map(([fk, fl]) => <option key={fk} value={fk}>{fl}</option>)}</select>}
+  </>);
   return (
-    <div className="tha h" data-testid="theme-grid">
-      {rows.map(({ k: fk, label, list: row }) => (
-        <section key={fk} className="tha-fam" data-testid={`theme-fam-${fk}`}>
-        <h4 className="tha-fh"><span>{label}</span><small>{row.length}</small></h4>
-        <div className="tha-row">{row.map((t) => {
-          const L = themeLook(t); const active = theme === t.key; const op = open === t.key || (!row.some((x) => x.key === open) && row[0].key === t.key);
-          return (
-            <div key={t.key} role="button" tabIndex={0} className={"tha-p" + (op ? " op" : "") + (active ? " act" : "")} data-testid={`theme-${t.key}`}
-              style={{ "--tb": L.brand, background: L.grad, backgroundColor: L.bg }}
-              onMouseEnter={FINE ? () => setOpen(t.key) : undefined}
-              onClick={() => { if (op || FINE) onPick(t.key, t.name); else setOpen(t.key); }}
-              onKeyDown={(e) => { if (e.key === "Enter") onPick(t.key, t.name); }}>
-              {L.img && <img className="tha-img" src={L.img} alt="" loading="lazy" decoding="async" />}
-              <span className="tha-sh" aria-hidden="true" />
-              <span className="tha-kj" aria-hidden="true">{t.kanji}</span>
-              <span className="tha-nm" style={{ fontFamily: L.font }}>{t.name}</span>
-              <span className="tha-in">
-                <span className="tha-ui" aria-hidden="true"><span className="tha-panel" style={{ background: L.c.bg2 || L.bg, borderColor: L.c.border || "rgba(255,255,255,.15)" }}><i style={{ background: L.brand }} /><i style={{ background: L.c.text2 || "#999" }} /></span></span>
-                <b style={{ fontFamily: L.font }}>{t.name}</b>
-                <small>{t.tagline}</small>
-                <span className="tha-act">
-                  {active ? <span className="tha-on"><IoCheckmarkCircle /> Thème actif</span>
-                    : <button type="button" className="tha-go" style={{ background: L.brand, color: L.bg }} onClick={(e) => { e.stopPropagation(); onPick(t.key, t.name); }} data-testid={`theme-pick-${t.key}`}>Choisir</button>}
-                  {defTheme === t.key && <span className="tha-def">défaut</span>}
-                </span>
-                {isAdmin && onFam && <label className="tha-fam-sel" onClick={(e) => e.stopPropagation()}><small>Famille</small>
-                  <select value={themeFam(t.key, fams)} onChange={(e) => onFam(t.key, e.target.value)} data-testid={`theme-fam-sel-${t.key}`}>{THEME_FAMS.map(([fk, fl]) => <option key={fk} value={fk}>{fl}</option>)}</select></label>}
-              </span>
-              {isAdmin && <span className="tha-chips">
-                <span role="button" className={"th-chip" + (hasard.includes(t.key) ? " on" : "")} data-testid={`theme-hasard-${t.key}`} title={hasard.includes(t.key) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"} onClick={(e) => { e.stopPropagation(); onHasard(t.key); }}><IoShuffle size={15} /></span>
-                <span role="button" className={"th-chip" + (defTheme === t.key ? " on" : "")} data-testid={`theme-default-${t.key}`} title="Définir par défaut" onClick={(e) => { e.stopPropagation(); onDefault(t.key); }} style={{ color: defTheme === t.key ? "#ffd35c" : "#fff" }}>{defTheme === t.key ? <IoStar size={15} /> : <IoStarOutline size={15} />}</span>
-              </span>}
-            </div>);
-        })}</div>
-        </section>
-      ))}
+    <div className="tha" data-testid="theme-grid">
+      {rows.map(({ k, label, list }) => (
+        <section key={k} className="tha-fam" data-testid={`theme-fam-${k}`}>
+          <h4 className="tha-fh"><span>{label}</span><small>{list.length}</small></h4>
+          <Accordeon testid={`theme-rang-${k}`} mot="Choisir" ratio={0.68} actif={theme} items={list.map(lameTheme)} onChoisir={(x) => onPick(x.id, x.nom)} dessus={isAdmin ? reglages : undefined} />
+        </section>))}
     </div>
   );
 }
