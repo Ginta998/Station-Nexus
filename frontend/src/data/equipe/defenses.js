@@ -12,7 +12,8 @@ export const relever = () => { if (Date.now() - quand < 60e3) return; quand = Da
 export function etat(d = R) {
   const n = ((d && d.suspects) || []).filter((x) => !x.mine && x.level >= 3 && !x.blocked).length;
   if (n) return { k: "voir", say: `Oui, mais j'ai besoin de toi. ${n > 1 ? `${n} visiteurs ont insisté` : "Un visiteur a insisté"} là où il ne faut pas. Regarde, et dis-moi si je ferme.` };
-  return { k: "oui", say: "Oui. Quatre protections tournent en ce moment :\n1. Punk, un CAPTCHA invisible, bloque les robots.\n2. Une adresse qui attaque la Station est bloquée.\n3. Une connexion suspecte doit répondre à ta question de secours.\n4. Chaque texte porte un filigrane invisible.\nJe les ai réglées moi-même, et j'en suis fière." };
+  // « une vingtaine » : la liste DEFENSES de SecuriteView.js (20 en place le 27 déc. 2026)
+  return { k: "oui", say: "Oui. Une vingtaine de défenses tournent en même temps, jour et nuit. Entre autres :\n– Punk, un CAPTCHA invisible, bloque les robots.\n– Une adresse qui attaque est bloquée.\n– Une connexion suspecte doit répondre à ta question de secours.\n– Chaque texte porte un filigrane invisible.\nLes autres sont plus techniques, je t'épargne les détails. Je les ai toutes réglées moi-même, et j'en suis fière." };
 }
 const D = [["Contre les robots ?", "robots"], ["Contre les pirates ?", "pirates"], ["Si on vole mon compte ?", "compte"], ["Si on copie mes œuvres ?", "copie"], ["Mes droits d'auteur ?", "droits"], ["Et l'argent ?", "argent"]];
 const autres = (k) => D.filter(([, x]) => x !== k).map(([me, go]) => ({ me, go })), PAGE = { me: "Ouvre-moi ta page.", act: "securite", go: null };
@@ -24,7 +25,7 @@ export const sayuriPont = (n) => ({
   nodes: {
     salut: { expr: "sourire", say: `Bonjour${n ? " " + n : ""}. Sayuri, je m'occupe de la sécurité de ta Station. Tu veux savoir quoi ?`, choices: TETE },
     menu: { expr: "neutre", say: ["Autre chose ?", "Je t'écoute."], choices: TETE },
-    sure: { expr: "serieuse", say: () => etat().say, choices: [PAGE, { me: "Montre-moi en détail.", go: "defenses" }, { me: "Merci, Sayuri.", go: "menu" }] },
+    sure: { expr: "serieuse", say: () => etat().say, choices: [{ me: "Explique-moi les principales.", go: "defenses" }, { me: "Je veux voir la liste complète.", act: "securite", go: null }, { me: "Merci, Sayuri.", go: "menu" }] },
     defenses: { expr: "neutre", say: "J'ai une protection pour chaque risque. Lequel t'inquiète ?", choices: [...D.map(([me, go]) => ({ me, go })), { me: "Aucun, merci.", go: "menu" }] },
     ...Object.fromEntries(D.map(([, k]) => ["def_" + k, { expr: "neutre", say: ["Lequel ?", "Vas-y."], choices: [...autres(k), { me: "C'est bon, merci.", go: "menu" }] }])),
 

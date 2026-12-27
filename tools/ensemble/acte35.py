@@ -19,7 +19,7 @@ with sync_playwright() as pw:
   b=pw.chromium.launch(args=ARGS); A=page(b,'Brichel','brichel',tel=TEL,W=(W,H)); A.goto(U+'/atelier'); A.wait_for_selector('[data-testid=nxos-dock]',timeout=60000); A.wait_for_timeout(6000)
   liste=lambda:(A.evaluate("()=>window.dispatchEvent(new Event('nx-equipe-choix'))"),A.wait_for_selector('[data-testid=equipe-choix]'),A.wait_for_timeout(1500))
   liste(); t=A.inner_text('[data-testid=equipe-choix]'); print('   ',t.replace('\n',' | ')); ok('les cinq rôles',all(x in t for x in('Ta guide','ingénieure de Nexus OS','Ta directrice commerciale','La Sentinelle','inventrice'))); ok('la nouveauté d’Élise : un « ! »',A.locator('[data-testid=ch-elise] .fi-q').count()==1); cadre(A,'liste') if A.locator('.eq-bulle').count() else 0; A.screenshot(path=f'/tmp/n/{W}_r1.png')
-  A.locator('[data-testid=ch-sayuri]').click(); A.wait_for_timeout(2500); A.screenshot(path=f'/tmp/n/{W}_r2.png'); rep(A,'Ma Station est protégée'); x=dit(A); print('   ',x[:260].replace('\n',' ')); ok('protégée : oui, et comment','Quatre protections' in x and 'filigrane' in x); cadre(A,'protégée')
+  A.locator('[data-testid=ch-sayuri]').click(); A.wait_for_timeout(2500); A.screenshot(path=f'/tmp/n/{W}_r2.png'); rep(A,'Ma Station est protégée'); x=dit(A); print('   ',x[:260].replace('\n',' ')); ok('protégée : oui, et comment','Une vingtaine de défenses' in x and 'filigrane' in x); cadre(A,'protégée')
   for p in ('/api/.env','/api/.git/config','/api/wp-login.php','/api/phpmyadmin'):
     try: urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8790'+p,headers={'User-Agent':'sqlmap','X-Forwarded-For':'9.9.9.9'}))
     except Exception as e: pass
