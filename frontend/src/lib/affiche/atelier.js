@@ -35,11 +35,11 @@ export async function pret(a, o) {
   const tous = T.filter((x) => x && (x.fig || x.photo)), dk = a.decor && (fig || !photo || a.decorChoisi) ? a.decor : "";
   const c = palette(a.fond, L?.coul || []); if (a.vif) c.vif = a.vif;
   return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? o.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 ? tous : null, i0: i, decor: dk, decorIm: dk ? await decor(dk) : null,
-    modele: a.modele, police: a.police, amb: a.amb, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, fig, photo, coul: L?.coul || [], couv: false };
+    modele: a.modele, police: a.police, amb: a.amb, kv: a.kv, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, fig, photo, coul: L?.coul || [], couv: false };
 }
 
 // ---------- le fichier modifiable : les réglages et les images d'origine, pour reprendre l'affiche ailleurs ----------
-const CLES = { modele: "t", police: "t", amb: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", entier: "n" };
+const CLES = { modele: "t", police: "t", amb: "t", kv: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", entier: "n" };
 const propre = (r) => Object.fromEntries(Object.entries(CLES).filter(([k, t]) => (t === "t" ? typeof r?.[k] === "string" && r[k].length < 200 : t === "c" ? /^#[0-9a-f]{6}$/i.test(r?.[k] || "") : Number.isFinite(r?.[k]))).map(([k]) => [k, r[k]]));
 export const enFichier = (a, o, sources) => new Blob([JSON.stringify({ nx: "affiche", version: 1, oeuvre: { titre: o.titre || "", sous: o.sous || "", accroche: o.accroche || "", genre: o.genre || "", credits: o.credits || "", signe: o.signe || "" }, reglages: propre(a), sources })], { type: "application/json" });
 export async function lireFichier(f) {
