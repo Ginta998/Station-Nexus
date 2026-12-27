@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoServerOutline, IoWarningOutline, IoBanOutline, IoFingerPrintOutline, IoCodeSlashOutline, IoLockClosedOutline, IoSpeedometerOutline, IoIdCardOutline, IoWaterOutline, IoCloudDownloadOutline, IoKeyOutline, IoListOutline, IoTimerOutline, IoShieldOutline, IoCheckmark, IoChevronDown, IoExtensionPuzzleOutline, IoSearchOutline, IoAlarmOutline, IoHelpBuoyOutline, IoBookOutline, IoHardwareChipOutline } from "react-icons/io5";
+import { estPlateforme } from "@/lib/plateforme";
 import { api, getDefense, blockIp, unblockIp, dismissIp, listCreations } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import Dialogue from "@/components/equipe/Dialogue";
@@ -73,24 +74,28 @@ function Rapport({ data, refetch }) {
 }
 
 // utilisable partout (Atelier, ou en surimpression depuis la Station, les Paramètres ou le Marketplace) : elle lit la config elle-même
-export default function SecuriteView({ onClose }) {
+export default function SecuriteView({ onClose, vers = "" }) {
+  // le rapport des attaques et le dépôt concernent toute la plateforme : un artiste voit ses défenses, sa sauvegarde, sa double clé
+  const pf = estPlateforme();
   const qc = useQueryClient();
   const { data: cfg } = useQuery({ queryKey: ["atelier-config"], queryFn: atelierApi.config, staleTime: 60000 });
   const at = { config: cfg || {}, saveConfig: async (b) => { const c = await atelierApi.setConfig(b); qc.setQueryData(["atelier-config"], c); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: c } : d)); return c; } };
-  const { data, refetch } = useQuery({ queryKey: ["defense"], queryFn: getDefense, retry: 0, refetchInterval: 60000 });
+  const { data, refetch } = useQuery({ queryKey: ["defense"], queryFn: getDefense, enabled: pf, retry: 0, refetchInterval: 60000 });
   const sus = Array.isArray(data?.suspects) ? data.suspects : [];
   const nBlocks = Array.isArray(data?.blocks) ? data.blocks.length : 0;
   const sec = at.config?.securite || {};
   const fresh = sec.backup && Date.now() - new Date(sec.backup).getTime() < 30 * 864e5;
   const { data: dc } = useDoubleCle();
   const { data: allC = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations(), staleTime: 300000 });
-  const todo = (sec.repo ? 0 : 1) + (fresh ? 0 : 1) + (dc && !dc.on ? 1 : 0);
-  const ctx = useMemo(() => ({ nb: allC.length, dc: !!dc?.on, h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup, dc, allC.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const todo = (!pf || sec.repo ? 0 : 1) + (fresh ? 0 : 1) + (dc && !dc.on ? 1 : 0);
+  const ctx = useMemo(() => ({ nb: allC.length, dc: !!dc?.on, h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !pf || !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup, dc, allC.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
   const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const tick = (k, v) => at.saveConfig({ securite: { ...sec, [k]: v } });
-  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(true); const quest = useQuest("sayuri", "securite", true, talk); const [open, setOpen] = useState("");
+  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(!vers); const quest = useQuest("sayuri", "securite", true, talk); const [open, setOpen] = useState("");
   const on = DEFENSES.filter((d) => d.on).length;
+  useEffect(() => { if (!vers) return undefined; const t = setTimeout(() => go(vers), 120); return () => clearTimeout(t); }, [vers]); // eslint-disable-line react-hooks/exhaustive-deps
+  let n = 0; const num = () => <span className="mono">{String((n += 1)).padStart(2, "0")}</span>;
   return (
     <section className="at-view sec" data-testid="atelier-securite">
       <header className={"sec-hero s-" + state}>
@@ -99,10 +104,12 @@ export default function SecuriteView({ onClose }) {
           <p className="at-eyebrow mono">// SÉCURITÉ · TOI SEUL VOIS CETTE PAGE</p>
           {onClose && <button className="sec-close" onClick={onClose} aria-label="Fermer la page Sécurité" data-testid="sec-close">✕</button>}
           <h1>Sécurité</h1>
-          <div className="sec-state"><i className="sec-led" /><b>{state === "alert" ? "Alerte" : state === "watch" ? "À examiner" : "Calme"}</b><span>{state === "alert" ? "une attaque, porte fermée" : state === "watch" ? "des visites à regarder" : "rien à signaler"}</span></div>
+          <div className="sec-state"><i className="sec-led" /><b>{!pf ? "Protégée" : state === "alert" ? "Alerte" : state === "watch" ? "À examiner" : "Calme"}</b><span>{!pf ? "jour et nuit" : state === "alert" ? "une attaque, porte fermée" : state === "watch" ? "des visites à regarder" : "rien à signaler"}</span></div>
           <div className="sec-nums">
+            {pf && <>
             <button onClick={() => go("rapport")}><b>{sus.length}</b><span>suspecte{sus.length > 1 ? "s" : ""}</span></button>
             <button onClick={() => go("rapport")}><b>{nBlocks}</b><span>bloquée{nBlocks > 1 ? "s" : ""}</span></button>
+            </>}
             <button onClick={() => go("controle")} className={todo ? "warn" : ""}><b>{todo}</b><span>à régler</span></button>
             <button onClick={() => go("defenses")}><b>{on}</b><span>défenses</span></button>
           </div>
@@ -113,16 +120,16 @@ export default function SecuriteView({ onClose }) {
       {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} place="securite" creator onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
         : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" />{quest && <span className="eq-quest" aria-label="Une quête">!</span>}</button>, document.body)}
 
-      <h2 className="sec-h" id="sec-rapport"><span className="mono">01</span>Le rapport<small>Les visites suspectes et tes décisions. Une vraie attaque est bloquée tout de suite ; le reste attend ta décision.</small></h2>
-      <Rapport data={data} refetch={refetch} />
+      {pf && <><h2 className="sec-h" id="sec-rapport">{num()}Le rapport<small>Les visites suspectes et tes décisions. Une vraie attaque est bloquée tout de suite ; le reste attend ta décision.</small></h2>
+      <Rapport data={data} refetch={refetch} /></>}
 
-      <h2 className="sec-h" id="sec-controle"><span className="mono">02</span>La liste de contrôle<small>{todo ? `${todo} point${todo > 1 ? "s" : ""} dépend${todo > 1 ? "ent" : ""} de toi.` : "Tout est vert."}</small></h2>
+      <h2 className="sec-h" id="sec-controle">{num()}La liste de contrôle<small>{todo ? `${todo} point${todo > 1 ? "s" : ""} dépend${todo > 1 ? "ent" : ""} de toi.` : "Tout est vert."}</small></h2>
       <div className="sec-checks">
-        <label className={"sec-chk" + (sec.repo ? " ok" : "")}><input type="checkbox" checked={!!sec.repo} onChange={(e) => tick("repo", e.target.checked)} data-testid="sec-repo" /><i className="sec-box">{sec.repo && <IoCheckmark />}</i><span><b>Dépôt GitHub privé</b><small>GitHub › Settings › Danger Zone › Change visibility. Avant, vérifie que le site sait toujours se mettre à jour.</small></span></label>
+        {pf && <label className={"sec-chk" + (sec.repo ? " ok" : "")}><input type="checkbox" checked={!!sec.repo} onChange={(e) => tick("repo", e.target.checked)} data-testid="sec-repo" /><i className="sec-box">{sec.repo && <IoCheckmark />}</i><span><b>Dépôt GitHub privé</b><small>GitHub › Settings › Danger Zone › Change visibility. Avant, vérifie que le site sait toujours se mettre à jour.</small></span></label>}
         <label className={"sec-chk" + (fresh ? " ok" : "")}><input type="checkbox" checked={!!fresh} onChange={(e) => tick("backup", e.target.checked ? new Date().toISOString() : "")} data-testid="sec-backup" /><i className="sec-box">{fresh && <IoCheckmark />}</i><span><b>Sauvegarde de moins d'un mois</b><small>{sec.backup ? `Cochée le ${new Date(sec.backup).toLocaleDateString("fr-FR")}. ` : ""}Réglages › Admin › Sauvegarde, puis coche ici.</small></span></label>
       </div>
 
-      <h2 className="sec-h" id="sec-defenses"><span className="mono">03</span>Les défenses<small>{on} en place · {DEFENSES.length - on} à venir. Touche une défense pour savoir ce qu'elle fait, et ce qu'elle ne fait pas.</small></h2>
+      <h2 className="sec-h" id="sec-defenses">{num()}Les défenses<small>{on} en place{DEFENSES.length > on ? ` · ${DEFENSES.length - on} à venir` : ""}. Touche une défense pour savoir ce qu'elle fait, et ce qu'elle ne fait pas.</small></h2>
       <div className="sec-defs">
         {DEFENSES.map((d) => { const o = open === d.k; return (
           <article key={d.k} className={"sec-def" + (d.on ? " on" : "") + (o ? " open" : "")} data-testid={`sec-def-${d.k}`}>
@@ -131,13 +138,13 @@ export default function SecuriteView({ onClose }) {
           </article>); })}
       </div>
 
-      <h2 className="sec-h" id="sec-cle"><span className="mono">04</span>La double clé<small>Un code de ton téléphone en plus du mot de passe.</small></h2>
+      <h2 className="sec-h" id="sec-cle">{num()}La double clé<small>Un code de ton téléphone en plus du mot de passe.</small></h2>
       <DoubleCleReglage />
 
-      <h2 className="sec-h" id="sec-journal"><span className="mono">05</span>Le journal<small>Ce qui a été fait en admin, et depuis quels appareils.</small></h2>
+      <h2 className="sec-h" id="sec-journal">{num()}Le journal<small>Ce qui a été fait en admin, et depuis quels appareils.</small></h2>
       <Journal />
 
-      <h2 className="sec-h" id="sec-filigrane"><span className="mono">06</span>Retrouver un filigrane<small>D'où vient un texte copié ?</small></h2>
+      <h2 className="sec-h" id="sec-filigrane">{num()}Retrouver un filigrane<small>D'où vient un texte copié ?</small></h2>
       <Filigrane />
     </section>
   );

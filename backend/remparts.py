@@ -25,6 +25,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from tenancy import STATION
+
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -240,7 +242,7 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
             if auth and await admin_of(auth):
                 try:
                     await db.admin_journal.insert_one({"id": str(uuid.uuid4()), "at": _now(), "kind": "action", "method": request.method,
-                                                       "path": p[:200], "status": resp.status_code, "ip": client_ip(request),
+                                                       "path": p[:200], "status": resp.status_code, "station": STATION.get(), "ip": client_ip(request),
                                                        "ua": (request.headers.get("user-agent") or "")[:200]})
                 except Exception:  # noqa: BLE001 — le journal ne doit jamais casser une action
                     pass
@@ -442,14 +444,19 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
 
     @r.get("/admin/journal")
     async def journal(_a=Depends(require_admin)):
-        items = await db.admin_journal.find({}, {"_id": 0}).sort("at", -1).to_list(300)
-        devices = await db.admin_devices.find({}, {"_id": 0}).sort("last", -1).to_list(50)
+        # une collection commune à toutes les Stations : chacun n'y lit que ses propres actions et ses propres connexions
+        if _a.get("plateforme"):
+            q, qd = {"$or": [{"kind": {"$ne": "action"}}, {"station": STATION.get()}, {"station": {"$exists": False}}]}, {}
+        else:
+            q, qd = {"$or": [{"kind": "action", "station": STATION.get()}, {"uid": _a["id"]}]}, {"uid": _a["id"]}
+        items = await db.admin_journal.find(q, {"_id": 0}).sort("at", -1).to_list(300)
+        devices = await db.admin_devices.find(qd, {"_id": 0}).sort("last", -1).to_list(50)
         return {"items": items, "devices": devices}
 
     @r.delete("/admin/journal/devices/{fp}")
     async def forget_device(fp: str, request: Request, _a=Depends(require_admin)):
-        await db.admin_devices.delete_one({"fp": fp[:40]})
-        await note("appareil_oublie", request)
+        await db.admin_devices.delete_one({"fp": fp[:40], **({} if _a.get("plateforme") else {"uid": _a["id"]})})
+        await note("appareil_oublie", request, uid=_a["id"])
         return {"ok": True}
 
     @r.post("/admin/filigrane/decode")
@@ -458,8 +465,10 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
         found = []
         for cd in codes[:20]:
             rec = await db.filigranes.find_one({"code": cd}, {"_id": 0})
+            if rec and not _a.get("plateforme") and rec.get("station") != STATION.get():
+                rec = None  # le lecteur d'une autre Station : ça ne le regarde pas
             found.append(rec or {"code": cd, "inconnu": True})
-        await note("filigrane_recherche", request, n=len(codes))
+        await note("filigrane_recherche", request, uid=_a["id"], n=len(codes))
         return {"marks": found}
 
     async def reader_mark(viewer_id: Optional[str], request: Request, cid: str) -> str:
@@ -470,7 +479,7 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
         if rec:
             return rec["code"]
         code = mark_code()
-        await db.filigranes.insert_one({"code": code, "who": who, "cid": cid, "day": day, "ip": client_ip(request), "at": _now()})
+        await db.filigranes.insert_one({"code": code, "who": who, "cid": cid, "day": day, "station": STATION.get(), "ip": client_ip(request), "at": _now()})
         return code
 
     return r, {"after_password": after_password, "login_failed": login_failed, "reader_mark": reader_mark, "note": note,

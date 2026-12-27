@@ -7,7 +7,7 @@ import { ouvrirDiscussion } from "@/components/compagnie/etat";
 export function agirEquipe(a, nav) {
   const u = String(a || ""); const la = !!window.__nxos;
   if (u === "probleme") { window.dispatchEvent(new Event("nx-probleme")); return true; }
-  if (u === "securite") { window.dispatchEvent(new Event("nx-securite")); return true; }
+  if (u === "securite" || u === "securite:defenses") { window.dispatchEvent(new CustomEvent("nx-securite", { detail: u.split(":")[1] || "" })); return true; }
   if (u === "une" && nav) { try { sessionStorage.setItem("nx-une", "1"); } catch (_) { /* il touchera « Régler la une » */ } nav("/"); window.dispatchEvent(new Event("nx-une")); return true; }
   if (u.startsWith("param:") && nav) { try { sessionStorage.setItem("nx_set_tab", u.slice(6)); } catch (_) { /* l'onglet par défaut */ } nav("/parametres"); return true; }
   if (u === "messages") { ouvrirDiscussion({ plein: true }); return true; }

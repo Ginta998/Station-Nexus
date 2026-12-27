@@ -440,6 +440,21 @@ if atok:
     r=c.get("/api/~inconnue/creations/film1");chk(f"Chemin : une Station inconnue ne répond pas ({r.status_code})",r.status_code==404)
     r=c.get("/api/~voyage/creations/film1");chk(f"Chemin : un mot réservé n'est pas une Station (on reste chez Brichel) ({r.status_code})",r.status_code==200)
     r=c.post("/api/~ada-okonkwo/creations",json={"title":"Par le chemin","category":"bd"},headers=V);chk(f"Chemin : Ada publie chez elle par son chemin ({r.status_code})",r.status_code<300)
+    # 27f (27 déc.) les collections communes : un artiste n'y lit que ce qui est à lui
+    async def filj():
+        await db.filigranes.insert_one({"code":"chez-b","who":"lecteur-b","cid":"film1","day":"x","station":"brichel","ip":"8.8.8.8"})
+        await db.admin_devices.insert_one({"fp":"fp-b","uid":"adm2","ua":"x","ip":"8.8.8.8","first":"2026","last":"2026"})
+    anyio.run(filj)
+    r=c.get("/api/~ada-okonkwo/admin/journal",headers=V);j=r.json();L=j.get("items",[])
+    chk(f"Communes : Ada retrouve ses propres actions dans son journal ({r.status_code})",r.status_code==200 and any("creations" in x.get("path","") for x in L))
+    chk("Communes : Ada ne lit ni les actions, ni les connexions, ni les appareils de Brichel",all(x.get("station")=="ada-okonkwo" or x.get("uid") not in (None,"adm","adm2") for x in L) and not any(d["fp"]=="fp-b" for d in j.get("devices",[])))
+    c.delete("/api/~ada-okonkwo/admin/journal/devices/fp-b",headers=V);chk("Communes : Ada n'efface pas un appareil de Brichel",any(d["fp"]=="fp-b" for d in c.get("/api/admin/journal",headers=A).json().get("devices",[])))
+    chk("Communes : Brichel ne lit pas les actions de Ada",not any(x.get("station")=="ada-okonkwo" and x.get("kind")=="action" for x in c.get("/api/admin/journal",headers=A).json()["items"]))
+    r=c.get("/api/~ada-okonkwo/admin/backup",headers=V);chk(f"Communes : la sauvegarde de Ada ne contient aucun compte ({r.status_code})",r.status_code==200 and "users" not in r.json()["collections"] and "adm2@b.fr" not in r.text and "film1" not in r.text)
+    r=c.get("/api/admin/backup",headers=A);chk(f"Communes : la sauvegarde de la plateforme garde les comptes ({r.status_code})",r.status_code==200 and len(r.json()["collections"].get("users",[]))>0)
+    _fm=remparts.find_marks;remparts.find_marks=lambda t:["chez-b"]
+    r=c.post("/api/~ada-okonkwo/admin/filigrane/decode",json={"text":"x"},headers=V);chk(f"Communes : Ada ne découvre pas un lecteur de Brichel ({r.status_code})",r.status_code==200 and "lecteur-b" not in r.text)
+    r=c.post("/api/admin/filigrane/decode",json={"text":"x"},headers=A);chk(f"Communes : Brichel retrouve son lecteur ({r.status_code})","lecteur-b" in r.text);remparts.find_marks=_fm
     r=c.post("/api/~ada-okonkwo/creations",json={"title":"Intrus","category":"bd"},headers=A);chk(f"Chemin : l'admin de la plateforme n'écrit pas chez Ada par le chemin ({r.status_code})",r.status_code==403)
     r=c.get("/api/~ada-okonkwo/creations/film1",headers={"host":"ada-okonkwo.stationexus.store"});chk(f"Chemin : le sous-domaine et le chemin disent la même Station ({r.status_code})",r.status_code==404)
     r=c.post("/api/admin/stations",json={"slug":"voyage","nom":"Pirate"},headers=A);chk(f"Chemin : aucune Station ne prend le nom d'une page de la plateforme ({r.status_code})",r.status_code==422)

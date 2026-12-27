@@ -4722,7 +4722,8 @@ async def backup(_admin=Depends(require_admin)):
     out = {"station": "Station Nexus", "version": 1, "exported_at": now_iso(), "collections": {}}
     for name in BACKUP_COLLECTIONS:
         out["collections"][name] = await db[name].find({}, {"_id": 0}).to_list(200000)
-    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0, "verify_token": 0, "secours": 0, "totp_secret": 0, "totp_backup": 0, "totp_pending": 0}).to_list(200000)
+    if _admin.get("plateforme"):  # les comptes sont communs à toutes les Stations : ils ne sortent qu'avec la sauvegarde de la plateforme
+        out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0, "verify_token": 0, "secours": 0, "totp_secret": 0, "totp_backup": 0, "totp_pending": 0}).to_list(200000)
     data = json.dumps(out, ensure_ascii=False, default=str).encode("utf-8")
     fname = f"station-nexus-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.json"
     return Response(content=data, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{fname}"'})

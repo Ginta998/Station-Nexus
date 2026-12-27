@@ -7,7 +7,7 @@ import { estPlateforme } from "@/lib/plateforme";
 
 // le relevé du jour, demandé dès qu'on ouvre la liste de l'Équipe : il ne sert qu'à savoir si quelque chose attend sa décision
 let R = null, quand = 0;
-export const relever = () => { if (Date.now() - quand < 60e3) return; quand = Date.now(); getDefense().then((d) => { R = d; }).catch(() => { R = null; quand = 0; }); };
+export const relever = () => { if (!estPlateforme() || Date.now() - quand < 60e3) return; quand = Date.now(); getDefense().then((d) => { R = d; }).catch(() => { R = null; quand = 0; }); };
 // « Oui, et voilà comment » (Brichel, 27 déc.). Une seule exception : si quelque chose attend sa décision, elle le dit d'abord.
 export function etat(d = R) {
   const n = ((d && d.suspects) || []).filter((x) => !x.mine && x.level >= 3 && !x.blocked).length;
@@ -25,7 +25,7 @@ export const sayuriPont = (n) => ({
   nodes: {
     salut: { expr: "sourire", say: `Bonjour${n ? " " + n : ""}. Sayuri, je m'occupe de la sécurité de ta Station. Tu veux savoir quoi ?`, choices: TETE },
     menu: { expr: "neutre", say: ["Autre chose ?", "Je t'écoute."], choices: TETE },
-    sure: { expr: "serieuse", say: () => etat().say, choices: [{ me: "Explique-moi les principales.", go: "defenses" }, { me: "Je veux voir la liste complète.", act: "securite", go: null }, { me: "Merci, Sayuri.", go: "menu" }] },
+    sure: { expr: "serieuse", say: () => etat().say, choices: [{ me: "Explique-moi les principales.", go: "defenses" }, { me: "Je veux voir la liste complète.", act: "securite:defenses", go: null }, { me: "Merci, Sayuri.", go: "menu" }] },
     defenses: { expr: "neutre", say: "J'ai une protection pour chaque risque. Lequel t'inquiète ?", choices: [...D.map(([me, go]) => ({ me, go })), { me: "Aucun, merci.", go: "menu" }] },
     ...Object.fromEntries(D.map(([, k]) => ["def_" + k, { expr: "neutre", say: ["Lequel ?", "Vas-y."], choices: [...autres(k), { me: "C'est bon, merci.", go: "menu" }] }])),
 
