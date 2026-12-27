@@ -20,6 +20,7 @@ def tour(g,ou,nom):
     for k,d in DIT.items():
         ouvrir(g,f'[data-testid=ch-{k}]'); g.locator(f'[data-testid=ch-{k}]').click(); t=lire(g); d0=t.split('▸')[0].split('+')[-1]; print('     ',d0[:150]); ok(f'{nom} · {k} : une petite phrase, pas de pavé',d not in d0 and len(d0)<190)
         rep(g,'à quoi, exactement'); t=lire(g); r=g.evaluate("()=>{const b=document.querySelector('.eq-bulle').getBoundingClientRect();return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1}"); ok(f'{nom} · {k} détaille, bulle entière',r and d in t); g.screenshot(path=f'/tmp/n/{W}_{ou}_{k}.png')
+        ok(f'{nom} · {k} : son rôle et sa mission d’abord','Je suis' in t and 'Ma mission' in t and t.index('Ma mission')<t.index('– '))
         ok(f'{nom} · {k} : une seule fois « qui »',len(re.findall('ui êtes-vous|tu es qui|ui es-tu',t))==1)
         rep(g,re.compile('qui')); q=lire(g); ok(f'{nom} · {k} dit qui elle est',NOM[k] in q)
         if k!='mina': ok(f'{nom} · {k} : « Capitaine » pour toi seul',('Capitaine' not in t) or ou[0]=='b')
