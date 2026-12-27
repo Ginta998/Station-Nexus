@@ -13,19 +13,22 @@ export function etat(d = R) {
   const n = ((d && d.suspects) || []).filter((x) => !x.mine && x.level >= 3 && !x.blocked).length;
   if (n) return { k: "voir", say: `Oui, mais j'ai besoin de toi. ${n > 1 ? `${n} visiteurs ont insisté` : "Un visiteur a insisté"} là où il ne faut pas. Regarde, et dis-moi si je ferme.` };
   // « une vingtaine » : la liste DEFENSES de SecuriteView.js (20 en place le 27 déc. 2026)
-  return { k: "oui", say: "Oui. Une vingtaine de défenses tournent en même temps, jour et nuit. Entre autres :\n– Punk, un CAPTCHA invisible, bloque les robots.\n– Une adresse qui attaque est bloquée.\n– Une connexion suspecte doit répondre à ta question de secours.\n– Chaque texte porte un filigrane invisible.\nLes autres sont plus techniques, je t'épargne les détails. Je les ai toutes réglées moi-même, et j'en suis fière." };
+  return { k: "oui", say: "Oui. Une vingtaine de défenses tournent en même temps, jour et nuit. Entre autres :\n– Punk, un CAPTCHA invisible, bloque les robots.\n– Une adresse qui attaque est bloquée.\n– Une connexion suspecte doit répondre à ta question de secours.\n– Chaque texte porte un filigrane invisible.\nLes autres sont plus techniques, je t'épargne les détails. Et je les contrôle avant chaque mise à jour." };
 }
 const D = [["Contre les robots ?", "robots"], ["Contre les pirates ?", "pirates"], ["Si on vole mon compte ?", "compte"], ["Si on copie mes œuvres ?", "copie"], ["Mes droits d'auteur ?", "droits"], ["Et l'argent ?", "argent"]];
 const autres = (k) => D.filter(([, x]) => x !== k).map(([me, go]) => ({ me, go })), PAGE = { me: "Ouvre-moi ta page.", act: "securite", go: null };
 const suite = (k, me, go) => [{ me, go }, { me: "Et le reste ?", go: "def_" + k }, { me: "Merci, Sayuri.", go: "menu" }];
-const TETE = [{ me: "Ma Station est protégée ?", go: "sure" }, { me: "Montre-moi tes défenses.", go: "defenses" }, { me: "Tout ça, c'est de l'IA ?", go: "ia" }, { me: "Et mes droits d'auteur ?", go: "droits" }, { me: "Punk, il fait quoi ?", go: "robots" }, { me: "Pourquoi autant de défenses ?", go: "pourquoi" }, { me: "Et les Effaceurs ?", go: "effaceurs" }, { me: "Et moi, je peux faire quoi ?", go: "moi" }, { me: "Merci, c'est tout.", go: null }];
+const TETE = [{ me: "Ma Station est protégée ?", go: "sure" }, { me: "Montre-moi tes défenses.", go: "defenses" }, { me: "Tu les contrôles souvent ?", go: "controles" }, { me: "Tout ça, c'est de l'IA ?", go: "ia" }, { me: "Et mes droits d'auteur ?", go: "droits" }, { me: "Punk, il fait quoi ?", go: "robots" }, { me: "Pourquoi autant de défenses ?", go: "pourquoi" }, { me: "Et les Effaceurs ?", go: "effaceurs" }, { me: "Et moi, je peux faire quoi ?", go: "moi" }, { me: "Merci, c'est tout.", go: null }];
 
 export const sayuriPont = (n) => ({
   id: "pont_sayuri", start: () => "salut",
   nodes: {
     salut: { expr: "sourire", say: `Bonjour${n ? " " + n : ""}. Sayuri, je m'occupe de la sécurité de ta Station. Tu veux savoir quoi ?`, choices: TETE },
     menu: { expr: "neutre", say: ["Autre chose ?", "Je t'écoute."], choices: TETE },
-    sure: { expr: "serieuse", say: () => etat().say, choices: [{ me: "Explique-moi les principales.", go: "defenses" }, { me: "Je veux voir la liste complète.", act: "securite:defenses", go: null }, { me: "Merci, Sayuri.", go: "menu" }] },
+    sure: { expr: "serieuse", say: () => etat().say, choices: [{ me: "Tu contrôles comment ?", go: "controles" }, { me: "Explique-moi les principales.", go: "defenses" }, { me: "Je veux voir la liste complète.", act: "securite:defenses", go: null }, { me: "Merci, Sayuri.", go: "menu" }] },
+    // vrai : tools/securite/attaque.py, lancé avant chaque version (700 attaques le 27 déc. 2026)
+    controles: { expr: "serieuse", say: "J'attaque la Station moi-même. Avant chaque mise à jour, environ 700 fausses attaques essaient d'entrer, de voler un compte ou de lire ce qui est privé. Si une seule passe, je corrige avant que la mise à jour sorte. C'est la partie de mon travail dont je suis la plus fière.", choices: [{ me: "Et entre deux mises à jour ?", go: "controles2" }, { me: "Merci, Sayuri.", go: "menu" }] },
+    controles2: { expr: "neutre", say: "Je surveille en continu. Une vraie attaque est bloquée tout de suite, sans attendre personne. Une visite seulement bizarre est notée, puis examinée.", choices: [{ me: "Explique-moi les principales défenses.", go: "defenses" }, { me: "Merci, Sayuri.", go: "menu" }] },
     defenses: { expr: "neutre", say: "J'ai une protection pour chaque risque. Lequel t'inquiète ?", choices: [...D.map(([me, go]) => ({ me, go })), { me: "Aucun, merci.", go: "menu" }] },
     ...Object.fromEntries(D.map(([, k]) => ["def_" + k, { expr: "neutre", say: ["Lequel ?", "Vas-y."], choices: [...autres(k), { me: "C'est bon, merci.", go: "menu" }] }])),
 

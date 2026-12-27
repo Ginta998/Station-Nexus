@@ -18,11 +18,11 @@ export const SAYURI_PAGE = {
     bonjour: { expr: "neutre",
       say: (c) => (c.h < 6 ? ["Tu es encore debout ?… Moi aussi, remarque.", "Il est tard. Tu ne dors pas non plus, hein."]
         : c.h < 12 ? ["Bonjour. Tu as pris un café ? Moi, j'en suis au troisième.", "Bonjour. Bien dormi ?"]
-        : c.h < 18 ? ["Te voilà. Assieds-toi, je t'en prie.", "Salut. J'espère que ta journée est plus calme que mes écrans."]
+        : c.h < 18 ? ["Te voilà. Assieds-toi, je t'en prie.", "Bonjour. J'espère que ta journée est plus calme que mes écrans."]
         : ["Bonsoir. Longue journée ?", "Bonsoir. Contente de te voir."]),
       choices: [
         { me: (c) => (c.h < 6 ? "Je n'arrive pas à dormir." : c.h < 12 ? "Bonjour, Sayuri. Un seul café, moi." : c.h < 18 ? "Merci. Ça va, toi ?" : "Assez longue, oui."), go: "petitmot" },
-        { me: "Salut, Sayuri. Quoi de neuf ?", go: (c) => (c.max >= 3 ? "alerte" : c.n > 0 ? "aexaminer" : "calme") },
+        { me: "Bonjour, Sayuri. Quoi de neuf ?", go: (c) => (c.max >= 3 ? "alerte" : c.n > 0 ? "aexaminer" : "calme") },
       ],
     },
     petitmot: { expr: "sourire",
@@ -241,7 +241,7 @@ export const SAYURI_PUBLIC = {
     bonjour: { expr: "neutre",
       say: (c) => (c.admin ? ["Ah, c'est toi. Bonjour. Tout va bien de mon côté.", "Bonjour. Je passais vérifier tes réglages, par habitude."]
         : c.h < 6 ? ["Bonsoir… ou bonjour, à cette heure-ci. Je suis Sayuri. Je veille sur la Station.", "Tu ne dors pas ? Moi non plus. Je suis Sayuri, je garde la Station."]
-        : ["Bonjour. Je suis Sayuri Tesla. Je veille sur la Station : sur les œuvres, et sur toi.", "Salut. Sayuri, de l'Équipe Nexus. C'est moi qui garde les portes."]),
+        : ["Bonjour. Je suis Sayuri Tesla. Je veille sur la Station : sur les œuvres, et sur toi.", "Sayuri, de l'Équipe Nexus. Je m'occupe de la sécurité."]),
       choices: [
         { me: "Ma page Sécurité, s'il te plaît.", go: "page", if: (c) => c.admin },
         { me: "Comment tu protèges les créateurs ?", go: "createurs" },
