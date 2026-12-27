@@ -2,8 +2,8 @@
 from base import *
 import os,re
 W=int(os.environ.get('W','390')); TEL=W<700; H=844 if TEL else 900
-NOM={'mina':'votre guide','rei':'ingénieure de bord','ines':'directrice commerciale','sayuri':'Je garde les portes','elise':'je fabrique les artefacts'}
-DIT={'mina':'Vous aider à écrire','rei':'Publier une œuvre','ines':'Annoncer une création, avant','sayuri':'Arrêter les robots','elise':'quoi sert un artefact'}
+NOM={'mina':'votre guide','rei':'ingénieure de bord','ines':'directrice commerciale','sayuri':'occupe de la sécurité','elise':'je fabrique les artefacts'}
+DIT={'mina':'je vous dis quoi faire en premier','rei':'aide à publier','ines':'annoncer','sayuri':'arrête les robots','elise':'quoi sert chaque artefact'}
 def ok(n,c): print(('  OK ' if c else '  FAIL '),n,flush=True)
 def lire(g,t=12000):
     a=''
@@ -20,6 +20,7 @@ def tour(g,ou,nom):
     for k,d in DIT.items():
         ouvrir(g,f'[data-testid=ch-{k}]'); g.locator(f'[data-testid=ch-{k}]').click(); t=lire(g); d0=t.split('▸')[0].split('+')[-1]; print('     ',d0[:150]); ok(f'{nom} · {k} : une petite phrase, pas de pavé',d not in d0 and len(d0)<190)
         rep(g,'à quoi, exactement'); t=lire(g); r=g.evaluate("()=>{const b=document.querySelector('.eq-bulle').getBoundingClientRect();return b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1}"); ok(f'{nom} · {k} détaille, bulle entière',r and d in t); g.screenshot(path=f'/tmp/n/{W}_{ou}_{k}.png')
+        ok(f'{nom} · {k} : une seule fois « qui »',len(re.findall('ui êtes-vous|tu es qui|ui es-tu',t))==1)
         rep(g,re.compile('qui')); q=lire(g); ok(f'{nom} · {k} dit qui elle est',NOM[k] in q)
         if k!='mina': ok(f'{nom} · {k} : « Capitaine » pour toi seul',('Capitaine' not in t) or ou[0]=='b')
 with sync_playwright() as pw:

@@ -1,22 +1,23 @@
 // 26 déc. 2026 (Brichel) : « elles doivent toujours dire ce qu'elles font et comment elles peuvent aider ».
 // Une seule source : la liste « À qui veux-tu parler ? » et la réponse à « Tu m'aides à quoi ? ».
+// « quoi » : de vraies phrases qui commencent par « je », cinq au plus (Brichel, 27 déc. : « j'ai pas compris la première phrase »).
 // Seulement pour l'artiste, chez lui. Un visiteur a Mina, qui dit déjà ce qu'elle fait.
 export const AIDE = {
   mina: { qui: "Mina Akami, votre guide. J'accueille ceux qui viennent vous voir, et je veille à ce que ce soit beau quand ils entrent.",
     liste: "Ta guide, elle accueille ceux qui viennent te voir",
-    quoi: "Vous rassurer, et ne garder qu'une chose à faire.\nVous dire ce qu'il manque à vos œuvres : affiche, résumé, classification.\nVous aider à écrire une bonne fiche.\nInviter quelqu'un, par le Voyage.\nVous montrer votre Station comme la voit un visiteur.\nTransmettre un problème, et vous rapporter la réponse." },
-  rei: { qui: "Rei Tesla, ingénieure de bord. Nexus OS, ⟨ton¦votre⟩ Atelier, c'est moi qui le fais tourner. *Elle montre sa clé.* Si ça coince, c'est moi qu'on appelle.",
+    quoi: "– Quand tout s'accumule, je vous dis quoi faire en premier.\n– Je regarde ce qu'il manque à vos œuvres : affiche, résumé, classification.\n– Je vous aide à écrire une bonne fiche.\n– Je vous aide à inviter quelqu'un chez vous, avec le Voyage.\n– Si vous avez un problème, je le transmets et je vous rapporte la réponse." },
+  rei: { qui: "Rei Tesla, ingénieure de bord. Nexus OS, ⟨ton¦votre⟩ Atelier, c'est moi qui le fais tourner. *Elle montre sa clé.* Si ça coince, ⟨appelle¦appelez⟩-moi.",
     liste: "L'ingénieure de Nexus OS, ton Atelier",
-    quoi: "⟨Te¦Vous⟩ montrer ce que Nexus OS sait faire.\nRetrouver un texte, un artefact, un réglage.\n⟨Te¦Vous⟩ débloquer, ou trouver avec qui créer.\nPublier une œuvre.\nRéparer, quand quelque chose ne marche pas." },
+    quoi: "– Je ⟨te¦vous⟩ montre ce que Nexus OS sait faire.\n– Je retrouve un texte, un artefact ou un réglage.\n– Si ⟨tu bloques¦vous bloquez⟩ sur une œuvre, je ⟨t'aide¦vous aide⟩ à repartir, ou à trouver avec qui créer.\n– Je ⟨t'aide¦vous aide⟩ à publier.\n– Si quelque chose ne marche pas, je répare." },
   ines: { qui: "Inès Kjoran, directrice commerciale. ⟨Ton¦Votre⟩ image, ⟨ta¦votre⟩ stratégie, ⟨ton¦votre⟩ argent : je m'en occupe avec ⟨toi¦vous⟩. Je me bats pour que les artistes soient vus, et payés.",
     liste: "Ta directrice commerciale : image, ventes, argent",
-    quoi: "⟨Te¦Vous⟩ dire une chose à faire aujourd'hui.\nTravailler ⟨ton¦votre⟩ image, pour qu'on ⟨te¦vous⟩ reconnaisse.\nFaire connaître ⟨ta¦votre⟩ Station.\nAnnoncer une création, avant et après la sortie.\nFixer ⟨tes¦vos⟩ prix et vendre plus.\nProposer un service, ouvrir le soutien.\nComprendre ⟨tes¦vos⟩ comptes." },
-  sayuri: { qui: "Sayuri Tesla. Je garde les portes de la Station : la sécurité de ⟨tes¦vos⟩ œuvres, de ⟨ton¦votre⟩ compte et de ⟨tes¦vos⟩ droits d'auteur. J'en suis fière.",
+    quoi: "– Je ⟨te¦vous⟩ dis la chose la plus utile à faire aujourd'hui pour ⟨tes¦vos⟩ ventes.\n– Je travaille ⟨ton¦votre⟩ image avec ⟨toi¦vous⟩.\n– Je ⟨t'aide¦vous aide⟩ à annoncer ⟨tes¦vos⟩ créations et à faire connaître ⟨ta¦votre⟩ Station.\n– Je ⟨t'aide¦vous aide⟩ à fixer ⟨tes¦vos⟩ prix, à proposer un service et à ouvrir le soutien.\n– Je ⟨t'explique¦vous explique⟩ ⟨tes¦vos⟩ comptes." },
+  sayuri: { qui: "Sayuri Tesla. Je m'occupe de la sécurité : celle de ⟨tes¦vos⟩ œuvres, de ⟨ton¦votre⟩ compte et de ⟨tes¦vos⟩ droits d'auteur. J'en suis fière.",
     liste: "La Sentinelle, elle protège ta Station",
-    quoi: "Arrêter les robots et les pirates.\nProtéger ⟨ton¦votre⟩ compte si quelqu'un le vole.\nMarquer ⟨tes¦vos⟩ textes, pour savoir qui les a copiés.\n⟨Te¦Vous⟩ dire qui essaie d'entrer." },
+    quoi: "– J'arrête les robots et les pirates.\n– Je protège ⟨ton¦votre⟩ compte, même si quelqu'un trouve ⟨ton¦votre⟩ mot de passe.\n– Je marque ⟨tes¦vos⟩ textes, pour savoir qui les a copiés.\n– Je ⟨t'explique¦vous explique⟩ ⟨tes¦vos⟩ droits d'auteur.\n– Je contrôle toute la Station avant chaque mise à jour." },
   elise: { qui: "Élise Maren. Je cherche, j'invente, et je fabrique les artefacts. C'est ce que j'aime le plus au monde.",
     liste: "L'inventrice des artefacts, tes outils pour créer",
-    quoi: "Trouver le bon, en deux questions.\n⟨T'expliquer¦Vous expliquer⟩ à quoi sert un artefact.\n⟨T'aider¦Vous aider⟩ à l'installer, ou à le retirer.\n⟨Te¦Vous⟩ montrer ce qui est nouveau au Nexus Shop." },
+    quoi: "– Je trouve l'artefact qu'il ⟨te¦vous⟩ faut, en deux questions.\n– Je ⟨t'explique¦vous explique⟩ à quoi sert chaque artefact.\n– Je ⟨t'aide¦vous aide⟩ à l'installer, ou à le retirer.\n– Je ⟨te¦vous⟩ montre ce qui est nouveau au Nexus Shop." },
 };
 // son bonjour ne change pas : une petite phrase à elle, jamais un pavé (Brichel, 17 h 45). Le détail vient quand on le demande, et elle répond toujours.
 export function avecAide(who, s, ctx) {
@@ -28,7 +29,8 @@ export function avecAide(who, s, ctx) {
   const ou = d === "acc_q" ? Object.keys(nodes).filter((k) => /^acc_(?!q$)/.test(k)) : ["bonjour", "salut"].includes(d) ? [d] : [];
   [...ou, "__suite"].forEach((k) => { if (nodes[k]?.choices) nodes[k] = avec(nodes[k]); });
   const qui = who === "mina" ? "Et vous, qui êtes-vous ?" : "Et ⟨toi, tu es qui¦vous, qui êtes-vous⟩ ?";
-  nodes.aide_moi = { expr: "sourire", say: a.quoi, choices: typeof base.choices === "function" ? (c) => [{ me: qui, go: "qui_moi" }, ...base.choices(c)] : [{ me: qui, go: "qui_moi" }, ...base.choices] };
+  const autres = (L) => L.filter((c) => !/^Qui (⟨es-tu|êtes-vous)/.test(c?.me || "")); // la même question ne se pose pas deux fois
+  nodes.aide_moi = { expr: "sourire", say: a.quoi, choices: typeof base.choices === "function" ? (c) => [{ me: qui, go: "qui_moi" }, ...autres(base.choices(c))] : [{ me: qui, go: "qui_moi" }, ...autres(base.choices)] };
   nodes.qui_moi = { expr: "sourire", say: a.qui, choices: base.choices };
   return { ...s, nodes };
 }
