@@ -339,7 +339,7 @@ export default function Home() {
         <div className="sx-search">
           <button type="button" className="field sx-search-open" onClick={() => { sfx("nav"); setSearchOpen(true); }} data-testid="home-search-open">
             <IoSearch size={18} style={{ color: "var(--brand)" }} />
-            <span>Rechercher une œuvre, un chapitre, le journal…</span>
+            <span>Chercher une œuvre, un chapitre</span>
             <kbd>Ctrl K</kbd>
           </button>
         </div>
