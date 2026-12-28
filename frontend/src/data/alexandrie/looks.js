@@ -19,7 +19,7 @@ const L = {
   terminal: { d: "Chakra Petch", r: "Space Grotesk", p: "#0c1013", p2: "#080b0d", p3: "#030506", ink: "#d7e3e8", ink2: "#7f939c", acc: "#2fd3c4", orn: "▮", tex: "scan" },
   presse: { d: "Old Standard TT", r: "Libre Baskerville", p: "#ece5d3", p2: "#ddd4bf", p3: "#c7bca2", ink: "#171615", ink2: "#5f5a50", acc: "#7a1d1d", orn: "❦", tex: "news" },
   revolution: { d: "IM Fell English", r: "Spectral", p: "#efe5cc", p2: "#e0d4b6", p3: "#c9ba97", ink: "#2b2116", ink2: "#6f5f47", acc: "#1f3f8f", orn: "✶", tex: "laid" },
-  papyrus: { d: "Marcellus", r: "Spectral", p: "#e7d6a8", p2: "#d6c290", p3: "#bfa873", ink: "#3a2a12", ink2: "#75603b", acc: "#1d6f8a", orn: "☥", tex: "fiber" },
+  papyrus: { d: "Marcellus", r: "Spectral", p: "#e7d6a8", p2: "#d6c290", p3: "#bfa873", ink: "#3a2a12", ink2: "#75603b", acc: "#1d6f8a", orn: "◈", tex: "fiber" },
   fraktur: { d: "UnifrakturMaguntia", r: "Spectral", p: "#f1ece1", p2: "#e3dccd", p3: "#cdc4b0", ink: "#1c1b19", ink2: "#64605a", acc: "#5b1f1f", orn: "⁂", tex: "laid" },
   didone: { d: "Bodoni Moda", r: "Spectral", p: "#f5f2ea", p2: "#e6e1d5", p3: "#cfc8b7", ink: "#141311", ink2: "#615c53", acc: "#7a1a1a", orn: "◇", tex: "plain" },
   sable: { d: "Michroma", r: "Spectral", p: "#dcc08a", p2: "#cba972", p3: "#b18e57", ink: "#2a1b0c", ink2: "#6b4f2c", acc: "#8a3f10", orn: "◈", tex: "sand" },
