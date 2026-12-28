@@ -52,6 +52,7 @@ DOCS = [
     ("vision", "fonds-vivants", "Les fonds vivants : planètes, nébuleuses, ombres (23 décembre)"),
     ("vision", "profil-depuis-galerie", "En faire un profil, depuis Ma galerie (23 décembre)"),
     ("vision", "affiche", "L'affiche, dans la publication (24 décembre)"),
+    ("vision", "licences-affiches", "Les images de la Station dans une affiche (28 décembre)"),
     ("vision", "echecs-tournoi-des-legendes", "Les échecs : le Tournoi des Légendes (22 décembre)"),
     ("vision", "jeux-refaits-22-decembre", "Les jeux de la Station refaits (22 décembre)"),
     ("vision", "arcade-cinema-decisions", "Arcade et Cinéma — décisions (Nexus OS)"),

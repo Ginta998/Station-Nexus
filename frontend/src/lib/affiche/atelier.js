@@ -21,6 +21,10 @@ const DEC = {}; const decor = (id) => DEC[id] || (DEC[id] = image(decorSrc(id)))
 const LUES = new Map();
 export const lue = (src) => { if (!LUES.has(src)) { if (LUES.size > 24) LUES.delete(LUES.keys().next().value); LUES.set(src, image(src).then((i) => { if (!i) return null; try { return { ...preparer(i), im: i }; } catch (_) { return null; } })); } return LUES.get(src); }; // une image d'un autre site peut refuser d'être relue
 
+// le fond choisi est peint à chaque image : 2000 points suffisent, même pour un tableau en 4K
+const GRANDS = new Map();
+const grandFond = (src) => { if (!GRANDS.has(src)) { if (GRANDS.size > 5) GRANDS.delete(GRANDS.keys().next().value); GRANDS.set(src, image(src).then((i) => { if (!i) return null; const k = Math.min(1, 2000 / Math.max(i.naturalWidth, i.naturalHeight)), c = toile(Math.round(i.naturalWidth * k), Math.round(i.naturalHeight * k)); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); return c; })); } return GRANDS.get(src); };
+
 let outils = null;
 export const pretMoteur = () => outils || (outils = Promise.all([...[...document.fonts].filter((f) => /^["']?Nx(?!Kus)/.test(f.family) && !/^["']?Nx(Signe[MD]K|P[a-z])/.test(f.family)).map((f) => f.load().catch(() => 0)), ...["glare-01", "glare-trainee"].map((n) => image(decorSrc(n)).then((i) => { if (i) OUTILS[n] = i; }))]));
 
@@ -29,17 +33,18 @@ export const SIGNES = [..."月炎魂龍光森海空夜夢花影星風雷雪刀�
 export async function pret(a, o) {
   await pretMoteur(); const po = POLICES.find((p) => p.id === a.police); if (po?.f.startsWith('"NxP')) await document.fonts.load(`40px ${po.f}`, "Aé").catch(() => 0); // chaque lettrage se charge quand on s'en sert
   const sg = a.signe ?? o.signe ?? ""; if (sg) await Promise.all([document.fonts.load('40px "NxSigneM"', sg), document.fonts.load('40px "NxSigneD"', sg), ...([...sg].every((c) => SIGNES.includes(c)) ? [] : [document.fonts.load('40px "NxSigneMK"', sg), document.fonts.load('40px "NxSigneDK"', sg)])]).catch(() => 0); // les kanji hors de la liste : un fichier à part, chargé seulement s'il en faut
-  const T = await Promise.all(o.images.map(lue)), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
-  const i = a.img ?? (iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier ? null : L?.fig || null;
+  // un fond à soi, derrière le personnage : une des images gardées, mise à part des autres
+  const iF = o.images[a.fondImg] ? a.fondImg : -1, fondIm = iF >= 0 ? await grandFond(o.images[iF]) : null, T = await Promise.all(o.images.map((s, k) => (k === iF ? null : lue(s)))), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
+  const i = (a.img === iF ? null : a.img) ?? (iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier ? null : L?.fig || null;
   if (fig) photo = iPho >= 0 && iPho !== i ? T[iPho].photo : null;
-  const tous = T.filter((x) => x && (x.fig || x.photo)), dk = a.decor && (fig || !photo || a.decorChoisi) ? a.decor : "";
+  const tous = T.filter((x) => x && (x.fig || x.photo)), dk = !fondIm && a.decor && (fig || !photo || a.decorChoisi) ? a.decor : "";
   const c = palette(a.fond, L?.coul || []); if (a.vif) c.vif = a.vif;
-  return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? o.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 ? tous : null, i0: i, decor: dk, decorIm: dk ? await decor(dk) : null,
+  return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? o.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 ? tous : null, i0: i, decor: dk, decorIm: fondIm || (dk ? await decor(dk) : null), fondX: fondIm ? a.fondX ?? 0.5 : null,
     modele: a.modele, police: a.police, amb: a.amb, kv: a.kv, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, fig, photo, coul: L?.coul || [], couv: false };
 }
 
 // ---------- le fichier modifiable : les réglages et les images d'origine, pour reprendre l'affiche ailleurs ----------
-const CLES = { modele: "t", police: "t", amb: "t", kv: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", entier: "n" };
+const CLES = { modele: "t", police: "t", amb: "t", kv: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", fondImg: "n", fondX: "n", entier: "n" };
 const propre = (r) => Object.fromEntries(Object.entries(CLES).filter(([k, t]) => (t === "t" ? typeof r?.[k] === "string" && r[k].length < 200 : t === "c" ? /^#[0-9a-f]{6}$/i.test(r?.[k] || "") : Number.isFinite(r?.[k]))).map(([k]) => [k, r[k]]));
 export const enFichier = (a, o, sources) => new Blob([JSON.stringify({ nx: "affiche", version: 1, oeuvre: { titre: o.titre || "", sous: o.sous || "", accroche: o.accroche || "", genre: o.genre || "", credits: o.credits || "", signe: o.signe || "" }, reglages: propre(a), sources })], { type: "application/json" });
 export async function lireFichier(f) {
@@ -67,7 +72,7 @@ const blobUrl = (b) => new Promise((ok, non) => { const r = new FileReader(); r.
 export function enImage(S, f, t = FIXE) { const c = toile(f.w, f.h), av = [CAM.x, CAM.y]; CAM.x = CAM.y = 0; try { peindre(c.getContext("2d"), f.w, f.h, S, t); } finally { [CAM.x, CAM.y] = av; }
   return new Promise((ok, non) => c.toBlob((b) => (b ? blobUrl(b).then(ok, non) : non(new Error("image"))), "image/jpeg", 0.88)); }
 // les images d'origine, gardées avec l'affiche pour la retoucher (la transparence est conservée)
-export async function origines(srcs) { const out = []; for (const s of srcs.slice(0, 8)) { const L = await lue(s); if (!L) continue; const i = L.im, k = Math.min(1, 1100 / Math.max(i.naturalWidth, i.naturalHeight)), c = toile(i.naturalWidth * k, i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL("image/webp", 0.86); if (!u.startsWith("data:image/webp")) u = L.photo ? c.toDataURL("image/jpeg", 0.88) : u; out.push(u); } return out; }
+export async function origines(srcs, iFond = -1) { const out = []; for (const [n, s] of srcs.slice(0, 8).entries()) { const L = await lue(s); if (!L) continue; const i = L.im, k = Math.min(1, (n === iFond ? 1600 : 1100) / Math.max(i.naturalWidth, i.naturalHeight)), c = toile(i.naturalWidth * k, i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL("image/webp", 0.86); if (!u.startsWith("data:image/webp")) u = L.photo ? c.toDataURL("image/jpeg", 0.88) : u; out.push(u); } return out; }
 
 // ---------- le film : fabriqué ici, image par image, sans bloquer la Station ----------
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));

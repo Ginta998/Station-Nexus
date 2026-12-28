@@ -16,9 +16,9 @@ export default function AfficheStudio({ oeuvre, depart = null, onGarder, onClose
   useCouche(true, () => { if (st.current && !st.current.retour()) return false; f.current.onClose(); return true; });
   useEffect(() => {
     const c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim(), m = /^#([\da-f]{6})$/i.exec(c); if (m) { const n = parseInt(m[1], 16), l = 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255); r.current.style.setProperty("--survif", l > 150 ? "#121212" : "#fff"); }
-    const s = (st.current = ouvrirStudio(r.current, { oeuvre, depart, fermer: () => f.current.onClose(), garder: (x) => f.current.onGarder(x), erreur: (t) => toast.error(t), choisir: () => new Promise((ok) => setQuete({ ok })) }));
+    const s = (st.current = ouvrirStudio(r.current, { oeuvre, depart, fermer: () => f.current.onClose(), garder: (x) => f.current.onGarder(x), erreur: (t) => toast.error(t), choisir: (quoi) => new Promise((ok) => setQuete({ ok, quoi })) }));
     const k = (e) => { if (e.key === "Escape" && !queteR.current) { e.stopImmediatePropagation(); if (s.retour()) f.current.onClose(); } }; window.addEventListener("keydown", k, true);
     return () => { window.removeEventListener("keydown", k, true); s.detruire(); st.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <>{createPortal(<div className="afx" ref={r} role="dialog" aria-modal="true" aria-label="L'affiche" data-testid="affiche-studio" />, document.body)}{quete && <ChoisirImage titre="Choisir une image" onPrendre={(x) => repondre(typeof x === "string" ? mediaUrl(x) : x)} onClose={() => repondre(null)} />}</>;
+  return <>{createPortal(<div className="afx" ref={r} role="dialog" aria-modal="true" aria-label="L'affiche" data-testid="affiche-studio" />, document.body)}{quete && <ChoisirImage titre={quete.quoi === "fond" ? "Le fond" : quete.quoi === "personnage" ? "Le personnage" : "Choisir une image"} station={quete.quoi} onPrendre={(x, credit) => repondre({ x: typeof x === "string" ? mediaUrl(x) : x, credit })} onClose={() => repondre(null)} />}</>;
 }
