@@ -16,9 +16,9 @@ with sync_playwright() as pw:
       ok(f'{n} {k} : pas encore de « Pages d’origine »',g.locator(I('lp-origine')).count()==0)
       if cx: g.locator(I('lp-cxPage-Bordeaux')).click(); g.wait_for_timeout(600); T(g,'lp-lisere'); g.locator(I('lp-cxTint-Or')).click()
       else: T(g,'lp-tone-kraft'); T(g,'lp-texture'); T(g,'lp-tex-canvas')
-      g.wait_for_timeout(1500); d=g.evaluate(ET); ok(f'{n} {k} : il change tout de suite, son accent reste {d[0]} {d[1]}',d!=a and d[1]==(a[1] or '#7a1a1a')); g.screenshot(path=f'/tmp/n/al_{n}{"c" if cx else "l"}2.png')
-      T(g,'lp-garder'); g.wait_for_selector(I('les-pages'),state='detached'); g.wait_for_timeout(1500); lire(g,k); r=g.evaluate(ET); ok(f'{n} {k} : gardé après rechargement',r[0]==d[0] and r[2]==d[2] and r[3]==d[3])
-      T(g,'alex-fix'); T(g,'alex-pages'); g.wait_for_timeout(500); g.screenshot(path=f'/tmp/n/al_{n}{"c" if cx else "l"}3.png'); T(g,'lp-origine'); g.wait_for_selector(I('les-pages'),state='detached'); g.wait_for_timeout(1500); r=g.evaluate(ET); ok(f'{n} {k} : revenu à l’origine',r==a)
+      g.wait_for_timeout(1500); d=g.evaluate(ET); ok(f'{n} {k} : il change tout de suite {d[0]} {d[1]}',d!=a and not (d[0]==a[0] and not cx)); g.screenshot(path=f'/tmp/n/al_{n}{"c" if cx else "l"}2.png')
+      T(g,'lp-garder'); g.wait_for_selector(I('les-pages'),state='detached'); g.wait_for_timeout(1500); lire(g,k); r=g.evaluate(ET); ok(f'{n} {k} : gardé après rechargement',r[0]==d[0] and r[2]==d[2] and sorted(r[3].split(';'))==sorted(d[3].split(';')))
+      T(g,'alex-fix'); T(g,'alex-pages'); g.wait_for_timeout(500); g.screenshot(path=f'/tmp/n/al_{n}{"c" if cx else "l"}3.png'); T(g,'lp-origine'); g.wait_for_selector(I('les-pages'),state='detached'); g.wait_for_timeout(1500); r=g.evaluate(ET); ok(f'{n} {k} : revenu à l’origine',r[:3]==a[:3] and sorted(r[3].split(';'))==sorted(a[3].split(';')))
       T(g,'alex-fix'); T(g,'alex-texte'); g.wait_for_timeout(1000); ok(f'{n} {k} : le texte aussi se corrige',g.locator(I('alex-fixbar')).count()==1);
       lire(g,k); ok(f'{n} {k} : un seul crayon',g.locator('.ax-rbar '+I('alex-modify')).count()==0); T(g,'alex-fix'); g.wait_for_timeout(300); T(g,'alex-modify'); g.wait_for_timeout(1500); ok(f'{n} {k} : « Tout le livre » ouvre son texte',g.locator('textarea').count()>=1); g.screenshot(path=f'/tmp/n/al_{n}{"c" if cx else "l"}4.png'); g.close()
   print('JS',[e for e in ERR if e[1]=='JS'][:4]); b.close()

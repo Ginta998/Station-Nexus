@@ -24,6 +24,9 @@ export const CODEX_TEX = [
   { k: "holo", fam: "strates", label: "Holo", hint: "Métal gravé, film holographique", sw: "linear-gradient(90deg,#121318 55%,#b9a6ff 64%,#7fe0d6 76%,#ffd58a 88%,#ffb3c7)", tint: "#b9a6ff" },
   { k: "circuit", fam: "strates", label: "Circuit", hint: "Pistes gravées, diodes, une lumière sous les chapitres", sw: "linear-gradient(90deg,#0a1019 62%,#38d6ff 62%)", tint: "#38d6ff" },
 ];
+// la couleur derrière le texte et l'accent d'origine de chaque matière (les mêmes que dans codex.css)
+export const CX_FOND = { lames: "#e7e4dd", fume: "#f1ebdf", cristal: "#eef2f6", strates: "#1b212a", ceram: "#ebe6dd", holo: "#24272e", circuit: "#0f1a2b" };
+export const CX_ACC = { lames: "#9c5b18", fume: "#6a4d8c", cristal: "#2f6db3", strates: "#e07a3c", ceram: "#c2643d", holo: "#b9a6ff", circuit: "#38d6ff" };
 export const cxTex = (sp) => (CODEX_TEX.some((t) => t.k === sp?.codex) ? sp.codex : "lames");
 export const cxFam = (t) => (CODEX_TEX.find((x) => x.k === t)?.fam || "lames");
 export const cxTint = (t) => CODEX_TEX.find((x) => x.k === t)?.tint || "#8fd3bf";

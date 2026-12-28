@@ -1,5 +1,7 @@
 import { ART_SOURCES } from "@/lib/sourcesImages";
 import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
+import { couleursLues } from "@/lib/pages";
+import { deTeinte } from "@/lib/contraste";
 import "@/components/atelier/codex.css";
 import { jouerAmbiance, arreterAmbiance } from "@/components/atelier/alexAmbiance";
 // la page qui suit l'heure : claire le jour, sépia au crépuscule, nuit le soir
@@ -860,6 +862,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   // l'intérieur choisi dans le Manuscrit : le cœur des pages et le liseré (book.cxInt = { cxPage, cxTint })
   const cxU = useMemo(() => { const P = book.cxInt || {}; const lum = (h) => { const n = parseInt(String(h).slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
     const ok = (h) => /^#[0-9a-f]{6}$/i.test(h || ""); return { core: ok(P.cxPage) ? P.cxPage : "", sombre: ok(P.cxPage) && lum(P.cxPage) < 0.5, lis: ok(P.cxTint) ? P.cxTint : "" }; }, [book.cxInt]);
+  const lues = couleursLues({ look, cx: cxT, coeur: cxU.core, fond: cf.bg === "heure" ? bgHeure() : cf.bg, teinte: deTeinte(book.color ?? hue(book.title), 0.45, 0.32) });
   const [turnSound, setTurnSound] = useState(() => read("nx-alex-turn-sound", true) !== false);
   const turnFx = (d) => { if (turnSound) playPageTurn(fmt, d); };
   const bookEl = useRef(null);
@@ -1318,7 +1321,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const lbLabel = !lbInfo ? "" : lbInfo.cover ? "COUVERTURE" : lbInfo.back ? "DOS" : lbVis.length ? `${lbVis.length > 1 ? `PAGES ${lbVis[0] + 1}–${lbVis[1] + 1}` : `PAGE ${lbVis[0] + 1}`} / ${pages}` : "INTÉRIEUR";
   const AMBS = [["station", "Station"], ["nuit", "Fond éteint"], ["lampe", "Petite lampe"]];
   return createPortal(
-    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + (cf.bg === "heure" ? bgHeure() : cf.bg) : " cf-sans-fond") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
+    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={"ax-lu " + (cf.bg ? "ax-lu2 " : "") + (full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + (cf.bg === "heure" ? bgHeure() : cf.bg) : " cf-sans-fond") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}), ...lues }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
       <header className="ax-rbar">
         <button className="ax-rb" onClick={onClose} title={backLabel} aria-label={backLabel} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
         {musicMini}

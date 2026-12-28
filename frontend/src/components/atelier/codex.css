@@ -248,3 +248,29 @@
 .ax-reader.cx-r.cxf-strates.cxu-core .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 1.5%),var(--cxu-core)}
 .ax-reader.cx-r.cxf-lames.cxu-lis .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,var(--cxu-lis),color-mix(in srgb,var(--cxu-lis) 50%,transparent) 3%,color-mix(in srgb,var(--cxu-lis) 40%,transparent) 97%,var(--cxu-lis)),#121a1a}
 .ax-reader.cx-r.cxf-strates.cxu-lis .lb-face:not(.k-cover):not(.k-back):not(.k-inside){box-shadow:inset 4px 0 0 var(--cxu-lis)}
+
+/* 28 déc. (Brichel, « la lisibilité de chaque chose ») : l'accent et l'encre pâle sont calculés pour ce qui est derrière le texte (lib/contraste.js) */
+.ax-reader.ax-lu>*{--acc:var(--acc-lu)}
+.ax-reader.cx-r.ax-lu>*{--acc:var(--acc-lu)}
+.ax-reader.ax-lu.ax-lu2.lb>*{--ink-2:var(--ink2-lu)!important}
+.ax-reader.ax-lu .ax-flow p.first::first-letter,.ax-reader.ax-lu .ax-ch>header span,.ax-reader.ax-lu .ax-box b,.ax-reader.ax-lu .ax-more a{color:var(--acc)}
+.ax-reader.cxt-holo:is(.cxu-core,.cf-bg-clair,.cf-bg-sepia) .lb-flow .ax-ch>header .mono{background:none;color:var(--acc)}
+.ax-reader.lb .lb-num,.ax-reader.lb.cx-r .lb-num{font-size:12px;letter-spacing:.06em;opacity:1;color:var(--ink-2)}
+.ax-reader.lb :is(.ax-tp-room,.ax-tp-type,.ax-tp-foot,.ax-ch>header span,.ax-box b){font-size:12px;letter-spacing:.1em}
+.ax-reader.lb .ax-fig figcaption small{font-size:12px;letter-spacing:.04em;text-transform:none;opacity:1}
+/* la fenêtre du texte complet et de ses modèles : rien sous 12 px, et des couleurs qui tiennent sur un thème clair */
+.ax-pd :is(.ax-pd-head p,.ax-pd-tpl>span.mono,.ax-pd-info>small,.ax-pd-th span,.ax-pd-foot small){font-size:12px;letter-spacing:.06em}
+.ax-pd .ax-pd-tb button{font-size:14px;min-height:40px;min-width:44px}.ax-pd .ax-pd-file,.ax-pd .ax-pd-x{height:44px;font-size:14px}.ax-pd .ax-pd-x{width:44px}
+.ax-pd .ax-pd-body textarea{font-size:14px}.ax-pd :is(.ax-pd-err,.ax-pd-note,.ax-pd-ops,.ax-pd-draft){font-size:13px;letter-spacing:0}.ax-pd .ax-pd-th select{font-size:15px;min-height:44px}
+html[data-clair] .ax-pd .ax-pd-note{color:#7a4d06}html[data-clair] .ax-pd .ax-pd-err{color:#a3271a}
+.ax-reader.lb :is(.ax-flow blockquote cite,.ax-art-box){font-size:12px;letter-spacing:.04em}
+/* une texture ne mange jamais le texte : le reflet reste léger sur un papier sombre, les bords restent légers sur un papier clair */
+.look-dark.tex-frost{--bk-bg:radial-gradient(60% 40% at 12% 0%,rgba(255,255,255,.12),transparent),radial-gradient(50% 35% at 92% 100%,rgba(120,160,185,.14),transparent),var(--paper)}
+.look-dark.tex-fog{--bk-bg:radial-gradient(60% 50% at 25% 30%,rgba(255,255,255,.1),transparent),radial-gradient(70% 60% at 80% 80%,rgba(255,255,255,.07),transparent),var(--paper)}
+.look-light.tex-film{--bk-bg:var(--ax-grain-soft),radial-gradient(100% 80% at 50% 50%,transparent 45%,rgba(0,0,0,.2)),var(--paper)}
+.look-dark.tex-sand{--bk-bg:radial-gradient(70% 50% at 30% 20%,rgba(255,240,200,.06),transparent),radial-gradient(90% 70% at 50% 50%,transparent 60%,rgba(0,0,0,.25)),var(--ax-grain-soft),var(--paper)}
+.look-light.tex-vignette{--bk-bg:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.2)),var(--ax-grain-soft),var(--paper)}
+.look-light.tex-candle{--bk-bg:radial-gradient(55% 40% at 50% 0%,rgba(255,165,80,.16),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(60,30,0,.22)),var(--ax-grain-soft),var(--paper)}
+.look-light.tex-grain{--bk-bg:var(--ax-grain-soft),radial-gradient(110% 80% at 50% 50%,transparent 60%,rgba(0,0,0,.16)),var(--paper)}
+.look-light.tex-news{--bk-bg:radial-gradient(75% 55% at 50% 50%,transparent,rgba(90,70,30,.08)),var(--ax-grain-soft),var(--paper)}
+@media(max-width:720px){.ax-pd .ax-pd-head{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.ax-pd .ax-pd-head>div:first-child{grid-column:1/-1;padding-right:54px}.ax-pd .ax-pd-head{position:relative}.ax-pd .ax-pd-x{position:absolute;right:12px;top:10px}.ax-pd .ax-pd-file{justify-content:center}.ax-pd .ax-pd-tpl{grid-column:1/-1;order:3;gap:6px}.ax-pd .ax-pd-tpl>span.mono{width:100%}.ax-pd .ax-pd-tb{flex:1}.ax-pd .ax-pd-tb button:first-child{flex:1;padding:6px 4px}.ax-pd .ax-pd-tb button+button{display:none}}

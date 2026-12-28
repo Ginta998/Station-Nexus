@@ -1,5 +1,7 @@
 // L'intérieur d'un livre : la couleur du papier, sa texture, son style (polices, encre, ornements) ; pour un Codex, le cœur des pages et leur liseré.
 // Un seul réglage, le même partout (28 déc. 2026, Brichel) : le Manuscrit, « L'objet » d'une œuvre, et le crayon pendant la lecture.
+import { lisible } from "@/lib/contraste";
+import { CX_ACC, CX_FOND } from "@/lib/jaquette";
 import { THEMES as LOOKS, hasLook, lookOf } from "@/data/alexandrie/looks";
 
 export const PTONES = [["blanc", "Blanc", "#fbfaf6"], ["creme", "Crème", "#f3ecdd"], ["ivoire", "Ivoire", "#efe6cf"], ["vieilli", "Vieilli", "#ead9b8"], ["sepia", "Sépia", "#e3cfa8"], ["kraft", "Kraft", "#c9a77c"],
@@ -27,10 +29,18 @@ export function pagesDe(item, defaut = "") {
   const I = item?.reader_interieur || {}, o = I.look?.over || {}, t = o.p && PTONES.find((x) => x[2] === o.p); const seul = !I.look;
   return { look: seul ? (LOOKS[item?.reader_look] ? item.reader_look : LOOKS[defaut] ? defaut : "") : I.look.theme || "", paper: { ...(t ? { tone: t[0] } : o.p ? { hex: o.p } : {}), ...(o.tex ? { tex: o.tex } : {}), ...(I.cxInt?.cxPage ? { cxPage: I.cxInt.cxPage } : {}), ...(I.cxInt?.cxTint ? { cxTint: I.cxInt.cxTint } : {}) } };
 }
+// les couleurs du confort de lecture (Aa) : les mêmes que dans alexandrie.css
+const FOND_LU = { clair: "#fbfaf6", sepia: "#f1e4c8", nuit: "#16171b" };
+// l'accent et l'encre pâle tels qu'ils se lisent sur ce qui est vraiment derrière le texte : le papier, la matière du Codex, ou le fond choisi par le lecteur
+export function couleursLues({ look, cx = "", coeur = "", fond = "", teinte = "#7a1a1a" }) {
+  const F = FOND_LU[fond] || (cx ? (HEX.test(coeur) ? coeur : CX_FOND[cx]) : look?.p || "#f3ecdd");
+  return { "--acc-lu": lisible(cx ? CX_ACC[cx] : look?.acc || teinte, F, 5.6), ...(FOND_LU[fond] ? { "--ink2-lu": lisible(look?.ink2 || "#6d6457", F, 5) } : {}) };
+}
 // un livre d'Alexandrie a déjà ses pages à lui : tant qu'on garde son style, on ne remplace que ce qu'on change (ses accents, ses polices restent)
-export const pagesDeLivre = (b) => ({ look: lookOf(b)?.key || "", paper: {} });
+export const pagesDeLivre = (b) => ({ look: lookOf(b)?.key || "", paper: {}, de: lookOf(b)?.key || "" });
 export function livreAvecPages(b, M) {
-  if (!M) return b; const S = paperSpec(M), o = b.look || (hasLook(b.id) ? { like: b.id } : null), { cxInt } = interieurDe(M);
+  if (!M || (M.de !== undefined && M.de !== (lookOf(b)?.key || ""))) return b; // le thème du livre a été changé depuis dans son texte : c'est lui qui compte
+  const S = paperSpec(M), o = b.look || (hasLook(b.id) ? { like: b.id } : null), { cxInt } = interieurDe(M);
   return { ...b, look: M.look && M.look === lookOf(b)?.key ? { ...o, over: { ...(o?.over || {}), ...(S?.over || {}) } } : S || { over: {} }, ...(cxInt ? { cxInt } : {}) };
 }
 // le Manuscrit relié suit : sinon il remettrait l'ancien intérieur à la prochaine publication

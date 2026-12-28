@@ -33,7 +33,8 @@ import { Etui3D } from "@/components/atelier/AlexEdition";
 import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 import { urlIci } from "@/lib/station";
-import { CX_COEURS, CX_LISERES, PTEX, PTONES, interieurDe, paperSpec } from "@/lib/pages";
+import { CX_COEURS, CX_LISERES, PTEX, PTONES, couleursLues, interieurDe, paperSpec } from "@/lib/pages";
+import { deTeinte } from "@/lib/contraste";
 export { PTEX, PTONES, paperSpec };
 // l'objet choisi dans l'atelier du livre, recopié sur la création de la Station (la même jaquette partout)
 export async function objetVersStation(cid, jaq, M) { const full = await getCreationFull(cid);
@@ -762,8 +763,8 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const phone = typeof window !== "undefined" && window.innerWidth < 760;
   const numTxt = scr ? (mode !== "livre" ? "Scénario" : `p. ${pgS.pg + 1} / ${pgS.pc}`) : mode !== "livre" ? `Ch. ${ci + 1} / ${chs.length}` : (pgS.nv === 2 && pb > pa ? `p. ${pa}–${pb}` : `p. ${pa}`) + ` / ${total || "…"}`;
   const fontF = scr ? TFONTS.machine[2] : TFONTS[txt.font]?.[2] || "";
-  const cls = "ax-reader lb msx" + (codex ? ` cx-r cxt-${cxT} cxf-${cxF}` : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "") + (imm ? " imm" : "") + (hidden ? " msx-hidden" : "") + (codex || scr ? "" : ` age-${(M.paper || {}).age || 0}`) + (scr ? " ms-script" + (SC.numbers ? " sc-num" : "") + (SC.lang === "en" ? " sc-en" : "") : "") + (writing && !read ? " writing" : "") + (read ? " ms-read" : "") + (txt.indent && !scr ? " ms-indent" : "") + " m-" + mode + (pgS.nv === 1 || mode !== "livre" ? " ms-one" : "") + (mode !== "livre" ? " ms-scroll" : "") + (mode === "machine" ? " ms-machine" : "");
-  const style = { "--h": M.hue ?? 12, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), "--mf": fontF || "var(--bk-r, var(--ax-read, Spectral)), var(--ax-read, Georgia), serif", "--malign": txt.align === "left" ? "left" : "justify" };
+  const cls = "ax-reader ax-lu lb msx" + (codex ? ` cx-r cxt-${cxT} cxf-${cxF}` : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "") + (imm ? " imm" : "") + (hidden ? " msx-hidden" : "") + (codex || scr ? "" : ` age-${(M.paper || {}).age || 0}`) + (scr ? " ms-script" + (SC.numbers ? " sc-num" : "") + (SC.lang === "en" ? " sc-en" : "") : "") + (writing && !read ? " writing" : "") + (read ? " ms-read" : "") + (txt.indent && !scr ? " ms-indent" : "") + " m-" + mode + (pgS.nv === 1 || mode !== "livre" ? " ms-one" : "") + (mode !== "livre" ? " ms-scroll" : "") + (mode === "machine" ? " ms-machine" : "");
+  const style = { "--h": M.hue ?? 12, ...couleursLues({ look, cx: cxT, coeur: M.paper?.cxPage || "", teinte: deTeinte(M.hue ?? 12, 0.45, 0.32) }), ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), "--mf": fontF || "var(--bk-r, var(--ax-read, Spectral)), var(--ax-read, Georgia), serif", "--malign": txt.align === "left" ? "left" : "justify" };
   const atStart = pgS.pg === 0 && ci === 0; const atEnd = pgS.pg + pgS.nv >= pgS.pc && ci === chs.length - 1;
   const railBtn = (k, label, Icon, fn, on) => <button key={k} className={on ? "on" : ""} onClick={fn} data-testid={`ms-rail-${k}`}><Icon size={20} /><span>{label}</span></button>;
 

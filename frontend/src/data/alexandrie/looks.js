@@ -1,3 +1,4 @@
+import { lisible } from "@/lib/contraste";
 // Identité visuelle de chaque livre : polices, papier, encre, accent, ornement et texture,
 // tirés de l'univers de l'œuvre, de son époque ou de son auteur.
 // Un livre sans entrée garde l'habillage de sa salle.
@@ -163,13 +164,16 @@ export const TEXTURES = ["plain", "grain", "laid", "fiber", "canvas", "washi", "
 export const hasLook = (id) => !!B[id];
 
 // Thème d'un livre collé : une ambiance, ou le look d'un livre existant (« comme bloodborne »), plus des retouches.
+// quelle que soit la couleur du papier, l'encre, l'encre pâle et l'accent se lisent dessus
+const net = (k) => ({ ...k, ink: lisible(k.ink, k.p, 7), ink2: lisible(k.ink2, k.p, 5.8), acc: lisible(k.acc, k.p, 5.8) });
+
 export function lookFrom(spec) {
   const over = spec?.over || {}; const e = spec?.like && B[spec.like];
   let k = e ? { ...L[e[0]], ...(e[1] || {}), key: e[0] } : spec?.theme && L[spec.theme] ? { ...L[spec.theme], key: spec.theme } : null;
   if (!k && !Object.keys(over).length) return null;
   k = { ...(k || { ...L.didone, key: "didone" }), ...over };
   k.web = [over.d, over.r].filter(Boolean); k.dark = DARK(k.p);
-  return k;
+  return net(k);
 }
 
 export function lookOf(book) {
@@ -178,5 +182,5 @@ export function lookOf(book) {
   const base = L[e[0]]; if (!base) return null;
   const k = { ...base, ...(e[1] || {}), key: e[0] };
   k.dark = DARK(k.p);
-  return k;
+  return net(k);
 }

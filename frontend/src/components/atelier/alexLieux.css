@@ -409,3 +409,22 @@ button.axe-ob:hover,button.axe-ob:focus-visible{outline:0;box-shadow:0 0 0 2px v
 @media (max-width:760px),(pointer:coarse){
   .ax-s{content-visibility:auto;contain-intrinsic-size:auto 360px}
 }
+/* 28 déc. (Brichel, « vérifie bien la lisibilité de chaque chose ») : rien sous 12 px dans l'interface, des menus francs, une scène sombre même en thème clair.
+   Les petites lettres imprimées sur les couvertures et les dos font partie de l'objet : le titre est écrit à côté. */
+.axe.axe{background:#0c0c10!important}
+.axe-tx small{font-size:12px;letter-spacing:.14em;color:color-mix(in srgb,var(--sc) 45%,#fff)}
+.axe-tx .axe-n{font-size:13px;letter-spacing:.06em;color:rgba(255,255,255,.82);opacity:1}
+.axe-tx p{background:none;padding:0;color:#fff;text-shadow:0 1px 10px #000,0 0 2px #000}
+.axe-ens,.axe-nav button,.axe-nav span{font-size:12px}
+@container (max-width:620px){.axe-nav button{font-size:12px}}
+.axk-carte small,.axk-carte .num{font-size:12px;letter-spacing:.06em;color:#e0bd6c}.axk-carte .num{color:rgba(244,239,227,.85)}.axk-cpt i{font-size:12px;letter-spacing:0;color:rgba(244,239,227,.85)}
+.axk-carte{background:radial-gradient(120% 90% at 100% 0%,rgba(201,162,74,.28),transparent 60%),linear-gradient(160deg,#1b1712,#0c0a08)!important}
+.ax-rail2.ax-rail2 button:not(.on),.ax-rail2.ax-rail2 button:not(.on) :is(span,i){color:color-mix(in srgb,var(--text-primary) 84%,transparent);opacity:1}
+.ax-perdre.ax-perdre,.ax-perdre.ax-perdre :is(i,span){color:#fff}
+@supports (color:oklch(from red calc(l*1) 0 h)){.ax-perdre.ax-perdre,.ax-perdre.ax-perdre :is(i,span){color:oklch(from var(--brand) calc((.7 - l)*1000) 0 h)!important}}
+.ax-rc .ln{font-size:12px;height:20px}:is(.ax-rc,.ax-sp,.ax-so) .ln{background:color-mix(in srgb,var(--sc) 68%,#000)}
+.ax-so .ey,.ax-sp .hd small,.ax-so .cote em{font-size:12px;letter-spacing:.1em}
+.ax-cr-tx small.mono,.ax-mk .nm small{font-size:12px;letter-spacing:.06em}
+:is(.ax-rack-tag,.ax-plan-t,.ax-fiche-top,.ax-notice .meta),:is(.ax-rack-tag,.ax-plan-t,.ax-fiche-top) :is(b,i,span){font-size:12px;letter-spacing:.06em}
+.ax-spdlg .jq-grp h4 i,.jq-fields .jq-grp h4 i,.jq-fields .jq-l{font-size:12px;letter-spacing:.04em;opacity:.85}.jq-fields .jq-cards small{font-size:12px;opacity:.9}
+@supports (color:oklch(from red calc(l*1) 0 h)){.cnx-ax .at-btn,.ax-view .at-btn{color:oklch(from var(--brand) calc((.7 - l)*1000) 0 h)!important}}
