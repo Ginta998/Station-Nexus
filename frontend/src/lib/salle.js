@@ -15,6 +15,8 @@ const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 const MOI = Math.random().toString(36).slice(2, 12);
 
 class Salle {
+  // ce que je fais, dit tout de suite aux autres (la rangée de l'escouade)
+  dis(ou) { this.ou = ou; if (!this.e.la || this.ouDit === ou) return; this.ouDit = ou; this.dire("ou", { t: ou }); this.maj({ presents: this.e.presents.map((p) => (p.pid === this.e.moi ? { ...p, ou } : p)) }); }
   constructor() { this.v = null; this.e = this.vide(); this.f = new Set(); this.h = {}; this.g = 0; this.file = []; this.t = 0; this.ou = ""; }
   vide() { return { la: false, moi: "", rang: 0, presents: [], ecran: null, main: null, video: null, seq: -1, fini: "" }; }
   abonner = (f) => { this.f.add(f); return () => this.f.delete(f); };
@@ -23,7 +25,7 @@ class Salle {
   sur(t, f) { (this.h[t] = this.h[t] || new Set()).add(f); return () => this.h[t].delete(f); }
   crier(t, ev) { (this.h[t] || []).forEach((f) => { try { f(ev); } catch (x) { console.error(x); } }); }
   // entrer : une seule salle à la fois ; la même voie ne se rejoint pas deux fois
-  entrer(v) { if (this.v?.id === v.id && this.e.fini === "") return; this.partir(); this.v = v; this.maj(this.vide()); this.boucle(++this.g); }
+  entrer(v) { if (this.v?.id === v.id && this.e.fini === "") return; this.partir(); this.v = v; this.ouDit = null; this.maj(this.vide()); this.boucle(++this.g); }
   partir() { if (!this.v) return; const v = this.v; this.g++; this.v = null; this.file = []; v.post("/salle/partir").catch(() => {}); this.maj(this.vide()); }
   async boucle(g) {
     let rate = 0;
@@ -33,7 +35,7 @@ class Salle {
         if (g !== this.g) return; rate = 0;
         if (d.seq < this.e.seq) { this.maj({ seq: -1 }); continue; } // le serveur a redémarré : on reprend du début
         this.maj({ la: true, moi: d.moi, rang: d.rang, presents: d.presents, ecran: d.ecran, main: d.main, video: d.video ? (this.e.video && this.e.video.id === d.video.id && Math.abs(d.video.t - this.e.video.t) < 0.01 && d.video.joue === this.e.video.joue ? this.e.video : { ...d.video, recu: Date.now() - d.video.age * 1000 }) : null, seq: d.seq, fini: "" });
-        d.evts.forEach((ev) => this.crier(ev.t, ev));
+        d.evts.forEach((ev) => { if (ev.t === "ou" && typeof ev.d?.t === "string") this.maj({ presents: this.e.presents.map((p) => (p.pid === ev.de ? { ...p, ou: ev.d.t.slice(0, 40) } : p)) }); this.crier(ev.t, ev); });
       } catch (e) {
         if (g !== this.g) return; const s = e?.response?.status;
         if (s === 423) { this.maj({ ...this.vide(), fini: "porte" }); return; }

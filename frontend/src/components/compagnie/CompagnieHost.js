@@ -13,6 +13,7 @@ import { useApp } from "@/context/AppContext";
 import { SALON, salle, useSalle, voie, mesVisas, garderVisa, oublierVisa, dit } from "@/lib/salle";
 import { actif, de, son } from "@/components/voyage/terminal/base";
 import { cp, useCp, ouvrirDiscussion } from "./etat";
+import { commencer, passer } from "./Escouade";
 import Discussion, { Tete } from "./Discussion";
 const Envoi = lazy(() => import("./Envoi")), Livrer = lazy(() => import("./Livrer")), Nouveau = lazy(() => import("./Nouveau")), Probleme = lazy(() => import("./Probleme")), Feuille = lazy(() => import("./Feuille"));
 import Inviter from "@/components/voyage/terminal/Inviter";
@@ -20,7 +21,7 @@ import { PageLive } from "./PagesEnsemble";
 import EcranEnDirect from "./Ecran";
 import Curseurs from "./Curseurs";
 import VideoEnsemble from "./VideoEnsemble";
-import { montrer, arreter, montre, surMontrer, rejouerClic, rejouerTouche } from "./montrer";
+import { arreter, montre, surMontrer, rejouerClic, rejouerTouche } from "./montrer";
 import { VeilleChez } from "./Chez";
 import { VoyageRapide } from "@/components/voyage/proches";
 import Passages from "./Passages";
@@ -31,7 +32,7 @@ import "./compagnie.css";
 export function BoutonCompagnie({ className = "" }) {
   const { neufs, ouvert } = useCp(); const S = useSalle(); const P = S.presents.filter((p) => p.pid !== S.moi);
   return <button type="button" className={"cp-bouton " + className + (P.length ? " monde" : "")} onClick={() => ouvert ? cp.maj({ ouvert: false }) : ouvrirDiscussion()} aria-label={`Discussion${neufs ? `, ${neufs} message${neufs > 1 ? "s" : ""}` : ""}${P.length ? `, ${P.map((p) => p.nom).join(", ")} est là` : ""}`} title="Discussion" data-testid="cp-bouton">
-    {P.slice(0, 3).map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la t={24} />)}<IoChatbubbleEllipsesOutline size={20} />{neufs > 0 && <i className="cp-n">{neufs > 9 ? "9+" : neufs}</i>}</button>;
+    {P.slice(0, 3).map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la t={24} />)}{P.length > 3 && <b>+{P.length - 3}</b>}<IoChatbubbleEllipsesOutline size={20} />{neufs > 0 && <i className="cp-n">{neufs > 9 ? "9+" : neufs}</i>}</button>;
 }
 
 export default function CompagnieHost() {
@@ -68,7 +69,9 @@ export default function CompagnieHost() {
   useEffect(() => { if (!isAdmin || enVoyage) return undefined; voirPorte(); const i = setInterval(() => { if (document.visibilityState === "visible" || porte.n) voirPorte(); }, porte.actifs ? 12000 : 15000); const h = () => voirPorte(); window.addEventListener("nx-visas", h); return () => { clearInterval(i); window.removeEventListener("nx-visas", h); }; }, [isAdmin, enVoyage, porte.actifs > 0, porte.n > 0, voirPorte]); // eslint-disable-line react-hooks/exhaustive-deps
   // la salle : la mienne quand j'ai des visas en cours, celle de l'autre pendant une visite (la page de visite s'en charge)
   useEffect(() => { if (voyage || enVoyage) return; const l = lieux.find((x) => x.moi); if (isAdmin && porte.actifs > 0 && l) salle.entrer(l.v); else if (salle.v && !voyage) { arreter(); salle.partir(); } }, [porte.actifs > 0, cleL, voyage, enVoyage, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { salle.ou = splash ? "Dans Nexus OS" : loc.pathname.startsWith("/voyage") ? "En voyage" : "Sur la Station"; }, [splash, loc.pathname]);
+  const [parti, setParti] = useState(false); useEffect(() => { const f = () => setParti(document.visibilityState !== "visible"); document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
+  const chezLui = loc.pathname.startsWith("/voyage");
+  useEffect(() => { salle.dis(parti ? "S'est absenté" : regarde ? "Regarde l'écran" : video ? "Regarde la vidéo" : page ? "Écrit" : splash ? "Dans l'Atelier" : chezLui ? "En visite" : "Sur la Station"); }, [parti, regarde, video, page, splash, chezLui, S.la]);
   // les amis au travail, chez eux : on n'est pas seul (dit une fois par visite), et les messages quand la discussion est fermée
   const [amis, setAmis] = useState([]); const dits = useRef(new Set());
   useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = [], R = {}; await Promise.all(lieuxR.current.map((l) => l.v.get("/salle/fils").then((d) => { R[l.v.id] = d; n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch((e) => { if (l.v.cle && [403, 404].includes(e?.response?.status)) { oublierVisa(l.v.cle); setPerdu((k) => k + 1); } }))); cp.maj({ neufs: n, data: R }); setAmis(la); /* 25 déc. (Brichel : « les messages vont dans tous les sens ») : la pastille verte et la cloche le disent, rien ne se pose sur le bureau */ const dire = (l) => { if (isAdmin) notifier({ titre: `${l.nom} est dans son Atelier`, cle: "ami-" + l.v.id, silence: true, app: "@voyage" }); }; la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); dire(l); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, nomsL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,15 +82,13 @@ export default function CompagnieHost() {
   useEffect(() => { const D = [
     salle.sur("msg", (e) => { if (e.de === salle.e.moi || oR.current) return; cp.maj({ neufs: cp.lire().neufs + 1 }); salle.v?.get("/salle/fils").then((d) => cp.maj({ data: { ...cp.lire().data, [salle.v?.id]: d } })).catch(() => {}); son("select", { gain: 0.7 }); const f = e.d.fil, voieR = salle.v; toast(e.d.nom, { id: "cp-msg", duration: 6000, ...(e.d.envoi ? { description: `t'a envoyé « ${e.d.envoi.titre} »`, duration: 14000, action: { label: "Ouvrir", onClick: () => cp.maj({ envoi: { v: voieR, id: e.d.envoi.id } }) } } : { description: e.d.texte || "Une image", action: { label: "Répondre", onClick: () => ouvrirDiscussion({ fil: f, v: voieR.id }) } }) }); }),
     salle.sur("envoi", (e) => { if (e.de === salle.e.moi || cp.lire().envoi?.id === e.d.id) return; const v = salle.v; son("select", { gain: 0.6 }); toast(e.d.nom, { id: "cp-env", description: e.d.vu ? `a ouvert « ${e.d.titre} »` : `sur « ${e.d.titre} » : ${e.d.retour}`, duration: 6000, action: { label: "Voir", onClick: () => cp.maj({ envoi: { v, id: e.d.id } }) } }); }),
-    salle.sur("presence", (e) => { if (e.d.arrive && e.de !== salle.e.moi) { son("open", { gain: 0.6 }); toast(`${e.d.arrive} est là`, { id: "cp-pres", ...(salle.e.moi === "hote" ? { duration: 9000, action: { label: "Montrer mon écran", onClick: () => commencer() } } : {}) }); } if (e.d.part) toast(`${e.d.part} n'est plus là`, { id: "cp-pres" }); }),
+    salle.sur("presence", (e) => { if (e.d.arrive && e.de !== salle.e.moi) { son("open", { gain: 0.6 }); toast(`${e.d.arrive} est là`, { id: "cp-pres", ...(salle.e.moi === "hote" && !montre() ? { duration: 9000, action: { label: "Montrer mon écran", onClick: () => commencer() } } : {}) }); } if (e.d.part) toast(`${e.d.part} n'est plus là`, { id: "cp-pres" }); }),
     salle.sur("sonne", () => { voirPorte(); }), salle.sur("dehors", (e) => { voirPorte(); son("open", { gain: 0.6 }); toast(`${e.d.nom} visite ta Station`, { id: "cp-dehors", duration: 12000, action: { label: "Lui ouvrir l'Atelier", onClick: () => appeler(e.d) } }); }), salle.sur("clic", (e) => rejouerClic(e.d, e.de)), salle.sur("touche", (e) => rejouerTouche(e.d)),
     salle.sur("page", ({ d, de }) => { if (d.op !== "tenir" && d.op !== "ecrire") return; if (document.querySelector("[data-testid=pg]")) return; const k = d.page + de, L = (window.__nxPg = window.__nxPg || {}); if (Date.now() - (L[k] || 0) < 240000 || d.op !== "ecrire") return; L[k] = Date.now(); const v = salle.v; toast(`${d.nom} écrit${d.titre ? ` dans « ${d.titre} »` : ""}`, { id: "cp-pg", duration: 6000, action: { label: "Rejoindre", onClick: () => cp.maj({ page: { v, id: d.page } }) } }); }),
     salle.sur("video", (e) => { if (e.d.id && !cp.lire().video && window.__nxVid !== e.d.id) { window.__nxVid = e.d.id; toast(`${e.d.nom} regarde une vidéo`, { id: "cp-vid", description: e.d.titre || undefined, duration: 15000, action: { label: "Regarder ensemble", onClick: () => cp.maj({ video: true }) } }); } }),
     salle.sur("main-demande", (e) => { if (montre()) toast(`${e.d.nom} demande la main`, { id: "cp-main", duration: 15000, action: { label: "Passer la main", onClick: () => passer(e.de) } }); }),
     salle.sur("ecran", (e) => { if (e.d.debut && e.de !== salle.e.moi && salle.e.ecran) { cp.maj({ invite: true }); toast(`${e.d.nom} te montre son écran`, { id: "cp-ecr", duration: 12000, action: { label: "Regarder", onClick: () => cp.maj({ regarde: true }) } }); } }),
   ]; return () => D.forEach((f) => f()); }, [voirPorte]);
-  // la main se passe une fois l'écran vraiment parti (le premier envoi peut prendre deux secondes)
-  const passer = async (pid) => { for (let i = 0; i < 60 && pid && salle.e.ecran?.de !== salle.e.moi; i++) await new Promise((r) => setTimeout(r, 200)); return salle.maintenant("main", { a: pid }).catch((e) => toast.error(dit(e, "La main n'est pas passée"))); };
   useEffect(() => { if (S.main || !m) toast.dismiss("cp-main"); }, [S.main, m]);
   useEffect(() => { const d = document.documentElement.dataset; if (m) d.nxMontre = "1"; else delete d.nxMontre; return () => { delete d.nxMontre; }; }, [m]);
   const appeler = async (x) => { try { await api.post(`/admin/voyage/${x.id}/appeler`); toast.success(`${x.nom} est invité à entrer`, { id: "cp-dehors" }); } catch (e) { toast.error(dit(e, "L'invitation n'est pas partie")); } };
@@ -95,7 +96,6 @@ export default function CompagnieHost() {
   const sonne = porte.sonnent?.[0]; const dernier = useRef("");
   useEffect(() => { if (sonne && dernier.current !== sonne.id + sonne.sonne) { dernier.current = sonne.id + sonne.sonne; son("grant", { gain: 1.1 }); son("grant", { at: 0.35, rate: 1.25, gain: 1.1 }); } }, [sonne]);
   const repondre = async (ouvrir) => { try { await api.post(`/admin/voyage/${sonne.id}/porte`, { ouvrir }); setPorte((p) => ({ ...p, sonnent: p.sonnent.slice(1) })); } catch (e) { toast.error(dit(e, "La porte ne répond pas")); } };
-  const commencer = async () => { for (let i = 0; i < 20 && !salle.e.la; i++) await new Promise((r) => setTimeout(r, 200)); try { await montrer(); } catch (_) { toast.error("Ton écran ne peut pas être montré ici"); } };
   const P = S.presents.filter((p) => p.pid !== S.moi); const peutMontrer = S.la && isAdmin && !enVoyage && salle.v?.id === "moi";
   const flotte = !equipe && lieux.length > 0 && !splash && (isAdmin ? porte.actifs > 0 || lieux.length > 2 : true);
   const pasVideo = !S.la;

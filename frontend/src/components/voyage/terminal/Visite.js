@@ -1,10 +1,10 @@
 // La visite : le résumé du visa en arrivant, puis les quatre onglets que le visa ouvre (le serveur ne sort que ce qu'il permet).
+import Escouade from "@/components/compagnie/Escouade";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { salle, useSalle, voie, dit } from "@/lib/salle";
 import { cp, ouvrirDiscussion } from "@/components/compagnie/etat";
-import { Tete } from "@/components/compagnie/Discussion";
 import Mot, { PostIt } from "@/components/compagnie/Mot";
 import Pages from "@/components/compagnie/PagesEnsemble";
 import { EcouterMaquettes } from "@/components/atelier/Maquettes";
@@ -62,7 +62,7 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
   const vie = (recents.length > 0 || mots.length > 0) && <div className="vh-vie">{recents.length > 0 && <section><h3>{hote} travaille sur</h3><div className="vh-der">{recents.map((x) => <button type="button" key={x.k + x.id} onClick={() => choisir(x.k)}><b>{x.t}</b><small>{x.s}, {depuis(x.d)}</small></button>)}</div></section>}
     {mots.length > 0 && <section><h3>Tes mots</h3><div className="vh-mots" data-testid="vh-mots">{mots.map((m) => <figure key={m.id}><PostIt n={{ ...m, taille: "m" }} /><figcaption>{m.merci ? `${hote} te dit merci` : m.pris ? "Sur son bureau" : "Pas encore lu"}</figcaption></figure>)}</div></section>}</div>;
   const tete = <header className="vh-tete" style={styleLieu(s)}><div className="vh-haut">{onRetour && <button type="button" onClick={onRetour} aria-label="Retour à sa Station" title="Retour à sa Station"><IoArrowBack size={23} /></button>}<span />{v.cle && <button type="button" onClick={() => copier(lienVisa(v.cle), "Ton lien est copié : garde-le pour revenir")} aria-label="Copier mon lien pour revenir" title="Copier mon lien pour revenir" data-testid="vv-garder"><IoKeyOutline size={22} /></button>}</div>
-    <h2>Chez {hote}</h2><p>{P.map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la />)}<span>{P.length ? `${P.map((p) => p.nom).join(", ")} ${P.length > 1 ? "sont là" : "est là"}` : `${hote} n'est pas là pour l'instant`}</span></p></header>;
+    <h2>Chez {hote}</h2>{P.length ? <Escouade /> : <p><span>{hote} n'est pas là pour l'instant</span></p>}</header>;
   const accueil = data && <div className="vh-g">
     {recu && <Tuile grande t={recu.t} im="nostalgie-078" onClick={recu.f} data-testid="vt-recu" />}
     {S.ecran && <Tuile grande t={`Regarder l'écran ${de(S.ecran.nom)}`} im="nocturne-063" onClick={() => cp.maj({ regarde: true })} data-testid="vt-regarder" />}
@@ -77,7 +77,7 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
       {battants && <Porte s={s} porte={porte} sonner={sonner} peutEcrire={r >= 1} v={v} ouvre={ouvre === "oui"} onRetour={onRetour} />}
       {pq.data && !dedans && recu && <div className="vh-g"><Tuile grande t={recu.t} im="nostalgie-078" onClick={recu.f} data-testid="vt-recu" /></div>}
       {!pq.data ? <p className="muted">Tu arrives devant la porte…</p> : !dedans ? null : <article className="vh-chez" data-testid="vt-direct">
-        {o ? <div className="vh-barre"><button type="button" className="vh-retour" onClick={() => choisir("")} data-testid="vt-accueil"><IoArrowBack size={22} />Chez {hote}</button><span />
+        {o ? <div className="vh-barre"><button type="button" className="vh-retour" onClick={() => choisir("")} data-testid="vt-accueil"><IoArrowBack size={22} />Chez {hote}</button><span /><Escouade />
           {S.ecran && <button type="button" onClick={() => cp.maj({ regarde: true })} aria-label={`Regarder l'écran ${de(S.ecran.nom)}`} title="Regarder son écran" data-testid="vt-regarder"><IoDesktopOutline size={22} /></button>}<button type="button" onClick={() => ouvrirDiscussion()} aria-label="Discuter" title="Discuter" data-testid="vt-discuter"><IoChatbubbleOutline size={22} /></button></div> : tete}
         {oeuvre && <div className="vh-suite"><button type="button" className="btn ghost" onClick={() => ouvrirDiscussion()} data-testid="vt-discuter"><Ic k="lettre" />Discuter</button></div>}
         {o && <h2 className="vh-titre">{VUES[o][0]}</h2>}

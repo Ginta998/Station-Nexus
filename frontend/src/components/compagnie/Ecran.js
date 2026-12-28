@@ -1,4 +1,5 @@
 // Regarder l'écran de l'autre en direct, et y jouer ou y dessiner quand il passe la main.
+import Escouade from "./Escouade";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoChatbubbleOutline, IoClose, IoHandLeftOutline, IoScanOutline, IoGameControllerOutline } from "react-icons/io5";
@@ -7,7 +8,7 @@ import { salle, useSalle, dit } from "@/lib/salle";
 import { desserrer, deplier } from "./montrer";
 import { ouvrirDiscussion, useCp } from "./etat";
 import Curseurs, { couleurDe } from "./Curseurs";
-import { Tete, Fil } from "./Discussion";
+import { Fil } from "./Discussion";
 import { de } from "@/components/voyage/terminal/base";
 import "@rrweb/replay/dist/style.css";
 
@@ -61,9 +62,8 @@ export default function EcranEnDirect({ onFermer }) {
   const touche = (e, t) => { if (!jaiLaMain || e.target.closest(".cp-panneau")) return; if (e.key === "Escape" || e.key === "Tab") return; if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); salle.dire("touche", { k: t, key: e.key, code: e.code }); };
   const bt = (code) => ({ onPointerDown: (e) => { e.preventDefault(); salle.dire("touche", { k: "down", key: code, code }); }, onPointerUp: () => salle.dire("touche", { k: "up", key: code, code }), onPointerCancel: () => salle.dire("touche", { k: "up", key: code, code }), onContextMenu: (e) => e.preventDefault() });
   const [debout, setDebout] = useState(() => window.innerWidth < 760 && window.innerHeight > window.innerWidth); useEffect(() => { const f = () => { if (!/textarea|input/i.test(document.activeElement?.tagName || "")) setDebout(window.innerWidth < 760 && window.innerHeight > window.innerWidth); }; window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
-  const autres = S.presents.filter((p) => p.pid !== S.moi);
   return createPortal(<div className={"cp cp-ecran" + (jaiLaMain ? " main" : "") + (debout ? " debout" : "")} style={{ "--rap": dim[1] / dim[0] }} role="dialog" aria-label={`L'écran ${de(qui)}`} data-testid="cp-ecran" data-prive>
-    <header><span className="cp-gens">{autres.map((p) => <Tete key={p.pid} nom={p.nom} photo={p.photo} la />)}</span><b>{jaiLaMain ? "Tu as la main" : `L'écran ${de(qui)}`}</b>
+    <header><Escouade /><b>{jaiLaMain ? "Tu as la main" : `L'écran ${de(qui)}`}</b>
       {S.rang >= 3 && !jaiLaMain && <button onClick={() => { salle.dire("main-demande", {}); toast(`${qui} voit ta demande`); }} data-testid="cp-demander"><IoHandLeftOutline size={19} /><span>Demander la main</span></button>}
       {jaiLaMain && <button className={pad ? "on" : ""} onClick={() => setPad(!pad)} aria-pressed={pad}><IoGameControllerOutline size={19} /><span>Manette</span></button>}
       <button onClick={() => setZoom(zoom === 1 ? 2 : zoom === 2 ? 3 : 1)} aria-label="Agrandir" data-testid="cp-zoom"><IoScanOutline size={19} /><span>{zoom === 1 ? "Agrandir" : `× ${zoom}`}</span></button>

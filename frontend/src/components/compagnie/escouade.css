@@ -1,0 +1,30 @@
+/* l'escouade : une rangée de visages, chacun souligné de la couleur de sa souris */
+.esc{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;--r:calc(1 / min(1,var(--pz,1)))}
+.esc .esc-b,.nxos .nxo-haut .esc-b{display:flex;align-items:center;gap:6px;height:auto!important;min-height:30px;min-width:0;padding:0 6px;border:0;border-radius:0;background:none;color:inherit;cursor:pointer;overflow:hidden}
+.esc-p{position:relative;display:flex;align-items:center;gap:7px;flex:none}
+.esc-p .cp-tete,.esc-f .cp-tete{border-radius:4px;color:#fff;background-color:color-mix(in srgb,var(--c) 60%,#17171c);border-bottom:3px solid var(--c);box-sizing:border-box}
+.esc-p .cp-tete{--t:28px}
+.esc-m{position:absolute;left:15px;top:-2px;width:15px!important;height:15px!important;padding:2px;background:var(--c);color:#fff}
+.esc-t{display:none;font:500 13px/1 var(--font-body,inherit);white-space:nowrap}.esc-t b{font-weight:700;margin-right:2px}
+.esc-r.tel{display:none}.esc-r{font:700 14px/1 var(--font-body,inherit)}
+.nxos .nxo-haut .esc-stop{display:none;align-items:center;gap:6px;flex:none;padding:0 10px;border:0;border-radius:0;background:#b3261e;color:#fff;font:600 13px/1 var(--font-body,inherit);white-space:nowrap;cursor:pointer}
+@media(min-width:1180px){.esc.large .esc-t{display:inline}.esc.large .esc-b{gap:14px!important}}
+@media(min-width:900px){.nxos .nxo-haut .esc-stop{display:inline-flex}html[data-nx-montre]:has(.nxos .esc) .cp-temoin{display:none}}
+/* au téléphone, les visages prennent la place du mot « NEXUS OS » */
+@media(max-width:899px){.nxos .nxo-haut:has(.esc) .nxo-marque{display:none}.esc-p .cp-tete{--t:34px}.nxos .nxo-haut .esc-b{padding:0 2px;gap:4px}.esc-p:nth-child(n+4),.esc-r.pc{display:none}.esc-r.tel{display:inline}}
+/* tout le monde, et la main */
+.esc-v{position:fixed;inset:0;z-index:2147482000}
+.esc-f{--r:calc(1 / min(1,var(--pz,1)));position:absolute;left:min(var(--x,12px),calc(100vw - 452px));top:var(--y,48px);width:440px;max-height:min(640px,calc(100vh - var(--y,48px) - 20px));display:flex;flex-direction:column;box-sizing:border-box;padding:8px 0 0;background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-c);animation:escIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes escIn{from{opacity:0;transform:translateY(-6px)}}
+.esc-f button{border:0;border-radius:0;color:inherit;cursor:pointer;font:600 calc(15px*var(--r))/1.1 var(--font-body,inherit)}
+.esc-f header{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 18px}.esc-f h2{margin:0;font:700 calc(21px*var(--r))/1.2 var(--font-display,inherit)}.esc-f header button{display:grid;place-items:center;width:44px;height:44px;background:none}
+.esc-f ul{margin:0;padding:0 18px;list-style:none;overflow:auto;overscroll-behavior:contain}
+.esc-f li{display:flex;align-items:center;gap:12px;min-height:72px}
+.esc-f li>span:not(.cp-tete){flex:1;min-width:0}.esc-f li b{display:block;font:700 calc(17px*var(--r))/1.2 var(--font-body,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.esc-f li small{display:block;margin-top:3px;font:500 calc(14px*var(--r))/1.25 var(--font-body,inherit);color:var(--text-secondary)}
+.esc-f li button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;background:color-mix(in srgb,var(--text-primary) 9%,transparent)}.esc-f li button.fort{background:var(--c);color:#111}.esc-f li button.ic{width:44px;padding:0;background:none}
+.esc-f footer{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px;background:var(--border-c)}.esc-f footer button{flex:1 1 40%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:8px 10px;background:var(--bg-secondary)}
+.esc-f button:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--text-primary) 15%,var(--bg-secondary))}.esc-f li button.fort:hover{background:var(--c)}
+@media(max-width:899px){.esc-v{background:rgba(0,0,0,.45)}.esc-f{left:0;right:0;top:auto;bottom:0;width:auto;max-height:78vh;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);animation-name:escBas}@keyframes escBas{from{transform:translateY(40px);opacity:0}}.esc-f footer button{min-height:60px}}
+@media(prefers-reduced-motion:reduce){.esc-f{animation:none}}
+.cp-ecran .esc{color:#fff}
+.vh-tete .esc{position:relative;margin-top:10px}.vh-tete .esc .esc-b,.vh-barre .esc .esc-b{min-height:44px;padding:0}

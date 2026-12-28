@@ -1,3 +1,4 @@
+import Escouade from "@/components/compagnie/Escouade";
 import { Attente } from "@/components/Reponse";
 import { habilleNouveau, fondGenerique, porteFond } from "@/components/atelier/nexusos/profilPose";
 import { useQueryClient } from "@tanstack/react-query";
@@ -812,6 +813,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       <header className="nxo-haut">
         <button className="nxo-marque" onClick={(e) => marqueMenu(e.currentTarget)} aria-haspopup="menu" data-testid="nxos-marque"><i />NEXUS OS</button>
         <button className="appnom" onClick={(e) => df && fenMenu(df.k, e.currentTarget)}>{df ? appLabel(df.k) : "Bureau"}</button>
+        <Escouade bureau />
         <span className="nxo-esp" />
         {!gestes && <button className="h-creer" onClick={(e) => { if (window.__nxLong) { window.__nxLong = false; return; } creerMenu(e.currentTarget); }} onPointerDown={() => { clearTimeout(window.__nxLongT); window.__nxLongT = setTimeout(() => { window.__nxLong = true; setCapture(true); }, 550); }} onPointerUp={() => clearTimeout(window.__nxLongT)} onPointerLeave={() => clearTimeout(window.__nxLongT)} aria-haspopup="menu" data-testid="nxos-creer"><IoAdd size={16} /><span>Créer</span></button>}
         <button className="h-rech" onClick={onSearch} data-testid="nxos-recherche"><IoSearch size={15} /><span>Rechercher</span></button>
