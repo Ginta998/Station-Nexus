@@ -1712,3 +1712,12 @@ body:has(.ax-reader) [data-testid="page-writer"],body:has(.nw) [data-testid="pag
 .sc-link button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;background:#fff;color:#0a0a0a;font:700 13px/1 inherit;cursor:pointer}
 /* zoom grand écran : les unités d'écran restent celles de l'écran réel */
 .nw{--vh:calc(1vh / var(--nz,1));--vw:calc(1vw / var(--nz,1));--vmin:calc(1vmin / var(--nz,1));--vmax:calc(1vmax / var(--nz,1))}
+/* 28 déc. (Brichel : « des boutons cachés ou trop serrés ») : au téléphone, la barre tient en entier ; les tranches ne s'écrasent plus ;
+   le crayon et la corbeille passent en bas de l'image, loin de « En cours » et des trois points. */
+.nw-utools,.nw-ubands{flex:none}.nw-ubands{gap:8px;padding:10px 0 8px;min-height:46px;scrollbar-width:none}.nw-ubands button{min-height:44px;padding:0 16px;font-size:14px;opacity:.9}.nw-ubands::-webkit-scrollbar{display:none}
+.nw-ugrid .nw-u-adm{top:auto;left:auto;right:10px;bottom:10px;gap:10px}.nw-ugrid .nw-u:has(.nw-u-adm) .nw-u-img{position:relative}
+.nw-u-ab{min-width:44px;height:44px}
+@media(max-width:760px){.nw-ugrid .nw-u-adm{position:absolute;top:0;bottom:auto;right:0;left:0;width:100%;aspect-ratio:var(--adm-r,16/9);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 10px;box-sizing:border-box;pointer-events:none}.nw-ugrid .nw-u-adm>*{pointer-events:auto}.nw-ulist .nw-u-ab,.nw-u-ab{min-width:44px;height:44px}
+  .nw-utools{gap:12px}.nw-uq,.nw-ujump{flex:1 1 100%;max-width:none;min-height:46px;box-sizing:border-box}.nw-uq input{font-size:16px}.nw-ujump{font-size:13px;letter-spacing:.04em}
+  .nw-tools:not(.nw-tools2) .nw-pc{display:none}.nw-tools:not(.nw-tools2){flex:1;justify-content:flex-end;gap:clamp(4px,1.6vw,8px);overflow:visible;-webkit-mask:none;mask:none}.nw-tools:not(.nw-tools2) button{width:clamp(36px,10.6vw,42px);height:clamp(36px,10.6vw,42px)}}
+@media(max-width:760px){.nw-tools:not(.nw-tools2) .nw-quit span{display:none!important}.nw-tools:not(.nw-tools2) .nw-quit{display:grid!important;place-items:center!important;padding:0!important;min-width:0!important;gap:0!important}}

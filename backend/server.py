@@ -1552,6 +1552,32 @@ class BrouillonInput(BaseModel):
     sortie: bool = False  # le geste « Publier » ou « Dépublier » : une œuvre annoncée sort vraiment, ou se retire vraiment
 
 
+class PagesInput(BaseModel):
+    look: Optional[Dict[str, Any]] = None
+    cxInt: Optional[Dict[str, Any]] = None
+
+
+_HEX6 = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+@api_router.put("/creations/{cid}/pages")
+async def set_pages(cid: str, payload: PagesInput, _admin=Depends(require_admin)):
+    """L'intérieur d'un livre (papier, texture, style), choisi pendant la lecture : ne touche qu'à ce champ."""
+    old = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1})
+    if not old:
+        raise HTTPException(404, "Création introuvable")
+    mot = lambda x: x if isinstance(x, str) and re.fullmatch(r"[\w \-]{0,40}", x) else ""
+    L, over = payload.look or {}, (payload.look or {}).get("over") or {}
+    over = over if isinstance(over, dict) else {}
+    propre = {k: over[k] for k in ("p", "p2", "p3", "ink", "ink2") if isinstance(over.get(k), str) and _HEX6.match(over[k])}
+    propre.update({k: mot(over.get(k)) for k in ("tex", "d", "r") if mot(over.get(k))})
+    look = {**({"theme": mot(L.get("theme"))} if mot(L.get("theme")) else {}), "over": propre} if L else None
+    cx = {k: v for k, v in (payload.cxInt or {}).items() if k in ("cxPage", "cxTint") and isinstance(v, str) and (not v or _HEX6.match(v))}
+    val = {**({"look": look} if look else {}), **({"cxInt": cx} if any(cx.values()) else {})}
+    await db.creations.update_one({"id": cid}, {"$set": {"reader_interieur": val, "updated_at": now_iso()}})
+    return {"ok": True, "reader_interieur": val}
+
+
 # l'interrupteur Brouillon / Sur ma Station : ne touche qu'à ce champ (rien d'autre n'est renvoyé, rien ne peut être vidé)
 @api_router.put("/creations/{cid}/brouillon")
 async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(require_admin)):

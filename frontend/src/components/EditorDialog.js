@@ -3,6 +3,8 @@ import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
+import { ChoixPages } from "@/components/nexus/LesPages";
+import { interieurDe, pagesDe, pagesVersManuscrit } from "@/lib/pages";
 import { confirmer } from "@/components/Engagement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
@@ -303,7 +305,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const groupeDe = (k) => (ETAPES.find(([, ks]) => ks.includes(k === "themes" || k === "wsedit" ? "world" : k)) || ETAPES[0]); // l'atelier des mondes vit dans « Mondes »
   const SECS = dock ? SECTIONS.filter(([k]) => groupeDe(sec)[1].includes(k)) : only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS;
   const [dirty, setDirty] = useState(false);
-  const dirtyR = useRef(false); dirtyR.current = dirty; const saveOkR = useRef(false); // le dernier enregistrement a-t-il réussi ?
+  const dirtyR = useRef(false); dirtyR.current = dirty; const saveOkR = useRef(false), pagesR = useRef(null); // le dernier enregistrement a-t-il réussi ?
   const [askLeave, setAskLeave] = useState(false);
   const [peek, setPeek] = useState(false);
   const [wtFull, setWtFull] = useState(false); // atelier des thèmes en plein écran
@@ -492,6 +494,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       const garde = new Set((payload.tracks || []).map((t) => ids[t.id] || t.audio_id).filter(Boolean));
       for (const t of (initial?.tracks || [])) if (t.audio_id && !garde.has(t.audio_id)) deleteAsset(t.audio_id).catch(() => {});
       if (!auto) toast.success(isEdit ? "Création mise à jour" : "Création ajoutée");
+      if (pagesR.current && isEdit) { const M = pagesR.current; pagesR.current = null; pagesVersManuscrit(initial.id, M).catch(() => toast.warning("Le Manuscrit n'a pas pu suivre les nouvelles pages : rouvre-le pour vérifier son papier.")); }
       dropDraft(isEdit ? initial.id : null); setDirty(false); saveOkR.current = true; onSaved?.(saved); if (!only && !dock) close();
     } catch { toast.error("Erreur lors de l'enregistrement"); } finally { setSaving(false); }
   };
@@ -515,6 +518,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const wsCur = LEGACY[form.world_style] || form.world_style || "";
   const wsMine = myThemes.find((d) => d.key === wsCur);
   const ws = wsMine ? (WORLD_STYLES[wsMine.base] ? wsMine.base : wsAuto) : WORLD_STYLES[wsCur] ? wsCur : wsAuto;
+  const lesPages = ["chapters", "reader"].includes(form.launch_type) && !form.sens_lecture && <div className="rl-pages" data-testid="editor-pages"><p className="rl-sub"><b>Les pages</b><span>L'intérieur du livre, tel que tes lecteurs le voient. Pendant la lecture, le crayon ouvre le même réglage.</span></p><ChoixPages v={pagesDe(form, LOOK_OF_WORLD[ws] || "didone")} set={(M) => { pagesR.current = M; set("reader_interieur", interieurDe(M)); }} codex={readFmtOf(form.reader_format || form.jaquette?.format || "livre") === "codex"} /></div>;
   const wsOrig = !wsMine ? worldOverrideOf(ws) : null; // le monde d'origine, tel que l'artiste l'a modifié pour toute la Station
   const acc = form.accent || autoAccent || "var(--brand)";
   const units = form.launch_type === "chapters" ? form.chapters || [] : form.launch_type === "episodes" ? form.episodes || [] : null;
@@ -983,6 +987,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <button type="button" className="rl-ol-stage" onClick={objetLivre} aria-label="Habiller le livre"><span className="nx-ov-obj rl-ol-obj" style={{ "--rx": "-8deg", "--ry": "-28deg" }}><Box3D b={{ id: "ol-" + (form.id || "n"), title: form.title || "Sans titre", sub: form.tagline || "", format: form.jaquette?.format === "codex" ? "codex" : "livre", spine: form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre" }, house: (form.univers || "STATION NEXUS").toUpperCase(), cote: "SN", emblem: form.kanji }} cover={cover} /></span></button>
           <p className="rl-sub"><b>L'objet de ce livre</b><span>Celui que tes visiteurs voient sur ta Station. Sa reliure, sa couverture, son papier ou ses pages de verre (codex) se choisissent dans l'atelier du livre.</span></p>
           <button type="button" className="rl-btn go rl-wide" onClick={objetLivre} data-testid="editor-objet-livre-go">Habiller le livre</button>
+          {lesPages}
         </div>
       );
       const jb = { id: "jaq-" + (form.id || "nouveau"), title: form.title || "Sans titre", sub: form.tagline || "", format: fmtOfCreation({ ...form, jaquette: { ...(form.jaquette || {}), format: "" } }, catLabel), roomLabel: catLabel || "Station", cote: "SN-000", house: "STATION NEXUS", emblem: form.kanji };
@@ -1001,6 +1006,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <div className="rl-objet-f">
             <JaquetteFields b={jb} sp={sp} setSp={setSp} />
             <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un livre comme un Codex."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format-2" /></Field>
+            {lesPages}
           </div>
         </div>
       );

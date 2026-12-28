@@ -1048,8 +1048,8 @@ export default function NexusWorld(p) {
     <div className={"nw-units v-" + (view === "list" ? "list" : "grid")} data-testid="nw-units">
       <div className="nw-utools">
         <p className="nw-k">{plural(units.length, unitWord, unitWord + "s")}{current != null ? ` · en cours : ${unitWord} ${current + 1}` : ""}</p>
-        {c.its.length > 8 && <label className="nw-uq"><IoSearch size={14} /><input value={uq} onChange={(e) => setUq(e.target.value)} placeholder={`N° ou titre d'${unitWord}`} aria-label={`Chercher un ${unitWord}`} data-testid="nw-unit-search" />{uq && <button type="button" onClick={() => setUq("")} aria-label="Effacer"><IoClose size={13} /></button>}</label>}
-        {current != null && c.its.length > 8 && <button type="button" className="nw-ujump" onClick={() => { setUq(""); setBand(Math.floor(current / step)); setTimeout(() => document.querySelector(`[data-testid="nw-${c.its[current]?.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }} data-testid="nw-unit-jump">Aller à l'{unitWord === "chapitre" ? "chapitre" : "épisode"} en cours</button>}
+        {c.its.length > 8 && <label className="nw-uq"><IoSearch size={14} /><input value={uq} onChange={(e) => setUq(e.target.value)} placeholder={unitWord === "chapitre" ? "N° ou titre du chapitre" : `N° ou titre d'${unitWord}`} aria-label={`Chercher un ${unitWord}`} data-testid="nw-unit-search" />{uq && <button type="button" onClick={() => setUq("")} aria-label="Effacer"><IoClose size={13} /></button>}</label>}
+        {current != null && c.its.length > 8 && <button type="button" className="nw-ujump" onClick={() => { setUq(""); setBand(Math.floor(current / step)); setTimeout(() => document.querySelector(`[data-testid="nw-${c.its[current]?.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }} data-testid="nw-unit-jump">Aller {unitWord === "chapitre" ? "au chapitre" : "à l'épisode"} en cours</button>}
         <div className="nw-vt" role="radiogroup" aria-label="Taille du texte" title="Taille du texte">
           {FS.map(([k, l]) => <button key={k} role="radio" aria-checked={fs === k} aria-label={`Texte ${l.toLowerCase()}`} title={`Texte ${l.toLowerCase()}`} className={"nw-fsb f-" + k + (fs === k ? " on" : "")} onClick={() => setFs(k)} data-testid={`nw-fs-${k}`}>Aa</button>)}
         </div>
@@ -1280,8 +1280,8 @@ export default function NexusWorld(p) {
           <button onClick={onFav} className={fav ? "on" : ""} title={fav ? "Retirer des favoris" : "Ajouter aux favoris"} aria-label="Favori" data-testid="nw-fav">{fav ? <IoHeart size={16} /> : <IoHeartOutline size={16} />}</button>
           {isAdmin && <button onClick={onEdit} title="Modifier l'œuvre (identité, monde, contenu, médias…)" aria-label="Modifier l'œuvre" data-testid="detail-edit"><IoCreateOutline size={16} /></button>}
           <button onClick={() => setCard({})} title="Partager l'œuvre (carte Instagram, WhatsApp, message…)" aria-label="Partager" data-testid="nw-card"><IoShareSocialOutline size={16} /></button>
-          {isAdmin && onAtelier && <button onClick={onAtelier} title="Ouvrir son œuvre dans l'atelier" aria-label="Ouvrir dans l'atelier" data-testid="detail-atelier" className="nw-at">工</button>}
-          <button onClick={() => { sfx("back"); goWorldHome(); }} title="Accueil de l'œuvre" aria-label="Accueil de l'œuvre" data-testid="nw-home"><IoHomeOutline size={17} /></button>
+          {isAdmin && onAtelier && <button onClick={onAtelier} title="Ouvrir son œuvre dans l'atelier" aria-label="Ouvrir dans l'atelier" data-testid="detail-atelier" className="nw-at nw-pc">工</button>}
+          <button onClick={() => { sfx("back"); goWorldHome(); }} title="Accueil de l'œuvre" aria-label="Accueil de l'œuvre" className="nw-pc" data-testid="nw-home"><IoHomeOutline size={17} /></button>
           <button className="nw-quit" onClick={exitWorld} title="Quitter l'univers (retour au menu principal)" data-testid="nw-exit"><IoExitOutline size={16} /><span>Quitter l'univers</span></button>
         </div>}
       </header>

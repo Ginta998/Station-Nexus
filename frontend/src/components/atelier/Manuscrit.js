@@ -33,12 +33,14 @@ import { Etui3D } from "@/components/atelier/AlexEdition";
 import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 import { urlIci } from "@/lib/station";
+import { CX_COEURS, CX_LISERES, PTEX, PTONES, interieurDe, paperSpec } from "@/lib/pages";
+export { PTEX, PTONES, paperSpec };
 // l'objet choisi dans l'atelier du livre, recopié sur la création de la Station (la même jaquette partout)
 export async function objetVersStation(cid, jaq, M) { const full = await getCreationFull(cid);
   // l'atelier du livre ne remplace jamais un objet qui n'est pas un livre (une cassette, un disque) : c'est à l'auteur de le décider
   const f = (full.jaquette || {}).format || full.object_format || ""; if (f && !["livre", "codex"].includes(f)) return null;
   // l'intérieur aussi (papier, encre, cœur et liseré du Codex) : la Station lit le livre comme l'Atelier le montre
-  const interieur = M ? { look: paperSpec(M) || null, cxInt: M.paper?.cxPage || M.paper?.cxTint ? { cxPage: M.paper.cxPage || "", cxTint: M.paper.cxTint || "" } : null } : full.reader_interieur;
+  const interieur = M ? interieurDe(M) : full.reader_interieur;
   return updateCreation(cid, { ...full, jaquette: { ...jaq }, ...(interieur ? { reader_interieur: interieur } : {}) }, true); }
 
 // ============ MANUSCRIT — écrire un livre ============
@@ -268,27 +270,10 @@ function Shelf({ store, onOpen, onRead }) {
 }
 
 /* ---------- Le papier : tout ce qu'on a (couleurs, textures d'Alexandrie, âge, réglure, identités) ---------- */
-export const PTONES = [["blanc", "Blanc", "#fbfaf6"], ["creme", "Crème", "#f3ecdd"], ["ivoire", "Ivoire", "#efe6cf"], ["vieilli", "Vieilli", "#ead9b8"], ["sepia", "Sépia", "#e3cfa8"], ["kraft", "Kraft", "#c9a77c"],
-  ["gris", "Gris perle", "#dcd9d2"], ["bleu", "Bleuté", "#e3e9ee"], ["rose", "Rosé", "#f1e2dc"], ["vert", "Vert d'eau", "#e2e8da"], ["ardoise", "Ardoise", "#2b2f35"], ["nuit", "Encre de nuit", "#16130f"], ["noir", "Noir", "#1c1b1d"]];
-export const PTEX = [["plain", "Lisse"], ["grain", "Grain"], ["laid", "Vergé"], ["fiber", "Fibres"], ["canvas", "Toile"], ["washi", "Washi"], ["frost", "Glacé"], ["watercolor", "Aquarelle"], ["sand", "Sable"], ["news", "Journal"],
-  ["fog", "Brume"], ["vignette", "Bords sombres"], ["candle", "Bougie"], ["film", "Pellicule"], ["screen", "Trame"], ["scan", "Écran"], ["stars", "Étoiles"], ["nebula", "Nébuleuse"], ["deco", "Art déco"], ["rig", "Plaque"], ["circle", "Cercle"]];
 export const PAGES_AGE = [[0, "Neuf"], [1, "Un peu jauni"], [2, "Ancien"]];
-const lumOf = (h) => { const n = parseInt(String(h).slice(1), 16); return ((n >> 16 & 255) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114) / 255; };
-const mix = (h, k) => { const n = parseInt(String(h).slice(1), 16); const f = (v) => Math.round(Math.max(0, Math.min(255, k < 0 ? v * (1 + k) : v + (255 - v) * k))).toString(16).padStart(2, "0"); return "#" + f(n >> 16 & 255) + f(n >> 8 & 255) + f(n & 255); };
-// l'identité de la page (celle du lecteur d'Alexandrie) : une identité choisie, retouchée par le papier
-export function paperSpec(M) {
-  const P = M.paper || {}; const over = {}; const t = PTONES.find((x) => x[0] === P.tone);
-  if (t) { const dark = lumOf(t[2]) < 0.4; Object.assign(over, { p: t[2], p2: mix(t[2], dark ? 0.06 : -0.06), p3: mix(t[2], dark ? 0.12 : -0.15), ink: dark ? "#ece6d9" : "#211c15", ink2: dark ? "#a9a294" : "#6a5f4e" }); }
-  if (P.tex) over.tex = P.tex;
-  if (!M.look && !Object.keys(over).length) return null;
-  if (!M.look) Object.assign(over, { d: "Cormorant Garamond", r: "Spectral" });
-  return { theme: M.look || undefined, over };
-}
 const sampleHtml = (title) => `<p class="k">CHAPITRE 1</p><h4>${esc(title || "Ton livre")}</h4><p>La pluie tombait depuis trois jours sur la ville basse. Les néons des enseignes se dédoublaient dans les flaques, et personne ne levait plus les yeux.</p><p>Elle avait appris à se méfier des choses qui étaient en approche.</p>`;
 
 // l'intérieur d'un Codex : la couleur du cœur des pages et celle du liseré (la tranche du verre)
-const CX_COEURS = [["", "D'origine"], ["#e7e4dd", "Ivoire"], ["#f4f1ea", "Blanc"], ["#e6d9bf", "Sable"], ["#dde7f0", "Ciel pâle"], ["#151a22", "Fumé"], ["#0f1a2b", "Nuit bleue"], ["#2a1218", "Bordeaux"], ["#13241c", "Forêt"]];
-const CX_LISERES = [["", "D'origine"], ["#8fd3bf", "Vert d'eau"], ["#e0a03c", "Ambre"], ["#ff8fb1", "Rose"], ["#9cc8f2", "Glacier"], ["#b9a6ff", "Lavande"], ["#e0533c", "Braise"], ["#d8b45a", "Or"], ["#eef0f2", "Blanc"]];
 const clairDe = (h) => { const n = parseInt((h || "#000").slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.5; };
 export const cxVars = (P = {}) => ({ ...(P.cxPage ? { "--cx-core": P.cxPage, color: clairDe(P.cxPage) ? "#17191d" : "#e7eef7" } : {}), ...(P.cxTint ? { "--case": P.cxTint } : {}) });
 function CodexInterieur({ P = {}, set }) {
@@ -307,13 +292,13 @@ function PagePreview({ M, title, two = true }) {
 // le papier, choisi comme dans le Carnet (sert dans l'atelier du livre et dans le panneau « Papier »)
 function PaperFields({ M, set }) {
   const P = M.paper || {}; const codex = M.jaq?.format === "codex"; const look = lookFrom(paperSpec(M) || { theme: "", over: {} });
-  const setP = (k, v) => set({ paper: { ...P, [k]: v } });
+  const setP = (k, v) => set({ paper: { ...P, ...(k === "tone" ? { hex: undefined } : {}), [k]: v } });
   if (codex) return <><p className="msx-m">Un Codex a des pages de verre : leur matière (Lames, Cristal, Strates, Circuit…) se choisit dans « Le livre ».</p>
     <Lab>LA RÉGLURE</Lab><div className="msx-chips">{[["", "Uni"], ["ligne", "Ligné"], ["quadrille", "Quadrillé"], ["points", "Pointillé"]].map(([k, n]) => <Chip key={k || "u"} on={(M.lines || "") === k} onClick={() => set({ lines: k })}>{n}</Chip>)}</div></>;
   const base = look?.p || "#f3ecdd";
   return (
     <>
-      <Tiroir lab="LA COULEUR DU PAPIER" tid="ms-tir-tone" val={P.tone ? (PTONES.find((x) => x[0] === P.tone) || [, "Auto"])[1] : "Auto"} ap={<i className="msb-tir-sw" style={{ background: P.tone ? (PTONES.find((x) => x[0] === P.tone) || [, , base])[2] : M.look ? (LOOKS[M.look]?.p || base) : "#f3ecdd" }} />}>
+      <Tiroir lab="LA COULEUR DU PAPIER" tid="ms-tir-tone" val={P.hex ? "À toi" : P.tone ? (PTONES.find((x) => x[0] === P.tone) || [, "Auto"])[1] : "Auto"} ap={<i className="msb-tir-sw" style={{ background: P.hex ? P.hex : P.tone ? (PTONES.find((x) => x[0] === P.tone) || [, , base])[2] : M.look ? (LOOKS[M.look]?.p || base) : "#f3ecdd" }} />}>
       <div className="msb-tones">
         <button className={!P.tone ? "on" : ""} onClick={() => setP("tone", "")} title="Celle de l'intérieur choisi"><i style={{ background: M.look ? (LOOKS[M.look]?.p || base) : "#f3ecdd" }} /><span>Auto</span></button>
         {PTONES.map(([k, n, c]) => <button key={k} className={P.tone === k ? "on" : ""} onClick={() => setP("tone", k)} data-testid={`ms-tone-${k}`}><i style={{ background: c }} /><span>{n}</span></button>)}

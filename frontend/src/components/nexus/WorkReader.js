@@ -11,6 +11,8 @@ import { blocksToHtml } from "@/lib/blocks";
 import { useRadio, RadioEngine, artOf } from "@/components/atelier/Radio";
 import { IoPause, IoPlay, IoPlaySkipForward, IoChevronUp, IoMusicalNotes } from "react-icons/io5";
 import { holdAmbient } from "@/lib/ambient";
+import LesPages from "@/components/nexus/LesPages";
+import { interieurDe, pagesDe } from "@/lib/pages";
 
 const PUB_AT = { pub: true, config: { radio: [] }, saveConfig: async () => {} };
 const YT = /(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/;
@@ -138,7 +140,9 @@ export default function WorkReader(props) {
   if (!props.entry && aPlanches(props.item)) return <PlancheReader {...props} />;
   return <WorkReaderLivre {...props} />;
 }
-function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, onFix, noPdf = true }) {
+function WorkReaderLivre({ item: oeuvre, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, onFix, onPages, noPdf = true }) {
+  // l'artiste change les pages : le livre montre son essai tout de suite ; rien n'est gardé avant « Garder »
+  const [essai, setEssai] = useState(null); const item = useMemo(() => (essai && oeuvre ? { ...oeuvre, reader_interieur: interieurDe(essai) } : oeuvre), [oeuvre, essai]);
   const [ended, setEnded] = useState(false); // fin de l'œuvre : écran de fin et œuvre suivante
   const { playReadingUrl, toggleReadingUrl, pauseReading, resumeReading, endReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
   const built = useMemo(() => (entry ? { book: bookOfEntry(entry), map: [0] } : bookOfCreation(item, { unitKey, catLabel, format, locked, look })), [item, entry, unitKey, catLabel, format, look]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -231,11 +235,13 @@ function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format =
     <div className={"wr-wm" + (extrait ? " ex" : "")} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i}>{extrait ? "EXTRAIT · STATION NEXUS" : `${filigraneName()} · STATION NEXUS`}</span>)}</div>, document.body);
   return (<>
     {endCard}{wm}
+    {essai && <LesPages v={essai} set={setEssai} codex={format === "codex"} fermer={() => setEssai(null)} garder={async () => { const ok = await onPages(essai); if (ok) setEssai(null); return ok; }} />}
     <RadioEngine radio={radio} />
     {curUnit && <PassageLayer item={item} unit={curUnit} unitIndex={map[ci]} unitLabel={`${unitKey === "episodes" ? "Épisode" : "Chapitre"} ${map[ci] + 1}`} />}
     <Reader book={book} cover={cover || (entry?.cover ? mediaUrl(entry.cover) : null)} onClose={onClose} backLabel={entry ? "Retour" : "Retour au monde"} path={where}
       startCh={startCh} keepSaved={resume} onProgress={onProgress} workMusic={music} noPdf={noPdf}
       onFix={onFix ? (edits) => onFix(edits.map((e) => ({ ...e, unit: entry ? 0 : map[e.ch] ?? null }))) : undefined}
+      onPages={onPages && item ? () => setEssai(pagesDe(oeuvre, look)) : undefined}
       onEditChapter={onEditUnit ? (entry ? () => onEditUnit(0) : (c) => onEditUnit(map[c] ?? map[0] ?? 0)) : undefined}
       radio={radio}
       musicBar={player && !barMin ? <MusicBar m={player} onMin={() => setBarMin(true)} /> : null}

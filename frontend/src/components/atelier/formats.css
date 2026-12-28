@@ -336,3 +336,6 @@ html[data-tablet] .ax-reader .ax-flow{padding-left:clamp(30px,6.5vw,70px);paddin
 .jq-cards.jq-tiles button i{width:100%;height:auto;aspect-ratio:2/3;max-width:54px;border-radius:0}
 .jq-cards.jq-tiles button b{font-size:11.5px;font-weight:500;line-height:1.2}
 .jq-cards.jq-tiles button small{display:none}
+/* 28 déc. : les choix respirent (deux rangées ne se touchent plus), et l'élu se voit sans bouger ni déborder sur son voisin */
+.jq-seg,.jq-sw{gap:10px}.jq-seg+.jq-seg,.jq-seg+.jq-sw,.jq-sw+.jq-seg{margin-top:12px}.jq-seg button{min-height:42px}.jq-sw>button{width:36px;height:36px}.jq-sw>button.auto{height:36px}
+.jq-sw>button.on:not(.auto){transform:none;clip-path:none;outline:3px solid currentColor;outline-offset:2px;box-shadow:none}

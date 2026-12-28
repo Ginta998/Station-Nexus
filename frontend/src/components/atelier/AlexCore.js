@@ -801,7 +801,7 @@ export function Reader(props) {
   if (!ok) return <AgeGate title={props.book.title} onOk={() => setOk(true)} onBack={props.onClose} />;
   return <ReaderInner {...props} />;
 }
-function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, cueOn, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
+function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, cueOn, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix, onPages }) {
   const ed = edition?.style || "";
   // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
   const [fix, setFix] = useState(false); const fixR = useRef(false); fixR.current = fix;
@@ -828,6 +828,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   }, [cf]); // eslint-disable-line react-hooks/exhaustive-deps
   const relayoutRef = useRef(null);
   const [aa, setAa] = useState(false);
+  const [crayon, setCrayon] = useState(false); // le crayon : le texte, les pages, ou tout le chapitre
   const [plus, setPlus] = useState(false); // les options rangées (téléphone)
   // Plein écran : le livre (ou la cassette) prend tout l'écran, les barres se cachent et reviennent quand on bouge
   const [full, setFull] = useState(false);
@@ -1326,12 +1327,12 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
         <span className="grow" />
         {!onModify && book.mine && !book.src ? onEdit && <button className="ax-rb" onClick={() => onEdit(book.itemId)}><IoCreateOutline size={15} /> <span>Écrire</span></button>
           : onModify && <button className="ax-rb" onClick={onModify} title="Modifier le texte, les images, les vidéos" data-testid="alex-modify"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
-        {radio && <button className={"ax-rb" + (radio.playing ? " on" : "")} onClick={() => { setMusic((m) => !m); setToc(false); setNotes(false); }} aria-expanded={music} data-testid="alex-music" title={radio.pl ? radio.info?.title || radio.pl.title : "Musique"}><IoMusicalNotes size={15} /> <span>{radio.pl ? <span className="ax-rb-now">{radio.info?.title || radio.pl.title}</span> : "Musique"}</span></button>}
+        {radio && <button className={"ax-rb" + (workMusic ? " ax-pc" : "") + (radio.playing ? " on" : "")} onClick={() => { setMusic((m) => !m); setToc(false); setNotes(false); }} aria-expanded={music} data-testid="alex-music" title={radio.pl ? radio.info?.title || radio.pl.title : "Musique"}><IoMusicalNotes size={15} /> <span>{radio.pl ? <span className="ax-rb-now">{radio.info?.title || radio.pl.title}</span> : "Musique"}</span></button>}
         {workMusic && <button className={"ax-rb" + (workMusic.playing ? " on" : "")} onClick={workMusic.toggle} title={workMusic.playing ? "Mettre la musique en pause" : "Lancer la musique de lecture"} data-testid="alex-work-music">{workMusic.playing ? <IoPause size={15} /> : <IoMusicalNotes size={15} />} <span>{workMusic.playing ? <span className="ax-rb-now">{workMusic.title || "Musique"}</span> : "Musique"}</span></button>}
         {radio?.pl && !radio.pub && <button className="ax-rb ax-rb-sq" onClick={radio.toggle} title={radio.playing ? "Pause" : "Lecture"} data-testid="alex-music-toggle">{radio.playing ? <IoPause size={15} /> : <IoPlay size={15} />}</button>}
         {radio?.pl && !radio.pub && <button className="ax-rb ax-rb-sq" onClick={radio.next} title="Morceau suivant" data-testid="alex-music-next"><IoPlaySkipForward size={15} /></button>}
         {/* le reste, rangé : sur téléphone dans « … », sur grand écran dans la barre */}
-        {onFix && !fix && <button className="ax-rb ax-rb-fix" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Modifier le texte ici, sur la page : corrige un mot, une phrase" data-testid="alex-fix"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
+        {onFix && !fix && <button className="ax-rb ax-rb-fix" onClick={() => { sfx?.("select"); setToc(false); setNotes(false); setMusic(false); setVid(false); setPlus(false); if (onPages) setCrayon((v) => !v); else setFix(true); }} aria-expanded={onPages ? crayon : undefined} title="Modifier : le texte, ou les pages" data-testid="alex-fix"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
         <button className={"ax-rb ax-rb-sq ax-plus-b" + (plus ? " on" : "")} onClick={() => setPlus((v) => !v)} aria-expanded={plus} aria-label="Plus d'options" title="Plus d'options" data-testid="alex-plus">⋯</button>
         <span className={"ax-plus" + (plus ? " open" : "")} onClick={() => setPlus(false)}>
         {onIllustrate && <button className="ax-rb" onClick={onIllustrate} title="Ajouter une image à chaque chapitre qui n'en a pas (SteamGridDB, MyAnimeList, Open Library, Wikimedia Commons), jamais deux fois la même" data-testid="alex-illustrate"><IoColorWandOutline size={15} /> <span>Illustrer</span></button>}
@@ -1345,6 +1346,8 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
         {onCover && <button className="ax-rb" onClick={onCover} title="Changer l'artwork du livre" data-testid="alex-reader-cover"><IoImageOutline size={15} /> <span>Artwork</span></button>}
         <button className={"ax-rb ax-rb-sq" + (full ? " on" : "")} onClick={toggleFull} title={full ? "Quitter le plein écran" : "Plein écran : le livre prend tout l'écran"} aria-pressed={full} data-testid="alex-fullscreen">{full ? <IoContractOutline size={15} /> : <IoExpandOutline size={15} />}</button>
         <button className="ax-rb" onClick={() => { const v = !turnSound; setTurnSound(v); write("nx-alex-turn-sound", v); if (v) playPageTurn(fmt, 1); }} aria-pressed={!turnSound} title={turnSound ? "Couper le bruit des pages" : "Remettre le bruit des pages"} data-testid="alex-turn-sound">{turnSound ? <IoVolumeHighOutline size={16} /> : <IoVolumeMuteOutline size={16} />}</button>
+          {radio && workMusic && <button className="ax-rb ax-tel" onClick={() => { setMusic((m) => !m); setToc(false); setNotes(false); }}><IoMusicalNotes size={15} /> <span>Une autre musique</span></button>}
+        <button className="ax-rb ax-tel" onClick={() => { setMark((m) => !m); sfx?.("select"); }} aria-pressed={mark}>{mark ? <IoBookmark size={15} /> : <IoBookmarkOutline size={15} />} <span>{mark ? "Enlever le marque-page" : "Marquer cette page"}</span></button>
         </span>
         <span className="ax-aa-wrap">
           <button className={"ax-rb ax-rb-sq ax-aa-b" + (aa ? " on" : "")} onClick={() => setAa((v) => !v)} aria-expanded={aa} title="Confort de lecture : taille, interligne, police, page" data-testid="alex-aa">Aa</button>
@@ -1366,8 +1369,12 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
           </>, document.body)}
         </span>
         <button className="ax-rb" onClick={() => { setToc((t) => !t); setMusic(false); setVid(false); }} aria-expanded={toc} title="Sommaire" data-testid="alex-toc"><IoList size={16} /> <span>Sommaire</span></button>
-        <button className={"ax-rb" + (mark ? " on" : "")} onClick={() => { setMark((m) => !m); sfx?.("select"); }} aria-pressed={mark} title="Marque-page">{mark ? <IoBookmark size={16} /> : <IoBookmarkOutline size={16} />}</button>
+        <button className={"ax-rb ax-pc" + (mark ? " on" : "")} onClick={() => { setMark((m) => !m); sfx?.("select"); }} aria-pressed={mark} title="Marque-page">{mark ? <IoBookmark size={16} /> : <IoBookmarkOutline size={16} />}</button>
       </header>
+      {crayon && onFix && !fix && <><i className="ax-crayon-f" onClick={() => setCrayon(false)} aria-hidden="true" /><div className="ax-crayon" role="menu" data-testid="alex-crayon">
+        <button role="menuitem" onClick={() => { setCrayon(false); if (cf.bg) { setCfK("bg", ""); toast("Ta page de lecture est revenue à celle du livre, pour voir ce que tu changes."); } onPages(); }} data-testid="alex-pages"><IoColorPaletteOutline size={24} aria-hidden="true" /><span><b>Les pages</b><small>Couleur, texture, style</small></span></button>
+        <button role="menuitem" onClick={() => { setCrayon(false); setFix(true); }} data-testid="alex-texte"><IoCreateOutline size={24} aria-hidden="true" /><span><b>Le texte</b><small>Écris directement sur la page</small></span></button>
+      </div></>}
       <div className="ax-stage">
         <button className="ax-turn l" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente"><IoArrowBack size={20} /></button>
         <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending") + (lbOn ? " lb-on" : "")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
