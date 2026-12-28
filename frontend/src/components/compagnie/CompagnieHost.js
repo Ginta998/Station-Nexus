@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoChatbubbleEllipsesOutline, IoDesktopOutline, IoEnterOutline, IoHandLeftOutline, IoLogoYoutube } from "react-icons/io5";
+import { IoChatbubbleEllipsesOutline, IoCallOutline, IoDesktopOutline, IoEnterOutline, IoHandLeftOutline, IoLogoYoutube } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { ICI } from "@/lib/station";
 import { setAppBadge } from "@/lib/push";
@@ -14,6 +14,8 @@ import { SALON, salle, useSalle, voie, mesVisas, garderVisa, oublierVisa, dit } 
 import { actif, de, son } from "@/components/voyage/terminal/base";
 import { cp, useCp, ouvrirDiscussion } from "./etat";
 import { commencer, passer } from "./Escouade";
+import { VocalSuivi } from "./Vocal";
+import { rejoindre, quitter, useVocal } from "./moteurVocal";
 import Discussion, { Tete } from "./Discussion";
 const Envoi = lazy(() => import("./Envoi")), Livrer = lazy(() => import("./Livrer")), Nouveau = lazy(() => import("./Nouveau")), Probleme = lazy(() => import("./Probleme")), Feuille = lazy(() => import("./Feuille"));
 import Inviter from "@/components/voyage/terminal/Inviter";
@@ -36,7 +38,7 @@ export function BoutonCompagnie({ className = "" }) {
 }
 
 export default function CompagnieHost() {
-  const { user } = useAuth(); const { isAdmin, profile } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte, livrer, envoi, equipe, nouveau, appli } = useCp(); const [m, setM] = useState(montre());
+  const { user } = useAuth(); const { isAdmin, profile } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte, livrer, envoi, equipe, nouveau, appli } = useCp(); const [m, setM] = useState(montre()); const vo = useVocal();
   useEffect(() => surMontrer(setM), []);
   const [perdu, setPerdu] = useState(0); useEffect(() => { const f = () => setPerdu((n) => n + 1); window.addEventListener("nx-visas", f); return () => window.removeEventListener("nx-visas", f); }, []); // un lien ouvert pour la première fois compte tout de suite
   // un membre connecté : si l'artiste lui a écrit, la discussion l'attend dans la bulle
@@ -103,6 +105,7 @@ export default function CompagnieHost() {
   // ce qu'on fait ensemble ne se propose qu'avec ceux qui sont dans la même salle, en ce moment
   const haut = (x) => { const la = x.l.v.id === salle.v?.id && (x.tous || x.f.la); return <div className="lz-gestes">
     {x.l.v.id === "moi" && D.filter((y) => x.tous || y.id === x.f.fil).map((x) => G(`cp-appeler-${x.id}`, IoEnterOutline, `Ouvrir à ${x.nom.split(" ")[0]}`, () => appeler(x), "fort"))}
+    {la && S.vocalOk && P.length > 0 && G("cp-vocal", IoCallOutline, vo.on ? "Raccrocher" : Object.keys(S.vocal).length ? "Rejoindre le vocal" : "Appeler en vocal", () => (vo.on ? quitter() : rejoindre()), vo.on ? "stop" : "")}
     {(la || m) && peutMontrer && P.length > 0 && (!S.ecran || m || S.ecran.de === S.moi) && G("cp-montrer", IoDesktopOutline, m ? "Arrêter de montrer" : "Montrer mon écran", () => (m ? arreter() : commencer()), m ? "stop" : "")}
     {la && m && P.filter((p) => x.tous || p.pid === x.f.fil).map((p) => G(`cp-passer-${p.pid}`, IoHandLeftOutline, S.mains.includes(p.pid) ? "Reprendre la main" : `Passer la main à ${p.nom.split(" ")[0]}`, () => passer(p.pid, !S.mains.includes(p.pid))))}
     {la && S.ecran && S.ecran.de !== S.moi && !regarde && G("cp-regarder", IoDesktopOutline, `L'écran ${de(S.ecran.nom.split(" ")[0])}`, () => cp.maj({ regarde: true, ouvert: false }), "fort")}
@@ -115,7 +118,7 @@ export default function CompagnieHost() {
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && !livrer && !envoi && <Discussion onFermer={() => cp.maj({ ouvert: false, plein: false })} haut={haut} toi={user?.name || salle.e.presents.find((p) => p.pid === salle.e.moi)?.nom || "Toi"} />}
     <Suspense fallback={<Attente />}>{livrer && <Livrer d={livrer} />}{nouveau && isAdmin && <Nouveau d={nouveau} />}{feuille && isAdmin && <Feuille d={feuille} onFermer={() => setFeuille(null)} />}{souci && <Probleme onFermer={() => setSouci(false)} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>
-    <VoyageRapide />{m && <Curseurs />}
+    <VoyageRapide />{m && <Curseurs />}<VocalSuivi />
     {video && S.la && <VideoEnsemble onFermer={() => cp.maj({ video: false })} />}
     {maPorte && isAdmin && <MaPorte onFermer={() => cp.maj({ maPorte: false })} />}
     {inviter && isAdmin && <Inviter onFermer={() => cp.maj({ inviter: false })} />}

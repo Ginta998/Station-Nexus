@@ -917,6 +917,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
     @r.post("/admin/voyage/{vid}/retirer")
     async def retirer(vid: str, _a=Depends(require_admin)):
         await un(vid); await db.visas.update_one({"id": vid}, {"$set": {"statut": "revoque"}})
+        from salle import salle_ici
+        salle_ici().reveiller()  # il sort tout de suite de la salle, et du vocal
         return {"ok": True}
 
     @r.put("/admin/voyage/{vid}")

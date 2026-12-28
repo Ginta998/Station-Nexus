@@ -10,6 +10,8 @@ import { arreter, montre, montrer, surMontrer } from "./montrer";
 import { couleurDe } from "./Curseurs";
 import { cp, ouvrirDiscussion } from "./etat";
 import { Tete } from "./Discussion";
+import Vocal, { voix } from "./Vocal";
+import { useVocal } from "./moteurVocal";
 import "./escouade.css";
 
 const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23,7 +25,7 @@ const prenom = (p) => p.nom.split(" ")[0];
 export const fait = (p, S) => (S.mains.includes(p.pid) ? "A la main" : S.ecran?.de === p.pid ? "Montre son écran" : p.ou || "Est là");
 
 export default function Escouade({ bureau = false }) {
-  const S = useSalle(); const [ouv, setOuv] = useState(false); const [m, setM] = useState(montre()); const R = useRef(null);
+  const S = useSalle(), V0 = useVocal(); const [ouv, setOuv] = useState(false); const [m, setM] = useState(montre()); const R = useRef(null);
   useEffect(() => surMontrer(setM), []);
   const L = [...S.presents].sort((a, b) => (b.pid === S.moi) - (a.pid === S.moi) || (b.pid === "hote") - (a.pid === "hote")); const autres = L.filter((p) => p.pid !== S.moi); const la = S.la && autres.length > 0;
   useEffect(() => { if (!la) setOuv(false); }, [la]);
@@ -33,15 +35,16 @@ export default function Escouade({ bureau = false }) {
   const parler = (p) => { setOuv(false); ouvrirDiscussion({ fil: hote ? p.pid : p.pid === "hote" ? S.moi : "tous", v: salle.v?.id }); };
   const r = ouv && R.current?.getBoundingClientRect();
   return <><div className={"esc" + (large ? " large" : "")} data-prive data-testid="escouade">
-    <button type="button" className="esc-b" ref={R} onClick={() => setOuv(!ouv)} aria-expanded={ouv} aria-label={`Avec toi : ${autres.map((p) => `${prenom(p)}, ${fait(p, S).toLowerCase()}`).join(" ; ")}`} data-testid="escouade-ouvrir">
-      {V.map((p) => <span key={p.pid} className={"esc-p" + (S.mains.includes(p.pid) ? " main" : "")} style={{ "--c": couleurDe(p.pid) }}><Tete nom={p.nom} photo={p.photo} />{S.mains.includes(p.pid) && <IoHandLeftOutline className="esc-m" aria-hidden="true" />}<span className="esc-t"><b>{prenom(p)}</b> {fait(p, S).toLowerCase()}</span></span>)}{reste > 0 && <span className="esc-r pc">+{reste}</span>}{autres.length > 3 && <span className="esc-r tel">+{autres.length - 3}</span>}</button>
+    <button type="button" className="esc-b" ref={R} onClick={() => setOuv(!ouv)} aria-expanded={ouv} aria-label={`Avec toi : ${autres.map((p) => `${prenom(p)}, ${S.vocal[p.pid] ? "en vocal, " : ""}${fait(p, S).toLowerCase()}`).join(" ; ")}`} data-testid="escouade-ouvrir">
+      {V.map((p) => <span key={p.pid} className={"esc-p" + (S.mains.includes(p.pid) ? " main" : "") + (V0.parle[p.pid] ? " parle" : "")} style={{ "--c": couleurDe(p.pid) }}><Tete nom={p.nom} photo={p.photo} />{S.mains.includes(p.pid) && <IoHandLeftOutline className="esc-m" aria-hidden="true" />}<span className="esc-t"><b>{prenom(p)}</b> {S.vocal[p.pid] ? (S.vocal[p.pid].muet ? "micro coupé" : "en vocal") : fait(p, S).toLowerCase()}</span></span>)}{reste > 0 && <span className="esc-r pc">+{reste}</span>}{autres.length > 3 && <span className="esc-r tel">+{autres.length - 3}</span>}</button><Vocal />
     {bureau && m && <button type="button" className="esc-stop" onClick={() => arreter()} data-testid="esc-arreter"><IoDesktopOutline size={16} aria-hidden="true" />Arrêter de montrer</button>}</div>
     {ouv && createPortal(<div className="cp esc-v" onPointerDown={(e) => { if (e.target === e.currentTarget) setOuv(false); }} data-prive>
       <section className="esc-f" role="dialog" aria-label="Ton escouade" style={r ? { "--x": `${Math.round(r.left)}px`, "--y": `${Math.round(r.bottom + 6)}px` } : undefined} data-testid="escouade-panneau">
         <header><h2>{L.length} ensemble</h2><button type="button" onClick={() => setOuv(false)} aria-label="Fermer"><IoClose size={24} /></button></header>
-        <ul>{L.map((p) => { const moi = p.pid === S.moi, a = S.mains.includes(p.pid); return <li key={p.pid} style={{ "--c": couleurDe(p.pid) }} data-testid={`esc-${p.pid}`}><Tete nom={p.nom} photo={p.photo} t={50} /><span><b>{moi ? "Toi" : prenom(p)}</b><small>{moi && a ? "Tu as la main" : moi && S.ecran?.de === p.pid ? "Tu montres ton écran" : fait(p, S)}</small></span>
+        <ul>{L.map((p) => { const moi = p.pid === S.moi, a = S.mains.includes(p.pid); const o = voix(p, S, V0); return <li key={p.pid} className={V0.parle[p.pid] ? "parle" : ""} style={{ "--c": couleurDe(p.pid) }} data-testid={`esc-${p.pid}`}><Tete nom={p.nom} photo={p.photo} t={50} /><span><b>{moi ? "Toi" : prenom(p)}</b><small>{o ? o + ", " : ""}{((x) => (o ? x.toLowerCase() : x))(moi && a ? "Tu as la main" : moi && S.ecran?.de === p.pid ? "Tu montres ton écran" : fait(p, S))}</small></span>
           {!moi && hote && !p.peut && <em>Visa {NOMV[p.niveau] || "limité"}</em>}{!moi && hote && p.peut && <button type="button" className={a ? "fort" : ""} onClick={() => (a ? passer(p.pid, false) : donner([p.pid]))} data-testid={`esc-main-${p.pid}`}><IoHandLeftOutline size={19} aria-hidden="true" />{a ? "Reprendre" : "Donner la main"}</button>}
           {!moi && <button type="button" className="ic" onClick={() => parler(p)} aria-label={`Écrire à ${prenom(p)}`} title={`Écrire à ${prenom(p)}`}><IoChatbubbleOutline size={21} /></button>}</li>; })}</ul>
+        <Vocal long />
         <footer>{hote && <button type="button" onClick={() => { setOuv(false); cp.maj({ inviter: true }); }} data-testid="esc-inviter"><IoAdd size={22} aria-hidden="true" />Inviter</button>}
           {hote && peuvent.length > 1 && <button type="button" onClick={() => (tous ? passer(null) : donner(peuvent.filter((p) => !S.mains.includes(p.pid)).map((p) => p.pid)))} data-testid="esc-tous"><IoHandLeftOutline size={20} aria-hidden="true" />{tous ? "Reprendre à tous" : "La main à tous"}</button>}
           {hote && <button type="button" onClick={() => { setOuv(false); if (m) arreter(); else commencer(); }}><IoDesktopOutline size={20} aria-hidden="true" />{m ? "Arrêter de montrer" : "Montrer mon écran"}</button>}

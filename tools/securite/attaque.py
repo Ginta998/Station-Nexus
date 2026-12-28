@@ -1063,6 +1063,13 @@ if atok:
     r=c.post("/api/salle/envoyer",json={"evts":[{"t":"main","d":{"a":lid}}]},headers=L);chk(f"La main : on ne se la donne pas ({r.status_code})",r.status_code==403)
     r=c.post("/api/salle/envoyer",json={"evts":[{"t":"main","d":{"a":lid}}]},headers=A);r=c.post("/api/salle/envoyer",json={"evts":[{"t":"clic","d":{"x":1}}]},headers=L);chk(f"La main : donnée par l'hôte, elle marche ({r.status_code})",r.status_code==200)
     r=c.post("/api/salle/envoyer",json={"evts":[{"t":"msg","d":{"texte":"faux"}}]},headers=L);chk(f"La salle : un événement réservé au serveur est refusé ({r.status_code})",r.status_code==422)
+    # le vocal (28 déc.) : personne n'est présenté à quelqu'un sans y être entré, et la mise en relation ne va qu'à la bonne personne
+    vo=lambda h,cc,t,d,**k:c.post("/api/salle/envoyer",json={"c":cc,"evts":[{"t":t,"d":d,**k}]},headers=h)
+    r=c.get("/api/salle/relais",headers={"X-Visa":faux});chk(f"Le vocal : une clé inventée n'obtient aucun relais ({r.status_code})",r.status_code==404)
+    n0=c.get("/api/salle/attendre",headers=A).json()["seq"];vo(L,"apL","signal",{"s":"secret-sdp"},a=["hote"]);vo(A,"apA","vocal",{"on":True});vo(L,"apL","signal",{"s":"secret-sdp"},a=["hote"]);r=c.get(f"/api/salle/attendre?depuis={n0}",headers=A);chk("Le vocal : sans y être entré, on n'atteint pas l'appareil de l'hôte","secret-sdp" not in r.text and "apA" in r.text)
+    vo(L,"apL","vocal",{"on":True});vo(L,"faux","signal",{"s":"secret-autre"},a=["hote"]);vo(L,"apL","signal",{"s":"secret-tous"});r=c.get(f"/api/salle/attendre?depuis={n0}",headers=A);chk("Le vocal : ni depuis un autre appareil, ni à tout le monde à la fois","secret-autre" not in r.text and "secret-tous" not in r.text)
+    vo(L,"apL","signal",{"s":"pour-hote"},a=["hote"]);r=c.get(f"/api/salle/attendre?depuis={n0}",headers=A);r2=c.get(f"/api/salle/attendre?depuis={n0}",headers=L);chk("Le vocal : la mise en relation n'arrive qu'à la bonne personne","pour-hote" in r.text and "pour-hote" not in r2.text)
+    vo(L,"apL","vocal",{"on":False});vo(A,"apA","vocal",{"on":False});r=c.get("/api/salle/attendre",headers=A).json();chk("Le vocal : raccrocher vide la liste",r["vocal"]=={})
     c.delete("/api/salle/ecran",headers=A);r=c.post("/api/salle/envoyer",json={"evts":[{"t":"clic","d":{}}]},headers=L);chk(f"La main : l'écran coupé, elle s'arrête ({r.status_code})",r.status_code==403)
     # la discussion
     l2=c.post("/api/admin/voyage-lien",json={"prenom":"Omar","niveau":"regard","duree":"7j","acces":"cles"},headers=A).json();O={"X-Visa":l2["cle"]}
@@ -1088,6 +1095,7 @@ if atok:
     j=c.post("/api/admin/voyage-lien",json={"prenom":"Zoé","niveau":"notes","duree":"7j","acces":"cles","oeuvre":"oe1"},headers=A).json();Z={"X-Visa":j["cle"]}
     r=c.get("/api/voyage/atelier",headers=Z);print(r.text[:300]) if r.status_code!=200 or "ok" not in r.text else None;chk("Une seule œuvre : elle sort, et rien d'autre",r.status_code==200 and r.json()["fiches"]==[] and "secret-oe2" not in r.text and "ok" in r.text)
     r=c.get("/api/salle/ecran",headers=Z);chk(f"Une seule œuvre : pas l'écran de l'hôte ({r.status_code})",r.status_code==403)
+    c.get("/api/salle/attendre",headers=Z);r=vo(Z,"apZ","vocal",{"on":True});r2=c.get("/api/salle/relais",headers=Z);r3=c.get("/api/salle/attendre",headers=Z).json();chk(f"Une seule œuvre : pas de vocal ({r.status_code}, {r2.status_code})",r.status_code==403 and r2.status_code==403 and r3["vocal"] is None)
     r=c.post("/api/admin/voyage-lien",json={"prenom":"Zoé","niveau":"ensemble","duree":"7j","oeuvre":"oe1"},headers=A);chk(f"Une seule œuvre : pas de niveau au-delà ({r.status_code})",r.status_code==422)
     r=c.put(f"/api/admin/voyage/{j['id']}",json={"niveau":"ensemble"},headers=A);chk(f"Une seule œuvre : ni en changeant le visa après ({r.status_code})",r.status_code==422)
     # les maquettes

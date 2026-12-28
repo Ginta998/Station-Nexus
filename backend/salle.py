@@ -11,6 +11,7 @@ Transport : attente longue et envois groupés (aucun WebSocket à ouvrir chez l'
 import asyncio
 import base64
 import hashlib
+import os
 import re
 import time
 import uuid
@@ -18,6 +19,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -28,8 +30,10 @@ ATTENTE = 20.0          # secondes d'une attente longue
 ABSENT = 45.0           # sans nouvelles depuis ce temps, la personne est partie
 ECRAN_MAX = 9_000_000  # octets gardés pour l'écran en direct ; au-delà, on redemande une image entière
 MORCEAU_MAX = 9_000_000
-EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "video", "jeu", "signal", "ou", "ecrit"}
+EVTS = {"curseur", "geste", "main", "main-demande", "clic", "touche", "ecoute", "video", "jeu", "signal", "vocal", "ou", "ecrit"}
+VOCAL_MAX = 8           # chacun envoie sa voix à tous les autres, directement : au-delà, un téléphone peine
 REACTIONS = ("❤️", "😂", "🔥", "👍", "😮", "🎉")  # les mêmes que le Salon a toujours eues
+TURN = "https://rtc.live.cloudflare.com/v1/turn/keys"
 SALLES: Dict[str, "Salle"] = {}
 _DEBIT: Dict[str, List[float]] = {}
 
@@ -65,6 +69,7 @@ class Salle:
         self.evts: List[dict] = []; self.seq = 0; self.presents: Dict[str, dict] = {}
         self.dehors: Dict[str, tuple] = {}  # ceux qui visitent la Station, avec un visa, sans être entrés dans l'Atelier
         self.ecran: Optional[dict] = None; self.mains: List[str] = []; self.video: Optional[dict] = None; self.tient: Dict[str, dict] = {}
+        self.vocal: Dict[str, dict] = {}  # qui est en vocal, et sur quel appareil (28 déc.). La voix elle-même ne passe jamais par ici
         self.ev = asyncio.Event(); self.vu = time.monotonic()
 
     def dire(self, t, d=None, de="", c="", a=None):
@@ -92,6 +97,9 @@ class Salle:
             self.fin_ecran()
         if pid in self.mains:
             self.mains.remove(pid)
+        v = self.vocal.pop(pid, None)
+        if v:
+            self.dire("vocal", {"on": False, "nom": p["nom"], "c": v["c"]}, pid)
         for k in [k for k, x in self.tient.items() if x["pid"] == pid]:
             self.tient.pop(k, None)
         if not self.presents:
@@ -280,12 +288,16 @@ def build_salle(db, nx):
                     await asyncio.wait_for(s.ev.wait(), timeout=max(0.05, min(5.0, fin - time.monotonic())))
                 except asyncio.TimeoutError:
                     pass
-                if m["visa"]:  # le visa retiré pendant l'attente ferme la salle tout de suite
-                    m = await moi(u)
+                if m["visa"]:  # le visa retiré pendant l'attente ferme la salle tout de suite, et coupe sa voix
+                    try:
+                        m = await moi(u)
+                    except HTTPException:
+                        s.sortir(m["pid"]); raise
 
     def etat(s, L, m):
         E = s.ecran
         return {"seq": s.seq, "evts": L, "presents": s.liste(), "moi": m["pid"], "rang": m["rang"], "main": s.mains[0] if s.mains else None, "mains": list(s.mains),
+                "vocal": None if (m["visa"] or {}).get("oeuvre") else {k: dict(x) for k, x in s.vocal.items()},
                 "video": {**s.video, "age": round(time.monotonic() - s.video["at"], 2)} if s.video and not (m["visa"] or {}).get("oeuvre") else None,
                 "ecran": {"de": E["de"], "nom": E["nom"], "serie": E["serie"], "quoi": E.get("quoi", "")} if E and not (m["visa"] or {}).get("oeuvre") else None}
 
@@ -334,6 +346,24 @@ def build_salle(db, nx):
                         raise HTTPException(422, "Vidéo inconnue")
                     s.video = {"id": vid, "titre": str(d.get("titre") or "")[:160], "t": max(0.0, min(864000.0, float(d.get("t") or 0))), "joue": bool(d.get("joue")), "de": m["nom"], "at": time.monotonic()} if vid else None
                     s.dire("video", {k: v for k, v in (s.video or {"id": ""}).items() if k != "at"} | {"nom": m["nom"]}, m["pid"], body.c); continue
+                if t in ("vocal", "signal") and (m["visa"] or {}).get("oeuvre"):
+                    raise HTTPException(403, "Ton visa ouvre une seule œuvre")
+                if t == "vocal":  # entrer, couper son micro, raccrocher. Un seul appareil par personne : le dernier arrivé
+                    la = s.vocal.get(m["pid"])
+                    if (d or {}).get("on"):
+                        if not la and len(s.vocal) >= VOCAL_MAX:
+                            raise HTTPException(409, f"Le vocal est complet : {VOCAL_MAX} personnes")
+                        premier = not s.vocal
+                        s.vocal[m["pid"]] = {"c": body.c, "muet": bool(d.get("muet"))}
+                        s.dire("vocal", {"on": True, "nom": m["nom"], "neuf": not la, "premier": premier}, m["pid"], body.c)
+                    elif la and la["c"] == body.c:
+                        s.vocal.pop(m["pid"], None); s.dire("vocal", {"on": False, "nom": m["nom"]}, m["pid"], body.c)
+                    continue
+                if t == "signal":  # la mise en relation de deux appareils : seulement entre deux personnes qui sont en vocal
+                    qui = a[0] if isinstance(a, list) and len(a) == 1 else None
+                    if (s.vocal.get(m["pid"]) or {}).get("c") == body.c and qui in s.vocal and qui != m["pid"]:
+                        s.dire("signal", d, m["pid"], body.c, [qui])
+                    continue
                 if t == "ecrit":  # « Lina écrit… » : seulement à ceux du même fil
                     f = str((d or {}).get("fil") or "")[:40]
                     if f != "tous":
@@ -346,6 +376,27 @@ def build_salle(db, nx):
                     a = [s.ecran["de"]]; d = {"nom": m["nom"]}
                 s.dire(t, d, m["pid"], body.c, a if isinstance(a, list) else None)
             return {"ok": True}
+
+    # ---------- le vocal : la voix va d'un appareil à l'autre, le serveur ne fait que les présenter ----------
+    @r.get("/relais")
+    async def relais(station: str = "", u=Depends(voyageur)):
+        """De quoi se trouver l'un l'autre. Sans clé : le lien direct. Avec TURN_KEY_ID et TURN_KEY_TOKEN (Emergent) : un relais, quand un réseau refuse le direct."""
+        with _Chez(await visee(station)):
+            m = await moi(u)
+            if (m["visa"] or {}).get("oeuvre"):
+                raise HTTPException(403, "Ton visa ouvre une seule œuvre")
+            debit("relais:" + STATION.get() + m["pid"], 12, 60)
+            direct = [{"urls": ["stun:stun.cloudflare.com:3478"]}]
+            i, k = os.environ.get("TURN_KEY_ID", ""), os.environ.get("TURN_KEY_TOKEN", "")
+            if not (i and k):
+                return {"glace": direct, "relais": False}
+            try:
+                async with httpx.AsyncClient(timeout=6) as c:
+                    x = await c.post(f"{TURN}/{i}/credentials/generate-ice-servers", headers={"Authorization": f"Bearer {k}"}, json={"ttl": 21600})
+                x.raise_for_status(); L = x.json()["iceServers"]
+                return {"glace": L if isinstance(L, list) else [L], "relais": True}
+            except Exception:  # noqa: BLE001 — le relais ne répond pas : le direct marche encore
+                return {"glace": direct, "relais": False}
 
     # ---------- l'écran en direct ----------
     @r.post("/ecran")

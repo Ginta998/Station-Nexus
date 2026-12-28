@@ -57,6 +57,9 @@ async def graines():
       {"slug":"ada-okonkwo","nom":"Station Okonkwo","artiste":"Ada Okonkwo","ouverte":True,"proprietaires":["ua"],"couleurs":["#0a0806","#d9a62e","#e8524a"],"embleme":"A"},
       {"slug":"sacha-levy","nom":"Studio Levy","artiste":"Sacha Levy","ouverte":True,"proprietaires":["us"],"couleurs":["#0d0a14","#7a5cff","#c9bbff"],"embleme":"S"},
       {"slug":"mila-roche","nom":"Atelier Roche","artiste":"Mila Roche","ouverte":True,"proprietaires":["um"],"couleurs":["#0a1410","#2fae7a","#c9ffe4"],"embleme":"M","depart":"leger"}])
+@app.get("/_oublie_salles")
+async def _oublie():  # ce que fait un redémarrage du serveur aux salles : la mémoire est vide
+    import salle; L=list(salle.SALLES.values()); salle.SALLES.clear(); [x.reveiller() for x in L]; return {"ok":True}
 MAILS=[]
 async def _mail(to,subject,html,headers=None):
     import __main__; __main__.MAILS.append({"to":to,"sujet":subject,"html":html}); return True

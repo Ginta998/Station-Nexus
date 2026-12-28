@@ -30,3 +30,21 @@
 .vh-tete .esc{position:relative;margin-top:10px}.vh-tete .esc .esc-b,.vh-barre .esc .esc-b{min-height:44px;padding:0}
 .esc-f li em{font:500 calc(14px*var(--r))/1.2 var(--font-body,inherit);color:var(--text-secondary);text-align:right}
 .nxos .nxo-haut:has(.esc) .h-date{white-space:nowrap}
+
+/* le vocal (28 déc.) : à côté des visages, puis avec les mots dans le panneau. Qui parle : son visage s'éclaire de sa couleur */
+.voc{display:flex;align-items:center;gap:4px;flex:none}
+.voc button,.nxos .nxo-haut .voc button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto!important;min-width:36px;height:auto!important;min-height:30px;padding:0 8px;border:0;border-radius:0;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;font:600 13px/1 var(--font-body,inherit);white-space:nowrap;cursor:pointer}
+.voc button:disabled{opacity:.6}.voc .voc-a.la,.nxos .nxo-haut .voc .voc-a.la{background:#1c7c4c;color:#fff}
+.voc .voc-m.non,.nxos .nxo-haut .voc .voc-m.non{background:#f2b632;color:#1a1408}
+.voc .voc-r,.nxos .nxo-haut .voc .voc-r{background:#b3261e;color:#fff}.voc-r svg{rotate:135deg}
+.voc button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.esc-p .cp-tete,.esc-f .cp-tete,.voc-suivi .cp-tete{position:relative}
+.esc-p .cp-tete::after,.esc-f .cp-tete::after{content:"";position:absolute;inset:-3px -3px -5px;border:3px solid color-mix(in srgb,var(--c) 70%,#fff);border-radius:6px;opacity:0;transition:opacity .16s;pointer-events:none}
+.parle .cp-tete::after{opacity:1}.nxos .nxo-haut .esc-b{padding-left:4px;overflow:visible}
+.esc-f .voc.long{gap:2px;margin-top:8px;background:var(--border-c)}.esc-f .voc.long button{flex:1;gap:10px;min-height:56px;padding:8px 12px;background:color-mix(in srgb,var(--text-primary) 9%,var(--bg-secondary));font:600 calc(16px*var(--r))/1.15 var(--font-body,inherit);white-space:normal}
+.esc-f .voc.long .voc-a.la{background:#1c7c4c;color:#fff}.esc-f .voc.long .voc-m.non{background:#f2b632;color:#1a1408}.esc-f .voc.long .voc-r{background:#b3261e;color:#fff}.esc-f .voc.long+footer{margin-top:2px}
+.voc-suivi{--r:1;position:fixed;z-index:2147482500;bottom:20px;left:20px;display:flex;align-items:center;gap:9px;padding:6px 6px 6px 10px;background:#17171c;color:#fff;border-radius:4px;font:600 14px/1 var(--font-body,inherit)}.voc-suivi .voc{margin-left:4px}.voc-suivi .voc button{min-width:44px;min-height:40px}.voc-seul{opacity:.8}
+@media(max-width:899px){.voc-suivi{left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:899px){.esc-f .voc.long button{font-size:calc(14.5px*var(--r));gap:8px;padding:8px}.voc button,.nxos .nxo-haut .voc button{min-width:40px;min-height:36px}.nxos .nxo-haut .voc button svg{width:21px;height:21px}}
+.vh-tete .voc button,.vh-barre .voc button{min-width:46px;min-height:44px;font-size:15px}.cp-ecran .voc button{min-height:40px;min-width:44px}
+@media(prefers-reduced-motion:reduce){.cp-tete::after{transition:none!important}}
