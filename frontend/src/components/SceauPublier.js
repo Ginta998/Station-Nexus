@@ -1,17 +1,14 @@
-// Publier, ça se scelle (28 déc. 2026, Brichel ; repris du prototype NX « Le geste ») : on garde appuyé, l'anneau se charge,
-// les runes apparaissent, puis le sceau se forme. Il ne se forme que si l'œuvre est vraiment en ligne ; relâcher trop tôt ne fait rien.
-import { useEffect, useMemo, useRef, useState } from "react";
+// Publier : on garde appuyé (28 déc. 2026, Brichel ; repris du prototype NX « Le geste »). Le cercle entier est le bouton, Bunny dort dedans :
+// tant qu'on tient, l'anneau se charge et la lumière monte en lui. Il se réveille quand l'œuvre est vraiment en ligne. Relâcher trop tôt ne fait rien.
+import { useEffect, useRef, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { sonsSceau } from "@/lib/sound";
 import { eco } from "@/lib/eco";
+import { BunnyRig } from "@/components/StationLogo";
 
-const DUREE = 1500, N = 18;
+const DUREE = 1500;
 const calme = () => eco() || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const vib = (m) => { try { navigator.vibrate?.(m); } catch (_) { /* rien */ } };
-// des runes inventées : de petits traits droits, aucun signe existant
-const RUNES = Array.from({ length: N }, (_, i) => { let r = 41 + i * 17; const h = (s) => ((r = (r * 9301 + 49297) % 233280) / 233280 - 0.5) * s; const a = (i / N) * Math.PI * 2 - Math.PI / 2;
-  return { d: [0, 1, 2].map(() => `M${h(13).toFixed(1)},${h(18.2).toFixed(1)}L${h(13).toFixed(1)},${h(18.2).toFixed(1)}`).join(""), t: `translate(${(Math.cos(a) * 172).toFixed(1)},${(Math.sin(a) * 172).toFixed(1)}) rotate(${((a * 180) / Math.PI + 90).toFixed(1)})` }; });
-
 // les étincelles du sceau : un petit canvas, seulement à ce moment-là
 function etinceler(cv, cadre) {
   if (!cv || !cadre || calme()) return; const c = cv.getContext("2d"), R = cv.getBoundingClientRect(), g = cadre.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1);
@@ -26,7 +23,6 @@ function etinceler(cv, cadre) {
 export default function SceauPublier({ titre, n = 1, mot = "Publier", lancer, fermer }) {
   const [e, setE] = useState("pret"); const [k, setK] = useState(0); // pret → charge → envoi → scelle
   const E = useRef("pret"), raf = useRef(0), voix = useRef(null), cv = useRef(null), cadre = useRef(null), bouton = useRef(null); const va = (x) => { E.current = x; setE(x); };
-  const police = useMemo(() => "https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&text=%E5%A4%A9&display=swap", []);
   useEffect(() => { bouton.current?.focus({ preventScroll: true }); return () => { cancelAnimationFrame(raf.current); voix.current?.stop(); }; }, []);
   useEffect(() => { if (e !== "scelle") return undefined; const t = setTimeout(fermer, 4600); return () => clearTimeout(t); }, [e, fermer]);
   const finir = async () => { cancelAnimationFrame(raf.current); voix.current?.stop(); setK(1); va("envoi"); const ok = await lancer(); if (!cadre.current) return; if (!ok) { va("pret"); setK(0); return; } va("scelle"); sonsSceau.verrou(); sonsSceau.carillon(); vib([24, 30, 40]); etinceler(cv.current, cadre.current); };
@@ -34,20 +30,20 @@ export default function SceauPublier({ titre, n = 1, mot = "Publier", lancer, fe
   const lacher = () => { if (E.current !== "charge") return; cancelAnimationFrame(raf.current); voix.current?.stop(); va("pret"); setK(0); };
   const touche = (x) => (x.key === " " || x.key === "Enter") && (x.preventDefault(), true);
   return <div className={"sc-p " + e} role="dialog" aria-modal="true" aria-label={`Publier ${titre}`} data-testid="sceau" onClick={e === "scelle" ? fermer : undefined}>
-    <link rel="stylesheet" href={police} /><canvas ref={cv} aria-hidden="true" />
+    <canvas ref={cv} aria-hidden="true" />
     {e !== "scelle" && <button type="button" className="sc-x" onClick={fermer} disabled={e === "envoi"} aria-label="Fermer"><IoClose size={26} /></button>}
     <h2>{titre}</h2>
     <div className="sc-g" ref={cadre}>
       <svg viewBox="-200 -200 400 400" aria-hidden="true">
-        <g className="sc-r">{RUNES.map((r, i) => <path key={i} d={r.d} transform={r.t} pathLength="1" className={i < Math.floor(k * N) ? "la" : ""} />)}</g>
         <circle className="sc-f" r="150" /><circle className="sc-a" r="150" pathLength="1" transform="rotate(-90)" strokeDasharray={`${k} 2`} opacity={k ? 1 : 0} />
-        <g className="sc-l">{Array.from({ length: 36 }, (_, i) => <line key={i} y1="-108" y2={i % 3 ? -150 : -190} strokeWidth={i % 3 ? 0.7 : 1.4} transform={`rotate(${i * 10})`} />)}</g>
+        <g className="sc-l">{Array.from({ length: 36 }, (_, i) => <line key={i} y1="-160" y2={i % 3 ? -174 : -196} strokeWidth={i % 3 ? 1 : 2} transform={`rotate(${i * 10})`} />)}</g>
       </svg>
-      {e !== "scelle" && <button ref={bouton} type="button" className="sc-b" disabled={e === "envoi"} data-testid="sceau-publier" aria-describedby="sc-aide" onContextMenu={(x) => x.preventDefault()}
+      <button ref={bouton} type="button" className="sc-b" disabled={e === "envoi" || e === "scelle"} data-testid="sceau-publier" aria-describedby="sc-aide" aria-label={mot} onContextMenu={(x) => x.preventDefault()}
         onPointerDown={(x) => { if (x.button) return; try { x.currentTarget.setPointerCapture(x.pointerId); } catch (_) { /* rien */ } tenir(); }} onPointerUp={lacher} onPointerCancel={lacher} onLostPointerCapture={lacher}
-        onKeyDown={(x) => { if (touche(x) && !x.repeat) tenir(); }} onKeyUp={(x) => { if (touche(x)) lacher(); }} onBlur={lacher} onClick={(x) => { if (!x.detail && E.current === "pret") finir(); }}>{mot}</button>}
-      {e === "scelle" && <div className="sc-s" aria-hidden="true"><svg viewBox="-200 -200 400 400"><polygon points="0,-96 83,-48 83,48 0,96 -83,48 -83,-48" /><polygon className="b" points="0,-82 71,-41 71,41 0,82 -71,41 -71,-41" /></svg><span>天</span></div>}
+        onKeyDown={(x) => { if (touche(x) && !x.repeat) tenir(); }} onKeyUp={(x) => { if (touche(x)) lacher(); }} onBlur={lacher} onClick={(x) => { if (!x.detail && E.current === "pret") finir(); }}>
+        <span className="sc-bu"><BunnyRig className="dort" expr="endormi" /><i style={{ clipPath: `inset(${((1 - k) * 100).toFixed(1)}% 0 0 0)` }}><BunnyRig expr={e === "scelle" ? "rieur" : "endormi"} /></i></span>
+      </button>
     </div>
-    <p id="sc-aide" className="sc-m" aria-live="polite">{e === "scelle" ? <><b>En ligne</b>{n > 1 ? `Tes ${n} œuvres sont sur ta Station` : "Ton œuvre est sur ta Station"}</> : e === "envoi" ? "Un instant…" : "Garde appuyé pour publier"}</p>
+    <p id="sc-aide" className="sc-m" aria-live="polite">{e === "scelle" ? <><b>En ligne</b>{n > 1 ? `Tes ${n} œuvres sont sur ta Station` : "Ton œuvre est sur ta Station"}</> : e === "envoi" ? <><b>{mot}</b>Un instant…</> : <><b>{mot}</b>Garde appuyé sur Bunny</>}</p>
   </div>;
 }

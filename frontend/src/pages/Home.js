@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Frag
 import PorteAtelier from "@/components/compagnie/Chez";
 import { useNavigate, useLocation } from "react-router-dom";
 import { versAtelier } from "@/lib/versAtelier";
-import { sansBrouillon } from "@/lib/versAtelier";
+import { sansBrouillon, versEtape } from "@/lib/versAtelier";
 import EtatListe from "@/components/nexus/EtatListe";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward, IoOptionsOutline } from "react-icons/io5";
@@ -35,7 +35,8 @@ import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import { useExperience } from "@/lib/experience";
 import { useBlocs, blocOf } from "@/lib/blocs";
 import Sorties from "@/components/nexus/Sorties";
-import { useSorties } from "@/lib/sorties";
+import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
+import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import UneEventail from "@/components/nexus/UneEventail";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
@@ -43,30 +44,9 @@ import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
-/* ---------- Compte à rebours vers la prochaine sortie (dim. 20h) ---------- */
-function nextSunday() {
-  const d = new Date();
-  let add = (7 - d.getDay()) % 7;
-  if (add === 0 && d.getHours() >= 20) add = 7;
-  d.setDate(d.getDate() + add); d.setHours(20, 0, 0, 0);
-  return d;
-}
-function Countdown({ compact }) {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
-  let diff = Math.max(0, nextSunday() - new Date());
-  const D = Math.floor(diff / 864e5); diff -= D * 864e5;
-  const H = Math.floor(diff / 36e5); diff -= H * 36e5;
-  const M = Math.floor(diff / 6e4); diff -= M * 6e4;
-  const S = Math.floor(diff / 1e3);
-  const p2 = (n) => String(n).padStart(2, "0");
-  if (compact) return <span className="cd-num">{D}<small>J</small> {p2(H)}:{p2(M)}:{p2(S)}</span>;
-  return <span className="cd-num">{D}<small>J</small> {p2(H)}<small>:</small>{p2(M)}<small>:</small>{p2(S)}</span>;
-}
-
 const JOURNAL_SECTIONS = [
   { tag: "NOUVEAUTÉS", title: "Les dernières sorties", sub: "ACTUALITÉS · STATION", route: "/journal", c1: "#2b3a60", c2: "#0a1020" },
-  { tag: "PLANNING", title: "Prochaines sorties", sub: "AGENDA · DIMANCHE 20H", route: "/planning", c1: "#4a2367", c2: "#140a22" },
+  { tag: "PLANNING", title: "Prochaines sorties", sub: "LE PLANNING", route: "/planning", c1: "#4a2367", c2: "#140a22" },
   { tag: "COULISSES", title: "Dans l'atelier", sub: "MAKING-OF · CARNET", route: "/journal", c1: "#5a1e12", c2: "#1a0805" },
   { tag: "LA STATION", title: "À propos", sub: "MANIFESTE · BRICHEL", route: "/a-propos", c1: "#1f3a4a", c2: "#0a141a" },
 ];
@@ -204,7 +184,7 @@ export default function Home() {
   const isFeatured = (id) => featuredIds.includes(id);
   const featuredIdsR = useRef(featuredIds); featuredIdsR.current = featuredIds;
   const featuredId = featuredIds[0] || "";
-  const isSoon = (it) => it.category === "avenir";
+  const isSoon = aVenir;
 
   // recherche globale
   const filtered = useMemo(() => {
@@ -337,12 +317,7 @@ export default function Home() {
   const mapItems = useMemo(() => (mapCat === "__all__" ? filtered : filtered.filter((x) => x.category === mapCat)), [filtered, mapCat]);
 
   // ---- prochaine sortie / reprendre / journal ----
-  const upcoming = useMemo(() => [...all].filter((x) => x.category === "avenir").sort((a, b) => (a.order || 0) - (b.order || 0)), [all]);
-  const nextDrop = useMemo(() => {
-    if (upcoming.length) return upcoming[0];
-    if (featuredId) return all.find((x) => x.id === featuredId) || null;
-    return null;
-  }, [upcoming, featuredId, all]);
+  const prochaine = useProchaine(all);
   const resumeItems = useMemo(() => {
     let ids = []; try { ids = JSON.parse(localStorage.getItem("sx_recent") || "[]"); } catch (_) {}
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
@@ -450,26 +425,8 @@ export default function Home() {
             </section>
           )}
     </>),
-    sortie: (<>
-          {/* PROCHAINE SORTIE */}
-          {nextDrop && (
-            <section className="sx-drop">
-              <div className="drop" onClick={() => open(nextDrop.id)}>
-                <div className={"dpos" + (nextDrop.has_poster ? " bimg" : "")} style={nextDrop.has_poster ? { backgroundImage: `url(${posterUrl(nextDrop.id, nextDrop.updated_at, 360)})` } : undefined}>
-                  {!nextDrop.has_poster && <span className="dk">{nextDrop.kanji || themeMeta.kanji}</span>}
-                  <span className="pst">{isSoon(nextDrop) ? "À VENIR" : "À LA UNE"}</span>
-                </div>
-                <div className="dinfo">
-                  <div className="dl mono">// PROCHAINE SORTIE · DIM. 20H</div>
-                  <div className="dt">{nextDrop.title}</div>
-                  <div className="ds">{nextDrop.tagline || nextDrop.synopsis || ""}</div>
-                  <div className="cd"><Countdown /></div>
-                  <span className="notify" onClick={(e) => { e.stopPropagation(); sfx("select"); if (!toggleWish) { nav("/planning"); return; } toggleWish(nextDrop.id); toast.success(isWished?.(nextDrop.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu des nouvelles du journal de bord"); }} data-testid="drop-notify">{isWished?.(nextDrop.id) ? "✓ Dans ma liste" : "⊕ Préviens-moi"}</span>
-                </div>
-              </div>
-            </section>
-          )}
-    </>),
+    sortie: <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} relire={() => { refetch(); qc.invalidateQueries({ queryKey: ["sorties"] }); }} programmer={() => versEtape(nav, "publier", "prog:")}
+      regler={(x) => openEditItem(x.it, x.unit === "oeuvre" ? "date" : "content")} dansListe={(it) => !!isWished?.(it.id)} liste={(it) => { if (!toggleWish) { nav("/planning"); return; } toggleWish(it.id); toast.success(isWished?.(it.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu de sa sortie"); }} />,
     sorties: <Sorties v={blocs.v.sorties} list={sorties} all={all} cats={cats} admin={isAdmin} />,
     rapide: <HomeBloc k="rapide" v={blocs.v.rapide} all={all} cats={cats} featured={featuredIds} />,
     explorer: (<>
@@ -622,7 +579,7 @@ export default function Home() {
                 <div className="bp-row">
                   <div className="bp-c"><b>{all.length}</b><span>UNIVERS</span></div>
                   <div className="bp-c"><b>{cats.length}</b><span>SECTEURS</span></div>
-                  <div className="bp-c"><b>DIM·20H</b><span>SORTIES</span></div>
+                  {prochaine?.at && <div className="bp-c"><b>{new Date(prochaine.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).toUpperCase()}</b><span>PROCHAINE SORTIE</span></div>}
                 </div>
               </div>
               <div className="bp-stub">
@@ -670,7 +627,7 @@ export default function Home() {
       <TopBar onAdd={openCreate} onProfile={requireProfile} />
       {searchOpen && <StationSearch onClose={() => setSearchOpen(false)} />}
       {tapeId && <JournalOverlay id={tapeId} onClose={() => setTapeId("")} />}
-      <HomeCountdown />
+      {!shownBlocs.includes("sortie") && <HomeCountdown />}
 
       <div className={sxCls} ref={sxRef}>
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}

@@ -94,7 +94,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     if (norm(j) !== norm(c.jaquette)) import("@/components/atelier/Manuscrit").then((m) => m.objetVersStation(c.id, j)).then((sv) => sv?.id && setC((x) => ({ ...x, jaquette: sv.jaquette }))).catch(() => {}); }, [ms?.id, ms?.fields?.manuscrit?.jaq, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const recharge = async () => { try { setC(await getCreation(c.id)); } catch (_) { /* rien */ } qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); };
   // ouverte avec une section précise (« Modifier l'ambiance » depuis la fiche du monde…) : l'écran qui la contient
-  useEffect(() => { if (sec === "nature") { if (naturePasDite(initial)) setNature(true); else if (estSerieVideo(initial)) setEps(true); } else if (sec === "id") setIdt(1); else if (sec) ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sec === "nature") { if (naturePasDite(initial)) setNature(true); else if (estSerieVideo(initial)) setEps(true); } else if (sec === "id") setIdt(1); else if (sec && sec !== "date") ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const atLike = at || { createItem: (b) => atelierApi.createItem(b), saveItem: (it) => atelierApi.updateItem(it.id, pickItem(it)) };
   // un manuscrit à créer : une fois, et jamais en double (on revérifie ce qui existe vraiment avant)
@@ -252,7 +252,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
               <span className="tx"><b>{c.brouillon ? "Brouillon" : cachee ? "Bientôt" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul vois cette œuvre" : cachee ? "Annoncée, pas encore ouverte" : "Tout le monde voit cette œuvre"}</small></span>
               <span className="act">{busy ? "…" : cachee ? "Publier" : "Retirer"}</span>
             </button>
-            <OeuvreSortie c={c} at={at} taches={aFaire} classer={classer} onSortie={(r) => { setC((x) => ({ ...x, ...r })); onSaved?.(); }} connaitre={at ? connaitre : null} />
+            <OeuvreSortie c={c} ouvert={sec === "date"} at={at} taches={aFaire} onSortie={(r) => { setC((x) => ({ ...x, ...r })); onSaved?.(); }} connaitre={at ? connaitre : null} />
           </div>
         </section>
         <OeuvreIdentite viens={idt} c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />

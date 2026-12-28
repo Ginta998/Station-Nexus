@@ -1518,7 +1518,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
       {grid ? null : split ? (here.length > 0 && <Rail code={`RAYON ${num}-A`} label={r.format === "vhs" ? "À DÉCOUVRIR" : "À LIRE"} list={here} upFrom={here.length} selId={id} onSel={onSel} covers={covers} wish={wish} onOpen={act} kanji={r.kanji} menuFor={menuFor} stOf={stOf} />)
         : all.length > 0 && <Rail code={`RAYON ${num}-A`} label={(r.format === "vhs" ? "À DÉCOUVRIR" : "À LIRE") + (up.length ? " · PUIS À PARAÎTRE" : "")} list={all} upFrom={here.length} selId={id} onSel={onSel} covers={covers} wish={wish} onOpen={act} kanji={r.kanji} menuFor={menuFor} stOf={stOf} />}
       {cur && (
-        <div className={"ax-notice" + (grid ? " cv" : "")} key={cur.id} ref={nref}>
+        <div className={"ax-notice" + (grid ? " avec-cv" : "")} key={cur.id} ref={nref}>
           {grid && <span className="ax-notice-cv"><Face b={cur} cover={covers[cur.id]} upcoming={isUp} wished={wish.includes(cur.id)} st={isUp ? null : stOf(cur.id)} /></span>}
           <p className="mono meta">{isUp ? "À PARAÎTRE" : cur.cote || "MES LIVRES"} · {T.label.toUpperCase()} · {(FORMATS.find(([k]) => k === fmt)?.[1] || "Livre").replace("Cassette VHS", "Cassette").replace("Vinyle", "Disque").toUpperCase()}{!isUp && isShort(cur) ? " · À COMPLÉTER" : ""}{!isUp && cur.words ? ` · ${readingTime(cur.words).toUpperCase()}` : ""}{!isUp && (cur.edited ? cur.copyAt : cur.updated) ? ` · ${cur.edited ? "TA VERSION DU" : "MIS À JOUR LE"} ${dayFr(cur.edited ? cur.copyAt : cur.updated).toUpperCase()}` : ""}</p>
           <h3>{cur.title}{favs.includes(cur.id) && <IoHeart className="ax-favh" size={20} aria-label="Coup de cœur" />}</h3>

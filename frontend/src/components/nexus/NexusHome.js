@@ -157,7 +157,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
 
   // Arcade : la tuile choisie reste visible
   const arcRail = useRef(null);
-  useEffect(() => { if (view !== "arcade") return; const el = arcRail.current?.querySelector(".on"); el?.scrollIntoView?.({ inline: "center", block: "nearest", behavior: "smooth" }); }, [arcCur, view]);
+  useEffect(() => { if (view !== "arcade") return; const R = arcRail.current, el = R?.querySelector(".on"); if (el) R.scrollTo({ left: el.offsetLeft - R.offsetLeft - (R.clientWidth - el.offsetWidth) / 2, behavior: "smooth" }); }, [arcCur, view]);
 
   // Clavier ou manette : ← → dans un rayon ou dans l'arcade, ↑ ↓ d'un rayon à l'autre, Entrée lance, Échap referme.
   useEffect(() => {
@@ -187,7 +187,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
 
   // La notice de l'œuvre choisie (sous son rayon, ou au-dessus de la grille de la carte)
   const notice = (x, withCover) => (
-    <div className={"ax-notice nx-notice" + (withCover ? " cv" : "")} key={x.id} data-testid="nx-sheet">
+    <div className={"ax-notice nx-notice" + (withCover ? " avec-cv" : "")} key={x.id} data-testid="nx-sheet">
       {withCover && <span className="ax-notice-cv"><Vignette b={x} cover={covers[x.id]} upcoming={x.up} /></span>}
       <p className="mono meta">{x.cote} · {String(x.roomLabel || "").toUpperCase()} · {FMT_LABEL[x.format]}{UNIT[x.it.launch_type] && x.it[x.it.launch_type]?.length ? ` · ${x.it[x.it.launch_type].length} ${UNIT[x.it.launch_type].toUpperCase()}${x.it[x.it.launch_type].length > 1 ? "S" : ""}` : ""}</p>
       <h3>{x.title}</h3>
@@ -281,10 +281,9 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
             {[{ key: "__all__", label: "Tout" }, ...sortedCats].map((c) => <button key={c.key} className={"arc-chip" + (arcCat === c.key ? " on" : "")} onClick={() => { sfx?.("nav"); setArcCat(c.key); setSel(null); }}>{c.label}</button>)}
           </div>
           {arcCur && (
-            <div className="nx-arc-stage" key={arcCur.id}>
-              {covers[arcCur.id] && <div className="nx-arc-bg" style={{ backgroundImage: `url(${covers[arcCur.id]})` }} />}
-              <div className="nx-arc-obj" onClick={() => start(arcCur)}><Vignette b={arcCur} cover={covers[arcCur.id]} upcoming={arcCur.up} /></div>
-              <div className="nx-arc-info">
+            <div className="nx-arc-stage">
+              <div className="nx-arc-obj" key={"o" + arcCur.id} onClick={() => start(arcCur)}><Vignette b={arcCur} cover={covers[arcCur.id]} upcoming={arcCur.up} /></div>
+              <div className="nx-arc-info" key={"i" + arcCur.id}>
                 <p className="mono meta">◆ {arcCur.cote} · {arcCur.roomLabel.toUpperCase()} · {FMT_LABEL[arcCur.format]}</p>
                 <h2>{arcCur.title}</h2>
                 {arcCur.sub && <p className="sub">{arcCur.sub}</p>}

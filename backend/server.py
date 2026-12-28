@@ -1583,10 +1583,12 @@ class SortieInput(BaseModel):
 # Le jour venu, _sorties_dues la met sur la Station. Sans date ni annonce, elle redevient un simple brouillon.
 @api_router.put("/creations/{cid}/sortie")
 async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admin)):
-    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1, "rating": 1, "engage": 1})
+    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1, "rating": 1, "engage": 1, "category": 1, "sorti_le": 1})
     if not old:
         raise HTTPException(404, "Création introuvable")
-    if not old.get("brouillon") and not old.get("coming_soon"):
+    # une œuvre rangée « À venir » avant décembre n'a jamais eu de date : on peut lui en donner une
+    ancienne = old.get("category") == "avenir" and not old.get("sorti_le") and not old.get("engage")
+    if not old.get("brouillon") and not old.get("coming_soon") and not ancienne and not (old.get("category") == "avenir" and payload.le and not old.get("sorti_le")):
         raise HTTPException(409, "Cette œuvre est déjà sur ta Station")
     le = ""
     if payload.le:

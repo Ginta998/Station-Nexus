@@ -33,7 +33,7 @@
 /* 24 déc. : les captures de Brichel. Rien ne se pose de travers ni ne se coupe sur l'accueil */
 .sx-exp .nb:empty{display:none}
 /* les repères de laiton entouraient la place de l'objet, pas l'objet quand il est tourné ou qu'il tourne */
-html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::before,html[data-nx] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::after{display:none}
+html[data-nx-touche] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::before,html[data-nx-touche] .sx-exp :is(.hb-affiche,.hb-vitrines) .nx-box::after{display:none}
 /* la vitrine montre l'objet en entier, sur téléphone aussi */
 .sx-exp .hb-case .stage{top:22px;bottom:18px;align-items:flex-end}
 @media(max-width:899px){.sx-exp .hb-case .hb-obj-in{zoom:.8}}

@@ -60,7 +60,7 @@ export default function NxCouche() {
   const [moment, setMoment] = useState(null);
   useEffect(() => {
     if (!on) return undefined;
-    const R = document.documentElement; R.setAttribute("data-nx", "1");
+    const R = document.documentElement; R.setAttribute("data-nx-touche", "1");
     // 1. un objet touché s'éveille : la lumière monte de son socle et le traverse (pas de particules)
     const eveil = (e) => {
       const o = e.target && e.target.closest && e.target.closest(".hb-obj,.nx-box,.nxo-fen,.nx-bk-in,.ax-vol"); if (!o) return;
@@ -81,7 +81,7 @@ export default function NxCouche() {
     // 3. les moments scellés
     const scelle = (e) => { const d = e.detail || {}; if (!MOTS[d.quoi]) return; setMoment({ ...d, k: Date.now() }); try { playMoment("materialisation"); } catch (_) { /* rien */ } };
     window.addEventListener("nx-moment", scelle);
-    return () => { R.removeAttribute("data-nx"); window.removeEventListener("pointerdown", eveil, { capture: true }); window.removeEventListener("nx-moment", scelle); mo.disconnect(); };
+    return () => { R.removeAttribute("data-nx-touche"); window.removeEventListener("pointerdown", eveil, { capture: true }); window.removeEventListener("nx-moment", scelle); mo.disconnect(); };
   }, [on]);
   const fin = useCallback(() => setMoment(null), []);
   if (!on || !moment) return null;

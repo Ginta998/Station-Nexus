@@ -517,14 +517,14 @@ body.ax-grabbing,body.ax-grabbing *{cursor:grabbing!important;user-select:none!i
 @media (max-width:640px){.ax-grid{--gw:104px;--z:.45;--zv:.25;gap:20px 10px}.ax-gc b{font-size:12.5px}.ax-gc small{display:none}}
 
 /* En grille, la notice montre le boîtier du volume choisi */
-.ax-notice.cv{grid-template-columns:auto minmax(0,1fr) auto}
-.ax-notice.cv>*{grid-column:2}
-.ax-notice.cv .ax-notice-cv{grid-column:1;grid-row:1 / span 6;align-self:center;--z:.5;--zv:.32;margin-right:-6px}
-.ax-notice.cv .ax-acts{grid-column:3}
+.ax-notice.avec-cv{grid-template-columns:auto minmax(0,1fr) auto}
+.ax-notice.avec-cv>*{grid-column:2}
+.ax-notice.avec-cv .ax-notice-cv{grid-column:1;grid-row:1 / span 6;align-self:center;--z:.5;--zv:.32;margin-right:-6px}
+.ax-notice.avec-cv .ax-acts{grid-column:3}
 @media (max-width:900px){
-  .ax-notice.cv{grid-template-columns:auto minmax(0,1fr);column-gap:16px}
-  .ax-notice.cv .ax-notice-cv{grid-row:1 / span 4;--z:.32;--zv:.22;margin:0}
-  .ax-notice.cv .ax-acts{grid-column:1 / -1}
+  .ax-notice.avec-cv{grid-template-columns:auto minmax(0,1fr);column-gap:16px}
+  .ax-notice.avec-cv .ax-notice-cv{grid-row:1 / span 4;--z:.32;--zv:.22;margin:0}
+  .ax-notice.avec-cv .ax-acts{grid-column:1 / -1}
 }
 .ax-face .ax-cover.f-vinyle{width:318px;height:318px}
 

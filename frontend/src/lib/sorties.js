@@ -14,6 +14,16 @@ export function grouper(L = []) {
   const G = []; [...L].sort((a, b) => (a.at < b.at ? 1 : -1)).forEach((x) => { const g = G.find((y) => y.id === x.id && y.unit === x.unit && x.unit !== "oeuvre" && Math.abs(new Date(y.at) - new Date(x.at)) < 48 * 36e5);
     if (!g) { G.push({ ...x, n: 1, cles: [cleSortie(x)] }); return; } g.n++; g.cles.push(cleSortie(x)); if (x.index < g.index) Object.assign(g, { index: x.index, uid: x.uid, title: x.title }); });
   return G; }
+// une œuvre que le public voit sans pouvoir l'ouvrir encore : annoncée, ou rangée « À venir » avant que les dates existent
+export const aVenir = (c) => !!c && !c.brouillon && (!!c.coming_soon || (c.category === "avenir" && !c.sorti_le && !c.engage));
+// la prochaine sortie, pour de vrai : la date la plus proche parmi les œuvres annoncées et la suite d'une œuvre en ligne.
+// Sans date, une œuvre annoncée se montre sans compte à rebours. Rien d'annoncé : rien.
+export function useProchaine(all) {
+  const { data } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 });
+  return useMemo(() => { const t = Date.now(), A = (all || []).filter(aVenir), n = data?.next, it = n && (all || []).find((c) => c.id === n.id);
+    const D = [...A.filter((c) => c.sort_le && new Date(c.sort_le) > t).map((c) => ({ it: c, at: c.sort_le, unit: "oeuvre" })), ...(it && new Date(n.at) > t ? [{ it, at: n.at, unit: n.unit, suite: quoiSortie({ ...n, n: 1 }) }] : [])].sort((a, b) => new Date(a.at) - new Date(b.at));
+    if (D.length) return D[0]; const s = [...A].sort((a, b) => (a.order || 0) - (b.order || 0))[0]; return s ? { it: s, at: "", unit: "oeuvre" } : null; }, [data, all]);
+}
 export function useSorties(all) {
   const { data } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 });
   return useMemo(() => { const m = Object.fromEntries((all || []).map((c) => [c.id, c])); return grouper((data?.recent || []).filter((x) => m[x.id])).map((x) => ({ ...x, it: m[x.id] })); }, [data, all]);

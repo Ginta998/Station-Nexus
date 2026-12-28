@@ -34,9 +34,8 @@ html[data-menu-mat="musee"] .sx-header{background:radial-gradient(rgba(255,255,2
 .ts-hab-c b{font-size:14px}.ts-hab-c small{font-size:11px;color:var(--text-secondary);line-height:1.3}/* Cozy : dans les cadres crème{background:#fffaf0!important;color:#4a2f24!important;border-color:rgba(122,72,52,.32)!important}
 
 /* thèmes clairs : la fiche de l'étalage Nexus reste claire et lisible (le flou de la jaquette ne l'assombrit plus) */
-html[data-clair] .nx-arc-stage{background:color-mix(in srgb,var(--bg-primary) 90%,transparent)}
-html[data-clair] .nx-arc-bg{filter:blur(34px) brightness(1.15) saturate(.8);opacity:.28}
-html[data-clair] .nx-arc-info .ab,html[data-clair] .nx-arc-info .meta{color:var(--text-secondary)}
+html[data-clair] .nx-arc-info .ab,html[data-clair] .nx-arc-info .meta,html[data-clair] .nx-notice :is(.ab,.meta){color:var(--text-primary)}
+html[data-clair] .nx-arc-tile{opacity:.82}html[data-clair] .nx-arc-tile.on{opacity:1}
 html[data-clair] .nx-arc-info h2{color:var(--text-primary)}/* ===== 0.83 : le Musée prend du caractère — or martelé,moulure à perles,patine dans les creux,html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="musee"] .jr-card{
   border:16px solid transparent!important;border-image:url("../../assets/skins/musee/cadre-or.webp") 40 / 16px round!important;border-radius:0!important;
   background:radial-gradient(ellipse at 50% 0%,rgba(255,220,150,.07),transparent 60%),url("../../assets/skins/musee/velours.webp") 0 0/64px 64px,var(--bg-secondary)!important;background-clip:padding-box!important;

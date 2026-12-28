@@ -59,7 +59,6 @@
 .nx-arc-stage{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,calc(4 * var(--vw,1vw)),56px);align-items:center;padding:clamp(20px,calc(4 * var(--vw,1vw)),48px);min-height:420px;overflow:hidden;
   border:1px solid color-mix(in srgb,var(--lab-acc) 25%,var(--lab-hair));background:radial-gradient(70% 90% at 22% 40%,color-mix(in srgb,var(--lab-acc) 16%,transparent),transparent 70%),color-mix(in srgb,var(--bg-primary) 70%,transparent);backdrop-filter:blur(10px);animation:nxFade .4s both}
 .nx-arc-stage::before{content:"";position:absolute;top:-1px;left:-1px;width:12px;height:12px;border:solid var(--lab-acc);border-width:1px 0 0 1px}
-.nx-arc-bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(30px) brightness(.4);opacity:.6}
 .nx-arc-obj{position:relative;--z:1;--zv:.62;cursor:pointer;perspective:900px}
 .nx-arc-obj .ax-face{animation:nxTilt .6s var(--lab-ease) backwards;filter:drop-shadow(0 30px 34px rgba(0,0,0,.6));transition:transform .3s var(--lab-ease)}
 .nx-arc-obj:hover .ax-face{transform:translateY(-6px) rotateY(-8deg)}
@@ -222,3 +221,18 @@ body:has(.nx-launchfx) :is(.cb-root,.nx-tools,.bn-fab){display:none}
 .nx-carte:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 @media (max-width:700px){.nx-cartes-r{padding:14px 16px 18px}.nx-carte{width:clamp(128px,38vw,170px)}.nx-cartes .ax-step{display:none}}
 @media (prefers-reduced-motion:reduce){.nx-carte{animation:none;transition:none}}
+/* 28 déc. (Brichel) : la fiche de la carte et de la vitrine se lit partout, et la vitrine glisse : plus aucun flou recalculé à chaque œuvre,
+   seulement un déplacement et un fondu ; la fiche garde sa hauteur, la page ne saute plus. */
+.nx-notice{background:var(--bg-secondary)}.nx-notice .meta,.nx-arc-info .meta{font-size:12.5px;letter-spacing:.06em}
+.nx-arc-stage{background:var(--bg-secondary)}
+.nx-arc-obj .ax-face{filter:none;animation:none;transition:none}.nx-arc-obj :is(.ax-vol,.ax-cover){-webkit-box-reflect:none}
+.nx-arc-obj{animation:nxGlisse .24s cubic-bezier(.2,.8,.2,1) both}@keyframes nxGlisse{from{opacity:0;transform:translateX(18px)}}
+.nx-arc-obj::before{content:"";position:absolute;left:4%;right:4%;bottom:-9px;height:18px;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent)}
+.nx-arc-info{z-index:1;animation:nxFade .2s both}
+.nx-arc-tile{transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1)}.nx-arc-tile .ax-face{filter:none}.nx-arc-tile :is(.ax-vol,.ax-cover){-webkit-box-reflect:none}
+.nx-arc-tile.on .ax-face::after{box-shadow:none}
+.nx-root .arc-rail{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:40%}
+@media (hover:none){.nx-arc-obj:hover .ax-face{transform:none}.nx-arc-tile:hover{opacity:.82}.nx-arc-tile.on:hover{opacity:1}}
+@media (max-width:760px){.nx-arc-obj{display:grid;place-items:end center;min-height:calc(344px * var(--zv,.42) + 90px)}.nx-arc-info{min-height:268px;width:100%;display:flex;flex-direction:column}.nx-arc-info .ax-acts{margin-top:auto;padding-top:16px}
+  .nx-notice .ax-acts{display:grid;grid-template-columns:1fr 1fr}.nx-notice .ax-acts>:first-child{grid-column:1/-1}
+  .ax-notice.nx-notice .ab{display:-webkit-box!important;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}}

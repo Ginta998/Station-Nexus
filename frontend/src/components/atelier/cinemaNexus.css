@@ -222,8 +222,8 @@
 
 /* ===== 22 déc. (Brichel : « une lumière derrière les cassettes, les cassettes coupées, le haut trop serré ») ===== */
 /* une cassette nette : plus de halo, de tache lumineuse sur la jaquette, de coins ni d'ombres superposées ; une seule ombre courte */
-html[data-nx] .cnx .nx-box,.cnx .cnx-obj .nx-box{filter:none}
-html[data-nx] .cnx .nx-box::before,html[data-nx] .cnx .nx-box::after,.cnx .nx-box-front::after{display:none!important}
+html[data-nx-touche] .cnx .nx-box,.cnx .cnx-obj .nx-box{filter:none}
+html[data-nx-touche] .cnx .nx-box::before,html[data-nx-touche] .cnx .nx-box::after,.cnx .nx-box-front::after{display:none!important}
 .cnx .cnx-obj .nx-box-front{filter:none}
 .cnx .cnx-obj{filter:drop-shadow(0 7px 8px rgba(0,0,0,.28));padding-left:8px;padding-right:12px}
 /* les rangées vont jusqu'au bord de la page : la première cassette n'est plus rognée */

@@ -467,11 +467,11 @@ html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel .lt::af
 /* 22 déc. (Brichel : « les ombrages mal coupés, c'est trop moche ») : Accès rapide net. Plus de grande ombre floue, de halo NX,
    de tache lumineuse au milieu de la couverture ni de bande sombre sur la tranche : une seule ombre courte et propre. */
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in{filter:drop-shadow(0 6px 7px rgba(0,0,0,.2))}
-:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in .nx-box,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box{filter:none}
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in .nx-box,html[data-nx-touche] :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box{filter:none}
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box-front{filter:none}
-:is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box::after,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box::after,
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box::after,html[data-nx-touche] :is(.sx-exp .hb-comptoir,.uvw-shelf) .nx-box::after,
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj .nx-box-front::after,
-:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-sh,html[data-nx] :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in::before{display:none}
+:is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-sh,html[data-nx-touche] :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj-in::before{display:none}
 :is(.sx-exp .hb-comptoir,.uvw-shelf) .hb-obj:hover .hb-obj-in{filter:drop-shadow(0 10px 9px rgba(0,0,0,.22))}
 /* 22 déc. : à l'ouverture, le contenu de chaque bloc arrive en fondu léger (une seule fois, sans mouvement), à sa place déjà gardée */
 .sx-exp .nb>*{animation:nbArrive .5s ease backwards}
