@@ -20,5 +20,5 @@ export default function AfficheStudio({ oeuvre, depart = null, onGarder, onClose
     const k = (e) => { if (e.key === "Escape" && !queteR.current) { e.stopImmediatePropagation(); if (s.retour()) f.current.onClose(); } }; window.addEventListener("keydown", k, true);
     return () => { window.removeEventListener("keydown", k, true); s.detruire(); st.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <>{createPortal(<div className="afx" ref={r} role="dialog" aria-modal="true" aria-label="L'affiche" data-testid="affiche-studio" />, document.body)}{quete && <ChoisirImage titre={quete.quoi === "fond" ? "Le fond" : quete.quoi === "personnage" ? "Le personnage" : "Choisir une image"} station={quete.quoi} onPrendre={(x, credit) => repondre({ x: typeof x === "string" ? mediaUrl(x) : x, credit })} onClose={() => repondre(null)} />}</>;
+  return <>{createPortal(<div className="afx" ref={r} role="dialog" aria-modal="true" aria-label="L'affiche" data-testid="affiche-studio" />, document.body)}{quete && <ChoisirImage titre={quete.quoi === "fond" ? "Le fond" : "Ton image"} station={quete.quoi} onPrendre={(x, credit) => repondre({ x: typeof x === "string" ? mediaUrl(x) : x, credit })} onClose={() => repondre(null)} />}</>;
 }

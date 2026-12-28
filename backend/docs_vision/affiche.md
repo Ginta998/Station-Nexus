@@ -69,3 +69,12 @@ Vingt décors des packs achetés. À vérifier avant d'ouvrir aux autres créate
 - « L'identité » ne garde que le texte. Rei, les choses à faire et le Contrôle mènent à cette section. L'écran « L'objet » a aussi « Changer l'affiche ».
 - Test : `tools/ensemble/affiche_section.py`.
 - Six tuiles sur la page de l'œuvre, dans l'ordre choisi par Brichel : Contenu, Affiche, Objet, Vitrine, Sortie, Partager. La barre du bas des réglages suit le même ordre. Partager ouvre `ShareCardDialog`, le menu du bouton Partager de l'œuvre ; un brouillon ne se partage pas (son lien serait mort). Test : `tools/ensemble/six_tuiles.py`.
+
+## 28 décembre, soir : l'image entière d'abord
+Brichel : « tous les modèles ne marchent qu'en détourant mal les images, on ne peut jamais avoir un modèle avec son image ». Deux causes : dès que le bord d'une image était à peu près uni, elle était détourée de force ; et sept modèles proposés avec une photo ne la montraient pas, ou l'assombrissaient.
+- Une nouvelle affiche part de l'image entière (`entier: 1`). Une image transparente reste un personnage. Les affiches déjà faites (sans `entier`) ne changent pas.
+- Six modèles « Image » dans `moteur.js` (`IMAGE`) : cinema, seule, marge, haut, bandeau, geante. L'image n'est jamais détourée ni assombrie ; quand son format ne va pas, ses propres bords se prolongent. Leurs couleurs viennent de l'image.
+- Avec une image entière, un modèle marqué `muet` (il ne montre pas l'image) n'est pas proposé.
+- « Image entière / Détourée » : proposé seulement si le bord du détourage est franc (`franc()`).
+- Premier écran : « Changer l'image » ouvre les fonds et les portraits de la Station ; « Mettre un fond » quand il y a un personnage ou pas d'image. L'auteur d'une image CC BY est nommé, comme celui d'un fond (`creditI`, `creditF`).
+- Tests : `tools/ensemble/image_entiere.py`, `affiche_fond.py`.

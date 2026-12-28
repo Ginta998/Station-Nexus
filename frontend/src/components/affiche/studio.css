@@ -47,3 +47,9 @@
 .afx .cases.lettres{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}.afx .lettres button{height:66px;padding:0 10px;font-size:20px!important;line-height:1.05}.afx .lettres span{max-width:100%;overflow:hidden;white-space:nowrap}.afx .lettres [data-v=six]{font-size:34px!important}.afx .lettres :is([data-v=pixel],[data-v=zendots],[data-v=michroma],[data-v=nosifer],[data-v=rubik],[data-v=rocksalt],[data-v=bungeeombre],[data-v=wallpoet],[data-v=monoton],[data-v=audiowide]){font-size:14px!important}.afx .lettres :is([data-v=terminal],[data-v=caveat],[data-v=fraktur],[data-v=pirata],[data-v=poiret],[data-v=league],[data-v=bebas]){font-size:25px!important}
 @media(max-width:460px){.afx .e-fini .bas .ic,.afx .e-fini .bas svg{display:none}}
 .afx .quoi{display:grid;gap:14px}.afx .quoi+.quoi{margin-top:10px}.afx .bloc .quoi>p{margin:0}.afx .bloc .quoi>p:first-child{font-size:17px;font-weight:600;color:var(--text-primary)}.afx .choisir{width:100%;justify-content:center;min-height:50px;background:var(--sur)}
+
+/* 28 déc. : ton image d'abord. Sous le titre : la changer, lui mettre un fond, entière ou détourée */
+.afx .salle:has(>.source){grid-template-rows:auto minmax(0,1fr) auto auto}
+.afx .source{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 16px 12px}.afx .source .calme{min-height:46px;font-size:15px;padding:0 16px}
+.afx .deux{display:grid;grid-template-columns:1fr 1fr;flex:0 1 300px;background:var(--sur)}.afx .deux button{min-height:46px;padding:0 12px;font-size:15px;font-weight:600;color:var(--text-secondary);white-space:nowrap}.afx .deux [aria-pressed=true]{background:var(--text-primary);color:var(--bg-primary)}.afx .bloc .deux{flex:none}
+@media(max-width:600px){.afx .source .calme{flex:1 1 40%}.afx .deux{flex:1 1 100%}}

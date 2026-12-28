@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   def toile():
     I=Image.open(io.BytesIO(A.locator('.afx .toile:visible canvas').first.screenshot())).convert('RGB'); return I
   # mon personnage, mon fond
-  A.locator('[data-testid=affiche-perso]').click(); A.wait_for_selector('[data-testid=choisir-image]'); A.wait_for_timeout(700); ok('le sélecteur dit « Le personnage »',A.locator('.chx h2').inner_text()=='Le personnage'); A.locator('[data-testid=choisir-fichier]').set_input_files('/tmp/perso.png'); A.wait_for_timeout(2500)
+  A.locator('[data-testid=affiche-perso]').click(); A.wait_for_selector('[data-testid=choisir-image]'); A.wait_for_timeout(700); ok('le sélecteur dit « Ton image »',A.locator('.chx h2').inner_text()=='Ton image'); A.locator('[data-testid=choisir-fichier]').set_input_files('/tmp/perso.png'); A.wait_for_timeout(2500); A.locator('.afx .bloc [data-testid=affiche-detouree]').click(); A.wait_for_timeout(1200)
   A.locator('[data-testid=affiche-fond]').click(); A.wait_for_selector('[data-testid=choisir-image]'); A.locator('[data-testid=choisir-fichier]').set_input_files('/tmp/fond.png'); A.wait_for_timeout(3000); vue('f2')
   ok('mon fond est coché',A.locator('.afx .decors [aria-label="Mon fond"][aria-pressed=true]').count()==1)
   ok('mon fond n’est pas dans les personnages',A.locator('.afx .images button[aria-pressed=true]').count()==1)

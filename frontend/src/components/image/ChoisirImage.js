@@ -22,10 +22,10 @@ const TOUT = ["wiki", "jikan", "photos", "aic", "ol", "sgdb", "commons", "itunes
 const lancer = (k, q) => (k === "sgdb" ? atelierApi.sgdbSearch(q).then((r) => (r.items || []).slice(0, 16).map((a) => ({ id: "s" + a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))) : ART_SOURCES.find((s) => s.k === k).run(q));
 const tresser = (L) => { const out = [], n = Math.max(0, ...L.map((x) => x.length)); for (let i = 0; i < n; i++) L.forEach((x) => x[i] && out.push(x[i])); return out; };
 
-// station : « fond » ou « personnage », seulement pour une affiche : les images de la Station qu'on a le droit d'y mettre
+// station : « fond » ou « image » (les fonds et les portraits), seulement pour une affiche : les images de la Station qu'on a le droit d'y mettre
 export default function ChoisirImage({ titre = "Choisir une image", depart = "", station = "", onPrendre, onClose }) {
   const { isAdmin: moi } = useApp();
-  const S = useMemo(() => (station === "fond" ? fondsStation(moi) : station === "personnage" ? portraitsStation(moi) : []), [station, moi]); const [fam, setFam] = useState(""); const Fam = S.find((g) => g.k === fam) || S[0];
+  const S = useMemo(() => (station === "fond" ? fondsStation(moi) : station === "image" ? [...fondsStation(moi), ...portraitsStation(moi)] : []), [station, moi]); const [fam, setFam] = useState(""); const Fam = S.find((g) => g.k === fam) || S[0];
   const G = useGalerie(); const [vue, setVue] = useState(depart ? "tout" : "galerie"); const [q, setQ] = useState(depart);
   const [res, setRes] = useState(null); const [occupe, setOccupe] = useState(false); const [vise, setVise] = useState(null); const [prend, setPrend] = useState(false);
   const [lien, setLien] = useState(""); const [pins, setPins] = useState(null); const [tab, setTab] = useState(lireTab); const [mot, setMot] = useState(""); const [n, setN] = useState(60);
