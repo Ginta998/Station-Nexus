@@ -897,8 +897,8 @@
    "push_subscriptions"
   ],
   "qui": [],
-  "empreinte": "2f153e34cbd9",
-  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+  "empreinte": "9d7d198ba584",
+  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas. 28 déc. : la date du rappel accepte aussi une heure (préfixe calculé par le serveur), mêmes destinataires"
  },
  "server.py _send_order_confirmation": {
   "touche": [
