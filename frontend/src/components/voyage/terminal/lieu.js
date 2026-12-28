@@ -3,7 +3,7 @@ import { API } from "@/lib/api";
 import { decorOf } from "@/lib/decors";
 import { banniereUrl, fondDe } from "./base";
 
-const TABLEAUX = ["nocturne-063", "nostalgie-078", "nocturne-009", "nostalgie-025", "nostalgie-030", "nocturne-052", "nostalgie-113", "vienne-038", "nostalgie-007", "nocturne-029"];
+const TABLEAUX = ["nocturne-005", "nostalgie-103", "nocturne-009", "nostalgie-025", "nostalgie-040", "nocturne-052", "nostalgie-113", "vienne-038", "nostalgie-009", "nocturne-029"];
 const deja = (v) => /^(data|blob):/.test(v); // l'image qu'on est en train de choisir, pas encore envoyée
 const img = (s, quoi) => { const v = s?.deco?.[quoi]; return !v ? "" : deja(v) ? v : `${API}/voyage/porte-image/${s.slug}/${quoi}?v=${v}`; };
 export const logoPorte = (s) => img(s, "logo");

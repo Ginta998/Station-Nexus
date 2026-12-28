@@ -5,11 +5,20 @@ import { faceUrl } from "@/data/equipe";
 import { API } from "@/lib/api";
 
 export const NIV = ["regard", "notes", "coulisses", "ensemble"];
-export const NOMV = { regard: "Visiteur", notes: "Correspondant", coulisses: "Confident", ensemble: "Collaborateur" };
+export const NOMV = { regard: "Visiteur", notes: "Correspondant", coulisses: "Confident", ensemble: "Partenaire" };
 export const PIC = ["oeil", "plume", "rideau", "mains"];
-export const PORTES = { hote: ["Ton Atelier", "T'écrire", "Tes coulisses", "Créer avec toi"], voy: ["Son Atelier", "Lui écrire", "Ses coulisses", "Créer ensemble"] };
+// 28 déc. (Brichel : « que les types de visas soient très bien expliqués, très clairs ») : un nom, une phrase, et ce que la personne peut faire ou non.
+// Chaque visa contient ce que permettent les précédents. À tenir à jour avec backend/voyage.py et salle.py.
+export const DITV = { hote: { regard: "Regarde, sans rien toucher", notes: "Regarde, et te laisse des mots", coulisses: "Lit aussi tes brouillons", ensemble: "Crée avec toi" }, voy: { regard: "Tu regardes, sans rien toucher", notes: "Tu regardes, et tu laisses des mots", coulisses: "Tu lis aussi les brouillons", ensemble: "Vous créez ensemble" } };
+const PEUT = { hote: [["Visiter ce que tu ouvres de ton Atelier", "Regarder ton écran quand tu le montres", "Discuter et voir une vidéo avec toi"], ["Laisser des mots sur ton bureau"], ["Lire tes brouillons et tes manuscrits"], ["Écrire avec toi sur la même page", "Prendre la main, quand tu la donnes"]],
+  voy: [["Visiter ce que l'artiste ouvre de son Atelier", "Regarder son écran quand il est montré", "Discuter et voir une vidéo ensemble"], ["Laisser des mots sur son bureau"], ["Lire ses brouillons et ses manuscrits"], ["Écrire ensemble sur la même page", "Prendre la main, quand elle t'est donnée"]] };
+const JAMAIS = { hote: "Voir tes comptes, tes messages privés ou tes réglages", voy: "Voir ses comptes, ses messages privés ou ses réglages" };
+export function droits(niv, cote, oeuvre = "") {
+  if (oeuvre) return { oui: [`Lire ou écouter « ${oeuvre} »`, ...(rg(niv) >= 1 ? ["Y laisser des mots"] : []), "Discuter"], non: ["Voir le reste de l'Atelier", JAMAIS[cote]] };
+  const P = PEUT[cote], r = rg(niv); return { oui: P.slice(0, r + 1).flat(), non: [...P.slice(r + 1).flat(), JAMAIS[cote]] };
+}
 export const DUR = [["24h", 864e5], ["7j", 6048e5], ["30j", 2592e6], ["resident", null]];
-export const COURT = { "24h": "24 h", "7j": "7 jours", "30j": "30 jours", resident: "Résident" };
+export const COURT = { "24h": "24 h", "7j": "7 jours", "30j": "30 jours", resident: "Sans limite" };
 export const ARR = { futuriste: "Futuriste", pinceau: "Peinture", cozy: "Cozy", fantasy: "Fantasy", dark: "Dark fantasy" };
 export const CX = [["lames", "Lames", "linear-gradient(165deg,#50565f,#2b2f35 45%,#1a1d21)"], ["fume", "Lames fumées", "linear-gradient(165deg,#2a2c33,#131418 50%,#08090b)"], ["cristal", "Cristal", "linear-gradient(170deg,#4a6078,#1b2633 55%,#0b1017)"], ["strates", "Strates", "linear-gradient(90deg,#15181d 62%,#e07a3c 62%)"], ["ceram", "Céramique", "linear-gradient(90deg,#2f4a46 62%,#c2643d 62%)"], ["holo", "Holo", "linear-gradient(90deg,#121318 55%,#b9a6ff 64%,#7fe0d6 76%,#ffd58a 88%,#ffb3c7)"], ["circuit", "Circuit", "linear-gradient(90deg,#0a1019 62%,#38d6ff 62%)"]];
 
@@ -26,12 +35,6 @@ export const quand = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "nume
 export const resteMs = (v) => (v?.fin ? new Date(v.fin).getTime() - Date.now() : Infinity);
 export const mot = (m) => (m === Infinity ? "sans limite" : m <= 0 ? "expiré" : m < 1728e5 ? `${Math.max(1, Math.round(m / 36e5))} h` : `${Math.round(m / 864e5)} jours`);
 export const actif = (v) => !!v && v.statut === "actif" && resteMs(v) > 0;
-export function phrase(qui, niv, cote) {
-  const L = cote === "hote" ? ["voir ton Atelier (mondes et fiches)", "te laisser des notes", "voir tes brouillons et tes manuscrits", "créer avec toi sur la table commune"]
-    : ["voir son Atelier (mondes et fiches)", "lui laisser des notes", "voir ses brouillons et ses manuscrits", "créer avec elle ou lui sur la table commune"];
-  const t = L.slice(0, rg(niv) + 1);
-  return `${qui} ${qui === "Tu" ? "pourras" : "pourra"} ${t.length > 1 ? t.slice(0, -1).join(", ") + " et " + t[t.length - 1] : t[0]}.`;
-}
 // les couleurs d'une Station (registre) : un dégradé pour sa vignette et sa bannière
 export const teintes = (s) => { const c = s?.couleurs?.length ? s.couleurs : ["#0b0d12", "#4a6078", "#c9d2dc"]; return { a: c[0], b: c[1] || c[0], c: c[2] || c[1] || c[0] }; };
 export const fondDe = (s) => { const t = teintes(s); if (s?.bannUrl) return `linear-gradient(180deg, transparent 40%, ${t.a}cc), url(${JSON.stringify(s.bannUrl)})`; return `radial-gradient(120% 90% at 80% 10%, ${t.c}55, transparent 60%), linear-gradient(135deg, ${t.a}, ${t.b})`; };

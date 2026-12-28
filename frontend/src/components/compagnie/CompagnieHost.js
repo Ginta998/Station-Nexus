@@ -36,7 +36,7 @@ export function BoutonCompagnie({ className = "" }) {
 }
 
 export default function CompagnieHost() {
-  const { user } = useAuth(); const { isAdmin, profile } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte, livrer, envoi, equipe, nouveau } = useCp(); const [m, setM] = useState(montre());
+  const { user } = useAuth(); const { isAdmin, profile } = useApp(); const loc = useLocation(); const S = useSalle(); const { ouvert, regarde, voyage, inviter, page, video, maPorte, livrer, envoi, equipe, nouveau, appli } = useCp(); const [m, setM] = useState(montre());
   useEffect(() => surMontrer(setM), []);
   const [perdu, setPerdu] = useState(0); useEffect(() => { const f = () => setPerdu((n) => n + 1); window.addEventListener("nx-visas", f); return () => window.removeEventListener("nx-visas", f); }, []); // un lien ouvert pour la première fois compte tout de suite
   // un membre connecté : si l'artiste lui a écrit, la discussion l'attend dans la bulle
@@ -71,7 +71,7 @@ export default function CompagnieHost() {
   useEffect(() => { if (voyage || enVoyage) return; const l = lieux.find((x) => x.moi); if (isAdmin && porte.actifs > 0 && l) salle.entrer(l.v); else if (salle.v && !voyage) { arreter(); salle.partir(); } }, [porte.actifs > 0, cleL, voyage, enVoyage, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const [parti, setParti] = useState(false); useEffect(() => { const f = () => setParti(document.visibilityState !== "visible"); document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
   const chezLui = loc.pathname.startsWith("/voyage");
-  useEffect(() => { salle.dis(parti ? "S'est absenté" : regarde ? "Regarde l'écran" : video ? "Regarde la vidéo" : page ? "Écrit" : splash ? "Dans l'Atelier" : chezLui ? "En visite" : "Sur la Station"); }, [parti, regarde, video, page, splash, chezLui, S.la]);
+  useEffect(() => { salle.dis(parti ? "S'est absenté" : regarde ? "Regarde l'écran" : video ? "Regarde la vidéo" : page ? "Écrit" : splash ? (appli ? `Dans ${appli}` : "Dans l'Atelier") : chezLui ? "En visite" : "Sur la Station"); }, [parti, regarde, video, page, splash, chezLui, S.la, appli]);
   // les amis au travail, chez eux : on n'est pas seul (dit une fois par visite), et les messages quand la discussion est fermée
   const [amis, setAmis] = useState([]); const dits = useRef(new Set());
   useEffect(() => { if (!lieux.length || ouvert) return undefined; const f = async () => { let n = 0; const la = [], R = {}; await Promise.all(lieuxR.current.map((l) => l.v.get("/salle/fils").then((d) => { R[l.v.id] = d; n += d.fils.reduce((a, x) => a + x.neufs, 0); if (l.adresse && d.fils.some((x) => x.hote && x.la)) la.push(l); }).catch((e) => { if (l.v.cle && [403, 404].includes(e?.response?.status)) { oublierVisa(l.v.cle); setPerdu((k) => k + 1); } }))); cp.maj({ neufs: n, data: R }); setAmis(la); /* 25 déc. (Brichel : « les messages vont dans tous les sens ») : la pastille verte et la cloche le disent, rien ne se pose sur le bureau */ const dire = (l) => { if (isAdmin) notifier({ titre: `${l.nom} est dans son Atelier`, cle: "ami-" + l.v.id, silence: true, app: "@voyage" }); }; la.filter((l) => !dits.current.has(l.v.id)).forEach((l) => { dits.current.add(l.v.id); dire(l); }); }; f(); const i = setInterval(() => { if (document.visibilityState === "visible") f(); }, 30000); return () => clearInterval(i); }, [cleL, nomsL, ouvert]); // eslint-disable-line react-hooks/exhaustive-deps

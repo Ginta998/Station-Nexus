@@ -717,6 +717,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const questRei = useQuest("rei", "atelier", true, false);
   // celle du lieu passe devant : Inès dans C.S.C, Mina dans Voyage, Rei ailleurs (26 déc., Brichel)
   const devantApp = plein ? (typeof plein.view?.name === "string" ? plein.view.name : plein.k) : ([...fens].filter((x) => !x.min).sort((x, y) => (y.z || 0) - (x.z || 0))[0]?.k || "");
+  // ceux qui sont avec toi savent dans quelle appli tu es ; rien ne s'ouvre chez eux (28 déc., Brichel). Seules ces applis se disent : jamais l'argent, les messages ou les réglages.
+  const seDit = SE_DIT[devantApp] || ""; useEffect(() => { cp.maj({ appli: seDit }); return () => cp.maj({ appli: "" }); }, [seDit]);
   const chef = filleDe(geste === "publier" && partage ? "promouvoir" : geste, devantApp); useEffect(() => { cp.maj({ chef }); document.documentElement.dataset.nxGeste = geste || ""; return () => { document.documentElement.dataset.nxGeste = ""; }; }, [chef, geste]);
   const [bunnyOuvert, setBunnyOuvert] = useState(false); const avant = useAvant(); const { ouvert: chat, mode: modeB, lieux: lieuxB, neufs } = useCp(); const enMsg = modeB === "messages" && lieuxB.length > 0; // le portrait mis en avant : une des filles, ou la personne avec qui l'on parle
   useEffect(() => { const t = setInterval(() => setBunnyOuvert(!!document.querySelector("[data-testid=eqa-bulle],[data-testid=equipe-choix],[data-testid=pont-eq-bulle],[data-testid=contacter]")), 600); return () => clearInterval(t); }, []);
@@ -965,6 +967,7 @@ function Dk({ k, on, onClick, icone, onDropItem }) {
 
 
 // une fenêtre (ordinateur) : barre de titre, feux, glisser, aimant du côte à côte, poignée de taille
+const SE_DIT = { manuscrit: "Manuscrit", carnet: "Carnets", maquettes: "Maquettes", universes: "Univers", storyboard: "Storyboard", mannequin: "Mannequin", livret: "Livret", presse: "Présentation", gribouille: "Gribouille", alexandrie: "Alexandrie", radio: "Radio", cinema: "Cinéma", videotheque: "Vidéothèque", arcade: "Arcade", jeux: "les jeux" };
 function Fenetre({ f, df, espace, patchF, devant, fermer, cote, fenMenu, son, titre, children, grille, choisir }) {
   const el = useRef(null); const [ai, setAi] = useState(null); const [glisse, setGlisse] = useState(false); const corps = useRef(null);
   useEffect(() => { const y = lireDefil(f.k); if (!y) return undefined; const t = setTimeout(() => { if (corps.current && corps.current.scrollTop < 10) corps.current.scrollTop = y; }, 900); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps

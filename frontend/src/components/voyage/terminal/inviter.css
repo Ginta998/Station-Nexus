@@ -24,3 +24,6 @@
 .vh-plus{flex:1 1 100%;text-align:left;min-height:48px;padding:0;border:0;background:none;color:inherit;font-weight:600!important;text-decoration:underline;text-underline-offset:4px}
 .vh-barre{display:flex;align-items:center;gap:4px}.vh-barre span{flex:1}.vh-barre>button:not(.vh-retour){display:grid;place-items:center;width:48px;height:48px;border:0;background:none;color:inherit}.vh-retour{display:flex;align-items:center;gap:10px;min-height:48px;padding:0;border:0;background:none;color:inherit;font-weight:600!important}.vtm .vh-titre,.vh-titre{margin:4px 0 22px;font:700 clamp(29px,5.4vw,50px)/1.1 var(--font-display,inherit)}.vh-corps{padding-bottom:40px}.vh-suite{padding:16px 0 0}.vh-suite+.vh-corps{padding-top:18px}
 @media(prefers-reduced-motion:reduce){.iv,.iv-in,.vv-papier,.vv-tampon.pose{animation:none}}
+
+@media(min-width:920px){.iv-portes.cinq{grid-template-columns:repeat(3,1fr)}.iv-portes.cinq>button:first-child{grid-column:span 2}}
+.iv-portes.cinq button::after{background:linear-gradient(90deg,rgba(8,7,12,.72),transparent 62%),linear-gradient(transparent 45%,rgba(8,7,12,.55))}

@@ -18,7 +18,7 @@ import { IoArrowBack, IoChatbubbleOutline, IoDesktopOutline, IoKeyOutline } from
 import { NIV, NOMV, rg, de, mot, resteMs, quand, son } from "./base";
 
 // ce qu'on peut faire chez l'autre : une image par geste, et seulement ce qui mène quelque part
-const VUES = { atelier: ["Visiter son Atelier", "nostalgie-038"], ecrire: ["Lui laisser un mot", "estampe-019"], maquettes: ["Écouter ses maquettes", "vienne-027"], coulisses: ["Lire ses brouillons", "estampe-009"], ensemble: ["Écrire ensemble", "estampe-018"] };
+const VUES = { atelier: ["Visiter son Atelier", "nostalgie-038"], ecrire: ["Lui laisser un mot", "estampe-019"], maquettes: ["Écouter ses maquettes", "vienne-027"], coulisses: ["Lire ses brouillons", "estampe-009"], ensemble: ["Écrire ensemble", "estampe-015"] };
 const depuis = (d) => { const j = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return j <= 0 ? "aujourd'hui" : j === 1 ? "hier" : j < 7 ? `il y a ${j} jours` : `le ${quand(d)}`; };
 const Tuile = ({ t, im, grande, ...x }) => { const d = decorOf(im); return <button type="button" className={"vh-t" + (grande ? " grande" : "")} {...x}><i style={d ? { backgroundImage: `url(${d.full})` } : undefined} aria-hidden="true" /><b>{t}</b></button>; };
 

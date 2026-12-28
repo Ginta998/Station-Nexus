@@ -103,7 +103,7 @@ function Fermes({ data, onFermer }) {
   const Z = [...(data.univers || []).map((u) => ["univers", u.id, u.name, "monde"]), ["sections", "inbox", "Mes brouillons", "boite"], ["sections", "manuscrits", "Mes manuscrits", "livre"]];
   return <Couche label="Fermé à tous" onFermer={onFermer}><div className="feuille">
     <div className="row" style={{ justifyContent: "space-between" }}><h2>Fermé à tous</h2><button type="button" className="btn ghost sm" onClick={onFermer}>Fermer</button></div>
-    <p className="muted">Ce que tu fermes ici, personne ne le voit, même avec un visa Collaborateur. Touche pour ouvrir ou fermer.</p>
+    <p className="muted">Ce que tu fermes ici, personne ne le voit, même avec un visa Partenaire. Touche pour ouvrir ou fermer.</p>
     {Z.map(([cle, id, nom, i]) => { const f = M[cle].includes(id); return <button type="button" key={cle + id} className={`zone${f ? " ferme" : ""}`} aria-pressed={f} onClick={() => basculer(cle, id)}><Ic k={i} /><span>{nom}</span><em>{f ? "Fermé" : "Ouvert"}</em></button>; })}
   </div></Couche>;
 }

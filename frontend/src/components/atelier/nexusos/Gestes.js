@@ -43,7 +43,7 @@ const modeles = (at) => [...FORMES, ...allTemplates(at).map((t) => ({ id: "t-" +
 const lignes = (h) => { const d = new DOMParser().parseFromString(h || "", "text/html"); return [...d.body.querySelectorAll("h1,h2,h3,h4,p,li,th")].map((e) => ({ t: e.tagName[1] && /^H/.test(e.tagName) ? "h" : e.tagName === "TH" ? "th" : "p", x: e.textContent.replace(/\s+/g, " ").trim() })).filter((x) => x.x); };
 function Feuille({ m, n }) {
   const L = useMemo(() => lignes(m.html), [m.html]); const T = L.filter((x) => x.t === "th");
-  if (m.id === "f-moodboard") return <span className="gs-f mood" aria-hidden="true">{["nostalgie-007", "estampe-006", "hiver-001", "vienne-013", "nocturne-001", "nuages-rose"].map((k) => <i key={k} style={fond(k)} />)}</span>;
+  if (m.id === "f-moodboard") return <span className="gs-f mood" aria-hidden="true">{["licinio-40", "hiver-004", "hiver-028", "licinio-14", "hiver-055", "vienne-016"].map((k) => <i key={k} style={fond(k)} />)}</span>;
   return <span className={"gs-f" + (n ? "" : " grand")} aria-hidden={n ? "true" : undefined}><strong>{m.name}</strong>{T.length > 0 ? <span className="gs-tab">{Array.from({ length: 12 }, (_, i) => <i key={i}>{T[i]?.x || ""}</i>)}</span> : (n ? L.slice(0, n) : L).map((x, i) => <span key={i} className={x.t}>{x.x}</span>)}</span>;
 }
 function Documents({ at, etape, setEtape, ouvrirItem }) {
@@ -75,21 +75,21 @@ function Creer({ onClose, at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, 
       { t: "Un mot", s: "Collé sur ton bureau", im: "estampe-006", f: () => { onClose?.(); setTimeout(() => window.dispatchEvent(new Event("nx-mot-ecrire")), 60); } },
       { t: "Une idée", s: "Vite, avant qu'elle parte", im: "nuages-rose", f: () => noteRapide("note") }] },
     { k: "dessiner", t: "Dessiner", q: "Que veux-tu dessiner ?", im: "estampe-018", neuf: N("carnet", "storyboard", "mannequin", "gribouille"), L: [
-      a("carnet") && { t: "Un carnet", s: "Croquis, planches, BD", im: "estampe-006", f: () => { ouvrirApp("carnet"); neufDans("carnet", "nouveauCarnet"); } },
+      a("carnet") && { t: "Un carnet", s: "Croquis, planches, BD", im: "estampe-021", f: () => { ouvrirApp("carnet"); neufDans("carnet", "nouveauCarnet"); } },
       a("storyboard") && { t: "Un storyboard", s: "Cases, plans, calques", im: "licinio-35", f: () => ouvrirApp("storyboard") },
-      a("mannequin") && { t: "Une pose", s: "Le mannequin", im: "vienne-013", f: () => ouvrirApp("mannequin") },
-      a("gribouille") && { t: "Un gribouillis", s: "Le défi du jour", im: "nuages-rose", f: () => ouvrirApp("gribouille") }] },
+      a("mannequin") && { t: "Une pose", s: "Le mannequin", im: "vienne-037", f: () => ouvrirApp("mannequin") },
+      a("gribouille") && { t: "Un gribouillis", s: "Le défi du jour", im: "hiver-032", f: () => ouvrirApp("gribouille") }] },
     { k: "musique", t: "Composer", q: "Que veux-tu composer ?", im: "nocturne-100", L: [
       { t: "Une maquette", s: "Un son, ses versions, des retours", im: "nocturne-001", f: () => ouvrirApp("maquettes") }] },
     { k: "pages", t: "Mettre en pages", q: "Que veux-tu mettre en pages ?", im: "vienne-013", neuf: N("livret", "presse"), L: [
-      a("livret") && { t: "Un livret", s: "Des pages qu'on tourne", im: "nostalgie-012", f: () => ouvrirApp("livret") },
+      a("livret") && { t: "Un livret", s: "Des pages qu'on tourne", im: "vienne-008", f: () => ouvrirApp("livret") },
       a("presse") && { t: "Une présentation", s: "Diapos, dossier, pitch", im: "vienne-005", f: () => ouvrirApp("presse") }] },
     { k: "raconter", t: "Raconter", q: "Que veux-tu raconter ?", im: "nostalgie-030", L: [
-      a("journal") && { t: "Tes coulisses", s: "Le journal de bord", im: "nostalgie-030", f: () => ouvrirApp("journal") },
-      a("podcasts") && { t: "Un épisode audio", s: "Podcasts", im: "nocturne-100", f: () => ouvrirApp("podcasts") }] },
-    { k: "imaginer", t: "Donner vie", q: "À quoi veux-tu donner vie ?", im: "nocturne-001", L: [
+      a("journal") && { t: "Tes coulisses", s: "Le journal de bord", im: "nostalgie-035", f: () => ouvrirApp("journal") },
+      a("podcasts") && { t: "Un épisode audio", s: "Podcasts", im: "nocturne-171", f: () => ouvrirApp("podcasts") }] },
+    { k: "imaginer", t: "Donner vie", q: "À quoi veux-tu donner vie ?", im: "licinio-27", L: [
       { t: "Une œuvre", s: "Film, série, album, BD, livre", im: "nostalgie-007", f: () => nouvelleOeuvre?.() },
-      { t: "Un univers", s: "Personnages, lieux, histoires", im: "licinio-35", f: () => nouvelUnivers?.() }] },
+      { t: "Un univers", s: "Personnages, lieux, histoires", im: "licinio-49", f: () => nouvelUnivers?.() }] },
   ].map((g) => ({ ...g, L: g.L.filter(Boolean) })).filter((g) => g.L.length);
   if (etape === "doc" || etape?.startsWith("doc:")) return <Documents at={at} etape={etape} setEtape={setEtape} ouvrirItem={ouvrirItem} />;
   const g = G.find((x) => x.k === etape);
@@ -127,10 +127,10 @@ function Partager({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
       {c.id && <button className="gs-l" onClick={() => annoncer(c)} data-testid="geste-une-c"><IoMegaphoneOutline size={20} /><span><b>Annoncer cette œuvre à la une</b><small>Sur l'accueil de ta Station</small></span></button>}
       {lie && <><button className="gs-l" onClick={() => setEtape("i:" + lie.id)} data-testid="geste-envoyer-qui"><IoPersonAddOutline size={20} /><span><b>Envoyer le texte à quelqu'un</b><small>Pour avoir son retour avant tout le monde</small></span></button><Deja it={lie} ouvrirVue={ouvrirVue} /></>}</div></div>
     {carte && <ShareCardDialog {...carte} catLabel={c.id ? "" : "La station"} onClose={() => setCarte(null)} />}</>;
-  if (etape === "tous") return <><h1>Que veux-tu montrer ?</h1><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("nostalgie-007")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div></>;
+  if (etape === "tous") return <><h1>Que veux-tu montrer ?</h1><div className="gs-grille"><Tuile t="Ma Station" s="Tout ton univers" im={fond("licinio-43")} onClick={() => setEtape("station")} id="geste-p-station" />{ligne.map((x) => <Tuile key={x.id} t={x.title} s={x.tagline} im={x.has_poster ? url(posterUrl(x.id, x.updated_at, 360)) : undefined} onClick={() => setEtape("c:" + x.id)} id={`geste-p-${x.id}`} />)}</div></>;
   const L = [["presse", "Pour la presse et les pros"], ["livret", "À feuilleter"], ["podcasts", "Ta voix"], ["stats", "Ce que ton public lit"]].filter(([k]) => apps.includes(k));
-  const P = [{ t: "Sur tes réseaux", s: "Un lien et des images à poster", im: "nostalgie-007", id: "geste-tous", f: () => setEtape("tous") }, { t: "Annoncer à la une", s: "La première chose que voit ton public", im: "vienne-005", id: "geste-une", f: () => annoncer() },
-    apps.includes("newsletter") && { t: "Écrire à tes abonnés", s: "La newsletter", im: "estampe-006", id: "geste-lettre", f: () => ouvrirApp("newsletter") }, { t: "Envoyer à quelqu'un", s: "Tu choisis la personne", im: "nocturne-100", id: "geste-gens", f: () => setEtape("gens") }].filter(Boolean);
+  const P = [{ t: "Sur tes réseaux", s: "Un lien et des images à poster", im: "vienne-028", id: "geste-tous", f: () => setEtape("tous") }, { t: "Annoncer à la une", s: "La première chose que voit ton public", im: "vienne-009", id: "geste-une", f: () => annoncer() },
+    apps.includes("newsletter") && { t: "Écrire à tes abonnés", s: "La newsletter", im: "estampe-016", id: "geste-lettre", f: () => ouvrirApp("newsletter") }, { t: "Envoyer à quelqu'un", s: "Tu choisis la personne", im: "nocturne-103", id: "geste-gens", f: () => setEtape("gens") }].filter(Boolean);
   return <div data-testid="pub-partager"><Titres la="partager" setEtape={setEtape} /><div className="gs-portes" style={{ "--n": P.length }}>{P.map((x, i) => <Porte key={x.id} i={i} im={fond(x.im)} t={x.t} s={x.s} onClick={x.f} id={x.id} />)}</div>
     {L.length > 0 && <div className="gs-liens">{L.map(([k, d]) => <button key={k} onClick={() => ouvrirApp(k)} data-testid={`geste-l-${k}`}><b>{PAGES[k]?.label || k}</b><small>{d}</small></button>)}</div>}</div>;
 }

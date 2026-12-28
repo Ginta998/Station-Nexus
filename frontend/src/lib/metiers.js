@@ -1,16 +1,16 @@
 // Ce qu'un artiste peut proposer, par métier. Des idées de noms pour démarrer, jamais de prix ni de texte inventé : tout se change.
 export const METIERS = [
-  ["dessin", "Dessin", "estampe-018", ["Une illustration", "Un personnage", "Une couverture", "Une planche de BD"]],
-  ["musique", "Musique", "nocturne-100", ["Une chanson", "Une musique de film", "Un instrumental", "Un mixage"]],
-  ["voix", "Voix", "nocturne-018", ["Une voix off", "Un doublage", "Une lecture"]],
-  ["ecriture", "Écriture", "nostalgie-001", ["Un scénario", "Une relecture", "Un texte de chanson", "Une traduction"]],
-  ["video", "Vidéo", "licinio-06", ["Un montage", "Un clip", "Une bande-annonce", "Un court métrage"]],
-  ["photo", "Photo", "nuages-rose", ["Une séance photo", "Des retouches"]],
-  ["design", "Design", "vienne-005", ["Une affiche", "Un logo", "Une pochette", "Une maquette de livre"]],
-  ["jeu", "Jeu et animation", "licinio-35", ["Une animation", "Un décor", "Un jeu"]],
-  ["scene", "Scène", "vienne-013", ["Un concert", "Un spectacle", "Une présentation"]],
-  ["cours", "Cours et conseils", "nostalgie-030", ["Un cours", "Un atelier", "Un avis sur un projet"]],
-  ["autre", "Autre chose", "estampe-006", []],
+  ["dessin", "Dessin", "estampe-010", ["Une illustration", "Un personnage", "Une couverture", "Une planche de BD"]],
+  ["musique", "Musique", "nocturne-003", ["Une chanson", "Une musique de film", "Un instrumental", "Un mixage"]],
+  ["voix", "Voix", "hiver-010", ["Une voix off", "Un doublage", "Une lecture"]],
+  ["ecriture", "Écriture", "hiver-016", ["Un scénario", "Une relecture", "Un texte de chanson", "Une traduction"]],
+  ["video", "Vidéo", "licinio-25", ["Un montage", "Un clip", "Une bande-annonce", "Un court métrage"]],
+  ["photo", "Photo", "licinio-17", ["Une séance photo", "Des retouches"]],
+  ["design", "Design", "vienne-021", ["Une affiche", "Un logo", "Une pochette", "Une maquette de livre"]],
+  ["jeu", "Jeu et animation", "licinio-16", ["Une animation", "Un décor", "Un jeu"]],
+  ["scene", "Scène", "vienne-011", ["Un concert", "Un spectacle", "Une présentation"]],
+  ["cours", "Cours et conseils", "vienne-017", ["Un cours", "Un atelier", "Un avis sur un projet"]],
+  ["autre", "Autre chose", "licinio-26", []],
 ];
 export const decorDe = (g) => (METIERS.find((m) => m[0] === g) || METIERS[METIERS.length - 1])[2];
 export const PRIX = [["fixe", "Prix fixe"], ["des", "À partir de"], ["parler", "Vous en parlez"]];

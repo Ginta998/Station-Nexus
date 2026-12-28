@@ -559,3 +559,10 @@
 
 /* 26 déc. : partir d'une discussion ou d'un écran en grand : le voyage passe devant */
 .vtm.vtm-couche .trip,.vtm.vtm-couche .arr-fx{z-index:12996}
+
+/* 28 déc. : le visa en mots simples */
+.vtm .vdit{margin:14px 0 10px;font:700 20px/1.25 var(--fd,inherit)}
+.vtm .portes4 .pa b{font-size:13.5px;letter-spacing:0;text-transform:none;overflow-wrap:normal}
+.droits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px 24px;margin:18px 0 8px}
+.dro>b{display:block;margin-bottom:8px;font-size:16.5px;font-weight:700}.dro ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.dro li{display:flex;align-items:flex-start;gap:9px;font-size:16px;line-height:1.35}
+.dro li svg{flex:none;width:19px;height:19px;margin-top:1px}.dro.oui li svg{color:#1c8a54}.dro.non{opacity:.78}.dro.non li svg{color:#c0392b}

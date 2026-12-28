@@ -91,7 +91,7 @@ export function Guichet({ s, pp, setPp, recharger, onEmbarquer, plusNiveau }) {
     <div className="publique"><div><b>Sa Station publique</b><span className="muted">Ouverte à tous les créateurs, sans visa : ses œuvres, son journal de bord.</span></div>
       <button type="button" className="btn" onClick={() => embarquer(false, false)} data-testid="vt-visiter"><Ic k="avion" />Embarquer porte {porte}</button></div>
   );
-  const plusLoin = <><h3 className="vh">Aller plus loin : un visa</h3><p className="muted small" style={{ margin: "-4px 0 12px" }}>Pour son Atelier, lui écrire, ses coulisses ou créer ensemble. C'est {s.artiste || "l'artiste"} qui valide.</p></>;
+  const plusLoin = <><h3 className="vh">Aller plus loin : un visa</h3><p className="muted small" style={{ margin: "-4px 0 12px" }}>Pour visiter son Atelier, laisser des mots, lire ses brouillons ou créer ensemble. C'est {s.artiste || "l'artiste"} qui valide.</p></>;
   let corps;
   if (s.chez_toi) corps = <p className="note">C'est ta Station. Tes visiteurs sont dans <b>Visiteurs</b>.</p>;
   // 19 déc. (Brichel) : la démo joue tout le voyage, visa compris : la demande, le tampon « Visa accordé », la carte d'embarquement

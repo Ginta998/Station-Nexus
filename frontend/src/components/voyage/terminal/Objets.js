@@ -1,8 +1,9 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
+import { IoCheckmark, IoClose } from "react-icons/io5";
 import TamponBunny from "@/components/TamponBunny";
 import { useEffect, useMemo, useState } from "react";
 import { adapt } from "@/components/equipe/memoire";
-import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
+import { NOMV, DITV, droits, PIC, NIV, DUR, COURT, rg, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
 
 const I = {
   moins: <path d="M5 12h14" />, plus: <path d="M12 5v14M5 12h14" />,
@@ -72,8 +73,12 @@ export function CarteEmb({ s, visa, numero, porte, titre = "Carte d'embarquement
   );
 }
 
+// ce que le visa permet, et ce qu'il ne permet pas : deux listes, en mots simples
+export const Droits = ({ qui, niveau, cote, oeuvre }) => { const d = droits(niveau, cote, oeuvre), tu = qui === "Tu"; const L = (t, x, k) => <div className={"dro " + k}><b>{t}</b><ul>{x.map((y) => <li key={y}>{k === "oui" ? <IoCheckmark aria-hidden="true" /> : <IoClose aria-hidden="true" />}{y}</li>)}</ul></div>;
+  return <div className="droits" data-testid="droits">{L(tu ? "Tu peux" : `${qui} peut`, d.oui, "oui")}{L(tu ? "Tu ne peux pas" : `${qui} ne peut pas`, d.non, "non")}</div>; };
+
 // le visa, un Codex : modifiable (on touche une porte, une durée) ou en lecture. React ne change que ce qui bouge.
-export function VisaCodex({ matiere = "lames", cote, titre, champs, niveau, duree, edit, demande, qui, onNiveau, onDuree, children }) {
+export function VisaCodex({ matiere = "lames", cote, titre, champs, niveau, duree, edit, demande, qui, oeuvre, onNiveau, onDuree, children }) {
   const r = rg(niveau);
   const P = edit ? "button" : "span";
   const toucher = (fn, v) => () => { son("hover", { rate: 1 + NIV.indexOf(v) * 0.15, gain: 0.5 }); fn?.(v); };
@@ -81,15 +86,15 @@ export function VisaCodex({ matiere = "lames", cote, titre, champs, niveau, dure
     <div className={`cxt-${matiere}`}><div className="lm visa"><div className="coeur">
       <div className="vt"><h3>{titre}</h3><span className="vnom">{NOMV[niveau]}</span></div>
       <dl className="vdl">{champs.map(([k, v]) => <FragmentKV key={k} k={k} v={v} />)}</dl>
-      <p className="vlab">Accès{edit ? " · touche une porte" : ""}</p>
-      <div className="portes4" role={edit ? "radiogroup" : "list"} aria-label="Accès">
-        {PORTES[cote].map((t, i) => (
+      <p className="vdit">{oeuvre ? "Une seule œuvre, rien d'autre" : DITV[cote][niveau]}</p>
+      <div className="portes4" role={edit ? "radiogroup" : "list"} aria-label="Type de visa">
+        {NIV.map((n) => NOMV[n]).map((t, i) => (
           <P key={t} className={`pa${i <= r ? " ouverte" : ""}`} {...(edit ? { type: "button", role: "radio", "aria-checked": i === r, onClick: toucher(onNiveau, NIV[i]) } : { role: "listitem" })}>
             <i className="arche" key={i <= r ? "o" : "f"}><Ic k={i <= r ? PIC[i] : "cadenas"} /></i><b>{t}</b>{demande?.niveau === NIV[i] && <em className="dm">demandé</em>}
           </P>
         ))}
       </div>
-      <p className="vph">{phrase(qui, niveau, cote)}</p>
+      <Droits qui={qui} niveau={niveau} cote={cote} oeuvre={oeuvre} />
       <p className="vlab">Durée</p>
       {edit ? <div className="vd">{DUR.map(([d]) => <button type="button" key={d} className={`${duree === d ? "on" : ""}${demande?.duree === d ? " dm" : ""}`} title={demande?.duree === d ? "Demandé" : undefined} onClick={toucher(onDuree, d)}>{COURT[d]}</button>)}</div> : <p className="vval">{COURT[duree]}</p>}
       <p className="vph">{phDuree(duree)}</p>
@@ -105,8 +110,8 @@ export function ResumeVisa({ s, visa, matiere, numero, onPlus, onReplier }) {
   return (
     <div className={`cxt-${matiere} resume-w`}><div className="lm visa resume"><div className="coeur">
       <div className="vt"><h3>Ton visa · {s.nom}</h3><span className="vnom">{NOMV[visa.niveau]}</span></div>
-      <div className="portes4 petit" role="list">{PORTES.voy.map((t, i) => <span key={t} className={`pa${i <= r ? " ouverte" : ""}`} role="listitem"><i className="arche"><Ic k={i <= r ? PIC[i] : "cadenas"} /></i><b>{t}</b></span>)}</div>
-      <p className="vph">{phrase("Tu", visa.niveau, "voy").replace("Tu pourras", "Tu peux")}</p>
+      <div className="portes4 petit" role="list">{NIV.map((n) => NOMV[n]).map((t, i) => <span key={t} className={`pa${i <= r ? " ouverte" : ""}`} role="listitem"><i className="arche"><Ic k={i <= r ? PIC[i] : "cadenas"} /></i><b>{t}</b></span>)}</div>
+      <Droits qui="Tu" niveau={visa.niveau} cote="voy" oeuvre={visa.oeuvre?.titre} />
       <dl className="vdl" style={{ marginTop: 12 }}><dt>Valable</dt><dd>{visa.fin ? `encore ${mot(resteMs(visa))}, jusqu'au ${fin}` : "sans limite (résident)"}</dd><dt>Délivré par</dt><dd>{s.artiste || s.nom}</dd><dt>Passeport</dt><dd style={{ font: "700 12px JetBrains Mono,monospace" }}>{numero}</dd></dl>
       <div className="row" style={{ marginTop: 12 }}>{r < 3 && <button type="button" className="btn sm" onClick={onPlus}>Demander plus d'accès</button>}<button type="button" className="btn ghost sm" onClick={onReplier}>Replier</button></div>
     </div></div></div>
