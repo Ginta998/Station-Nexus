@@ -32,7 +32,7 @@ function manques(w) {
     else R.push({ k: "content", t: `Ajouter le premier ${motDe(c)}` });
   }
   if (t === "film" && !c.film_url && !c.has_film) R.push({ k: "content", t: "Ajouter le film" });
-  if (!c.has_poster) R.push({ k: "id", t: "Lui faire une affiche" });
+  if (!c.has_poster) R.push({ k: "affiche", t: "Lui faire une affiche" });
   if (!c.tagline) R.push({ k: "id", t: "Écrire son accroche" });
   if (!c.rating) R.push({ k: "credits", t: "Dire à partir de quel âge" });
   return R;

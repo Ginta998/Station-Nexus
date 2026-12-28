@@ -19,7 +19,7 @@ function examiner(c, items) {
   const r = [];
   const oeuvre = items.find((i) => isOeuvre(i) && i.fields?.creation_id === c.id);
   if (!oeuvre) r.push({ t: "Pas encore dans l'Atelier", go: "rapatriement" });
-  if (!c.has_poster && !c.poster) r.push({ t: "Pas d'affiche", sec: "id", info: true });
+  if (!c.has_poster && !c.poster) r.push({ t: "Pas d'affiche", sec: "affiche", info: true });
   if (!(c.tagline || "").trim()) r.push({ t: "Pas d'accroche", sec: "id", info: true });
   const maintenant = new Date();
   if (naturePasDite(c)) r.push({ t: "Feuilleton écrit ou série vidéo ? À préciser", sec: "nature" });

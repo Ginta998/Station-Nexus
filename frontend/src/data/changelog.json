@@ -7,6 +7,8 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "L'affiche a sa section, en haut de la page de chaque œuvre : la créer ou la retoucher, ou mettre une image. Toucher l'affiche ouvre l'éditeur, et on y va aussi depuis L'objet.",
+          "Page d'une œuvre : le titre se lit en entier en haut, les accents ne touchent plus la ligne du dessus, et la liste des épisodes n'est plus coupée au milieu d'une ligne.",
           "L'accueil respire mieux autour d'« Explorer » : moins de vide au-dessus, plus de place pour la recherche, et trois boutons Rayons, Carte, Vitrine de la même largeur, plus lisibles au téléphone.",
           "Plus de résumé coupé au milieu d'une phrase : il s'arrête à la fin de la dernière qui tient, et « Lire la suite » ouvre le reste là où il y a la place.",
           "Au téléphone, le titre et le menu de neuf mondes ne sortent plus de l'écran, et les mentions légales ne se voient plus derrière le monde VHS.",

@@ -427,3 +427,22 @@ html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
 .of .of-rei-tout{min-height:44px;font-size:13px}
 .of-aff-i.vide{display:grid;place-items:center;color:var(--of-mute);font:600 14px "Space Grotesk",sans-serif}
 .of .of-q .of-oui{background:var(--of-ink);color:var(--of-bg)}
+
+/* 28 déc. : l'affiche a sa section, en haut (Brichel : « je ne sais pas comment accéder à l'éditeur d'affiche »). L'image, puis deux choix. */
+.of-afs{display:flex;flex-direction:column;gap:14px;flex:none;width:clamp(200px,24vw,250px);min-width:0}
+.of-afs .of-aff{width:100%}
+.of-aff-i{position:relative;overflow:hidden}
+.of-afs-d{display:flex;flex-direction:column;gap:8px;min-width:0}
+.of-afs-d>b{font:400 16px/1.2 var(--of-disp);letter-spacing:.04em;text-transform:uppercase}
+.of-afs-d>p{margin:0 0 4px;font-size:14px;line-height:1.45;color:var(--of-mute);text-wrap:pretty}
+.of .of-afb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:0;background:var(--of-card2);color:var(--of-ink);font:600 14.5px/1.2 "Lexend",sans-serif;text-align:left;cursor:pointer;transition:transform .12s}
+.of .of-afb svg{flex:none}.of .of-afb.go{background:var(--of-ink);color:var(--of-bg)}.of .of-afb:active{transform:scale(.98)}
+@media(max-width:560px){.of-afs{flex-direction:row;align-items:center;gap:16px;width:100%}.of-afs .of-aff{flex:none;width:40%;max-width:160px}.of-afs-d{flex:1}.of .of-afb{padding:8px 12px}}
+@media(max-width:350px){.of .of-afb svg{display:none}}
+.of-idt-c{grid-template-columns:minmax(0,1fr)!important}
+/* un titre long se lit en entier : deux lignes en haut, et les accents ne touchent plus la ligne du dessus */
+.of-top b{font-size:13px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:balance}
+.of-id h1{line-height:1.24}
+.of-vt-h b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:560px){.of .of-afb{min-height:54px}}
+.of .of-date .of-lien{min-width:0!important;margin:0!important;flex:none;text-align:left}

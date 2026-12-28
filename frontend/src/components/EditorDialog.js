@@ -999,6 +999,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <JaqPreview b={{ ...jb, kind: kindOfCreation(form, sp.format || jb.format) }} sp={sp} cover={cover} big />
             <div className="rl-objet-acts">
               <button type="button" className="rl-btn" onClick={() => window.dispatchEvent(new CustomEvent("nx-objet", { detail: { b: { ...jaqPreviewB(jb, sp), it: form }, cover } }))} data-testid="editor-objet-3d">Voir en 3D</button>
+              {isEdit && <button type="button" className="rl-btn" onClick={() => setComposer(true)} data-testid="editor-objet-affiche">Changer l'affiche</button>}
               {form.jaquette && Object.keys(form.jaquette).length > 0 && <button type="button" className="rl-btn ghost" onClick={() => set("jaquette", {})}>Revenir au style de la Station</button>}
             </div>
             <p className="rl-hint">Ne vaut que pour cette œuvre ; les autres suivent le style commun de la Station (Paramètres › Jaquettes).</p>

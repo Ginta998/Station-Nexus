@@ -61,3 +61,10 @@ Vingt décors des packs achetés. À vérifier avant d'ouvrir aux autres créate
 ## La suite
 - Deck : les cartes ; l'animation pour les cartes rares.
 - Autocollants : un export du personnage découpé, plus tard.
+
+
+## 28 décembre : l'affiche a sa section
+- Brichel ne trouvait pas l'éditeur : il était dans « L'identité », repliée. L'affiche a maintenant sa section en haut de la page de l'œuvre (`OeuvreAffiche.js`) : l'image, une phrase qui dit ce qu'elle est, « Créer l'affiche » ou « Retoucher », et « Mettre une image ».
+- Toucher l'affiche ouvre l'éditeur. Une image choisie se montre d'abord ; rien ne part sans « Garder ».
+- « L'identité » ne garde que le texte. Rei, les choses à faire et le Contrôle mènent à cette section. L'écran « L'objet » a aussi « Changer l'affiche ».
+- Test : `tools/ensemble/affiche_section.py`.
