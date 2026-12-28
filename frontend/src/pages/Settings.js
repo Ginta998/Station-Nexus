@@ -612,7 +612,7 @@ function HomeLaunchManager({ settings, refetch }) {
     <div className="space-y-6" data-testid="home-launch-manager">
       <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="home-countdown-toggle">
         <span className="text-sm" style={{ color: "var(--text-primary)" }}>Compte à rebours de la prochaine sortie sur l'accueil
-          <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Un clic dessus ouvre le Planning des sorties.</span></span>
+          <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Même si le bloc « Compte à rebours » est masqué dans ton thème.</span></span>
         <input type="checkbox" checked={countdownOn} onChange={(e) => toggleCountdown(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
       </label>
       <div className="pt-4 border-t" style={{ borderColor: "var(--border-c)" }}>

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Frag
 import PorteAtelier from "@/components/compagnie/Chez";
 import { useNavigate, useLocation } from "react-router-dom";
 import { versAtelier } from "@/lib/versAtelier";
-import { sansBrouillon, versEtape } from "@/lib/versAtelier";
+import { sansBrouillon } from "@/lib/versAtelier";
 import EtatListe from "@/components/nexus/EtatListe";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward, IoOptionsOutline } from "react-icons/io5";
@@ -28,7 +28,6 @@ import { repriseFiche } from "@/lib/repriseFiche";
 import StationSearch from "@/components/StationSearch";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import ProfileDialog from "@/components/ProfileDialog";
-import HomeCountdown from "@/components/HomeCountdown";
 import HomeCustomizer from "@/components/home/HomeCustomizer";
 import NexusHome from "@/components/nexus/NexusHome";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
@@ -37,6 +36,7 @@ import { useBlocs, blocOf } from "@/lib/blocs";
 import Sorties from "@/components/nexus/Sorties";
 import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
 import ProchaineSortie from "@/components/nexus/ProchaineSortie";
+import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
@@ -317,12 +317,14 @@ export default function Home() {
   const mapItems = useMemo(() => (mapCat === "__all__" ? filtered : filtered.filter((x) => x.category === mapCat)), [filtered, mapCat]);
 
   // ---- prochaine sortie / reprendre / journal ----
-  const prochaine = useProchaine(all);
+  const toutes = useMemo(() => (isAdmin ? [...all, ...brouillons] : all), [all, brouillons, isAdmin]); const prochaine = useProchaine(toutes, isAdmin); const [regle, setRegle] = useState(null);
   const resumeItems = useMemo(() => {
     let ids = []; try { ids = JSON.parse(localStorage.getItem("sx_recent") || "[]"); } catch (_) {}
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
   }, [all]);
 
+  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)}
+    dansListe={(it) => !!isWished?.(it.id)} liste={(it) => { if (!toggleWish) { nav("/planning"); return; } toggleWish(it.id); toast.success(isWished?.(it.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu de sa sortie"); }} />;
   const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail" }[une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   let gi = 0; // compteur d'index global pour les affiches
@@ -425,8 +427,7 @@ export default function Home() {
             </section>
           )}
     </>),
-    sortie: <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} relire={() => { refetch(); qc.invalidateQueries({ queryKey: ["sorties"] }); }} programmer={() => versEtape(nav, "publier", "prog:")}
-      regler={(x) => openEditItem(x.it, x.unit === "oeuvre" ? "date" : "content")} dansListe={(it) => !!isWished?.(it.id)} liste={(it) => { if (!toggleWish) { nav("/planning"); return; } toggleWish(it.id); toast.success(isWished?.(it.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu de sa sortie"); }} />,
+    sortie: compte,
     sorties: <Sorties v={blocs.v.sorties} list={sorties} all={all} cats={cats} admin={isAdmin} />,
     rapide: <HomeBloc k="rapide" v={blocs.v.rapide} all={all} cats={cats} featured={featuredIds} />,
     explorer: (<>
@@ -627,9 +628,10 @@ export default function Home() {
       <TopBar onAdd={openCreate} onProfile={requireProfile} />
       {searchOpen && <StationSearch onClose={() => setSearchOpen(false)} />}
       {tapeId && <JournalOverlay id={tapeId} onClose={() => setTapeId("")} />}
-      {!shownBlocs.includes("sortie") && <HomeCountdown />}
+      {regle && <ReglerSortie d={regle === "neuf" ? null : regle} creations={toutes} onClose={() => setRegle(null)} versPage={(d) => openEditItem(d.it, d.genre === "suite" ? "content" : "date")} />}
 
       <div className={sxCls} ref={sxRef}>
+        {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
         {shownBlocs.map((k) => <Fragment key={k}><div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
       </div>

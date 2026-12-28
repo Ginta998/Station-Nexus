@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, listRoadmap } from "@/lib/api";
 
 // Ce qui vient de sortir : chapitres, épisodes, musiques, nouvelles créations (30 jours). Le serveur donne les dates (/sorties).
 // Plusieurs chapitres d'une même œuvre sortis en deux jours font une seule nouvelle.
@@ -16,13 +16,33 @@ export function grouper(L = []) {
   return G; }
 // une œuvre que le public voit sans pouvoir l'ouvrir encore : annoncée, ou rangée « À venir » avant que les dates existent
 export const aVenir = (c) => !!c && !c.brouillon && (!!c.coming_soon || (c.category === "avenir" && !c.sorti_le && !c.engage));
-// la prochaine sortie, pour de vrai : la date la plus proche parmi les œuvres annoncées et la suite d'une œuvre en ligne.
-// Sans date, une œuvre annoncée se montre sans compte à rebours. Rien d'annoncé : rien.
-export function useProchaine(all) {
+// Tout ce qui a une date, au même endroit (28 déc. 2026, Brichel : « j'ai mis LC II pour le 31 et le compte à rebours ne s'affiche pas »).
+// Le compte à rebours de l'accueil et la page Planning lisent cette liste : une œuvre, la suite d'une œuvre en ligne, ou un évènement écrit à la main.
+// `cachee` : l'artiste seul la voit, pour qu'une date gardée ne disparaisse jamais sans explication.
+const sansHeure = (x) => !/T\d/.test(String(x || "")); const minuit = (j) => new Date(`${String(j).slice(0, 10)}T00:00:00`).toISOString();
+export const finie = (d) => !!d.at && (d.jour ? new Date(d.at).setHours(24, 0, 0, 0) <= Date.now() : new Date(d.at) <= Date.now());
+export function datesDe(all, next, road, moi) {
+  const L = all || [], par = Object.fromEntries(L.map((c) => [c.id, c])), D = [], NOMS = { chapter: "Chapitre", episode: "Épisode", track: "Titre" };
+  const suite = (it, n) => D.push({ cle: "s" + it.id, genre: "suite", it, at: n.at, jour: !!n.jour, unit: n.unit, uid: n.uid || n.id || "", index: n.index || 0, titre: it.title, suite: n.dit || [`${NOMS[n.unit] || ""} ${n.index || ""}`.trim(), propre(n.title, n.unit)].filter(Boolean).join(" · ") });
+  L.forEach((c) => { const v = aVenir(c); if (v || (moi && c.brouillon && c.sort_le)) D.push({ cle: "o" + c.id, genre: "oeuvre", it: c, at: c.sort_le || "", unit: "oeuvre", titre: c.title, suite: c.tagline || "", cachee: !v, quand: [c.release_month, c.release_year].filter(Boolean).join(" ") });
+    else if (moi && !c.brouillon && c.next_release?.at) suite(c, c.next_release); });
+  (road || []).forEach((e) => { const c = par[e.creation_id];
+    if (e.auto) { if (c && !D.some((d) => d.it?.id === c.id)) { const n = next?.id === c.id ? next : null; suite(c, n || { at: e.at || minuit(e.release_date), jour: !e.at, unit: "", dit: e.subtitle || "" }); } return; }
+    const exact = e.date_type !== "approx" && e.release_date, passe = exact && finie({ at: sansHeure(e.release_date) ? minuit(e.release_date) : e.release_date, jour: sansHeure(e.release_date) });
+    if (c && !passe && D.some((d) => d.it?.id === c.id && d.at)) return; const k = c && exact && !passe ? D.findIndex((d) => d.it?.id === c.id && !d.at) : -1; if (k >= 0) D.splice(k, 1);
+    D.push({ cle: "e" + e.id, genre: "event", e, it: c || null, at: exact ? (sansHeure(e.release_date) ? minuit(e.release_date) : e.release_date) : "", jour: !!exact && sansHeure(e.release_date), unit: "event", titre: e.title || c?.title || "Évènement", suite: e.subtitle || "", texte: e.description || "", poster: (e.poster || "").length > 4 ? e.poster : "", quand: exact ? "" : e.approx_label || "" }); });
+  if (next && par[next.id] && !D.some((d) => d.it?.id === next.id)) suite(par[next.id], next);
+  return D.sort((a, b) => (a.at || "9").localeCompare(b.at || "9"));
+}
+export function useDates(all, moi = false) {
   const { data } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 });
-  return useMemo(() => { const t = Date.now(), A = (all || []).filter(aVenir), n = data?.next, it = n && (all || []).find((c) => c.id === n.id);
-    const D = [...A.filter((c) => c.sort_le && new Date(c.sort_le) > t).map((c) => ({ it: c, at: c.sort_le, unit: "oeuvre" })), ...(it && new Date(n.at) > t ? [{ it, at: n.at, unit: n.unit, suite: quoiSortie({ ...n, n: 1 }) }] : [])].sort((a, b) => new Date(a.at) - new Date(b.at));
-    if (D.length) return D[0]; const s = [...A].sort((a, b) => (a.order || 0) - (b.order || 0))[0]; return s ? { it: s, at: "", unit: "oeuvre" } : null; }, [data, all]);
+  const { data: road, isLoading } = useQuery({ queryKey: ["roadmap"], queryFn: listRoadmap, staleTime: 60e3, retry: 1 });
+  return { attente: isLoading, dates: useMemo(() => datesDe(all, data?.next, road, moi), [all, data, road, moi]) };
+}
+// la prochaine : la date la plus proche. Sans aucune date, une œuvre annoncée se montre sans compte à rebours.
+export function useProchaine(all, moi = false) {
+  const { dates } = useDates(all, moi);
+  return useMemo(() => dates.find((d) => d.at && !finie(d)) || dates.filter((d) => !d.at && d.genre === "oeuvre").sort((a, b) => (a.it.order || 0) - (b.it.order || 0))[0] || null, [dates]);
 }
 export function useSorties(all) {
   const { data } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 });

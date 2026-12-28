@@ -7,6 +7,9 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Compte à rebours : le jour et l'heure se règlent sur l'accueil, sans passer par l'Atelier.",
+          "Planning : la page est refaite. La prochaine sortie en grand, les suivantes mois par mois. Tu programmes, modifies et supprimes sur place.",
+          "Planning : un salon ou un concert peut avoir une heure.",
           "Affiche : un logo peut remplacer le titre, dans ses couleurs ou dans celle du titre, à la taille voulue. Son fond uni disparaît tout seul.",
           "Affiche : cinq modèles dans l'esprit des tomes de manga (Le contraste, Le monument, La ceinture, L'élan, Le tome), avec un numéro si tu veux.",
           "Affiche : quatre modèles de plus, modernes et élégants (Le murmure, Le passage, La revue, La colonne). Dix en tout avec ton image entière.",
@@ -484,6 +487,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Le compte à rebours de l'accueil suit maintenant tout ce qui a une date : une œuvre, un chapitre, un évènement écrit à la main.",
+          "Une sortie programmée se montre à ton public par défaut. Si tu la caches, l'accueil te le dit.",
           "L'Équipe : le texte est plus grand sur téléphone, et A− / A+ ne changent plus que le texte, pas toute la fenêtre.",
           "Atelier au téléphone : glisse vers le haut depuis n'importe où sur le bureau, même sur la barre, pour ouvrir toutes les applis.",
           "Thèmes clairs : le texte des cartes de soutien et de la bibliothèque de widgets se lit partout.",

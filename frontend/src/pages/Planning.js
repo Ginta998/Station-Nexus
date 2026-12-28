@@ -1,217 +1,70 @@
-import { useMemo, useState, useEffect } from "react";
-import LabHead from "@/components/LabHead";
+// Le planning public (refait le 28 déc. 2026, Brichel : « la page planning est vraiment moche et je ne peux rien supprimer »).
+// La prochaine sortie en grand, puis les suivantes, mois par mois. L'artiste règle et supprime ici même ; ce qui est passé ne se montre qu'à lui, replié.
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  IoHome, IoArrowBack, IoCreateOutline, IoDownloadOutline, IoLogoGoogle, IoRocketOutline, IoChevronForward,
-} from "react-icons/io5";
-import { listRoadmap, listCreations, posterUrl, getSettings } from "@/lib/api";
-import { versEtape } from "@/lib/versAtelier";
+import { IoAdd, IoArrowBack, IoCalendarOutline, IoChevronDown, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
+import { deleteRoadmap, getSettings, listCreations } from "@/lib/api";
+import { finie, useDates } from "@/lib/sorties";
 import { useApp } from "@/context/AppContext";
 import MobileMenu from "@/components/MobileMenu";
+import ReglerSortie from "@/components/nexus/ReglerSortie";
+import { imageDe, quandDe, useCompte } from "@/components/nexus/ProchaineSortie";
+import { heureDe } from "@/components/atelier/nexusos/oeuvres";
+import { pressMenu } from "@/components/atelier/ContextMenu";
+import { versAtelier } from "@/lib/versAtelier";
+import "@/components/nexus/planning.css";
 
-const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
-const primary = { background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" };
+const p2 = (n) => String(n).padStart(2, "0"); const jr = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+const utc = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+// l'agenda : à l'heure dite quand elle existe, sinon la journée entière
+const bornes = (d) => { const a = new Date(d.at); if (d.jour) { const b = new Date(a); b.setDate(b.getDate() + 1); return [jr(a), jr(b)]; } return [utc(a), utc(new Date(+a + 36e5))]; };
+const nomDe = (d) => [d.titre, d.genre === "suite" && d.suite].filter(Boolean).join(", ");
+const google = (d) => `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: nomDe(d), dates: bornes(d).join("/"), details: d.texte || d.suite || "" })}`;
+function fichier(d) { const [a, b] = bornes(d), v = d.jour ? ";VALUE=DATE" : "", net = (x) => String(x || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Station Nexus//Planning//FR", "BEGIN:VEVENT", `UID:${d.cle}@station-nexus`, `DTSTAMP:${utc(new Date())}`, `DTSTART${v}:${a}`, `DTEND${v}:${b}`, `SUMMARY:${net(nomDe(d))}`, d.texte ? `DESCRIPTION:${net(d.texte)}` : "", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const u = URL.createObjectURL(new Blob([t], { type: "text/calendar;charset=utf-8" })), l = document.createElement("a"); l.href = u; l.download = `${nomDe(d).replace(/[^\p{L}\d]+/gu, "-") || "sortie"}.ics`; l.click(); URL.revokeObjectURL(u); }
 
-const pad = (n) => String(n).padStart(2, "0");
-const calDate = (e) => (e.date_type === "approx" ? e.approx_date : e.release_date);
-const icsDay = (iso) => { const d = new Date(iso); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`; };
-const nextDay = (iso) => { const d = new Date(iso); d.setDate(d.getDate() + 1); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`; };
+function Agenda({ d, court }) { const [o, setO] = useState(false); if (!d.at) return null;
+  return <div className={"plp-ag" + (court ? " court" : "")} onClick={(e) => e.stopPropagation()}><button type="button" className={court ? "plp-ic" : "plp-b doux"} onClick={() => setO(!o)} aria-expanded={o} aria-label={`Mettre ${d.titre} dans mon agenda`} data-testid={`agenda-${d.cle}`}><IoCalendarOutline size={21} aria-hidden="true" />{!court && "Dans mon agenda"}</button>
+    {o && <div className="plp-m" role="menu"><a role="menuitem" href={google(d)} target="_blank" rel="noopener noreferrer" onClick={() => setO(false)}>Google Agenda</a><button type="button" role="menuitem" onClick={() => { fichier(d); setO(false); }}>Un autre agenda</button></div>}</div>; }
 
-function fmtDate(iso) {
-  try { return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch { return ""; }
-}
-function relative(dt) {
-  if (!dt) return "";
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  const d = new Date(dt); d.setHours(0, 0, 0, 0);
-  const days = Math.round((d - now) / 86400000);
-  if (isNaN(days)) return "";
-  if (days < 0) return "Déjà sorti ✓";
-  if (days === 0) return "Aujourd'hui ! 🎉";
-  if (days === 1) return "Demain";
-  if (days < 30) return `Dans ${days} jours`;
-  const months = Math.round(days / 30);
-  if (months < 12) return `Dans ${months} mois`;
-  const years = Math.round(days / 365);
-  return `Dans ${years} an${years > 1 ? "s" : ""}`;
-}
-function downloadICS(e, title) {
-  const dt = calDate(e); if (!dt) return toast.error("Cette sortie n'a pas de date pour l'agenda");
-  const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stationexus//Planning//FR", "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT", `UID:${e.id}@stationexus`, `DTSTAMP:${icsDay(new Date().toISOString())}T000000Z`,
-    `DTSTART;VALUE=DATE:${icsDay(dt)}`, `DTEND;VALUE=DATE:${nextDay(dt)}`,
-    `SUMMARY:Sortie — ${title}`, (e.description || e.subtitle) ? `DESCRIPTION:${String(e.description || e.subtitle).replace(/\n/g, " ")}` : "",
-    "END:VEVENT", "END:VCALENDAR",
-  ].filter(Boolean).join("\r\n");
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = `sortie-${title.replace(/\s+/g, "_")}.ics`; a.click();
-  URL.revokeObjectURL(url);
-  toast.success("Événement ajouté à ton agenda 📅");
-}
-function googleCal(e, title) {
-  const dt = calDate(e); if (!dt) return "#";
-  const params = new URLSearchParams({ action: "TEMPLATE", text: `Sortie — ${title}`, dates: `${icsDay(dt)}/${nextDay(dt)}`, details: e.description || e.subtitle || "Sortie sur Stationexus 🚀" });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
+function Grande({ d, moi, ouvrir, regler }) { const c = useCompte(d.at || 0), im = imageDe(d, 900);
+  return <section className={"plp-g" + (im ? "" : " sans")} data-testid="planning-next">
+    {im && <button type="button" className="plp-aff" onClick={() => ouvrir(d)} disabled={!d.it || d.cachee} aria-label={`Voir ${d.titre}`}><img src={im} alt="" /></button>}
+    <div><p className="plp-q">{quandDe(d)}</p><h2 data-testid="planning-next-title">{d.titre}</h2>{d.genre === "suite" && d.suite ? <p className="plp-s">{d.suite}</p> : (d.suite || d.texte) && <p className="plp-s">{d.suite || d.texte}</p>}
+      {d.at && (c.zero ? <p className="plp-now" data-testid="planning-countdown">{d.jour ? "C'est aujourd'hui" : "C'est l'heure"}</p> : <div className="plp-c" data-testid="planning-countdown" role="timer" aria-label={`${c.j} jours, ${c.h} heures, ${c.m} minutes`}>{[[c.j, c.j > 1 ? "jours" : "jour"], [c.h, "heures"], [c.m, "min"], [c.s, "sec"]].map(([n, t]) => <span key={t}><b>{n}</b><small>{t}</small></span>)}</div>)}
+      {moi && d.cachee && <p className="plp-s">Toi seul vois cette date.</p>}
+      <div className="plp-bs">{moi ? <button type="button" className="plp-b" onClick={() => regler(d.cachee ? { ...d, montrer: true } : d)} data-testid="planning-regler"><IoCreateOutline size={20} aria-hidden="true" />{d.cachee ? "La montrer à mon public" : d.at ? "Modifier" : "Choisir la date"}</button> : d.it && <button type="button" className="plp-b" onClick={() => ouvrir(d)}>Découvrir</button>}<Agenda d={d} /></div></div></section>; }
+
+function Ligne({ d, moi, ouvrir, regler }) { const im = imageDe(d, 200), t = d.at && new Date(d.at), va = d.it && !d.cachee;
+  return <li className={d.cachee ? "cachee" : ""} data-testid={`planning-${d.cle}`} {...(moi ? pressMenu(() => ({ title: d.titre, entries: [{ label: "Modifier", onClick: () => regler(d) }, ...(va ? [{ label: "Voir l'œuvre", onClick: () => ouvrir(d) }] : [])] })) : {})}>
+    {(t || d.quand) && <span className="plp-j">{t ? <><b>{t.getDate()}</b><small>{t.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "")}</small></> : <small>{d.quand}</small>}</span>}
+    <button type="button" className="plp-o" onClick={() => (va ? ouvrir(d) : moi && regler(d))} disabled={!va && !moi}><span className="plp-v" style={im ? { backgroundImage: `url("${im}")` } : undefined}>{!im && (d.titre || "?")[0]}</span><span><b>{d.titre}</b>{(d.suite || d.texte) && <em>{d.suite || d.texte}</em>}<small>{[t && !d.jour && heureDe(d.at), moi && d.cachee && "toi seul le vois"].filter(Boolean).join(", ")}</small></span></button>
+    {moi ? <button type="button" className="plp-ic" onClick={() => regler(d)} aria-label={`Modifier ${d.titre}`} data-testid={`modifier-${d.cle}`}><IoCreateOutline size={21} aria-hidden="true" /></button> : <Agenda d={d} court />}</li>; }
+
+// ce qui est passé : l'artiste seul le voit, et l'efface
+function Passees({ L, relire }) { const [o, setO] = useState(false); const [sur, setSur] = useState(""); const [att, setAtt] = useState(false);
+  const oter = async (k, X) => { if (sur !== k) { setSur(k); return; } setAtt(true); try { for (const d of X) await deleteRoadmap(d.e.id); toast.success(X.length > 1 ? `${X.length} dates supprimées` : "C'est supprimé"); } catch (_) { toast.error("Tout n'a pas pu être supprimé. Réessaie."); } setSur(""); setAtt(false); relire(); };
+  return <section className="plp-p" data-testid="planning-passees"><button type="button" className="plp-pt" aria-expanded={o} onClick={() => setO(!o)} data-testid="passees-pli"><span>Passées <small>{L.length}</small></span><em>Toi seul les vois</em><IoChevronDown size={20} aria-hidden="true" /></button>
+    {o && <><ul>{L.map((d) => <li key={d.cle}><span><b>{d.titre}</b><small>{[d.suite, new Date(d.at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(", ")}</small></span><button type="button" className={"plp-ic" + (sur === d.cle ? " sur" : "")} disabled={att} onClick={() => oter(d.cle, [d])} aria-label={sur === d.cle ? `Touche encore pour supprimer ${d.titre}` : `Supprimer ${d.titre}`} data-testid={`supprimer-${d.cle}`}>{sur === d.cle ? "Supprimer ?" : <IoTrashOutline size={21} aria-hidden="true" />}</button></li>)}</ul>
+      {L.length > 1 && <button type="button" className={"plp-b doux" + (sur === "tout" ? " sur" : "")} disabled={att} onClick={() => oter("tout", L)} data-testid="passees-tout"><IoTrashOutline size={19} aria-hidden="true" />{att ? "Un instant…" : sur === "tout" ? `Touche encore : ${L.length} dates supprimées pour de bon` : "Tout supprimer"}</button>}</>}</section>; }
 
 export default function Planning() {
-  const nav = useNavigate();
-  const { sfx, isAdmin } = useApp();
-  const { data: entries = [], isLoading } = useQuery({ queryKey: ["roadmap"], queryFn: listRoadmap });
-  const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
-  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const byId = useMemo(() => Object.fromEntries(creations.map((c) => [c.id, c])), [creations]);
-
-  const [nowTs, setNowTs] = useState(Date.now());
-  useEffect(() => { const t = setInterval(() => setNowTs(Date.now()), 1000); return () => clearInterval(t); }, []);
-
-  const title = settings?.planning_title || "Planning des sorties";
-  const intro = settings?.planning_intro || "";
-
-  const posterSrc = (e) => {
-    if (e.poster && e.poster.length > 4) return e.poster;
-    if (e.creation_id && byId[e.creation_id]) { const c = byId[e.creation_id]; return c.has_poster ? posterUrl(c.id, c.updated_at, 360) : null; }
-    return null;
-  };
-  const entryTitle = (e) => e.title || (e.creation_id && byId[e.creation_id]?.title) || "Sortie à venir";
-  const dateChip = (e) => (e.date_type === "approx" ? (e.approx_label || "À venir") : fmtDate(e.release_date));
-
-  // Prochaine sortie + compte à rebours live
-  const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0);
-  const nextEntry = entries.find((e) => { const d = calDate(e); return d && new Date(d).setHours(0, 0, 0, 0) >= todayMid.getTime(); });
-  const cd = (() => {
-    if (!nextEntry) return null;
-    const diff = new Date(calDate(nextEntry)).setHours(0, 0, 0, 0) - nowTs;
-    if (diff <= 0) return { days: 0, h: 0, m: 0, s: 0, now: true };
-    return { days: Math.floor(diff / 86400000), h: Math.floor((diff % 86400000) / 3600000), m: Math.floor((diff % 3600000) / 60000), s: Math.floor((diff % 60000) / 1000) };
-  })();
-
-  const onGo = (e) => { if (e.creation_id && byId[e.creation_id]) { window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: e.creation_id } })); } };
-  const Dot = ({ today }) => (
-    <div className="flex flex-col items-center self-stretch flex-none w-6">
-      <div className={`rounded-full ${today ? "w-4 h-4" : "w-3.5 h-3.5"} mt-1.5`} style={{ background: "var(--brand)", boxShadow: today ? "0 0 0 5px color-mix(in srgb, var(--brand) 22%, transparent)" : "0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent)" }} />
-      <div className="w-0.5 flex-1 mt-1" style={{ background: "var(--border-c)" }} />
-    </div>
-  );
-
-  const Card = ({ e }) => {
-    const src = posterSrc(e);
-    const linked = !!(e.creation_id && byId[e.creation_id]);
-    return (
-      <div className="flex-1 min-w-0 pb-6" data-testid={`roadmap-card-${e.id}`}>
-        <div className="flex gap-3 sm:gap-4 p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
-          <button onClick={() => onGo(e)} className="relative flex-none w-24 sm:w-28 aspect-[2/3] overflow-hidden group" style={{ borderRadius: "var(--radius-base)", background: "var(--bg-primary)", cursor: linked ? "pointer" : "default" }} data-testid={`roadmap-poster-${e.id}`}>
-            {src
-              ? <img src={src} alt={entryTitle(e)} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              : <div className="w-full h-full flex items-center justify-center font-display text-4xl" style={{ color: "var(--brand)" }}>{entryTitle(e)[0]}</div>}
-            {linked && <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 py-1 text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: "rgba(0,0,0,0.72)", color: "#fff" }}>Voir la fiche <IoChevronForward size={10} /></span>}
-          </button>
-
-          <div className="min-w-0 flex-1 flex flex-col">
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              {relative(calDate(e)) && <span className="px-2.5 py-1 text-[11px] font-bold rounded-full" style={{ background: "var(--brand)", color: "var(--bg-primary)" }} data-testid={`roadmap-countdown-${e.id}`}>{relative(calDate(e))}</span>}
-              <span className="text-[11px] uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>{dateChip(e)}</span>
-            </div>
-            <p className="font-display text-xl sm:text-2xl leading-tight" style={{ color: "var(--text-primary)" }} data-testid={`roadmap-title-${e.id}`}>{entryTitle(e)}</p>
-            {e.subtitle && <p className="text-sm mt-0.5" style={{ color: "var(--brand)" }} data-testid={`roadmap-subtitle-${e.id}`}>{e.subtitle}</p>}
-            {e.description && <p className="text-sm mt-2 leading-relaxed" style={{ color: "var(--text-secondary)" }} data-testid={`roadmap-desc-${e.id}`}>{e.description}</p>}
-
-            {calDate(e) && <div className="mt-auto pt-3">
-              <p className="text-[10px] uppercase tracking-widest mb-1.5" style={{ color: "var(--text-secondary)" }}>Ajouter à mon agenda</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button data-testid={`roadmap-ics-${e.id}`} onClick={() => downloadICS(e, entryTitle(e))} className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold transition-transform hover:scale-105" style={primary}>
-                  <IoDownloadOutline size={16} /> .ics
-                </button>
-                <a data-testid={`roadmap-google-${e.id}`} href={googleCal(e, entryTitle(e))} target="_blank" rel="noopener noreferrer" onClick={() => sfx("nav")} className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold border transition-transform hover:scale-105" style={fs}>
-                  <IoLogoGoogle size={16} style={{ color: "var(--brand)" }} /> Google
-                </a>
-              </div>
-            </div>}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <div className="relative min-h-screen w-full" style={{ background: "transparent" }} data-testid="planning-page">
-      <div className="max-w-3xl mx-auto px-5 md:px-8 py-8">
-        <div className="flex items-center justify-between gap-2 mb-8">
-          <div className="flex items-center gap-2">
-          <button data-testid="planning-back" onClick={() => { sfx("back"); nav(-1); }} className="flex items-center gap-2 px-3 py-2 border" style={fs}><IoArrowBack /> <span className="text-sm">Retour</span></button>
-          <button data-testid="planning-home" onClick={() => { sfx("nav"); nav("/"); }} className="flex items-center gap-2 px-3 py-2 border" style={fs}><IoHome size={16} /> <span className="text-sm hidden sm:inline">Accueil</span></button>
-          </div>
-          <MobileMenu />
-        </div>
-
-          <div className="mb-8">
-            <LabHead label="SORTIES" code="P-01" title={title} icon={<IoRocketOutline />} testid="planning-title" />
-            {intro && <p className="max-w-2xl leading-relaxed" style={{ color: "var(--text-secondary)" }} data-testid="planning-intro">{intro}</p>}
-            {isAdmin && <button data-testid="planning-regler" onClick={() => versEtape(nav, "publier", "planning")} className="mt-4 flex items-center gap-2 px-4 py-3 border text-sm font-semibold" style={fs}><IoCreateOutline size={17} /> Régler dans l'Atelier</button>}
-          </div>
-
-        {cd && nextEntry && (
-          <div data-testid="planning-next" className="mb-8 p-4 sm:p-5 border relative overflow-hidden" style={{ ...fs, background: "var(--bg-secondary)" }}>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ background: "var(--brand)", boxShadow: "0 0 8px var(--brand)" }} />
-              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: "var(--brand)" }}>Prochaine sortie · en direct</span>
-            </div>
-            <div className="flex gap-4 items-center">
-              <button onClick={() => onGo(nextEntry)} className="flex-none w-16 sm:w-20 aspect-[2/3] overflow-hidden" style={{ borderRadius: "var(--radius-base)", background: "var(--bg-primary)" }} data-testid="planning-next-poster">
-                {posterSrc(nextEntry)
-                  ? <img src={posterSrc(nextEntry)} alt="" className="w-full h-full object-cover" />
-                  : <div className="w-full h-full flex items-center justify-center font-display text-2xl" style={{ color: "var(--brand)" }}>{entryTitle(nextEntry)[0]}</div>}
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-lg sm:text-xl leading-tight mb-1 truncate" style={{ color: "var(--text-primary)" }} data-testid="planning-next-title">{entryTitle(nextEntry)}</p>
-                {cd.now ? (
-                  <p className="font-display text-3xl" style={{ color: "var(--brand)" }} data-testid="planning-countdown">C'est aujourd'hui ! 🎉</p>
-                ) : (
-                  <div className="flex items-end gap-2" data-testid="planning-countdown">
-                    <span className="font-display text-4xl sm:text-5xl leading-none" style={{ color: "var(--brand)" }}>J-{cd.days}</span>
-                    <span className="text-sm sm:text-base font-mono tabular-nums mb-1" style={{ color: "var(--text-secondary)" }}>· {pad(cd.h)}h {pad(cd.m)}m <span style={{ color: "var(--brand)" }}>{pad(cd.s)}s</span></span>
-                  </div>
-                )}
-                <p className="text-[11px] uppercase tracking-widest mt-1" style={{ color: "var(--text-secondary)" }}>{dateChip(nextEntry)}</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isLoading ? (
-          <p style={{ color: "var(--text-secondary)" }}>Chargement du planning…</p>
-        ) : (
-          <div data-testid="planning-timeline">
-            {/* Aujourd'hui */}
-            <div className="flex gap-3 sm:gap-4">
-              <Dot today />
-              <div className="flex-1 min-w-0 pb-6">
-                <div className="inline-flex flex-col px-4 py-2.5 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
-                  <span className="text-[10px] uppercase tracking-widest" style={{ color: "var(--brand)" }}>Nous sommes le</span>
-                  <span className="font-display text-lg" style={{ color: "var(--text-primary)" }} data-testid="planning-today">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
-                  <span className="text-[10px]" style={{ color: "var(--text-secondary)" }}>Les sorties à venir, dans l'ordre ↓</span>
-                </div>
-              </div>
-            </div>
-
-            {entries.map((e) => (
-              <div key={e.id} className="flex gap-3 sm:gap-4">
-                <Dot />
-                <Card e={e} />
-              </div>
-            ))}
-
-            {entries.length === 0 && (
-              <p className="py-4 pl-9" style={{ color: "var(--text-secondary)" }} data-testid="planning-empty">Aucune sortie annoncée pour le moment. Reviens bientôt ! ✨</p>
-            )}
-          </div>
-        )}
-      </div>
-
-    </div>
-  );
+  const nav = useNavigate(), qc = useQueryClient(); const { sfx, isAdmin } = useApp(); const [regle, setRegle] = useState(null);
+  const { data: creations = [], isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }); const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const { dates, attente } = useDates(creations, isAdmin); const relire = () => ["roadmap", "sorties", "creations", "admin-calendrier"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  const { prochaine, mois, sans, passees } = useMemo(() => { const A = dates.filter((d) => d.at && !finie(d)), S = dates.filter((d) => !d.at), p = A[0] || S[0] || null, M = []; A.slice(1).forEach((d) => { const t = new Date(d.at), k = t.toLocaleDateString("fr-FR", { month: "long", ...(t.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }); const g = M.find((x) => x.k === k); if (g) g.L.push(d); else M.push({ k, L: [d] }); });
+    return { prochaine: p, mois: M, sans: S.filter((d) => d !== p), passees: dates.filter((d) => d.genre === "event" && d.at && finie(d)).reverse() }; }, [dates]);
+  const ouvrir = (d) => { if (!d.it) return; sfx("select"); window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: d.it.id } })); }; const regler = (d) => { sfx("select"); setRegle(d); };
+  const intro = settings?.planning_intro || "", mienne = intro && !/^Voici la feuille de route de la station/.test(intro); // le texte d'origine disait ce que la page montre déjà
+  return <div className="plp" data-testid="planning-page"><nav><button type="button" className="plp-ic" onClick={() => { sfx("back"); if (window.history.length > 1) nav(-1); else nav("/"); }} aria-label="Retour" data-testid="planning-back"><IoArrowBack size={23} /></button><MobileMenu /></nav>
+    <header><h1 data-testid="planning-title">{settings?.planning_title || "Planning des sorties"}</h1>{mienne && <p data-testid="planning-intro">{intro}</p>}{isAdmin && <button type="button" className="plp-b" onClick={() => regler("neuf")} data-testid="planning-programmer"><IoAdd size={22} aria-hidden="true" />Programmer une sortie</button>}</header>
+    {(isLoading || attente) && !dates.length ? <p className="plp-vide" role="status">Un instant…</p> : prochaine ? <Grande key={prochaine.cle + prochaine.at} d={prochaine} moi={isAdmin} ouvrir={ouvrir} regler={regler} /> : <p className="plp-vide" data-testid="planning-empty">Rien d'annoncé pour l'instant.</p>}
+    {mois.map((m) => <section key={m.k} className="plp-l"><h2>{m.k[0].toUpperCase() + m.k.slice(1)}</h2><ul>{m.L.map((d) => <Ligne key={d.cle} d={d} moi={isAdmin} ouvrir={ouvrir} regler={regler} />)}</ul></section>)}
+    {sans.length > 0 && <section className="plp-l sans"><h2>Bientôt</h2><ul>{sans.map((d) => <Ligne key={d.cle} d={d} moi={isAdmin} ouvrir={ouvrir} regler={regler} />)}</ul></section>}
+    {isAdmin && passees.length > 0 && <Passees L={passees} relire={relire} />}
+    {regle && <ReglerSortie d={regle === "neuf" ? null : regle} creations={creations} onClose={() => setRegle(null)} versPage={(d) => versAtelier(nav, { cid: d.it.id, sec: d.genre === "suite" ? "content" : "publish" })} />}
+  </div>;
 }

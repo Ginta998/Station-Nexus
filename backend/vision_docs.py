@@ -53,6 +53,7 @@ DOCS = [
     ("vision", "profil-depuis-galerie", "En faire un profil, depuis Ma galerie (23 décembre)"),
     ("vision", "affiche", "L'affiche, dans la publication (24 décembre)"),
     ("vision", "licences-affiches", "Les images de la Station dans une affiche (28 décembre)"),
+    ("vision", "planning", "Le planning et le compte à rebours (28 décembre)"),
     ("vision", "vocal", "Le vocal (28 décembre)"),
     ("vision", "regle-ia", "La règle sur l'IA générative (28 décembre)"),
     ("vision", "echecs-tournoi-des-legendes", "Les échecs : le Tournoi des Légendes (22 décembre)"),

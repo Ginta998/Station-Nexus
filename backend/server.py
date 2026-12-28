@@ -2875,7 +2875,7 @@ async def delete_roadmap(rid: str, _admin=Depends(require_admin)):
 async def _roadmap_pass():
     """Une passe, dans la Station courante : la veille (J-1) d'une sortie datée du planning, ses abonnés sont prévenus."""
     tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
-    cur = db.roadmap.find({"date_type": "exact", "release_date": tomorrow, "reminder_sent": {"$ne": True}})
+    cur = db.roadmap.find({"date_type": "exact", "release_date": {"$regex": f"^{tomorrow}"}, "reminder_sent": {"$ne": True}})
     async for e in cur:
         name = e.get("title") or "Une nouvelle création"
         data = {"title": "🚀 Sortie demain !", "body": f"« {name} » sort demain. Prépare-toi ! 🎉",
