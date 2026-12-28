@@ -199,7 +199,7 @@ html,body{overflow-x:clip}
 /* En-tête */
 .sx-exp .nb.nb-v-geant .cinehead{padding-top:34px}
 .sx-exp .nb.nb-v-geant .cinehead .ct-title{font-size:calc(clamp(44px,calc(11 * var(--vw,1vw)),150px) * var(--nx-titre,1));line-height:.84;letter-spacing:-.02em;overflow-wrap:anywhere}
-.sx-exp .nb.nb-v-geant .cinehead .ctag{font-size:12px;margin-top:18px}
+.sx-exp .nb.nb-v-geant .cinehead .ctag{font-size:calc(15px * var(--nx-sous,1) / min(1,var(--pz,1)));margin-top:18px}
 .sx-exp .nb.nb-v-discret .cinehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;text-align:left;padding:18px 20px 0}
 .sx-exp .nb.nb-v-discret .cinehead .ck{display:none}
 .sx-exp .nb.nb-v-discret .cinehead .ct-title{font-size:calc(22px * var(--nx-titre,1));text-shadow:none}

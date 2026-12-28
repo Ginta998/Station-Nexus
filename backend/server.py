@@ -661,6 +661,8 @@ class SiteSettings(BaseModel):
     banniere_titre: str = ""
     banniere_sous: str = ""
     banniere_image: str = ""
+    banniere_titre_t: int = 0  # la taille du titre et du sous-titre, en % (0 : celle du thème)
+    banniere_sous_t: int = 0
     home_vision_title: str = "Un univers créatif, une seule station"
     home_vision_image: str = ""
     home_vision_text: str = (
@@ -2735,6 +2737,8 @@ async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data["banniere_sous"] = str(data.get("banniere_sous") or "").strip()[:140]
     bi = str(data.get("banniere_image") or "").strip()
     data["banniere_image"] = bi if re.fullmatch(r"/api/journal-files/[A-Za-z0-9_-]{8,64}", bi) else ""
+    for k in ("banniere_titre_t", "banniere_sous_t"):
+        data[k] = max(50, min(200, data[k])) if data.get(k) else 0
     data["key"] = "site"
     await db.settings.update_one({"key": "site"}, {"$set": data}, upsert=True)
     return SiteSettings(**{k: v for k, v in data.items() if k != "key"})

@@ -417,7 +417,7 @@ html[data-intro] .intro-root{visibility:visible}
 .sx-exp .cinehead{padding:26px 20px 4px;text-align:center}
 .sx-exp .cinehead .ck{font-family:"Space Mono",monospace;font-size:9px;letter-spacing:.3em;color:var(--accent2);display:block;margin-bottom:9px}
 .sx-exp .cinehead .ct-title{font-family:var(--fontd);text-transform:var(--display-transform);font-style:var(--display-style);font-size:calc(48px * var(--nx-titre,1));line-height:.9;font-weight:700;letter-spacing:.02em;color:var(--ink);text-shadow:0 2px 40px var(--glow)}
-.sx-exp .cinehead .ctag{display:inline-block;margin-top:12px;font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:11px}
+.sx-exp .cinehead .ctag{display:inline-block;margin-top:12px;font-family:"Space Mono",monospace;font-size:calc(13px * var(--nx-sous,1) / min(1,var(--pz,1)));line-height:1.45;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:11px}
 @media(min-width:768px){.sx-exp .cinehead{padding-top:32px}.sx-exp .cinehead .ct-title{font-size:calc(72px * var(--nx-titre,1))}}
 
 /* ---- HERO / LA UNE ---- */
@@ -430,8 +430,8 @@ html[data-intro] .intro-root{visibility:visible}
 .sx-exp .viewport .ring::before{content:"";position:absolute;inset:18px;border:1px dashed color-mix(in srgb,var(--accent) 30%,transparent);border-radius:50%}
 @keyframes sxeSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .sx-exp .viewport .k2{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);font-size:52px;color:var(--ink);text-shadow:0 0 30px var(--glow);font-family:var(--fontd)}
-/* la une est toujours sur fond sombre : ce qui est posé dessus reste clair, même en thème clair */
-.sx-exp .viewport{--on-media:#fff;--on-media-2:rgba(255,255,255,.78)}
+/* sur l'image de la une, assombrie, ce qui est posé reste clair, même en thème clair ; sans image, le fond suit le thème */
+.sx-exp .viewport.himg{--on-media:#fff;--on-media-2:rgba(255,255,255,.78)}
 .sx-exp .viewport .idx{position:absolute;top:12px;left:14px;font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--on-media)}
 .sx-exp .tick{position:absolute;width:13px;height:13px;border:1px solid color-mix(in srgb,var(--on-media) 55%,transparent)}
 .sx-exp .t1{top:10px;right:10px;border-left:0;border-bottom:0}
@@ -3310,15 +3310,20 @@ nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px 
 .sx-exp .cinehead.bn-img .bn-crayon{background:rgba(10,10,10,.55);color:#f1ebe0}
 @keyframes bnIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 @media (min-width:768px){.sx-exp .cinehead.bn-img{margin:16px 24px 6px;padding:40px 32px 34px}}
-.sx-exp .cinehead.bn .ct-title{overflow-wrap:anywhere;text-wrap:balance}
+.sx-exp .cinehead.bn .ct-title{text-wrap:balance}.sx-exp .cinehead .ct-mot{display:inline-block;white-space:nowrap}
 /* le formulaire, sur place */
 .bn-edit{position:relative;z-index:2;display:grid;gap:10px;width:min(560px,100%);margin:16px auto 4px;padding:14px;text-align:left;background:color-mix(in srgb,var(--bg-primary,#0a0a0a) 88%,transparent);color:var(--text-primary,#f1ebe0)}
 .bn-edit label{display:grid;gap:5px}
-.bn-edit label span{font:500 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.22em;opacity:.7}
+.bn-edit label span{font:500 13px/1 "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
+.bn-taille{display:flex;align-items:center;gap:12px;min-height:44px}.bn-taille>span{flex:none;font:700 15px/1 var(--font-body,inherit)}.bn-taille>span.g{font-size:25px}
+.bn-taille>input[type=range]{flex:1;min-width:0;width:auto;min-height:44px;padding:0;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.bn-taille>input::-webkit-slider-runnable-track{height:6px;background:color-mix(in srgb,var(--text-primary) 24%,transparent)}.bn-taille>input::-moz-range-track{height:6px;background:color-mix(in srgb,var(--text-primary) 24%,transparent)}
+.bn-taille>input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:28px;margin-top:-11px;border:0;border-radius:0;background:var(--brand)}.bn-taille>input::-moz-range-thumb{width:22px;height:28px;border:0;border-radius:0;background:var(--brand)}
+.bn-taille>button{flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:600 14px/1 var(--font-body,inherit);cursor:pointer}.bn-taille>button:disabled{opacity:.45;cursor:default}
 .bn-edit input{width:100%;min-height:40px;padding:0 12px;border:0;background:color-mix(in srgb,var(--text-primary,#f1ebe0) 9%,transparent);color:inherit;font:500 15px/1.3 var(--font-body,inherit)}
 .bn-acts{display:flex;flex-wrap:wrap;gap:8px}
-.bn-acts button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:0;background:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);color:inherit;font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
-.bn-acts button.go{background:#e2453a;color:#fff}
+.bn-acts button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:0;background:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);color:inherit;font:600 13px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.bn-acts button.go{background:var(--brand);color:var(--on-brand,#0b0b0b)}
 .bn-acts button:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion:reduce){.sx-exp .cinehead.bn-img .bn-bg{animation:none}}
 /* le sous-titre se coupe entre les mots, jamais au milieu d'un mot */

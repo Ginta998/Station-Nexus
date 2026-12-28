@@ -191,7 +191,6 @@ function BlocsTab({ t, set }) {
     { label: "Mettre en premier", onClick: () => move(k, "first") }, { label: "Mettre en dernier", onClick: () => move(k, "last") }, "-",
     { label: hidden ? "Afficher ce bloc" : "Masquer ce bloc", onClick: () => toggle(k) },
     { label: open === k ? "Fermer l'habillage" : "Habillage du bloc…", onClick: () => setOpen(open === k ? null : k) },
-    ...(k === "entete" ? [{ label: "Titre plus petit", onClick: () => set({ titre_taille: Math.max(40, (t.titre_taille ?? 100) - 15) }) }, { label: "Titre plus grand", onClick: () => set({ titre_taille: Math.min(160, (t.titre_taille ?? 100) + 15) }) }] : []),
     ...(b.v.length > 1 ? ["-", ...b.v.map(([v, l]) => ({ label: (r.v[k] === v ? "● " : "") + l, onClick: () => pick(k, v) }))] : []),
   ] }; };
   return (<>
@@ -207,7 +206,7 @@ function BlocsTab({ t, set }) {
         {!hidden && <>
           {b.v.length > 1 && <><div className="ts-seg ts-bl-v ts-wrap">{b.v.map(([v, l]) => <button key={v} className={r.v[k] === v ? "on" : ""} onClick={() => pick(k, v)} data-testid={`theme-bloc-${k}-${v}`}>{l}</button>)}</div>
             <small className="ts-bl-d">{cur[2]}</small></>}
-          {k === "entete" && <Range label="Taille du titre" min={40} max={160} unit="%" value={t.titre_taille ?? 100} onChange={(v) => set({ titre_taille: v })} />}
+          {k === "entete" && <small className="ts-bl-d">Le titre, le sous-titre et leur taille : avec le crayon, sur l'accueil.</small>}
           {k === "explorer" && <div className="ts-hab"><div className="ts-hab-r"><span>Étagères</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => save({ etagere: v })} tid="theme-bloc-etagere" /></div></div>}
           <button className="ts-bl-more" onClick={() => setOpen(open === k ? null : k)} data-testid={`theme-bloc-hab-${k}`}>{open === k ? "Fermer l'habillage" : `Habillage${nh ? ` · ${nh} réglage${nh > 1 ? "s" : ""}` : ""}`}</button>
           {open === k && <div className="ts-hab">{Object.entries(HAB).map(([hk, { label, o }]) => (
