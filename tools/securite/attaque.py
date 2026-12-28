@@ -173,6 +173,7 @@ if atok:
     rid_c=j.get("id","x")
     r=c.post("/api/reports",json={"target_type":"oeuvre","target_id":rid_c,"reason":"porno","details":"<script>alert(1)</script>contenu","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.4, 10.0.0.7"})
     chk(f"signaler une œuvre (contenu pornographique) ({r.status_code})",r.status_code==200 and "ref" in r.json())
+    r=c.post("/api/reports",json={"target_type":"oeuvre","target_id":rid_c,"reason":"ia","details":"","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.7"});chk(f"signaler une œuvre faite par IA générative ({r.status_code})",r.status_code==200 and "ref" in r.json())
     r=c.get("/api/reports",headers=A);chk("le signalement d'œuvre arrive à l'admin, avec le titre de l'œuvre",any(x.get("target_type")=="oeuvre" and "Adulte" in str(x.get("snapshot")) for x in r.json()))
 # 17 une œuvre 18+ ne sort jamais vers un compte mineur (ni texte, ni film), même en appelant l'API directement
 async def seed18():

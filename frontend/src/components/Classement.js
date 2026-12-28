@@ -8,11 +8,13 @@ import "@/components/classement.css";
 // ============ La classification des œuvres, la règle de la Station et les signalements ============
 // Tous publics, 10+, 12+, 16+, 18+ (comme la signalétique française), et ce qui justifie le classement.
 // Le flou de la couverture n'existe que pour le 18+, et seulement si l'artiste le demande.
-// Règle de la Station : aucun contenu pornographique, sous aucune forme. Une œuvre signalée est examinée et retirée.
+// Règle de la Station : aucun contenu pornographique, et aucune création audiovisuelle faite par IA générative (28 déc. 2026, Brichel).
+// Le texte n'est pas visé (trop difficile à prouver). Dans l'Atelier, pour chercher une idée, l'artiste fait ce qu'il veut : la règle porte sur ce que le public voit.
 
 export const RATINGS = [["tp", "Tous publics", "Pour tout le monde"], ["10", "10+", "Déconseillé aux moins de 10 ans"], ["12", "12+", "Déconseillé aux moins de 12 ans"], ["16", "16+", "Déconseillé aux moins de 16 ans"], ["18", "18+", "Réservé aux adultes"]];
 export const TOPICS = [["violence", "Violence"], ["sexe", "Sexualité suggérée"], ["langage", "Langage cru"], ["drogue", "Drogues, alcool"], ["peur", "Scènes qui font peur"], ["sensible", "Thèmes sensibles"]];
-export const RULE = "Règle de la Station : aucun contenu pornographique, sous aucune forme, même classé 18+. Une œuvre signalée est examinée et retirée.";
+export const RULE = "Deux choses sont interdites dans les Stations : la pornographie, même classée 18+, et l'IA générative (image, illustration, vidéo, animation, film ou musique). Une œuvre signalée est examinée, puis retirée si c'est le cas.";
+export const CONFIRME = "Je confirme : pas de pornographie, pas d'IA générative, et la classification est juste.";
 const K = "nx-18ok";
 // l'âge confirmé vaut pour la session (et lève le flou partout d'un coup)
 export const adultOk = () => { try { return sessionStorage.getItem(K) === "1"; } catch (_) { return false; } };

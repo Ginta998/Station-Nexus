@@ -7,7 +7,7 @@ import { IoCloudUploadOutline, IoClose } from "react-icons/io5";
 import { listCreations, getCreation, listJournalCategories, posterUrl, getMembershipPlan } from "@/lib/api";
 import { isOeuvre, isFolder, stripHtml } from "@/lib/atelier";
 import { publishBatch, publishChapter, publishJournal, publishedOf, publishedLabel, stationUrl, fetchRemote, syncState, pullRemote, SYNC_LABEL, videoOf, nextSunday, localToIso, relLabel } from "@/lib/publish";
-import { RatingFields, RatingBadge } from "@/components/Classement";
+import { CONFIRME, RatingFields, RatingBadge } from "@/components/Classement";
 import "@/components/atelier/station.css";
 
 export const oeuvreOfCreation = (at, cid) => at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === cid);
@@ -147,7 +147,7 @@ function PublishDialog({ at, it, virt, onClose, initialDest }) {
           {c?.rating && <p className="st-note st-rt"><RatingBadge r={c.rating} size={20} /> Classée par toi : la classification se change dans la fiche de la création.</p>}
           {needRt && <div className="st-rate" data-testid="publish-rating"><p className="mono st-k">POUR QUI ? · « {c.title} » n'est pas encore classée</p>
             <RatingFields compact rating={rt.rating} topics={rt.topics} blur={rt.blur} set={(o) => setRt((r) => ({ ...r, ...o }))} />
-            <label className="st-ck"><input type="checkbox" checked={ruleOk} onChange={(e) => setRuleOk(e.target.checked)} data-testid="publish-rule" /> Je confirme : rien de pornographique, et la classification est juste.</label></div>}
+            <label className="st-ck"><input type="checkbox" checked={ruleOk} onChange={(e) => setRuleOk(e.target.checked)} data-testid="publish-rule" /> {CONFIRME}</label></div>}
           <Release when={when} setWhen={setWhen} relAt={relAt} setRelAt={setRelAt} early={early} setEarly={setEarly} />
         </> : <>
           <div className="st-row">

@@ -301,6 +301,7 @@ export const DOCS = {
       { h: "Les œuvres", p: [
         "• Ne partage que ce qui t'appartient ou que tu as le droit de diffuser.",
         "• Pas de copie ni de capture des contenus payants : ça prive le créateur de son travail.",
+        "• Pas d'IA générative : ni image, ni illustration, ni vidéo, ni animation, ni film, ni musique créés par une intelligence artificielle.",
       ] },
       { h: "Signaler", p: [
         "Un message pose problème ? Touche le petit drapeau « Signaler » à côté du message (dans le salon, en message privé ou sous un commentaire), choisis la raison et envoie. Tu peux aussi écrire à {{email}}. Les contenus les plus graves peuvent également être signalés sur [PHAROS](https://www.internet-signalement.gouv.fr). En cas de danger immédiat, appelle le 17.",
@@ -312,7 +313,7 @@ export const DOCS = {
   },
   createurs: {
     title: "Conditions des créateurs hébergés",
-    maj: "9 décembre 2026",
+    maj: "28 décembre 2026",
     sections: [
       { admin: true, box: true, h: "Note de travail (visible de toi seul)", p: [
         "Base rédigée pour la bêta à partir des textes en vigueur (règlement européen sur les services numériques, règlement « P2B » 2019/1150, loi pour la confiance dans l'économie numérique après la loi SREN du 21 mai 2024, Code de la consommation). À faire relire par un professionnel du droit avant d'ouvrir des Stations à d'autres créateurs.",
@@ -337,6 +338,8 @@ export const DOCS = {
       { h: "4. Contenus autorisés", p: [
         "Le créateur garantit détenir tous les droits sur ce qu'il publie (droits d'auteur, droits voisins, droit à l'image, musiques, polices, images de tiers) et garantit Station Nexus contre toute réclamation à ce sujet.",
         "Sont interdits : les contenus illicites, la pornographie, l'incitation à la haine ou à la violence, le harcèlement, toute mise en danger de mineurs, la contrefaçon, et les liens vers de tels contenus. Les [règles de la communauté](/legal/communaute) s'appliquent sur chaque Station.",
+        "L'IA générative est interdite sur la Station publique : une image, une illustration, une vidéo, une animation, un film ou une musique créés par une intelligence artificielle ne peuvent être ni publiés, ni vendus, ni servir d'affiche. Les outils d'aide (corriger des fautes, nettoyer un son, faire des sous-titres) restent permis. Dans son Atelier, qui n'est pas public, le créateur travaille avec les outils qu'il veut.",
+        "Une œuvre signalée pour ce motif est examinée par une personne, jamais par un détecteur automatique. Le créateur peut montrer comment il l'a faite (croquis, brouillons, fichiers de travail) avant toute décision.",
         "Le créateur attribue à chaque œuvre le classement d'âge qui lui correspond.",
       ] },
       { h: "5. Droits sur les œuvres", p: [

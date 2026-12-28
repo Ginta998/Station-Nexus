@@ -19,6 +19,7 @@ REPORT_REASONS = {
     "harcelement": "Harcèlement ou insultes",
     "haine": "Haine, discrimination ou menaces",
     "porno": "Contenu pornographique (interdit sur la Station)",
+    "ia": "Fait par IA générative (interdit sur la Station)",
     "classement": "Mal classé (trop jeune pour ce contenu)",
     "sexuel": "Contenu sexuel",
     "mineur": "Danger pour un mineur",
