@@ -15,7 +15,7 @@ import "@rrweb/replay/dist/style.css";
 const PADS = [["ArrowUp", "↑", "h"], ["ArrowLeft", "←", "g"], ["ArrowRight", "→", "d"], ["ArrowDown", "↓", "b"]], BTS = [["KeyX", "B"], ["KeyZ", "A"], ["Enter", "Start"]];
 export default function EcranEnDirect({ onFermer }) {
   const S = useSalle(); const { neufs } = useCp(); const scene = useRef(null), boite = useRef(null), R = useRef({ cur: null, w: 0, h: 0 }); const [pret, setPret] = useState(false); const [zoom, setZoom] = useState(1); const [dim, setDim] = useState([1280, 720]); const [k, setK] = useState(1); const [pad, setPad] = useState(false);
-  const jaiLaMain = S.main === S.moi && !!S.moi; const qui = S.ecran?.nom || "";
+  const jaiLaMain = !!S.moi && S.mains.includes(S.moi); const qui = S.ecran?.nom || "";
   useEffect(() => {
     let vie = true, serie = "", n = 0, Rep = null; const v = salle.v, r = R.current;
     // la page rejouée n'exécute aucun script : le navigateur n'y affiche pas les toiles. L'image se pose donc en fond de la toile,

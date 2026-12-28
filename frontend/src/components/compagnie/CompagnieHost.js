@@ -21,7 +21,7 @@ import { PageLive } from "./PagesEnsemble";
 import EcranEnDirect from "./Ecran";
 import Curseurs from "./Curseurs";
 import VideoEnsemble from "./VideoEnsemble";
-import { arreter, montre, surMontrer, rejouerClic, rejouerTouche } from "./montrer";
+import { arreter, montre, surMontrer, rejouerClic, rejouerTouche, garderMains } from "./montrer";
 import { VeilleChez } from "./Chez";
 import { VoyageRapide } from "@/components/voyage/proches";
 import Passages from "./Passages";
@@ -83,13 +83,13 @@ export default function CompagnieHost() {
     salle.sur("msg", (e) => { if (e.de === salle.e.moi || oR.current) return; cp.maj({ neufs: cp.lire().neufs + 1 }); salle.v?.get("/salle/fils").then((d) => cp.maj({ data: { ...cp.lire().data, [salle.v?.id]: d } })).catch(() => {}); son("select", { gain: 0.7 }); const f = e.d.fil, voieR = salle.v; toast(e.d.nom, { id: "cp-msg", duration: 6000, ...(e.d.envoi ? { description: `t'a envoyé « ${e.d.envoi.titre} »`, duration: 14000, action: { label: "Ouvrir", onClick: () => cp.maj({ envoi: { v: voieR, id: e.d.envoi.id } }) } } : { description: e.d.texte || "Une image", action: { label: "Répondre", onClick: () => ouvrirDiscussion({ fil: f, v: voieR.id }) } }) }); }),
     salle.sur("envoi", (e) => { if (e.de === salle.e.moi || cp.lire().envoi?.id === e.d.id) return; const v = salle.v; son("select", { gain: 0.6 }); toast(e.d.nom, { id: "cp-env", description: e.d.vu ? `a ouvert « ${e.d.titre} »` : `sur « ${e.d.titre} » : ${e.d.retour}`, duration: 6000, action: { label: "Voir", onClick: () => cp.maj({ envoi: { v, id: e.d.id } }) } }); }),
     salle.sur("presence", (e) => { if (e.d.arrive && e.de !== salle.e.moi) { son("open", { gain: 0.6 }); toast(`${e.d.arrive} est là`, { id: "cp-pres", ...(salle.e.moi === "hote" && !montre() ? { duration: 9000, action: { label: "Montrer mon écran", onClick: () => commencer() } } : {}) }); } if (e.d.part) toast(`${e.d.part} n'est plus là`, { id: "cp-pres" }); }),
-    salle.sur("sonne", () => { voirPorte(); }), salle.sur("dehors", (e) => { voirPorte(); son("open", { gain: 0.6 }); toast(`${e.d.nom} visite ta Station`, { id: "cp-dehors", duration: 12000, action: { label: "Lui ouvrir l'Atelier", onClick: () => appeler(e.d) } }); }), salle.sur("clic", (e) => rejouerClic(e.d, e.de)), salle.sur("touche", (e) => rejouerTouche(e.d)),
+    salle.sur("sonne", () => { voirPorte(); }), salle.sur("dehors", (e) => { voirPorte(); son("open", { gain: 0.6 }); toast(`${e.d.nom} visite ta Station`, { id: "cp-dehors", duration: 12000, action: { label: "Lui ouvrir l'Atelier", onClick: () => appeler(e.d) } }); }), salle.sur("clic", (e) => rejouerClic(e.d, e.de)), salle.sur("touche", (e) => rejouerTouche(e.d, e.de)),
     salle.sur("page", ({ d, de }) => { if (d.op !== "tenir" && d.op !== "ecrire") return; if (document.querySelector("[data-testid=pg]")) return; const k = d.page + de, L = (window.__nxPg = window.__nxPg || {}); if (Date.now() - (L[k] || 0) < 240000 || d.op !== "ecrire") return; L[k] = Date.now(); const v = salle.v; toast(`${d.nom} écrit${d.titre ? ` dans « ${d.titre} »` : ""}`, { id: "cp-pg", duration: 6000, action: { label: "Rejoindre", onClick: () => cp.maj({ page: { v, id: d.page } }) } }); }),
     salle.sur("video", (e) => { if (e.d.id && !cp.lire().video && window.__nxVid !== e.d.id) { window.__nxVid = e.d.id; toast(`${e.d.nom} regarde une vidéo`, { id: "cp-vid", description: e.d.titre || undefined, duration: 15000, action: { label: "Regarder ensemble", onClick: () => cp.maj({ video: true }) } }); } }),
-    salle.sur("main-demande", (e) => { if (montre()) toast(`${e.d.nom} demande la main`, { id: "cp-main", duration: 15000, action: { label: "Passer la main", onClick: () => passer(e.de) } }); }),
+    salle.sur("main-demande", (e) => { if (montre()) toast(`${e.d.nom} demande la main`, { id: "cp-main", duration: 15000, action: { label: "Passer la main", onClick: () => passer(e.de, true) } }); }),
     salle.sur("ecran", (e) => { if (e.d.debut && e.de !== salle.e.moi && salle.e.ecran) { cp.maj({ invite: true }); toast(`${e.d.nom} te montre son écran`, { id: "cp-ecr", duration: 12000, action: { label: "Regarder", onClick: () => cp.maj({ regarde: true }) } }); } }),
   ]; return () => D.forEach((f) => f()); }, [voirPorte]);
-  useEffect(() => { if (S.main || !m) toast.dismiss("cp-main"); }, [S.main, m]);
+  const mainsL = S.mains.join(); useEffect(() => { if (mainsL || !m) toast.dismiss("cp-main"); garderMains(m ? mainsL.split(",").filter(Boolean) : []); }, [mainsL, m]);
   useEffect(() => { const d = document.documentElement.dataset; if (m) d.nxMontre = "1"; else delete d.nxMontre; return () => { delete d.nxMontre; }; }, [m]);
   const appeler = async (x) => { try { await api.post(`/admin/voyage/${x.id}/appeler`); toast.success(`${x.nom} est invité à entrer`, { id: "cp-dehors" }); } catch (e) { toast.error(dit(e, "L'invitation n'est pas partie")); } };
   const D = isAdmin && !enVoyage ? porte.dehors || [] : [];
@@ -98,20 +98,20 @@ export default function CompagnieHost() {
   const repondre = async (ouvrir) => { try { await api.post(`/admin/voyage/${sonne.id}/porte`, { ouvrir }); setPorte((p) => ({ ...p, sonnent: p.sonnent.slice(1) })); } catch (e) { toast.error(dit(e, "La porte ne répond pas")); } };
   const P = S.presents.filter((p) => p.pid !== S.moi); const peutMontrer = S.la && isAdmin && !enVoyage && salle.v?.id === "moi";
   const flotte = !equipe && lieux.length > 0 && !splash && (isAdmin ? porte.actifs > 0 || lieux.length > 2 : true);
-  const pasVideo = !S.la;
+  const pasVideo = !S.la; const aMain = P.filter((p) => S.mains.includes(p.pid)).map((p) => p.nom.split(" ")[0]);
   const G = (k, I, t, f, x = "") => <button type="button" key={k} className={x} onClick={f} data-testid={k}><I size={22} aria-hidden="true" /><span>{t}</span></button>;
   // ce qu'on fait ensemble ne se propose qu'avec ceux qui sont dans la même salle, en ce moment
   const haut = (x) => { const la = x.l.v.id === salle.v?.id && (x.tous || x.f.la); return <div className="lz-gestes">
     {x.l.v.id === "moi" && D.filter((y) => x.tous || y.id === x.f.fil).map((x) => G(`cp-appeler-${x.id}`, IoEnterOutline, `Ouvrir à ${x.nom.split(" ")[0]}`, () => appeler(x), "fort"))}
     {(la || m) && peutMontrer && P.length > 0 && (!S.ecran || m || S.ecran.de === S.moi) && G("cp-montrer", IoDesktopOutline, m ? "Arrêter de montrer" : "Montrer mon écran", () => (m ? arreter() : commencer()), m ? "stop" : "")}
-    {la && m && P.filter((p) => x.tous || p.pid === x.f.fil).map((p) => G(`cp-passer-${p.pid}`, IoHandLeftOutline, S.main === p.pid ? "Reprendre la main" : `Passer la main à ${p.nom.split(" ")[0]}`, () => passer(S.main === p.pid ? null : p.pid)))}
+    {la && m && P.filter((p) => x.tous || p.pid === x.f.fil).map((p) => G(`cp-passer-${p.pid}`, IoHandLeftOutline, S.mains.includes(p.pid) ? "Reprendre la main" : `Passer la main à ${p.nom.split(" ")[0]}`, () => passer(p.pid, !S.mains.includes(p.pid))))}
     {la && S.ecran && S.ecran.de !== S.moi && !regarde && G("cp-regarder", IoDesktopOutline, `L'écran ${de(S.ecran.nom.split(" ")[0])}`, () => cp.maj({ regarde: true, ouvert: false }), "fort")}
     {la && !pasVideo && P.length > 0 && G("cp-voir-video", IoLogoYoutube, S.video?.id ? "Rejoindre la vidéo" : "Une vidéo ensemble", () => cp.maj({ video: true, ouvert: false }))}</div>; };
   return <div className="cp cp-hote" data-prive>
     {!isAdmin && <VeilleChez pp={pq.data} dest={dq.data} dehors={!enVoyage} />}{isAdmin && splash && <Passages />}
     {sonne && !enVoyage && <div className="cp-sonne" role="alertdialog" aria-label={`${sonne.nom} sonne`} data-testid="cp-sonne"><Tete nom={sonne.nom} la t={52} /><div><b>{sonne.nom} sonne</b><small>{sonne.oeuvre ? `Pour « ${sonne.oeuvre} »` : "À la porte de ton Atelier"}</small>
       <div><button className="cp-go" onClick={() => repondre(true)} data-testid="cp-ouvrir">Ouvrir</button><button className="cp-lg" onClick={() => repondre(false)}>Pas maintenant</button></div></div></div>}
-    {m && <div className="cp-temoin" role="status"><i /><span>{S.main && S.main !== S.moi ? `${P.find((p) => p.pid === S.main)?.nom || ""} a la main` : P.length ? `${P.map((p) => p.nom.split(" ")[0]).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}</span>{S.main && S.main !== S.moi && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
+    {m && <div className="cp-temoin" role="status"><i /><span>{aMain.length ? `${aMain.join(", ")} ${aMain.length > 1 ? "ont" : "a"} la main` : P.length ? `${P.map((p) => p.nom.split(" ")[0]).join(", ")} ${P.length > 1 ? "voient" : "voit"} ton écran` : "Ton écran est prêt à être vu"}</span>{aMain.length > 0 && <button onClick={() => passer(null)} data-testid="cp-reprendre">Reprendre</button>}<button onClick={arreter} data-testid="cp-arreter">Arrêter</button></div>}
     {flotte && !ouvert && !regarde && !voyage && <BoutonCompagnie className="flotte" />}
     {ouvert && !livrer && !envoi && <Discussion onFermer={() => cp.maj({ ouvert: false, plein: false })} haut={haut} toi={user?.name || salle.e.presents.find((p) => p.pid === salle.e.moi)?.nom || "Toi"} />}
     <Suspense fallback={<Attente />}>{livrer && <Livrer d={livrer} />}{nouveau && isAdmin && <Nouveau d={nouveau} />}{feuille && isAdmin && <Feuille d={feuille} onFermer={() => setFeuille(null)} />}{souci && <Probleme onFermer={() => setSouci(false)} />}{envoi && <Envoi key={envoi.id} v={envoi.v} id={envoi.id} />}</Suspense>

@@ -28,3 +28,5 @@
 @media(prefers-reduced-motion:reduce){.esc-f{animation:none}}
 .cp-ecran .esc{color:#fff}
 .vh-tete .esc{position:relative;margin-top:10px}.vh-tete .esc .esc-b,.vh-barre .esc .esc-b{min-height:44px;padding:0}
+.esc-f li em{font:500 calc(14px*var(--r))/1.2 var(--font-body,inherit);color:var(--text-secondary);text-align:right}
+.nxos .nxo-haut:has(.esc) .h-date{white-space:nowrap}

@@ -64,7 +64,7 @@ class Salle:
     def __init__(self):
         self.evts: List[dict] = []; self.seq = 0; self.presents: Dict[str, dict] = {}
         self.dehors: Dict[str, tuple] = {}  # ceux qui visitent la Station, avec un visa, sans être entrés dans l'Atelier
-        self.ecran: Optional[dict] = None; self.main: Optional[str] = None; self.video: Optional[dict] = None; self.tient: Dict[str, dict] = {}
+        self.ecran: Optional[dict] = None; self.mains: List[str] = []; self.video: Optional[dict] = None; self.tient: Dict[str, dict] = {}
         self.ev = asyncio.Event(); self.vu = time.monotonic()
 
     def dire(self, t, d=None, de="", c="", a=None):
@@ -90,8 +90,8 @@ class Salle:
             return
         if self.ecran and self.ecran["de"] == pid:
             self.fin_ecran()
-        if self.main == pid:
-            self.main = None
+        if pid in self.mains:
+            self.mains.remove(pid)
         for k in [k for k, x in self.tient.items() if x["pid"] == pid]:
             self.tient.pop(k, None)
         if not self.presents:
@@ -99,10 +99,10 @@ class Salle:
         self.dire("presence", {"part": p["nom"]})
 
     def fin_ecran(self):
-        self.ecran = None; self.main = None; self.dire("ecran", {"fin": True})
+        self.ecran = None; self.mains = []; self.dire("ecran", {"fin": True})
 
     def liste(self):
-        return [{"pid": k, "nom": p["nom"], "role": p["role"], "ou": p.get("ou", ""), "photo": p.get("photo", "")} for k, p in self.presents.items()]
+        return [{"pid": k, "nom": p["nom"], "role": p["role"], "ou": p.get("ou", ""), "photo": p.get("photo", ""), "niveau": p.get("niveau", ""), "peut": p.get("peut", False)} for k, p in self.presents.items()]
 
 
 def salle_ici() -> Salle:
@@ -264,7 +264,7 @@ def build_salle(db, nx):
         with _Chez(await visee(station)):
             m = await moi(u); s = salle_ici(); s.menage()
             neuf = m["pid"] not in s.presents
-            s.presents[m["pid"]] = {"nom": m["nom"], "role": m["role"], "vu": time.monotonic(), "ou": ou[:40], "photo": m["photo"]}
+            s.presents[m["pid"]] = {"nom": m["nom"], "role": m["role"], "vu": time.monotonic(), "ou": ou[:40], "photo": m["photo"], "niveau": (m["visa"] or {}).get("niveau", ""), "peut": m["rang"] >= 3 and not (m["visa"] or {}).get("oeuvre")}
             if neuf:
                 s.dire("presence", {"arrive": m["nom"]}, m["pid"])
             if depuis < 0 or depuis > s.seq:
@@ -285,7 +285,7 @@ def build_salle(db, nx):
 
     def etat(s, L, m):
         E = s.ecran
-        return {"seq": s.seq, "evts": L, "presents": s.liste(), "moi": m["pid"], "rang": m["rang"], "main": s.main,
+        return {"seq": s.seq, "evts": L, "presents": s.liste(), "moi": m["pid"], "rang": m["rang"], "main": s.mains[0] if s.mains else None, "mains": list(s.mains),
                 "video": {**s.video, "age": round(time.monotonic() - s.video["at"], 2)} if s.video and not (m["visa"] or {}).get("oeuvre") else None,
                 "ecran": {"de": E["de"], "nom": E["nom"], "serie": E["serie"], "quoi": E.get("quoi", "")} if E and not (m["visa"] or {}).get("oeuvre") else None}
 
@@ -306,7 +306,7 @@ def build_salle(db, nx):
                 if t not in EVTS or len(str(d)) > 40_000:
                     raise HTTPException(422, "Geste inconnu")
                 montre = bool(s.ecran and s.ecran["de"] == m["pid"])
-                if t == "main":  # seul celui qui montre son écran passe la main, à quelqu'un dont le visa va jusque-là
+                if t == "main":  # seul celui qui montre son écran passe la main, à ceux dont le visa va jusque-là ; plusieurs peuvent l'avoir (28 déc.)
                     if not montre:
                         raise HTTPException(403, "C'est à celui qui montre son écran de passer la main")
                     qui = (d or {}).get("a") or None
@@ -316,9 +316,14 @@ def build_salle(db, nx):
                         v = await db.visas.find_one({"id": qui, "statut": "actif"}, {"_id": 0, "niveau": 1, "oeuvre": 1})
                         if not v or v.get("oeuvre") or nx["rang"](v["niveau"]) < 3:
                             raise HTTPException(403, "Son visa ne va pas jusqu'à « Créer ensemble »")
-                    s.main = qui; s.dire("main", {"a": qui}, m["pid"]); continue
+                    on = (d or {}).get("on")
+                    if on is None:  # l'ancienne façon : une seule personne, ou plus personne
+                        s.mains = [qui] if qui else []
+                    elif qui:
+                        s.mains = [x for x in s.mains if x != qui] + ([qui] if on else [])
+                    s.dire("main", {"a": qui, "on": on}, m["pid"]); continue
                 if t in ("clic", "touche"):
-                    if s.main != m["pid"] or not s.ecran:
+                    if m["pid"] not in s.mains or not s.ecran:
                         raise HTTPException(403, "Tu n'as pas la main")
                     s.dire(t, d, m["pid"], body.c, [s.ecran["de"]]); continue
                 if t == "video":  # la vidéo regardée ensemble : la salle s'en souvient, pour ceux qui arrivent en cours de route

@@ -87,11 +87,11 @@ export async function montrer(quoi = "") {
   S = { file: [], neuf: true, serie: "", record, quoi, enVol: false, rate: 0 };
   S.stop = record({ emit: (e) => { S?.file.push(e); }, blockSelector: CACHE, maskInputOptions: { password: true, email: true, tel: true }, inlineStylesheet: false /* les feuilles de style sont celles de la Station : celui qui regarde les a déjà */, collectFonts: false, recordCanvas: false, recordCrossOriginIframes: false, sampling: { mousemove: 90, scroll: 100, media: 800, input: "last" }, slimDOMOptions: "all", errorHandler: () => true });
   if (!S) return; try { const m = S; m.L = new Map(); m.fil = new Worker(URL.createObjectURL(new Blob([FIL], { type: "text/javascript" }))); m.fil.onmessage = (e) => recu(m, e); m.fil.onerror = () => { m.fil = null; }; } catch (_) { S.fil = null; }
-  window.addEventListener("pointerdown", dn, true); window.addEventListener("pointerup", up, true); let n = 0;
-  S.tic = setInterval(() => { if (!S) return; document.querySelectorAll("iframe").forEach((f) => { try { const w = f.contentWindow; if (w.document && !w.__nxBas) { w.__nxBas = true; w.addEventListener("pointerdown", dn, true); w.addEventListener("pointerup", up, true); w.addEventListener("pointercancel", up, true); } } catch (_) { /* une autre origine */ } }); if (S.file.length < 300) images(++n % 120 === 0 && !bas); pousser(); }, PAS);
+  window.addEventListener("pointerdown", dn, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointerdown", moiAppuie, true); window.addEventListener("pointerup", moiLache, true); window.addEventListener("pointercancel", moiLache, true); let n = 0;
+  S.tic = setInterval(() => { if (!S) return; document.querySelectorAll("iframe").forEach((f) => { try { const w = f.contentWindow; if (w.document && !w.__nxBas) { w.__nxBas = true; w.addEventListener("pointerdown", dn, true); w.addEventListener("pointerdown", moiAppuie, true); ["pointerup", "pointercancel"].forEach((k) => w.addEventListener(k, moiLache, true)); w.addEventListener("pointerup", up, true); w.addEventListener("pointercancel", up, true); } } catch (_) { /* une autre origine */ } }); if (S.file.length < 300) images(++n % 120 === 0 && !bas); pousser(); }, PAS);
   images(true); crier();
 }
-export function arreter() { if (!S) return; const m = S; S = null; clearInterval(m.tic); m.fil?.terminate(); window.removeEventListener("pointerdown", dn, true); window.removeEventListener("pointerup", up, true); bas = false; try { m.stop?.(); } catch (_) { /* rien */ } if (salle.v) salle.v.del("/salle/ecran").catch(() => {}); crier(); }
+export function arreter() { if (!S) return; const m = S; S = null; clearInterval(m.tic); m.fil?.terminate(); window.removeEventListener("pointerdown", dn, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointerdown", moiAppuie, true); window.removeEventListener("pointerup", moiLache, true); window.removeEventListener("pointercancel", moiLache, true); moiW = null; garderMains([]); bas = false; try { m.stop?.(); } catch (_) { /* rien */ } if (salle.v) salle.v.del("/salle/ecran").catch(() => {}); crier(); }
 
 /* ---------- la main : les gestes de l'autre, rejoués dans l'artefact ouvert, et seulement là ---------- */
 // un jeu, un carnet, un croquis, une page à plusieurs. Jamais le bureau, les réglages ou une fenêtre de confirmation de la Station.
@@ -101,11 +101,30 @@ function cible(x, y) {
   while (e?.tagName === "IFRAME") { const r = e.getBoundingClientRect(); const d = e.contentDocument; if (!d) return null; const k = r.width / (e.clientWidth || r.width) || 1; x = (x - r.left) / k - e.clientLeft; y = (y - r.top) / k - e.clientTop; const n = d.elementFromPoint(x, y); if (!n) return { e: d.body, x, y, w: d.defaultView }; e = n; }
   return { e, x, y, w: e.ownerDocument.defaultView };
 }
-const prise = {};
+// 28 déc. (Brichel : « on va mettre le plusieurs souris ») : plusieurs personnes ont la main en même temps. Un carnet ou un jeu ne connaît qu'une
+// souris : dans une même fenêtre, les appuis passent l'un après l'autre, et celui qui attend est rejoué entier, juste après. Personne ne perd un trait,
+// deux traits ne se mélangent jamais. L'hôte, lui, n'attend jamais : son appui coupe celui de l'autre, qui reprend ensuite.
+const prise = {}, attente = {}; let acteur = null, moiW = null, moiT = 0, mains = [];
+const occupe = (w, qui) => (moiW === w && Date.now() - moiT < 30000) || Object.entries(prise).some(([q, g]) => q !== qui && g.bas && g.w === w);
+export function garderMains(L) { mains = L; Object.keys(prise).filter((q) => !L.includes(q)).forEach((q) => { delete attente[q]; if (prise[q].bas) jouer({ k: "up", ...prise[q].der }, q); delete prise[q]; }); liberer(); }
 export function rejouerClic(d, qui) {
-  if (!S) return; const g = prise[qui] || (prise[qui] = {}); const t = cible(d.x, d.y); if (d.k === "down" && !t) return;
+  if (!S) return; const g = prise[qui] || (prise[qui] = {}); const A = attente[qui];
+  if (A) { if (A.length < 6000) A.push(d); return; }
+  if (g.coupe) { if (d.k === "up") { g.coupe = false; return; } g.coupe = false; attente[qui] = [{ ...d, ...g.der, k: "down" }, d]; liberer(); return; } // on repart du point où il a été coupé
+  if (!g.bas) { const t = cible(d.x, d.y); if (t && occupe(t.w, qui)) { if (d.k === "down") attente[qui] = [d]; return; } }
+  jouer(d, qui); if (d.k === "up") liberer();
+}
+// la place est libre : ceux qui attendaient sont rejoués, dans l'ordre
+function liberer() {
+  for (const q of Object.keys(attente)) { const A = attente[q]; if (!A) continue; const t = A[0] && cible(A[0].x, A[0].y); if (t && occupe(t.w, q)) continue; delete attente[q]; A.forEach((d) => rejouerClic(d, q)); }
+}
+// l'hôte appuie dans une fenêtre où quelqu'un trace : ce trait se termine là, la suite viendra après le sien
+function moiAppuie(e) { if (!e.isTrusted) return; const w = e.view || window; Object.entries(prise).forEach(([q, g]) => { if (g.bas && g.w === w) { jouer({ k: "up", ...g.der }, q); g.coupe = true; } }); moiW = w; moiT = Date.now(); }
+function moiLache(e) { if (!e.isTrusted || !moiW) return; setTimeout(() => { moiW = null; liberer(); }, 0); }
+function jouer(d, qui) {
+  const g = prise[qui]; if (!g) return; const t = cible(d.x, d.y); if (d.k === "down" && !t) return; g.der = { x: d.x, y: d.y, p: d.p, t: d.t }; acteur = g;
   const cur = d.k === "down" ? t : t && g.w === t.w ? { ...t, e: g.prend || t.e } : g.t; if (!cur) return; const w = cur.w;
-  if (!w.__nxMain) { w.__nxMain = true; const P = w.Element.prototype, a = P.setPointerCapture, b = P.releasePointerCapture; P.setPointerCapture = function (i) { if (i === 77) { g.prend = this; return undefined; } return a.call(this, i); }; P.releasePointerCapture = function (i) { if (i === 77) { g.prend = null; return undefined; } return b.call(this, i); }; const hc = P.hasPointerCapture; P.hasPointerCapture = function (i) { return i === 77 ? g.prend === this : hc.call(this, i); }; }
+  if (!w.__nxMain) { w.__nxMain = true; const P = w.Element.prototype, a = P.setPointerCapture, b = P.releasePointerCapture; P.setPointerCapture = function (i) { if (i === 77) { if (acteur) acteur.prend = this; return undefined; } return a.call(this, i); }; P.releasePointerCapture = function (i) { if (i === 77) { if (acteur) acteur.prend = null; return undefined; } return b.call(this, i); }; const hc = P.hasPointerCapture; P.hasPointerCapture = function (i) { return i === 77 ? acteur?.prend === this : hc.call(this, i); }; }
   const o = { bubbles: true, cancelable: true, composed: true, view: w, clientX: cur.x, clientY: cur.y, screenX: cur.x, screenY: cur.y, button: d.k === "move" ? -1 : 0, buttons: d.k === "up" ? 0 : g.bas || d.k === "down" ? 1 : 0, pointerId: 77, pointerType: d.t || "mouse", isPrimary: true, pressure: d.k === "up" ? 0 : d.p || 0.5, width: 1, height: 1 };
   const P = (n) => cur.e.dispatchEvent(new w.PointerEvent(n, o)), M = (n) => cur.e.dispatchEvent(new w.MouseEvent(n, { ...o, button: 0 }));
   if (d.k === "down") { g.bas = true; g.w = w; g.t = cur; g.e0 = cur.e; P("pointerdown"); M("mousedown"); try { (cur.e.closest("input,textarea,[contenteditable],button,[tabindex]") || w).focus?.({ preventScroll: true }); } catch (_) { /* rien */ } }
@@ -114,12 +133,13 @@ export function rejouerClic(d, qui) {
 }
 // les touches : au clavier du jeu ouvert ; dans une console, elles tiennent la manette 2 (ou la 1, si on la lui passe)
 const tenu = {}, depuis = {};
+// à plusieurs : la manette 2 pour le premier qui a eu la main, la 3 et la 4 pour les suivants (si le jeu les connaît)
 const PAD = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyX: 0, KeyZ: 8, KeyW: 8, KeyA: 9, KeyS: 1, KeyQ: 10, KeyE: 11, Enter: 3, ShiftRight: 2, Space: 2 };
-export function rejouerTouche(d) {
+export function rejouerTouche(d, qui) {
   if (!S) return; const con = document.querySelector("iframe.ar-frame"); const w = con?.contentWindow;
-  if (w?.EJS_emulator?.gameManager) { const b = PAD[d.code]; if (b == null) return; const go = (v) => { try { w.EJS_emulator.gameManager.simulateInput(d.j === 1 ? 0 : 1, b, v); } catch (_) { /* rien */ } };
+  if (w?.EJS_emulator?.gameManager) { const b = PAD[d.code]; if (b == null) return; const jr = d.j === 1 ? 0 : Math.min(3, 1 + Math.max(0, mains.indexOf(qui))), c = jr + ":" + b; const go = (v) => { try { w.EJS_emulator.gameManager.simulateInput(jr, b, v); } catch (_) { /* rien */ } };
     // une pression très courte (ou deux messages arrivés ensemble) dure au moins quelques images, sinon le jeu ne la voit pas
-    if (d.k === "down") { clearTimeout(tenu[b]); depuis[b] = Date.now(); go(1); } else { const r = 90 - (Date.now() - (depuis[b] || 0)); if (r > 0) tenu[b] = setTimeout(() => go(0), r); else go(0); } return; }
+    if (d.k === "down") { clearTimeout(tenu[c]); depuis[c] = Date.now(); go(1); } else { const r = 90 - (Date.now() - (depuis[c] || 0)); if (r > 0) tenu[c] = setTimeout(() => go(0), r); else go(0); } return; }
   const f = [...document.querySelectorAll('iframe[src*="/modules/jeux/"]')].find((e) => e.getBoundingClientRect().width > 60); const W = f?.contentWindow; if (!W) return;
   const e = new W.KeyboardEvent(d.k === "down" ? "keydown" : "keyup", { key: d.key, code: d.code, bubbles: true, cancelable: true }); (W.document.activeElement || W.document.body).dispatchEvent(e);
 }
