@@ -1,5 +1,8 @@
 import AlexCarrousel from "@/components/atelier/AlexCarrousel";
 import { copierTexte } from "@/lib/copier";
+import { readFmtOf } from "@/lib/jaquette";
+import LesPages from "@/components/nexus/LesPages";
+import { livreAvecPages, pagesDeLivre } from "@/lib/pages";
 import { reagir } from "@/components/atelier/nexusos/systeme";
 import { Entree, CarteLecteur, Commandes, Rangee, SallePanneau, SallesListe } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
@@ -368,7 +371,10 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Reliures : gardées dans la jaquette du livre (spines). Les anciennes « éditions reliées » y sont reprises.
   const editions = at.config?.alexandrie?.editions || NOEDITS;
   const spineOf = (id) => { const e = editions[id]; const sp = spines[id]; return e?.style && !sp?.reliure ? { ...(sp || {}), reliure: e.style, etui: e.etui ? "oui" : "" } : sp; };
-  const all = useMemo(() => [...books, ...mine].map((b) => { const sp = spineOf(b.id) || cofSpine(b.id); if (!sp) return b; const x = { ...b, spine: sp, ...(sp.format ? { format: sp.format } : {}) }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Les pages (couleur, texture, style) choisies au crayon pendant la lecture, gardées avec la bibliothèque
+  const interieurs = at.config?.alexandrie?.interieurs || NOEDITS; const [essai, setEssai] = useState(null);
+  const garderPages = async (id, M) => { const I = { ...interieurs }; if (M) I[id] = M; else delete I[id]; try { await at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), interieurs: I } }); toast.success(M ? "Les pages du livre sont changées" : "Pages d'origine remises"); setEssai(null); return true; } catch (_) { toast.error("Les pages n'ont pas pu être gardées. Réessaie."); return false; } };
+  const all = useMemo(() => [...books, ...mine].map((b0) => { const b = livreAvecPages(b0, interieurs[b0.id]); const sp = spineOf(b.id) || cofSpine(b.id); if (!sp) return b; const x = { ...b, spine: sp, ...(sp.format ? { format: sp.format } : {}) }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions, interieurs]); // eslint-disable-line react-hooks/exhaustive-deps
   const [spineFor, setSpineFor] = useState(null);
   const saveSpine = (id, v, msg) => { const sp = { ...spines }; if (v) sp[id] = v; else delete sp[id]; const ed = { ...editions }; delete ed[id]; at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), spines: sp, editions: ed } }).then(() => { toast.success(msg || (v ? "Tranche habillée" : "Tranche d'origine remise")); sfx?.("select"); }, () => toast.error("La tranche n'a pas pu être enregistrée")); setSpineFor(null); };
   // Un titre à paraître disparaît quand il est retiré, ou quand un de tes livres porte le même titre.
@@ -383,7 +389,8 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     await at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), customUp: [...(at.config?.alexandrie?.customUp || []), u] } });
     setSel((x) => ({ ...x, [room]: u.id })); toast.success(`« ${title} » ajouté aux titres à paraître`); sfx?.("select");
   };
-  const readingBook = reading && (all.find((b) => b.id === reading.id) || reading);
+  const luNu = reading && (all.find((b) => b.id === reading.id) || reading); const luBase = reading && [...books, ...mine].find((b) => b.id === reading.id);
+  const readingBook = luNu && essai && luBase ? { ...luNu, cxInt: undefined, ...(({ look, cxInt }) => ({ look, cxInt }))(livreAvecPages(luBase, essai)) } : luNu;
   const match = (b) => (type === "all" || b.type === type) && (stf === "all" || shelf[stf].includes(b.id));
   const matchUp = (b) => (type === "all" || b.type === type) && (stf === "all" || (stf === "want" && wish.includes(b.id)));
   useEffect(() => { if (!startBook) return; const b = all.find((x) => x.id === startBook); if (b) { setSel((x) => ({ ...x, [b.room]: b.id })); setReading(b); } }, [startBook]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -570,9 +577,11 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
         </div>, document.body)}
       {readingBook && (readingBook.preview
         ? <Reader key={readingBook.id + readingBook.words} book={readingBook} at={null} radio={radio} cover={readingBook.coverUrl} onClose={() => { sfx?.("close"); setReading(null); }} />
-        : <Reader key={readingBook.id} book={readingBook} edition={edOf(readingBook)} at={at} startNotes={readNotes} radio={radio} cover={covers[readingBook.id]} onClose={() => { sfx?.("close"); setReading(null); setReadNotes(false); }}
+        : <Reader key={readingBook.id} book={readingBook} edition={edOf(readingBook)} at={at} startNotes={readNotes} radio={radio} cover={covers[readingBook.id]} onClose={() => { sfx?.("close"); setReading(null); setEssai(null); setReadNotes(false); }}
           onCover={() => setCoverFor(readingBook)} onModify={() => modifyBook(readingBook)} onImage={(a, si, u) => onImage(readingBook, a, si, u)} onIllustrate={() => illustrate(readingBook)} onSwap={(oldId, newId) => swapVideo(readingBook, oldId, newId)} onRemoveVideo={(id) => removeVideo(readingBook, id)} onAddVideo={(si, id, cap) => addVideo(readingBook, si, id, cap)} onFix={(edits) => fixText(readingBook, edits)}
+          onPages={luBase ? () => setEssai(interieurs[readingBook.id] || pagesDeLivre(luBase)) : undefined}
           onDone={() => setStatus("read", readingBook.id, true)} />)}
+      {readingBook && essai && <LesPages v={essai} set={setEssai} codex={readFmtOf(fmtOf(readingBook)) === "codex"} fermer={() => setEssai(null)} mot="Garder ces pages" garder={() => garderPages(readingBook.id, essai)} origine={interieurs[readingBook.id] ? () => garderPages(readingBook.id, null) : undefined} />}
     </section>
   );
 }

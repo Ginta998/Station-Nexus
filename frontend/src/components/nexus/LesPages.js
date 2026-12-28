@@ -27,13 +27,14 @@ export function ChoixPages({ v, set, codex, partie = "" }) {
   return <div className="lp">{Object.entries(S).map(([k, [t, x]]) => <section key={k}><h4>{t}</h4>{x}</section>)}</div>;
 }
 
-export default function LesPages({ v, set, codex, garder, fermer }) {
+// origine : revenir aux pages d'avant tout changement (un livre d'Alexandrie) ; mot : ce que dit le bouton
+export default function LesPages({ v, set, codex, garder, fermer, origine, mot = "Garder pour tous les lecteurs" }) {
   const [p, setP] = useState("couleur"); const [att, setAtt] = useState(false); useCouche(true, fermer);
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [fermer]);
   return createPortal(<div className="lp-f" role="dialog" aria-label="Les pages" data-testid="les-pages">
     <header><div role="tablist">{(codex ? [["couleur", "Pages"], ["lisere", "Liseré"]] : [["couleur", "Couleur"], ["texture", "Texture"], ["style", "Style"]]).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={p === k} onClick={() => setP(k)} data-testid={`lp-${k}`}>{t}</button>)}</div>
       <button type="button" onClick={fermer} aria-label="Fermer sans garder" data-testid="lp-fermer"><IoClose size={24} /></button></header>
     <div className="lp-d" key={p}><ChoixPages v={v} set={set} codex={codex} partie={p} /></div>
-    <footer><button type="button" disabled={att} onClick={async () => { setAtt(true); if (!(await garder())) setAtt(false); }} data-testid="lp-garder">{att ? "Un instant…" : "Garder pour tous les lecteurs"}</button></footer>
+    <footer>{origine && <button type="button" className="lp-o" disabled={att} onClick={origine} data-testid="lp-origine">Pages d'origine</button>}<button type="button" disabled={att} onClick={async () => { setAtt(true); if (!(await garder())) setAtt(false); }} data-testid="lp-garder">{att ? "Un instant…" : mot}</button></footer>
   </div>, document.body);
 }

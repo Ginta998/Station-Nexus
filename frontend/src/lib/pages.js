@@ -1,6 +1,6 @@
 // L'intérieur d'un livre : la couleur du papier, sa texture, son style (polices, encre, ornements) ; pour un Codex, le cœur des pages et leur liseré.
 // Un seul réglage, le même partout (28 déc. 2026, Brichel) : le Manuscrit, « L'objet » d'une œuvre, et le crayon pendant la lecture.
-import { THEMES as LOOKS } from "@/data/alexandrie/looks";
+import { THEMES as LOOKS, hasLook, lookOf } from "@/data/alexandrie/looks";
 
 export const PTONES = [["blanc", "Blanc", "#fbfaf6"], ["creme", "Crème", "#f3ecdd"], ["ivoire", "Ivoire", "#efe6cf"], ["vieilli", "Vieilli", "#ead9b8"], ["sepia", "Sépia", "#e3cfa8"], ["kraft", "Kraft", "#c9a77c"],
   ["gris", "Gris perle", "#dcd9d2"], ["bleu", "Bleuté", "#e3e9ee"], ["rose", "Rosé", "#f1e2dc"], ["vert", "Vert d'eau", "#e2e8da"], ["ardoise", "Ardoise", "#2b2f35"], ["nuit", "Encre de nuit", "#16130f"], ["noir", "Noir", "#1c1b1d"]];
@@ -26,6 +26,12 @@ export const interieurDe = (M) => ({ look: paperSpec(M) || null, cxInt: M.paper?
 export function pagesDe(item, defaut = "") {
   const I = item?.reader_interieur || {}, o = I.look?.over || {}, t = o.p && PTONES.find((x) => x[2] === o.p); const seul = !I.look;
   return { look: seul ? (LOOKS[item?.reader_look] ? item.reader_look : LOOKS[defaut] ? defaut : "") : I.look.theme || "", paper: { ...(t ? { tone: t[0] } : o.p ? { hex: o.p } : {}), ...(o.tex ? { tex: o.tex } : {}), ...(I.cxInt?.cxPage ? { cxPage: I.cxInt.cxPage } : {}), ...(I.cxInt?.cxTint ? { cxTint: I.cxInt.cxTint } : {}) } };
+}
+// un livre d'Alexandrie a déjà ses pages à lui : tant qu'on garde son style, on ne remplace que ce qu'on change (ses accents, ses polices restent)
+export const pagesDeLivre = (b) => ({ look: lookOf(b)?.key || "", paper: {} });
+export function livreAvecPages(b, M) {
+  if (!M) return b; const S = paperSpec(M), o = b.look || (hasLook(b.id) ? { like: b.id } : null), { cxInt } = interieurDe(M);
+  return { ...b, look: M.look && M.look === lookOf(b)?.key ? { ...o, over: { ...(o?.over || {}), ...(S?.over || {}) } } : S || { over: {} }, ...(cxInt ? { cxInt } : {}) };
 }
 // le Manuscrit relié suit : sinon il remettrait l'ancien intérieur à la prochaine publication
 export async function pagesVersManuscrit(cid, M) {
