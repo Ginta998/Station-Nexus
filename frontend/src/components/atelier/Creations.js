@@ -184,7 +184,7 @@ export function NouvelleCreation({ at, go, univers = "" }) {
         sens_lecture: ty.planches ? "rtl" : "", serie_video: ty.launch === "episodes", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
-      if (W.visible === "maintenant" && await confirmer({ id: c.id, titre: p.title })) { await setBrouillon(c.id, false, true); p.brouillon = false; }
+      if (W.visible === "maintenant" && await confirmer({ id: c.id, titre: p.title, faire: () => setBrouillon(c.id, false, true) })) p.brouillon = false;
       if (W.affiche) { try { const { envoyerAffiche } = await import("@/components/affiche/ComposerAffiche"); await envoyerAffiche(c.id, { ...W.affiche, oeuvre: { ...W.affiche.oeuvre, titre: p.title } }, () => qc.invalidateQueries({ queryKey: ["creations"] })); } catch (_) { toast.info("L'affiche est posée, mais elle ne bouge pas encore : rouvre-la depuis la page de l'œuvre."); } }
       const o = await at.createItem({ kind: "document", title: p.title, universe_id: u?.id || null, image: (!W.affiche && W.poster) || posterUrl(c.id, c.updated_at),
         fields: { oeuvre: true, format: ty.fmt, status: "en cours", color: u?.color || "#e2453a", kanji: "", desc: p.tagline, playlist: "", creation_id: c.id } });

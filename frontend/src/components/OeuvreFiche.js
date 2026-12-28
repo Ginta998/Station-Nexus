@@ -151,8 +151,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const classer = () => { if (c.rating) return true; toast("Dis d'abord à partir de quel âge"); ouvre(ecranDe("credits", "rl-classif")); return false; };
   const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "publier", etape: "c:" + c.id } })); };
   const enLigne = async (v) => {
-    if (busy || (v && !classer())) return; if (v && !(await confirmer({ id: c.id, titre: c.title }))) return; setBusy(true);
-    try { await setBrouillon(c.id, !v, true); setRetire(false); setC((x) => ({ ...x, brouillon: !v, coming_soon: false, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "L'œuvre est sur ta Station" : "L'œuvre n'est plus sur ta Station"); }
+    if (busy || (v && !classer())) return; const poser = () => setBrouillon(c.id, !v, true); if (v && !(await confirmer({ id: c.id, titre: c.title, faire: poser }))) return; setBusy(true);
+    try { if (!v) await poser(); setRetire(false); setC((x) => ({ ...x, brouillon: !v, coming_soon: false, sort_le: "" })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); if (!v) toast.success("L'œuvre n'est plus sur ta Station"); }
     catch (_) { toast.error("Impossible pour l'instant"); }
     setBusy(false);
   };

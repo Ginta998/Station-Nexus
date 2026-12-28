@@ -749,3 +749,12 @@ export function partitionSeuil() {
     stop() { vivant = false; },
   };
 }
+
+// Publier (28 déc., prototype NX « Le geste ») : la charge qui monte, le verrou, le carillon. Fabriqués ici, aucun fichier.
+const volSceau = () => (settings.muted ? 0 : Math.min(1, (settings.volume ?? 0.7) / 0.7));
+export const sonsSceau = {
+  charge(dur = 1.5) { const v = volSceau(), a = v && getCtx(); if (!a) return { stop() {} }; const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(720, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035 * v, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    return { stop() { try { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.05); o.stop(a.currentTime + 0.2); } catch (_) { /* déjà fini */ } } }; },
+  verrou() { const v = volSceau(), a = v && getCtx(); if (!a) return; const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = getNoise(a); f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 3; g.gain.setValueAtTime(0.12 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06); s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + 0.07); },
+  carillon() { const v = volSceau(), a = v && getCtx(); if (!a) return; const t = a.currentTime; [1, 1.5, 2.01, 2.68, 3.2].forEach((k, i) => { const o = a.createOscillator(), g = a.createGain(), d = t + i * 0.06; o.type = "sine"; o.frequency.value = 523 * k; g.gain.setValueAtTime(0, d); g.gain.linearRampToValueAtTime((0.06 * v) / (i + 1), d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, d + 2.6); o.connect(g).connect(a.destination); o.start(d); o.stop(d + 2.65); }); },
+};
