@@ -1,3 +1,4 @@
+import Phrases, { jusqua } from "@/components/Phrases";
 import { Face, cxCls, sizeOf } from "@/components/atelier/AlexCore";
 import { cxTex, CODEX_TEX } from "@/lib/jaquette";
 import { EditionSpine, edOf, edCls, edVars } from "@/components/atelier/AlexEdition";
@@ -91,8 +92,7 @@ const Bar = ({ cls = "" }) => <i className={"nx-bk-bar " + cls} />;
 function Back({ b, cover }) {
   const it = b.it || {};
   const list = (b.chapters || it.chapters || it.episodes || []).map((c) => c?.title || c?.name || "").filter(Boolean).slice(0, 12);
-  const text = (it.synopsis || b.about || b.sub || "").slice(0, 260);
-  const more = text.length >= 260 ? "…" : "";
+  const text = jusqua(it.synopsis || b.about || b.sub || "", 260);
   const em = b.emblem || "核";
   const sp = b.spine || {};
   const house = b.house || "STATION NEXUS"; const cote = b.cote || "SN-000";
@@ -108,7 +108,7 @@ function Back({ b, cover }) {
       <div className="nx-bk-in">
         <small className="nx-bk-house">{house}</small>
         <b className="nx-bk-t">{b.title}</b>
-        {text && <p className="nx-bk-p">{text}{more}</p>}
+        {text && <Phrases className="nx-bk-p" texte={text} />}
         {list.length > 0 && <ol className="nx-bk-l">{list.slice(0, 6).map((x, i) => <li key={i}>{x}</li>)}</ol>}
         <div className="nx-bk-foot"><span className="cx-spec">◈ CODEX · {String(t?.label || "").toUpperCase()}<br />{list.length || 1} LAME{list.length > 1 ? "S" : ""} · {cote}</span><Bar /></div>
       </div>
@@ -119,7 +119,7 @@ function Back({ b, cover }) {
       <div className="nx-bk-in">
         {cover && <i className="bd-vign" style={{ backgroundImage: `url(${cover})` }} />}
         <b className="nx-bk-t">{b.title}</b>
-        {text && <p className="nx-bk-p">{text}{more}</p>}
+        {text && <Phrases className="nx-bk-p" texte={text} />}
         <div className="nx-bk-foot"><span className="bd-logo"><i>{em}</i><small>{house}</small></span><span className="nx-bk-cote">{cote}</span><Bar /></div>
       </div>
     </div>
@@ -129,7 +129,7 @@ function Back({ b, cover }) {
       <div className="mg-band"><b>{b.title}</b><span>{b.sub || house}</span></div>
       <div className="nx-bk-in">
         {cover && <i className="mg-vign" style={{ backgroundImage: `url(${cover})` }} />}
-        {text && <p className="nx-bk-p">{text}{more}</p>}
+        {text && <Phrases className="nx-bk-p" texte={text} />}
         <div className="nx-bk-foot"><span className="mg-bars"><Bar /><Bar cls="s" /></span><span className="nx-bk-cote">{cote}<br />{house}</span><span className="nx-bk-em">{em}</span></div>
       </div>
     </div>
@@ -140,7 +140,7 @@ function Back({ b, cover }) {
         <small className="nx-bk-house">{house}</small>
         <b className="nx-bk-t">{b.title}</b>
         {cover && <div className="vhs-stills">{["18% 30%", "50% 55%", "82% 40%"].map((pos) => <i key={pos} style={{ backgroundImage: `url(${cover})`, backgroundPosition: pos }} />)}</div>}
-        {text && <p className="nx-bk-p">{text}{more}</p>}
+        {text && <Phrases className="nx-bk-p" texte={text} />}
         <span className="vhs-info">COULEUR · PAL · STÉRÉO · 1 CASSETTE</span>
         <div className="nx-bk-foot"><span className="vhs-logo">VHS</span><span className="nx-bk-cote">{cote}</span><Bar /></div>
       </div>
@@ -157,7 +157,7 @@ function Back({ b, cover }) {
         {f === "cd" && <><span className="cd-flap l"><b>{b.title}</b><small>{cote}</small></span><span className="cd-flap r"><b>{b.title}</b><small>{cote}</small></span><i className="cd-glare" /></>}
         <div className="nx-bk-in">
           <b className="nx-bk-t">{b.title}</b>
-          {tracks || (text && <p className="nx-bk-p">{text}{more}</p>)}
+          {tracks || (text && <Phrases className="nx-bk-p" texte={text} />)}
           <div className="nx-bk-foot"><span className="nx-bk-em">{em}</span><span className="nx-bk-cote">{f === "vinyle" ? "33 ⅓ TOURS · STÉRÉO" : "DISQUE COMPACT · AUDIO NUMÉRIQUE"}<br />{house} · {cote}</span><Bar /></div>
         </div>
       </div>
@@ -169,7 +169,7 @@ function Back({ b, cover }) {
       <div className="nx-bk-in">
         <small className="nx-bk-house">{house}</small>
         <b className="nx-bk-t">{b.title}</b>
-        {text && <p className="nx-bk-p">{text}{more}</p>}
+        {text && <Phrases className="nx-bk-p" texte={text} />}
         {list.length > 0 && <ol className="nx-bk-l">{list.slice(0, 6).map((t, i) => <li key={i}>{t}</li>)}</ol>}
         <div className="nx-bk-foot"><span className="nx-bk-em">{em}</span><span className="nx-bk-cote">{cote}</span><Bar /></div>
       </div>

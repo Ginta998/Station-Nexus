@@ -1,6 +1,7 @@
 import { ART_SOURCES } from "@/lib/sourcesImages";
 import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
 import { couleursLues } from "@/lib/pages";
+import { accorder } from "@/lib/phrases";
 import { deTeinte } from "@/lib/contraste";
 import "@/components/atelier/codex.css";
 import { jouerAmbiance, arreterAmbiance } from "@/components/atelier/alexAmbiance";
@@ -803,6 +804,13 @@ export function Reader(props) {
   if (!ok) return <AgeGate title={props.book.title} onOk={() => setOk(true)} onBack={props.onClose} />;
   return <ReaderInner {...props} />;
 }
+// la page de titre : son résumé s'arrête à la fin d'une phrase, celles qui tiennent sur la page (le texte entier est dans la notice du livre)
+function titreEntier(fl) {
+  const P = fl.querySelector(".ax-titlepage"), e = P?.querySelector(".ax-tp-about"); if (!e) return; if (!e.dataset.tout) e.dataset.tout = e.textContent;
+  const tient = () => e.scrollHeight <= e.clientHeight + 2 && P.scrollHeight <= P.clientHeight + 2;
+  for (const k of ["", ".88em", ".8em"]) { e.style.fontSize = k; if (accorder((x) => { e.textContent = x; }, tient, e.dataset.tout).tient) return; }
+}
+
 function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, cueOn, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix, onPages }) {
   const ed = edition?.style || "";
   // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
@@ -980,6 +988,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     const g = geom(); setPer(g.p);
     // hauteur d'une page (pour les illustrations en pleine page)
     try { const cs = getComputedStyle(g.el); g.el.style.setProperty("--colh", Math.floor(g.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) + "px"); } catch (_) { /* rien */ }
+    titreEntier(g.el);
     const n = Math.max(1, Math.round((g.el.scrollWidth - g.pad * 2 + g.gap) / g.step));
     setPages(n); if (tourneR.current) setPage((x) => Math.min(x, Math.max(0, n - 1))); // pas avant la première page tournée : la mise en page n'est pas finie, l'endroit gardé serait perdu
     // la largeur d'une page a pu changer (fenêtre, plein écran, taille du texte) : on se recale sur la page affichée
@@ -1008,7 +1017,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
       if (fb.busy()) { clearTimeout(lbT.current); lbT.current = setTimeout(() => build(keep), 250); return; }
       const r = host.getBoundingClientRect(); if (!r.width || !r.height || !flow.current) return;
       lbGeometry(r.width, r.height, r.width < 820); lbApply(true); const g = lbGeo.current; const fl = flow.current;
-      fl.querySelectorAll("button").forEach((b, i) => { b.dataset.nxk = String(i); });
+      fl.querySelectorAll("button").forEach((b, i) => { b.dataset.nxk = String(i); }); titreEntier(fl);
       const n0 = Math.max(1, Math.round(fl.scrollWidth / g.pw) + 1);
       const P = paginer(fl, { pw: g.pw, padX: g.px }); const starts = [];
       for (let k = 0; k < n0; k++) { const st = P.startOf(k); if (!st) break; const pr = starts[k - 1]; if (pr && pr.node === st.node && pr.offset === st.offset && pr.before === st.before) break; starts.push(st); }
@@ -1293,7 +1302,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
               {book.sub && <p className="ax-tp-sub">{book.sub}</p>}
               <span className="ax-rule" />
               <p className="mono ax-tp-type">{T.label.toUpperCase()} · {readingTime(book.words)}{isShort(book) && <span className="ax-todo-in"> · À COMPLÉTER</span>}</p>
-              {book.about && <p className="ax-tp-about">{book.about}</p>}
+              {book.about && <p className="ax-tp-about" key={book.about}>{book.about}</p>}
               <p className="mono ax-tp-foot">{book.house || "BIBLIOTHÈQUE D'ALEXANDRIE"} · COTE {book.cote}</p>
             </section>
             {book.chapters.map((c, i) => (

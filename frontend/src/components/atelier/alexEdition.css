@@ -417,5 +417,7 @@
 /* 28 déc. : le filet doré entoure la page de titre, rien ne le traverse */
 .ed-relie .ax-titlepage{box-sizing:border-box;padding:30px 24px;outline-offset:-10px}
 .ax-reader.ed-relie .ax-titlepage h1{font-size:clamp(30px,3.4vw,50px)}
-.ed-relie .ax-titlepage .ax-tp-about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+.ed-relie .ax-titlepage .ax-tp-about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:14;flex:none;overflow:hidden}
 .ed-relie .ax-titlepage .ax-tp-foot{letter-spacing:.04em;line-height:1.4}
+.ax-tp-foot{text-wrap:balance}
+.ax-reader.cx-r .ax-rule::before,.ax-reader.cx-r .ax-rule::after,.ax-reader.cx-r .ax-rule *{background-color:transparent!important}

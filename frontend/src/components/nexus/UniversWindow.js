@@ -1,3 +1,4 @@
+import Phrases from "@/components/Phrases";
 import { editUnivers } from "@/components/nexus/UniversHost";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -65,7 +66,7 @@ export default function UniversWindow({ name, all = [], cats = [], onClose, page
                 <p className="mono">{o.roomLabel}{o.up && !/venir/i.test(o.roomLabel) ? " · À venir" : ""}</p>
                 <h3>{o.title}</h3>
                 {o.sub && <p className="sub">{o.sub}</p>}
-                {o.it.synopsis && <p className="syn">{o.it.synopsis}</p>}
+                {o.it.synopsis && <Phrases className="syn" suite texte={o.it.synopsis} />}
                 <button type="button" className="af-btn f" onClick={() => go(o.id)}><IoPlay size={13} /> {o.up ? "Découvrir" : "Entrer"}</button>
               </div>
             </article>))}

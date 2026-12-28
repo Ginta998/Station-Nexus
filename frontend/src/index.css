@@ -3452,3 +3452,6 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 }
 /* 28 déc. : l'heure et le bouton du son prennent la même encre que leurs voisins (ils restaient foncés sur un bandeau foncé, en thème clair) */
 .sx-header .nx-cadran b,.sx-header [data-testid=sound-btn]{color:var(--on-media)!important}
+
+/* « Lire la suite » d'un résumé (Phrases.js) */
+.nx-suite{align-self:flex-start;justify-self:start;margin:2px 0 0;padding:8px 0;min-height:40px;border:0;background:none;color:inherit;font:600 14px/1.2 var(--font-body,inherit);text-decoration:underline;text-underline-offset:4px;cursor:pointer}

@@ -1,3 +1,4 @@
+import Phrases from "@/components/Phrases";
 import CollectorVitrine from "@/components/nexus/CollectorVitrine";
 import { copierTexte } from "@/lib/copier";
 import { jouer as jouerPiste } from "@/lib/albumStore";
@@ -442,7 +443,7 @@ export default function NexusWorld(p) {
         <div className="nw-win-in">
           {img && <span className="nw-win-img" style={{ backgroundImage: `url(${img})` }}>{cur.id && <WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} />}</span>}
           <div className="nw-win-txt">
-            <p className="nw-desc">{cur.desc || item.synopsis}</p>
+            <Phrases className="nw-desc" suite texte={cur.desc || item.synopsis} />
           </div>
         </div>
       </section>
@@ -476,7 +477,7 @@ export default function NexusWorld(p) {
       return <div className={"pc-cards n" + Math.min(E.length, 4)} data-testid={"pc-cards-" + level}>
         {E.map((e, i) => <button type="button" key={e.id || i} className={"pc-card" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} data-testid={"nw-" + (e.id || i)}>
           <span className="pc-img" style={im(e, i)}>{e.n ? <em>{e.n}</em> : null}{e.lock ? <IoLockClosed size={18} /> : null}</span>
-          <span className="pc-tx">{e.count ? <small>{e.count}</small> : null}<b>{e.label}</b>{e.desc ? <span>{e.desc}</span> : null}</span>
+          <span className="pc-tx">{e.count ? <small>{e.count}</small> : null}<b>{e.label}</b>{e.desc ? <Phrases as="span" texte={e.desc} /> : null}</span>
         </button>)}
       </div>;
     }
@@ -547,7 +548,7 @@ export default function NexusWorld(p) {
           <div className="rq-info" key={"i" + cur.id}>
             <div className="rq-tt">{title}</div>
             <h2><small>{level === "home" ? "la voie" : cur.sub || cur.n}</small>{cur.label}</h2>
-            <p>{cur.desc || (level === "home" ? item.synopsis : "")}</p>
+            <Phrases texte={cur.desc || (level === "home" ? item.synopsis : "")} />
             {cur.count && <p className="rq-stat"><span>{cur.count}</span></p>}
             <button className="rq-go" onClick={(ev) => { const c = level !== "home" && ev.currentTarget.closest(".h-rq")?.querySelector(".rq-c.on"); if (c) openRq(c, cur, sel); else enter(cur); }} data-testid="nw-rq-go">{lab(cur)} <IoChevronForward size={14} /></button>
           </div>
@@ -572,7 +573,7 @@ export default function NexusWorld(p) {
                 <span className="lm-img" style={imgOf(e, i)} /><span className="lm-shade" />
                 <span className="lm-n">{e.n}</span>
                 <span className="lm-lab"><b>{e.lock && <IoLockClosed size={13} />} {e.label}</b>{e.count && <small>{e.count}</small>}</span>
-                <span className="lm-open"><span className="lm-desc">{e.desc || (level === "units" ? e.sub : "")}</span><em>{lab(e)} <IoChevronForward size={14} /></em></span>
+                <span className="lm-open"><Phrases as="span" className="lm-desc" texte={e.desc || (level === "units" ? e.sub : "")} /><em>{lab(e)} <IoChevronForward size={14} /></em></span>
                 {e.cur && <span className="lm-cur">EN COURS</span>}
               </button>))}
           </div>
@@ -593,7 +594,7 @@ export default function NexusWorld(p) {
                 <MfCursor sel={sel} tick={level + E.length} cls="ds-cur" />
                 {E.map((e, i) => <button key={e.id} className={"ds-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><i>{e.n}</i><b>{e.label}</b><span className="ds-dots" aria-hidden="true" /><small>{e.cur ? "EN COURS" : e.count || e.sub || ""}</small></button>)}
               </nav>
-              <p className="ds-desc" key={"d" + cur.id}>{cur.desc || ""}</p>
+              <Phrases className="ds-desc" key={"d" + cur.id} texte={cur.desc} />
               <footer className="ds-ft"><span className="ds-sign">{item.title}</span><span className="ds-stamp">Confidentiel</span></footer>
             </div>
           </div>
@@ -632,7 +633,7 @@ export default function NexusWorld(p) {
               <MfCursor sel={sel} tick={level + E.length} cls="ct-cur" />
               {E.map((e, i) => <button key={e.id} className={"ct-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><b>{e.label}</b></button>)}
             </nav>
-            <p className="ct-desc" key={"d" + cur.id}>{cur.desc || cur.count || cur.sub || ""}</p>
+            <Phrases className="ct-desc" key={"d" + cur.id} texte={cur.desc || cur.count || cur.sub || "\u00a0"} />
             {ws === "odyssee" && <p className="ct-legend" aria-hidden="true"><kbd>Entrée</kbd> Choisir <kbd>Échap</kbd> Retour</p>}
           </div>
         </div>
@@ -665,7 +666,7 @@ export default function NexusWorld(p) {
             <div className="cw-info" key={"i" + cur.id}>
               <p className="cw-k">{cur.n} / {pad2(N)}</p>
               <h2>{cur.label}</h2>
-              {cur.desc && <p className="cw-d">{cur.desc}</p>}
+              {cur.desc && <Phrases className="cw-d" texte={cur.desc} />}
               <button className="cw-go" onClick={() => enter(cur)} data-testid="nw-cw-go">{lab(cur)} <IoChevronForward size={14} /></button>
             </div>
           </div>
@@ -695,7 +696,7 @@ export default function NexusWorld(p) {
             {(ws === "odyssee" || ws === "cadran" || ws === "escadre" || hud) && <aside className="vm-side" key={"s" + cur.id}>
               <p className="vm-k">{cur.n} / {pad2(E.length)}{cur.count && level === "home" ? ` · ${cur.count}` : ""}</p>
               <h2>{cur.label}</h2>
-              {(cur.desc || level === "home") && <p className="vm-d">{cur.desc || item.synopsis}</p>}
+              {(cur.desc || level === "home") && <Phrases className="vm-d" texte={cur.desc || item.synopsis} />}
               <button className="vm-cta" onClick={() => enter(cur)} data-testid="nw-vm-go">{lab(cur)} <IoChevronForward size={14} /></button>
               {level === "home" && prog}
             </aside>}
@@ -759,7 +760,7 @@ export default function NexusWorld(p) {
           <span className="hd-art" style={cover || bg ? { backgroundImage: `url(${bg || cover})` } : undefined} aria-hidden="true" />
           <span className="hd-rain" aria-hidden="true" /><span className="hd-floor" aria-hidden="true" />
           <span className="hd-sign" aria-hidden="true">{item.kanji || "夜"}<i>ステーション・ネクサス</i></span>
-          <div className="hd-txt">{Head()}<p className="hd-syn">{item.synopsis}</p>
+          <div className="hd-txt">{Head()}<Phrases className="hd-syn" suite texte={item.synopsis} />
             <div className="hd-acts">{homeItems.slice(0, 2).map((it, i) => <button key={it.id} className={"hd-btn" + (i === 0 ? " main" : "")} onClick={it.go} data-testid={`nw-${it.id}`}>{i === 0 && <IoPlay size={15} />}{it.label}{it.sub && <small>{it.sub}</small>}</button>)}</div>
             {phoneResume}
           </div>
@@ -880,7 +881,7 @@ export default function NexusWorld(p) {
             <h1 className="nw-title" data-testid="detail-title"><span>{item.title}</span></h1>
             {item.tagline && <p className="nw-tag">{item.tagline}</p>}
             {Menu({ c, className: "m-pill" })}
-            <div className="ht-bubble"><p className="nw-desc" key={c.cur?.id}>{c.cur?.desc || item.synopsis}</p></div>
+            <div className="ht-bubble"><Phrases className="nw-desc" suite key={c.cur?.id} texte={c.cur?.desc || item.synopsis} /></div>
             {Resume()}
           </div>
         </div>
@@ -975,7 +976,7 @@ export default function NexusWorld(p) {
           : cur?.img ? <span className="nw-pane-img" style={{ backgroundImage: `url(${cur.img})` }} /> : <span className="nw-pane-img none"><b>{cur?.sub}</b></span>}
         <p className="nw-k">{cur?.sub}</p>
         <h2>{cur?.label}</h2>
-        {cur?.desc && <p className="nw-desc">{cur.desc}</p>}
+        {cur?.desc && <Phrases className="nw-desc" suite texte={cur.desc} />}
         {cur && <button className="nw-act" onClick={cur.go}>{cur.lock ? <><IoLockClosed /> Débloquer</> : cur.tape ? <><IoPlay /> Écouter</> : kind === "units" ? <><IoPlay /> {item.launch_type === "chapters" ? "Lire" : "Regarder"}</> : kind === "neighbors" ? <>Entrer dans ce monde</> : kind === "embeds" ? <><IoOpenOutline /> Ouvrir</> : <>Ouvrir</>}</button>}
       </aside>
     </div>
@@ -1002,7 +1003,7 @@ export default function NexusWorld(p) {
             <div className="ep-info" key={"t" + sel}>
               <p className="ep-k">{word} {e.n}<span> / {pad2(n)}</span>{e.cur && progress ? <em> · {progress.label}</em> : null}</p>
               <h2 className="ep-t">{nameOf(e)}</h2>
-              {e.desc ? <p className="ep-d">{e.desc}</p> : null}
+              {e.desc ? <Phrases className="ep-d" suite texte={e.desc} /> : null}
               {pct > 0 && <div className="ep-prog" aria-label={`Vu à ${pct} %`}><i style={{ width: pct + "%" }} /></div>}
               <div className="ep-act">
                 <button type="button" className="ep-play" onClick={() => play(e)} data-testid="ep-play">{e.lock ? <><IoLockClosed size={16} /> Débloquer</> : <><IoPlay size={16} /> {e.cur ? "Reprendre" : verb}</>}</button>
@@ -1294,7 +1295,7 @@ export default function NexusWorld(p) {
           <p className="rq-fs">{rqOpen.sub}</p>
           <h2>{rqOpen.label}</h2>
           <span className="rq-fl" aria-hidden="true"><i /></span>
-          {rqOpen.desc && <p className="rq-fd">{rqOpen.desc}</p>}
+          {rqOpen.desc && <Phrases className="rq-fd" suite texte={rqOpen.desc} />}
           {rqOpen.count && <p className="rq-stat"><span>{rqOpen.count}</span></p>}
           <button className="rq-go rq-fgo" disabled={rqOpen.lock} onClick={() => { const go = rqOpen.go; setRqOpen(null); sfx("select"); go(); }} data-testid="rq-fiche-go" autoFocus>{rqOpen.cta} <IoChevronForward size={14} /></button>
         </div>

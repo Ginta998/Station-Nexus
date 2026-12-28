@@ -1,3 +1,4 @@
+import Phrases from "@/components/Phrases";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
@@ -193,7 +194,7 @@ function Une({ at, items, gen, onPlay, onOpen, onWatch, onTrailer, pause }) {
         <p className="mono cn-eye">{pr ? "REPRENDRE LA SÉANCE" : r.fav ? "COUP DE CŒUR" : r.kind === "serie" ? "SÉRIE À L'AFFICHE" : "À L'AFFICHE"}</p>
         <h1>{r.title}</h1>
         <p className="cnx-meta mono">{[r.year, r.kind === "serie" ? (r.eps?.length ? `${r.eps.length} épisodes` : "Série") : "Film", r.director && `de ${r.director}`].filter(Boolean).map((x, k) => <span key={k}>{x}</span>)}</p>
-        {r.synopsis && <p className="cnx-syn">{r.synopsis}</p>}
+        {r.synopsis && <Phrases className="cnx-syn" suite texte={r.synopsis} />}
         <div className="cnx-acts">
           <button type="button" className="cnx-btn blanc" onClick={() => onPlay(r)} data-testid="cinema-hero-play"><IoPlay /> {pr ? "Reprendre" : "Regarder"}</button>
           <button type="button" className="cnx-btn verre" onClick={() => onOpen(r)}><IoInformationCircleOutline /> La fiche</button>
@@ -227,7 +228,7 @@ function FichePage({ r, at, all, de, onBack, onPlay, onTrailer, onEdit, onNote, 
           <p className="mono cn-eye">{serie ? "SÉRIE" : "FILM"}{r.year ? ` · ${r.year}` : ""}{r.director ? ` · ${r.director.toUpperCase()}` : ""}</p>
           <h1>{r.title}</h1>
           <p className="cnx-meta mono">{[r.year, serie ? (eps.length ? `${eps.length} épisodes` : "Playlist") : "Film", r.director && `de ${r.director}`, r.status === "vu" && "Vu"].filter(Boolean).map((x, k) => <span key={k}>{x}</span>)}</p>
-          {r.synopsis ? <p className="cnx-syn">{r.synopsis}</p> : <p className="cnx-syn dim">Pas encore de résumé : le crayon pour en écrire un, avec l'affiche, l'année et la réalisation.</p>}
+          {r.synopsis ? <Phrases className="cnx-syn" suite texte={r.synopsis} /> : <p className="cnx-syn dim">Pas encore de résumé : le crayon pour en écrire un, avec l'affiche, l'année et la réalisation.</p>}
           <div className="cnx-acts">
             <button type="button" className="cnx-btn blanc" onClick={() => onPlay(r)} data-testid="cinema-fiche-play"><IoPlay /> {pr ? `Reprendre${serie ? ` l'épisode ${pr.i + 1}` : ""}` : serie ? "Regarder l'épisode 1" : "Regarder"}</button>
             <button type="button" className="cnx-btn verre" onClick={() => onTrailer(r)} data-testid="cinema-fiche-trailer"><IoVideocamOutline /> {r.trailer ? "Bande-annonce" : "Ajouter une bande-annonce"}</button>
@@ -291,7 +292,7 @@ function Rayon({ items, kj, code, label, onOpen, onPlay, onTrailer, menuFor }) {
       <div className="cnx-notice" key={r.id}>
         <p className="mono cn-eye">{r.kind === "serie" ? "SÉRIE" : "FILM"}{r.year ? ` · ${r.year}` : ""}{r.director ? ` · ${String(r.director).toUpperCase()}` : ""}</p>
         <h2>{r.title}</h2>
-        {r.synopsis ? <p className="cnx-syn">{r.synopsis}</p> : <p className="cnx-syn dim">Pas encore de résumé.</p>}
+        {r.synopsis ? <Phrases className="cnx-syn" suite texte={r.synopsis} /> : <p className="cnx-syn dim">Pas encore de résumé.</p>}
         <div className="cnx-acts">
           <button type="button" className="cnx-btn prim" onClick={() => onPlay(r)} data-testid="cinema-rayon-play"><IoPlay /> {pr ? "Reprendre" : "Regarder"}</button>
           <button type="button" className="cnx-btn" onClick={() => onOpen(r)}><IoInformationCircleOutline /> La fiche</button>

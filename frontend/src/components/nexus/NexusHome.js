@@ -1,3 +1,4 @@
+import Phrases from "@/components/Phrases";
 import { openJaquette } from "@/components/nexus/JaquetteHost";
 import { copierTexte } from "@/lib/copier";
 import { CreditLine } from "@/components/nexus/Credits";
@@ -192,7 +193,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
       <p className="mono meta">{x.cote} · {String(x.roomLabel || "").toUpperCase()} · {FMT_LABEL[x.format]}{UNIT[x.it.launch_type] && x.it[x.it.launch_type]?.length ? ` · ${x.it[x.it.launch_type].length} ${UNIT[x.it.launch_type].toUpperCase()}${x.it[x.it.launch_type].length > 1 ? "S" : ""}` : ""}</p>
       <h3>{x.title}</h3>
       {x.sub && <p className="sub">{x.sub}</p>}
-      {x.it.synopsis && <p className="ab">{x.it.synopsis}</p>}
+      {x.it.synopsis && <Phrases className="ab" suite texte={x.it.synopsis} />}
       <CreditLine it={x.it} />
       {progressOf(x.it) && <p className="mono nx-prog">{progressOf(x.it).label}<span className="nx-qbar"><i style={{ width: `${Math.round(progressOf(x.it).ratio * 100)}%` }} /></span></p>}
       <div className="ax-acts">
@@ -287,7 +288,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
                 <p className="mono meta">◆ {arcCur.cote} · {arcCur.roomLabel.toUpperCase()} · {FMT_LABEL[arcCur.format]}</p>
                 <h2>{arcCur.title}</h2>
                 {arcCur.sub && <p className="sub">{arcCur.sub}</p>}
-                {arcCur.it.synopsis && <p className="ab">{arcCur.it.synopsis}</p>}
+                {arcCur.it.synopsis && <Phrases className="ab" suite texte={arcCur.it.synopsis} />}
                 {progressOf(arcCur.it) && <p className="mono nx-prog">{progressOf(arcCur.it).label}<span className="nx-qbar"><i style={{ width: `${Math.round(progressOf(arcCur.it).ratio * 100)}%` }} /></span></p>}
                 <div className="ax-acts"><button className="at-btn" onClick={() => start(arcCur)} data-testid="nx-arc-launch"><IoPlay size={14} /> Lancer</button>{playAmbient && <button className="ax-ghost" onClick={() => playAmbient(arcCur.id)}><IoMusicalNotes size={15} /> Ambiance</button>}</div>
               </div>

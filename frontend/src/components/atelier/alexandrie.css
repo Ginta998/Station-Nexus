@@ -339,8 +339,8 @@ body:has(.ax-reader) :is(.nx-tools,.bn-fab){display:none!important}
 .ax-cover.f-vinyle:hover .ax-disc{transform:translateX(42%) rotate(8deg);transition:transform .5s}
 @media (prefers-reduced-motion:reduce){.ax-disc{animation:none}}
 @media (max-width:700px){.ax-cover.f-vinyle{width:240px;height:240px;margin-right:calc(16px + 88px)}}
-.ax-tp-about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}
-.ax-titlepage:has(.ax-tp-art){gap:10px}.ax-titlepage:has(.ax-tp-art) .ax-tp-about{-webkit-line-clamp:5}
+.ax-tp-about{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:14;flex:none;overflow:hidden}
+.ax-titlepage:has(.ax-tp-art){gap:10px}.ax-titlepage:has(.ax-tp-art) .ax-tp-about{-webkit-line-clamp:8}
 /* Notes de lecture dans le livre */
 .ax-prog{position:relative}
 .ax-pmark{position:absolute;top:50%;width:9px;height:9px;margin:-5px 0 0 -4px;padding:0;border:0;border-radius:50%;background:var(--lab-acc);box-shadow:0 0 0 2px var(--bg-primary),0 0 8px var(--lab-acc);cursor:pointer;transition:transform .2s}

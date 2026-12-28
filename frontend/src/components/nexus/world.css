@@ -1721,3 +1721,9 @@ body:has(.ax-reader) [data-testid="page-writer"],body:has(.nw) [data-testid="pag
   .nw-utools{gap:12px}.nw-uq,.nw-ujump{flex:1 1 100%;max-width:none;min-height:46px;box-sizing:border-box}.nw-uq input{font-size:16px}.nw-ujump{font-size:13px;letter-spacing:.04em}
   .nw-tools:not(.nw-tools2) .nw-pc{display:none}.nw-tools:not(.nw-tools2){flex:1;justify-content:flex-end;gap:clamp(4px,1.6vw,8px);overflow:visible;-webkit-mask:none;mask:none}.nw-tools:not(.nw-tools2) button{width:clamp(36px,10.6vw,42px);height:clamp(36px,10.6vw,42px)}}
 @media(max-width:760px){.nw-tools:not(.nw-tools2) .nw-quit span{display:none!important}.nw-tools:not(.nw-tools2) .nw-quit{display:grid!important;place-items:center!important;padding:0!important;min-width:0!important;gap:0!important}}
+/* 28 déc. : la rangée « accès direct » défile dans sa place, elle ne pousse plus le titre et le résumé hors du téléphone */
+@media(max-width:860px){.nw-home .nw-quickwrap{contain:inline-size;min-width:0;max-width:100%}
+.nw-home :is(.hc-txt,.hv-main,.he-col,.hh-left,.hk-col,.hr-col,.hv2-col,.hc3-col,.hd-txt){min-width:0;max-width:100%;box-sizing:border-box}
+.nw-home :is(.hc-txt,.hv-main,.he-col,.hr-col,.hv2-col,.hc3-col,.hd-txt){width:100%}.nw-home .nw-title{overflow-wrap:anywhere;text-wrap:balance}}
+/* le pied de page de la Station ne transparaît pas derrière un monde ouvert */
+body:has(.nw) .lg-foot{visibility:hidden}
