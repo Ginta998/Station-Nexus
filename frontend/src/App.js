@@ -1,3 +1,4 @@
+import Engagement from "@/components/Engagement";
 import "@/App.css";
 import { Garde } from "@/components/garde/Garde";
 import { useEffect, useState, lazy, Suspense } from "react";
@@ -293,7 +294,7 @@ function App() {
           <Suspense fallback={null}><EquipeHost /></Suspense>
           <NotifsCreateur />
           <SecuriteHost />
-          <Suspense fallback={null}><CompagnieHost /></Suspense>
+          <Suspense fallback={null}><CompagnieHost /></Suspense><Engagement />
           <GlobalSound />
           <SpectatorBadge />
           <YtMini />

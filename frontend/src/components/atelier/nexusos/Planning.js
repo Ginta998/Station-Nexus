@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { IoAdd, IoCalendarOutline, IoChevronBack, IoChevronForward, IoOpenOutline, IoTrashOutline } from "react-icons/io5";
 import { api, createRoadmap, deleteRoadmap, getSettings, listRoadmap, posterUrl, setSortie, updateRoadmap, updateSettings } from "@/lib/api";
 import { RATINGS } from "@/components/Classement";
+import { confirmer } from "@/components/Engagement";
 import { dit } from "@/lib/salle";
 import { goStation } from "@/components/atelier/StationLink";
 import { teinte } from "@/components/OeuvreSortie";
@@ -43,6 +44,7 @@ export function Programmer({ depart, W, avoirPage, surOeuvre, fini }) {
   const P = W.filter((w) => ["cours", "prevu"].includes(w.etat)), S = W.filter((w) => w.etat === "ligne" && w.c);
   const [sans, setSans] = useState(null); const choisir = async (w, age = "") => { if (att) return; const d = new Date(le); if (Number.isNaN(+d) || d <= new Date()) { toast.error("Choisis une date et une heure à venir"); return; } setAtt(w.id);
     try { const cid = w.c?.id || (await avoirPage(w)); if (!cid) throw new Error(); const c = w.c || {}; if (!c.rating && !age) { setSans(w); return; }
+      if (!(await confirmer({ id: cid, titre: w.titre, mot: "Programmer" }))) return;
       await setSortie(cid, d.toISOString(), ann, age); setSans(null); ["creations", "admin-calendrier"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); toast.success(`« ${w.titre} » sortira toute seule`, { description: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) }); fini(); }
     catch (e) { toast.error(dit(e, "La sortie n'est pas programmée. Réessaie.")); } finally { setAtt(""); } };
   if (sans) return <><h1>À partir de quel âge ?</h1><p className="mc-p" style={{ marginBottom: 20 }}>« {sans.titre} » sort quand tu l'as dit. Il manque juste ça.</p><div className="mc-f">{RATINGS.map(([k, t, s]) => <button key={k} disabled={!!att} onClick={() => choisir(sans, k)} data-testid={`pg-age-${k}`}><b>{t}</b><span>{s}</span></button>)}</div><div className="mc-l"><button onClick={() => setSans(null)}>Annuler</button></div></>;

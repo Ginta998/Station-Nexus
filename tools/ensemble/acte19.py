@@ -30,7 +30,7 @@ with sync_playwright() as p:
   # crédits
   w=api('ada',st,'POST','/creations',{"title":"Marée haute","category":"livre","brouillon":True,"rating":"tp","credits":[{"name":"Sacha","role":"Musique","station":"sacha-levy","ok":True,"adresse":"/volé"}]}); cid=w['id']
   ok('le navigateur ne décide pas du lien','ok' not in w['credits'][0]); ok('brouillon : rien ne part',api('sacha','sacha-levy','GET','/admin/credits')==[])
-  api('ada',st,'PUT',f'/creations/{cid}/brouillon',{"brouillon":False,"sortie":True}); R=api('sacha','sacha-levy','GET','/admin/credits'); ok('à la sortie, Sacha reçoit la demande',len(R)==1 and R[0]['titre']=='Marée haute'); ok('rien de public avant son accord',api(None,'sacha-levy','GET','/credits/ici')==[])
+  api('ada','ada-okonkwo','PUT',f'/creations/{cid}/engagement',{"porno":False,"ia":False}); api('ada',st,'PUT',f'/creations/{cid}/brouillon',{"brouillon":False,"sortie":True}); R=api('sacha','sacha-levy','GET','/admin/credits'); ok('à la sortie, Sacha reçoit la demande',len(R)==1 and R[0]['titre']=='Marée haute'); ok('rien de public avant son accord',api(None,'sacha-levy','GET','/credits/ici')==[])
   ok('un autre ne répond pas à sa place',api('ada',st,'PUT','/admin/credits/'+R[0]['id'],{"oui":True}).get('_')==404)
   os_(S,'sacha-levy'); T(S,'nxos-dock-geste-publier'); S.wait_for_selector('[data-testid=credits-recus]'); S.wait_for_timeout(800); shot(S,'w10'); T(S,'credit-oui-'+R[0]['id']); S.wait_for_timeout(1500)
   ok("l'œuvre est chez Sacha",len(api(None,'sacha-levy','GET','/credits/ici'))==1); c=api(None,st,'GET','/creations/'+cid)['credits'][0]; ok('son nom mène chez lui',c.get('ok') and c['adresse'].endswith('/sacha-levy'))

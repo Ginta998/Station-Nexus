@@ -339,6 +339,7 @@ export const DOCS = {
         "Le créateur garantit détenir tous les droits sur ce qu'il publie (droits d'auteur, droits voisins, droit à l'image, musiques, polices, images de tiers) et garantit Station Nexus contre toute réclamation à ce sujet.",
         "Sont interdits : les contenus illicites, la pornographie, l'incitation à la haine ou à la violence, le harcèlement, toute mise en danger de mineurs, la contrefaçon, et les liens vers de tels contenus. Les [règles de la communauté](/legal/communaute) s'appliquent sur chaque Station.",
         "L'IA générative est interdite sur la Station publique : une image, une illustration, une vidéo, une animation, un film ou une musique créés par une intelligence artificielle ne peuvent être ni publiés, ni vendus, ni servir d'affiche. Les outils d'aide (corriger des fautes, nettoyer un son, faire des sous-titres) restent permis. Dans son Atelier, qui n'est pas public, le créateur travaille avec les outils qu'il veut.",
+        "Avant chaque mise en ligne d'une œuvre, le créateur confirme qu'elle ne contient ni pornographie ni IA générative. La date de cette confirmation est conservée.",
         "Une œuvre signalée pour ce motif est examinée par une personne, jamais par un détecteur automatique. Le créateur peut montrer comment il l'a faite (croquis, brouillons, fichiers de travail) avant toute décision.",
         "Le créateur attribue à chaque œuvre le classement d'âge qui lui correspond.",
       ] },

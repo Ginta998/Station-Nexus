@@ -1,0 +1,15 @@
+.eng-v{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:16px;background:rgba(4,4,8,.72);overflow:auto;overscroll-behavior:contain}
+.eng{--r:calc(1 / min(1,var(--pz,1)));width:min(560px,100%);box-sizing:border-box;padding:8px 0 0;background:var(--bg-secondary);color:var(--text-primary);animation:engIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes engIn{from{opacity:0;transform:translateY(10px)}}
+.eng header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 22px}.eng h2{margin:0;font:700 calc(24px*var(--r))/1.2 var(--font-display,inherit)}
+.eng header button{display:grid;place-items:center;width:46px;height:46px;border:0;background:none;color:inherit;cursor:pointer}
+.eng-o{margin:2px 22px 14px;color:var(--text-secondary);font:500 calc(16px*var(--r))/1.3 var(--font-body,inherit);overflow-wrap:anywhere}
+.eng-c{position:relative;display:flex;align-items:flex-start;gap:16px;margin-top:2px;padding:18px 22px;background:color-mix(in srgb,var(--text-primary) 7%,transparent);cursor:pointer}
+.eng-c input{position:absolute;opacity:0;width:36px;height:36px;margin:0;cursor:pointer}
+.eng-c i{flex:none;display:grid;place-items:center;width:36px;height:36px;background:color-mix(in srgb,var(--text-primary) 20%,transparent);color:#fff}
+.eng-c.oui i{background:#1c7c4c}.eng-c.non{background:#8f1f18;color:#fff}.eng-c.non i{background:rgba(255,255,255,.28)}
+.eng-c input:focus-visible+i{outline:3px solid currentColor;outline-offset:2px}
+.eng-c span{min-width:0}.eng-c b{display:block;font:700 calc(17px*var(--r))/1.3 var(--font-body,inherit)}.eng-c small{display:block;margin-top:5px;font:400 calc(15px*var(--r))/1.45 var(--font-body,inherit);opacity:.86}.eng-c em{display:block;margin-top:9px;font:700 calc(15px*var(--r))/1.3 var(--font-body,inherit)}
+.eng footer{padding:18px 22px calc(20px + env(safe-area-inset-bottom,0px))}.eng footer button{width:100%;min-height:56px;border:0;background:var(--text-primary);color:var(--bg-primary);font:700 calc(17px*var(--r))/1 var(--font-body,inherit);cursor:pointer}.eng footer button:disabled{opacity:.6}
+@media(max-width:600px){.eng-v{place-items:end stretch;padding:0}.eng{width:100%}.eng-c{padding:16px 18px}.eng header{padding-left:18px}.eng-o{margin-inline:18px}.eng footer{padding-inline:18px}}
+@media(prefers-reduced-motion:reduce){.eng{animation:none}}

@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { momentNX } from "@/lib/nx";
 import { IoClose, IoCreateOutline, IoDocumentTextOutline, IoImageOutline, IoTimeOutline, IoCloudUploadOutline, IoCloudOfflineOutline, IoRefreshOutline, IoAlertCircleOutline, IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
-import { CONFIRME, RatingFields, RatingBadge } from "@/components/Classement";
+import { RatingFields, RatingBadge } from "@/components/Classement";
+import { confirmer } from "@/components/Engagement";
 import { chapitresDuManuscrit, etatChapitre, publierChapitre, depublierChapitre, oublierCorrection, masquerChapitre } from "@/lib/publierChapitre";
 
 // La liste des chapitres d'une œuvre écrite : chaque ligne dit où en est le chapitre et fait le geste en un toucher.
@@ -16,7 +17,6 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
   const [ask, setAsk] = useState(null); // { id, quoi: "date" | "classe" | "depub" | "maj" | "voir", apres }
   const [date, setDate] = useState(demainMidi());
   const [rt, setRt] = useState({ rating: M.rating || "", topics: M.ratingTopics || [], blur: !!M.ratingBlur });
-  const [regle, setRegle] = useState(false);
   const [busy, setBusy] = useState("");
   const classee = !!c.rating;
   const tap = () => { try { sfx?.("select"); } catch (_) { /* rien */ } };
@@ -25,6 +25,8 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
     if (busy) return;
     // première publication d'une œuvre pas encore classée : on demande une fois, ici
     if ((quoi === "pub" || quoi === "prog") && !classee && !opt.rating) { setAsk({ id: x.ch.node.id, quoi: "classe", apres: quoi }); return; }
+    // les deux confirmations, une fois pour toute l'œuvre (un brouillon les donnera en sortant)
+    if ((quoi === "pub" || quoi === "prog") && !c.engage && !c.brouillon && !(await confirmer({ id: c.id, titre: c.title, mot: quoi === "prog" ? "Programmer" : "Publier" }))) return;
     setBusy(x.ch.node.id);
     try {
       if (quoi === "depub") { await depublierChapitre(at, ms, x); toast.success("Chapitre retiré de ta Station : il reste dans le Manuscrit"); }
@@ -73,8 +75,7 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
               <div className="of-chrow"><button type="button" className="of-chb" onClick={() => ecrire(id)}>Ouvrir le Manuscrit</button><button type="button" className="of-chb pri" onClick={async () => { await oublierCorrection(at, ms, id); setAsk(null); await change(); toast.success("Noté : la correction est reprise"); }}>C'est repris</button></div></div>}
             {a?.quoi === "classe" && <div className="of-chask" data-testid="chap-classe"><p>// POUR QUI ? · une seule fois pour toute l'œuvre</p>
               <RatingFields compact rating={rt.rating} topics={rt.topics} blur={rt.blur} set={(o) => setRt((r) => ({ ...r, ...o }))} />
-              <label className="of-chck"><input type="checkbox" checked={regle} onChange={(ev) => setRegle(ev.target.checked)} data-testid="chap-regle" /> {CONFIRME}</label>
-              <div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk(null)}>Plus tard</button><button type="button" className="of-chb pri" disabled={!rt.rating || !regle || b} onClick={() => go(x, a.apres, { rating: rt })} data-testid="chap-classe-ok">{a.apres === "prog" ? "Classer et programmer" : "Classer et publier"}</button></div></div>}
+              <div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk(null)}>Plus tard</button><button type="button" className="of-chb pri" disabled={!rt.rating || b} onClick={() => go(x, a.apres, { rating: rt })} data-testid="chap-classe-ok">{a.apres === "prog" ? "Classer et programmer" : "Classer et publier"}</button></div></div>}
           </li>); })}</ol>
         {classee && <p className="of-chcl"><RatingBadge r={c.rating} size={18} /> Classée une fois pour toute l'œuvre · elle se change dans « La sortie ».</p>}
         {!sc && <button type="button" className="of-chadd" onClick={nouveau} disabled={busyNouveau} data-testid="chap-nouveau">+ Écrire {mot === "épisode" ? "un nouvel épisode" : "un nouveau chapitre"}</button>}

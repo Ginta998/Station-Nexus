@@ -6,7 +6,8 @@ import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import { IoArrowBack, IoColorWandOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoImageOutline } from "react-icons/io5";
-import { listCreations, listCategories, getCreation, createCreation, posterUrl, getCreationFull } from "@/lib/api";
+import { listCreations, listCategories, getCreation, createCreation, posterUrl, getCreationFull, setBrouillon } from "@/lib/api";
+import { confirmer } from "@/components/Engagement";
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { enDonnees } from "@/lib/enDonnees";
@@ -179,10 +180,11 @@ export function NouvelleCreation({ at, go, univers = "" }) {
       else if (W.univers !== "-") u = at.universes.find((x) => x.id === W.univers) || null;
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.affiche?.poster || W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
+      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.affiche?.poster || W.poster || "", univers: u?.name || "", brouillon: true, // elle naît cachée : les deux confirmations la mettent sur la Station
         sens_lecture: ty.planches ? "rtl" : "", serie_video: ty.launch === "episodes", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
+      if (W.visible === "maintenant" && await confirmer({ id: c.id, titre: p.title })) { await setBrouillon(c.id, false, true); p.brouillon = false; }
       if (W.affiche) { try { const { envoyerAffiche } = await import("@/components/affiche/ComposerAffiche"); await envoyerAffiche(c.id, { ...W.affiche, oeuvre: { ...W.affiche.oeuvre, titre: p.title } }, () => qc.invalidateQueries({ queryKey: ["creations"] })); } catch (_) { toast.info("L'affiche est posée, mais elle ne bouge pas encore : rouvre-la depuis la page de l'œuvre."); } }
       const o = await at.createItem({ kind: "document", title: p.title, universe_id: u?.id || null, image: (!W.affiche && W.poster) || posterUrl(c.id, c.updated_at),
         fields: { oeuvre: true, format: ty.fmt, status: "en cours", color: u?.color || "#e2453a", kanji: "", desc: p.tagline, playlist: "", creation_id: c.id } });

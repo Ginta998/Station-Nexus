@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { IoClose, IoChevronUp, IoChevronDown, IoTrashOutline, IoCreateOutline, IoLogoYoutube, IoListOutline, IoImageOutline, IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import { getCreationFull, updateCreation } from "@/lib/api";
+import { confirmer } from "@/components/Engagement";
 import { atelierApi } from "@/lib/atelier";
 import EpisodeFiche from "@/components/nexus/EpisodeFiche";
 
@@ -39,9 +40,12 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
     } catch (_) { toast.error("L'ordre n'a pas pu être enregistré"); }
     setBusy(false);
   };
-  const enregistrer = async (v) => { const i = fiche?.i; const ok = await ecrire((eps) => { if (i == null) eps.push({ content: "", rich: false, ...v }); else eps[i] = { ...eps[i], ...v }; return eps; }, i == null ? "Épisode ajouté" : "Épisode enregistré"); if (ok) setFiche(null); };
+  // un épisode est une vidéo : sur une œuvre déjà visible, chaque ajout se confirme
+  const vu = () => c.brouillon || c.coming_soon || confirmer({ id: c.id, titre: c.title });
+  const enregistrer = async (v) => { const i = fiche?.i; if (i == null && !(await vu())) return; const ok = await ecrire((eps) => { if (i == null) eps.push({ content: "", rich: false, ...v }); else eps[i] = { ...eps[i], ...v }; return eps; }, i == null ? "Épisode ajouté" : "Épisode enregistré"); if (ok) setFiche(null); };
   const playlist = async () => {
     const l = (pl.match(/[?&]list=([\w-]+)/) || [])[1]; if (!l) { toast.error("Ce lien ne contient pas de playlist (« list= »)"); return; }
+    if (!(await vu())) return;
     setBusy(true);
     try {
       const ids = await atelierApi.ytPlaylist(l); if (!ids?.length) { toast.error("Playlist vide ou privée"); setBusy(false); return; }

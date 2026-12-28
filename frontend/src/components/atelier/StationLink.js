@@ -7,7 +7,8 @@ import { IoCloudUploadOutline, IoClose } from "react-icons/io5";
 import { listCreations, getCreation, listJournalCategories, posterUrl, getMembershipPlan } from "@/lib/api";
 import { isOeuvre, isFolder, stripHtml } from "@/lib/atelier";
 import { publishBatch, publishChapter, publishJournal, publishedOf, publishedLabel, stationUrl, fetchRemote, syncState, pullRemote, SYNC_LABEL, videoOf, nextSunday, localToIso, relLabel } from "@/lib/publish";
-import { CONFIRME, RatingFields, RatingBadge } from "@/components/Classement";
+import { RatingFields, RatingBadge } from "@/components/Classement";
+import { confirmer } from "@/components/Engagement";
 import "@/components/atelier/station.css";
 
 export const oeuvreOfCreation = (at, cid) => at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === cid);
@@ -87,7 +88,6 @@ function PublishDialog({ at, it, virt, onClose, initialDest }) {
   const rOf = (f) => (f?.rating ? { rating: f.rating, topics: f.rating_topics || [], blur: !!f.rating_blur } : null);
   const base = virt?.rating || rOf(it.fields) || rOf(at.items.find((x) => x.id === it.fields?.oeuvre_id)?.fields) || null;
   const [rt, setRt] = useState(() => ({ rating: base?.rating || "", topics: base?.topics || [], blur: !!base?.blur }));
-  const [ruleOk, setRuleOk] = useState(false);
   const needRt = isUnit && !!c && !c.rating;
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
 
@@ -96,7 +96,7 @@ function PublishDialog({ at, it, virt, onClose, initialDest }) {
     if (isUnit && mode === "replace" && !repl) return toast.error(`Choisis le ${word} à remplacer`);
     if (isUnit && when === "later" && !relAt) return toast.error("Choisis la date de sortie");
     if (needRt && !rt.rating) return toast.error("Dis d'abord pour qui est cette création");
-    if (needRt && !ruleOk) return toast.error("Confirme la règle de la Station");
+    if (isUnit && c && !c.brouillon && (!c.engage || unit === "episodes") && !(await confirmer({ id: cid, titre: c.title, mot: when === "later" ? "Programmer" : "Publier" }))) return;
     setBusy(true);
     try {
       const p = isUnit
@@ -146,8 +146,7 @@ function PublishDialog({ at, it, virt, onClose, initialDest }) {
           {dest === "episode" && vid && <p className="st-note">Vidéo : {vid.replace(/^https?:\/\/(www\.)?/, "")}. Le texte de l'élément sert de résumé.</p>}
           {c?.rating && <p className="st-note st-rt"><RatingBadge r={c.rating} size={20} /> Classée par toi : la classification se change dans la fiche de la création.</p>}
           {needRt && <div className="st-rate" data-testid="publish-rating"><p className="mono st-k">POUR QUI ? · « {c.title} » n'est pas encore classée</p>
-            <RatingFields compact rating={rt.rating} topics={rt.topics} blur={rt.blur} set={(o) => setRt((r) => ({ ...r, ...o }))} />
-            <label className="st-ck"><input type="checkbox" checked={ruleOk} onChange={(e) => setRuleOk(e.target.checked)} data-testid="publish-rule" /> {CONFIRME}</label></div>}
+            <RatingFields compact rating={rt.rating} topics={rt.topics} blur={rt.blur} set={(o) => setRt((r) => ({ ...r, ...o }))} /></div>}
           <Release when={when} setWhen={setWhen} relAt={relAt} setRelAt={setRelAt} early={early} setEarly={setEarly} />
         </> : <>
           <div className="st-row">
@@ -168,7 +167,7 @@ function PublishDialog({ at, it, virt, onClose, initialDest }) {
         </div>}
         <footer>
           <button className="at-btn ghost" onClick={onClose}>Annuler</button>
-          <button className="at-btn" onClick={go} disabled={busy || empty || (needRt && (!rt.rating || !ruleOk))} data-testid="publish-go"><IoCloudUploadOutline size={15} /> {busy ? "Publication…" : isUnit && when === "later" ? "Programmer" : st === "remote" || st === "both" ? "Écraser la version en ligne" : prev && st !== "gone" ? "Mettre à jour en ligne" : "Publier"}</button>
+          <button className="at-btn" onClick={go} disabled={busy || empty || (needRt && !rt.rating)} data-testid="publish-go"><IoCloudUploadOutline size={15} /> {busy ? "Publication…" : isUnit && when === "later" ? "Programmer" : st === "remote" || st === "both" ? "Écraser la version en ligne" : prev && st !== "gone" ? "Mettre à jour en ligne" : "Publier"}</button>
         </footer>
       </div>
     </div>,

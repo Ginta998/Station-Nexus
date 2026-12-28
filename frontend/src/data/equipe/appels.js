@@ -115,6 +115,57 @@ var ECOUTE = {
   mina: ["Je vous écoute. Et si je n'ai pas la réponse, j'ai la bonne personne.", "Demandez. Je tiens un annuaire impeccable."],
 };
 
+// leur avis sur l'IA (textes validés par Brichel, 28 déc. 2026) : elles ne pensent pas toutes la même chose. Sayuri est pour, Inès est contre.
+// Mina est la seule à poser une question en retour. Le débat entre Mina et Inès viendra plus tard. « La Station n'a pas d'IA » reste vrai partout.
+var AVIS = {
+  ines: { q: "⟨Tu penses¦Vous pensez⟩ quoi de l'IA ?", dit: [
+      ["serieuse", "Je suis contre. L'IA prend le travail des artistes sans leur demander et sans les payer. Pour moi, c'est du vol."],
+      ["neutre", "J'ai été archiviste pendant dix ans. Je cherchais qui avait fait des œuvres dont on avait effacé le nom. Souvent, je n'ai pas trouvé."],
+      ["serieuse", "Les Effaceurs font ça : ils prennent une œuvre et ils enlèvent le nom de l'artiste. L'IA fait pareil."]],
+    eux: "Pour corriger des fautes, d'accord. Mais une image faite par une IA n'entre pas ici.",
+    plus: [["Sayuri est pour, elle.", "serieuse", "Je sais. On n'en parle plus à table."]] },
+  sayuri: { q: "Tu penses quoi de l'IA ?", dit: [
+      ["neutre", "Je suis pour. Une IA ne dort pas et surveille mille portes en même temps. Moi, j'en surveille une vingtaine et je bois trop de café."],
+      ["serieuse", "J'en voulais une pour garder la Station. Les autres ont voté contre. Quatre voix à une. J'ai perdu, je respecte."],
+      ["sourire", "Mais pour garder une porte. Pas pour dessiner à ta place. On ne demande pas au vigile de peindre le tableau."]],
+    eux: "Ils ont raison, si c'est pour se protéger ou gagner du temps. Si c'est pour copier le travail d'un autre, ils auront affaire à moi." },
+  rei: { q: "⟨Tu penses¦Vous pensez⟩ quoi de l'IA ?", dit: [
+      ["serieuse", "Je n'aime pas ça. Quand une machine crée à ⟨ta¦votre⟩ place, ⟨tu finis¦vous finissez⟩ par ne plus avoir envie de créer."],
+      ["inquiete", "J'ai vu des gens devenir comme ça, à cause des Effaceurs. Ma mère est partie les arrêter. Elle n'est jamais revenue."],
+      ["sourire", "Une machine, ça copie vite, et sans faute. Mais ce que ⟨tu fais avec tes¦vous faites avec vos⟩ mains, même de travers, elle ne l'aura jamais vécu."]],
+    eux: "Je ne leur en veux pas. Souvent, ils ont juste peur que ce soit moche. Qu'ils viennent me voir : on fera moche ensemble, c'est plus drôle." },
+  elise: { q: "Tu penses quoi de l'IA ?", dit: [
+      ["serieuse", "Je m'en méfie, parce que j'ai fait la même erreur. Avant, je construisais des machines qui copiaient les œuvres et enlevaient le nom des artistes. Je le regrette."],
+      ["sourire", "Aujourd'hui, mes artefacts t'aident à créer. Ils ne créent jamais à ta place."]],
+    eux: "Je suis mal placée pour les juger. Pour chercher une idée, je comprends. Mais l'œuvre, il faut la faire soi-même." },
+  mina: { q: "Vous pensez quoi de l'IA ?", dit: [
+      ["sourire", "Vous savez pourquoi on s'arrête devant une œuvre ? Parce qu'on se dit : quelqu'un a fait ça. Et on ne comprend pas comment."],
+      ["neutre", "C'est ça, l'émerveillement. Avec une IA, il n'y a personne. Alors on dit « c'est joli », et on passe."],
+      ["serieuse", "Les Effaceurs laissent des gens comme ça derrière eux. Ils disent « c'est joli » de tout, et ne ressentent plus rien. Je n'en veux pas chez nous."],
+      ["sourire", "*Elle redresse un cadre qui était déjà droit.*\nEt vous ? La dernière œuvre qui vous a coupé le souffle, vous savez qui l'a faite ?"]],
+    eux: "Dans leur Atelier, pour chercher une idée, ils font ce qu'ils veulent. Devant le public, c'est non. Et là-dessus, je ne négocie pas.",
+    plus: [["Oui.", "heureuse", "Alors allez le lui dire. Ça lui fera sa semaine."], ["Non.", "sourire", "Cherchez son nom. Je vous attends."]] },
+};
+function avisDe(who, nodes, back) {
+  var A = AVIS[who]; if (!A) return;
+  var fin = [{ me: "Et ceux qui l'utilisent ?", go: "avis_eux" }, { me: "Merci.", go: back }];
+  var plus = (A.plus || []).map(function (p, i) { nodes["avis_p" + i] = { expr: p[1], say: p[2], choices: fin }; return { me: p[0], go: "avis_p" + i }; });
+  A.dit.forEach(function (d, i) { var n = { expr: d[0], say: d[1] }; if (i < A.dit.length - 1) n.next = "avis_" + (i + 1); else n.choices = plus.concat(fin); nodes[i ? "avis_" + i : "avis"] = n; });
+  nodes.avis_eux = { expr: "serieuse", say: A.eux, choices: [{ me: "Merci. Une autre question.", go: back }] };
+}
+// la question se pose dès les premières réponses, chez les cinq, et juste après « il y a de l'IA ici ? »
+export function avecAvis(who, s, ctx) {
+  var A = AVIS[who]; if (!A || !s || !s.nodes || typeof s.start !== "function") return s;
+  var d; try { d = s.start(ctx); } catch (_) { return s; }
+  var nodes = Object.assign({}, s.nodes), P = ["menu", "hub", "bonjour", "salut", "__suite"], back = P.filter(function (k) { return nodes[k]; })[0]; if (!back) return s;
+  if (!nodes.avis) avisDe(who, nodes, back);
+  var q = { me: A.q, go: "avis" }, glisse = function (L) { if (L.some(function (c) { return c && c.go === "avis"; })) return L; L = L.slice(); L.splice(Math.max(0, L.length - 1), 0, q); return L; };
+  var pose = function (k) { var n = nodes[k]; if (!n) return; if (!n.choices) { if (n.next && ["ia", "ia3", "p_ia"].indexOf(k) >= 0) { var x = Object.assign({}, n, { choices: [q, { me: "Je vois. Merci.", go: n.next }] }); delete x.next; nodes[k] = x; } return; }
+    var c = n.choices; nodes[k] = Object.assign({}, n, { choices: typeof c === "function" ? function (z) { return glisse(c(z)); } : glisse(c) }); };
+  P.concat(d === "acc_q" ? Object.keys(nodes).filter(function (k) { return /^acc_/.test(k) && k !== "acc_q"; }) : [d], ["p_ia"], who === "rei" ? [] : ["ia", "ia3"]).filter(function (k, i, L) { return L.indexOf(k) === i; }).forEach(pose);
+  var out = {}; Object.keys(s).forEach(function (k) { out[k] = s[k]; }); out.nodes = nodes; return out;
+}
+
 function pickA(a) { return Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a; }
 
 // ajoute « J'ai une question… » au menu de celle qui parle, et les nœuds des questions (préfixe ap_)

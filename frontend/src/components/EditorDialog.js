@@ -3,6 +3,7 @@ import { Attente } from "@/components/Reponse";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
+import { confirmer } from "@/components/Engagement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
 import { IoPencil, IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoColorWandOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline, IoPartlySunnyOutline, IoRefreshOutline, IoBanOutline, IoFlowerOutline, IoRainyOutline, IoSnowOutline, IoFlameOutline, IoSparklesOutline, IoCloudOutline } from "react-icons/io5";
@@ -441,6 +442,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     if (saving) return;
     if (!form.title.trim()) { setSec("id"); return toast.error("Le titre est requis"); }
     if (isEdit && fullState !== "ok") return toast.error(fullState === "loading" ? "Chargement de la création en cours… réessaie dans un instant" : "La création complète n'a pas pu être chargée : ferme et rouvre l'éditeur");
+    const cachee = (x) => !x || x.brouillon || x.coming_soon;
+    if (isEdit && cachee(initial) && !form.brouillon && (!form.coming_soon || initial.brouillon) && !(await confirmer({ id: initial.id, titre: form.title, mot: form.coming_soon ? "Annoncer" : "Publier" }))) return;
     setSaving(true);
     try {
       let payload = { ...form, order: Number(form.order) || 0 };

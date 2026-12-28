@@ -11,6 +11,6 @@ print("public/equipe/accueil.js écrit")
 # les appels (même principe)
 src = open(os.path.join(root, "frontend/src/data/equipe/appels.js"), encoding="utf-8").read()
 body = re.sub(r"^export ", "", src, flags=re.M)
-out = "/* Fichier généré par tools/gen_accueil.py depuis src/data/equipe/appels.js : ne pas modifier ici. */\n(function () {\n" + body + "\nwindow.NXEQ_APP = { ajouterAppels: ajouterAppels };\n})();\n"
+out = "/* Fichier généré par tools/gen_accueil.py depuis src/data/equipe/appels.js : ne pas modifier ici. */\n(function () {\n" + body + "\nwindow.NXEQ_APP = { ajouterAppels: ajouterAppels, avecAvis: avecAvis };\n})();\n"
 open(os.path.join(root, "frontend/public/equipe/appels.js"), "w", encoding="utf-8").write(out)
 print("public/equipe/appels.js écrit")

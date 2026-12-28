@@ -14,7 +14,6 @@ import "@/components/classement.css";
 export const RATINGS = [["tp", "Tous publics", "Pour tout le monde"], ["10", "10+", "Déconseillé aux moins de 10 ans"], ["12", "12+", "Déconseillé aux moins de 12 ans"], ["16", "16+", "Déconseillé aux moins de 16 ans"], ["18", "18+", "Réservé aux adultes"]];
 export const TOPICS = [["violence", "Violence"], ["sexe", "Sexualité suggérée"], ["langage", "Langage cru"], ["drogue", "Drogues, alcool"], ["peur", "Scènes qui font peur"], ["sensible", "Thèmes sensibles"]];
 export const RULE = "Deux choses sont interdites dans les Stations : la pornographie, même classée 18+, et l'IA générative (image, illustration, vidéo, animation, film ou musique). Une œuvre signalée est examinée, puis retirée si c'est le cas.";
-export const CONFIRME = "Je confirme : pas de pornographie, pas d'IA générative, et la classification est juste.";
 const K = "nx-18ok";
 // l'âge confirmé vaut pour la session (et lève le flou partout d'un coup)
 export const adultOk = () => { try { return sessionStorage.getItem(K) === "1"; } catch (_) { return false; } };

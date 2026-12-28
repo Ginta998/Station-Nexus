@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { setSortie } from "@/lib/api";
+import { confirmer } from "@/components/Engagement";
 import { jour } from "@/components/atelier/nexusos/Taches";
 import { dateDe, heureDe } from "@/components/atelier/nexusos/oeuvres";
 
@@ -13,7 +14,7 @@ export const teinte = (el) => { if (!el) return; const m = (getComputedStyle(el)
 export default function OeuvreSortie({ c, at, taches = [], classer, onSortie, connaitre }) {
   const qc = useQueryClient(); const [f, setF] = useState(null); const [att, setAtt] = useState(false); const annoncee = !c.brouillon && c.coming_soon;
   if (!c.brouillon && !annoncee) return connaitre ? <button type="button" className="of-suite" onClick={connaitre} data-testid="pub-connaitre">Promouvoir cette œuvre</button> : null;
-  const garder = async (le, annonce, fin) => { if (att) return; setAtt(true); try { const { ok, ...r } = await setSortie(c.id, le, annonce); onSortie(r); qc.invalidateQueries({ queryKey: ["creations"] }); await fin?.(); setF(null); } catch (e) { const d = e?.response?.data?.detail; toast.error(typeof d === "string" ? d : "La date n'a pas pu être gardée"); } setAtt(false); }; // eslint-disable-line no-unused-vars
+  const garder = async (le, annonce, fin) => { if (att) return; if ((le || annonce) && !(await confirmer({ id: c.id, titre: c.title, mot: "Confirmer" }))) return; setAtt(true); try { const { ok, ...r } = await setSortie(c.id, le, annonce); onSortie(r); qc.invalidateQueries({ queryKey: ["creations"] }); await fin?.(); setF(null); } catch (e) { const d = e?.response?.data?.detail; toast.error(typeof d === "string" ? d : "La date n'a pas pu être gardée"); } setAtt(false); }; // eslint-disable-line no-unused-vars
   // ses choses à faire qui n'ont pas de jour se répartissent jusqu'à la sortie
   const valide = (e) => { e.preventDefault(); const d = f.le ? new Date(f.le) : null; if ((!d && !f.annonce) || (d && (Number.isNaN(+d) || d <= new Date()))) { toast.error("Choisis une date à venir"); return; } if (!classer()) return;
     garder(d ? d.toISOString() : "", f.annonce, async () => { if (!d) { toast.success("L'œuvre est annoncée sur ta Station"); return; } const L = taches.filter((t) => !t.due), n = Math.max(0, Math.floor((d - Date.now()) / 864e5)); for (let i = 0; i < L.length; i += 1) { const j = new Date(); j.setDate(j.getDate() + Math.round(((i + 1) * n) / (L.length + 1))); await at?.saveTask?.({ ...L[i], due: jour(j) }); }

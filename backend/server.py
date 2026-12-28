@@ -283,6 +283,7 @@ class Creation(BaseModel):
     has_bg: bool = False
     brouillon: bool = False             # pas encore sur la Station : la création vit dans l'Atelier, le public ne la voit pas
     sort_le: Optional[str] = ""         # un brouillon, ou une œuvre annoncée (coming_soon), qui sort tout seul à cette date (_sorties_dues)
+    engage: Optional[str] = ""          # quand l'artiste a confirmé : pas de pornographie, pas d'IA générative (à chaque mise en ligne)
     sorti_le: Optional[str] = ""        # le moment où il est sorti tout seul : l'artiste en est prévenu
     units_count: int = 0                # calculé (liste de l'artiste) : chapitres, épisodes et titres
     coming_soon: bool = False
@@ -1486,11 +1487,34 @@ def _parutions(old: dict, data: dict) -> dict:
     return dict(list(par.items())[-600:])
 
 
+class EngagementInput(BaseModel):
+    porno: bool   # « y a-t-il de la pornographie ? » : seul « non » est accepté
+    ia: bool      # « y a-t-il de l'IA générative ? » (image, illustration, vidéo, animation, film, musique)
+
+
+# avant qu'une œuvre soit visible, l'artiste confirme deux choses (28 déc. 2026, Brichel). Gardé avec la date ; à refaire si l'œuvre est retirée puis remise.
+@api_router.put("/creations/{cid}/engagement")
+async def set_engagement(cid: str, payload: EngagementInput, _admin=Depends(require_admin)):
+    if payload.porno or payload.ia:
+        raise HTTPException(422, "La pornographie et l'IA générative sont interdites dans les Stations")
+    r = await db.creations.update_one({"id": cid}, {"$set": {"engage": now_iso()}})
+    if not r.matched_count:
+        raise HTTPException(404, "Création introuvable")
+    return {"ok": True}
+
+
+def _exiger_engagement(old):
+    if not old.get("engage"):
+        raise HTTPException(409, "Coche d'abord les deux confirmations : pas de pornographie, pas d'IA générative")
+
+
 @api_router.put("/creations/{cid}", response_model=Creation)
 async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0, _admin=Depends(require_admin)):
     old = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not old:
         raise HTTPException(404, "Création introuvable")
+    if (old.get("brouillon") or old.get("coming_soon")) and not payload.brouillon and (not payload.coming_soon or old.get("brouillon")):
+        _exiger_engagement(old)
     await _snapshot_creation(old, "avant un enregistrement")
     data = payload.model_dump()
     # garde-fou : un enregistrement ne vide jamais épisodes/chapitres/images existants sans demande explicite
@@ -1534,9 +1558,11 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
     old = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not old:
         raise HTTPException(404, "Création introuvable")
+    if not payload.brouillon and (old.get("brouillon") or (payload.sortie and old.get("coming_soon"))):
+        _exiger_engagement(old)
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
-    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"engage": ""} if payload.brouillon else {}), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
     if old.get("credits"):
         await _credits.accorder(cid)
     return {"ok": True, "brouillon": bool(payload.brouillon)}
@@ -1557,7 +1583,7 @@ class SortieInput(BaseModel):
 # Le jour venu, _sorties_dues la met sur la Station. Sans date ni annonce, elle redevient un simple brouillon.
 @api_router.put("/creations/{cid}/sortie")
 async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admin)):
-    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1, "rating": 1})
+    old = await db.creations.find_one({"id": cid}, {"_id": 0, "brouillon": 1, "coming_soon": 1, "rating": 1, "engage": 1})
     if not old:
         raise HTTPException(404, "Création introuvable")
     if not old.get("brouillon") and not old.get("coming_soon"):
@@ -1570,6 +1596,8 @@ async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admi
         if t <= datetime.now(timezone.utc) or t.year > 2100:
             raise HTTPException(422, "Choisis une date à venir")
         le = t.astimezone(timezone.utc).isoformat()
+    if le or payload.annonce:
+        _exiger_engagement(old)
     mois = payload.mois if payload.mois in MOIS else ""
     annee = payload.annee if payload.annee.isdigit() else ""
     new = {"sort_le": le, "coming_soon": bool(payload.annonce), "brouillon": not payload.annonce, "release_month": mois, "release_year": annee, "sorti_le": "", "updated_at": now_iso()}
