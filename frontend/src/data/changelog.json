@@ -7,6 +7,7 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Page d'une œuvre : six tuiles dans l'ordre du chemin (Contenu, Affiche, Objet, Vitrine, Sortie, Partager). Partager ouvre le même menu que le bouton Partager de l'œuvre.",
           "L'affiche a sa section, en haut de la page de chaque œuvre : la créer ou la retoucher, ou mettre une image. Toucher l'affiche ouvre l'éditeur, et on y va aussi depuis L'objet.",
           "Page d'une œuvre : le titre se lit en entier en haut, les accents ne touchent plus la ligne du dessus, et la liste des épisodes n'est plus coupée au milieu d'une ligne.",
           "L'accueil respire mieux autour d'« Explorer » : moins de vide au-dessus, plus de place pour la recherche, et trois boutons Rayons, Carte, Vitrine de la même largeur, plus lisibles au téléphone.",

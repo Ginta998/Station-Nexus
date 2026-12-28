@@ -68,3 +68,4 @@ Vingt décors des packs achetés. À vérifier avant d'ouvrir aux autres créate
 - Toucher l'affiche ouvre l'éditeur. Une image choisie se montre d'abord ; rien ne part sans « Garder ».
 - « L'identité » ne garde que le texte. Rei, les choses à faire et le Contrôle mènent à cette section. L'écran « L'objet » a aussi « Changer l'affiche ».
 - Test : `tools/ensemble/affiche_section.py`.
+- Six tuiles sur la page de l'œuvre, dans l'ordre choisi par Brichel : Contenu, Affiche, Objet, Vitrine, Sortie, Partager. La barre du bas des réglages suit le même ordre. Partager ouvre `ShareCardDialog`, le menu du bouton Partager de l'œuvre ; un brouillon ne se partage pas (son lien serait mort). Test : `tools/ensemble/six_tuiles.py`.

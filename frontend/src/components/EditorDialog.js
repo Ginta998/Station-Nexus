@@ -89,8 +89,8 @@ const SECTIONS = [
   ["content", "Contenu"], ["publish", "Publication"], ["objet", "Objet et reliure"], ["id", "Identité"], ["world", "Mondes"], ["wsedit", "Éditeur de monde"], ["themes", "Atelier des mondes"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["journal", "Journal de bord"],
 ];
 // le dock de la page de l'œuvre : [groupe, libellé court, titre, icône]
-const DOCK = [["Créer", "Contenu", "Le contenu", IoListOutline], ["Publier", "Sortie", "La sortie", IoTimeOutline], ["Forger", "Objet", "L'objet", IoBookOutline], ["Vitrine", "Vitrine", "La vitrine", IoImageOutline], ["Journal", "Journal", "Le journal", IoReaderOutline]];
-const ETAPES = [["Créer", ["content"]], ["Publier", ["publish"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "media", "credits", "sound"]], ["Journal", ["journal"]]];
+const DOCK = [["Créer", "Contenu", "Le contenu", IoListOutline], ["Forger", "Objet", "L'objet", IoBookOutline], ["Vitrine", "Vitrine", "La vitrine", IoImageOutline], ["Publier", "Sortie", "La sortie", IoTimeOutline], ["Journal", "Journal", "Le journal", IoReaderOutline]];
+const ETAPES = [["Créer", ["content"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "media", "credits", "sound"]], ["Publier", ["publish"]], ["Journal", ["journal"]]];
 export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Merci à", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
 
@@ -156,13 +156,13 @@ function SortieFields({ form, set, neuve }) { // la date vit sur la page de l'œ
   const palier = tiers.find((t) => t.id === form.acces_palier);
   const prix = Number(form.price_eur || 0).toFixed(2).replace(".", ",") + " €";
   const quand = form.coming_soon ? "bientot" : "";
-  const recap = [form.coming_soon ? `Bientôt${form.release_month ? " · " + form.release_month + " " + (form.release_year || "") : ""}` : "Disponible",
+  const recap = [form.brouillon ? "Brouillon" : form.coming_soon ? `Bientôt${form.release_month ? " · " + form.release_month + " " + (form.release_year || "") : ""}` : "Disponible",
     a === "libre" ? "Gratuit" : a === "achat" ? prix : a === "abonnement" ? (palier ? `Abonnés ${palier.name}+` : "Abonnés") : `${prix} ou abonnement`,
     AVANCE.find(([k]) => k === (form.status || ""))?.[1]].filter((x) => x && x !== "—");
   const [plus, setPlus] = useState(false);
   return (
     <div className="rls" data-testid="editor-acces">
-      <div className="rls-recap" aria-live="polite"><i className={"rls-led" + (form.coming_soon ? " b" : "")} /><span>{recap.join(" · ")}</span></div>
+      <div className="rls-recap" aria-live="polite"><i className={"rls-led" + (form.brouillon || form.coming_soon ? " b" : "")} /><span>{recap.join(" · ")}</span></div>
 
       {neuve && <><p className="rls-k">// QUAND</p>
       <div className="rls-tuiles deux">{QUAND.map(([k, t, d, I]) => <button type="button" key={k || "dispo"} className={"rls-t" + (quand === k ? " on" : "")} onClick={() => set("coming_soon", k === "bientot")} aria-pressed={quand === k} data-testid={k ? "editor-coming-soon" : "editor-dispo"}><I size={22} /><b>{t}</b><small>{d}</small></button>)}</div>

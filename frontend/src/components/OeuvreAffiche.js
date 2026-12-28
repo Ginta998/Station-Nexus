@@ -11,13 +11,14 @@ const ComposerAffiche = lazy(() => import("@/components/affiche/ComposerAffiche"
 
 // L'affiche de l'œuvre : sa section à elle, en haut de la page (28 déc., Brichel : « je ne sais pas du tout comment accéder à l'éditeur »).
 // L'image, ce qu'elle est en une phrase, et deux choix : la créer ici, ou mettre une image. Une image choisie se montre d'abord ; rien ne part sans « Garder ».
-export default function OeuvreAffiche({ c, img, onSaved, onAffiche, sfx, viens = 0 }) {
+export default function OeuvreAffiche({ c, img, onSaved, onAffiche, sfx, viens = 0, ouvre = 0 }) {
   const [neuve, setNeuve] = useState(""); const [busy, setBusy] = useState(false); const [compose, setCompose] = useState(false); const [cherche, setCherche] = useState(false);
   const el = useRef(null); const tap = () => { try { sfx?.("select"); } catch (_) { /* rien */ } };
   // les films de l'affiche manquent (page fermée trop tôt) : on les refait, sans rien demander
   useEffect(() => { const a = c.affiche; if (a?.v && !(a.film && a.film_une && a.film_fond && a.film_fond_v)) import("@/lib/affiche/fabrique").then((m) => m.reprendre(c.id, a, () => onAffiche?.())); }, [c.id, c.affiche?.v]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setNeuve(""); }, [c.id, c.updated_at]);
   useEffect(() => { if (viens) setTimeout(() => el.current?.closest(".of-corps")?.scrollTo({ top: 0, behavior: "smooth" }), 60); }, [viens]);
+  useEffect(() => { if (ouvre) setCompose(true); }, [ouvre]);
   const creer = () => { tap(); setCompose(true); }; const chercher = () => { tap(); setCherche(true); };
   const prendre = async (x) => { const d = await enDonnees(x); if (!d) { toast.error("Image illisible"); return; } setCherche(false); setNeuve(d); };
   const garder = async () => {

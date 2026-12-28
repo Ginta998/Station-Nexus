@@ -446,3 +446,15 @@ html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
 .of-vt-h b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(max-width:560px){.of .of-afb{min-height:54px}}
 .of .of-date .of-lien{min-width:0!important;margin:0!important;flex:none;text-align:left}
+
+/* 28 déc. : six tuiles, dans l'ordre du chemin (Contenu, Affiche, Objet, Vitrine, Sortie, Partager) */
+@media(min-width:861px){.of-tuiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px){.of-tuiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.of-vaf{height:92%;aspect-ratio:2/3;background:center/cover no-repeat #1a1a1d;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.of-vaf.vide,.of-clair .of-vaf.vide{display:grid;place-items:center;background:var(--of-card2);color:var(--of-mute)}
+.v-part{display:flex!important;align-items:flex-end;justify-content:center;gap:8px;padding-bottom:4px;box-sizing:border-box}
+.of-vp{background:center/cover no-repeat var(--of-card2);box-shadow:0 0 0 1px var(--of-hair)}
+.of-vp.story{height:82%;aspect-ratio:9/16}.of-vp.post{height:58%;aspect-ratio:4/5}.of-vp.carre{height:40%;aspect-ratio:1}
+/* les trois formats tiennent dans leur tuile à toutes les largeurs : c'est la largeur qui commande, jamais la hauteur */
+.of .of-vp{height:auto;flex:none}.of .of-vp.story{width:29%;max-width:62px}.of .of-vp.post{width:27%;max-width:58px}.of .of-vp.carre{width:23%;max-width:50px}
+@media(max-width:560px){.of .of-vp.story{max-width:52px}.of .of-vp.post{max-width:48px}.of .of-vp.carre{max-width:42px}}

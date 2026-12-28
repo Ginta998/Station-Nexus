@@ -29,17 +29,19 @@ import OeuvreAffiche from "@/components/OeuvreAffiche";
 import Box3D from "@/components/nexus/Box3D";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { legacyRel } from "@/lib/jaquette";
+import { palOf } from "@/lib/shareCard";
 import "@/components/nexus/launch.css";
 // ses polices, à part : dans la feuille de style, une police bloquée par le navigateur empêchait tout l'Atelier de s'ouvrir (24 déc.)
 if (typeof document !== "undefined" && !document.getElementById("nx-polices-fiche")) { const l = document.createElement("link"); l.id = "nx-polices-fiche"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"; document.head.append(l); }
 
+const ShareCardDialog = lazy(() => import("@/components/nexus/ShareCardDialog"));
 const EditorDialog = lazy(() => import("@/components/EditorDialog"));
 const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));
 const ObjetEmbarque = lazy(() => import("@/components/atelier/ObjetEmbarque"));
 
 /*
   La page d'une œuvre, faite comme le Manuscrit : la même sur la Station et dans l'Atelier, en plein écran.
-  D'abord sa carte. Puis quatre tuiles dans l'ordre du chemin (Le contenu, La sortie, L'objet, La vitrine), et le Journal.
+  D'abord sa carte. Puis six tuiles dans l'ordre du chemin (Le contenu, L'affiche, L'objet, La vitrine, La sortie, Partager), et le Journal.
   Chaque tuile ouvre un seul écran. Une œuvre écrite vit dans le Manuscrit : c'est lui qui décide du texte, du papier et de l'objet.
   Rei est là : « Rei, je veux changer la classification » et elle t'y emmène.
 */
@@ -85,7 +87,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const feuilleton = texte && /pisode/i.test(c?.unit_label || ""); // un feuilleton garde ses « épisodes »
   const mot = feuilleton ? "épisode" : "chapitre";
   const [objQ, setObjQ] = useState(false); // l'objet d'un texte qui n'est pas un livre (une cassette…) : on demande
-  const [idt, setIdt] = useState(0); const [aff, setAff] = useState(0); const [retire, setRetire] = useState(false); // l'identité se déplie ; la question avant de retirer
+  const [idt, setIdt] = useState(0); const [aff, setAff] = useState(0); const [edit, setEdit] = useState(0); const [part, setPart] = useState(false); const [retire, setRetire] = useState(false); // l'identité se déplie ; la question avant de retirer
   const [nature, setNature] = useState(false); // la question : feuilleton écrit ou série vidéo ?
   const [eps, setEps] = useState(false); // la liste des épisodes d'une série vidéo
   const n = !c ? 0 : c.launch_type === "episodes" ? (c.episodes || []).length : c.launch_type === "album" ? (c.tracks || []).length : (c.chapters || []).length || c.chapters_count || 0;
@@ -150,6 +152,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   };
   // la règle de la Station : rien ne sort sans dire à partir de quel âge
   const classer = () => { if (c.rating) return true; toast("Dis d'abord à partir de quel âge"); ouvre(ecranDe("credits", "rl-classif")); return false; };
+  // le même menu que le bouton Partager de l'œuvre ; un brouillon n'a rien à montrer, son lien serait mort
+  const partager = () => { tap(); if (c.brouillon) { toast("C'est encore un brouillon : sors l'œuvre, puis partage-la"); return; } setPart(true); };
   const connaitre = () => { onClose(); window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "publier", etape: "c:" + c.id } })); };
   const enLigne = async (v) => {
     if (busy || (v && !classer())) return; const poser = () => setBrouillon(c.id, !v, true); if (v && !(await confirmer({ id: c.id, titre: c.title, faire: poser }))) return; setBusy(true);
@@ -165,6 +169,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   useCouche(demande, () => setDemande(false));
   useCouche(nature, () => setNature(false));
   useCouche(retire, () => setRetire(false));
+  useCouche(part, () => setPart(false));
   useCouche(objQ, () => setObjQ(false));
   useCouche(eps, () => sortir("eps", () => setEps(false)));
   useCouche(!!msOuvert, () => { setMsOuvert(null); setChap(true); });
@@ -238,7 +243,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         {/* la carte de l'œuvre : l'affiche dans ses crochets, le titre, et ses données (N°, chapitres, âge, code-barres) */}
         <section className="of-carte" data-testid="fiche-carte">
           <span className="of-fond" style={{ backgroundImage: `url(${img})` }} />
-          <OeuvreAffiche viens={aff} c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(sv) => { if (sv?.id) setC((x) => ({ ...x, ...sv })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
+          <OeuvreAffiche viens={aff} ouvre={edit} c={c} img={img} sfx={sfx} onAffiche={majAffiche} onSaved={(sv) => { if (sv?.id) setC((x) => ({ ...x, ...sv })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
           <div className="of-id">
             <p className="of-k">{[texte ? "Livre" : TYPE[c.launch_type] || "Œuvre", c.univers].filter(Boolean).join(" · ")}</p>
             <h1>{c.title || "Sans titre"}</h1>
@@ -279,17 +284,17 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         </section>
         </div>
 
-        {/* le chemin : quatre tuiles */}
+        {/* le chemin : six tuiles, dans l'ordre choisi par Brichel (28 déc.) : créer, illustrer, forger, exposer, publier, envoyer */}
         <div className="of-tuiles">
           <button type="button" className="of-t" onClick={texte ? ouvrirManuscrit : aDemander ? () => { tap(); setNature(true); } : video ? () => { tap(); setEps(true); } : () => ouvre(ECRAN.content)} disabled={busy} data-testid="fiche-contenu">
             <span className="of-vis v-som" aria-hidden="true"><span className="of-som"><small>{texte ? "SOMMAIRE" : c.launch_type === "episodes" ? "ÉPISODES" : c.launch_type === "album" ? "PISTES" : "CONTENU"}<em>{String(n).padStart(2, "0")}</em></small>{som.length ? som.slice(0, som.length > 4 ? 2 : 3).map((x, i) => <span key={i} className={"r" + (x.on ? " on" : "")}><b>{String(i + 1).padStart(2, "0")}</b><i>{x.t}</i><u /></span>) : <span className="r vide"><i>{texte ? "Écris le chapitre 1" : "Ajoute la première pièce"}</i></span>}{som.length > 3 && <span className="r plus">+ {som.length - (som.length > 4 ? 2 : 3)}</span>}</span></span>
             <span className="of-n">01 · CRÉER</span><b>Le contenu</b><small>{contenu}</small>
             <em>{texte ? "Les chapitres" : "Ouvrir"} <IoChevronForward /></em>
           </button>
-          <button type="button" className="of-t" onClick={() => ouvre(ECRAN.publish)} data-testid="fiche-sortie">
-            <span className="of-vis v-statut" aria-hidden="true"><span className={"of-statut " + (c.brouillon ? "off" : c.coming_soon ? "bientot" : "on")}><small>STATUT</small><b>{c.brouillon ? "Brouillon" : c.coming_soon ? "Bientôt" : "En ligne"}</b><span className="sig">{[...Array(8)].map((_, i) => <i key={i} />)}</span><em>{c.coming_soon && c.release_month ? `${c.release_month} ${c.release_year || ""}` : acces(c)}</em></span></span>
-            <span className="of-n">02 · PUBLIER</span><b>La sortie</b><small>{sortie}</small>
-            <em>Régler <IoChevronForward /></em>
+          <button type="button" className="of-t" onClick={() => { tap(); setEdit((x) => x + 1); }} data-testid="fiche-tuile-affiche">
+            <span className="of-vis v-aff" aria-hidden="true">{img ? <span className="of-vaf" style={{ backgroundImage: `url(${img})` }} /> : <span className="of-vaf vide"><IoImageOutline size={26} /></span>}</span>
+            <span className="of-n">02 · ILLUSTRER</span><b>L'affiche</b><small>{c.affiche?.v ? "Créée ici" : img ? "Ton image" : "Pas encore d'affiche"}</small>
+            <em>{c.affiche?.v ? "Retoucher" : "Créer"} <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={(texte && ms) ? () => { tap(); if (livreish) setObjetOuvert(true); else setObjQ(true); } : () => ouvre(ECRAN.objet)} data-testid="fiche-objet">
             <span className="of-vis v-obj" aria-hidden="true"><span className="of-b3 nx-ov-obj" style={{ "--rx": "-6deg", "--ry": "-26deg" }}><Box3D b={objet3d} cover={objCover} /></span></span>
@@ -298,8 +303,18 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           </button>
           <button type="button" className="of-t" onClick={() => ouvre(ecranDe("world"))} data-testid="fiche-vitrine">
             <span className="of-vis v-vitrine" aria-hidden="true"><span className="of-vt"><span className="of-vt-s" style={{ backgroundImage: `url(${c.bg_image || img})` }} /><span className="of-vt-h">{(c.bg_image || !img) && <b>{c.title}</b>}<i /><i /></span><i className="of-cr tl" /><i className="of-cr br" /></span></span>
-            <span className="of-n">04 · VITRINE</span><b>La vitrine</b><small>{monde}</small>
+            <span className="of-n">04 · EXPOSER</span><b>La vitrine</b><small>{monde}</small>
             <em>Régler <IoChevronForward /></em>
+          </button>
+          <button type="button" className="of-t" onClick={() => ouvre(ECRAN.publish)} data-testid="fiche-sortie">
+            <span className="of-vis v-statut" aria-hidden="true"><span className={"of-statut " + (c.brouillon ? "off" : c.coming_soon ? "bientot" : "on")}><small>STATUT</small><b>{c.brouillon ? "Brouillon" : c.coming_soon ? "Bientôt" : "En ligne"}</b><span className="sig">{[...Array(8)].map((_, i) => <i key={i} />)}</span><em>{c.coming_soon && c.release_month ? `${c.release_month} ${c.release_year || ""}` : acces(c)}</em></span></span>
+            <span className="of-n">05 · PUBLIER</span><b>La sortie</b><small>{sortie}</small>
+            <em>Régler <IoChevronForward /></em>
+          </button>
+          <button type="button" className="of-t" onClick={partager} data-testid="fiche-partager">
+            <span className="of-vis v-part" aria-hidden="true">{["story", "post", "carre"].map((k) => <span key={k} className={"of-vp " + k} style={img ? { backgroundImage: `url(${img})` } : undefined} />)}</span>
+            <span className="of-n">06 · ENVOYER</span><b>Partager</b><small>{c.brouillon ? "Quand l'œuvre sera sortie" : "Story, post, message ou lien"}</small>
+            <em>Partager <IoChevronForward /></em>
           </button>
         </div>
         <button type="button" className="of-jr" onClick={() => ouvre(ECRAN.journal)} data-testid="fiche-journal"><IoJournalOutline size={20} /><span><b>Le journal de bord</b><small>En parallèle : il devient le making of de sa fiche</small></span><IoChevronForward /></button>
@@ -324,6 +339,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           <div><button type="button" className="of-non" onClick={() => setObjQ(false)}>Plus tard</button></div>
         </div>
       </div>}
+      {part && <Suspense fallback={<Attente />}><ShareCardDialog item={c} poster={c.has_poster ? posterUrl(c.id, c.updated_at, 640) : null} pal={palOf(c)} catLabel="" onClose={() => setPart(false)} /></Suspense>}
       {retire && <div className="of-voile" onClick={() => setRetire(false)}><div className="of-q" role="alertdialog" aria-label="Retirer cette œuvre" onClick={(e) => e.stopPropagation()} data-testid="fiche-retirer">
         <b>Retirer cette œuvre&nbsp;?</b><p>« {c.title} » ne sera plus visible sur ta Station. Rien n'est effacé : tu peux remettre l'œuvre quand tu veux.</p>
         <div><button type="button" className="of-oui" onClick={() => enLigne(false)} disabled={busy} data-testid="fiche-retirer-oui">Retirer l'œuvre</button><button type="button" className="of-non" onClick={() => setRetire(false)}>Annuler</button></div></div></div>}
