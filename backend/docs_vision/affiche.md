@@ -78,3 +78,4 @@ Brichel : « tous les modèles ne marchent qu'en détourant mal les images, on n
 - « Image entière / Détourée » : proposé seulement si le bord du détourage est franc (`franc()`).
 - Premier écran : « Changer l'image » ouvre les fonds et les portraits de la Station ; « Mettre un fond » quand il y a un personnage ou pas d'image. L'auteur d'une image CC BY est nommé, comme celui d'un fond (`creditI`, `creditF`).
 - Tests : `tools/ensemble/image_entiere.py`, `affiche_fond.py`.
+- Le même soir, quatre modèles de plus demandés par Brichel, « plus moderne et élégant » (`FINS` dans `moteur.js`) : murmure (le titre s'étire d'un bord à l'autre), relief (« Le passage » : le titre passe de la page à l'image et change de couleur), revue (filets, petites lettres, grand titre fin), colonne (le titre debout). Lettrages fins, chacun ouvre sur son style. Un titre jusqu'à douze mots et plus s'écrit en entier (il était coupé après neuf).

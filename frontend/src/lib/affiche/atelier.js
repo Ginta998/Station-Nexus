@@ -62,7 +62,7 @@ export async function surAppareil(b, nom) {
 }
 
 // six modèles d'abord, selon ce qu'on a : un personnage détouré, une image pleine, ou rien
-const PREMIERS = { fig: ["orbite", "contrejour", "breche", "refrain", "xerox", "echos"], photo: ["cinema", "seule", "marge", "haut", "bandeau", "geante"], rien: ["orbite", "contrejour", "billet", "livre", "coupe", "signe"] };
+const PREMIERS = { fig: ["orbite", "contrejour", "breche", "refrain", "xerox", "echos"], photo: ["cinema", "seule", "murmure", "relief", "revue", "colonne", "marge", "haut", "bandeau", "geante"], rien: ["orbite", "contrejour", "billet", "livre", "coupe", "signe"] };
 export function modeles(S, tout) {
   const k = S.fig ? "fig" : S.photo ? "photo" : "rien", ok = ORDRE.filter((m) => MODELES[m].ok(S) && !(k === "photo" && MODELES[m].muet)); // une image choisie se voit toujours : les modèles qui ne la montrent pas ne se proposent pas
   const p = PREMIERS[k].filter((m) => ok.includes(m)); const L = tout ? [...p, ...ok.filter((m) => !p.includes(m))] : p;
