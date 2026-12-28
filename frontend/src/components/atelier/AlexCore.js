@@ -837,7 +837,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const [ui, setUi] = useState(true);
   const uiT = useRef(null);
   const wake = () => { setUi(true); clearTimeout(uiT.current); uiT.current = setTimeout(() => setUi(false), 2300); };
-  const [page, setPage] = useState(() => read(LS.prog, {})[book.id]?.page || 0);
+  const [page, setPage] = useState(() => read(LS.prog, {})[book.id]?.page || 0); const tourneR = useRef(false);
   const [pages, setPages] = useState(1);
   const [per, setPer] = useState(2);
   const [toc, setToc] = useState(false);
@@ -981,7 +981,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     // hauteur d'une page (pour les illustrations en pleine page)
     try { const cs = getComputedStyle(g.el); g.el.style.setProperty("--colh", Math.floor(g.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) + "px"); } catch (_) { /* rien */ }
     const n = Math.max(1, Math.round((g.el.scrollWidth - g.pad * 2 + g.gap) / g.step));
-    setPages(n); setPage((x) => Math.min(x, Math.max(0, n - 1)));
+    setPages(n); if (tourneR.current) setPage((x) => Math.min(x, Math.max(0, n - 1))); // pas avant la première page tournée : la mise en page n'est pas finie, l'endroit gardé serait perdu
     // la largeur d'une page a pu changer (fenêtre, plein écran, taille du texte) : on se recale sur la page affichée
     // (seulement si la largeur d'une page a réellement changé : sinon on ne touche à rien pendant qu'on tourne les pages)
     try { if (stepR.current && Math.abs(stepR.current - g.step) > 1 && !drag.current?.on && !anim.current) g.el.scrollLeft = Math.round(spreadR.current * g.step); stepR.current = g.step; } catch (_) {}
@@ -998,9 +998,10 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   useEffect(() => {
     if (!lbOn) { if (lbOpenedR.current) { lbApply(false); requestAnimationFrame(() => { measure(); const g = geom(); if (flow.current) flow.current.scrollLeft = Math.round(Math.floor(pageR.current / g.p) * g.p * g.step); }); } return undefined; }
     const host = lbHost.current; const f = flow.current; if (!host || !f) return undefined;
-    const back = lbOpenedR.current; lbOpenedR.current = true; // retour de « Corriger » : on rouvre à la même page, sans l'arrivée du livre
+    const back = lbOpenedR.current && tourneR.current; lbOpenedR.current = true; // tant qu'aucune page n'est tournée, un livre remonté refait son accueil (et propose « Reprendre »)
+    // retour de « Corriger » : on rouvre à la même page, sans l'arrivée du livre
     f.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = "eager"; });
-    const saved = read(LS.prog, {})[book.id]?.page || 0; const toCh = !startedR.current;
+    const sv = read(LS.prog, {})[book.id] || {}; const saved = sv.page || 0; const toCh = !startedR.current;
     let fb = null;
     const build = (keep) => {
       // jamais pendant qu'une page tourne : on refait la mise en page juste après
@@ -1013,13 +1014,13 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
       for (let k = 0; k < n0; k++) { const st = P.startOf(k); if (!st) break; const pr = starts[k - 1]; if (pr && pr.node === st.node && pr.offset === st.offset && pr.before === st.before) break; starts.push(st); }
       if (!starts.length) starts.push({ node: fl, offset: 0 });
       lbPages.current = { starts, cache: new Map() }; fb.setCount(starts.length); fb.layout(keep);
-      setPer(1); setPages(starts.length); setPage((x) => Math.min(x, starts.length - 1));
+      setPer(1); setPages(starts.length); if (tourneR.current) setPage((x) => Math.min(x, starts.length - 1));
     };
     fb = createFeuilleteur({ host, count: 1, single: () => onePageR.current, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, material: cxT ? "glass" : "paper", forward: lbForward,
       onResize: () => build(),
-      onChange: (info) => { setLbInfo(info); if (info.first != null && info.first !== pageR.current) { lbFromR.current = info.first; pageR.current = info.first; setPage(info.first); } } });
+      onChange: (info) => { setLbInfo(info); if (info.first > 0) tourneR.current = true; if (info.first != null && info.first !== pageR.current) { lbFromR.current = info.first; pageR.current = info.first; setPage(info.first); } } });
     lbR.current = fb; lbBuildR.current = () => build(); fb.setAmb(read("nx-alex-amb", "station"));
-    if (back) build(pageR.current); else { build(toCh ? 0 : -1); if (!toCh) fb.arrive(saved); }
+    if (back) build(pageR.current); else { build(toCh ? 0 : -1); const n = lbPages.current?.starts?.length || 0; if (!toCh) fb.arrive(sv.pages > 1 && n > 1 && sv.pages !== n ? Math.min(n - 1, Math.round(saved * n / sv.pages)) : saved); } // la mise en page a changé depuis : on rouvre au même endroit du texte
     document.fonts?.ready?.then(() => { if (lbR.current === fb) build(); }).catch(() => {});
     return () => { clearTimeout(lbT.current); fb.destroy(); if (lbR.current === fb) lbR.current = null; lbBuildR.current = null; lbApply(false); };
   }, [lbOn, book]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1032,7 +1033,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     under.forEach((c) => { c.setAttribute("data-ax-under", ""); c.style.visibility = "hidden"; });
     return () => { h.classList.remove("ax-reading"); under.forEach((c) => { c.removeAttribute("data-ax-under"); c.style.visibility = ""; }); }; }, []);
   const pagePrevR = useRef(page);
-  useEffect(() => { pageR.current = page; if (pagePrevR.current === page) return; pagePrevR.current = page; const fb = lbR.current; if (!fb) return; if (lbFromR.current === page) { lbFromR.current = -1; return; } if (!fb.busy() && fb.current() !== page) fb.goTo(page); }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { pageR.current = page; if (pagePrevR.current === page) return; pagePrevR.current = page; const fb = lbR.current; if (!fb) return; if (page === 0 && !tourneR.current && fb.current() == null) return; /* encore fermé : la mise en page se règle, le livre reste sur sa couverture et propose « Reprendre » */ if (lbFromR.current === page) { lbFromR.current = -1; return; } if (!fb.busy() && fb.current() !== page) fb.goTo(page); }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { turnSoundR.current = turnSound; lbR.current?.setSound(turnSound); }, [turnSound]);
   useEffect(() => { write("nx-alex-amb", amb); lbR.current?.setAmb(amb); }, [amb]);
   const onePageFirst = useRef(true);
@@ -1070,7 +1071,8 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     }
     else { clearTimeout(anim.current); anim.current = 0; g.el.scrollLeft = left; }
   }, [spread, per, pages, book]); // eslint-disable-line
-  useEffect(() => { if (book.preview) return; const all = read(LS.prog, {}); all[book.id] = { page, pages, mark, at: Date.now() }; write(LS.prog, all); }, [page, pages, mark, book.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // rouvrir un livre le montre fermé : tant qu'aucune page n'a été tournée, l'endroit où l'on s'était arrêté reste gardé
+  useEffect(() => { if (book.preview) return; const all = read(LS.prog, {}); if (all[book.id] && pages <= 1) return; if (page === 0 && !tourneR.current && all[book.id]?.page > 0) return; all[book.id] = { page, pages, mark, at: Date.now() }; write(LS.prog, all); }, [page, pages, mark, book.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Ouvrir directement au chapitre demandé (sauf si on reprend une page déjà gardée)
   const startedR = useRef(startCh == null || (keepSaved && read(LS.prog, {})[book.id]?.page > 0));
   const [ready, setReady] = useState(startedR.current); // le livre reste caché le temps de se placer au bon chapitre (pas de saut visible)

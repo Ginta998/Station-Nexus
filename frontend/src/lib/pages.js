@@ -34,7 +34,8 @@ const FOND_LU = { clair: "#fbfaf6", sepia: "#f1e4c8", nuit: "#16171b" };
 // l'accent et l'encre pâle tels qu'ils se lisent sur ce qui est vraiment derrière le texte : le papier, la matière du Codex, ou le fond choisi par le lecteur
 export function couleursLues({ look, cx = "", coeur = "", fond = "", teinte = "#7a1a1a" }) {
   const F = FOND_LU[fond] || (cx ? (HEX.test(coeur) ? coeur : CX_FOND[cx]) : look?.p || "#f3ecdd");
-  return { "--acc-lu": lisible(cx ? CX_ACC[cx] : look?.acc || teinte, F, 5.6), ...(FOND_LU[fond] ? { "--ink2-lu": lisible(look?.ink2 || "#6d6457", F, 5) } : {}) };
+  const A = cx ? CX_ACC[cx] : look?.acc || teinte;
+  return { "--acc-lu": lisible(A, F, 3), "--acct-lu": lisible(A, F, 5.8), ...(FOND_LU[fond] ? { "--ink2-lu": lisible(look?.ink2 || "#6d6457", F, 5) } : {}) };
 }
 // un livre d'Alexandrie a déjà ses pages à lui : tant qu'on garde son style, on ne remplace que ce qu'on change (ses accents, ses polices restent)
 export const pagesDeLivre = (b) => ({ look: lookOf(b)?.key || "", paper: {}, de: lookOf(b)?.key || "" });

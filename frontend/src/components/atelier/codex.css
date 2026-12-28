@@ -253,8 +253,9 @@
 .ax-reader.ax-lu>*{--acc:var(--acc-lu)}
 .ax-reader.cx-r.ax-lu>*{--acc:var(--acc-lu)}
 .ax-reader.ax-lu.ax-lu2.lb>*{--ink-2:var(--ink2-lu)!important}
-.ax-reader.ax-lu .ax-flow p.first::first-letter,.ax-reader.ax-lu .ax-ch>header span,.ax-reader.ax-lu .ax-box b,.ax-reader.ax-lu .ax-more a{color:var(--acc)}
-.ax-reader.cxt-holo:is(.cxu-core,.cf-bg-clair,.cf-bg-sepia) .lb-flow .ax-ch>header .mono{background:none;color:var(--acc)}
+.ax-reader.ax-lu .ax-flow p.first::first-letter{color:var(--acc)}
+.ax-reader.ax-lu .ax-ch>header span,.ax-reader.ax-lu .ax-box b,.ax-reader.ax-lu .ax-more a,.ax-reader.ax-lu.has-look .ax-tp-room{color:var(--acct-lu)}
+.ax-reader.cxt-holo:is(.cxu-core,.cf-bg-clair,.cf-bg-sepia) .lb-flow .ax-ch>header .mono{background:none;color:var(--acct-lu)}
 .ax-reader.lb .lb-num,.ax-reader.lb.cx-r .lb-num{font-size:12px;letter-spacing:.06em;opacity:1;color:var(--ink-2)}
 .ax-reader.lb :is(.ax-tp-room,.ax-tp-type,.ax-tp-foot,.ax-ch>header span,.ax-box b){font-size:12px;letter-spacing:.1em}
 .ax-reader.lb .ax-fig figcaption small{font-size:12px;letter-spacing:.04em;text-transform:none;opacity:1}
@@ -263,7 +264,7 @@
 .ax-pd .ax-pd-tb button{font-size:14px;min-height:40px;min-width:44px}.ax-pd .ax-pd-file,.ax-pd .ax-pd-x{height:44px;font-size:14px}.ax-pd .ax-pd-x{width:44px}
 .ax-pd .ax-pd-body textarea{font-size:14px}.ax-pd :is(.ax-pd-err,.ax-pd-note,.ax-pd-ops,.ax-pd-draft){font-size:13px;letter-spacing:0}.ax-pd .ax-pd-th select{font-size:15px;min-height:44px}
 html[data-clair] .ax-pd .ax-pd-note{color:#7a4d06}html[data-clair] .ax-pd .ax-pd-err{color:#a3271a}
-.ax-reader.lb :is(.ax-flow blockquote cite,.ax-art-box){font-size:12px;letter-spacing:.04em}
+.ax-reader.lb :is(.ax-flow blockquote cite,.ax-art-box,.ax-art-box *){font-size:12px;letter-spacing:.04em}
 /* une texture ne mange jamais le texte : le reflet reste léger sur un papier sombre, les bords restent légers sur un papier clair */
 .look-dark.tex-frost{--bk-bg:radial-gradient(60% 40% at 12% 0%,rgba(255,255,255,.12),transparent),radial-gradient(50% 35% at 92% 100%,rgba(120,160,185,.14),transparent),var(--paper)}
 .look-dark.tex-fog{--bk-bg:radial-gradient(60% 50% at 25% 30%,rgba(255,255,255,.1),transparent),radial-gradient(70% 60% at 80% 80%,rgba(255,255,255,.07),transparent),var(--paper)}

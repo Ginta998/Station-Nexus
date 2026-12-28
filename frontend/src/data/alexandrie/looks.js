@@ -164,8 +164,9 @@ export const TEXTURES = ["plain", "grain", "laid", "fiber", "canvas", "washi", "
 export const hasLook = (id) => !!B[id];
 
 // Thème d'un livre collé : une ambiance, ou le look d'un livre existant (« comme bloodborne »), plus des retouches.
-// quelle que soit la couleur du papier, l'encre, l'encre pâle et l'accent se lisent dessus
-const net = (k) => ({ ...k, ink: lisible(k.ink, k.p, 7), ink2: lisible(k.ink2, k.p, 5.8), acc: lisible(k.acc, k.p, 5.8) });
+// Se lire sur son papier sans perdre sa couleur : la lettrine et les ornements gardent l'accent choisi pour le livre (3 suffit à cette taille) ;
+// accT, le même en plus franc, ne sert qu'aux petites rubriques et aux liens.
+const net = (k) => ({ ...k, ink: lisible(k.ink, k.p, 7), ink2: lisible(k.ink2, k.p, 5.2), acc: lisible(k.acc, k.p, 3), accT: lisible(k.acc, k.p, 5.8) });
 
 export function lookFrom(spec) {
   const over = spec?.over || {}; const e = spec?.like && B[spec.like];
