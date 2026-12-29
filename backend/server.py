@@ -283,6 +283,8 @@ class Creation(BaseModel):
     has_bg: bool = False
     brouillon: bool = False             # pas encore sur la Station : la création vit dans l'Atelier, le public ne la voit pas
     sort_le: Optional[str] = ""         # un brouillon, ou une œuvre annoncée (coming_soon), qui sort tout seul à cette date (_sorties_dues)
+    sortie_mot: Optional[str] = ""      # quelques mots qui donnent envie, sur le planning et dans les rappels (29 décembre)
+    rappels: Optional[List[str]] = None  # quand prévenir les abonnés : semaine, veille, heure, sortie (rappels.py)
     engage: Optional[str] = ""          # quand l'artiste a confirmé : pas de pornographie, pas d'IA générative (à chaque mise en ligne)
     sorti_le: Optional[str] = ""        # le moment où il est sorti tout seul : l'artiste en est prévenu
     units_count: int = 0                # calculé (liste de l'artiste) : chapitres, épisodes et titres
@@ -1169,7 +1171,7 @@ async def _deja_sortie(cid: str, uid: Optional[str]) -> None:
 async def _pour_artiste(docs: list) -> list:
     """La liste de l'artiste : ce que chaque œuvre contient, et sa prochaine sortie programmée (titres et dates seulement)."""
     now = datetime.now(timezone.utc); par = {d.id: d for d in docs}
-    proj = {"_id": 0, "id": 1, "sort_le": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes", "tracks") for f in ("id", "title", "release_at", "masque")}}
+    proj = {"_id": 0, "id": 1, "sort_le": 1, "annonces_suites": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes", "tracks") for f in ("id", "title", "release_at", "masque")}}
     async for d in db.creations.find({}, proj):
         c = par.get(d.get("id"))
         if not c:
@@ -1182,6 +1184,9 @@ async def _pour_artiste(docs: list) -> list:
                 t = _parse_iso(u.get("release_at"))
                 if t and t > now and not u.get("masque") and (not nxt or t < _parse_iso(nxt["at"])):
                     nxt = {"at": t.isoformat(), "unit": unit, "index": i + 1, "title": (u.get("title") or "")[:120], "id": u.get("id")}
+        if nxt:
+            a = (d.get("annonces_suites") or {}).get(nxt["id"]) or {}
+            nxt.update(mot=a.get("mot") or "", rappels=a.get("rappels"))
         c.next_release = nxt
     return docs
 
@@ -1588,7 +1593,7 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
         _exiger_engagement(old)
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
-    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"engage": ""} if payload.brouillon else {}), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"engage": ""} if payload.brouillon else {}), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {"sort_le": ""} if not payload.brouillon and not old.get("coming_soon") else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
     if old.get("credits"):
         await _credits.accorder(cid)
     return {"ok": True, "brouillon": bool(payload.brouillon)}
@@ -1603,6 +1608,8 @@ class SortieInput(BaseModel):
     annonce: bool = False                    # le public la voit déjà, en « Bientôt »
     mois: str = Field("", max_length=12)     # le mois et l'année écrits sur sa page (l'heure de l'artiste, pas celle du serveur)
     annee: str = Field("", max_length=4)
+    mot: Optional[str] = Field(None, max_length=300)      # None : on n'y touche pas
+    rappels: Optional[List[str]] = Field(None, max_length=8)
 
 
 # la date de sortie d'une œuvre pas encore sortie, et ce que le public en voit d'ici là (rien, ou « Bientôt »).
@@ -1631,9 +1638,30 @@ async def set_sortie(cid: str, payload: SortieInput, _admin=Depends(require_admi
     new = {"sort_le": le, "coming_soon": bool(payload.annonce), "brouillon": not payload.annonce, "release_month": mois, "release_year": annee, "sorti_le": "", "updated_at": now_iso()}
     if payload.age in RATINGS and not old.get("rating"):
         new["rating"] = payload.age
+    if payload.mot is not None:
+        new["sortie_mot"] = payload.mot.strip()
+    if payload.rappels is not None:
+        new["rappels"] = rappels.garder(payload.rappels)
+    if le:
+        new["rappels_le"] = now_iso()  # un moment déjà passé quand la date est choisie n'envoie rien
     await db.creations.update_one({"id": cid}, {"$set": new})
     await _credits.accorder(cid)
     return {"ok": True, **new}
+
+
+class RappelSuiteInput(BaseModel):
+    uid: str = Field(..., pattern=r"^[\w-]{1,80}$")
+    mot: str = Field("", max_length=300)
+    rappels: List[str] = Field(default_factory=list, max_length=8)
+
+
+@api_router.put("/creations/{cid}/rappel")
+async def set_rappel_suite(cid: str, payload: RappelSuiteInput, _admin=Depends(require_admin)):
+    """Les mots et les rappels d'un chapitre, d'un épisode ou d'un titre programmé."""
+    r = await db.creations.update_one({"id": cid}, {"$set": {f"annonces_suites.{payload.uid}": {"mot": payload.mot.strip(), "rappels": rappels.garder(payload.rappels), "le": now_iso()}}})
+    if not r.matched_count:
+        raise HTTPException(404, "Création introuvable")
+    return {"ok": True}
 
 
 @api_router.delete("/creations/{cid}")
@@ -2811,6 +2839,7 @@ class RoadmapInput(BaseModel):
     release_date: Optional[str] = ""    # YYYY-MM-DD (exact)
     approx_label: Optional[str] = ""    # ex: "Printemps 2026"
     approx_date: Optional[str] = ""     # YYYY-MM-DD utilisé pour le tri chronologique quand approx
+    rappels: Optional[List[str]] = None  # quand prévenir les abonnés (rappels.py) ; None : la veille, comme avant
 
 
 def _roadmap_sort_key(e):
@@ -2825,19 +2854,20 @@ async def list_roadmap():
     await _sorties_dues()
     docs = await db.roadmap.find({}, {"_id": 0}).to_list(500)
     now, auto = datetime.now(timezone.utc), []
-    proj = {"_id": 0, "id": 1, "title": 1, "sort_le": 1, "coming_soon": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes", "tracks") for f in ("title", "release_at", "masque")}}
+    proj = {"_id": 0, "id": 1, "title": 1, "sort_le": 1, "coming_soon": 1, "sortie_mot": 1, "annonces_suites": 1, **{f"{k}.{f}": 1 for k in ("chapters", "episodes", "tracks") for f in ("id", "title", "release_at", "masque")}}
     async for c in db.creations.find({"brouillon": {"$ne": True}}, proj):
         if c.get("coming_soon"):
-            t, sous = _parse_iso(c.get("sort_le")), ""
+            t, sous, mot = _parse_iso(c.get("sort_le")), "", c.get("sortie_mot") or ""
         else:
-            t, sous = None, ""
+            t, sous, mot = None, "", ""
             for k, u in (("chapters", "Chapitre"), ("episodes", "Épisode"), ("tracks", "Titre")):
                 for i, x in enumerate(c.get(k) or []):
                     q = _parse_iso(x.get("release_at"))
                     if q and q > now and not x.get("masque") and (not t or q < t):
                         t, sous = q, f"{u} {i + 1}" + (f", {x['title'][:100]}" if x.get("title") else "")
+                        mot = ((c.get("annonces_suites") or {}).get(x.get("id")) or {}).get("mot") or ""
         if t and t > now:
-            auto.append({"id": "auto-" + c["id"], "auto": True, "creation_id": c["id"], "title": c.get("title") or "", "subtitle": sous, "description": "", "poster": "", "date_type": "exact",
+            auto.append({"id": "auto-" + c["id"], "auto": True, "creation_id": c["id"], "title": c.get("title") or "", "subtitle": sous, "description": mot, "poster": "", "date_type": "exact",
                          "release_date": t.astimezone(ZoneInfo("Europe/Paris")).date().isoformat(), "approx_label": "", "approx_date": ""})
     datees = {x["creation_id"] for x in auto}
     docs = [x for x in docs if not x.get("creation_id") or x["creation_id"] not in datees] + auto
@@ -2849,7 +2879,8 @@ async def list_roadmap():
 async def create_roadmap(payload: RoadmapInput, _admin=Depends(require_admin)):
     doc = payload.model_dump()
     doc["id"] = str(uuid.uuid4())
-    doc["created_at"] = now_iso()
+    doc["created_at"] = doc["rappels_le"] = now_iso()
+    doc["rappels"] = rappels.garder(doc["rappels"])
     await db.roadmap.insert_one(doc)
     doc.pop("_id", None)
     return doc
@@ -2858,7 +2889,8 @@ async def create_roadmap(payload: RoadmapInput, _admin=Depends(require_admin)):
 @api_router.put("/roadmap/{rid}")
 async def update_roadmap(rid: str, payload: RoadmapInput, _admin=Depends(require_admin)):
     data = payload.model_dump()
-    data["reminder_sent"] = False  # ré-arme le rappel J-1 si la date change
+    data["rappels_le"] = now_iso()  # une nouvelle date a ses propres rappels (rappels.py)
+    data["rappels"] = rappels.garder(data["rappels"])
     res = await db.roadmap.update_one({"id": rid}, {"$set": data})
     if res.matched_count == 0:
         raise HTTPException(404, "Entrée introuvable")
@@ -2870,29 +2902,6 @@ async def update_roadmap(rid: str, payload: RoadmapInput, _admin=Depends(require
 async def delete_roadmap(rid: str, _admin=Depends(require_admin)):
     await db.roadmap.delete_one({"id": rid})
     return {"ok": True}
-
-
-async def _roadmap_pass():
-    """Une passe, dans la Station courante : la veille (J-1) d'une sortie datée du planning, ses abonnés sont prévenus."""
-    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
-    cur = db.roadmap.find({"date_type": "exact", "release_date": {"$regex": f"^{tomorrow}"}, "reminder_sent": {"$ne": True}})
-    async for e in cur:
-        name = e.get("title") or "Une nouvelle création"
-        data = {"title": "🚀 Sortie demain !", "body": f"« {name} » sort demain. Prépare-toi ! 🎉",
-                "url": "/planning", "tag": f"release-{e['id']}", "kind": "public"}
-        subs = await db.push_subscriptions.find(_subs_ici({"pref": "all"}), {"_id": 0}).to_list(2000)
-        for s in subs:
-            await _send_push_sub(s, data)
-        await db.roadmap.update_one({"id": e["id"]}, {"$set": {"reminder_sent": True}})
-        logger.info("J-1 reminder sent for roadmap '%s' to %d subs", name, len(subs))
-
-
-async def _roadmap_reminder_loop():
-    """Toutes les heures, dans chaque Station : les rappels J-1 du planning."""
-    await asyncio.sleep(20)
-    while True:
-        await _dans_chaque_station("rappels du planning", _roadmap_pass)
-        await asyncio.sleep(3600)
 
 
 MAX_INTRO_BYTES = 10 * 1024 * 1024
@@ -4626,7 +4635,7 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
                 ok.add(uid)
         uids = ok
         watchers = [w for w in watchers if w.get("user_id") in ok]
-    data = {"title": ("⭐ Avant-première · " if early else "🚀 ") + c.get("title", ""), "body": f"{label} est en ligne.",
+    data = {"title": ("En avant-première : " if early else "") + c.get("title", ""), "body": f"{label} est en ligne.",
             "url": f"/oeuvre/{c['id']}", "tag": f"rel-{u.get('id')}{'-e' if early else ''}", "kind": "public"}
     pushed = 0
     for uid in uids:
@@ -4700,6 +4709,7 @@ async def _release_loop():
     await asyncio.sleep(30)
     while True:
         await _dans_chaque_station("sorties", _release_pass)
+        await _dans_chaque_station("rappels", rappels.passe)
         await asyncio.sleep(60)
 
 
@@ -4847,6 +4857,8 @@ _tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_plateforme, REMP
 _fin_router, FIN_CFG = fin.build_finances(db, require_plateforme, require_admin, get_current_user, _site_url)
 api_router.include_router(_fin_router)
 import notifs  # noqa: E402
+import rappels  # noqa: E402
+api_router.include_router(rappels.build_rappels(db, require_admin, lambda s, d: _send_push_sub(s, d), _subs_ici))
 api_router.include_router(notifs.build_notifs(db, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici))
 api_router.include_router(_tour_router)
 from licences import build_licences_router  # noqa: E402
@@ -4992,7 +5004,6 @@ async def startup():
         logger.info("Object storage initialized")
     except Exception as e:
         logger.error("Object storage init failed: %s", e)
-    asyncio.create_task(_roadmap_reminder_loop())
     asyncio.create_task(_release_loop())
     asyncio.create_task(_chat_tune())
     asyncio.create_task(_tour_loop())

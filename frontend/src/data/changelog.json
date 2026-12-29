@@ -7,6 +7,11 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Planning : un calendrier en haut avec tes affiches. Touche un jour pour y programmer une sortie, ou pour voir celle qui s'y trouve.",
+          "Planning : la prochaine sortie en grand, puis toutes les suivantes avec leur affiche et les jours qu'il reste.",
+          "Sorties : quelques mots pour donner envie, affichés sur le planning et dans le rappel.",
+          "Sorties : tu choisis si tes abonnés sont prévenus, et quand. Une semaine avant, la veille, une heure avant, à la sortie.",
+          "Planning : tes visiteurs peuvent toucher « Préviens-moi ».",
           "Affiche : l'image se rend plus petite ou plus grande et se déplace, dans tous les modèles.",
           "Affiche : le parcours est refait dans l'ordre. L'image, le modèle, le style et ses couleurs, le texte ou le logo, le mouvement, puis tu valides.",
           "Affiche : tu peux détourer n'importe quelle image. La Station propose une découpe, ton doigt la corrige.",
@@ -492,6 +497,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "« Tout publier », sur l'accueil, n'ouvre plus en avance une œuvre programmée.",
+          "Une date réglée dans l'Atelier apparaît toujours dans le planning.",
           "Affiche : ton image n'est plus retouchée d'office. L'effet d'un modèle et le grain du papier sont des choix.",
           "Affiche : le grand kanji ne se pose plus sur l'image, et le titre de La console ne déborde plus.",
           "Le compte à rebours de l'accueil suit maintenant tout ce qui a une date : une œuvre, un chapitre, un évènement écrit à la main.",

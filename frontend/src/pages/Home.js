@@ -111,7 +111,8 @@ export default function Home() {
   // 19 déc. (Brichel, en visiteur : « Aucune création ») : une création en brouillon n'existe que pour toi ; on te le dit ici, avec un bouton
   const { data: brouillons = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: (l) => (l || []).filter((x) => x.brouillon), enabled: !!isAdmin });
   const [miseEnLigne, setMiseEnLigne] = useState(false);
-  const toutEnLigne = async () => { if (!(await confirmer({ id: brouillons.map((c) => c.id), titre: brouillons.map((c) => c.title).join(", "), mot: "Tout publier", faire: async () => { for (const c of brouillons) await api.put(`/creations/${c.id}/brouillon`, { brouillon: false }); } }))) return; setMiseEnLigne(true); try { await refetch(); } catch (_) { /* la page se remettra à jour toute seule */ } setMiseEnLigne(false); };
+  const aPublier = brouillons.filter((c) => !c.sort_le); // une œuvre programmée attend son jour : « Tout publier » ne l'ouvre pas en avance (29 déc.)
+  const toutEnLigne = async () => { if (!(await confirmer({ id: aPublier.map((c) => c.id), titre: aPublier.map((c) => c.title).join(", "), mot: "Tout publier", faire: async () => { for (const c of aPublier) await api.put(`/creations/${c.id}/brouillon`, { brouillon: false }); } }))) return; setMiseEnLigne(true); try { await refetch(); } catch (_) { /* la page se remettra à jour toute seule */ } setMiseEnLigne(false); };
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   useEffect(() => { const on = () => refetchSettings(); window.addEventListener("sx-settings", on); return () => window.removeEventListener("sx-settings", on); }, [refetchSettings]);
@@ -446,7 +447,7 @@ export default function Home() {
             </section>
           )}
 
-          {isAdmin && brouillons.length > 0 && <div className="sx-brouillons" role="status" data-testid="home-brouillons"><span><b>{brouillons.length} création{brouillons.length > 1 ? "s" : ""} en brouillon</b> : tes visiteurs ne {brouillons.length > 1 ? "les" : "la"} voient pas ({brouillons.slice(0, 3).map((c) => c.title).join(", ")}{brouillons.length > 3 ? "…" : ""}).</span><button type="button" className="btn" disabled={miseEnLigne} onClick={toutEnLigne}>{miseEnLigne ? "Mise en ligne…" : "Tout mettre en ligne"}</button></div>}
+          {isAdmin && aPublier.length > 0 && <div className="sx-brouillons" role="status" data-testid="home-brouillons"><span><b>{aPublier.length} création{aPublier.length > 1 ? "s" : ""} en brouillon</b> : tes visiteurs ne {aPublier.length > 1 ? "les" : "la"} voient pas ({aPublier.slice(0, 3).map((c) => c.title).join(", ")}{aPublier.length > 3 ? "…" : ""}).</span><button type="button" className="btn" disabled={miseEnLigne} onClick={toutEnLigne}>{miseEnLigne ? "Mise en ligne…" : "Tout mettre en ligne"}</button></div>}
           {/* NEXUS : accès rapide + rayons d'objets à la place de l'explorateur classique */}
           {experience === "nexus" && <NexusHome etat={etatListe} all={all} cats={cats} settings={settings} query={query} view={view} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
 

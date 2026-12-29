@@ -453,6 +453,25 @@
   "empreinte": "54f471af87c1",
   "sur": "écrit son problème, ou relit le sien ; la liste est réservée à la plateforme"
  },
+ "rappels.py abonnes": {
+  "touche": [
+   "push_subscriptions"
+  ],
+  "qui": [
+   "require_admin"
+  ],
+  "empreinte": "1a8fccee21aa",
+  "sur": "réservé à l'artiste ; rend un nombre, jamais une personne ni un appareil"
+ },
+ "rappels.py passe": {
+  "touche": [
+   "push_subscriptions",
+   "users"
+  ],
+  "qui": [],
+  "empreinte": "674b68b12a6b",
+  "sur": "envoie un rappel aux seuls appareils abonnés à cette Station (_subs_ici) ; dans users, ne lit que l'identifiant de ceux qui suivent l'œuvre, pour ne pas les prévenir deux fois"
+ },
  "remparts.py _remparts": {
   "touche": [
    "admin_journal",
@@ -863,8 +882,8 @@
    "users"
   ],
   "qui": [],
-  "empreinte": "5aa7b708e80e",
-  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+  "empreinte": "b43a31b7d1ea",
+  "sur": "seul le titre du message a changé, les destinataires sont les mêmes"
  },
  "server.py _proprietaire_ici": {
   "touche": [
@@ -891,14 +910,6 @@
   "qui": [],
   "empreinte": "e71bc3bb3d10",
   "sur": "prévient l'artiste de cette Station sur ses propres appareils ; _admin_ici vérifie qu'elle est à lui"
- },
- "server.py _roadmap_pass": {
-  "touche": [
-   "push_subscriptions"
-  ],
-  "qui": [],
-  "empreinte": "9d7d198ba584",
-  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas. 28 déc. : la date du rappel accepte aussi une heure (préfixe calculé par le serveur), mêmes destinataires"
  },
  "server.py _send_order_confirmation": {
   "touche": [

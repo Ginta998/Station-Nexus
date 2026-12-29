@@ -1,0 +1,8 @@
+/* prévenir ses abonnés : le même choix sur le planning, sur la page d'une œuvre et dans l'Atelier */
+.prv.prv{--pd:color-mix(in srgb,var(--text-primary) 10%,transparent);--r:calc(1 / min(1,var(--pz,1)));margin:0;padding:0;border:0;min-width:0;display:block;color:var(--text-primary);font-size:calc(16px*var(--r))}.prv *{box-sizing:border-box;min-width:0}
+.prv legend{margin-bottom:8px;padding:0;font-weight:600}.prv.prv button{font:inherit;color:inherit;margin:0;border:0;border-radius:0;cursor:pointer;background:var(--pd)}
+.prv-d{display:grid;grid-template-columns:1fr 1fr}.prv .prv-d button{min-height:54px;padding:8px 12px;text-align:center;font-weight:600}.prv .prv-d [aria-pressed=true]{background:var(--text-primary);color:var(--bg-primary)}
+.prv-m{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.prv .prv-m button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px;align-items:center;min-height:62px;padding:9px 12px;text-align:left}.prv-m>:only-child{grid-column:1/-1}
+.prv-m i{display:grid;place-items:center;width:26px;height:26px;background:var(--bg-primary);color:var(--text-primary)}.prv-m [aria-checked=true] i{background:var(--text-primary);color:var(--bg-primary)}.prv-m b,.prv-m small{display:block;line-height:1.3}.prv-m b{font-weight:600}.prv-m small{font-size:calc(14px*var(--r));color:var(--text-secondary)}.prv-m button:disabled{opacity:.45;cursor:default}
+.prv-n{display:grid;gap:3px;margin-top:14px;padding:14px 16px;background:var(--bg-primary)}.prv-n small,.prv-n span,.prv p{font-size:calc(15px*var(--r));line-height:1.45;color:var(--text-secondary)}.prv p{margin:10px 0 0}
+@media(max-width:360px){.prv-m{grid-template-columns:1fr}}

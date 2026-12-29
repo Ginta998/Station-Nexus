@@ -616,13 +616,13 @@ _vrai_push=server._send_push_sub; server._send_push_sub=faux_push
 async def prep37():
     await db.brute.push_subscriptions.insert_one({"id":"p-old","user_id":"lecteur-b","endpoint":"ancien-brichel","subscription":{},"pref":"all"})
     await db.brute.push_subscriptions.insert_one({"id":"p-ada","user_id":"lecteur-m","endpoint":"chez-ada","subscription":{},"pref":"all","stations":["ada-okonkwo"]})
-    demain=(_dt.now(_tz.utc)+_td(days=1)).strftime("%Y-%m-%d")
+    demain=(_dt.now(_tz.utc)+_td(days=1,minutes=-1)).isoformat()
     for st,rid in (("brichel","r-b"),("ada-okonkwo","r-m")):
         j=_ST.set(st)
         try: await db.roadmap.insert_one({"id":rid,"title":"Sortie "+st,"date_type":"exact","release_date":demain})
         finally: _ST.reset(j)
 anyio.run(prep37)
-anyio.run(server._dans_chaque_station,"test",server._roadmap_pass)
+anyio.run(server._dans_chaque_station,"test",server.rappels.passe)
 chk("Tâches : le rappel J-1 de Brichel ne part qu'à ses abonnés",("ancien-brichel","/planning","brichel") in envois and not any(e[0]=="chez-ada" and e[2]=="brichel" for e in envois))
 chk("Tâches : le rappel J-1 de Ada passe aussi, chez ses seuls abonnés",any(e[0]=="chez-ada" and e[2]=="ada-okonkwo" for e in envois) and not any(e[0]=="ancien-brichel" and e[2]=="ada-okonkwo" for e in envois))
 envois.clear()
