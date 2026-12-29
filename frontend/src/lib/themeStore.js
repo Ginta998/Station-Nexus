@@ -176,6 +176,14 @@ export const PRESETS = [
     fx: { particles: 18 }, fx_color: "#2ff0c8", key_sound: "laser",
     blocs: { v: { entete: "geant", une: "ecran", rapide: "vitrines", univers: "carrousel", journal: "liste", vision: "citation", soutien: "lettre" }, off: [], hab: hab({ entree: "glisse", titre: "barre" }), repos: "flotte", survol: "eclaire", etagere: "verre" },
     menu: { pos: "fixe", mat: "holo", icones: "hud" }, anim: { parallaxe: "forte", lancement: "plongee" }, pages: { panneaux: "holo", titres: "barre", transition: "iris" } },
+  // 29 déc. (Brichel) : interface noire, blanc cassé et rouge, jamais d'habillage papier. Les peintures et le pixel art gardent leurs vraies couleurs : jamais recoloriés (« on dirait du sang »).
+  { key: "os-tengoku", habillage: "", name: "Tengoku", kanji: "天", tagline: "Noir d'encre, blanc cassé, une touche de rouge", base: "neant", sfx_pack: "s-sacre",
+    colors: { bg: "#0b0909", bg2: "#151112", brand: "#e8474a", brand2: "#efe6d4", text: "#f3ecdf", text2: "#b3a99b", border: "rgba(243,236,223,.13)" },
+    font_display: "Shippori Mincho", font_body: "Zen Kaku Gothic New", radius: 4, blur: 12, shadow: 40, souris: "profondeur",
+    bg: compose({ decor: "anim-sakura-nuit", decors: ["anim-sakura", "estampe-006", "estampe-005", "estampe-036"], decorMode: "visite", cadre: { "anim-sakura-nuit": "42% 100%", "anim-sakura": "42% 100%", "estampe-006": "80% 100%", "estampe-005": "42% 100%", "estampe-036": "72% 100%" }, zoom: { "estampe-006": 1.09, "estampe-036": 1.09 }, grain: 0, vignette: 0 }),
+    fx: { petals: 6 }, fx_color: "#f6dfe0", key_sound: "doux",
+    blocs: { v: { entete: "discret", une: "ecran", rapide: "vitrines", univers: "accordeon", journal: "liste", vision: "citation", soutien: "lettre" }, off: [], hab: hab({ fond: "plein", entree: "fondu", titre: "kanji" }), repos: "", survol: "eclaire", etagere: "verre" },
+    menu: { pos: "fixe", mat: "verre", icones: "kanji" }, anim: { parallaxe: "leger", lancement: "envol" }, pages: { panneaux: "verre", titres: "barre", transition: "fondu" } },
   { key: "os-sakura", name: "Étang aux lanternes", kanji: "桜", tagline: "Le jour les pétales, la nuit les lanternes", base: "tengoku", sfx_pack: "s-sirene",
     colors: { bg: "#0f0d1c", bg2: "#1a1630", brand: "#ff8fb1", brand2: "#ffd48a", text: "#fff1f5", text2: "#b9a8c4", border: "rgba(255,143,177,.2)" },
     font_display: "Shippori Mincho", font_body: "Zen Kaku Gothic New", radius: 14, blur: 12, shadow: 30, souris: "lucioles",
@@ -522,7 +530,7 @@ export const MODELES = [
     blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
     menu: { pos: "fixe", mat: "cozy", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "cozy", titres: "centre", transition: "fondu" } },
   // Les thèmes Nexus OS arrivés depuis la 0.81 servent aussi de modèles : on part de leur ambiance pour faire la sienne
-  ...["os-cozy", "os-holo", "os-sakura", "os-pluie", "os-clairiere", "os-prairie", "os-cosmos", "os-retro", "os-jardins", "os-belle", "os-vienne", "os-estampe", "os-nocturne", "os-nostalgie", "os-sanspeur", "os-grandtour", "os-edo", "os-soirs", "os-espaces", "os-orbite", "os-stx-creme", "os-stx-bleu", "os-stx-anthracite", "os-hiver-neige", "os-hiver-crepuscule", "os-hiver-lune", "os-hiver-villes", "os-terres", "os-brumes", "os-neo"]
+  ...["os-cozy", "os-holo", "os-tengoku", "os-sakura", "os-pluie", "os-clairiere", "os-prairie", "os-cosmos", "os-retro", "os-jardins", "os-belle", "os-vienne", "os-estampe", "os-nocturne", "os-nostalgie", "os-sanspeur", "os-grandtour", "os-edo", "os-soirs", "os-espaces", "os-orbite", "os-stx-creme", "os-stx-bleu", "os-stx-anthracite", "os-hiver-neige", "os-hiver-crepuscule", "os-hiver-lune", "os-hiver-villes", "os-terres", "os-brumes", "os-neo"]
     .map((k) => PRESETS.find((p) => p.key === k)).filter(Boolean).map((p) => ({ ...p, key: "mo-" + p.key.slice(3), from: p.key })),
 ];
 // Comment chaque thème habille les autres pages

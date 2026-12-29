@@ -12,7 +12,7 @@ PC = {"by": "Purrple Cat", "license": "Libre de droits ; crédit « Purrple Cat 
 TB = {"by": "Towball", "license": "Libre de droits (bande originale inspirée d'Animal Crossing)", "url": "https://towball.itch.io"}
 ALBUMS = [
   ("cosmos", "30 Sci-fi Space Tracks", "Signaux venus d'ailleurs : stations abandonnées, sauts dans le vide, villes géantes", "30_Sci-fi_Space_Tracks", ALK, ["os-cosmos", "os-holo", "os-labo", "m-supernova", "m-yorha", "m-aincrad"], "cosmos"),
-  ("orient", "Asian Music Pack", "Bambous, temples et brume : un voyage vers l'Est", "Asian_20_Tracks_Music_Pack", ALK, ["os-edo", "os-estampe", "os-sakura", "os-maudites"], "estampe"),
+  ("orient", "Asian Music Pack", "Bambous, temples et brume : un voyage vers l'Est", "Asian_20_Tracks_Music_Pack", ALK, ["os-tengoku", "os-edo", "os-estampe", "os-sakura", "os-maudites"], "estampe"),
   ("chill-cat", "Chill Cat", "Lo-fi tranquille pour écrire, lire, respirer", "Chill_Cat_Music_by_Purrple_Cat", PC, ["os-cozy", "os-pluie", "os-salon"], "pluie"),
   ("indigo", "Indigo Dream", "Les nuits blanches qui finissent bien", "Indigo_Dream_Music_by_Purrple_Cat", PC, ["os-brume", "os-soirs"], "nocturne"),
   ("dunes", "Desert Music Pack", "Sable, canyons et mirages", "Desert_Music_pack", ALK, ["os-espaces", "m-frontiere", "m-lointain"], "nostalgie"),

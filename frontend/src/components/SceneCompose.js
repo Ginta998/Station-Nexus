@@ -40,7 +40,7 @@ function Decor({ d, mouse, f, L, vivant }) {
   // les fonds de l'espace et des ombres : l'image fixe, et par-dessus la même qui vit (la teinte y est faite dans le dessin).
   // Tant que l'animation tourne, l'image du dessous est la petite : la grande n'est pas gardée deux fois en mémoire.
   const bouge = vie && vivant && !reduceMotion && force > 0 && etat.e < 2 && !fixe;
-  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: grand !== d.full && !bouge ? `url("${grand}"),url("${d.full}")` : `url("${d.full}")`, filter: f || undefined }} />
+  if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", "--foyer": vie ? `${Math.round(Math.max(0, Math.min(1, (vie.foyer - 215) / 1170)) * 100)}%` : undefined }}><div className={"scx-flat" + (vie ? " foyer" : "")} style={{ backgroundImage: grand !== d.full && !bouge ? `url("${grand}"),url("${d.full}")` : `url("${d.full}")`, filter: f || undefined, backgroundPosition: L?.cadre?.[d.id], scale: L?.zoom?.[d.id] }} />
     {bouge && <DecorVivant key={etat.n} src={etat.e ? d.full : grand} leger={etat.e > 0} onImpossible={() => setFixe(true)} onPerdu={perdu} vie={vie} force={force} sat={L.sat ?? 100} lum={L.lum ?? 100} teinte={L.teinte || 0} mouse={mouse} />}</div>;
   const n = d.layers.length;
   return (
