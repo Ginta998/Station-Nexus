@@ -1,3 +1,4 @@
+import { splashEnCours } from "@/lib/silence";
 import { useThemeOverride, isAtelierThemed, setAtThemePref } from "@/lib/atTheme";
 import { isAlbumId, albumKeyOf, albumOf, trackUrl, albumPos, setAlbumPos, hourTrack, hasTrack, loadMusicStatus } from "@/lib/albums";
 import { THEMES } from "@/lib/themes";
@@ -323,29 +324,35 @@ export function AppProvider({ children }) {
     a.loop = false; a.src = u; a.dataset.track = String(k); setAlbumPos(key, k); setAlbumTrack({ key, i: k, title: t.title, by: t.by || al.by, album: al.title, n: al.tracks.length });
     return true;
   }, []);
+  const apresSplash = useRef(false); // la musique attend la fin du splash
   // app ambience control (never overlaps with a card ambient)
   const startAppAmbience = useCallback(() => {
     const a = appAudio.current;
     if (!a || !ambienceId || muted || muteMusic) return;
-    if (document.documentElement.hasAttribute("data-intro")) return; // pendant le splash, on n'entend que lui
+    if (splashEnCours()) { apresSplash.current = true; return; } // pendant un splash, on n'entend que lui ; elle partira juste après
     if (mediaActiveRef.current) return;           // cinema / immersive media owns the channel
     if (cardActiveRef.current) return;            // a card ambient owns the audio channel
     if (cardAudio.current && !cardAudio.current.paused) return; // card still audible (during fade)
     if (!a.paused && a.dataset.aid === ambienceId) return; // already playing this track
     // Un album : le morceau vient de R2 par un lien signé (demandé au serveur), on lance quand il est prêt
-    if (isAlbumId(ambienceId) && (a.dataset.aid !== ambienceId || !a.src)) { a.dataset.aid = ambienceId; loadAlbumTrack(a, albumKeyOf(ambienceId)).then((ok) => { if (ok && a.dataset.aid === ambienceId) { a.volume = 0; a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => setAppPlaying(false)); } }); return; }
+    if (isAlbumId(ambienceId) && (a.dataset.aid !== ambienceId || !a.src)) { a.dataset.aid = ambienceId; loadAlbumTrack(a, albumKeyOf(ambienceId)).then((ok) => { if (ok && splashEnCours()) { apresSplash.current = true; return; } if (ok && a.dataset.aid === ambienceId && !mediaActiveRef.current) { a.volume = 0; a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => setAppPlaying(false)); } }); return; }
     if (a.dataset.aid !== ambienceId) { a.src = ambienceUrl(ambienceId); a.dataset.aid = ambienceId; a.loop = jbRef.current.mode === "loop"; }
     a.volume = 0;
     a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => {
       setAppPlaying(false);
       // mêmes règles que la musique d'une œuvre : relance au premier geste si le navigateur a refusé le son
       const evs = ["pointerdown", "touchend", "keydown"];
-      const retry = () => { evs.forEach((e) => window.removeEventListener(e, retry, true)); if (mediaActiveRef.current || cardActiveRef.current || !a.paused) return; a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => {}); };
+      const retry = () => { evs.forEach((e) => window.removeEventListener(e, retry, true)); if (splashEnCours()) { apresSplash.current = true; return; } if (mediaActiveRef.current || cardActiveRef.current || !a.paused) return; a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => {}); };
       evs.forEach((e) => window.addEventListener(e, retry, { capture: true, once: true, passive: true }));
     });
   }, [ambienceId, muted, muteMusic, musicVolume]);
   // la musique démarre juste après le splash
   useEffect(() => { const h = () => startAppAmbience(); window.addEventListener("sx-entered", h); return () => window.removeEventListener("sx-entered", h); }, [startAppAmbience]);
+  // un splash commence : la musique s'efface vite. Il finit : elle reprend où elle en était, en douceur, si elle jouait ou devait jouer.
+  useEffect(() => { const h = (e) => { const a = appAudio.current; if (!a) return;
+    if (e.detail?.on) { if (!a.paused) { apresSplash.current = true; fadeTo(a, 0, 250, () => { if (splashEnCours()) a.pause(); }); } return; }
+    if (!apresSplash.current) return; apresSplash.current = false; if (!a.paused) fadeTo(a, (muted || muteMusic) ? 0 : musicVolume * 0.85, 500); else startAppAmbience(); };
+    window.addEventListener("nx-silence", h); return () => window.removeEventListener("nx-silence", h); }, [startAppAmbience, muted, muteMusic, musicVolume]);
 
   const stopAppAmbience = useCallback((immediate) => {
     const a = appAudio.current; if (!a) return;

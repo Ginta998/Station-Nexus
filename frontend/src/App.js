@@ -3,6 +3,7 @@ import "@/App.css";
 import { Garde } from "@/components/garde/Garde";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { rendreDepart, tenirDepart } from "@/lib/silence";
 import { EntreeStation } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
@@ -119,6 +120,9 @@ const introVa = () => { try {
   if (sessionStorage.getItem("sx_intro_shown") === "1" || window.location.pathname !== "/" || localStorage.getItem("sx_intro_off") === "1" || sessionStorage.getItem("nx_entree")) return false;
   if (startTarget() === "atelier" && !sessionStorage.getItem("sx_start_done")) return false; return true; } catch (_) { return false; } };
 
+// un splash va jouer : la musique le sait avant qu'il soit à l'écran
+if (introVa()) tenirDepart(0); else if (routeAtelier()) tenirDepart(15000);
+
 function IntroGate() {
   const [show, setShow] = useState(false);
   const [config, setConfig] = useState(null);
@@ -127,7 +131,7 @@ function IntroGate() {
   useEffect(() => {
     // Un seul écran d'ouverture par entrée : l'intro ne se joue qu'une fois par visite, seulement sur l'accueil,
     // jamais quand l'Atelier (qui a son splash) ou une entrée de Station (sa matérialisation) prend le relais.
-    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } markEntered(); if (!routeAtelier()) apresPeinture(preFin); };
+    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } if (!routeAtelier()) rendreDepart(); markEntered(); if (!routeAtelier()) apresPeinture(preFin); };
     if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); if (!routeAtelier()) apresPeinture(preFin); return; }
     if (window.location.pathname !== "/") { skip(); return; }
     if (localStorage.getItem("sx_intro_off") === "1") { skip(); return; }
@@ -153,7 +157,7 @@ function IntroGate() {
         setConfig({ video, dem: tirer(dm, "splash") || { tile: "velours", son: "s124" } });
         setShow(true);
       })
-      .catch(() => { apresPeinture(preFin); });
+      .catch(() => { rendreDepart(); apresPeinture(preFin); });
     return () => window.removeEventListener("nx-entree", stop);
     // eslint-disable-next-line
   }, []);
@@ -163,7 +167,7 @@ function IntroGate() {
     <BootIntro
       dem={config.dem}
       video={config.video}
-      onDone={() => { sessionStorage.setItem("sx_intro_shown", "1"); markEntered(); setShow(false); }}
+      onDone={() => { sessionStorage.setItem("sx_intro_shown", "1"); rendreDepart(); markEntered(); setShow(false); }}
     />
   );
 }

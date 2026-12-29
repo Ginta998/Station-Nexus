@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { imgSrc, bootstrapAvecAttente } from "@/lib/atelier";
 import { mediaUrl } from "@/lib/api";
+import { rendreDepart, tenir } from "@/lib/silence";
 import AtelierLoader from "@/components/atelier/AtelierLoader";
 import NexusLoader from "@/components/atelier/nexusos/Splash";
 import NexusLoaderVariante, { VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
@@ -56,6 +57,8 @@ export default function Atelier() {
   const inMedia = useRef(false);
   const real = useRef(0);
   const direct = useRef(new URLSearchParams(window.location.search).has("direct") || !!window.history.state?.usr?.direct).current;
+  // l'entrée de l'Atelier a son propre son : la musique de la Station attend qu'elle soit finie
+  useEffect(() => { if (direct || phase !== "loading") { rendreDepart(); return undefined; } const rendre = tenir(); rendreDepart(); return rendre; }, [phase, direct]);
   const setReal = (v) => { real.current = Math.max(real.current, v); };
 
   // 20 déc. (Brichel : « l'Atelier s'est très mal chargé ») : une fois entré, on ne rejoue jamais l'entrée. Si l'effet repart

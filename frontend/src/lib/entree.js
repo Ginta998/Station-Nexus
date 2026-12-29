@@ -3,6 +3,7 @@
   On va d'abord sur l'accueil, la page se charge derrière un voile, puis le voile se perce (mosaïque, aquarelle, bulle, fente de lumière, flamme).
   Les sons viennent de nos packs enregistrés (assets/sfx), superposés et mis en scène, pas de synthèse.
 */
+import { tenir } from "@/lib/silence";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { playSfx, warmPack } from "@/lib/sound";
@@ -93,9 +94,10 @@ function sonsDe(style, son, fast) {
 }
 
 export function jouerEntree(style, { title, sub, wait, waitMax, onWait, fast, son, prep } = {}, fini) {
-  return import("@/lib/materialize").then(({ default: M }) => {
+  const rendre = fast ? () => {} : tenir(); // la cinématique d'une Station se joue sans musique par-dessus
+  return import("@/lib/materialize").catch((e) => { rendre(); throw e; }).then(({ default: M }) => {
     let stop = () => {};
-    M.play(style, { live: true, title, sub, wait, waitMax, onWait, fast, prep, sound: (s) => { stop = sonsDe(s, son, fast); } }, () => { stop(); fini && fini(); });
+    M.play(style, { live: true, title, sub, wait, waitMax, onWait, fast, prep, sound: (s) => { stop = sonsDe(s, son, fast); } }, () => { stop(); rendre(); fini && fini(); });
   });
 }
 const enHaut = () => { try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (_) { window.scrollTo(0, 0); } };
