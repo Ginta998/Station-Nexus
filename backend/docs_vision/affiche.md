@@ -96,3 +96,4 @@ Demande de Brichel : « tu choisis d'abord une image, tu veux la détourer ou pa
 - Un réglage de couleur ou un signe qui ne changerait rien au modèle ne se propose pas.
 
 Tests : `tools/ensemble/etapes.py`, `etapes2.py`.
+- **Taille et place de l'image** : réglées dans Style, de 0,35 à 1,8, pour les 36 modèles (`cadrer`). Plus petite, l'image se prolonge avec la couleur de ses propres bords, sans raccord. Un emblème sur un fond calme arrive avec un peu d'air autour.

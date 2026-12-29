@@ -1,11 +1,12 @@
 // L'affiche d'une œuvre : lire ses images, préparer ce que le moteur attend, en sortir des images et des vidéos.
 import "./polices.css";
-import { logoDe, TOUR, POLICES, palette, preparer, peindre, MODELES, ORDRE, stylesDe, CAM, OUTILS, toile } from "./moteur";
+import { cadrer, fondCalme, logoDe, TOUR, POLICES, palette, preparer, peindre, MODELES, ORDRE, stylesDe, CAM, OUTILS, toile } from "./moteur";
 import Mp4Muxer from "./mp4-muxer";
 
 const ctx = require.context("@/assets/decors-prives/affiche", false, /\.webp$/);
 const URLD = Object.fromEntries(ctx.keys().map((k) => { const m = ctx(k); return [k.slice(2, -5), m.default || m]; }));
 export const decorSrc = (id) => URLD[id] || "";
+const AIR = 0.86; // la taille de départ d'une image au fond calme
 export const FIXE = 14; // l'instant de l'affiche fixe
 // l'image de l'étagère, l'image de la une, et leurs films (peu de poids : elles se chargent chez les visiteurs)
 export const DEBOUT = { w: 1200, h: 1800, film: { w: 720, h: 1080, debit: 1.5e6, t0: 0, tours: 2 } }; // l'entrée, puis un tour qui se répète
@@ -44,9 +45,11 @@ export async function pret(a, o) {
   if (photo && !fig && L?.photo && a.entier && MODELES[a.modele]?.photo) photo = (await grandFond(o.images[i])) || photo;
   if (fig) photo = iPho >= 0 && iPho !== i ? T[iPho].photo : null;
   const tous = T.filter((x) => x && (x.fig || x.photo)), dk = !fondIm && a.decor && (fig || !photo || a.decorChoisi) ? a.decor : "";
+  // la taille : au choix ; un sujet sur un fond calme arrive avec un peu d'air autour
+  const depart = photo && !fig && fondCalme(photo) ? AIR : 1, taille = a.figT || depart; if (photo && !fig) photo = cadrer(photo, taille, a.figX || 0, a.figY || 0);
   const c = palette(a.fond, L?.coul || []); if (a.vif) c.vif = a.vif;
   return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 && !a.sans ? tous : null, i0: i, decor: dk, decorIm: fondIm || (dk ? await decor(dk) : null), fondX: fondIm ? a.fondX ?? 0.5 : null,
-    modele: a.modele, police: a.police, amb: a.amb, kv: a.kv, tv: a.tv || "", mv: a.mv || "", fixe: a.fixe ? 1 : 0, tirage: a.tirage ? 1 : 0, grain: a.grain ? 0.8 : 0, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, tome: a.tome || "", logo: G, logoT: a.logoT || 1, logoTeinte: G ? !!(a.logoTeinte ?? (G.gris ? 1 : 0)) : false, fig, photo, decoupable: !!L?.photo, propre: !!(C?.fig || (L?.fig && !L.fig.sale)), image: !!(L?.photo || L?.fig), coul: L?.coul || [], couv: false };
+    modele: a.modele, police: a.police, amb: a.amb, kv: a.kv, tv: a.tv || "", mv: a.mv || "", fixe: a.fixe ? 1 : 0, tirage: a.tirage ? 1 : 0, grain: a.grain ? 0.8 : 0, vie: a.vie ?? 1, taille, figT: fig ? a.figT || 1 : 1, figX: fig ? a.figX || 0 : 0, figY: fig ? a.figY || 0 : 0, c, tome: a.tome || "", logo: G, logoT: a.logoT || 1, logoTeinte: G ? !!(a.logoTeinte ?? (G.gris ? 1 : 0)) : false, fig, photo, decoupable: !!L?.photo, propre: !!(C?.fig || (L?.fig && !L.fig.sale)), image: !!(L?.photo || L?.fig), coul: L?.coul || [], couv: false };
 }
 
 // une image au fond transparent, montrée entière : posée sur la couleur du fond
