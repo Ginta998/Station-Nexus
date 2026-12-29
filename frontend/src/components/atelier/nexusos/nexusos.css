@@ -1497,15 +1497,23 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .nxo-plein .nxo-nb{flex:none;width:62px;height:40px;border:0;background:none;color:var(--ink);display:grid;justify-items:end;align-items:center;padding:0 6px 0 0;cursor:pointer}
 .nxos .nxo-plein .nxo-nb i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-shadow:inset 0 0 0 2px currentColor;border-radius:6px;font:700 14px/1 var(--fu);font-style:normal;font-variant-numeric:tabular-nums}
 .nxos .nxo-plein .nxo-nb[aria-expanded=true] i{background:var(--ink);color:var(--bg-primary)}
-.nxos .nxo-ouv{position:absolute;inset:calc(56px + env(safe-area-inset-top)) 0 0;z-index:80;background:rgba(0,0,0,.45);animation:nxoOuv .16s ease both}
-.nxos .nxo-ouv>div{background:var(--bg-primary);color:var(--ink);padding:4px 14px 16px;max-height:80%;overflow:auto;animation:nxoOuvL .2s cubic-bezier(.2,.8,.2,1) both}
-.nxos .nxo-ouv header{display:flex;align-items:center;justify-content:space-between;height:48px;font:600 15px var(--fu)}
-.nxos .nxo-ouv header button{height:44px;padding:0 4px 0 12px;border:0;background:none;color:var(--brand);font:600 14px var(--fu);cursor:pointer}
-.nxos .nxo-ouv .li{display:flex;align-items:stretch;height:56px;margin-bottom:4px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.nxos .nxo-ouv .li.on{background:color-mix(in srgb,var(--brand) 16%,transparent)}
-.nxos .nxo-ouv .go{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:0 14px;border:0;background:none;color:inherit;font:600 16px var(--fu);text-align:left;cursor:pointer}
-.nxos .nxo-ouv .ic{flex:none;display:grid;place-items:center;width:26px}.nxos .nxo-ouv .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxos .nxo-ouv .go small{font:500 13px var(--fu);opacity:.7}
-.nxos .nxo-ouv .x{flex:none;width:56px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}.nxos .nxo-ouv .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* 29 déc. (Brichel : « incroyablement laid et buggé ») : la liste s'appelait .li, comme la page des messages, qui l'écrasait. Des noms à elle, et des cartes. */
+.nxos .nxo-ouv{position:absolute;inset:calc(56px + env(safe-area-inset-top)) 0 0;z-index:80;background:color-mix(in srgb,var(--bg-primary) 72%,transparent);animation:nxoOuv .16s ease both}
+.nxos .ouv-p{box-sizing:border-box;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg-primary);color:var(--ink);animation:nxoOuvL .2s cubic-bezier(.2,.8,.2,1) both}
+.nxos .ouv-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-bottom:8px}
+.nxos .ouv-h b{font:700 21px/1.2 var(--ft,var(--fu))}
+.nxos .ouv-h button{flex:none;min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--ink);opacity:.75;font:600 15px var(--fu);cursor:pointer}
+.nxos .ouv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.nxos .ouv-c{position:relative;min-width:0;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);animation:nxoOuvL .24s calc(var(--i) * 28ms) cubic-bezier(.2,.8,.2,1) both}
+.nxos .ouv-c.ici{background:color-mix(in srgb,var(--brand) 24%,transparent)}
+.nxos .ouv-go{box-sizing:border-box;width:100%;min-height:152px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:18px 16px 15px;border:0;border-radius:inherit;background:none;color:inherit;text-align:left;cursor:pointer}
+.nxos .ouv-go:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.nxos .ouv-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:auto}
+.nxos .ouv-go b{max-width:100%;margin-top:18px;font:600 16.5px/1.25 var(--fu);overflow-wrap:anywhere}
+.nxos .ouv-go small{font:500 13.5px/1.3 var(--fu);opacity:.72}
+.nxos .ouv-x{position:absolute;right:2px;top:2px;width:48px;height:48px;display:grid;place-items:center;border:0;background:none;color:inherit;opacity:.8;cursor:pointer}
+.nxos .ouv-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.nxos .ouv-p,.nxos .ouv-c{animation:none}}
 @keyframes nxoOuv{from{opacity:0}}@keyframes nxoOuvL{from{transform:translateY(-14px);opacity:0}}
 
 /* 29 déc. : le bureau du téléphone a des cases fixes, comme celui du PC ; pendant qu'on tient un widget, les points deviennent les numéros des pages : on le lâche dessus */
@@ -1562,3 +1570,4 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .wob-f1 .wob-face{height:100%;align-items:flex-end}
 .nxos .wob-f1 .wob-p{height:4px;z-index:2}
 .nxos .wdu-mos .mo .tx{left:0;right:0;bottom:0;padding:22px 10px 8px}
+@media (max-width:640px){.nxos .ouv-g{grid-template-columns:1fr 1fr}}
