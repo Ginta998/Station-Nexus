@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
 // Nexus Arcade : la ludothèque de l'Atelier (admin). Le serveur garde les jeux en morceaux de 8 Mo
@@ -139,8 +140,13 @@ export async function uploadInto(g, file, onProgress = () => {}) {
 }
 
 // Installer depuis un lien : le serveur télécharge lui-même ; on suit l'avancement
-export async function importFromUrl(body, onProgress = () => {}) { // body.game_id : remplir une fiche existante
-  const { job_id, game_id } = await arcadeApi.importUrl(body);
+export async function importFromUrl(body, onProgress = () => {}) {
+  const autre = autreAdresse(body.url); if (!autre) return importe(body, onProgress);
+  // un jeu du catalogue : si la première adresse échoue, on remplit la même fiche avec la seconde
+  const vu = {}; try { return await importe(body, onProgress, vu); } catch (e) { if (!vu.id) throw e; return importe({ ...body, url: autre, game_id: vu.id }, onProgress); }
+}
+async function importe(body, onProgress, vu = {}) { // body.game_id : remplir une fiche existante
+  const { job_id, game_id } = await arcadeApi.importUrl(body); vu.id = game_id;
   for (;;) {
     await new Promise((r) => setTimeout(r, 1200));
     const j = await arcadeApi.job(job_id);
@@ -204,12 +210,26 @@ export const TEST_GAMES = [
 // ---------- Catalogue libre : Homebrew Hub (homebrews GB, GBC, GBA, NES, avec licence). Le serveur relaie la recherche ;
 // s'il n'est pas encore à jour, on tente l'API directement.
 const HH = "https://hh3.gbdev.io/api";
-export const hhFile = (slug, f) => `${HH}/entry/${encodeURIComponent(slug)}/${encodeURIComponent(f)}`;
+// 29 déc. 2026 : Homebrew Hub a changé l'adresse de ses fichiers (/api/entry/… n'existe plus) : ils sont rangés par base, une par console.
+// Les mêmes bases sont publiques sur GitHub : si une adresse ne répond pas, la Station prend l'autre.
+const HH_FICHIERS = "https://hh3.gbdev.io/static/";
+const HH_BASES = { "database-gb": "gbdev/database", "database-gba": "gbadev-org/games", "database-nes": "nesdev-org/homebrew-db" };
+const baseDe = (x) => (HH_BASES[x.basepath] ? x.basepath : { GBA: "database-gba", NES: "database-nes" }[String(x.platform || "").toUpperCase()] || "database-gb");
+export const hhFile = (x, f) => `${HH_FICHIERS}${baseDe(x)}/entries/${encodeURIComponent(x.slug)}/${encodeURIComponent(f)}`;
+export const autreAdresse = (u = "") => {
+  const m = String(u).match(/^https:\/\/hh3\.gbdev\.io\/static\/([\w-]+)\/(entries\/.+)$/); if (m && HH_BASES[m[1]]) return `https://raw.githubusercontent.com/${HH_BASES[m[1]]}/master/${m[2]}`;
+  const [b] = Object.entries(HH_BASES).find(([, r]) => String(u).startsWith(`https://raw.githubusercontent.com/${r}/master/`)) || []; return b ? HH_FICHIERS + b + "/" + u.split("/master/")[1] : "";
+};
+// Une capture qui marche vraiment : on la charge avant de la montrer ; en attendant, ou si rien ne répond, le jeu garde sa jaquette dessinée (jamais un carré vide)
+const vues = new Map();
+const charge = (u) => new Promise((ok) => { if (!u) { ok(""); return; } const im = new Image(); const t = setTimeout(() => ok(""), 9000); im.onload = () => { clearTimeout(t); ok(u); }; im.onerror = () => { clearTimeout(t); ok(""); }; im.src = u; });
+export const capture = (u) => { if (!u) return Promise.resolve(""); if (!vues.has(u)) vues.set(u, charge(u).then((r) => r || charge(autreAdresse(u))).then((r) => { if (!r) setTimeout(() => vues.delete(u), 60000); return r; })); return vues.get(u); };
+export function useCapture(u, actif = true) { const [v, setV] = useState(""); useEffect(() => { let la = true; setV(""); if (u && actif) capture(u).then((r) => la && setV(r)); return () => { la = false; }; }, [u, actif]); return v; }
 export async function catalogSearch({ title = "", platform = "", page = 1, tags = "", n = 24 } = {}) {
   let d;
   try { d = (await api.get("/arcade/catalog", { params: { title, platform, page, tags, n } })).data; }
   catch (e) {
-    const q = new URLSearchParams({ page: String(page), page_elements: String(n) }); if (title) q.set("title", title); if (platform) q.set("platform", platform); if (tags) q.set("tags", tags);
+    const q = new URLSearchParams({ page: String(page), results: String(n) }); if (title) q.set("title", title); if (platform) q.set("platform", platform); if (tags) q.set("tags", tags);
     const r = await fetch(`${HH}/search?${q}`); if (!r.ok) throw e; d = await r.json();
   }
   const list = d.entries || d.results || d.data || (Array.isArray(d) ? d : []);
@@ -219,8 +239,8 @@ export async function catalogSearch({ title = "", platform = "", page = 1, tags 
       const f = (x.files || []).find((y) => y.default) || (x.files || []).find((y) => y.playable) || (x.files || [])[0];
       const plat = { GB: "gb", GBC: "gbc", GBA: "gba", NES: "nes" }[String(x.platform || "").toUpperCase()] || "gba";
       return { slug: x.slug, title: x.title || x.slug, dev: x.developer || "", license: x.license || "", tags: x.tags || [], platform: plat,
-        shot: x.screenshots?.length ? hhFile(x.slug, x.screenshots[0]) : "", shots: (x.screenshots || []).slice(0, 8).map((sc) => hhFile(x.slug, sc)),
-        file: f?.filename || "", url: f ? hhFile(x.slug, f.filename) : "", repo: x.repository || "", desc: x.description || "", type: x.typetag || "game",
+        shot: x.screenshots?.length ? hhFile(x, x.screenshots[0]) : "", shots: (x.screenshots || []).slice(0, 8).map((sc) => hhFile(x, sc)),
+        file: f?.filename || "", url: f ? hhFile(x, f.filename) : "", repo: x.repository || "", desc: x.description || "", type: x.typetag || "game",
         date: x.date || "", website: x.website || "", size: f?.size || 0 };
     }),
   };
@@ -248,4 +268,20 @@ export async function officialSearch(q) {
 export async function officialCovers(game) {
   if (game.src !== "sgdb") return game.cover ? [game.cover] : [];
   try { const r = (await api.get("/atelier/sgdb/search", { params: { q: game.title, game: game.id } })).data; return (r.items || []).map((a) => a.url); } catch (_) { return []; }
+}
+
+// Le catalogue d'une console, page après page : la taille des pages dépend du site (10, 30, 60…), on s'arrête à « max » jeux.
+// Gardé un jour sur l'appareil : la visite suivante ouvre le Shop tout de suite, sans redemander.
+const LSC = "nx-shop-catalogue-2";
+const lisCat = () => { try { const c = JSON.parse(localStorage.getItem(LSC) || "{}"); return Date.now() - (c.le || 0) < 864e5 ? c : { le: Date.now(), k: {} }; } catch (_) { return { le: Date.now(), k: {} }; } };
+export async function catalogueConsole(platform, { max = 180, sur = () => {}, vivant = () => true } = {}) {
+  const deja = lisCat().k?.[platform]; if (deja?.length) { sur(deja); return deja; }
+  const L = []; const ids = new Set(); let pages = 1;
+  for (let p = 1; p <= pages && L.length < max && vivant(); p++) {
+    const r = await catalogSearch({ platform, page: p, n: 60 }).catch((e) => { if (p === 1) throw e; return null; }); if (!r) break;
+    pages = r.pages || 1; const neufs = r.items.filter((x) => !ids.has(x.slug)); if (!neufs.length) break;
+    neufs.forEach((x) => ids.add(x.slug)); L.push(...neufs); sur(neufs);
+  }
+  if (vivant() && L.length) { try { const c = lisCat(); c.k = { ...(c.k || {}), [platform]: L.map((x) => ({ ...x, desc: String(x.desc || "").slice(0, 400), shots: x.shots.slice(0, 5) })) }; localStorage.setItem(LSC, JSON.stringify(c)); } catch (_) { /* plein : tant pis */ } }
+  return L;
 }

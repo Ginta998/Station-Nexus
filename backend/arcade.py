@@ -248,7 +248,8 @@ def build_arcade_router(db, require_admin, storage_put, storage_get, app_name: s
     # ---------- catalogue libre : Homebrew Hub (homebrews GB, GBC, GBA, NES sous licence libre)
     @r.get("/catalog")
     async def catalog(title: str = "", platform: str = "", page: int = 1, tags: str = "", n: int = 24, _a=Depends(require_admin)):
-        params = {"page": max(1, min(page, 200)), "page_elements": max(6, min(n, 60))}
+        nb = max(6, min(n, 60))
+        params = {"page": max(1, min(page, 200)), "results": nb, "page_elements": nb}  # « results » : le nouveau nom chez Homebrew Hub (déc. 2026) ; l'ancien reste, sans effet
         if tags.strip():
             params["tags"] = tags.strip()[:60]
         if title.strip():

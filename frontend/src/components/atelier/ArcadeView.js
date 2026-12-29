@@ -14,7 +14,7 @@ import ArcadeAdd from "@/components/atelier/ArcadeAdd";
 import ArcadeShop from "@/components/atelier/ArcadeShop";
 import ArcadeGuide from "@/components/atelier/ArcadeGuide";
 import Hall from "@/components/atelier/Hall";
-import { ArcadeAccueil, ArcadeConsoles, ArcadeAlbum, Meuble } from "@/components/atelier/ArcadeSwitch";
+import { ArcadeOnglets, ArcadeAccueil, ArcadeConsoles, ArcadeAlbum, Meuble } from "@/components/atelier/ArcadeSwitch";
 import { LAUNCH_SOUNDS, playLaunch } from "@/lib/launchSound";
 import { useApp } from "@/context/AppContext";
 import "./arcade.css";
@@ -54,10 +54,11 @@ export default function ArcadeView({ start = null, at = null }) {
   const [q, setQ] = useState("");
   const [cons, setCons] = useState(() => { try { return localStorage.getItem("nx-arc-cons") || "all"; } catch (_) { return "all"; } });
   const [filt, setFilt] = useState("all");
-  const [page, setPage] = useState("accueil"); // accueil (avec la ludothèque) · consoles · album
+  const [page, setPage0] = useState("accueil"); // accueil · ludo · shop · consoles · album
+  // changer d'onglet : la page suivante s'ouvre en haut
+  const racine = useRef(null); const setPage = (k) => { setPage0(k); requestAnimationFrame(() => racine.current?.closest(".nxo-corps,.at-main")?.scrollTo?.({ top: 0 })); };
   const [jeuStation, setJeuStation] = useState(null); // 21 déc. : un jeu de la Station ouvert dans l'Arcade
   const [vue, setVue] = useState(() => { try { return localStorage.getItem("nx-arc-vue") || "etag"; } catch (_) { return "etag"; } }); // étagères ou meuble
-  const libRef = useRef(null);
   const [sort, setSort] = useState(() => { try { return localStorage.getItem("nx-arc-sort") || "az"; } catch (_) { return "az"; } });
   const fileFor = useRef(null); const fileInput = useRef(null);
   useEffect(() => { try { localStorage.setItem("nx-arc-cons", cons); localStorage.setItem("nx-arc-sort", sort); localStorage.setItem("nx-arc-vue", vue); } catch (_) { /* rien */ } }, [cons, sort, vue]);
@@ -80,7 +81,6 @@ export default function ArcadeView({ start = null, at = null }) {
     return l.sort((a, b) => (b.favorite - a.favorite) || by(a, b));
   }, [all, q, cons, filt, sort]);
   const sections = useMemo(() => PLATFORMS.map((p) => ({ p, items: shown.filter((g) => pf(g.platform).k === p.k) })).filter((s) => s.items.length), [shown]);
-  const recent = useMemo(() => all.filter((g) => g.ready && g.last_played_at && g.prefs?.shots?.auto).sort((a, b) => b.last_played_at.localeCompare(a.last_played_at)).slice(0, 3), [all]);
 
   // ---------- ajouter
   const sendFiles = async (list) => { // list : [{ file, platform }]
@@ -159,18 +159,35 @@ export default function ArcadeView({ start = null, at = null }) {
   const onDrop = (e) => { e.preventDefault(); setOver(false); if (e.dataTransfer?.files?.length) setDlg({ add: "files", files: [...e.dataTransfer.files] }); };
   const consTabs = PLATFORMS.filter((p) => counts[p.k]);
 
+  const envois = jobs.length > 0 && (
+        <div className="ar-jobs">
+          {jobs.map((j) => (
+            <div key={j.key} className={"ar-job" + (j.err ? " err" : "")}>
+              <b>{j.title}</b>
+              {j.err ? <small className="ar-err">{j.err} <button onClick={() => job(j.key, null)} aria-label="Fermer"><IoClose size={12} /></button></small>
+                : <span className={"ar-prog" + (j.pct == null ? " indet" : "")}><i style={j.pct != null ? { width: `${Math.round(j.pct * 100)}%` } : undefined} /></span>}
+            </div>
+          ))}
+        </div>
+      );
+
   return (
-    <section className={"at-view ar-view" + (over ? " ar-over" : "")} data-testid="atelier-arcade"
+    <section ref={racine} className={"at-view ar-view" + (over ? " ar-over" : "")} data-testid="atelier-arcade"
       onDragOver={(e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={onDrop}>
-      {page === "consoles" && <ArcadeConsoles all={all} onBack={() => setPage("accueil")} onCons={(k) => { setCons(k); setPage("accueil"); setTimeout(() => libRef.current?.scrollIntoView({ behavior: "smooth" }), 80); }} />}
-      {page === "shop" && <ArcadeShop all={all} onBack={() => setPage("accueil")} onCatalog={() => setDlg({ add: "catalog" })} onLink={() => setDlg({ add: "link" })} onFiles={() => setDlg({ add: "files" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
-      {page === "album" && <ArcadeAlbum all={all} onBack={() => setPage("accueil")} onPlay={launch} />}
-      {page === "accueil" && !jeuStation && games !== null && <ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
-        onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />}
+      {!jeuStation && <ArcadeOnglets page={page} onPage={setPage} />}
+      {page === "consoles" && <ArcadeConsoles all={all} onCons={(k) => { setCons(k); setPage("ludo"); }} />}
+      {page === "shop" && <ArcadeShop all={all} onCatalog={() => setDlg({ add: "catalog" })} onLink={() => setDlg({ add: "link" })} onFiles={() => setDlg({ add: "files" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
+      {page === "album" && <ArcadeAlbum all={all} onPlay={launch} />}
+      {page === "accueil" && !jeuStation && games !== null && <>{envois}<ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
+        onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => setPage("ludo")} /></>}
       {jeuStation && <ArcadeJeu key={jeuStation.id + (jeuStation.t || "")} id={jeuStation.id} vers={jeuStation.vers} onClose={() => setJeuStation(null)} />}
       {page === "accueil" && !jeuStation && <>
-      {at && all.length > 0 && <Hall at={at} ctx="arc" gen={all.map((g) => g.prefs?.hero || g.cover).filter(Boolean)} />}
-      <header className="ar-hero" ref={libRef}>
+        <ArcadeJeuxEtagere onOpen={(id) => setJeuStation({ id })} />
+        {at && all.length > 0 && <Hall at={at} ctx="arc" gen={all.map((g) => g.prefs?.hero || g.cover).filter(Boolean)} />}
+      </>}
+      {page !== "accueil" && page !== "ludo" && envois}
+      {page === "ludo" && !jeuStation && <>
+      <header className="ar-hero">
         <div>
           <p className="ar-eyebrow mono">NEXUS ARCADE · {all.length} JEU{all.length > 1 ? "X" : ""} · {consTabs.length} CONSOLE{consTabs.length > 1 ? "S" : ""}</p>
           <h1>Ta ludothèque</h1>
@@ -183,7 +200,7 @@ export default function ArcadeView({ start = null, at = null }) {
         </div>
       </header>
 
-      <ArcadeJeuxEtagere onOpen={(id) => setJeuStation({ id })} />
+      {envois}
       <div className="ar-tools">
         <label className="ar-search"><IoSearch size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans ta ludothèque" data-testid="arcade-search" />{q && <button onClick={() => setQ("")} aria-label="Effacer"><IoClose size={14} /></button>}</label>
         <div className="ar-chips">{FILTERS.map(([k, l]) => <button key={k} className={filt === k ? "on" : ""} onClick={() => setFilt(k)}>{l}</button>)}</div>
@@ -194,30 +211,6 @@ export default function ArcadeView({ start = null, at = null }) {
           <button className={cons === "all" ? "on" : ""} onClick={() => setCons("all")}><span className="ar-pill all">✦</span>Toutes<small>{all.length}</small></button>
           {consTabs.map((p) => <button key={p.k} className={cons === p.k ? "on" : ""} onClick={() => setCons(p.k)} style={{ "--pc": p.color }} data-testid={`arcade-cons-${p.k}`}><span className="ar-pill">{p.short}</span>{p.label}<small>{counts[p.k]}</small></button>)}
         </nav>
-      )}
-
-      {jobs.length > 0 && (
-        <div className="ar-jobs">
-          {jobs.map((j) => (
-            <div key={j.key} className={"ar-job" + (j.err ? " err" : "")}>
-              <b>{j.title}</b>
-              {j.err ? <small className="ar-err">{j.err} <button onClick={() => job(j.key, null)} aria-label="Fermer"><IoClose size={12} /></button></small>
-                : <span className={"ar-prog" + (j.pct == null ? " indet" : "")}><i style={j.pct != null ? { width: `${Math.round(j.pct * 100)}%` } : undefined} /></span>}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {recent.length > 0 && !q && filt === "all" && (
-        <div className="ar-resumes">
-          {recent.map((g) => (
-            <button key={g.id} className="ar-resume" onClick={() => launch(g, "auto")} {...pressMenu(menuFor(g))} style={{ "--pc": pf(g.platform).color }} data-testid={`arcade-resume-${g.id}`}>
-              <span className="ar-resume-shot" style={{ backgroundImage: `url("${g.prefs.shots.auto.img}")` }}><i className="ar-pill">{pf(g.platform).short}</i></span>
-              <span className="ar-resume-txt"><small className="mono">REPRENDRE</small><b>{g.title}</b><em><IoTimeOutline size={12} /> {ago(g.prefs.shots.auto.at)} · {playTime(g.play_seconds)}</em></span>
-              <span className="ar-resume-go"><IoPlayForward size={18} /></span>
-            </button>
-          ))}
-        </div>
       )}
 
       {games === null ? <p className="at-empty">Ouverture de la ludothèque…</p>

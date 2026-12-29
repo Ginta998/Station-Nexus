@@ -284,9 +284,7 @@
 .es-env button{display:inline-flex;gap:6px;align-items:center;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:var(--text-primary);font:600 13px var(--font-body);padding:8px 12px;cursor:pointer}
 /* ===== Effets « Steam Deck » repris : reflets, art hero, couleur du jeu ===== */
 /* les jaquettes et les tuiles se reflètent sur le sol, plus nettement quand on les survole */
-.sw-row .sw-tile,.es-rang .es-shot,.ar-shelf .bx{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,rgba(255,255,255,.16))}
-.sw-row .sw-tile.on,.es-t:hover .es-shot,.es-t:focus-visible .es-shot{-webkit-box-reflect:below 6px linear-gradient(transparent 52%,rgba(255,255,255,.28))}
-.es-rang{padding-bottom:calc(6px + 18%)}
+.sw-row .sw-tile.bx{-webkit-box-reflect:below 6px linear-gradient(transparent 70%,rgba(255,255,255,.2))}
 /* l'accueil de la console prend la couleur du jeu choisi */
 .sw-zone{position:relative;isolation:isolate}
 .sw-zone::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(120% 90% at 30% 100%,color-mix(in srgb,var(--gc) 38%,transparent),transparent 65%);transition:background .9s ease}
@@ -317,3 +315,43 @@
 .es-shot.sans-img::before,.es-ban-img.dessin::before,.es-ph-art.sans-img::before{content:attr(data-kj);position:absolute;right:-6%;bottom:-10%;font:900 clamp(70px,9vw,150px)/1 var(--font-display,serif);color:rgba(255,255,255,.13);pointer-events:none}
 .es-ph-art.sans-img{display:grid;place-items:end start;padding:16px}
 .es-ph-art.sans-img i{font:800 clamp(20px,2.4vw,32px)/1.05 var(--font-display);color:#fff;font-style:normal;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+
+/* 29 déc. : téléphone, rien ne se coupe ni ne se recouvre dans le Shop */
+.es-ray header{gap:12px}.es-ray h3{min-width:0;text-wrap:balance}.es-ray header span{flex:none}.es-ray header .es-voir{white-space:nowrap}
+@media (max-width:700px){
+  .es-ray header button:not(.es-voir){display:none}.es-ray header .es-voir{height:44px;padding:0 14px;font-size:14px}
+  .es-ray h3{font-size:20px}
+  .es-aj button{min-height:44px;height:auto;padding:8px 10px;font-size:13.5px;white-space:nowrap;gap:5px}.es-aj button svg{flex:none}
+  .es-ban-t{bottom:40px;max-width:calc(100% - 36px)}.es-pts{left:18px;right:18px;bottom:18px}.es-pts button{flex:1;width:auto}.es-pts button.on{flex:2;width:auto}
+  .es-t b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+
+/* ===== 29 déc. : l'Arcade en onglets ===== */
+.sw-ong{position:sticky;top:0;z-index:20;display:flex;gap:4px;margin:0 calc(-1*clamp(14px,3cqw,40px)) 14px;padding:6px clamp(8px,3cqw,40px);background:var(--bg-primary)}
+.sw-ong button{flex:0 1 auto;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 18px;border:0;border-radius:12px;background:none;color:var(--ink2);font:600 14.5px var(--fu);cursor:pointer}
+.sw-ong button svg{flex:none}.sw-ong button:hover{color:var(--ink)}
+.sw-ong button.on{background:color-mix(in srgb,var(--acc) 24%,transparent);color:var(--ink)}
+.sw-zone .sw-top{display:none}
+.sw-cur{min-height:0;padding-top:clamp(12px,4vh,44px)}
+.sw-cur-t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;max-width:100%}
+.sw-cur-t>b{font:700 clamp(28px,4.6cqw,56px)/1.05 var(--ft,var(--fu));color:var(--ink);overflow-wrap:break-word;max-width:100%;text-shadow:0 2px 24px color-mix(in srgb,var(--fen) 80%,transparent)}
+.sw-cur-t>small{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--ink2)}
+.sw-cur.a-ecran{display:grid;grid-template-columns:minmax(240px,420px) minmax(0,1fr);gap:clamp(18px,3cqw,40px);align-items:center}
+.sw-ecran{position:relative;width:100%;aspect-ratio:3/2;border:0;border-radius:16px;background:#000 center/cover;image-rendering:pixelated;cursor:pointer}
+.sw-ecran i{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:var(--acc);color:#fff}
+/* la place du reflet : entier, au lieu d'être tranché par le bord de la rangée */
+.sw-row{padding:26px 10px 64px;margin:0 -10px}
+.sw-tile.bx.on::after{bottom:-5px}
+@media (max-width:700px){
+  .sw-ong{gap:0;padding:4px 6px}.sw-ong button{flex:1 1 0;flex-direction:column;gap:4px;min-height:58px;padding:0 2px;font-size:12px}
+  .sw-cur{padding-top:4px}.sw-cur.a-ecran{grid-template-columns:1fr;gap:14px}.sw-ecran{max-height:34vh}
+  .sw-cur-t .sw-b{height:46px}.sw-cur-t .sw-b.ic{width:46px}
+  .sw-cur.a-ecran .sw-b:not(.main):not(.ic){order:3}
+}
+/* rien ne passe au-dessus des onglets quand on descend */
+.sw-ong{box-shadow:0 -26px 0 var(--bg-primary)}
+.sw-tile.all .sw-tile-in{justify-content:center;align-items:center;padding:10px;box-sizing:border-box}.sw-tile.all small{text-align:center;line-height:1.25}
+/* les captures se voient entières (240 × 160 ou 160 × 144), jamais rognées */
+.es-shot:not(.sans-img){aspect-ratio:10/9;background-size:contain;background-repeat:no-repeat;background-color:#0b0b10}
+.es-shot.sans-img{aspect-ratio:10/9}
+@media (max-width:700px){.es-ban{aspect-ratio:5/6}.es-ban-img:not(.dessin){background-size:100% auto;background-position:50% 0;background-repeat:no-repeat;background-color:#0b0b10;transform:none!important}.es-ban::after{background:linear-gradient(0deg,#0b0b10 26%,rgba(11,11,16,.75) 44%,transparent 66%)!important}}

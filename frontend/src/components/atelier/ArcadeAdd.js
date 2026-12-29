@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose, IoCloudUploadOutline, IoLinkOutline, IoLibraryOutline, IoSearch, IoTrophyOutline, IoCheckmark, IoDownloadOutline, IoAdd, IoOpenOutline } from "react-icons/io5";
 import { IoImageOutline, IoSparklesOutline } from "react-icons/io5";
-import { PLATFORMS, pf, detectPlatform, cleanTitle, catalogSearch, officialSearch, officialCovers, TEST_GAMES, ACCEPT } from "@/lib/arcade";
+import { PLATFORMS, pf, detectPlatform, cleanTitle, catalogSearch, useCapture, officialSearch, officialCovers, TEST_GAMES, ACCEPT } from "@/lib/arcade";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 
 // L'artwork d'un jeu qu'on ajoute : touche la vignette pour en choisir un (recherche SteamGridDB, lien, fichier, Ctrl V)
@@ -134,6 +134,7 @@ function LinkTab({ def, onOk }) {
 }
 
 // ---------- Catalogue libre : Homebrew Hub (homebrews GB, GBC, GBA, NES) + la sélection de test
+const Capture = ({ it }) => { const u = useCapture(it.shot), p = pf(it.platform); return <span className="ar-cat-shot" style={u ? { backgroundImage: `url("${u}")` } : undefined}>{!u && <i>{p.short}</i>}<em className="ar-pill">{p.short}</em></span>; };
 function CatalogTab({ have, onInstall }) {
   const [q, setQ] = useState(""); const [plat, setPlat] = useState("");
   const [res, setRes] = useState(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
@@ -152,7 +153,7 @@ function CatalogTab({ have, onInstall }) {
     const got = owned.has(norm(it.title)); const sent = done[it.slug || it.title]; const p = pf(it.platform);
     return (
       <div className="ar-cat" style={{ "--pc": p.color }}>
-        <span className="ar-cat-shot" style={it.shot ? { backgroundImage: `url("${it.shot}")` } : undefined}>{!it.shot && <i>{p.short}</i>}<em className="ar-pill">{p.short}</em></span>
+        <Capture it={it} />
         <b>{it.title}</b>
         <small>{[it.dev, it.license && "licence " + it.license].filter(Boolean).join(" · ")}</small>
         {it.tags?.length > 0 && <span className="ar-tags">{it.tags.slice(0, 2).map((t) => <i key={t}>{t}</i>)}</span>}

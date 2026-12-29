@@ -7,6 +7,7 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Arcade : ta partie en cours est tout en haut, et des onglets fixes mènent à l'Accueil, à la Ludothèque, au Shop, aux Consoles et à l'Album.",
           "Jaquette et reliure : livre broché, livre relié et livre en étui sont trois objets séparés, chacun avec ses modèles.",
           "Six reliures qui laissent l'artwork entier : image pleine, dos toilé, dos cuir, couture visible, imprimé sur toile, tranche dorée. Gaufrée, Japonaise, Toile et Toile à motif restent ; le Grimoire a un vrai vieux cuir.",
           "Quatre étuis avec l'artwork : illustré, transparent, demi-étui, à fenêtre.",
@@ -508,6 +509,7 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Le Shop de l'Arcade retrouve ses images, ses installations et ses centaines de jeux. Un jeu sans capture garde sa jaquette dessinée.",
           "Au téléphone, les applis ouvertes sont de grandes cartes ; plus rien ne se chevauche.",
           "Jaquette et reliure au téléphone : l'aperçu et « Enregistrer » restent à l'écran pendant que tu choisis.",
           "Le clic long sur un livre propose les mêmes objets que la jaquette : broché, relié, en étui.",

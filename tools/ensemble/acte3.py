@@ -11,7 +11,7 @@ with sync_playwright() as p:
   b=p.chromium.launch(args=ARGS+['--use-gl=swiftshader','--enable-unsafe-swiftshader']); A=page(b,'Ada','ada'); A.route('https://cdn.emulatorjs.org/**',ejs); L=page(b,'Lina',W=(1280,800))
   v=api('ada','ada-okonkwo','POST','/admin/voyage-lien',{"prenom":"Lina","niveau":"ensemble","duree":"30j","acces":"cles"}); api(None,'ada-okonkwo','POST','/voyage/tampon',{},{'X-Visa':v['cle']}); pid=v['id']
   os_(A,'ada-okonkwo'); L.goto(f"{U}/ada-okonkwo/voyage/v/{v['cle']}"); L.wait_for_selector('[data-testid=vt-direct]',timeout=40000); A.wait_for_selector('.rei-b.gens .la',timeout=30000)
-  A.evaluate("window.dispatchEvent(new CustomEvent('nx-cote',{detail:'arcade'}))"); A.wait_for_timeout(2500); T(A,'arcade-add'); A.wait_for_timeout(1200); shot(A,'g0')
+  A.evaluate("window.dispatchEvent(new CustomEvent('nx-cote',{detail:'arcade'}))"); A.wait_for_timeout(2500); T(A,'sw-ico-ludo'); A.wait_for_timeout(700); T(A,'arcade-add'); A.wait_for_timeout(1200); shot(A,'g0')
   A.locator('[data-testid=arcade-add-panel] input[type=file]:not([accept*="image"])').last.set_input_files('/home/claude/reel/deux.nes'); A.wait_for_timeout(1200); T(A,'arcade-files-send'); A.wait_for_timeout(4000); shot(A,'g1')
   I=[x for x in A.evaluate("[...document.querySelectorAll('[data-testid^=arcade-]')].map(e=>e.dataset.testid)") if 'jeu' not in x]; print(I)
   c=[x for x in I if x.startswith('arcade-game') or x.startswith('arcade-play')]

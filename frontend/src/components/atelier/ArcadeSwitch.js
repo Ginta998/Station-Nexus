@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useCouleur } from "@/lib/couleurImage";
-import { IoPlay, IoPlayForward, IoSaveOutline, IoInformationCircleOutline, IoEllipsisHorizontal, IoCloudUploadOutline, IoStorefrontOutline, IoGameControllerOutline, IoImagesOutline, IoAdd, IoLibraryOutline, IoChevronBack, IoClose } from "react-icons/io5";
+import { IoPlay, IoPlayForward, IoSaveOutline, IoInformationCircleOutline, IoEllipsisHorizontal, IoCloudUploadOutline, IoStorefrontOutline, IoGameControllerOutline, IoImagesOutline, IoAdd, IoLibraryOutline, IoClose } from "react-icons/io5";
 import { pf, playTime, ago, PLATFORMS } from "@/lib/arcade";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import GameBox, { Cartridge, KJ } from "@/components/atelier/ArcadeCart";
@@ -30,6 +30,13 @@ function Actes({ g, onPlay, onCard, onSaves, onFile, menu, court }) {
   );
 }
 
+// 29 déc. (Brichel : « le menu est bizarrement en milieu de page, un Shop en couleur alors que je ne suis pas dessus ») :
+// des onglets toujours en haut, sur toutes les pages ; seul celui où l'on est s'allume
+const ONGLETS = [["accueil", "Accueil", IoPlayForward], ["ludo", "Ludothèque", IoLibraryOutline], ["shop", "Shop", IoStorefrontOutline], ["consoles", "Consoles", IoGameControllerOutline], ["album", "Album", IoImagesOutline]];
+export function ArcadeOnglets({ page, onPage }) {
+  return (<nav className="sw-ong" aria-label="Arcade">{ONGLETS.map(([k, l, I]) => <button key={k} className={page === k ? "on" : ""} aria-current={page === k ? "page" : undefined} onClick={() => onPage(k)} data-testid={`sw-ico-${k}`}><I size={21} /><span>{l}</span></button>)}</nav>);
+}
+
 export function ArcadeAccueil({ all, onPlay, onCard, onSaves, onFile, menuFor, onPage, onAdd, onLib, pseudo = "" }) {
   const L = [...all].sort((a, b) => (b.last_played_at || "").localeCompare(a.last_played_at || "") || (b.added_at || "").localeCompare(a.added_at || ""));
   const [sel, setSel] = useState(0); const i = Math.min(sel, Math.max(0, L.length - 1)); const g = L[i];
@@ -39,7 +46,6 @@ export function ArcadeAccueil({ all, onPlay, onCard, onSaves, onFile, menuFor, o
   useEffect(() => { const el = row.current?.children[i]; if (el && row.current) row.current.scrollTo({ left: el.offsetLeft - row.current.clientWidth / 2 + el.offsetWidth / 2, behavior: "smooth" }); }, [i]);
   const p = g ? pf(g.platform) : null; const fond = g ? heroOf(g) || g.cover : "";
   const teinte = useCouleur(g ? g.cover || heroOf(g) : ""); // le fond prend la couleur du jeu choisi
-  const ico = [["shop", "Shop", <IoStorefrontOutline size={24} />, "at-shop"], ["consoles", "Consoles", <IoGameControllerOutline size={24} />, "at-arcade"], ["album", "Album", <IoImagesOutline size={24} />, "c-inserer"], ["ajout", "Ajouter", <IoAdd size={24} />, "c-ajouter"]];
   return (
     <div className="sw-zone" data-testid="arcade-accueil" style={{ "--gc": teinte || (p ? p.color : "transparent") }}>
       <div className="sw-hero" aria-hidden="true">
@@ -48,10 +54,13 @@ export function ArcadeAccueil({ all, onPlay, onCard, onSaves, onFile, menuFor, o
       </div>
       <header className="sw-top"><span className="sw-me" title={pseudo}>{(pseudo || "N")[0].toUpperCase()}</span><span className="sp" /><span className="sw-time">{String(h.getHours()).padStart(2, "0")}:{String(h.getMinutes()).padStart(2, "0")}</span></header>
       {L.length ? <>
-        <div className="sw-cur" key={g.id}>
+        <div className={"sw-cur" + (shotOf(g)?.img ? " a-ecran" : "")} key={g.id}>
+          {shotOf(g)?.img && <button className="sw-ecran" onClick={() => onPlay(g, "auto")} aria-label={"Reprendre " + g.title} style={{ backgroundImage: `url("${shotOf(g).img}")` }} data-testid="sw-ecran"><i><IoPlayForward size={22} /></i></button>}
+          <div className="sw-cur-t">
           <b>{g.title}</b>
           <small className="mono"><span className="ar-pill" style={{ "--pc": p.color }}>{p.short}</span>{isWish(g) ? "FICHIER À AJOUTER" : g.play_seconds ? playTime(g.play_seconds).toUpperCase() + " DE JEU" : "JAMAIS LANCÉ"}{g.last_played_at ? " · " + ago(g.last_played_at).toUpperCase() : ""}</small>
           <Actes g={g} onPlay={onPlay} onCard={onCard} onSaves={onSaves} onFile={onFile} menu={menuFor} />
+          </div>
         </div>
         <section className="sw-row" ref={row} tabIndex={0} onKeyDown={key} aria-label="Tes jeux récents">
           {L.slice(0, 12).map((x, n) => { const q = pf(x.platform); return (
@@ -64,17 +73,14 @@ export function ArcadeAccueil({ all, onPlay, onCard, onSaves, onFile, menuFor, o
           <button className="sw-tile all" style={{ "--i": Math.min(12, L.length) }} onClick={onLib} aria-label="Toute la ludothèque"><span className="sw-tile-in"><IoLibraryOutline size={30} /><small>Toute la ludothèque</small></span></button>
         </section>
       </> : <section className="sw-vide"><b>Ta console attend ses premiers jeux</b><span className="sw-acts"><button className="sw-b main" onClick={() => onPage("shop")}><IoStorefrontOutline size={18} />Ouvrir le catalogue</button><button className="sw-b" onClick={onAdd}><IoAdd size={18} />Mes fichiers</button></span></section>}
-      <nav className="sw-icons">{ico.map(([k, l, I, n], m) => (
-        <button key={k} className={"sw-ico" + (k === "shop" ? " shop" : "")} style={{ "--i": m }} onClick={() => (k === "ajout" ? onAdd() : onPage(k))} data-testid={`sw-ico-${k}`}><span>{I}</span><small>{l}</small></button>))}
-      </nav>
     </div>
   );
 }
 
-export function ArcadeConsoles({ all, onBack, onCons }) {
+export function ArcadeConsoles({ all, onCons }) {
   return (
     <div className="sw-zone pg" data-testid="arcade-consoles">
-      <header className="sw-pg-h"><button className="sh-back" onClick={onBack} aria-label="Retour"><IoChevronBack size={18} /></button><h1>Les consoles</h1></header>
+      <header className="sw-pg-h"><h1>Les consoles</h1></header>
       <div className="sw-cons">{PLATFORMS.map((c) => { const L = all.filter((g) => pf(g.platform).k === c.k); const t = L.reduce((s, g) => s + (g.play_seconds || 0), 0); return (
         <button key={c.k} className={"sw-con" + (L.length ? "" : " vide")} style={{ "--pc": c.color }} onClick={() => onCons(c.k)} data-testid={`sw-con-${c.k}`}>
           <span className="sw-con-k">{KJ[c.k]}</span><span className="ar-pill big">{c.short}</span><b>{c.label}</b><small className="mono">{c.gen.toUpperCase()}</small>
@@ -86,12 +92,12 @@ export function ArcadeConsoles({ all, onBack, onCons }) {
   );
 }
 
-export function ArcadeAlbum({ all, onBack, onPlay }) {
+export function ArcadeAlbum({ all, onPlay }) {
   const S = []; all.forEach((g) => Object.entries(g.prefs?.shots || {}).forEach(([k, v]) => { if (v?.img) S.push({ g, k, v }); }));
   S.sort((a, b) => String(b.v.at || "").localeCompare(String(a.v.at || "")));
   return (
     <div className="sw-zone pg" data-testid="arcade-album">
-      <header className="sw-pg-h"><button className="sh-back" onClick={onBack} aria-label="Retour"><IoChevronBack size={18} /></button><h1>L'album</h1><small className="mono">{S.length} CAPTURE{S.length > 1 ? "S" : ""}</small></header>
+      <header className="sw-pg-h"><h1>L'album</h1><small className="mono">{S.length} CAPTURE{S.length > 1 ? "S" : ""}</small></header>
       {S.length ? <div className="sw-album">{S.map((x) => (
         <button key={x.g.id + x.k} className="sw-shot" onClick={() => onPlay(x.g, x.k)} title="Reprendre ici"><span style={{ backgroundImage: `url("${x.v.img}")` }} /><b>{x.g.title}</b><small className="mono">{SLOT(x.k)}{x.v.at ? " · " + ago(x.v.at).toUpperCase() : ""}</small></button>))}
       </div> : <p className="at-empty">Les captures de tes parties apparaîtront ici.</p>}
