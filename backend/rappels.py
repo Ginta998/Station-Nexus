@@ -1,6 +1,8 @@
 """Les rappels d'une sortie (29 décembre 2026, Brichel : « j'ai pas vu de bouton pour activer le rappel aux abonnés et à quel moment »).
-Une œuvre, une suite ou un évènement daté prévient les appareils abonnés aux moments que l'artiste a cochés, et à aucun autre.
+Une œuvre, une suite ou un évènement daté prévient, aux moments que l'artiste a cochés, ceux qui reçoivent « Tout » et ceux qui ont touché « Préviens-moi » pour elle.
+Qui l'a demandé sans notifications reçoit un mail.
 La passe tourne toutes les minutes, dans chaque Station. Un rappel ne part qu'une fois par date, et jamais en retard au point de mentir."""
+import asyncio
 import logging
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -63,8 +65,7 @@ async def _a_venir(db):
             for i, u in enumerate(c.get(k) or []):
                 a, t = c["annonces_suites"].get(u.get("id")) or {}, parse_iso(u.get("release_at"))
                 if t and a.get("rappels") and not u.get("masque"):
-                    # un titre musical n'a pas d'autre annonce de sortie : ceux qui suivent l'œuvre sont prévenus ici
-                    yield f"s:{u['id']}", f"{c.get('title') or ''}, {nom.lower()} {i + 1}", t, False, a["rappels"], a.get("mot") or "", f"/oeuvre/{c['id']}", a.get("le"), "" if k == "tracks" else c["id"]
+                    yield f"s:{u['id']}", f"{c.get('title') or ''}, {nom.lower()} {i + 1}", t, False, a["rappels"], a.get("mot") or "", f"/oeuvre/{c['id']}", a.get("le"), c["id"]
     async for e in db.roadmap.find({"date_type": "exact", "release_date": {"$gt": ici[:10]}}, {"_id": 0, "poster": 0}):
         brut = str(e.get("release_date") or "")
         jour = "T" not in brut
@@ -75,8 +76,8 @@ async def _a_venir(db):
         R = e.get("rappels")
         if R is None:  # écrit avant le choix des rappels : la veille, comme avant, sauf s'il est déjà parti
             R = [] if e.get("reminder_sent") else ["veille"]
-        if t and R:
-            yield f"e:{e['id']}", e.get("title") or "Une sortie", t, jour, R, e.get("description") or e.get("subtitle") or "", "/planning", e.get("rappels_le"), ""
+        if t:
+            yield f"e:{e['id']}", e.get("title") or "Une sortie", t, jour, R, e.get("description") or e.get("subtitle") or "", "/planning", e.get("rappels_le"), e["id"]
 
 
 def _dire(nom, k, t, jour, mot):
@@ -89,7 +90,9 @@ def _dire(nom, k, t, jour, mot):
 async def passe():
     db, maintenant = _ctx["db"], datetime.now(timezone.utc)
     async for cle, nom, t, jour, R, mot, url, choisi, cid in _a_venir(db):
-        for k in R:
+        # l'œuvre, le chapitre et l'épisode ont leur annonce de sortie (_notify_release) ; un évènement n'en a pas : qui l'a demandé est prévenu ici, toujours
+        seul = cle.startswith("e:")
+        for k in [*R, *(["sortie"] if seul and "sortie" not in R else [])]:
             q = moment(t, k, jour) if k in MOMENTS else None
             if not q or q > maintenant or maintenant - q > MOMENTS[k][1] or (choisi and parse_iso(choisi) and parse_iso(choisi) > q):
                 continue
@@ -98,24 +101,42 @@ async def passe():
             r = await db.release_sent.update_one({"id": sid}, {"$setOnInsert": {"id": sid, "creation_id": cid, "at": now_iso()}}, upsert=True)
             if not r.upserted_id:
                 continue
-            deja = set()
-            if k == "sortie" and cid:  # ceux qui suivent l'œuvre ont déjà reçu sa sortie (_notify_release)
-                deja = {w.get("user_id") async for w in db.release_watch.find({"creation_id": cid}, {"_id": 0, "user_id": 1})} | {f["id"] async for f in db.users.find({"favorites": cid}, {"_id": 0, "id": 1})}
+            suivent = await db.release_watch.find({"creation_id": cid}, {"_id": 0}).to_list(5000)
+            siens = {w["user_id"] for w in suivent if w.get("user_id")}
+            appareils = {s["id"]: s for s in await db.push_subscriptions.find(_ctx["subs_ici"]({"pref": "all"}), {"_id": 0}).to_list(5000)} if k in R else {}
+            if k == "sortie" and not seul:  # ceux qui suivent l'œuvre viennent de recevoir sa sortie
+                siens |= {f["id"] async for f in db.users.find({"favorites": cid}, {"_id": 0, "id": 1})}
+                appareils, suivent = {i: s for i, s in appareils.items() if s.get("user_id") not in siens}, []
+            elif siens:
+                appareils.update({s["id"]: s for s in await db.push_subscriptions.find({"user_id": {"$in": list(siens)}, "pref": {"$ne": "off"}}, {"_id": 0}).to_list(5000)})
             titre, corps = _dire(nom, k, t, jour, mot)
-            n = 0
-            for s in await db.push_subscriptions.find(_ctx["subs_ici"]({"pref": "all"}), {"_id": 0}).to_list(5000):
-                if s.get("user_id") not in deja:
-                    n += bool(await _ctx["envoyer"](s, {"title": titre, "body": corps, "url": url, "tag": f"sortie-{cid or cle[2:]}", "kind": "public"}))
-            logger.info("Rappel %s (%s) : %d appareils", cle, k, n)
+            recu, mails = set(), set()
+            for s in appareils.values():
+                if await _ctx["envoyer"](s, {"title": titre, "body": corps, "url": url, "tag": f"sortie-{cid}", "kind": "public"}):
+                    recu.add(s.get("user_id"))
+            for w in suivent:
+                em = (w.get("email") or "").lower()
+                if em and em not in mails and (not w.get("user_id") or w["user_id"] not in recu) and _ctx["mail_pret"]():
+                    mails.add(em)
+                    await _ctx["mail"](em, titre, corps, url, w.get("token") or "")
+                    await asyncio.sleep(0.6)
+            logger.info("Rappel %s (%s) : %d personnes par notification, %d par mail", cle, k, len(recu), len(mails))
 
 
-def build_rappels(db, require_admin, envoyer, subs_ici):
-    _ctx.update(db=db, envoyer=envoyer, subs_ici=subs_ici)
+def build_rappels(db, require_admin, envoyer, subs_ici, mail, mail_pret):
+    _ctx.update(db=db, envoyer=envoyer, subs_ici=subs_ici, mail=mail, mail_pret=mail_pret)
     r = APIRouter()
 
     @r.get("/admin/abonnes")
-    async def abonnes(_a=Depends(require_admin)):
-        """Combien de personnes recevront un rappel, tous leurs appareils comptés une fois."""
-        return {"n": len(await db.push_subscriptions.distinct("user_id", subs_ici({"pref": "all"})))}
+    async def abonnes(cid: str = "", a=Depends(require_admin)):
+        """Combien de personnes seront prévenues, l'artiste non compté : un nombre, jamais des noms."""
+        gens = set(await db.push_subscriptions.distinct("user_id", subs_ici({"pref": "all"})))
+        if cid:
+            W = await db.release_watch.find({"creation_id": cid}, {"_id": 0, "user_id": 1, "email": 1}).to_list(5000)
+            ids = [w["user_id"] for w in W if w.get("user_id")]
+            gens |= set(await db.push_subscriptions.distinct("user_id", {"user_id": {"$in": ids}, "pref": {"$ne": "off"}}))
+            if mail_pret():
+                gens |= {w.get("user_id") or w["email"] for w in W if w.get("user_id") or w.get("email")}
+        return {"n": len(gens - {a["id"], "", None})}
 
     return r

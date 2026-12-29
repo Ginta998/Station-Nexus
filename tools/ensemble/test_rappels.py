@@ -3,12 +3,14 @@ import os,sys
 os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999",GARDE="off")
 import mongomock_motor, motor.motor_asyncio
 motor.motor_asyncio.AsyncIOMotorClient=mongomock_motor.AsyncMongoMockClient
-sys.path.insert(0,''+__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"..","..","backend")+'')
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','backend'))
 import server,rappels,anyio
 from datetime import datetime,timedelta,timezone
 E=[]; F=0
 async def faux(s,d): E.append((s['user_id'],d['title'],d['body'],d['url'])); return True
-server._send_push_sub=faux; db=server.db; now=lambda **k:(datetime.now(timezone.utc)+timedelta(**k)).isoformat()
+server._send_push_sub=faux; db=server.db; M=[]
+async def fmail(em,t,h,headers=None): M.append((em,t,h)); return True
+server._send_email=fmail; os.environ['RESEND_API_KEY']='x'; now=lambda **k:(datetime.now(timezone.utc)+timedelta(**k)).isoformat()
 def ok(t,c):
   global F; F+=not c; print('OK  ' if c else 'FAUX',t)
 async def tour(): E.clear(); await rappels.passe(); return list(E)
@@ -37,5 +39,10 @@ async def main():
   ok('évènement sans heure',str(rappels.moment(t,'veille',True))[:16]=='2027-03-27 18:00' and str(rappels.moment(t,'sortie',True))[:16]=='2027-03-28 09:00' and rappels.moment(t,'heure',True) is None)
   await db.roadmap.insert_one({'id':'v','title':'Vieux','date_type':'exact','release_date':now(hours=23,minutes=59)}); r=await tour(); ok("un évènement d'avant garde son rappel de la veille",len(r)==2 and r[0][3]=='/planning')
   await db.roadmap.insert_one({'id':'n','title':'Non','date_type':'exact','release_date':now(hours=23,minutes=59),'rappels':[]}); ok('un évènement réglé sur « Non »',await tour()==[])
+  # « Préviens-moi » : cette sortie et rien d'autre
+  await W('Suivie',sort_le=now(hours=23,minutes=59),rappels=['veille'],sortie_mot='<b>Mots</b>'); await db.release_watch.insert_many([{'creation_id':'Suivie','user_id':'d','email':'d@x.fr','token':'td'},{'creation_id':'Suivie','user_id':'','email':'anonyme@x.fr','token':'ta'},{'creation_id':'Suivie','user_id':'z','email':'z@x.fr','token':'tz'}]); M.clear()
+  r=await tour(); ok("qui l'a demandé reçoit, même réglé sur « Mes messages »",sorted(x[0] for x in r)==['a','b','d']); ok('sans notification : un mail, jamais les deux',sorted(x[0] for x in M)==['anonyme@x.fr','z@x.fr'] and 't=ta' in M[0][2] and '&lt;b&gt;' in M[0][2])
+  await db.roadmap.insert_one({'id':'expo','title':'Expo','date_type':'exact','release_date':now(minutes=-1),'rappels':[]}); await db.release_watch.insert_one({'creation_id':'expo','user_id':'d','email':'d@x.fr','token':'e'}); r=await tour(); ok('un évènement sur « Non » : seul celui qui a demandé',[x[0] for x in r]==['d'])
+  E.clear(); await server._journal_push({'id':'j','title':'Carnet'}); ok('le journal ne va qu\'à « Tout »',sorted(x[0] for x in E)==['a','b'])
   ok('aucun pictogramme dans les textes',all(ord(c)<0x2600 for x in E for c in x[1]+x[2]))
 anyio.run(main); print('FAUTES',F)

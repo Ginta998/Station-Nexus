@@ -151,16 +151,16 @@ function Frame({ html, phone }) {
   return <iframe ref={ref} className={"nl-frame" + (phone ? " phone" : "")} title="Aperçu de la newsletter" sandbox="allow-same-origin allow-popups" srcDoc={html.replace("%%UNSUB%%", "#")} data-testid="nl-frame" />;
 }
 
-// À chaque sortie programmée, un email part tout seul : à ceux qui ont cliqué « Me prévenir », et, si tu veux, à toute la liste
+// À chaque sortie programmée, un email part tout seul : à ceux qui ont cliqué « Préviens-moi », et, si tu veux, à toute la liste
 function AutoMail() {
   const qc = useQueryClient();
   const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const on = !!st?.release_mail_all;
-  const flip = async () => { try { await updateSettings({ ...(st || {}), release_mail_all: !on }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(!on ? "Chaque sortie préviendra aussi toute la liste" : "Seuls ceux qui ont cliqué « Me prévenir » seront prévenus"); } catch (_) { toast.error("Réglage non enregistré"); } };
+  const flip = async () => { try { await updateSettings({ ...(st || {}), release_mail_all: !on }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success(!on ? "Chaque sortie préviendra aussi toute la liste" : "Seuls ceux qui ont cliqué « Préviens-moi » seront prévenus"); } catch (_) { toast.error("Réglage non enregistré"); } };
   return (
     <label className="nl-auto" data-testid="nl-automail">
       <input type="checkbox" checked={on} onChange={flip} />
-      <span><b>Email automatique à chaque sortie</b><small>Il part toujours à ceux qui ont cliqué « Me prévenir » dans le monde de l'œuvre. Coché : aussi à tous les abonnés de la newsletter.</small></span>
+      <span><b>Email automatique à chaque sortie</b><small>Il part toujours à ceux qui ont cliqué « Préviens-moi » dans le monde de l'œuvre. Coché : aussi à tous les abonnés de la newsletter.</small></span>
     </label>
   );
 }

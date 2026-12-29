@@ -503,7 +503,7 @@ function NotificationsManager() {
   };
 
   const PREFS = [
-    { v: "all", label: "Tout", desc: "Le Salon et tes messages" },
+    { v: "all", label: "Tout", desc: "Les sorties, le journal, le Salon et tes messages" },
     { v: "dm", label: "Mes messages", desc: "Seulement ce qui t'est adressé" },
     { v: "off", label: "Désactivé", desc: "Aucune notification" },
   ];

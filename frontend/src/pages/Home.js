@@ -95,7 +95,7 @@ function Poster({ it, idx, catLabel, soon, isAdmin, featured, onOpen, onEdit, on
 export default function Home() {
   const THEMES = useThemeList();
   const nav = useNavigate();
-  const { isAdmin, sfx, theme, playAmbient, toggleWish, isWished } = useApp();
+  const { isAdmin, sfx, theme, playAmbient } = useApp();
   const [tapeId, setTapeId] = useState(""); // une cassette du journal s'écoute sur place
   const nexus = useExperience() === "nexus"; // en Nexus, une entrée se lit directement (livre, VHS, vinyle, cassette)
   const openJournal = (e) => { sfx("select"); if (e.format === "cassette" || nexus) setTapeId(e.id); else nav(`/journal/${e.id}`); };
@@ -324,8 +324,7 @@ export default function Home() {
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
   }, [all]);
 
-  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)}
-    dansListe={(it) => !!isWished?.(it.id)} liste={(it) => { if (!toggleWish) { nav("/planning"); return; } toggleWish(it.id); toast.success(isWished?.(it.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu de sa sortie"); }} />;
+  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
   const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail" }[une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   let gi = 0; // compteur d'index global pour les affiches

@@ -4147,9 +4147,9 @@ def _clean_journal(payload) -> Dict[str, Any]:
 
 
 async def _journal_push(entry: dict):
-    data = {"title": f"📓 Journal de bord — {entry['title']}"[:80], "body": (entry.get("subtitle") or "Nouvelle entrée dans le journal")[:140],
+    data = {"title": f"Journal de bord : {entry['title']}"[:80], "body": (entry.get("subtitle") or "Nouvelle entrée dans le journal")[:140],
             "url": f"/journal/{entry['id']}", "tag": f"journal-{entry['id']}", "kind": "public"}
-    subs = await db.push_subscriptions.find(_subs_ici({"pref": {"$ne": "off"}}), {"_id": 0}).to_list(5000)
+    subs = await db.push_subscriptions.find(_subs_ici({"pref": "all"}), {"_id": 0}).to_list(5000)  # « Mes messages » : seulement ce qui lui est adressé
     for sub in subs:
         await _send_push_sub(sub, data)
 
@@ -4579,7 +4579,7 @@ async def get_watch(cid: str, authorization: Optional[str] = Header(None)):
 @api_router.post("/creations/{cid}/watch")
 async def add_watch(cid: str, body: WatchIn, request: Request, authorization: Optional[str] = Header(None)):
     rate_limit(request, "watch", 20, 3600)
-    if not await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1}):
+    if not await db.creations.find_one({"id": cid, "brouillon": {"$ne": True}}, {"_id": 0, "id": 1}) and not await db.roadmap.find_one({"id": cid}, {"_id": 0, "id": 1}):  # une œuvre, ou un évènement du planning
         raise HTTPException(404, "Œuvre introuvable")
     user = await _optional_user(authorization)
     email = ((user or {}).get("email") or body.email or "").strip().lower()
@@ -4616,6 +4616,17 @@ def _release_mail(c: dict, label: str, url: str, early: bool = False) -> str:
               "text-decoration:none;border-radius:4px'>Lire maintenant</a></p>"
               "<p style='margin-top:22px;font-size:12px;color:#888'><a href='%%UNSUB%%' style='color:#888'>Ne plus être prévenu</a></p>")
     return _mail_html(head, body)
+
+
+def _rappel_mail(titre: str, corps: str, chemin: str, token: str) -> str:
+    """Le même rappel, par mail, pour qui l'a demandé et n'a pas de notifications."""
+    e = _html.escape
+    return _mail_html(e(titre), f"<p style='margin:0 0 18px'>{e(corps)}</p><p><a href='{_base_ici()}{chemin}' style='display:inline-block;padding:11px 20px;background:#d4b26a;color:#111;font-weight:bold;text-decoration:none'>Voir sur la Station</a></p>"
+                      f"<p style='margin-top:22px;font-size:12px;color:#888'><a href='{_api_ici()}/watch/unsubscribe?t={token}' style='color:#888'>Ne plus être prévenu</a></p>")
+
+
+async def _envoyer_rappel_mail(em: str, titre: str, corps: str, chemin: str, token: str) -> bool:
+    return await _send_email(em, titre, _rappel_mail(titre, corps, chemin, token))
 
 
 async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = False, tier: str = ""):
@@ -4858,7 +4869,7 @@ _fin_router, FIN_CFG = fin.build_finances(db, require_plateforme, require_admin,
 api_router.include_router(_fin_router)
 import notifs  # noqa: E402
 import rappels  # noqa: E402
-api_router.include_router(rappels.build_rappels(db, require_admin, lambda s, d: _send_push_sub(s, d), _subs_ici))
+api_router.include_router(rappels.build_rappels(db, require_admin, lambda s, d: _send_push_sub(s, d), _subs_ici, lambda *a: _envoyer_rappel_mail(*a), lambda: bool(_resend_key())))
 api_router.include_router(notifs.build_notifs(db, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici))
 api_router.include_router(_tour_router)
 from licences import build_licences_router  # noqa: E402

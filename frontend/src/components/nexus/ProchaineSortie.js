@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IoCalendarOutline } from "react-icons/io5";
 import { posterUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import Previens from "./Previens";
 import { dateDe, heureDe } from "@/components/atelier/nexusos/oeuvres";
 
 const p2 = (n) => String(n).padStart(2, "0");
@@ -17,7 +18,7 @@ export const imageDe = (d, w = 600) => (d.poster ? d.poster : d.it?.has_poster ?
 export const quandDe = (d) => (!d.at ? d.quand || "Bientôt" : d.jour ? dateDe(d.at) : `${dateDe(d.at)} à ${heureDe(d.at)}`);
 function Compte({ d, fini }) { const c = useCompte(d.at, fini); return <span className="cd-num" data-testid="drop-compte">{c.zero ? (d.jour ? "C'est aujourd'hui" : "C'est l'heure") : <>{c.j}<small>J</small> {c.h}<small>:</small>{c.m}<small>:</small>{c.s}</>}</span>; }
 
-export default function ProchaineSortie({ s, kanji, admin, ouvrir, regler, programmer, planning, liste, dansListe, relire }) {
+export default function ProchaineSortie({ s, kanji, admin, ouvrir, regler, programmer, planning, relire }) {
   const { sfx } = useApp(); const clic = (f) => (e) => { e.stopPropagation(); sfx("select"); f(); };
   if (!s) return admin ? <section className="sx-drop" data-testid="drop-vide"><div className="drop vide"><div className="dinfo"><div className="dt">Aucune sortie prévue</div><div className="ds">Toi seul vois cette ligne. Choisis une date, et le compte à rebours apparaît.</div><button type="button" className="notify" onClick={clic(programmer)} data-testid="drop-programmer"><IoCalendarOutline size={17} aria-hidden="true" /> Programmer une sortie</button></div></div></section> : null;
   const { it, at } = s, im = imageDe(s, 360);
@@ -30,6 +31,6 @@ export default function ProchaineSortie({ s, kanji, admin, ouvrir, regler, progr
       {at && <div className="cd"><Compte key={at} d={s} fini={relire} /></div>}
       {admin && s.cachee && <div className="dcache" data-testid="drop-cachee">Toi seul vois ce compte à rebours.</div>}
       {admin ? <div className="dact"><button type="button" className="notify" onClick={clic(() => regler(s))} data-testid="drop-regler"><IoCalendarOutline size={17} aria-hidden="true" /> {s.cachee ? "Le montrer à mon public" : at ? "Changer la date" : "Choisir la date"}</button><button type="button" className="notify doux" onClick={clic(planning)} data-testid="drop-planning">Planning</button></div>
-        : it ? <button type="button" className="notify" onClick={clic(() => liste(it))} data-testid="drop-notify">{dansListe(it) ? "✓ Dans ma liste" : "Préviens-moi"}</button> : <button type="button" className="notify" onClick={clic(planning)}>Voir le planning</button>}
+        : <Previens id={s.genre === "event" ? s.e.id : it?.id} className="notify" />}
     </div></div></section>;
 }

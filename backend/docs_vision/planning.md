@@ -16,17 +16,20 @@ La date d'un chapitre se change mais ne s'enlève pas ici : l'enlever le publier
 
 ## La page (refaite le 29 décembre)
 Brichel : « si j'ai dix sorties, comment on fait ? » et « il faut clairement une section planning en haut ».
-- Le calendrier en haut, une affiche par jour. L'artiste touche un jour vide pour programmer ; toucher un jour rempli montre sa sortie en grand.
+- Le calendrier en haut, une affiche par jour. Il montre quatre semaines à partir de celle-ci ; les flèches vont aux mois entiers. L'artiste touche un jour vide pour programmer ; toucher un jour rempli montre sa sortie en grand.
 - La prochaine en grand : affiche, mots, compte à rebours, « Préviens-moi » pour le visiteur, l'agenda.
 - Ensuite, toutes les autres en liste. Les dates passées : l'artiste seul les voit, repliées, avec de quoi les supprimer.
 
 ## Les mots et le rappel
 `components/nexus/Prevenir.js` est le même choix partout où une date se règle : planning, accueil, page de l'œuvre, Atelier.
-`backend/rappels.py` envoie, toutes les minutes, aux appareils abonnés aux annonces : une semaine avant, la veille, une heure avant, à la sortie. Rien n'est coché d'office pour une date réglée avant le 29 décembre, sauf la veille des évènements, comme avant.
+`backend/rappels.py` envoie, toutes les minutes, à ceux qui reçoivent « Tout » et à ceux qui ont touché « Préviens-moi » pour cette sortie : une semaine avant, la veille, une heure avant, à la sortie. Une date réglée avant le 29 décembre n'envoie rien tant que l'artiste n'a pas touché « Garder » (la fiche le dit), sauf la veille des évènements, comme avant.
 - Un rappel ne part qu'une fois par date, et jamais trop tard pour rester vrai. Un moment déjà passé quand la date est choisie n'envoie rien.
 - Une sortie que le public ne voit pas ne s'annonce qu'à la sortie.
 - Un évènement sans heure se rappelle à 18 h les jours d'avant, à 9 h le jour même.
 - À la sortie, ceux qui suivent l'œuvre reçoivent leur notification habituelle, pas deux.
+
+## « Préviens-moi »
+`components/nexus/Previens.js` : le même bouton sur l'accueil, le planning et dans le monde d'une œuvre. Il suit cette sortie et rien d'autre (`release_watch`). Avec un compte : une notification si l'appareil en reçoit, sinon un mail. Sans compte : un mail. Un nouvel appareil est réglé sur « Mes messages », jamais sur « Tout » : le Salon ne lui écrit pas.
 
 ## La date perdue du 31
 « Tout publier » mettait en ligne une œuvre programmée sans effacer sa date : l'Atelier disait le 31, le planning rien. Le bouton laisse maintenant les œuvres programmées ; le serveur efface la date d'une œuvre mise en ligne ; le planning dit « déjà ouverte à ton public » s'il en reste une.

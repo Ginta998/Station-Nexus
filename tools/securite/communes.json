@@ -460,8 +460,8 @@
   "qui": [
    "require_admin"
   ],
-  "empreinte": "1a8fccee21aa",
-  "sur": "réservé à l'artiste ; rend un nombre, jamais une personne ni un appareil"
+  "empreinte": "45c8de34c99c",
+  "sur": "réservé à l'artiste ; compte les abonnés de sa Station et ceux qui suivent l'œuvre ; rend un nombre, jamais une personne ni un appareil"
  },
  "rappels.py passe": {
   "touche": [
@@ -469,8 +469,8 @@
    "users"
   ],
   "qui": [],
-  "empreinte": "674b68b12a6b",
-  "sur": "envoie un rappel aux seuls appareils abonnés à cette Station (_subs_ici) ; dans users, ne lit que l'identifiant de ceux qui suivent l'œuvre, pour ne pas les prévenir deux fois"
+  "empreinte": "a4a119db6784",
+  "sur": "aux abonnés de cette Station, et à ceux qui ont eux-mêmes demandé à être prévenus de cette sortie (release_watch de cette Station) ; dans users, seul l'identifiant est lu"
  },
  "remparts.py _remparts": {
   "touche": [
@@ -873,8 +873,8 @@
    "push_subscriptions"
   ],
   "qui": [],
-  "empreinte": "ed2cc14b927e",
-  "sur": "envoie une notification aux abonnés de cette Station ou à la personne concernée ; l'appareil ne sort pas"
+  "empreinte": "e05a9eb4dc8a",
+  "sur": "moins de destinataires qu'avant : seulement ceux de cette Station qui ont choisi « Tout »"
  },
  "server.py _notify_release": {
   "touche": [
