@@ -1,8 +1,9 @@
 import { useEffect, useId } from "react";
 import { ORNEMENT } from "@/components/atelier/edArt";
-import { RELIURES, relOf } from "@/lib/jaquette";
+import { RELIURES, artRel, relOf } from "@/lib/jaquette";
 import { MOTIF_ART, MOTIF_VB, MATIERE_KEYS, motifOk } from "@/lib/motifs";
 import "@/components/atelier/alexEdition.css";
+import "@/components/atelier/alexArt.css";
 
 // Les reliures : une famille de jaquettes (Modifier la jaquette › Reliure). Elles prennent les réglages de la jaquette :
 // couleur (le cuir, la toile, le papier), encre (dorures et titre), police du titre, place du titre, cartouche de la tranche.
@@ -11,7 +12,7 @@ export { RELIURES };
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
 export const roman = (n) => ROMAN[n] || String(n);
 export const edOf = (b) => (b?.edition?.style ? b.edition : relOf(b?.spine));
-export const edCls = (b) => { const e = edOf(b); return e ? ` ed ed-${e.style}${e.reflet === false ? " ed-noreflet" : ""}` : ""; };
+export const edCls = (b) => { const e = edOf(b); return e ? ` ed ed-${e.style}${artRel(e.style) ? " ed-art" : ""}${e.reflet === false ? " ed-noreflet" : ""}` : ""; };
 // un motif au trait (toile à motif, étuis) : le dessin partagé, à la couleur de la dorure
 // le motif d'une toile : celui choisi, la vague par défaut, ou aucun (la toile nue)
 export const motifOf = (sp = {}) => (sp.relM === "aucun" ? "" : motifOk(sp.relM) ? sp.relM : "plan");
@@ -46,6 +47,9 @@ export function useFoil() {
   }, []);
 }
 
+// Le dos d'une reliure « art » : sa matière (toile, cuir, papier) à la couleur choisie ; sans choix, elle prend les couleurs du bord de l'image
+export const Dos = ({ sp, cover }) => <span className="ra-dos">{cover && !sp?.color && <i style={{ backgroundImage: `url(${cover})` }} />}</span>;
+export const estArt = (b) => artRel(edOf(b)?.style);
 // La couverture (remplace le dedans habituel de la couverture)
 export function EditionCover({ b, cover, em }) {
   useFoil();
@@ -56,6 +60,13 @@ export function EditionCover({ b, cover, em }) {
   const edT = sp.edTitre === "non" ? "" : (sp.edTitreT || b.title);
   const title = (cls = "") => (edT ? <span className={"ed-title " + cls}>{edT}</span> : null);
   const sub = sp.edTitre !== "non" && sp.edSous !== "non" && b.sub && <span className="ed-sub">{b.sub}</span>;
+  if (artRel(st)) return (
+    <span className={"ed-cv ra ra-" + st + (cover ? "" : " ra-nu")} style={edVars(sp)} aria-hidden="true">
+      {cover ? <span className="ra-img" style={img} /> : <span className="ra-vide"><i>{em}</i>{title()}{sub}</span>}
+      <Dos sp={sp} cover={cover} /><span className="ra-pli" />
+      <span className="ed-foil" />
+    </span>
+  );
   let inner;
   if (st === "dore") inner = (<>
     <span className="ed-arches top">{[0, 1].map((i) => <span key={i} className={"ed-arch a" + i + (cover ? "" : " blank")} style={img}>{!cover && <i>{em}</i>}</span>)}</span>
@@ -152,7 +163,12 @@ function Astral({ b, cover, em }) {
 }
 
 // La tranche à médaillons : l'emblème en haut, le titre dans son cartouche, le nombre de grandes parties en bas
-export function EditionSpine({ b, em, children }) {
+export function EditionSpine({ b, em, cover, children }) {
+  if (estArt(b)) return (
+    <span className={"ed-sp ra-sp ra-" + edOf(b).style} style={edVars(b.spine)} aria-hidden="true">
+      <Dos sp={b.spine} cover={cover} /><span className="ed-lbl">{children}</span><i className="ra-mk">{em}</i>
+    </span>
+  );
   const n = (b.chapters || b.it?.chapters || b.it?.episodes)?.length || 0;
   return (
     <span className="ed-sp" style={edVars(b.spine)} aria-hidden="true">
@@ -174,6 +190,16 @@ export function Etui({ b, em, cover }) {
   const sp = b.spine || {}; const st = sp.etuiS || ""; const id = "et" + useId().replace(/:/g, "");
   const vars = etuiVars(sp);
   let art;
+  const bg = cover ? { backgroundImage: `url(${cover})` } : undefined;
+  if (["image", "cristal", "demi", "fenetre"].includes(st)) return (
+    <span className={"ed-etui ea ea-" + st + (cover ? "" : " ea-nu") + mxCls(sp.relX)} style={vars} aria-hidden="true">
+      <span className="ea-im" style={bg}>{!cover && <><i>{em}</i><b>{b.title}</b></>}</span>
+      {st === "demi" && <span className="ea-bas"><Matiere sp={sp} /></span>}
+      {st === "fenetre" && <span className="ea-cad"><Matiere sp={sp} /></span>}
+      {st === "cristal" && <span className="ea-verre" />}
+      <span className="ed-foil" />
+    </span>
+  );
   if (st === "rosace") art = (
     <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
       <defs><clipPath id={id}><circle cx="100" cy="135" r="58" /></clipPath></defs>
@@ -231,16 +257,18 @@ export function EtuiLaunch({ b, em, cover, children }) {
 // L'étui en volume : un vrai coffret, avec sa tranche fermée (le titre), son côté ouvert (le dos du livre qui dépasse à peine), son dessus et son dessous
 export function Etui3D({ b, em, cover, fill = false, tilt = false }) {
   const sp = b.spine || {}; const st = sp.etuiS || ""; const m = mxCls(sp.relX) + (st.startsWith("m-") ? " et-m" : "");
-  const side = "et3-f ed-etui et-" + (st || "rayons") + m;
+  const art = ["image", "cristal", "demi", "fenetre"].includes(st);
+  const side = "et3-f ed-etui et-" + (st || "rayons") + m + (art ? " ea-c ea-c-" + st : "");
+  const bord = art && cover && !sp.etuiC && st !== "fenetre" ? <i className="ea-bord" style={{ backgroundImage: `url(${cover})` }} /> : null;
   return (
     <div className={"nx-box et3" + (fill ? " fill" : "") + (tilt ? " tilt" : "")} style={etuiVars(sp)} aria-hidden="true">
       <div className="nx-box-in et3-in">
         <div className="et3-face et3-front"><Etui b={b} em={em} cover={cover} /></div>
-        <div className={"et3-face et3-back " + side}><Matiere sp={sp} /></div>
+        <div className={"et3-face et3-back " + side}>{bord}<Matiere sp={sp} /></div>
         {/* côté ouvert (à gauche, comme on le voit de trois quarts) : le dos du livre dans le coffret, l'auteur, un filet, le titre, la marque */}
-        <div className={"et3-face et3-l " + side}><span className="et3-open et3-book" style={edVars(sp)}><Matiere sp={sp} />{b.author && <span className="et3-ba">{b.author}</span>}<i className="et3-br" /><span className="et3-bt">{b.title}</span><small className="et3-bm">STATION</small></span></div>
-        <div className={"et3-face et3-r " + side}><Matiere sp={sp} /><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}</div>
-        <div className={"et3-face et3-top " + side}><Matiere sp={sp} /></div>
+        <div className={"et3-face et3-l " + side}><span className={"et3-open et3-book" + (estArt(b) ? " ed-" + edOf(b).style : "")} style={edVars(sp)}>{estArt(b) && cover && !sp.color && <i className="ea-bord" style={{ backgroundImage: `url(${cover})` }} />}<Matiere sp={sp} />{b.author && <span className="et3-ba">{b.author}</span>}<i className="et3-br" /><span className="et3-bt">{b.title}</span><small className="et3-bm">STATION</small></span></div>
+        <div className={"et3-face et3-r " + side}>{bord}<Matiere sp={sp} /><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}</div>
+        <div className={"et3-face et3-top " + side}>{bord}<Matiere sp={sp} /></div>
         <div className={"et3-face et3-bot " + side}><Matiere sp={sp} /></div>
       </div>
     </div>
@@ -248,11 +276,11 @@ export function Etui3D({ b, em, cover, fill = false, tilt = false }) {
 }
 
 // Sur l'étagère, un livre rangé dans son étui montre la tranche fermée de l'étui (son titre, son auteur), pas le dos du livre
-export function EtuiSpine({ b }) {
-  const sp = b.spine || {}; const st = sp.etuiS || "";
+export function EtuiSpine({ b, cover }) {
+  const sp = b.spine || {}; const st = sp.etuiS || ""; const art = ["image", "cristal", "demi", "fenetre"].includes(st);
   return (
-    <span className={"ed-etui et-sp et-" + (st || "rayons") + mxCls(sp.relX) + (st.startsWith("m-") ? " et-m" : "")} style={etuiVars(sp)} aria-hidden="true">
-      <Matiere sp={sp} /><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}
+    <span className={"ed-etui et-sp et-" + (st || "rayons") + mxCls(sp.relX) + (st.startsWith("m-") ? " et-m" : "") + (art ? " ea-c ea-c-" + st : "")} style={etuiVars(sp)} aria-hidden="true">
+      {art && cover && !sp.etuiC && st !== "fenetre" && <i className="ea-bord" style={{ backgroundImage: `url(${cover})` }} />}<Matiere sp={sp} /><span className="et3-t">{b.title}</span>{b.author && <span className="et3-a">{b.author}</span>}
     </span>
   );
 }

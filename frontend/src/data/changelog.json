@@ -7,6 +7,11 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Jaquette et reliure : livre broché, livre relié et livre en étui sont trois objets séparés, chacun avec ses modèles.",
+          "Six reliures qui laissent l'artwork entier : image pleine, dos toilé, dos cuir, couture visible, imprimé sur toile, tranche dorée.",
+          "Quatre étuis avec l'artwork : illustré, transparent, demi-étui, à fenêtre.",
+          "Cinq modèles de BD et cinq modèles de manga, à voir avec ton image avant de choisir.",
+          "Lore et mondes : les codex sont mélangés, deux voisins n'ont jamais la même matière.",
           "Alexandrie : les salles refaites, simples, aux couleurs de ta Station, leurs livres devant.",
           "Widgets rangés par artefact : tape « Nexus Drive », tu vois les widgets de Nexus Drive.",
           "Widget Nexus Drive : tes mondes, tes œuvres, tes derniers fichiers ; toucher une image ouvre son dossier.",
@@ -503,8 +508,14 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Une BD ou un manga ne redevient plus un livre quand on ouvre la jaquette.",
+          "Cassettes : plus de ruban « À louer » sur l'image.",
+          "Tes livres n'ont plus de cadre orange sur l'étagère.",
+          "« Nouvelle version » n'est plus écrit sur la couverture : un point discret, et la phrase dans la notice.",
+          "Le kanji de la tranche et les titres tiennent toujours dans leur place.",
+          "Le widget Ton étagère montre les livres de profil, plus larges, plus faciles à toucher ; de face, c'est au choix.",
           "À la une ne montre plus que tes créations publiées ; mondes et œuvres du Drive ont leurs widgets.",
-          "Alexandrie : les couvertures du Hall ne sont plus coupées en haut ; le widget Étagère montre les livres de face, en grand.",
+          "Alexandrie : les couvertures du Hall ne sont plus coupées en haut.",
           "Splashs : la fin est un vrai fondu, sans clignement ; le bureau et la Station se dessinent dessous avant.",
           "Splashs : chaque son, quel qu'il soit, tombe pile sur le grand moment de l'image ; passer le splash coupe aussi le son.",
           "Bureau : un widget garde sa place, rien ne vient combler le trou d'un autre.",

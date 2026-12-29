@@ -46,11 +46,13 @@ export function ObjetsFaces({ livres, covers = {}, onOpen, prog = {}, rangs = 1 
 }
 
 // l'étagère : les tranches côte à côte, posées sur la planche
+// 29 déc. (Brichel) : toujours de profil, un livre après l'autre comme dans Alexandrie, mais plus gros dans la même place :
+// des tranches plus courtes et plus larges, donc agrandies ; on les touche sans viser
 export function ObjetsEtagere({ livres, covers = {}, onOpen, prog = {} }) {
-  const [r, z] = useTient(1.35, livres.length);
+  const [r, z] = useTient(1.6, livres.length);
   return (<div className="wob-et" ref={r}>
     <div className="wob-r" style={{ zoom: z }}>{livres.map((b) => <span key={b.id} className="wob-v" data-stop>
-      <Volume b={b} cover={covers[b.id]} onPick={() => onOpen(b)} st={null} />
+      <Volume b={b} cover={covers[b.id]} onPick={() => onOpen(b)} st={null} trapu />
       {prog[b.id]?.page > 0 && <i className="wob-p" style={{ width: Math.round(((prog[b.id].page + 1) / Math.max(1, prog[b.id].pages)) * 100) + "%" }} />}
     </span>)}</div>
     <i className="wob-planche" aria-hidden="true" />

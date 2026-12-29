@@ -14,6 +14,7 @@ import { WL_CAT } from "@/data/watchlist";
 import { meteoDe, meteoOf } from "@/lib/meteo";
 import { ArcadeV, ARCADE_VARS } from "@/components/atelier/nexusos/arcadeWidgets";
 import { useAlexCatalog } from "@/lib/alexLive";
+import { habiller } from "@/lib/jaquette";
 import { ChezW, DiscussionW, GensW } from "@/components/atelier/nexusos/compagnieWidgets";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
@@ -530,7 +531,10 @@ function RadioPlatine({ s, D, w }) {
 function RadioV(p) { const v = p.w?.v; return v === "bande" ? <RadioBande {...p} /> : v === "disque" ? <RadioDisque {...p} /> : v === "platine" ? <RadioPlatine {...p} /> : <Radio {...p} />; }
 
 // Alexandrie : la couverture en grand, ou l'étagère de tes livres
-const useLivres = (D) => { const { books: BOOKS } = useAlexCatalog();
+// tes livres, avec la jaquette que tu leur as donnée dans Alexandrie
+const habille = (BOOKS, D) => (BOOKS || []).map((b) => habiller(b, D.at.config?.alexandrie?.spines?.[b.id]));
+const useLivres = (D) => { const { books: B0 } = useAlexCatalog(); const S0 = D.at.config?.alexandrie?.spines; const BOOKS = useMemo(() => habille(B0, D), [B0, S0]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
   const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
   const prog = rd("nx-alex-progress", {}); const covers = mergeCovers(rd("nx-alex-covers", {}), D.at.config?.alexandrie?.covers, {});
   const enCours = (BOOKS || []).filter((b) => prog[b.id]?.page > 0).sort((a, b) => (prog[b.id].at || 0) - (prog[a.id].at || 0));
@@ -542,13 +546,15 @@ function LectureCouv({ s, D }) {
   return (<div className={"wi wl-c wob-c " + s} data-stop onClick={() => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })}><ObjetFace b={b} cover={covers[b.id]} />
     <span className="wl-c-t wob-t"><small>{p?.page > 0 ? `PAGE ${p.page + 1} / ${p.pages}` : "À LIRE"}</small>{s !== "s" && <b>{b.title}</b>}</span></div>);
 }
-function LectureEtagere({ s, D }) {
+function LectureEtagere({ s, D, face }) {
+  const ouvre = (b) => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id });
   const { L, prog, covers } = useLivres(D); const n = s === "l" ? 16 : s === "xl" ? 18 : 10;
   if (!L.length) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
   return (<div className={"wi wl-e " + s}><Wt ic="at-alexandrie">TON ÉTAGÈRE</Wt>
-    <ObjetsFaces rangs={s === "l" ? 2 : 1} livres={L.slice(0, n)} covers={covers} prog={prog} onOpen={(b) => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })} /></div>);
+    {face ? <ObjetsFaces rangs={s === "l" ? 2 : 1} livres={L.slice(0, n)} covers={covers} prog={prog} onOpen={ouvre} />
+      : s === "l" ? [0, 1].map((k) => <ObjetsEtagere key={k} livres={L.slice(k * 14, k * 14 + 14)} covers={covers} prog={prog} onOpen={ouvre} />) : <ObjetsEtagere livres={L.slice(0, 16)} covers={covers} prog={prog} onOpen={ouvre} />}</div>);
 }
-function LectureV(p) { const v = p.w?.v; return v === "couverture" ? <LectureCouv {...p} /> : v === "etagere" ? <LectureEtagere {...p} /> : <Lecture {...p} />; }
+function LectureV(p) { const v = p.w?.v; return v === "couverture" ? <LectureCouv {...p} /> : v === "etagere" ? <LectureEtagere {...p} /> : v === "faces" ? <LectureEtagere {...p} face /> : <Lecture {...p} />; }
 
 // ============ Photo : tes images (une, un diaporama, un mur d'inspiration, ou dans un petit appareil) ============
 export const PHOTO_MAX = { photo: 12, mur: 40, appareil: 12 };
@@ -653,7 +659,7 @@ export const WIDGETS = {
   vinyles: { n: "Mes vinyles", d: "Tes albums préférés, un vinyle à la fois : glisse pour passer au suivant", z: ["s", "m", "l"], C: Vinyles,
     vars: [{ v: "", n: "Carte", d: "La pochette, le disque et le titre", z: ["s", "m", "l"] }, { v: "socle", n: "Posé", d: "Le vinyle sur son socle, sans fond, comme chez toi", z: ["s", "m", "l"] }, { v: "disque", n: "Disque", d: "Le disque seul sur son socle, sans fond", z: ["s", "m", "l"] }], perso: (p) => <VinylesPerso {...p} />, exemple: { ex: EX_DISQUES } },
   lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m", "l"], app: "alexandrie", C: LectureV,
-    vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres côte à côte, les commencés d'abord", z: ["m", "l"] }] },
+    vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres de profil, les commencés d'abord", z: ["m", "l"] }, { v: "faces", n: "De face", d: "Tes couvertures, à faire glisser", z: ["m", "l"] }] },
   photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso,
     vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Tes images défilent, se relaient, ou restent en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
   arcade: { n: "Arcade", d: "Tes jeux, le Tournoi des Légendes, le problème du jour…", z: ["s", "m", "l", "xl"], app: "arcade", C: ArcadeV, vars: ARCADE_VARS },

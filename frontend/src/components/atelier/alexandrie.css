@@ -96,7 +96,8 @@
 .ax-vol:hover,.ax-vol:focus-visible{transform:translateY(-14px) rotate(0deg);outline:none;filter:none}
 .ax-vol-art{flex:0 0 auto;width:calc(100% - 12px);height:70px;margin-top:8px;display:grid;place-items:center;border-radius:1px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--art) 20%,transparent) 0 25px,transparent 26px) center/cover no-repeat}
 .ax-vol-art[style]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.ax-vol-art i{font-style:normal;font-family:var(--ax-serif),"Noto Serif JP","Hiragino Mincho ProN",serif;font-weight:600;font-size:32px;line-height:1;color:var(--art)}
+.ax-vol-art i{font-style:normal;font-family:var(--ax-serif),"Noto Serif JP","Hiragino Mincho ProN",serif;font-weight:600;font-size:min(32px,88cqw);line-height:1;color:var(--art)}
+.ax-vol-art{container-type:inline-size;overflow:hidden} /* 29 déc. : le kanji tient toujours dans la tranche */
 .ax-vol-t{flex:1;min-height:0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;padding:10px 0;overflow:hidden;white-space:nowrap;font-family:var(--ax-serif);font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1}
 .ax-vol-f{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:9px;position:relative;z-index:4}
 .ax-vol.f-livre .ax-vol-t{width:calc(100% - 12px);margin:7px 0;border-top:3px double color-mix(in srgb,var(--fg) 42%,transparent);border-bottom:3px double color-mix(in srgb,var(--fg) 42%,transparent)}
@@ -107,7 +108,6 @@
 .ax-dot{width:15px;height:15px;border-radius:50%;background:hsl(calc(var(--h) + 150) 72% 56%);box-shadow:0 1px 1px rgba(0,0,0,.5);transform:translateX(calc((var(--r) - 20) * .3px))}
 .ax-soon{padding:2px 4px;background:#e3c443;color:#1b1606;font:700 6px/1.2 var(--lab-mono);letter-spacing:.1em;transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ax-vol.up{filter:saturate(.72) brightness(.86)}
-.ax-vol.mine{box-shadow:inset 0 0 0 2px var(--lab-acc),5px 0 8px -4px rgba(0,0,0,.6)}
 /* Boîtier de face */
 .ax-cover{flex:0 0 auto;width:226px;height:336px;margin:0 16px 0 14px;padding:22px 18px 18px;border:0;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;background:var(--bg);color:var(--fg);border-radius:2px 4px 4px 2px;
   box-shadow:0 30px 40px -18px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.3),inset 16px 0 12px -11px rgba(0,0,0,.55),inset 17px 0 0 -16px rgba(255,255,255,.18);
@@ -749,8 +749,9 @@ button.ax-pd-file{background:none}
 .ax-pd-draft{margin:0;padding:6px 16px;font-size:11px;letter-spacing:.08em;color:var(--lab-ink-2,var(--lab-ink));border-bottom:1px solid var(--lab-hair-2)}
 .ax-pd-draft button{margin-left:10px;color:var(--lab-acc);background:none;border:0;cursor:pointer;font:inherit;text-decoration:underline}
 /* Nouvelle version d'un livre (versions.json plus récent que ta copie) */
-.ax-new{position:absolute;left:6px;top:6px;z-index:3;padding:3px 6px;background:#f4f1ea;color:#111;font-size:9px;letter-spacing:.12em;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.ax-vnew{position:absolute;left:50%;top:6px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 2px rgba(0,0,0,.45);z-index:3}
+/* 29 déc. : plus d'étiquette « Nouvelle version » sur l'artwork ; un point discret, et la phrase dans la notice */
+.ax-new{position:absolute;right:7px;top:7px;z-index:6;width:9px;height:9px;padding:0;overflow:hidden;font-size:0!important;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.ax-vnew{position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 2px rgba(0,0,0,.45);z-index:3}
 .ax-fresh{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--lab-hair-2);border-left:3px solid var(--lab-acc);background:color-mix(in srgb,var(--lab-acc) 6%,transparent)}
 .ax-fresh p{margin:0 0 4px}.ax-fresh-s{font-size:13px;opacity:.8}
 .ax-fresh .ax-acts{margin-top:8px}
@@ -857,8 +858,6 @@ button.ax-pd-file{background:none}
 .ax-cover.f-vhs.sp-clamshell{border-radius:8px;box-shadow:inset 0 0 0 9px #efeae0,inset 0 0 0 10px rgba(0,0,0,.12),0 18px 30px -16px rgba(0,0,0,.55)}
 .ax-cover.f-vhs.sp-clamshell::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.35),transparent 24%,transparent 70%,rgba(255,255,255,.12))}
 /* Location : l'étiquette du vidéoclub et un numéro de cassette */
-.ax-vol.f-vhs.sp-location .ax-vol-f::before{content:"LOC";display:block;width:calc(100% - 8px);padding:3px 0;background:#ffe14d;color:#111;font:700 9px/1 "Space Mono",monospace;letter-spacing:.12em;text-align:center;transform:rotate(-3deg)}
-.ax-cover.f-vhs.sp-location::before{content:"À LOUER · 48 H";position:absolute;z-index:6;top:52px;right:12px;padding:4px 10px;background:#ffe14d;color:#111;font:700 10px/1 "Space Mono",monospace;letter-spacing:.1em;transform:rotate(6deg);box-shadow:0 3px 6px rgba(0,0,0,.35)}
 /* Collector : bande métallisée, titre en relief */
 .ax-vol.f-vhs.sp-collector{background:linear-gradient(90deg,#6d5a2e,#e8d394 30%,#b8a06a 52%,#f3e2b0 70%,#7a6533)}
 .ax-vol.f-vhs.sp-collector .ax-vol-t{color:var(--fg,#1a1712);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.3);border:0!important}

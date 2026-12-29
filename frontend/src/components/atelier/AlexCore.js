@@ -1,5 +1,5 @@
 import { ART_SOURCES } from "@/lib/sourcesImages";
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, OBJETS, MODELES, artRel, codexAuto, cxTex, cxFam, modOf, objetOf, readFmtOf, relOf, versObjet } from "@/lib/jaquette";
 import { couleursLues } from "@/lib/pages";
 import { accorder } from "@/lib/phrases";
 import { deTeinte } from "@/lib/contraste";
@@ -35,7 +35,7 @@ import { useGalerie, useMurs, ajouterAdresses } from "@/components/atelier/nexus
 const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
 import { ROOMS, TYPES, readingTime, figPrefix } from "@/data/alexandrie/meta";
-import { EditionCover, EditionSpine, edOf, edCls, Etui3D, EtuiSpine, MotifArt } from "@/components/atelier/AlexEdition";
+import { EditionCover, EditionSpine, edOf, edCls, Etui, Etui3D, EtuiSpine, MotifArt } from "@/components/atelier/AlexEdition";
 import { MOTIFS, MATIERES, TOILES } from "@/lib/motifs";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
@@ -217,7 +217,7 @@ export const sizeOf = (b) => { const w = b.words || 0; return !w ? "m" : w < 400
 const volLook = (b, upcoming) => {
   const r = hue(b.title + "r"); const fmt = fmtOf(b); const sz = sizeOf(b);
   // BD : album fin et grand ; manga : petit volume épais ; tableau : la tranche d'un cadre ; CD : la charnière d'un boîtier
-  const w = fmt === "codex" ? { s: 24, m: 30, l: 38 }[sz] + (r % 2) * 2 : fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : { s: 34, m: 42, l: 50 }[sz] + (r % 3) * 2;
+  const w = fmt === "codex" ? { s: 24, m: 30, l: 38 }[sz] + (r % 2) * 2 : fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? (b.spine?.mod === "integrale" ? 50 : b.spine?.mod === "comics" ? 22 : 30 + (r % 3) * 3) : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : { s: 34, m: 42, l: 50 }[sz] + (r % 3) * 2;
   const hgt = fmt === "codex" ? { s: 296, m: 316, l: 334 }[sz] : fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : { s: 296, m: 314, l: 332 }[sz] + (r % 3) * 4;
   return { r, fmt, w, hgt, tone: (fmt === "vhs" ? ["color", "deep", "ink", "color", "deep"] : TONES)[hue(b.title + "t") % (fmt === "vhs" ? 5 : TONES.length)], lean: ((r % 9) - 4) * 0.12 };
 };
@@ -234,7 +234,7 @@ export const VHS_STYLES = [
   { k: "", label: "Vidéoclub", hint: "La jaquette d'origine, sous film plastique" },
   { k: "boitier", label: "Boîtier noir", hint: "Plastique noir brillant, bande de couleur" },
   { k: "clamshell", label: "Clamshell", hint: "Boîtier blanc à charnière, comme les dessins animés" },
-  { k: "location", label: "Location", hint: "Étiquette du vidéoclub et numéro de cassette" },
+  { k: "location", label: "Couleurs", hint: "La couleur choisie, le logo VHS en jaune" },
   { k: "collector", label: "Collector", hint: "Bande métallisée, titre en relief" },
 ];
 export const SPINE_FONTS = ["", "Cinzel", "Cormorant Garamond", "Playfair Display", "Bodoni Moda", "Spectral", "Marcellus", "Shippori Mincho", "Anton", "Bebas Neue", "Unbounded", "Michroma", "Rajdhani", "Chakra Petch", "Space Grotesk", "Outfit", "Monoton", "VT323", "Press Start 2P", ...WEB_FONTS];
@@ -244,7 +244,7 @@ export const useSpineFont = (font) => { useEffect(() => { if (!font || SPINE_LOC
 const spineVars = (sp) => (sp ? { ...(sp.titreS && +sp.titreS !== 1 ? { "--tsc": +sp.titreS } : {}), ...(sp.color ? { "--bg": sp.color, "--art": sp.ink || "#f4ecdb" } : {}), ...(sp.ink ? { "--fg": sp.ink } : {}), ...(sp.font ? { "--spf": `"${sp.font}"` } : {}), ...(sp.bandeC ? { "--spc": sp.bandeC } : {}) } : {});
 // Un style ne vaut que pour son format : cuir, toile, poche (livres) ; boîtier, clamshell, location, collector (VHS)
 const BOOK_ONLY = new Set(["cuir", "toile", "poche"]); const VHS_ONLY = new Set(["boitier", "clamshell", "location", "collector"]);
-const styleFor = (st, fmt) => (!st ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
+const styleFor = (st, fmt) => (!st || fmt === "bd" || fmt === "manga" ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
 // Le Codex : sa matière (cxt-*) et sa famille (cxf-lames : verre au cœur mat ; cxf-strates : verre fumé, tirage technique)
 export const cxCls = (sp) => { const t = cxTex(sp); return ` cxt-${t} cxf-${cxFam(t)}`; };
 const COUV_K = new Set(COUVS.map(([k]) => k).filter(Boolean));
@@ -266,7 +266,7 @@ const titleCls = (sp) => (sp?.casse ? ` cs-${sp.casse}` : "") + (sp?.embl ? ` em
 export const lettreOf = (t) => (String(t || "").replace(/^(Le |La |Les |L'|L’|The |A |Un |Une )/i, "").trim()[0] || "·").toUpperCase();
 const emOf = (b, upcoming, R) => (b.spine?.embl === "lettre" ? lettreOf(b.title) : b.emblem || (upcoming ? b.title.replace(/^(Le |La |Les |L')/, "")[0].toUpperCase() : R?.kanji || "書"));
 const spineCls = (sp, fmt) => titleCls(sp) + spineCls0(sp, fmt);
-const spineCls0 = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" || fmt === "codex" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (fmt === "codex" ? cxCls(sp) : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
+const spineCls0 = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" || fmt === "codex" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (fmt === "codex" ? cxCls(sp) : "") + (modOf(sp, fmt) ? " mod-" + modOf(sp, fmt) : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
 // Le boîtier de face (livre, cassette, pochette) : utilisé sur le rayon, dans la grille et dans la notice.
 // Étiquette discrète : lu, à lire, coup de cœur
 const StTag = ({ st }) => (st && (st.read || st.want || st.fav) ? <span className="ax-stag mono" aria-label={[st.read && "lu", st.want && "à lire", st.fav && "coup de cœur"].filter(Boolean).join(", ")}>{st.read ? "✓ LU" : st.want ? "À LIRE" : ""}{st.fav && <i>♥</i>}</span> : null);
@@ -298,20 +298,30 @@ function CoverTitle({ b, cover }) {
   const ink = sp.titreC || (fond === "bande" && sp.bandeC ? inkFor(sp.bandeC) : auto && z && !z.dark && fond !== "bande" ? "#16130f" : "#fbf6ec");
   return <span className={`ax-cover-ttl p-${pos} tf-${fond}`} style={{ "--ti": ink, ...(sp.bandeC ? { "--kb": sp.bandeC } : {}) }}><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>;
 }
+// un titre qui tient toujours dans sa place, quelle que soit la police : il rapetisse, il n'est jamais coupé
+function Tient({ children, haut = false, boite = false }) {
+  const r = useRef(null);
+  useLayoutEffect(() => { const n = r.current; if (!n) return undefined; let ok = true;
+    const f = () => { if (!ok || !n.clientWidth) return; n.style.fontSize = ""; let k = parseFloat(getComputedStyle(n).fontSize); const p = n.parentElement;
+      for (let i = 0; i < 24 && k > 8 && (haut ? n.offsetHeight > p.clientHeight : n.scrollWidth > n.clientWidth + 1 || (boite && p.scrollHeight > p.clientHeight + 1)); i++) { k *= 0.93; n.style.fontSize = k + "px"; } };
+    f(); document.fonts?.ready?.then(f); return () => { ok = false; }; });
+  return <b ref={r}>{children}</b>;
+}
 // Les habits propres à chaque objet (par-dessus la couverture) : l'album de BD, le volume de manga, le tableau encadré, le boîtier de CD
 const volNo = (b) => b.vol || (String(b.title).match(/\b(\d{1,3}|[IVX]{1,5})\s*$/)?.[1]) || 1;
 function FmtDress({ b, fmt, cover, em }) {
   const sp = b.spine || {};
   if (fmt === "bd") return (<>
     <span className="fx-bd-dos" aria-hidden="true" />
-    <span className="fx-bd-logo mono" aria-hidden="true">{sp.bandeT || (b.house || "STATION NEXUS").replace("STATION NEXUS", "NEXUS")}</span>
-    {cover && !sp.titre && <span className="fx-bd-title">{b.title}</span>}
+    {sp.bandeT && <span className="fx-bd-logo mono" aria-hidden="true">{sp.bandeT}</span>}
+    {cover && !sp.titre && ["franco", "roman"].includes(sp.mod) && <span className="fx-bd-title"><Tient>{b.title}</Tient>{sp.mod === "roman" && b.sub && <small>{b.sub}</small>}</span>}
+    {sp.mod === "comics" && <span className="fx-bd-coin" aria-hidden="true"><i>{em}</i><b>{volNo(b)}</b></span>}
     <span className="fx-gloss" aria-hidden="true" />
   </>);
   if (fmt === "manga") return (<>
     <span className="fx-mg-side" aria-hidden="true"><b>{b.title}</b><small>{b.sub || b.house || ""}</small></span>
     <span className="fx-mg-num" aria-hidden="true">{volNo(b)}</span>
-    {cover && !sp.titre && <span className="fx-mg-title"><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>}
+    {cover && !sp.titre && !["image", "deluxe"].includes(sp.mod) && <span className="fx-mg-title"><Tient boite haut={sp.mod === "vertical"}>{b.title}</Tient>{b.sub && <small>{b.sub}</small>}</span>}
     <span className="fx-mg-band" aria-hidden="true" />
   </>);
   if (fmt === "tableau") return (<>
@@ -367,6 +377,7 @@ function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
       {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`}>À COMPLÉTER</span>}
       {!upcoming && b.fresh && <span className="ax-new mono">NOUVELLE VERSION</span>}
       <EditionCover b={b} cover={cover} em={em} />
+      {cover && b.spine?.titre && artRel(edOf(b).style) && <CoverTitle b={b} cover={cover} />}
       <StTag st={st} />
     </>
   );
@@ -421,7 +432,7 @@ function FitTitle({ fs, text }) {
   }, [fs, text]);
   return <span className="ax-vol-t" ref={r} style={{ fontSize: fs }}>{text}</span>;
 }
-export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
+export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st, trapu = false }) {
   const pm = menu ? pressMenu(menu) : {};
   const ctx = menu ? { ...pm, onContextMenu: (e) => { if (!sel) onPick?.(); pm.onContextMenu(e); } } : {};
   const h = b.color ?? hue(b.title); const L = volLook(b, upcoming); const fmt = L.fmt;
@@ -439,8 +450,8 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
     </button>
   );
   return (
-    <button className={"ax-vol" + cls + (inEtui ? " in-etui" : "")} style={{ ...vars, width: inEtui ? Math.round(L.w * 1.25) : L.w, height: inEtui ? Math.round(L.hgt * 1.05) : L.hgt, "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
-      {inEtui ? <EtuiSpine b={b} /> : edOf(b) && <EditionSpine b={b} em={em}><FitTitle fs={Math.min(fs, 15)} text={b.title} /></EditionSpine>}
+    <button className={"ax-vol" + cls + (inEtui ? " in-etui" : "")} style={{ ...vars, width: Math.round(L.w * (inEtui ? 1.25 : 1) * (trapu ? (L.w < 32 ? 1.55 : 1.2) : 1)), height: Math.round(L.hgt * (inEtui ? 1.05 : 1) * (trapu ? 0.62 : 1)), "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
+      {inEtui ? <EtuiSpine b={b} cover={cover} /> : edOf(b) && <EditionSpine b={b} em={em} cover={cover}><FitTitle fs={Math.min(fs, 15)} text={b.title} /></EditionSpine>}
       {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
       {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
       {fmt === "tableau" && <span className="fx-vtb" aria-hidden="true" />}
@@ -1588,16 +1599,17 @@ const inkFor = (hex) => { const n = parseInt(String(hex || "").replace("#", ""),
 // ===== Jaquette et reliure : les réglages, groupés par étapes, propres à chaque format =====
 // Utilisés par la fenêtre rapide (clic droit) et par la page « Objet et reliure » de l'éditeur d'une création.
 function G({ n, t, sub, children, id }) { return <section className="jq-grp" data-testid={id}><h4><i className="mono">{n}</i>{t}</h4>{sub && <p className="jq-sub">{sub}</p>}{children}</section>; }
-const isBookish = (f) => ["livre", "bd", "manga"].includes(f);
-export const jaqRel = (sp, fmt) => !!sp?.reliure && sp.reliure !== "aucune" && isBookish(fmt);
+export const jaqRel = (sp, fmt) => fmt === "livre" && !!sp?.reliure && sp.reliure !== "aucune";
+// l'objet réglé : le format choisi, ou un livre s'il a une reliure, ou celui d'origine
+const jaqFmt = (b, sp) => sp.format || (relOf(sp) ? "livre" : b.format || "livre");
 // l'aperçu d'un objet en cours de réglage (jamais l'ancienne édition du livre d'origine)
-export const jaqPreview = (b, sp) => { const fmt = sp.format || b.format || "livre"; const rel = jaqRel(sp, fmt); return { ...b, spine: { ...sp, reliure: rel ? sp.reliure : "" }, edition: undefined, format: rel ? "livre" : fmt }; };
+export const jaqPreview = (b, sp) => { const fmt = jaqFmt(b, sp); const rel = jaqRel(sp, fmt); return { ...b, fresh: null, words: 0, spine: { ...sp, reliure: rel ? sp.reliure : "" }, edition: undefined, format: fmt }; };
 export function JaqPreview({ b, sp, cover, big = false }) {
   const prev = jaqPreview(b, sp); const rel = jaqRel(sp, prev.format);
   return (
-    <div className={"jq-prev" + (big ? " big" : "")} aria-hidden="true">
-      <div className="jq-prev-row"><Volume b={prev} cover={cover} /><Face b={prev} cover={cover} /></div>
-      {rel && sp.etui === "oui" && <div className="jq-prev-etui"><span className="mono">L'ÉTUI</span><div className="jq-etui-box"><Etui3D b={prev} cover={cover} fill tilt /></div></div>}
+    <div className={"jq-prev" + (big ? " big" : "") + (rel && sp.etui === "oui" ? " av-etui" : "")} aria-hidden="true">
+      <div className="jq-prev-row"><Volume b={prev} cover={cover} /><Face b={prev} cover={cover} />
+        {rel && sp.etui === "oui" && <div className="jq-etui-box"><Etui3D b={prev} cover={cover} em={prev.emblem || lettreOf(prev.title)} fill tilt /></div>}</div>
     </div>
   );
 }
@@ -1606,14 +1618,16 @@ const uneAutre = (x) => { const pick = (a) => a[Math.floor(Math.random() * a.len
   if (Math.random() < 0.5) { const [c, i] = pick(TOILES); const m = Math.random() < 0.12 ? "aucun" : pick(MOTIFS).k;
     return { ...x, reliure: "motif", relM: m, color: c, ink: i, inkSet: true, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: "m-assorti", etuiC: "", etuiI: "" } : {}) }; }
   // une autre reliure (dorée, cuir de nuit, art déco…) avec ses couleurs à elle, une matière, et un étui de la même famille
-  const r = pick(RELIURES.filter((y) => y.k !== "motif")).k;
+  const r = pick(RELIURES.filter((y) => y.k !== "motif" && !y.art)).k;
   return { ...x, reliure: r, color: "", ink: "", inkSet: false, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: pick(ETUIS.filter((e) => !e.k.startsWith("m-"))).k, etuiC: "", etuiI: "" } : {}) }; };
-export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null, only = "", hide = "" }) {
+// une vignette : l'objet lui-même, avec son artwork, dans chaque modèle (on voit ce qu'on choisit)
+const Vu = ({ b, sp, cover }) => <span className="jq-vu"><Face b={jaqPreview(b, sp)} cover={cover} /></span>;
+export function JaquetteFields({ b, sp, setSp, cover, lockFormat = false, formats = null, only = "", hide = "" }) {
   const hid = (k) => hide.split(",").includes(k);
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
   useSpineFont(sp.font);
-  const fmt = sp.format || b.format || "livre"; const bookish = isBookish(fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs";
-  const STYLES = isVhs ? VHS_STYLES : SPINE_STYLES; const PRESETS = isVhs ? JAQ_PRESETS_VHS : JAQ_PRESETS;
+  const fmt = jaqFmt(b, sp); const obj = objetOf(sp, fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs"; const art = rel && artRel(sp.reliure); const mods = MODELES[fmt];
+  const STYLES = isVhs ? VHS_STYLES : SPINE_STYLES.filter((x) => !["cuir", "toile"].includes(x.k) || x.k === sp.style) /* cuir et toile : c'est le livre relié */; const PRESETS = isVhs ? JAQ_PRESETS_VHS : JAQ_PRESETS;
   const seg = (k, opts, tid) => <div className="jq-seg">{opts.map(([v, l]) => <button type="button" key={v || "x"} className={(sp[k] || "") === v ? "on" : ""} onClick={() => set(k, v)} data-testid={tid ? `${tid}-${v || "def"}` : undefined}>{l}</button>)}</div>;
   const colors = (k, list, def, auto = "Auto", onPick) => (
     <div className="jq-sw">
@@ -1622,11 +1636,11 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
       <label className="jq-pick"><input type="color" value={sp[k] || def} onChange={(e) => (onPick ? onPick(e.target.value) : set(k, e.target.value))} />Autre</label>
     </div>);
   let k = 0; const num = () => String(++k).padStart(2, "0");
-  const bandLabel = rel ? "Le cartouche de la tranche" : fmt === "codex" ? "L'accent (aplat, diodes, onglets)" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos toilé et le logo" : "La bande du haut";
+  const bandLabel = art ? "Le fil et le signet" : rel ? "Le cartouche de la tranche" : fmt === "codex" ? "L'accent (aplat, diodes, onglets)" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos et le logo" : "La bande du haut";
   return (
     <div className="jq-fields">
-      {!only && !lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses propres réglages : un CD n'a pas de reliure, un tableau a un cadre." id="jq-g-format">
-        <div className="jq-fmt">{FORMATS.filter(([f]) => !formats || formats.includes(f)).map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
+      {!only && !lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses modèles et ses réglages." id="jq-g-format">
+        <div className="jq-fmt">{OBJETS.filter(([f]) => !formats || formats.includes(["relie", "etui"].includes(f) ? "livre" : f)).map(([f, l]) => <button type="button" key={f} className={obj === f ? "on" : ""} onClick={() => setSp((x) => versObjet(x, f))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
       </G>}
       {!only && fmt === "codex" && <G n={num()} t="La matière du Codex" sub="Un écrin usiné et des pages de verre. Lames : le texte vit dans un cœur mat, serti de verre. Strates : du verre fumé opaque, imprimé comme un tirage technique." id="jq-g-cx">
         {!hid("cards") && [["lames", "Lames · verre au cœur mat"], ["strates", "Strates · verre fumé, tirage technique"]].map(([fam, lab]) => <div key={fam}><p className="jq-l">{lab}</p>
@@ -1647,12 +1661,16 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
           {sp.bord === "couleur" && colors("bordC", ["#f2efe8", "#111111", "#7a5a3a", "#2b55b8"], "#f2efe8", "Blanc")}</>}
         <p className="jq-l">Le cartel</p>{seg("cartel", [["", "Avec"], ["non", "Sans"]], "jaq-tb-cartel")}
       </G>}
-      {!only && bookish && <G n={num()} t="La reliure" sub="Une édition de luxe : la couverture devient une reliure, la tranche porte ses médaillons." id="jq-g-rel">
-        {!hid("cards") && <div className="jq-cards">
-          <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
-          {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
-        </div>}
-        {rel && <div className="jq-seg jq-autre"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre reliure, au hasard</button></div>}
+      {!only && mods && <G n={num()} t={fmt === "bd" ? "Le modèle de BD" : "Le modèle de manga"} id="jq-g-mod">
+        <div className="jq-cards jq-vus">{mods.map(([k2, l, h]) => <button type="button" key={k2 || "def"} className={modOf(sp, fmt) === k2 ? "on" : ""} onClick={() => set("mod", k2)} data-testid={`jaq-mod-${k2 || "def"}`}><Vu b={b} sp={{ ...sp, format: fmt, mod: k2 }} cover={cover} /><b>{l}</b><small>{h}</small></button>)}</div>
+      </G>}
+      {!only && rel && <G n={num()} t="La reliure" sub={hid("cards") ? undefined : "L'artwork reste entier : seule la matière du livre change."} id="jq-g-rel">
+        {!hid("cards") && <>
+          <div className="jq-cards jq-vus">{RELIURES.filter((r) => r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...sp, format: "livre", reliure: r.k, etui: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
+          <details className="jq-plus" open={!art || undefined}><summary data-testid="jaq-rel-deco">Reliures décorées <small>L'image passe dans un cadre : plutôt pour un livre sans artwork</small></summary>
+            <div className="jq-cards">{RELIURES.filter((r) => !r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div></details>
+        </>}
+        {!art && <div className="jq-seg jq-autre"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre reliure, au hasard</button></div>}
         {rel && sp.reliure === "motif" && <>
           <p className="jq-l">Le motif</p>
           <div className="jq-cards jq-tiles">{[{ k: "aucun", label: "Aucun", hint: "La toile nue, le titre au fer" }, ...MOTIFS].map((m) => <button type="button" key={m.k} className={(sp.relM || "plan") === m.k ? "on" : ""} onClick={() => set("relM", m.k)} data-testid={`jaq-motif-${m.k}`} title={m.hint}><i style={{ background: sp.color || "#23395b", color: sp.ink || "#e9dfc6" }}><MotifArt k={m.k} cls="jq-mtf" /></i><b>{m.label}</b><small>{m.hint}</small></button>)}</div>
@@ -1661,21 +1679,22 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
             <label className="jq-pick"><input type="color" value={sp.color || "#23395b"} onChange={(e) => set("color", e.target.value)} />Autre</label></div>
           <p className="jq-l">La dorure du motif</p>{colors("ink", ["#d9b25a", "#c9c9c9", "#f1e7d2", "#16130f"], "#e9dfc6", "Assortie", (v) => setSp((x) => ({ ...x, ink: v || (TOILES.find(([c]) => c === x.color) || [])[1] || "", inkSet: true, relInk: v ? "oui" : "" })))}
         </>}
-        {rel && <>
-          <p className="jq-l">La matière</p>{seg("relX", MATIERES, "jaq-matiere")}
-          <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
-          <p className="jq-l">Étui</p>
-          <div className="jq-seg">{[["oui", "Dans un étui"], ["non", "Sans étui"]].map(([v, l]) => <button type="button" key={v} className={(sp.etui === "oui" ? "oui" : "non") === v ? "on" : ""} onClick={() => set("etui", v)} data-testid={`jaq-etui-${v}`}>{l}</button>)}</div>
-        </>}
+        {!art && <><p className="jq-l">La matière</p>{seg("relX", MATIERES, "jaq-matiere")}</>}
+        <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
+        {lockFormat && <><p className="jq-l">Étui</p>
+          <div className="jq-seg">{[["oui", "Dans un étui"], ["non", "Sans étui"]].map(([v, l]) => <button type="button" key={v} className={(sp.etui === "oui" ? "oui" : "non") === v ? "on" : ""} onClick={() => set("etui", v)} data-testid={`jaq-etui-${v}`}>{l}</button>)}</div></>}
       </G>}
       {!only && rel && sp.etui === "oui" && <G n={num()} t="L'étui" sub="Le livre en sort à l'ouverture." id="jq-g-etui">
-        <div className="jq-cards jq-tiles">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`} title={e.hint}>{e.k.startsWith("m-") ? <i style={{ background: e.k === "m-assorti" ? sp.color || e.sw : sp.etuiC || e.sw, color: (e.k === "m-assorti" ? sp.ink : sp.etuiI) || "#d9b25a" }}><MotifArt k={e.k === "m-assorti" ? sp.relM || "plan" : e.k.slice(2)} cls="jq-mtf" /></i> : <i style={{ background: e.sw }} />}<b>{e.label}</b><small>{e.hint}</small></button>)}</div>
+        <div className="jq-cards jq-vus">{ETUIS.filter((e) => e.art).map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k}`}><span className="jq-vu et"><Etui b={{ ...b, spine: { ...sp, etuiS: e.k } }} em={b.emblem || lettreOf(b.title)} cover={cover} /></span><b>{e.label}</b><small>{e.hint}</small></button>)}</div>
+        <details className="jq-plus" open={!ETUIS.find((e) => e.k === (sp.etuiS || ""))?.art || undefined}><summary data-testid="jaq-etui-deco">Étuis dessinés <small>Un motif doré, sans l'artwork</small></summary>
+        <div className="jq-cards jq-tiles">{ETUIS.filter((e) => !e.art).map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`} title={e.hint}>{e.k.startsWith("m-") ? <i style={{ background: e.k === "m-assorti" ? sp.color || e.sw : sp.etuiC || e.sw, color: (e.k === "m-assorti" ? sp.ink : sp.etuiI) || "#d9b25a" }}><MotifArt k={e.k === "m-assorti" ? sp.relM || "plan" : e.k.slice(2)} cls="jq-mtf" /></i> : <i style={{ background: e.sw }} />}<b>{e.label}</b><small>{e.hint}</small></button>)}</div>
+        </details>
         <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e", ...TOILES.slice(0, 7).map(([c]) => c)], "#16110e", sp.etuiS === "m-assorti" ? "Comme le livre" : "Auto")}
         <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", sp.etuiS === "m-assorti" ? "Comme le livre" : "Or")}
       </G>}
-      {!only && !rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
+      {!only && !rel && (fmt === "livre" || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
         {!hid("cards") && <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
-          <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp((y) => ({ format: y.format, ...x.v, inkSet: true }))} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
+          <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp((y) => ({ format: y.format, ...(y.reliure ? { reliure: "aucune" } : {}), ...x.v, inkSet: true }))} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
             <i style={{ background: x.v.color, color: x.v.ink, fontFamily: `"${x.v.font}"`, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : "5px solid transparent" }}>Aa</i><b>{x.label}</b>
           </button>); })}</div>}
         {fmt === "livre" && <><p className="jq-l">La couverture</p>{seg("couv", COUVS, "jaq-couv")}
@@ -1692,7 +1711,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         {fmt !== "tableau" && <><p className="jq-l">{bandLabel}</p>
         {!rel && !["cd", "bd", "manga", "codex"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
         {colors("bandeC", SWATCHES, "#c4472f", "Thème")}
-        {fmt === "bd" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 22))} placeholder="Le texte du logo (sinon : Nexus)" />}</>}
+        {fmt === "bd" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 22))} placeholder="Le texte du logo (vide : aucun logo)" />}</>}
       </G>}
       {!hid("titre") && <G n={num()} t="Le titre" id="jq-g-titre">
         <p className="jq-l">Police</p>
@@ -1703,11 +1722,11 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
           <div className="jq-range"><input type="range" min="0.6" max="1.6" step="0.05" value={sp.titreS || 1} onChange={(e) => set("titreS", +e.target.value === 1 ? "" : String(e.target.value))} aria-label="Taille du titre" data-testid="jaq-titre-s" /><b className="mono">{Math.round((+sp.titreS || 1) * 100)} %</b></div>
           <p className="jq-l">Les lettres</p>{seg("casse", [["", "Selon le modèle"], ["libre", "Comme tu l'écris"], ["maj", "Majuscules"]], "jaq-casse")}
           <p className="jq-l">L'emblème</p>{seg("embl", [["", "Symbole de la salle"], ["lettre", "Lettrine"], ["non", "Aucun"]], "jaq-embl")}</>}
-        {rel && <><p className="jq-l">Sur la reliure</p>
+        {rel && !art && <><p className="jq-l">Sur la reliure</p>
         {seg("edTitre", [["", "Titre affiché"], ["non", "Sans titre"]], "jaq-ed-titre")}
         {sp.edTitre !== "non" && <><input className="ax-in jq-in" value={sp.edTitreT || ""} onChange={(e) => set("edTitreT", e.target.value.slice(0, 40))} placeholder={`Le texte du titre (sinon : ${b.title || "le titre"})`} data-testid="jaq-ed-titre-t" />
         <p className="jq-l">Sous-titre</p>{seg("edSous", [["", "Affiché"], ["non", "Masqué"]], "jaq-ed-sous")}</>}</>}
-        {!rel && fmt !== "codex" && <><p className="jq-l">Sur l'image de couverture</p>
+        {(!rel || art) && fmt !== "codex" && <><p className="jq-l">Écrire le titre sur l'image</p>
         {seg("titre", [["", "Non"], ["auto", "Auto (lisible)"], ["haut", "En haut"], ["milieu", "Au milieu"], ["bas", "En bas"]], "jaq-titre")}
         {sp.titre && <>{seg("titreFond", [["", "Auto"], ["ombre", "Ombre"], ["bande", "Bandeau"], ["aucun", "Rien"]])}{colors("titreC", ["#fbf6ec", "#d9b45a", "#16130f", "#7a1414", "#9fd8ff"], "#fbf6ec")}</>}</>}
       </G>}
@@ -1717,8 +1736,8 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
 // ce qu'on enregistre : rien de vide, sauf les choix « aucune » qui comptent
 export const jaqClean = (sp) => { const { inkSet, ...v } = sp; const keep = Object.fromEntries(Object.entries(v).filter(([, x]) => x)); return Object.keys(keep).length ? keep : null; };
 
-export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
-  const [sp, setSp] = useState(() => ({ ...(current || {}) }));
+export function SpineDialog({ b, current, origine, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
+  const [sp, setSp] = useState(() => ({ ...(origine || {}), ...(current || {}) }));
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
       <div className="ax-fiche ax-spdlg jq-dlg" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Jaquette et reliure">
@@ -1726,7 +1745,7 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
         <div className="jq-layout">
           <div className="jq-left"><JaqPreview b={b} sp={sp} cover={cover} /><h3>{b.title}</h3>{note && <p className="jq-sub">{note}</p>}
             {onFull && <button type="button" className="ax-ghost" onClick={() => onFull(sp)} data-testid="jaq-open-full">Ouvrir la page complète ›</button>}</div>
-          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} formats={formats} /></div>
+          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} cover={cover} formats={formats} /></div>
         </div>
         <div className="ax-acts">
           <button className="at-btn" type="button" onClick={() => onSave(jaqClean(sp))} data-testid="alex-spine-save">Enregistrer</button>

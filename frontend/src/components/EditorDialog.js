@@ -1005,7 +1005,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <p className="rl-hint">Ne vaut que pour cette œuvre ; les autres suivent le style commun de la Station (Paramètres › Jaquettes).</p>
           </div>
           <div className="rl-objet-f">
-            <JaquetteFields b={jb} sp={sp} setSp={setSp} />
+            <JaquetteFields b={jb} sp={sp} setSp={setSp} cover={cover} />
             <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un livre comme un Codex."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format-2" /></Field>
             {lesPages}
           </div>

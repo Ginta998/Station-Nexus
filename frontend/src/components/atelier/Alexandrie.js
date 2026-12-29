@@ -33,7 +33,7 @@ import Box3D from "@/components/nexus/Box3D";
 import { launchDuration } from "@/components/nexus/launchTiming";
 import "@/components/atelier/alexandrie.css";
 import { EtuiLaunch, edOf } from "@/components/atelier/AlexEdition";
-import { relOf, FORMATS } from "@/lib/jaquette";
+import { habiller, FORMATS } from "@/lib/jaquette";
 import { NOTEK, AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
 donnerLivres(LIVRES); setCatalog(alexCatalog().books);
 // compatibilité : les autres fichiers importaient ces pièces d'ici
@@ -386,7 +386,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Les pages (couleur, texture, style) choisies au crayon pendant la lecture, gardées avec la bibliothèque
   const interieurs = at.config?.alexandrie?.interieurs || NOEDITS; const [essai, setEssai] = useState(null);
   const garderPages = async (id, M) => { const I = { ...interieurs }; if (M) I[id] = M; else delete I[id]; try { await at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), interieurs: I } }); toast.success(M ? "Les pages du livre sont changées" : "Pages d'origine remises"); setEssai(null); return true; } catch (_) { toast.error("Les pages n'ont pas pu être gardées. Réessaie."); return false; } };
-  const all = useMemo(() => [...books, ...mine].map((b0) => { const b = livreAvecPages(b0, interieurs[b0.id]); const sp = spineOf(b.id) || cofSpine(b.id); if (!sp) return b; const x = { ...b, spine: sp, ...(sp.format ? { format: sp.format } : {}) }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions, interieurs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => [...books, ...mine].map((b0) => { const b = livreAvecPages(b0, interieurs[b0.id]); return habiller(b, spineOf(b.id) || cofSpine(b.id)); }), [books, mine, spines, editions, interieurs]); // eslint-disable-line react-hooks/exhaustive-deps
   const [spineFor, setSpineFor] = useState(null);
   const saveSpine = (id, v, msg) => { const sp = { ...spines }; if (v) sp[id] = v; else delete sp[id]; const ed = { ...editions }; delete ed[id]; at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), spines: sp, editions: ed } }).then(() => { toast.success(msg || (v ? "Tranche habillée" : "Tranche d'origine remise")); sfx?.("select"); }, () => toast.error("La tranche n'a pas pu être enregistrée")); setSpineFor(null); };
   // Un titre à paraître disparaît quand il est retiré, ou quand un de tes livres porte le même titre.
@@ -573,7 +573,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
       )}
       {wish.length > 0 && <p className="ax-wishes mono">★ {wish.length} TITRE{wish.length > 1 ? "S" : ""} DEMANDÉ{wish.length > 1 ? "S" : ""} : {wish.map((id) => upcoming.find((u) => u.id === id)?.title).filter(Boolean).join(" · ")}</p>}
       {hidUp.length > 0 && <p className="ax-wishes mono">{hidUp.length} TITRE{hidUp.length > 1 ? "S" : ""} À PARAÎTRE RETIRÉ{hidUp.length > 1 ? "S" : ""} · <button className="ax-linkbtn" onClick={restoreUp} data-testid="alex-up-restore">LES REMETTRE</button></p>}
-      {spineFor && <SpineDialog b={{ ...spineFor, format: fmtOf(books.find((x) => x.id === spineFor.id) || spineFor) }} current={spineOf(spineFor.id)} onSave={(v) => saveSpine(spineFor.id, v)} onClose={() => setSpineFor(null)} />}
+      {spineFor && <SpineDialog b={{ ...spineFor, format: fmtOf(books.find((x) => x.id === spineFor.id) || spineFor) }} cover={covers[spineFor.id]} current={spineOf(spineFor.id)} origine={spineFor.spine} onSave={(v) => saveSpine(spineFor.id, v)} onClose={() => setSpineFor(null)} />}
       {imgFor && <CoverDialog b={{ ...imgFor.book, title: imgFor.book.title }} current={imgFor.url} onClose={() => setImgFor(null)} onSave={(u) => { const f = imgFor; setImgFor(null); if (u === "") editSrc(f.book, (src) => bodyEdit(src, imgDel(f.si, f.url)), "Image retirée"); else if (u && u !== f.url) editSrc(f.book, (src) => bodyEdit(src, imgSet(f.si, u, "", f.url)), "Image remplacée"); }} />}
       {coverFor && <CoverDialog b={coverFor} current={covers[coverFor.id]} def={DEFAULT_COVERS[coverFor.id]} onSave={(u) => saveCover(coverFor.id, u)} onClose={() => setCoverFor(null)} />}
       {search && <AlexSearch books={all} upcoming={upcoming} onClose={() => setSearch(false)} onOpen={openBook} onGoto={(b) => { setSearch(false); setRoom(b.room); setSel((s) => ({ ...s, [b.room]: b.id })); }} />}

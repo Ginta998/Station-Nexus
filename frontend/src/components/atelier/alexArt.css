@@ -1,0 +1,71 @@
+/* ===== Reliures « l'image entière » et étuis avec artwork (29 déc.) =====
+   Un vrai livre cartonné : la matière du dos, le pli où la couverture s'ouvre, l'épaisseur du carton. Rien n'est posé sur l'image. */
+.ed-plein,.ed-dostoile,.ed-doscuir,.ed-couture,.ed-tissu,.ed-tranchor{--ed-base:#3a2320;--ed-ink:#f1e7d2;--ed-lbl:transparent;--dos:9.5%}
+.ed-plein,.ed-tissu,.ed-tranchor{--dos:0%}.ed-doscuir{--ed-base:#4a2a18;--ed-ink:#e2c27a;--dos:11%}.ed-couture{--ed-base:#22303f;--dos:10%}
+.ax-cover.ed-art{border-radius:2px 5px 5px 2px!important}
+.ax-cover.ed.ed-art>.ax-cover-ttl{display:flex!important;z-index:6}
+.ed-cv.ra{display:block;padding:0;border-radius:inherit}
+.ed-cv.ra::before{opacity:.1}
+.ed-cv.ra::after{background:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset -1px 0 0 1px rgba(255,255,255,.12),inset -3px -3px 5px -2px rgba(0,0,0,.45),inset 0 2px 2px -1px rgba(255,255,255,.35)}
+.ra-img{position:absolute;top:0;right:0;bottom:0;left:var(--dos);background:center/cover no-repeat}
+.ra-vide{position:absolute;inset:0 0 0 var(--dos);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10%;font-size:clamp(14px,1.5em,24px);text-align:center}
+.ra-vide>i{font-style:normal;font-size:44px;opacity:.85}
+.ra-dos{position:absolute;left:0;top:0;bottom:0;width:var(--dos);overflow:hidden;background:var(--ed-base)}
+/* la couleur du dos vient du bord de l'image, étirée : le dos va toujours avec l'artwork */
+.ra-dos>i{position:absolute;inset:-6px;background-size:3200% 104%;background-position:4% 50%;filter:blur(5px) saturate(1.05) brightness(.72)}
+.ra-dos::after{content:"";position:absolute;inset:0}
+.ra-dostoile .ra-dos::after,.ra-couture .ra-dos::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.14) 38%,transparent 60%,rgba(0,0,0,.2))}
+.ra-doscuir .ra-dos::after{background:repeating-linear-gradient(180deg,transparent 0 13.5%,rgba(255,240,210,.4) 14.1%,rgba(0,0,0,.12) 15%,rgba(0,0,0,.6) 16.4%,transparent 17.4% 18.6%),radial-gradient(rgba(0,0,0,.32) 1px,transparent 1.6px) 0 0/4px 4px,radial-gradient(rgba(255,255,255,.12) .7px,transparent 1.2px) 2px 2px/5px 5px,linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.2) 40%,rgba(0,0,0,.25))}
+.ra-doscuir .ra-pli{box-shadow:inset 1.5px 0 0 var(--ed-ink)}
+/* la couture : le fil fait le tour du dos, puis descend le long du pli */
+.ra-couture .ra-dos::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent calc(100% - 5px),var(--ed-lbl2,#f1e7d2) calc(100% - 5px) calc(100% - 3.5px),transparent calc(100% - 3.5px)) 0 4%/100% 92% no-repeat,repeating-linear-gradient(180deg,transparent 0 11.6%,var(--ed-lbl2,#f1e7d2) 11.6% 12.1%,transparent 12.1% 12.5%);filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.ed-couture [style*="--ed-lbl"]{--ed-lbl2:var(--ed-lbl)}
+/* le pli : la gorge creusée où le plat s'articule */
+.ra-pli{position:absolute;top:0;bottom:0;left:var(--dos);width:9%;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 14%,transparent 30%,rgba(0,0,0,.05) 46%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.2) 72%,rgba(255,255,255,.3) 82%,transparent)}
+:is(.ra-plein,.ra-tissu,.ra-tranchor) .ra-pli{width:12%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.2) 14%,rgba(255,255,255,.06) 32%,rgba(0,0,0,.05) 48%,rgba(0,0,0,.5) 62%,rgba(0,0,0,.22) 72%,rgba(255,255,255,.32) 82%,transparent)}
+/* imprimé sur toile */
+.ra-tissu .ra-img::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 2px,rgba(0,0,0,.1) 2px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 2px,rgba(0,0,0,.1) 2px 3px)}
+/* les pages dorées dépassent sur le côté */
+.ra-tranchor .ra-img{right:3%}
+.ra-tranchor.ed-cv{background:repeating-linear-gradient(90deg,rgba(90,60,15,.45) 0 1px,transparent 1px 2px),linear-gradient(180deg,#f7e3a0,#b8862e 30%,#f0d283 55%,#8a6524 80%,#e8c873)}
+.ed-art .ed-foil{background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(255,255,255,.3),transparent 42%);mix-blend-mode:soft-light}
+/* la tranche sur l'étagère et en volume */
+.ed-sp.ra-sp{gap:4px;padding:16px 3px 14px;background:var(--ed-base);--dos:100%}
+.ra-sp>*{position:relative}.ra-sp>.ra-dos{position:absolute;width:100%}
+.ra-sp>.ra-dos>i{background-size:900% 104%;filter:blur(4px) brightness(.62)}
+.ra-sp>.ra-dos::after{background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.2) 38%,rgba(255,255,255,.08) 55%,rgba(0,0,0,.5))}
+.ra-sp.ra-dostoile>.ra-dos::after,.ra-sp.ra-couture>.ra-dos::after,.ra-sp.ra-tissu>.ra-dos::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.18) 38%,rgba(0,0,0,.5))}
+.ra-sp.ra-couture>.ra-dos::before{background:repeating-linear-gradient(180deg,transparent 0 11.6%,#f1e7d2 11.6% 12.1%,transparent 12.1% 12.5%);opacity:.75}
+.ed-sp.ra-sp .ed-lbl{background:none!important;box-shadow:none!important;color:var(--ed-ink)}
+.ed-sp.ra-sp .ed-lbl .ax-vol-t{color:var(--ed-ink);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.ra-mk{flex:none;font:normal 600 13px/1 "Noto Serif JP",serif;color:var(--ed-ink);opacity:.85}
+.nx-box.is-ed.is-art:not(.is-tranchor) .nx-box-edge{background:repeating-linear-gradient(90deg,#f3ecdc 0 1px,#d9cdb2 1px 2px)!important;box-shadow:inset 3px 0 0 rgba(0,0,0,.45),inset -3px 0 0 rgba(0,0,0,.45),inset 0 0 5px rgba(0,0,0,.25)}
+.nx-box.is-ed.is-art:not(.is-tranchor) :is(.nx-box-top,.nx-box-bot){background:repeating-linear-gradient(180deg,#f3ecdc 0 1px,#d9cdb2 1px 2px)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.45)}
+.ra-dosplat{--dos:100%!important}.ra-dosplat .ra-dos>i{background-size:300% 104%;filter:blur(9px) brightness(.6)}
+.ra-dosplat .ra-pli{left:auto;right:0;width:11%;transform:scaleX(-1)}
+.ra-dosplat .nx-bk-house{position:absolute;left:0;right:0;bottom:7%;text-align:center;color:var(--ed-ink)}
+
+/* ---------- les étuis avec l'artwork ---------- */
+.ed-etui.ea{background:var(--et-c,#1d2430)}
+.ed-etui.ea::before{opacity:.14;z-index:3}
+.ea-im{position:absolute;inset:0;background:center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.ed-etui .ea-im>i{font-style:normal;font-size:34px}.ed-etui .ea-im>b{position:static;transform:none;font-size:15px;padding:0 12%}
+.ea-nu .ea-im{background:var(--ed-base,#2f3b4c)}
+.ea-image::after{content:"";position:absolute;inset:0;z-index:4;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 2px 0 0 rgba(255,255,255,.28),inset -5px 0 6px -4px rgba(0,0,0,.5)}
+.ea-cristal .ea-im{inset:2.6% 3.6%;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ed-etui.ea-cristal{background:linear-gradient(115deg,rgba(226,238,248,.75),rgba(150,178,200,.5) 45%,rgba(230,240,248,.7));border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 18px 30px -16px rgba(0,0,0,.7)}
+.ea-verre{position:absolute;inset:0;z-index:4;background:linear-gradient(108deg,rgba(255,255,255,.34) 0 7%,transparent 8% 24%,rgba(255,255,255,.17) 25% 33%,transparent 34%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.ea-bas{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),var(--et-c,#1d2430);box-shadow:0 -5px 9px -3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35);clip-path:polygon(0 -20px,100% -20px,100% 100%,0 100%)}
+.ed-etui.ea-demi{background:var(--ed-base,#2b2320)}
+.ea-cad{position:absolute;inset:0;z-index:2;background:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.ea-cad::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),var(--et-c,#1d2430);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,10% 7%,10% 93%,90% 93%,90% 7%,10% 7%)}
+.ea-cad::after{content:"";position:absolute;inset:7% 10%;box-shadow:inset 0 5px 9px -2px rgba(0,0,0,.65),inset 4px 0 7px -3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.2)}
+.ea-bord{position:absolute;inset:-8px;z-index:-1;background-size:900% 104%;background-position:97% 50%;filter:blur(6px) brightness(.62)}
+.ed-etui.ea-c{background:var(--et-c,#1d2430)}
+.ed-etui.ea-c .et3-t{color:var(--et-i,#f4ecdb);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ed-etui.ea-c-cristal{background:linear-gradient(90deg,rgba(226,238,248,.7),rgba(150,178,200,.45),rgba(230,240,248,.65))}
+.ed-etui.ea-c-cristal .ea-bord{inset:3% 12%;filter:brightness(.7)}
+.ra-sp.ra-doscuir>.ra-dos::after{background:linear-gradient(180deg,transparent 11%,rgba(255,240,210,.4) 11.4%,rgba(0,0,0,.6) 13.4%,transparent 14%,transparent 17%,rgba(255,240,210,.4) 17.4%,rgba(0,0,0,.6) 19.4%,transparent 20%,transparent 83%,rgba(255,240,210,.4) 83.4%,rgba(0,0,0,.6) 85.4%,transparent 86%),radial-gradient(rgba(0,0,0,.3) 1px,transparent 1.6px) 0 0/4px 4px,linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.22) 38%,rgba(0,0,0,.5))}
+.ra-sp.ra-doscuir{padding-top:44px}
+.ed-etui.et-sp.ea-c{justify-content:center}.ed-etui.et-sp.ea-c .et3-t{font-size:18px;font-style:normal;font-weight:600;max-height:88%}
+.et3-book{isolation:isolate}.et3-book .ea-bord{background-position:4% 50%}

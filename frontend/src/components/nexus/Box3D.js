@@ -1,7 +1,7 @@
 import Phrases, { jusqua } from "@/components/Phrases";
 import { Face, cxCls, sizeOf } from "@/components/atelier/AlexCore";
-import { cxTex, CODEX_TEX } from "@/lib/jaquette";
-import { EditionSpine, edOf, edCls, edVars } from "@/components/atelier/AlexEdition";
+import { cxTex, CODEX_TEX, modOf } from "@/lib/jaquette";
+import { Dos, EditionSpine, edOf, edCls, edVars, estArt } from "@/components/atelier/AlexEdition";
 
 // L'objet en volume : la couverture d'Alexandrie devant, une vraie tranche sur le côté et un dos derrière.
 // On le voit de trois quarts, il a une épaisseur : un livre relié, un boîtier VHS, une pochette de disque.
@@ -96,6 +96,9 @@ function Back({ b, cover }) {
   const em = b.emblem || "核";
   const sp = b.spine || {};
   const house = b.house || "STATION NEXUS"; const cote = b.cote || "SN-000";
+  if (estArt(b)) return (
+    <div className={"nx-box-back is-ed" + edCls(b)}><span className={"ed-cv ra ra-dosplat ra-" + edOf(b).style} style={edVars(b.spine)}><Dos sp={b.spine} cover={cover} /><span className="ra-pli" /><small className="nx-bk-house">{house}</small><span className="ed-foil" /></span></div>
+  );
   if (edOf(b)) return (
     <div className={"nx-box-back is-ed" + edCls(b)}>
       <span className="ed-cv" style={edVars(b.spine)}><span className="ed-pat" /><span className="nx-bk-emb">{em}</span><small className="nx-bk-house">{house}</small><span className="ed-foil" /></span>
@@ -185,13 +188,13 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
   const front = <div className="nx-box-front"><Face b={b} cover={cover} /></div>;
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
-    <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} sz-${sizeOf(b)} ${open ? "opening" : ""} ${className}`}
+    <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" + (estArt(b) ? " is-art is-" + edOf(b).style : "") : ""}${modOf(b.spine, b.format) ? " mod-" + modOf(b.spine, b.format) : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} sz-${sizeOf(b)} ${open ? "opening" : ""} ${className}`}
       style={{ "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}), ...(b.dim ? { "--w": `calc(${b.dim.w}px * var(--z))`, "--h": `calc(${b.dim.h}px * var(--z))`, ...(b.dim.th ? { "--th": b.dim.th + "px" } : {}) } : {}) }}>
       <div className="nx-box-in">
         {open && <Inside b={b} cover={cover} />}
         {lid ? <div className="nx-box-lid">{front}<div className="nx-lid-in" /></div> : front}
         {edOf(b)
-          ? <div className={"nx-box-side ed-side" + edCls(b)}><EditionSpine b={b} em={b.emblem || "書"}>{b.title}</EditionSpine></div>
+          ? <div className={"nx-box-side ed-side" + edCls(b)}><EditionSpine b={b} em={b.emblem || "書"} cover={cover}>{b.title}</EditionSpine></div>
           : b.format === "codex"
             ? <div className={"nx-box-side cx-side" + (cover ? " cx-img" : "")}>{cover && <i className="cx-side-art" style={{ backgroundImage: `url(${cover})` }} />}<u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /><span>{b.title}</span><small>{b.cote || "SN"}</small></div>
             : <div className="nx-box-side" style={cover && b.format !== "tableau" ? { backgroundImage: `url(${cover})` } : undefined}>
@@ -202,7 +205,7 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
         {b.format === "codex"
           ? <><div className="nx-box-edge"><u className="lm" /><u className="lg" /><u className="jt" /></div><div className="nx-box-top"><u className="lm" /></div><div className="nx-box-bot" /></>
           : <><div className="nx-box-edge" /><div className="nx-box-top" /><div className="nx-box-bot" /></>}
-        {edOf(b) && <i className="nx-ribbon" style={b.spine?.bandeC ? { "--rib": b.spine.bandeC } : undefined} aria-hidden="true" />}
+        {edOf(b) && !estArt(b) && <i className="nx-ribbon" style={b.spine?.bandeC ? { "--rib": b.spine.bandeC } : undefined} aria-hidden="true" />}
       </div>
     </div>
   );
