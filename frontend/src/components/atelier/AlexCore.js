@@ -340,7 +340,7 @@ export function CodexCover({ b, cover, em, upcoming, wished }) {
     {art || <span className="cxc-em">{em}</span>}
     {!cover && <span className="cxc-vent" aria-hidden="true" />}
     <span className="cxc-k a" aria-hidden="true" /><span className="cxc-k b" aria-hidden="true" /><span className="cxc-k c" aria-hidden="true" /><span className="cxc-k d" aria-hidden="true" />
-    <span className="cxc-plate"><b>{b.title}</b><small className="mono">{cote} · {(b.sub || house).slice(0, 36)}</small></span>
+    <span className="cxc-plate"><b>{b.title}</b><small className="mono">{cote} · {b.sub || house}</small></span>
     {tag}
     <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
     <u className="cxc-en mono" aria-hidden="true">CODEX · {cote} · {house}</u>

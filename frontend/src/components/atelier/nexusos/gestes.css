@@ -51,7 +51,7 @@
 .nxos .nxo-gs,.nxos .nxo-dock.gestes :is(.tout-b,.rei-b){flex:1 1 0;min-width:0;padding:0;margin:0;font-size:12px;letter-spacing:0}
 .nxos .nxo-dock.gestes.serre :is(.nxo-gs,.tout-b,.rei-b){font-size:12px;letter-spacing:-.01em}
 .nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b){grid-template-rows:1fr;gap:0}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b,.rei-b) .gs-nom{position:absolute;visibility:hidden}.nxos .nxo-dock.muet :is(.nxo-gs,.tout-b) svg{width:27px;height:27px}}
-.nxos .nxo-dock.gestes .gs-nom{display:block;white-space:nowrap}
+.nxos .nxo-dock.gestes .gs-nom{display:block;white-space:nowrap;overflow:visible;text-overflow:clip}
 @media(min-width:900px){.nxos.mise-studio .nxo-gs{min-width:66px;grid-template-columns:auto;grid-template-rows:auto auto;padding:0 6px;font-size:12px}}
 /* le bureau reste dessous, ses propres boutons ne passent pas par-dessus une page */
 .nxos.geste :is(.nxo-points,.nxo-suite,.nxo-astuce){visibility:hidden}

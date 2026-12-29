@@ -121,7 +121,7 @@
 .ax-cover-band{position:absolute;left:0;right:9px;top:0;height:23px;z-index:2;display:flex;align-items:center;gap:8px;padding:0 8px;background:hsl(var(--h) 60% 40%);color:#fff;font-size:7px;letter-spacing:.16em;box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .ax-cover-band b{padding:0 4px;background:#fff;color:#111;font:italic 800 10px/1.4 "Arial Black",Arial,sans-serif;letter-spacing:0}
 .ax-cover-band span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ax-cover-band i{margin-left:auto;font-style:normal;white-space:nowrap}
-.ax-cover-top{font-size:7.5px;letter-spacing:.26em;opacity:.75;position:relative}
+.ax-cover-top{font-size:7.5px;letter-spacing:.12em;max-width:84%;text-wrap:balance;opacity:.75;position:relative}
 .ax-cover-t{max-width:100%;overflow-wrap:anywhere;font-size:calc(var(--fs,30) * 1px);font-family:var(--ax-serif);font-weight:700;text-transform:uppercase;line-height:.94;letter-spacing:.01em;text-wrap:balance;position:relative}
 .ax-cover.f-vhs .ax-cover-t{font-family:var(--font-display),var(--ax-serif);letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .ax-cover-sun{flex:1;min-height:0;display:grid;place-items:center;align-self:stretch;position:relative}

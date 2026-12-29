@@ -55,7 +55,7 @@
 .cxt-cristal.ax-cover.f-codex.img .cxc-plate{background:rgba(16,24,34,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.5)}
 .cxc-plate{left:14%;right:14%;bottom:14%;padding:9px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;border-radius:2px;background:linear-gradient(180deg,#1a1d22,#111317);box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
 .cxc-plate b{max-width:100%;font:600 11px/1.25 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.2em;text-transform:uppercase;color:var(--fg,#d3d7dd);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.cxc-plate small{max-width:100%;font-size:6px;letter-spacing:.2em;color:#7d838c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.cxc-plate small{max-width:100%;font-size:6px;line-height:1.5;letter-spacing:.14em;color:#7d838c;overflow-wrap:break-word;text-wrap:balance;text-transform:uppercase}
 .cxt-fume .cxc-plate b{color:var(--fg,#c9c1e0)}
 .cxt-cristal .cxc-plate{background:rgba(220,235,250,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .cxt-cristal .cxc-plate b{color:var(--fg,#e8f1fb)}
