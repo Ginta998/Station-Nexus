@@ -326,7 +326,9 @@ function sfxAnalyse(b) {
   r = { onset: Math.max(0, on / b.sampleRate - 0.004), norm: pk > 0.001 ? Math.min(3, Math.max(0.35, 0.5 / pk)) : 1 };
   SFX_AN.set(b, r); return r;
 }
-export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0, pan = 0, at = 0, idx, dur = 0 } = {}) {
+// une partition (l'entrée d'une Station) : on garde ses sons sous la main pour pouvoir les éteindre d'un coup
+export const groupeSfx = () => { const L = []; return { L, couper: (s = 0.5) => { const c = getCtx(); L.splice(0).forEach((g) => { try { g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, s / 3); } catch (_) { /* rien */ } }); } }; };
+export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0, pan = 0, at = 0, idx, dur = 0, groupe = null } = {}) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
   const c = getCtx(); const l = FILES[pack]?.[ev]; if (!c || !l || !l.length) return;
   const u = l[idx != null ? idx % l.length : Math.floor(Math.random() * l.length)];
@@ -344,7 +346,7 @@ export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0
     const g = c.createGain(); g.gain.value = lv; node.connect(g);
     let last = g;
     if (pan && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = pan; g.connect(pn); last = pn; }
-    last.connect(out(c));
+    last.connect(out(c)); groupe?.push(g);
     if (verb) { const w = c.createGain(); w.gain.value = verb; last.connect(w); w.connect(getHall(c)); }
     if (c.currentTime - when > (dur ? 0.08 : 0.25)) return; // arrivé trop tard : mieux vaut se taire qu'être à contretemps (un clic court ne tolère presque aucun retard)
     const t0 = Math.max(when, c.currentTime); src.start(t0, an.onset);
@@ -409,6 +411,44 @@ export function playSon(id, { gain = 1, dur = 0 } = {}) {
     const t = c.currentTime; src.start(t, an.onset);
     if (dur && b.duration - an.onset > dur) { g.gain.setValueAtTime(lv, t + Math.max(0, dur - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t + dur); src.stop(t + dur + 0.02); }
   });
+}
+// ---------- Le calage des splashs (29 déc., Brichel : « il y a des sons qui ne sont pas calés, et je ne peux pas les recaler ») ----------
+// playSon saute le silence du début d'un fichier : parfait pour un clic, faux pour une composition (le grand moment d'« Orbite » arrivait 0,5 s trop tôt,
+// celui de « Saut » 1,5 s trop tôt). Ici un son part de son vrai début, et c'est son moment fort (pic) qui tombe à l'instant demandé.
+// Compositions : l'instant pour lequel elles ont été écrites. Tous les autres sons : mesuré dans le fichier, quel que soit le son choisi.
+const PIC_COMPO = { c03: 1.19, c04: 0.82, c06: 0.4, c08: 0.3, c11: 1.135, c12: 0.48, c15: 1.8, c16: 1.7, c18: 2.1, c20: 1.9, c24: 2.1, c25: 1.45, c27: 1.15, c28: 1.15, c29: 1.15, c32: 1.15, c33: 1.15, c34: 1.15, c37: 0.6, c42: 1.5, c43: 1.6, c48: 2.2, c49: 2.3, c51: 1.9, c52: 1.7, c54: 2.0, c55: 2.0, c56: 2.0, c58: 1.9, c60: 1.8, c61: 1.7, c62: 1.7, c64: 2.2, c65: 2.3, c68: 1.9, c74: 1.7, c77: 2.0, c84: 2.6, c85: 2.6 };
+const PIC_AN = new WeakMap();
+export function picMesure(b) { // l'attaque la plus forte des trois premières secondes : la plus grande montée d'énergie sur 80 ms
+  let r = PIC_AN.get(b); if (r != null) return r;
+  const d = b.getChannelData(0), sr = b.sampleRate, w = Math.max(1, Math.round(sr * 0.02)), n = Math.min(Math.floor(d.length / w), 160), e = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let q = 0; for (let j = i * w; j < (i + 1) * w; j += 2) q += d[j] * d[j]; e[i] = Math.sqrt((2 * q) / w); }
+  let best = 0, at = 0; for (let i = 0; i < n; i++) { const m = i >= 4 ? e[i - 4] : 0, k = e[i] - m; if (k > best * 1.08) { best = k; at = i; } }
+  r = at * 0.02; PIC_AN.set(b, r); return r;
+}
+const calable = (id) => { const c = getCtx(), u = id && id !== "labo" ? sonUrl(id) : ""; return c && u ? sfxGet(c, u) : Promise.resolve(null); };
+// le moment fort d'un son, en secondes depuis le début du fichier (0 si on ne sait pas)
+export const picSon = (id) => calable(id).then((b) => (PIC_COMPO[id] != null ? PIC_COMPO[id] : b ? picMesure(b) : 0)).catch(() => 0);
+// joue un son pour que son moment fort s'entende dans « dans » secondes ; renvoie de quoi l'éteindre en douceur.
+// sur "debut" : c'est le premier instant audible qui tombe au moment demandé (les petites compositions des entrées de l'Atelier)
+export function jouerCale(id, { dans = 0, gain = 1, sur = "pic", dur = 0 } = {}) {
+  if (settings.muted || (settings.volume ?? 0.7) <= 0) return () => {};
+  const vise = performance.now() + dans * 1000; let fini = false, g = null, src = null, c = null;
+  if (id === "labo") { const t = setTimeout(() => playSon("labo", { gain }), Math.max(0, dans * 1000 - 50)); return () => clearTimeout(t); }
+  c = getCtx(); if (!c) return () => {};
+  calable(id).then(async (b) => {
+    if (!b || fini) return;
+    if (c.state !== "running") { await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); if (fini || c.state !== "running") return; }
+    const an = sfxAnalyse(b), pic = sur === "debut" ? an.onset : PIC_COMPO[id] != null ? PIC_COMPO[id] : picMesure(b);
+    const retard = Math.min(0.3, c.outputLatency || c.baseLatency || 0); // casque sans fil, haut-parleur lent : le son part d'autant plus tôt
+    const dep = (vise - performance.now()) / 1000 - retard - pic, t = c.currentTime, de = Math.max(0, -dep); if (de > 0 && de > b.duration - 0.3) return;
+    src = c.createBufferSource(); src.buffer = b; g = c.createGain(); const lv = 0.42 * gain * an.norm, t0 = t + Math.max(0, dep);
+    // si le fichier commence plus tôt que l'image, on entre dedans en fondu : jamais un son décalé, jamais un claquement
+    if (de > 0.02) { g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(lv, t0 + 0.06); } else g.gain.setValueAtTime(lv, t0);
+    if (dur) { g.gain.setValueAtTime(lv, t0 + Math.max(0.07, dur - 0.6)); g.gain.linearRampToValueAtTime(0.0001, t0 + dur); }
+    src.connect(g); g.connect(out(c)); src.start(t0, de); if (dur) src.stop(t0 + dur + 0.05);
+    if (window.__nxCale) window.__nxCale.push({ id, pic, de, joue: performance.now() + (t0 - t + pic - de) * 1000, vise: performance.now() + (t0 - t + pic - de + retard) * 1000 }); // pour les essais
+  }).catch(() => {});
+  return (fondu = 0.6) => { fini = true; if (!src || !g) return; try { const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0.0001, n, fondu / 3); src.stop(n + fondu * 1.6); } catch (_) { /* déjà fini */ } };
 }
 // joue le son d'un moment ; renvoie true si le moment est branché (« aucun » compte : le silence est un choix)
 export function playMoment(k, o = {}) {

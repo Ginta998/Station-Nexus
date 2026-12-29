@@ -6,7 +6,7 @@
 import { tenir } from "@/lib/silence";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { playSfx, warmPack } from "@/lib/sound";
+import { groupeSfx, playSfx, prechargerSon, warmPack } from "@/lib/sound";
 
 const KEY = "nx_entree";
 // le pack enregistré qui accompagne chaque style (préchargé avant l'entrée)
@@ -87,14 +87,16 @@ const prechauffer = (style) => [MAT_PACK[style] || "s-scifi", ...(EXTRA[style] |
 // une entrée courte (le Shop) : le son est coupé en fondu à la fin de la cinématique, pour ne jamais déborder
 function sonsDe(style, son, fast) {
   const u = son || (typeof window !== "undefined" && window.__nxDemUniv ? window.__nxDemUniv(style) : "");
-  if (u && window.__nxDemSon && window.__nxDemSon(u, fast ? { dur: 1.5 } : undefined)) return () => {};
+  const dem = u && window.__nxDemSon && window.__nxDemSon(u, fast ? { dur: 1.5 } : { vers: 1.15 }); if (dem) return typeof dem === "function" ? () => dem(0.6) : () => {};
   prechauffer(style);
-  try { (SCORE[style] || SCORE.futur)(playSfx); } catch (_) { /* le son n'empêche jamais d'entrer */ }
-  return () => {};
+  const G = groupeSfx(); let fini = false; // passer la cinématique éteint aussi sa partition
+  try { (SCORE[style] || SCORE.futur)((p, e, o = {}) => !fini && playSfx(p, e, { ...o, groupe: G.L })); } catch (_) { /* le son n'empêche jamais d'entrer */ }
+  return () => { fini = true; G.couper(0.6); };
 }
 
 export function jouerEntree(style, { title, sub, wait, waitMax, onWait, fast, son, prep } = {}, fini) {
   const rendre = fast ? () => {} : tenir(); // la cinématique d'une Station se joue sans musique par-dessus
+  prechauffer(style); if (!fast) prechargerSon(son || (window.__nxDemUniv ? window.__nxDemUniv(style) : ""));
   return import("@/lib/materialize").catch((e) => { rendre(); throw e; }).then(({ default: M }) => {
     let stop = () => {};
     M.play(style, { live: true, title, sub, wait, waitMax, onWait, fast, prep, sound: (s) => { stop = sonsDe(s, son, fast); } }, () => { stop(); rendre(); fini && fini(); });

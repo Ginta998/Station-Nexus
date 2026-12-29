@@ -7,6 +7,11 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Alexandrie : les salles refaites, simples, aux couleurs de ta Station, leurs livres devant.",
+          "Widgets rangés par artefact : tape « Nexus Drive », tu vois les widgets de Nexus Drive.",
+          "Widget Nexus Drive : tes mondes, tes œuvres, tes derniers fichiers ; toucher une image ouvre son dossier.",
+          "Widget Mes œuvres : les œuvres de ton Drive, en diaporama, mosaïque ou pellicule.",
+          "Widget Mes mondes : diaporama, mosaïque, pellicule, ou un seul monde que tu choisis.",
           "Thème Tengoku : sombre, noir, blanc cassé et rouge, avec l'étang aux cerisiers en pixel art et trois estampes d'Hokusai.",
           "Alexandrie : « Installer des images » met d'un seul fichier des images dans tes livres, chacune à sa place, couverture comprise. Le texte ne change pas.",
           "Planning : un calendrier en haut, avec tes affiches, à partir de cette semaine. Touche un jour pour y programmer une sortie, ou pour voir celle qui s'y trouve.",
@@ -498,6 +503,13 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "À la une ne montre plus que tes créations publiées ; mondes et œuvres du Drive ont leurs widgets.",
+          "Alexandrie : les couvertures du Hall ne sont plus coupées en haut ; le widget Étagère montre les livres de face, en grand.",
+          "Splashs : la fin est un vrai fondu, sans clignement ; le bureau et la Station se dessinent dessous avant.",
+          "Splashs : chaque son, quel qu'il soit, tombe pile sur le grand moment de l'image ; passer le splash coupe aussi le son.",
+          "Bureau : un widget garde sa place, rien ne vient combler le trou d'un autre.",
+          "Bureau : déplacer un widget d'une page à l'autre ne s'arrête plus ; les pages tournent au bord, ou on le lâche sur le numéro d'une page.",
+          "Paramètres : les titres tiennent sur une ligne, Menu reste en haut.",
           "Atelier : le bureau ne peut plus rester caché après le splash (on ne voyait que le fond).",
           "Splashs : la musique attend la fin du splash. Son sound design s'entend enfin seul, sur la Station, à l'entrée de l'Atelier et pendant la cinématique d'une Station.",
           "« Préviens-moi » prévient vraiment : une notification, ou un mail. Il vaut pour la prochaine sortie ; « Et la suite aussi » le prolonge. Le même bouton partout, et sur chaque sortie du planning.",

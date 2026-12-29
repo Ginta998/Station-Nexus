@@ -1207,7 +1207,8 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 @media (max-width:520px){.ax-fixbar{flex-wrap:nowrap;gap:5px;padding:7px 8px}.ax-fixbar .ax-fix-h{display:none}.ax-fixbar button{min-width:34px;height:36px;padding:0 8px}.ax-fixbar .ax-fix-no{padding:0 8px;font-size:11px}.ax-fixbar .ax-fix-ok{padding:0 12px;font-size:12px}}
 /* ===== le hall de Nexus OS : le carrousel des volumes (le centre de face, les voisins tournés) ===== */
 .ax-cr{position:relative;margin:8px 0 34px;outline:0;container-type:inline-size;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.ax-cr-scene{position:relative;height:clamp(250px,34cqw,330px);perspective:1200px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+/* 29 déc. (Brichel : « dans Alexandrie c'est coupé ») : la scène a la hauteur d'un livre, et rien n'est rogné en haut ; seuls les côtés s'arrêtent au bord */
+.ax-cr-scene{position:relative;height:clamp(316px,34cqw,350px);perspective:1200px;display:flex;justify-content:center;align-items:flex-end;overflow-x:clip;overflow-y:visible}
 .ax-cr-it{--z:.78;position:absolute;bottom:14px;left:50%;padding:0;border:0;background:none;cursor:pointer;transform:translateX(calc(-50% + var(--d) * clamp(110px,15cqw,170px))) translateZ(calc(var(--ad) * -120px)) rotateY(calc(var(--d) * -28deg)) scale(calc(1 - var(--ad) * .06));opacity:calc(1 - var(--ad) * .18);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s;filter:brightness(calc(1 - var(--ad) * .12));transform-style:preserve-3d}
 .ax-cr-it.on{filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
 .ax-cr-it.on:hover{transform:translateX(-50%) translateY(-6px)}
@@ -1220,6 +1221,8 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-cr-b{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary);font:600 14px var(--font-body);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .ax-cr-b.main{background:var(--text-primary);color:var(--bg-primary)}
 .ax-cr-b.ic{width:40px;padding:0;justify-content:center}
+/* au téléphone : les flèches de part et d'autre de « Lire », jamais seules à la ligne */
+@container (max-width:520px){.ax-cr-acts{display:grid;grid-template-columns:44px minmax(0,auto) 44px;width:100%;justify-content:center}.ax-cr-acts .ax-cr-b{height:44px;justify-content:center;white-space:nowrap}.ax-cr-acts .ax-cr-b.ic{width:44px}.ax-cr-acts .ax-cr-b.ic:nth-child(3){grid-area:1/1}.ax-cr-acts .ax-cr-b.main{grid-area:1/2}.ax-cr-acts .ax-cr-b.ic:nth-child(4){grid-area:1/3}.ax-cr-acts .ax-cr-b:nth-child(2){grid-area:2/2}}
 @keyframes axCrIn{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.ax-cr-it,.ax-cr-tx{transition:none;animation:none}}
 /* 18 déc. (vérification) : la fenêtre Artwork suit les règles de la Station : pas de cadres, coins coupés */

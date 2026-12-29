@@ -10,7 +10,7 @@ import AtelierLoader from "@/components/atelier/AtelierLoader";
 import NexusLoader from "@/components/atelier/nexusos/Splash";
 import NexusLoaderVariante, { VARIANTES } from "@/components/atelier/nexusos/SplashVariantes";
 import AtelierHangar from "@/components/atelier/AtelierHangar";
-import { urlDemarrage, jouerSonDem } from "@/lib/demarrage";
+import { relierScene, urlDemarrage } from "@/lib/demarrage";
 // l'adresse de la scène d'entrée est figée pour une entrée : si le thème finit de charger, la scène ne repart pas de zéro (et son son ne rejoue pas)
 const demSrc = (dem, theme) => { const k = `${dem.tile}|${dem.son}`; const c = window.__nxDemSrc; if (c && c.k === k && Date.now() - c.t < 60000) return c.src; const src = urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme); window.__nxDemSrc = { k, src, t: Date.now() }; return src; };
 import { tirer } from "@/data/demarrage";
@@ -33,7 +33,7 @@ export default function Atelier() {
   const { isAdmin, enterMediaMode, exitMediaMode, musicVolume, muted, uiVolume, theme } = useApp();
   // le splash de l'Atelier choisi dans Paramètres › Apparence › Démarrage (sinon le Laboratoire)
   const [dem, setDem] = useState(null); const [reel, setReel] = useState("nexusos"); const [reelSon, setReelSon] = useState(""); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
-  const [demDone, setDemDone] = useState(false); const demR = useRef(null);
+  const [demDone, setDemDone] = useState(false); const demFin = useRef(false); useEffect(() => { if (demDone) { demFin.current = true; window.dispatchEvent(new Event("nx-dem-fini")); } }, [demDone]); const demR = useRef(null); const lienR = useRef(null); const regR = useRef({}); regR.current = { muet: muted, vol: uiVolume };
   const { ready } = useAuth();
   const [monte, setMonte] = useState(false);
   const nav = useNavigate();
@@ -97,7 +97,7 @@ export default function Atelier() {
           // elle mettait jusqu'à 10 s à se remplir et l'on restait bloqué sur le splash
           const tick = () => {
             if (!alive) return resolve();
-            const travel = Math.min(1, (Date.now() - t0) / (cached ? (osVite ? 700 : 2400) : (osVite ? 1500 : MIN_TRAVEL)));
+            const travel = Math.min(1, (Date.now() - t0) / (cached ? (osVite || choisi ? 700 : 2400) : (osVite || choisi ? 1500 : MIN_TRAVEL)));
             const target = Math.min(real.current, real.current === 100 && travel >= 1 ? 100 : travel * 99);
             const now = performance.now(); const dt = Math.min(500, now - last); last = now;
             shown += (target - shown) * (1 - Math.exp(-dt / 110));
@@ -147,6 +147,9 @@ export default function Atelier() {
         setGranted(true); // « ACCÈS AUTORISÉ » se décode, puis l'obturateur se referme sur le pont
         // 18 déc. : le splash va au bout de son animation (et de sa musique) ; puis le bureau se monte sous son image finale, immobile,
         // et seulement alors le splash se dissout. Monter le bureau pendant l'animation la faisait sauter (et la coupait).
+        // 29 déc. : pareil pour une scène de Bunny : elle va jusqu'au bout, le bureau se monte sous sa dernière image, puis elle se dissout
+        // (le bureau s'ouvrait pendant qu'elle jouait encore, et elle disparaissait d'un coup)
+        if (choisi) await new Promise((res) => { if (demFin.current) return res(); const f = () => { window.removeEventListener("nx-dem-fini", f); res(); }; window.addEventListener("nx-dem-fini", f); setTimeout(f, 11000); });
         if (osVite) await new Promise((res) => { if (window.__nxSplashFini) return res(); const f = () => { window.removeEventListener("nx-splash-anim-fin", f); res(); }; window.addEventListener("nx-splash-anim-fin", f); setTimeout(f, 5200); });
         if (!alive) return;
         setMonte(true); setDevoile(true); await new Promise((r) => setTimeout(r, 650));
@@ -157,7 +160,7 @@ export default function Atelier() {
           amb.current?.stop(2200);
           if (audio.current) fadeOut(audio.current, 2600, release); else release();
           setTimeout(() => alive && setPhase("ready"), 1500); // 18 déc. : fondu enchaîné, jamais de coupure sèche
-        }, osVite ? 60 : 1300);
+        }, osVite || choisi ? 60 : 1300);
       } catch (err) {
         console.error("Atelier", err); // la vraie raison, pour la retrouver
         amb.current?.stop(600);
@@ -174,33 +177,30 @@ export default function Atelier() {
 
   useEffect(() => {
     if (!dem) return undefined;
-    const h = (e) => { if (e.source !== demR.current?.contentWindow || e.origin !== window.location.origin) return; const d = e.data || {};
-      if (d.nx === "demarrage-son" && !muted && uiVolume > 0) { // 20 déc. : le son de l'entrée ne joue qu'une fois, même si la scène se recharge
-        const n = Date.now(), p = window.__nxDemJoue || {}; if (p.id !== d.id || n - p.t > 6000) { window.__nxDemJoue = { id: d.id, t: n }; jouerSonDem(d.id, uiVolume); } } if (d.nx === "demarrage-fini") setDemDone(true); };
-    window.addEventListener("message", h); const t = setTimeout(() => setDemDone(true), 9000);
-    return () => { window.removeEventListener("message", h); clearTimeout(t); };
-  }, [dem, muted, uiVolume]);
+    const l = relierScene(() => demR.current, { reglage: () => regR.current, onFin: () => setDemDone(true) }); lienR.current = l; const t = setTimeout(() => setDemDone(true), 11000);
+    return () => { l.arreter(); clearTimeout(t); };
+  }, [dem]);
   const leave = () => nav("/");
   // 20 déc. (fluidité) : l'Atelier lui-même ne se redessine plus à chaque battement de l'entrée (progression, phase) : son élément est figé
   const navR = useRef(nav); navR.current = nav;
   const appEl = useMemo(() => <AtelierApp onLeave={() => navR.current("/")} />, []);
   // Passer le splash : dès que le code de l'Atelier est chargé (sinon dès qu'il l'est)
   // 19 déc. (Brichel : « je suis resté bloqué, et aucun moyen de passer ») : passer, c'est tout de suite ; le bureau finit de se charger dessous
-  const skip = () => { skipRef.current = true; finishRef.current?.(); };
+  const skip = () => { if (!skipRef.current) lienR.current?.passer(0.7); skipRef.current = true; finishRef.current?.(); };
   // et jamais plus de 12 secondes sur l'entrée, quoi qu'il arrive (serveur lent, scène qui ne dit pas qu'elle a fini)
   // le filet : au bout de 12 s, un chargement bloqué est forcé. 20 déc. : il lisait la phase figée à l'ouverture (« loading »)
   // et rejouait la fin du splash par-dessus le bureau 12 s après chaque entrée ; il lit maintenant la phase du moment
   const phaseR = useRef(phase); phaseR.current = phase;
-  useEffect(() => { const t = setTimeout(() => { if (phaseR.current === "loading") skip(); setDemDone(true); }, 12000); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const t = setTimeout(() => { if (phaseR.current === "loading") skip(); setDemDone(true); }, 13000); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="at-root" data-testid="atelier-page">
       {(phase !== "loading" || monte) && phase !== "error" && (
         <Suspense fallback={null}>{appEl}</Suspense>
       )}
-      {dem && !(demDone && phase === "ready") && <iframe ref={demR} onLoad={() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } }} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={demSrc(dem, theme)} data-testid="atelier-dem" />}
+      {dem && phase !== "ready" && <iframe ref={demR} onLoad={() => { try { window.__nxPreFin?.(); } catch (_) { /* rien */ } }} className={"at-dem" + (phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={demSrc(dem, theme)} data-testid="atelier-dem" />}
       {/* 20 déc. (Brichel) : toucher ou cliquer n'importe où passe l'entrée, comme le bouton */}
-      {dem && !demDone && <div className="at-dem-toucher" onPointerDown={(e) => { e.preventDefault(); setDemDone(true); skip(); }} aria-hidden="true" data-testid="atelier-dem-toucher" />}
-      {dem && !(demDone && phase === "ready") && <button type="button" className="at-dem-passer" onClick={() => { setDemDone(true); skip(); }} data-testid="atelier-dem-passer">Passer ›</button>}
+      {dem && !demDone && phase === "loading" && <div className="at-dem-toucher" onPointerDown={(e) => { e.preventDefault(); setDemDone(true); skip(); }} aria-hidden="true" data-testid="atelier-dem-toucher" />}
+      {dem && phase === "loading" && <button type="button" className="at-dem-passer" onClick={() => { setDemDone(true); skip(); }} data-testid="atelier-dem-passer">Passer ›</button>}
       {phase !== "ready" && !dem && (() => { if (VARIANTES.includes(reel) && phase !== "error") return <NexusLoaderVariante mode={reel} son={reelSon} leaving={phase === "arrive"} onSkip={phase === "loading" ? skip : undefined} />; const Splash = reel === "hangar" ? AtelierHangar : reel === "nexusos" && phase !== "error" ? NexusLoader : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>
   );

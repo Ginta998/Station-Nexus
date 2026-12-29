@@ -4,7 +4,7 @@ import { readFmtOf } from "@/lib/jaquette";
 import LesPages from "@/components/nexus/LesPages";
 import { livreAvecPages, pagesDeLivre } from "@/lib/pages";
 import { reagir } from "@/components/atelier/nexusos/systeme";
-import { Entree, CarteLecteur, Commandes, Rangee, SallePanneau, SallesListe } from "@/components/atelier/AlexLieux";
+import { Entree, CarteLecteur, Commandes, Rangee, SallesListe } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -497,7 +497,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           <Rangee id="fav" titre="Coups de cœur" kj="愛" list={shelf.fav.map((id) => all.find((b) => b.id === id)).filter(Boolean)} renderCover={cov} onOpen={openBook} menu={menuLivre} />
           <Rangee id="hasard" titre="Au hasard des rayons" kj="迷" list={hasard} renderCover={cov} onOpen={openBook} menu={menuLivre} lien={<button className="ax-lk" onClick={() => setTirage((t) => t + 1)} data-testid="alex-tirer">D'autres ↻</button>} />
           <section className="ax-s ax-rg" data-testid="alex-rg-salles"><div className="ax-sh"><h3><i aria-hidden="true">館</i>Les salles</h3><span className="ax-rgn"><button className="ax-lk" onClick={() => pickSec("salles")}>Voir toutes les salles</button></span></div>
-            <div className="ax-rgl sp">{ROOMS.filter((r) => inRoom(r.key).here.length).map((r) => <SallePanneau key={r.key} r={r} n={ROOMS.indexOf(r) + 1} court books={avecCouv(inRoom(r.key).here)} renderCover={cov} onEnter={enter} menu={menuSalle} />)}</div></section>
+            <div className="axs-rg"><SallesListe rooms={ROOMS.filter((r) => inRoom(r.key).here.length)} booksOf={(k) => inRoom(k).here} covers={covers} renderCover={cov} onEnter={enter} menu={menuSalle} /></div></section>
           </>}
           {sec === "mes" && <div className="axk axk-seul axk-mes"><CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
               compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} /></div>}

@@ -147,7 +147,15 @@ function SalleScene({ k, L, renderCover, covers }) {
     default: return <><span className="eventail">{[0, 1, 2, 3].map((i) => <span key={i} className="ca" style={{ "--j": i }}>{ob(n(i), 112, {}, "e" + i)}</span>)}</span><span className="fleur" aria-hidden="true">❦</span></>;
   }
 }
+// 29 déc. (Brichel : « c'est trop moche ») : les salles aux couleurs de la Station, toutes pareilles ; ce qui change, ce sont leurs livres.
+// Trois vrais volumes devant, une lueur de la couleur de la salle, son nom. Deux par rangée au téléphone.
 export function SallesListe({ rooms, booksOf, covers, renderCover, onEnter, menu }) {
+  return (<div className="axs-g" data-testid="alex-plan">{rooms.map((r) => { const L = booksOf(r.key), S = SALLES[r.key] || SALLES.atelier; const V = [...L.filter((b) => covers[b.id]), ...L.filter((b) => !covers[b.id])].slice(0, 3);
+    return (<button key={r.key} className="axs-t" onClick={() => onEnter(r.key)} {...(menu ? pressMenu(menu(r)) : {})} style={{ "--sc": S.c }} data-testid={`alex-door-${r.key}`}>
+      <span className="axs-l" aria-hidden="true">{V.map((b, i) => <span key={b.id} className={"axs-b b" + i}>{renderCover(b)}</span>)}{!V.length && <i className="axs-k">{r.kanji}</i>}</span>
+      <b>{r.label}</b><small>{L.length} volume{L.length > 1 ? "s" : ""}</small></button>); })}</div>);
+}
+export function SallesDecors({ rooms, booksOf, covers, renderCover, onEnter, menu }) {
   return (
     <div className="ax-sll" data-testid="alex-plan">
       {rooms.map((r, i) => { const L = booksOf(r.key); const S = SALLES[r.key] || SALLES.atelier; const b0 = L.find((b) => covers[b.id]); const im = b0 ? covers[b0.id] : "";

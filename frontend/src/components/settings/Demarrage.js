@@ -37,11 +37,11 @@ function ChoixSon({ value, onChange, sug = [], scene, base, label = "Son" }) {
 // l'aperçu du Laboratoire : le vrai chargement de l'Atelier, rejoué en quatre secondes
 function LaboApercu({ onClose, hangar, son }) {
   const Splash = hangar ? AtelierHangar : AtelierLoader;
-  const [p, setP] = useState(0); const [granted, setGranted] = useState(false); const STEPS = ["Identification", "Synchronisation des archives", "Assemblage des artefacts", "Chargement des visuels", "Ouverture du pont"];
-  useEffect(() => { const t0 = performance.now(); let raf = 0; const f = (t) => { const k = Math.min(1, (t - t0) / 4200); setP(Math.round(k * 100)); if (k > (hangar ? 0.8 : 0.25)) setGranted(true); if (k < 1) raf = requestAnimationFrame(f); else setTimeout(onClose, hangar ? 1500 : 700); }; raf = requestAnimationFrame(f); const kb = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", kb); return () => { cancelAnimationFrame(raf); window.removeEventListener("keydown", kb); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [p, setP] = useState(0); const [granted, setGranted] = useState(false); const [part, setPart] = useState(false); const STEPS = ["Identification", "Synchronisation des archives", "Assemblage des artefacts", "Chargement des visuels", "Ouverture du pont"];
+  useEffect(() => { const t0 = performance.now(); let raf = 0; const f = (t) => { const k = Math.min(1, (t - t0) / 4200); setP(Math.round(k * 100)); if (k > (hangar ? 0.8 : 0.25)) setGranted(true); if (k < 1) raf = requestAnimationFrame(f); else setTimeout(() => { setPart(true); setTimeout(onClose, hangar ? 1500 : 1000); }, hangar ? 0 : 500); }; raf = requestAnimationFrame(f); const kb = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", kb); return () => { cancelAnimationFrame(raf); window.removeEventListener("keydown", kb); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const st = Math.min(4, Math.floor(p / 21));
   // par-dessus toute la page (un parent animé de la page des Paramètres piégerait le plein écran)
-  return createPortal(<div className="dm-labo at-root" data-testid="dm-labo-apercu"><Suspense fallback={null}><Splash progress={p} label={STEPS[st]} steps={STEPS} step={st} granted={granted} son={son} leaving={p >= 100 && granted && hangar} onLeave={onClose} onSkip={onClose} /></Suspense></div>, document.body);
+  return createPortal(<div className="dm-labo at-root" data-testid="dm-labo-apercu"><Suspense fallback={null}><Splash progress={p} label={STEPS[st]} steps={STEPS} step={st} granted={granted} son={son} leaving={part} onLeave={onClose} onSkip={onClose} /></Suspense></div>, document.body);
 }
 
 // Le démarrage, en deux endroits :

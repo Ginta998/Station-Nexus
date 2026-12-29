@@ -916,7 +916,8 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const lbCover = () => { const g = lbGeo.current; const w = document.createElement("div"); w.className = "lb-cov"; w.style.cssText = `width:${g.pw}px;height:${g.ph}px`;
     // la couverture à plat, à la taille de la page (pas l'objet posé sur l'étagère, avec son ombre et son épaisseur)
     const src = coverSrc.current?.querySelector(".ax-cover"); const c = src?.cloneNode(true);
-    if (c) { const z = Math.max(g.pw / (src.offsetWidth || 226), g.ph / (src.offsetHeight || 336)); const set = (k, v) => c.style.setProperty(k, v, "important");
+    // 29 déc. (Brichel : « coupé encore ») : la couverture entière, en haut comme en bas ; elle s'élargit à la page au lieu de déborder
+    if (c) { const z = g.ph / (src.offsetHeight || 336); const set = (k, v) => c.style.setProperty(k, v, "important"); set("width", g.pw / z + "px"); set("max-width", "none");
       set("position", "absolute"); set("left", "50%"); set("top", "50%"); set("margin", "0"); set("animation", "none"); set("box-shadow", "none"); set("transform-origin", "50% 50%"); set("transform", `translate(-50%,-50%) scale(${z})`); set("pointer-events", "none"); w.append(c); }
     return w; };
   const lbBack = () => { const w = document.createElement("div"); w.className = "lb-backc"; return w; };

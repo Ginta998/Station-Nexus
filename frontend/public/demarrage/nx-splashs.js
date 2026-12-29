@@ -182,7 +182,9 @@
   async function scene(kind, t) {
     const [dort, eveil] = await Promise.all([bunny("endormi", t.acc, t.clair), bunny("sourire", t.acc, t.clair)]);
     const bun = `<div class="bunny"><img src="${dort}" alt=""><img class="ev" src="${eveil}" alt=""></div>`, titre = `<div class="titre">STATION NEXUS<small>TECHNOLOGIE NX</small></div>`;
+    const pretF = (L) => Promise.race([Promise.all(L.map((x) => { const u = (x.match(/url\("([^"]+)"\)/) || [])[1]; return u ? charge(u) : 0; })), new Promise((ok) => setTimeout(ok, 900))]); // le fond arrive avec la scène, jamais au milieu
     const fond = (fam) => { const f = fonds(fam, t.acc)[0]; return f ? `<i class="fond" style='${f}'></i>` : ""; };
+    await pretF([...fonds({ coeur: "horizon", const: "astre", fente: "astre", neb: "nebuleuse", eclipse: "nebuleuse" }[kind] || "astre", t.acc, kind === "neb" ? 3 : kind === "sakura" || kind === "nuancier" ? 0 : 1), masque("glare-etoile.webp"), ...(kind === "coeur" ? [masque("glare-trainee.webp")] : [])]);
     let k = "", vars = "--yeux:3s;--tt:3.1s";
     if (kind === "coeur") { k = `${fond("horizon")}<i class="voile"></i><i class="halo"></i><i class="conduit g"></i><i class="conduit d"></i>${bun}<div class="anneau"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="point"></i></div><i class="eclat trainee" style='${masque("glare-trainee.webp")}'></i><i class="eclat etoile" style='${masque("glare-etoile.webp")}'></i>`; vars = "--yeux:3s;--tt:3.15s"; }
     if (kind === "const") { const r = rng(7), et = Array.from({ length: 70 }, () => `<i style="left:${(r() * 100).toFixed(1)}%;top:${(r() * 100).toFixed(1)}%;opacity:${(0.15 + r() * 0.5).toFixed(2)};transform:scale(${(0.5 + r()).toFixed(2)})"></i>`).join("");
@@ -218,11 +220,11 @@
     // règle de Brichel : un splash reste toujours un espace sombre, même sur un thème clair
     if (lumi(hexRGB(t.bg)) > 0.5) t = { bg: "#06070a", clair: "#f1ebe0", acc: t.acc };
     if (lumi(hexRGB(t.clair)) < 0.5) t.clair = "#f1ebe0";
-    scene(kind, t).then(({ html, run }) => { if (fini) return; el.insertAdjacentHTML("beforeend", html); const s = el.lastElementChild;
+    scene(kind, t).then(({ html, run }) => { if (fini) return; el.insertAdjacentHTML("beforeend", html); const s = el.lastElementChild; opts.depart && opts.depart();
       tm.push(setTimeout(() => { void s.offsetWidth; s.classList.add("jouer"); if (run) run(el, tm); tm.push(setTimeout(() => { if (!fini) { fini = true; done && done(); } }, DUREE[kind] || 4600)); }, Math.max(0, opts.delay || 0))); });
     return () => { fini = true; tm.forEach(clearTimeout); };
   }
   // pour les essais : arrêter une scène à un instant donné
   const figer = (el, ms) => { const s = el.querySelector(".nxd"); if (s) s.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = ms; }); };
-  window.NXD = { play, figer, SCENES: Object.keys(DUREE) };
+  window.NXD = { play, figer, PAS: NU_PAS, SCENES: Object.keys(DUREE) };
 })();

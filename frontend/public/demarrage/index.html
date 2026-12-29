@@ -1245,7 +1245,7 @@ const PW = (() => {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = bgc; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(dp, 0, 0, dp, 0, 0);
       if (t >= 0) S.draw(t);
       if (fin) { done && done(); return; } raf = requestAnimationFrame(frame); };
-    charger().then(() => { if (dead || o.test) { o.test && o.test(); return; } t0 = performance.now() + (o.delay || 0); if (o.at != null) { t0 = performance.now() - o.at; } raf = requestAnimationFrame(frame); });
+    charger().then(() => { if (dead || o.test) { o.test && o.test(); return; } o.depart && o.depart(); t0 = performance.now() + (o.delay || 0); if (o.at != null) { t0 = performance.now() - o.at; } raf = requestAnimationFrame(frame); });
     // pour les essais : dessiner un instant précis
     cv.__at = (t) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = bgc; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(dp, 0, 0, dp, 0, 0); S.draw(t); };
     return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); cv.remove(); gr.remove(); };
@@ -1274,19 +1274,30 @@ const PW = (() => {
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let au = null, tt = [], raf = 0, endM = null;
   const later = (f, ms) => tt.push(setTimeout(f, ms));
-  let joue = false; const busy = (on) => { box.classList.toggle("q-busy", !!on); if (on) joue = true; else if (JOUER && joue) { joue = false; setTimeout(() => parle({ nx: "demarrage-fini" }), 350); } };
+  let joue = false; const busy = (on) => { box.classList.toggle("q-busy", !!on); if (on) joue = true; else if (JOUER && joue) { joue = false; setTimeout(() => parle({ nx: "demarrage-fini" }), 120); } };
   const stopAll = () => { tt.forEach((t) => { clearTimeout(t); clearInterval(t); }); tt = []; cancelAnimationFrame(raf); if (au) { au.pause(); au = null; } if (endM) { try { endM(); } catch (_) {} endM = null; } const m = document.getElementById("nxmat"); if (m) m.remove(); busy(false); };
   const jouerSon = (id) => { if (SON_PARENT) { parle({ nx: "demarrage-son", id }); return; } const f = SON[id]; if (f && f.f) { au = new Audio((window.__NX_SONS_DATA || {})[id] || S + f.f); au.volume = 0.9; au.play().catch(() => {}); } };
   /* le son et l'image ensemble : le moment fort de l'animation (H) se cale sur le pic du son, mesuré dans le fichier.
      H suit le son (entre 0,9 et 2 s) ; au-delà, on décale le son ou l'image pour qu'ils tombent pile ensemble. */
   let OFF = {}; try { OFF = JSON.parse(localStorage.getItem("nx-p13-off") || "{}") || {}; } catch (_) { OFF = {}; }
   const pic = (id) => { if (!id) return 1300; const on = (PK.O[id] || []).map((x) => x * 1000).filter((t) => t >= 500 && t <= 2000); const h = PK.H[id] != null ? PK.H[id] * 1000 : 1300; const t = h >= 500 ? h : on.length ? on.reduce((a, b) => (Math.abs(b - 1100) < Math.abs(a - 1100) ? b : a)) : h; return t + (OFF[id] || 0); };
-  function synchro(el, son, H0, demarrer) {
-    const p = pic(son), H = son ? Math.min(2000, Math.max(p, Math.min(p + 400, 900))) : H0;
+  /* 29 déc. : dans la Station, c'est elle qui mesure le son choisi (n'importe lequel) et qui l'envoie : PICP est son moment fort.
+     La scène dit seulement « ton moment fort tombe dans tant de millisecondes » ; le son est programmé d'avance, il ne dépend plus d'un minuteur.
+     L'image n'attend jamais plus de 350 ms : au-delà, on entre dans le son en fondu. */
+  let PICP = null, SONP = true; const picDe = (id) => (SON_PARENT && PICP != null ? PICP : pic(id));
+  const ATT_MAX = 350;
+  function sonVers(id, ms, silence) { if (!SON_PARENT) { later(() => jouerSon(id), Math.max(0, ms - pic(id))); return; }
+    parle({ nx: "demarrage-son", id, dans: ms / 1000 });
+    // un long silence avant le son : le souffle de la Station monte avec l'image, puis s'efface quand le son arrive
+    if (!silence && id !== "s017" && ms - picDe(id) > 700) parle({ nx: "demarrage-son", id: "s017", dans: 0.05, sur: "debut", gain: 0.42, dur: Math.max(1.4, (ms + 700) / 1000) }); }
+  // un petit son bref sur un détail de l'image (le Nuancier : une touche par couleur)
+  const touche = (ms, i) => SON_PARENT && SONP && parle({ nx: "demarrage-son", id: i % 2 ? "s038" : "s099", dans: ms / 1000, sur: "debut", gain: 0.3 });
+  function synchro(el, son, H0, demarrer, min) {
+    const p = picDe(son), H = son ? Math.min(2000, Math.max(p, Math.min(p + 400, 900), min || 0)) : H0;
     el.style.setProperty("--H", H + "ms");
-    const dSon = Math.max(0, H - p), dImg = Math.max(0, p - H);
-    if (son) later(() => jouerSon(son), dSon);
-    later(() => demarrer(H), dImg); return H + dImg;
+    const dImg = Math.min(SON_PARENT ? ATT_MAX : 9e9, Math.max(0, p - H));
+    if (son) sonVers(son, dImg + H);
+    if (dImg) later(() => demarrer(H), dImg); else demarrer(H); return H + dImg;
   }
   const toast = (t) => { const el = $("p13-toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2600); };
   // la taille de référence de la scène (le splash se dessine à l'échelle de la scène, en plein écran comme en petit)
@@ -1311,8 +1322,8 @@ const PW = (() => {
     };
   }
   const embImg = (k) => k === "d" ? `<img class="q-bd" alt="Bunny" src="${IMG.d[0]}"><span class="q-bm" style="-webkit-mask-image:url(${IMG.d[0]});mask-image:url(${IMG.d[0]})" aria-hidden="true"></span>` : `<img alt="Bunny" src="${IMG[k][0]}">`, letImg = () => `<img alt="Stationexus" src="${LET}">`;
-  const simple = (html, H0, apres) => (son) => { scene.innerHTML = html(); const el = scene.firstElementChild; const t = synchro(el, son, H0, (H) => { go(el); apres && apres(el, H); }); fin(t + 1800); };
-  const refletB = simple(() => `<div class="q-rf"><div class="q-rfb"></div><div class="q-rfe"><img alt="Bunny" src="${IMG.e[0]}"><span class="q-rfg" style="-webkit-mask-image:url(${IMG.e[0]});mask-image:url(${IMG.e[0]});-webkit-mask-size:100% 100%;mask-size:100% 100%"></span></div><div class="q-rff"></div><div class="q-rfl">${letImg()}</div><div class="q-grain"></div></div>`, 1500);
+  const simple = (html, H0, apres, min) => (son) => { scene.innerHTML = html(); const el = scene.firstElementChild; const t = synchro(el, son, H0, (H) => { go(el); apres && apres(el, H); }, min); fin(t + 1800); };
+  const refletB = simple(() => `<div class="q-rf"><div class="q-rfb"></div><div class="q-rfe"><img alt="Bunny" src="${IMG.e[0]}"><span class="q-rfg" style="-webkit-mask-image:url(${IMG.e[0]});mask-image:url(${IMG.e[0]});-webkit-mask-size:100% 100%;mask-size:100% 100%"></span></div><div class="q-rff"></div><div class="q-rfl">${letImg()}</div><div class="q-grain"></div></div>`, 1500, null, 1000);
   const prisme = simple(() => `<div class="q-pr"><div class="q-bloom"></div><div class="q-px"><i></i><i></i><i></i></div><div class="q-pe">${embImg("e")}</div><div class="q-pl">${letImg()}</div><div class="q-grain"></div></div>`, 1400);
   const verre = simple(() => `<div class="q-vr"><div class="q-ve">${embImg("e")}</div><div class="q-frost"></div><div class="q-edge"></div><div class="q-vtint" aria-hidden="true"></div><div class="q-vl">${letImg()}<span class="q-vsh" aria-hidden="true" style="-webkit-mask-image:url(${LET});mask-image:url(${LET})"></span></div><div class="q-grain"></div></div>`, 1400);
   const lettrage = simple(() => `<div class="q-lt"><div class="q-le">${embImg("d")}</div><div class="q-lw" aria-label="Stationexus">${Array.from({ length: 11 }, (_, k) => `<span><i style="--k:${k};background-image:url(${LET})"></i></span>`).join("")}</div><div class="q-rule"></div><div class="q-grain"></div></div>`, 1300);
@@ -1352,7 +1363,7 @@ const PW = (() => {
     const feed = r.querySelector(".lb-feed"); const tags = ["SYNC", "LOG", "AUTH", "MOD", "IMG", "KEY", "NET", "LAB"];
     tt.push(setInterval(() => { const li = document.createElement("li"); li.textContent = `0x${Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, "0")} · ${tags[Math.floor(Math.random() * tags.length)]} · OK`; feed.appendChild(li); while (feed.children.length > 10) feed.firstChild.remove(); }, 170));
     const lis = [...r.querySelectorAll(".lb-steps li")], bar = r.querySelector(".lb-bar span"), pct = r.querySelector(".lb-prog-l b"); const D = 2400, t0 = performance.now();
-    if (son) later(() => jouerSon(son), Math.max(0, D - pic(son)));
+    if (son) sonVers(son, D);
     const step = (t) => { const k2 = Math.min(1, (t - t0) / D), p = Math.round(k2 * 100); bar.style.width = p + "%"; pct.textContent = p + "%"; const s = Math.min(STEPS.length - 1, Math.floor(k2 * STEPS.length));
       lis.forEach((li, i) => { const b = li.querySelector("b"); if (i <= s && !b.dataset.ok) { b.dataset.ok = 1; decode(b, b.dataset.s, 18); } li.className = i < s ? "ok" : i === s ? "on" : ""; li.querySelector("span").textContent = i < s ? "✓" : i === s ? "●" : "·"; });
       if (k2 < 1) raf = requestAnimationFrame(step); else { r.classList.add("granted"); r.querySelector(".lb-prog-l span").textContent = "PRÊT"; decode(r.querySelector(".lb-msg"), "ACCÈS AUTORISÉ", 30); fin(2200); } };
@@ -1365,9 +1376,9 @@ const PW = (() => {
   const creation = (fmt) => (son) => { scene.innerHTML = `<div class="q-idle"><div><div class="q-k">// Ouverture d’une création</div><h2>La Station lance une œuvre</h2><p>Une de tes œuvres (${esc(fmt)}) joue sa cinématique d’ouverture ici, dans l’écran, avec le son choisi. Touche-la pour la fermer.</p></div></div>`; busy(false); if (window.parent === window) { toast("Ouvre ce prototype depuis le Nexus Shop pour lancer une œuvre."); return; } try { const r = (document.getElementById("p13-box") || scene).getBoundingClientRect(); window.parent.postMessage({ nx: "essai-lancer", fmt, son: son || "none", rect: [r.left, r.top, r.width, r.height] }, location.origin); } catch (_) {} };
 
   /* ----- la Station · Puissance : scènes dessinées image par image, Bunny en pièces ----- */
-  const puiss = (k, HIT) => (son) => { scene.innerHTML = ""; const p = son ? pic(son) : HIT; const dS = Math.max(0, HIT - p), dI = Math.max(0, p - HIT); if (son) later(() => jouerSon(son), dS); endM = PW.play(k, scene, { delay: dI, nexus: theme === "nexus" || QS.get("nexus") === "1" }, () => busy(false)); };
+  const puiss = (k, HIT) => (son) => { scene.innerHTML = ""; const p = son ? picDe(son) : HIT, dI = Math.min(SON_PARENT ? ATT_MAX : 9e9, Math.max(0, p - HIT)); endM = PW.play(k, scene, { delay: dI, depart: () => son && sonVers(son, dI + HIT), nexus: theme === "nexus" || QS.get("nexus") === "1" }, () => busy(false)); };
   // les splashs NX (nx-splashs.js) : même calage sur le son que les scènes de Puissance
-  const dom = (k, HIT) => (son) => { scene.innerHTML = ""; if (!window.NXD) { toast("Ce splash n'a pas pu se charger."); return; } const p = son ? pic(son) : HIT; const dS = Math.max(0, HIT - p), dI = Math.max(0, p - HIT); if (son) later(() => jouerSon(son), dS); endM = window.NXD.play(k, scene, { delay: dI }, () => busy(false)); };
+  const dom = (k, HIT) => (son) => { scene.innerHTML = ""; if (!window.NXD) { toast("Ce splash n'a pas pu se charger."); return; } const p = son ? picDe(son) : HIT, dI = Math.min(SON_PARENT ? ATT_MAX : 9e9, Math.max(0, p - HIT)); endM = window.NXD.play(k, scene, { delay: dI, depart: () => { if (!son) return; sonVers(son, dI + HIT, k === "nuancier"); if (k === "nuancier") (window.NXD.PAS || []).forEach((t, i) => touche(dI + t, i)); } }, () => busy(false)); };
   const SP = (id, n, d, run, sons, th) => ({ id, n, d, run, sons, th: th || id });
   const ROWS = [
     { t: "La Station · Puissance", p: "Dix scènes où Bunny pilote quelque chose de plus grand que lui. Chacune a sa composition, calée image par image.", items: [
@@ -1381,12 +1392,12 @@ const PW = (() => {
       SP("orbite", "Orbite", "La caméra tourne autour de Bunny, des anneaux gravitent, elle se fige quand ses yeux s’allument", puiss("orbite", 2000), ["c54", "c77"]) ] },
     { t: "La Station · NX", p: "L’espace de la Station, choisi selon la couleur de ton thème ; Bunny naît de la lumière.", items: [
       SP("nxcoeur", "Allumage du Cœur", "L’anneau de laiton se referme, une lumière bat deux fois puis éclate le long de la ligne d’énergie ; Bunny apparaît dans l’anneau", dom("coeur", 1700), ["c74", "c52"]),
-      SP("nxconst", "Constellation", "Des étoiles s’allument une à une et se relient en fils de lumière : elles dessinent Bunny, qui s’éveille", dom("const", 2850), ["c43", "s127"]),
-      SP("nxneb", "Nébuleuse", "On traverse les couches d’une nébuleuse ; au cœur, quand le voile se dissipe, Bunny apparaît", dom("neb", 2300), ["c54", "c77"]),
-      SP("nxfente", "Fente", "Une fente de lumière s’ouvre dans le noir, les voiles s’écartent sur l’espace ; Bunny naît de la lumière", dom("fente", 1900), ["c20", "c58"]),
-      SP("nxeclipse", "Éclipse", "Un astre sombre passe devant une couronne de lumière ; à la totalité, un éclat jaillit, puis l’astre s’efface sur Bunny", dom("eclipse", 1750), ["c52", "c74"]),
-      SP("sakura", "Sakura", "Un pétale de cerisier tombe, Bunny le suit des yeux, il se pose sur son nez… atchoum !", dom("sakura", 1950), ["s130", "s124"]),
-      SP("nuancier", "Nuancier", "Bunny traverse les couleurs de tous les thèmes de la Station, de plus en plus vite, une expression à chaque fois", dom("nuancier", 3650), ["s127", "c03"]) ] },
+      SP("nxconst", "Constellation", "Des étoiles s’allument une à une et se relient en fils de lumière : elles dessinent Bunny, qui s’éveille", dom("const", 2910), ["c43", "s127"]),
+      SP("nxneb", "Nébuleuse", "On traverse les couches d’une nébuleuse ; au cœur, quand le voile se dissipe, Bunny apparaît", dom("neb", 2450), ["c54", "c77"]),
+      SP("nxfente", "Fente", "Une fente de lumière s’ouvre dans le noir, les voiles s’écartent sur l’espace ; Bunny naît de la lumière", dom("fente", 1930), ["c20", "c58"]),
+      SP("nxeclipse", "Éclipse", "Un astre sombre passe devant une couronne de lumière ; à la totalité, un éclat jaillit, puis l’astre s’efface sur Bunny", dom("eclipse", 1810), ["c52", "c74"]),
+      SP("sakura", "Sakura", "Un pétale de cerisier tombe, Bunny le suit des yeux, il se pose sur son nez… atchoum !", dom("sakura", 2060), ["s130", "s124"]),
+      SP("nuancier", "Nuancier", "Bunny traverse les couleurs de tous les thèmes de la Station, de plus en plus vite, une expression à chaque fois", dom("nuancier", 3700), ["s127", "c03"]) ] },
     { t: "La Station · Bunny", p: "Une tuile par splash. Touche un son sous la tuile : l’animation se cale sur lui.", items: [
       SP("velours", "Velours", "Bunny sort du flou, dans la lumière. La référence.", station("C", "d", 1, false), ["s124", "s070", "s132", "c03"]),
       SP("refletb", "Reflet", "Bunny dans le noir : un éclat de lumière glisse sur lui et l’allume par derrière", refletB, ["s127", "s124"], "velours"),
@@ -1463,7 +1474,12 @@ const PW = (() => {
   });
   addEventListener("keydown", (e) => { if (!root.classList.contains("on")) return; if (e.key === "Escape" && box.classList.contains("q-full")) { box.classList.remove("q-full"); $("p13-fb").innerHTML = "⛶<span class=\"q-t\"> Plein écran</span>"; taille(); } });
   if (JOUER) { root.classList.add("q-jouer", "on"); box.classList.add("q-full"); const go = () => parle({ nx: "demarrage-fini" }); box.addEventListener("click", go); addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") go(); });
-    const x = ALL.find((y) => y.id === JOUER); if (x) { cur = x; son = QS.get("son") && (SON[QS.get("son")] || (SON_PARENT && /^(o|p):/.test(QS.get("son")))) ? QS.get("son") : x.sons[0]; requestAnimationFrame(() => { taille(); lancer(); }); } else go(); }
+    const x = ALL.find((y) => y.id === JOUER); if (x) { cur = x; son = QS.get("son") && (SON[QS.get("son")] || (SON_PARENT && /^(o|p):/.test(QS.get("son")))) ? QS.get("son") : x.sons[0]; let parti = false; const partir = () => { if (parti) return; parti = true; requestAnimationFrame(() => { taille(); lancer(); }); };
+      // les dessins de la scène et le son sont prêts, puis tout part ensemble (2 s d'attente au plus)
+      const dessins = Promise.race([Promise.all([PW.charger(), document.fonts ? document.fonts.ready : 0, ...[LET, ...Object.values(IMG).map((v) => v[0])].map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })]), new Promise((ok) => setTimeout(ok, 1500))]);
+      if (!SON_PARENT || window.parent === window) dessins.then(partir);
+      else { addEventListener("message", (e) => { if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.nx !== "demarrage-go") return; if (typeof e.data.pic === "number" && isFinite(e.data.pic)) PICP = Math.max(0, Math.min(6, e.data.pic)) * 1000; SONP = !!e.data.son; dessins.then(partir); });
+        parle({ nx: "demarrage-pret", id: son, aussi: ["s017", ...(JOUER === "nuancier" ? ["s038", "s099"] : [])] }); setTimeout(() => dessins.then(partir), 2000); } } else go(); }
   appliquerTheme(); liste(); maj();
   (window.PROTO = window.PROTO || {}).p13 = { open() { root.classList.add("on"); taille(); appliquerTheme(); liste(); maj(); }, close() { root.classList.remove("on"); stopAll(); box.classList.remove("q-full"); } };
 })();

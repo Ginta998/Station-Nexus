@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Face, Volume } from "@/components/atelier/AlexCore";
 
 // 18 déc. (Brichel) : les widgets Alexandrie et Cinéma montrent les vrais objets, les mêmes que sur les rayonnages :
@@ -30,9 +30,19 @@ export function useTient(max = 0.9, dep = 0) {
 }
 
 // un objet de face (couverture du livre, boîte de la cassette), à la hauteur de sa place (--z est hérité par .ax-face)
-export function ObjetFace({ b, cover, className = "" }) {
-  const [r, z] = useEchelle(350);
+// une image qui ne répond plus : le livre garde sa couverture dessinée, avec son titre (jamais un livre tout noir)
+const RATES = new Set();
+export function ObjetFace({ b, cover: cv, className = "" }) {
+  const [r, z] = useEchelle(350); const [, maj] = useState(0); const cover = cv && !RATES.has(cv) ? cv : "";
+  useEffect(() => { if (!cover) return undefined; let ok = true; const im = new Image(); im.onerror = () => { RATES.add(cover); if (ok) maj((n) => n + 1); }; im.src = cover; return () => { ok = false; }; }, [cover]);
   return <span className={"wob-face " + className} ref={r} style={{ "--z": z, "--zv": z }}><Face b={b} cover={cover} st={null} /></span>;
+}
+
+// 29 déc. (Brichel : « les livres sont beaucoup trop petits pour bien les sélectionner ») : l'étagère de tes livres, de face, à la hauteur du widget ;
+// on la fait glisser, on touche une couverture. En grand, deux rangées.
+export function ObjetsFaces({ livres, covers = {}, onOpen, prog = {}, rangs = 1 }) {
+  return (<div className="wob-fs" style={{ "--rg": rangs }}>{livres.map((b) => <button key={b.id} className="wob-f1" data-stop onClick={() => onOpen(b)} aria-label={b.title}>
+    <ObjetFace b={b} cover={covers[b.id]} />{prog[b.id]?.page > 0 && <i className="wob-p" style={{ width: Math.round(((prog[b.id].page + 1) / Math.max(1, prog[b.id].pages)) * 100) + "%" }} />}</button>)}</div>);
 }
 
 // l'étagère : les tranches côte à côte, posées sur la planche

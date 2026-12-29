@@ -8,14 +8,14 @@ import { retourYouTube } from "@/components/atelier/nexusos/YouTube";
 import { atelierApi } from "@/lib/atelier";
 import { createPortal } from "react-dom";
 import { useLayoutEffect, Component, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from "react";
-import { IoChatbubbleOutline, IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline, IoNotificationsOutline, IoCreateOutline } from "react-icons/io5";
+import { IoGridOutline, IoChatbubbleOutline, IoSearch, IoAdd, IoExitOutline, IoExpandOutline, IoContractOutline, IoNotificationsOutline, IoCreateOutline } from "react-icons/io5";
 import { RAYONS, PAGES, pageOn, pageOf, RefIcon } from "@/components/atelier/groups";
 import { showMenu } from "@/components/atelier/ContextMenu";
 import { labPrompt, labConfirm } from "@/components/atelier/LabDialog";
 import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { faceUrl } from "@/data/equipe";
-import { WIDGETS, SZ, SZN, FAM_W, FAM_DE, WidgetPerso, FondHorloge } from "@/components/atelier/nexusos/widgets";
+import { WIDGETS, SZ, SZN, artDe, MOTS_W, WidgetPerso, FondHorloge } from "@/components/atelier/nexusos/widgets";
 import { Cartouche, Eventail, Rayon, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ouvrirFicheShop } from "@/lib/shopFiche";
@@ -280,10 +280,14 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const place = (occ, c, r) => { for (let y = 0; y + r <= grille.rows; y++) for (let x = 0; x + c <= grille.cols; x++) { let ok = true; for (let j = 0; j < r && ok; j++) for (let i = 0; i < c; i++) if (occ[(y + j) * grille.cols + x + i]) { ok = false; break; } if (ok) { for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) occ[(y + j) * grille.cols + x + i] = 1; return true; } } return false; };
   // le bureau du PC : chaque widget garde sa case (wg.px, wg.py) ; ceux qui n'en ont pas (ou dont la case est prise) vont à la première place libre
   const layoutPc = () => layoutPcDe((S.pcMulti !== false) ? (S.pages[pageI] || []) : S.pages.flat());
-  const layoutPcDe = (liste) => { const C = grille.cols; let R = grille.rows; const occ = new Map(); const libre = (x, y, w, h, sauf) => { if (x < 0 || y < 0 || x + w > C) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = occ.get((y + j) * C + x + i); if (o && o !== sauf) return false; } return true; };
+  // 29 déc. (Brichel : « quand tu supprimes un widget, il y en a un qui vient prendre sa place ») : au téléphone aussi, chaque widget garde sa case.
+  // Une paire de cases par sorte d'écran (ordinateur, téléphone, tablette) : ranger l'un ne dérange pas les autres. Un trou reste un trou.
+  const cleP = () => (pc() ? ["px", "py"] : grille.cols === 6 ? ["c6x", "c6y"] : ["c4x", "c4y"]);
+  const oublierCase = (w) => ["px", "py", "c4x", "c4y", "c6x", "c6y", "ps", "po"].forEach((k) => delete w[k]);
+  const layoutPcDe = (liste) => { const C = grille.cols, [KX, KY] = cleP(); let R = grille.rows; const occ = new Map(); const libre = (x, y, w, h, sauf) => { if (x < 0 || y < 0 || x + w > C) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = occ.get((y + j) * C + x + i); if (o && o !== sauf) return false; } return true; };
     const poser = (id, x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ.set((y + j) * C + x + i, id); };
-    const L = liste.filter((wg) => WIDGETS[wg.t]); const out = {}; const sp = (wg) => { const T = WIDGETS[wg.t]; let sz = wg.s; if (!T.z.includes(sz)) sz = T.z[0]; const [c, r] = SZ[sz]; return [Math.min(c, C), Math.min(r, grille.rows)]; };
-    L.forEach((wg) => { const [w, h] = sp(wg); if (Number.isInteger(wg.px) && Number.isInteger(wg.py) && wg.py + h <= R && libre(wg.px, wg.py, w, h)) { poser(wg.id, wg.px, wg.py, w, h); out[wg.id] = [wg.px, wg.py, w, h]; } });
+    const L = liste.filter((wg) => WIDGETS[wg.t]); const out = {}; const sp = (wg) => { const [c, r] = span(wg); return [c, Math.min(r, grille.rows)]; };
+    L.forEach((wg) => { const [w, h] = sp(wg), x = wg[KX], y = wg[KY]; if (!wg.ps && Number.isInteger(x) && Number.isInteger(y) && y + h <= R && libre(x, y, w, h)) { poser(wg.id, x, y, w, h); out[wg.id] = [x, y, w, h]; } });
     L.forEach((wg) => { if (out[wg.id]) return; const [w, h] = sp(wg); for (let y = 0; ; y++) { if (y + h > R) R = y + h; let ok = false; for (let x = 0; x + w <= C; x++) if (libre(x, y, w, h)) { poser(wg.id, x, y, w, h); out[wg.id] = [x, y, w, h]; ok = true; break; } if (ok || y > 200) break; } });
     return { pos: out, rows: R, libre, occ, trop: L.filter((wg) => { const p = out[wg.id]; return p && p[1] + p[3] > grille.rows; }) }; };
   // 19 déc. (Brichel : « des widgets coupés, il faut une sécurité ») : sur PC, avec plusieurs bureaux, un widget qui ne tient pas
@@ -294,16 +298,38 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (S.compacter) { delete S.compacter; const tous = S.pages.flat(); tous.forEach((w) => { delete w.px; delete w.py; }); const P = [[]];
       tous.forEach((w) => { const pg = P.find((x) => !layoutPcDe([...x, w]).trop.length); if (pg) pg.push(w); else if (P.length < 3) P.push([w]); else P[P.length - 1].push(w); });
       S.pages = P; return true; }
-    for (let pi = 0; pi < S.pages.length && pi < 12; pi++) { const Lp = layoutPcDe(S.pages[pi] || []); if (!Lp.trop.length || Lp.trop.length >= (S.pages[pi] || []).length || S.pages.length >= 12 || (!S.pages[pi + 1] && S.pages.length >= 3 && S.pagesMax3)) continue;
-      const ids = new Set(Lp.trop.map((w) => w.id)); S.pages[pi] = S.pages[pi].filter((w) => !ids.has(w.id)); Lp.trop.forEach((w) => { delete w.px; delete w.py; });
-      if (!S.pages[pi + 1]) S.pages.push([]); S.pages[pi + 1].unshift(...Lp.trop); moved = true; }
+    return rangerCases(); };
+  const tropDe = (list) => { const t = layoutPcDe(list).trop; return list.length === 1 ? [] : t; };
+  // un widget qui ne tient plus (écran plus petit, texte plus grand) passe plus loin, et ne revient que dans SA case, quand elle redevient visible.
+  // Personne ne vient combler le trou d'un autre. Un widget sans case reçoit celle où on le voit, et la garde.
+  const rangerCases = () => { let moved = false; const [KX, KY] = cleP(), M = pc() ? 12 : 30;
+    S.pages.forEach((p, pi) => { p.slice().forEach((w) => { if (!w.ps) return; if (!Number.isInteger(w.po) || !Number.isInteger(w[KX])) { w.ps = 0; delete w.po; moved = true; return; }
+      const but = S.pages[w.po]; if (!but || w.po === pi) { if (w.po === pi) { w.ps = 0; delete w.po; moved = true; } return; } const [c, h] = span(w), Lb = layoutPcDe(but);
+      if (w[KY] + h <= grille.rows && w[KX] + c <= grille.cols && Lb.libre(w[KX], w[KY], c, h)) { S.pages[pi] = S.pages[pi].filter((x) => x !== w); but.push(w); w.ps = 0; delete w.po; moved = true; } }); });
+    for (let pi = 0; pi < S.pages.length && pi < M; pi++) { const p = S.pages[pi] || [], trop = tropDe(p); if (!trop.length || trop.length >= p.length) continue;
+      trop.forEach((w) => { let j = S.pages.findIndex((q, k) => k > pi && !tropDe([...q, { ...w, ps: 1 }]).length); if (j < 0) { if (S.pages.length >= M || (pc() && S.pagesMax3 && S.pages.length >= 3)) return; S.pages.push([]); j = S.pages.length - 1; }
+        S.pages[pi] = S.pages[pi].filter((x) => x !== w); if (!Number.isInteger(w.po)) w.po = pi; w.ps = 1; if (!Number.isInteger(w[KX])) { delete w.po; w.ps = 0; } S.pages[j].push(w); moved = true; }); }
+    S.pages.forEach((p) => { const Lp = layoutPcDe(p); p.forEach((w) => { const P = Lp.pos[w.id]; if (P && !w.ps && !Number.isInteger(w[KX]) && P[1] + P[3] <= grille.rows) { w[KX] = P[0]; w[KY] = P[1]; moved = true; } }); });
     return moved; };
-  const tropDe = (list) => { const occ = []; return list.filter((wg, i) => { const sp = span(wg); if (!sp) return false; return !place(occ, sp[0], sp[1]) && i > 0; }); };
-  const ranger = () => { if (pc()) return false; let moved = false;
-    for (let pi = 0; pi < S.pages.length; pi++) {
-      for (let pj = pi + 1; pj < S.pages.length; pj++) { const nx = S.pages[pj]; for (let k = 0; k < nx.length; k++) { const wg = nx[k]; if (!wg.ps) continue; if (!tropDe([...S.pages[pi], wg]).length) { S.pages[pi].push(wg); nx.splice(k, 1); k--; moved = true; } } }
-      const trop = tropDe(S.pages[pi]); if (trop.length) { moved = true; if (!S.pages[pi + 1]) S.pages.splice(pi + 1, 0, []); S.pages[pi] = S.pages[pi].filter((x) => !trop.includes(x)); trop.forEach((x) => { x.ps = 1; }); S.pages[pi + 1].unshift(...trop); } }
-    const n = S.pages.length; if (!editR.current) S.pages = S.pages.filter((p, i) => p.length || i === 0); return moved || n !== S.pages.length; }; // en mode Modifier, une page vide reste (on vient de l'ajouter pour la remplir)
+  const ranger = () => { if (pc()) return false; const moved = rangerCases(), n = S.pages.length; if (!editR.current) S.pages = S.pages.filter((p, i) => p.length || i === 0); return moved || n !== S.pages.length; }; // en mode Modifier, une page vide reste (on vient de l'ajouter pour la remplir)
+  const unSeul = () => pc() && S.pcMulti === false;
+  const caseLibre = (liste, w, h, sansFin) => { const Lp = layoutPcDe(liste), R = sansFin ? 200 : grille.rows; for (let y = 0; y + h <= R; y++) for (let x = 0; x + w <= grille.cols; x++) if (Lp.libre(x, y, w, h)) return [x, y]; return null; };
+  // poser un widget à une case, sur n'importe quelle page : ça marche toujours. Ce qui s'y trouvait va à la case libre la plus proche de la même page,
+  // sinon à la place que le widget vient de quitter, sinon sur la première page qui a de la place. Tous les autres restent où ils sont.
+  const poserSur = (wg, pj, cx, cy) => { const [KX, KY] = cleP(), seul = unSeul(); let pi = pageDe(wg.id); if (pi < 0) return;
+    const fige = (p) => { const Lp = layoutPcDe(p); p.forEach((w) => { const P = Lp.pos[w.id]; if (P && !Number.isInteger(w[KX])) { w[KX] = P[0]; w[KY] = P[1]; } }); return Lp; };
+    const avant = fige(seul ? S.pages.flat() : S.pages[pi]).pos[wg.id]; if (!seul && pj !== pi) fige(S.pages[pj]);
+    const [w, h0] = span(wg), h = Math.min(h0, grille.rows); cx = Math.max(0, Math.min(grille.cols - w, cx)); cy = Math.max(0, seul ? cy : Math.min(grille.rows - h, cy));
+    const liste = () => (seul ? S.pages.flat() : S.pages[pj]); if (!seul && pj !== pi) { S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); S.pages[pj].push(wg); }
+    wg.ps = 0; delete wg.po; const genes = liste().filter((o) => { if (o === wg || !WIDGETS[o.t]) return false; const [ow, oh] = span(o); return o[KX] < cx + w && cx < o[KX] + ow && o[KY] < cy + h && cy < o[KY] + oh; }); wg[KX] = cx; wg[KY] = cy; genes.forEach((o) => { delete o[KX]; delete o[KY]; });
+    genes.forEach((o) => { const [ow, oh] = span(o), sans = (p) => p.filter((x) => x !== o && !(genes.includes(x) && !Number.isInteger(x[KX])));
+      const la = liste(), vieux = avant && (seul || pi === pj) && layoutPcDe(sans(la)).libre(avant[0], avant[1], ow, oh) && avant[1] + oh <= grille.rows ? [avant[0], avant[1]] : null, c = vieux || caseLibre(sans(la), ow, oh, seul);
+      if (c) { o[KX] = c[0]; o[KY] = c[1]; return; }
+      const ordre = [pi, ...S.pages.map((_, k) => k)].filter((k, n, A) => k !== pj && A.indexOf(k) === n); for (const k of ordre) { const L0 = layoutPcDe(S.pages[k]), q = k === pi && avant && avant[1] + oh <= grille.rows && L0.libre(avant[0], avant[1], ow, oh) ? [avant[0], avant[1]] : caseLibre(S.pages[k], ow, oh); if (!q) continue;
+        S.pages[pj] = S.pages[pj].filter((x) => x !== o); S.pages[k].push(o); o[KX] = q[0]; o[KY] = q[1]; return; }
+      S.pages[pj] = S.pages[pj].filter((x) => x !== o); S.pages.push([o]); o[KX] = 0; o[KY] = 0; }); };
+  // l'envoyer sur une page (menu, ou lâché sur le numéro d'une page) : à la première case libre ; si la page est pleine, en haut, et l'autre se pousse
+  const envoyerPage = (wg, i) => { const [w, h] = span(wg), c = caseLibre(S.pages[i], w, h) || [0, 0]; poserSur(wg, i, c[0], c[1]); };
   const dragR = useRef(null); const bureauEl = useRef(null); const cibleEl = useRef(null); const tailleR = useRef(null);
   const montrerCible = (x, y, w, h, ok) => { const c = cibleEl.current; if (!c) return; const st = grille.cell + grille.gap; Object.assign(c.style, { left: x * st + "px", top: y * st + "px", width: w * grille.cell + (w - 1) * grille.gap + "px", height: h * grille.cell + (h - 1) * grille.gap + "px" }); c.hidden = false; c.classList.toggle("non", !ok); };
   const cacherCible = () => { if (cibleEl.current) cibleEl.current.hidden = true; };
@@ -343,9 +369,34 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const onWgDown = (e, wg) => {
     if (!edit) { if (e.button > 0 || e.target.closest("textarea,input,select,[contenteditable=true],iframe,.wg-nodrag")) return;
       if (e.pointerType === "mouse") { dragR.current = { id: wg.id, x: e.clientX, y: e.clientY, el: null, on: false, libre: true }; return; }
-      const x0 = e.clientX, y0 = e.clientY; appuiLong.current = setTimeout(() => { appuiLong.current = 0; dragR.current = { id: wg.id, x: x0, y: y0, el: null, on: false, libre: true, pret: true }; navigator.vibrate?.(10); root.current?.querySelector(`.wg[data-id="${wg.id}"]`)?.classList.add("pret"); }, 420); return; }
+      const x0 = e.clientX, y0 = e.clientY; appuiLong.current = setTimeout(() => { appuiLong.current = 0; dragR.current = { id: wg.id, x: x0, y: y0, el: null, on: false, libre: true, pret: true, doigt: true }; navigator.vibrate?.(10); root.current?.querySelector(`.wg[data-id="${wg.id}"]`)?.classList.add("pret"); }, 420); return; }
     if (e.target.closest("button,textarea,input,form") && !e.target.closest(".wcart .nx-wrap")) return; // une cartouche posée s'attrape aussi
-    dragR.current = { id: wg.id, x: e.clientX, y: e.clientY, el: null, on: false }; };
+    dragR.current = { id: wg.id, x: e.clientX, y: e.clientY, el: null, on: false, doigt: e.pointerType !== "mouse" }; };
+  // 29 déc. (Brichel : « à chaque fois que je passe d'une page à l'autre, ça bug, ça s'arrête ») : tant qu'on tient le widget, rien ne bouge dans le bureau.
+  // Avant, il changeait de page pendant le geste : son élément disparaissait sous le doigt, et le téléphone arrêtait tout. Il se pose une seule fois, au lâcher.
+  const pageVue = () => { const pg = pagesEl.current; return pg ? Math.max(0, Math.min(S.pages.length - 1, Math.round(pg.scrollLeft / Math.max(1, pg.clientWidth)))) : 0; };
+  const grilleVue = (i) => (unSeul() ? bureauEl.current : pagesEl.current?.querySelector(`.nxo-page[data-p="${i}"] .nxo-bureau-g`));
+  const defuser = (d) => { if (d.fus) { root.current.querySelectorAll(".wg.fusion").forEach((x) => x.classList.remove("fusion")); d.fus = null; } };
+  // où va-t-il se poser ? la case sous le widget, sur la page qu'on voit
+  const viser = (d) => { const X = d.mx, Y = d.my, dw = trouve(d.id); if (!dw || !d.el) return; d.but = null;
+    const cacher = () => { if (d.cible) d.cible.hidden = true; };
+    const sousTout = document.elementsFromPoint(X, Y), pt = sousTout.map((x) => x.closest?.(".nxo-points > button[data-pt]")).find(Boolean);
+    root.current.querySelectorAll(".nxo-points > button.vise").forEach((b) => b !== pt && b.classList.remove("vise"));
+    if (pt) { const i = +pt.dataset.pt; pt.classList.add("vise"); d.but = { page: i }; if (d.pt !== i) { d.pt = i; if (i !== pageVue()) { allerPage(i); son("clic"); navigator.vibrate?.(8); } } defuser(d); cacher(); return; } d.pt = null;
+    const sous = sousTout.map((x) => x.closest?.(".wg")).find((x) => x && !x.classList.contains("nxo-fantome")), tw = sous && sous.dataset.id && sous.dataset.id !== d.id ? trouve(sous.dataset.id) : null;
+    const auCentre = (() => { if (!tw) return false; const q = sous.getBoundingClientRect(); return Math.abs(X - (q.left + q.width / 2)) < q.width * 0.28 && Math.abs(Y - (q.top + q.height / 2)) < q.height * 0.28; })();
+    // une cartouche posée au centre d'une autre (ou d'un éventail) : elles se rangent ensemble, en éventail
+    if (dw.t === "cart" && tw && (tw.t === "cart" || tw.t === "dossier") && auCentre) { if (d.fus !== tw.id) { defuser(d); sous.classList.add("fusion"); d.fus = tw.id; son("clic"); } cacher(); return; }
+    defuser(d); const i = pageVue(), gr = grilleVue(i); if (!gr) return cacher(); const g = gr.getBoundingClientRect(), z = g.width / Math.max(1, gr.offsetWidth), st = (grille.cell + grille.gap) * z, [w, h0] = span(dw), h = Math.min(h0, grille.rows);
+    const x = Math.max(0, Math.min(grille.cols - w, Math.round((X - d.dx - g.left) / st))), y = Math.max(0, Math.min(unSeul() ? 200 : grille.rows - h, Math.round((Y - d.dy - g.top) / st)));
+    if (!d.cible) { d.cible = document.createElement("i"); d.cible.className = "nxo-cible"; d.cible.setAttribute("aria-hidden", "true"); } if (d.cible.parentElement !== gr) gr.append(d.cible);
+    const u = grille.cell + grille.gap; Object.assign(d.cible.style, { left: x * u + "px", top: y * u + "px", width: w * u - grille.gap + "px", height: h * u - grille.gap + "px" }); d.cible.hidden = false; d.but = { page: i, x, y }; };
+  // au bord, les pages tournent tant qu'on y reste, sans avoir à bouger le doigt
+  const bordTic = (d) => { const pg = pagesEl.current; if (!pg || d.mx == null || unSeul()) return; const pl = plaqueEl.current.getBoundingClientRect(), m = Math.max(30, Math.min(70, pl.width * 0.085)), dir = d.pt != null || d.my > pl.bottom ? 0 : d.mx > pl.right - m ? 1 : d.mx < pl.left + m ? -1 : 0, n = Date.now();
+    if (!dir) { d.tBord = 0; d.tour = 0; return; } if (!d.tBord) { d.tBord = n; return; } if (n - d.tBord < (d.tour ? 750 : 420)) return;
+    const nx = pageVue() + dir; if (nx < 0) return; if (nx >= S.pages.length) { const der = S.pages[S.pages.length - 1]; if (!der.length || (der.length === 1 && der[0].id === d.id) || S.pages.length >= (sansLimite ? 30 : 12)) return; S.pages.push([]); bump(); }
+    d.tBord = n; d.tour = 1; setTimeout(() => allerPage(nx), 20); son("clic"); navigator.vibrate?.(8); setTimeout(() => dragR.current === d && viserR.current(d), 480); };
+  const viserR = useRef(viser); viserR.current = viser; const ticR = useRef(bordTic); ticR.current = bordTic;
   useEffect(() => {
     const mv = (e) => {
       const tr = tailleR.current; if (tr && bureauEl.current) { const wg = trouve(tr.id), Lp = layoutPc(), me = Lp.pos[tr.id]; if (!wg || !me) return; const g = bureauEl.current.getBoundingClientRect(), st = grille.cell + grille.gap;
@@ -355,52 +406,18 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       if (appuiLong.current && Math.abs(e.movementX) + Math.abs(e.movementY) > 3) { clearTimeout(appuiLong.current); appuiLong.current = 0; }
       const d = dragR.current; if (!d) return;
       if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return; d.on = true; const src = root.current.querySelector(`.wg[data-id="${d.id}"]`); if (!src) return; const r = src.getBoundingClientRect();
-        const f = src.cloneNode(true); f.classList.add("nxo-fantome"); Object.assign(f.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" }); root.current.append(f); d.el = f; d.dx = e.clientX - r.left; d.dy = e.clientY - r.top; src.classList.add("porte"); son("pose"); }
-      if (!d.el) return; d.el.style.left = e.clientX - d.dx + "px"; d.el.style.top = e.clientY - d.dy + "px";
-      if (pc() && bureauEl.current) { // le bureau du PC : la case visée s'éclaire (rouge si elle est prise) ; une cartouche au centre d'une autre les range ensemble
-        const sous = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest(".wg")).find((x) => x && !x.classList.contains("nxo-fantome"));
-        const dw = trouve(d.id), tw = sous && sous.dataset.id && sous.dataset.id !== d.id ? trouve(sous.dataset.id) : null;
-        const auCentre = (() => { if (!sous) return false; const r = sous.getBoundingClientRect(); return Math.abs(e.clientX - (r.left + r.width / 2)) < r.width * 0.28 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height * 0.28; })();
-        if (dw?.t === "cart" && tw && (tw.t === "cart" || tw.t === "dossier") && auCentre) { if (d.fus !== tw.id) { root.current.querySelectorAll(".wg.fusion").forEach((x) => x.classList.remove("fusion")); sous.classList.add("fusion"); d.fus = tw.id; son("clic"); } cacherCible(); return; }
-        if (d.fus) { root.current.querySelectorAll(".wg.fusion").forEach((x) => x.classList.remove("fusion")); d.fus = null; }
-        const g = bureauEl.current.getBoundingClientRect(), st = grille.cell + grille.gap, Lp = layoutPc(), me = Lp.pos[d.id]; if (!me) return; const [, , w, h] = me;
-        const x = Math.max(0, Math.min(grille.cols - w, Math.round((e.clientX - d.dx - g.left) / st))), y = Math.max(0, Math.round((e.clientY - d.dy - g.top) / st));
-        d.cx = x; d.cy = y; d.ok = Lp.libre(x, y, w, h, d.id); d.swap = null;
-        if (!d.ok) { // échanger avec le widget visé, si chacun tient à la place de l'autre (sans toucher les autres)
-          const ids = new Set(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = Lp.occ.get((y + j) * grille.cols + x + i); if (o && o !== d.id) ids.add(o); }
-          if (ids.size === 1) { const o = [...ids][0], ow = Lp.pos[o], tx = me[0], ty = me[1]; const inter = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-            const okMoi = (() => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = Lp.occ.get((y + j) * grille.cols + x + i); if (c && c !== d.id && c !== o) return false; } return x + w <= grille.cols; })();
-            const okLui = tx + ow[2] <= grille.cols && !inter([tx, ty, ow[2], ow[3]], [x, y, w, h]) && (() => { for (let j = 0; j < ow[3]; j++) for (let i = 0; i < ow[2]; i++) { const c = Lp.occ.get((ty + j) * grille.cols + tx + i); if (c && c !== d.id && c !== o) return false; } return true; })();
-            if (okMoi && okLui) d.swap = o; } }
-        montrerCible(x, y, w, h, d.ok || !!d.swap); return; }
-      const pl = plaqueEl.current.getBoundingClientRect(); clearTimeout(d.bord);
-      if ((e.clientX > pl.right - 30 || e.clientX < pl.left + 30) && Date.now() - (d.tPage || 0) > 1100) { const dir = e.clientX > pl.right - 30 ? 1 : -1;
-        d.bord = setTimeout(() => { const cur = Math.round(pagesEl.current.scrollLeft / Math.max(1, pagesEl.current.clientWidth)), nx = cur + dir; if (nx < 0) return; if (nx >= S.pages.length) { if (!S.pages[S.pages.length - 1].length || S.pages.length >= 6) return; S.pages.push([]); }
-          d.tPage = Date.now(); const x = trouve(d.id), pi = pageDe(d.id); S.pages[pi] = S.pages[pi].filter((y) => y.id !== d.id); S.pages[nx].push(x); bump(); setTimeout(() => allerPage(nx), 30); son("clic"); }, 450); return; }
-      const sous = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest(".wg")).find((x) => x && !x.classList.contains("nxo-fantome")); // sous le fantôme
-      // une cartouche posée au centre d'une autre (ou d'un éventail) : elles se rangent ensemble, en éventail
-      const dw = trouve(d.id), tw = sous && sous.dataset.id && sous.dataset.id !== d.id ? trouve(sous.dataset.id) : null;
-      const auCentre = (() => { if (!sous) return false; const r = sous.getBoundingClientRect(); return Math.abs(e.clientX - (r.left + r.width / 2)) < r.width * 0.28 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height * 0.28; })();
-      if (dw?.t === "cart" && tw && (tw.t === "cart" || tw.t === "dossier") && auCentre) { if (d.fus !== tw.id) { root.current.querySelectorAll(".wg.fusion").forEach((x) => x.classList.remove("fusion")); sous.classList.add("fusion"); d.fus = tw.id; son("clic"); } return; }
-      if (d.fus) { root.current.querySelectorAll(".wg.fusion").forEach((x) => x.classList.remove("fusion")); d.fus = null; }
-      if (sous && sous.dataset.id && sous.dataset.id !== d.id) { // on change de place après un court arrêt (sinon, en passant, la cartouche visée s'enfuit)
-        if (d.vise !== sous.dataset.id) { d.vise = sous.dataset.id; d.tVise = Date.now(); return; } if (Date.now() - d.tVise < (dw?.t === "cart" ? 420 : 160)) return;
-        const pi = pageDe(d.id), pj = pageDe(sous.dataset.id); if (pi !== pj) return; const p = S.pages[pi], a = p.findIndex((x) => x.id === d.id), b = p.findIndex((x) => x.id === sous.dataset.id); const [x] = p.splice(a, 1); p.splice(b, 0, x); bump(); }
-    };
-    const fin = () => { const tr = tailleR.current; if (tr) { tailleR.current = null; cacherCible(); const wg = trouve(tr.id); if (wg && tr.s && tr.s !== wg.s) { const me = layoutPc().pos[tr.id]; if (me) { wg.px = me[0]; wg.py = me[1]; } wg.s = tr.s; save(); son("pose"); } return; }
-      clearTimeout(appuiLong.current); appuiLong.current = 0; root.current?.querySelectorAll(".nxo-fantome").forEach((x) => x.remove()); root.current?.querySelectorAll(".wg.pret").forEach((x) => x.classList.remove("pret")); const d = dragR.current; if (!d) return; clearTimeout(d.bord); dragR.current = null;
+        const f = src.cloneNode(true); f.classList.add("nxo-fantome"); Object.assign(f.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" }); root.current.append(f); d.el = f; d.dx = e.clientX - r.left; d.dy = e.clientY - r.top; src.classList.add("porte"); root.current.classList.add("glisse-wg"); d.tic = setInterval(() => ticR.current(d), 60); son("pose"); }
+      if (!d.el) return; d.el.style.left = e.clientX - d.dx + "px"; d.el.style.top = e.clientY - d.dy + "px"; d.mx = e.clientX; d.my = e.clientY; viser(d); };
+    const fin = (ev) => { const annule = ev && (ev.type === "pointercancel" || ev.type === "blur"); const tr = tailleR.current; if (tr) { tailleR.current = null; cacherCible(); const wg = trouve(tr.id); if (wg && tr.s && tr.s !== wg.s) { const me = layoutPc().pos[tr.id]; if (me) { const [KX, KY] = cleP(); wg[KX] = me[0]; wg[KY] = me[1]; } wg.s = tr.s; save(); son("pose"); } return; }
+      clearTimeout(appuiLong.current); appuiLong.current = 0; root.current?.querySelectorAll(".nxo-fantome").forEach((x) => x.remove()); root.current?.querySelectorAll(".wg.pret").forEach((x) => x.classList.remove("pret")); const d = dragR.current; if (!d) return; clearInterval(d.tic); d.cible?.remove(); root.current?.classList.remove("glisse-wg"); root.current?.querySelectorAll(".nxo-points > button.vise").forEach((x) => x.classList.remove("vise")); dragR.current = null;
       if (d.on) window.__nxGlisseFin = Date.now(); else if (d.pret) { modifier(true); return; }
       if (d.on && d.fus) { const tw = trouve(d.fus), dw = trouve(d.id); root.current?.querySelectorAll(".wg.fusion,.wg.porte").forEach((x) => x.classList.remove("fusion", "porte"));
         if (tw && dw) { if (tw.t === "cart") { const k0 = tw.k; delete tw.k; Object.assign(tw, { t: "dossier", s: "m", nom: "Ensemble", apps: [k0, dw.k].filter((v, i, a) => a.indexOf(v) === i) }); } else if (!tw.apps.includes(dw.k)) tw.apps.push(dw.k);
           const pi = pageDe(d.id); S.pages[pi] = S.pages[pi].filter((y) => y.id !== d.id); S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); son("pose"); } return; }
-      if (d.on && pc()) { cacherCible(); const x = trouve(d.id); root.current?.querySelectorAll(".wg.porte").forEach((y) => y.classList.remove("porte"));
-        if (x && d.cx != null) { const Lp = layoutPc(), me = Lp.pos[d.id];
-          if (d.ok) { x.px = d.cx; x.py = d.cy; } else if (d.swap && me) { const o = trouve(d.swap); if (o) { o.px = me[0]; o.py = me[1]; x.px = d.cx; x.py = d.cy; } }
-          // les autres gardent leur place : on fige celle de chacun
-          Object.entries(Lp.pos).forEach(([id, [px, py]]) => { const y = trouve(id); if (y && y !== x && !(d.swap && id === d.swap) && !Number.isInteger(y.px)) { y.px = px; y.py = py; } }); }
-        save(); son("pose"); return; }
-      if (d.on) { const x = trouve(d.id); if (x) x.ps = 0; root.current?.querySelectorAll(".wg.porte").forEach((x) => x.classList.remove("porte")); S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); son("pose"); } };
-    const tm = (e) => { if (dragR.current?.pret || dragR.current?.on) e.preventDefault(); };
+      if (d.on) { const x = trouve(d.id); root.current?.querySelectorAll(".wg.porte,.wg.fusion").forEach((y) => y.classList.remove("porte", "fusion"));
+        if (x && d.but && !annule) { if (d.but.x == null) envoyerPage(x, d.but.page); else poserSur(x, d.but.page, d.but.x, d.but.y); }
+        if (!editR.current) S.pages = S.pages.filter((p, i) => p.length || i === 0); save(); son("pose"); const i = pageDe(d.id); if (i >= 0 && !annule && !unSeul()) setTimeout(() => allerPage(i), 40); } };
+    const tm = (e) => { if (dragR.current && (dragR.current.pret || dragR.current.on || editR.current)) e.preventDefault(); }; // en mode Modifier, dès le premier millimètre : sinon le téléphone fait défiler la page à la place
     const clic = (e) => { if (Date.now() - (window.__nxGlisseFin || 0) < 350 && e.target.closest?.(".wg")) { e.stopPropagation(); e.preventDefault(); } };
     zonesTactiles(root.current).forEach((z) => z.addEventListener("touchmove", tm, { passive: false })); window.addEventListener("click", clic, true);
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", fin); window.addEventListener("pointercancel", fin); window.addEventListener("blur", fin);
@@ -411,7 +428,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     showMenu(e.clientX, e.clientY, [...(T.app && apps.includes(T.app) ? [{ label: "Ouvrir " + appLabel(T.app), onClick: () => ouvrirApp(T.app) }] : []), ...(wg.t === "cart" && apps.includes(wg.k) ? [{ label: "Ouvrir " + appLabel(wg.k), onClick: () => ouvrirApp(wg.k) }] : []),
       ...(T.perso ? [{ label: "Personnaliser…", onClick: () => setPersoWg(wg) }] : []),
       ...z.map((x) => ({ label: "Taille " + SZN[x], on: x === wg.s, onClick: () => { wg.s = x; save(); } })), "-",
-      ...(pc() && !(S.pcMulti !== false) ? [] : [...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: (pc() ? "Envoyer vers le bureau " : "Déplacer vers la page ") + (i + 1), onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); wg.ps = 0; delete wg.px; delete wg.py; S.pages[i].push(wg); save(); } })).filter(Boolean), ...(pc() ? [{ label: "Envoyer vers un nouveau bureau", onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); delete wg.px; delete wg.py; S.pages.push([wg]); save(); setPageI(S.pages.length - 1); } }] : [])]),
+      ...(pc() && !(S.pcMulti !== false) ? [] : [...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: (pc() ? "Envoyer vers le bureau " : "Déplacer vers la page ") + (i + 1), onClick: () => { envoyerPage(wg, i); setTimeout(() => allerPage(i), 60); save(); } })).filter(Boolean), ...(pc() ? [{ label: "Envoyer vers un nouveau bureau", onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); oublierCase(wg); S.pages.push([wg]); save(); setPageI(S.pages.length - 1); } }] : [])]),
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
   const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
     showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, ...(pc() ? [{ label: (S.pcMulti !== false) ? "Un seul bureau (tout réunir)" : "Plusieurs bureaux (comme des pages)", onClick: () => { S.pcMulti = !(S.pcMulti !== false); setPageI(0); save(); son("clic"); } }] : []), { label: S.acces?.calme ? "Quitter le mode Calme" : "Mode Calme", onClick: () => modeCalme(!S.acces?.calme) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { if (!sansLimite && S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); editR.current = true; modifier(true); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } },
@@ -791,8 +808,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
                       onClick={(e) => { if (edit || e.target.closest("button,textarea,input,form,a,[data-stop]")) return; if (wg.t === "cart") return ouvrirApp(wg.k); if (wg.t === "dossier") return setDossier({ nom: wg.nom, apps: wg.apps, wg }); if (T.app && apps.includes(T.app)) { son("clic"); ouvrirApp(T.app); } }}>
                       {wg.fond && fondGenerique(wg) && <FondHorloge w={wg} />}
                       <WgSafe C={C} s={sz} w={wg} D={D} n={T.n} />
-                      <div className="w-ed"><button onClick={() => retirer(wg.id)} aria-label="Retirer">✕</button>{(T.perso || T.vars || porteFond(wg)) && <button onClick={() => setPersoWg(wg)} aria-label="Personnaliser" data-testid={`wg-perso-${wg.t}`}>✎</button>}{zDe(wg).length > 1 && <button onClick={() => { const z = zDe(wg).filter((x) => pc() || x !== "xl"); wg.s = z[(z.indexOf(wg.s) + 1) % z.length]; son("pose"); save(); }} aria-label="Changer la taille">{SZN[sz]}</button>}</div>
-                      {style && edit && zDe(wg).length > 1 && <span className="w-coin" onPointerDown={(e) => onTailleDown(e, wg)} role="slider" aria-label="Tirer pour changer la taille" aria-valuetext={SZN[sz]} />}
+                      <div className="w-ed"><button onClick={() => retirer(wg.id)} aria-label="Retirer">✕</button>{(T.perso || T.vars || porteFond(wg)) && <button onClick={() => setPersoWg(wg)} aria-label="Personnaliser" data-testid={`wg-perso-${wg.t}`}>✎</button>}{zDe(wg).length > 1 && <button onClick={() => { const z = zDe(wg).filter((x) => pc() || x !== "xl"); const [KX, KY] = cleP(), P = layoutPcDe(unSeul() ? S.pages.flat() : S.pages[pageDe(wg.id)]).pos[wg.id]; wg.s = z[(z.indexOf(wg.s) + 1) % z.length]; poserSur(wg, pageDe(wg.id), P ? P[0] : wg[KX] || 0, P ? P[1] : wg[KY] || 0); son("pose"); save(); }} aria-label="Changer la taille">{SZN[sz]}</button>}</div>
+                      {estPc && edit && zDe(wg).length > 1 && <span className="w-coin" onPointerDown={(e) => onTailleDown(e, wg)} role="slider" aria-label="Tirer pour changer la taille" aria-valuetext={SZN[sz]} />}
                     </div>); };
   const D = { at, radio, pseudo, apps, ouvrirApp, ouvrirVue, S, save, edit, onSearch, bureauAjout, setDossier, dosMenu, pret, versGeste };
   const cellSt = { "--cols": grille.cols, "--cellw": grille.cell + "px", "--cell": grille.cell + "px", "--gap": grille.gap + "px" };
@@ -864,13 +881,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
           {pageI < S.pages.length - 1 && <button className="nxo-suite d" onClick={() => allerPage(pageI + 1)} aria-label="Page suivante" />}
           {pageI > 0 && <button className="nxo-suite g" onClick={() => allerPage(pageI - 1)} aria-label="Page précédente" />}
           <div className="nxo-pages" ref={pagesEl} style={cellSt} onScroll={onPagesScroll}>
-            {S.pages.map((p, pi) => (
-              <div className="nxo-page" key={pi} data-p={pi}><div className="nxo-grille">
-                {p.map((wg) => rendWg(wg))}
-              </div></div>))}
+            {S.pages.map((p, pi) => { const Lp = layoutPcDe(p); return (
+              <div className="nxo-page" key={pi} data-p={pi}><div className="nxo-bureau-g nxo-tel" style={{ "--rows": Math.max(Lp.rows, grille.rows) }}>
+                {p.map((wg) => { const P = Lp.pos[wg.id]; return P ? rendWg(wg, { gridColumn: `${P[0] + 1} / span ${P[2]}`, gridRow: `${P[1] + 1} / span ${P[3]}` }) : null; })}
+              </div></div>); })}
           </div></>}
         </div>
-        <div className="nxo-points" hidden={(estPc && !(S.pcMulti !== false)) || mise === "epure" || mise === "grille"}>{S.pages.map((_, i) => <button key={i} className={i === pageI ? "on" : ""} onClick={() => allerPage(i)} aria-label={`Page ${i + 1}`} />)}{edit && (sansLimite || S.pages.length < 12) && <button className="nxo-plus" onClick={() => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); }} aria-label="Ajouter une page">+</button>}{edit && S.pages.length > 1 && <button className="nxo-plus nxo-moins" onClick={() => supprimerPage(pageI)} title={(S.pages[pageI] || []).length ? `Supprimer cette page et ses ${(S.pages[pageI] || []).length} widgets` : "Supprimer cette page"} aria-label="Supprimer cette page" data-testid="nxos-page-moins">−</button>}</div>
+        <div className="nxo-points" hidden={(estPc && !(S.pcMulti !== false)) || mise === "epure" || mise === "grille"}>{S.pages.map((_, i) => <button key={i} data-pt={i} data-n={i + 1} className={i === pageI ? "on" : ""} onClick={() => allerPage(i)} aria-label={`Page ${i + 1}`} />)}{edit && (sansLimite || S.pages.length < 12) && <button className="nxo-plus" onClick={() => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); }} aria-label="Ajouter une page">+</button>}{edit && S.pages.length > 1 && <button className="nxo-plus nxo-moins" onClick={() => supprimerPage(pageI)} title={(S.pages[pageI] || []).length ? `Supprimer cette page et ses ${(S.pages[pageI] || []).length} widgets` : "Supprimer cette page"} aria-label="Supprimer cette page" data-testid="nxos-page-moins">−</button>}</div>
       </div>
 
       {estPc && <div className={"nx-fenetres" + (apercu ? " apercu" : "")} onPointerDown={(e) => { if (apercu && e.target === e.currentTarget) setApercu(false); }}>{(() => { const G = apercu ? grilleApercu() : {}; return fens.map((f) => <Fenetre key={f.k} grille={G[f.k]} choisir={() => { setApercu(false); devant(f.k); son("clic"); }} f={f} df={df} espace={espace} patchF={patchF} devant={devant} fermer={fermer} cote={cote} fenMenu={fenMenu} son={son} titre={appLabel(f.k)}>{pause(f.k) ? renderPage({ name: "@pause", k: f.k }, f.k) : corps(f.k, f.view)}</Fenetre>); })()}</div>}
@@ -1001,26 +1018,37 @@ function Fenetre({ f, df, espace, patchF, devant, fermer, cote, fenMenu, son, ti
     </section></>);
 }
 
-// la galerie des widgets (18 déc., refaite) : des familles, une recherche, chaque style en grand aperçu ; toucher l'aperçu l'ajoute
-const cartes = () => Object.entries(WIDGETS).filter(([, T]) => !T.cache).map(([k, T]) => ({ k, T, vars: T.vars || [{ v: "", n: T.n, d: T.d, z: T.z }], fam: T.fam || FAM_DE[k] || "creer" }));
+// la galerie des widgets : rangée par artefact (29 déc.), une recherche, chaque style en grand aperçu ; toucher l'aperçu l'ajoute
+const cartes = () => Object.entries(WIDGETS).filter(([, T]) => !T.cache).map(([k, T]) => ({ k, T, vars: T.vars || [{ v: "", n: T.n, d: T.d, z: T.z }], art: artDe(k) }));
+const platW = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
+const artNom = (a) => (a ? appLabel(a) : "Le bureau");
 // 18 déc. (Brichel) : un widget = une carte ; ses styles se feuillettent dans la carte (la Radio est une seule chose qui se décline)
 function Galerie({ D, onClose, ajouter, apps }) {
-  const [tl, setTl] = useState({}); const [stl, setStl] = useState({}); const [fam, setFam] = useState("tout"); const [q, setQ] = useState("");
+  const [tl, setTl] = useState({}); const [stl, setStl] = useState({}); const [art, setArt] = useState("*"); const [q, setQ] = useState("");
   const [cible, setCible] = useState(null); // un widget qui demande un choix (cartouche, dossier)
-  const PC = pc(); const qq = q.trim().toLowerCase();
-  const L = cartes().filter((c) => (!c.T.app || apps.includes(c.T.app)) && (fam === "tout" || c.fam === fam) && (!qq || (c.T.n + " " + c.T.d + " " + c.vars.map((V) => V.n + " " + V.d).join(" ")).toLowerCase().includes(qq)));
-  const fams = FAM_W.filter(([f]) => f === "tout" || cartes().some((c) => c.fam === f && (!c.T.app || apps.includes(c.T.app))));
+  const PC = pc(); const mots = platW(q).split(" ").filter(Boolean); const corpsG = useRef(null);
+  const dispo = cartes().filter((c) => !c.T.app || apps.includes(c.T.app));
+  const texte = (c) => platW([artNom(c.art), PAGES[c.art]?.tab, c.T.n, c.T.d, MOTS_W[c.k], ...c.vars.map((V) => V.n + " " + V.d)].filter(Boolean).join(" "));
+  // le nom de l'artefact d'abord : « Nexus Drive » donne ses widgets, et rien d'autre ; sinon on cherche dans tout
+  const parArt = mots.length ? dispo.filter((c) => mots.every((m) => platW(artNom(c.art)).includes(m))) : [];
+  const trouves = !mots.length ? dispo : parArt.length ? parArt : dispo.filter((c) => { const t = texte(c); return mots.every((m) => t.includes(m)); });
+  const ORDRE = ["", "universes", "creations", "manuscrit", "carnet", "tasks", "inbox", "@discussion", "@voyage", "@galerie", "radio", "alexandrie", "arcade", "cinema", "salon", "journal", "stats", "@focus"];
+  const rang = (a) => { const i = ORDRE.indexOf(a); return i < 0 ? 99 : i; };
+  const tousArts = [...new Set(dispo.map((c) => c.art))].sort((a, b) => rang(a) - rang(b));
+  const groupes = tousArts.filter((a) => art === "*" || mots.length || a === art).map((a) => [a, trouves.filter((c) => c.art === a)]).filter(([, l]) => l.length);
   const go = (c, V, sz) => { if (c.k === "cart") return setCible({ t: "cart" }); if (c.k === "dossier") return setCible({ t: "dossier", sz }); ajouter(c.k, sz, V.v ? { v: V.v } : undefined); };
   return (
     <section className="nxo-feuille on gx" aria-label="Ajouter un widget" data-testid="nxos-galerie">
       <div className="gx-hd"><h2>Widgets</h2><label className="gx-q"><IoSearch size={16} aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un widget" aria-label="Rechercher un widget" /></label><button className="gx-x" onClick={onClose} aria-label="Fermer">✕</button></div>
-      <div className="gx-fams" role="tablist">{fams.map(([f, l]) => <button key={f} role="tab" aria-selected={fam === f} className={fam === f ? "on" : ""} onClick={() => setFam(f)}>{l}</button>)}</div>
-      <div className="gx-g">
+      <label className="gx-art"><span>Artefact</span><select value={mots.length ? "*" : art} onChange={(e) => { setQ(""); setArt(e.target.value); corpsG.current?.scrollTo(0, 0); }} data-testid="nxos-gal-artefact"><option value="*">Tous les artefacts</option>{tousArts.map((a) => <option key={a || "bureau"} value={a}>{artNom(a)} · {dispo.filter((c) => c.art === a).length}</option>)}</select></label>
+      <div className="gx-s" ref={corpsG}>
+        {groupes.map(([a, L]) => <section className="gx-grp" key={a || "bureau"} data-art={a || "bureau"} aria-label={artNom(a)}>
+        <h3>{a ? <RefIcon r={a} size={20} fallback="home" /> : <IoGridOutline size={18} aria-hidden="true" />}{artNom(a)}<small>{L.length}</small></h3><div className="gx-g">
         {L.map((c) => { const iv = Math.min(stl[c.k] || 0, c.vars.length - 1); const V = c.vars[iv]; const z = V.z.filter((x) => PC || x !== "xl"); const sz = tl[c.k] && z.includes(tl[c.k]) ? tl[c.k] : z[0];
           const [cc, rr] = SZ[sz]; const cell = 104, gw = cc * cell + (cc - 1) * 10, gh = rr * cell + (rr - 1) * 10, k = Math.min(1, (PC ? 270 : 150) / gw, (PC ? 162 : 116) / gh); const C = c.T.C;
           const bouge = (d) => setStl({ ...stl, [c.k]: (iv + d + c.vars.length) % c.vars.length });
           return (
-            <article className="gx-c" key={c.k} data-fam={c.fam}>
+            <article className="gx-c" key={c.k}>
               <div className="gx-ap-z">
                 <button className="gx-ap" onClick={() => go(c, V, sz)} aria-label={"Ajouter " + c.T.n + (V.v ? " · " + V.n : "")} data-testid={`nxos-gadd-${c.k}`}>
                   <span className="nxo-apercu" style={{ "--cell": cell + "px" }}><span className="wg" key={V.v + sz} style={{ position: "absolute", left: "50%", top: "50%", display: "block", width: gw, height: gh, transform: `translate(-50%,-50%) scale(${k})`, pointerEvents: "none" }}><WgSafe C={C} s={sz} w={{ ...(c.T.exemple || {}), v: V.v }} D={D} n={c.T.n} /></span></span>
@@ -1032,7 +1060,8 @@ function Galerie({ D, onClose, ajouter, apps }) {
               <p>{V.d}</p>
               {z.length > 1 && <div className="gx-t">{z.map((x) => <button key={x} className={x === sz ? "on" : ""} onClick={() => setTl({ ...tl, [c.k]: x })} aria-label={"Taille " + SZN[x]}>{SZN[x]}</button>)}</div>}
             </article>); })}
-        {!L.length && <p className="gx-rien">Aucun widget ne s'appelle comme ça.</p>}
+        </div></section>)}
+        {!groupes.length && <p className="gx-rien">Aucun widget pour « {q} ».</p>}
       </div>
       {cible?.t === "cart" && <ChoixCart apps={apps} D={D} onClose={() => setCible(null)} onOk={(L2) => { L2.forEach((k, i) => setTimeout(() => ajouter("cart", "s", { k }), i * 60)); setCible(null); }} />}
       {cible?.t === "dossier" && <ChoixDossier apps={apps} D={D} onClose={() => setCible(null)} onOk={(nom, L2) => { ajouter("dossier", cible.sz || "m", { nom, apps: L2 }); }} />}

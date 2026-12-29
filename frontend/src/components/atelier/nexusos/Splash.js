@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { playSon } from "@/lib/sound";
+import { jouerCale, picSon } from "@/lib/sound";
 import { getDemarrage } from "@/lib/demarrage";
 import "./splash.css";
 
@@ -10,14 +10,14 @@ const sonChoisi = () => { const d = getDemarrage() || {}; return d.atelier_mode 
 export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser, son }) {
   // 20 déc. : le splash est à l'écran : l'écran d'attente du HTML s'efface en fondu enchaîné
   const cv = useRef(null); const [fin, setFin] = useState(false); const [sous, setSous] = useState(false); const sousR = useRef(null);
-  const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 900); };
-  const passer = () => (attendre ? onPasser?.() : finir.current());
+  const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 1250); };
+  const couper = useRef(null); const passe = useRef(false); const passer = () => { passe.current = true; couper.current?.(0.35); couper.current = null; if (attendre) onPasser?.(); else finir.current(); }; // passer coupe aussi le son
   useEffect(() => { if (sortir) finir.current(); }, [sortir]);
   useEffect(() => {
     const c = cv.current; if (!c) return undefined; const cx = c.getContext("2d"); let raf = 0; let alive = true; let t0 = 0;
     const muet = () => { try { return localStorage.getItem("nexus-muted") === "1"; } catch (_) { return false; } };
     // 18 déc. : plus de synthé fabriqué par le code ; une composition Candy (le souffle qui rassemble les points, le piano qui les pose, les cloches sur le nom)
-    let tms = []; const lead = son !== undefined ? son : sonChoisi(); const accord = () => { if (muet()) return; const n0 = Date.now(); if (window.__nxSplashSon && n0 - window.__nxSplashSon < 5000) return; window.__nxSplashSon = n0; /* 20 déc. : une seule fois, même si deux démarrages se suivent */ tms = (lead ? [["s017", 0, 0.5], [lead, 0.55, 0.9]] : [["s017", 0, 0.5], ["s124", 0.55, 0.85], ["s131", 1.35, 0.55]]).map(([id, at, g]) => setTimeout(() => { try { playSon(id, { gain: g }); } catch (_) { /* pas de son */ } }, at * 1000)); };
+    let tms = []; const lead = son !== undefined ? son : sonChoisi(); const accord = () => { if (muet() || passe.current) return; const n0 = Date.now(); if (window.__nxSplashSon && n0 - window.__nxSplashSon < 5000) return; window.__nxSplashSon = n0; /* 20 déc. : une seule fois, même si deux démarrages se suivent */ /* 29 déc. : un son choisi pose son moment fort quand le nom est écrit (1,35 s) */ tms = (lead ? [["s017", 0, 0.5, "debut"], [lead, 1.35, 0.9, "pic"]] : [["s017", 0, 0.5, "debut"], ["s124", 0.55, 0.85, "debut"], ["s131", 1.35, 0.55, "debut"]]).map(([id, dans, gain, sur]) => jouerCale(id, { dans, gain, sur })); couper.current = (s) => tms.forEach((f) => f(s)); };
     const go = () => {
       // 18 déc. : suit le thème (clair ou sombre). 20 déc. : relue pendant l'animation (le thème arrive souvent après le début)
       // et toujours lisible sur le fond : si l'encre est trop proche du fond, on prend le sombre ou le clair (Brichel : « blanc sur blanc, illisible »)
@@ -39,9 +39,9 @@ export function NexusSplash({ onFin, attendre = false, sortir = false, onPasser,
         cx.globalAlpha = 1; if (t > 1.35) setSous(true); if (t >= 3.4 && !window.__nxSplashFini) { window.__nxSplashFini = true; window.dispatchEvent(new Event("nx-splash-anim-fin")); } if (t < 3.4 || attendre) raf = requestAnimationFrame(f); else finir.current(); };
       raf = requestAnimationFrame(f);
     };
-    const t = setTimeout(() => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 700))]).then(() => { if (!alive) return; go(); window.__nxSplashDessine = true; setTimeout(() => window.__nxPreFin?.(), 60); }), 120);
+    const t = setTimeout(() => Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, ...(muet() ? [] : ["s017", lead || "s124", lead ? "" : "s131"].filter(Boolean).map((x) => picSon(x)))]), new Promise((r) => setTimeout(r, 900))]).then(() => { if (!alive) return; go(); window.__nxSplashDessine = true; setTimeout(() => window.__nxPreFin?.(), 60); }), 120);
     const k = (e) => { if (["Escape", "Enter", " "].includes(e.key)) passer(); }; window.addEventListener("keydown", k);
-    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(t); window.removeEventListener("keydown", k); tms.forEach(clearTimeout); };
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(t); window.removeEventListener("keydown", k); tms.forEach((f) => f(0.5)); };
   }, []);
   return (
     <div className={"nxos-splash" + (fin ? " fin" : "")} aria-label="Nexus OS démarre" onPointerDown={passer} data-testid="nxos-splash">

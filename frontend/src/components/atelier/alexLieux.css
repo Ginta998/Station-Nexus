@@ -428,3 +428,24 @@ button.axe-ob:hover,button.axe-ob:focus-visible{outline:0;box-shadow:0 0 0 2px v
 :is(.ax-rack-tag,.ax-plan-t,.ax-fiche-top,.ax-notice .meta),:is(.ax-rack-tag,.ax-plan-t,.ax-fiche-top) :is(b,i,span){font-size:12px;letter-spacing:.06em}
 .ax-spdlg .jq-grp h4 i,.jq-fields .jq-grp h4 i,.jq-fields .jq-l{font-size:12px;letter-spacing:.04em;opacity:.85}.jq-fields .jq-cards small{font-size:12px;opacity:.9}
 @supports (color:oklch(from red calc(l*1) 0 h)){.cnx-ax .at-btn,.ax-view .at-btn{color:oklch(from var(--brand) calc((.7 - l)*1000) 0 h)!important}}
+
+/* 29 déc. : les salles d'Alexandrie, simples et pareilles, aux couleurs de la Station */
+.axs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(165px,22cqw,260px)),1fr));gap:26px 14px;margin:18px 0 30px}
+.axs-t{--z:.42;--zv:.3;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0;border:0;background:none;color:var(--text-primary);text-align:left;cursor:pointer}
+.axs-l{position:relative;width:100%;height:196px;margin-bottom:10px;border-radius:14px;overflow:hidden;background:radial-gradient(90% 80% at 50% 100%,color-mix(in srgb,var(--sc) 46%,transparent),transparent 74%),color-mix(in srgb,var(--text-primary) 5%,var(--bg-secondary,#15151a))}
+.axs-b{position:absolute;left:50%;bottom:20px;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.axs-b.b0{z-index:3;transform:translateX(-50%)}
+.axs-b.b1{z-index:2;transform:translateX(-78%) rotate(-7deg) scale(.88)}
+.axs-b.b2{z-index:1;transform:translateX(-22%) rotate(7deg) scale(.88)}
+.axs-t:hover .b0,.axs-t:focus-visible .b0{transform:translateX(-50%) translateY(-5px)}
+.axs-t:hover .b1,.axs-t:focus-visible .b1{transform:translateX(-83%) rotate(-9deg) scale(.88)}
+.axs-t:hover .b2,.axs-t:focus-visible .b2{transform:translateX(-17%) rotate(9deg) scale(.88)}
+.axs-k{position:absolute;inset:0;display:grid;place-items:center;font:700 64px "Shippori Mincho",serif;font-style:normal;opacity:.35}
+.axs-t>b{font:700 17px/1.2 var(--font-display,inherit);overflow-wrap:anywhere}
+.axs-t>small{margin-top:3px;color:var(--text-secondary);font:400 13px var(--font-body,inherit)}
+@media (min-width:900px){.axs-t{--z:.6;--zv:.42}.axs-l{height:270px}.axs-t>b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.axs-b{transition:none}}
+.axs-rg{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -4px;padding:0 4px;overscroll-behavior-x:contain}.axs-rg::-webkit-scrollbar{display:none}
+.axs-rg .axs-g{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:clamp(172px,22cqw,240px);margin:6px 0 10px}
+/* un vinyle est plus large qu'un livre : dans une rangée il tient dans sa place, sans passer sous le voisin */
+.ax-rc .cw .ax-face.f-vinyle{--zv:.33;--fw:100%}

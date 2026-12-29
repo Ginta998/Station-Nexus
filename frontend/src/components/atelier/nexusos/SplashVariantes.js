@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { playSon } from "@/lib/sound";
+import { jouerCale, picSon } from "@/lib/sound";
 import "./splashVariantes.css";
 
 // Trois démarrages de plus pour Nexus OS (refaits le 17 déc.) : peu de gestes, beaucoup d'air, et le son vient du sound design
@@ -19,7 +19,11 @@ export const COMPO = {
   reflet: [["s127", 2.0, 0.8]], // Brichel : seulement la deuxième partie, le Rhodes quand le nom s'allume
 };
 export const jouerCompo = (mode, lead) => { const L = COMPO[mode] || []; const li = L.length > 1 ? 1 : 0; const ids = L.map(([id], i) => (i === li && lead && lead !== SONS_VARIANTES[mode]?.[0] ? lead : id));
-  const tms = L.map(([, t, g], i) => setTimeout(() => { try { playSon(ids[i], { gain: g }); } catch (_) { /* pas de son */ } }, t * 1000)); return () => tms.forEach(clearTimeout); };
+  // 29 déc. : un son choisi pose son moment fort sur celui de l'image (CLE) ; la composition d'origine garde ses attaques. Tout est programmé d'un coup, à l'échantillon près.
+  const L2 = L.map(([, t, g], i) => (ids[i] !== L[i][0] ? jouerCale(ids[i], { dans: CLE[mode] ?? t, gain: g }) : jouerCale(ids[i], { dans: t, gain: g, sur: "debut" }))); return (s = 0.5) => L2.forEach((f) => f(s)); };
+// l'instant fort de chaque entrée : l'impulsion de la goutte, les lettres du trait, le nom qui s'allume
+const CLE = { accord: 1.05, goutte: 0.85, trait: 1.05, reflet: 2.05 };
+export const sonsPrets = (ids) => Promise.race([Promise.all(ids.map((i) => picSon(i))), new Promise((r) => setTimeout(r, 900))]);
 const muet = () => { try { return localStorage.getItem("nexus-muted") === "1"; } catch (_) { return false; } };
 const lireTheme = () => {
   const cs = getComputedStyle(document.documentElement); const g = (k, d) => (cs.getPropertyValue(k) || "").trim() || d;
@@ -31,9 +35,9 @@ const sortie = (k) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
 export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre = false, sortir = false, onPasser }) {
   // 20 déc. : le splash est à l'écran : l'écran d'attente du HTML s'efface en fondu enchaîné
   const cv = useRef(null); const [fin, setFin] = useState(false); const [th] = useState(() => lireTheme());
-  const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 900); };
+  const finir = useRef(() => {}); finir.current = () => { if (fin) return; setFin(true); setTimeout(() => onFin?.(), 1250); };
   const att = useRef(attendre); att.current = attendre;
-  const passer = () => (attendre ? onPasser?.() : finir.current());
+  const couper = useRef(null); const passe = useRef(false); const passer = () => { passe.current = true; couper.current?.(0.35); couper.current = null; if (attendre) onPasser?.(); else finir.current(); }; // passer coupe aussi le son
   useEffect(() => { if (sortir) finir.current(); }, [sortir]);
   useEffect(() => {
     const c = cv.current; if (!c) return undefined; const cx = c.getContext("2d"); let raf = 0; let alive = true;
@@ -89,8 +93,8 @@ export function NexusSplashVariante({ mode = "trait", son = "", onFin, attendre 
       if (t < DUREE || att.current) raf = requestAnimationFrame(draw); else finir.current();
     };
     let stopCompo = () => {};
-    const go = () => { if (!muet()) stopCompo = jouerCompo(mode, son); t0 = performance.now(); raf = requestAnimationFrame(draw); };
-    const tm = setTimeout(() => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 700))]).then(() => { if (!alive) return; go(); window.__nxSplashDessine = true; setTimeout(() => window.__nxPreFin?.(), 60); }), 100);
+    const go = () => { if (!muet() && !passe.current) { stopCompo = jouerCompo(mode, son); couper.current = stopCompo; } t0 = performance.now(); raf = requestAnimationFrame(draw); };
+    const tm = setTimeout(() => Promise.all([Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 700))]), muet() ? 0 : sonsPrets([...(COMPO[mode] || []).map((x) => x[0]), son].filter(Boolean))]).then(() => { if (!alive) return; go(); window.__nxSplashDessine = true; setTimeout(() => window.__nxPreFin?.(), 60); }), 100);
     const k = (e) => { if (["Escape", "Enter", " "].includes(e.key)) passer(); }; window.addEventListener("keydown", k);
     return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(tm); stopCompo(); window.removeEventListener("keydown", k); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

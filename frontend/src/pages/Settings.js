@@ -59,7 +59,8 @@ const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
 export const Section = ({ title, extra, children }) => (
   <section className="mb-12">
-    <h2 className="font-display text-2xl mb-4 flex items-baseline gap-2" style={{ color: "var(--text-primary)" }}>{title}{extra && <span className="text-base" style={{ color: "var(--text-secondary)" }}>{extra}</span>}</h2>
+    {/* 29 déc. : le titre tient sur sa ligne, la précision passe dessous si la place manque (côte à côte, ils se coupaient tous les deux) */}
+    <h2 className="font-display rs-titre mb-4" style={{ color: "var(--text-primary)" }}><span>{title}</span>{extra && <small style={{ color: "var(--text-secondary)" }}>{typeof extra === "string" ? extra.replace(/^[—–-]\s*/, "").replace(/^./, (x) => x.toUpperCase()) : extra}</small>}</h2>
     {children}
   </section>
 );

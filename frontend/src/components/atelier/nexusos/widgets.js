@@ -17,7 +17,7 @@ import { useAlexCatalog } from "@/lib/alexLive";
 import { ChezW, DiscussionW, GensW } from "@/components/atelier/nexusos/compagnieWidgets";
 import { mergeCovers } from "@/data/alexandrie/covers";
 import { vhsCover, vhsBox } from "@/components/atelier/VhsShelf";
-import { ObjetFace, ObjetsEtagere } from "@/components/atelier/nexusos/objets";
+import { ObjetFace, ObjetsEtagere, ObjetsFaces } from "@/components/atelier/nexusos/objets";
 import { ChoisirGalerie, useMurs, ouvrirMur } from "@/components/atelier/nexusos/galerie";
 import { Dalle, GalerieBoucles, useBoucles, bouclesDe } from "@/components/atelier/nexusos/boucles";
 import { Vinyles, VinylesPerso, EX_DISQUES } from "@/components/atelier/nexusos/disques";
@@ -34,9 +34,12 @@ import { useDecorCourant } from "@/lib/lumiere";
 // Tailles : S (2×2), M (4×2), L (4×4), XL (8×4). « app » : l'appli qu'il ouvre (le widget n'apparaît que si elle est installée).
 export const SZ = { b: [4, 1], s: [2, 2], m: [4, 2], l: [4, 4], xl: [8, 4] };
 export const SZN = { b: "Bande", s: "S", m: "M", l: "L", xl: "XL" };
-// les familles de la page des widgets
-export const FAM_W = [["tout", "Tout"], ["autres", "Avec les autres"], ["temps", "L'heure et le jour"], ["musique", "Musique"], ["loisirs", "Lire, jouer, regarder"], ["creer", "Créer"], ["images", "Images"], ["cartouches", "Cartouches"], ["infos", "Tes chiffres"]];
-export const FAM_DE = { horloge: "temps", meteo: "temps", mot: "temps", avenir: "temps", radio: "musique", vinyles: "musique", une: "infos", sorties: "infos", sortie: "infos", chiffres: "infos", publication: "infos", lecture: "loisirs", arcade: "loisirs", cinema: "loisirs", watchlist: "loisirs", youtube: "loisirs", reprendre: "creer", semaine: "creer", note: "creer", notes: "creer", acces: "creer", taches: "creer", journal: "creer", carnets: "creer", univers: "creer", focus: "creer", oeuvre: "creer", photo: "images", holo: "images", cart: "cartouches", dossier: "cartouches", raccourcis: "cartouches" };
+// 29 déc. (Brichel : « elle doit être classée par artefact ; quand je tape Nexus Drive, j'ai les widgets de Nexus Drive ») :
+// l'artefact d'un widget est l'appli qu'il ouvre ; ceux qui n'en ouvrent aucune sont rangés ici
+export const ART_DE = { gens: "@discussion", photo: "@galerie", holo: "@galerie", vinyles: "radio", focus: "@focus", oeuvre: "creations" };
+export const artDe = (k) => ART_DE[k] || WIDGETS[k]?.app || "";
+// d'autres mots pour les trouver, à côté de leur nom, de leurs styles et de leur artefact
+export const MOTS_W = { univers: "univers monde worldbuilding", drive: "dossier fichiers univers explorer", acces: "accès rapide fichiers", une: "affiche diaporama", gens: "messages notifications communauté", chez: "visa amis porte", raccourcis: "applis icônes", cart: "appli icône", dossier: "groupe applis", vinyles: "disque musique album", radio: "musique lecture", photo: "image diaporama mur inspiration", cinema: "film", watchlist: "film série", lecture: "livre lire", chiffres: "statistiques visiteurs", mot: "citation" };
 const pad = (n) => String(n).padStart(2, "0");
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOTS = [["Le cinéma, c'est l'écriture moderne dont l'encre est la lumière.", "Jean Cocteau"], ["On ne voit bien qu'avec le cœur.", "Antoine de Saint-Exupéry"], ["Tout ce qui vaut la peine d'être fait vaut la peine d'être mal fait d'abord.", "G. K. Chesterton"],
@@ -216,22 +219,26 @@ function Note({ s, D }) {
 // 19 déc. (Brichel) : « À la une » choisit ce qu'elle montre (tout, tes œuvres, tes mondes) et comment (diaporama, mosaïque, pellicule) ;
 // le diaporama avance avec un lent zoom, comme un plan de cinéma
 function Une({ s, D, w }) {
-  const cr = useCreations(); const quoi = w?.contenu || "tout"; const vue = w?.v || "";
+  const cr = useCreations(); const quoi = w?.tetiere ? w.contenu : "publie"; const vue = w?.v || "";
   const L = useMemo(() => { const oe = (D.at.items || []).filter(isOeuvre); const pin = oe.filter((o) => o.pinned);
     const deO = (o) => ({ id: "o:" + o.id, t: o.title || "Sans titre", ty: oeuvreFmt(o).label, img: o.image ? imgSrc(o.image) : "", go: () => D.ouvrirVue({ name: "oeuvre", id: o.id }) });
     const deC = (c) => ({ id: "c:" + c.id, t: c.title, ty: c.kind || c.category || "Création", img: c.has_poster || c.poster ? posterUrl(c.id, c.updated_at, 900) : "", go: () => D.ouvrirVue({ name: "creations", fiche: c.id }) });
     const deU = (u) => ({ id: "u:" + u.id, t: u.name || "Univers", ty: "Monde", img: u.cover ? imgSrc(u.cover) : "", kj: u.kanji || "界", go: () => D.ouvrirVue({ name: "universe", id: u.id }) });
-    const U = (D.at.universes || []); const mondes = [...U.filter((u) => u.pinned), ...U.filter((u) => !u.pinned)].slice(0, 8).map(deU);
-    const oeuvres = (() => { const l = [...pin.map(deO), ...cr.filter((c) => c.has_poster || c.poster).slice(0, 6).map(deC)]; return l.length ? l : oe.slice(0, 6).map(deO); })();
-    return quoi === "mondes" ? mondes : quoi === "oeuvres" ? oeuvres : [...oeuvres, ...mondes.slice(0, 4)]; }, [D.at.items, D.at.universes, cr, quoi]); // eslint-disable-line react-hooks/exhaustive-deps
+    const U = (D.at.universes || []); const mondes = (Array.isArray(w?.mondes) ? w.mondes.map((id) => U.find((u) => u.id === id)).filter(Boolean) : [...U.filter((u) => u.pinned), ...U.filter((u) => !u.pinned)]).slice(0, 12).map(deU);
+    // 29 déc. (Brichel : « il faut bien séparer les créations publiées et le Nexus Drive ») : À la une = tes créations publiées, rien d'autre.
+    // Tes mondes et tes œuvres du Drive ont leurs widgets à eux (Nexus Drive), qui passent par ici avec leur propre contenu.
+    if (quoi === "mondes") return mondes;
+    if (quoi === "drive") return [...pin, ...oe.filter((o) => !o.pinned)].slice(0, 12).map(deO);
+    const pub = cr.filter((c) => !c.brouillon && (c.has_poster || c.poster)); const ch = Array.isArray(w?.cr) && w.cr.length ? w.cr.map((id) => pub.find((c) => c.id === id)).filter(Boolean) : pub.slice(0, 12); return ch.map(deC); }, [D.at.items, D.at.universes, cr, quoi, (w?.mondes || []).join(), (w?.cr || []).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tete = w?.tetiere || "À LA UNE", ic = w?.ic || "creations";
   const [i, setI] = useState(0);
   useEffect(() => { if (L.length < 2 || vue === "mosaique") return undefined; const t = setInterval(() => { if (!document.documentElement.classList.contains("nx-calme")) setI((x) => (x + 1) % L.length); }, 7000); return () => clearInterval(t); }, [L.length, vue]);
-  if (!L.length) return <div className={"wi " + s}><Wt ic="creations">À LA UNE</Wt><p className="muted" style={{ marginTop: "auto" }}>{quoi === "mondes" ? "Crée un monde : il passe ici." : "Épingle une œuvre : elle passe ici."}</p></div>;
-  const fond = (x) => (x.img ? { backgroundImage: `url(${JSON.stringify(x.img)})`, backgroundPosition: "50% 30%" } : undefined);
+  if (!L.length) return <div className={"wi " + s}><Wt ic={ic}>{tete}</Wt><p className="muted" style={{ marginTop: "auto" }}>{quoi === "mondes" ? "Crée un monde : il passe ici." : quoi === "drive" ? "Tes œuvres du Drive passeront ici." : "Publie une création : elle passe ici."}</p></div>;
+  const fond = (x) => (x.img ? { backgroundImage: `url(${JSON.stringify(x.img)})`, backgroundPosition: "50% 16%" } : undefined);
   if (vue === "mosaique") return (<div className={"wi wdu wdu-mos " + s}>{L.slice(0, s === "xl" ? 6 : 4).map((x) => <button key={x.id} className="mo" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<span className="tx"><b>{x.t}</b></span></button>)}</div>);
-  if (vue === "pellicule") return (<div className={"wi wdu wdu-pel " + s}><Wt ic="creations">À LA UNE</Wt><div className="pel">{[...L, ...L].map((x, j) => <button key={x.id + j} className="pf" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<b>{x.t}</b></button>)}</div></div>);
+  if (vue === "pellicule") return (<div className={"wi wdu wdu-pel " + s}><Wt ic={ic}>{tete}</Wt><div className="pel">{[...L, ...L].map((x, j) => <button key={x.id + j} className="pf" style={fond(x)} data-stop onClick={x.go}>{!x.img && <span className="kj">{x.kj || "核"}</span>}<b>{x.t}</b></button>)}</div></div>);
   return (<div className={"wi wdu " + s}>{L.map((x, j) => <div key={x.id} className={"sl" + (j === i % L.length ? " on" : "")} style={fond(x)} data-stop onClick={x.go}>
-    <div className="tx"><span className="lb">À LA UNE · {String(x.ty).toUpperCase()}</span><b>{x.t}</b></div></div>)}
+    <div className="tx"><span className="lb">{s === "s" || w?.tetiere ? String(x.ty).toUpperCase() : `À LA UNE · ${String(x.ty).toUpperCase()}`}</span><b>{x.t}</b></div></div>)}
     {L.length > 1 && <span className="pts">{L.map((x, j) => <i key={x.id} className={j === i % L.length ? "on" : ""} />)}</span>}</div>);
 }
 // prochaine sortie : le compte à rebours de ta prochaine publication programmée
@@ -289,7 +296,7 @@ function Taches({ s, D }) {
 function Acces({ s, D }) {
   const L = useMemo(() => [...(D.at.items || [])].filter((i) => !i.fields?.template && !i.fields?.vision && i.kind !== "scene" && (i.title || i.image)).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, s === "l" ? 6 : 4), [D.at.items, s]);
   const U = D.at.universes || [];
-  return (<div className={"wi wda " + s}><div className="hd"><Wt ic="at-drive">ACCÈS RAPIDE</Wt></div>
+  return (<div className={"wi wda " + s}><div className="hd"><Wt ic="at-drive">DOCUMENTS RÉCENTS</Wt></div>
     <div className="ls">{L.length ? L.map((i) => { const u = U.find((x) => x.id === i.universe_id); return <button key={i.id} className="it" data-stop onClick={() => (i.fields?.manuscrit ? D.ouvrirVue({ name: "manuscrit", id: i.id }) : u ? D.ouvrirVue({ name: "universe", id: u.id }) : D.ouvrirApp("universes"))} style={{ "--fc": u?.color || "var(--acc)" }}>
       <span className={"th" + (i.image ? "" : " kj")} style={i.image ? { backgroundImage: `url(${JSON.stringify(imgSrc(i.image))})` } : undefined}>{!i.image && <em>{u?.kanji || (i.title || "?")[0]}</em>}</span>
       {s !== "s" && <span className="tt"><b>{i.title || "Sans titre"}</b>{s === "l" && <small>{u ? u.name + " · " : ""}{ago(i.updated_at)}</small>}</span>}</button>; }) : <p className="muted">Ton Drive est vide.</p>}</div></div>);
@@ -408,12 +415,28 @@ function Journal({ s, D }) {
   return (<div className="wi" data-stop style={{ cursor: "pointer" }} onClick={() => D.ouvrirApp("journal")}><Wt ic="at-journal">JOURNAL DE BORD</Wt>
     {e ? <><b style={{ marginTop: "auto", font: "600 16px/1.2 var(--ft)" }}>{e.title || "Sans titre"}</b>{s !== "s" && <small className="muted">{ago(e.created_at || e.date)}{L.length > 1 ? ` · ${L.length} entrées` : ""}</small>}</> : <p className="w-vide">Ton journal est vierge.</p>}</div>);
 }
-// un univers à la une : son affiche, d'un toucher on y entre
-function Univers({ s, D }) {
-  const U = D.at.universes || []; const u = U.find((x) => x.pinned) || U[0];
-  if (!u) return <div className="wi"><Wt ic="at-drive">UNIVERS</Wt><p className="w-vide">Crée ton premier univers.</p></div>;
+// 29 déc. (Brichel : « il faut de meilleurs widgets pour le Nexus Drive, comme la une ») : tous tes mondes défilent ; ou un seul, celui que tu choisis
+function Univers({ s, D, w }) {
+  const v = w?.v || ""; const U0 = D.at.universes || [], ch = Array.isArray(w?.mondes) ? w.mondes : []; const U = ch.length ? ch.map((id) => U0.find((u) => u.id === id)).filter(Boolean) : U0;
+  if (v !== "seul") return <Une s={s} D={D} w={{ ...w, contenu: "mondes", mondes: U.map((u) => u.id), tetiere: "MES MONDES", ic: "at-drive" }} />;
+  const u = ch.length ? U[0] : U.find((x) => x.pinned) || U[0];
+  if (!u) return <div className="wi"><Wt ic="at-drive">MES MONDES</Wt><p className="w-vide">Crée ton premier monde.</p></div>;
   return (<div className="wi wun" data-stop style={{ cursor: "pointer", backgroundImage: u.cover ? `url(${JSON.stringify(imgSrc(u.cover))})` : undefined, "--c": u.color || "var(--acc)" }} onClick={() => D.ouvrirVue({ name: "universe", id: u.id })}>
     <span className="wun-k">{u.kanji || "界"}</span><b className="wun-n">{u.name}</b></div>);
+}
+const OeuvresD = (p) => <Une {...p} w={{ ...p.w, contenu: "drive", tetiere: "MES ŒUVRES", ic: "at-drive" }} />;
+// le Nexus Drive sur le bureau : tes mondes, tes œuvres, tes derniers fichiers ; toucher une image ouvre son dossier
+function DriveW({ s, D, w }) {
+  const [o, setO] = useState(w?.ong || "mondes"); const at = D.at, U = at.universes || []; const nb = { s: 2, m: 4, l: 9, xl: 12 }[s] || 4;
+  const L = useMemo(() => { const rec = (a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")); const I = at.items || [];
+    const nbDe = (u) => I.filter((i) => i.universe_id === u.id && !i.fields?.template).length;
+    if (o === "mondes") return [...U.filter((u) => u.pinned), ...U.filter((u) => !u.pinned)].map((u) => { const n = nbDe(u); return { id: u.id, t: u.name || "Monde", d: n ? `${n} élément${n > 1 ? "s" : ""}` : "Vide", img: u.cover, kj: u.kanji || "界", c: u.color, go: () => D.ouvrirVue({ name: "universe", id: u.id }) }; });
+    if (o === "oeuvres") return I.filter(isOeuvre).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || rec(a, b)).map((x) => ({ id: x.id, t: x.title || "Sans titre", d: oeuvreFmt(x).label, img: x.image, kj: (x.title || "?")[0], go: () => D.ouvrirVue({ name: "oeuvre", id: x.id }) }));
+    return I.filter((i) => !i.fields?.template && !i.fields?.vision && i.kind !== "scene" && !isOeuvre(i) && (i.title || i.image)).sort(rec).map((i) => { const u = U.find((x) => x.id === i.universe_id); return { id: i.id, t: i.title || "Sans titre", d: u?.name || "À ranger", img: i.image, kj: u?.kanji || (i.title || "?")[0], c: u?.color, go: () => (i.fields?.manuscrit ? D.ouvrirVue({ name: "manuscrit", id: i.id }) : u ? D.ouvrirVue({ name: "universe", id: u.id }) : D.ouvrirApp("universes")) }; }); }, [at.items, at.universes, o]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plus = L.length > nb; const V = plus ? L.slice(0, nb - 1) : L; const VIDE = { mondes: "Crée ton premier monde.", oeuvres: "Tes œuvres viendront ici.", recents: "Ton Drive est vide." };
+  return (<div className={"wi wdr " + s}><div className="wdr-h"><Wt ic="at-drive">{s === "s" ? "DRIVE" : "NEXUS DRIVE"}</Wt>{s !== "s" && <div className="wdr-o" role="tablist">{[["mondes", "Mondes"], ["oeuvres", "Œuvres"], ["recents", "Récents"]].map(([k, l]) => <button key={k} role="tab" aria-selected={o === k} className={o === k ? "on" : ""} data-stop onClick={() => { setO(k); if (w) { w.ong = k; D.save?.(); } }} data-testid={"wdr-" + k}>{l}</button>)}</div>}</div>
+    {V.length ? <div className="wdr-g">{V.map((x) => <button key={x.id} data-stop onClick={x.go} style={{ "--fc": x.c || "var(--acc)" }}><span className="wdr-i" style={x.img ? { backgroundImage: `url(${JSON.stringify(imgSrc(x.img))})` } : undefined}>{!x.img && <em>{x.kj}</em>}</span><b>{x.t}</b>{(s === "l" || s === "xl") && <small>{x.d}</small>}</button>)}
+      {plus && <button data-stop onClick={() => D.ouvrirApp("universes")}><span className="wdr-i wdr-p"><em>+{L.length - V.length}</em></span><b>Tout voir</b>{(s === "l" || s === "xl") && <small>Nexus Drive</small>}</button>}</div> : <p className="w-vide" data-stop onClick={() => D.ouvrirApp("universes")}>{VIDE[o]}</p>}</div>);
 }
 
 // le tableau de bord d'une œuvre : avancement, mots, éléments, échéance ; et « son bureau » en un geste
@@ -520,10 +543,10 @@ function LectureCouv({ s, D }) {
     <span className="wl-c-t wob-t"><small>{p?.page > 0 ? `PAGE ${p.page + 1} / ${p.pages}` : "À LIRE"}</small>{s !== "s" && <b>{b.title}</b>}</span></div>);
 }
 function LectureEtagere({ s, D }) {
-  const { L, prog, covers } = useLivres(D); const n = s === "l" ? 14 : s === "xl" ? 18 : 8;
+  const { L, prog, covers } = useLivres(D); const n = s === "l" ? 16 : s === "xl" ? 18 : 10;
   if (!L.length) return <div className="wi"><Wt ic="at-alexandrie">ALEXANDRIE</Wt><p className="w-vide">La bibliothèque s'ouvre…</p></div>;
   return (<div className={"wi wl-e " + s}><Wt ic="at-alexandrie">TON ÉTAGÈRE</Wt>
-    <ObjetsEtagere livres={L.slice(0, n)} covers={covers} prog={prog} onOpen={(b) => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })} /></div>);
+    <ObjetsFaces rangs={s === "l" ? 2 : 1} livres={L.slice(0, n)} covers={covers} prog={prog} onOpen={(b) => D.ouvrirVue({ name: "alexandrie", room: b.room, book: b.id })} /></div>);
 }
 function LectureV(p) { const v = p.w?.v; return v === "couverture" ? <LectureCouv {...p} /> : v === "etagere" ? <LectureEtagere {...p} /> : <Lecture {...p} />; }
 
@@ -606,29 +629,32 @@ export function PhotoPerso({ w, save, onClose, haut = null }) {
 
 export const WIDGETS = {
   colle: { n: "Un mot", d: "Un mot collé sur ton bureau", z: ["s", "l"], C: MotW, cache: true },
-  gens: { n: "Autour de toi", d: "Qui t'a écrit, commenté, commandé, soutenu", z: ["s", "m", "l"], C: GensW, fam: "autres", exemple: { ex: 1 } },
-  discussion: { n: "Messages", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, fam: "autres", exemple: { ex: 1 } },
-  chez: { n: "Chez les autres", d: "La porte de tes proches, et qui est dans son Atelier", z: ["s", "m", "l"], app: "@voyage", C: ChezW, fam: "autres", exemple: { ex: 1 } },
-  horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso, fam: "temps",
+  gens: { n: "Autour de toi", d: "Qui t'a écrit, commenté, commandé, soutenu", z: ["s", "m", "l"], C: GensW, exemple: { ex: 1 } },
+  discussion: { n: "Messages", d: "Tes messages ; en grand, tu réponds d'ici", z: ["s", "m", "l"], app: "@discussion", C: DiscussionW, exemple: { ex: 1 } },
+  chez: { n: "Chez les autres", d: "La porte de tes proches, et qui est dans son Atelier", z: ["s", "m", "l"], app: "@voyage", C: ChezW, exemple: { ex: 1 } },
+  horloge: { n: "Horloge", d: "L'heure : sa police, son fond (thème, décor animé, tableau, ton image), neige ou sakura", z: ["s", "m", "l"], C: HorlogeV, perso: HorlogePerso,
     vars: [{ v: "", n: "Horloge", d: "Les chiffres, le jour, le kanji", z: ["s", "m", "l"] }, { v: "aiguilles", n: "Aiguilles", d: "Un cadran, ses aiguilles", z: ["s", "l"] }, { v: "affiche", n: "Affiche", d: "L'heure en grand caractère, le jour, la date", z: ["m", "l"] }, { v: "calendrier", n: "Calendrier", d: "Le mois, aujourd'hui marqué ; une image derrière si tu veux", z: ["s", "l"] }] },
   meteo: { n: "Météo", d: "Le temps qu'il fait chez toi, avec ta police et ton fond", z: ["s", "m"], C: Meteo, perso: (p) => <HorlogePerso {...p} titre="La météo" /> },
-  une: { n: "À la une", d: "Tes œuvres et tes mondes, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une,
+  une: { n: "À la une", d: "Tes créations publiées, qui défilent", z: ["m", "l", "xl"], app: "creations", C: Une,
     vars: [{ v: "", n: "Diaporama", d: "Une image en grand, un lent zoom, la suivante en fondu", z: ["m", "l", "xl"] }, { v: "mosaique", n: "Mosaïque", d: "Quatre à six affiches d'un coup d'œil", z: ["m", "l", "xl"] }, { v: "pellicule", n: "Pellicule", d: "Les affiches défilent lentement, comme une bande de film", z: ["m", "l", "xl"] }] },
   sortie: { n: "Prochaine sortie", d: "Le compte à rebours de ta prochaine publication", z: ["s", "m"], app: "creations", C: Sortie },
   sorties: { n: "Dernières sorties", d: "Ce qui vient de sortir sur ta Station : chapitres, épisodes, musiques", z: ["s", "m", "l"], app: "creations", C: Sorties },
   reprendre: { n: "Reprendre", d: "Ton manuscrit et tes fiches touchés récemment", z: ["m", "l"], app: "manuscrit", C: Reprendre },
   semaine: { n: "Ta semaine d'écriture", d: "Le temps passé en immersion, jour par jour", z: ["m", "l"], app: "manuscrit", C: Semaine },
   note: { n: "Note rapide", d: "Capturer une idée en deux secondes, rangée dans l'Inbox", z: ["s", "m"], app: "inbox", C: Note },
-  acces: { n: "Accès rapide", d: "Tes documents récents du Drive", z: ["s", "m", "l"], app: "universes", C: Acces },
+  oeuvresd: { n: "Mes œuvres", d: "Les œuvres de ton Drive, publiées ou non ; toucher ouvre leur dossier", z: ["s", "m", "l", "xl"], app: "universes", C: OeuvresD,
+    vars: [{ v: "", n: "Diaporama", d: "Tes œuvres en grand, l'une après l'autre", z: ["m", "l", "xl", "s"] }, { v: "mosaique", n: "Mosaïque", d: "Quatre à six œuvres d'un coup d'œil", z: ["m", "l", "xl"] }, { v: "pellicule", n: "Pellicule", d: "Leurs affiches défilent lentement", z: ["m", "l", "xl"] }] },
+  drive: { n: "Nexus Drive", d: "Tes mondes, tes œuvres et tes derniers fichiers ; toucher une image ouvre son dossier", z: ["m", "l", "xl", "s"], app: "universes", C: DriveW },
+  acces: { n: "Documents récents", d: "Tes documents récents du Drive", z: ["s", "m", "l"], app: "universes", C: Acces },
   avenir: { n: "À venir", d: "Tes tâches datées, les plus proches d'abord", z: ["m", "l"], app: "tasks", C: Avenir },
   taches: { n: "Tâches", d: "Tes tâches à faire, à cocher d'ici", z: ["s", "m", "l"], app: "tasks", C: Taches },
-  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant, avec ta police et ton fond", z: ["s", "m", "l", "b"], app: "radio", C: RadioV, perso: (p) => <HorlogePerso {...p} titre="La radio" />, fam: "musique",
+  radio: { n: "Radio", d: "Le disque en cours, lecture et morceau suivant, avec ta police et ton fond", z: ["s", "m", "l", "b"], app: "radio", C: RadioV, perso: (p) => <HorlogePerso {...p} titre="La radio" />,
     vars: [{ v: "", n: "Radio", d: "Le disque en cours, lecture et suivant", z: ["s", "m"] }, { v: "bande", n: "En écoute", d: "Une bande : la pochette, le titre, les commandes", z: ["b"] }, { v: "disque", n: "Disque", d: "Le vinyle qui tourne, la pochette au centre", z: ["s", "m"] }, { v: "platine", n: "Platine", d: "Un écran pour la pochette, une platine et son bras", z: ["m", "l"] }] },
   vinyles: { n: "Mes vinyles", d: "Tes albums préférés, un vinyle à la fois : glisse pour passer au suivant", z: ["s", "m", "l"], C: Vinyles,
     vars: [{ v: "", n: "Carte", d: "La pochette, le disque et le titre", z: ["s", "m", "l"] }, { v: "socle", n: "Posé", d: "Le vinyle sur son socle, sans fond, comme chez toi", z: ["s", "m", "l"] }, { v: "disque", n: "Disque", d: "Le disque seul sur son socle, sans fond", z: ["s", "m", "l"] }], perso: (p) => <VinylesPerso {...p} />, exemple: { ex: EX_DISQUES } },
-  lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m", "l"], app: "alexandrie", C: LectureV, fam: "loisirs",
+  lecture: { n: "Alexandrie", d: "Reprendre une lecture", z: ["s", "m", "l"], app: "alexandrie", C: LectureV,
     vars: [{ v: "", n: "Reprendre", d: "Le livre en cours, la page où tu en es", z: ["s", "m"] }, { v: "couverture", n: "Couverture", d: "La couverture en grand", z: ["s", "l"] }, { v: "etagere", n: "Étagère", d: "Tes livres côte à côte, les commencés d'abord", z: ["m", "l"] }] },
-  photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso, fam: "images",
+  photo: { n: "Photo", d: "Tes images : une, un diaporama, un mur d'inspiration, ou dans un petit appareil", z: ["s", "m", "l", "xl"], C: Photo, perso: PhotoPerso,
     vars: [{ v: "", n: "Photo", d: "Une image, ou plusieurs qui changent", z: ["s", "m", "l", "xl"] }, { v: "mur", n: "Mur d'inspiration", d: "Tes images défilent, se relaient, ou restent en mosaïque", z: ["m", "l", "xl"] }, { v: "appareil", n: "Appareil", d: "Ton image dans un petit appareil, molette à côté", z: ["m"] }] },
   arcade: { n: "Arcade", d: "Tes jeux, le Tournoi des Légendes, le problème du jour…", z: ["s", "m", "l", "xl"], app: "arcade", C: ArcadeV, vars: ARCADE_VARS },
   cinema: { n: "La séance du soir", d: "Le film du soir au cinéma Nexus", z: ["m", "l"], app: "cinema", C: CinemaV,
@@ -640,7 +666,8 @@ export const WIDGETS = {
   oeuvre: { n: "Œuvre", d: "Le tableau de bord d'une œuvre : mots, éléments, échéance, objectif", z: ["s", "m", "l"], app: "creations", C: Oeuvre },
   youtube: { n: "YouTube", d: "La vidéo à la une de ton salon", z: ["s", "m", "l"], app: "salon", C: YouTube },
   carnets: { n: "Carnets", d: "Ouvrir tes carnets, en commencer un", z: ["s", "m"], app: "carnet", C: Carnets },
-  univers: { n: "Univers", d: "Ton univers à la une, en grande affiche", z: ["s", "m", "l"], app: "universes", C: Univers },
+  univers: { n: "Mes mondes", d: "Tous tes mondes, qui défilent", z: ["s", "m", "l", "xl"], app: "universes", C: Univers,
+    vars: [{ v: "", n: "Diaporama", d: "Tes mondes en grand, l'un après l'autre", z: ["m", "l", "xl", "s"] }, { v: "mosaique", n: "Mosaïque", d: "Quatre à six mondes d'un coup d'œil", z: ["m", "l", "xl"] }, { v: "pellicule", n: "Pellicule", d: "Les affiches de tes mondes défilent lentement", z: ["m", "l", "xl"] }, { v: "seul", n: "Un seul monde", d: "Celui que tu choisis, en grande affiche", z: ["s", "m", "l"] }] },
   focus: { n: "Focus", d: "Lancer une session de création", z: ["s", "m"], app: "@focus", C: Focus },
   holo: { n: "Hologramme", d: "Une image, un GIF ou une petite vidéo (2 Mo au plus), projetée, dans un pins, ou sur une dalle de pixels qui fait tourner tes boucles", z: ["s", "m", "l"], C: Holo, perso: HoloPerso },
   mot: { n: "Le mot du jour", d: "Une phrase qui donne envie de créer", z: ["m", "l"], C: Mot },
@@ -673,6 +700,17 @@ function RaccourcisPerso({ w, save, onClose, haut, D }) {
     {L.length > 0 && <button className="hp-ret" onClick={() => { w.apps = []; save(); maj((n) => n + 1); }}>Revenir aux applis de base</button>}
   </div></div>);
 }
+// À la une : toutes tes créations publiées, ou seulement celles que tu choisis
+function UnePerso({ w, save, onClose, haut }) {
+  const [, maj] = useState(0); const C = useCreations().filter((c) => !c.brouillon && (c.has_poster || c.poster)), L = Array.isArray(w.cr) ? w.cr : [];
+  const tape = (id) => { w.cr = L.includes(id) ? L.filter((x) => x !== id) : [...L, id]; delete w.contenu; save(); maj((n) => n + 1); };
+  return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : À la une" data-testid="widget-perso">
+    <header><b>À la une</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}
+    <small className="hp-h">{L.length ? `TES CRÉATIONS PUBLIÉES · ${L.length}` : "TES CRÉATIONS PUBLIÉES · TOUTES"}</small>
+    <div className="hp-mondes">{C.map((c) => <button key={c.id} className={L.includes(c.id) ? "on" : ""} onClick={() => tape(c.id)} aria-pressed={L.includes(c.id)}><span style={{ backgroundImage: `url(${JSON.stringify(posterUrl(c.id, c.updated_at, 240))})` }} /><b>{c.title}</b></button>)}</div>
+    {L.length > 0 && <button className="hp-ret" onClick={() => { w.cr = []; save(); maj((n) => n + 1); }}>Montrer toutes mes créations</button>}
+  </div></div>);
+}
 export function WidgetPerso({ w, save, onClose, D }) {
   const T = WIDGETS[w.t]; const [, maj] = useState(0); const v = w.v || "";
   const choisir = (nv) => { w.v = nv; const z = T.vars.find((x) => x.v === nv)?.z || T.z; if (!z.includes(w.s)) w.s = z[0]; save(); maj((n) => n + 1); };
@@ -690,11 +728,15 @@ export function WidgetPerso({ w, save, onClose, D }) {
   if (w.t === "vinyles") return <VinylesPerso {...p} />;
   if (w.t === "holo") return <HoloPerso {...p} />;
   if (w.t === "raccourcis") return <RaccourcisPerso {...p} D={D} />;
-  if (w.t === "une") return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : À la une" data-testid="widget-perso">
-    <header><b>À la une</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}
-    <small className="hp-h">CE QU'ON Y VOIT</small>
-    <div className="hp-eff">{[["tout", "Tout"], ["oeuvres", "Mes œuvres"], ["mondes", "Mes mondes"]].map(([k, n]) => <button key={k} className={(w.contenu || "tout") === k ? "on" : ""} onClick={() => { w.contenu = k; save(); maj((x) => x + 1); }} data-testid={`une-${k}`}>{n}</button>)}</div>
-  </div></div>);
+  if (w.t === "univers") { const U = D?.at?.universes || [], seul = v === "seul", L = Array.isArray(w.mondes) ? w.mondes : [];
+    const tape = (id) => { w.mondes = seul ? [id] : L.includes(id) ? L.filter((x) => x !== id) : [...L, id]; save(); maj((n) => n + 1); };
+    return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label="Personnaliser : Mes mondes" data-testid="widget-perso">
+      <header><b>Mes mondes</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}
+      <small className="hp-h">{seul ? "QUEL MONDE ?" : L.length ? `LESQUELS ? · ${L.length}` : "LESQUELS ? · TOUS"}</small>
+      <div className="hp-mondes">{U.map((u) => <button key={u.id} className={L.includes(u.id) ? "on" : ""} onClick={() => tape(u.id)} aria-pressed={L.includes(u.id)} data-testid={"mo-" + u.id}><span style={u.cover ? { backgroundImage: `url(${JSON.stringify(imgSrc(u.cover))})` } : undefined}>{!u.cover && (u.kanji || "界")}</span><b>{u.name}</b></button>)}</div>
+      {L.length > 0 && <button className="hp-ret" onClick={() => { w.mondes = []; save(); maj((n) => n + 1); }}>{seul ? "Laisser la Station choisir" : "Montrer tous mes mondes"}</button>}
+    </div></div>); }
+  if (w.t === "une") return <UnePerso {...p} />;
   return (<div className="hp-ov" onClick={(e) => { if (!e.target.closest(".hp-p")) onClose(); }}><div className="hp-p" role="dialog" aria-label={"Personnaliser : " + T.n} data-testid="widget-perso">
     <header><b>{T.n}</b><button className="hp-x" onClick={onClose} aria-label="Fermer">✕</button></header>{haut}</div></div>);
 }

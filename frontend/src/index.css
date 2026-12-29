@@ -192,9 +192,9 @@ body {
 html[data-intro] #root{visibility:hidden}
 html[data-intro] .intro-root{visibility:visible}
 .intro-root { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #050505; }
-.intro-out { animation: introFadeOut 0.9s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
-/* la sortie du démarrage : la scène s'avance vers nous et se dissout, la Station apparaît derrière */
-@keyframes introFadeOut { 0% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); } 35% { opacity: 1; filter: blur(0) brightness(1.25); } 100% { opacity: 0; visibility: hidden; transform: scale(1.08); filter: blur(10px) brightness(1.4); } }
+.intro-out { animation: introFadeOut 0.95s cubic-bezier(.45,0,.55,1) forwards; will-change: opacity; pointer-events: none; }
+/* la sortie du démarrage : 29 déc. : la scène se dissout sur la Station déjà dessinée dessous ; seule l'opacité bouge (l'éclat et le flou faisaient un clignement) */
+@keyframes introFadeOut { 0% { opacity: 1; } 99.9% { opacity: 0; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion:reduce){ .intro-out { animation: introFadeOutDoux .5s ease forwards; } @keyframes introFadeOutDoux { to { opacity: 0; visibility: hidden; } } }
 
 @keyframes introSun { 0% { transform: scale(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
@@ -3259,7 +3259,7 @@ nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px 
 /* le démarrage choisi (Paramètres › Apparence › Démarrage) : la scène plein écran, « Entrer » quand elle a fini */
 .intro-root .boot-dem{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 /* l'entrée dans l'Atelier choisie dans Démarrage : la scène plein écran, par-dessus le chargement */
-.at-dem{position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:2000;background:#000;transition:opacity .5s ease}
+.at-dem{position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:2000;background:#000;transition:opacity 1s cubic-bezier(.45,0,.55,1)}
 .at-dem.out{opacity:0;pointer-events:none}
 /* l'ouverture : la porte (le premier geste, pour que le son puisse partir) et « Passer » */
 .intro-root .boot-porte{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:0;background:var(--bg-primary,#0a0a0a);color:var(--text-primary,#f1ebe0);cursor:pointer;font-family:inherit}

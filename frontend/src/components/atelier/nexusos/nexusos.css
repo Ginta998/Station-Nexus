@@ -1507,3 +1507,58 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .nxo-ouv .ic{flex:none;display:grid;place-items:center;width:26px}.nxos .nxo-ouv .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxos .nxo-ouv .go small{font:500 13px var(--fu);opacity:.7}
 .nxos .nxo-ouv .x{flex:none;width:56px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}.nxos .nxo-ouv .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @keyframes nxoOuv{from{opacity:0}}@keyframes nxoOuvL{from{transform:translateY(-14px);opacity:0}}
+
+/* 29 déc. : le bureau du téléphone a des cases fixes, comme celui du PC ; pendant qu'on tient un widget, les points deviennent les numéros des pages : on le lâche dessus */
+.nxos .nxo-tel{grid-template-columns:repeat(var(--cols),var(--cellw,minmax(0,1fr)))}
+.nxos.edit .nxo-pages .wg,.nxos .wg.pret{touch-action:none}
+.nxos.edit .wg,.nxos.glisse-wg .wg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nxos.glisse-wg .nxo-pages{scroll-snap-type:none}
+.nxos.glisse-wg .nxo-points{position:relative;z-index:60;overflow:visible;gap:6px;background:none}
+.nxos.glisse-wg .nxo-points .nxo-plus{display:none}
+.nxos.glisse-wg .nxo-points button[data-pt]{position:relative;width:38px;height:38px;flex:0 1 38px;min-width:24px;opacity:1;transform:none;border-radius:10px;background:color-mix(in srgb,var(--fen,#141416) 92%,transparent);margin:-10px 0}
+.nxos.glisse-wg .nxo-points button[data-pt]::before{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--fu);color:var(--ink)}
+.nxos.glisse-wg .nxo-points button[data-pt].on{background:color-mix(in srgb,var(--ink) 26%,var(--fen,#141416))}
+.nxos.glisse-wg .nxo-points button[data-pt].vise{background:var(--acc,var(--brand));transform:scale(1.15)}
+.nxos.glisse-wg .nxo-points button[data-pt].vise::before{color:#fff}
+
+/* 29 déc. : la page des widgets, rangée par artefact ; une seule barre de défilement */
+.nxos .gx-art{display:flex;align-items:center;gap:10px;padding:0 20px 12px;color:rgba(241,235,224,.6);font:500 13px var(--fu)}
+.nxos .gx-art select{flex:0 1 300px;min-width:0;height:40px;padding:0 12px;border:0;border-radius:8px;background:rgba(241,235,224,.08);color:#f1ebe0;font:600 14px var(--fu)}
+.nxos .gx-art option{background:#1d1d20;color:#f1ebe0}
+.nxos .gx-s{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+.nxos .gx-s .gx-g{overflow:visible;flex:none;padding-bottom:10px}
+.nxos .gx-grp{margin-bottom:26px}
+.nxos .gx-grp h3{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 20px;background:var(--gx-f,#141416);color:#f1ebe0;font:700 18px/1.2 var(--ft,var(--fu))}
+.nxos .gx-grp h3 small{color:rgba(241,235,224,.5);font:500 13px var(--fu)}
+/* le Nexus Drive sur le bureau */
+.nxos .wdr{gap:10px}
+.nxos .wdr-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nxos .wdr-o{display:flex;gap:12px}
+.nxos .wdr-o button{border:0;background:none;padding:4px 0;color:color-mix(in srgb,var(--ink) 62%,transparent);font:600 12.5px var(--fu);cursor:pointer}
+.nxos .wdr-o button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.nxos .wdr-g{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.nxos .wdr.s .wdr-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nxos .wdr.l .wdr-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nxos .wdr.xl .wdr-g{grid-template-columns:repeat(6,minmax(0,1fr))}
+.nxos .wdr-g>button{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;border:0;padding:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.nxos .wdr-i{flex:1;min-height:0;display:grid;place-items:center;border-radius:8px;background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 70%,#000),#0d0d10) center 30%/cover}
+.nxos .wdr-i[style]{background-size:cover;background-position:center 30%}
+.nxos .wdr-i em{font:600 calc(var(--cell)*.2)/1 "Noto Serif JP",serif;font-style:normal;color:#fff}
+.nxos .wdr-p{background:color-mix(in srgb,var(--ink) 12%,transparent)}.nxos .wdr-p em{font-family:var(--fu);color:var(--ink)}
+.nxos .wdr-g b{font:600 12px/1.25 var(--fu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxos .wdr-g small{font:400 12px/1.2 var(--fu);color:color-mix(in srgb,var(--ink) 62%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-mondes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.hp-mondes button:only-child,.hp-mondes:not(:has(.on)) button{opacity:1}
+.hp-mondes button{display:flex;flex-direction:column;gap:5px;border:0;padding:0;background:none;color:inherit;text-align:left;cursor:pointer;opacity:.62}
+.hp-mondes button.on{opacity:1}
+.hp-mondes span{height:74px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--acc,#888) 30%,#111) center/cover;color:#fff;font:700 24px "Noto Serif JP",serif}
+.hp-mondes button.on span{box-shadow:0 0 0 3px var(--acc,var(--brand))}
+.hp-mondes b{font:600 12.5px/1.25 var(--fu)}
+
+/* l'étagère d'Alexandrie, de face */
+.nxos .wob-fs{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rg,1),minmax(0,1fr));grid-auto-columns:max-content;gap:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -4px;padding:0 4px 2px;overscroll-behavior-x:contain}
+.nxos .wob-fs::-webkit-scrollbar{display:none}
+.nxos .wob-f1{position:relative;min-height:0;height:100%;display:flex;border:0;padding:0;background:none;cursor:pointer}
+.nxos .wob-f1 .wob-face{height:100%;align-items:flex-end}
+.nxos .wob-f1 .wob-p{height:4px;z-index:2}
+.nxos .wdu-mos .mo .tx{left:0;right:0;bottom:0;padding:22px 10px 8px}

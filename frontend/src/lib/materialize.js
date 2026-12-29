@@ -130,15 +130,15 @@ const NXMat=window.NXMat=(()=>{
   /* juste après le lancement d'une œuvre, son seul son suffit : pas de deuxième son pour l'entrée dans le monde */
   const sonner=()=>{  try{if(Date.now()-(window.__nxLaunchAt||0)<6000){}else if(o.sound)o.sound(style);else if(window.__nxDemUniv&&window.__nxDemUniv(style)&&window.__nxDemSon&&window.__nxDemSon(window.__nxDemUniv(style))){}else if(!(on()&&window.__nxMoment&&window.__nxMoment("materialisation")))SND[style]()}catch(_){}};
   /* « prep » (le Shop) : la page derrière se prépare ; on tient la première image, au plus 0,9 s, puis l'animation et son son partent ensemble, sans saccade */
-  let pret=!o.prep;if(o.prep)Promise.resolve(o.prep).then(()=>{pret=true},()=>{pret=true});if(!(o.fast&&o.prep))sonner();
+  let pret=!o.prep;if(o.prep)Promise.resolve(o.prep).then(()=>{pret=true},()=>{pret=true});const tenu=(o.live&&!o.fast)||(o.fast&&o.prep);if(!tenu)sonner(); /* 29 déc. : tant que la première image est tenue, le son attend aussi (il partait jusqu'à 1,8 s trop tôt) */
   let t0=performance.now();let raf=0,ended=false,capped=false;
   /* « wait » : la page derrière n'est pas encore prête (le Shop qui se charge) ; l'anneau tourne au ralenti avant d'ouvrir le voile, 4 s au plus */
   /* une fois la page prête, on attend encore qu'elle se calme (huit images fluides d'affilée, 1,5 s au plus) avant de reprendre : sinon l'ouverture saccade pendant que le Shop finit de se dessiner */
   let waiting=!!o.wait,tv=0,lastN=null,waitOn=false,settle=0,sCalm=0,sLast=0;const relache=()=>{if(!waiting||settle)return;settle=performance.now();sLast=settle};if(o.wait){Promise.resolve(o.wait).then(relache,relache);setTimeout(()=>{waiting=false},o.waitMax||4000)}
   /* en mode live, le voile attend que la Station derrière soit dessinée (six images calmes d'affilée, 1,8 s au plus) avant de lancer l'horloge : sinon l'animation part, puis gèle pendant que la page se construit */
   /* « fast » : une entrée courte (le Shop) ; pas d'attente, l'horloge va presque deux fois plus vite */
-  const sp=o.fast?1.9:1;let hold=(o.live&&!o.fast)||(o.fast&&o.prep)?performance.now():0,calm=0,last=performance.now();
-  (function loop(){const now=performance.now();if(hold){calm=now-last<34?calm+1:0;last=now;if(o.fast?(pret&&calm>=3)||now-hold>900:(calm>=6&&now-hold>300||now-hold>1800)){hold=0;t0=now;if(o.fast&&o.prep)sonner()}else t0=now}
+  const sp=o.fast?1.9:1;let hold=tenu?performance.now():0,calm=0,last=performance.now();
+  (function loop(){const now=performance.now();if(hold){calm=now-last<34?calm+1:0;last=now;if(o.fast?(pret&&calm>=3)||now-hold>900:(calm>=6&&now-hold>300||now-hold>1800)){hold=0;t0=now;sonner()}else t0=now}
    const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;if(settle&&waiting){sCalm=now-sLast<34?sCalm+1:0;sLast=now;if(sCalm>=3||now-settle>400)waiting=false}
    if(waiting&&tv>=.95&&!waitOn){waitOn=true;el.classList.add("attente");try{o.onWait&&o.onWait()}catch(_){}}if(!waiting&&waitOn){waitOn=false;el.classList.remove("attente")}
    tv=waiting&&tv>=.95?Math.min(1.1,tv+dt*.08):tv+dt*sp;const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);/* une entrée courte (le Shop) : le titre passe pendant le voile et s'efface avant l'ouverture, jamais par-dessus la page */const cOn=o.fast?.3:1.9,cOff=o.fast?1.45:4.1;if(!capped&&t>cOn){capped=true;el.classList.add("cap-on")}if(o.fast&&t>cOff&&!el.classList.contains("cap-off"))el.classList.add("cap-off");if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>cOff)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
