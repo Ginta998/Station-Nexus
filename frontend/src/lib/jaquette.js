@@ -56,17 +56,19 @@ export const RELIURES = [
   { k: "tissu", art: true, label: "Imprimé sur toile", hint: "L'image entière, on sent le tissage", sw: "repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,transparent 1px 3px),linear-gradient(135deg,#6f7f5c,#c9a86a)" },
   { k: "tranchor", art: true, label: "Tranche dorée", hint: "L'image entière, les pages dorées", sw: "linear-gradient(90deg,#20304a 0 84%,#e8c873 84%)" },
   { k: "gaufre", label: "Gaufrée", hint: "Blanche en relief, fenêtre en arche", sw: "#ece6d8" },
-  { k: "dore", label: "Dorée", hint: "Feuille d'or, quatre vitraux", sw: "#c9a24a" },
-  { k: "nuit", label: "Cuir de nuit", hint: "Cuir sombre, médaillon ovale", sw: "#221a16" },
+  { k: "dore", old: true, label: "Dorée", hint: "Feuille d'or, quatre vitraux", sw: "#c9a24a" },
+  { k: "nuit", old: true, label: "Cuir de nuit", hint: "Cuir sombre, médaillon ovale", sw: "#221a16" },
   { k: "toile", label: "Toile", hint: "Toile brute, titre estampé, planche collée", sw: "#2f4a3a" },
-  { k: "grimoire", label: "Grimoire", hint: "Cuir, coins et fermoirs de métal", sw: "#3b2418" },
+  { k: "grimoire", label: "Grimoire", hint: "Vieux cuir grené, coins rivetés, fermoirs", sw: "#3b2418" },
   { k: "japonaise", label: "Japonaise", hint: "Couture apparente, titre sur étiquette", sw: "#e9e1cf" },
-  { k: "deco", label: "Art déco", hint: "Nuit et or, éventail géométrique", sw: "#121212" },
-  { k: "ornement", label: "Ornement", hint: "Ivoire gaufré ton sur ton, médaillon", sw: "#eeebe4" },
-  { k: "cathedrale", label: "Cathédrale", hint: "Bordeaux, découpe dorée en rosace", sw: "#4a0f17" },
-  { k: "astral", label: "Astral", hint: "Noir, gravure d'or, hublot rond", sw: "#0d0d10" },
+  { k: "deco", old: true, label: "Art déco", hint: "Nuit et or, éventail géométrique", sw: "#121212" },
+  { k: "ornement", old: true, label: "Ornement", hint: "Ivoire gaufré ton sur ton, médaillon", sw: "#eeebe4" },
+  { k: "cathedrale", old: true, label: "Cathédrale", hint: "Bordeaux, découpe dorée en rosace", sw: "#4a0f17" },
+  { k: "astral", old: true, label: "Astral", hint: "Noir, gravure d'or, hublot rond", sw: "#0d0d10" },
   { k: "motif", label: "Toile à motif", hint: "Toile, un motif au trait, titre au fer", sw: "#23395b" },
 ];
+// 29 déc. : Brichel garde Gaufrée, Japonaise, Toile, Grimoire et Toile à motif ; les « old » ne se choisissent plus, mais un livre qui en porte une la garde
+export const RELIURES_CHOIX = (cur) => RELIURES.filter((r) => !r.old || r.k === cur);
 // Les étuis (pour une reliure « dans un étui ») : etuiS (dessin), etuiC (couleur), etuiI (dorure)
 export const ETUIS = [
   { k: "image", art: true, label: "Illustré", hint: "L'artwork entier sur l'étui", sw: "linear-gradient(135deg,#7a2e1f,#d9a25a)" },

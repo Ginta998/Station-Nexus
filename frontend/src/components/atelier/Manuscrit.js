@@ -327,7 +327,7 @@ function PaperFields({ M, set }) {
 /* ---------- L'atelier du livre : créer un manuscrit, ou le relier à neuf, en le voyant ---------- */
 const QUICK = [
   ...JAQ_PRESETS.filter((x) => x.k !== "cassette").map((x) => ({ k: x.k, n: x.label, h: x.hint, v: { format: "livre", ...x.v }, sw: { background: x.v.color, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : undefined } })),
-  ...RELIURES.map((r) => ({ k: "rel-" + r.k, n: r.label, h: r.hint, v: { format: "livre", reliure: r.k }, sw: { background: r.sw } })),
+  ...RELIURES.filter((r) => !r.old).map((r) => ({ k: "rel-" + r.k, n: r.label, h: r.hint, v: { format: "livre", reliure: r.k }, sw: { background: r.sw } })),
   ...CODEX_TEX.map((x) => ({ k: "cx-" + x.k, n: "Codex · " + x.label, h: x.hint, v: { format: "codex", codex: x.k }, sw: { background: x.sw } })),
 ];
 /* ---------- Le scénario comme objet : une liasse de feuilles perforées, tenue par des attaches, et sa page de titre ---------- */

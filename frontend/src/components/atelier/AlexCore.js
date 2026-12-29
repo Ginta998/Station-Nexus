@@ -1,5 +1,5 @@
 import { ART_SOURCES } from "@/lib/sourcesImages";
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, OBJETS, MODELES, artRel, codexAuto, cxTex, cxFam, modOf, objetOf, readFmtOf, relOf, versObjet } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, RELIURES_CHOIX, ETUIS, FORMATS, CODEX_TEX, COUVS, OBJETS, MODELES, artRel, codexAuto, cxTex, cxFam, modOf, objetOf, readFmtOf, relOf, versObjet } from "@/lib/jaquette";
 import { couleursLues } from "@/lib/pages";
 import { accorder } from "@/lib/phrases";
 import { deTeinte } from "@/lib/contraste";
@@ -426,9 +426,11 @@ export function Face({ b, cover, upcoming, wished, st }) {
 function FitTitle({ fs, text }) {
   const r = useRef(null);
   useLayoutEffect(() => {
-    const n = r.current; if (!n) return;
-    let f = fs; n.style.fontSize = f + "px";
-    for (let i = 0; i < 14 && n.scrollHeight > n.clientHeight + 1 && f > 9; i++) { f -= 1; n.style.fontSize = f + "px"; }
+    const n = r.current; if (!n) return undefined;
+    // le texte est centré : ce qui dépasse en haut ne se voit pas dans scrollHeight, on mesure donc le texte lui-même
+    const cale = () => { let f = fs; n.style.fontSize = f + "px"; const g = document.createRange(); g.selectNodeContents(n); const deb = () => g.getBoundingClientRect().height > n.getBoundingClientRect().height * 0.97;
+      for (let i = 0; i < 30 && f > 7.5 && (deb() || n.scrollHeight > n.clientHeight + 1); i++) { f -= 0.5; n.style.fontSize = f + "px"; } };
+    cale(); const F = document.fonts; F?.addEventListener?.("loadingdone", cale); return () => F?.removeEventListener?.("loadingdone", cale); // une police arrivée après coup est plus large : on recale
   }, [fs, text]);
   return <span className="ax-vol-t" ref={r} style={{ fontSize: fs }}>{text}</span>;
 }
@@ -1618,7 +1620,7 @@ const uneAutre = (x) => { const pick = (a) => a[Math.floor(Math.random() * a.len
   if (Math.random() < 0.5) { const [c, i] = pick(TOILES); const m = Math.random() < 0.12 ? "aucun" : pick(MOTIFS).k;
     return { ...x, reliure: "motif", relM: m, color: c, ink: i, inkSet: true, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: "m-assorti", etuiC: "", etuiI: "" } : {}) }; }
   // une autre reliure (dorée, cuir de nuit, art déco…) avec ses couleurs à elle, une matière, et un étui de la même famille
-  const r = pick(RELIURES.filter((y) => y.k !== "motif" && !y.art)).k;
+  const r = pick(RELIURES.filter((y) => y.k !== "motif" && !y.art && !y.old)).k;
   return { ...x, reliure: r, color: "", ink: "", inkSet: false, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: pick(ETUIS.filter((e) => !e.k.startsWith("m-"))).k, etuiC: "", etuiI: "" } : {}) }; };
 // une vignette : l'objet lui-même, avec son artwork, dans chaque modèle (on voit ce qu'on choisit)
 const Vu = ({ b, sp, cover }) => <span className="jq-vu"><Face b={jaqPreview(b, sp)} cover={cover} /></span>;
@@ -1664,11 +1666,12 @@ export function JaquetteFields({ b, sp, setSp, cover, lockFormat = false, format
       {!only && mods && <G n={num()} t={fmt === "bd" ? "Le modèle de BD" : "Le modèle de manga"} id="jq-g-mod">
         <div className="jq-cards jq-vus">{mods.map(([k2, l, h]) => <button type="button" key={k2 || "def"} className={modOf(sp, fmt) === k2 ? "on" : ""} onClick={() => set("mod", k2)} data-testid={`jaq-mod-${k2 || "def"}`}><Vu b={b} sp={{ ...sp, format: fmt, mod: k2 }} cover={cover} /><b>{l}</b><small>{h}</small></button>)}</div>
       </G>}
-      {!only && rel && <G n={num()} t="La reliure" sub={hid("cards") ? undefined : "L'artwork reste entier : seule la matière du livre change."} id="jq-g-rel">
+      {!only && rel && <G n={num()} t="La reliure" id="jq-g-rel">
         {!hid("cards") && <>
+          <p className="jq-l">L'artwork entier</p>
           <div className="jq-cards jq-vus">{RELIURES.filter((r) => r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...sp, format: "livre", reliure: r.k, etui: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
-          <details className="jq-plus" open={!art || undefined}><summary data-testid="jaq-rel-deco">Reliures décorées <small>L'image passe dans un cadre : plutôt pour un livre sans artwork</small></summary>
-            <div className="jq-cards">{RELIURES.filter((r) => !r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div></details>
+          <p className="jq-l">Reliures d'atelier · l'image dans son cadre</p>
+          <div className="jq-cards jq-vus">{RELIURES_CHOIX(sp.reliure).filter((r) => !r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...sp, format: "livre", reliure: r.k, etui: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
         </>}
         {!art && <div className="jq-seg jq-autre"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre reliure, au hasard</button></div>}
         {rel && sp.reliure === "motif" && <>

@@ -76,6 +76,7 @@ export function EditionCover({ b, cover, em }) {
   else if (st === "nuit") inner = (<><span className="ed-rings" />{title()}<span className="ed-frame oval">{win}</span>{sub}<span className="ed-emb">{em}</span></>);
   else if (st === "toile") inner = (<><span className="ed-rule" />{title("stamp")}{sub}<span className="ed-frame plate">{win}</span><span className="ed-emb">{em}</span><span className="ed-rule" /></>);
   else if (st === "grimoire") inner = (<>
+    <span className="gr-dos" /><span className="gr-fil" /><span className="gr-cad" />
     <i className="ed-corner tl" /><i className="ed-corner tr" /><i className="ed-corner bl" /><i className="ed-corner br" />
     <i className="ed-clasp c1" /><i className="ed-clasp c2" />
     {title("gothic")}<span className="ed-frame round">{win}</span>{sub}

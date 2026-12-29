@@ -14,6 +14,7 @@ with sync_playwright() as pw:
   g.goto(U+'/atelier?direct'); g.wait_for_selector(I('nxos-dock')); g.wait_for_timeout(3500)
   g.evaluate("""p=>window.dispatchEvent(new CustomEvent('nx-os-set',{detail:{pages:p}}))""",[[{'id':'a','t':'lecture','v':'etagere','s':'m'},{'id':'b','t':'lecture','v':'etagere','s':'l'}]]); g.wait_for_timeout(2500); g.screenshot(path='/tmp/n/jq_etag.png')
   w=g.evaluate("[...document.querySelectorAll('.wob-v .ax-vol')].map(x=>x.getBoundingClientRect()).map(r=>[Math.round(r.width),Math.round(r.height)])"); ck(w and min(x[0] for x in w)>=26,'étagère : tranches de profil, larges',w[:12])
+  r=g.evaluate("()=>[...document.querySelectorAll('.wob-v .ax-vol-t')].filter(n=>{const g=document.createRange();g.selectNodeContents(n);return g.getBoundingClientRect().height>n.getBoundingClientRect().height+1}).map(n=>n.textContent)"); ck(not r,'étagère : aucun titre coupé',r)
   g.evaluate("()=>window.__nxos.ouvrirApp('alexandrie',{name:'alexandrie',room:'lore'})"); g.wait_for_timeout(5000); g.screenshot(path='/tmp/n/jq_lore.png')
   C=g.evaluate("[...document.querySelectorAll('.ax-vol.f-codex,.ax-cover.f-codex')].map(x=>(x.className.match(/cxt-(\\w+)/)||[])[1])"); ck(len(set(C))==7,'les sept matières de codex',C[:14]); ck(all(a!=c for a,c in zip(C,C[1:])),'jamais deux voisins pareils')
   ck(g.evaluate("document.querySelectorAll('.ax-vol.mine').length")>=0,'—')
