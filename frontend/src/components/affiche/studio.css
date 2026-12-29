@@ -49,7 +49,6 @@
 .afx .quoi{display:grid;gap:14px}.afx .quoi+.quoi{margin-top:10px}.afx .bloc .quoi>p{margin:0}.afx .bloc .quoi>p:first-child{font-size:17px;font-weight:600;color:var(--text-primary)}.afx .choisir{width:100%;justify-content:center;min-height:50px;background:var(--sur)}
 
 /* 28 déc. : ton image d'abord. Sous le titre : la changer, lui mettre un fond, entière ou détourée */
-.afx .salle:has(>.source){grid-template-rows:auto minmax(0,1fr) auto auto}
 .afx .source{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 16px 12px}.afx .source .calme{min-height:46px;font-size:15px;padding:0 16px}
 .afx .deux{display:grid;grid-template-columns:1fr 1fr;flex:0 1 300px;background:var(--sur)}.afx .deux button{min-height:46px;padding:0 12px;font-size:15px;font-weight:600;color:var(--text-secondary);white-space:nowrap}.afx .deux [aria-pressed=true]{background:var(--text-primary);color:var(--bg-primary)}.afx .bloc .deux{flex:none}
 @media(max-width:600px){.afx .source .calme{flex:1 1 40%}.afx .deux{flex:1 1 100%}}
@@ -57,3 +56,26 @@
 /* le logo du titre : montré sur un damier, on voit ce qui est transparent */
 .afx .logo-vu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}.afx .logo-vu img{width:100%;height:84px;object-fit:contain;padding:8px;background:repeating-conic-gradient(#8a8a8a 0 25%,#b4b4b4 0 50%) 0 0/18px 18px}
 @media(max-width:600px){.afx .source .calme{flex:1 1 27%;padding:0 6px;font-size:14px;gap:0}.afx .source .calme .ic,.afx .source .calme svg{display:none}}
+
+/* 29 déc. : les étapes, toujours là */
+.afx .pas{flex:none;display:flex;justify-content:center;gap:clamp(4px,3vw,34px);padding:0 max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}.afx .pas button{min-height:44px;padding:0 6px;font-size:15px;font-weight:600;color:var(--text-secondary);box-shadow:inset 0 -3px transparent;white-space:nowrap}.afx .pas [aria-current]{color:var(--text-primary);box-shadow:inset 0 -3px var(--vif)}.afx .pas button:disabled{opacity:.45}
+@media(max-width:600px){.afx .pas{justify-content:space-between;gap:0}.afx .pas button{font-size:14px;padding:0 3px}}@media(max-width:340px){.afx .pas button{font-size:13px;padding:0 1px}}
+/* les trois groupes de modèles */
+.afx .groupes{display:grid;grid-template-columns:repeat(3,1fr);width:min(620px,calc(100% - 32px));margin:4px auto 10px;background:var(--sur)}.afx .groupes button{min-height:52px;padding:4px 6px;font-size:15px;font-weight:600;line-height:1.2;color:var(--text-secondary)}.afx .groupes small{display:block;font-size:13px;font-weight:500}.afx .groupes [aria-pressed=true]{background:var(--text-primary);color:var(--bg-primary)}@media(max-width:360px){.afx .groupes button{font-size:14px}}
+/* régler : l'affiche, une seule chose à la fois, et la suite toujours sous le doigt */
+.afx .e-regler{grid-template-rows:minmax(0,1fr) auto}.afx .e-regler .scene{grid-row:1/3}.afx .e-regler .bas{grid-column:2;padding:12px 0 max(16px,env(safe-area-inset-bottom))}.afx .e-regler .bas .fort{flex:1}.afx .e-regler .outils{padding:4px 2px 20px}.afx .e-regler .bloc{gap:30px}
+@media(max-width:820px){.afx .e-regler .bas{padding:10px 0 max(14px,env(safe-area-inset-bottom))}.afx .scene{height:38dvh}.afx .scene .debout{height:calc(38dvh - 10px)}}
+.afx .bloc h3{margin:0 0 10px;font:600 19px/1.25 var(--font-display,inherit)}.afx .bloc .quoi h3{margin:0}.afx .bloc .deux{width:100%}.afx .bloc .deux button{min-height:50px}.afx .bloc .dit{font-size:15px;line-height:1.5}
+.afx .styles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.afx .styles::-webkit-scrollbar{display:none}.afx .styles button{flex:none;width:92px;text-align:left}.afx .styles canvas{display:block;width:92px;height:138px;background:var(--sur)}.afx .styles span{display:block;margin-top:7px;padding-bottom:6px;font-size:14px;line-height:1.25;color:var(--text-secondary);box-shadow:inset 0 -3px transparent}.afx .styles [aria-pressed=true] span{color:var(--text-primary);font-weight:700;box-shadow:inset 0 -3px var(--vif)}
+@media(min-width:821px){.afx .styles{flex-wrap:wrap;margin:0;padding:0}.afx .styles button{width:calc((100% - 20px)/3)}.afx .styles canvas{width:100%;height:auto}}
+.afx .att{margin:auto;font-size:17px;color:var(--text-secondary)}
+/* détourer */
+.afx .e-decoupe{max-width:1100px;width:100%;margin:0 auto}.afx .dcp-s{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:none;background:repeating-conic-gradient(#8a8a8a 0 25%,#a2a2a2 0 50%) 0 0/22px 22px;user-select:none;-webkit-user-select:none}.afx .dcp-s canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .15s}.afx .dcp-s.calcul canvas{opacity:.6}.afx .dcp-c{position:absolute;left:0;top:0;border:2px solid #fff;outline:1px solid #000;border-radius:50%;pointer-events:none}
+.afx .dcp-o{flex:none;display:grid;gap:10px;padding:14px 18px 4px}.afx .dcp-o p{margin:0;font-size:15px;color:var(--text-secondary)}.afx .dcp-o .deux{width:100%}.afx .dcp-o .deux button{min-height:50px}.afx .dcp-o label{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-size:15px;color:var(--text-secondary)}.afx .e-decoupe .bas{gap:10px;padding-top:6px}.afx .e-decoupe .bas>*{flex:1}
+@media(min-width:821px){.afx .dcp-o{grid-template-columns:1fr 300px 260px;align-items:center}}
+.afx [data-page=mouvement] .bloc>div>p{font:600 19px/1.25 var(--font-display,inherit);color:var(--text-primary);margin-bottom:10px}
+@media(max-width:600px){.afx .source .calme:is(:first-child:nth-last-child(4),:first-child:nth-last-child(4)~*){flex:1 1 40%}}
+/* l'image d'abord */
+.afx .img-v{flex:1;min-height:0;position:relative;margin:4px 16px 0;display:grid;place-items:center}.afx .img-v :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.afx .img-v.damier{background:repeating-conic-gradient(#8a8a8a 0 25%,#a2a2a2 0 50%) 0 0/22px 22px}.afx .img-v span{font-size:18px;color:var(--text-secondary)}.afx .img-v:has(>span){background:var(--sur)}
+.afx .img-o{flex:none;padding-top:14px}.afx .img-o .source{padding-bottom:6px}.afx .e-image .bas{padding-top:6px}.afx .e-image .bas .fort{flex:1;max-width:620px}.afx .groupes{margin:0 auto 10px}.afx .nb{font-size:15px;color:var(--text-secondary);padding-right:4px}
+@media(max-width:600px){.afx .pas button{font-size:13.5px}}@media(max-width:350px){.afx .pas button{font-size:12px;padding:0}}

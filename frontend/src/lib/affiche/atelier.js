@@ -34,20 +34,27 @@ export const SIGNES = [..."月炎魂龍光森海空夜夢花影星風雷雪刀�
 // o : { titre, sous, accroche, genre, credits, signe, images: [adresses] } ; a : les réglages gardés
 export async function pret(a, o) {
   await pretMoteur(); const po = POLICES.find((p) => p.id === a.police); if (po?.f.startsWith('"NxP')) await document.fonts.load(`40px ${po.f}`, "Aé").catch(() => 0); // chaque lettrage se charge quand on s'en sert
-  const sg = a.signe ?? o.signe ?? ""; if (sg) await Promise.all([document.fonts.load('40px "NxSigneM"', sg), document.fonts.load('40px "NxSigneD"', sg), ...([...sg].every((c) => SIGNES.includes(c)) ? [] : [document.fonts.load('40px "NxSigneMK"', sg), document.fonts.load('40px "NxSigneDK"', sg)])]).catch(() => 0); // les kanji hors de la liste : un fichier à part, chargé seulement s'il en faut
+  const sg = a.signe ?? ""; if (sg) await Promise.all([document.fonts.load('40px "NxSigneM"', sg), document.fonts.load('40px "NxSigneD"', sg), ...([...sg].every((c) => SIGNES.includes(c)) ? [] : [document.fonts.load('40px "NxSigneMK"', sg), document.fonts.load('40px "NxSigneDK"', sg)])]).catch(() => 0); // les kanji hors de la liste : un fichier à part, chargé seulement s'il en faut
   // un fond à soi, derrière le personnage : une des images gardées, mise à part des autres
-  const iF = o.images[a.fondImg] ? a.fondImg : -1, fondIm = iF >= 0 ? await grandFond(o.images[iF]) : null, iL = o.images[a.logo] ? a.logo : -1, G = iL >= 0 ? await logo(o.images[iL]) : null, T = await Promise.all(o.images.map((s, k) => (k === iF || k === iL ? null : lue(s)))), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
-  const i = (a.img === iF || a.img === iL ? null : a.img) ?? (a.entier ? Math.max(0, T.findIndex((x) => x?.photo || x?.fig)) : iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier && photo ? null : L?.fig || null; // entier : l'image comme elle est (28 déc.) ; une image transparente reste un personnage
-  if (photo && !fig && MODELES[a.modele]?.photo) photo = (await grandFond(o.images[i])) || photo;
+  const iF = o.images[a.fondImg] ? a.fondImg : -1, fondIm = iF >= 0 ? await grandFond(o.images[iF]) : null, iL = o.images[a.logo] ? a.logo : -1, G = iL >= 0 ? await logo(o.images[iL]) : null, iC = o.images[a.coupe] ? a.coupe : -1, C = iC >= 0 ? await lue(o.images[iC]) : null, T = await Promise.all(o.images.map((s, k) => (k === iF || k === iL || k === iC ? null : lue(s)))), iFig = T.findIndex((x) => x?.fig), iPho = T.findIndex((x) => x?.photo && !x.fig);
+  const i = (a.img === iF || a.img === iL || a.img === iC ? null : a.img) ?? (a.entier ? Math.max(0, T.findIndex((x) => x?.photo || x?.fig)) : iFig >= 0 ? iFig : Math.max(0, iPho)), L = T[i] || null; let photo = L?.photo || null, fig = a.entier && photo ? null : C?.fig || L?.fig || null; // entier : l'image comme elle est (28 déc.) ; une image transparente reste un personnage
+  if (a.sans) photo = fig = null; if (a.entier === 2 && !photo && fig && !a.sans) { photo = surFond(fig, a.fond); fig = null; }
+  // un modèle fait pour une image pleine reçoit le personnage posé sur la couleur du fond
+  if (fig && MODELES[a.modele] && !MODELES[a.modele].ok({ titre: "x", fig, tous: [] })) { photo = surFond(fig, a.fond); fig = null; }
+  if (photo && !fig && L?.photo && a.entier && MODELES[a.modele]?.photo) photo = (await grandFond(o.images[i])) || photo;
   if (fig) photo = iPho >= 0 && iPho !== i ? T[iPho].photo : null;
   const tous = T.filter((x) => x && (x.fig || x.photo)), dk = !fondIm && a.decor && (fig || !photo || a.decorChoisi) ? a.decor : "";
   const c = palette(a.fond, L?.coul || []); if (a.vif) c.vif = a.vif;
-  return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? o.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 ? tous : null, i0: i, decor: dk, decorIm: fondIm || (dk ? await decor(dk) : null), fondX: fondIm ? a.fondX ?? 0.5 : null,
-    modele: a.modele, police: a.police, amb: a.amb, kv: a.kv, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, tome: a.tome || "", logo: G, logoT: a.logoT || 1, logoTeinte: G ? !!(a.logoTeinte ?? (G.gris ? 1 : 0)) : false, fig, photo, coupe: !!(L?.photo && L?.fig && !L.fig.sale), coul: L?.coul || [], couv: false };
+  return { titre: a.titre ?? o.titre, sous: a.sous ?? o.sous ?? "", signe: a.signe ?? "", accroche: a.accroche ?? o.accroche ?? "", genre: o.genre || "", credits: a.credits ?? o.credits ?? "", tous: tous.length > 1 && !a.sans ? tous : null, i0: i, decor: dk, decorIm: fondIm || (dk ? await decor(dk) : null), fondX: fondIm ? a.fondX ?? 0.5 : null,
+    modele: a.modele, police: a.police, amb: a.amb, kv: a.kv, tv: a.tv || "", mv: a.mv || "", fixe: a.fixe ? 1 : 0, tirage: a.tirage ? 1 : 0, grain: a.grain ? 0.8 : 0, vie: a.vie ?? 1, figT: a.figT || 1, figX: a.figX || 0, figY: a.figY || 0, c, tome: a.tome || "", logo: G, logoT: a.logoT || 1, logoTeinte: G ? !!(a.logoTeinte ?? (G.gris ? 1 : 0)) : false, fig, photo, decoupable: !!L?.photo, propre: !!(C?.fig || (L?.fig && !L.fig.sale)), image: !!(L?.photo || L?.fig), coul: L?.coul || [], couv: false };
 }
 
+// une image au fond transparent, montrée entière : posée sur la couleur du fond
+const POSES = new Map();
+function surFond(F, c) { const k = F.id + c; if (POSES.has(k)) return POSES.get(k); const m = Math.max(F.w, F.h) * 0.08, o = toile(F.w + 2 * m, F.h + (F.bas ? m : 2 * m)), x = o.getContext("2d"); x.fillStyle = c || "#101116"; x.fillRect(0, 0, o.width, o.height); x.drawImage(F.c, m, m); if (POSES.size > 6) POSES.clear(); POSES.set(k, o); return o; }
+
 // ---------- le fichier modifiable : les réglages et les images d'origine, pour reprendre l'affiche ailleurs ----------
-const CLES = { modele: "t", police: "t", amb: "t", kv: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", fondImg: "n", fondX: "n", entier: "n", creditI: "t", creditF: "t", tome: "t", logo: "n", logoT: "n", logoTeinte: "n" };
+const CLES = { modele: "t", police: "t", amb: "t", kv: "t", decor: "t", titre: "t", sous: "t", accroche: "t", credits: "t", signe: "t", fond: "c", vif: "c", img: "n", figT: "n", figX: "n", figY: "n", vie: "n", decorChoisi: "n", fondImg: "n", fondX: "n", entier: "n", creditI: "t", creditF: "t", tome: "t", coupe: "n", sans: "n", mv: "t", tv: "t", fixe: "n", tirage: "n", grain: "n", logo: "n", logoT: "n", logoTeinte: "n" };
 const propre = (r) => Object.fromEntries(Object.entries(CLES).filter(([k, t]) => (t === "t" ? typeof r?.[k] === "string" && r[k].length < 200 : t === "c" ? /^#[0-9a-f]{6}$/i.test(r?.[k] || "") : Number.isFinite(r?.[k]))).map(([k]) => [k, r[k]]));
 export const enFichier = (a, o, sources) => new Blob([JSON.stringify({ nx: "affiche", version: 1, oeuvre: { titre: o.titre || "", sous: o.sous || "", accroche: o.accroche || "", genre: o.genre || "", credits: o.credits || "", signe: o.signe || "" }, reglages: propre(a), sources })], { type: "application/json" });
 export async function lireFichier(f) {
@@ -63,16 +70,19 @@ export async function surAppareil(b, nom) {
   const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = nom; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 3e4); return true;
 }
 
-// six modèles d'abord, selon ce qu'on a : un personnage détouré, une image pleine, ou rien
-const PREMIERS = { fig: ["contraste", "ceinture", "elan", "monument", "tome", "orbite", "contrejour", "breche", "refrain", "xerox", "echos"], photo: ["cinema", "seule", "murmure", "relief", "revue", "colonne", "contraste", "monument", "ceinture", "elan", "tome", "marge", "haut", "bandeau", "geante"], rien: ["orbite", "contrejour", "billet", "livre", "coupe", "signe"] };
-export function modeles(S, tout) {
-  const k = S.fig ? "fig" : S.photo ? "photo" : "rien", ok = ORDRE.filter((m) => MODELES[m].ok(S) && !(k === "photo" && MODELES[m].muet) && !(S.logo && MODELES[m].ecrit)); // une image choisie se voit toujours : les modèles qui ne la montrent pas ne se proposent pas
-  const p = PREMIERS[k].filter((m) => ok.includes(m)); const L = tout ? [...p, ...ok.filter((m) => !p.includes(m))] : p;
-  return { reste: ok.length - p.length, L: L.map((m) => { const s = stylesDe(m, S.coul)[0]; return { cle: m, nom: MODELES[m].nom, a: { modele: m, fond: s.fond, vif: s.vif, police: s.police, amb: s.amb, decor: s.decor } }; }) };
+const SEULS = ["orbite", "contrejour", "billet", "livre", "coupe", "signe"]; // ceux qui ouvrent la liste sans image
+// Tous les modèles, toujours (29 déc., Brichel : « des modèles ont totalement disparu »). Entière ou détourée, c'est l'image qui change :
+// les modèles restent les mêmes, dans le même ordre. Sans image, il reste ceux qui tiennent avec le titre seul.
+export const GROUPES = [["entier", "Image entière"], ["detoure", "Image détourée"], ["sans", "Sans image"]];
+export const groupeDe = (a) => (a.sans ? "sans" : a.entier ? "entier" : "detoure");
+export function modeles(coul, g, n = 1) {
+  const avec = g !== "sans", faux = { titre: "x", signe: "", tous: n > 1 && avec ? Array(n).fill({}) : null, photo: avec ? {} : null, fig: avec ? {} : null };
+  const ok = ORDRE.filter((m) => MODELES[m].ok(faux)), p = avec ? [] : SEULS;
+  return [...p, ...ok.filter((m) => !p.includes(m))].map((m) => { const s = stylesDe(m, coul)[0]; return { cle: m, nom: MODELES[m].nom, a: { modele: m, fond: s.fond, vif: s.vif, police: s.police, decor: s.decor, tirage: MODELES[m].dabord } }; });
 }
 
 const blobUrl = (b) => new Promise((ok, non) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = non; r.readAsDataURL(b); });
-export function enImage(S, f, t = FIXE) { const c = toile(f.w, f.h), av = [CAM.x, CAM.y]; CAM.x = CAM.y = 0; try { peindre(c.getContext("2d"), f.w, f.h, S, t); } finally { [CAM.x, CAM.y] = av; }
+export function enImage(S, f, t = FIXE) { const c = toile(f.w, f.h), av = [CAM.x, CAM.y]; CAM.x = CAM.y = 0; try { peindre(c.getContext("2d"), f.w, f.h, { ...S, kv: "", tv: "", mv: S.mv === "non" ? "non" : "" }, t); } finally { [CAM.x, CAM.y] = av; }
   return new Promise((ok, non) => c.toBlob((b) => (b ? blobUrl(b).then(ok, non) : non(new Error("image"))), "image/jpeg", 0.88)); }
 // les images d'origine, gardées avec l'affiche pour la retoucher (la transparence est conservée)
 export async function origines(srcs, iFond = -1, iGrand = -1) { const out = []; for (const [n, s] of srcs.slice(0, 8).entries()) { const L = await lue(s); if (!L) continue; const i = L.im, k = Math.min(1, (n === iFond || n === iGrand ? 1600 : 1100) / Math.max(i.naturalWidth, i.naturalHeight)), c = toile(i.naturalWidth * k, i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL("image/webp", 0.86); if (!u.startsWith("data:image/webp")) u = L.photo ? c.toDataURL("image/jpeg", 0.88) : u; out.push(u); } return out; }

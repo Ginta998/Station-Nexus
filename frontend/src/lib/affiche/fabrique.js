@@ -15,6 +15,7 @@ export async function poserAffiche(id, r, onFini) { // r : ce que rend l'atelier
 export async function reprendre(id, affiche, onFini) { if (enCours(id)) return; try { const g = await getAffiche(id); if (g?.reglages && g.v === affiche.v) animer(id, affiche, { reglages: g.reglages, sources: g.sources, oeuvre: g.reglages._o || {} }, onFini); } catch (_) { /* une autre fois */ } }
 
 export async function animer(id, affiche, { reglages, sources, oeuvre }, onFini) {
+  if (reglages?.fixe) { TOURS.delete(id); return; } // une affiche qui ne bouge pas : son image suffit
   const moi = {}; TOURS.set(id, moi); const mort = () => TOURS.get(id) !== moi, tid = "affiche-" + id; let dit = -1;
   const dire = (k) => { const n = Math.floor(k * 20) * 5; if (n !== dit) { dit = n; toast.loading(`L'affiche s'anime · ${n} %`, { id: tid }); } };
   dire(0); let veille = null; try { veille = await navigator.wakeLock?.request("screen"); } catch (_) { /* rien */ }

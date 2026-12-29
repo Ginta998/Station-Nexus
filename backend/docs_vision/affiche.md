@@ -81,3 +81,18 @@ Brichel : « tous les modèles ne marchent qu'en détourant mal les images, on n
 - Le même soir, quatre modèles de plus demandés par Brichel, « plus moderne et élégant » (`FINS` dans `moteur.js`) : murmure (le titre s'étire d'un bord à l'autre), relief (« Le passage » : le titre passe de la page à l'image et change de couleur), revue (filets, petites lettres, grand titre fin), colonne (le titre debout). Lettrages fins, chacun ouvre sur son style. Un titre jusqu'à douze mots et plus s'écrit en entier (il était coupé après neuf).
 - Vers 21 h, cinq modèles « tome » (`TOMES`), d'après des couvertures de manga envoyées par Brichel. On n'en garde que des principes, aucun dessin ni aucune mise en page copiée : contraste (le titre change de couleur sur le personnage), monument (le titre fait tout le haut), ceinture (une bande franche, le signe de l'œuvre en damier derrière un personnage), elan (le titre en biais), tome (tout rangé sur le côté). Ils marchent avec l'image entière et avec un personnage. Champ « Numéro » (`tome`).
 - **Le logo du titre** (`logo`, `logoT`, `logoTeinte`) : une image à la place du titre, dans tous les modèles, parce que `lignes()` rend le logo quand on lui demande le titre. `logoDe()` enlève un fond uni partout, même dans le creux des lettres. Un logo gris ou noir prend d'office la couleur du titre. « Le refrain » ne se propose pas avec un logo. Test : `tools/ensemble/logo_tomes.py`.
+
+## Le parcours et les règles du 29 décembre 2026
+
+Demande de Brichel : « tu choisis d'abord une image, tu veux la détourer ou pas, à partir de cette image tu as différents modèles, puis ainsi de suite. Tous les modèles doivent être parfaitement utilisables. »
+
+- **Six étapes, toujours visibles en haut** : Image, Modèle, Style, Texte, Mouvement, Valider. Le logo se choisit au Texte, avec le titre.
+- **Entière, détourée ou sans image** : un réglage de l'image, jamais une catégorie de modèles. Les 36 modèles se proposent dans les deux premiers cas, dans le même ordre ; 13 tiennent avec le titre seul.
+- **L'image entière s'intègre** à chaque composition (`INTEGRES`, `lib/affiche/moteur.js`) : jusqu'aux bords ou dans une forme du modèle, jamais une vignette collée. « Les volets » reste tel que Brichel l'aime.
+- **Aucun filtre imposé** : noir et blanc, impression, lumière du décor (`tirage`) et grain (`grain`) sont des choix dans Style. Seule La photocopie ouvre avec son effet, qui s'enlève.
+- **Le signe** ne se met que si l'artiste le choisit ; il ne couvre jamais l'image.
+- **Détourer** (`lib/affiche/detourer.js`, `components/affiche/decoupe.js`) : un calcul sur l'appareil, sans IA et sans rien envoyer. Le doigt corrige, deux doigts zooment.
+- **Mouvement** : neuf pour l'image, six effets pour le titre, onze airs, ou une affiche fixe (aucune vidéo n'est alors fabriquée).
+- Un réglage de couleur ou un signe qui ne changerait rien au modèle ne se propose pas.
+
+Tests : `tools/ensemble/etapes.py`, `etapes2.py`.

@@ -7,9 +7,10 @@ with sync_playwright() as pw:
   r=api('brichel','','PUT',f'/creations/{c}',{**f,'title':'S.A.M : Service Après Mort','rating':'12'}); print(r.get('title'),r.get('_'),r.get('d'))
   A.evaluate("c=>window.dispatchEvent(new CustomEvent('nx-os-faire',{detail:'oeuvre:'+c}))",c); A.wait_for_selector('[data-testid=fiche-affiche]'); A.wait_for_timeout(2500); A.screenshot(path=f'/tmp/n/at{W}_1.png')
   A.locator('[data-testid=fiche-composer]').click(); A.wait_for_timeout(5000)
+  A.wait_for_timeout(1000); A.locator('[data-testid=affiche-suite]').count() and A.locator('.afx .e-image').count() and (A.locator('[data-testid=affiche-suite]').click(), A.wait_for_timeout(6000))
   for _ in range(4):
     if A.locator('[data-testid=affiche-garder]').count() or A.locator('[data-testid=affiche-modifier]').count(): break
-    A.locator('[data-testid=affiche-prendre]').click(); A.wait_for_timeout(4000)
+    A.locator('[data-testid=affiche-prendre]').click(); A.wait_for_timeout(4000); A.locator('[data-testid=etape-fini]').click(); A.wait_for_timeout(1500)
   A.locator('[data-testid=affiche-garder]').click()
   for _ in range(90):
     A.wait_for_timeout(1000)

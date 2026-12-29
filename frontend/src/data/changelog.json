@@ -7,6 +7,10 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Affiche : le parcours est refait dans l'ordre. L'image, le modèle, le style et ses couleurs, le texte ou le logo, le mouvement, puis tu valides.",
+          "Affiche : tu peux détourer n'importe quelle image. La Station propose une découpe, ton doigt la corrige.",
+          "Affiche : les 36 modèles marchent tous, avec l'image entière comme avec l'image détourée.",
+          "Affiche : neuf mouvements pour l'image et six effets pour le titre. Ou rien ne bouge, si tu préfères.",
           "Compte à rebours : le jour et l'heure se règlent sur l'accueil, sans passer par l'Atelier.",
           "Planning : la page est refaite. La prochaine sortie en grand, les suivantes mois par mois. Tu programmes, modifies et supprimes sur place.",
           "Planning : un salon ou un concert peut avoir une heure.",
@@ -487,6 +491,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Affiche : ton image n'est plus retouchée d'office. L'effet d'un modèle et le grain du papier sont des choix.",
+          "Affiche : le grand kanji ne se pose plus sur l'image, et le titre de La console ne déborde plus.",
           "Le compte à rebours de l'accueil suit maintenant tout ce qui a une date : une œuvre, un chapitre, un évènement écrit à la main.",
           "Une sortie programmée se montre à ton public par défaut. Si tu la caches, l'accueil te le dit.",
           "L'Équipe : le texte est plus grand sur téléphone, et A− / A+ ne changent plus que le texte, pas toute la fenêtre.",
