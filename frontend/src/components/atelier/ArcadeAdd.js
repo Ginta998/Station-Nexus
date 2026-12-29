@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose, IoCloudUploadOutline, IoLinkOutline, IoLibraryOutline, IoSearch, IoTrophyOutline, IoCheckmark, IoDownloadOutline, IoAdd, IoOpenOutline } from "react-icons/io5";
 import { IoImageOutline, IoSparklesOutline } from "react-icons/io5";
-import { PLATFORMS, pf, detectPlatform, cleanTitle, catalogSearch, useCapture, officialSearch, officialCovers, TEST_GAMES, ACCEPT } from "@/lib/arcade";
+import { PLATFORMS, pf, detectPlatform, cleanTitle, catalogSearch, useCapture, useProche, officialSearch, officialCovers, TEST_GAMES, ACCEPT } from "@/lib/arcade";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 
 // L'artwork d'un jeu qu'on ajoute : touche la vignette pour en choisir un (recherche SteamGridDB, lien, fichier, Ctrl V)
@@ -134,7 +134,7 @@ function LinkTab({ def, onOk }) {
 }
 
 // ---------- Catalogue libre : Homebrew Hub (homebrews GB, GBC, GBA, NES) + la sélection de test
-const Capture = ({ it }) => { const u = useCapture(it.shot), p = pf(it.platform); return <span className="ar-cat-shot" style={u ? { backgroundImage: `url("${u}")` } : undefined}>{!u && <i>{p.short}</i>}<em className="ar-pill">{p.short}</em></span>; };
+const Capture = ({ it }) => { const [ref, proche] = useProche(); const u = useCapture(it.shot, proche), p = pf(it.platform); return <span ref={ref} className="ar-cat-shot" style={u ? { backgroundImage: `url("${u}")` } : undefined}>{!u && <i>{p.short}</i>}<em className="ar-pill">{p.short}</em></span>; };
 function CatalogTab({ have, onInstall }) {
   const [q, setQ] = useState(""); const [plat, setPlat] = useState("");
   const [res, setRes] = useState(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);

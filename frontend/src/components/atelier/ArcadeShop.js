@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IoArrowBack, IoCheckmark, IoChevronBack, IoChevronForward, IoClose, IoDownloadOutline, IoSearch, IoOpenOutline, IoLinkOutline, IoCloudUploadOutline } from "react-icons/io5";
-import { catalogSearch, catalogueConsole, pf, TEST_GAMES, useCapture } from "@/lib/arcade";
+import { catalogSearch, catalogueConsole, pf, TEST_GAMES, useCapture, useProche } from "@/lib/arcade";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { PEPITES, SOURCE, BOUTIQUES } from "@/data/arcadeShop";
 import { notifier } from "@/components/atelier/nexusos/systeme";
@@ -48,13 +48,16 @@ const desc = (it) => it.desc || `${it.title} est un jeu${pf(it.platform).label ?
 
 function FicheCouleur({ img, children }) { const u = useCapture(img); const gc = useCouleur(u); return children(gc, u); }
 // une image du catalogue : dessinée tant que la capture n'est pas arrivée
-const Capt = ({ it, className, children, vide, actif = true, as: T = "span", ...p }) => { const u = useCapture(it.shot, actif); return <T {...p} className={className + (u ? "" : " " + vide)} style={u ? { backgroundImage: `url("${u}")` } : dessin(it)} data-kj={KJ[it.platform] || "遊"}>{children(u)}</T>; };
+const Capt = ({ it, className, children, vide, actif = true, ...p }) => { const [ref, proche] = useProche(); const u = useCapture(it.shot, actif && proche); return <span ref={ref} {...p} className={className + (u ? "" : " " + vide)} style={u ? { backgroundImage: `url("${u}")` } : dessin(it)} data-kj={KJ[it.platform] || "遊"}>{children(u)}</span>; };
 function Vignette({ url, i, onZoom }) { const u = useCapture(url); return u ? <button onClick={() => onZoom(u)} aria-label={`Capture ${i + 1}`} style={{ backgroundImage: `url("${u}")` }} /> : null; }
 
 function Rayon({ titre, items, T, onTout }) {
-  const r = useRef(null); if (!items?.length) return null;
-  return (<section className="es-ray"><header><h3>{titre}{items.length > 8 && <small> · {items.length}</small>}</h3><span>{onTout && items.length > 6 && <button className="es-voir" onClick={onTout}>Tout voir</button>}<button aria-label="Précédent" onClick={() => r.current?.scrollBy({ left: -r.current.clientWidth * 0.8, behavior: "smooth" })}><IoChevronBack size={16} /></button><button aria-label="Suivant" onClick={() => r.current?.scrollBy({ left: r.current.clientWidth * 0.8, behavior: "smooth" })}><IoChevronForward size={16} /></button></span></header>
-    <div className="es-rang" ref={r}>{items.slice(0, 30).map((it) => T(it))}</div></section>);
+  const r = useRef(null); const touche = useRef(false); const premier = items?.[0]?.slug;
+  // un jeu qui arrive devant ne décale pas le rayon : tant qu'on ne l'a pas fait défiler, il reste au début
+  useLayoutEffect(() => { if (r.current && !touche.current) r.current.scrollLeft = 0; }, [premier, items?.length]);
+  if (!items?.length) return null; const garde = () => { touche.current = true; };
+  return (<section className="es-ray"><header onClick={garde}><h3>{titre}{items.length > 8 && <small> · {items.length}</small>}</h3><span>{onTout && items.length > 6 && <button className="es-voir" onClick={onTout}>Tout voir</button>}<button aria-label="Précédent" onClick={() => r.current?.scrollBy({ left: -r.current.clientWidth * 0.8, behavior: "smooth" })}><IoChevronBack size={16} /></button><button aria-label="Suivant" onClick={() => r.current?.scrollBy({ left: r.current.clientWidth * 0.8, behavior: "smooth" })}><IoChevronForward size={16} /></button></span></header>
+    <div className="es-rang" ref={r} onPointerDown={garde} onWheel={garde}>{items.slice(0, 30).map((it) => T(it))}</div></section>);
 }
 
 export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles }) {
@@ -69,7 +72,7 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
   useEffect(() => {
     let vivant = true;
     // le catalogue entier, console par console, page par page (jusqu'à 180 jeux par console)
-    CONSOLES.forEach(([k]) => catalogueConsole(k, { vivant: () => vivant, sur: (l) => vivant && setPool((o) => { const m = { ...o }; l.forEach((x) => { m[x.slug] = x; }); return m; }) }).catch(() => vivant && setErr(true)));
+    CONSOLES.forEach(([k]) => catalogueConsole(k, { vivant: () => vivant, sur: (l) => vivant && setPool((o) => { const m = { ...o }; l.forEach((x) => { m["_" + x.slug] = x; }); return m; }) }).catch(() => vivant && setErr(true)));
     Promise.all(PEPITES.map((t) => catalogSearch({ title: t }).then((r) => r.items.find((x) => norm(x.title) === norm(t)) || null).catch(() => null)))
       .then((l) => vivant && setPep(l.filter(Boolean)));
     return () => { vivant = false; };
@@ -84,7 +87,9 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
   const parTheme = useMemo(() => THEMES.map(([k, n, f]) => [k, n, jeux.filter((x) => x.type !== "demo" && f(tagsDe(x)))]), [jeux]);
   const nouveautes = useMemo(() => jeux.filter((x) => x.date).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 24), [jeux]);
   const demos = useMemo(() => jeux.filter((x) => x.type === "demo"), [jeux]);
-  const banniere = useMemo(() => { const l = [...pep, ...jeux].filter((x) => x.shot).filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).slice(0, 7); return l.length ? l : picks; }, [pep, jeux]);
+  // la une : sept jeux choisis une fois, elle ne change plus pendant que le catalogue arrive
+  const une = useRef([]);
+  const banniere = useMemo(() => { const L = une.current; [...pep, ...jeux].forEach((x) => { if (L.length < 7 && x.shot && !L.some((y) => y.slug === x.slug)) L.push(x); }); return L.length ? [...L] : picks; }, [pep, jeux]);
   useEffect(() => {
     if (banniere.length < 2 || fiche || vue || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
     const t = setInterval(() => setBan((b) => (b + 1) % banniere.length), 6000); return () => clearInterval(t);
@@ -92,14 +97,14 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
   const ouvrir = (it) => { setFiche(it); setTimeout(() => haut.current?.scrollIntoView({ block: "start" }), 20); };
   const installer = (it) => { setDone((d) => ({ ...d, [it.slug]: true })); onInstall(it); };
   const etat = (it) => (owned.has(norm(it.title)) ? "a" : done[it.slug] ? "e" : "");
-  const Bouton = ({ it, grand }) => { const e = etat(it);
+  // des fonctions simples, pas des composants : définis ici, React les recréait à chaque changement de bannière et toutes les images repartaient de zéro
+  const bouton = ({ it, grand }) => { const e = etat(it);
     return <button className={"es-get" + (grand ? " grand" : "") + (e ? " fait" : "")} disabled={!!e || !it.url} onClick={(ev) => { ev.stopPropagation(); installer(it); }} data-testid={grand ? "es-installer" : undefined}>
       {e === "a" ? <><IoCheckmark size={15} /> Dans ta ludothèque</> : e === "e" ? <><IoCheckmark size={15} /> Installation…</> : <><IoDownloadOutline size={15} /> Gratuit · Installer</>}</button>; };
-  const Tuile = ({ it }) => { const p = pf(it.platform);
-    return (<button className="es-t" style={{ "--pc": p.color }} onClick={() => ouvrir(it)} {...pressMenu(() => ({ title: it.title, entries: [{ label: "Voir la fiche", onClick: () => ouvrir(it) }, { label: etat(it) ? "Déjà installé" : "Installer", onClick: () => !etat(it) && installer(it) }] }))}>
+  const tuile = (it) => { const p = pf(it.platform);
+    return (<button key={it.slug} className="es-t" style={{ "--pc": p.color }} onClick={() => ouvrir(it)} {...pressMenu(() => ({ title: it.title, entries: [{ label: "Voir la fiche", onClick: () => ouvrir(it) }, { label: etat(it) ? "Déjà installé" : "Installer", onClick: () => !etat(it) && installer(it) }] }))}>
       <Capt it={it} className="es-shot" vide="sans-img">{(u) => <>{!u && <><i>{it.title}</i><u>{p.short}</u></>}{etat(it) && <em><IoCheckmark size={13} /></em>}</>}</Capt>
       <b>{it.title}</b><small>{p.short} · Gratuit</small></button>); };
-  const tuile = (it) => <Tuile key={it.slug} it={it} />;
   // un jeu ou une boutique hors de la Station : on y va, on prend le fichier, puis « Mes fichiers » ou « Depuis un lien »
   const dehors = (it) => { const p = pf(it.platform);
     return (<a key={it.slug} className="es-t es-dehors" href={it.url} target="_blank" rel="noreferrer" style={{ "--pc": p.color }} {...pressMenu(() => ({ title: it.title, entries: [{ label: "Ouvrir la page", onClick: () => window.open(it.url, "_blank", "noopener") }, { label: "J'ai le fichier : Mes fichiers", onClick: onFiles }, { label: "J'ai un lien : Depuis un lien", onClick: onLink }] }))}>
@@ -120,7 +125,7 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
           <div className={"es-ph-art" + (im0 ? "" : " sans-img")} style={im0 ? { backgroundImage: `url("${im0}")` } : dessin(fiche)} data-kj={KJ[fiche.platform] || "遊"}>{!im0 && <i>{fiche.title}</i>}</div>
           <div className="es-ph-t"><small>{p.label || p.short}{genre ? " · " + genre[1] : ""}</small><h1>{fiche.title}</h1>
             {fiche.dev && <p className="es-dev">{fiche.dev}</p>}
-            <div className="es-ph-act"><Bouton it={fiche} grand />{fiche.url && <a className="es-dl" href={fiche.url} download={fiche.file || true} target="_blank" rel="noreferrer"><IoDownloadOutline size={15} /> Le fichier sur mon appareil</a>}</div>
+            <div className="es-ph-act">{bouton({ it: fiche, grand: true })}{fiche.url && <a className="es-dl" href={fiche.url} download={fiche.file || true} target="_blank" rel="noreferrer"><IoDownloadOutline size={15} /> Le fichier sur mon appareil</a>}</div>
             <p className="es-prix">Gratuit{fiche.license ? " · licence " + fiche.license : ""}</p></div>
         </header>
         {shots.length > 0 && <section className="es-gal">{shots.map((s, i) => <Vignette key={s} url={s} i={i} onZoom={setZoom} />)}</section>}
@@ -156,8 +161,8 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
       {!res && <div className="es-themes">{parTheme.filter(([, , l]) => l.length).map(([k, n, l]) => <button key={k} onClick={() => voir(k, n, l)}>{n}<small>{l.length}</small></button>)}{CONSOLES.map(([k, n]) => parConsole[k]?.length > 0 && <button key={k} className="c" onClick={() => voir(k, n, parConsole[k])}>{n}<small>{parConsole[k].length}</small></button>)}</div>}
       {res ? <section className="es-ray"><header><h3>{res.length ? `Résultats pour « ${q} »` : `Aucun jeu ne porte ce titre`}</h3>{!res.length && q.trim() && <button className="es-voir" onClick={() => basculerEnvie(q.trim())}>{envies.some((x) => norm(x) === norm(q)) ? "Dans tes envies ✓" : "Prévenir-moi s'il arrive"}</button>}</header><div className="es-grille">{res.map((it) => tuile(it))}</div></section> : <>
         {b ? <div className="es-ban" style={{ "--pc": pf(b.platform).color }} onClick={() => ouvrir(b)}>
-          {banniere.map((x, i) => <Capt key={x.slug} it={x} className={"es-ban-img" + (i === ban % banniere.length ? " on" : "")} vide="dessin">{(u) => (u ? null : <i>{x.title}</i>)}</Capt>)}
-          <div className="es-ban-t"><small>À LA UNE · {pf(b.platform).short}</small><h2>{b.title}</h2><p>{[b.dev, b.license && "licence " + b.license].filter(Boolean).join(" · ")}</p><Bouton it={b} grand /></div>
+          {banniere.map((x, i) => <Capt key={x.slug} it={x} className={"es-ban-img" + (i === ban % banniere.length ? " on" : "")} vide="dessin" actif={[0, 1].includes((i - (ban % banniere.length) + banniere.length) % banniere.length)}>{(u) => (u ? null : <i>{x.title}</i>)}</Capt>)}
+          <div className="es-ban-t"><small>À LA UNE · {pf(b.platform).short}</small><h2>{b.title}</h2><p>{[b.dev, b.license && "licence " + b.license].filter(Boolean).join(" · ")}</p>{bouton({ it: b, grand: true })}</div>
           <div className="es-pts">{banniere.map((x, i) => <button key={x.slug} aria-label={x.title} className={i === ban % banniere.length ? "on" : ""} onClick={(e) => { e.stopPropagation(); setBan(i); }} />)}</div>
         </div> : null}
         {err && !jeux.length && <p className="es-err">Le catalogue ne répond pas pour l'instant. La sélection ci-dessous reste installable.</p>}

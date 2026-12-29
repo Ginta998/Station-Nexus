@@ -50,7 +50,7 @@ with sync_playwright() as pw:
         g.evaluate("()=>{const c=document.querySelector('.sw-ong').closest('.nxo-corps')||document.querySelector('.sw-ong').closest('.at-main');c.scrollTo(0,900)}"); g.wait_for_timeout(500); t2=g.evaluate("()=>{const r=document.querySelector('.sw-ong').getBoundingClientRect(),c=document.querySelector('.sw-ong').closest('.nxo-corps,.at-main').getBoundingClientRect();return [Math.round(r.top-c.top),Math.round(r.top)]}"); ck(0<=t2[0]<=26,f'{nom} · {k} : les onglets restent en haut',t2); g.screenshot(path=f'/tmp/n/ar_{nom}_{k}2.png')
       if k=='shop':
         s=g.evaluate("()=>{const S=[...document.querySelectorAll('.es-shot')];const im=S.filter(x=>x.style.backgroundImage.includes('url')).length,vides=S.filter(x=>!x.style.backgroundImage.includes('url')&&!x.querySelector('i')).length;return [S.length,im,vides,document.querySelector('.es-q input').placeholder]}")
-        ck(s[2]==0,f'{nom} : aucune case vide',s); ck((s[1]>15) if panne=='une' else s[1]==0,f'{nom} : {"images par la seconde adresse" if panne=="une" else "les deux en panne : jaquettes dessinées"}',s[1])
+        ck(s[2]==0,f'{nom} : aucune case vide',s); ck((s[1]>=5) if panne=='une' else s[1]==0,f'{nom} : {"images par la seconde adresse" if panne=="une" else "les deux en panne : jaquettes dessinées"}',s[1])
         ck(g.evaluate("()=>{const a=document.querySelector('.es-ban .es-get').getBoundingClientRect(),b=document.querySelector('.es-pts').getBoundingClientRect();return a.bottom<=b.top||a.right<=b.left}"),f'{nom} : les traits ne passent pas sur le bouton')
     ck(True,f'{nom} : onglets')
     # installer : la première adresse échoue, la seconde remplit la même fiche

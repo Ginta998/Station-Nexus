@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 
 // Nexus Arcade : la ludothèque de l'Atelier (admin). Le serveur garde les jeux en morceaux de 8 Mo
@@ -220,11 +220,40 @@ export const autreAdresse = (u = "") => {
   const m = String(u).match(/^https:\/\/hh3\.gbdev\.io\/static\/([\w-]+)\/(entries\/.+)$/); if (m && HH_BASES[m[1]]) return `https://raw.githubusercontent.com/${HH_BASES[m[1]]}/master/${m[2]}`;
   const [b] = Object.entries(HH_BASES).find(([, r]) => String(u).startsWith(`https://raw.githubusercontent.com/${r}/master/`)) || []; return b ? HH_FICHIERS + b + "/" + u.split("/master/")[1] : "";
 };
-// Une capture qui marche vraiment : on la charge avant de la montrer ; en attendant, ou si rien ne répond, le jeu garde sa jaquette dessinée (jamais un carré vide)
-const vues = new Map();
-const charge = (u) => new Promise((ok) => { if (!u) { ok(""); return; } const im = new Image(); const t = setTimeout(() => ok(""), 9000); im.onload = () => { clearTimeout(t); ok(u); }; im.onerror = () => { clearTimeout(t); ok(""); }; im.src = u; });
-export const capture = (u) => { if (!u) return Promise.resolve(""); if (!vues.has(u)) vues.set(u, charge(u).then((r) => r || charge(autreAdresse(u))).then((r) => { if (!r) setTimeout(() => vues.delete(u), 60000); return r; })); return vues.get(u); };
-export function useCapture(u, actif = true) { const [v, setV] = useState(""); useEffect(() => { let la = true; setV(""); if (u && actif) capture(u).then((r) => la && setV(r)); return () => { la = false; }; }, [u, actif]); return v; }
+// Les captures du Shop (30 déc. : « ça bug encore beaucoup »). Règles : seulement ce qu'on voit, six à la fois, le temps ne compte
+// qu'à partir du vrai départ, une image abandonnée libère sa place, une source en panne est mise de côté, et ce qui est arrivé
+// une fois est gardé sur l'appareil : ça ne clignote pas, ça ne se redemande pas.
+const RAW = "https://raw.githubusercontent.com/"; const COFFRE = "nx-shop-captures-1";
+const pretes = new Map(); const enRoute = new Map(); const file = []; let actifs = 0; const pannes = {};
+const hote = (u) => (u.startsWith(RAW) ? "raw" : "hh");
+const dispo = (u) => !(pannes[hote(u)]?.jusqua > Date.now());
+const note = (u, ok) => { const p = (pannes[hote(u)] ||= { n: 0, jusqua: 0 }); if (ok) { p.n = 0; p.jusqua = 0; } else if (++p.n >= 5) { p.n = 0; p.jusqua = Date.now() + 90000; } };
+const suivant = () => { while (actifs < 6 && file.length) { const f = file.pop(); actifs++; f().finally(() => { actifs--; suivant(); }); } }; // la dernière demandée d'abord : ce qui est à l'écran maintenant
+const parImage = (u, ms = 12000) => new Promise((ok) => { const im = new Image(); let fini = false; const bout = (r) => { if (fini) return; fini = true; clearTimeout(t); if (!r) im.src = ""; ok(r); }; const t = setTimeout(() => bout(""), ms); im.onload = () => bout(u); im.onerror = () => bout(""); im.src = u; });
+const versBlob = async (r, u) => { const e = (u.split(".").pop() || "png").toLowerCase(); const b = new Blob([await r.arrayBuffer()], { type: { jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", bmp: "image/bmp", webp: "image/webp" }[e] || "image/png" }); return URL.createObjectURL(b); };
+const parCopie = async (u) => { // GitHub autorise la copie : on garde le fichier sur l'appareil
+  const c = window.caches ? await caches.open(COFFRE).catch(() => null) : null; const deja = await c?.match(u).catch(() => null); if (deja) return versBlob(deja, u);
+  const a = new AbortController(); const t = setTimeout(() => a.abort(), 12000);
+  try { const r = await fetch(u, { signal: a.signal, credentials: "omit" }); if (!r.ok) return ""; const k = r.clone(); const v = await versBlob(r, u); if (+(r.headers.get("content-length") || 0) < 1e6) c?.put(u, k).catch(() => {}); return v; } catch (_) { return ""; } finally { clearTimeout(t); }
+};
+const cherche = async (u) => {
+  const b = autreAdresse(u); const L = [u, b].filter(Boolean).sort((x, y) => (hote(y) === "raw") - (hote(x) === "raw"));
+  for (const x of L) { if (hote(x) !== "raw" && !dispo(x)) continue; const essaiCopie = hote(x) === "raw"; if (essaiCopie && !dispo(x)) { const c = window.caches && await caches.open(COFFRE).then((k) => k.match(x)).catch(() => null); if (c) return versBlob(c, x); continue; } const r = essaiCopie ? (await parCopie(x)) : await parImage(x); note(x, !!r); if (r) return r; }
+  return "";
+};
+export const capture = (u) => { if (!u) return Promise.resolve(""); if (pretes.has(u)) return Promise.resolve(pretes.get(u)); if (enRoute.has(u)) return enRoute.get(u);
+  const p = new Promise((ok) => { file.push(() => cherche(u).catch(() => "").then((r) => { enRoute.delete(u); if (r) pretes.set(u, r); ok(r); })); suivant(); }); enRoute.set(u, p); return p; };
+// l'image d'un jeu, demandée quand il approche de l'écran ; trois essais espacés, puis la jaquette dessinée reste
+export function useCapture(u, actif = true) {
+  const [v, setV] = useState(() => ({ u, r: pretes.get(u) || "" }));
+  useEffect(() => { let la = true; let t; if (!u || !actif) return undefined; let n = 0;
+    const va = () => capture(u).then((r) => { if (!la) return; if (r) setV({ u, r }); else if (++n < 3) t = setTimeout(va, n * 15000); }); va();
+    return () => { la = false; clearTimeout(t); }; }, [u, actif]);
+  return v.u === u ? v.r : pretes.get(u) || "";
+}
+export function useProche() { const r = useRef(null); const [p, setP] = useState(false);
+  useEffect(() => { const n = r.current; if (!n || p) return undefined; if (!window.IntersectionObserver) { setP(true); return undefined; } const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setP(true); o.disconnect(); } }, { rootMargin: "350px" }); o.observe(n); return () => o.disconnect(); }, [p]);
+  return [r, p]; }
 export async function catalogSearch({ title = "", platform = "", page = 1, tags = "", n = 24 } = {}) {
   let d;
   try { d = (await api.get("/arcade/catalog", { params: { title, platform, page, tags, n } })).data; }
@@ -235,13 +264,13 @@ export async function catalogSearch({ title = "", platform = "", page = 1, tags 
   const list = d.entries || d.results || d.data || (Array.isArray(d) ? d : []);
   return {
     total: d.results ?? d.total ?? list.length, pages: d.page_total || 1, page: d.page_current || page,
-    items: list.filter((x) => x && x.slug).map((x) => {
+    items: list.filter((x) => x && x.slug && !x.nsfw && x.nsfw !== "true").map((x) => {
       const f = (x.files || []).find((y) => y.default) || (x.files || []).find((y) => y.playable) || (x.files || [])[0];
-      const plat = { GB: "gb", GBC: "gbc", GBA: "gba", NES: "nes" }[String(x.platform || "").toUpperCase()] || "gba";
+      const plat = { GB: "gb", GBC: "gbc", GBA: "gba", NES: "nes" }[String(x.platform || "").toUpperCase()] || (/\.gbc$/i.test(f?.filename || "") ? "gbc" : { "database-gba": "gba", "database-nes": "nes" }[baseDe(x)] || "gb");
       return { slug: x.slug, title: x.title || x.slug, dev: x.developer || "", license: x.license || "", tags: x.tags || [], platform: plat,
         shot: x.screenshots?.length ? hhFile(x, x.screenshots[0]) : "", shots: (x.screenshots || []).slice(0, 8).map((sc) => hhFile(x, sc)),
         file: f?.filename || "", url: f ? hhFile(x, f.filename) : "", repo: x.repository || "", desc: x.description || "", type: x.typetag || "game",
-        date: x.date || "", website: x.website || "", size: f?.size || 0 };
+        date: /^\d{9,}$/.test(String(x.date || "")) ? new Date(+x.date * 1000).toISOString().slice(0, 10) : x.date || "", website: x.website || "", size: f?.size || 0 };
     }),
   };
 }
@@ -272,16 +301,17 @@ export async function officialCovers(game) {
 
 // Le catalogue d'une console, page après page : la taille des pages dépend du site (10, 30, 60…), on s'arrête à « max » jeux.
 // Gardé un jour sur l'appareil : la visite suivante ouvre le Shop tout de suite, sans redemander.
-const LSC = "nx-shop-catalogue-2";
+const LSC = "nx-shop-catalogue-3";
 const lisCat = () => { try { const c = JSON.parse(localStorage.getItem(LSC) || "{}"); return Date.now() - (c.le || 0) < 864e5 ? c : { le: Date.now(), k: {} }; } catch (_) { return { le: Date.now(), k: {} }; } };
 export async function catalogueConsole(platform, { max = 180, sur = () => {}, vivant = () => true } = {}) {
   const deja = lisCat().k?.[platform]; if (deja?.length) { sur(deja); return deja; }
-  const L = []; const ids = new Set(); let pages = 1;
+  const L = []; const ids = new Set(); let pages = 1; let entier = true;
   for (let p = 1; p <= pages && L.length < max && vivant(); p++) {
-    const r = await catalogSearch({ platform, page: p, n: 60 }).catch((e) => { if (p === 1) throw e; return null; }); if (!r) break;
+    const lire = () => catalogSearch({ platform, page: p, n: 60 }); // une page qui rate est redemandée une fois ; un catalogue incomplet n'est jamais gardé pour la journée
+    const r = await lire().catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(lire)).catch((e) => { if (p === 1) throw e; return null; }); if (!r) { entier = false; break; }
     pages = r.pages || 1; const neufs = r.items.filter((x) => !ids.has(x.slug)); if (!neufs.length) break;
     neufs.forEach((x) => ids.add(x.slug)); L.push(...neufs); sur(neufs);
   }
-  if (vivant() && L.length) { try { const c = lisCat(); c.k = { ...(c.k || {}), [platform]: L.map((x) => ({ ...x, desc: String(x.desc || "").slice(0, 400), shots: x.shots.slice(0, 5) })) }; localStorage.setItem(LSC, JSON.stringify(c)); } catch (_) { /* plein : tant pis */ } }
+  if (vivant() && entier && L.length) { try { const c = lisCat(); c.k = { ...(c.k || {}), [platform]: L.map((x) => ({ ...x, desc: String(x.desc || "").slice(0, 400), shots: x.shots.slice(0, 5) })) }; localStorage.setItem(LSC, JSON.stringify(c)); } catch (_) { /* plein : tant pis */ } }
   return L;
 }
