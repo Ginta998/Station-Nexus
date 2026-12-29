@@ -6,7 +6,7 @@ import { livreAvecPages, pagesDeLivre } from "@/lib/pages";
 import { reagir } from "@/components/atelier/nexusos/systeme";
 import { Entree, CarteLecteur, Commandes, Rangee, SallePanneau, SallesListe } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { IoAdd, IoSearch, IoStarOutline, IoImageOutline, IoPlay, IoCreateOutline, IoTrashOutline, IoHeart, IoHeartOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import { parsePaste, pasteToBook, nextCote, withCote, setCatalog } from "@/data/
 import AlexPaste from "@/components/atelier/AlexPaste";
 import { splitLots, applyLot, findTarget, countWords } from "@/data/alexandrie/lots";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import { envoyerImages, lirePack, poser } from "@/components/atelier/imagesLivres";
 
 import { ROOMS, TYPES, UPCOMING, COFFRETS, parseBook, BOOKS as LIVRES } from "@/data/alexandrie";
 // Les éditions en coffret de certains livres-journaux : leur reliure par défaut (on la change, ou on remet « Aucune », dans la jaquette)
@@ -217,6 +218,17 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     if (action.startsWith("mode:")) { const m = action.slice(5); editSrc(book, (src) => bodyEdit(src, imgMode(si, m, url)), m === "pleine" ? "Image en pleine page" : m ? "Image en silhouette" : "Image en mise en page normale"); return; }
     setImgFor({ book, si, url });
   };
+  // Installer des images depuis un fichier : elles partent dans la Station, puis chacune prend sa place dans son livre
+  const packR = useRef(null); const [packBusy, setPackBusy] = useState(false);
+  const installer = async (f) => {
+    if (!f || packBusy) return; let p; try { p = await lirePack(f); } catch (e) { toast.error("Installation impossible : " + e.message); return; }
+    const L = Object.entries(p.livres).map(([id, x]) => ({ b: books.find((y) => y.id === id), x })).filter((y) => y.b); if (!L.length) { toast.error("Aucun de tes livres n'est concerné par ce fichier"); return; }
+    if (!(await labConfirm(`Mettre ${Object.keys(p.images).length} images dans ${L.map((y) => `« ${y.b.title} »`).join(", ")} ? Elles remplacent des images déjà en place. Le texte ne change pas.`))) return;
+    setPackBusy(true); const tid = toast.loading("Envoi des images…");
+    try { const url = await envoyerImages(p.images, (k, n) => toast.loading(`Image ${k} sur ${n}`, { id: tid })); toast.dismiss(tid); const cv = {};
+      for (const { b, x } of L) { if (x.images?.length && !(await editSrc(b, (src) => bodyEdit(src, poser(x.images, url)), `« ${b.title} » a ses images`))) throw new Error(`« ${b.title} » n'a pas été modifié`); if (url[x.couverture]) cv[b.id] = url[x.couverture]; }
+      if (Object.keys(cv).length) { const c = { ...rawCovers, ...cv }; setLocalCovers(c); write(LS.covers, c); await at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), covers: c } }); }
+    } catch (e) { toast.dismiss(tid); toast.error("Tout n'a pas été installé : " + errText(e)); } setPackBusy(false); };
   const revertEdit = async (b) => {
     if (!(await labConfirm(`Revenir au texte d'origine de « ${b.title} » ? Tes modifications seront perdues.`))) return;
     try {
@@ -453,12 +465,14 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
             <button className="ax-mk" onClick={() => { if (R) setRoom(null); pickSec("hall"); }} aria-label="Alexandrie — le hall"><span className="lg" aria-hidden="true">亜</span><span className="nm"><b>ALEXANDRIE</b><small className="mono">図書館 · {all.length} VOLUMES</small></span></button>
             <button className="ax-qb" onClick={() => setSearch(true)} aria-label="Chercher un volume" data-testid="alex-find"><IoSearch size={18} /><span>Chercher un volume, un nom, un mot…</span></button>
             <button className="ax-perdre" onClick={() => { const L = all.filter((b) => !b.upcoming); if (L.length) openBook(L[Math.floor(Math.random() * L.length)]); }} aria-label="Se perdre : un volume au hasard" data-testid="alex-perdre"><i aria-hidden="true">迷</i><span>Se perdre</span></button>
+            <input ref={packR} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; installer(f); }} data-testid="alex-images-fichier" />
             <div className="ax-outils">
               <button onClick={() => setOutils(!outils)} aria-expanded={outils} aria-label="Ajouter, coller, actualiser, exporter" data-testid="alex-outils"><IoEllipsisHorizontal size={18} /></button>
               {outils && <><i className="ax-filtre-voile" onClick={() => setOutils(false)} aria-hidden="true" />
               <div className="ax-filtre-p" role="menu" onClick={() => setOutils(false)}>
                 <button role="menuitem" onClick={() => addBook("atelier")} data-testid="alex-add"><span>Écrire un livre</span><IoAdd size={15} /></button>
                 <button role="menuitem" onClick={() => setPaste({ text: "" })} data-testid="alex-paste-open"><span>Coller des livres ou des lots</span><IoClipboardOutline size={15} /></button>
+                <button role="menuitem" onClick={() => packR.current?.click()} disabled={packBusy} data-testid="alex-images"><span>{packBusy ? "Installation…" : "Installer des images"}</span><IoImagesOutline size={15} /></button>
                 <button role="menuitem" onClick={refreshBooks} disabled={refreshing}><span>{refreshing ? "Actualisation…" : "Actualiser la bibliothèque"}</span><IoRefreshOutline size={15} /></button>
                 {liveInfo() && <button role="menuitem" onClick={() => resetLibrary().then(() => toast.success("Livres de la Station remis"))}><span>Revenir aux livres de la Station</span></button>}
                 <button role="menuitem" onClick={exportMine} data-testid="alex-export"><span>Exporter mes livres</span><IoDownloadOutline size={15} /></button>

@@ -678,7 +678,7 @@ async function poolOf(book, term) {
 // tes images (@img), tes vidéos (@yt) chapitre par chapitre, et tes lignes de réglages que la nouvelle version n'a pas.
 const cutHead = (t) => { const i = t.search(/^\s*(-{3,}\s*$|# )/m); return i > 0 ? [t.slice(0, i), t.slice(i)] : ["", t]; };
 const headKey = (l) => (l.match(/^\s*([^:/]{2,40}?)\s*:/) || [])[1]?.trim().toUpperCase() || "";
-const chapKey = (b) => b.trim().replace(/^#\s*/, "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim();
+export const chapKey = (b) => b.trim().replace(/^#\s*/, "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim();
 export function keepMedia(newText, oldText) {
   const [nh, nb] = cutHead(newText); const [oh, ob] = cutHead(oldText || "");
   const keys = new Set(nh.split("\n").map(headKey).filter(Boolean));

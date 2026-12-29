@@ -143,3 +143,9 @@ Un paragraphe. Une ligne vide sépare les paragraphes.
 ```
 
 Pour une VHS : `SALLE : lore`, `FORMAT : vhs`, une ligne `STEAMGRID`, et une ligne `@art` par chapitre. Pour un vinyle : `SALLE : musique`, `FORMAT : vinyle`, des chapitres « Face A », « Face B ».
+
+## Installer des images d'un seul fichier (29 décembre 2026)
+Alexandrie › « … » › **Installer des images**. Le fichier (`.json`) porte les images et leur place : `{ nexus: "alexandrie-images", images: { nom: "data:image/…" }, livres: { id: { couverture, images: [{ ch, i, mode, cap, credit }] } } }`.
+- Les images partent dans la Station de l'artiste, jamais dans le code : elles appartiennent à leurs auteurs. Le fichier ne va pas sur GitHub.
+- Chaque image prend la place d'une image du chapitre ; une pleine page va à la fin du chapitre. Le texte ne bouge pas. Réinstaller ne fait pas de doublon.
+- Code : `components/atelier/imagesLivres.js`. Tests : `tools/ensemble/images_alex.py`, `images_pages.py` (avec un fichier en argument).
