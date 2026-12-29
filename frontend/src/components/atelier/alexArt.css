@@ -14,7 +14,7 @@
 /* la couleur du dos vient du bord de l'image, étirée : le dos va toujours avec l'artwork */
 .ra-dos>i{position:absolute;inset:-6px;background-size:3200% 104%;background-position:4% 50%;filter:blur(5px) saturate(1.05) brightness(.72)}
 .ra-dos::after{content:"";position:absolute;inset:0}
-.ra-dostoile .ra-dos::after,.ra-couture .ra-dos::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.14) 38%,transparent 60%,rgba(0,0,0,.2))}
+.ra-dostoile .ra-dos::after,.ra-couture .ra-dos::after{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.16) 38%,transparent 60%,rgba(0,0,0,.22)),var(--lin) 0 0/130px 130px;background-blend-mode:normal,normal;mix-blend-mode:overlay;opacity:.85}
 .ra-doscuir .ra-dos::after{background:repeating-linear-gradient(180deg,transparent 0 13.5%,rgba(255,240,210,.4) 14.1%,rgba(0,0,0,.12) 15%,rgba(0,0,0,.6) 16.4%,transparent 17.4% 18.6%),radial-gradient(rgba(0,0,0,.32) 1px,transparent 1.6px) 0 0/4px 4px,radial-gradient(rgba(255,255,255,.12) .7px,transparent 1.2px) 2px 2px/5px 5px,linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.2) 40%,rgba(0,0,0,.25))}
 .ra-doscuir .ra-pli{box-shadow:inset 1.5px 0 0 var(--ed-ink)}
 /* la couture : le fil fait le tour du dos, puis descend le long du pli */
@@ -24,7 +24,7 @@
 .ra-pli{position:absolute;top:0;bottom:0;left:var(--dos);width:9%;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 14%,transparent 30%,rgba(0,0,0,.05) 46%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.2) 72%,rgba(255,255,255,.3) 82%,transparent)}
 :is(.ra-plein,.ra-tissu,.ra-tranchor) .ra-pli{width:12%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.2) 14%,rgba(255,255,255,.06) 32%,rgba(0,0,0,.05) 48%,rgba(0,0,0,.5) 62%,rgba(0,0,0,.22) 72%,rgba(255,255,255,.32) 82%,transparent)}
 /* imprimé sur toile */
-.ra-tissu .ra-img::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 2px,rgba(0,0,0,.1) 2px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 2px,rgba(0,0,0,.1) 2px 3px)}
+.ra-tissu .ra-img::after{content:"";position:absolute;inset:0;background:var(--lin) 0 0/170px 170px;mix-blend-mode:soft-light;opacity:.95}
 /* les pages dorées dépassent sur le côté */
 .ra-tranchor .ra-img{right:3%}
 .ra-tranchor.ed-cv{background:repeating-linear-gradient(90deg,rgba(90,60,15,.45) 0 1px,transparent 1px 2px),linear-gradient(180deg,#f7e3a0,#b8862e 30%,#f0d283 55%,#8a6524 80%,#e8c873)}
@@ -32,9 +32,10 @@
 /* la tranche sur l'étagère et en volume */
 .ed-sp.ra-sp{gap:4px;padding:16px 3px 14px;background:var(--ed-base);--dos:100%}
 .ra-sp>*{position:relative}.ra-sp>.ra-dos{position:absolute;width:100%}
-.ra-sp>.ra-dos>i{background-size:900% 104%;filter:blur(4px) brightness(.62)}
+/* assez sombre pour que le titre se lise, même si le bord de l'image est blanc */
+.ra-sp>.ra-dos>i{background-size:900% 104%;filter:blur(4px) brightness(.3) saturate(1.2)}
 .ra-sp>.ra-dos::after{background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.2) 38%,rgba(255,255,255,.08) 55%,rgba(0,0,0,.5))}
-.ra-sp.ra-dostoile>.ra-dos::after,.ra-sp.ra-couture>.ra-dos::after,.ra-sp.ra-tissu>.ra-dos::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 2px,rgba(0,0,0,.12) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.18) 38%,rgba(0,0,0,.5))}
+.ra-sp.ra-dostoile>.ra-dos::after,.ra-sp.ra-couture>.ra-dos::after,.ra-sp.ra-tissu>.ra-dos::after{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(255,255,255,.18) 38%,rgba(0,0,0,.55)),var(--lin) 0 0/130px 130px;mix-blend-mode:overlay;opacity:.85}
 .ra-sp.ra-couture>.ra-dos::before{background:repeating-linear-gradient(180deg,transparent 0 11.6%,#f1e7d2 11.6% 12.1%,transparent 12.1% 12.5%);opacity:.75}
 .ed-sp.ra-sp .ed-lbl{background:none!important;box-shadow:none!important;color:var(--ed-ink)}
 .ed-sp.ra-sp .ed-lbl .ax-vol-t{color:var(--ed-ink);text-shadow:0 1px 2px rgba(0,0,0,.7)}
@@ -60,7 +61,7 @@
 .ea-cad{position:absolute;inset:0;z-index:2;background:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
 .ea-cad::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),var(--et-c,#1d2430);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,10% 7%,10% 93%,90% 93%,90% 7%,10% 7%)}
 .ea-cad::after{content:"";position:absolute;inset:7% 10%;box-shadow:inset 0 5px 9px -2px rgba(0,0,0,.65),inset 4px 0 7px -3px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.2)}
-.ea-bord{position:absolute;inset:-8px;z-index:-1;background-size:900% 104%;background-position:97% 50%;filter:blur(6px) brightness(.62)}
+.ea-bord{position:absolute;inset:-8px;z-index:-1;background-size:900% 104%;background-position:97% 50%;filter:blur(6px) brightness(.42) saturate(1.15)}
 .ed-etui.ea-c{background:var(--et-c,#1d2430)}
 .ed-etui.ea-c .et3-t{color:var(--et-i,#f4ecdb);text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .ed-etui.ea-c-cristal{background:linear-gradient(90deg,rgba(226,238,248,.7),rgba(150,178,200,.45),rgba(230,240,248,.65))}
@@ -71,7 +72,7 @@
 .et3-book{isolation:isolate}.et3-book .ea-bord{background-position:4% 50%}
 
 /* ---------- Grimoire (29 déc. : « plus de toucher ») : un vieux cuir éclairé de côté, patiné aux bords, repoussé, cousu ; des coins rivetés ---------- */
-:root{--vieux-cuir:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='.055' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url%28%23c%29'/%3E%3C/svg%3E");--cuir-fin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='.16' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.7' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url%28%23c%29'/%3E%3C/svg%3E")}
+:root{--lin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .62' numOctaves='2' seed='4' stitchTiles='stitch' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62 .012' numOctaves='2' seed='9' stitchTiles='stitch' result='b'/%3E%3CfeComposite in='a' in2='b' operator='arithmetic' k2='.5' k3='.5'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.25 1.5 0 0 0 -.25 1.5 0 0 0 -.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23l%29'/%3E%3C/svg%3E");--vieux-cuir:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='.055' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url%28%23c%29'/%3E%3C/svg%3E");--cuir-fin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='.16' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.7' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url%28%23c%29'/%3E%3C/svg%3E")}
 .ed-grimoire .ed-cv{padding:13% 12% 11% 17%}
 .ed-grimoire .ed-pat{background:radial-gradient(115% 95% at 52% 44%,transparent 35%,rgba(10,4,0,.62) 96%),radial-gradient(60% 40% at 64% 30%,rgba(255,214,160,.2),transparent 70%),var(--vieux-cuir) 0 0/190px 190px;background-blend-mode:normal;mix-blend-mode:multiply;box-shadow:none}
 /* le dos arrondi et ses nerfs, le cadre repoussé dans le cuir, le fil le long du bord */
@@ -96,3 +97,4 @@
 .ed-grimoire .ed-title.gothic{font-size:clamp(12px,1.3em,21px);letter-spacing:0;max-width:92%}
 .ed-grimoire .ed-clasp.c1{top:17%}.ed-grimoire .ed-clasp.c2{bottom:17%}
 .ed-gaufre .ed-sp .ed-lbl,.ed-gaufre.ed-sp .ed-lbl{color:#ece6d8}
+.ra-tranchor.ra-nu .ra-vide{right:3%;background:var(--ed-base)}

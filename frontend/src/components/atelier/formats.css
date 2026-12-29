@@ -398,3 +398,22 @@ html[data-tablet] .ax-reader .ax-flow{padding-left:clamp(30px,6.5vw,70px);paddin
 .ax-vol.f-manga .ax-vol-art i{color:#16130f}
 .nx-box.f-bd:is(.mod-comics,.mod-roman,.mod-integrale) .nx-box-front::after{display:none}
 .nx-box.f-bd.mod-integrale{--cloth:#4a2418}.nx-box.f-bd.mod-roman{--cloth:#efe9dc;--th:16px}
+/* les objets : l'icône garde sa forme, même quand le nom passe à la ligne */
+.jq-fmt button{height:auto;min-height:84px;justify-content:flex-start;padding:12px 4px 9px;line-height:1.15}.jq-fmt .fmt-ic{flex:none;margin-top:auto}.jq-fmt button{text-wrap:balance}
+/* téléphone : l'aperçu et « Enregistrer » restent à l'écran pendant qu'on choisit */
+@media (max-width:760px){
+  .ax-fiche.jq-dlg{padding:0!important;gap:0;width:100vw!important;max-width:100vw!important;max-height:100dvh!important;height:100dvh;border:0}
+  .jq-dlg .ax-fiche-top{position:sticky;top:0;z-index:12;width:100%;margin:0;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 8px;box-sizing:border-box;background:var(--bg-primary,#0b0b12)}
+  .jq-dlg .jq-layout{width:100%;padding:0 14px;box-sizing:border-box;gap:10px}
+  .jq-dlg .jq-left{position:sticky;top:calc(40px + env(safe-area-inset-top,0px));z-index:11;margin:0 -14px;padding:0 14px 10px;gap:0;background:var(--bg-primary,#0b0b12);box-shadow:0 10px 14px -12px rgba(0,0,0,.6)}
+  .jq-dlg .jq-left h3,.jq-dlg .jq-left .jq-sub{display:none}
+  .jq-dlg .jq-prev{padding:12px 8px}
+  .jq-dlg .jq-prev-row,.jq-dlg .jq-prev.av-etui .jq-prev-row{--z:.5}
+  .jq-dlg .jq-right{padding:0}
+  .jq-dlg .jq-grp{scroll-margin-top:260px}
+  .jq-dlg>.ax-acts{position:sticky;bottom:0;z-index:12;width:100%;margin:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--bg-primary,#0b0b12);box-shadow:0 -10px 14px -12px rgba(0,0,0,.6)}
+}
+@media (max-width:760px){.ax-fiche-wrap:has(>.jq-dlg){padding:0!important}}
+/* le flou derrière la fenêtre se recalculait à chaque choix : un voile suffit */
+.ax-fiche-wrap:has(>.jq-dlg){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:color-mix(in srgb,var(--bg-primary,#0b0b12) 82%,transparent)!important}
+.ax-fiche.jq-dlg{background:var(--bg-primary,#0b0b12)}

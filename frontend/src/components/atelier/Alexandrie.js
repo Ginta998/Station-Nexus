@@ -33,7 +33,7 @@ import Box3D from "@/components/nexus/Box3D";
 import { launchDuration } from "@/components/nexus/launchTiming";
 import "@/components/atelier/alexandrie.css";
 import { EtuiLaunch, edOf } from "@/components/atelier/AlexEdition";
-import { habiller, FORMATS } from "@/lib/jaquette";
+import { habiller, objetOf, relOf, versObjet, OBJETS } from "@/lib/jaquette";
 import { NOTEK, AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
 donnerLivres(LIVRES); setCatalog(alexCatalog().books);
 // compatibilité : les autres fichiers importaient ces pièces d'ici
@@ -253,7 +253,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     !upc && { id: "fav", label: favs.includes(b.id) ? "Retirer des coups de cœur" : "Coup de cœur", icon: favs.includes(b.id) ? <IoHeart size={14} /> : <IoHeartOutline size={14} />, onClick: () => toggleFav(b.id) },
     !upc && { id: "pdf", label: "Exporter en PDF", icon: <IoPrintOutline size={14} />, onClick: () => exportBook(b, covers[b.id], bookNotes(at, b.id, 0)) },
     "-",
-    !upc && { id: "format", label: "Format", icon: <IoColorPaletteOutline size={14} />, sub: [...FORMATS, ["", "Celui d'origine"]].map(([f, l]) => ({ id: "fmt-" + (f || "o"), label: ((spineOf(b.id)?.format || "") === f ? "✓ " : "") + l, onClick: () => { const { format: _f, ...rest } = spineOf(b.id) || {}; const v = f ? { ...rest, format: f } : rest; saveSpine(b.id, Object.keys(v).length ? v : null, f ? `Désormais : ${l.toLowerCase()}` : "Format d'origine remis"); } })) },
+    !upc && { id: "format", label: "L'objet", icon: <IoColorPaletteOutline size={14} />, sub: [...OBJETS, ["", "Celui d'origine"]].map(([f, l]) => ({ id: "fmt-" + (f || "o"), label: ((spineOf(b.id)?.format || relOf(spineOf(b.id)) ? objetOf(spineOf(b.id), spineOf(b.id).format || "livre") : "") === f ? "✓ " : "") + l, onClick: () => { const { format: _f, reliure: _r, etui: _e, ...rest } = spineOf(b.id) || {}; const v = f ? versObjet(spineOf(b.id) || {}, f) : rest; saveSpine(b.id, Object.keys(v).length ? v : null, f ? `Désormais : ${l.toLowerCase()}` : "Format d'origine remis"); } })) },
     !upc && { id: "spine", label: "Jaquette et reliure…", icon: <IoColorPaletteOutline size={14} />, onClick: () => setSpineFor(b) },
     { id: "cover", label: covers[b.id] ? "Changer l'artwork" : "Mettre un artwork", icon: <IoImageOutline size={14} />, onClick: () => setCoverFor(b) },
     covers[b.id] && { id: "uncover", label: "Retirer l'artwork", icon: <IoTrashOutline size={14} />, onClick: () => saveCover(b.id, "") },

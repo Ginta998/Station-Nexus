@@ -275,3 +275,14 @@ html[data-clair] .ax-pd .ax-pd-note{color:#7a4d06}html[data-clair] .ax-pd .ax-pd
 .look-light.tex-grain{--bk-bg:var(--ax-grain-soft),radial-gradient(110% 80% at 50% 50%,transparent 60%,rgba(0,0,0,.16)),var(--paper)}
 .look-light.tex-news{--bk-bg:radial-gradient(75% 55% at 50% 50%,transparent,rgba(90,70,30,.08)),var(--ax-grain-soft),var(--paper)}
 @media(max-width:720px){.ax-pd .ax-pd-head{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.ax-pd .ax-pd-head>div:first-child{grid-column:1/-1;padding-right:54px}.ax-pd .ax-pd-head{position:relative}.ax-pd .ax-pd-x{position:absolute;right:12px;top:10px}.ax-pd .ax-pd-file{justify-content:center}.ax-pd .ax-pd-tpl{grid-column:1/-1;order:3;gap:6px}.ax-pd .ax-pd-tpl>span.mono{width:100%}.ax-pd .ax-pd-tb{flex:1}.ax-pd .ax-pd-tb button:first-child{flex:1;padding:6px 4px}.ax-pd .ax-pd-tb button+button{display:none}}
+
+/* ---------- 29 déc. : un codex sans image se lit. L'encre du livre papier ne passe plus dessus (elle donnait des titres rouge sombre sur noir),
+   l'accent éclaire le plat, l'emblème et les grandes lettres se voient. ---------- */
+.ax-cover.f-codex:not([style*="--fg"]){--fg:#f1f3f6}
+.ax-cover.f-codex:not(.img){background:radial-gradient(95% 62% at 50% 26%,color-mix(in srgb,var(--cxt) 40%,transparent),transparent 78%),linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--cxbg)}
+.ax-cover.f-codex:not(.img)[style*="--spc"]{background:radial-gradient(95% 62% at 50% 26%,color-mix(in srgb,var(--spc) 40%,transparent),transparent 78%),linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),var(--cxbg)}
+.ax-cover.f-codex:not(.img) .cxc-em{color:color-mix(in srgb,var(--spc,var(--cxt)) 45%,#fff);text-shadow:0 2px 0 rgba(0,0,0,.45),0 -1px 0 rgba(255,255,255,.3)}
+.ax-cover.f-codex:not(.img) .cxc-big{-webkit-text-stroke-color:color-mix(in srgb,var(--spc,var(--cxt)) 75%,transparent)}
+.cxc-plate b{font-size:14px;letter-spacing:.1em}.cxc-plate small{color:#a4abb6}
+.ax-cover.f-codex:not(.img) .cxc-ttl b{font-size:25px}.cxc-ttl small{white-space:normal;color:#aab2bf}
+.ax-gc .ax-cover.f-codex :is(.cxc-plate,.cxc-ttl) b{color:var(--fg)!important}

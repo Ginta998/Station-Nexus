@@ -12,7 +12,7 @@ import "@/components/atelier/formats.css";
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
   sans le catalogue des livres, pour que la station publique reste légère.
 */
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, memo, useDeferredValue } from "react";
 import { playPageTurn } from "@/lib/sound";
 import { createFeuilleteur } from "@/lib/feuilleteur";
 import { paginer, pageNode } from "@/lib/paginer";
@@ -1623,9 +1623,11 @@ const uneAutre = (x) => { const pick = (a) => a[Math.floor(Math.random() * a.len
   const r = pick(RELIURES.filter((y) => y.k !== "motif" && !y.art && !y.old)).k;
   return { ...x, reliure: r, color: "", ink: "", inkSet: false, relInk: "", relX: mx, ...(x.etui === "oui" ? { etuiS: pick(ETUIS.filter((e) => !e.k.startsWith("m-"))).k, etuiC: "", etuiI: "" } : {}) }; };
 // une vignette : l'objet lui-même, avec son artwork, dans chaque modèle (on voit ce qu'on choisit)
-const Vu = ({ b, sp, cover }) => <span className="jq-vu"><Face b={jaqPreview(b, sp)} cover={cover} /></span>;
+// (gardée telle quelle tant que ses réglages à elle ne changent pas : le menu répond tout de suite)
+const Vu = memo(({ b, sp, cover }) => <span className="jq-vu"><Face b={jaqPreview(b, sp)} cover={cover} /></span>, (a, z) => a.cover === z.cover && a.b.id === z.b.id && a.b.title === z.b.title && JSON.stringify(a.sp) === JSON.stringify(z.sp));
 export function JaquetteFields({ b, sp, setSp, cover, lockFormat = false, formats = null, only = "", hide = "" }) {
   const hid = (k) => hide.split(",").includes(k);
+  const spV = useDeferredValue(sp); // l'aperçu et le bouton d'abord, les vignettes juste après
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
   useSpineFont(sp.font);
   const fmt = jaqFmt(b, sp); const obj = objetOf(sp, fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs"; const art = rel && artRel(sp.reliure); const mods = MODELES[fmt];
@@ -1664,14 +1666,14 @@ export function JaquetteFields({ b, sp, setSp, cover, lockFormat = false, format
         <p className="jq-l">Le cartel</p>{seg("cartel", [["", "Avec"], ["non", "Sans"]], "jaq-tb-cartel")}
       </G>}
       {!only && mods && <G n={num()} t={fmt === "bd" ? "Le modèle de BD" : "Le modèle de manga"} id="jq-g-mod">
-        <div className="jq-cards jq-vus">{mods.map(([k2, l, h]) => <button type="button" key={k2 || "def"} className={modOf(sp, fmt) === k2 ? "on" : ""} onClick={() => set("mod", k2)} data-testid={`jaq-mod-${k2 || "def"}`}><Vu b={b} sp={{ ...sp, format: fmt, mod: k2 }} cover={cover} /><b>{l}</b><small>{h}</small></button>)}</div>
+        <div className="jq-cards jq-vus">{mods.map(([k2, l, h]) => <button type="button" key={k2 || "def"} className={modOf(sp, fmt) === k2 ? "on" : ""} onClick={() => set("mod", k2)} data-testid={`jaq-mod-${k2 || "def"}`}><Vu b={b} sp={{ ...spV, format: fmt, mod: k2, reliure: "", etui: "", etuiS: "" }} cover={cover} /><b>{l}</b><small>{h}</small></button>)}</div>
       </G>}
       {!only && rel && <G n={num()} t="La reliure" id="jq-g-rel">
         {!hid("cards") && <>
           <p className="jq-l">L'artwork entier</p>
-          <div className="jq-cards jq-vus">{RELIURES.filter((r) => r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...sp, format: "livre", reliure: r.k, etui: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
+          <div className="jq-cards jq-vus">{RELIURES.filter((r) => r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...spV, format: "livre", reliure: r.k, etui: "", etuiS: "", mod: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
           <p className="jq-l">Reliures d'atelier · l'image dans son cadre</p>
-          <div className="jq-cards jq-vus">{RELIURES_CHOIX(sp.reliure).filter((r) => !r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...sp, format: "livre", reliure: r.k, etui: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
+          <div className="jq-cards jq-vus">{RELIURES_CHOIX(sp.reliure).filter((r) => !r.art).map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><Vu b={b} sp={{ ...spV, format: "livre", reliure: r.k, etui: "", etuiS: "", mod: "" }} cover={cover} /><b>{r.label}</b><small>{r.hint}</small></button>)}</div>
         </>}
         {!art && <div className="jq-seg jq-autre"><button type="button" onClick={() => setSp((x) => uneAutre(x))} data-testid="jaq-une-autre">Une autre reliure, au hasard</button></div>}
         {rel && sp.reliure === "motif" && <>
@@ -1741,6 +1743,8 @@ export const jaqClean = (sp) => { const { inkSet, ...v } = sp; const keep = Obje
 
 export function SpineDialog({ b, current, origine, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
   const [sp, setSp] = useState(() => ({ ...(origine || {}), ...(current || {}) }));
+  // Échap ferme cette fenêtre, et elle seule (avant, la salle derrière se fermait aussi)
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); onClose?.(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [onClose]);
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
       <div className="ax-fiche ax-spdlg jq-dlg" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Jaquette et reliure">
