@@ -707,10 +707,11 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // la révélation douce du bureau : elle commence quand le splash de l'Atelier se dissout (il se monte derrière lui)
   const [attente, setAttente] = useState(() => !!document.documentElement.dataset.splash); // sous le splash : le bureau est prêt mais caché
   const [revele, setRevele] = useState(() => !document.documentElement.dataset.splash);
-  useEffect(() => { let t = 0; const go = () => { t = setTimeout(() => setRevele(false), 3200); };
-    if (!document.documentElement.dataset.splash) { go(); return () => clearTimeout(t); }
-    const mo = new MutationObserver(() => { if (!document.documentElement.dataset.splash) { mo.disconnect(); setAttente(false); } /* le bureau est déjà là, sous le splash opaque : le splash se dissout dessus (un vrai fondu, sans creux) */ });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-splash"] }); return () => { mo.disconnect(); clearTimeout(t); }; }, []);
+  // 29 déc. (Brichel : « je vais dans mon atelier et je ne vois rien ») : si le splash finissait juste avant que le bureau ne l'écoute, il restait caché
+  // pour toujours. Le bureau vérifie maintenant lui-même, et se montre quoi qu'il arrive.
+  useEffect(() => { let t = 0; const h = document.documentElement, t0 = Date.now(); if (!attente) { t = setTimeout(() => setRevele(false), 3200); return () => clearTimeout(t); }
+    const voir = () => { if (!h.dataset.splash || Date.now() - t0 > 14000) setAttente(false); }; // le bureau est déjà là, sous le splash opaque : le splash se dissout dessus (un vrai fondu, sans creux)
+    voir(); const mo = new MutationObserver(voir); mo.observe(h, { attributes: true, attributeFilter: ["data-splash"] }); t = setInterval(voir, 300); return () => { mo.disconnect(); clearInterval(t); }; }, [attente]);
   const [veille, setVeille] = useState(false);
 
   // Rei vit dans le dock (plus de doublon en bas à droite) ; par elle, on appelle les autres selon la question
