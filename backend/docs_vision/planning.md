@@ -29,7 +29,7 @@ Brichel : « si j'ai dix sorties, comment on fait ? » et « il faut clairement 
 - À la sortie, ceux qui suivent l'œuvre reçoivent leur notification habituelle, pas deux.
 
 ## « Préviens-moi »
-`components/nexus/Previens.js` : le même bouton sur l'accueil, le planning et dans le monde d'une œuvre. Il suit cette sortie et rien d'autre (`release_watch`). Avec un compte : une notification si l'appareil en reçoit, sinon un mail. Sans compte : un mail. Un nouvel appareil est réglé sur « Mes messages », jamais sur « Tout » : le Salon ne lui écrit pas.
+`components/nexus/Previens.js` : le même bouton sur l'accueil, le planning et dans le monde d'une œuvre. Il vaut pour la prochaine sortie, puis s'arrête (`release_watch`, `pour: sortie`, `fini`) ; « Et la suite aussi » le prolonge. Une œuvre publiée à la main prévient aussi ceux qui l'attendaient (`sorti_main`). Avec un compte : une notification si l'appareil en reçoit, sinon un mail. Sans compte : un mail ; si la Station n'envoie pas de mails, on propose un compte. Sans notification ni mail possible, rien n'est noté et on le dit. Le planning demande toutes les cloches en une fois (`/watch/miennes`). Un nouvel appareil est réglé sur « Mes messages », jamais sur « Tout » : le Salon ne lui écrit pas.
 
 ## La date perdue du 31
 « Tout publier » mettait en ligne une œuvre programmée sans effacer sa date : l'Atelier disait le 31, le planning rien. Le bouton laisse maintenant les œuvres programmées ; le serveur efface la date d'une œuvre mise en ligne ; le planning dit « déjà ouverte à ton public » s'il en reste une.

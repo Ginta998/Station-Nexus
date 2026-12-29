@@ -17,7 +17,7 @@ const day = (iso) => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long"
 
 export default function ReleaseNext({ item, onSupport, compact = false }) {
   const nr = item?.next_release;
-  const p = usePrevenir(nr ? item.id : "");
+  const p = usePrevenir(nr ? item.id : "", nr?.at || "");
   const [now, setNow] = useState(Date.now());
   const [email, setEmail] = useState("");
   const [hide, setHide] = useState(false);
@@ -40,10 +40,12 @@ export default function ReleaseNext({ item, onSupport, compact = false }) {
       {nr.early_at && new Date(nr.early_at).getTime() > now - 1 && (
         <p className="nw-next-e">Les soutiens{nr.early_tier_name ? ` (${nr.early_tier_name} et au-dessus)` : ""} le lisent dès le {day(nr.early_at)}. {onSupport && <button onClick={onSupport}>Soutenir la station</button>}</p>
       )}
-      {p.demande && !p.fait && <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && p.faire(email || " ")} placeholder="ton@email.fr" aria-label="Ton adresse email" autoFocus data-testid="nw-next-email" />}
-      <button className={"nw-next-go" + (p.fait ? " on" : "")} disabled={p.att} onClick={() => p.faire(p.demande ? email || " " : "")} data-testid="nw-next-watch">
-        {p.fait ? <><IoNotifications size={15} /> Tu seras prévenu</> : <><IoNotificationsOutline size={15} /> {p.demande ? "Valider" : "Préviens-moi"}</>}
+      {p.demande === "compte" && !p.fait && <button className="nw-next-go" onClick={p.compte}>Créer un compte pour être prévenu</button>}
+      {p.demande === "mail" && !p.fait && <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && p.faire(email || " ")} placeholder="ton@email.fr" aria-label="Ton adresse email" autoFocus data-testid="nw-next-email" />}
+      <button className={"nw-next-go" + (p.fait ? " on" : "")} disabled={p.att} onClick={() => p.faire(p.demande === "mail" ? email || " " : "")} data-testid="nw-next-watch">
+        {p.fait ? <><IoNotifications size={15} /> Tu seras prévenu</> : <><IoNotificationsOutline size={15} /> {p.demande === "mail" ? "Valider" : "Préviens-moi"}</>}
       </button>
+      {p.fait && p.suivre && <button className={"nw-next-go" + (p.suite ? " on" : "")} role="checkbox" aria-checked={p.suite} disabled={p.att} onClick={p.suivre} data-testid="nw-next-suite">{p.suite ? "Tu suis aussi la suite" : "Et la suite aussi"}</button>}
     </aside>
   );
 }

@@ -31,6 +31,6 @@ export default function ProchaineSortie({ s, kanji, admin, ouvrir, regler, progr
       {at && <div className="cd"><Compte key={at} d={s} fini={relire} /></div>}
       {admin && s.cachee && <div className="dcache" data-testid="drop-cachee">Toi seul vois ce compte à rebours.</div>}
       {admin ? <div className="dact"><button type="button" className="notify" onClick={clic(() => regler(s))} data-testid="drop-regler"><IoCalendarOutline size={17} aria-hidden="true" /> {s.cachee ? "Le montrer à mon public" : at ? "Changer la date" : "Choisir la date"}</button><button type="button" className="notify doux" onClick={clic(planning)} data-testid="drop-planning">Planning</button></div>
-        : <Previens id={s.genre === "event" ? s.e.id : it?.id} className="notify" />}
+        : <Previens id={s.genre === "event" ? s.e.id : it?.id} at={at || ""} className="notify" />}
     </div></div></section>;
 }

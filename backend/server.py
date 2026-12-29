@@ -1544,12 +1544,22 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
         await affiche_api.oublier(db, cid)
     data["parutions"] = _parutions(old, data)
     if not data.get("brouillon") and not data.get("coming_soon"):
+        if old.get("brouillon") or old.get("coming_soon"):
+            data.update(_sortie_main(old, False, False))
         data["sort_le"] = ""  # déjà sur la Station : plus de date de sortie en attente
     await db.creations.update_one({"id": cid}, {"$set": data})
     if data.get("credits") or old.get("credits"):
         await _credits.accorder(cid)
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     return Creation(**doc)
+
+
+def _sortie_main(old: dict, brouillon: bool, annoncee: bool) -> dict:
+    """L'artiste publie lui-même une œuvre que des gens attendaient : _release_pass les prévient, comme pour une sortie programmée."""
+    if brouillon or annoncee:
+        return {"sorti_main": ""}
+    attendue = old.get("coming_soon") or (old.get("category") == "avenir" and not old.get("engage")) or (old.get("brouillon") and "sortie" in (old.get("rappels") or []))
+    return {"sorti_main": now_iso()} if attendue else {}
 
 
 class BrouillonInput(BaseModel):
@@ -1593,7 +1603,7 @@ async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(requir
         _exiger_engagement(old)
     if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
         await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
-    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"engage": ""} if payload.brouillon else {}), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {"sort_le": ""} if not payload.brouillon and not old.get("coming_soon") else {}), "sorti_le": "", "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), **({"engage": ""} if payload.brouillon else {}), **({"coming_soon": False, "sort_le": ""} if payload.sortie else {"sort_le": ""} if not payload.brouillon and not old.get("coming_soon") else {}), "sorti_le": "", **_sortie_main(old, bool(payload.brouillon), bool(old.get("coming_soon")) and not payload.sortie), "updated_at": now_iso(), "parutions": _parutions(old, {**old, "brouillon": bool(payload.brouillon)})}})
     if old.get("credits"):
         await _credits.accorder(cid)
     return {"ok": True, "brouillon": bool(payload.brouillon)}
@@ -4561,6 +4571,7 @@ async def share_card(cid: str, u: Optional[str] = None, v: str = ""):
 # ---------------- Alertes de sortie : « Me prévenir », notification et email automatiques ----------------
 class WatchIn(BaseModel):
     email: str = ""
+    suite: Optional[bool] = None  # vrai : aussi les chapitres et épisodes suivants ; sinon la demande s'arrête à la prochaine sortie
 
 
 def _unit_label(c: dict, u: dict, kind: str, i: int) -> str:
@@ -4568,12 +4579,20 @@ def _unit_label(c: dict, u: dict, kind: str, i: int) -> str:
     return f"{word} {i}" + (f" · {u.get('title')}" if u.get("title") else "")
 
 
+@api_router.get("/watch/miennes")
+async def mes_watch(authorization: Optional[str] = Header(None)):
+    """Tout ce que cette personne attend sur cette Station, en une demande (le planning a une cloche par sortie)."""
+    uid = await _optional_uid(authorization)
+    L = await db.release_watch.find({"user_id": uid, "fini": {"$exists": False}}, {"_id": 0, "creation_id": 1, "pour": 1}).to_list(1000) if uid else []
+    return {"mail": bool(_resend_key()), "suivies": {w["creation_id"]: w.get("pour") != "sortie" for w in L}}
+
+
 @api_router.get("/creations/{cid}/watch")
 async def get_watch(cid: str, authorization: Optional[str] = Header(None)):
     uid = await _optional_uid(authorization)
-    if not uid:
-        return {"watching": False}
-    return {"watching": bool(await db.release_watch.find_one({"creation_id": cid, "user_id": uid}))}
+    mail = bool(_resend_key())  # sans envoi de mails, la Station ne promet pas un mail
+    w = await db.release_watch.find_one({"creation_id": cid, "user_id": uid, "fini": {"$exists": False}}, {"_id": 0, "pour": 1}) if uid else None
+    return {"watching": bool(w), "suite": bool(w) and w.get("pour") != "sortie", "mail": mail}
 
 
 @api_router.post("/creations/{cid}/watch")
@@ -4585,11 +4604,18 @@ async def add_watch(cid: str, body: WatchIn, request: Request, authorization: Op
     email = ((user or {}).get("email") or body.email or "").strip().lower()
     if not user and (not email or "@" not in email or len(email) > 200):
         raise HTTPException(400, "Adresse email invalide")
+    if not user and not _resend_key():
+        raise HTTPException(409, "Cette Station n'envoie pas de mails pour l'instant")
+    pour = "suite" if body.suite else "sortie"
     q = {"creation_id": cid, **({"user_id": user["id"]} if user else {"email": email})}
-    if not await db.release_watch.find_one(q):
+    deja = await db.release_watch.find_one(q, {"_id": 0, "id": 1, "fini": 1})
+    if deja:
+        if body.suite is not None or deja.get("fini"):
+            await db.release_watch.update_one({"id": deja["id"]}, {"$set": {"pour": pour}, "$unset": {"fini": ""}})
+    else:
         await db.release_watch.insert_one({**q, "id": str(uuid.uuid4()), "email": email, "user_id": (user or {}).get("id", ""),
-                                           "token": uuid.uuid4().hex, "created_at": now_iso()})
-    return {"watching": True}
+                                           "token": uuid.uuid4().hex, "pour": pour, "created_at": now_iso()})
+    return {"watching": True, "suite": pour == "suite"}
 
 
 @api_router.delete("/creations/{cid}/watch")
@@ -4635,7 +4661,7 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
     url = f"{_base_ici()}/oeuvre/{c['id']}"
     tiers = await _site_tiers()
     # destinataires : « Me prévenir » + ceux qui ont l'œuvre en coup de cœur
-    watchers = await db.release_watch.find({"creation_id": c["id"]}, {"_id": 0}).to_list(5000)
+    watchers = await db.release_watch.find({"creation_id": c["id"], "fini": {"$exists": False}}, {"_id": 0}).to_list(5000)
     fav_users = await db.users.find({"favorites": c["id"]}, {"_id": 0, "id": 1}).to_list(5000)
     uids = {w["user_id"] for w in watchers if w.get("user_id")} | {f["id"] for f in fav_users}
     if early:  # l'avant-première ne prévient que les abonnés éligibles
@@ -4646,6 +4672,8 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
                 ok.add(uid)
         uids = ok
         watchers = [w for w in watchers if w.get("user_id") in ok]
+    if not early:  # « Préviens-moi » valait pour cette sortie : la demande s'arrête là, sauf pour qui suit la suite
+        await db.release_watch.update_many({"creation_id": c["id"], "pour": "sortie", "fini": {"$exists": False}}, {"$set": {"fini": now_iso()}})
     data = {"title": ("En avant-première : " if early else "") + c.get("title", ""), "body": f"{label} est en ligne.",
             "url": f"/oeuvre/{c['id']}", "tag": f"rel-{u.get('id')}{'-e' if early else ''}", "kind": "public"}
     pushed = 0
@@ -4678,13 +4706,16 @@ async def _release_pass():
     now = datetime.now(timezone.utc)
     _DUES.pop(STATION.get(), None)
     await _sorties_dues()  # les œuvres entières : à la minute, même si personne ne visite
-    async for c in db.creations.find({"sorti_le": {"$gt": (now - timedelta(days=2)).isoformat()}}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "sorti_le": 1}):
-        sid = f"oeuvre:{c['id']}:{c['sorti_le']}"
+    depuis = {"$gt": (now - timedelta(days=2)).isoformat()}
+    async for c in db.creations.find({"$or": [{"sorti_le": depuis}, {"sorti_main": depuis}], "brouillon": {"$ne": True}, "coming_soon": {"$ne": True}}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "sorti_le": 1, "sorti_main": 1}):
+        sid = f"oeuvre:{c['id']}:{c.get('sorti_le') or c['sorti_main']}"
         if await db.release_sent.find_one({"id": sid}):
             continue
         await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
         await _credits.accorder(c["id"])  # les personnes créditées l'apprennent à la sortie, pas avant
         await _notify_release(c, {"id": c["id"]}, "oeuvre", 0)
+        if not c.get("sorti_le"):
+            continue  # publiée à la main : l'artiste le sait déjà
         siens = (await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "proprietaires": 1}) or {}).get("proprietaires") or []
         async for a in db.users.find({"$or": [{"is_admin": True}, {"id": {"$in": siens}}]}, {"_id": 0, "id": 1}):  # l'artiste aussi, sur ses appareils
             if not await _admin_ici(a["id"]):

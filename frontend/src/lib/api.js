@@ -279,8 +279,8 @@ export const deleteNewsletter = (id) => api.delete(`/newsletters/${id}`).then((r
 export const sendNewsletter = (id) => api.post(`/newsletters/${id}/send`).then((r) => r.data);
 
 // ---- Alertes de sortie (« Me prévenir »)
-export const getWatch = (cid) => api.get(`/creations/${cid}/watch`).then((r) => r.data);
-export const watchCreation = (cid, email = "") => api.post(`/creations/${cid}/watch`, { email }).then((r) => r.data);
+export const mesWatch = () => api.get("/watch/miennes").then((r) => r.data);
+export const watchCreation = (cid, email = "", suite = null) => api.post(`/creations/${cid}/watch`, { email, suite }).then((r) => r.data);
 export const unwatchCreation = (cid) => api.delete(`/creations/${cid}/watch`).then((r) => r.data);
 
 // ---- Tes chiffres : visites anonymes (un identifiant aléatoire par navigateur, rien d'autre)

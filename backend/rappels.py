@@ -52,20 +52,20 @@ async def _a_venir(db):
     """Tout ce qui a une date et des rappels : (clé, nom, cible, jour entier, moments, mot, adresse, choisi le, œuvre)."""
     ici = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     K = (("chapters", "Chapitre"), ("episodes", "Épisode"), ("tracks", "Titre"))
-    P = {"_id": 0, "id": 1, "title": 1, "tagline": 1, "brouillon": 1, "coming_soon": 1, "sort_le": 1, "sorti_le": 1, "sortie_mot": 1, "rappels": 1, "rappels_le": 1}
-    async for c in db.creations.find({"rappels.0": {"$exists": True}, "$or": [{"sort_le": {"$gt": ""}}, {"sorti_le": {"$gt": ici}}]}, P):
+    P = {"_id": 0, "id": 1, "title": 1, "tagline": 1, "brouillon": 1, "coming_soon": 1, "sort_le": 1, "sorti_le": 1, "sorti_main": 1, "sortie_mot": 1, "rappels": 1, "rappels_le": 1}
+    async for c in db.creations.find({"rappels.0": {"$exists": True}, "$or": [{"sort_le": {"$gt": ""}}, {"sorti_le": {"$gt": ici}}, {"sorti_main": {"$gt": ici}}]}, P):
         t, url, mot = parse_iso(c.get("sort_le")), f"/oeuvre/{c['id']}", c.get("sortie_mot") or c.get("tagline") or ""
         if t and c.get("coming_soon"):  # une sortie que le public ne voit pas ne s'annonce qu'une fois sortie
             yield f"o:{c['id']}", c.get("title") or "", t, False, [k for k in c["rappels"] if k != "sortie"], mot, url, c.get("rappels_le"), c["id"]
-        elif not t and parse_iso(c.get("sorti_le")) and not c.get("brouillon") and not c.get("coming_soon"):
-            yield f"o:{c['id']}", c.get("title") or "", parse_iso(c["sorti_le"]), False, [k for k in c["rappels"] if k == "sortie"], mot, url, "", c["id"]
+        elif not t and parse_iso(c.get("sorti_le") or c.get("sorti_main")) and not c.get("brouillon") and not c.get("coming_soon"):
+            yield f"o:{c['id']}", c.get("title") or "", parse_iso(c.get("sorti_le") or c.get("sorti_main")), False, [k for k in c["rappels"] if k == "sortie"], mot, url, "", c["id"]
     P = {"_id": 0, "id": 1, "title": 1, "annonces_suites": 1, **{f"{k}.{f}": 1 for k, _ in K for f in ("id", "title", "release_at", "masque")}}
-    async for c in db.creations.find({"annonces_suites": {"$gt": {}}, "brouillon": {"$ne": True}, "coming_soon": {"$ne": True}}, P):
+    async for c in db.creations.find({"$or": [{"annonces_suites": {"$gt": {}}}, {"tracks.release_at": {"$gt": ici}}], "brouillon": {"$ne": True}, "coming_soon": {"$ne": True}}, P):
         for k, nom in K:
             for i, u in enumerate(c.get(k) or []):
-                a, t = c["annonces_suites"].get(u.get("id")) or {}, parse_iso(u.get("release_at"))
-                if t and a.get("rappels") and not u.get("masque"):
-                    yield f"s:{u['id']}", f"{c.get('title') or ''}, {nom.lower()} {i + 1}", t, False, a["rappels"], a.get("mot") or "", f"/oeuvre/{c['id']}", a.get("le"), c["id"]
+                a, t = (c.get("annonces_suites") or {}).get(u.get("id")) or {}, parse_iso(u.get("release_at"))
+                if t and (a.get("rappels") or k == "tracks") and not u.get("masque"):
+                    yield f"{'t' if k == 'tracks' else 's'}:{u['id']}", f"{c.get('title') or ''}, {nom.lower()} {i + 1}", t, False, a.get("rappels") or [], a.get("mot") or "", f"/oeuvre/{c['id']}", a.get("le"), c["id"]
     async for e in db.roadmap.find({"date_type": "exact", "release_date": {"$gt": ici[:10]}}, {"_id": 0, "poster": 0}):
         brut = str(e.get("release_date") or "")
         jour = "T" not in brut
@@ -90,8 +90,8 @@ def _dire(nom, k, t, jour, mot):
 async def passe():
     db, maintenant = _ctx["db"], datetime.now(timezone.utc)
     async for cle, nom, t, jour, R, mot, url, choisi, cid in _a_venir(db):
-        # l'œuvre, le chapitre et l'épisode ont leur annonce de sortie (_notify_release) ; un évènement n'en a pas : qui l'a demandé est prévenu ici, toujours
-        seul = cle.startswith("e:")
+        # l'œuvre, le chapitre et l'épisode ont leur annonce de sortie (_notify_release) ; un évènement et un titre musical n'en ont pas : qui l'a demandé est prévenu ici, toujours
+        seul = cle[0] in "et"
         for k in [*R, *(["sortie"] if seul and "sortie" not in R else [])]:
             q = moment(t, k, jour) if k in MOMENTS else None
             if not q or q > maintenant or maintenant - q > MOMENTS[k][1] or (choisi and parse_iso(choisi) and parse_iso(choisi) > q):
@@ -101,7 +101,9 @@ async def passe():
             r = await db.release_sent.update_one({"id": sid}, {"$setOnInsert": {"id": sid, "creation_id": cid, "at": now_iso()}}, upsert=True)
             if not r.upserted_id:
                 continue
-            suivent = await db.release_watch.find({"creation_id": cid}, {"_id": 0}).to_list(5000)
+            suivent = await db.release_watch.find({"creation_id": cid, "$or": [{"fini": {"$exists": False}}, {"fini": {"$gt": (maintenant - timedelta(hours=12)).isoformat()}}]}, {"_id": 0}).to_list(5000)
+            if k != "sortie" or seul:
+                suivent = [w for w in suivent if not w.get("fini")]
             siens = {w["user_id"] for w in suivent if w.get("user_id")}
             appareils = {s["id"]: s for s in await db.push_subscriptions.find(_ctx["subs_ici"]({"pref": "all"}), {"_id": 0}).to_list(5000)} if k in R else {}
             if k == "sortie" and not seul:  # ceux qui suivent l'œuvre viennent de recevoir sa sortie
@@ -120,6 +122,8 @@ async def passe():
                     mails.add(em)
                     await _ctx["mail"](em, titre, corps, url, w.get("token") or "")
                     await asyncio.sleep(0.6)
+            if seul and k == "sortie":
+                await db.release_watch.update_many({"creation_id": cid, "pour": "sortie", "fini": {"$exists": False}}, {"$set": {"fini": now_iso()}})
             logger.info("Rappel %s (%s) : %d personnes par notification, %d par mail", cle, k, len(recu), len(mails))
 
 
@@ -132,7 +136,7 @@ def build_rappels(db, require_admin, envoyer, subs_ici, mail, mail_pret):
         """Combien de personnes seront prévenues, l'artiste non compté : un nombre, jamais des noms."""
         gens = set(await db.push_subscriptions.distinct("user_id", subs_ici({"pref": "all"})))
         if cid:
-            W = await db.release_watch.find({"creation_id": cid}, {"_id": 0, "user_id": 1, "email": 1}).to_list(5000)
+            W = await db.release_watch.find({"creation_id": cid, "fini": {"$exists": False}}, {"_id": 0, "user_id": 1, "email": 1}).to_list(5000)
             ids = [w["user_id"] for w in W if w.get("user_id")]
             gens |= set(await db.push_subscriptions.distinct("user_id", {"user_id": {"$in": ids}, "pref": {"$ne": "off"}}))
             if mail_pret():

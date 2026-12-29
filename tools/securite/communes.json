@@ -460,8 +460,8 @@
   "qui": [
    "require_admin"
   ],
-  "empreinte": "45c8de34c99c",
-  "sur": "réservé à l'artiste ; compte les abonnés de sa Station et ceux qui suivent l'œuvre ; rend un nombre, jamais une personne ni un appareil"
+  "empreinte": "1a9d117469e3",
+  "sur": "réservé à l'artiste ; compte les abonnés de sa Station et les demandes encore actives ; rend un nombre, jamais une personne"
  },
  "rappels.py passe": {
   "touche": [
@@ -469,8 +469,8 @@
    "users"
   ],
   "qui": [],
-  "empreinte": "a4a119db6784",
-  "sur": "aux abonnés de cette Station, et à ceux qui ont eux-mêmes demandé à être prévenus de cette sortie (release_watch de cette Station) ; dans users, seul l'identifiant est lu"
+  "empreinte": "a60e9f59278f",
+  "sur": "aux abonnés de cette Station et à ceux qui ont demandé cette sortie sur cette Station (release_watch cloisonnée) ; dans users, seul l'identifiant est lu"
  },
  "remparts.py _remparts": {
   "touche": [
@@ -882,8 +882,8 @@
    "users"
   ],
   "qui": [],
-  "empreinte": "b43a31b7d1ea",
-  "sur": "seul le titre du message a changé, les destinataires sont les mêmes"
+  "empreinte": "87fc101369a9",
+  "sur": "mêmes destinataires qu'avant, moins ceux dont la demande est finie ; la demande vit dans release_watch, cloisonnée par Station"
  },
  "server.py _proprietaire_ici": {
   "touche": [
@@ -908,8 +908,8 @@
    "users"
   ],
   "qui": [],
-  "empreinte": "e71bc3bb3d10",
-  "sur": "prévient l'artiste de cette Station sur ses propres appareils ; _admin_ici vérifie qu'elle est à lui"
+  "empreinte": "3e31735d454a",
+  "sur": "prend aussi une œuvre publiée à la main ; ne lit que les œuvres de cette Station ; l'artiste est vérifié par _admin_ici"
  },
  "server.py _send_order_confirmation": {
   "touche": [
