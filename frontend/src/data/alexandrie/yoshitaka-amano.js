@@ -11,6 +11,8 @@ const book = {
   ],
   pics: ["sgdb:Final Fantasy VI", "anime:Vampire Hunter D", "anime:Tenshi no Tamago", "sgdb:Final Fantasy", "anime:Vampire Hunter D: Bloodlust", "sgdb:Final Fantasy IX"],
   text: String.raw`
+!! À SAVOIR :: Les faits et les dates viennent de ses entretiens et de ses biographies. La journée au studio, la première année de liberté et la nuit où il dessine un personnage sont recomposées. La comparaison avec le laque est une idée de ce livre, pas une phrase d'Amano.
+
 # Le bois
 
 Prends un bol. En bois tout nu, léger, un peu rêche. Il boit l'eau, il se fend au soleil. Il ne vaut rien.

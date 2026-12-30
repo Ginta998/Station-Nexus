@@ -22,11 +22,11 @@ Il faut que tu te mettes cela dans la tête avant tout le reste. Il y a en Belgi
 
 André Franquin est né le 3 janvier 1924, à Etterbeek, dans Bruxelles. C'était un jeudi. Cela ne veut rien dire, mais je l'ai vérifié et je le garde.
 
-Tu le connais. Même si tu n'as jamais lu son nom, tu as vu un garçon en espadrilles dormir sur une pile de courrier, ou un animal jaune se lancer de branche en branche au bout d'une queue sans fin. Beaucoup de dessinateurs te diront qu'il était le plus grand, et Hergé lui-même, l'homme de Tintin, a déclaré un jour qu'à côté de lui il n'était qu'un médiocre. Lui, il n'en croyait pas un mot. Il se levait, il regardait la page d'hier, et il la trouvait ratée.
+Tu le connais. Même si tu n'as jamais lu son nom, tu as vu un garçon en espadrilles dormir sur une pile de courrier, ou un animal jaune se lancer de branche en branche au bout d'une queue sans fin. Beaucoup de dessinateurs te diront qu'il était le plus grand, et l'on prête à Hergé lui-même, l'homme de Tintin, d'avoir dit qu'à côté de lui il dessinait bien mal. Lui, il n'en croyait pas un mot. Il se levait, il regardait la page d'hier, et il la trouvait ratée.
 
 Voici sa vie en onze jours. Le dernier est un dimanche.
 
-!! À SAVOIR :: Ce livre parle aussi de la dépression, que Franquin a traversée plusieurs fois et dont il a parlé lui-même. Si tu te reconnais dans ces pages-là, ne reste pas seul avec : on peut en parler à un médecin, à un proche.
+!! À SAVOIR :: Les faits et les dates sont réels ; la nuit passée à chercher un gag et quelques scènes d'atelier sont recomposées. Ce livre parle aussi de la dépression, que Franquin a traversée plusieurs fois et dont il a parlé lui-même. Si tu te reconnais dans ces pages-là, ne reste pas seul avec : on peut en parler à un médecin, à un proche.
 
 # Vendredi
 
