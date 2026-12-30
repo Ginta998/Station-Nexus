@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MOMENTS, lireAVoixHaute, installerAppli, modeCalme } from "@/components/atelier/nexusos/systeme";
+import { MOMENTS, lireAVoixHaute, installerAppli, modeCalme, NIVEAUX, niveauDe } from "@/components/atelier/nexusos/systeme";
 import ClavierChoix from "@/components/ClavierChoix";
 
 // Réglages de l'Atelier › Ateliers (17 déc., refait) : chaque choix se voit (petites maquettes), un sommaire en haut pour sauter
@@ -112,7 +112,8 @@ export function NexusOSReglages() {
         <p className="aq-l">La taille du texte</p>
         <div className="aq-tuiles q4 txt">{[[0.9, "Petite"], [1, "Normale"], [1.12, "Grande"], [1.25, "Très grande"]].map(([x, l]) => <button key={x} className={(A.txt || 1) === x ? "on" : ""} onClick={() => set({ acces: { ...A, txt: x } })}><span style={{ fontSize: 18 * x }}>Aa</span><b>{l}</b></button>)}</div>
         <Inter on={!!A.contraste} onChange={(x) => set({ acces: { ...A, contraste: x } })} label="Contraste renforcé" sous="Les textes et les surfaces plus marqués" />
-        <Inter on={!!A.calme} onChange={(x) => { modeCalme(x); setTimeout(() => setS(lireOs()), 80); }} label="Mode Calme" sous="Rien ne bouge, rien ne surgit : ni animations, ni neige, ni bulles qui parlent seules, ni bannières" />
+        <p className="aq-l">L'écran</p>
+        <div className="aq-tuiles q3" data-testid="aq-niveau">{NIVEAUX.map(([k, l]) => <button key={k} className={niveauDe(S) === k ? "on" : ""} onClick={() => { set({ simple: k === "simple" }); modeCalme(k !== "vivant"); setTimeout(() => setS(lireOs()), 80); }}><b>{l}</b></button>)}</div>
         <button className="aq-act" onClick={() => lireAVoixHaute(document.querySelector(".nxo-devant .nxo-corps") || document.querySelector(".nxo-plein .nxo-corps, .nxo-plein"))}>Lire à voix haute la fenêtre devant</button>
       </section>
 

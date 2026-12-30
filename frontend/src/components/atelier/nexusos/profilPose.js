@@ -57,7 +57,7 @@ export function poserProfil(p, S, { murs = [], gal = [], uid, murMax = 60 }) {
   veut("mur", tous.some((w) => w.t === "photo" && w.v === "mur"), { t: "photo", v: "mur", s: "l" });
   veut("holo", tous.some((w) => w.t === "holo" && w.forme !== "pins"), { t: "holo", s: "s", forme: "holo" });
   veut("pins", tous.some((w) => w.t === "holo" && w.forme === "pins"), { t: "holo", s: "s", forme: "pins" });
-  return { ...look, profilMis: p.id, prPoses, ...(pages ? { pages } : {}), ...(mur ? { murs: [mur, ...murs.filter((m) => m.id !== idMur)] } : {}), aPoser };
+  return { ...look, profilMis: p.id, prPoses, ...(pages ? { pages } : {}), ...(S._l && L.length ? { _l: S._l.map((pg) => pg.map((w) => habilleWidget(w, prendre, { idMur, cur, police }))) } : {}), ...(mur ? { murs: [mur, ...murs.filter((m) => m.id !== idMur)] } : {}), aPoser };
 }
 // un widget ajouté plus tard prend tout de suite une image du profil en place
 export function habilleNouveau(w, S) {

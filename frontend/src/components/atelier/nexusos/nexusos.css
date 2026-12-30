@@ -1571,3 +1571,11 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxos .wob-f1 .wob-p{height:4px;z-index:2}
 .nxos .wdu-mos .mo .tx{left:0;right:0;bottom:0;padding:22px 10px 8px}
 @media (max-width:640px){.nxos .ouv-g{grid-template-columns:1fr 1fr}}
+
+/* 30 déc. : la barre du bas au-dessus de la barre Windows ; l'écran « Simple » */
+@media(min-width:900px){.nxos:not(.mise-studio) .nxo-dockz{bottom:calc(24px + var(--barre,0px))}}
+.nxo-simple{flex:1;width:min(100%,980px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);align-content:center;justify-content:center;padding:14px 4px}
+.nxo-simple button{aspect-ratio:1;max-height:38vh;width:100%;display:grid;align-content:center;justify-items:center;gap:clamp(10px,1.4vw,20px);border:0;border-radius:var(--radius-base,10px);background:color-mix(in srgb,var(--fen) 78%,transparent);color:var(--ink);cursor:pointer;animation:cviA .5s calc(var(--i)*60ms) ease both;transition:background-color .25s,transform .25s cubic-bezier(.2,.8,.2,1)}@keyframes cviA{from{opacity:0}}
+.nxo-simple svg{width:clamp(40px,4.4vw,72px)!important;height:clamp(40px,4.4vw,72px)!important}.nxo-simple b{font:600 clamp(20px,1.8vw,30px)/1.1 var(--ft,var(--fu))}.nxo-simple button:active{transform:scale(.97)}
+@media(hover:hover){.nxo-simple button:hover{background:color-mix(in srgb,var(--acc) 34%,var(--fen))}}
+@media(min-width:900px){.nxo-simple{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,1240px)}}

@@ -37,6 +37,8 @@ import { Tiroir, useNotifs, useBanniere, useReiPropose, appliquerAcces, lireAVoi
 import "@/components/atelier/nexusos/nexusos.css";
 import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
+import { accorder, activer, brut, premierePage } from "@/components/atelier/nexusos/deuxBureaux";
+import { NIVEAUX, niveauDe } from "@/components/atelier/nexusos/systeme";
 import Gestes, { GESTES, GS_COURT, GS_IC } from "@/components/atelier/nexusos/Gestes";
 import { cp, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
 import { Tete } from "@/components/compagnie/Discussion";
@@ -86,13 +88,12 @@ const useIndexFond = (n, tour) => { const [i, setI] = useState(() => (n > 1 && (
   return i; };
 // les tailles d'un widget posé : celles de sa variante
 const zDe = (wg) => { const T = WIDGETS[wg.t]; return T?.vars?.find((x) => x.v === (wg.v || ""))?.z || T?.z || ["s"]; };
-const PAGES_SIMPLE = () => [[{ id: uid(), t: "horloge", s: "m", police: "fine" }, { id: uid(), t: "raccourcis", s: "m", noms: true }]];
 const PAGES_DEF = () => [[{ id: uid(), t: "horloge", s: "m" }, { id: uid(), t: "meteo", s: "s" }, { id: uid(), t: "une", s: "m" }, { id: uid(), t: "reprendre", s: "m" }, { id: uid(), t: "radio", s: "s" }, { id: uid(), t: "mot", s: "m" }],
   [{ id: uid(), t: "note", s: "m" }, { id: uid(), t: "semaine", s: "m" }, { id: uid(), t: "avenir", s: "m" }, { id: uid(), t: "raccourcis", s: "m", noms: true }],
   [{ id: uid(), t: "photo", v: "mur", s: "l" }, { id: uid(), t: "horloge", v: "calendrier", s: "s" }, { id: uid(), t: "radio", v: "disque", s: "s" }]]; // 18 déc. : une troisième page, ton mur d'inspiration
 // ce qui part au serveur : les adresses des images, jamais les images elles-mêmes (elles restent sur l'appareil le temps d'être envoyées)
 const sansImagesEntieres = (S) => { const o = JSON.parse(JSON.stringify(S, (k, v) => (typeof v === "string" && v.startsWith("data:") ? "" : v)));
-  (o.pages || []).forEach((p) => (p || []).forEach((w) => { if (w && Array.isArray(w.imgs)) w.imgs = w.imgs.filter((x) => x && (typeof x === "string" || x.src)); }));
+  [...(o.pages || []), ...(o.pagesPc || [])].forEach((p) => (p || []).forEach((w) => { if (w && Array.isArray(w.imgs)) w.imgs = w.imgs.filter((x) => x && (typeof x === "string" || x.src)); }));
   if (o.cart) o.cart = Object.fromEntries(Object.entries(o.cart).filter(([, v]) => v)); if (Array.isArray(o.imgs)) o.imgs = o.imgs.filter((x) => x && x.src); return o; };
 const FUSION = ["galerie", "profils", "murs", "boucles", "mots"];
 // 25 déc. (Brichel : « avant il y avait une page Bureaux qui ne sert plus à rien ») : ces pages n'existent plus ; leurs cartouches quittent le bureau
@@ -117,35 +118,36 @@ const lire = (cfg, leger) => {
   const S = Object.assign(DEF(), leger && !s ? { pages: PAGES_LEGER() } : {}, s || {});
   const vu = new Set(); S.pages = (S.pages || []).map((p) => (p || []).filter((w) => w && w.t && WIDGETS[w.t] && !(w.t === "cart" && RETIREES.has(w.k)) && !vu.has(w.id) && vu.add(w.id))).filter((p, i) => p.length || i === 0);
   if (!S.pages.length) S.pages = [[]];
+  if (Array.isArray(S.pagesPc)) S.pagesPc = S.pagesPc.slice(0, 1).map((p) => (p || []).filter((w) => w && w.t && WIDGETS[w.t] && !(w.t === "cart" && RETIREES.has(w.k))));
   return S;
 };
 
 
 export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseudo, radio, radioMini, onLeave, onSearch, onRei, onFocus, onShop, focusMode, splash, nouvelUnivers, ouvrirItem }) {
   const [, bump] = useReducer((x) => x + 1, 0);
-  const Sref = useRef(null); if (!Sref.current) Sref.current = lire(at.config?.nexusos, at.config?.depart === "leger");
+  const Sref = useRef(null); if (!Sref.current) { Sref.current = lire(at.config?.nexusos, at.config?.depart === "leger"); activer(Sref.current, pc()); }
   const S = Sref.current;
   const tSave = useRef(0);
   // 21 déc. : toute image restée entière dans le bureau (cartouches, widgets Photo et Hologramme, fond) part sur ton stockage ;
   // à chaque ouverture, tant qu'il en reste (un envoi raté hors ligne est retenté la fois suivante)
   useEffect(() => { const estD = (v) => typeof v === "string" && v.startsWith("data:");
     const refs = []; Object.entries(S.cart || {}).forEach(([k, v]) => { if (estD(v)) refs.push([S.cart, k, "cartouche-" + k]); });
-    (S.pages || []).forEach((p) => (p || []).forEach((w) => { if (!w) return; if (estD(w.src)) refs.push([w, "src", "widget"]); if (Array.isArray(w.imgs)) w.imgs.forEach((x, i) => { if (estD(x)) refs.push([w.imgs, i, "photo"]); else if (x && estD(x.src)) refs.push([x, "src", "photo"]); }); }));
+    [...(S.pages || []), ...(S._l || [])].forEach((p) => (p || []).forEach((w) => { if (!w) return; if (estD(w.src)) refs.push([w, "src", "widget"]); if (Array.isArray(w.imgs)) w.imgs.forEach((x, i) => { if (estD(x)) refs.push([w.imgs, i, "photo"]); else if (x && estD(x.src)) refs.push([x, "src", "photo"]); }); }));
     ["img", "imgP"].forEach((k) => { if (estD(S[k])) refs.push([S, k, "fond"]); }); (S.imgs || []).forEach((x) => { if (x && estD(x.src)) refs.push([x, "src", "fond"]); });
     if (!refs.length) return;
     (async () => { const { envoyer } = await import("./galerie"); let n = 0; for (const [o, k, nom] of refs) { try { const v = o[k]; const b = await (await fetch(v)).blob(); const url = b.type.startsWith("image/") ? await envoyer(b, nom + ".jpg") : (await atelierApi.upload(new File([b], nom + "." + (b.type.split("/")[1] || "bin"), { type: b.type })).catch(() => null))?.url; if (url && !String(url).startsWith("data:") && o[k] === v) { o[k] = url; n++; } } catch (_) { /* on réessaiera */ } } if (n) save(); })(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 20 déc. (Brichel : « 20 minutes à personnaliser, ça ne doit pas disparaître ») : quand on revient sur un appareil resté ouvert,
   // il relit d'abord le bureau du compte ; il ne renvoie jamais un vieux bureau par-dessus celui qu'on vient de faire ailleurs
   useEffect(() => { let enCours = false; const relire = async () => { if (document.hidden || enCours) return; enCours = true;
-    try { const cfg = await atelierApi.config(); const n = cfg?.nexusos; if (n && (n.maj || 0) > (S.maj || 0)) { clearTimeout(tSave.current); const T = lire(n); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, T); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) { /* rien */ } bump(); } } catch (_) { /* hors ligne : on garde l'appareil */ }
+    try { const cfg = await atelierApi.config(); const n = cfg?.nexusos; if (n && (n.maj || 0) > (S.maj || 0)) { clearTimeout(tSave.current); const T = lire(n); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, T); activer(S, pc()); try { localStorage.setItem(LS, JSON.stringify(brut(S))); } catch (_) { /* rien */ } bump(); } } catch (_) { /* hors ligne : on garde l'appareil */ }
     enCours = false; };
     document.addEventListener("visibilitychange", relire); window.addEventListener("focus", relire); return () => { document.removeEventListener("visibilitychange", relire); window.removeEventListener("focus", relire); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const save = useCallback(() => {
-    S.maj = Date.now();
+    S.maj = Date.now(); accorder(S); const T = brut(S);
     // 18 déc. (test « Malik ») : les médias embarqués (hologrammes hors ligne) ne partent jamais dans la configuration du serveur
     const allege = (o, max) => ({ ...o, img: (o.img || "").length > max ? "" : o.img, imgP: (o.imgP || "").length > max ? "" : o.imgP, imgs: (o.imgs || []).filter((x) => (x.src || "").length <= max), pages: (o.pages || []).map((p) => p.map((w) => ((w2) => (Array.isArray(w2.imgs) ? { ...w2, imgs: w2.imgs.filter((x) => !(String(x).startsWith("data:") && String(x).length > max)) } : w2))(w.src && String(w.src).startsWith("data:") && w.src.length > max ? { ...w, src: "", hs: 1 } : w.fimg && String(w.fimg).startsWith("data:") && w.fimg.length > max ? { ...w, fimg: "" } : w))) });
-    try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) { try { localStorage.setItem(LS, JSON.stringify(allege(S, 0))); } catch (__) { /* rien */ } }
-    clearTimeout(tSave.current); tSave.current = setTimeout(() => { at.saveConfig?.({ nexusos: sansImagesEntieres(S) }).catch?.(() => {}); }, 1500);
+    try { localStorage.setItem(LS, JSON.stringify(T)); } catch (_) { try { localStorage.setItem(LS, JSON.stringify({ ...allege(T, 0), ...(T.pagesPc ? { pagesPc: allege({ pages: T.pagesPc }, 0).pages } : {}) })); } catch (__) { /* rien */ } }
+    clearTimeout(tSave.current); tSave.current = setTimeout(() => { at.saveConfig?.({ nexusos: sansImagesEntieres(brut(S)) }).catch?.(() => {}); }, 1500);
     bump();
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   // les applis : les pages de l'Atelier installées (artefacts du Nexus Shop compris), le Shop et ta Station
@@ -157,6 +159,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [w, setW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
   useEffect(() => { const f = () => setW(window.innerWidth); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   const estPc = w >= 900;
+  useEffect(() => { if (activer(S, estPc)) { setPageI(0); bump(); } }, [estPc]); // eslint-disable-line react-hooks/exhaustive-deps -- une fenêtre élargie ou une tablette tournée : le bureau de cet écran-là
 
   /* ---------- les fenêtres ---------- */
   const [fens, setFens] = useState([]); // { k, view, etat, x, y, w, h, z, min }
@@ -260,6 +263,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const garderNouveaux = (v) => { setNouveaux(v); try { localStorage.setItem("nx-os-nouveaux", JSON.stringify(v)); } catch (_) { /* rien */ } };
   const appVue = (k) => { if (nouveaux[k]) { const v = { ...nouveaux }; delete v[k]; garderNouveaux(v); } };
   const pagesEl = useRef(null); const plaqueEl = useRef(null);
+  const mettreNiveau = (k) => { S.simple = k === "simple"; S.nu = false; if (k === "simple" && edit) modifier(false); save(); modeCalme(k !== "vivant"); son("clic"); };
   const [grille, setGrille] = useState({ cols: 4, cell: 120, gap: 12, rows: 4 });
   // 19 déc. (Brichel : « un widget XXL coupé, il faut une sécurité ») : on mesure la plaque en pixels de mise en page (offsetWidth),
   // pas à l'écran : avec le zoom de l'interface, getBoundingClientRect donnait une taille plus grande que la place réelle, et la grille débordait
@@ -268,7 +272,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     // Des cases carrées de 96 à 140 px selon la hauteur, avec de l'air entre elles ; autant de colonnes et de rangées que l'écran en tient.
     if (pc()) { const g2 = Math.round(Math.min(28, Math.max(18, pl.width * 0.011))); const in2 = pl.width - g2 * 2, ih = pl.height - g2 * 2;
       // les cases rapetissent plutôt que de déborder : la grille tient toujours dans la plaque, en largeur comme en hauteur
-      const R = Math.max(4, Math.round((ih + g2) / (128 + g2))); cell = Math.max(64, Math.min(140, (ih - g2 * (R - 1)) / R));
+      const R = Math.max(4, Math.round((ih + g2) / (165 + g2))); /* 30 déc. : des widgets plus grands sur PC */ cell = Math.max(64, Math.min(190, (ih - g2 * (R - 1)) / R));
       cols = Math.max(4, Math.floor((in2 + g2) / (cell + g2))); rows = Math.max(3, Math.floor((ih + g2) / (cell + g2)));
       setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.gap === g2 && g.ok ? g : { cols, cell, gap: g2, rows, ok: 1 })); return; }
     else { cols = inner >= 600 ? 6 : 4; cell = (inner - gap * (cols - 1)) / cols; // 20 déc. (tablette en portrait) : 6 colonnes, les widgets ne sont plus étirés
@@ -292,7 +296,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     return { pos: out, rows: R, libre, occ, trop: L.filter((wg) => { const p = out[wg.id]; return p && p[1] + p[3] > grille.rows; }) }; };
   // 19 déc. (Brichel : « des widgets coupés, il faut une sécurité ») : sur PC, avec plusieurs bureaux, un widget qui ne tient pas
   // dans l'écran passe tout seul au bureau suivant (créé s'il le faut) ; jamais coupé, jamais caché sous le dock
-  const rangerPc = () => { if (!pc() || S.pcMulti === false || dragR.current?.on) return false; let moved = false;
+  const rangerPc = () => { if (pc() && S._neuf) { premierePage(S, (P, w) => !layoutPcDe([...P, w]).trop.length); return true; } if (!pc() || S.pcMulti === false || dragR.current?.on) return false; let moved = false;
     // 20 déc. (Brichel : « pas 5 ou 6 pages sur PC, 3 maximum, sinon c'est trop vide ») : un profil posé sur PC se resserre :
     // chaque widget va sur la première page où il tient, et le bureau garde au plus 3 pages
     if (S.compacter) { delete S.compacter; const tous = S.pages.flat(); tous.forEach((w) => { delete w.px; delete w.py; }); const P = [[]];
@@ -431,12 +435,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       ...(pc() && !(S.pcMulti !== false) ? [] : [...S.pages.map((_, i) => (i === pageDe(wg.id) ? null : { label: (pc() ? "Envoyer vers le bureau " : "Déplacer vers la page ") + (i + 1), onClick: () => { envoyerPage(wg, i); setTimeout(() => allerPage(i), 60); save(); } })).filter(Boolean), ...(pc() ? [{ label: "Envoyer vers un nouveau bureau", onClick: () => { const pi = pageDe(wg.id); S.pages[pi] = S.pages[pi].filter((x) => x.id !== wg.id); oublierCase(wg); S.pages.push([wg]); save(); setPageI(S.pages.length - 1); } }] : [])]),
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
   const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
-    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, ...(pc() ? [{ label: (S.pcMulti !== false) ? "Un seul bureau (tout réunir)" : "Plusieurs bureaux (comme des pages)", onClick: () => { S.pcMulti = !(S.pcMulti !== false); setPageI(0); save(); son("clic"); } }] : []), { label: S.acces?.calme ? "Quitter le mode Calme" : "Mode Calme", onClick: () => modeCalme(!S.acces?.calme) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { if (!sansLimite && S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); editR.current = true; modifier(true); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } },
+    showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, { label: "Écran", sub: NIVEAUX.map(([k, l]) => ({ label: l, on: niveauDe(S) === k, onClick: () => mettreNiveau(k) })) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, !pc() && { label: "Ajouter une page", onClick: () => { if (!sansLimite && S.pages.length >= 12) return notifier({ titre: "Douze pages, c'est le maximum", qui: "Rei" }); editR.current = true; modifier(true); S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } },
+      pc() && (S._l || []).flat().some((x) => !trouve(x.id)) && { label: "Reprendre du téléphone", sub: (S._l || []).flat().filter((x) => WIDGETS[x.t] && !trouve(x.id)).slice(0, 14).map((x) => ({ label: WIDGETS[x.t].n, onClick: () => { const n = JSON.parse(JSON.stringify(x)); oublierCase(n); S.pages[0].push(n); save(); } })) },
       // 19 déc. (Brichel : « j'ai un bouton pour ajouter des pages, pas pour en supprimer ») : supprimer la page affichée, ou toutes les pages vides
       ...(S.pages.length > 1 && !(pc() && S.pcMulti === false) ? [{ label: (S.pages[pageI] || []).length ? `Supprimer cette page (et ses ${(S.pages[pageI] || []).length} widgets)` : "Supprimer cette page", danger: !!(S.pages[pageI] || []).length, onClick: () => supprimerPage(pageI) }] : []),
       ...(S.pages.filter((x) => !x || !x.length).length && S.pages.length > 1 ? [{ label: `Supprimer les pages vides (${S.pages.filter((x) => !x || !x.length).length})`, onClick: nettoyerPages }] : []),
       { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, "-",
-      { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
+      { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }].filter(Boolean), "Bureau"); };
 
   /* ---------- les dossiers de cartouches ---------- */
   const [dossier, setDossier] = useState(null);
@@ -515,7 +520,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [qCalme, setQCalme] = useState(() => !S.calmeQ && !lsDit("nx-os-calme-q"));
   // 18 déc. (grand test) : la question attend, mais ne bloque pas : Échap ou ouvrir une appli la range pour cette fois (elle reviendra)
   useEffect(() => { if (!qCalme) return undefined; const f = () => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", "vivant"); } catch (_) { /* rien */ } S.calmeQ = "vivant"; save(); }; const k = (e) => { if (e.key === "Escape") f(); }; window.addEventListener("keydown", k); window.addEventListener("nx-bulle-ranger", f); return () => { window.removeEventListener("keydown", k); window.removeEventListener("nx-bulle-ranger", f); }; }, [qCalme]);
-  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } S.calmeQ = r; if (r !== "vivant") S.astucesVues = true; save(); if (r !== "vivant") { modeCalme(true); setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } } else { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (!fait) setTimeout(() => setAstuce(0), 1600); } if (r === "simple") window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { simple: true } })); }; // en calme, rien ne surgit : pas d'astuces
+  const repCalme = (r) => { setQCalme(false); try { localStorage.setItem("nx-os-calme-q", r); } catch (_) { /* rien */ } S.calmeQ = r; if (r !== "vivant") S.astucesVues = true; save(); if (r !== "vivant") { modeCalme(true); setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } } else { let fait = false; try { fait = localStorage.getItem("nx-os-astuces") === "1"; } catch (_) { /* rien */ } if (!fait) setTimeout(() => setAstuce(0), 1600); } if (r === "simple") { S.simple = true; save(); } }; // en calme, rien ne surgit : pas d'astuces
   const finAstuces = () => { setAstuce(-1); try { localStorage.setItem("nx-os-astuces", "1"); } catch (_) { /* rien */ } S.astucesVues = true; save(); };
   const ASTUCES = [
     pc() ? "Ton bureau a plusieurs pages : fais-le glisser de côté, ou touche les petits points en bas." : "Ton bureau a plusieurs pages : glisse-le de côté avec le doigt.",
@@ -613,7 +618,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const ic0 = S.dock === "p" ? (estPc ? 40 : 44) : S.dock === "g" ? (estPc ? 60 : 56) : (estPc ? 48 : 50);
   // téléphone : le dock tient toujours dans l'écran (applis + Toutes les applis + Rei), sans couper Rei au bord
   const ic = estPc ? ic0 : Math.max(36, Math.min(ic0, Math.floor((window.innerWidth - 24 - 18 - 3 * 14) / ((gestes ? 4 : L.length) + 2)) - 8));
-  const dockh = gestes ? 104 : ic + 14 + 14 + 16;
+  const dockh = (gestes ? 104 : ic + 14 + 14 + 16) + (estPc ? 10 : 0);
+  // 30 déc. (Brichel) : sur Windows, la barre des tâches passait sur le dock quand la fenêtre descend plus bas que la place libre de l'écran
+  const [sousBarre, setSousBarre] = useState(0); useEffect(() => { const f = () => { const e = window.screen || {}, bas = (window.screenY || 0) + window.outerHeight - ((e.availTop || 0) + (e.availHeight || 0)); setSousBarre(estPc && e.availHeight && e.height - e.availHeight > 8 && bas > 4 && bas <= 90 ? Math.round(bas) : 0); }; f(); const t = setInterval(f, 4000); window.addEventListener("resize", f); return () => { clearInterval(t); window.removeEventListener("resize", f); }; }, [estPc]);
   const ouvertes = new Set(estPc ? fens.map((f) => f.k) : plein ? [plein.k] : []);
   const dockClic = (k, el) => { if (dockEl.current?.dataset.lp) return; setGeste(null); if (k === "tout") { son("clic"); setTout((t) => !t); return; }
     const f = fens.find((x) => x.k === k); if (f && estPc) { if (f.min) patchF(k, { min: false, z: ++zMax.current }); else if (f === devantF()) patchF(k, { min: true }); else devant(k); son("clic"); return; }
@@ -689,7 +696,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- la plaque : la fenêtre devant donne son nom à la barre du haut ---------- */
   const df = estPc ? [...fens].filter((f) => !f.min).sort((a, b) => b.z - a.z)[0] : null;
   const fenMenu = (k, el) => { const r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 6, [{ label: "Côte à côte · à gauche", onClick: () => cote(k, "gauche") }, { label: "Côte à côte · à droite", onClick: () => cote(k, "droite") }, { label: "Plein écran", onClick: () => patchF(k, { etat: "max" }) }, { label: "Taille normale", onClick: () => patchF(k, { etat: "normal" }) }, "-", { label: "Réduire", onClick: () => patchF(k, { min: true }) }, { label: "Détacher (nouvelle fenêtre ou autre écran)", onClick: () => { toScreen(urlIci("/atelier?app=" + encodeURIComponent(k))); fermer(k); } }, { label: "Lire à voix haute", onClick: () => lireAVoixHaute(document.querySelector(`[data-testid="nxos-fen-${k}"] .nxo-corps`)) }, { label: "Fermer", danger: true, onClick: () => fermer(k) }], appLabel(k)); };
-  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, ...(pc() ? [{ label: (S.pcMulti !== false) ? "Un seul bureau (tout réunir)" : "Plusieurs bureaux (comme des pages)", onClick: () => { S.pcMulti = !(S.pcMulti !== false); setPageI(0); save(); son("clic"); } }] : []), { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, { label: S.acces?.calme ? "Quitter le mode Calme" : "Mode Calme", onClick: () => modeCalme(!S.acces?.calme) }, { label: "Réglages des Ateliers", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => ouvrirApp("@shop") }, "-", { label: "Écran de veille", onClick: () => setVeille(true) }, { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => setSortie("station") }], "Nexus OS"); };
+  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Habiller le bureau", onClick: () => setHabille(true) }, { label: "Écran", sub: NIVEAUX.map(([k, l]) => ({ label: l, on: niveauDe(S) === k, onClick: () => mettreNiveau(k) })) }, { label: S.nu ? "Revenir aux widgets" : "Le fond d'écran seul", onClick: () => { S.nu = !S.nu; save(); } }, { label: "Réglages des Ateliers", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => ouvrirApp("@shop") }, "-", { label: "Écran de veille", onClick: () => setVeille(true) }, { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => setSortie("station") }], "Nexus OS"); };
 
   /* ---------- le démarrage ---------- */
   const [boot, setBoot] = useState(splash ? 1 : 0);
@@ -787,7 +794,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     if (c === "ajout") { S.imgs = S.imgs || []; C.forEach((x) => { if (S.imgs.length < 8 && !S.imgs.some((y) => y.src === x.src)) S.imgs.push({ src: x.src, acc: "" }); }); save(); return; }
     if (c === "p") { S.imgP = C[0].src; S.accP = ""; } else { S.img = C[0].src; S.acc = ""; S.imgW = C[0].w || 0; S.imgPetite = !!C[0].w && C[0].w < 1600; S.imgs = []; }
     save(); };
-  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple) { S.pages = PAGES_SIMPLE(); S.nu = false; save(); return; } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else { FUSION.forEach((k) => { if (Array.isArray(d[k]) && Array.isArray(S[k])) { const garde = new Set(d[k].map((x) => x?.id)); const parti = S[k].filter((x) => x?.id && !garde.has(x.id)).map((x) => x.id); if (parti.length) S.gone = [...(S.gone || []), ...parti].slice(-3000); } }); const { aPoser, ...reste } = d; Object.assign(S, reste);
+  useEffect(() => { const f = (e) => { const d = e.detail || {}; if (d.simple !== undefined) { S.simple = !!d.simple; S.nu = false; if (Object.keys(d).length === 1) { save(); return; } } if (d.reset) { S.pages = PAGES_DEF(); S.dockP = null; S.dockT = null; S.tdos = []; S.cart = {}; } else { FUSION.forEach((k) => { if (Array.isArray(d[k]) && Array.isArray(S[k])) { const garde = new Set(d[k].map((x) => x?.id)); const parti = S[k].filter((x) => x?.id && !garde.has(x.id)).map((x) => x.id); if (parti.length) S.gone = [...(S.gone || []), ...parti].slice(-3000); } }); const { aPoser, ...reste } = d; Object.assign(S, reste);
     // les widgets qu'un profil apporte : la première page où il y a la place, sinon une page de plus ; les tiens ne bougent pas
     (aPoser || []).forEach((x) => { let i = S.pages.findIndex((pg) => (pc() ? !layoutPcDe([...pg, x]).trop.length : !tropDe([...pg, x]).length)); if (i < 0) { S.pages.push([]); i = S.pages.length - 1; } S.pages[i].push(x); }); } save(); }; window.addEventListener("nx-os-set", f); return () => window.removeEventListener("nx-os-set", f); }); // les Réglages de l'Atelier › Nexus OS
   // une image de fond : réduite (2000 px, 1600 dans une collection) ; sa couleur dominante, assombrie pour rester lisible sous du blanc, devient l'accent
@@ -828,7 +835,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     return () => { cancelAnimationFrame(r); o.disconnect(); }; }, [gestes, estPc, enMsg]); // eslint-disable-line react-hooks/exhaustive-deps
   const pause = (k) => (PAGES[k]?.module && etats?.[PAGES[k].module]) || null;
   return (
-    <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (geste ? " geste" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
+    <div ref={root} className={"nxos on mise-" + mise + (habille ? " habille" : "") + (S.plq ? " plq" : "") + (S.nu ? " nu" : "") + (revele ? " revele" : "") + (geste ? " geste" : "") + (attente ? " attente" : "") + (edit ? " edit" : "") + (S.img ? "" : "")} data-t={fondC ? "image" : "station"} data-ct={S.cartT || "p"} style={{ "--dockh": dockh + sousBarre + "px", "--barre": sousBarre + "px", ...(accC ? { "--acc": accC } : {}) }} onContextMenu={bureauMenu} data-testid="nexus-os">
       <div className="nxo-fond" key={fondC?.src?.slice(-40) || "t"} style={fondC ? { backgroundImage: `url(${fondC.src})` } : undefined}>{fondC && <FondVideo src={(S.galerie || []).find((x) => x.src === fondC.src)?.vid} />}</div>
       <header className="nxo-haut">
         <button className="nxo-marque" onClick={(e) => marqueMenu(e.currentTarget)} aria-haspopup="menu" data-testid="nxos-marque"><i />NEXUS OS</button>
@@ -860,7 +867,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
           <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); appVue(k); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
         <MotsBureau S={S} save={save} son={son} />
-        <div className="nxo-plaque" ref={plaqueEl} hidden={mise === "epure" || mise === "grille"}>
+        {S.simple && <div className="nxo-simple" data-testid="nxos-simple">{Object.keys(GESTES).map((g, i) => <button key={g} style={{ "--i": i }} onClick={() => ouvrirGeste(g)} data-testid={`nxos-simple-${g}`}><NxIcon name={GS_IC[g][0]}>{GS_IC[g][1]}</NxIcon><b>{g === "voyage" ? "Voyager" : GS_COURT[g] || GESTES[g]}</b></button>)}</div>}
+        <div className="nxo-plaque" ref={plaqueEl} hidden={S.simple || mise === "epure" || mise === "grille"}>
           {estPc && (S.pcMulti !== false) ? <>
           {/* 19 déc. (Brichel : « des pages comme sur téléphone ») : sur PC aussi, les bureaux glissent d'une page à l'autre ;
               chaque page garde la grille aimantée du PC (tout l'écran, rien de coupé) */}
@@ -887,7 +895,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
               </div></div>); })}
           </div></>}
         </div>
-        <div className="nxo-points" hidden={(estPc && !(S.pcMulti !== false)) || mise === "epure" || mise === "grille"}>{S.pages.map((_, i) => <button key={i} data-pt={i} data-n={i + 1} className={i === pageI ? "on" : ""} onClick={() => allerPage(i)} aria-label={`Page ${i + 1}`} />)}{edit && (sansLimite || S.pages.length < 12) && <button className="nxo-plus" onClick={() => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); }} aria-label="Ajouter une page">+</button>}{edit && S.pages.length > 1 && <button className="nxo-plus nxo-moins" onClick={() => supprimerPage(pageI)} title={(S.pages[pageI] || []).length ? `Supprimer cette page et ses ${(S.pages[pageI] || []).length} widgets` : "Supprimer cette page"} aria-label="Supprimer cette page" data-testid="nxos-page-moins">−</button>}</div>
+        <div className="nxo-points" hidden={S.simple || (estPc && !(S.pcMulti !== false)) || mise === "epure" || mise === "grille"}>{S.pages.map((_, i) => <button key={i} data-pt={i} data-n={i + 1} className={i === pageI ? "on" : ""} onClick={() => allerPage(i)} aria-label={`Page ${i + 1}`} />)}{edit && (sansLimite || S.pages.length < 12) && <button className="nxo-plus" onClick={() => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); }} aria-label="Ajouter une page">+</button>}{edit && S.pages.length > 1 && <button className="nxo-plus nxo-moins" onClick={() => supprimerPage(pageI)} title={(S.pages[pageI] || []).length ? `Supprimer cette page et ses ${(S.pages[pageI] || []).length} widgets` : "Supprimer cette page"} aria-label="Supprimer cette page" data-testid="nxos-page-moins">−</button>}</div>
       </div>
 
       {estPc && <div className={"nx-fenetres" + (apercu ? " apercu" : "")} onPointerDown={(e) => { if (apercu && e.target === e.currentTarget) setApercu(false); }}>{(() => { const G = apercu ? grilleApercu() : {}; return fens.map((f) => <Fenetre key={f.k} grille={G[f.k]} choisir={() => { setApercu(false); devant(f.k); son("clic"); }} f={f} df={df} espace={espace} patchF={patchF} devant={devant} fermer={fermer} cote={cote} fenMenu={fenMenu} son={son} titre={appLabel(f.k)}>{pause(f.k) ? renderPage({ name: "@pause", k: f.k }, f.k) : corps(f.k, f.view)}</Fenetre>); })()}</div>}
@@ -939,8 +947,8 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <span><button onClick={() => setSortie(null)}>Rester</button><button className="on" onClick={() => { const q = sortie; setSortie(null); son("ferme"); if (q === "shop") onShop?.(); else onLeave?.(); }} data-testid="nxos-sortie-ok">{sortie === "shop" ? "Aller au Shop" : "Y aller"}</button></span></div>}
       {reiFs && <div className="nxo-astuce" role="dialog" aria-label="Plein écran" data-testid="nxos-rei-fs"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Ton navigateur ne laisse pas une page passer en plein écran. Ajoute la Station à ton écran d'accueil : touche Partager, puis « Sur l'écran d'accueil ». Ouverte de là, elle prend tout l'écran, sans barre.</p>
         <span><button className="on" onClick={() => setReiFs(false)}>Compris</button></span></div>}
-      {qCalme && !boot && !creerOuv && !sortie && <div className="nxo-astuce calme-q" role="dialog" aria-label="Ton écran" data-testid="nxos-calme-q"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Avant de commencer : tu préfères un écran vivant, ou calme ? En calme, rien ne bouge et rien ne surgit. Tu pourras changer quand tu veux.</p>
-        <span><button onClick={() => repCalme("vivant")} data-testid="nxos-calme-vivant">Vivant</button><button onClick={() => repCalme("calme")} data-testid="nxos-calme-oui">Calme</button><button className="on" onClick={() => repCalme("simple")} data-testid="nxos-calme-simple">Calme et simple</button></span></div>}
+      {qCalme && !boot && !creerOuv && !sortie && <div className="nxo-astuce calme-q" role="dialog" aria-label="Ton écran" data-testid="nxos-calme-q"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Avant de commencer : tu préfères un écran vivant, calme ou simple ? Calme, rien ne bouge ni ne surgit. Simple, quatre carrés et rien d'autre. Tu pourras changer quand tu veux.</p>
+        <span><button onClick={() => repCalme("vivant")} data-testid="nxos-calme-vivant">Vivant</button><button onClick={() => repCalme("calme")} data-testid="nxos-calme-oui">Calme</button><button className="on" onClick={() => repCalme("simple")} data-testid="nxos-calme-simple">Simple</button></span></div>}
       {astuce >= 0 && !qCalme && !creerOuv && !sortie && !fens.length && !plein && <div className="nxo-astuce" role="status" data-testid="nxos-astuce"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p><small>{astuce + 1} / {ASTUCES.length}</small>{ASTUCES[astuce]}</p>
         <span><button onClick={finAstuces}>Compris</button>{astuce < ASTUCES.length - 1 && <button className="on" onClick={() => setAstuce(astuce + 1)}>Suivant</button>}</span></div>}
       {creerOuv && <div className="nxo-creer-ov" onPointerDown={(e) => { if (e.target === e.currentTarget) setCreerOuv(null); }} data-testid="nxos-creer-panneau">

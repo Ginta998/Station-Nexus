@@ -119,6 +119,9 @@ export function modeCalme(on) {
   } catch (_) { /* rien */ }
   window.dispatchEvent(new CustomEvent("nx-os-set", { detail: { acces: { ...((JSON.parse(localStorage.getItem("nx-os-1") || "{}").acces) || {}), calme: !!on } } }));
 }
+// Trois écrans (30 déc., Brichel) : Vivant, Calme (rien ne bouge), Simple (quatre carrés sur le fond, aucun widget)
+export const NIVEAUX = [["vivant", "Vivant"], ["calme", "Calme"], ["simple", "Simple"]];
+export const niveauDe = (S) => (S?.simple ? "simple" : S?.acces?.calme ? "calme" : "vivant");
 export const estCalme = () => typeof document !== "undefined" && document.documentElement.classList.contains("nx-calme");
 export function lireAVoixHaute(el) {
   try { const synth = window.speechSynthesis; if (!synth) { toast("La lecture à voix haute n'est pas disponible ici."); return; }
