@@ -1,125 +1,253 @@
 const book = {
-  id: "kim-jung-gi", title: "Kim Jung Gi", sub: "Dessiner sans esquisse", room: "art", type: "recit", cote: "AR-006", color: 210, emblem: "筆",
-  about: "Un homme pose son feutre au coin d'une immense feuille blanche, sans un seul trait de crayon préalable, et commence par une main, ou un pneu de moto, ou un œil. Deux jours plus tard, la feuille est couverte d'une foule, d'une ville, d'animaux, de machines, le tout en perspective parfaite. Kim Jung Gi dessinait de mémoire, devant des centaines de personnes. Il est mort à quarante-sept ans, à Paris, entre deux séances de dessin.",
+  id: "kim-jung-gi", title: "Kim Jung Gi", sub: "Sans crayon dessous", room: "art", type: "recit", cote: "AR-006", color: 210, emblem: "筆",
+  about: "Une feuille blanche de plusieurs mètres, un feutre, et une main dessinée en bas à gauche. Ce livre pousse comme un dessin de Kim Jung Gi, de proche en proche : une basket trop chère, le ventre d'un avion, un chien, une ville qui se courbe, une grand-mère, un coin resté blanc. À la fin, on voit à qui est la main.",
   links: [
     { label: "Tiger the Long Tail (2008-2010)", note: "Son manhwa en six volumes, sur un scénario de Park Seung-jin." },
     { label: "SpyGames, avec Jean-David Morvan (2014)", note: "Une collaboration avec le scénariste français." },
     { label: "Les Sketchbooks (SuperAni)", note: "Ses carnets publiés : voyages, rêves, foules, machines." },
     { label: "Le musée Kim Jung Gi de Paju (2023)", note: "Ouvert en Corée du Sud un an après sa mort ; il a laissé plus de six mille œuvres." },
+    { label: "Only observe, un hommage de Popverse (2022)", url: "https://www.thepopverse.com/only-observe-remembering-the-life-and-lessons-of-kim-jung-gi/", note: "Ses leçons aux élèves : regarder, affûter la hache (en anglais)." },
+    { label: "Entretien au Korea Times (2021)", url: "https://www.koreatimes.co.kr/lifestyle/arts-theater/20210513/interview-creative-spontaneity-realized-through-memory-in-kim-jung-gis-live-drawings", note: "Les baskets, la bibliothèque de mémoire et l'ornithorynque (en anglais)." },
   ],
   pics: ["commons:Kim Jung Gi", "commons:Kim Jung Gi live drawing", "manga:Tiger the Long Tail", "commons:Bucheon International Comics Festival"],
   text: String.raw`
-# La feuille blanche
+# Une main
 
-Imagine une feuille de papier de plusieurs mètres de long, accrochée au mur d'une salle d'exposition. Devant, des dizaines de chaises, et des gens assis, silencieux, qui regardent. Un homme s'approche avec un feutre noir. Il n'a pas de modèle, pas de photo, pas de croquis préparatoire, pas même une ligne de crayon pour placer les choses. Il pose son feutre quelque part, presque au hasard, et il dessine une main.
+Il a posé la pointe du feutre et il a fait un ongle.
 
-@art g 1
+La feuille mesure plusieurs mètres. Elle est tendue sur un mur, toute blanche, avec un projecteur dessus. Il y a deux cents personnes derrière lui, debout, qui ont payé leur place. Personne ne sait ce qu'il va dessiner. Lui non plus, pas tout à fait. Il n'a pas de papier dans la poche. On cherche, au sol, un croquis, une photographie, une marque de crayon sur le mur ; on se penche, on plisse les yeux. Rien.
 
-Puis, à partir de cette main, un bras. Puis un corps, assis sur une moto. Puis la moto, vue d'en dessous, avec tous ses câbles, ses rayons, ses pièces mécaniques. Puis une rue derrière, avec des immeubles qui plongent en perspective. Puis des gens dans la rue, des dizaines, chacun avec un visage différent, une posture différente, des vêtements différents. Un chien. Un marchand. Un vieil homme qui lit le journal. Des enfants sur un toit. Pendant des heures, l'homme dessine, sans jamais effacer, sans jamais hésiter, en sautant d'un coin de la feuille à l'autre. Et à la fin, quand on recule, tout tient ensemble, comme s'il avait tout prévu.
+@art 1
 
-Cet homme s'appelait Kim Jung Gi.
+Il a fait l'ongle, puis le doigt autour. Il est un peu bas, vers la gauche. Le pouce est de l'autre côté de quelque chose. De quoi ? La main serre du vide. Il a commencé par la fin.
 
-# Goyang
+!! UNE SÉANCE RECOMPOSÉE :: Ce livre raconte une seule séance de dessin, faite de plusieurs. Ce qui est dit de sa vie est réel ; le mur, l'enfant qui crie et la poule sur son tracteur sont imaginés d'après la façon dont il travaillait.
 
-Il naît le 7 février 1975, à Goyang, une ville de banlieue au nord de Séoul, en Corée du Sud. Enfant, il ne s'intéresse pas aux études. Il dessine. Il dessine du premier cours au dernier, dans les marges, sur les tables, sur tout ce qu'il trouve. Le déclic, raconte-t-on, vient d'une image : une illustration de Dr. Slump, le manga d'Akira Toriyama, le futur créateur de Dragon Ball. Ce trait clair, rond, précis, ces voitures et ces machines dessinées avec amour. Il veut faire ça.
+Il s'appelle Kim Jung Gi. Un homme rond, en sweat à capuche, avec des lunettes et un air de lycéen qui aurait oublié de vieillir. Il a jeté un coup d'œil par-dessus son épaule. Il a dit une blague en coréen. L'interprète la traduit, on rit avec un temps de retard, et quand on se retourne, il y a un guidon.
 
-@art g 3
+Ce livre va pousser comme cela, à partir de cette main. On n'effacera rien. On ne sait pas encore où est le milieu.
 
-À l'adolescence, il entre dans une école d'art pendant les vacances. À dix-neuf ans, il commence des études d'art et de design, puis il étudie à l'université Dong-Eui, à Busan, au sud du pays. Il fait aussi son service militaire, comme tous les jeunes hommes coréens. Et partout, il emporte des carnets. Il les remplit de tout ce qu'il voit : des soldats, des camions, des armes, des paysages, des gens dans le métro. Des milliers de pages.
+# Une basket
 
-# La bibliothèque
+Au bout de la moto, il y aura un pied.
 
-Comment peut-on dessiner une moto, en perspective, vue de n'importe quel angle, sans l'avoir sous les yeux ? Kim Jung Gi a souvent expliqué sa méthode, simplement.
+Laisse-moi te parler de ce pied, il a une histoire. Goyang, au nord de Séoul, vers 1981. Son père lui a donné un cahier, il a six ans. Il y a un garçon, à l'école, avec des chaussures américaines. Elles sont hors de prix. On ne les aura pas. Il le sait, il ne les demande même pas.
 
-@art g 2
-
-Il regardait. Énormément. Il observait les objets, les corps, les bâtiments, les animaux, la manière dont la lumière tombe, dont un tissu se plie, dont une main tient une tasse. Et il les dessinait, encore et encore, jusqu'à ce qu'ils s'impriment dans sa mémoire. Il parlait d'une bibliothèque visuelle : une immense collection de formes rangées dans sa tête, qu'il pouvait sortir à volonté, faire tourner, et dessiner sous n'importe quel angle.
-
-Il y a là quelque chose qui ressemble au travail d'un musicien. Un pianiste qui improvise ne crée pas à partir de rien : il a joué des milliers de gammes, d'accords, de morceaux, et ses doigts savent. Kim Jung Gi avait dessiné des milliers de motos, de mains, de visages. Sa main savait. Il disait que dessiner était, pour lui, aussi naturel que respirer.
-
-# La perspective
-
-Ce qui frappe d'abord, dans ses grandes images, c'est l'espace. Ses dessins ne sont pas plats. On y plonge. Les rues tombent vers le bas, les immeubles se penchent, les personnages au premier plan sont immenses et ceux du fond minuscules, et tout est relié par des lignes invisibles qui convergent vers des points qu'il ne trace jamais.
+Il les a dessinées.
 
 @art g 1
 
-Il aimait particulièrement une perspective très déformée, comme vue à travers un objectif fish-eye, où les lignes droites se courbent sur les bords de l'image, où l'on voit à la fois au-dessus et au-dessous, où le monde entier semble s'enrouler autour du spectateur. Dans cet espace courbe, il plaçait des dizaines de personnages, chacun parfaitement à sa place, chacun à la bonne taille, avec la bonne déformation.
+Il a découpé les réclames dans les magazines. Il regardait celles de son copain, sous la table. Il s'arrangeait pour les toucher. Combien de trous pour le lacet ? Où est-ce que cela plie quand il se met à genoux ? Le soir, il les faisait de dessus, de dessous, de derrière. À la fin, il pouvait les faire tourner dans sa tête comme un gâteau dans une vitrine. *Quand je voulais quelque chose*, a-t-il dit, *il me suffisait de le dessiner.*
 
-La plupart des dessinateurs, pour faire cela, tracent d'abord une grille de perspective, des lignes de fuite, des points, une construction géométrique. Lui la voyait, simplement. Comme un joueur d'échecs voit l'échiquier sans le regarder.
+Il a voulu une bicyclette. Il l'a eue de la même façon.
 
-# Le trait unique
+Quand il a su les baskets par cœur, il est passé aux chaussures à talon de sa mère. Aux bottes de son père. Puis au pied, dedans. Puis à la jambe. Et voilà, il avait un corps, il était entré par la semelle.
 
-Regarde de près une de ses grandes images. Tu verras que les traits ne sont presque jamais repris. Une ligne part, elle dessine un contour, et elle s'arrête au bon endroit. Pas de hachures nerveuses, pas de traits superposés pour chercher la forme. Il dessinait directement le contour définitif, comme s'il suivait une ligne déjà là, invisible, sur le papier.
+Tout le monde a cherché le secret de Kim Jung Gi. On a parlé de mémoire photographique, de don, d'une case particulière. Il y a un petit garçon à quatre pattes sous une table, qui passe le doigt sur une couture. Je ne connais pas d'autre secret que celui-là : *vouloir* la chose à ce point.
+
+# Un pli de pantalon
+
+Il remonte. De la chaussure, il part un tissu. Regarde bien, parce que c'est là qu'il fait son tour, et il le fait lentement.
+
+Un pantalon n'est pas un tuyau. Assieds-toi sur une moto. Il y a trop d'étoffe derrière le genou, elle se casse en deux ou trois bourrelets. Elle est tendue sur la cuisse, presque lisse. Au bas, elle remonte et montre la chaussette. Il y a une couture de côté, et elle ne descend pas droit, elle tourne avec la jambe ; si tu la suis du doigt, tu sais dans quel sens est l'os.
+
+Dans les écoles, on commence par l'os. On fait un bonhomme en bâtons, on met des boîtes autour, puis les muscles, et l'on habille. C'est très bien, c'est comme cela que l'on apprend. Lui, il fait la couture. Une ligne. Et l'on voit la jambe *arriver dedans*. Il n'y a rien d'autre, un pli, un pli, et la cuisse pèse, on sent la selle sous elle.
+
+@art g 11
+
+Il disait que l'on doit tout savoir de la chose pour n'en montrer que le bord. Il avait dessiné des écorchés, des crânes par centaines. Il connaissait la rotule comme un garagiste. Il ne la dessine jamais. Il sait qu'elle est là, cela se voit au tissu.
+
+Je connais des écrivains comme cela. Le personnage a un frère mort. Ils ne te le disent pas. Ils te disent comment il plie sa veste.
+
+# Une voiture ronde
+
+Derrière la moto, une petite auto toute bête, avec des phares comme des yeux. Il la glisse toujours quelque part.
+
+Elle vient d'un manga, *Dr. Slump*. L'auteur s'appelle Akira Toriyama, il fera *Dragon Ball* plus tard. Ce sont des avions gros comme des jouets, des robots avec des boulons, un village où le soleil a un visage. On peut presque prendre les choses dans la main. Il l'a ouvert, enfant, et il a su ce qu'il ferait.
 
 @art g 2
 
-Il travaillait souvent avec des feutres à pointe fine pour les détails et des pinceaux à encre pour les grandes masses noires : une veste sombre, une ombre sous une voiture, une chevelure. Le contraste entre le noir plein et les lignes fines donnait à ses images leur force. Il ne coloriait presque jamais pendant ses démonstrations. Le noir et le blanc suffisaient.
+Ses maîtres disaient à ses parents : il faut l'encourager. Les parents remerciaient, et disaient non. Pas de cours de dessin. Ils avaient peur pour lui, comme tous les parents. Il a dessiné sur le reste, les marges, les tables. Le reste des notes ne venait pas. Un jour ils ont fait le calcul : si l'on ne l'aide pas pour le dessin, il n'aura rien du tout. On l'a laissé faire.
 
-Il avait aussi une manière très particulière de construire les corps. Au lieu de partir d'un squelette ou de formes simples, comme on l'apprend dans les écoles d'art, il partait souvent d'un détail : un pied, un pli de pantalon, une oreille. Et il construisait le reste autour, de proche en proche, en sachant exactement où chaque partie du corps devait tomber. C'est la chose la plus difficile à faire, et la plus impressionnante à voir : un corps qui se forme à partir de ses bords.
+Il avait un autre livre qu'il transportait partout. Un Américain, mort, très démodé : Norman Rockwell. Des grands-pères, des gamins chez le docteur, une dinde sur une table. On trouvait cela niais. Lui, il regardait comment une vieille dame tient son sac, comment un policier s'assied sur un tabouret trop petit. Il y a dans chacune de ses foules une bonne dizaine de gens qui sortent de là, ils ont seulement changé de pays.
 
-Ce que montrent ses carnets, c'est une main qui a beaucoup dessiné, très vite, sans se soucier du résultat. Des pages entières de pieds, de mains, de casques, de véhicules, de chats, de passants vus de dos. Rien de précieux, rien de fini. Des exercices, répétés pendant des années, jusqu'à ce que la main apprenne avant que la tête ne juge.
+# Le ventre de l'avion
 
-On ne se souvient bien que de ce qu'on a regardé avec curiosité. Ses images sont pleines de choses qu'il aimait : les motos, les machines anciennes, les soldats d'autrefois, les animaux, les vieux quartiers, les gens ordinaires dans la rue. Il ne dessinait pas seulement ce qui impressionne. Il dessinait ce qui l'intéressait, et c'est pour cela qu'il s'en souvenait.
+Maintenant il dessine en haut à droite, sans prévenir, à trois mètres de la main. Le public fait *oh*. Un avion de transport, vu de dessous, la soute ouverte.
 
-# Tiger the Long Tail
-
-Avant de devenir célèbre pour ses dessins en direct, Kim Jung Gi a été auteur de manhwa, la bande dessinée coréenne. Entre 2008 et 2010, il dessine Tiger the Long Tail, sur un scénario de Park Seung-jin, publié en ligne sur un grand portail coréen, puis en livres, six volumes. Une histoire d'action et de fantastique, avec des combats, des créatures, des poursuites.
+Il a fait son service dans les forces spéciales. Deux ans et quelques, comme tous les garçons de Corée, mais lui, on le jetait d'un avion. On est assis sur deux rangs, on a trente kilos sur le ventre, on est malade, il fait un bruit d'enfer. Les autres prient ou se parlent. Il regarde le plafond.
 
 @art g 3
 
-Il dessine aussi des illustrations pour l'édition coréenne de romans de l'écrivain français Bernard Werber. Il travaille avec le scénariste français Jean-David Morvan, sur SpyGames, un récit d'espionnage, puis sur d'autres projets. Il fonde avec un ami artiste, Kim Hyun-jin, une école de dessin à Séoul, et une structure, SuperAni, qui publie ses carnets et organise ses expositions.
+Il regarde où vont les câbles. Celui-ci passe derrière le longeron, il revient, il s'accroche à un anneau. Il y a combien de rivets ? Ça se courbe comme cela. Il n'a pas de papier, on n'a pas le droit, alors il le dessine à l'intérieur. Il fait les nervures, une par une, il pose les ombres. On crie *debout*. La porte s'ouvre. Il saute avec l'avion dans la tête.
 
-Mais c'est une vidéo qui va tout changer.
+Le soir il le mettait dans un carnet.
 
-# Bucheon, 2011
+Et les fusils, il en sentait les pièces du bout des doigts. Les camions, il se couchait dessous. On aurait dit qu'il démontait l'armée pour voir si elle tournait. Ceux qui l'ont vu ensuite dessiner un char en train de se renverser, de trois quarts, au-dessus de votre tête, avec la chenille qui saute, se demandaient où il avait pris cela. Il l'avait pris là. C'étaient deux années que tout le monde là-bas compte comme perdues.
 
-En 2011, au festival international de la bande dessinée de Bucheon, en Corée, Kim Jung Gi fait une démonstration de dessin en direct. Quelqu'un filme. La vidéo est mise en ligne. On y voit l'homme dessiner, sans esquisse, une scène immense et complexe, en quelques heures, devant un public stupéfait.
+# Un chien qui regarde ailleurs
+
+Un trait pour le dos, il est assis. Il se gratte. Il n'a rien à voir avec la bataille qui commence derrière.
+
+Il enseignait. Il avait fondé avec un ami une école, à Séoul, pour des lycéens qui préparent les concours. Un matin il est entré, il n'a pas pris de craie. Il a demandé : *comment êtes-vous venus, ce matin ?*
+
+En métro, en bus.
+
+*Il y avait quelqu'un en face de vous ? Qu'est-ce qu'il avait aux pieds ? Où est-ce qu'il tenait son téléphone ?*
 
 @art g 4
 
-La vidéo fait le tour du monde. Des millions de personnes la regardent. Des dessinateurs professionnels, des étudiants en art, des curieux n'en croient pas leurs yeux. Certains pensent même que c'est un trucage. Puis d'autres vidéos arrivent, d'autres démonstrations, et il faut se rendre à l'évidence : il dessine vraiment comme ça.
+Silence. Ils étaient venus, ils avaient fait quarante minutes, et ils n'y étaient pas. Ils avaient des tablettes très chères, ils connaissaient des techniques. Il leur a dit qu'il n'avait pas de méthode secrète. *Seulement, regardez.*
 
-Kim Jung Gi devient une star. On l'invite partout : aux États-Unis, en France, au Japon, en Chine, à Singapour, dans les festivals de bande dessinée, les conventions, les écoles d'art, les galeries. Ses séances de dessin en direct attirent des foules. Il dessine sur des murs, sur des feuilles de dix mètres, sur des toiles géantes. Des grandes marques lui commandent des illustrations : des super-héros pour des éditeurs de comics américains, un club de football parisien, des jeux vidéo.
+Il disait aussi qu'il faut passer six heures à affûter la hache et deux heures à couper l'arbre. Il s'inquiétait de les voir retourner tout de suite à l'écran. Un château de sable, disait-il.
 
-# Le spectacle
+Fais l'essai. Pose le livre, ferme les yeux. La porte de chez toi. Tu la pousses tous les jours. Est-ce que la poignée descend ou est-ce qu'elle tourne ? De quel côté sont les gonds ? Il y a un numéro ? Tu vois. Elle n'est pas dans ta tête, tu as seulement un petit panneau qui dit *porte*. Lui, il avait la porte.
 
-Il faut imaginer une de ces séances. Kim Jung Gi arrive, un homme souriant, un peu enrobé, souvent en t-shirt, l'air d'un grand enfant tranquille. Il plaisante avec le public, il pose ses feutres, ses pinceaux à encre. Puis il commence. Il parle parfois en dessinant, il répond aux questions, il rit. Sa main, elle, ne s'arrête pas.
+# Une ville qui se courbe
 
-@art g 2
+Il recule d'un pas, le premier depuis une demi-heure. Il est revenu à gauche, et d'un seul geste, en marchant, il a tiré une ligne au-dessus de tout. Elle n'est pas droite, elle fait le dos rond.
 
-Le public voit l'image naître dans un ordre qui semble absurde. Un détail en haut à gauche. Puis un autre en bas à droite. Puis un visage au milieu. Il ne remplit pas la feuille comme on colorie un dessin : il la fait pousser, par morceaux, comme une plante. Et peu à peu, les morceaux se rejoignent. Une ville apparaît. Des dragons, des chevaux, des samouraïs, des motards, des soldats, des enfants, des vieilles femmes, des robots, tout mélangé, tout cohérent.
+Ah. Voilà. C'est une rue.
 
-Il dessinait aussi des personnages célèbres, des héros de bande dessinée, des clins d'œil aux maîtres qu'il admirait. Et le public repartait avec la sensation d'avoir vu quelque chose d'impossible, mais aussi d'avoir compris quelque chose : que le dessin, à ce niveau, n'est pas de la magie. C'est de la mémoire, du travail, de l'observation, accumulés pendant des années, et qui sortent d'un seul coup.
+@art 2
 
-# Les carnets
+On t'apprend la perspective avec une règle. Un horizon, un point, des lignes qui y courent. C'est exact et c'est mort, on dirait un couloir d'hôpital. Lui voit comme on voit pour de bon, avec deux gros yeux humides qui tournent dans leur trou. Si tu es tout près d'un immeuble et que tu lèves la tête, il se penche. Si tu regardes tes pieds, le trottoir gonfle. Il met cela ensemble : le haut, le bas, les deux côtés, le ciel et tes chaussures, dans la même image. Tout se bombe. Tu as l'impression d'être dans une goutte d'eau.
 
-À côté des grandes performances, il y avait les carnets. Kim Jung Gi voyageait beaucoup, et il dessinait partout. Dans les avions, les trains, les cafés, les chambres d'hôtel. Il dessinait ce qu'il voyait, ce dont il se souvenait, ce qu'il rêvait. Ses carnets ont été publiés, année après année. On y trouve des scènes de vie quotidienne, des portraits de sa famille, des machines imaginaires, des créatures, des souvenirs d'enfance, des paysages de pays traversés.
+Les immeubles s'installent sur cette ligne, dix, vingt, chacun penché de la bonne quantité. Et c'est ici que les professionnels, dans la salle, arrêtent de sourire. Il ne vérifie rien. Il fait une fenêtre là, puis une fenêtre à l'autre bout, et elles sont *du même immeuble*. Prends une photographie d'une de ses fresques et cherche les points de fuite. Tu ne les trouveras pas dans l'image. Ils sont dans le mur, en dehors de la feuille.
 
-@art g 3
+On lui demandait où il les mettait. Il montrait vaguement l'air, avec le feutre.
 
-Beaucoup d'artistes disent que ce sont ces carnets qui les touchent le plus. Les grandes fresques impressionnent ; les carnets émeuvent. On y voit un homme qui regarde le monde avec curiosité et tendresse, qui s'amuse, qui se souvient, et qui ne s'arrête jamais de dessiner, parce que dessiner est sa manière de vivre.
+# Un trou dans la feuille
 
-# Paris, octobre 2022
+Il reste, au milieu, un grand blanc en forme de rien. Il tourne autour depuis une heure.
 
-À la fin de septembre 2022, Kim Jung Gi est à Paris. Une galerie, la galerie Daniel Maghen, lui consacre une exposition, et il y fait plusieurs séances de dessin en direct. Il doit ensuite partir pour New York, où il est attendu à la grande convention de comics de la ville.
+On filmait toujours ses séances en accéléré. C'est comme cela que le monde l'a connu, et cela trompe. En accéléré, c'est un miracle. À la vitesse normale, c'est un monsieur qui travaille. Il s'arrête, il boit. Il change de feutre, il secoue la main. Il a l'air de chercher dans un placard. Il a raconté que soixante, soixante-dix pour cent d'une image étaient déjà là, rangés ; qu'il n'avait plus qu'à les déposer. Et le reste, il fallait bien l'inventer en route.
 
-@art g 4
+On lui a demandé un ornithorynque, une fois, pour l'ennuyer. Il a expliqué. Je n'en ai jamais vu. Mais j'ai vu une émission à la télévision, il y a longtemps, et une photo dans un magazine. Il y a un bec, bon, je sais le canard. La queue, c'est un castor. Les pattes, attends. Il prend les animaux d'à côté, il les réunit. C'est une bibliothèque où les livres se parlent la nuit.
 
-Le 3 octobre, il ressent des douleurs à la poitrine. On l'emmène à l'hôpital. Il meurt quelques heures plus tard d'une crise cardiaque. Il avait quarante-sept ans.
+@art g 5
 
-La nouvelle se répand quelques jours plus tard. Dans le monde entier, des dessinateurs publient des hommages, des portraits de lui dessinés de mémoire, comme il l'aurait fait. Beaucoup racontent qu'ils ont recommencé à dessiner, ou décidé de devenir dessinateurs, en regardant ses vidéos. À la demande de ses proches, l'exposition parisienne reste ouverte quelques jours de plus.
+Et elle s'efface. Il l'a dit, et personne ne le répète, on préfère le génie. S'il ne dessinait pas une chose pendant quelques mois, il la perdait. Il fallait remettre des livres tous les jours. Les téléphones avaient changé, il apprenait les téléphones. On sortait des voitures électriques, il allait voir sous le capot, il n'y avait plus de moteur, il était contrarié et ravi.
 
-Un an plus tard, en octobre 2023, un musée qui lui est consacré ouvre à Paju, en Corée du Sud. Il a laissé plus de six mille œuvres.
+Il avait quarante-cinq ans, il était célèbre dans le monde entier, et le soir il faisait ses gammes.
 
-# Ce que t'apprend Kim Jung Gi
+# Un stand sans rien dessus
 
-Si tu dessines, Kim Jung Gi peut te décourager : personne, ou presque, ne dessinera jamais comme lui. Mais regarde mieux. Ce qu'il t'apprend, ce n'est pas un don. C'est une méthode.
+Je vais te dire d'où vient le mur.
 
-@art g 1
+Pendant des années, il a fait de la bande dessinée, sans que l'on s'arrête beaucoup. On lui disait que son trait n'était pas à la mode : trop de poids, trop de rides. Les yeux doivent être plus grands. Il y a eu une série avec des bagarres et une bête à longue queue, *Tiger the Long Tail*, sur l'internet, puis en librairie. Il a tenu bon ou il n'a pas su faire autrement.
 
-Observe tout, tout le temps. Dessine ce que tu vois, encore et encore, jusqu'à ce que ta main s'en souvienne. Remplis des carnets, même maladroits, même inutiles. Construis ta propre bibliothèque de formes. Et un jour, peut-être, tu pourras poser ton crayon sur une feuille blanche, sans savoir exactement ce qui va venir, et faire confiance à tout ce que tu as regardé pendant des années. Le dessin, à la fin, est une manière de se souvenir du monde.
+2011, le festival de Bucheon, à côté de Séoul. On lui a donné un stand. Trois cloisons. Les autres ont apporté des planches encadrées. Il n'avait rien à montrer qui lui plaise. Alors il a couvert les murs de papier blanc, du sol au plafond, il a pris une boîte de feutres, et comme il fallait bien commencer quelque part, il a commencé.
 
-Et quand tu doutes, souviens-toi de cet homme souriant devant sa feuille blanche, qui commençait toujours par un seul petit détail, sans savoir où il allait, et qui finissait par y faire tenir le monde entier. Commence par une main. Le reste viendra.
+@art g 6
+
+Les gens passaient avec des sacs. Ils ont ralenti. Le soir, il y avait un attroupement. Le lendemain, ils sont revenus voir où il en était. Il a fait cela plusieurs jours, sur un escabeau, avec un ami qui avait posé une petite caméra dans un coin, sans y penser.
+
+La vidéo dure quelques minutes. Il court comme une fourmi le long d'un mur, et derrière lui, il y a de l'encre, et des casques, des tigres, des filles, des hélicoptères. Des millions de personnes l'ont regardée. On a écrit dessous, dans toutes les langues : *truqué*. On a écrit : il y a un crayon en dessous, regardez à 1 min 40. On a zoomé. On a cherché le crayon.
+
+Il a fallu qu'il vienne le refaire devant eux. L'année d'après, en France, à Strasbourg ; et puis aux États-Unis, en Chine, partout. C'est ce qu'il a fait ensuite, toute sa vie : prouver que ce n'était pas truqué. Et on voyait bien, au premier rang, des dessinateurs qui le savaient et qui pleuraient un peu.
+
+# La bataille
+
+Il y a trois heures qu'il est debout. Maintenant cela va vite, tout ce qui était seul se met à se toucher.
+
+Un samouraï avait un sabre levé, tout à l'heure, pour rien, contre le ciel. On comprend : il y a un tigre au-dessus. La queue du tigre passe sous l'aile de l'avion. Un pilote a sauté, il a encore son café. Il tombe, et en bas, un marchand de poulpes ouvre un parasol, il ne l'a pas vu. Dans le public, un petit garçon l'a vu. Il a crié. Kim Jung Gi s'est retourné, il lui a fait un clin d'œil et il a ajouté un matelas.
+
+@art g 12
+
+Regarde comment tient une foule. Les débutants font des gens les uns à côté des autres. Lui, il les fait *devant*. Une tête cache une épaule, une épaule cache un fusil, le fusil cache un visage, et ce visage te regarde entre deux casques. Tu ne vois personne en entier, et tu jurerais qu'ils sont cinq cents. Il faut avoir pris le métro à Séoul, à huit heures.
+
+Et chacun a un souci. Il y en a un qui crie un ordre. Celui d'à côté n'a pas entendu, il a la main derrière l'oreille. Un troisième profite de la mêlée pour refaire son lacet. Une armée est lancée au galop, des chevaux avec de l'écume, des boucliers, on croit entendre la terre, et tout au bout, à gauche, un cheval s'est arrêté pour manger une affiche.
+
+Les gens photographiaient toujours le tigre. Moi je crois qu'il faisait tout cela pour pouvoir mettre le cheval.
+
+À un moment, sa ligne est passée trop près d'une autre. Une erreur. Une jambe en trop. Toute la rangée du fond l'a vue. Il a reculé, il a penché la tête. Il n'y a pas de gomme, il n'y a jamais eu de gomme. Il a ajouté un bras, un sac, un chapeau : c'était quelqu'un.
+
+*Il n'y avait pas de place pour lui*, a traduit l'interprète. *Maintenant il est venu.*
+
+# La grand-mère
+
+Dans le trou, il a mis une vieille femme.
+
+Elle est accroupie, elle épluche des oignons verts sur un journal. Elle a un pantalon à fleurs. Elle est plus grande que les soldats. Des centaures galopent derrière elle, un lance-roquettes, un poulpe, une fille nue sur un dragon, et elle en a vu d'autres.
+
+@art g 7
+
+Ses carnets sont pleins de ces gens-là. On en a publié des volumes gros comme des dictionnaires. On y tombe sur sa femme endormie, sur ses enfants, un homme qui attend un numéro à la poste, des nuques, des nuques, il était toujours derrière quelqu'un dans une queue. Les fresques vous écrasent. Là, on a envie de baisser la voix.
+
+Il faut tourner aussi les autres pages. Il a dessiné des femmes offertes, des corps en morceaux, des choses crues, brutales, qui ont choqué, et l'on a eu raison de lui en parler. Il a répondu qu'à l'époque il mettait sur le papier tout ce qui passait, sans trier, que c'était comme vomir ses pensées. Il en a fait moins ensuite. Je ne l'efface pas : on avait dit que l'on n'effacerait rien.
+
+Il ne disait pas que ses dessins étaient beaux. Il disait qu'il dessinait d'abord pour lui. Un ami prétendait qu'il dessinait comme d'autres vont aux toilettes, et cela le faisait rire, il le répétait partout.
+
+# Une corde et une fusée
+
+Il a changé de main. Il se sert du pinceau, un gros, avec de l'encre. Il noircit un coin d'un seul coup, et tout le dessin se redresse, comme si l'on avait tiré un rideau derrière.
+
+En 2021, un musée de Séoul l'a invité, pour la première fois, en grand. Plus de deux mille pièces, trente ans. C'était pendant l'épidémie. On n'entrait qu'à quelques-uns, avec un masque ; il venait dessiner le lundi et le jeudi, et des centaines de gens le suivaient sur leur téléphone.
+
+@art g 8
+
+Il avait découvert un papier. Le hanji, on le fait avec l'écorce d'un mûrier. Ses ancêtres en collaient aux fenêtres. C'est doux et solide, l'encre y descend profondément. Et si on le froisse, si on le déchire, on le mouille, et il se remet. Il était tout étonné. Il avait couvert de l'encre de Chine des kilomètres de papier d'usine, et le meilleur était à la maison depuis mille ans.
+
+Il y a peint un vieux conte. Un tigre poursuit deux enfants. Ils montent à un arbre, ils prient, une corde descend du ciel, ils deviennent la lune et le soleil. Il a gardé le tigre. Il a mis des toits anciens avec des enseignes de hamburgers, des sacs de luxe, les enfants ont des baskets. Tu les reconnais ? Il a compté les trous du lacet.
+
+Et la corde, en haut, il en a fait une fusée.
+
+# Les autres mains
+
+Dans un angle il a laissé un ami dessiner. Cela lui arrivait, il aimait bien.
+
+On l'invitait partout et il ramenait des gens. Des vieux maîtres de la bande dessinée, intimidés, s'installaient à côté de lui, et ils faisaient un mur à deux, chacun mordant sur la case de l'autre. Il travaillait avec un scénariste français, Jean-David Morvan. Il ne parlait pas le français, l'autre ne parlait pas le coréen. Ils mangeaient. L'un racontait avec les mains, l'autre dessinait sur la nappe. C'est parti comme cela : une histoire de jeux olympiques et d'espions, puis un livre sur un grand photographe et les tours de New York. Des romans de Werber, avec des fourmis. Une affiche pour des super-héros. On lui disait : c'est dans quel style ? Il ne comprenait pas la question.
+
+@art g 13
+
+Après les séances, il y avait la file. Deux heures, trois heures. On lui tendait un carnet, un bras, une planche à roulettes. Il ne signait pas d'un trait, il demandait : *qu'est-ce que tu aimes ?* Un petit bonhomme répondait *les poules*. Et il lui faisait une poule avec un lance-pierres, sur un tracteur, vue d'en dessous, en regardant l'enfant et pas la feuille.
+
+Il aurait pu rentrer se coucher. On lui a demandé pourquoi il ne le faisait pas. Il paraissait surpris. Il n'avait pas vu passer le temps, dit l'interprète. Il ne savait pas que l'on était fatigué.
+
+# Paris
+
+Il est près du bord, maintenant. Il reste un coin.
+
+Fin septembre 2022. Une galerie du centre, on se presse, des gens ont dormi dans le train pour venir. Il dessine plusieurs jours de suite. Le samedi premier octobre, un club de football l'a invité dans son stade, avant un match. On l'a installé, il a fait des joueurs, un tourbillon de jambes, avec quarante mille personnes qui arrivaient en chantant. Petit, il aimait deux choses, le ballon et le crayon. On a des images. Il a l'air de bien s'amuser.
+
+@art g 9
+
+Le lundi trois, il devait prendre l'avion. New York, un grand salon, un autre mur blanc. Il a eu mal dans la poitrine. On l'a emmené à l'hôpital. On l'a opéré. Il est mort le jour même. Il avait quarante-sept ans.
+
+À New York, on avait déjà monté sa table. On ne l'a pas démontée. Il y avait la nappe, la chaise, son nom. Les gens sont passés. Ils ont mis des fleurs, des petits mots. Certains s'inclinaient, à la coréenne. D'autres faisaient le signe de croix. Et beaucoup, sans se concerter, ont sorti un feutre.
+
+# La machine
+
+J'ai hésité à mettre cela dans la feuille. C'est vilain, mais c'est arrivé.
+
+Il était mort depuis quelques jours. Quelqu'un, à l'autre bout du monde, a pris ses images sur internet, il les a données à avaler à un programme, et il a offert le résultat à tout le monde. Tapez une phrase, vous aurez un Kim Jung Gi. Il a cru rendre hommage. Il a demandé à être cité.
+
+@art g 10
+
+Les dessinateurs ont eu un haut-le-cœur. Regarde-les, ces images. Il y a des lignes noires, des motos, une foule. De loin c'est tout à fait cela. Et tu t'approches d'une chaussure. Elle a des lacets qui n'entrent dans aucun trou.
+
+C'est tout. Personne n'est allé sous la table.
+
+Une machine a les réponses de tous ses dessins et pas une seule de ses questions. Ce que l'on regardait, sur ces murs, ce n'était pas l'image, à la fin on en était même un peu saoulé. On regardait quelqu'un se souvenir. On le voyait hésiter une demi-seconde, sourire, il avait retrouvé le câble derrière le longeron. On était deux cents à respirer avec lui. L'image, c'est ce qui restait par terre, après.
+
+# Le coin
+
+Un an plus tard, on a ouvert un musée à Paju, au nord, près de son atelier. Il a laissé plus de six mille œuvres. On dit que cela fait beaucoup. Je pense aux carnets, aux marges, aux coins de table, au dessin de la soute, celui qu'il a fait sans papier.
+
+@art 3
+
+Revenons devant le mur. Il est tard. Il a rempli la rue, l'avion, les tigres, le chien, la dame aux oignons. Il a marché plusieurs kilomètres le long de cette feuille. Il revient à gauche, en bas, tout près de l'endroit où il avait commencé. On avait oublié. La main est là, elle tient son guidon, et maintenant on voit à qui elle est.
+
+C'est un gros garçon à lunettes, avec une capuche. Il conduit la moto. Il est au milieu de tout et il ne regarde rien de tout ce bazar, il a la tête un peu tournée vers nous. Il s'est dessiné là où l'on ne cherchait pas. Il le faisait souvent.
+
+Il reste un coin blanc. Il le regarde. Il met le capuchon sur le feutre, il s'incline, on applaudit.
+
+Alors voilà. Tu t'es dit, en le voyant : ce n'est pas la peine, je n'y arriverai jamais. Tout le monde se l'est dit, je t'assure, même les meilleurs, ils rentraient à l'hôtel sans parler. Et le lendemain matin, dans le métro, ils ont levé les yeux. En face, il y avait quelqu'un. Il tenait son sac d'une drôle de façon.
+
+Qu'est-ce qu'il avait aux pieds ?
+
+Commence par là.
 `,
 };
 export default book;
