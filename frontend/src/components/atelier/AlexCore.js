@@ -824,6 +824,8 @@ function titreEntier(fl) {
   for (const k of ["", ".88em", ".8em"]) { e.style.fontSize = k; if (accorder((x) => { e.textContent = x; }, tient, e.dataset.tout).tient) return; }
 }
 
+// le texte peut aller jusqu'à 2,4 fois sa taille sur ordinateur, 1,8 sur téléphone (au-delà, deux mots par ligne)
+const FSMAX = () => (window.innerWidth < 820 ? 1.8 : 2.4);
 function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, cueOn, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix, onPages }) {
   const ed = edition?.style || "";
   // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
@@ -834,7 +836,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   const lbOnR = useRef(false); // format livre : le feuilleteur du Carnet est en place
   const spreadR = useRef(0); const stepR = useRef(0); const glide = useRef(0);
   // Taille du texte (Aa) : gardée pour toutes les lectures de ce navigateur
-  const [fs, setFs] = useState(() => { const v = Number(read("nx-alex-fs", 1)); return v >= 0.8 && v <= 1.6 ? v : 1; });
+  const [fs, setFs] = useState(() => { const v = Number(read("nx-alex-fs", 1)); return v >= 0.8 ? Math.min(v, FSMAX()) : 1; });
   // le confort de lecture (gardé pour la prochaine fois) : interligne, police, couleur de page, marges
   const [cf, setCf] = useState(() => ({ lh: "m", ...(read("nx-alex-cf", {}) || {}) }));
   // l'ambiance de lecture, choisie livre par livre (la salle du livre, ou une autre) ; jamais pendant la Radio
@@ -923,7 +925,10 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     const C = lbPages.current; let t = C.cache.get(i);
     if (!t) { const g = lbGeo.current; t = document.createElement("div"); t.className = "lb-pg"; t.style.cssText = `width:${g.pw}px;height:${g.ph}px;padding:${g.py}px ${g.px}px ${g.pb}px`;
       try { const inner = pageNode(flow.current, C.starts, i, { cls: "ax-flow lb-flow" }); if (inner) t.append(inner); } catch (_) { /* page vide */ }
-      const num = document.createElement("span"); num.className = "lb-num mono"; num.textContent = String(i + 1); t.append(num); C.cache.set(i, t); }
+      const num = document.createElement("span"); num.className = "lb-num mono"; num.textContent = String(i + 1); t.append(num);
+      // filet (31 déc., Brichel : « le texte disparaît quand on agrandit ») : une page dont le contenu a changé depuis la mise en page resserre son texte plutôt que d'en perdre
+      const lit = t.querySelector(".lb-flow"), sous = flow.current.parentElement; if (lit && sous) { t.style.position = "absolute"; t.style.visibility = "hidden"; sous.append(t); try { const bas = () => { const R = t.getBoundingClientRect(), k = R.height / g.ph || 1, w = document.createRange(); w.selectNodeContents(lit); return (w.getBoundingClientRect().bottom - R.top) / k - (g.ph - g.pb); }; const e0 = parseFloat(getComputedStyle(lit).getPropertyValue("--ax-fs")) || 1; if (!lit.querySelector(".m-pleine")) for (let z = 1; bas() > 8 && z > 0.62; ) { z -= 0.04; lit.style.setProperty("--ax-fs", (e0 * z).toFixed(3)); } } catch (_) { /* rien */ } t.remove(); t.style.position = ""; t.style.visibility = ""; }
+      C.cache.set(i, t); }
     return t.cloneNode(true);
   };
   const lbCover = () => { const g = lbGeo.current; const w = document.createElement("div"); w.className = "lb-cov"; w.style.cssText = `width:${g.pw}px;height:${g.ph}px`;
@@ -1009,7 +1014,10 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     // (seulement si la largeur d'une page a réellement changé : sinon on ne touche à rien pendant qu'on tourne les pages)
     try { if (stepR.current && Math.abs(stepR.current - g.step) > 1 && !drag.current?.on && !anim.current) g.el.scrollLeft = Math.round(spreadR.current * g.step); stepR.current = g.step; } catch (_) {}
   };
-  useEffect(() => { const el = flow.current; if (!el) return; const f = () => measure(); el.addEventListener("load", f, true); el.addEventListener("error", f, true); return () => { el.removeEventListener("load", f, true); el.removeEventListener("error", f, true); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const el = flow.current; if (!el) return; const f = () => measure(); el.addEventListener("load", f, true); el.addEventListener("error", f, true); 
+    // une illustration qui arrive, change de taille ou disparaît change la mise en page sans prévenir : on recompte les pages
+    const mo = new MutationObserver((L) => { if (L.some((m) => { const c = m.target.nodeType === 1 ? m.target : m.target.parentElement; return c && !c.closest(".ax-titlepage"); })) f(); }); mo.observe(el, { childList: true, subtree: true });
+    return () => { mo.disconnect(); el.removeEventListener("load", f, true); el.removeEventListener("error", f, true); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Taille du texte ou plein écran : la mise en page change, on garde l'endroit où l'on en était
   const relayout = () => {
     const r = pages > 1 ? page / (pages - 1) : 0;
@@ -1034,7 +1042,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
       fl.querySelectorAll("button").forEach((b, i) => { b.dataset.nxk = String(i); }); titreEntier(fl);
       const n0 = Math.max(1, Math.round(fl.scrollWidth / g.pw) + 1);
       const P = paginer(fl, { pw: g.pw, padX: g.px }); const starts = [];
-      for (let k = 0; k < n0; k++) { const st = P.startOf(k); if (!st) break; const pr = starts[k - 1]; if (pr && pr.node === st.node && pr.offset === st.offset && pr.before === st.before) break; starts.push(st); }
+      for (let k = 0; k < n0; k++) { const st = P.startOf(k); if (!st) break; const pr = starts[k - 1]; if (pr && pr.node === st.node && pr.offset === st.offset && pr.before === st.before) continue; /* une colonne vide au milieu du livre ne termine pas le livre */ starts.push(st); }
       if (!starts.length) starts.push({ node: fl, offset: 0 });
       lbPages.current = { starts, cache: new Map() }; fb.setCount(starts.length); fb.layout(keep);
       setPer(1); setPages(starts.length); if (tourneR.current) setPage((x) => Math.min(x, starts.length - 1));
@@ -1387,7 +1395,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
               <span className="ax-cf-row"><small className="mono">TAILLE</small>
                 <button onClick={() => setFs((v) => Math.max(0.8, Math.round((v - 0.1) * 10) / 10))} disabled={fs <= 0.8} aria-label="Texte plus petit" data-testid="alex-aa-minus">A−</button>
                 <b className="mono">{Math.round(fs * 100)}%</b>
-                <button onClick={() => setFs((v) => Math.min(1.6, Math.round((v + 0.1) * 10) / 10))} disabled={fs >= 1.6} aria-label="Texte plus grand" data-testid="alex-aa-plus">A+</button></span>
+                <button onClick={() => setFs((v) => Math.min(FSMAX(), Math.round((v + (v >= 1.4 ? 0.2 : 0.1)) * 10) / 10))} disabled={fs >= FSMAX()} aria-label="Texte plus grand" data-testid="alex-aa-plus">A+</button></span>
               <span className="ax-cf-row"><small className="mono">INTERLIGNE</small>{[["s", "Serré"], ["m", "Normal"], ["l", "Aéré"]].map(([k, t]) => <button key={k} className={cf.lh === k ? "on" : ""} onClick={() => setCfK("lh", k)}>{t}</button>)}</span>
               <span className="ax-cf-row"><small className="mono">POLICE</small>{[["", "Livre"], ["sans", "Moderne"], ["lisible", "Très lisible"]].map(([k, t]) => <button key={k} className={(cf.ff || "") === k ? "on" : ""} onClick={() => setCfK("ff", k)} data-testid={`alex-ff-${k || "book"}`}>{t}</button>)}</span>
               <span className="ax-cf-row"><small className="mono">PAGE</small>{[["", "Du livre"], ["clair", "Claire"], ["sepia", "Sépia"], ["nuit", "Nuit"], ["heure", "Selon l'heure"]].map(([k, t]) => <button key={k} className={"sw-" + (k || "book") + ((cf.bg || "") === k ? " on" : "")} onClick={() => setCfK("bg", k)} data-testid={`alex-bg-${k || "book"}`}><i />{t}</button>)}</span>
