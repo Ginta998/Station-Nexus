@@ -12,6 +12,7 @@
           "Une œuvre s'ouvre dans une page qui monte par-dessus l'accueil : résumé, bande-annonce, fiche, commentaires, coup de cœur, Ma liste, et « Lancer » toujours visible.",
           "Paramètres, Apparence : la vue de l'Explorer, les genres montrés, et ce que le public peut changer (thème, décor, cartes ou objets).",
           "Éditeur de thème, onglet Cartes : quatorze styles, la forme, la matière, la lumière derrière, le geste, l'arrivée, avec un aperçu. Chaque thème de la Station a son propre style de cartes.",
+          "Partager : tous les modèles d'affiche sont de retour (trente-six, plus les cinq cartes), en vraies miniatures de ton œuvre, en story, post ou carré.",
           "La une « Écran » est un carrousel plein cadre, avec des traits qui se remplissent sur le côté. Les dernières sorties ont leur chiffre découpé dans l'œuvre.",
           "Alexandrie : Oda Nobunaga, Miyamoto Musashi et Les 47 rōnin réécrits à la première personne, trois à cinq fois plus longs, avec les batailles et les duels vécus de l'intérieur.",
           "Alexandrie : Napoléon, Alexandre le Grand, Jules César et Néron réécrits à la première personne, avec leurs batailles et leurs combats vécus de l'intérieur.",
@@ -523,6 +524,7 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Visuels à partager : plus aucun texte l'un sur l'autre ni coupé, dans les trois formats.",
           "Le public ne voit plus les réglages d'entrée et de lancement.",
           "Le menu Thème en haut a le même accordéon que les Paramètres.",
           "Alexandrie : au doigt, un geste tourne une page, d'où que parte le pouce, même quand on va vite.",

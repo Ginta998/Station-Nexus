@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAirplaneOutline, IoAdd, IoArrowBack, IoCopyOutline, IoDownloadOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
+import { IoAirplaneOutline, IoAdd, IoArrowBack, IoCopyOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { posterUrl, mediaUrl, shareLink, getSettings } from "@/lib/api";
-import { shareCardBlob, palOf, CARD_SIZES } from "@/lib/shareCard";
+import { palOf } from "@/lib/shareCard";
 import { copierTexte } from "@/lib/copier";
 import { urlIci } from "@/lib/station";
 import { useCouche } from "@/lib/couches";
@@ -17,6 +17,7 @@ import MesComptes from "./MesComptes";
 import Envoyer, { Deja } from "./Envoyer";
 import VoyagePage from "@/components/voyage/VoyagePage";
 import { allTemplates, forkBuiltin, hideBuiltin, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
+import ChoixVisuel from "@/components/affiche/ChoixVisuel";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/components/atelier/nexusos/gestes.css";
 
@@ -102,12 +103,8 @@ function Creer({ onClose, at, apps, nouveaux, ouvrirApp, ouvrirVue, noteRapide, 
 }
 
 /* ---------- Partager, dans la page Publier : à tous (le lien, les visuels), à la une, ou à quelqu'un (Envoyer.js) ---------- */
-function Visuels({ c, poster }) {
-  const [V, setV] = useState({}); const faits = useRef([]);
-  useEffect(() => { let ok = true; const pal = palOf(c) || { paper: "#0b0c10", ink: "#f1f2f5", hl: "#d4b26a", ft: "Playfair Display", fu: "Manrope", fb: "Manrope", ws: "" };
-    (async () => { for (const [k] of CARD_SIZES) { const b = await shareCardBlob({ layout: "affiche", size: k, title: c.title, kicker: c.tagline || "", when: "À découvrir sur la station", url: c.id ? `${urlIci()}/oeuvre/${c.id}` : urlIci(), poster, pal, quote: c.tagline || "", days: -1 }).catch(() => null); if (!ok || !b) continue; const u = URL.createObjectURL(b); faits.current.push(u); setV((o) => ({ ...o, [k]: u })); } })();
-    return () => { ok = false; faits.current.forEach((u) => URL.revokeObjectURL(u)); faits.current = []; }; }, [c.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="gs-vis">{CARD_SIZES.map(([k, n, w, h]) => <a key={k} href={V[k]} download={`${(c.title || "station").replace(/[^\p{L}\d]+/gu, "-")}-${k}.png`} aria-disabled={!V[k]} data-testid={`geste-visuel-${k}`}><span style={{ aspectRatio: `${w}/${h}` }}>{V[k] && <img src={V[k]} alt={`${n} de ${c.title}`} />}</span><b><IoDownloadOutline size={17} aria-hidden="true" />{n}</b></a>)}</div>;
+function Visuels({ c, poster, ouvrir }) {
+  return <div className="gs-vis2"><ChoixVisuel item={c} sans={["compte"]} carte={{ kicker: c.tagline || "", when: "À découvrir sur la station", url: urlIci(), poster, quote: c.tagline || "" }} onChoisir={ouvrir} /></div>;
 }
 function Lien({ v, dit }) {
   return <button className="gs-lien" onClick={() => copierTexte(v).then(() => toast.success(dit || "Lien copié")).catch(() => toast.error("Le lien n'a pas pu être copié"))} data-testid="geste-lien"><code>{v.replace(/^https?:\/\//, "")}</code><span><IoCopyOutline size={18} aria-hidden="true" />Copier</span></button>;
@@ -122,7 +119,7 @@ function Partager({ at, apps, ouvrirApp, ouvrirVue, etape, setEtape }) {
   if (etape === "gens" || /^(gens|i):/.test(etape || "")) return <Envoyer ms={ms} items={at.items || []} cr={cr} etape={etape} setEtape={setEtape} ouvrirVue={ouvrirVue} />;
   const c = etape === "station" ? station : etape?.startsWith("c:") ? ligne.find((x) => x.id === etape.slice(2)) : null;
   const poster = c?.has_poster ? posterUrl(c.id, c.updated_at, 640) : null; const lie = c?.id ? ms.find((m) => m.fields.manuscrit.creation_id === c.id) : null;
-  if (c) return <><h1>{c.title}</h1><div className="gs-deux"><div><h2>Les visuels</h2><Visuels c={c} poster={poster} /></div>
+  if (c) return <><h1>{c.title}</h1><div className="gs-deux"><div><h2>Les visuels</h2><Visuels c={c} poster={poster} ouvrir={(k) => setCarte({ item: c, poster, pal: palOf(c), depart: k })} /></div>
     <div><h2>Le lien</h2><Lien v={shareLink(c.id || undefined)} dit="Lien copié, avec son aperçu" />{!c.id && <><h2>Pour ta bio</h2><Lien v={urlIci("/?utm_source=instagram")} dit="Lien de bio copié : tu verras qui vient d'Instagram dans Ton public" /></>}<button className="gs-go" onClick={() => setCarte({ item: c, poster, pal: palOf(c) })} data-testid="geste-envoyer"><IoPaperPlaneOutline size={19} aria-hidden="true" />Envoyer</button>
       {c.id && <button className="gs-l" onClick={() => annoncer(c)} data-testid="geste-une-c"><IoMegaphoneOutline size={20} /><span><b>Annoncer cette œuvre à la une</b><small>Sur l'accueil de ta Station</small></span></button>}
       {lie && <><button className="gs-l" onClick={() => setEtape("i:" + lie.id)} data-testid="geste-envoyer-qui"><IoPersonAddOutline size={20} /><span><b>Envoyer le texte à quelqu'un</b><small>Pour avoir son retour avant tout le monde</small></span></button><Deja it={lie} ouvrirVue={ouvrirVue} /></>}</div></div>
