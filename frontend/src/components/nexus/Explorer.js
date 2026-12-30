@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { bgUrl, posterUrl } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
+import { enCartes } from "@/components/nexus/Vignette";
+import { Face } from "@/components/atelier/AlexCore";
+import { pressMenu } from "@/components/atelier/ContextMenu";
+import "@/components/nexus/explorer.css";
+
+// Explorer (30 déc. 2026, Brichel). L'artiste choisit une vue parmi trois ; le visiteur passe des cartes aux objets.
+//   Rails : la première œuvre en longueur, puis des affiches. Paysage : de longues images. Grand écran : une œuvre à la fois.
+// Peu d'œuvres : la rangée va quand même d'un bord à l'autre (les formats s'allongent), jamais de grand vide.
+export const VUES = [["rails", "Rails"], ["paysage", "Paysage"], ["ecran", "Grand écran"]];
+export const vueDe = (s) => (VUES.some(([k]) => k === s?.demarrage?.explorer_vue) ? s.demarrage.explorer_vue : "rails");
+export const cleGenre = (k) => String(k || "").toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^[^a-z]+/, "").slice(0, 24); // la forme que le serveur accepte dans « demarrage »
+export const genresDe = (s, rayons) => { const L = [1, 2, 3].map((n) => { const v = s?.demarrage?.["explorer_g" + n]; return v && rayons.find((r) => cleGenre(r.key) === v); }).filter(Boolean); return L.length ? L : rayons.slice(0, 3); };
+const PARTS = [[], [5], [3, 2], [3, 1, 1], [2, 1, 1, 1]]; // combien de cinquièmes de rangée prend chaque œuvre
+// Cartes ou objets : le réglage de l'artiste, que chaque visiteur peut changer pour lui (gardé sur son appareil)
+const K = "nx-xp-objets", lu = () => { try { return localStorage.getItem(K); } catch (_) { return null; } };
+export function useObjets(settings) { const [v, setV] = useState(lu); useEffect(() => { const f = () => setV(lu()); window.addEventListener(K, f); return () => window.removeEventListener(K, f); }, []); return v ? v === "1" : !enCartes(settings); }
+export function Bascule({ settings }) { const o = useObjets(settings); const { sfx } = useApp(); const met = (x) => { try { localStorage.setItem(K, x ? "1" : "0"); } catch (_) { /* rien */ } sfx?.("nav"); window.dispatchEvent(new Event(K)); };
+  return <div className="xp-bas" role="group" aria-label="Montrer les œuvres en">{[[false, "Cartes"], [true, "Objets"]].map(([x, l]) => <button type="button" key={l} className={o === x ? "on" : ""} aria-pressed={o === x} onClick={() => met(x)} data-testid={x ? "xp-objets" : "xp-cartes"}>{l}</button>)}</div>; }
+const calme = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const large = (x) => (x.it.has_bg ? bgUrl(x.it.id, x.it.updated_at) : x.it.has_poster ? posterUrl(x.it.id, x.it.updated_at, 900) : "");
+const flou = (x) => (x.it.rating === "18" && x.it.rating_blur ? " rate-blur-img" : "");
+const mot = (x) => Math.max(...x.title.split(/[\s-]+/).map((m) => m.length), 1); // le mot le plus long décide de la taille du titre : rien n'est coupé en deux
+const num = (x) => x.cote.slice(-3);
+
+function useLargeur() {
+  const ref = useRef(null); const [w, setW] = useState(0); const [bord, setBord] = useState(0); // bord : la place jusqu'au bord droit de l'écran
+  useLayoutEffect(() => { const e = ref.current; if (!e) return undefined; const f = () => { setW(e.clientWidth); const q = e.getBoundingClientRect(), z = q.width / (e.offsetWidth || 1) || 1; setBord(Math.max(0, Math.floor((document.documentElement.clientWidth - q.right) / z))); }; f(); const o = new ResizeObserver(f); o.observe(e); return () => o.disconnect(); }, []);
+  return [ref, w, bord];
+}
+const Fleche = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d < 0 ? "M15 4 7 12l8 8" : "M9 4l8 8-8 8"} /></svg>;
+const Image = ({ x, src, className = "" }) => (src ? <img className={"xp-im" + flou(x) + className} src={src} alt="" loading="lazy" draggable={false} /> : <span className="xp-nu" aria-hidden="true">{x.emblem}</span>);
+const Sous = ({ x, dit }) => <span className="xp-so"><b>{dit || x.title}</b><i>{x.up ? "À paraître" : num(x)}</i></span>;
+const Objet = ({ x, cover, z }) => <span className="xp-ob" style={{ "--z": z, "--zv": z * 0.66 }}><Face b={x} cover={cover} upcoming={x.up} /></span>;
+
+function Carte({ x, long, w, h, objets, cover, onOuvrir, menuFor }) {
+  const z = Math.min((h * 0.94) / 344, (long ? Math.min(w * 0.42, h * 0.72) : w * 0.9) / 226);
+  return (
+    <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--lm": mot(x), "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
+      <span className={"xp-v" + (objets ? " obj" : "")} style={{ height: h }}>
+        {objets ? <><Objet x={x} cover={cover} z={z} />{long && x.sub && <span className="xp-ph">{x.sub}</span>}</>
+          : <span className="xp-cadre"><Image x={x} src={long ? large(x) : cover} />{long && <span className="xp-t"><b>{x.title}</b></span>}</span>}
+      </span>
+      <Sous x={x} dit={long && !objets && (x.sub || x.roomLabel)} />
+    </button>
+  );
+}
+
+function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout }) {
+  const r = useRef(null); const [b, setB] = useState([false, false]);
+  const tel = W <= 760, g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : 4); // une rangée qui continue file jusqu'au bord de l'écran
+  const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
+  const col = tel ? (W - g) / 2.12 : (W - 4 * g) / 5;
+  const h = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.62 : objets ? 0.72 : 0.5)) : col * 1.5);
+  const de = (i) => {
+    if (vue === "paysage") return [L, true];
+    if (tel) return i || (objets && n > 1) ? [col, false] : [n < 2 ? W : n < 3 ? W - col - g : Math.min(300, W - 60), true];
+    const p = n < 5 ? PARTS[n][i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
+  };
+  const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
+  useEffect(mesure, [mesure, W, n, vue, objets]);
+  const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
+  return (
+    <section className="xp-r">
+      <header><h3>{titre}{kanji && <i lang="ja" aria-hidden="true">{kanji}</i>}</h3>
+        {(b[0] || b[1]) && <button type="button" className="xp-tout" onClick={onTout}>Voir tout</button>}
+        {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
+      <div className="xp-l" ref={r} onScroll={mesure} style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
+        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
+      </div>
+    </section>
+  );
+}
+
+// Grand écran : un seul nombre (pos) place toutes les images ; le doigt le pousse, un ressort le pose.
+function GrandEcran({ list, W, bord, objets, covers, onOuvrir, onLancer, menuFor }) {
+  const [i, setI] = useState(0), [mi, setMi] = useState(0);
+  const n = list.length, tel = W <= 760, H = tel ? 256 : Math.round(Math.max(460, Math.min(1000, W * 0.42)));
+  const scene = useRef(null), fil = useRef(null), mes = useRef(null); const [hc, setHc] = useState(0);
+  const P = useRef({ pos: 0, v: 0, raf: 0, cible: 0, doigt: null, fin: -1e4 }).current;
+  const peindre = useCallback(() => {
+    const e = scene.current; if (!e) return; const B = (v, a = 0, z = 1) => Math.max(a, Math.min(z, v));
+    e.querySelectorAll("[data-i]").forEach((el) => {
+      const d = +el.dataset.i - P.pos, a = Math.abs(d), s = el.style, k = el.dataset.k;
+      if (k === "im") {
+        if (tel) { s.transform = `translate3d(${d * (W - 18)}px,0,0) scale(${1 - 0.05 * B(a)})`; s.opacity = 1 - 0.6 * B(a); } else { const f = B(1 - d); s.opacity = d > 0 ? f * f * (3 - 2 * f) : 1; s.zIndex = el.dataset.i; }
+        el.firstElementChild.style.transform = `translate3d(${d * (tel ? -24 : 80)}px,0,0) scale(1.12)`; s.visibility = a < (tel ? 1.7 : 1) ? "" : "hidden";
+      } else if (k === "ob") { s.transform = `translate3d(${d * W * (tel ? 0.5 : 0.3)}px,0,0) scale(${1 - 0.36 * B(a)}) perspective(1200px) rotateY(${-d * 34}deg)`; s.opacity = B(1 - 0.68 * B(a) - (d < 0 && !tel ? a * 1.3 : 0) - B(a - 1)); s.zIndex = 10 - Math.round(a * 2); s.visibility = a < 1.9 ? "" : "hidden"; } else { s.opacity = B(1 - a * 2.3); s.transform = `translate3d(${d * (tel ? 70 : 110)}px,0,0)`; s.visibility = a < 0.45 ? "" : "hidden"; }
+    });
+    const m = Math.round(P.pos); if (m !== P.mi) { P.mi = m; setMi(m); }
+  }, [P, W, tel]);
+  const ressort = useCallback(() => {
+    cancelAnimationFrame(P.raf); if (calme()) { P.pos = P.cible; P.v = 0; peindre(); return; }
+    let t0 = performance.now();
+    const pas = (t) => { const dt = Math.min(0.034, Math.max(0.001, (t - t0) / 1000)); t0 = t; for (let k = 0; k < 2; k++) { P.v += ((150 * (P.cible - P.pos) - 24.5 * P.v) * dt) / 2; P.pos += (P.v * dt) / 2; }
+      if (Math.abs(P.cible - P.pos) < 0.0006 && Math.abs(P.v) < 0.004) { P.pos = P.cible; P.v = 0; peindre(); return; } peindre(); P.raf = requestAnimationFrame(pas); };
+    P.raf = requestAnimationFrame(pas);
+  }, [P, peindre]);
+  const aller = useCallback((k) => {
+    const c = ((k % n) + n) % n; P.cible = c; setI(c);
+    if (Math.abs(c - P.pos) < 2.01) { ressort(); return; }
+    const e = scene.current; e.classList.add("sa"); cancelAnimationFrame(P.raf); // de loin : on fond, puis on arrive
+    setTimeout(() => { P.pos = c - Math.sign(c - P.pos) * 0.22; P.v = 0; peindre(); requestAnimationFrame(() => { scene.current?.classList.remove("sa"); ressort(); }); }, calme() ? 0 : 190);
+  }, [P, n, peindre, ressort]);
+  useLayoutEffect(peindre, [peindre, mi, objets, list]);
+  useEffect(() => { P.pos = 0; P.cible = 0; P.v = 0; cancelAnimationFrame(P.raf); setI(0); setMi(0); peindre(); }, [list]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => cancelAnimationFrame(P.raf), [P]);
+  // la place du texte : celle du plus long, pour que les boutons ne soient jamais coupés ni ne bougent
+  useLayoutEffect(() => { const f = () => setHc(tel && mes.current ? Math.max(...[...mes.current.children].map((c) => c.offsetHeight)) : 0); f(); document.fonts?.ready.then(f); }, [tel, W, list]);
+  useEffect(() => { const f = fil.current, b = f?.children[i]; if (b) f.scrollTo({ left: b.offsetLeft - f.clientWidth / 2 + b.offsetWidth / 2, behavior: calme() ? "auto" : "smooth" }); }, [i]);
+  const bas = (e) => { if (e.button || e.target.closest(".xp-act")) return; P.doigt = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, t: e.timeStamp, v: 0, on: false }; };
+  const bouge = (e) => {
+    const d = P.doigt; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x;
+    if (!d.on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return; d.on = true; d.x = e.clientX; d.p = P.pos; cancelAnimationFrame(P.raf); try { e.currentTarget.setPointerCapture(d.id); } catch (_) { /* rien */ } return; }
+    const k = W * (tel ? 0.86 : 0.5); let p = Math.max(d.p - 1.15, Math.min(d.p + 1.15, d.p - (e.clientX - d.x) / k)); if (p < 0) p *= 0.28; if (p > n - 1) p = n - 1 + (p - n + 1) * 0.28;
+    d.v = 0.6 * d.v + (0.4 * -(e.clientX - d.lx) * 1000) / k / Math.max(1, e.timeStamp - d.t); d.t = e.timeStamp; d.lx = e.clientX; P.pos = p; peindre();
+  };
+  const leve = (e) => { const d = P.doigt; if (!d || e.pointerId !== d.id) return; P.doigt = null; if (!d.on) return; P.fin = e.timeStamp; P.v = Math.max(-7, Math.min(7, d.v)); P.cible = Math.max(0, Math.min(n - 1, Math.round(P.pos + Math.max(-0.55, Math.min(0.55, d.v * 0.2))))); setI(P.cible); ressort(); };
+  const touche = (x, k) => (e) => { if (e.timeStamp - P.fin < 350) return; if (k !== i) aller(k); else onOuvrir(x, e.currentTarget); };
+  const Texte = ({ x, muet }) => <><span className="xp-mt">{num(x)} · {x.roomLabel}</span><h3>{x.title}</h3>{x.sub && <p>{x.sub}</p>}<div className="xp-act">{muet ? <span className="xp-bt">x</span> : <><button type="button" className="xp-bt" onClick={() => onLancer(x)}>{x.up ? "Découvrir" : "Lancer"}</button><button type="button" className="xp-bt sec" onClick={(e) => onOuvrir(x, e.currentTarget)}>En savoir plus</button></>}</div></>;
+  const vus = list.map((x, k) => [x, k]).filter(([, k]) => Math.abs(k - mi) <= 2);
+  return (
+    <div className={"xp-g" + (objets ? " obj" : "")} style={{ "--h": H + "px", "--hc": hc + "px", "--tw": Math.floor(tel ? W : W * 0.36 - 60) + "px" }}>
+      <div className="xp-s" ref={scene} onPointerDown={bas} onPointerMove={bouge} onPointerUp={leve} onPointerCancel={leve} data-testid="xp-ecran">
+        {vus.map(([x, k]) => (objets
+          ? <button type="button" key={"o" + x.id} data-i={k} data-k="ob" className="xp-go" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><Objet x={x} cover={covers[x.id]} z={(H * (tel ? 0.92 : 0.8)) / 344} /></button>
+          : <button type="button" key={"i" + x.id} data-i={k} data-k="im" className="xp-gi" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><span><Image x={x} src={large(x)} /></span></button>))}
+        {vus.map(([x, k]) => <div key={"t" + x.id} data-i={k} data-k="tx" className="xp-gt" style={{ "--lm": mot(x) }}>{Texte({ x })}</div>)}
+      </div>
+      {n > 1 && <div className="xp-ou"><button type="button" onClick={() => aller(i - 1)} aria-label="Œuvre précédente"><Fleche d={-1} /></button><span>{i + 1} / {n}</span><button type="button" onClick={() => aller(i + 1)} aria-label="Œuvre suivante" data-testid="xp-suivante"><Fleche d={1} /></button></div>}
+      {n > 1 && <div className="xp-f" ref={fil} style={tel ? undefined : { marginRight: -bord, paddingRight: bord }}>{list.map((x, k) => <button type="button" key={x.id} className={k === i ? "on" : ""} onClick={() => aller(k)} aria-label={x.title} aria-current={k === i}><span><Image x={x} src={covers[x.id] || large(x)} /></span><b>{x.title}</b></button>)}</div>}
+      {tel && <div className="xp-mes" ref={mes} aria-hidden="true">{list.map((x) => <div key={x.id} className="xp-gt" style={{ "--lm": mot(x) }}>{Texte({ x, muet: true })}</div>)}</div>}
+    </div>
+  );
+}
+
+export default function Explorer({ rayons, covers, settings, objets, onOuvrir, onLancer, menuFor }) {
+  const [ref, W, bord] = useLargeur(); const [tout, setTout] = useState(null); const [genre, setGenre] = useState("");
+  const vue = vueDe(settings); const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
+  const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
+  const choix = tout !== null ? tout : genre; const liste = useMemo(() => rayons.find((r) => r.key === choix)?.list || toutes, [rayons, choix, toutes]);
+  const haut = () => ref.current?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });
+  const ouvreTout = (k) => { setTout(k); requestAnimationFrame(haut); };
+  const Genres = ({ v, set }) => rayons.length > 1 && <div className="xp-ge" role="tablist">{[["", "Tout"], ...rayons.map((r) => [r.key, r.label])].map(([k, l]) => <button type="button" role="tab" aria-selected={v === k} key={k} className={v === k ? "on" : ""} onClick={() => set(k)}>{l}</button>)}</div>;
+  const tel = W <= 760, g = tel ? 16 : Math.max(18, W * 0.019), nb = Math.max(2, Math.round(W / (tel ? 185 : 300))), col = (W - (nb - 1) * g) / nb;
+  return (
+    <div className="xp" ref={ref} data-testid="explorer" data-vue={vue}>
+      {tout !== null ? <>
+        <div className="xp-tt"><button type="button" className="xp-tout" onClick={() => setTout(null)}><Fleche d={-1} /> Retour</button>{Genres({ v: tout, set: setTout })}</div>
+        <div className="xp-gr" style={{ gap: `${g * 1.5}px ${g}px` }}>{W > 0 && liste.map((x) => <Carte key={x.id} x={x} w={Math.floor(col)} h={Math.round(col * 1.5)} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />)}</div>
+      </> : vue === "ecran" ? <>{Genres({ v: genre, set: setGenre })}{W > 0 && <GrandEcran list={liste} W={W} bord={bord} objets={objets} covers={covers} onOuvrir={onOuvrir} onLancer={onLancer} menuFor={menuFor} />}</>
+        : montres.map((r) => <Rangee key={r.key} titre={r.label} kanji={r.kanji} list={r.list} vue={vue} objets={objets} W={W} bord={bord} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} onTout={() => ouvreTout(r.key)} />)}
+      {tout === null && toutes.length > 3 && vue !== "ecran" && <button type="button" className="xp-tout xp-fin" onClick={() => ouvreTout("")} data-testid="xp-tout">Voir les {toutes.length} œuvres</button>}
+    </div>
+  );
+}

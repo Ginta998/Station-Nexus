@@ -30,6 +30,7 @@ import JournalOverlay from "@/components/journal/JournalOverlay";
 import ProfileDialog from "@/components/ProfileDialog";
 import HomeCustomizer from "@/components/home/HomeCustomizer";
 import NexusHome from "@/components/nexus/NexusHome";
+import { Bascule } from "@/components/nexus/Explorer";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import { useExperience } from "@/lib/experience";
 import { useBlocs, blocOf } from "@/lib/blocs";
@@ -334,7 +335,7 @@ export default function Home() {
         {/* EXPLORER */}
         <div className="seclabel sx-explore-head">
           <div className="lt"><h2>Explorer</h2><span className="kj">探</span></div>
-          <span className="all mono">{experience === "nexus" ? "RAYONS" : "RAILS"} · CARTE · ARCADE</span>
+          {experience === "nexus" ? <Bascule settings={settings} /> : <span className="all mono">RAILS · CARTE · ARCADE</span>}
         </div>
 
         {/* RECHERCHE */}
@@ -347,11 +348,11 @@ export default function Home() {
         </div>
 
         {/* VIEW TOGGLE */}
-        <div className="vtog">
-          {[["rails", experience === "nexus" ? "⊞ Rayons" : "⊞ Rails"], ["map", "✦ Carte"], ["arcade", "▶ Vitrine"]].map(([v, label]) => (
+        {experience !== "nexus" && <div className="vtog">
+          {[["rails", "⊞ Rails"], ["map", "✦ Carte"], ["arcade", "▶ Vitrine"]].map(([v, label]) => (
             <button key={v} aria-pressed={view === v} onClick={() => { sfx("nav"); setView(v); }}>{label}</button>
           ))}
-        </div>
+        </div>}
 
   </>);
 
@@ -448,7 +449,7 @@ export default function Home() {
 
           {isAdmin && aPublier.length > 0 && <div className="sx-brouillons" role="status" data-testid="home-brouillons"><span><b>{aPublier.length} création{aPublier.length > 1 ? "s" : ""} en brouillon</b> : tes visiteurs ne {aPublier.length > 1 ? "les" : "la"} voient pas ({aPublier.slice(0, 3).map((c) => c.title).join(", ")}{aPublier.length > 3 ? "…" : ""}).</span><button type="button" className="btn" disabled={miseEnLigne} onClick={toutEnLigne}>{miseEnLigne ? "Mise en ligne…" : "Tout mettre en ligne"}</button></div>}
           {/* NEXUS : accès rapide + rayons d'objets à la place de l'explorateur classique */}
-          {experience === "nexus" && <NexusHome etat={etatListe} all={all} cats={cats} settings={settings} query={query} view={view} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
+          {experience === "nexus" && <NexusHome etat={etatListe} all={all} cats={cats} settings={settings} query={query} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
 
           {experience !== "nexus" && (<>
           {explorerBar}
