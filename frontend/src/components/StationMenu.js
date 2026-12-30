@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { StationWord, LiveBunny } from "@/components/StationLogo";
 import { NxIcon } from "@/lib/icons";
@@ -6,12 +6,14 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoCheckmarkCircle, IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
+import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
 import { IoPlay, IoPause, IoSettingsOutline, IoCreateOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
-import { api, listAmbiences } from "@/lib/api";
+import { api, getSettings, listAmbiences } from "@/lib/api";
+import { permis } from "@/lib/permis";
+import { dansAtelier } from "@/lib/atTheme";
 import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
@@ -21,6 +23,7 @@ import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorCourant, setDecorPick, useDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
 
+const ThemeAccordion = lazy(() => import("@/components/ThemeAccordion"));
 const btn = { borderColor: "rgba(255,255,255,0.25)", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "rgba(0,0,0,0.25)" };
 
 // 18 déc. (grand test) : un petit menu ouvert se ferme avec Échap, et dès qu'une appli, le Focus ou une fenêtre s'ouvre
@@ -38,11 +41,13 @@ export function ThemeBtn({ btn: bstyle = btn }) {
   const THEMES = useThemeList(); const st = useThemeState();
   const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
   const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
-  const decors = L && L.decorPublic !== false ? decorList(L) : [];
+  const { data: st0 } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }); const peut = (k) => isAdmin || dansAtelier() || permis(st0, k);
+  const decors = L && L.decorPublic !== false && peut("decor") ? decorList(L) : [];
   const actif = THEMES.find((t) => t.key === theme);
   const [open, setOpen] = useState(false);
   useFermeSeul(open, setOpen);
   useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
+  if (!peut("theme") && decors.length < 2) return null;
   return (
     <div className="relative">
       <button data-testid="theme-btn" onClick={() => { sfx("nav"); setOpen((o) => !o); }} title="Thème et décor" aria-expanded={open}
@@ -60,14 +65,10 @@ export function ThemeBtn({ btn: bstyle = btn }) {
               <button type="button" className={"auto" + (!picked ? " on" : "")} onClick={() => { sfx("select"); setDecorPick(theme, ""); }}>Auto</button>
             </div>
           </>}
-          <p className="stm-h mono">THÈMES · {THEMES.length}</p>
-          <div className="sx-themepick stm-list">
-            {THEMES.map((t) => (
-              <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} aria-pressed={t.key === theme} onClick={() => { sfx("select"); setTheme(t.key); }}>
-                <span className="sw" style={{ background: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]} 55%, ${t.swatch[2]})` }} />
-                <span className="nm">{t.name}</span>{t.key === theme ? <IoCheckmarkCircle className="ok" size={20} aria-hidden="true" /> : <span className="kj">{t.kanji}</span>}
-              </button>))}
-            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Nexus OS</span><span className="kj">→</span></button>}
+          {peut("theme") && <p className="stm-h mono">THÈMES · {THEMES.length}</p>}
+          {peut("theme") && <Suspense fallback={null}><ThemeAccordion petit themes={THEMES} theme={theme} isAdmin={false} onPick={(k) => { sfx("select"); setTheme(k); }} fams={st0?.theme_fams || {}} /></Suspense>}
+          <div>
+            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Éditeur de thème</span><span className="kj">→</span></button>}
           </div>
         </div>
       </>, document.body)}

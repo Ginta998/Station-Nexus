@@ -184,7 +184,7 @@ function Back({ b, cover }) {
 const tbCls = (b) => { if (b.format !== "tableau") return ""; const sp = b.spine || {}; const sup = TB_TECH[sp.support || ""] !== undefined ? (sp.support || "toile") : "toile"; return ` tbs-${sup} tb-${sp.cadre || "dore"} tbc-${sp.chassis === "4" ? 4 : 2} tbb-${sp.bord || "plie"}`; };
 const hueOf = (t = "") => [...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
 
-export default function Box3D({ b, cover, className = "", open = false, full = false }) {
+export default function Box3D({ b, cover, className = "", open = false, full = false, leger = false }) {
   const front = <div className="nx-box-front"><Face b={b} cover={cover} /></div>;
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
@@ -200,7 +200,7 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
             : <div className="nx-box-side" style={cover && b.format !== "tableau" ? { backgroundImage: `url(${cover})` } : undefined}>
               <span>{b.title}</span>
             </div>}
-        <Back b={b} cover={cover} />
+        {!leger && <Back b={b} cover={cover} />}
         {/* les autres faces, toujours : sans elles, l'objet a l'air d'une feuille de papier quand il tourne */}
         {b.format === "codex"
           ? <><div className="nx-box-edge"><u className="lm" /><u className="lg" /><u className="jt" /></div><div className="nx-box-top"><u className="lm" /></div><div className="nx-box-bot" /></>

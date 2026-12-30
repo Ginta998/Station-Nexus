@@ -1,10 +1,11 @@
+import ThemeAccordion from "@/components/ThemeAccordion";
+import { PERMIS, permis } from "@/lib/permis";
 import { VUES, cleGenre, vueDe } from "@/components/nexus/Explorer";
 import { jourDit } from "@/lib/soutien";
 import { Attente } from "@/components/Reponse";
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { SecoursForm } from "@/components/equipe/SayuriGarde";
 import { useLaunchSync } from "@/lib/launchSound";
-import Accordeon from "@/components/atelier/nexusos/Accordeon";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
@@ -97,47 +98,6 @@ function PlayModePicker({ settings, onSaved }) {
 }
 
 // Les crédits, rangés là où l'on profite du travail des artistes (Son ou Apparence), avec un lien vers leur page
-// Les thèmes en accordéon : une rangée par famille, avec le même accordéon que « Habiller » (rien ne change de taille, ça glisse).
-function lameTheme(t) {
-  const d = themeDef(t.key) || {}; const c = d.colors || {}; const b = d.bg || {}; const dec = b.type === "compose" ? decorOf(b.layers?.decor) : null;
-  return { id: t.key, img: dec?.full || (b.type === "image" && b.url) || "", nom: t.name, sous: t.tagline, kanji: t.kanji, coul: [c.bg || t.swatch?.[0], c.brand || t.swatch?.[1]], testid: `theme-${t.key}`,
-    police: d.font_display ? `"${d.font_display}", var(--font-display)` : "var(--font-display)" };
-}
-// Quatre familles au plus : la nature en pixel, la ville et les néons, les tableaux, et les thèmes à toi
-// Quatre familles au plus. L'admin range chaque thème où il veut (réglage commun à tous les visiteurs) ; sinon un rangement par défaut.
-const THEME_FAMS = [["nouveaux", "Nouveaux"], ["nature", "Ciel & nature"], ["ville", "Ville & néons"], ["espace", "Espace"], ["tableaux", "Tableaux"]];
-const NOUVEAUX = ["os-hiver-neige", "os-hiver-crepuscule", "os-hiver-lune", "os-hiver-villes", "os-terres", "os-brumes", "os-neo"];
-const FAM_OF = { ...Object.fromEntries(NOUVEAUX.map((k) => [k, "nouveaux"])), "os-stx-creme": "ville", "os-stx-bleu": "ville", "os-stx-anthracite": "ville", "os-seance": "ville", "os-tokyo": "ville", "os-labo": "ville", "os-holo": "ville", "os-retro": "ville", "os-cosmos": "espace", "os-orbite": "espace", "os-royaume": "nature" };
-function themeFam(k, over = {}) {
-  if (over[k] && THEME_FAMS.some(([f]) => f === over[k])) return over[k];
-  if (FAM_OF[k]) return FAM_OF[k];
-  const b = themeDef(k)?.bg; const dec = b?.type === "compose" ? decorOf(b.layers?.decor) : null;
-  if (dec?.fam === "tableaux") return "tableaux";
-  if (dec?.fam === "ville") return "ville";
-  if (b?.type === "scene" || /cosmos|espace|space|star|galax/i.test(b?.layers?.decor || "")) return "espace";
-  return "nature";
-}
-export function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard, onPick, onDefault, onHasard, fams = {}, onFam }) {
-  const rows = THEME_FAMS.map(([k, label]) => ({ k, label, list: themes.filter((t) => themeFam(t.key, fams) === k) })).filter((r) => r.list.length);
-  // les deux réglages de l'artiste : au hasard, par défaut ; et la famille où ranger le thème
-  const reglages = (x, on) => (<>
-    <span className={"tha-chips" + (on ? " on" : "")}>
-      {(on || hasard.includes(x.id)) && <button type="button" tabIndex={on ? 0 : -1} className={"th-chip" + (hasard.includes(x.id) ? " on" : "")} aria-pressed={hasard.includes(x.id)} data-testid={`theme-hasard-${x.id}`} title={hasard.includes(x.id) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"} aria-label={hasard.includes(x.id) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"} onClick={() => onHasard(x.id)}><IoShuffle size={17} /></button>}
-      {(on || defTheme === x.id) && <button type="button" tabIndex={on ? 0 : -1} className={"th-chip" + (defTheme === x.id ? " def" : "")} aria-pressed={defTheme === x.id} data-testid={`theme-default-${x.id}`} title="Définir par défaut" aria-label="Définir par défaut" onClick={() => onDefault(x.id)}>{defTheme === x.id ? <IoStar size={17} /> : <IoStarOutline size={17} />}</button>}
-    </span>
-    {on && onFam && <select className="tha-fam-sel" aria-label="Famille" value={themeFam(x.id, fams)} onChange={(e) => onFam(x.id, e.target.value)} data-testid={`theme-fam-sel-${x.id}`}>{THEME_FAMS.map(([fk, fl]) => <option key={fk} value={fk}>{fl}</option>)}</select>}
-  </>);
-  return (
-    <div className="tha" data-testid="theme-grid">
-      {rows.map(({ k, label, list }) => (
-        <section key={k} className="tha-fam" data-testid={`theme-fam-${k}`}>
-          <h4 className="tha-fh"><span>{label}</span><small>{list.length}</small></h4>
-          <Accordeon testid={`theme-rang-${k}`} mot="Choisir" ratio={0.68} actif={theme} items={list.map(lameTheme)} onChoisir={(x) => onPick(x.id, x.nom)} dessus={isAdmin ? reglages : undefined} />
-        </section>))}
-    </div>
-  );
-}
-
 function AmbienceManager() {
   const { isAdmin, ambienceId, selectAmbience, sfx } = useApp();
   const { data: list = [], refetch } = useQuery({ queryKey: ["ambiences"], queryFn: listAmbiences });
@@ -700,7 +660,7 @@ function EtageresChoix({ fs, sfx }) {
   const choisir = async (k) => { setV(k); sfx?.("select");
     try { const s = await getSettings(); // rangé aussi dans « demarrage » (champ libre) : le serveur Emergent garde ce choix même s'il ne connaît pas encore « etageres »
       await updateSettings({ ...s, etageres: k, experience: "nexus", demarrage: { ...(s?.demarrage || {}), etageres: k } }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Œuvres en cartes" : "Œuvres en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
-  return (<Section title="Cartes ou objets" extra="— le choix de départ ; chaque visiteur peut passer de l'un à l'autre">
+  return (<Section title="Cartes ou objets" extra="— ce que tes visiteurs voient en arrivant">
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="etageres-grid">
       {ETAGERES.map(([k, l, kj, d]) => (
         <button key={k} data-testid={`etageres-${k}`} onClick={() => choisir(k)} className="relative text-left p-4 transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: v === k ? "2px solid var(--brand)" : "none" }}>
@@ -713,7 +673,7 @@ function EtageresChoix({ fs, sfx }) {
 }
 
 // 30 déc. (Brichel) : l'artiste choisit la vue de l'Explorer et les genres montrés d'abord (trois au plus) ; rangé dans « demarrage », le serveur ne change pas
-const VUES_DIT = { rails: "La première œuvre en longueur, les autres en affiches.", paysage: "De longues images qui défilent de droite à gauche.", ecran: "Une œuvre à la fois, en très grand." };
+const VUES_DIT = { rails: "La première œuvre en longueur, les autres en affiches.", paysage: "De longues images qui défilent de droite à gauche.", ecran: "Une œuvre à la fois, en très grand.", carte: "Une constellation pour aller d'un genre à l'autre, et la grille dessous." };
 function ExplorerChoix({ fs, sfx }) {
   const [d, setD] = useState(null); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []);
@@ -723,10 +683,17 @@ function ExplorerChoix({ fs, sfx }) {
   if (!d) return null;
   const bt = (on) => ({ ...fs, background: "var(--bg-secondary)", outline: on ? "2px solid var(--brand)" : "none" });
   return (<Section title="L'Explorer de l'accueil" extra="— pour tous tes visiteurs">
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="explorer-vues">{VUES.map(([k, l]) => <button key={k} type="button" aria-pressed={vue === k} onClick={() => garder({ explorer_vue: k })} className="text-left p-4" style={bt(vue === k)} data-testid={`explorer-${k}`}><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{VUES_DIT[k]}</p></button>)}</div>
-    {cats.length > 1 && vue !== "ecran" && <><p className="text-sm mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>Les genres montrés, trois au plus. Les autres restent dans « Voir les œuvres ». Sans choix, ce sont les trois premiers.</p>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" data-testid="explorer-vues">{VUES.map(([k, l]) => <button key={k} type="button" aria-pressed={vue === k} onClick={() => garder({ explorer_vue: k })} className="text-left p-4" style={bt(vue === k)} data-testid={`explorer-${k}`}><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{VUES_DIT[k]}</p></button>)}</div>
+    {cats.length > 1 && (vue === "rails" || vue === "paysage") && <><p className="text-sm mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>Les genres montrés, trois au plus. Les autres restent dans « Voir les œuvres ». Sans choix, ce sont les trois premiers.</p>
       <div className="flex flex-wrap gap-2" data-testid="explorer-genres">{cats.map((c) => { const k = cleGenre(c.key), on = pris.includes(k); return <button key={c.key} type="button" aria-pressed={on} onClick={() => genre(k)} className="px-4" style={{ ...bt(on), minHeight: 44, color: "var(--text-primary)" }}>{on && <b style={{ color: "var(--brand)", marginRight: 8 }}>{pris.indexOf(k) + 1}</b>}{c.label}</button>; })}</div></>}
   </Section>);
+}
+
+function PublicChoix({ fs, sfx }) {
+  const [d, setD] = useState(null); useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []); if (!d) return null;
+  const met = async (k) => { const v = permis({ demarrage: d }, k) ? "non" : "oui", avant = d; setD({ ...d, ["pub_" + k]: v }); sfx?.("select"); try { const s = await getSettings(); await updateSettings({ ...s, demarrage: { ...(s?.demarrage || {}), ["pub_" + k]: v } }); window.dispatchEvent(new CustomEvent("sx-settings")); } catch (_) { setD(avant); toast.error("Le choix n'a pas pu être enregistré."); } };
+  return (<Section title="Ce que le public peut changer" extra="— pour lui seul, sur son appareil"><div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="public-choix">{PERMIS.map(([k, l, t]) => { const on = permis({ demarrage: d }, k); return (
+    <button key={k} type="button" role="switch" aria-checked={on} onClick={() => met(k)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)", outline: on ? "2px solid var(--brand)" : "none" }} data-testid={`public-${k}`}><span className="flex items-baseline justify-between gap-3"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><b style={{ color: on ? "var(--brand)" : "var(--text-secondary)" }}>{on ? "Oui" : "Non"}</b></span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{t}</p></button>); })}</div></Section>);
 }
 
 export default function Settings() {
@@ -794,6 +761,7 @@ export default function Settings() {
         {est("apparence") && (<>
         {isAdmin && <ExplorerChoix fs={fs} sfx={sfx} />}
         {isAdmin && <EtageresChoix fs={fs} sfx={sfx} />}
+        {isAdmin && <PublicChoix fs={fs} sfx={sfx} />}
         {experience === "nexus" && (
           <Section title="Ambiance des mondes">
             <label className="flex items-center justify-between gap-4 mt-3 p-4 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="world-amb-auto">
@@ -804,7 +772,7 @@ export default function Settings() {
           </Section>
         )}
 
-        <Section title="Thèmes" extra={`— ${THEMES.length} ambiances`}>
+        {(isAdmin || permis(siteSettings, "theme")) && <Section title="Thèmes" extra={`— ${THEMES.length} ambiances`}>
           {isAdmin && <NexusOsEntry />}
           {isAdmin && <JaquetteEntry siteSettings={siteSettings} refetch={refetchSite} />}
           {isAdmin && <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }} data-testid="theme-hasard-hint">
@@ -813,7 +781,7 @@ export default function Settings() {
           <ThemeAccordion themes={THEMES} theme={theme} isAdmin={isAdmin} defTheme={defTheme} hasard={hasard}
             onPick={(k, n) => { setTheme(k); sfx("select"); toast.success(`Thème ${n}`); }} onDefault={setDefaultTheme} onHasard={toggleHasard}
             fams={siteSettings?.theme_fams || {}} onFam={async (k, f) => { await updateSettings({ ...siteSettings, theme_fams: { ...(siteSettings?.theme_fams || {}), [k]: f } }); toast.success("Thème rangé"); refetchSite(); }} />
-        </Section>
+        </Section>}
 
         {/* décors de saison : Marketplace seulement (19 déc.), plus de réglage ici */}
         <Section title="Accessibilité" extra="— confort de lecture">
@@ -859,7 +827,7 @@ export default function Settings() {
         {/* Démarrage : le même réglage que dans l'Atelier (Réglages › Démarrage). L'écran de démarrage de Station Nexus (Bunny) pour le compte de la plateforme. */}
         {est("demarrage") && (<>
           {realAdmin && <Section title="Écran de démarrage" extra="— le splash de Station Nexus, avec Bunny"><Demarrage part="nexus" /></Section>}
-          <Section title="Entrées et lancement" extra="— l'entrée de ta Station, de ton Atelier, le lancement d'une œuvre"><Demarrage part="atelier" /></Section>
+          {isAdmin && <Section title="Entrées et lancement" extra="— l'entrée de ta Station, de ton Atelier, le lancement d'une œuvre"><Demarrage part="atelier" /></Section>}
         </>)}
 
         {est("son") && (<>

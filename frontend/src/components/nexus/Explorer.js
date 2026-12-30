@@ -2,30 +2,34 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { bgUrl, posterUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { enCartes } from "@/components/nexus/Vignette";
-import { Face } from "@/components/atelier/AlexCore";
+import Box3D from "@/components/nexus/Box3D";
+import { attrsCarte, useBlocs } from "@/lib/blocs";
+import { permis } from "@/lib/permis";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import "@/components/nexus/explorer.css";
 
-// Explorer (30 déc. 2026, Brichel). L'artiste choisit une vue parmi trois ; le visiteur passe des cartes aux objets.
+// Explorer (30 déc. 2026, Brichel). L'artiste choisit une vue parmi quatre, et si le visiteur peut passer des cartes aux objets.
 //   Rails : la première œuvre en longueur, puis des affiches. Paysage : de longues images. Grand écran : une œuvre à la fois.
+//   Carte : les genres en constellation (on va de l'un à l'autre), et leurs œuvres en grille dessous.
 // Peu d'œuvres : la rangée va quand même d'un bord à l'autre (les formats s'allongent), jamais de grand vide.
-export const VUES = [["rails", "Rails"], ["paysage", "Paysage"], ["ecran", "Grand écran"]];
+export const VUES = [["rails", "Rails"], ["paysage", "Paysage"], ["ecran", "Grand écran"], ["carte", "Carte"]];
 export const vueDe = (s) => (VUES.some(([k]) => k === s?.demarrage?.explorer_vue) ? s.demarrage.explorer_vue : "rails");
 export const cleGenre = (k) => String(k || "").toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^[^a-z]+/, "").slice(0, 24); // la forme que le serveur accepte dans « demarrage »
 export const genresDe = (s, rayons) => { const L = [1, 2, 3].map((n) => { const v = s?.demarrage?.["explorer_g" + n]; return v && rayons.find((r) => cleGenre(r.key) === v); }).filter(Boolean); return L.length ? L : rayons.slice(0, 3); };
-const PARTS = [[], [5], [3, 2], [3, 1, 1], [2, 1, 1, 1]]; // combien de cinquièmes de rangée prend chaque œuvre
+// moins d'œuvres que de colonnes : la première prend jusqu'à trois places, puis la suivante deux ; la rangée est toujours pleine
+export const parts = (n, C) => { const L = Array(n).fill(1); let q = C - n; if (n === 1) return [C]; for (let i = 0; q > 0; i = (i + 1) % n) { const m = Math.min(q, i ? 1 : 2); L[i] += m; q -= m; } return L; };
 // Cartes ou objets : le réglage de l'artiste, que chaque visiteur peut changer pour lui (gardé sur son appareil)
 const K = "nx-xp-objets", lu = () => { try { return localStorage.getItem(K); } catch (_) { return null; } };
-export function useObjets(settings) { const [v, setV] = useState(lu); useEffect(() => { const f = () => setV(lu()); window.addEventListener(K, f); return () => window.removeEventListener(K, f); }, []); return v ? v === "1" : !enCartes(settings); }
-export function Bascule({ settings }) { const o = useObjets(settings); const { sfx } = useApp(); const met = (x) => { try { localStorage.setItem(K, x ? "1" : "0"); } catch (_) { /* rien */ } sfx?.("nav"); window.dispatchEvent(new Event(K)); };
+export function useObjets(settings) { const [v, setV] = useState(lu); useEffect(() => { const f = () => setV(lu()); window.addEventListener(K, f); return () => window.removeEventListener(K, f); }, []); return v && permis(settings, "forme") ? v === "1" : !enCartes(settings); }
+export function Bascule({ settings }) { const o = useObjets(settings); const { sfx, isAdmin } = useApp(); if (!permis(settings, "forme") && !isAdmin) return null; const met = (x) => { try { localStorage.setItem(K, x ? "1" : "0"); } catch (_) { /* rien */ } sfx?.("nav"); window.dispatchEvent(new Event(K)); };
   return <div className="xp-bas" role="group" aria-label="Montrer les œuvres en">{[[false, "Cartes"], [true, "Objets"]].map(([x, l]) => <button type="button" key={l} className={o === x ? "on" : ""} aria-pressed={o === x} onClick={() => met(x)} data-testid={x ? "xp-objets" : "xp-cartes"}>{l}</button>)}</div>; }
 const calme = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const large = (x) => (x.it.has_bg ? bgUrl(x.it.id, x.it.updated_at) : x.it.has_poster ? posterUrl(x.it.id, x.it.updated_at, 900) : "");
 const flou = (x) => (x.it.rating === "18" && x.it.rating_blur ? " rate-blur-img" : "");
-const mot = (x) => Math.max(...x.title.split(/[\s-]+/).map((m) => m.length), 1); // le mot le plus long décide de la taille du titre : rien n'est coupé en deux
+export const mot = (x) => Math.max(...x.title.split(/[\s-]+/).map((m) => m.length), 1); // le mot le plus long décide de la taille du titre : rien n'est coupé en deux
 const num = (x) => x.cote.slice(-3);
 
-function useLargeur() {
+export function useLargeur() {
   const ref = useRef(null); const [w, setW] = useState(0); const [bord, setBord] = useState(0); // bord : la place jusqu'au bord droit de l'écran
   useLayoutEffect(() => { const e = ref.current; if (!e) return undefined; const f = () => { setW(e.clientWidth); const q = e.getBoundingClientRect(), z = q.width / (e.offsetWidth || 1) || 1; setBord(Math.max(0, Math.floor((document.documentElement.clientWidth - q.right) / z))); }; f(); const o = new ResizeObserver(f); o.observe(e); return () => o.disconnect(); }, []);
   return [ref, w, bord];
@@ -33,31 +37,39 @@ function useLargeur() {
 const Fleche = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d < 0 ? "M15 4 7 12l8 8" : "M9 4l8 8-8 8"} /></svg>;
 const Image = ({ x, src, className = "" }) => (src ? <img className={"xp-im" + flou(x) + className} src={src} alt="" loading="lazy" draggable={false} /> : <span className="xp-nu" aria-hidden="true">{x.emblem}</span>);
 const Sous = ({ x, dit }) => <span className="xp-so"><b>{dit || x.title}</b><i>{x.up ? "À paraître" : num(x)}</i></span>;
-const Objet = ({ x, cover, z }) => <span className="xp-ob" style={{ "--z": z, "--zv": z * 0.66 }}><Face b={x} cover={cover} upcoming={x.up} /></span>;
+// Un objet en volume a six faces : il n'est construit que lorsqu'il approche de l'écran, pour qu'une Station de soixante œuvres reste légère
+let guet = null; const suivis = new WeakMap();
+const guette = (e, f) => { if (!("IntersectionObserver" in window)) { f(); return () => {}; } guet = guet || new IntersectionObserver((L) => L.forEach((q) => { if (!q.isIntersecting) return; guet.unobserve(q.target); suivis.get(q.target)?.(); }), { rootMargin: "500px 700px" }); suivis.set(e, f); guet.observe(e); return () => guet.unobserve(e); };
+// la taille de chaque format quand --z vaut 1 (Box3D) : sert à remplir la place sans jamais déborder
+const TAILLE = { vhs: [198, 344], vinyle: [210, 210], codex: [226, 324], bd: [252, 336], manga: [186, 276], tableau: [262, 336], cd: [300, 268] };
+export function Objet({ x, cover, w, h }) {
+  const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => guette(ref.current, () => setLa(true)), []);
+  const [a, b] = TAILLE[x.format] || [226, 344], z = Math.min(w / (a * 1.12), h / (b * 1.04)); const th = Math.round(40 * Math.min(1.1, z));
+  return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}>{la && <Box3D b={x} cover={cover} leger />}</span>;
+}
 
-function Carte({ x, long, w, h, objets, cover, onOuvrir, menuFor }) {
-  const z = Math.min((h * 0.94) / 344, (long ? Math.min(w * 0.42, h * 0.72) : w * 0.9) / 226);
+export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas }) {
   return (
-    <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--lm": mot(x), "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
+    <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--i": Math.min(i, 14), "--lm": mot(x), "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
       <span className={"xp-v" + (objets ? " obj" : "")} style={{ height: h }}>
-        {objets ? <><Objet x={x} cover={cover} z={z} />{long && x.sub && <span className="xp-ph">{x.sub}</span>}</>
+        {objets ? <><Objet x={x} cover={cover} w={long ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && x.sub && <span className="xp-ph">{x.sub}</span>}</>
           : <span className="xp-cadre"><Image x={x} src={long ? large(x) : cover} />{long && <span className="xp-t"><b>{x.title}</b></span>}</span>}
       </span>
-      <Sous x={x} dit={long && !objets && (x.sub || x.roomLabel)} />
+      {bas || <Sous x={x} dit={long && !objets && (x.sub || x.roomLabel)} />}
     </button>
   );
 }
 
-function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout }) {
+function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 5 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
-  const tel = W <= 760, g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : 4); // une rangée qui continue file jusqu'au bord de l'écran
+  const tel = W <= 760, g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
-  const col = tel ? (W - g) / 2.12 : (W - 4 * g) / 5;
+  const col = tel ? (W - g) / (C > 5 ? 2.7 : C < 5 ? 1.6 : 2.12) : (W - (C - 1) * g) / C;
   const h = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.62 : objets ? 0.72 : 0.5)) : col * 1.5);
   const de = (i) => {
     if (vue === "paysage") return [L, true];
     if (tel) return i || (objets && n > 1) ? [col, false] : [n < 2 ? W : n < 3 ? W - col - g : Math.min(300, W - 60), true];
-    const p = n < 5 ? PARTS[n][i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
+    const p = n < C ? parts(n, C)[i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
   };
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
   useEffect(mesure, [mesure, W, n, vue, objets]);
@@ -68,7 +80,7 @@ function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, me
         {(b[0] || b[1]) && <button type="button" className="xp-tout" onClick={onTout}>Voir tout</button>}
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
       <div className="xp-l" ref={r} onScroll={mesure} style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
-        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
+        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
       </div>
     </section>
   );
@@ -125,7 +137,7 @@ function GrandEcran({ list, W, bord, objets, covers, onOuvrir, onLancer, menuFor
     <div className={"xp-g" + (objets ? " obj" : "")} style={{ "--h": H + "px", "--hc": hc + "px", "--tw": Math.floor(tel ? W : W * 0.36 - 60) + "px" }}>
       <div className="xp-s" ref={scene} onPointerDown={bas} onPointerMove={bouge} onPointerUp={leve} onPointerCancel={leve} data-testid="xp-ecran">
         {vus.map(([x, k]) => (objets
-          ? <button type="button" key={"o" + x.id} data-i={k} data-k="ob" className="xp-go" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><Objet x={x} cover={covers[x.id]} z={(H * (tel ? 0.92 : 0.8)) / 344} /></button>
+          ? <button type="button" key={"o" + x.id} data-i={k} data-k="ob" className="xp-go" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><Objet x={x} cover={covers[x.id]} w={H} h={H * (tel ? 0.94 : 0.82)} /></button>
           : <button type="button" key={"i" + x.id} data-i={k} data-k="im" className="xp-gi" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><span><Image x={x} src={large(x)} /></span></button>))}
         {vus.map(([x, k]) => <div key={"t" + x.id} data-i={k} data-k="tx" className="xp-gt" style={{ "--lm": mot(x) }}>{Texte({ x })}</div>)}
       </div>
@@ -136,23 +148,55 @@ function GrandEcran({ list, W, bord, objets, covers, onOuvrir, onLancer, menuFor
   );
 }
 
+// La grille : toutes les œuvres d'un genre, serrées et régulières, comme une bibliothèque de jeux
+function Grille({ list, W, C, ...p }) {
+  const tel = W <= 760, g = tel ? 12 : Math.max(16, Math.min(34, W * 0.015)), nb = Math.max(2, Math.round(W / (tel ? 128 : 218)) + (C > 5 ? 1 : C < 5 ? -1 : 0)), col = Math.floor((W - (nb - 1) * g) / nb);
+  return <div className="xp-gr" style={{ gap: `${tel ? 20 : g * 1.4}px ${g}px` }}>{W > 0 && list.map((x, i) => <Carte key={x.id} i={i} x={x} w={col} h={Math.round(col * 1.5)} objets={p.objets} cover={p.covers[x.id]} onOuvrir={p.onOuvrir} menuFor={p.menuFor} />)}</div>;
+}
+// La constellation : le genre choisi vient au centre, celui qui y était prend sa place
+function Constellation({ genres, v, set, W }) {
+  const [place, setPlace] = useState(() => genres.map((x) => x.key)); const n = genres.length, m = n - 1, tel = W <= 760, H = tel ? (m > 5 ? 370 : 310) : 400;
+  const P = useMemo(() => { const L = place.filter((k) => genres.some((x) => x.key === k)); genres.forEach((x) => { if (!L.includes(x.key)) L.push(x.key); }); const i = L.indexOf(v); if (i > 0) { [L[0], L[i]] = [L[i], L[0]]; } return L; }, [place, genres, v]);
+  const rx = Math.min(W / 2 - 50, 560), ry = H / 2 - 56, a0 = -90 + (m % 2 ? 0 : 180 / Math.max(1, m));
+  const S = [[0, 0], ...Array.from({ length: m }, (_, i) => { const a = ((a0 + (i * 360) / m) * Math.PI) / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; })], cy = H / 2 - 14;
+  return (
+    <div className="xp-cs" style={{ height: H }} role="tablist" aria-label="Genres">
+      <svg viewBox={`${-W / 2} ${-cy} ${W} ${H}`} width={W} height={H} aria-hidden="true">{S.slice(1).map(([x, y], i) => <line key={i} x2={x} y2={y} />)}</svg>
+      {genres.map((x) => { const i = P.indexOf(x.key), [px, py] = S[i] || [0, 0]; return (
+        <button type="button" role="tab" key={x.key} aria-selected={!i} className={i ? "" : "on"} style={{ transform: `translate3d(${px}px,${py}px,0)`, top: cy }} onClick={() => { if (i) { setPlace(P); set(x.key); } }} data-testid={`xp-genre-${x.key || "tout"}`}>
+          <i lang="ja" aria-hidden="true">{x.kanji || x.label[0]}</i><b>{x.label}</b>{!i && <small>{x.n} œuvre{x.n > 1 ? "s" : ""}</small>}</button>); })}
+    </div>
+  );
+}
+
 export default function Explorer({ rayons, covers, settings, objets, onOuvrir, onLancer, menuFor }) {
   const [ref, W, bord] = useLargeur(); const [tout, setTout] = useState(null); const [genre, setGenre] = useState("");
-  const vue = vueDe(settings); const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
+  const vue = vueDe(settings), look = useBlocs(), C = { petites: 6, grandes: 4 }[look.carte.taille] || 5; const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
   const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
   const choix = tout !== null ? tout : genre; const liste = useMemo(() => rayons.find((r) => r.key === choix)?.list || toutes, [rayons, choix, toutes]);
   const haut = () => ref.current?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });
   const ouvreTout = (k) => { setTout(k); requestAnimationFrame(haut); };
   const Genres = ({ v, set }) => rayons.length > 1 && <div className="xp-ge" role="tablist">{[["", "Tout"], ...rayons.map((r) => [r.key, r.label])].map(([k, l]) => <button type="button" role="tab" aria-selected={v === k} key={k} className={v === k ? "on" : ""} onClick={() => set(k)}>{l}</button>)}</div>;
-  const tel = W <= 760, g = tel ? 16 : Math.max(18, W * 0.019), nb = Math.max(2, Math.round(W / (tel ? 185 : 300))), col = (W - (nb - 1) * g) / nb;
+  const astres = useMemo(() => [{ key: "", label: "Tout", kanji: "全", n: toutes.length }, ...rayons.map((r) => ({ key: r.key, label: r.label, kanji: r.kanji, n: r.list.length }))], [rayons, toutes]);
+  // « Suit le doigt » : la carte s'incline vers le pointeur ; un seul écouteur pour tout l'Explorer
+  const penche = look.touche !== "suit" ? undefined : (e) => { const c = e.target.closest?.(".xp-c"); if (!c) return; const v = c.querySelector(".xp-v"), q = v.getBoundingClientRect(); v.style.setProperty("--mx", ((e.clientX - q.left) / q.width - 0.5).toFixed(3)); v.style.setProperty("--my", ((e.clientY - q.top) / q.height - 0.5).toFixed(3)); };
+  const gp = { W, C, objets, covers, onOuvrir, menuFor };
   return (
-    <div className="xp" ref={ref} data-testid="explorer" data-vue={vue}>
+    <div className="xp" ref={ref} data-testid="explorer" data-vue={vue} {...attrsCarte(look)} onPointerMove={penche}>
       {tout !== null ? <>
         <div className="xp-tt"><button type="button" className="xp-tout" onClick={() => setTout(null)}><Fleche d={-1} /> Retour</button>{Genres({ v: tout, set: setTout })}</div>
-        <div className="xp-gr" style={{ gap: `${g * 1.5}px ${g}px` }}>{W > 0 && liste.map((x) => <Carte key={x.id} x={x} w={Math.floor(col)} h={Math.round(col * 1.5)} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />)}</div>
-      </> : vue === "ecran" ? <>{Genres({ v: genre, set: setGenre })}{W > 0 && <GrandEcran list={liste} W={W} bord={bord} objets={objets} covers={covers} onOuvrir={onOuvrir} onLancer={onLancer} menuFor={menuFor} />}</>
-        : montres.map((r) => <Rangee key={r.key} titre={r.label} kanji={r.kanji} list={r.list} vue={vue} objets={objets} W={W} bord={bord} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} onTout={() => ouvreTout(r.key)} />)}
-      {tout === null && toutes.length > 3 && vue !== "ecran" && <button type="button" className="xp-tout xp-fin" onClick={() => ouvreTout("")} data-testid="xp-tout">Voir les {toutes.length} œuvres</button>}
+        <Grille key={"t" + tout} list={liste} {...gp} />
+      </> : vue === "carte" ? <>{rayons.length > 1 && W > 0 && <Constellation genres={astres} v={genre} set={setGenre} W={W} />}<Grille key={"c" + genre} list={liste} {...gp} /></>
+        : vue === "ecran" ? <>{Genres({ v: genre, set: setGenre })}{W > 0 && <GrandEcran list={liste} W={W} bord={bord} objets={objets} covers={covers} onOuvrir={onOuvrir} onLancer={onLancer} menuFor={menuFor} />}</>
+        : montres.map((r) => <Rangee key={r.key} titre={r.label} kanji={r.kanji} list={r.list} C={C} vue={vue} objets={objets} W={W} bord={bord} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} onTout={() => ouvreTout(r.key)} />)}
+      {tout === null && toutes.length > 3 && (vue === "rails" || vue === "paysage") && <button type="button" className="xp-tout xp-fin" onClick={() => ouvreTout("")} data-testid="xp-tout">Voir les {toutes.length} œuvres</button>}
     </div>
   );
+}
+
+// L'aperçu de l'éditeur de thème : la première œuvre en carte et en objet, avec le vrai rendu
+export function ApercuCartes({ x, cover, look }) {
+  const penche = look.touche !== "suit" ? undefined : (e) => { const v = e.target.closest?.(".xp-c")?.querySelector(".xp-v"); if (!v) return; const q = v.getBoundingClientRect(); v.style.setProperty("--mx", ((e.clientX - q.left) / q.width - 0.5).toFixed(3)); v.style.setProperty("--my", ((e.clientY - q.top) / q.height - 0.5).toFixed(3)); };
+  const rien = () => {}; const cle = JSON.stringify([look.carte.arrivee, look.style]);
+  return <div className="xp xp-ap" {...attrsCarte(look)} onPointerMove={penche} data-testid="apercu-cartes"><div className="xp-l" key={cle}>{[false, true].map((o, i) => <Carte key={i} i={i} x={x} w={132} h={198} objets={o} cover={cover} onOuvrir={rien} menuFor={() => () => ({ entries: [] })} />)}</div></div>;
 }

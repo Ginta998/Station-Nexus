@@ -7,10 +7,12 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
-          "L'Explorer de l'accueil est refait, avec trois vues au choix de l'artiste : Rails, Paysage et Grand écran. Une station avec peu d'œuvres remplit quand même sa rangée.",
-          "Chaque visiteur passe des cartes aux objets d'un geste, en haut de l'Explorer.",
+          "L'Explorer de l'accueil est refait, avec quatre vues au choix de l'artiste : Rails, Paysage, Grand écran et Carte (les genres en constellation, leurs œuvres en grille dessous). Peu d'œuvres remplissent quand même la rangée.",
+          "Cartes ou objets d'un geste, en haut de l'Explorer. Les objets sont en volume : on voit leur tranche.",
           "Une œuvre s'ouvre dans une page qui monte par-dessus l'accueil : résumé, bande-annonce, fiche, commentaires, coup de cœur, Ma liste, et « Lancer » toujours visible.",
-          "Paramètres, Apparence : la vue de l'Explorer et les genres montrés, trois au plus.",
+          "Paramètres, Apparence : la vue de l'Explorer, les genres montrés, et ce que le public peut changer (thème, décor, cartes ou objets).",
+          "Éditeur de thème, onglet Cartes : quatorze styles, la forme, la matière, la lumière derrière, le geste, l'arrivée, avec un aperçu. Chaque thème de la Station a son propre style de cartes.",
+          "La une « Écran » est un carrousel plein cadre, avec des traits qui se remplissent sur le côté. Les dernières sorties ont leur chiffre découpé dans l'œuvre.",
           "Alexandrie : Oda Nobunaga, Miyamoto Musashi et Les 47 rōnin réécrits à la première personne, trois à cinq fois plus longs, avec les batailles et les duels vécus de l'intérieur.",
           "Alexandrie : Napoléon, Alexandre le Grand, Jules César et Néron réécrits à la première personne, avec leurs batailles et leurs combats vécus de l'intérieur.",
           "Alexandrie : Michael Jackson, Robert Johnson, Fela Kuti et le Wu-Tang Clan réécrits en profondeur, trois à cinq fois plus longs, au studio, sur scène et dans la rue avec eux.",
@@ -521,6 +523,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Le public ne voit plus les réglages d'entrée et de lancement.",
+          "Le menu Thème en haut a le même accordéon que les Paramètres.",
           "Alexandrie : au doigt, un geste tourne une page, d'où que parte le pouce, même quand on va vite.",
           "Un profil ou un thème choisi dans l'Atelier n'habille que l'Atelier : la Station garde le sien. Le choix te suit d'un appareil à l'autre.",
           "Changer de profil : le mur d'inspiration montre tout de suite les images du nouveau profil, même en mode « Se relaie ».",

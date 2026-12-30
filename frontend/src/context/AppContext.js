@@ -57,7 +57,6 @@ export function AppProvider({ children }) {
   });
   // Dans l'Atelier, son thème à soi peut remplacer celui de la Station (voir lib/atTheme)
   const atOverride = useThemeOverride();
-  const theme = atOverride || stationTheme;
   // admin = uniquement le compte administrateur connecté
   const { user: authUser } = useAuth();
   const realAdmin = !!authUser?.is_admin || DEV_LOCAL;
@@ -65,6 +64,9 @@ export function AppProvider({ children }) {
   const [spectator, setSpectatorS] = useState(() => { try { return sessionStorage.getItem("sx_spectator") === "1"; } catch (_) { return false; } });
   const setSpectator = (v) => { setSpectatorS(v); try { sessionStorage.setItem("sx_spectator", v ? "1" : "0"); } catch (_) {} };
   const isAdmin = realAdmin && !spectator;
+  // L'artiste peut garder le thème pour lui : son thème s'impose alors au public, quel que soit le choix gardé sur l'appareil
+  const [impose, setImpose] = useState(() => { try { const c = JSON.parse(localStorage.getItem("sx_theme_srv") || "null"); return c?.fixe ? c.tire || c.def || "" : ""; } catch (_) { return ""; } });
+  const theme = atOverride || (impose && !isAdmin ? impose : stationTheme);
   useEffect(() => { localStorage.removeItem(LS.admin); }, []);
   const [musicVolume, setMusicVolumeState] = useState(() => {
     const v = parseFloat(localStorage.getItem(LS.music) ?? localStorage.getItem("sx_volume")); return Number.isFinite(v) ? v : 0.2;
@@ -295,13 +297,14 @@ export function AppProvider({ children }) {
         if (!v) return; localStorage.setItem("sx_scale_default_" + (ph ? "m" : "d"), v);
         if (!localStorage.getItem(scaleKey(ph))) { if (ph) setTextMobileState(v); else setTextDesktopState(v); if (isPhoneNow() === ph) setTextScaleState(v); }
       });
+      { const ok = (k) => THEMES.some((t) => t.key === k) || isCustomKey(k) || isOsKey(k), P = (s?.theme_hasard || []).filter(ok), fixe = s?.demarrage?.pub_theme === "non"; const tire = P.length > 1 ? P[Math.floor(Math.random() * P.length)] : ok(s?.default_theme) ? s.default_theme : "abysse";
+        setImpose((cur) => (fixe ? (cur && (P.length > 1 ? P.includes(cur) : cur === s?.default_theme) ? cur : tire) : "")); try { localStorage.setItem("sx_theme_srv", JSON.stringify({ def: s?.default_theme || "", pool: P, fixe, tire })); } catch (_) { /* rien */ } }
       if (!needAmb && !needTheme && !needPosterD && !needPosterM && !needMode) return;
       if (needMode && ["loop", "sequence", "shuffle"].includes(s?.default_play_mode)) setPlayModeState(s.default_play_mode);
       if (needAmb && s?.default_ambience_id) setAmbienceId(s.default_ambience_id);
       // Mode « au hasard » : à chaque visite, un des thèmes choisis par l'admin (tant que le visiteur n'en a pas choisi un lui-même)
       const okT = (k) => THEMES.some((t) => t.key === k) || isCustomKey(k) || isOsKey(k);
       const pool = (s?.theme_hasard || []).filter(okT);
-      try { localStorage.setItem("sx_theme_srv", JSON.stringify({ def: s?.default_theme || "", pool })); } catch (_) { /* rien */ }
       if (needTheme && pool.length > 1) setThemeState((cur) => (pool.includes(cur) ? cur : pool[Math.floor(Math.random() * pool.length)]));
       else if (needTheme && okT(s?.default_theme)) setThemeState(s.default_theme);
       if (needPosterD && s?.default_poster_desktop) { setPosterDesktopState(s.default_poster_desktop); if (!isPhoneNow()) setPosterSizeState(s.default_poster_desktop); }

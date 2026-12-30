@@ -326,7 +326,10 @@ export default function Home() {
   }, [all]);
 
   const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
-  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail" }[une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail" }[une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+
+  // 30 déc. (Brichel) : « Écran » est un carrousel plein cadre, le texte sur l'image, des traits sur le côté qui se remplissent jusqu'à la suivante
+  const gd = formeUne === "ecran" && !uneLarge && !!heroImg;
 
   let gi = 0; // compteur d'index global pour les affiches
 
@@ -379,7 +382,7 @@ export default function Home() {
           {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
           {hero && (
-            <section className={"hero p-" + (une.passage || "fondu") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
+            <section className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
               {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={(h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(h); }}
                 surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> :
               <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }}
@@ -407,6 +410,7 @@ export default function Home() {
                   ))}
                 </div></>}
               </div>}
+              {gd && heroes.length > 1 && <div className="une-pts" role="tablist" aria-label="À la une" style={{ "--dur": `${heroYt?.entier ? 0 : dureeDe(une, hero.id)}s` }}>{heroes.map((h, i) => <button type="button" role="tab" key={h.id} aria-selected={i === heroIdx} aria-label={h.title} className={i === heroIdx ? "on" : i < heroIdx ? "vu" : ""} onClick={() => { sfx("nav"); setHeroIdx(i); }}><i /></button>)}</div>}
               <div className="hmeta herofade" key={hero.id}>
                 {heroes.length > 1 && !evt && <div className={"hdots hdots-yt" + (heroYt ? "" : " hdots-aff")}>{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
                 {!evt && <div className="cat mono"><b>{hero.annonce ? heroCat : catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>}

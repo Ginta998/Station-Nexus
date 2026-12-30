@@ -9,7 +9,8 @@ import { useApp } from "@/context/AppContext";
 import { RatingBadge, RATINGS, TOPICS } from "@/components/Classement";
 import { openReport, ReportFlag } from "@/components/ReportDialog";
 import { creditsOf, CreditLine } from "@/components/nexus/Credits";
-import { Face } from "@/components/atelier/AlexCore";
+import { Objet } from "@/components/nexus/Explorer";
+import { attrsCarte, useBlocs } from "@/lib/blocs";
 import Phrases from "@/components/Phrases";
 import "@/components/nexus/explorer.css";
 
@@ -33,8 +34,9 @@ function Mots({ id, list, relire }) {
 }
 
 export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLancer }) {
+  const look = useBlocs();
   const { sfx, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
-  const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
+  const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
   const { data: full } = useQuery({ queryKey: ["creation-page", it.id, it.updated_at], queryFn: () => getCreation(it.id), staleTime: 60000 });
   const { data: mots = [], refetch } = useQuery({ queryKey: ["comments", it.id], queryFn: () => listComments(it.id) });
   const w = full || it, progres = progresDe?.(w), type = NOM[w.launch_type] ? w.launch_type : "", unites = (type && w[type]) || [], nb = unites.length || (type === "chapters" ? it.chapters_count || 0 : 0);
@@ -67,12 +69,12 @@ export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLa
     mots: <Mots id={it.id} list={mots} relire={refetch} />,
   };
   return createPortal(
-    <div className={"po" + (on ? " on" : "")} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
+    <div className={"po" + (on ? " on" : "")} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
       <div className="po-voile" onClick={fermer} />
       <div className="po-p" ref={pan} tabIndex={-1} onTouchStart={pose} onTouchMove={glisse} onTouchEnd={lache} onTouchCancel={lache}>
         <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>
         <button type="button" className="po-x" onClick={fermer} aria-label="Fermer" data-testid="po-fermer"><Trait d={CROIX} /></button>
-        <div className={"po-cv" + (objets || !cover ? " obj" : "")}>{objets || !cover ? <Face b={x} cover={cover} upcoming={x.up} /> : <img src={cover} alt="" className={it.rating === "18" && it.rating_blur ? "rate-blur-img" : ""} />}</div>
+        <div className={"po-cv" + (objets || !cover ? " obj" : "")}>{objets || !cover ? <Objet x={x} cover={cover} w={large ? 270 : 110} h={large ? 400 : 168} /> : <img src={cover} alt="" className={it.rating === "18" && it.rating_blur ? "rate-blur-img" : ""} />}</div>
         <div className="po-t"><span className="xp-mt">{x.cote.slice(-3)} · {x.roomLabel}</span><h2 ref={T}>{x.title}</h2>
           {progres && <span className="po-av"><i><b style={{ transform: `scaleX(${progres.ratio})` }} /></i>{progres.label}</span>}
           <div className="po-ge"><button type="button" className={aime ? "on" : ""} aria-pressed={aime} onClick={() => { sfx?.("select"); toggleFavorite(it.id); }} data-testid="po-coeur"><Trait d={COEUR} />Coup de cœur</button><button type="button" className={voulu ? "on" : ""} aria-pressed={voulu} onClick={() => { sfx?.("select"); toggleWish(it.id); }} data-testid="po-liste"><Trait d={SIGNET} />Ma liste</button></div></div>

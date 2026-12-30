@@ -1,6 +1,8 @@
+import { ApercuCartes } from "@/components/nexus/Explorer";
+import { useObjs } from "@/components/nexus/HomeBlocs";
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
-import { OBJ_REPOS, OBJ_SURVOL, ETAGERES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
+import { OBJ_REPOS, OBJ_SURVOL, CARTE, STYLES_CARTE, styleDe, ETAGERES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
 import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
@@ -19,7 +21,7 @@ import { setDraft, HABILLAGES, applyHabillage, FONTS, FX, CURSORS, KEY_SOUNDS, P
 import { WT_CURSORS } from "@/lib/worldThemes";
 import { useHiddenLib, isHidden, hiddenCount, hideItem, showItem } from "@/lib/hiddenLib";
 import { useQuery } from "@tanstack/react-query";
-import { getSettings } from "@/lib/api";
+import { getSettings, listCategories, listCreations } from "@/lib/api";
 import { verrouilles } from "@/lib/recompenses";
 import { useJournal } from "@/components/equipe/memoire";
 
@@ -36,7 +38,7 @@ export function readBuiltin(key) {
   return out;
 }
 
-const TABS = [["habillage", "Habillage"], ["blocs", "Blocs"], ["pages", "Pages"], ["menu", "Menu"], ["mouv", "Mouvement"], ["colors", "Couleurs"], ["type", "Typo"], ["shape", "Formes"], ["bg", "Fond"], ["fx", "Effets"], ["sound", "Sons"], ["info", "Réglages"]];
+const TABS = [["habillage", "Habillage"], ["blocs", "Blocs"], ["cartes", "Cartes"], ["pages", "Pages"], ["menu", "Menu"], ["mouv", "Mouvement"], ["colors", "Couleurs"], ["type", "Typo"], ["shape", "Formes"], ["bg", "Fond"], ["fx", "Effets"], ["sound", "Sons"], ["info", "Réglages"]];
 const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["brand2", "Accent 2"], ["text", "Texte"], ["text2", "Texte doux"], ["border", "Bordures"]];
 
 export default function ThemeEditor({ initial, onCancel, onSaved }) {
@@ -68,6 +70,7 @@ export default function ThemeEditor({ initial, onCancel, onSaved }) {
           <div className="ts-hab-grid">{HABILLAGES.map((h) => <button key={h.key} type="button" className={"ts-hab-c h-" + (h.key || "aucun") + ((t.habillage || "") === h.key ? " on" : "")} onClick={() => setT((o) => applyHabillage(o, h.key))} data-testid={`theme-hab-${h.key || "aucun"}`}><i aria-hidden="true" /><b>{h.label}</b><small>{h.hint}</small></button>)}</div>
         </div>}
         {tab === "blocs" && <BlocsTab t={t} set={set} />}
+        {tab === "cartes" && <CartesTab t={t} set={set} />}
         {tab === "pages" && <OptsTab t={t} set={set} k="pages" opts={PAGES} hint="Les autres pages de la Station : Journal, Planning, Soutien, À propos, univers. Les pages des œuvres gardent leur propre monde." />}
         {tab === "menu" && <>
           <OptsTab t={t} set={set} k="menu" opts={MENU} hint="Le cadre de la Station, sur toutes les pages : la barre (place, matière, icônes, boutons) et le tiroir qui s'ouvre avec le bouton Menu (matière, apparition, voile)." />
@@ -207,7 +210,7 @@ function BlocsTab({ t, set }) {
           {b.v.length > 1 && <><div className="ts-seg ts-bl-v ts-wrap">{b.v.map(([v, l]) => <button key={v} className={r.v[k] === v ? "on" : ""} onClick={() => pick(k, v)} data-testid={`theme-bloc-${k}-${v}`}>{l}</button>)}</div>
             <small className="ts-bl-d">{cur[2]}</small></>}
           {k === "entete" && <small className="ts-bl-d">Le titre, le sous-titre et leur taille : avec le crayon, sur l'accueil.</small>}
-          {k === "explorer" && <div className="ts-hab"><div className="ts-hab-r"><span>Étagères</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => save({ etagere: v })} tid="theme-bloc-etagere" /></div></div>}
+          {k === "explorer" && <small className="ts-bl-d">Le look des cartes et des objets : onglet Cartes.</small>}
           <button className="ts-bl-more" onClick={() => setOpen(open === k ? null : k)} data-testid={`theme-bloc-hab-${k}`}>{open === k ? "Fermer l'habillage" : `Habillage${nh ? ` · ${nh} réglage${nh > 1 ? "s" : ""}` : ""}`}</button>
           {open === k && <div className="ts-hab">{Object.entries(HAB).map(([hk, { label, o }]) => (
             <div key={hk} className="ts-hab-r"><span>{label}</span><Seg2 o={o} value={h[hk]} onPick={(v) => hab(k, hk, v)} tid={`theme-hab-${k}-${hk}`} /></div>))}
@@ -217,12 +220,24 @@ function BlocsTab({ t, set }) {
     </div>
     <h4 className="ts-sub">Pour tous les blocs d'un coup</h4>
     <div className="ts-hab">{["fond", "titre", "entree"].map((hk) => <div key={hk} className="ts-hab-r"><span>{HAB[hk].label}</span><Seg2 o={HAB[hk].o} value={r.order.every((k) => (r.hab[k]?.[hk] || "") === (r.hab[r.order[0]]?.[hk] || "")) ? r.hab[r.order[0]]?.[hk] : "~"} onPick={(v) => habAll(hk, v)} /></div>)}</div>
-    <h4 className="ts-sub">Objets</h4>
-    <p className="ts-hint">Les livres, cassettes et disques : rayons, accès rapide, vitrines, une en affiche.</p>
+    <h4 className="ts-sub">Objets d'Accès rapide et de la une</h4>
     <Field label="Au repos"><Seg2 o={OBJ_REPOS} value={r.repos} onPick={(v) => save({ repos: v })} tid="theme-repos" /></Field>
-    <Field label="Au survol"><Seg2 o={OBJ_SURVOL} value={r.survol} onPick={(v) => save({ survol: v })} tid="theme-survol" /></Field>
-    <Field label="Étagères des rayons"><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => save({ etagere: v })} tid="theme-etagere" /></Field>
     <button className="ts-btn ghost ts-reset" onClick={() => set({ blocs: undefined })}>Revenir à l'accueil d'origine</button>
+  </>);
+}
+// 30 déc. (Brichel) : les cartes et les objets de l'accueil. Un style entier d'un geste, puis chaque détail, avec l'aperçu toujours visible.
+function CartesTab({ t, set }) {
+  const cle = t.origine || t.key || "", r = resolveBlocs(t.blocs || {}, cle); const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories }); const objs = useObjs(all, cats); const x = objs.find((o) => o.cover) || objs[0];
+  const pose = (p) => set({ blocs: toRaw({ ...r, ...p }) }); const mien = r.style || Object.keys(STYLES_CARTE).find((k) => STYLES_CARTE[k] === styleDe(cle, null));
+  return (<>
+    {x && <div className="ts-ap"><ApercuCartes x={x} cover={x.cover} look={r} /></div>}
+    <h4 className="ts-sub">Style</h4>
+    <div className="ts-sty">{Object.entries(STYLES_CARTE).map(([k, v]) => <button key={k} className={mien === k && !Object.keys(r.choix).length ? "on" : ""} onClick={() => pose({ style: k, choix: {}, toucheMis: undefined })} data-testid={`theme-style-${k}`}>{v.nom}</button>)}</div>
+    <h4 className="ts-sub">Détails</h4>
+    <div className="ts-dt" data-testid="theme-cartes">{Object.entries(CARTE).map(([ck, { label, o }]) => <div key={ck}><span>{label}</span><Seg2 o={o} value={r.carte[ck]} onPick={(v) => pose({ choix: { ...r.choix, [ck]: v } })} tid={`theme-carte-${ck}`} /></div>)}
+      <div><span>Quand on la touche</span><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(v) => pose({ toucheMis: v, survol: v })} tid="theme-survol" /></div>
+      <div><span>Planche sous les objets</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagere: v })} tid="theme-bloc-etagere" /></div></div>
+    <button className="ts-btn ghost ts-reset" onClick={() => pose({ style: "", choix: {}, toucheMis: undefined })} data-testid="theme-cartes-origine">Revenir au style du thème</button>
   </>);
 }
 // Menu et Mouvement : une liste de réglages à choix

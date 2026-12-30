@@ -190,3 +190,7 @@
 .ts-alb-c.none{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 6px,transparent 6px 12px)}
 .ts-alb small{font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ts-alb button.on .ts-alb-c{box-shadow:0 0 0 3px var(--brand,#8b5cf6)}
+
+.ts-ap{position:sticky;top:-14px;z-index:5;margin:0 -14px 10px;background:var(--bg-primary);color:var(--text-primary);border-bottom:1px solid rgba(255,255,255,.08)}
+.ts-sty{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.ts-sty button{min-height:46px;padding:6px 8px;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:inherit;font:500 14px var(--font-body);cursor:pointer}.ts-sty .on{background:var(--brand);color:var(--on-brand,var(--bg-primary))}
+.ts-dt{display:grid;gap:18px}.ts-dt>div>span{display:block;margin-bottom:7px;font-size:14px;opacity:.75}.ts-dt .ts-seg{flex-wrap:wrap}.ts-dt .ts-seg button{flex:0 1 auto;min-height:40px;padding:7px 12px;font-size:14px;border-color:transparent;background:rgba(255,255,255,.06)}.ts-dt .ts-seg .on{background:color-mix(in srgb,var(--brand) 30%,transparent);border-color:transparent}
