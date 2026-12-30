@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose, IoCloudUploadOutline, IoLinkOutline, IoLibraryOutline, IoSearch, IoTrophyOutline, IoCheckmark, IoDownloadOutline, IoAdd, IoOpenOutline } from "react-icons/io5";
 import { IoImageOutline, IoSparklesOutline } from "react-icons/io5";
-import { PLATFORMS, pf, detectPlatform, cleanTitle, catalogSearch, useCapture, useProche, officialSearch, officialCovers, TEST_GAMES, ACCEPT } from "@/lib/arcade";
+import { PLATFORMS, pf, detectPlatform, cleanTitle, catalogSearch, officialSearch, officialCovers, TEST_GAMES, ACCEPT } from "@/lib/arcade";
+import { useCapture, useProche } from "@/lib/captures";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 
 // L'artwork d'un jeu qu'on ajoute : touche la vignette pour en choisir un (recherche SteamGridDB, lien, fichier, Ctrl V)

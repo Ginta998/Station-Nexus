@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 
 // Nexus Arcade : la ludothèque de l'Atelier (admin). Le serveur garde les jeux en morceaux de 8 Mo
@@ -220,40 +219,6 @@ export const autreAdresse = (u = "") => {
   const m = String(u).match(/^https:\/\/hh3\.gbdev\.io\/static\/([\w-]+)\/(entries\/.+)$/); if (m && HH_BASES[m[1]]) return `https://raw.githubusercontent.com/${HH_BASES[m[1]]}/master/${m[2]}`;
   const [b] = Object.entries(HH_BASES).find(([, r]) => String(u).startsWith(`https://raw.githubusercontent.com/${r}/master/`)) || []; return b ? HH_FICHIERS + b + "/" + u.split("/master/")[1] : "";
 };
-// Les captures du Shop (30 déc. : « ça bug encore beaucoup »). Règles : seulement ce qu'on voit, six à la fois, le temps ne compte
-// qu'à partir du vrai départ, une image abandonnée libère sa place, une source en panne est mise de côté, et ce qui est arrivé
-// une fois est gardé sur l'appareil : ça ne clignote pas, ça ne se redemande pas.
-const RAW = "https://raw.githubusercontent.com/"; const COFFRE = "nx-shop-captures-1";
-const pretes = new Map(); const enRoute = new Map(); const file = []; let actifs = 0; const pannes = {};
-const hote = (u) => (u.startsWith(RAW) ? "raw" : "hh");
-const dispo = (u) => !(pannes[hote(u)]?.jusqua > Date.now());
-const note = (u, ok) => { const p = (pannes[hote(u)] ||= { n: 0, jusqua: 0 }); if (ok) { p.n = 0; p.jusqua = 0; } else if (++p.n >= 5) { p.n = 0; p.jusqua = Date.now() + 90000; } };
-const suivant = () => { while (actifs < 6 && file.length) { const f = file.pop(); actifs++; f().finally(() => { actifs--; suivant(); }); } }; // la dernière demandée d'abord : ce qui est à l'écran maintenant
-const parImage = (u, ms = 12000) => new Promise((ok) => { const im = new Image(); let fini = false; const bout = (r) => { if (fini) return; fini = true; clearTimeout(t); if (!r) im.src = ""; ok(r); }; const t = setTimeout(() => bout(""), ms); im.onload = () => bout(u); im.onerror = () => bout(""); im.src = u; });
-const versBlob = async (r, u) => { const e = (u.split(".").pop() || "png").toLowerCase(); const b = new Blob([await r.arrayBuffer()], { type: { jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", bmp: "image/bmp", webp: "image/webp" }[e] || "image/png" }); return URL.createObjectURL(b); };
-const parCopie = async (u) => { // GitHub autorise la copie : on garde le fichier sur l'appareil
-  const c = window.caches ? await caches.open(COFFRE).catch(() => null) : null; const deja = await c?.match(u).catch(() => null); if (deja) return versBlob(deja, u);
-  const a = new AbortController(); const t = setTimeout(() => a.abort(), 12000);
-  try { const r = await fetch(u, { signal: a.signal, credentials: "omit" }); if (!r.ok) return ""; const k = r.clone(); const v = await versBlob(r, u); if (+(r.headers.get("content-length") || 0) < 1e6) c?.put(u, k).catch(() => {}); return v; } catch (_) { return ""; } finally { clearTimeout(t); }
-};
-const cherche = async (u) => {
-  const b = autreAdresse(u); const L = [u, b].filter(Boolean).sort((x, y) => (hote(y) === "raw") - (hote(x) === "raw"));
-  for (const x of L) { if (hote(x) !== "raw" && !dispo(x)) continue; const essaiCopie = hote(x) === "raw"; if (essaiCopie && !dispo(x)) { const c = window.caches && await caches.open(COFFRE).then((k) => k.match(x)).catch(() => null); if (c) return versBlob(c, x); continue; } const r = essaiCopie ? (await parCopie(x)) : await parImage(x); note(x, !!r); if (r) return r; }
-  return "";
-};
-export const capture = (u) => { if (!u) return Promise.resolve(""); if (pretes.has(u)) return Promise.resolve(pretes.get(u)); if (enRoute.has(u)) return enRoute.get(u);
-  const p = new Promise((ok) => { file.push(() => cherche(u).catch(() => "").then((r) => { enRoute.delete(u); if (r) pretes.set(u, r); ok(r); })); suivant(); }); enRoute.set(u, p); return p; };
-// l'image d'un jeu, demandée quand il approche de l'écran ; trois essais espacés, puis la jaquette dessinée reste
-export function useCapture(u, actif = true) {
-  const [v, setV] = useState(() => ({ u, r: pretes.get(u) || "" }));
-  useEffect(() => { let la = true; let t; if (!u || !actif) return undefined; let n = 0;
-    const va = () => capture(u).then((r) => { if (!la) return; if (r) setV({ u, r }); else if (++n < 3) t = setTimeout(va, n * 15000); }); va();
-    return () => { la = false; clearTimeout(t); }; }, [u, actif]);
-  return v.u === u ? v.r : pretes.get(u) || "";
-}
-export function useProche() { const r = useRef(null); const [p, setP] = useState(false);
-  useEffect(() => { const n = r.current; if (!n || p) return undefined; if (!window.IntersectionObserver) { setP(true); return undefined; } const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setP(true); o.disconnect(); } }, { rootMargin: "350px" }); o.observe(n); return () => o.disconnect(); }, [p]);
-  return [r, p]; }
 export async function catalogSearch({ title = "", platform = "", page = 1, tags = "", n = 24 } = {}) {
   let d;
   try { d = (await api.get("/arcade/catalog", { params: { title, platform, page, tags, n } })).data; }
@@ -300,18 +265,21 @@ export async function officialCovers(game) {
 }
 
 // Le catalogue d'une console, page après page : la taille des pages dépend du site (10, 30, 60…), on s'arrête à « max » jeux.
-// Gardé un jour sur l'appareil : la visite suivante ouvre le Shop tout de suite, sans redemander.
-const LSC = "nx-shop-catalogue-3";
-const lisCat = () => { try { const c = JSON.parse(localStorage.getItem(LSC) || "{}"); return Date.now() - (c.le || 0) < 864e5 ? c : { le: Date.now(), k: {} }; } catch (_) { return { le: Date.now(), k: {} }; } };
-export async function catalogueConsole(platform, { max = 180, sur = () => {}, vivant = () => true } = {}) {
-  const deja = lisCat().k?.[platform]; if (deja?.length) { sur(deja); return deja; }
+// Gardé sur l'appareil : le Shop s'ouvre toujours avec lui. Passé un jour, il est rafraîchi en silence, pour la prochaine visite (rien ne bouge à l'écran).
+const LSC = "nx-shop-catalogue-4";
+const lisCat = () => { try { return JSON.parse(localStorage.getItem(LSC) || "{}"); } catch (_) { return {}; } };
+const gardeCat = (k, L) => { try { ["nx-shop-catalogue-2", "nx-shop-catalogue-3"].forEach((x) => localStorage.removeItem(x)); localStorage.setItem(LSC, JSON.stringify({ ...lisCat(), [k]: { le: Date.now(), L: L.map((x) => ({ ...x, desc: String(x.desc || "").slice(0, 400), shots: x.shots.slice(0, 5) })) } })); } catch (_) { /* plein : tant pis */ } };
+const memoire = async (k, lire) => { const d = lisCat()[k]; if (d?.L?.length) { if (Date.now() - d.le > 864e5) lire().catch(() => {}); return d.L; } return lire(); };
+export const catalogueGarde = () => Object.values(lisCat()).flatMap((x) => x?.L || []);
+export const catalogueConsole = (platform, { max = 180, sur = () => {} } = {}) => memoire(platform, async () => {
   const L = []; const ids = new Set(); let pages = 1; let entier = true;
-  for (let p = 1; p <= pages && L.length < max && vivant(); p++) {
-    const lire = () => catalogSearch({ platform, page: p, n: 60 }); // une page qui rate est redemandée une fois ; un catalogue incomplet n'est jamais gardé pour la journée
+  for (let p = 1; p <= pages && L.length < max; p++) {
+    const lire = () => catalogSearch({ platform, page: p, n: 60 }); // une page qui rate est redemandée une fois ; un catalogue incomplet n'est jamais gardé
     const r = await lire().catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(lire)).catch((e) => { if (p === 1) throw e; return null; }); if (!r) { entier = false; break; }
     pages = r.pages || 1; const neufs = r.items.filter((x) => !ids.has(x.slug)); if (!neufs.length) break;
-    neufs.forEach((x) => ids.add(x.slug)); L.push(...neufs); sur(neufs);
+    neufs.forEach((x) => ids.add(x.slug)); L.push(...neufs); sur(L.length);
   }
-  if (vivant() && entier && L.length) { try { const c = lisCat(); c.k = { ...(c.k || {}), [platform]: L.map((x) => ({ ...x, desc: String(x.desc || "").slice(0, 400), shots: x.shots.slice(0, 5) })) }; localStorage.setItem(LSC, JSON.stringify(c)); } catch (_) { /* plein : tant pis */ } }
+  if (entier && L.length) gardeCat(platform, L);
   return L;
-}
+});
+export const cataloguePepites = (titres, meme) => memoire("pepites", async () => { let rate = false; const L = (await Promise.all(titres.map((t) => catalogSearch({ title: t }).then((r) => r.items.find((x) => meme(x.title, t))).catch(() => { rate = true; return null; })))).filter(Boolean); if (!rate && L.length) gardeCat("pepites", L); return L; });

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IoArrowBack, IoCheckmark, IoChevronBack, IoChevronForward, IoClose, IoDownloadOutline, IoSearch, IoOpenOutline, IoLinkOutline, IoCloudUploadOutline } from "react-icons/io5";
-import { catalogSearch, catalogueConsole, pf, TEST_GAMES, useCapture, useProche } from "@/lib/arcade";
+import { catalogSearch, catalogueConsole, catalogueGarde, cataloguePepites, pf, TEST_GAMES } from "@/lib/arcade";
+import { coffreRelu, ouvrirCoffre, toutGarder, useCapture, useEtatCapture, useGrande, useProche } from "@/lib/captures";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { PEPITES, SOURCE, BOUTIQUES } from "@/data/arcadeShop";
 import { notifier } from "@/components/atelier/nexusos/systeme";
@@ -46,9 +47,9 @@ const tagsDe = (it) => (it.tags || []).join(" ").toLowerCase();
 const picks = TEST_GAMES.map((t) => ({ slug: "t-" + t.title, title: t.title, dev: t.by, license: t.lic, tags: [t.note], platform: "gba", shot: "", file: t.file_name, url: t.url, desc: t.note }));
 const desc = (it) => it.desc || `${it.title} est un jeu${pf(it.platform).label ? " pour " + pf(it.platform).label : ""}${it.dev ? ", créé par " + it.dev : ""}. Gratuit${it.license ? ", publié sous licence " + it.license : ""}.${it.tags?.length ? " Genres : " + it.tags.slice(0, 4).join(", ") + "." : ""}`;
 
-function FicheCouleur({ img, children }) { const u = useCapture(img); const gc = useCouleur(u); return children(gc, u); }
+function FicheCouleur({ img, children }) { const u = useGrande(img); const gc = useCouleur(u); return children(gc, u); }
 // une image du catalogue : dessinée tant que la capture n'est pas arrivée
-const Capt = ({ it, className, children, vide, actif = true, ...p }) => { const [ref, proche] = useProche(); const u = useCapture(it.shot, actif && proche); return <span ref={ref} {...p} className={className + (u ? "" : " " + vide)} style={u ? { backgroundImage: `url("${u}")` } : dessin(it)} data-kj={KJ[it.platform] || "遊"}>{children(u)}</span>; };
+const Capt = ({ it, className, children, vide, actif = true, ...p }) => { const [ref, proche] = useProche(); const [u, etat, neuve] = useEtatCapture(it.shot, actif && proche); const c = etat === "ok" ? (neuve ? " arrive" : "") : etat === "rien" ? " " + vide : " attend"; return <span ref={ref} {...p} className={className + c} style={u ? { backgroundImage: `url("${u}")` } : dessin(it)} data-kj={KJ[it.platform] || "遊"}>{children(etat !== "rien")}</span>; };
 function Vignette({ url, i, onZoom }) { const u = useCapture(url); return u ? <button onClick={() => onZoom(u)} aria-label={`Capture ${i + 1}`} style={{ backgroundImage: `url("${u}")` }} /> : null; }
 
 function Rayon({ titre, items, T, onTout }) {
@@ -61,7 +62,7 @@ function Rayon({ titre, items, T, onTout }) {
 }
 
 export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles }) {
-  const [pool, setPool] = useState({}); const [pep, setPep] = useState([]); const [err, setErr] = useState(false);
+  const [pool, setPool] = useState(() => Object.fromEntries(catalogueGarde().map((x) => ["_" + x.slug, x]))); const [pep, setPep] = useState([]); const [err, setErr] = useState(false);
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [vue, setVue] = useState(null);
   const [fiche, setFiche] = useState(null); const [done, setDone] = useState({}); const [ban, setBan] = useState(0); const [zoom, setZoom] = useState(null);
   const owned = useMemo(() => new Set((all || []).map((g) => norm(g.title))), [all]);
@@ -69,16 +70,21 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
   const basculerEnvie = (titre) => { const n = norm(titre); const ajout = !envies.some((x) => norm(x) === n); const L = ajout ? [...envies, titre] : envies.filter((x) => norm(x) !== n); setEnvies(L); garderEnvies(L);
     try { const D = JSON.parse(localStorage.getItem("nx-shop-envies-dates") || "{}"); if (ajout) D[n] = Date.now(); else delete D[n]; localStorage.setItem("nx-shop-envies-dates", JSON.stringify(D)); } catch (_) { /* rien */ } };
   const dateEnvie = (t) => { try { const d = JSON.parse(localStorage.getItem("nx-shop-envies-dates") || "{}")[norm(t)]; return d ? new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""; } catch (_) { return ""; } };
+  const [pret, setPret] = useState(coffreRelu()); const [vus, setVus] = useState(0); // « vus » : jeux reçus pendant la toute première visite
   useEffect(() => {
-    let vivant = true;
-    // le catalogue entier, console par console, page par page (jusqu'à 180 jeux par console)
-    CONSOLES.forEach(([k]) => catalogueConsole(k, { vivant: () => vivant, sur: (l) => vivant && setPool((o) => { const m = { ...o }; l.forEach((x) => { m["_" + x.slug] = x; }); return m; }) }).catch(() => vivant && setErr(true)));
-    Promise.all(PEPITES.map((t) => catalogSearch({ title: t }).then((r) => r.items.find((x) => norm(x.title) === norm(t)) || null).catch(() => null)))
-      .then((l) => vivant && setPep(l.filter(Boolean)));
-    return () => { vivant = false; };
+    let vivant = true; const recu = {}; const compte = {};
+    ouvrirCoffre().then(() => vivant && setPret(true));
+    // tout arrive d'un bloc : les rayons ne bougent pas pendant qu'on regarde (au bout de 12 s, on montre ce qu'on a)
+    const pose = () => vivant && setPool(Object.fromEntries(Object.values(recu).flat().map((x) => ["_" + x.slug, x])));
+    const t = setTimeout(pose, 12000);
+    Promise.all(CONSOLES.map(([k]) => catalogueConsole(k, { sur: (n) => { compte[k] = n; if (vivant) setVus(Object.values(compte).reduce((a, x) => a + x, 0)); } }).then((l) => { recu[k] = l; }).catch(() => vivant && setErr(true)))).then(() => { clearTimeout(t); pose(); });
+    cataloguePepites(PEPITES, (a, x) => norm(a) === norm(x)).then((l) => vivant && setPep(l)).catch(() => {});
+    return () => { vivant = false; clearTimeout(t); };
   }, []);
   useEffect(() => { if (!q.trim()) { setRes(null); return undefined; } const t = setTimeout(() => catalogSearch({ title: q.trim(), n: 60 }).then((r) => setRes(r.items)).catch(() => setRes([])), 350); return () => clearTimeout(t); }, [q]);
   const jeux = useMemo(() => Object.values(pool), [pool]);
+  // les images du catalogue, une fois pour toutes, pendant qu'on regarde
+  useEffect(() => { if (!pret || !jeux.length) return undefined; let stop = () => {}; const t = setTimeout(() => { stop = toutGarder(jeux.map((x) => x.shot)); }, 2500); return () => { clearTimeout(t); stop(); }; }, [pret, jeux]);
   // une envie arrive au catalogue : on prévient (une fois par titre)
   useEffect(() => { if (!jeux.length || !envies.length) return; const vus = new Set(jeux.map((x) => norm(x.title)));
     envies.filter((t) => vus.has(norm(t))).forEach((t) => notifier({ cle: "envie-" + norm(t), qui: "Inès", visage: "ines", titre: `« ${t} » est arrivé au Shop`, texte: "Gratuit, il s'installe en un clic.", app: "arcade" }));
@@ -112,6 +118,7 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
       <b>{it.title}</b><small>{it.by ? it.by + " · " : ""}{it.note}</small></a>); };
   const voir = (k, titre, items) => { setVue({ k, titre, items }); setTimeout(() => haut.current?.scrollIntoView({ block: "start" }), 20); };
 
+  if (!pret) return <div className="es" ref={haut} data-testid="arcade-shop" />;
   // ---------- la page d'un jeu
   if (fiche) {
     const p = pf(fiche.platform); const t = tagsDe(fiche);
@@ -166,12 +173,13 @@ export default function ArcadeShop({ all, onInstall, onCatalog, onLink, onFiles 
           <div className="es-pts">{banniere.map((x, i) => <button key={x.slug} aria-label={x.title} className={i === ban % banniere.length ? "on" : ""} onClick={(e) => { e.stopPropagation(); setBan(i); }} />)}</div>
         </div> : null}
         {err && !jeux.length && <p className="es-err">Le catalogue ne répond pas pour l'instant. La sélection ci-dessous reste installable.</p>}
+        {!jeux.length && !err && <p className="es-err" role="status">Le catalogue arrive{vus ? ` : ${vus} jeux` : "…"}</p>}
         <Rayon titre="Pépites gratuites" items={pep} T={tuile} />
         <Rayon titre="Nouveautés" items={nouveautes} T={tuile} />
         {parTheme.map(([k, n, l]) => <Rayon key={k} titre={n} items={l} T={tuile} onTout={() => voir(k, n, l)} />)}
         {CONSOLES.map(([k, n]) => <Rayon key={k} titre={n} items={parConsole[k]} T={tuile} onTout={() => voir(k, n, parConsole[k])} />)}
         <Rayon titre="Démos et expériences" items={demos} T={tuile} onTout={() => voir("demos", "Démos et expériences", demos)} />
-        <Rayon titre="Pour tester ta console" items={picks} T={tuile} />
+        <Rayon titre="Pour tester ta console" items={picks.map((x) => ({ ...x, shot: jeux.find((y) => norm(y.title) === norm(x.title))?.shot || "" }))} T={tuile} />
         <Rayon titre="Gratuits, chez leurs créateurs" items={SOURCE.map((x) => ({ ...x, slug: "s-" + x.title }))} T={dehors} />
         <Rayon titre="Où acheter des jeux, fichier inclus" items={BOUTIQUES.map((x) => ({ ...x, slug: "b-" + x.title }))} T={dehors} />
         <button className="es-tout" onClick={onCatalog}><IoOpenOutline size={15} /> Le catalogue avec ses filtres</button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 // La couleur d'une image (moyenne des pixels assez vifs), pour teinter le fond autour d'un jeu, comme une ludothèque de console.
 // Une image d'un autre site qui refuse la lecture renvoie simplement « rien » (on garde la couleur de la console).
-const memo = new Map();
+const memo = new Map(); const sues = new Map(); // déjà calculée : posée tout de suite, sans changement de teinte
 export function couleurDe(url) {
   if (!url) return Promise.resolve("");
   if (memo.has(url)) return memo.get(url);
@@ -13,6 +13,6 @@ export function couleurDe(url) {
       res(n ? `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})` : ""); } catch (_) { res(""); } };
     im.onerror = () => res(""); im.src = url;
   });
-  memo.set(url, p); return p;
+  memo.set(url, p); p.then((v) => sues.set(url, v)); return p;
 }
-export function useCouleur(url) { const [c, setC] = useState(""); useEffect(() => { let ok = true; couleurDe(url).then((v) => ok && setC(v)); return () => { ok = false; }; }, [url]); return c; }
+export function useCouleur(url) { const [c, setC] = useState(() => sues.get(url) || ""); useEffect(() => { let ok = true; couleurDe(url).then((v) => ok && setC(v)); return () => { ok = false; }; }, [url]); return c; }

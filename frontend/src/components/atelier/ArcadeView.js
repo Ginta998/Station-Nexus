@@ -4,7 +4,8 @@ import { ArcadeJeuxEtagere, ArcadeJeu } from "@/components/atelier/ArcadeJeux";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoPlay, IoPlayForward, IoImageOutline, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoSaveOutline, IoClose, IoColorPaletteOutline, IoTimeOutline, IoReloadOutline, IoSearch, IoBookOutline, IoEllipsisHorizontal, IoInformationCircleOutline, IoCloudUploadOutline, IoLinkOutline, IoSwapHorizontal, IoCheckmarkDoneOutline } from "react-icons/io5";
-import { arcadeApi, uploadGame, uploadInto, importFromUrl, cacheDrop, cleanTitle, playTime, ago, PLATFORMS, pf, ACCEPT, loadRom } from "@/lib/arcade";
+import { ouvrirCoffre, pochetteDe, tenir } from "@/lib/captures";
+import { catalogSearch, catalogueGarde, arcadeApi, uploadGame, uploadInto, importFromUrl, cacheDrop, cleanTitle, playTime, ago, PLATFORMS, pf, ACCEPT, loadRom } from "@/lib/arcade";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { CoverDialog } from "@/components/atelier/AlexCore";
@@ -64,7 +65,7 @@ export default function ArcadeView({ start = null, at = null }) {
   useEffect(() => { try { localStorage.setItem("nx-arc-cons", cons); localStorage.setItem("nx-arc-sort", sort); localStorage.setItem("nx-arc-vue", vue); } catch (_) { /* rien */ } }, [cons, sort, vue]);
 
   const reload = async () => { try { setGames(await arcadeApi.list()); } catch (_) { setGames([]); toast.error("L'Arcade ne répond pas : le serveur de la Station est-il à jour ?"); } };
-  useEffect(() => { reload(); }, []);
+  useEffect(() => { reload(); ouvrirCoffre(); }, []);
   const upd = (g) => setGames((l) => (l || []).map((x) => (x.id === g.id ? { ...x, ...g } : x)));
   const job = (key, patch) => setJobs((l) => (patch === null ? l.filter((j) => j.key !== key) : l.some((j) => j.key === key) ? l.map((j) => (j.key === key ? { ...j, ...patch } : j)) : [...l, { key, ...patch }]));
 
@@ -95,9 +96,19 @@ export default function ArcadeView({ start = null, at = null }) {
   };
   const fromUrl = async (body, label) => {
     const key = "url-" + body.url; job(key, { title: label || body.title || "Jeu depuis un lien", pct: null });
-    try { const { cover, ...b } = body; const id = await importFromUrl(b, (p) => job(key, { pct: p })); if (cover && id) await arcadeApi.patch(id, { cover }).catch(() => {}); job(key, null); await reload(); toast.success(`${label || body.title || "Le jeu"} est installé`); reagir("jeu", { titre: `${label || body.title || "Le jeu"} est installé`, app: "arcade" }); }
+    try { const { cover, ...b } = body; const image = Promise.resolve(cover).catch(() => ""); const id = await importFromUrl(b, (p) => job(key, { pct: p })); const c = await image; if (c && id) { await tenir(c); await arcadeApi.patch(id, { cover: c }).catch(() => {}); } job(key, null); await reload(); toast.success(`${label || body.title || "Le jeu"} est installé`); reagir("jeu", { titre: `${label || body.title || "Le jeu"} est installé`, app: "arcade" }); }
     catch (e) { job(key, { err: e?.response?.data?.detail || e.message || "lien refusé" }); }
   };
+  // depuis le Shop : le jeu arrive avec sa pochette
+  const installer = (it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform, cover: it.shot ? pochetteDe(it.shot, it.platform) : "" }, it.title);
+  // les jeux déjà installés sans pochette la retrouvent, une seule fois par jeu (une pochette que tu retires reste retirée)
+  const cherchees = useRef(false);
+  useEffect(() => { if (!games || cherchees.current) return; cherchees.current = true; games.forEach((g) => { tenir(g.cover); tenir(g.prefs?.hero); });
+    (async () => { const LS = "nx-arc-pochettes"; let vues = []; try { vues = JSON.parse(localStorage.getItem(LS) || "[]"); } catch (_) { /* rien */ } const n = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      for (const g of games) { if (g.cover || isWish(g) || !g.ready || vues.includes(g.id) || !["gb", "gbc", "gba", "nes"].includes(pf(g.platform).k)) continue;
+        const meme = (x) => x.shot && (x.file && x.file === g.file_name || n(x.title) === n(g.title)); let x = catalogueGarde().find(meme);
+        try { x = x || (await catalogSearch({ title: g.title })).items.find(meme); if (x) { const c = await pochetteDe(x.shot, x.platform); if (c) upd(await arcadeApi.patch(g.id, { cover: c })); } vues.push(g.id); localStorage.setItem(LS, JSON.stringify(vues.slice(-400))); } catch (_) { /* à la prochaine ouverture */ } } })();
+  }, [games]); // eslint-disable-line react-hooks/exhaustive-deps
   const addWish = async ({ title, platform, cover, year, publisher }) => {
     try {
       const g = await arcadeApi.create({ title, platform, kind: "wish", file_name: "", file_format: "", file_size: 0, sha1: "", cover: cover || "", description: "", year: year || "", publisher: publisher || "" });
@@ -176,7 +187,7 @@ export default function ArcadeView({ start = null, at = null }) {
       onDragOver={(e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={onDrop}>
       {!jeuStation && <ArcadeOnglets page={page} onPage={setPage} />}
       {page === "consoles" && <ArcadeConsoles all={all} onCons={(k) => { setCons(k); setPage("ludo"); }} />}
-      {page === "shop" && <ArcadeShop all={all} onCatalog={() => setDlg({ add: "catalog" })} onLink={() => setDlg({ add: "link" })} onFiles={() => setDlg({ add: "files" })} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)} />}
+      {page === "shop" && <ArcadeShop all={all} onCatalog={() => setDlg({ add: "catalog" })} onLink={() => setDlg({ add: "link" })} onFiles={() => setDlg({ add: "files" })} onInstall={installer} />}
       {page === "album" && <ArcadeAlbum all={all} onPlay={launch} />}
       {page === "accueil" && !jeuStation && games !== null && <>{envois}<ArcadeAccueil all={all} pseudo={at?.config?.pseudo || ""} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} menuFor={menuFor}
         onPage={setPage} onAdd={() => setDlg({ add: "files" })} onLib={() => setPage("ludo")} /></>}
@@ -229,7 +240,7 @@ export default function ArcadeView({ start = null, at = null }) {
       <input ref={fileInput} type="file" accept={ACCEPT} hidden onChange={(e) => { fileChosen(e.target.files?.[0]); e.target.value = ""; }} />
 
       {dlg?.add && <ArcadeAdd tab={dlg.add} initialFiles={dlg.files} have={all} defaultPlatform={cons !== "all" ? cons : ""} onClose={() => setDlg(null)}
-        onFiles={(l) => { setDlg(null); sendFiles(l); }} onLink={(b) => { setDlg(null); fromUrl(b); }} onInstall={(it) => fromUrl({ url: it.url, title: it.title, file_name: it.file, platform: it.platform }, it.title)}
+        onFiles={(l) => { setDlg(null); sendFiles(l); }} onLink={(b) => { setDlg(null); fromUrl(b); }} onInstall={installer}
         onWish={addWish} />}
       {dlg === "guide" && <ArcadeGuide onClose={() => setDlg(null)} />}
       {dlg?.cover && <CoverDialog b={{ id: "arc-" + dlg.cover.id, title: dlg.cover.title, room: "jeux", format: "vhs" }} current={dlg.cover.cover || ""}

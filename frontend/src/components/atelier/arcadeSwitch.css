@@ -355,3 +355,9 @@
 .es-shot:not(.sans-img){aspect-ratio:10/9;background-size:contain;background-repeat:no-repeat;background-color:#0b0b10}
 .es-shot.sans-img{aspect-ratio:10/9}
 @media (max-width:700px){.es-ban{aspect-ratio:5/6}.es-ban-img:not(.dessin){background-size:100% auto;background-position:50% 0;background-repeat:no-repeat;background-color:#0b0b10;transform:none!important}.es-ban::after{background:linear-gradient(0deg,#0b0b10 26%,rgba(11,11,16,.75) 44%,transparent 66%)!important}}
+
+/* 30 déc. : une image qui n'est pas encore là laisse une case calme ; elle arrive une fois, en fondu, puis ne bouge plus */
+.es-shot.attend,.es-ban-img.attend{background:color-mix(in srgb,var(--text-primary) 7%,var(--bg-primary))}
+.es-shot.arrive{animation:esArrive .28s ease both}
+@keyframes esArrive{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.es-shot.arrive{animation:none}}
