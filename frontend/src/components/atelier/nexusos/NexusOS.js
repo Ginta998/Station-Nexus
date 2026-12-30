@@ -58,7 +58,7 @@ const pc = () => typeof window !== "undefined" && window.innerWidth >= 900;
 // les applis ouvertes dernièrement, sur cet appareil
 const lireRecents = () => { try { const L = JSON.parse(localStorage.getItem("nx-os-recents") || "[]"); return Array.isArray(L) ? L : []; } catch (_) { return []; } };
 const noterRecent = (k) => { try { localStorage.setItem("nx-os-recents", JSON.stringify([k, ...lireRecents().filter((x) => x !== k)].slice(0, 12))); } catch (_) { /* rien */ } };
-const HORS_APPS = new Set(["@bunny"]);
+const HORS_APPS = new Set(["@bunny", "ensemble"]);
 export const APP_EXTRA = { station: { label: "Ma Station", sub: "TA STATION PUBLIQUE" } };
 export const appLabel = (k) => APP_EXTRA[k]?.label || PAGES[k]?.label || k;
 const GRANDS = new Set(["@shop", "@galerie", "@web", "manuscrit", "radio", "universes", "alexandrie", "arcade", "maquettes", "cinema", "creations", "carnet", "tasks", "salon", "storyboard", "galerie"]);
@@ -174,7 +174,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   // (offsetWidth ne dépend pas du zoom de l'interface), pas en pixels d'écran
   const espace = () => { const el = root.current; const r = el ? { width: el.offsetWidth || el.getBoundingClientRect().width, height: el.offsetHeight || el.getBoundingClientRect().height } : { width: window.innerWidth, height: window.innerHeight }; const dh = parseFloat(getComputedStyle(root.current || document.body).getPropertyValue("--dockh")) || 96; return { x: 14, y: 42, w: r.width - 28, h: r.height - 42 - dh - 6 }; };
   const versR = useRef(null); const [veutO, setVeutO] = useState(null);
-  const ouvrirApp = useCallback((k, view, depuis) => { if (k === "bureau") k = "@web"; // 25 déc. : les outils du Bureau sont dans le Navigateur
+  const ouvrirApp = useCallback((k, view, depuis) => { if (k === "bureau") k = "@web"; if (k === "ensemble") { k = "cinema"; view = undefined; } // 31 déc. (Brichel) : le Ciné Club est dans le Cinéma, avec ses films // 25 déc. : les outils du Bureau sont dans le Navigateur
     if (k !== "@bunny") noterRecent(k); if (k !== "@bunny") { try { window.dispatchEvent(new Event("nx-bulle-ranger")); } catch (_) { /* rien */ } }
     if (k === "@focus") return onFocus?.();
     if (k === "@voyage") { setTout(false); setPlein(null); return setGeste("voyage"); }
@@ -267,12 +267,13 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const [grille, setGrille] = useState({ cols: 4, cell: 120, gap: 12, rows: 4 });
   // 19 déc. (Brichel : « un widget XXL coupé, il faut une sécurité ») : on mesure la plaque en pixels de mise en page (offsetWidth),
   // pas à l'écran : avec le zoom de l'interface, getBoundingClientRect donnait une taille plus grande que la place réelle, et la grille débordait
+  const besoinR = useRef({ r: 0, n: 0, h: 0 }); // 31 déc. : la page du PC tient toujours entière ; s'il y a plus de widgets, les cases rapetissent (jamais sous 88 px)
   const mesurer = useCallback(() => { const el = plaqueEl.current; if (!el) return; const pl = { width: el.offsetWidth, height: el.offsetHeight }; if (!pl.width) return; const gap = pc() ? 16 : 12; const inner = pl.width - gap * 2; let cols, cell, rows;
     // 19 déc. (Brichel) : sur PC, un seul bureau qui prend tout l'écran, comme macOS ou Windows (plus de pages).
     // Des cases carrées de 96 à 140 px selon la hauteur, avec de l'air entre elles ; autant de colonnes et de rangées que l'écran en tient.
     if (pc()) { const g2 = Math.round(Math.min(28, Math.max(18, pl.width * 0.011))); const in2 = pl.width - g2 * 2, ih = pl.height - g2 * 2;
       // les cases rapetissent plutôt que de déborder : la grille tient toujours dans la plaque, en largeur comme en hauteur
-      const R = Math.max(4, Math.round((ih + g2) / (165 + g2))); /* 30 déc. : des widgets plus grands sur PC */ cell = Math.max(64, Math.min(190, (ih - g2 * (R - 1)) / R));
+      const R = Math.max(4, Math.round((ih + g2) / (165 + g2)), besoinR.current.r); /* 30 déc. : des widgets plus grands sur PC */ cell = Math.max(64, Math.min(190, (ih - g2 * (R - 1)) / R));
       cols = Math.max(4, Math.floor((in2 + g2) / (cell + g2))); rows = Math.max(3, Math.floor((ih + g2) / (cell + g2)));
       setGrille((g) => (g.cols === cols && Math.abs(g.cell - cell) < 0.5 && g.rows === rows && g.gap === g2 && g.ok ? g : { cols, cell, gap: g2, rows, ok: 1 })); return; }
     else { cols = inner >= 600 ? 6 : 4; cell = (inner - gap * (cols - 1)) / cols; // 20 déc. (tablette en portrait) : 6 colonnes, les widgets ne sont plus étirés
@@ -294,6 +295,9 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     L.forEach((wg) => { const [w, h] = sp(wg), x = wg[KX], y = wg[KY]; if (!wg.ps && Number.isInteger(x) && Number.isInteger(y) && y + h <= R && libre(x, y, w, h)) { poser(wg.id, x, y, w, h); out[wg.id] = [x, y, w, h]; } });
     L.forEach((wg) => { if (out[wg.id]) return; const [w, h] = sp(wg); for (let y = 0; ; y++) { if (y + h > R) R = y + h; let ok = false; for (let x = 0; x + w <= C; x++) if (libre(x, y, w, h)) { poser(wg.id, x, y, w, h); out[wg.id] = [x, y, w, h]; ok = true; break; } if (ok || y > 200) break; } });
     return { pos: out, rows: R, libre, occ, trop: L.filter((wg) => { const p = out[wg.id]; return p && p[1] + p[3] > grille.rows; }) }; };
+  const nPc = estPc && S.pcMulti === false ? S.pages.flat().map((x) => x.id + x.s).join() : "";
+  useLayoutEffect(() => { const B = besoinR.current, H = plaqueEl.current?.offsetHeight || 0; if (!nPc || !grille.ok || !H) return; if (B.n !== nPc || Math.abs(B.h - H) > 2) { B.n = nPc; B.h = H; if (B.r) { B.r = 0; mesurer(); return; } }
+    if (layoutPcDe(S.pages.flat()).rows > grille.rows && grille.cell > 88) { B.r = grille.rows + 1; mesurer(); } }, [nPc, grille]); // eslint-disable-line react-hooks/exhaustive-deps
   // 19 déc. (Brichel : « des widgets coupés, il faut une sécurité ») : sur PC, avec plusieurs bureaux, un widget qui ne tient pas
   // dans l'écran passe tout seul au bureau suivant (créé s'il le faut) ; jamais coupé, jamais caché sous le dock
   const rangerPc = () => { if (pc() && S._neuf) { premierePage(S, (P, w) => !layoutPcDe([...P, w]).trop.length); return true; } if (!pc() || S.pcMulti === false || dragR.current?.on) return false; let moved = false;

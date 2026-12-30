@@ -44,11 +44,44 @@ const MINA = [
   [/^\/carnet\//, ["Un carnet de travail. Les brouillons disent souvent plus que l'œuvre finie."]],
 ];
 
+// 31 déc. (Brichel : « Inès sur C.S.C ») : dans l'Atelier, celle qui tient l'endroit parle de l'endroit ; les autres, à l'oreillette, disent un mot de ce que tu fais
+const AILLEURS = {
+  ines: {
+    comptes: ["*ouvre le registre* Comptes, services, commandes : ici, tout ce qui entre et tout ce qui sort. On commence par quoi ?", "⟨Tes¦Vos⟩ comptes sont devant ⟨toi¦vous⟩. Je relis les chiffres, ⟨toi, tu décides¦vous, vous décidez⟩.", "Une commande acceptée, un prix clair, un délai tenu. Le reste, c'est de la décoration."],
+    stats: ["*fait glisser son doigt sur la courbe* Un pic, c'est une sortie. Un creux, c'est une semaine sans rien montrer."],
+    newsletter: ["Une lettre courte, un seul lien. C'est celle qu'on ouvre jusqu'au bout."],
+    promouvoir: ["Montre l'image d'abord. Le texte vient après, et il tient en une ligne."],
+    publier: ["Le prix, la date, l'affiche. Dans cet ordre. Après, on publie."],
+  },
+  mina: {
+    voyage: ["Le terminal est ouvert. Qui recevons-nous aujourd'hui ?", "Un visa, un prénom, une durée. Je m'occupe du reste à l'arrivée."],
+    publier: ["Avant d'ouvrir les portes, je relis toujours l'affiche une dernière fois. Voulez-vous le faire avec moi ?"],
+    alexandrie: ["*parle tout bas* Alexandrie… J'y passe chaque soir, après la fermeture."],
+  },
+  elise: {
+    "@shop": ["*remet une cartouche droite* Te voilà au Shop. Regarde, touche, rien ne presse."],
+    "@galerie": ["Ces images… Si l'une te parle, on peut en faire un profil entier."],
+    creer: ["Un nouvel objet ? *sort une feuille* Montre-moi, même si ce n'est qu'un trait."],
+  },
+  sayuri: {
+    settings: ["Les réglages. Si tu touches à la sécurité, préviens-moi : je garde un œil dessus."],
+    voyage: ["Chaque visa a une fin. C'est pour ça que je dors un peu mieux."],
+  },
+  rei: { creer: ["On fabrique quoi ? *retrousse ses manches* Choisis, je branche."], publier: ["Publier, c'est le grand levier. Vérifie l'affiche, et tire."], voyage: ["Le Voyage… Mina tient le comptoir, moi je graisse les portes."], comptes: ["Les comptes, c'est le rayon d'Inès. Moi, je compte les boulons."] },
+};
+
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 // la petite phrase de l'endroit, ou "" ; ctx.ici = la clé de l'appli (Rei) ou le chemin de la page (Mina)
 export function motIci(who, ctx) {
   const ici = String(ctx?.ici || ""); if (!ici || ctx?.titre) return "";
-  if (who === "rei") { const L = REI[ici]; return L ? pick(L) : ""; }
-  if (who === "mina") { const e = MINA.find(([re]) => re.test(ici)); return e ? pick(e[1]) : ""; }
-  return "";
+  if (who === "rei") { const L = REI[ici] || AILLEURS.rei[ici]; return L ? pick(L) : ""; }
+  if (who === "mina" && ici[0] === "/") { const e = MINA.find(([re]) => re.test(ici)); return e ? pick(e[1]) : ""; }
+  const L = AILLEURS[who]?.[ici]; return L ? pick(L) : "";
+}
+// un mot sur l'endroit, ajouté à la première réplique (bulles de l'Atelier qui ne passent pas par les accueils composés)
+export function avecLieu(who, s, ctx) {
+  const L = AILLEURS[who]?.[String(ctx?.ici || "")]; const k = s?.start?.(ctx); const n = k && s.nodes?.[k]; if (!L || !n) return s;
+  const mot = pick(L); const plus = (t) => (typeof t === "string" && t ? t + "\n" + mot : t);
+  const say = (c) => { const v = typeof n.say === "function" ? n.say(c) : n.say; return Array.isArray(v) ? v.map(plus) : plus(v); };
+  return { ...s, nodes: { ...s.nodes, [k]: { ...n, say } } };
 }

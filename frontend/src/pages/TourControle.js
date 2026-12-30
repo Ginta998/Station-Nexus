@@ -155,10 +155,17 @@ function Accueil({ d, go, ctx }) {
         <button key={t} type="button" disabled={!g} onClick={g ? () => go(g) : undefined}><b>{typeof n === "number" ? <Compte v={n} /> : n}</b><span>{t}</span></button>))}</div>
       <section className="tb-carte">
         <header><h2 className="tc-h">La carte</h2><button type="button" className="tc-btn" onClick={() => go("carte")}>Plein écran</button></header>
-        <div className="tc-carte"><iframe title="Carte de la Station" src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier`} allow="fullscreen" /></div>
+        <CarteTour plan />
       </section>
     </div>
   );
+}
+
+// la carte prend sa vraie hauteur : une seule barre de défilement, celle de la page
+function CarteTour({ plan }) {
+  const fr = useRef(null); const [h, setH] = useState(0);
+  useEffect(() => { const f = (e) => { if (e.source === fr.current?.contentWindow && e.origin === window.location.origin && e.data?.nxCarte) setH(Math.min(6000, e.data.nxCarte)); }; window.addEventListener("message", f); return () => window.removeEventListener("message", f); }, []);
+  return <div className="tc-carte"><iframe ref={fr} title="Carte de la Station" scrolling="no" style={h ? { height: h } : undefined} src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier&dans=tour${plan ? "&plan=1" : ""}`} allow="fullscreen" /></div>;
 }
 
 function Comptes() {
@@ -285,7 +292,7 @@ export default function TourControle() {
         {tab === "da" && <DirectionArtistique />}
         {tab === "demarrage" && <div className="tc-dem" data-testid="tour-demarrage"><p className="tc-dem-sub">Le démarrage général de Station Nexus. Chaque créateur choisit l'entrée de sa Station et de son Atelier dans les Réglages de l'Atelier.</p><Demarrage part="nexus" /></div>}
         {tab === "cine" && <Cinematiques />}
-        {tab === "carte" && <div className="tc-carte"><iframe title="Carte de la Station" src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier`} allow="fullscreen" /></div>}
+        {tab === "carte" && <CarteTour />}
       </div>
     </main>
   );

@@ -12,6 +12,10 @@ const plein = () => { try { const d = document.documentElement; if (!document.fu
 const sortirPlein = () => { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) { /* rien */ } };
 const derniere = (html) => { const d = document.createElement("div"); d.innerHTML = html || ""; const ps = [...d.querySelectorAll("p")].map((p) => p.textContent.trim()).filter(Boolean); const t = ps.pop() || ""; return t.length > 220 ? "…" + t.slice(-220) : t; };
 
+// l'encre se lit toujours : si la feuille et l'encre sont trop proches (papier nuit, encre noire), on prend l'encre claire ou foncée
+const lum = (c) => { const m = String(c || "").match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+))?/); if (!m || +m[4] === 0) return null; const [r, g, b] = m.slice(1, 4).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const encreLisible = ({ background, color }) => { const f = lum(background), e = lum(color); if (f == null) return background && !/^rgba\(0, 0, 0, 0\) none/.test(background) ? color : "#1a1612"; if (e != null && (Math.max(f, e) + 0.05) / (Math.min(f, e) + 0.05) >= 4.5) return color; return f > 0.3 ? "#1a1612" : "#f1ebe0"; };
+
 // la durée et les mots d'une session, pour le registre
 const dureeTxt = (sec) => { const m = Math.round((sec || 0) / 60); if (m < 1) return "< 1 min"; if (m < 60) return m + " min"; const h = Math.floor(m / 60), r = m % 60; return h + " h" + (r ? " " + String(r).padStart(2, "0") : ""); };
 
@@ -43,7 +47,7 @@ export function Immersion({ html, sheet = {}, lines = "", onChange, onExit, onSe
   const onBefore = (e) => { const t = e.inputType || ""; if (/^format/.test(t) || t === "insertFromDrop" || t === "insertLink") e.preventDefault(); };
   const onPaste = (e) => { e.preventDefault(); const t = e.clipboardData?.getData("text/plain") || ""; document.execCommand("insertText", false, t); changed(); };
   const lh = parseFloat(sheet.lineHeight) || 32;
-  const style = { background: sheet.background || undefined, color: sheet.color || undefined, fontFamily: sheet.fontFamily || undefined, fontSize: sheet.fontSize || undefined, lineHeight: sheet.lineHeight || undefined, "--lh": lh + "px" };
+  const style = { background: lum(sheet.background) == null && !/url\(|gradient/.test(sheet.background || "") ? undefined : sheet.background, color: encreLisible(sheet) || undefined, fontFamily: sheet.fontFamily || undefined, fontSize: sheet.fontSize || undefined, lineHeight: sheet.lineHeight || undefined, "--lh": lh + "px" };
   const host = document.querySelector("[data-testid=ms-writer]") || document.body;
   return createPortal(
     <div className={"imx is-" + phase} role="dialog" aria-modal="true" aria-label="Session Immersion" data-testid="ms-immersion">

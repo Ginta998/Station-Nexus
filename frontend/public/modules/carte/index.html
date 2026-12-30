@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fr"><head>
+<script>(function(){var q=new URLSearchParams(location.search),d=q.get("dans");if(d!=="tour")return;var h=document.documentElement;h.classList.add("dans-tour");if(q.get("plan"))h.classList.add("plan-seul");
+addEventListener("load",function(){var w=document.querySelector(".wrap"),a=0;if(!w)return;var f=function(){var n=Math.ceil(w.getBoundingClientRect().height);if(n&&Math.abs(n-a)>2){a=n;parent.postMessage({nxCarte:n},location.origin)}};new ResizeObserver(f).observe(w);f()})})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Carte de la Station · Station Nexus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 
@@ -444,6 +446,13 @@ html:not(.vivant) .tourne{animation-duration:60s}
 .oreillette{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 .journal li>span,.journal li{overflow-wrap:anywhere}
+
+/* 31 déc. (Brichel : « pas de défilement dans la carte », « les icônes des filles empilées ») : posée dans la tour, la carte garde son plan ; l'oreillette, Rei et les réglages y sont déjà */
+html.dans-tour{overflow:hidden}html.dans-tour .oreillette,html.dans-tour .comms,html.dans-tour #thsw,html.dans-tour #haut,html.dans-tour .reibtn,html.dans-tour .reib{display:none!important}
+html.dans-tour body{min-height:0;padding-block:0;padding-left:0;padding-right:0;background:transparent}
+html.dans-tour .fiche{position:static!important;transform:none!important;max-height:none!important;border-radius:var(--r)!important}html.dans-tour #voile{display:none!important}
+html.dans-tour.plan-seul .plan .jhead,html.dans-tour.plan-seul .plan .journal{display:none!important}
+html.dans-tour.plan-seul .wrap>*:not(:has(#plan)){display:none!important}
 </style>
 <div class="cosmic" aria-hidden="true"><div class="cb-halo"></div><div class="cb-neb a"></div><div class="cb-neb b"></div><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div><div class="comets"><i class="comet" style="top:12%;animation-delay:2s"></i><i class="comet" style="top:48%;animation-delay:11s"></i><i class="comet" style="top:70%;animation-delay:19s"></i></div></div>
 <div class="wrap" style="position:relative;z-index:1">
@@ -716,7 +725,7 @@ function nexus() { const p = $("#plan"); const V = innerWidth < 700, F = V ? 28 
   const sig = sv("g", { class: "signal", transform: `translate(${SIGNAL.x} ${SIGNAL.y})`, tabindex: 0, role: "button", "aria-label": "Signal inconnu" }, sv("circle", { r: 10, class: "sg" }), sv("circle", { r: 10, class: "sg2" }), sv("text", { y: 34, "text-anchor": "middle", style: `font-size:${F * 0.8}px` }, "Signal inconnu"), sv("circle", { r: 40, class: "hit" }));
   sig.addEventListener("click", () => { cur = "signal"; plan(); fiche(); ouvrir(); }); S.append(sig);
   // l'Équipe, là où elle est dans le Nexus
-  if (CAL.equipe) { const R = V ? 30 : 21; ouNexus().filter((f) => f.k !== "sayuri").forEach((f) => { const n = NX().find((x) => x.id === f.ou); if (!n) return; const dx = n.x > 500 ? -1 : 1, x = n.x + dx * (n.R + R + 8), y = n.y - n.R * 0.5;
+  if (CAL.equipe) { const R = V ? 30 : 21; const memeLieu = {}; ouNexus().filter((f) => f.k !== "sayuri").forEach((f) => { const n = NX().find((x) => x.id === f.ou); if (!n) return; const rang = (memeLieu[f.ou] = (memeLieu[f.ou] || 0) + 1) - 1; const dx = n.x > 500 ? -1 : 1, x = n.x + dx * (n.R + R + 8 + rang * (2 * R + 10)), y = n.y - n.R * 0.5; /* deux au même endroit : côte à côte, jamais l'une sur l'autre */
     const g = sv("g", { class: "fille", transform: `translate(${x.toFixed(0)} ${y.toFixed(0)})`, tabindex: 0, role: "button", "aria-label": f.n }, sv("circle", { r: R + 3, class: "fb" }), sv("clipPath", { id: "cq-" + f.k }, sv("circle", { r: R })), sv("image", { href: PORT[f.k], x: -R, y: -R, width: 2 * R, height: 2 * R, "clip-path": `url(#cq-${f.k})`, style: "image-rendering:pixelated" }));
     g.addEventListener("click", () => { cur = f.ou; fille = f.k; plan(); fiche(); ouvrir(); }); S.append(g); }); }
   const W = el("div", { className: "mapw" }); W.append(S); p.append(W); hud(W, "TOUR · LE NEXUS EN DIRECT", horloge(), `${STN.filter((x) => !x.prep).length} STATIONS OUVERTES`, "BALAYAGE · 12 S");
@@ -904,7 +913,7 @@ $$("#role button").forEach((b) => (b.onclick = () => { role = b.dataset.r; $$("#
   $(".top h1").innerHTML = role === "createur" ? "La carte de <em>ta Station</em>" : "La carte du <em>Nexus</em>"; $(".top .k").textContent = role === "createur" ? "Atelier · En direct" : "Tour de contrôle · En direct";
   $(".top .lead").textContent = role === "createur" ? "Qui lit, qui commente, qui achète, et d'où ils arrivent : ta Station en temps réel. Touche un lieu pour agir." : "Comme une tour de contrôle suit les avions : toutes les Stations, le public qui circule, les ventes, l'Équipe et les alertes, en temps réel. Touche un point pour agir.";
   $("#aller").hidden = role === "createur"; vue = role === "createur" ? "station" : "nexus"; cur = role === "createur" ? "accueil" : "tour"; plan(); fiche(); tele(); window.tic?.(660); }));
-function ouvrir() { if (innerWidth >= 900) return; if (canal) { canal = null; $("#comms").hidden = true; canaux(); } $("#fiche").classList.add("ouverte"); $("#voile").hidden = false; }
+function ouvrir() { if (document.documentElement.classList.contains("dans-tour")) { if (innerWidth < 900) $("#fiche").scrollIntoView({ behavior: "smooth", block: "center" }); return; } if (innerWidth >= 900) return; if (canal) { canal = null; $("#comms").hidden = true; canaux(); } $("#fiche").classList.add("ouverte"); $("#voile").hidden = false; }
 function fermer() { $("#fiche").classList.remove("ouverte"); $("#voile").hidden = true; }
 document.body.append(el("div", { id: "voile", hidden: true, on: { click: fermer } }));
 cur = "tour"; plan(); fiche(); tele(); setInterval(() => { journal(true); vive(true); tele(); if (vue === "nexus") document.querySelectorAll(".map .bt2").forEach((b, i) => { const t = STN.filter((x) => x.lect)[i]; if (t) b.textContent = t.lect; }); }, 3500);

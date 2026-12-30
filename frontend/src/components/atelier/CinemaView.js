@@ -2,7 +2,7 @@ import Phrases from "@/components/Phrases";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import { IoPlay, IoAdd, IoClose, IoHeart, IoHeartOutline, IoCheckmark, IoBookmarkOutline, IoBookmark, IoCreateOutline, IoChevronBack, IoChevronForward, IoSearch, IoStar, IoStarOutline, IoDocumentTextOutline, IoImagesOutline, IoTrashOutline, IoCubeOutline, IoInformationCircleOutline, IoVideocamOutline } from "react-icons/io5";
+import { IoPeopleOutline, IoPlay, IoAdd, IoClose, IoHeart, IoHeartOutline, IoCheckmark, IoBookmarkOutline, IoBookmark, IoCreateOutline, IoChevronBack, IoChevronForward, IoSearch, IoStar, IoStarOutline, IoDocumentTextOutline, IoImagesOutline, IoTrashOutline, IoCubeOutline, IoInformationCircleOutline, IoVideocamOutline } from "react-icons/io5";
 import { imgSrc } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
@@ -14,6 +14,9 @@ import { vidOf } from "@/components/atelier/Cinema";
 import { VhsEdit, VhsNotes, noteOf, vhsBox, vhsCover } from "@/components/atelier/VhsShelf";
 import { useSpineFont, CoverDialog, Face, Rail } from "@/components/atelier/AlexCore";
 import "@/components/atelier/cinemaPage.css";
+import { useSalle } from "@/lib/salle";
+import { lancerVideo } from "@/components/compagnie/VideoEnsemble";
+import { cp } from "@/components/compagnie/etat";
 import CinemaWatchlist from "@/components/atelier/CinemaWatchlist";
 import Hall from "@/components/atelier/Hall";
 import { labPrompt } from "@/components/atelier/LabDialog";
@@ -213,6 +216,14 @@ function Une({ at, items, gen, onPlay, onOpen, onWatch, onTrailer, pause }) {
     </section>);
 }
 
+// 31 déc. (Brichel : « fusionner le Ciné Club dans le Cinéma, avec mes films ») : le film qu'on a devant soi se regarde à plusieurs, à la même seconde.
+// Quelqu'un est là : on lance pour tous. Personne : on invite d'abord. Seules les vidéos YouTube se synchronisent ; un fichier ne montre pas le bouton.
+function AvecQui({ r }) {
+  const S = useSalle(); const avec = S.presents.filter((p) => p.pid !== S.moi); const pr = progOf(r); const e = r.kind === "serie" ? (r.eps || [])[pr?.i || 0] : null; const id = vidOf((e || r).url || "");
+  if (!id) return null; const noms = avec.map((p) => p.nom).join(", ");
+  return <button type="button" className="cnx-btn verre" onClick={() => (avec.length ? lancerVideo(id, e ? `${r.title} · ${e.title || `Épisode ${(pr?.i || 0) + 1}`}` : r.title) : cp.maj({ inviter: true }))} data-testid="cinema-ensemble"><IoPeopleOutline /> {avec.length ? `Regarder avec ${noms}` : "Inviter à regarder"}</button>;
+}
+
 // la fiche : une page à part entière (pas une fenêtre par-dessus), la cassette sortie de sa boîte
 function FichePage({ r, at, all, de, onBack, onPlay, onTrailer, onEdit, onNote, patch, P }) {
   const pr = progOf(r); const n = noteOf(at, r.id); const [montre, setMontre] = useState(12);
@@ -231,6 +242,7 @@ function FichePage({ r, at, all, de, onBack, onPlay, onTrailer, onEdit, onNote, 
           {r.synopsis ? <Phrases className="cnx-syn" suite texte={r.synopsis} /> : <p className="cnx-syn dim">Pas encore de résumé : le crayon pour en écrire un, avec l'affiche, l'année et la réalisation.</p>}
           <div className="cnx-acts">
             <button type="button" className="cnx-btn blanc" onClick={() => onPlay(r)} data-testid="cinema-fiche-play"><IoPlay /> {pr ? `Reprendre${serie ? ` l'épisode ${pr.i + 1}` : ""}` : serie ? "Regarder l'épisode 1" : "Regarder"}</button>
+            <AvecQui r={r} />
             <button type="button" className="cnx-btn verre" onClick={() => onTrailer(r)} data-testid="cinema-fiche-trailer"><IoVideocamOutline /> {r.trailer ? "Bande-annonce" : "Ajouter une bande-annonce"}</button>
             <button type="button" className={"cnx-btn verre ic" + (r.watch ? " on" : "")} onClick={() => patch(r, { watch: !r.watch })} title="À voir" data-testid="cinema-fiche-watch">{r.watch ? <IoBookmark /> : <IoBookmarkOutline />}</button>
             <button type="button" className={"cnx-btn verre ic" + (r.status === "vu" ? " on" : "")} onClick={() => patch(r, { status: r.status === "vu" ? "" : "vu" })} title="Vu"><IoCheckmark /></button>

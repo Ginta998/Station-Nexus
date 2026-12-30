@@ -2,6 +2,7 @@ import { estPlateforme } from "@/lib/plateforme";
 import { lent, eco } from "@/lib/eco";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { IoClose } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { scriptPont } from "@/data/equipe/pont";
 import Dialogue from "@/components/equipe/Dialogue";
@@ -20,6 +21,7 @@ import { useElan } from "@/lib/elan";
 const AVEC = { me: "⟨Écris¦Écrivez⟩ à quelqu'un pour moi.", act: "contacter", go: null, if: (c) => c.gens };
 const SCRIPT = { ...REI_ATELIER, nodes: { ...REI_ATELIER.nodes, bonjour: { ...REI_ATELIER.nodes.bonjour, choices: [REI_ATELIER.nodes.bonjour.choices[0], AVEC, ...REI_ATELIER.nodes.bonjour.choices.slice(1)] }, menu: { ...REI_ATELIER.nodes.menu, choices: [AVEC, ...REI_ATELIER.nodes.menu.choices] } } };
 
+const lieuIci = () => { try { const d = document.documentElement.dataset; return d.nxGeste || d.nxApp || ""; } catch (_) { return ""; } };
 // Rei dans l'Atelier, à la place de Bunny. Pas d'IA : une vraie conversation écrite, qui connaît ton pseudo,
 // ce qui t'attend (tâches, Inbox, manuscrit) et t'emmène où tu veux.
 // docked : sur téléphone, Rei est déjà dans la barre du bas ; son icône flottante ne s'affiche alors que bulle ouverte (pour la refermer)
@@ -34,7 +36,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
     h: new Date().getHours(), pseudo, lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     taches: (at?.tasks || []).filter((t) => !t.done).length,
     inbox: (at?.inbox || []).length, ms, gens: lieux.length > 0,
-    ici: (typeof document !== "undefined" && document.documentElement.dataset.nxApp) || "", // l'appli devant toi, au moment où elle parle
+    ici: lieuIci(), // l'appli devant toi, au moment où elle parle
   }), [at, pseudo, ms, open, elan]); // eslint-disable-line react-hooks/exhaustive-deps
   const quest = useQuest("rei", "atelier", true, open);
   const close = () => { setOpen(false); setMood({ expr: "neutre", talking: false }); };
@@ -63,10 +65,10 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
       {(open || autre) && <Filles qui={open ? "rei" : autre} onQui={parler} quetes={{ rei: quest }} />}
       {choix && !open && !autre && !contact && <Choix onQui={parler} onFermer={() => setChoix(false)} quetes={{ rei: quest }} chef={chef} />}
       {contact && !open && !autre && <Contacter onFermer={() => setContact(false)} />}
-      {!open && autre && <Dialogue key={autre} who={autre} script={scriptPont(autre, nomC)} ctx={{ ...ctx, nom: pseudo }} creator onClose={() => setAutre(null)} onAction={aller} testid="pont-eq-bulle" />}
+      {!open && autre && <Dialogue key={autre} who={autre} script={scriptPont(autre, nomC)} ctx={{ ...ctx, ici: lieuIci(), nom: pseudo }} creator onClose={() => setAutre(null)} onAction={aller} testid="pont-eq-bulle" />}
       {open && <Dialogue who="rei" script={SCRIPT} ctx={ctx} place="atelier" creator onClose={close} onAction={(a) => { if (a === "contacter") setTimeout(() => setContact(true), 420); else if (/^(os:|app:|oeuvre:|feuille:|nav:|fiche:|probleme$|messages$)/.test(a || "")) { close(); aller(a); } else onAction(a); }} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqa-bulle" />}
-      <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
-        <Visage who={open && mood.par ? mood.par : "rei"} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />
+      <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { if (open) close(); else if (autre || contact || choix) { setAutre(null); setContact(false); setChoix(false); } else setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
+        {open || autre || contact || choix ? <IoClose className="eqh-ferme" aria-hidden="true" /> : <Visage who="rei" expr="sourire" />}
         {!open && <span className="eqh-dot" aria-hidden="true" />}
         {!open && quest && <span className="eq-quest" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       </button>

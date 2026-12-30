@@ -64,7 +64,7 @@ export const tabLabel = (k) => PAGES[k]?.tab || PAGES[k]?.label || k;
 
 // Chaque Artefact est un module indépendant, avec sa propre place : installer Alexandrie n'apporte qu'Alexandrie.
 // Le Salon (plusieurs modules dans un même espace, un onglet chacun) n'est qu'une façon de les ranger : Bunny le propose.
-export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie", "ensemble"];
+export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie"];
 export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "creations", pages: ["creations"] },
   { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX", pages: ["universes", "inbox"] },
@@ -169,4 +169,4 @@ export const pageShortcut = (p, sub, label) => ({ t: "view", v: p.replace("@", "
 
 
 // Toutes les applis, rangées par usage (24 déc., Brichel : « ça prend tellement de place, c'est pas très lisible »)
-export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres"]], ["Avec les autres", ["@voyage", "@discussion", "ensemble"]], ["S'organiser", ["creations", "universes", "inbox", "tasks", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];
+export const RAYONS = [["Créer", ["manuscrit", "carnet", "maquettes", "storyboard", "livret", "presse", "podcasts", "mannequin", "gribouille", "avantapres"]], ["Avec les autres", ["@voyage", "@discussion"]], ["S'organiser", ["creations", "universes", "inbox", "tasks", "@focus", "sorties"]], ["Partager", ["publish", "journal", "newsletter", "stats", "candidatures", "station"]], ["Lire, écouter, jouer", ["alexandrie", "radio", "cinema", "salon", "arcade"]], ["Tes comptes", ["@comptes", "comptes", "commandes", "stand", "simulateur"]], ["La Station", ["@shop", "@galerie", "@web", "settings", "securite", "devlog"]]];

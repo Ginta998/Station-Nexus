@@ -1,4 +1,5 @@
 import { avecAvis } from "@/data/equipe/appels";
+import { avecLieu } from "@/data/equipe/ici";
 import { avecAide } from "@/data/equipe/aide";
 import { avecAgir, noterElan } from "@/data/equipe/agir";
 import { TYPES_QUETE } from "@/lib/questTypes";
@@ -62,7 +63,8 @@ function useType(text, speed = 17) {
 
 // 19 déc. (Brichel : « je ne peux pas correctement agrandir ou réduire, c'est trop limité ») : la fenêtre de l'Équipe se règle
 // finement, par pas de 10 % (A− / A+), gardée sur l'appareil.
-// 28 déc. (Brichel : « agrandir n'agrandit pas le texte mais tout ») : A− / A+ ne changent plus que le texte ; la fenêtre garde sa largeur
+// 28 déc. (Brichel : « agrandir n'agrandit pas le texte mais tout ») : A− / A+ ne changent plus que le texte
+// 31 déc. (Brichel : « visages plus grands, et le plus agrandit tout ») : la bulle entière suit, visages, noms, réponses et largeur (equipe.css)
 const lireTaille = () => { try { const v = parseFloat(localStorage.getItem("nx-eq-texte")); return Number.isFinite(v) ? v : 1; } catch (_) { return 1; } };
 const poserTaille = (z) => { const v = Math.round(Math.max(0.8, Math.min(1.8, z)) * 10) / 10; try { localStorage.setItem("nx-eq-texte", String(v)); document.documentElement.style.setProperty("--eq-t", String(v)); } catch (_) { /* rien */ } return v; };
 try { poserTaille(lireTaille()); } catch (_) { /* rien */ }
@@ -72,7 +74,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
   const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
   // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
-  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : base; const s1 = avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); return avecAvis(who, creator ? avecAide(who, avecAgir(who, s1, ctx, true), ctx) : who === "mina" ? avecAgir(who, s1, ctx) : s1, ctx); });
+  const [script] = useState(() => { const s0 = place ? compose(who, base, ctx, place, creator) : creator && !inline ? avecLieu(who, base, ctx) : base; const s1 = avecAppel(who, avecMission(who, place && creator ? envahir(who, s0, ctx) : s0, ctx), ctx); return avecAvis(who, creator ? avecAide(who, avecAgir(who, s1, ctx, true), ctx) : who === "mina" ? avecAgir(who, s1, ctx) : s1, ctx); });
   // un Effaceur dans la Station : la bulle est envahie (grise, un trou noir, les lignes qui glissent)
   const [inv, setInv] = useState(() => incursionActive());
   useEffect(() => { const f = () => setInv(incursionActive()); window.addEventListener("nx-incursion-etat", f); return () => window.removeEventListener("nx-incursion-etat", f); }, []);
@@ -163,7 +165,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
         <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.ennemi ? <span className="eq-inconnu">{m.role.toUpperCase()} · HORS ÉQUIPE</span> : radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()}<span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher"> · ÉQUIPE NEXUS</span>{lienVu(m) && <LienBadge who={m.id} />}</>}</small></div>
         {!inline && !m.ennemi && <button className={"eq-x eq-chut" + (seule ? "" : " off")} onClick={basculeSeule} aria-pressed={!seule} aria-label={seule ? "Qu'elles ne parlent plus d'elles-mêmes" : "Qu'elles reparlent d'elles-mêmes"} title={seule ? "Elles parlent d'elles-mêmes (toucher pour couper)" : "Elles ne parlent plus d'elles-mêmes (toucher pour remettre)"} data-testid={`${testid}-chut`}>{seule ? <IoNotificationsOutline size={15} /> : <IoNotificationsOffOutline size={15} />}</button>}
-        {!inline && <><button className="eq-x eq-taille" onClick={() => changerTaille(-0.1)} aria-label="Texte plus petit" title="Texte plus petit" data-testid="eq-taille-moins">A<sup>−</sup></button><button className="eq-x eq-taille" onClick={() => changerTaille(0.1)} aria-label="Texte plus grand" title="Texte plus grand" data-testid="eq-taille">A<sup>+</sup></button></>}
+        {!inline && <><button className="eq-x eq-taille" onClick={() => changerTaille(-0.1)} aria-label="Tout en plus petit" title="Tout en plus petit" data-testid="eq-taille-moins">A<sup>−</sup></button><button className="eq-x eq-taille" onClick={() => changerTaille(0.1)} aria-label="Tout en plus grand" title="Tout en plus grand" data-testid="eq-taille">A<sup>+</sup></button></>}
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">

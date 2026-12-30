@@ -272,3 +272,15 @@
 /* sous l'onglet « Équipe » et les cinq visages, « Équipe Nexus » se répète : l'en-tête reste court */
 @media (max-width:760px){.eqh>:is(.gn,.bm)~.eq-bulle .eq-badge{display:none}}
 .eq-bulle:not(.inline) .eq-x>svg{width:20px;height:20px}
+
+/* 31 déc. (Brichel : « visages plus grands, et le plus agrandit tout ») : A− / A+ règlent la bulle entière. Un seul visage par personne à l'écran : le portrait est dans l'en-tête, le bouton devient la croix */
+.eqh{--r:calc(var(--eq-t,1) / min(1,var(--pz,1)))}
+.eqh .eq-bulle:not(.inline),.eqh:has(>.bm),.eqh:has(>.gn){width:min(calc(420px * var(--r)),calc(100vw - 24px))}
+.eqh:has(>.bm)>.eq-bulle:not(.inline),.eqh:has(>.gn)>.eq-bulle:not(.inline){width:100%}
+.eq-bulle:not(.inline):not(.ennemi) .eq-head{align-items:center;gap:calc(12px * var(--k));padding:10px 10px 10px 12px;flex-wrap:nowrap}
+.eq-bulle:not(.inline):not(.ennemi) .eq-head .eq-face{flex:none;width:calc(92px * var(--k));height:calc(92px * var(--k))}
+.eq-bulle:not(.inline) .eq-id{min-width:0;flex:1 1 auto}.eq-bulle:not(.inline) .eq-id b{font-size:calc(18px * var(--k))}.eq-bulle:not(.inline) .eq-id small{font-size:calc(12px * var(--k));overflow-wrap:anywhere}
+.eqh .gn.fi img{width:calc(52px * var(--r));height:calc(52px * var(--r))}.eqh .gn.fi button{width:calc(62px * var(--r))}
+.eqh .ch-e.ch-e>div button img{width:calc(56px * var(--r));height:calc(56px * var(--r))}.eqh .ch-e.ch-e>div button.chef img{width:calc(84px * var(--r));height:calc(84px * var(--r))}
+.eqh-btn .eqh-ferme{width:28px;height:28px;color:var(--text-primary)}.eqh-btn:has(.eqh-ferme){display:grid;place-items:center}
+@media (max-width:760px){.eq-bulle:not(.inline):not(.ennemi) .eq-head .eq-face{width:calc(72px * var(--k));height:calc(72px * var(--k))}.eqh .gn.fi{justify-content:flex-start}.eqh .gn.fi img{width:calc(48px * var(--r));height:calc(48px * var(--r))}.eqh .gn.fi button{width:max(calc(56px * var(--r)),20%)}}
