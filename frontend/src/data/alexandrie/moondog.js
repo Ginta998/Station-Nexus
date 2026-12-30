@@ -1,6 +1,6 @@
 const book = {
-  id: "moondog", title: "Moondog", sub: "Le Viking de la 6e Avenue", room: "musique", type: "recit", cote: "MU-021", color: 220, emblem: "☽",
-  about: "Pendant vingt ans, au coin de la 6e Avenue et de la 54e Rue, à New York, un homme aveugle, barbu, coiffé d'un casque à cornes et vêtu d'une cape, se tenait debout, immobile, une lance à la main. Les passants le prenaient pour un mendiant ou un fou. Charlie Parker, Toscanini et Philip Glass le prenaient pour un compositeur. Louis Thomas Hardin, dit Moondog, a écrit des canons, des madrigaux, des symphonies et des rythmes de rue. Face A, face B : sa vie.",
+  id: "moondog", title: "Moondog", sub: "Ferme les yeux", room: "musique", type: "recit", cote: "MU-021", color: 220, emblem: "☽",
+  about: "Un livre sans une couleur ni un visage : tu n'auras que des bruits, des odeurs et des poids. Louis Hardin, dit Moondog, perd la vue à seize ans et compose debout, pendant près de trente ans, au coin d'une rue de New York. Le tambour des Arapahos, la sœur qui lit, la porte des artistes, les instruments inventés, le procès, Charlie Parker, ses idées que l'on préfère taire, la cabane, et la voix d'Ilona, en Allemagne.",
   links: [
     { label: "Moondog (1969)", note: "L'album produit chez Columbia, avec un orchestre, qui le fait découvrir à toute une génération." },
     { label: "Moondog 2 (1971)", note: "Un album entier de rondes et de canons." },
@@ -10,121 +10,257 @@ const book = {
   ],
   pics: ["commons:Moondog", "commons:Moondog Sixth Avenue", "commons:Moondog Viking helmet", "commons:Münster Germany"],
   text: String.raw`
-# Face A — Le coin de la rue
+# Ferme les yeux
 
-New York, 1960. Midtown Manhattan, au coin de la 6e Avenue et de la 54e Rue. Des milliers de gens pressés passent, des taxis jaunes, des employés de bureau, des touristes. Et au milieu de cette foule, immobile comme une statue, un homme grand, à la longue barbe grise, vêtu d'une cape de laine faite à la main, coiffé d'un casque à cornes de Viking, une lance dans la main droite. Il ne bouge pas. Il ne parle presque pas. Parfois, il vend des petits poèmes imprimés, ou des partitions. Parfois, il joue de drôles d'instruments à percussion qu'il a fabriqués lui-même.
-
-@art g 2
-
-Les passants le prennent pour un mendiant, un original, un fou. On l'appelle le Viking de la 6e Avenue. Mais certains savent. Le grand chef d'orchestre Arturo Toscanini l'a laissé assister à ses répétitions. Le saxophoniste Charlie Parker l'admirait. Benny Goodman, Leonard Bernstein, Igor Stravinsky l'ont rencontré. Plus tard, Philip Glass l'accueillera chez lui. Cet homme s'appelle Louis Thomas Hardin. Il a pris le nom de Moondog. Et il est l'un des compositeurs les plus singuliers du vingtième siècle.
-
-# Le Kansas
-
-Louis Thomas Hardin naît en 1916, à Marysville, dans le Kansas, au milieu des plaines du centre des États-Unis. Son père est pasteur. La famille déménage souvent, dans le Wyoming, dans le Missouri, dans l'Iowa. Enfant, il est fasciné par les tambours. Son père l'emmène un jour à une danse de Native Americans, dans une réserve, et le petit Louis s'assoit près d'un grand tambour. Il n'oubliera jamais ces rythmes.
-
-@art g 4
-
-À seize ans, en 1932, dans une ferme de l'Iowa, il trouve sur une voie ferrée un détonateur de dynamite. Il ne sait pas ce que c'est. Il joue avec. L'objet explose. Louis perd la vue. Définitivement.
-
-On l'envoie dans des écoles pour aveugles, dans l'Iowa, puis dans le Tennessee. Il y apprend le braille. Et la musique. Il apprend le violon, l'alto, le piano, l'orgue, le chant, la théorie musicale, en lisant les traités d'harmonie en braille. Il se passionne pour la musique ancienne, pour Bach, pour les canons et les fugues, pour les formes strictes, mathématiques, où les voix se poursuivent et s'imbriquent.
-
-# Moondog
-
-En 1943, il arrive à New York. Il a vingt-sept ans. Il veut devenir compositeur. Il n'a pas d'argent, pas de relations, pas de diplôme d'un grand conservatoire. Il vit dans la rue, dans des chambres misérables, dans des abris. Il joue de la musique dans la rue pour quelques pièces.
+Tu peux les garder ouverts pour lire, bien sûr. Mais c'est une règle du livre : à partir d'ici, on ne voit plus rien. Il n'y aura pas une couleur, pas un visage. Je ne te dirai jamais à quoi ressemble quelqu'un. Tu auras des bruits, des odeurs, du chaud et du froid, le poids des choses, et tu te débrouilleras.
 
 @art g 1
 
-En 1947, il choisit un nouveau nom : Moondog. En souvenir, dit-il, d'un chien qu'il avait enfant, et qui hurlait à la lune plus que tous les autres chiens. Il trouve que ce nom lui va bien : lui aussi chante pour quelque chose de lointain, que les autres ne voient pas.
+Les images sont pour toi, pas pour lui. Regarde-les si tu veux. Il ne les a jamais vues.
 
-Il commence à porter des vêtements qu'il fabrique lui-même : des capes, des tuniques, des sandales. Il refuse les vêtements du commerce. Peu à peu, il adopte le casque à cornes. Il se passionne pour la mythologie nordique, pour les dieux des anciens Scandinaves, Odin, Thor, et pour la culture des Vikings. Il dit qu'il préfère s'habiller comme un Viking plutôt que d'être pris pour un personnage biblique à cause de sa barbe. Et puis, avoue-t-il, ce costume attire l'attention : les gens s'arrêtent, achètent ses partitions, lui parlent.
+Voilà un coin de rue. Il est à ta droite, le vent tourne juste là. Cela gronde, à gauche, très large, des moteurs, un autobus qui souffle en s'agenouillant. Des talons, des centaines, secs, pressés. Un klaxon en *la*. Une grille chaude sous tes semelles, elle tremble, il passe un train dessous, et une odeur de fer et de bretzel remonte dans ton pantalon.
 
-# Les instruments
+Au milieu de tout cela, il y a un endroit où les pas s'écartent. Écoute. C'est comme un caillou dans un ruisseau. L'eau le contourne. Quelqu'un est debout, à cet endroit. Il ne bouge pas, il est très grand, on l'entend respirer de haut. De temps en temps, un bout de métal touche le trottoir, *toc*.
 
-Moondog n'a pas d'argent pour acheter des instruments. Alors il en invente. Il fabrique des percussions avec ce qu'il trouve : des morceaux de bois, des boîtes, des peaux tendues. Il leur donne des noms étranges : le oo, une sorte de petite harpe triangulaire, le trimba, une percussion triangulaire, le uni, le samisen, des cloches, des maracas faites maison.
+Il est là depuis ce matin. Il sera là demain. Il compose.
 
-@art g 2
+!! À SAVOIR :: Louis Hardin, dit Moondog, était un grand musicien et un homme difficile, qui avait aussi des idées racistes et antisémites. Ce livre raconte les deux. Les faits viennent de ses biographes ; ce que l'on entend, dans les scènes, est imaginé.
 
-Avec ces instruments, au coin de la rue, il joue des rythmes qui ne ressemblent à rien. Il invente une manière de compter qu'il appelle le snaketime, le temps du serpent : des mesures irrégulières, à cinq, sept ou onze temps, qui avancent en ondulant, comme un serpent qui rampe, au lieu de marcher au pas régulier des marches militaires. On y entend les tambours des danses des plaines de son enfance, le jazz de New York, et les canons de Bach, tout ensemble.
+# Le tambour
 
-Il enregistre des disques, d'abord pour de petits labels. Le bruit de la rue, des voitures, des klaxons, entre parfois dans les enregistrements, faits à l'extérieur. Il ne s'en soucie pas. La ville fait partie de sa musique.
+Avant la nuit, il y a eu seize ans de jour. On n'en parlera pas beaucoup, c'est la règle. Prends seulement ce qui s'entend.
 
-# Le canon
-
-Pour comprendre la musique de Moondog, il faut comprendre sa forme préférée : le canon. Tu connais sans doute Frère Jacques, chanté par plusieurs groupes qui commencent l'un après l'autre. C'est un canon. Une seule mélodie, chantée par plusieurs voix décalées dans le temps, qui forment ensemble une harmonie. Chaque voix poursuit la précédente, comme dans une course.
-
-@art g 1
-
-Écrire un canon simple est facile. Écrire un canon riche, à quatre, six ou huit voix, où chaque note doit à la fois former une belle mélodie et s'accorder avec toutes les autres voix décalées, est un casse-tête redoutable. Bach en était le maître absolu. Moondog a passé sa vie à en écrire, des centaines, de toutes les formes : des canons qui se chantent à l'envers, des canons à la quinte, des canons sans fin qui reviennent toujours à leur début.
-
-Il les composait de tête, dans la rue, en marchant, en attendant. Il les retenait en mémoire, puis les écrivait en braille, mesure par mesure, voix par voix. Il disait que le contrepoint, l'art de faire chanter plusieurs voix ensemble, était la forme la plus haute de la musique, parce qu'elle donne à chaque voix sa liberté tout en les obligeant à vivre ensemble.
-
-Dans ses canons, il mettait ses rythmes en snaketime, ses mesures boiteuses, ses tambours de la plaine. Le résultat est étrange et envoûtant : une musique savante qui danse, une musique de rue qui pense.
-
-# Le procès
-
-En 1954, un célèbre animateur de radio, Alan Freed, l'homme qui a popularisé le mot rock and roll, anime une émission très écoutée qu'il appelle The Moondog Show, et utilise un enregistrement de Moondog comme indicatif. Il se fait appeler lui-même Moondog.
-
-@art g 4
-
-Le vrai Moondog porte plainte. Un aveugle, sans domicile fixe, en costume de Viking, contre l'animateur le plus célèbre du pays. Au tribunal, des musiciens célèbres viennent témoigner en sa faveur, dont Benny Goodman. Il gagne. Alan Freed doit cesser d'utiliser le nom. C'est une victoire étonnante, et une reconnaissance : on admet officiellement qu'il est un artiste, et que son nom lui appartient.
-
-# Charlie Parker
-
-Dans le New York des années 1940 et 1950, Moondog fréquente les musiciens de jazz. Il passe des soirées dans les clubs de la 52e Rue, où se joue le bebop. Il se lie d'amitié avec Charlie Parker, le génie du saxophone. Parker l'admire, lui dit qu'il aimerait enregistrer avec lui. Le projet ne se fera jamais : Parker meurt en 1955, à trente-quatre ans.
+Le Kansas, 1916. Du vent, pendant des heures, sans rien pour l'arrêter. Une voix d'homme qui monte dans une salle en bois : le père est pasteur, il va de ville en ville, on déménage sans arrêt. Des clous que l'on arrache, des caisses que l'on recloue. Le Wisconsin, le Wyoming. Un chariot. Il a cinq ans, il a une boîte en carton entre les genoux, il tape. Une boîte à biscuits. On lui dit d'arrêter.
 
 @art g 2
 
-Moondog écrit pour lui une pièce, Bird's Lament, la complainte de Bird, le surnom de Parker. Un saxophone qui chante sur un rythme obstiné, comme une marche funèbre qui danse. Elle deviendra l'une de ses pièces les plus connues, reprise plus tard par des musiciens d'électro et de hip-hop.
+Et un jour, son père l'emmène chez les Arapahos. Il y a une danse. On l'assied sur les genoux d'un homme très vieux, un chef, qui sent le cuir et la fumée. Devant eux il y a un tambour en peau de bison, si large que l'on ne peut pas en faire le tour. On lui met une mailloche dans la main.
 
-Moondog se faisait aussi admettre aux répétitions de l'Orchestre philharmonique de New York. Les musiciens s'habituaient à voir ce grand aveugle barbu assis dans la salle, qui écoutait. Il y apprenait l'orchestre, la couleur de chaque instrument, la manière dont les sons se mélangent. Il rêvait d'écrire pour un grand orchestre.
+*Boum.* Un coup, et un autre, tous pareils. Cela ne fait pas *un-deux-trois-quatre*. Cela fait *un, un, un*. Comme quand on marche, comme on a un cœur. Il le sent dans les fesses, à travers le vieil homme. La terre répond avec un petit retard.
 
-# Face B — L'orchestre
+Il a dit plus tard que toute sa musique venait de là. Cinq mille compositeurs apprennent le piano avec une dame qui a froid aux mains. Lui, il a commencé assis sur un tambour.
 
-Retourne le disque.
+# Le quatre juillet
 
-@art g 1
+Le Missouri, 1932. Il a seize ans, il pleut depuis des jours, il a cessé de pleuvoir. Il marche le long de la voie ferrée. Il ramasse des choses, comme on fait à cet âge. Il y en a une, petite, en cuivre, un tube. Il l'emporte à la maison. Il la gratte.
 
-En 1969, un jeune producteur, James William Guercio, qui travaille pour la grande maison de disques Columbia, découvre Moondog et lui propose d'enregistrer un album avec un véritable orchestre. Moondog a cinquante-trois ans. Pour la première fois, il entend ses œuvres jouées par des dizaines de musiciens professionnels.
+C'est une amorce de dynamite. Le chantier l'avait oubliée, l'eau l'avait portée jusque-là.
 
-L'album s'appelle simplement Moondog. On y entend des pièces pour orchestre, des canons, des rythmes de rue, une musique à la fois ancienne et moderne, savante et populaire. Il connaît un certain succès auprès de la jeunesse de l'époque. La chanteuse Janis Joplin reprend une de ses chansons, All Is Loneliness. Un deuxième album suit en 1971, entièrement fait de rondes et de canons, des chansons où plusieurs voix chantent la même mélodie, décalées, et forment ensemble une harmonie.
-
-Moondog est devenu une figure culte de New York. Des étudiants viennent le voir au coin de la rue. Des articles paraissent. Il refuse toujours de changer de vie. Il reste debout, à son coin, avec sa lance.
-
-# L'Allemagne
-
-En 1974, Moondog est invité à jouer en Allemagne, à Francfort. Il ne reviendra jamais vivre aux États-Unis. Il disait depuis longtemps qu'il se sentait profondément européen, qu'il aimait la musique de la vieille Europe, et que sa vraie patrie était là où Bach avait vécu.
-
-@art g 4
-
-Les premiers mois sont difficiles. Il vit à nouveau dans la rue, à Recklinghausen, à Hambourg, joue pour les passants. Puis une jeune étudiante allemande, Ilona Goebel, le remarque, l'aide, l'héberge avec sa famille, et devient sa manager, son assistante, sa protectrice. Grâce à elle, il trouve enfin la stabilité. Il s'installe à Oer-Erkenschwick, puis à Münster, en Allemagne.
-
-Pendant ses vingt-cinq dernières années, il compose énormément. Des centaines de canons, des madrigaux, des symphonies, des pièces pour orgue, pour piano, pour ensembles de cuivres. Il écrit en braille, puis dicte. Il donne des concerts en Europe. Il enregistre de nouveaux albums.
-
-On raconte qu'il marchait seul dans les rues de sa ville allemande, avec sa canne, connu de tous les commerçants, qui le saluaient. Le Viking de New York était devenu une figure familière d'une petite ville de Westphalie. Il donnait des interviews, recevait des musiciens venus de loin, et continuait à écrire, chaque jour, avec la même obstination qu'au coin de la 54e Rue.
-
-# Glass
-
-À la fin des années 1960, encore à New York, Moondog avait été hébergé quelque temps par un jeune compositeur qui n'était pas encore célèbre : Philip Glass. Glass et son ami Steve Reich admiraient sa musique : ses répétitions, ses motifs qui tournent, ses canons obstinés, ses rythmes réguliers. Ils allaient inventer ce qu'on appellera la musique minimaliste, faite de motifs répétés qui évoluent lentement.
-
-@art g 2
-
-Glass a dit plus tard que lui et Reich avaient pris Moondog très au sérieux, plus sérieusement que la plupart des compositeurs de l'époque, et qu'ils avaient beaucoup appris de lui. Moondog, lui, n'aimait pas qu'on le range parmi les minimalistes. Il se disait un compositeur de musique classique, dans la tradition de Bach.
-
-# La fin
-
-Moondog meurt le 8 septembre 1999, à Münster, en Allemagne. Il avait quatre-vingt-trois ans. Il est enterré dans le cimetière central de la ville.
+On n'entend rien. C'est ce qu'il y a d'étrange. On entend *avant* : le couteau sur le métal. Puis un sifflement très haut, qui dure plusieurs jours.
 
 @art g 3
 
-Depuis sa mort, sa musique n'a cessé d'être redécouverte. Des musiciens de jazz, de rock, d'électro, de musique classique la jouent, la samplent, la réinventent. Des festivals lui rendent hommage. Ses canons sont chantés par des chorales. Ses rythmes en snaketime apparaissent dans des musiques de films et de publicités.
+C'était la fête nationale. Dans toute la ville, on faisait partir des pétards.
 
-# Ce que t'apprend Moondog
+Il est resté longtemps dans une chambre. Il avait une sœur, Ruth. Tous les soirs elle s'asseyait au bord du lit, le sommier descendait du même côté, et elle lisait. Des romans, de la philosophie, tout ce qu'elle trouvait. Pendant des années. Il a appris le monde comme cela, par une seule voix, un peu enrouée vers la fin du chapitre.
 
-Si tu crées, Moondog t'apprend que rien n'empêche de faire de l'art : ni la cécité, ni la pauvreté, ni la rue, ni l'absence de diplôme. Il a appris l'harmonie en braille, fabriqué ses instruments avec des morceaux de bois, et composé des centaines d'œuvres debout au coin d'une rue.
+Un livre s'appelait *Le Premier Violon*. C'était une histoire de musiciens, en Allemagne, avec des orchestres. Quand elle l'a refermé, il a dit : je serai compositeur.
 
-@art g 1
+Il ne savait pas une note. Le père priait. Le garçon avait cessé de croire. Il s'était dit que si quelqu'un avait vu ce petit tube et n'avait rien dit, il n'avait plus rien à lui demander.
 
-Il t'apprend aussi à assumer ta singularité. Il s'habillait en Viking au milieu de Manhattan. On se moquait de lui. Il a continué. Et il t'apprend que la tradition et l'invention ne s'opposent pas : il aimait Bach plus que tout, et il a inventé des rythmes que personne n'avait jamais entendus. Tiens-toi debout à ton coin de rue, avec ta lance, même quand personne ne s'arrête. Ceux qui doivent t'entendre finiront par passer.
+# Six points
+
+Prends une feuille épaisse. Passe le doigt. Il y a des bosses, six au plus, rangées comme sur un domino. Avec cela on écrit tout, les lettres et les chiffres. On écrit aussi la musique.
+
+À l'école des aveugles de l'Iowa, on lui a donné un orgue, un violon, un alto, et ces petites bosses. Il avait les doigts d'un garçon qui a manié des outils ; il lui a fallu les amincir. Ensuite il a tout lu, seul, dans des manuels, à la bibliothèque, l'harmonie, le contrepoint, comme on longe un mur.
+
+@art g 4
+
+Il faut que tu saches ce que cela veut dire. Toi, tu ouvres une partition d'orchestre, tu vois tout à la fois, les flûtes en haut et les basses en bas. Lui, non. Il a une ligne sous le doigt, une seule. Il l'apprend. Il l'emporte dans sa tête. Il va chercher la suivante, il la pose *dessus*, sans perdre la première. Puis une troisième. À la fin il en a huit, dans le noir, qui marchent ensemble, et il doit les entendre toutes.
+
+On te demande comment un homme a pu composer debout sur un trottoir, au milieu des camions. Mais où veux-tu qu'il aille ? Sa table de travail, il l'a sur les épaules.
+
+# La porte des artistes
+
+Novembre 1943. New York. Il est descendu du car avec soixante dollars. Il ne connaissait personne.
+
+Il voulait entendre un orchestre. Il s'est fait conduire à Carnegie Hall, derrière, là où l'on entre avec les instruments. On les reconnaît, ils toussent, ils ont des étuis qui cognent. Il s'est mis là. Il est revenu le lendemain. Une semaine. Et un musicien a fini par s'arrêter, il a demandé ce qu'il voulait. *Écouter.*
+
+On l'a mené au chef, Artur Rodzinski. Celui-ci avait un accent polonais et le sang chaud. Il lui a pris les mains. *Vous avez un visage de Christ.* Je ne devrais pas te le dire, c'est contre la règle, mais il l'a entendu toute sa vie, cela, et cela a fini par le mettre très en colère. On lui a donné une chaise. Toutes les répétitions. L'Orchestre philharmonique de New York, le matin, sans public, avec les arrêts, les jurons, *reprenez à la lettre D*.
+
+@art g 5
+
+Imagine le garçon à la boîte à biscuits. Il est assis dans les fauteuils vides. Quatre-vingts personnes s'accordent, cela fait comme une mer qui se lève. Il n'a encore jamais été aussi heureux et il ne le sera peut-être plus. Il n'est pas aveugle, à cet endroit-là. Personne ne l'est.
+
+Rodzinski avait promis : *écrivez-moi une symphonie, je la jouerai.* Il l'a écrite. Seulement il fallait la recopier, payer un copiste, partie après partie. Il n'avait pas un sou. Il l'a gardée sous le bras. Le chef est parti pour une autre ville. Les musiciens se sont mis à trouver que ses vêtements sentaient mauvais. On lui a fait comprendre.
+
+Il est sorti par la même porte. Il a marché jusqu'au premier coin de rue où il y avait du monde.
+
+# Le chien et la lune
+
+Il lui fallait un nom, pour signer. 1947. Il a pensé à un chien qu'il avait eu dans le Missouri, un bouledogue, Lindy. Le soir, ce chien se mettait dehors et hurlait. On disait que c'était à la lune. Un hurlement très long, sur une seule note, avec un petit crochet à la fin. *Moondog.*
+
+Louis Hardin a été rangé dans un tiroir.
+
+@art g 6
+
+Il faut t'habiller, maintenant, il fait froid. Il n'a plus voulu de manteaux des autres. Il a cousu lui-même, des carrés, rien que des carrés. Une couverture carrée avec un trou pour la tête, une capuche carrée. Des bandes autour des jambes, du cuir sous les pieds. Il disait que le carré est la seule forme que l'on puisse couper sans la voir. C'est lourd, cela gratte, on est dessous comme dans une tente.
+
+Bon. Et puis, un jour, il a mis des cornes. Il en avait assez du Christ. Il s'était fait lire les vieilles légendes du Nord, il s'était reconnu là-dedans, avec les loups et la foudre. Il s'est fabriqué un casque, une lance plus haute que lui. Il avait maintenant des dieux qui ne demandaient pas pardon et qui ne le demandaient à personne. Et quand un enfant s'écriait *maman, regarde !*, il savait enfin ce que l'on regardait.
+
+# Trimba
+
+Touche. C'est un triangle, en bois, creux. Celui-ci est petit, celui-là est plus long. Une peau dessus. Ils sont cloués ensemble en escalier et tu les coinces entre tes jambes. Dans une main tu as une maraca, dans l'autre une baguette. *Tak, ta-tak, tchi. Tak, ta-tak, tchi.* La maraca tient le temps du serpent. La baguette parle.
+
+Il l'a inventé, il l'a appelé trimba. Il en a inventé d'autres. L'oo, une harpe à trois coins, que l'on frappe. L'uni, sept cordes de piano toutes accordées sur la même note ; tu en touches une et les six autres s'en souviennent. L'hüs, avec un archet. Il les faisait avec des planches trouvées, du fil, le cuir d'un fabricant de jambes de bois.
+
+@art g 7
+
+Maintenant compte avec moi. *Un-deux-trois-quatre-cinq. Un-deux-trois-quatre-cinq.* Tu as trébuché. C'est normal, on t'a élevé à quatre. Il appelait cela le temps du serpent, *snaketime*. Un rythme qui glisse au lieu de marcher. Cinq, sept, neuf. Dans la rue, personne ne tombe : écoute donc les talons. Ils ne vont pas par quatre. Il y a une dame qui en fait trois, un livreur qui en fait deux, ils se croisent, et pendant une seconde, ils font sept.
+
+Il y a eu des enregistrements. Un voisin, Tony Schwartz, descendait avec un magnétophone, au début des années cinquante, et il attrapait tout ensemble. On a cela. On met le disque. *Tak, ta-tak, tchi.* Une corne de brume entre, exactement à la bonne place. Une voiture freine en mesure. On se demande s'il les attendait. Mais oui. C'est cela, composer dehors : on n'est pas dérangé par un bateau, on est *deux*.
+
+# Une berceuse
+
+Il y en a une que l'on a gravée en 1956. Elle dure deux minutes. Je te la fais écouter, parce que l'on raconte toujours l'homme seul au coin de la rue.
+
+Une femme chante en japonais. Elle ne chante pas pour le micro, elle est tournée de l'autre côté, vers le bas. Elle s'appelle Suzuko. Ils se sont rencontrés dehors, comme tout ce qui lui arrive ; elle venait du Japon avec sa mère, elle s'est arrêtée devant lui, ils se sont mariés en 1952. Derrière elle, il joue à trois temps, il retient ses mains.
+
+@art g 15
+
+Et on entend un petit cri. Rauque, tout neuf. C'est June, leur fille, elle a six semaines. On a laissé le cri. Il tombe à contretemps et il est parfaitement juste.
+
+Il ne sait pas à quoi elle ressemble. Il sait le poids, le souffle, l'odeur de lait dans le cou. Il sait qu'elle pleure en *mi*. Cela n'a pas duré, ce ménage. On ne vit pas facilement avec un homme qui porte huit voix sur la tête et qui n'en écoute aucune quand on lui parle. Il est resté seul, avec un nom de chien. Mais il y a cela, sur un disque, deux minutes, une famille au complet.
+
+# Le renard et le lièvre
+
+Cela te servira, écoute. Je te chante une phrase. *Frère Jacques.* Quand j'en suis à la deuxième, tu commences la première. Quand tu en es à la deuxième, un troisième commence. On court tous le même chemin et l'on ne s'attrape jamais. C'est un canon. On apprend cela en colonie de vacances, on croit que c'est un jeu.
+
+C'est la chose la plus difficile du monde. Chaque note que tu écris devra aller avec celle que tu as écrite il y a deux mesures, et avec celle que tu n'as pas encore trouvée. Tu poses une pierre, elle sera aussi le toit.
+
+@art g 8
+
+Il n'a presque fait que cela. Il s'était donné des règles plus dures que celles de Bach ; il disait, d'ailleurs, avec beaucoup de calme, que Bach avait fait des fautes, et il en avait la liste. Pas une dissonance mal résolue. Il travaillait deux semaines sur huit mesures. Il était au coin de la rue, sous la neige, des gens posaient une pièce dans sa main et disaient *pauvre homme*. Il venait de trouver l'entrée du quatrième alto.
+
+On jugeait qu'il était fou parce qu'il ne bougeait pas. Essaie de bouger, toi, avec huit voix sur la tête.
+
+# Le tribunal
+
+*Ouuuuuh !* C'est le début d'une émission, à la radio, une nuit de 1952, à Cleveland. Un chien hurle, des maracas, un tambour. Et un homme se met à crier par-dessus : *bonsoir tout le monde, ici Alan Freed, le roi des Moondoggers !* Il frappe sur un annuaire du téléphone, il passe des disques noirs à des adolescents blancs. On dit que c'est lui qui a mis le mot *rock and roll* dans la bouche de l'Amérique.
+
+Le hurlement, le tambour, le nom, il les avait pris sur un disque. Le disque de l'aveugle.
+
+@art g 9
+
+Freed est venu s'installer à New York. Dans la même ville, sur les mêmes trottoirs. Il y a eu un procès. Tu te figures la salle ? Le bois qui craque, les avocats, le froissement du beau papier. Et puis un bout de métal sur le parquet, *toc, toc*. Il entrait avec ses couvertures.
+
+L'autre camp a plaidé que c'était un mendiant. Il fallait prouver que c'était un musicien, et comment veux-tu prouver cela ? On raconte que quelqu'un a téléphoné au juge. Un vieux monsieur, avec un accent russe. *Prenez soin de cet homme, il est sérieux.* C'était Igor Stravinsky.
+
+Il a gagné. On a rendu le nom. Freed a dû s'excuser et chercher autre chose pour son émission. Il l'a appelée *Rock and Roll Party*. C'est donc un peu à cause de lui.
+
+# Un saxophone
+
+Il y avait un autre homme qui s'arrêtait. Il arrivait en marchant vite, il parlait vite, il sentait le tabac et le whisky, il avait une voix ronde. Il disait que l'on devrait faire un disque tous les deux. *Tes trucs et mes trucs.* C'était Charlie Parker, au bout de sa vie. Ils en parlaient, les gens passaient. *On le fait. — Quand tu veux.*
+
+Et au mois de mars 1955, il n'est plus passé.
+
+@art g 10
+
+Alors écoute celui-là, il dure à peine deux minutes. Une basse, d'abord, toute seule, qui se promène : huit notes, toujours les mêmes, avec la démarche d'un gars qui a les mains dans les poches. Un saxophone. Un deuxième. Une troisième voix par-dessus, comme des copains qui se rattrapent dans la rue. C'est un canon, évidemment. C'est un enterrement, et l'on a une envie terrible de danser.
+
+*Bird's Lament.* Trente ans plus tard un garçon l'a mis dans une machine, l'a accéléré, et il a fait danser l'Europe, et puis il est passé dans une publicité pour voitures. Des millions de personnes le sifflent sous la douche. Demande-leur de qui c'est.
+
+# Ce que l'on n'a pas envie d'entendre
+
+On passe devant ce chapitre, d'habitude. On fait un détour, comme les gens au coin de la rue.
+
+Philip Glass l'avait recueilli. C'était à la fin des années soixante, il lisait dans le journal que l'aveugle cherchait un toit. Il avait une maison avec une chambre en haut. Moondog est resté un an. On l'entendait descendre l'escalier. Tous les mercredis, Glass, Steve Reich et un autre venaient, ils chantaient ses canons ensemble, assis en rond, il battait la mesure. Glass a dit qu'il avait appris là davantage que dans la meilleure école du pays.
+
+Il laissait traîner des os de poulet. Bon. Et puis il disait des choses.
+
+@art g 11
+
+Il croyait aux hommes du Nord. Il croyait que c'était la race qui avait tout fait. Il écrivait des tracts contre l'argent, contre l'Église, contre le gouvernement, et il disait du mal des Juifs et des Noirs. Il a demandé un jour à Glass s'il était juif. *Oui, Louis.* Il y a eu un silence. Glass raconte qu'il avait l'air sincèrement triste, et perdu. Ses meilleurs amis étaient juifs, ou noirs. Il ne savait pas où les mettre.
+
+Tu voudrais que je t'explique et je n'explique pas. Il n'avait pas d'yeux pour haïr une couleur ; il a dû l'apprendre dans les livres, comme le contrepoint. Un homme qui entendait huit voix à la fois, justes, égales, qui aurait passé une semaine à réparer une seconde de trop entre un alto et un hautbois, pouvait porter cela sur la même tête et ne pas entendre que c'était faux.
+
+Glass ne l'a pas mis dehors. Il a dit : c'était un type difficile, un peu raciste. Et l'on a repris le canon à la lettre B.
+
+# La cabane
+
+Il n'était pas toujours dans la rue, et l'on s'est trompé là-dessus aussi. Il avait une chambre en ville. Et il avait de la terre.
+
+Il l'avait achetée avec l'argent de ses premiers disques, sept cent cinquante dollars, du côté de Candor, au nord, à une journée de car. Des bois et une pente. Il y allait seul. Il descendait à l'arrêt, il comptait. Tant de pas jusqu'au pont, l'eau à gauche. Le chemin monte, les pierres roulent sous le cuir. L'air devient plus froid et sent le champignon : on y est.
+
+@art g 16
+
+Il a construit une maison. Écoute ce que je dis : *lui*, avec ses mains. D'abord une hutte de terre et de cailloux, à demi enfoncée, comme un animal. Puis une cabane en planches, deux mètres et demi sur cinq, du papier goudronné sur les murs, une seule fenêtre. On se demande à quoi elle lui servait. À sentir l'heure, sur la joue.
+
+Le soir, il n'y a plus rien. Pas un moteur. Un arbre qui craque, une bête qui gratte. Il tape sur la trimba et la colline la rend, avec du retard. Il écrit un canon avec une colline.
+
+Des gens du village le voyaient passer, avec sa lance, dans la neige. On finit par s'habituer à tout. C'est là qu'il s'est installé pour de bon, vers 1972. À New York, au coin de la rue, on croyait déjà l'avoir perdu.
+
+# Quarante musiciens
+
+1969. Il est invité dans les studios de Columbia. Une salle comme une église, c'est là que l'on enregistre les plus grands. Un jeune producteur, James Guercio, l'avait entendu et avait dit : je veux tout. Combien d'instruments ? *Tous.*
+
+Il a posé ses conditions : que personne ne juge la musique avant qu'elle sorte. Et il est entré.
+
+Il a touché les pupitres. On lui a nommé les gens. Bassons, tubas, cors anglais, une rangée de violoncelles. Il y a ce bruit que tu connais, la mer qui se lève, quand quatre-vingts personnes s'accordent, ou quarante, peu importe. Vingt-cinq ans qu'il n'était pas entré dans ce bruit-là. Il s'est mis devant avec une grosse caisse à la main pour donner la mesure.
+
+@art 1
+
+*Un.*
+
+Cela démarre comme une marche, c'est très vieux et très neuf. Le tambour d'un seul coup, *boum, boum*, tous pareils. Des timbales. Un chœur de cuivres qui se suivent. Tu as le poil qui se hérisse. Au milieu il y a un petit morceau pour un copain mort. Et entre chaque pièce on entend sa voix, tranquille, il dit deux vers à lui, qui riment, une plaisanterie sur les machines ou sur le temps.
+
+On l'a vendu à côté des disques de rock. Des garçons à cheveux longs l'ont mis entre deux solos de guitare. Janis Joplin a chanté une de ses chansons. *Elle l'a assassinée*, a-t-il dit. Il était passé à la télévision, le soir. On a découvert qu'il existait.
+
+Et après il était au coin de la rue.
+
+# Il n'y a plus personne
+
+Un matin, au début des années soixante-dix, le ruisseau a coulé tout droit.
+
+Les talons sont passés sans s'écarter. Il a fallu plusieurs jours. *Tiens, il n'est plus là.* On a dit qu'il était mort. On a dit qu'on l'avait vu tomber. Le Hilton, en face, donnait depuis longtemps son adresse : *nous sommes au coin de Moondog.* Il a fallu trouver une autre phrase. On raconte que Paul Simon l'a annoncé à la télévision.
+
+@art g 12
+
+Il était dans ses bois. Et puis, en 1974, il était en Allemagne. On l'avait invité pour un concert à Francfort. Il est descendu de l'avion, il a posé le pied. Il a dit que c'était comme de rentrer à la maison, et il n'y était jamais venu, il n'avait de ce pays que la voix de Ruth au bord du lit. *Le Premier Violon.* Il a manqué son retour, exprès. Il s'est installé sur une place, avec la cape et la lance, dans une petite ville de mineurs, sous la pluie. On parlait autour de lui une langue pleine de consonnes. Il vendait ses poèmes. Il avait cinquante-huit ans.
+
+Un petit garçon de dix ans s'arrêtait tous les jours. Il rentrait chez lui, et à table il recommençait. *Maman, papa, on ne pourrait pas le prendre ? Juste pour Noël ?*
+
+# La voix d'Ilona
+
+C'est la grande sœur qui est allée voir. Ilona Goebel, une étudiante, elle faisait de la géologie. Des cailloux, elle aussi. Elle avait acheté un disque, le soir, par curiosité. Elle a mis l'aiguille. Elle a téléphoné à quelqu'un, elle a dit : je ne comprends pas. *C'est cet homme-là, sur la place ?*
+
+Ils l'ont pris pour Noël. Il est resté jusqu'au bout.
+
+Écoute la maison. Elle est tiède. Il y a une cuisine avec une horloge, du café, des patins de feutre. Sa chambre donne sur le jardin. Dès l'aube, il y a un petit bruit, *tic, tic-tic, tic*, c'est le poinçon dans le papier épais. Il est au lit, il écrit sous les couvertures. Il a la paix, il a chaud, il écrit comme on boit.
+
+@art g 13
+
+Et elle, elle a appris. Elle ne connaissait pas la musique. Elle s'est assise, il a dicté : la noire, l'octave, le *ré*. Elle a appris le braille. Elle a tout recopié, des milliers de pages, des tonnes de petites bosses, et ce qui n'avait jamais existé que sous un seul doigt est devenu des partitions, avec un titre, que l'on peut poser sur un pupitre. Elle a laissé ses cailloux. Elle a fait les contrats, elle a trouvé les orchestres. Un jour elle lui a dit que la lance et les cornes, ce n'était peut-être plus nécessaire. Il a réfléchi. Il a mis un pull-over.
+
+On cherche toujours le secret des génies. En voilà un et il est presque chaque fois le même. Il y a une voix, au bord du lit.
+
+# Mille voix
+
+Il a composé une chose que l'on n'a jamais jouée. Il l'a appelée *Cosmos*. C'est un canon à mille parties, et il dure neuf heures. Il l'avait dans la tête.
+
+Il disait qu'il y avait là un code, dans les neuf premiers sons que donne une corde quand elle vibre. Que quelqu'un avait construit l'univers dessus, exprès, et avait laissé la règle à l'intérieur pour qu'on la trouve. *Le Mégaesprit.* On hochait la tête. On changeait de sujet.
+
+@art g 14
+
+Moi je pense au trottoir. Mille personnes passent, elles ont toutes le même chemin, elles ne sont pas parties à la même heure. Elles ne s'attrapent jamais. Chacune croit qu'elle est seule et qu'elle est en retard. Et il y a un homme au coin, immobile, depuis trente ans, qui les entend toutes.
+
+En novembre 1989, on l'a invité à New York. À Brooklyn, un vrai théâtre. Il est revenu en pull-over. On lui avait dit : dirigez. Il ne s'est pas mis devant. Il s'est assis sur le côté, au milieu des timbales, il a battu la mesure sur une peau, tout doucement. Il a dit que le chef devait être le premier parmi des égaux. Il devait y avoir des gens, dans la salle, ils étaient passés devant lui tous les matins pour aller au bureau, et ils n'avaient jamais su.
+
+# Rouvre-les
+
+Il est mort le huit septembre 1999, à Münster, d'un cœur fatigué. *Un, un, un.* Il avait quatre-vingt-trois ans. On l'a mis sous un arbre, dans un grand cimetière. C'est quelqu'un d'autre qui a sculpté la tête, sur la tombe, d'après un moulage. On peut la toucher. Il aurait préféré cela.
+
+@art 2
+
+Voilà, on a fini. Tu peux regarder.
+
+Mais avant, garde encore une minute les yeux fermés, une vraie, là où tu es. Il y a une machine quelque part. Une tuyauterie. Quelqu'un marche au-dessus. Toi, tu respires. Attends que cela se suive.
+
+Si tu fais de la musique, retiens les règles qu'il s'était données. Il n'avait rien, ni maison, ni argent, ni yeux, et il a encore voulu des murs à sa taille. On n'est pas libre parce que l'on fait n'importe quoi au milieu de la rue. Il était libre parce qu'il comptait. Et cherche un bruit que les autres trouvent gênant, une corne de brume, et entre dedans à la bonne place.
+
+Et si tu n'en fais pas, il y a sûrement près de chez toi un coin où les pas s'écartent. On t'a appris à ne pas regarder. C'est très bien, ne regarde pas.
+
+Écoute.
 `,
 };
 export default book;
