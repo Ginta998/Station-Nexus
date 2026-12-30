@@ -1170,7 +1170,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
   };
   const leafEnd = (d, dx, dt) => {
     const L = d.leaf; const v = dx / Math.max(1, dt); let done = L.dir > 0 ? L.p > 0.5 : L.p < 0.5;
-    if (L.dir > 0 && v < -0.35) done = true; if (L.dir < 0 && v > 0.35) done = true; if (L.dir > 0 && v > 0.35) done = false; if (L.dir < 0 && v < -0.35) done = false;
+    const f = (L.dir > 0 ? -dx : dx); if (f > (flipR.current?.clientWidth || 600) * 0.1) done = true; if (L.dir > 0 && v < -0.2) done = true; if (L.dir < 0 && v > 0.2) done = true; if (L.dir > 0 && v > 0.35) done = false; if (L.dir < 0 && v < -0.35) done = false;
     if (done) { turnFx(L.dir); animLeaf(L, L.dir > 0 ? 1 : 0); }
     else animLeaf(L, L.dir > 0 ? 0 : 1, () => setPage(L.from));
   };
@@ -1194,10 +1194,11 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const w = wheel.current; const now = Date.now();
     if (now < w.lock) return; w.x += e.deltaX; if (Math.abs(w.x) > 70) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 550; }
   };
-  const onTouchStart = (e) => { if (fixR.current || lbR.current) return; if (leafR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
+  const onTouchStart = (e) => { if (fixR.current || lbR.current) return; if (leafR.current) { if (leafR.current.drag && drag.current) return; const L0 = leafR.current; cancelAnimationFrame(flipAnim.current); L0.set(L0.p > 0.5 ? 1 : 0); L0.end(); } // une page finit de tourner : elle se pose, le nouveau geste compte
+     cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
-    if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
+    if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 0.8) d.on = true;
     if (d.on && paperDrag()) { leafMove(d, dx); return; }
     if (d.on && !paper) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
@@ -1206,7 +1207,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     const d = drag.current; drag.current = null; if (!d) return; const t = e.changedTouches[0]; const dx = t.clientX - d.x, dt = Date.now() - d.t;
     if (d.leaf) { leafEnd(d, dx, dt); return; }
     if (d.on && paper) { if (!paperDrag()) go(dx < 0 ? 1 : -1); return; }
-    if (d.on) { const fast = Math.abs(dx) / Math.max(1, dt) > 0.35; go(Math.abs(dx) > (flow.current?.clientWidth || 300) * 0.22 || (fast && Math.abs(dx) > 30) ? (dx < 0 ? 1 : -1) : 0); return; }
+    if (d.on) { const fast = Math.abs(dx) / Math.max(1, dt) > 0.2; go(Math.abs(dx) > (flow.current?.clientWidth || 300) * 0.12 || (fast && Math.abs(dx) > 30) ? (dx < 0 ? 1 : -1) : 0); return; }
     // toucher les bords de la page la tourne (sauf sur un lien, une vidéo, une image)
     if (Math.abs(dx) < 8 && dt < 400 && !e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) { const r = e.currentTarget.getBoundingClientRect(); const x = (t.clientX - r.left) / r.width; if (x > 0.66) go(1); else if (x < 0.34) go(-1); }
   };

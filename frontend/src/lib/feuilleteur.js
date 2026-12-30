@@ -232,35 +232,49 @@ export function createFeuilleteur(o) {
     if (e.button > 0 || e.target.closest?.(NOGRAB)) return; if (V.busy && V.finish && !V.drag) { queued = 0; V.finish(); } if (V.busy) return; const now = performance.now();
     void now; void toggleZoom; // pas de zoom au double toucher sur du texte : la taille se règle avec « Aa », et une page touchée tourne aussitôt
     if (V.z.s > 1) { body.setPointerCapture?.(e.pointerId); V.pan = { pid: e.pointerId, x: e.clientX, y: e.clientY, zx: V.z.x, zy: V.z.y, moved: false }; return; }
-    const br = book.getBoundingClientRect(); const x = e.clientX - br.left; const spine = V.spineX; const pw = V.pw; let dir = 0;
-    if (V.narrow) { const r = body.getBoundingClientRect(); const side = e.clientX > r.left + r.width / 2 ? 1 : -1; const n = V.leaves.length; const mid = V.flipped > 0 && V.flipped < n;
+    // 30 déc. (Brichel : « je dois glisser plusieurs fois avant de passer à la page suivante ») : au doigt, c'est le SENS du geste
+    // qui décide, pas l'endroit où le doigt se pose. On attend quelques millimètres pour le connaître.
+    if (V.narrow || e.pointerType === "touch") { body.setPointerCapture?.(e.pointerId); V.pend = { pid: e.pointerId, x0: e.clientX, y0: e.clientY }; return; }
+    grab(e, e.clientX, 0);
+  };
+  // attraper une page ; « sens » : 1 la suivante, -1 la précédente, 0 selon le côté touché
+  const grab = (e, x0, sens) => {
+    const br = book.getBoundingClientRect(); const x = x0 - br.left; const spine = V.spineX; const pw = V.pw; let dir = 0;
+    if (V.narrow) { const r = body.getBoundingClientRect(); const side = sens || (x0 > r.left + r.width / 2 ? 1 : -1); const n = V.leaves.length; const mid = V.flipped > 0 && V.flipped < n;
       const glance = side > 0 ? (mid && V.focus === "L" && usable(sideItem(V.flipped, "R"))) : (mid && V.focus === "R" && usable(sideItem(V.flipped, "L")));
-      if (glance || (side > 0 && V.flipped >= n) || (side < 0 && V.flipped <= 0)) { body.setPointerCapture?.(e.pointerId); V.tapNav = { pid: e.pointerId, side, x0: e.clientX, y0: e.clientY, done: false }; return; }
+      if (glance || (side > 0 && V.flipped >= n) || (side < 0 && V.flipped <= 0)) { body.setPointerCapture?.(e.pointerId); tourne(e, side, !!sens, x0); return; }
       dir = side; }
     else if (x > spine && x <= spine + pw && V.flipped < V.leaves.length) dir = 1; else if (x < spine && x >= spine - pw && V.flipped > 0) dir = -1;
     // 19 déc. (Brichel : « impossible de tourner les pages avec la souris ») : un clic hors des pages (ou quand le livre déborde)
     // tourne quand même, selon le côté de l'écran ; un glissé latéral aussi
-    if (!dir) { const r = body.getBoundingClientRect(); const side = e.clientX > r.left + r.width / 2 ? 1 : -1; body.setPointerCapture?.(e.pointerId); V.tapNav = { pid: e.pointerId, side, x0: e.clientX, y0: e.clientY, done: false }; return; }
+    if (!dir || (sens && dir !== sens)) { const r = body.getBoundingClientRect(); const side = sens || (x0 > r.left + r.width / 2 ? 1 : -1); body.setPointerCapture?.(e.pointerId); tourne(e, side, !!sens, x0); return; }
     const i = dir > 0 ? V.flipped : V.flipped - 1; const lf = V.leaves[i]; cancelAnimationFrame(V.anim); lf.drag = true; fillLeaf(lf);
     const under = dir > 0 ? V.leaves[V.flipped + 1] : V.leaves[V.flipped - 2]; if (under) under.faces.forEach((f) => { if ((f._side === "f") === (dir > 0)) paintFace(f, true); }); updateZ(lf); body.setPointerCapture?.(e.pointerId);
-    hint.classList.remove("on"); V.drag = { pid: e.pointerId, dir, i, lf, x0: e.clientX, moved: false, hist: [[e.clientX, performance.now()]], p: dir > 0 ? 0 : 1, start: dir > 0 ? 0 : 1, br }; sfx.start();
+    hint.classList.remove("on"); V.drag = { pid: e.pointerId, sens, dir, i, lf, x0, moved: !!sens, hist: [[e.clientX, performance.now()]], p: dir > 0 ? 0 : 1, start: dir > 0 ? 0 : 1, br }; sfx.start();
   };
+  const tourne = (e, side, tout, x0) => { if (tout) { V.fini = e.pointerId; (side > 0 ? readNext : readPrev)(); } else V.tapNav = { pid: e.pointerId, side, x0, y0: e.clientY, done: false }; };
   const onMove = (e) => {
+    if (V.pend && V.pend.pid === e.pointerId) { const P = V.pend; const dx = e.clientX - P.x0; const dy = e.clientY - P.y0; if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 0.7) return; V.pend = null; grab(e, P.x0, dx < 0 ? 1 : -1); }
+    if (V.fini === e.pointerId) return;
     if (V.tapNav && V.tapNav.pid === e.pointerId) { const T = V.tapNav; if (!T.done && Math.abs(e.clientX - T.x0) > 40 && Math.abs(e.clientX - T.x0) > Math.abs(e.clientY - T.y0)) { T.done = true; (e.clientX < T.x0 ? readNext : readPrev)(); } return; }
     if (V.pan && V.pan.pid === e.pointerId) { const P = V.pan; if (Math.hypot(e.clientX - P.x, e.clientY - P.y) > 6) P.moved = true; V.z.x = P.zx + (e.clientX - P.x); V.z.y = P.zy + (e.clientY - P.y); applyZoom(false); return; }
     if (V.amb === "lampe" && !V.drag) { const r = body.getBoundingClientRect(); setLamp(e.clientX - r.left, e.clientY - r.top); }
     const d = V.drag; if (!d || d.pid !== e.pointerId) return; const pw = V.pw; if (Math.abs(e.clientX - d.x0) > 4) d.moved = true; if (!d.moved) return; const bl = d.br.left;
     const vw = body.clientWidth * 0.75;
     const p = V.narrow ? (d.dir > 0 ? clamp((d.x0 - e.clientX) / vw, 0, 1) : 1 - clamp((e.clientX - d.x0) / vw, 0, 1)) : Math.acos(clamp((e.clientX - bl - V.spineX) / pw, -1, 1)) / Math.PI;
-    d.p += (p - d.p) * 0.35; setLeaf(d.lf, d.p, d.dir); castShadow(d.lf, d.p);
+    d.p += (p - d.p) * (V.narrow ? 0.55 : 0.35); setLeaf(d.lf, d.p, d.dir); castShadow(d.lf, d.p);
     const now = performance.now(); d.hist.push([e.clientX, now]); while (d.hist.length > 6) d.hist.shift(); const h0 = d.hist[0]; sfx.set(Math.min(1, Math.abs((e.clientX - h0[0]) / Math.max(1, now - h0[1])) * 1.6));
   };
   const onUp = (e) => {
+    if (V.fini === e.pointerId) { V.fini = null; return; }
+    if (V.pend && V.pend.pid === e.pointerId) { const P = V.pend; V.pend = null; if (e.type === "pointercancel" || Math.hypot(e.clientX - P.x0, e.clientY - P.y0) > 14) return; const r = body.getBoundingClientRect(); (P.x0 > r.left + r.width / 2 ? readNext : readPrev)(); return; }
     if (V.tapNav && V.tapNav.pid === e.pointerId) { const T = V.tapNav; V.tapNav = null; if (!T.done) { (T.side > 0 ? readNext : readPrev)(); } return; }
     if (V.pan && V.pan.pid === e.pointerId) { if (!V.pan.moved) V.lastTap = { t: performance.now(), x: e.clientX, y: e.clientY }; V.pan = null; return; }
     const d = V.drag; if (!d || d.pid !== e.pointerId) return; V.drag = null; sfx.stop();
     if (!d.moved) { d.lf.drag = false; setLeaf(d.lf, d.start); cast.style.opacity = 0; updateZ(); restShift(); (d.dir > 0 ? readNext : readPrev)(); return; }
     const h = d.hist; const v = h.length > 1 ? (h[h.length - 1][0] - h[0][0]) / Math.max(1, h[h.length - 1][1] - h[0][1]) : 0; let toEnd = d.p > 0.5; if (v < -0.35) toEnd = true; if (v > 0.35) toEnd = false;
+    // au doigt : un petit geste suffit (un dixième de la largeur), sauf si le doigt revient en arrière
+    if (d.sens) { const f = (h[h.length - 1][0] - d.x0) * -d.dir; const vf = v * -d.dir; const oui = vf > 0.2 || (f > body.clientWidth * 0.1 && vf > -0.2); toEnd = d.dir > 0 ? oui : !oui; }
     const target = toEnd ? 1 : 0; V.busy = true;
     animateTo(d.lf, d.p, target, d.dir, () => { if (target === 1 && d.start === 0) V.flipped++; if (target === 0 && d.start === 1) V.flipped--; V.focus = focusAfter(V.flipped, target === 1); afterTurn(target === 1, target !== d.start); });
   };

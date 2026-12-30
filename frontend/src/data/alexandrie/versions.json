@@ -2,7 +2,7 @@
 "47-ronin": {
 "car": 11971,
 "date": "2026-12-06T06:01:36+01:00",
-"hash": "ea85215773",
+"hash": "af4deb5f90",
 "maj": "2026-12-06T06:01:01+01:00",
 "nouveau": true
 },
@@ -70,11 +70,11 @@
 "nouveau": true
 },
 "art-de-la-guerre": {
-"car": 37218,
-"date": "2026-12-20T15:04:51+01:00",
+"car": 63130,
+"date": "2026-12-20T17:00:37+01:00",
 "hash": "3b1c781fcc",
-"maj": "2026-12-20T15:04:51+01:00",
-"nouveau": true
+"maj": "2026-12-20T17:00:37+01:00",
+"nouveau": false
 },
 "arthur-russell": {
 "car": 13940,
@@ -854,11 +854,11 @@
 "nouveau": true
 },
 "musashi": {
-"car": 13303,
-"date": "2026-11-20T00:34:58+00:00",
-"hash": "71970aaeee",
-"maj": "2026-11-13T17:25:30+00:00",
-"nouveau": true
+"car": 77340,
+"date": "2026-12-30T12:59+00:00",
+"hash": "bd4465d997",
+"maj": "2026-12-30T12:59+00:00",
+"nouveau": false
 },
 "napoleon": {
 "car": 18159,
@@ -931,11 +931,11 @@
 "nouveau": false
 },
 "oda-nobunaga": {
-"car": 12417,
-"date": "2026-12-06T06:04:14+01:00",
-"hash": "a93ac7e8d0",
-"maj": "2026-12-06T06:04:04+01:00",
-"nouveau": true
+"car": 78330,
+"date": "2026-12-30T12:59+00:00",
+"hash": "5f56e579f3",
+"maj": "2026-12-30T12:59+00:00",
+"nouveau": false
 },
 "outer-wilds": {
 "car": 3793,
