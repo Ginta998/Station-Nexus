@@ -65,7 +65,7 @@ export default function AtelierApp({ onLeave }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const { sfx, profile } = useApp();
   const at = useAtelier();
-  useAtelierTheme(at.config?.at_theme);
+  useAtelierTheme(at.config?.at_theme, at.saveConfig);
   const atPack = useAtelierIconPack();
   // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };

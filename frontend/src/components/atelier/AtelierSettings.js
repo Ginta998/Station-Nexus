@@ -104,7 +104,7 @@ export default function AtelierSettings({ at, go, openBrains, sec, inline = fals
     a.download = `atelier-nexus-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     toast.success("Sauvegarde téléchargée");
   };
-  const pickTheme = (k, n) => { sfx("select"); if (!atTheme) setAtThemePref(k); setTheme(k); at.saveConfig({ at_theme: k }).catch(() => {}); toast.success(`L'Atelier en ${n}`); };
+  const pickTheme = (k, n) => { sfx("select"); setTheme(k); toast.success(`L'Atelier en ${n}`); };
   const commeStation = () => { sfx("select"); setAtThemePref(""); at.saveConfig({ at_theme: "" }).catch(() => {}); };
   const ratio = at.config.cover_ratio || "std";
 
