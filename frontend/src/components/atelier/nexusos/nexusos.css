@@ -1578,5 +1578,5 @@ html .nxos .tout-p input.tout-q:not(#tq-z):not(#tq-y){background:rgba(255,255,25
 .nxo-simple button{aspect-ratio:1;max-height:38vh;width:100%;display:grid;align-content:center;justify-items:center;gap:clamp(10px,1.4vw,20px);border:0;border-radius:var(--radius-base,10px);background:color-mix(in srgb,var(--fen) 78%,transparent);color:var(--ink);cursor:pointer;animation:cviA .5s calc(var(--i)*60ms) ease both;transition:background-color .25s,transform .25s cubic-bezier(.2,.8,.2,1)}@keyframes cviA{from{opacity:0}}
 .nxo-simple svg{width:clamp(40px,4.4vw,72px)!important;height:clamp(40px,4.4vw,72px)!important}.nxo-simple b{font:600 clamp(20px,1.8vw,30px)/1.1 var(--ft,var(--fu))}.nxo-simple button:active{transform:scale(.97)}
 @media(hover:hover){.nxo-simple button:hover{background:color-mix(in srgb,var(--acc) 34%,var(--fen))}}
-@media(min-width:900px){.nxo-simple{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,1480px)}}
-@media(max-width:899px){.nxo-simple{align-content:center;grid-auto-rows:minmax(0,1fr)}.nxo-simple button{aspect-ratio:auto;height:min(22dvh,46vw)}.nxo-simple>:last-child:nth-child(odd){grid-column:1/-1;height:min(16dvh,34vw)}}
+@media(min-width:900px){.nxo-simple{grid-template-columns:repeat(5,minmax(0,1fr));width:min(94%,1900px)}}
+@media(max-width:899px){.nxo-simple button{aspect-ratio:auto;height:min(22dvh,46vw)}.nxo-simple>:last-child:nth-child(odd){grid-column:1/-1;height:min(16dvh,34vw)}}

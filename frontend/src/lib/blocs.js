@@ -36,7 +36,7 @@ export const CARTE = {
   lumiere: { label: "Lumière derrière", o: [["aucune", "Aucune"], ["lueur", "Lueur"], ["neon", "Néon"], ["contre", "Contre-jour"], ["sol", "Au sol"], ["lampe", "Lampe"], ["respire", "Qui respire"]] },
   couleur: { label: "Couleur de la lumière", o: [["theme", "Du thème"], ["accent", "Seconde couleur"], ["blanche", "Blanche"], ["chaude", "Chaude"]] },
   force: { label: "Force de la lumière", o: [["douce", "Douce"], ["normale", "Normale"], ["forte", "Forte"]], d: "normale" },
-  image: { label: "Image au repos", o: [["nature", "Naturelle"], ["nb", "Noir et blanc"], ["teinte", "Couleur du thème"], ["autres", "Les autres s'assombrissent"]] },
+  image: { label: "Image au repos", o: [["nature", "Naturelle"], ["nb", "Noir et blanc"], ["teinte", "Teintée"], ["autres", "Les autres s'assombrissent"]] },
   titre: { label: "Titre", o: [["dessous", "Sous la carte"], ["dessus", "Sur l'image"], ["survol", "Quand on la touche"]] },
   arrivee: { label: "Arrivée", o: [["devoile", "Se dévoile"], ["monte", "Monte"], ["fondu", "Fondu"], ["retourne", "Se retourne"], ["aucune", "Directe"]] },
   taille: { label: "Taille", o: [["petites", "Petites"], ["moyennes", "Moyennes"], ["grandes", "Grandes"]], d: "moyennes" },

@@ -152,7 +152,7 @@
 .xp[data-im=nb] .xp-im{filter:grayscale(1)}.xp[data-im=teinte] .xp-cadre::before{content:"";position:absolute;inset:0;z-index:1;background:var(--brand);mix-blend-mode:color;opacity:.8;transition:opacity .5s}.xp[data-im=nb] .xp-im{transition:transform 1.2s var(--e),filter .5s}.xp-t{z-index:2}
 .xp[data-im=nb] .xp-c:is(:active,:focus-visible) .xp-im{filter:none}.xp[data-im=teinte] .xp-c:is(:active,:focus-visible) .xp-cadre::before{opacity:0}
 /* titre */
-.xp:is([data-ti=dessus],[data-ti=survol]) .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{position:absolute;left:0;right:0;bottom:0;margin:0;padding:50px 14px 13px;color:#fff;background:linear-gradient(0deg,rgba(5,6,12,.8),transparent);pointer-events:none;border-radius:0 0 min(var(--rr),24px) min(var(--rr),24px)}.xp:is([data-ti=dessus],[data-ti=survol]) .xp-c:not(.long) .xp-v:not(.obj)+.xp-so:is(::before,::after){display:none}
+.xp:is([data-ti=dessus],[data-ti=survol]) .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{position:absolute;z-index:4;left:0;right:0;bottom:0;margin:0;padding:50px 14px 13px;color:#fff;background:linear-gradient(0deg,rgba(5,6,12,.8),transparent);pointer-events:none;border-radius:0 0 min(var(--rr),24px) min(var(--rr),24px)}.xp:is([data-ti=dessus],[data-ti=survol]) .xp-c:not(.long) .xp-v:not(.obj)+.xp-so:is(::before,::after){display:none}
 .xp:is([data-ti=dessus],[data-ti=survol]) .xp-c:not(.long) .xp-v:not(.obj)+.xp-so::before,.xp:is([data-ti=dessus],[data-ti=survol]) .xp-c:not(.long) .xp-v:not(.obj)+.xp-so::after{display:none}.xp:is([data-ti=dessus],[data-ti=survol]) .xp-v:not(.obj)+.xp-so i{color:inherit;opacity:.8}
 .xp-c{position:relative}
 @media (hover:hover){.xp[data-ti=survol] .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{opacity:0;transition:opacity .35s}.xp[data-ti=survol] .xp-c:not(.long):is(:hover,:focus-visible) .xp-so{opacity:1!important}}
@@ -183,7 +183,7 @@
 .xp-l{align-items:flex-start;padding-block:38px 30px!important;margin-block:-34px -26px}.xp-gr{align-items:flex-start}
 .xp-ap{padding:0}.xp-ap .xp-l{gap:30px;justify-content:center;margin:0;overflow:hidden;padding-inline:20px!important}.xp-ap .xp-so i{display:none}
 /* ==== arrivée ==== */
-.nb-explorer.vu .xp[data-ar] .xp-c,.xp-gr .xp-c{animation:xpFo .7s calc(var(--i)*45ms) var(--e) backwards}
+.nb-explorer.vu .xp[data-ar] .xp-c,.ts-ap .xp[data-ar] .xp-c,.xp-gr .xp-c{animation:xpFo .7s calc(var(--i)*45ms) var(--e) backwards}
 .xp[data-ar=devoile] .xp-c{animation-name:xpDe!important}.xp[data-ar=monte] .xp-c{animation-name:xpMo!important}.xp[data-ar=fondu] .xp-c{animation-name:xpFo!important}.xp[data-ar=retourne] .xp-c{animation-name:xpRt!important}.xp[data-ar=aucune] .xp-c{animation:none!important}
 @keyframes xpFo{from{opacity:0}}@keyframes xpMo{from{opacity:0;transform:translateY(46px)}}@keyframes xpDe{from{opacity:0;transform:translateY(24px) scale(.96)}}@keyframes xpRt{from{opacity:0;transform:perspective(900px) rotateY(70deg)}}
 @media (prefers-reduced-motion:reduce){.xp *{animation:none!important}}
@@ -201,3 +201,9 @@
 .xp-pi .pi-so:has(.pi-ba){border-top-color:transparent}.xp-pi .pi-so:has(.pi-ba)::before,.xp-pi .pi-so:has(.pi-ba)::after{display:none}.xp-pi .pi-so .pi-ba{position:absolute;left:0;right:0;top:-2px;margin:0}
 
 .so-ch{transition:opacity .35s ease}.so-ch.att{opacity:0}
+/* 31 déc. : les objets ont leurs propres lumières (avant : lueur, néon et contre-jour y donnaient la même tache), et le noir et blanc */
+.xp[data-lu=neon] .xp-v.obj::before{background:none!important}.xp[data-lu=neon] .xp-v.obj .xp-ob{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--lc) 75%,#fff)) drop-shadow(0 0 14px color-mix(in srgb,var(--lc) calc(var(--lo)*100%),transparent))}
+.xp[data-lu=contre] .xp-v.obj::before{top:-13%!important;bottom:26%!important;background:radial-gradient(circle closest-side at 50% 50%,color-mix(in srgb,var(--lc) 62%,#fff) 0 58%,color-mix(in srgb,var(--lc) 42%,transparent) 61%,transparent)!important}
+.xp[data-im=nb] .xp-v.obj .nx-box{filter:grayscale(1);transition:filter .5s}.xp[data-im=nb] .xp-c:is(:active,:focus-visible) .nx-box{filter:none}@media(hover:hover){.xp[data-im=nb] .xp-c:hover .nx-box{filter:none}}
+.xp[data-im=teinte] .xp-v.obj .nx-box{filter:sepia(.75) saturate(.8)}.xp[data-im=teinte] .xp-c:is(:active,:focus-visible) .nx-box{filter:none}@media(hover:hover){.xp[data-im=teinte] .xp-c:hover .nx-box{filter:none}}
+@media(max-width:760px){.xp[data-lu=neon] .xp-v.obj .xp-ob{filter:drop-shadow(0 0 8px var(--lc))}}

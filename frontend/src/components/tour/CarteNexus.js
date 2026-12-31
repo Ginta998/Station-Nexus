@@ -14,7 +14,7 @@ const pol = (deg, r) => [500 + r * Math.cos((deg * Math.PI) / 180), 500 + r * Ma
 const euros = (c) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: c % 100 ? 2 : 0 });
 // jusqu'à huit Stations sur un cercle, puis dix sur un second, entre les six lieux : jamais deux l'une sur l'autre
 const LARGE = [-90, 90, 0, 180].flatMap((a) => (a % 180 ? [a - 33, a + 33] : [a, a - 19, a + 19])), MAX = 8 + LARGE.length;
-const placer = (n) => Array.from({ length: n }, (_, i) => (i < 8 ? pol((n < 5 ? -45 : -90) + (i * 360) / Math.min(n, 8), n < 5 ? 235 : 222) : pol(LARGE[i - 8], 348)));
+const placer = (n) => Array.from({ length: n }, (_, i) => (i < 8 ? pol((n < 5 ? -45 : -90) + (i * 360) / Math.min(n, 8), n < 5 ? 268 : 236) : pol(LARGE[i - 8], 348)));
 // le ciel : toujours le même, dessiné une fois
 let gr = 7; const al = () => (gr = (gr * 16807) % 2147483647) / 2147483647; const CIEL = Array.from({ length: 90 }, () => [al() * 1000, al() * 1000, 0.8 + al() * 1.7, 0.25 + al() * 0.6]);
 const TRAITS = Array.from({ length: 48 }, (_, i) => { const a = i * 7.5, g = i % 4 === 0; return [pol(a, 440), pol(a, g ? 418 : 430)]; });

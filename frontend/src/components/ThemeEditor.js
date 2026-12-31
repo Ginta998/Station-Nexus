@@ -225,6 +225,8 @@ function BlocsTab({ t, set }) {
     <button className="ts-btn ghost ts-reset" onClick={() => set({ blocs: undefined })}>Revenir à l'accueil d'origine</button>
   </>);
 }
+// l'arrivée choisie se joue tout de suite, dans l'aperçu et sur l'accueil derrière
+const rejouer = () => setTimeout(() => document.querySelectorAll(".xp-c").forEach((e) => e.getAnimations().forEach((a) => { if (/^xp/.test(a.animationName || "")) { a.cancel(); a.play(); } })), 80);
 // 30 déc. (Brichel) : les cartes et les objets de l'accueil. Un style entier d'un geste, puis chaque détail, avec l'aperçu toujours visible.
 function CartesTab({ t, set }) {
   const cle = t.origine || t.key || "", r = resolveBlocs(t.blocs || {}, cle); const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories }); const objs = useObjs(all, cats); const x = objs.find((o) => o.cover) || objs[0];
@@ -233,10 +235,10 @@ function CartesTab({ t, set }) {
     {x && <div className="ts-ap"><ApercuCartes x={x} cover={x.cover} look={r} /></div>}
     <h4 className="ts-sub">Style</h4>
     <div className="ts-sty">{Object.entries(STYLES_CARTE).map(([k, v]) => <button key={k} className={mien === k && !Object.keys(r.choix).length ? "on" : ""} onClick={() => pose({ style: k, choix: {}, toucheMis: undefined })} data-testid={`theme-style-${k}`}>{v.nom}</button>)}</div>
-    <h4 className="ts-sub">Détails</h4>
-    <div className="ts-dt" data-testid="theme-cartes">{Object.entries(CARTE).map(([ck, { label, o }]) => <div key={ck}><span>{label}</span><Seg2 o={o} value={r.carte[ck]} onPick={(v) => pose({ choix: { ...r.choix, [ck]: v } })} tid={`theme-carte-${ck}`} /></div>)}
-      <div><span>Quand on la touche</span><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(v) => pose({ toucheMis: v, survol: v })} tid="theme-survol" /></div>
-      <div><span>Planche sous les objets</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagere: v })} tid="theme-bloc-etagere" /></div></div>
+    <div data-testid="theme-cartes">{[["Lumière et mouvement", ["lumiere", "couleur", "force", "image", "arrivee", "taille"]], ["Les cartes", ["forme", "matiere", "contour", "titre"]], ["Les objets", ["angle"]]].map(([titre, L]) => <div key={titre}><h4 className="ts-sub">{titre}</h4><div className="ts-dt">
+      {L.map((ck) => <div key={ck}><span>{CARTE[ck].label}</span><Seg2 o={CARTE[ck].o} value={r.carte[ck]} onPick={(v) => { pose({ choix: { ...r.choix, [ck]: v } }); if (ck === "arrivee") rejouer(); }} tid={`theme-carte-${ck}`} /></div>)}
+      {L.includes("arrivee") && <div><span>Quand on la touche</span><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(v) => pose({ toucheMis: v, survol: v })} tid="theme-survol" /></div>}
+      {L.includes("angle") && <div><span>Planche dessous</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagere: v })} tid="theme-bloc-etagere" /></div>}</div></div>)}</div>
     <button className="ts-btn ghost ts-reset" onClick={() => pose({ style: "", choix: {}, toucheMis: undefined })} data-testid="theme-cartes-origine">Revenir au style du thème</button>
   </>);
 }
