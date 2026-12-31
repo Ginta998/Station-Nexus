@@ -630,7 +630,7 @@ export default function Home() {
   const garde = (k) => { const h = !pret && hRef.current?.[ecranT]?.[k]; return h ? { minHeight: h } : undefined; };
   // Habillage du bloc : présentation, largeur, fond, titre, entrée, espace
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
-  const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere && !/^(station|aucune)$/.test(blocs.etagere) ? " et-" + blocs.etagere : "");
+  const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
 
   // 31 déc. (Brichel : « clignotant partout ») : l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
   const attend = (!pret || sortiesQ || !compteLu) && !trop && !failureCount && !isError;

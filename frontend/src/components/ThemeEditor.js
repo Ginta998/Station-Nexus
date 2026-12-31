@@ -2,7 +2,7 @@ import { ApercuCartes } from "@/components/nexus/Explorer";
 import { useObjs } from "@/components/nexus/HomeBlocs";
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
-import { OBJ_REPOS, OBJ_SURVOL, CARTE, STYLES_CARTE, styleDe, ETAGERES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
+import { OBJ_REPOS, OBJ_SURVOL, CARTE, STYLES_CARTE, styleDe, ETAGERES, PLANCHES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
 import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
@@ -235,10 +235,11 @@ function CartesTab({ t, set }) {
     {x && <div className="ts-ap"><ApercuCartes x={x} cover={x.cover} look={r} /></div>}
     <h4 className="ts-sub">Style</h4>
     <div className="ts-sty">{Object.entries(STYLES_CARTE).map(([k, v]) => <button key={k} className={mien === k && !Object.keys(r.choix).length ? "on" : ""} onClick={() => pose({ style: k, choix: {}, toucheMis: undefined })} data-testid={`theme-style-${k}`}>{v.nom}</button>)}</div>
-    <div data-testid="theme-cartes">{[["Lumière et mouvement", ["lumiere", "couleur", "force", "image", "arrivee", "taille"]], ["Les cartes", ["forme", "matiere", "contour", "titre"]], ["Les objets", ["angle"]]].map(([titre, L]) => <div key={titre}><h4 className="ts-sub">{titre}</h4><div className="ts-dt">
+    <div data-testid="theme-cartes">{[["Lumière et mouvement", ["reflet", "vedette", "pose", "miroir", "fond", "lumiere", "couleur", "force", "image", "arrivee", "taille"]], ["Les cartes", ["forme", "matiere", "contour", "titre"]], ["Les objets", ["angle"]]].map(([titre, L]) => <div key={titre}><h4 className="ts-sub">{titre}</h4><div className="ts-dt">
       {L.map((ck) => <div key={ck}><span>{CARTE[ck].label}</span><Seg2 o={CARTE[ck].o} value={r.carte[ck]} onPick={(v) => { pose({ choix: { ...r.choix, [ck]: v } }); if (ck === "arrivee") rejouer(); }} tid={`theme-carte-${ck}`} /></div>)}
       {L.includes("arrivee") && <div><span>Quand on la touche</span><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(v) => pose({ toucheMis: v, survol: v })} tid="theme-survol" /></div>}
-      {L.includes("arrivee") && <div><span>Le rayon, sous les créations</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagereMise: v })} tid="theme-bloc-etagere" /></div>}</div></div>)}</div>
+      {L.includes("arrivee") && <div><span>Le rayon, sous les créations</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagere: v })} tid="theme-bloc-etagere" /></div>}
+      {L.includes("arrivee") && r.etagere === "planche" && <div><span>Matière de la planche</span><Seg2 o={PLANCHES} value={r.planche} onPick={(v) => pose({ planche: v })} tid="theme-planche" /></div>}</div></div>)}</div>
     <button className="ts-btn ghost ts-reset" onClick={() => pose({ style: "", choix: {}, toucheMis: undefined })} data-testid="theme-cartes-origine">Revenir au style du thème</button>
   </>);
 }

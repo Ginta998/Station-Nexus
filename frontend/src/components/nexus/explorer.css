@@ -159,10 +159,9 @@
 /* la planche : sous les objets seulement, une carte ne se pose pas */
 .xp:not([data-et=aucune]) .xp-v.obj+.xp-so{padding-top:24px;margin-top:0}.xp:not([data-et=aucune]) .xp-v.obj+.xp-so::after{display:none}
 .xp:not([data-et=aucune]) .xp-v.obj+.xp-so::before{left:-60px;width:calc(100% + 120px);height:10px}.xp:not([data-et=aucune]) .xp-gr .xp-v.obj+.xp-so::before{left:-24px;width:calc(100% + 48px)}
-.xp[data-et=bois] .obj+.xp-so::before{background:linear-gradient(180deg,#8a5a32,#5a3a1f 45%,#3a2413)}.xp[data-et=metal] .obj+.xp-so::before{height:7px!important;background:linear-gradient(180deg,#c9ced3,#7d848b 45%,#4a5056)}.xp[data-et=verre] .obj+.xp-so::before{height:5px!important;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(160,190,220,.25))}.xp[data-et=papier] .obj+.xp-so::before{height:3px!important;background:color-mix(in srgb,var(--ink,var(--text-primary)) 60%,transparent)}
+:is(.et-bois) .xp .obj+.xp-so::before{background:linear-gradient(180deg,#8a5a32,#5a3a1f 45%,#3a2413)}.et-metal .xp .obj+.xp-so::before{height:7px!important;background:linear-gradient(180deg,#c9ced3,#7d848b 45%,#4a5056)}.et-verre .xp .obj+.xp-so::before{height:5px!important;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(160,190,220,.25))}.et-papier .xp .obj+.xp-so::before{height:3px!important;background:color-mix(in srgb,var(--ink,var(--text-primary)) 60%,transparent)}
 /* ==== quand on touche une œuvre ==== */
 .xp[data-sv=suit] .xp-cadre,.xp[data-sv=suit] .xp-ob{transition:transform .25s ease-out}
-.xp-cadre>.xp-lu{display:none}
 .xp[data-sv=reflet] .xp-v::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%) 130% 0/260% 100% no-repeat;border-radius:min(var(--radius-base,8px),10px)}.xp[data-sv=reflet] .xp-v.obj::after{display:none}
 @keyframes xpRe{to{background-position:-40% 0}}
 @media (hover:hover){
@@ -209,17 +208,68 @@
 @media(max-width:760px){.xp[data-lu=neon] .xp-v.obj .xp-ob{filter:drop-shadow(0 0 8px var(--lc))}}
 /* Le rayon (31 déc.) : une vraie planche, d'un bord à l'autre. --r1 dessus, --r2 tranche, --r3 arête éclairée */
 .xp-ray{position:relative;display:flow-root}.xp-ray>.xp-l{position:relative;z-index:1}.xp-pl{display:none;position:absolute;z-index:0;height:0;pointer-events:none}
-.xp:not([data-et=aucune]) .xp-pl{display:block}
+.xp[data-et=planche] .xp-pl{display:block}
 .xp{--r1:linear-gradient(180deg,color-mix(in srgb,var(--brand) 12%,var(--bg-primary)),color-mix(in srgb,var(--text-primary) 30%,color-mix(in srgb,var(--brand) 30%,var(--bg-primary))));--r2:linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 24%,color-mix(in srgb,var(--brand) 22%,var(--bg-primary))),color-mix(in srgb,var(--text-primary) 9%,var(--bg-primary)));--r3:color-mix(in srgb,var(--brand) 62%,var(--text-primary));--rh:15px}
-.xp[data-et=bois]{--r1:repeating-linear-gradient(91deg,rgba(0,0,0,.13) 0 1px,transparent 1px 7px),linear-gradient(180deg,#5d3b22,#8b5c36);--r2:repeating-linear-gradient(90.6deg,rgba(0,0,0,.16) 0 1px,transparent 1px 9px),linear-gradient(180deg,#94643c,#6b4326 60%,#4d2f1a);--r3:#c18a56;--rh:20px}
-.xp[data-et=metal]{--r1:linear-gradient(180deg,#5b6269,#9ba2a9);--r2:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#b9c0c6,#7c848b 50%,#565d63);--r3:#eef2f5;--rh:11px}
-.xp[data-et=verre]{--r1:linear-gradient(180deg,rgba(200,225,245,.05),rgba(200,225,245,.26));--r2:linear-gradient(180deg,rgba(225,242,255,.62),rgba(150,190,220,.26));--r3:rgba(255,255,255,.92);--rh:7px}
-.xp[data-et=papier]{--r1:linear-gradient(180deg,#d9d0bd,#f1ead9);--r2:linear-gradient(180deg,#efe7d5,#d5cab2);--r3:#fffaf0;--rh:9px}
+.xp[data-pm=bois]{--r1:repeating-linear-gradient(91deg,rgba(0,0,0,.13) 0 1px,transparent 1px 7px),linear-gradient(180deg,#5d3b22,#8b5c36);--r2:repeating-linear-gradient(90.6deg,rgba(0,0,0,.16) 0 1px,transparent 1px 9px),linear-gradient(180deg,#94643c,#6b4326 60%,#4d2f1a);--r3:#c18a56;--rh:20px}
+.xp[data-pm=metal]{--r1:linear-gradient(180deg,#5b6269,#9ba2a9);--r2:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#b9c0c6,#7c848b 50%,#565d63);--r3:#eef2f5;--rh:11px}
+.xp[data-pm=verre]{--r1:linear-gradient(180deg,rgba(200,225,245,.05),rgba(200,225,245,.26));--r2:linear-gradient(180deg,rgba(225,242,255,.62),rgba(150,190,220,.26));--r3:rgba(255,255,255,.92);--rh:7px}
+.xp[data-pm=papier]{--r1:linear-gradient(180deg,#d9d0bd,#f1ead9);--r2:linear-gradient(180deg,#efe7d5,#d5cab2);--r3:#fffaf0;--rh:9px}
 .xp-pl::before{content:"";position:absolute;left:0;right:0;bottom:-7px;height:21px;background:var(--r1);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);-webkit-mask:linear-gradient(180deg,transparent,#000 75%);mask:linear-gradient(180deg,transparent,#000 75%)}
 .xp-pl::after{content:"";position:absolute;left:0;right:0;top:7px;height:var(--rh);background:var(--r2);box-shadow:inset 0 1px 0 var(--r3),0 12px 22px -4px rgba(0,0,0,.5),0 30px 44px -10px rgba(0,0,0,.34)}
-.xp:not([data-et=aucune]) .xp-ray .xp-so{margin-top:calc(var(--rh) + 21px)!important;padding-top:0!important}.xp:not([data-et=aucune]) .xp-ray .xp-so::before,.xp:not([data-et=aucune]) .xp-ray .xp-so::after{display:none!important}
-.xp:not([data-et=aucune]):is([data-ti=dessus],[data-ti=survol]) .xp-ray .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{margin:0!important;padding:50px 14px 13px!important}.xp:not([data-et=aucune]):is([data-ti=dessus],[data-ti=survol]) .xp-ray .xp-l{padding-bottom:calc(var(--rh) + 30px)}
+.xp[data-et=planche] .xp-ray .xp-so{margin-top:calc(var(--rh) + 21px)!important;padding-top:0!important}.xp[data-et=planche] .xp-ray .xp-so::before,.xp[data-et=planche] .xp-ray .xp-so::after{display:none!important}
+.xp[data-et=planche]:is([data-ti=dessus],[data-ti=survol]) .xp-ray .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{margin:0!important;padding:50px 14px 13px!important}.xp[data-et=planche]:is([data-ti=dessus],[data-ti=survol]) .xp-ray .xp-l{padding-bottom:calc(var(--rh) + 30px)}
 /* ce qui est posé touche : une ombre de contact, et le reflet de la couleur sur le dessus */
-.xp:not([data-et=aucune]) .xp-ray .xp-v:not(.obj)::after{content:"";position:absolute;z-index:-1;left:3%;right:3%;bottom:-6px;height:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent);inset-block-start:auto}
-.xp:not([data-et=aucune]) .xp-ray .xp-ob::after{bottom:-5px;height:12px}
+.xp[data-et=planche] .xp-ray .xp-v:not(.obj)::after{content:"";position:absolute;z-index:-1;left:3%;right:3%;bottom:-6px;height:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent);inset-block-start:auto}
+.xp[data-et=planche] .xp-ray .xp-ob::after{bottom:-5px;height:12px}
 .xp-ap .xp-pl{display:none!important}
+
+/* ==== le rayon d'origine (.ax-rack, dans alexandrie.css, nexus.css et blocs.css) : seulement la place de la nouvelle rangée ==== */
+.nx-root.xp-nr{padding-inline:0}.xp-bac{display:block!important;padding:0 0 32px!important}.xp-bac::after{bottom:auto!important;top:calc(30px + var(--bh))}
+.xp-bac>.xp-l{position:relative;z-index:1;margin:0!important;padding:30px var(--pad) 10px!important;scroll-padding-inline:var(--pad)!important}
+.xp-bac>.ax-rack-k{font-family:"Shippori Mincho","Noto Serif JP",serif;top:calc(30px + var(--bh)*.5)}.xp-bac>.ax-rack-tag{font-size:12px;letter-spacing:.14em;z-index:1}
+.xp-bac .xp-so{margin-top:20px!important;padding-top:0!important}.xp-bac .xp-so::before,.xp-bac .xp-so::after{display:none!important}
+.xp:is([data-ti=dessus],[data-ti=survol]) .xp-bac .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{margin:0!important;padding:50px 14px 13px!important}.xp:is([data-ti=dessus],[data-ti=survol]) .xp-bac>.xp-l{padding-bottom:30px!important}
+.xp-bac .xp-v:not(.obj)::after{content:"";position:absolute;z-index:-1;left:3%;right:3%;bottom:-6px;height:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent)}.xp-bac .xp-ob::after{bottom:-5px;height:12px}
+.so-xp .xp-bac .so-n{padding-bottom:4px}
+/* sur le papier, les textes sont à l'encre */
+.et-papier .xp-bac :is(.xp-so,.xp-ph){--text-primary:#2b241b;--mu:#66594a;color:#2b241b!important}
+/* ==== la lumière sur l'œuvre (lumiere.js) ==== */
+.xp-lu,.xp-rf,.xp-fd{display:none}
+.xp:not([data-rf=aucun]) .xp-lu{display:block;position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;clip-path:var(--cp,none);pointer-events:none}.xp-t{z-index:3!important}
+.xp:not([data-rf=aucun]) .xp-ob .xp-lu{border-radius:3px;clip-path:none}
+.xp-lu i{position:absolute;display:block}.xp-lu::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.42),inset 1px 0 0 rgba(255,255,255,.12)}
+.xp:not([data-rf=aucun])[data-sv=reflet] .xp-v::after{animation:none!important}
+/* 1. elle passe : la carte reste droite, un faisceau la traverse, son bord s'allume au passage */
+.xp-lu i:nth-child(2){inset:-12% auto -12% 0;width:120%;transform:translate3d(-130%,0,0) skewX(-18deg);background:linear-gradient(90deg,transparent 8%,color-mix(in srgb,var(--brand) 34%,transparent) 30%,rgba(255,255,255,.2) 42%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.24) 54%,rgba(255,255,255,.1) 60%,rgba(255,255,255,.3) 63%,transparent 68%)}
+.xp-lu u{display:none}.xp[data-rf=passe] .xp-lu i:nth-child(1){display:none}
+.xp[data-rf=passe] .xp-l.vague .xp-lu i:nth-child(2){animation:xpVague 1.5s calc(.25s + var(--i,0)*.13s) cubic-bezier(.4,.1,.25,1) both}
+.xp[data-rf=passe] .xp-l:not(.vague) .xp-c.ch .xp-lu i:nth-child(2),.xp-ap[data-rf=passe] .xp-lu i:nth-child(2){animation:xpPasse 7s cubic-bezier(.4,.1,.25,1) infinite}
+@keyframes xpVague{to{transform:translate3d(115%,0,0) skewX(-18deg)}}@keyframes xpPasse{18%,to{transform:translate3d(115%,0,0) skewX(-18deg)}}
+.xp[data-rf=passe] .xp-gr .xp-c:is(:focus-visible,:active) .xp-lu i:nth-child(2){animation:xpVague 1s cubic-bezier(.4,.1,.25,1)}@media(hover:hover){.xp[data-rf=passe] .xp-gr .xp-c:hover .xp-lu i:nth-child(2){animation:xpVague 1s cubic-bezier(.4,.1,.25,1)}}
+/* 2. la carte bouge sous la lampe */
+.xp:not([data-rf=passe]) .xp-lu i:nth-child(1){inset:-30% -70%;background:radial-gradient(22% 44% at 36% 34%,color-mix(in srgb,var(--brand) 30%,rgba(255,255,255,.22)),transparent 74%),linear-gradient(108deg,transparent 33%,rgba(255,255,255,.07) 40%,rgba(255,255,255,.4) 48%,rgba(255,255,255,.52) 50%,rgba(255,255,255,.13) 52.5%,color-mix(in srgb,var(--brand) 40%,transparent) 57%,transparent 64%)}
+.xp:not([data-rf=passe]) .xp-l.vu .xp-lu i:nth-child(1){will-change:transform}.xp:not([data-rf=passe]) .xp-lu i:nth-child(2){display:none}
+.xp[data-rf=doux] .xp-lu i:nth-child(1){opacity:.42}
+.xp[data-rf=irise] .xp-lu i:nth-child(1){background:linear-gradient(112deg,transparent 26%,rgba(255,150,205,.24) 35%,rgba(255,226,160,.3) 43%,rgba(255,255,255,.5) 50%,rgba(150,245,225,.28) 57%,rgba(150,180,255,.3) 65%,transparent 74%)}
+.xp[data-ma=nue]:is([data-rf=vif],[data-rf=irise],[data-rf=doux]) .xp-cadre>.xp-im{scale:1.075}.xp[data-ma=nue]:is([data-rf=vif],[data-rf=irise],[data-rf=doux]) .xp-l.vu .xp-cadre>.xp-im{will-change:translate}.xp:not([data-ma=nue]) .xp-cadre>.xp-im{translate:none!important}
+.xp-v.ti{z-index:3;transition:transform .1s linear!important}
+/* l'œuvre choisie */
+.xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1),opacity .4s;transform-origin:50% 100%}.xp-l>.xp-c:first-child .xp-v:not(.obj){transform-origin:0 100%}
+.xp:not([data-ve=aucune]) .xp-c.ch{z-index:3}.xp:not([data-ve=aucune]) .xp-l:not(.seul) .xp-c.ch:not(.long) .xp-v{scale:1.045}.xp:not([data-ve=aucune]) .xp-c.ch.long .xp-v{scale:1.015}
+.xp-cadre::before{border-radius:inherit}.xp-v:not(.obj) .xp-lu{transition:box-shadow .35s}
+.xp:not([data-ve=aucune]):not([data-rf=aucun]) .xp-c.ch .xp-v:not(.obj) .xp-lu::after{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text-primary) 82%,var(--brand)),inset 0 0 0 3px rgba(0,0,0,.35)}
+.xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.52) saturate(.55)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
+@media(hover:hover){.xp[data-sv=leve]:not([data-ve=aucune]) .xp-ray .xp-c:hover .xp-cadre{transform:none}}
+/* leur pose, autour de l'œuvre choisie */
+.xp[data-po=penchees] .xp-l .xp-c .xp-v:not(.ti){transform:skewX(5deg)}.xp[data-po=penchees] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:skewX(-5deg)}.xp[data-po=penchees] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}
+.xp[data-po=eventail] .xp-l .xp-c .xp-v:not(.ti){transform:perspective(700px) rotateY(17deg)}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:perspective(700px) rotateY(-17deg)}.xp[data-po=eventail] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}
+.xp[data-po=eventail] .xp-l .xp-c.long:not(.ch) .xp-v:not(.ti){transform:perspective(1100px) rotateY(8deg)!important}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c.long .xp-v:not(.ti){transform:perspective(1100px) rotateY(-8deg)!important}
+/* leur reflet : une trace sur la tranche, ou un vrai miroir au sol */
+.xp:not([data-rf=aucun]) .xp-ray .xp-rf{display:block;position:absolute;z-index:-1;left:0;right:0;top:100%;height:9px;overflow:hidden;opacity:.5}.xp-rf img{display:block;width:100%;object-fit:cover;transform:scaleY(-1)}
+.xp:is([data-fo=coupe],[data-fo=biseau]) .xp-rf{left:22px;right:22px}.xp-ap .xp-rf{display:none!important}
+.xp[data-mi=oui] .xp-ray .xp-rf{display:block;height:58px;opacity:.55;-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,transparent -10%,#000 0,transparent)}.xp[data-mi=oui] .xp-ray .xp-so{margin-top:62px!important}.xp[data-mi=oui]:is([data-ti=dessus],[data-ti=survol]) .xp-ray .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{margin-top:0!important}
+.xp[data-mi=oui] .xp-ray:has(.obj) .xp-so{margin-top:20px!important}
+/* derrière la rangée : l'image de l'œuvre choisie */
+.xp[data-fd=oeuvre] .xp-fd{display:block;position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}.xp-fd img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(26px) saturate(1.25);opacity:.5;animation:xpFo .8s ease backwards}
+.xp-ray:not(.xp-nr)>.xp-fd{inset:-20px calc(50% - 50vw)!important;-webkit-mask:linear-gradient(180deg,transparent,#000 25% 55%,transparent)!important;mask:linear-gradient(180deg,transparent,#000 25% 55%,transparent)!important}
+@media(prefers-reduced-motion:reduce){.xp-lu i{display:none!important}}

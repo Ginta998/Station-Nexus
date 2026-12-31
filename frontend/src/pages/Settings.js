@@ -676,7 +676,7 @@ function EtageresChoix({ fs, sfx }) {
 // 30 déc. (Brichel) : l'artiste choisit la vue de l'Explorer et les genres montrés d'abord (trois au plus) ; rangé dans « demarrage », le serveur ne change pas
 const VUES_DIT = { rails: "La première œuvre en longueur, les autres en affiches.", paysage: "De longues images qui défilent de droite à gauche.", ecran: "Une œuvre à la fois, en très grand.", carte: "Une constellation pour aller d'un genre à l'autre, et la grille dessous." };
 function ExplorerChoix({ fs, sfx }) {
-  const [d, setD] = useState(null); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
+  const qc = useQueryClient(); const [d, setD] = useState(() => qc.getQueryData(["settings"])?.demarrage || null); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []);
   const vue = vueDe({ demarrage: d }); const G = [1, 2, 3].map((n) => d?.["explorer_g" + n]).filter((x) => x && x !== "aucun"), pris = G;
   const garder = async (n) => { const avant = d; setD({ ...d, ...n }); sfx?.("select"); try { const s = await getSettings(); await updateSettings({ ...s, demarrage: { ...(s?.demarrage || {}), ...n } }); window.dispatchEvent(new CustomEvent("sx-settings")); } catch (_) { setD(avant); toast.error("Le choix n'a pas pu être enregistré."); } };
@@ -691,7 +691,7 @@ function ExplorerChoix({ fs, sfx }) {
 }
 
 function PublicChoix({ fs, sfx }) {
-  const [d, setD] = useState(null); useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []); if (!d) return null;
+  const qc = useQueryClient(); const [d, setD] = useState(() => qc.getQueryData(["settings"])?.demarrage || null); useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []); if (!d) return null;
   const met = async (k) => { const v = permis({ demarrage: d }, k) ? "non" : "oui", avant = d; setD({ ...d, ["pub_" + k]: v }); sfx?.("select"); try { const s = await getSettings(); await updateSettings({ ...s, demarrage: { ...(s?.demarrage || {}), ["pub_" + k]: v } }); window.dispatchEvent(new CustomEvent("sx-settings")); } catch (_) { setD(avant); toast.error("Le choix n'a pas pu être enregistré."); } };
   return (<Section title="Ce que le public peut changer" extra="— pour lui seul, sur son appareil"><div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="public-choix">{PERMIS.map(([k, l, t]) => { const on = permis({ demarrage: d }, k); return (
     <button key={k} type="button" role="switch" aria-checked={on} onClick={() => met(k)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)", outline: on ? "2px solid var(--brand)" : "none" }} data-testid={`public-${k}`}><span className="flex items-baseline justify-between gap-3"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><b style={{ color: on ? "var(--brand)" : "var(--text-secondary)" }}>{on ? "Oui" : "Non"}</b></span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{t}</p></button>); })}</div></Section>);

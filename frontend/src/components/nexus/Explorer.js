@@ -6,6 +6,8 @@ import Box3D from "@/components/nexus/Box3D";
 import { attrsCarte, useBlocs } from "@/lib/blocs";
 import { permis } from "@/lib/permis";
 import { pressMenu } from "@/components/atelier/ContextMenu";
+import { Lumiere, useLumiere } from "@/components/nexus/lumiere";
+import "@/components/atelier/alexandrie.css";
 import "@/components/nexus/explorer.css";
 
 // Explorer (30 déc. 2026, Brichel). L'artiste choisit une vue parmi quatre, et si le visiteur peut passer des cartes aux objets.
@@ -53,7 +55,7 @@ export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, 
     <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--i": Math.min(i, 14), "--lm": mot(x), "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
       <span className={"xp-v" + (objets ? " obj" : "")} style={{ height: h }}>
         {objets ? <><Objet x={x} cover={cover} w={long ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && x.sub && <span className="xp-ph">{x.sub}</span>}</>
-          : <span className="xp-cadre"><Image x={x} src={long ? large(x) : cover} />{long && <span className="xp-t"><b>{x.title}</b></span>}</span>}
+          : <span className="xp-cadre"><Image x={x} src={long ? large(x) : cover} />{long && <span className="xp-t"><b>{x.title}</b></span>}<Lumiere /></span>}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
       </span>
       {bas || <Sous x={x} dit={long && !objets && (x.sub || x.roomLabel)} />}
     </button>
@@ -62,9 +64,25 @@ export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, 
 
 // le rayon où tout est posé : le dessus, la tranche éclairée, l'ombre dessous ; il traverse l'écran et les créations glissent devant
 export const Rayon = ({ h, bord = 0 }) => <i className="xp-pl" aria-hidden="true" style={{ top: h + 4, left: -bord - 1, right: -bord - 1 }} />;
-function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 5 }) {
+// Le rayon d'origine de Brichel, repris tel quel (.ax-rack : bac fumé, lumière du haut, kanji, tranche, étiquette), avec la nouvelle rangée dedans ; ou la planche ; ou rien.
+export const enBac = (look) => !["planche", "aucune"].includes(look.etagere);
+export const margeBac = (look, tel) => (enBac(look) ? (tel ? 16 : 30) : 0);
+// l'image de l'œuvre choisie, floutée derrière la rangée : les deux dernières se fondent l'une dans l'autre
+function Fond({ src }) {
+  const [L, setL] = useState([]);
+  useEffect(() => { if (!src) return undefined; let vif = true; const im = new window.Image(); im.onload = () => vif && setL((v) => (v[v.length - 1] === src ? v : [...v.filter((x) => x !== src).slice(-1), src])); im.src = src; return () => { vif = false; }; }, [src]);
+  return <span className="xp-fd" aria-hidden="true">{L.map((s) => <img key={s} src={s} alt="" draggable={false} />)}</span>;
+}
+export function Ray({ look, l, h, g, bord, suite, tel, kanji, code, label, compte, onScroll, cle, images = [], children }) {
+  const [ch, setCh] = useState(0); useLumiere(l, look.carte, look.touche, cle, setCh); const bac = enBac(look);
+  const liste = <div className="xp-l" ref={l} onScroll={onScroll} style={{ gap: g, "--pad": margeBac(look, tel) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
+  const fond = look.carte.fond === "oeuvre" && <Fond src={images[ch] || images[0]} />;
+  if (!bac) return <div className="xp-ray">{fond}{look.etagere === "planche" && <Rayon h={h} bord={bord} />}{liste}</div>;
+  return <div className="xp-ray nx-root xp-nr"><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}><span className="ax-rack-k" lang="ja" aria-hidden="true">{kanji}</span>{fond}{liste}<p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p></div></div>;
+}
+function Rangee({ look, rang, titre, kanji, list, vue, objets, W: W0, bord, covers, onOuvrir, menuFor, onTout, C = 5 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
-  const tel = W <= 760, g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
+  const tel = W0 <= 760, W = Math.max(0, W0 - (enBac(look) ? 2 * margeBac(look, tel) + 2 : 0)), g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
   const col = tel ? (W - g) / (C > 5 ? 2.7 : C < 5 ? 1.6 : 2.12) : (W - (C - 1) * g) / C;
   const h = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.62 : objets ? 0.72 : 0.5)) : col * 1.5);
@@ -81,10 +99,9 @@ function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, me
       <header><h3>{titre}{kanji && <i lang="ja" aria-hidden="true">{kanji}</i>}</h3>
         {(b[0] || b[1]) && <button type="button" className="xp-tout" onClick={onTout}>Voir tout</button>}
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
-      <div className="xp-ray"><Rayon h={h} bord={bord} />
-      <div className="xp-l" ref={r} onScroll={mesure} style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
+      <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} g={g} bord={bord} suite={suite} tel={tel} onScroll={mesure} cle={W + "|" + n + vue + objets} kanji={kanji} code={`RAYON ${String(rang + 1).padStart(2, "0")}`} label={titre.toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
         {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
-      </div></div>
+      </Ray>
     </section>
   );
 }
@@ -156,7 +173,7 @@ export const Pile = memo(function Pile({ onglets, choix, setChoix, list, etat, o
   const [ref, W, bord] = useLargeur(); const r = useRef(null); const [b, setB] = useState([false, false]); const look = useBlocs();
   const tel = W <= 760, g = tel ? 14 : Math.max(16, Math.min(34, W * 0.017)), nb = tel ? 1.22 : W < 1100 ? 3 : 4, n = list.length, suite = n > nb, w = Math.floor((W - (Math.ceil(nb) - 1) * g) / nb), h = Math.round(w * 0.56);
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
-  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]);
+  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]); useLumiere(r, look.carte, look.touche, W + "|" + n + choix + objets);
   const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
   return (
     <section className="xp xp-pi" ref={ref} data-testid="nx-pile" {...attrsCarte(look)}>
@@ -210,7 +227,7 @@ export default memo(function Explorer({ rayons, covers, settings, objets, onOuvr
         <Grille key={"t" + tout} list={liste} {...gp} />
       </> : vue === "carte" ? <>{rayons.length > 1 && W > 0 && <Constellation genres={astres} v={genre} set={setGenre} W={W} />}<Grille key={"c" + genre} list={liste} {...gp} /></>
         : vue === "ecran" ? <>{Genres({ v: genre, set: setGenre })}{W > 0 && <GrandEcran list={liste} W={W} bord={bord} objets={objets} covers={covers} onOuvrir={onOuvrir} onLancer={onLancer} menuFor={menuFor} />}</>
-        : montres.map((r) => <Rangee key={r.key} titre={r.label} kanji={r.kanji} list={r.list} C={C} vue={vue} objets={objets} W={W} bord={bord} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} onTout={() => ouvreTout(r.key)} />)}
+        : montres.map((r, ri) => <Rangee key={r.key} titre={r.label} kanji={r.kanji} list={r.list} C={C} vue={vue} look={look} rang={ri} objets={objets} W={W} bord={bord} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} onTout={() => ouvreTout(r.key)} />)}
       {tout === null && toutes.length > 3 && (vue === "rails" || vue === "paysage") && <button type="button" className="xp-tout xp-fin" onClick={() => ouvreTout("")} data-testid="xp-tout">Voir les {toutes.length} œuvres</button>}
     </div>
   );

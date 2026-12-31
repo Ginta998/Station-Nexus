@@ -1,3 +1,4 @@
+import { Lumiere } from "@/components/nexus/lumiere";
 import Phrases, { jusqua } from "@/components/Phrases";
 import { Face, cxCls, sizeOf } from "@/components/atelier/AlexCore";
 import { cxTex, CODEX_TEX, modOf } from "@/lib/jaquette";
@@ -185,7 +186,7 @@ const tbCls = (b) => { if (b.format !== "tableau") return ""; const sp = b.spine
 const hueOf = (t = "") => [...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
 
 export default function Box3D({ b, cover, className = "", open = false, full = false, leger = false }) {
-  const front = <div className="nx-box-front"><Face b={b} cover={cover} /></div>;
+  const front = <div className="nx-box-front"><Face b={b} cover={cover} />{leger && <Lumiere />}</div>;
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
     <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" + (estArt(b) ? " is-art is-" + edOf(b).style : "") : ""}${modOf(b.spine, b.format) ? " mod-" + modOf(b.spine, b.format) : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} sz-${sizeOf(b)} ${open ? "opening" : ""} ${className}`}
