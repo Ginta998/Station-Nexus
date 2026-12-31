@@ -552,6 +552,8 @@ const lisible = (p) => {
   return p;
 };
 PRESETS.forEach(lisible); MODELES.forEach(lisible);
+// 31 déc. : le rayon vient du style du thème (lib/blocs.js), pour aller avec ses cartes ; l'artiste le change dans l'éditeur
+[...PRESETS, ...MODELES].forEach((t) => { if (t.blocs) delete t.blocs.etagere; });
 for (let i = MODELES.length - 1; i >= 0; i--) { const L = MODELES[i].bg?.layers; if (MODELES[i].prive && !(L && decorOf(L.decor))) MODELES.splice(i, 1); }
 // Les 10 thèmes Nexus OS, intégrés au code : on peut les retoucher (la retouche est enregistrée par-dessus)
 export const isOsKey = (k) => typeof k === "string" && k.startsWith("os-");
@@ -571,6 +573,8 @@ const emit = (p) => {
 };
 const sub = (f) => { subs.add(f); return () => subs.delete(f); };
 export const useThemeState = () => useSyncExternalStore(sub, () => state);
+export const docDe = (key) => state.docs.find((x) => x.key === key);
+export const poserDoc = (d) => emit({ docs: [...state.docs.filter((x) => x.key !== d.key), d] }); // à l'écran tout de suite ; l'envoi est fait par celui qui appelle
 export const setDraft = (draft) => emit({ draft });
 export async function loadThemes(admin) {
   try {

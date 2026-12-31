@@ -14,7 +14,6 @@ html[data-tblur] header:not(.sx-header){-webkit-backdrop-filter:none!important;b
 /* Téléphone : aucun flou en temps réel, jamais (c'est ce qui saccade) ; des fonds plus pleins à la place */
 @media (pointer:coarse){
   .sx-exp *,.nx-univ-page *,.ts-panel,.sx-themepick,.nx-tlayer *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .ts-panel{background:rgba(10,10,14,.97)!important}
   html[data-menu-mat="verre"] .sx-header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg-primary) 90%,transparent)!important}
   .scx-clouds span,.scx-mist i{filter:none!important}
 }

@@ -32,7 +32,6 @@ import JournalOverlay from "@/components/journal/JournalOverlay";
 import ProfileDialog from "@/components/ProfileDialog";
 import HomeCustomizer from "@/components/home/HomeCustomizer";
 import NexusHome from "@/components/nexus/NexusHome";
-import { Bascule } from "@/components/nexus/Explorer";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import { useExperience } from "@/lib/experience";
 import { useBlocs, blocOf } from "@/lib/blocs";
@@ -41,10 +40,14 @@ import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
 import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
+import { blocsAccueil, compo, garder, ouvrirCompo, useAccueil, useCompo } from "@/lib/accueil";
+import { BarreBloc, Entree } from "@/components/nexus/ComposerBarres";
+import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
+const Composer = lazy(() => import("@/components/nexus/Composer"));
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const JOURNAL_SECTIONS = [
@@ -135,13 +138,14 @@ export default function Home() {
   const [mapCat, setMapCat] = useState("__all__");
   const [arcCat, setArcCat] = useState("__all__");
   const [arcSel, setArcSel] = useState(0);
-  const [studioOpen, setStudioOpen] = useState(false);
-  useEffect(() => { const h = () => setStudioOpen(true); window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
+  const [studioOpen, setStudioOpen] = useState(false); // true, ou la section de l'éditeur où arriver
+  useEffect(() => { const h = (e) => { compo({ on: false, sel: "" }); setStudioOpen(typeof e.detail === "string" && e.detail ? e.detail : true); }; window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
+  useEffect(() => { if (!isAdmin) return undefined; const h = () => { setStudioOpen(false); ouvrirCompo(); }; window.addEventListener("nx-composer", h); return () => window.removeEventListener("nx-composer", h); }, [isAdmin]);
   const [univOpen, setUnivOpen] = useState(""); // fenêtre d'un univers
   useEffect(() => { const h = (e) => { sfx("select"); setUnivOpen(e.detail?.name || ""); }; window.addEventListener("nx-univers", h); return () => window.removeEventListener("nx-univers", h); }, []); // eslint-disable-line -- Nexus OS (admin) ouvert par-dessus l'accueil
   const experience = useExperience();
   // Nexus OS : le thème choisit l'ordre des blocs de l'accueil, ceux qu'il montre et leur présentation
-  const blocs = useBlocs();
+  const blocsT = useBlocs(), acc = useAccueil(), { on: compose_ } = useCompo(), compose = compose_ && isAdmin && experience === "nexus"; const blocs = useMemo(() => blocsAccueil(blocsT, acc), [blocsT, acc]);
   // Sans les rayons Nexus à l'écran (accueil classique, ou bloc Explorer masqué), les objets des blocs ouvrent l'œuvre ici
   const noNexus = experience !== "nexus" || blocs.off.has("explorer");
   const sxRef = useRef(null);
@@ -341,7 +345,7 @@ export default function Home() {
         {/* EXPLORER */}
         <div className="seclabel sx-explore-head">
           <div className="lt"><h2>Explorer</h2><span className="kj">探</span></div>
-          {experience === "nexus" ? <Bascule settings={settings} /> : <span className="all mono">RAILS · CARTE · ARCADE</span>}
+          {experience === "nexus" ? null : <span className="all mono">RAILS · CARTE · ARCADE</span>}
         </div>
 
         {/* RECHERCHE */}
@@ -630,6 +634,12 @@ export default function Home() {
   const garde = (k) => { const h = !pret && hRef.current?.[ecranT]?.[k]; return h ? { minHeight: h } : undefined; };
   // Habillage du bloc : présentation, largeur, fond, titre, entrée, espace
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
+  // Composer : l'ordre et les blocs montrés appartiennent à l'accueil, plus au thème
+  const poserBlocs = (order, off) => garder({ blocs: { order, off: [...off] } });
+  const bougeBloc = (k, d) => { const o = [...blocs.order], vus = o.filter((x) => !blocs.off.has(x)), j = o.indexOf(vus[vus.indexOf(k) + d]), i = o.indexOf(k); [o[i], o[j]] = [o[j], o[i]]; poserBlocs(o, blocs.off); setTimeout(() => { const e = document.querySelector(`[data-testid="compo-bloc-${k}"]`); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 84, behavior: "smooth" }); }, 90); };
+  const cacheBloc = (k, x) => { const f = new Set(blocs.off); x ? f.add(k) : f.delete(k); poserBlocs(blocs.order, f); };
+  const barre = (k) => { const vus = blocs.order.filter((x) => !blocs.off.has(x)), i = vus.indexOf(k); return <BarreBloc k={k} nom={k === "explorer" ? "Mes rangées" : blocOf(k).label} haut={i <= 0} bas={i === vus.length - 1} onMonter={() => bougeBloc(k, -1)} onDescendre={() => bougeBloc(k, 1)} onCacher={k === "explorer" ? null : () => cacheBloc(k, true)} onRegler={k === "une" ? () => setUneOpen(true) : k === "sorties" ? () => compo({ sel: "sorties", et: 0 }) : null} />; };
+  const entree = isAdmin && experience === "nexus" && !compose && <Entree />;
   const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
 
   // 31 déc. (Brichel : « clignotant partout ») : l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
@@ -645,7 +655,9 @@ export default function Home() {
       <div className={sxCls} ref={sxRef}>
         {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
-        {shownBlocs.map((k) => <Fragment key={k}><div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
+        {!shownBlocs.includes("une") && entree}
+        {shownBlocs.map((k) => <Fragment key={k}>{compose && barre(k)}<div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}{k === "une" && entree}</Fragment>)}
+        {compose && blocs.order.some((k) => blocs.off.has(k)) && <div className="cb-c" data-testid="compo-caches"><b>Les blocs cachés</b>{blocs.order.filter((k) => blocs.off.has(k)).map((k) => <button type="button" key={k} onClick={() => cacheBloc(k, false)} data-testid={`compo-montrer-${k}`}>Montrer {blocOf(k).label}</button>)}</div>}
       </div>
 
       </div>
@@ -654,7 +666,8 @@ export default function Home() {
       {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
-      {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
+      {compose && <Suspense fallback={null}><Composer all={all} cats={cats} sortiesObjets={acc.sorties === null ? !enCartes(settings) : !!acc.sorties} /></Suspense>}
+      {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio section={studioOpen} onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
       <HomeCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} isAdmin={isAdmin} onSaveDefault={() => {}} saving={false} />
     </div>
   );

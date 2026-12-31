@@ -1,7 +1,6 @@
 import AttentePage from "@/components/Attente";
 import ThemeAccordion from "@/components/ThemeAccordion";
 import { PERMIS, permis } from "@/lib/permis";
-import { VUES, cleGenre, vueDe } from "@/components/nexus/Explorer";
 import { jourDit } from "@/lib/soutien";
 import { Attente } from "@/components/Reponse";
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
@@ -661,7 +660,7 @@ function EtageresChoix({ fs, sfx }) {
   const choisir = async (k) => { setV(k); sfx?.("select");
     try { const s = await getSettings(); // rangé aussi dans « demarrage » (champ libre) : le serveur Emergent garde ce choix même s'il ne connaît pas encore « etageres »
       await updateSettings({ ...s, etageres: k, experience: "nexus", demarrage: { ...(s?.demarrage || {}), etageres: k } }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Œuvres en cartes" : "Œuvres en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
-  return (<Section title="Cartes ou objets" extra="— ce que tes visiteurs voient en arrivant">
+  return (<Section title="Cartes ou objets, en dehors de tes rangées" extra="— « Voir tout », Ta pile et la page d'une œuvre">
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="etageres-grid">
       {ETAGERES.map(([k, l, kj, d]) => (
         <button key={k} data-testid={`etageres-${k}`} onClick={() => choisir(k)} className="relative text-left p-4 transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: v === k ? "2px solid var(--brand)" : "none" }}>
@@ -673,21 +672,10 @@ function EtageresChoix({ fs, sfx }) {
   </Section>);
 }
 
-// 30 déc. (Brichel) : l'artiste choisit la vue de l'Explorer et les genres montrés d'abord (trois au plus) ; rangé dans « demarrage », le serveur ne change pas
-const VUES_DIT = { rails: "La première œuvre en longueur, les autres en affiches.", paysage: "De longues images qui défilent de droite à gauche.", ecran: "Une œuvre à la fois, en très grand.", carte: "Une constellation pour aller d'un genre à l'autre, et la grille dessous." };
-function ExplorerChoix({ fs, sfx }) {
-  const qc = useQueryClient(); const [d, setD] = useState(() => qc.getQueryData(["settings"])?.demarrage || null); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
-  useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []);
-  const vue = vueDe({ demarrage: d }); const G = [1, 2, 3].map((n) => d?.["explorer_g" + n]).filter((x) => x && x !== "aucun"), pris = G;
-  const garder = async (n) => { const avant = d; setD({ ...d, ...n }); sfx?.("select"); try { const s = await getSettings(); await updateSettings({ ...s, demarrage: { ...(s?.demarrage || {}), ...n } }); window.dispatchEvent(new CustomEvent("sx-settings")); } catch (_) { setD(avant); toast.error("Le choix n'a pas pu être enregistré."); } };
-  const genre = (k) => { const L = G.includes(k) ? G.filter((x) => x !== k) : [...G, k]; if (L.length > 3) { toast("Trois genres au plus. Retires-en un d'abord."); return; } garder({ explorer_g1: L[0] || "aucun", explorer_g2: L[1] || "aucun", explorer_g3: L[2] || "aucun" }); };
-  if (!d) return null;
-  const bt = (on) => ({ ...fs, background: "var(--bg-secondary)", outline: on ? "2px solid var(--brand)" : "none" });
-  return (<Section title="L'Explorer de l'accueil" extra="— pour tous tes visiteurs">
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" data-testid="explorer-vues">{VUES.map(([k, l]) => <button key={k} type="button" aria-pressed={vue === k} onClick={() => garder({ explorer_vue: k })} className="text-left p-4" style={bt(vue === k)} data-testid={`explorer-${k}`}><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{VUES_DIT[k]}</p></button>)}</div>
-    {cats.length > 1 && (vue === "rails" || vue === "paysage") && <><p className="text-sm mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>Les genres montrés, trois au plus. Les autres restent dans « Voir les œuvres ». Sans choix, ce sont les trois premiers.</p>
-      <div className="flex flex-wrap gap-2" data-testid="explorer-genres">{cats.map((c) => { const k = cleGenre(c.key), on = pris.includes(k); return <button key={c.key} type="button" aria-pressed={on} onClick={() => genre(k)} className="px-4" style={{ ...bt(on), minHeight: 44, color: "var(--text-primary)" }}>{on && <b style={{ color: "var(--brand)", marginRight: 8 }}>{pris.indexOf(k) + 1}</b>}{c.label}</button>; })}</div></>}
-  </Section>);
+// 31 déc. (Brichel) : l'accueil se règle sur l'accueil, au même endroit pour tout. Ici, seulement le chemin.
+function VersAccueil({ fs, sfx }) {
+  const nav = useNavigate(); const va = (e) => { sfx?.("select"); nav("/"); setTimeout(() => window.dispatchEvent(new Event(e)), 500); };
+  return (<Section title="L'accueil de ta Station"><div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="vers-accueil">{[["nx-composer", "Composer mon accueil", "Ce que tu montres : tes rangées, leur ordre, en cartes ou en objets."], ["nx-studio", "Changer le thème", "À quoi ça ressemble : le style des cartes, les couleurs, le fond, les sons."]].map(([e, l, d]) => <button key={e} type="button" onClick={() => va(e)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid={"vers-" + e}><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><p className="text-base mt-1" style={{ color: "var(--text-secondary)" }}>{d}</p></button>)}</div></Section>);
 }
 
 function PublicChoix({ fs, sfx }) {
@@ -762,7 +750,7 @@ function SettingsPage() {
        <section className="rl-sec rl-set-sec">
         <header className="rl-sec-h"><i>{String(ti + 1).padStart(2, "0")}</i><h2>{tabs[ti]?.label}</h2></header>
         {est("apparence") && (<>
-        {isAdmin && <ExplorerChoix fs={fs} sfx={sfx} />}
+        {isAdmin && <VersAccueil fs={fs} sfx={sfx} />}
         {isAdmin && <EtageresChoix fs={fs} sfx={sfx} />}
         {isAdmin && <PublicChoix fs={fs} sfx={sfx} />}
         {experience === "nexus" && (

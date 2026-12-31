@@ -20,8 +20,8 @@
 .xp-nu{position:absolute;inset:0;display:grid;place-items:center;font:400 92px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;color:var(--brand);opacity:.7}
 .xp-cadre::after,.xp-gi::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:.7;background:linear-gradient(142deg,color-mix(in srgb,var(--brand) 72%,#fff),color-mix(in srgb,var(--brand) 40%,transparent) 15%,transparent 36%,transparent 73%,color-mix(in srgb,var(--brand) 70%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);transition:opacity .4s}
 .xp-t{position:absolute;inset:auto 0 0 0;padding:clamp(60px,6vw,130px) clamp(18px,1.8vw,38px) clamp(18px,1.7vw,34px);background:linear-gradient(0deg,rgba(5,6,12,.74),transparent);color:#fff}
-.xp-t b{display:block;font:600 min(clamp(27px,2.5vw,58px),calc(var(--tw)/var(--lm)/.68))/1.06 var(--ti);max-width:max(16ch,calc(var(--lm)*.8em));overflow-wrap:break-word;text-transform:var(--display-transform,none);text-wrap:balance}
-[data-vue=paysage] .xp-t b{font-size:min(clamp(29px,2.9vw,70px),calc(var(--tw)/var(--lm)/.68))}
+.xp-t b{display:block;font:600 min(clamp(27px,2.5vw,58px),calc(var(--tw)/var(--lm)/.78))/1.06 var(--ti);max-width:max(16ch,calc(var(--lm)*.8em));overflow-wrap:break-word;text-transform:var(--display-transform,none);text-wrap:balance}
+[data-vue=paysage] .xp-t b{font-size:min(clamp(29px,2.9vw,70px),calc(var(--tw)/var(--lm)/.78))}
 .xp-v.obj{display:flex;align-items:center;justify-content:center;gap:clamp(20px,2.4vw,50px)}.xp-v.obj{align-items:flex-end}.xp-v.obj .xp-ph{align-self:center}
 .xp-ob{display:block;position:relative;flex:none;transition:transform .5s var(--e)}.xp-ph{font:400 clamp(17px,1.25vw,25px)/1.45 var(--font-body);max-width:18ch;color:var(--mu)}
 .xp-so{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;padding-top:11px}
@@ -40,7 +40,7 @@
 .xp-gi .xp-im,.xp-f .xp-im{transform:none!important}
 .xp-go{position:absolute!important;top:0;bottom:0;right:6%;width:46%;display:grid!important;place-items:center;will-change:transform,opacity;pointer-events:none}.xp-go .xp-ob{pointer-events:auto}
 .xp-gt{position:absolute;z-index:20;left:0;top:0;bottom:0;width:36%;padding-left:clamp(20px,3vw,70px);display:flex;flex-direction:column;justify-content:center;pointer-events:none;will-change:transform,opacity}
-.xp-gt h3{margin:clamp(12px,1.2vw,26px) 0 0;font:600 min(clamp(38px,4vw,104px),calc(var(--tw)/var(--lm)/.68))/1.05 var(--ti);overflow-wrap:break-word;text-transform:var(--display-transform,none);text-wrap:balance}.xp-gt p{margin:clamp(16px,1.5vw,36px) 0 0;font-size:clamp(18px,1.3vw,30px);line-height:1.5;color:var(--mu);max-width:28ch}
+.xp-gt h3{margin:clamp(12px,1.2vw,26px) 0 0;font:600 min(clamp(38px,4vw,104px),calc(var(--tw)/var(--lm)/.78))/1.05 var(--ti);overflow-wrap:break-word;text-transform:var(--display-transform,none);text-wrap:balance}.xp-gt p{margin:clamp(16px,1.5vw,36px) 0 0;font-size:clamp(18px,1.3vw,30px);line-height:1.5;color:var(--mu);max-width:28ch}
 .xp-act{pointer-events:auto;display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(24px,2.4vw,56px)}
 .xp-ou{display:flex;align-items:center;justify-content:flex-end;margin-top:8px}.xp-ou button{width:56px;height:52px;display:grid;place-items:center}.xp-ou span{min-width:5.6em;text-align:center;font:400 15px "Space Mono",monospace;font-variant-numeric:tabular-nums}
 .xp-f{display:flex;gap:clamp(10px,1vw,20px);overflow-x:auto;scrollbar-width:none;padding:6px 0;position:relative}.xp-f::-webkit-scrollbar{display:none}.xp-f button{flex:none;width:clamp(150px,11vw,240px);opacity:.55;transition:opacity .3s}.xp-f button.on,.xp-f button:hover{opacity:1}
@@ -51,7 +51,7 @@
   .xp-g{display:flex;flex-direction:column}.xp-s{height:calc(var(--h) + var(--hc) + 134px);border-radius:0;margin-inline:-20px;background:none}
   .xp-gi{left:34px;right:34px;width:auto;bottom:auto;height:var(--h);border-radius:10px}.xp-gi::after{padding:1px;border-radius:inherit;opacity:.7;background:linear-gradient(142deg,color-mix(in srgb,var(--brand) 72%,#fff),transparent 32%,transparent 74%,color-mix(in srgb,var(--brand) 70%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
   .xp-go{left:0;right:0;width:auto;bottom:auto;height:var(--h)}
-  .xp-gt{left:20px;right:20px;width:auto;padding:0;top:calc(var(--h) + 134px);bottom:auto;height:var(--hc);justify-content:flex-start}.xp-gt h3{font-size:min(36px,calc(var(--tw)/var(--lm)/.68));margin-top:6px}.xp-gt p{margin-top:12px;max-width:none}.xp-gt .xp-act{margin-top:auto;padding-top:22px;flex-wrap:nowrap}.xp-act .xp-bt{flex:1;padding:0 8px!important}
+  .xp-gt{left:20px;right:20px;width:auto;padding:0;top:calc(var(--h) + 134px);bottom:auto;height:var(--hc);justify-content:flex-start}.xp-gt h3{font-size:min(36px,calc(var(--tw)/var(--lm)/.78));margin-top:6px}.xp-gt p{margin-top:12px;max-width:none}.xp-gt .xp-act{margin-top:auto;padding-top:22px;flex-wrap:nowrap}.xp-act .xp-bt{flex:1;padding:0 8px!important}
   .xp-ge{flex-wrap:wrap;gap:0 22px}.xp-ge button{min-height:44px;font-size:16px}
   .xp-f{position:absolute;left:-20px;right:-20px;top:calc(var(--h) + 12px);padding:0 20px;height:62px;gap:10px}.xp-f button{width:88px}.xp-f b{display:none}
   .xp-ou{position:absolute;right:-12px;left:-12px;justify-content:space-between;top:calc(var(--h) + 78px);margin:0}
@@ -233,6 +233,8 @@
 .so-xp .xp-bac .so-n{padding-bottom:4px}
 /* sur le papier, les textes sont à l'encre */
 .et-papier .xp-bac :is(.xp-so,.xp-ph){--text-primary:#2b241b;--mu:#66594a;color:#2b241b!important}
+/* sur le bois et le métal, toujours sombres, les textes sont clairs, même avec un thème clair */
+:is(.et-bois,.et-metal) .xp-bac{--text-primary:#f6ecdd;--text-secondary:#d9cab4;--ink:#f6ecdd;--muted:#d9cab4}:is(.et-bois,.et-metal) .xp-bac :is(.xp-so,.xp-ph){--mu:#d9cab4;color:#f6ecdd!important}:is(.et-bois,.et-metal) .xp-bac .xp-ph b{color:#fff}:is(.et-bois,.et-metal) .xp-bac>.ax-rack-tag{color:#d9cab4}
 /* ==== la lumière sur l'œuvre (lumiere.js) ==== */
 .xp-lu,.xp-rf,.xp-fd{display:none}
 .xp:not([data-rf=aucun]) .xp-lu{display:block;position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;clip-path:var(--cp,none);pointer-events:none}.xp-t{z-index:3!important}

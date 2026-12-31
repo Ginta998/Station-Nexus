@@ -1,8 +1,8 @@
-import { ApercuCartes } from "@/components/nexus/Explorer";
+import { Mini } from "@/components/nexus/Explorer";
 import { useObjs } from "@/components/nexus/HomeBlocs";
-import { useEffect, useRef, useState } from "react";
-import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
-import { OBJ_REPOS, OBJ_SURVOL, CARTE, STYLES_CARTE, styleDe, ETAGERES, PLANCHES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronDown as IoPlusBas, IoColorPaletteOutline, IoSparklesOutline, IoImageOutline, IoAlbumsOutline, IoMusicalNotesOutline, IoBrowsersOutline, IoVolumeHighOutline } from "react-icons/io5";
+import { OBJ_REPOS, OBJ_SURVOL, CARTE, STYLES_CARTE, cleStyle, ETAGERES, PLANCHES, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
 import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
@@ -38,60 +38,65 @@ export function readBuiltin(key) {
   return out;
 }
 
-const TABS = [["habillage", "Habillage"], ["blocs", "Blocs"], ["cartes", "Cartes"], ["pages", "Pages"], ["menu", "Menu"], ["mouv", "Mouvement"], ["colors", "Couleurs"], ["type", "Typo"], ["shape", "Formes"], ["bg", "Fond"], ["fx", "Effets"], ["sound", "Sons"], ["info", "Réglages"]];
+// 31 déc. (Brichel : « moins de pages », « plus visuel », « je suis myope ») : treize onglets sont devenus six, chacun avec ses parties. Rien n'a disparu.
+export const SECTIONS = [
+  ["look", "Look", IoSparklesOutline, [["matiere", "Matière"], ["fiche", "Nom et accès"]]],
+  ["couleurs", "Couleurs", IoColorPaletteOutline, [["couleurs", "Couleurs"], ["police", "Police"], ["formes", "Formes"]]],
+  ["fond", "Fond", IoImageOutline, [["fond", "Fond"], ["effets", "Effets"], ["mouvement", "Mouvement"]]],
+  ["cartes", "Cartes et objets", IoAlbumsOutline, [["pret", "Tout prêt"], ["cartes", "Cartes"], ["objets", "Objets"], ["rayon", "Rayon"]]],
+  ["sons", "Sons", IoMusicalNotesOutline, [["album", "Musique"], ["ambiance", "Ambiance"], ["bruitages", "Bruitages"], ["clavier", "Clavier"]]],
+  ["pages", "Pages", IoBrowsersOutline, [["accueil", "Accueil"], ["menu", "Menu"], ["fenetres", "Fenêtres"], ["autres", "Les autres"]]],
+];
 const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["brand2", "Accent 2"], ["text", "Texte"], ["text2", "Texte doux"], ["border", "Bordures"]];
 
-export default function ThemeEditor({ initial, onCancel, onSaved }) {
+export default function ThemeEditor({ initial, onCancel, onSaved, section }) {
   const [t, setT] = useState(initial);
-  const [tab, setTab] = useState("blocs");
+  const dep = SECTIONS.find(([k]) => k === section) || SECTIONS[3]; const [tab, setTab] = useState(dep[0]), [sous, setSous] = useState(dep[3][0][0]);
   useEffect(() => { setDraft(t); }, [t]);
   const set = (patch) => setT((o) => ({ ...o, ...patch }));
   const sub = (k, patch) => setT((o) => ({ ...o, [k]: { ...(o[k] || {}), ...patch } }));
   const [full, setFull] = useState(false);
-  const [peek, setPeek] = useState(false);
-  if (peek) return <button className="ts-back" onClick={() => setPeek(false)} data-testid="theme-peek-back"><IoArrowBack size={16} /> Retour à Nexus OS</button>;
+  const [peek, setPeek] = useState(false); const defil = useRef(null);
+  useEffect(() => { defil.current?.scrollTo(0, 0); }, [tab, sous]);
+  useEffect(() => { if (peek || full) document.documentElement.dataset.ts = "non"; else document.documentElement.dataset.ts = "oui"; }, [peek, full]);
+  // la page derrière montre ce qu'on règle : une rangée de cartes, ou une rangée d'objets
+  useEffect(() => { if (tab !== "cartes") return; const B = [...document.querySelectorAll(".xp-bl")], e = B.find((x) => !!x.querySelector(".xp-l .xp-ob") === (sous === "objets") && x.querySelector(".xp-l")) || B[0]; if (e) window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }, [tab, sous]);
+  if (peek) return <button className="ts-back" onClick={() => setPeek(false)} data-testid="theme-peek-back"><IoArrowBack size={20} /> Retour à l'éditeur</button>;
+  const S = SECTIONS.find(([k]) => k === tab);
+  const P = {
+    matiere: () => <div className="ts-hab-grid" data-testid="theme-habillage">{HABILLAGES.map((h) => <button key={h.key} type="button" className={"ts-hab-c h-" + (h.key || "aucun") + ((t.habillage || "") === h.key ? " on" : "")} onClick={() => setT((o) => applyHabillage(o, h.key))} data-testid={`theme-hab-${h.key || "aucun"}`}><i aria-hidden="true" /><b>{h.label}</b><small>{h.hint}</small></button>)}</div>,
+    fiche: () => <InfoTab t={t} set={set} />, couleurs: () => <ColorsTab t={t} sub={sub} />, police: () => <TypeTab t={t} set={set} />, formes: () => <ShapeTab t={t} set={set} />,
+    fond: () => <BgTab t={t} sub={sub} set={set} />, effets: () => <FxTab t={t} set={set} sub={sub} />, mouvement: () => <OptsTab t={t} set={set} k="anim" opts={ANIM} hint="Le défilement, la profondeur, et l'entrée dans une œuvre." />,
+    pret: () => <CartesTab t={t} set={set} part="pret" />, cartes: () => <CartesTab t={t} set={set} part="cartes" />, objets: () => <CartesTab t={t} set={set} part="objets" />, rayon: () => <CartesTab t={t} set={set} part="rayon" />,
+    album: () => <SoundTab t={t} set={set} part="album" />, ambiance: () => <SoundTab t={t} set={set} part="ambiance" />, bruitages: () => <SoundTab t={t} set={set} part="bruitages" />, clavier: () => <SoundTab t={t} set={set} part="clavier" />,
+    accueil: () => <BlocsTab t={t} set={set} />,
+    menu: () => <><OptsTab t={t} set={set} k="menu" opts={MENU} hint="La barre et le tiroir du menu, sur toutes les pages." /><button className="ts-btn ghost" onClick={() => window.dispatchEvent(new CustomEvent("nx-open-menu"))} data-testid="theme-menu-try">Ouvrir le menu pour voir</button></>,
+    fenetres: () => <OptsTab t={t} set={set} k="fenetres" opts={FENETRES} hint="Les fenêtres qui s'ouvrent par-dessus la Station : profil, connexion, partage, lecture, planning." />,
+    autres: () => <OptsTab t={t} set={set} k="pages" opts={PAGES} hint="Journal, Planning, Soutien, À propos, univers. Les pages des œuvres gardent leur propre monde." />,
+  };
   return (
     <aside className={"ts-panel" + (full ? " full" : "")} data-testid="theme-editor">
       <div className="ts-col">
       <header className="ts-head">
-        <button className="ts-x" onClick={onCancel} title="Annuler" data-testid="theme-editor-cancel"><IoArrowBack size={18} /></button>
+        <button className="ts-x" onClick={onCancel} title="Annuler" aria-label="Annuler et revenir aux thèmes" data-testid="theme-editor-cancel"><IoArrowBack size={24} /></button>
         <div className="ts-title">
-          <input className="ts-kanji" value={t.kanji || ""} onChange={(e) => set({ kanji: e.target.value.slice(0, 3) })} />
-          <input className="ts-name" value={t.name || ""} onChange={(e) => set({ name: e.target.value })} data-testid="theme-editor-name" />
+          <input className="ts-kanji" value={t.kanji || ""} aria-label="Kanji du thème" onChange={(e) => set({ kanji: e.target.value.slice(0, 3) })} />
+          <input className="ts-name" value={t.name || ""} aria-label="Nom du thème" onChange={(e) => set({ name: e.target.value })} data-testid="theme-editor-name" />
         </div>
-        <button className="ts-x" onClick={() => setFull(!full)} title={full ? "Réduire" : "Pleine page"} data-testid="theme-editor-full">{full ? <IoContractOutline size={17} /> : <IoExpandOutline size={17} />}</button>
+        <button className="ts-x ts-pc" onClick={() => setFull(!full)} title={full ? "Réduire" : "Pleine page"} aria-label={full ? "Réduire" : "Pleine page"} data-testid="theme-editor-full">{full ? <IoContractOutline size={22} /> : <IoExpandOutline size={22} />}</button>
         <button className="ts-btn" onClick={() => onSaved(t)} data-testid="theme-editor-save">Enregistrer</button>
       </header>
-      <p className="ts-live mono">● APERÇU EN DIRECT SUR TOUTE L'APP</p>
-      <nav className="ts-tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`theme-tab-${k}`}>{l}</button>)}</nav>
-      <div className="ts-scroll">
-        {tab === "habillage" && <div className="ts-hab" data-testid="theme-habillage">
-          <p className="ts-hint">L'habillage change la matière de toute la Station d'un coup : les panneaux des pages, la barre du menu, les fenêtres et le curseur. Il se combine avec n'importe quel décor et n'importe quelles couleurs.</p>
-          <div className="ts-hab-grid">{HABILLAGES.map((h) => <button key={h.key} type="button" className={"ts-hab-c h-" + (h.key || "aucun") + ((t.habillage || "") === h.key ? " on" : "")} onClick={() => setT((o) => applyHabillage(o, h.key))} data-testid={`theme-hab-${h.key || "aucun"}`}><i aria-hidden="true" /><b>{h.label}</b><small>{h.hint}</small></button>)}</div>
-        </div>}
-        {tab === "blocs" && <BlocsTab t={t} set={set} />}
-        {tab === "cartes" && <CartesTab t={t} set={set} />}
-        {tab === "pages" && <OptsTab t={t} set={set} k="pages" opts={PAGES} hint="Les autres pages de la Station : Journal, Planning, Soutien, À propos, univers. Les pages des œuvres gardent leur propre monde." />}
-        {tab === "menu" && <>
-          <OptsTab t={t} set={set} k="menu" opts={MENU} hint="Le cadre de la Station, sur toutes les pages : la barre (place, matière, icônes, boutons) et le tiroir qui s'ouvre avec le bouton Menu (matière, apparition, voile)." />
-          <button className="ts-btn ghost" onClick={() => window.dispatchEvent(new CustomEvent("nx-open-menu"))} data-testid="theme-menu-try">Ouvrir le menu pour voir</button>
-          <h4 className="ts-sub">Fenêtres</h4>
-          <OptsTab t={t} set={set} k="fenetres" opts={FENETRES} hint="Les fenêtres qui s'ouvrent par-dessus la Station : profil, connexion, partage, lecture, planning." />
-        </>}
-        {tab === "mouv" && <OptsTab t={t} set={set} k="anim" opts={ANIM} hint="Comment la page bouge : le défilement, la profondeur, et l'entrée dans une œuvre. Les entrées de chaque bloc se règlent dans l'onglet Blocs." />}
-        {tab === "colors" && <ColorsTab t={t} sub={sub} />}
-        {tab === "type" && <TypeTab t={t} set={set} />}
-        {tab === "shape" && <ShapeTab t={t} set={set} />}
-        {tab === "bg" && <BgTab t={t} sub={sub} set={set} />}
-        {tab === "fx" && <FxTab t={t} set={set} sub={sub} />}
-        {tab === "sound" && <SoundTab t={t} set={set} />}
-        {tab === "info" && <InfoTab t={t} set={set} />}
-      </div>
+      <nav className="ts-tabs" aria-label="Sections du thème">{SECTIONS.map(([k, l, Ic, L]) => <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "true" : undefined} onClick={() => { setTab(k); setSous(L[0][0]); }} data-testid={`theme-tab-${k}`}><Ic size={26} aria-hidden="true" />{l}</button>)}</nav>
+      <div className="ts-sous">{S[3].map(([k, l]) => <button key={k} className={sous === k ? "on" : ""} aria-pressed={sous === k} onClick={() => setSous(k)} data-testid={`theme-sous-${k}`}>{l}</button>)}</div>
+      <div className="ts-scroll" ref={defil} key={tab + sous}>{(P[sous] || P[S[3][0][0]])()}</div>
       </div>
       {full && <ThemePreview t={t} onOpen={() => setPeek(true)} />}
     </aside>
   );
 }
+// Une longue liste montre d'abord l'essentiel
+function Plus({ L, n, on, mot = "Tout voir", children }) { const [tout, setTout] = useState(() => L.findIndex((x) => x === on) >= n); return <>{children(tout ? L : L.slice(0, n))}{!tout && L.length > n && <button type="button" className="ts-plus" onClick={() => setTout(true)}>{mot} ({L.length})<IoPlusBas size={20} aria-hidden="true" /></button>}</>; }
+const Affiner = ({ children }) => { const [o, setO] = useState(false); return <div className="ts-aff"><button type="button" className="ts-plus" aria-expanded={o} onClick={() => setO(!o)} data-testid="theme-affiner">Affiner<IoPlusBas size={20} aria-hidden="true" style={o ? { transform: "rotate(180deg)" } : undefined} /></button>{o && children}</div>; };
 
 // Miniature d'exemple : la Station habillée du thème, cliquable pour voir l'app en vrai
 function ThemePreview({ t, onOpen }) {
@@ -153,7 +158,7 @@ function ColorsTab({ t, sub }) {
 function TypeTab({ t, set }) {
   useEffect(() => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = fontHref(FONTS); document.head.appendChild(l); return () => l.remove(); }, []);
   useHiddenLib(); const [rev, setRev] = useState(false);
-  const pick = (k) => <div className="ts-fonts">{FONTS.map((f) => <HideWrap key={f} kind="font" id={f} rev={rev}><button className={t[k] === f ? "on" : ""} style={{ fontFamily: `"${f}"` }} onClick={() => set({ [k]: f })}>{f}</button></HideWrap>)}</div>;
+  const pick = (k) => <Plus L={FONTS} n={10} on={t[k]} mot="Toutes les polices">{(L) => <div className="ts-fonts">{L.map((f) => <HideWrap key={f} kind="font" id={f} rev={rev}><button className={t[k] === f ? "on" : ""} style={{ fontFamily: `"${f}"` }} onClick={() => set({ [k]: f })}>{f}</button></HideWrap>)}</div>}</Plus>;
   return (<>
     <h4>Titres</h4>{pick("font_display")}
     <h4>Texte</h4>{pick("font_body")}
@@ -181,67 +186,54 @@ function ShapeTab({ t, set }) {
 // Nexus OS : l'accueil en blocs. Ordre, blocs affichés, présentation et habillage de chacun, comportement des objets.
 const Seg2 = ({ o, value, onPick, tid }) => <div className="ts-seg ts-wrap">{o.map(([v, l]) => <button key={v} className={(value || "") === v ? "on" : ""} onClick={() => onPick(v)} data-testid={tid ? `${tid}-${v || "def"}` : undefined}>{l}</button>)}</div>;
 function BlocsTab({ t, set }) {
-  const r = resolveBlocs(t.blocs || {});
-  const [open, setOpen] = useState(null);
-  const save = (p) => set({ blocs: toRaw({ ...r, ...p }) });
-  const move = (k, d) => { const o = [...r.order]; const i = o.indexOf(k); const j = d === "first" ? 0 : d === "last" ? o.length - 1 : i + d; if (j < 0 || j >= o.length || j === i) return; o.splice(i, 1); o.splice(j, 0, k); save({ order: o }); };
-  const toggle = (k) => { const off = new Set(r.off); off.has(k) ? off.delete(k) : off.add(k); save({ off }); };
-  const pick = (k, v) => save({ v: { ...r.v, [k]: v } });
-  const hab = (k, h, v) => save({ hab: { ...r.hab, [k]: { ...r.hab[k], [h]: v } } });
-  const habAll = (h, v) => save({ hab: Object.fromEntries(r.order.map((k) => [k, { ...r.hab[k], [h]: v }])) });
-  const menu = (k) => () => { const b = blocOf(k); const hidden = r.off.has(k); return { title: b.label, entries: [
-    { label: "Monter", onClick: () => move(k, -1) }, { label: "Descendre", onClick: () => move(k, 1) },
-    { label: "Mettre en premier", onClick: () => move(k, "first") }, { label: "Mettre en dernier", onClick: () => move(k, "last") }, "-",
-    { label: hidden ? "Afficher ce bloc" : "Masquer ce bloc", onClick: () => toggle(k) },
-    { label: open === k ? "Fermer l'habillage" : "Habillage du bloc…", onClick: () => setOpen(open === k ? null : k) },
-    ...(b.v.length > 1 ? ["-", ...b.v.map(([v, l]) => ({ label: (r.v[k] === v ? "● " : "") + l, onClick: () => pick(k, v) }))] : []),
-  ] }; };
+  const r = resolveBlocs(t.blocs || {}, t.origine || t.key || "", t); const [open, setOpen] = useState(null);
+  const save = (p) => set({ blocs: toRaw({ ...r, ...p }) }), pick = (k, v) => save({ v: { ...r.v, [k]: v } }), hab = (k, h, v) => save({ hab: { ...r.hab, [k]: { ...r.hab[k], [h]: v } } }), habAll = (h, v) => save({ hab: Object.fromEntries(r.order.map((k) => [k, { ...r.hab[k], [h]: v }])) });
   return (<>
-    <p className="ts-hint">L'accueil de la Station, bloc par bloc. Change l'ordre, masque ce qui ne sert pas, choisis la présentation de chaque bloc et son habillage. Clic droit sur un bloc pour plus d'actions.</p>
-    <div className="ts-bls">{r.order.map((k, i) => { const b = blocOf(k); const hidden = r.off.has(k); const cur = b.v.find(([v]) => v === r.v[k]) || b.v[0]; const h = r.hab[k] || {}; const nh = Object.values(h).filter(Boolean).length; return (
-      <div key={k} className={"ts-bl" + (hidden ? " off" : "")} {...pressMenu(menu(k))} data-testid={`theme-bloc-${k}`}>
-        <div className="ts-bl-h">
-          <span className="ts-bl-k">{b.kj}</span><b>{b.label}</b>
-          <button onClick={() => move(k, -1)} disabled={i === 0} title="Monter"><IoChevronUp size={15} /></button>
-          <button onClick={() => move(k, 1)} disabled={i === r.order.length - 1} title="Descendre"><IoChevronDown size={15} /></button>
-          <button onClick={() => toggle(k)} title={hidden ? "Afficher" : "Masquer"} data-testid={`theme-bloc-toggle-${k}`}>{hidden ? <IoEyeOffOutline size={15} /> : <IoEyeOutline size={15} />}</button>
-        </div>
-        {!hidden && <>
-          {b.v.length > 1 && <><div className="ts-seg ts-bl-v ts-wrap">{b.v.map(([v, l]) => <button key={v} className={r.v[k] === v ? "on" : ""} onClick={() => pick(k, v)} data-testid={`theme-bloc-${k}-${v}`}>{l}</button>)}</div>
-            <small className="ts-bl-d">{cur[2]}</small></>}
-          {k === "entete" && <small className="ts-bl-d">Le titre, le sous-titre et leur taille : avec le crayon, sur l'accueil.</small>}
-          {k === "explorer" && <small className="ts-bl-d">Le look des cartes et des objets : onglet Cartes.</small>}
-          <button className="ts-bl-more" onClick={() => setOpen(open === k ? null : k)} data-testid={`theme-bloc-hab-${k}`}>{open === k ? "Fermer l'habillage" : `Habillage${nh ? ` · ${nh} réglage${nh > 1 ? "s" : ""}` : ""}`}</button>
-          {open === k && <div className="ts-hab">{Object.entries(HAB).map(([hk, { label, o }]) => (
-            <div key={hk} className="ts-hab-r"><span>{label}</span><Seg2 o={o} value={h[hk]} onPick={(v) => hab(k, hk, v)} tid={`theme-hab-${k}-${hk}`} /></div>))}
-          </div>}
-        </>}
-      </div>); })}
-    </div>
-    <h4 className="ts-sub">Pour tous les blocs d'un coup</h4>
-    <div className="ts-hab">{["fond", "titre", "entree"].map((hk) => <div key={hk} className="ts-hab-r"><span>{HAB[hk].label}</span><Seg2 o={HAB[hk].o} value={r.order.every((k) => (r.hab[k]?.[hk] || "") === (r.hab[r.order[0]]?.[hk] || "")) ? r.hab[r.order[0]]?.[hk] : "~"} onPick={(v) => habAll(hk, v)} /></div>)}</div>
+    <p className="ts-hint">À quoi ressemble chaque bloc. Leur ordre, et ceux que tu montres : dans Composer.</p>
+    <h4 className="ts-sub">Tous les blocs d'un coup</h4>
+    {["fond", "titre", "entree"].map((hk) => <Field key={hk} label={HAB[hk].label}><Seg2 o={HAB[hk].o} value={r.order.every((k) => (r.hab[k]?.[hk] || "") === (r.hab[r.order[0]]?.[hk] || "")) ? r.hab[r.order[0]]?.[hk] : "~"} onPick={(v) => habAll(hk, v)} /></Field>)}
+    <h4 className="ts-sub">Bloc par bloc</h4>
+    <div className="ts-bls">{r.order.map((k) => { const b = blocOf(k), h = r.hab[k] || {}, o = open === k; return (
+      <div key={k} className={"ts-bl" + (o ? " on" : "")} data-testid={`theme-bloc-${k}`}>
+        <button type="button" className="ts-bl-h" aria-expanded={o} onClick={() => setOpen(o ? null : k)} data-testid={`theme-bloc-hab-${k}`}><span className="ts-bl-k" lang="ja">{b.kj}</span><b>{b.label}</b><IoPlusBas size={20} aria-hidden="true" style={o ? { transform: "rotate(180deg)" } : undefined} /></button>
+        {o && <div className="ts-bl-c">{b.v.length > 1 && <Field label="Présentation"><div className="ts-vs">{b.v.map(([v, l, d]) => <button key={v} className={r.v[k] === v ? "on" : ""} aria-pressed={r.v[k] === v} onClick={() => pick(k, v)} data-testid={`theme-bloc-${k}-${v}`}><b>{l}</b><small>{d}</small></button>)}</div></Field>}
+          {Object.entries(HAB).map(([hk, { label, o: L }]) => <Field key={hk} label={label}><Seg2 o={L} value={h[hk]} onPick={(v) => hab(k, hk, v)} tid={`theme-hab-${k}-${hk}`} /></Field>)}</div>}
+      </div>); })}</div>
     <h4 className="ts-sub">Objets d'Accès rapide et de la une</h4>
     <Field label="Au repos"><Seg2 o={OBJ_REPOS} value={r.repos} onPick={(v) => save({ repos: v })} tid="theme-repos" /></Field>
-    <button className="ts-btn ghost ts-reset" onClick={() => set({ blocs: undefined })}>Revenir à l'accueil d'origine</button>
+    <button className="ts-btn ghost ts-reset" onClick={() => save({ v: {}, hab: {} })}>Revenir à la présentation d'origine</button>
   </>);
 }
 // l'arrivée choisie se joue tout de suite, dans l'aperçu et sur l'accueil derrière
 const rejouer = () => setTimeout(() => document.querySelectorAll(".xp-c").forEach((e) => e.getAnimations().forEach((a) => { if (/^xp/.test(a.animationName || "")) { a.cancel(); a.play(); } })), 80);
-// 30 déc. (Brichel) : les cartes et les objets de l'accueil. Un style entier d'un geste, puis chaque détail, avec l'aperçu toujours visible.
-function CartesTab({ t, set }) {
-  const cle = t.origine || t.key || "", r = resolveBlocs(t.blocs || {}, cle); const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories }); const objs = useObjs(all, cats); const x = objs.find((o) => o.cover) || objs[0];
-  const pose = (p) => set({ blocs: toRaw({ ...r, ...p }) }); const mien = r.style || Object.keys(STYLES_CARTE).find((k) => STYLES_CARTE[k] === styleDe(cle, null));
-  return (<>
-    {x && <div className="ts-ap"><ApercuCartes x={x} cover={x.cover} look={r} /></div>}
-    <h4 className="ts-sub">Style</h4>
-    <div className="ts-sty">{Object.entries(STYLES_CARTE).map(([k, v]) => <button key={k} className={mien === k && !Object.keys(r.choix).length ? "on" : ""} onClick={() => pose({ style: k, choix: {}, toucheMis: undefined })} data-testid={`theme-style-${k}`}>{v.nom}</button>)}</div>
-    <div data-testid="theme-cartes">{[["Lumière et mouvement", ["reflet", "vedette", "marque", "pose", "poseo", "miroir", "fond", "lumiere", "couleur", "force", "image", "arrivee", "taille"]], ["Les cartes", ["dessin", "forme", "matiere", "contour", "titre"]], ["Les objets", ["angle"]]].map(([titre, L]) => <div key={titre}><h4 className="ts-sub">{titre}</h4><div className="ts-dt">
-      {L.map((ck) => <div key={ck}><span>{CARTE[ck].label}</span><Seg2 o={CARTE[ck].o} value={r.carte[ck]} onPick={(v) => { pose({ choix: { ...r.choix, [ck]: v } }); if (ck === "arrivee") rejouer(); }} tid={`theme-carte-${ck}`} /></div>)}
-      {L.includes("arrivee") && <div><span>Quand on la touche</span><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(v) => pose({ toucheMis: v, survol: v })} tid="theme-survol" /></div>}
-      {L.includes("arrivee") && <div><span>Le rayon, sous les créations</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagere: v })} tid="theme-bloc-etagere" /></div>}
-      {L.includes("arrivee") && r.etagere === "planche" && <div><span>Matière de la planche</span><Seg2 o={PLANCHES} value={r.planche} onPick={(v) => pose({ planche: v })} tid="theme-planche" /></div>}</div></div>)}</div>
-    <button className="ts-btn ghost ts-reset" onClick={() => pose({ style: "", choix: {}, toucheMis: undefined })} data-testid="theme-cartes-origine">Revenir au style du thème</button>
-  </>);
+// Les cartes, les objets et le rayon, chacun chez soi. Chaque choix est une vraie petite rangée, avec les œuvres de la Station.
+function CartesTab({ t, set, part }) {
+  const cle = t.origine || t.key || "", r = resolveBlocs(t.blocs || {}, cle, t); const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }); const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories }); const objs = useObjs(all, cats);
+  const L = useMemo(() => [...objs].sort((a, b) => !!b.cover - !!a.cover).slice(0, 5), [objs]), covers = useMemo(() => Object.fromEntries(L.map((x) => [x.id, x.cover])), [L]);
+  const pose = (p) => set({ blocs: toRaw({ ...r, ...p }) }), O = part === "objets", cur = O ? r.objet : r.carte, cl = O ? "choixO" : "choix", v = O ? "tranche" : "face";
+  const met = (k, x) => { pose({ [cl]: { ...r[cl], [k]: x } }); if (k === "arrivee") rejouer(); };
+  const vide = !L.length && <p className="ts-hint">Les aperçus arrivent avec ta première œuvre.</p>;
+  const Vues = (k, titre, o = CARTE[k].o, vv = v) => <><h4 className="ts-sub">{titre}</h4><div className={"cpo-ts" + (k === "reflet" ? " ts-anim" : "")}>{o.map(([x, l]) => <button key={x} type="button" className={"cpo-t" + (cur[k] === x ? " on" : "")} aria-pressed={cur[k] === x} onClick={() => met(k, x)} data-testid={`theme-${O ? "objet" : "carte"}-${k}-${x}`}><Mini list={L} covers={covers} look={{ ...r, [O ? "objet" : "carte"]: { ...cur, [k]: x } }} objets={O} v={vv} /><b>{l}</b></button>)}</div></>;
+  const Mots = (k, titre) => <Field key={k} label={titre || CARTE[k].label}><Seg2 o={CARTE[k].o} value={cur[k]} onPick={(x) => met(k, x)} tid={`theme-${O ? "objet" : "carte"}-${k}`} /></Field>;
+  const mien = cleStyle(cle, { style: r.style }, t);
+  if (part === "pret") return (<><p className="ts-hint">Un style règle d'un coup les cartes, les objets et le rayon de ce thème.</p>{vide}
+    <Plus L={Object.keys(STYLES_CARTE)} n={8} on={mien} mot="Tous les styles">{(K) => <div className="cpo-ts">{K.map((k) => { const l2 = resolveBlocs({ carte: { style: k } }, cle, t), on = mien === k && !Object.keys(r.choix).length; return <button key={k} type="button" className={"cpo-t" + (on ? " on" : "")} aria-pressed={on} onClick={() => pose({ style: k, choix: {}, choixO: {}, etagereMis: "", toucheMis: undefined })} data-testid={`theme-style-${k}`}><Mini list={L} covers={covers} look={l2} objets={false} /><b>{STYLES_CARTE[k].nom}</b></button>; })}</div>}</Plus>
+    <button className="ts-btn ghost ts-reset" onClick={() => pose({ style: "", choix: {}, choixO: {}, etagereMis: "", toucheMis: undefined })} data-testid="theme-cartes-origine">Revenir au style du thème</button></>);
+  if (part === "rayon") return (<><h4 className="ts-sub">Matière du rayon</h4>
+    <div className="cpo-ts">{ETAGERES.map(([k, l]) => { const on = (r.etagere || "origine") === k; return <button key={k} type="button" className={"cpo-t" + (on ? " on" : "")} aria-pressed={on} onClick={() => pose({ etagereMis: k })} data-testid={`theme-bloc-etagere-${k}`}><span className={"ts-ray sx-exp et-" + k} inert>{["planche", "aucune"].includes(k) ? <span className={"ts-ray-n " + k} /> : <span className="nx-root xp-nr"><span className="ax-rack xp-bac" style={{ "--bh": "96px" }} /></span>}<i>{L.slice(0, 3).map((x) => (x.cover ? <img key={x.id} src={x.cover} alt="" /> : null))}</i></span><b>{l}</b></button>; })}</div>
+    {r.etagere === "planche" && <Field label="Matière de la planche"><Seg2 o={PLANCHES} value={r.planche} onPick={(x) => pose({ planche: x })} tid="theme-planche" /></Field>}
+    <Field label="Taille des œuvres"><Seg2 o={CARTE.taille.o} value={r.carte.taille} onPick={(x) => pose({ choix: { ...r.choix, taille: x }, choixO: { ...r.choixO, taille: x } })} tid="theme-carte-taille" /></Field></>);
+  return (<div data-testid={"theme-" + part}>{vide}
+    {O ? Vues("dessin", "Couleur des objets", [["nue", "Vraies couleurs"], ["signal", "Signal"]]) : Vues("dessin", "Dessin de la carte")}
+    {Vues("marque", "Repère sur l'œuvre choisie")}
+    {Vues("reflet", "Lumière qui passe")}
+    {O && Vues("angle", "Objets vus", CARTE.angle.o, "face")}
+    <Affiner>
+      {!O && r.carte.dessin === "nue" && <>{Vues("matiere", "Matière du bord")}{Vues("forme", "Forme")}{Mots("contour")}</>}
+      {Mots("vedette")}{Mots("fond")}{!O && Mots("miroir")}{!O && r.carte.dessin === "nue" && Mots("titre")}
+      {Mots("lumiere")}{cur.lumiere !== "aucune" && <>{Mots("couleur")}{Mots("force")}</>}{!O && Mots("image")}{Mots("arrivee")}
+      <Field label="Quand on touche"><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(x) => pose({ toucheMis: x, survol: x })} tid="theme-survol" /></Field>
+    </Affiner></div>);
 }
 // Menu et Mouvement : une liste de réglages à choix
 function OptsTab({ t, set, k, opts, hint }) {
@@ -264,7 +256,7 @@ function ComposeEditor({ L, put }) {
   const fermes = verrouilles("fond", stR, jm); // les fonds promis à une quête pas encore finie : on les voit après la récompense
   const toggleCol = (id) => { const cur = (L.decors || []).filter((x) => x !== L.decor); put({ decors: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] }); };
   return (<>
-    <p className="ts-hint">Un décor peint à la main, en calques qui bougent en profondeur, ou un simple ciel en dégradé. Par-dessus : un astre et l'atmosphère. Les particules se règlent dans l'onglet Effets.</p>
+    <p className="ts-hint">Un décor peint à la main, en calques qui bougent en profondeur, ou un simple ciel en dégradé. Par-dessus : un astre et l'atmosphère. Les particules se règlent dans l'partie Effets.</p>
     <h4 className="ts-sub">Décor</h4>
     <Seg2 o={[...FAMILLES, ["", "Ciel seul"]]} value={L.decor ? fam : ""} onPick={(v) => { if (!v) put({ decor: "" }); else { setFam(v); if (!L.decor || DECORS.find((d) => d.id === L.decor)?.fam !== v) put({ decor: DECORS.find((d) => d.fam === v)?.id || "" }); } }} tid="theme-decor-fam" />
     {L.decor && <div className="ts-decors">{DECORS.filter((d) => d.fam === fam && (!fermes.has(d.id) || d.id === L.decor)).map((d) => { const inCol = coll.includes(d.id); return (
@@ -356,32 +348,29 @@ function FxTab({ t, set, sub }) {
   </>);
 }
 
-function SoundTab({ t, set }) {
+const Son = ({ on, onClick, l, d, tid }) => <button type="button" className={on ? "on" : ""} aria-pressed={!!on} onClick={onClick} data-testid={tid}><IoVolumeHighOutline size={24} aria-hidden="true" /><span><b>{l}</b>{d && <small>{d}</small>}</span></button>;
+function SoundTab({ t, set, part }) {
   const [ambs, setAmbs] = useState([]);
   useHiddenLib(); const [rev, setRev] = useState(false);
   useEffect(() => { listAmbiences().then((a) => setAmbs(Array.isArray(a) ? a : a?.items || [])).catch(() => {}); }, []);
-  return (<>
-    <h4>Clavier</h4>
-    <div className="ts-keys">{KEY_SOUNDS.map(([k, l]) => <HideWrap key={k} kind="key" id={k} rev={rev}><button className={t.key_sound === k ? "on" : ""} onClick={() => { set({ key_sound: k }); keySound(k, 0.6); }} data-testid={`theme-key-${k}`}>{l}</button></HideWrap>)}
-      <button className={t.key_sound === "file" ? "on" : ""} onClick={() => t.key_url && set({ key_sound: "file" })}>Ton fichier</button></div>
+  if (part === "clavier") return (<>
+    <input className="ts-try" placeholder="Tape ici pour entendre ton clavier" />
+    <div className="ts-sons">{KEY_SOUNDS.map(([k, l]) => <HideWrap key={k} kind="key" id={k} rev={rev} block><Son on={t.key_sound === k} l={l} onClick={() => { set({ key_sound: k }); keySound(k, 0.6); }} tid={`theme-key-${k}`} /></HideWrap>)}{t.key_url && <Son on={t.key_sound === "file"} l="Ton fichier" onClick={() => set({ key_sound: "file" })} />}</div>
     <RevBtn kind="key" rev={rev} setRev={setRev} />
-    <input className="ts-try" placeholder="Tape ici pour essayer…" />
-    <Upload accept="audio/*" onDone={(u) => set({ key_url: u, key_sound: "file" })} label="Importer un son de touche" />
-    <h4>Bruitages de l'interface</h4>
-    <div className="ts-keys">{[{ key: "auto", label: "Selon la scène" }, ...SOUND_PACKS].map((p) => <button key={p.key} className={(t.sfx_pack || "auto") === p.key ? "on" : ""} onClick={() => { set({ sfx_pack: p.key }); try { playUiSound("select", p.key === "auto" ? undefined : p.key); } catch (_) {} }} title={p.hint}>{p.label}</button>)}</div>
-    <Field label="Son de clic perso (remplace au clic)"><div className="ts-inline"><Upload accept="audio/*" onDone={(u) => set({ click_url: u })} label={t.click_url ? "Changer" : "Importer"} />{t.click_url && <button className="ts-btn ghost sm" onClick={() => set({ click_url: "" })}>Retirer</button>}</div></Field>
-    <h4>Sons d'ambiance superposés</h4>
-    <p className="ts-hint">Mélangés sous la musique. Ils se coupent à part dans le menu ♪.</p>
-    <AmbientLayers t={t} set={set} />
-    <h4>Album du thème</h4>
-    <ThemeAlbum t={t} set={set} />
-    <h4>Musique d'ambiance</h4>
+    <Upload accept="audio/*" onDone={(u) => set({ key_url: u, key_sound: "file" })} label="Importer un son de touche" /></>);
+  if (part === "bruitages") return (<>
+    <p className="ts-hint">Les petits sons quand on touche la Station. Touche un paquet pour l'entendre.</p>
+    <div className="ts-sons">{[{ key: "auto", label: "Selon la scène", hint: "Celui qui va avec le fond" }, ...SOUND_PACKS].map((p) => <Son key={p.key} on={(t.sfx_pack || "auto") === p.key} l={p.label} d={p.hint} onClick={() => { set({ sfx_pack: p.key }); try { playUiSound("select", p.key === "auto" ? undefined : p.key); } catch (_) { /* rien */ } }} tid={`theme-sfx-${p.key}`} />)}</div>
+    <Field label="Un son de clic à toi"><div className="ts-inline"><Upload accept="audio/*" onDone={(u) => set({ click_url: u })} label={t.click_url ? "Changer" : "Importer"} />{t.click_url && <button className="ts-btn ghost sm" onClick={() => set({ click_url: "" })}>Retirer</button>}</div></Field></>);
+  if (part === "ambiance") return (<><p className="ts-hint">Des sons mélangés sous la musique. Tu peux en mettre plusieurs.</p><AmbientLayers t={t} set={set} /></>);
+  return (<>
+    <h4 className="ts-sub">L'album du thème</h4><ThemeAlbum t={t} set={set} />
+    <h4 className="ts-sub">Ou une musique d'ambiance</h4>
     <select value={t.ambience_id && t.ambience_id !== "-" && !isAlbumId(t.ambience_id) ? t.ambience_id : ""} onChange={(e) => set({ ambience_id: e.target.value })} data-testid="theme-ambience">
       <option value="">Garder celle choisie par le visiteur</option>
       {ambs.map((a) => <option key={a.id} value={a.id}>{a.title || a.name || a.id}</option>)}
     </select>
-    <p className="ts-hint">Les ambiances se gèrent dans Réglages › Musique de la Station.</p>
-  </>);
+    <p className="ts-hint">Les ambiances se gèrent dans Réglages › Musique de la Station.</p></>);
 }
 
 // L'album que le thème lance quand on le choisit : automatique (le lien d'origine), aucun, ou n'importe quel album
@@ -406,7 +395,7 @@ function AmbientLayers({ t, set }) {
   const put = (l) => set({ ambient: L.some((x) => same(x, l)) ? L.map((x) => (same(x, l) ? l : x)) : [...L, l] });
   const drop = (l) => set({ ambient: L.filter((x) => !same(x, l)) });
   return (<>
-    <div className="ts-keys">{AMBIENTS.map(([id, label]) => <button key={id} className={has(id) ? "on" : ""} onClick={() => (has(id) ? drop(has(id)) : put({ id, vol: 0.7 }))} data-testid={`theme-amb-${id}`}>{label}</button>)}</div>
+    <div className="ts-sons">{AMBIENTS.map(([id, label]) => <button key={id} className={has(id) ? "on" : ""} aria-pressed={!!has(id)} onClick={() => (has(id) ? drop(has(id)) : put({ id, vol: 0.7 }))} data-testid={`theme-amb-${id}`}><IoVolumeHighOutline size={24} aria-hidden="true" /><span><b>{label}</b></span></button>)}</div>
     {L.map((l) => (
       <div key={l.id + (l.url || "")} className="ts-amb-row">
         <span>{l.name || AMBIENTS.find((a) => a[0] === l.id)?.[1]}</span>

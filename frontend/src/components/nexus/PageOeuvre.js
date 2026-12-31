@@ -10,7 +10,7 @@ import { RatingBadge, RATINGS, TOPICS } from "@/components/Classement";
 import { openReport, ReportFlag } from "@/components/ReportDialog";
 import { creditsOf, CreditLine } from "@/components/nexus/Credits";
 import { Objet } from "@/components/nexus/Explorer";
-import { attrsCarte, useBlocs } from "@/lib/blocs";
+import { attrsCarte, lookDe, useBlocs } from "@/lib/blocs";
 import "@/components/nexus/explorer.css";
 
 // La page d'une œuvre (30 déc. 2026, Brichel) : elle monte par-dessus l'accueil, qui ne bouge pas. « Lancer » reste toujours visible.
@@ -33,7 +33,7 @@ function Mots({ id, list, relire }) {
 }
 
 export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLancer }) {
-  const look = useBlocs();
+  const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets), [look0, objets]);
   const { sfx, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
   const [pret, setPret] = useState(false); useEffect(() => { const t = setTimeout(() => setPret(true), 900); return () => clearTimeout(t); }, []); // les autres onglets se préparent une fois la page posée
   const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);

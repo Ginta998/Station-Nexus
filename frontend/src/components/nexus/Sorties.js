@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IoMegaphoneOutline } from "react-icons/io5";
 import { useQuery } from "@tanstack/react-query";
 import { bgUrl, getSettings, uneUrl } from "@/lib/api";
-import { attrsCarte, useBlocs } from "@/lib/blocs";
-import { Carte, Ray, parts, useLargeur, useObjets } from "@/components/nexus/Explorer";
+import { attrsCarte, lookDe, useBlocs } from "@/lib/blocs";
+import { useAccueil } from "@/lib/accueil";
+import { Carte, Ray, parts, useLargeur } from "@/components/nexus/Explorer";
 import { useObjs } from "@/components/nexus/HomeBlocs";
-import Vignette, { useCartes } from "@/components/nexus/Vignette";
+import Vignette, { enCartes, useCartes } from "@/components/nexus/Vignette";
 import { quoiSortie, ilYa, ouvrirSortie, cleSortie } from "@/lib/sorties";
 
 // le chiffre attend sa police et son image, puis paraît : plus de chiffre fin et bleu une seconde avant le vrai
@@ -18,7 +19,7 @@ function Chiffre({ n, u }) {
 }
 // 30 déc. (Brichel) : de grands chiffres découpés dans l'image de l'œuvre, puis la carte ou l'objet. Peu de sorties : la rangée est pleine quand même.
 function Rangee({ L, admin, objets }) {
-  const [ref, W, bord] = useLargeur(); const l = useRef(null); const look0 = useBlocs(), look = useMemo(() => ({ ...look0, carte: { ...look0.carte, pose: "droites" } }), [look0]); const tel = W <= 760, g = tel ? 14 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 168 : (W - (C - 1) * g) / C;
+  const [ref, W, bord] = useLargeur(); const l = useRef(null); const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets, "droites"), [look0, objets]); const tel = W <= 760, g = tel ? 14 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 168 : (W - (C - 1) * g) / C;
   const p = tel ? null : n < C ? parts(n, C) : null, sera = (i) => (tel ? (n === 1 ? W : cel) : p ? p[i] * cel + (p[i] - 1) * g : cel), h = Math.round((cel * 2) / 3 * 1.5), num = Math.round(cel / 3), suite = !tel && n > C;
   return (
     <section className="hb so" data-testid="bloc-sorties"><div className="seclabel hb-head"><div className="lt"><h2>Dernières sorties</h2><span className="kj" aria-hidden="true">新</span></div></div>
@@ -32,7 +33,7 @@ function Rangee({ L, admin, objets }) {
 }
 // « Dernières sorties » : ce qui vient de se passer, tout seul. Vide, la section n'existe pas (Home).
 export default function Sorties({ v = "rangee", list = [], all, cats, admin = false }) {
-  const objs = useObjs(all, cats); const cartes = useCartes(); const { data: reg } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }); const objets = useObjets(reg); const L = list.slice(0, v === "liste" ? 6 : 10).map((x) => ({ x, o: objs.find((o) => o.id === x.id) })).filter((y) => y.o);
+  const objs = useObjs(all, cats); const cartes = useCartes(); const { data: reg } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }); const acc = useAccueil(), objets = acc.sorties === null ? !enCartes(reg) : !!acc.sorties; const L = list.slice(0, v === "liste" ? 6 : 10).map((x) => ({ x, o: objs.find((o) => o.id === x.id) })).filter((y) => y.o);
   if (!L.length) return null;
   if (v === "rangee") return <Rangee L={L} admin={admin} objets={objets} />;
   const annoncer = (x) => admin && <button type="button" className="so-an" onClick={() => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x }))} data-testid={`sortie-annoncer-${x.id}`}><IoMegaphoneOutline size={15} aria-hidden="true" /> Annoncer à la une</button>;

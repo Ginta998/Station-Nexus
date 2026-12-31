@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useApp } from "@/context/AppContext";
 import { useThemeState, themeDef } from "@/lib/themeStore";
 
@@ -51,30 +52,37 @@ export const CARTE = {
   angle: { label: "Objets vus", o: [["face", "De face"], ["leger", "Tournés un peu"], ["plus", "Bien tournés"]], d: "leger" },
 };
 // Des styles entiers : chaque thème de la Station a le sien, et l'éditeur les propose d'un geste. sv : ce qui se passe quand on touche la carte.
+// c : les cartes · o : ce que les objets font autrement · et : la matière du rayon. L'éditeur (Cartes et objets) les règle à part ; Composer, lui, ne touche jamais au style.
 export const STYLES_CARTE = {
-  origine: { nom: "Station", sv: "", c: { dessin: "nexus", marque: "rayon", contour: "aucun", fond: "oeuvre" } },
-  tenir: { nom: "Carte à tenir", sv: "", c: { dessin: "carte", contour: "aucun" } },
-  signal: { nom: "Signal", sv: "", c: { dessin: "signal", marque: "trait", contour: "aucun" } },
-  console: { nom: "Console", sv: "", c: { forme: "droits", contour: "aucun", lumiere: "aucune", vedette: "sombre", miroir: "oui", fond: "oeuvre" } },
-  eventail: { nom: "Éventail", sv: "", c: { dessin: "sceau", marque: "halo", poseo: "eventail", fond: "oeuvre", forme: "droits", contour: "aucun", lumiere: "aucune", pose: "eventail", vedette: "avance", miroir: "oui" } },
-  nexus: { nom: "Nexus", sv: "reflet", c: { dessin: "nexus", marque: "rayon", forme: "coupe", contour: "filet", lumiere: "neon", force: "douce" } },
-  cristal: { nom: "Cristal", sv: "suit", c: { reflet: "irise", forme: "ronds", matiere: "verre", contour: "filet", lumiere: "lueur" } },
-  brume: { nom: "Brume", sv: "", c: { forme: "arche", contour: "aucun", lumiere: "respire", force: "douce" } },
-  astre: { nom: "Astre", sv: "eclaire", c: { forme: "doux", contour: "filet", lumiere: "contre", force: "forte" } },
-  tirage: { nom: "Tirage papier", sv: "", c: { reflet: "doux", forme: "droits", matiere: "papier", contour: "aucun", lumiere: "aucune" } },
-  estampe: { nom: "Estampe", sv: "", c: { reflet: "doux", forme: "droits", contour: "trait", lumiere: "aucune" } },
-  musee: { nom: "Musée", sv: "eclaire", c: { forme: "droits", matiere: "dore", contour: "aucun", lumiere: "lampe", couleur: "chaude" } },
-  foyer: { nom: "Foyer", sv: "", c: { forme: "doux", matiere: "bois", contour: "aucun", lumiere: "lueur", couleur: "chaude", force: "douce" } },
-  grimoire: { nom: "Grimoire", sv: "bascule", c: { forme: "biseau", matiere: "cuir", contour: "aucun", lumiere: "respire", force: "douce" } },
-  borne: { nom: "Borne d'arcade", sv: "agrandit", c: { forme: "crans", contour: "trait", lumiere: "neon" } },
-  terminal: { nom: "Terminal", sv: "eclaire", c: { forme: "coupe", contour: "coins", lumiere: "lueur", force: "douce" } },
-  seance: { nom: "Salle obscure", sv: "agrandit", c: { forme: "droits", contour: "aucun", lumiere: "sol", image: "autres" } },
-  lame: { nom: "Lame", sv: "tourne", c: { forme: "biseau", contour: "trait", lumiere: "contre", force: "douce" } },
+  origine: { nom: "Nexus", et: "", c: { dessin: "nexus", marque: "rayon", contour: "aucun", fond: "oeuvre" } },
+  signal: { nom: "Signal", et: "", c: { dessin: "signal", marque: "trait", contour: "aucun" }, o: { dessin: "signal", marque: "trait" } },
+  tenir: { nom: "Carte à tenir", et: "", c: { dessin: "carte", contour: "aucun" }, o: { marque: "halo", reflet: "doux" } },
+  eventail: { nom: "Sceau", et: "", c: { dessin: "sceau", marque: "halo", fond: "oeuvre", contour: "aucun" }, o: { marque: "halo" } },
+  console: { nom: "Console", et: "", c: { forme: "droits", contour: "aucun", vedette: "sombre", miroir: "oui", fond: "oeuvre" }, o: { marque: "rayon", miroir: "non" } },
+  nexus: { nom: "Nexus Apogée", et: "verre", c: { dessin: "nexus", marque: "equerres", reflet: "irise", contour: "aucun", fond: "oeuvre" }, o: { marque: "equerres" } },
+  cristal: { nom: "Cristal", et: "verre", c: { forme: "ronds", matiere: "verre", reflet: "irise", marque: "halo", contour: "aucun", fond: "oeuvre" }, o: { marque: "halo", reflet: "irise" } },
+  brume: { nom: "Brume", et: "verre", c: { dessin: "carte", marque: "halo", reflet: "irise", contour: "aucun" }, o: { marque: "halo", reflet: "doux" } },
+  astre: { nom: "Astre", et: "metal", c: { dessin: "sceau", marque: "halo", reflet: "irise", contour: "aucun", fond: "oeuvre" }, o: { marque: "halo", reflet: "irise" } },
+  tirage: { nom: "Tirage papier", et: "papier", c: { reflet: "doux", forme: "droits", matiere: "papier", marque: "trait", contour: "aucun" }, o: { marque: "trait", reflet: "doux" } },
+  estampe: { nom: "Estampe", et: "papier", c: { dessin: "sceau", marque: "rayon", reflet: "aucun", contour: "aucun" }, o: { marque: "rayon", reflet: "aucun" } },
+  musee: { nom: "Musée", et: "bois", c: { forme: "droits", matiere: "dore", marque: "rayon", reflet: "doux", vedette: "sombre", contour: "aucun" }, o: { marque: "rayon", reflet: "doux", vedette: "sombre" } },
+  foyer: { nom: "Foyer", et: "bois", c: { dessin: "carte", reflet: "doux", contour: "aucun" }, o: { marque: "rayon", reflet: "doux" } },
+  grimoire: { nom: "Grimoire", et: "bois", c: { dessin: "sceau", marque: "rayon", reflet: "doux", vedette: "sombre", contour: "aucun", fond: "oeuvre" }, o: { marque: "rayon", reflet: "doux", vedette: "sombre" } },
+  borne: { nom: "Borne d'arcade", et: "metal", c: { dessin: "signal", marque: "fleche", contour: "aucun" }, o: { dessin: "signal", marque: "fleche" } },
+  terminal: { nom: "Terminal", et: "metal", c: { dessin: "nexus", marque: "equerres", reflet: "doux", contour: "aucun" }, o: { marque: "equerres", reflet: "doux" } },
+  seance: { nom: "Salle obscure", et: "metal", c: { dessin: "signal", marque: "fleche", vedette: "sombre", contour: "aucun" }, o: { dessin: "signal", marque: "fleche", vedette: "sombre" } },
+  lame: { nom: "Laque", et: "bois", c: { dessin: "sceau", marque: "rayon", reflet: "doux", contour: "aucun", fond: "oeuvre" }, o: { marque: "rayon", reflet: "doux" } },
 };
-const STYLE_DE = { "os-ciel": "tirage", "os-salon": "foyer", "os-brume": "brume", "os-royaume": "estampe", "os-maudites": "lame", "os-veilleurs": "lame", "os-samhain": "grimoire", "os-apogee": "nexus", "os-nebuleuse": "cristal", "os-astre": "astre", "os-seance": "seance", "os-tokyo": "nexus", "os-foret": "brume", "os-labo": "terminal", "os-ocean": "cristal", "os-cozy": "foyer", "os-holo": "nexus", "os-tengoku": "lame", "os-sakura": "brume", "os-pluie": "foyer", "os-clairiere": "tirage", "os-prairie": "tirage", "os-cosmos": "cristal", "os-retro": "borne", "os-jardins": "tirage", "os-belle": "musee", "os-grandtour": "tirage", "os-edo": "estampe", "os-soirs": "brume", "os-espaces": "tirage", "os-vienne": "musee", "os-hiver-neige": "tirage", "os-hiver-crepuscule": "musee", "os-hiver-lune": "brume", "os-hiver-villes": "musee", "os-terres": "grimoire", "os-brumes": "nexus", "os-neo": "nexus", "os-estampe": "estampe", "os-nocturne": "astre", "os-nostalgie": "tirage", "os-sanspeur": "grimoire", "os-orbite": "cristal" };
-export const styleDe = (cle, raw) => STYLES_CARTE[raw?.style] || STYLES_CARTE[STYLE_DE[cle]] || STYLES_CARTE.origine;
+const STYLE_DE = { "os-ciel": "tenir", "os-salon": "foyer", "os-brume": "brume", "os-royaume": "estampe", "os-maudites": "lame", "os-veilleurs": "grimoire", "os-samhain": "grimoire", "os-apogee": "nexus", "os-nebuleuse": "cristal", "os-astre": "astre", "os-seance": "seance", "os-tokyo": "origine", "os-foret": "console", "os-labo": "terminal", "os-ocean": "cristal", "os-cozy": "foyer", "os-holo": "nexus", "os-tengoku": "lame", "os-sakura": "brume", "os-pluie": "foyer", "os-clairiere": "tenir", "os-prairie": "tenir", "os-cosmos": "cristal", "os-retro": "borne", "os-jardins": "tirage", "os-belle": "musee", "os-grandtour": "tirage", "os-edo": "estampe", "os-soirs": "eventail", "os-espaces": "tirage", "os-vienne": "musee", "os-hiver-neige": "tenir", "os-hiver-crepuscule": "musee", "os-hiver-lune": "brume", "os-hiver-villes": "musee", "os-terres": "grimoire", "os-brumes": "nexus", "os-neo": "origine", "os-estampe": "estampe", "os-nocturne": "console", "os-nostalgie": "tirage", "os-sanspeur": "grimoire", "os-orbite": "cristal", "os-stx-creme": "tirage", "os-stx-bleu": "origine", "os-stx-anthracite": "console",
+  "m-cote": "cristal", "m-col": "tenir", "m-boulevard": "signal", "m-vacances": "tenir", "m-nuages": "brume", "m-lointain": "grimoire", "m-archipel": "cristal", "m-orage": "console", "m-glacier": "nexus", "m-abysse": "cristal", "m-elysium": "musee", "m-supernova": "astre", "m-yorha": "terminal", "m-aincrad": "eventail", "m-frontiere": "lame", "m-helios": "astre", "k-dorm": "foyer", "k-nuit": "signal", "k-ecole": "tirage", "k-rue": "origine", "m-chambre-bleue": "brume", "m-studio-vert": "foyer", abysse: "origine" };
+// un thème créé par l'artiste, un profil ou un ancien thème : son style vient de sa matière, sinon de ses couleurs ; toujours le même pour un même thème
+const PAR_MATIERE = { papier: "tirage", washi: "estampe", grimoire: "grimoire", cozy: "foyer", musee: "musee", borne: "borne", terminal: "terminal", holo: "nexus", artiste: "musee", gothique: "lame", relief: "tenir", verre: "cristal" };
+const clair = (h) => { const m = /^#([0-9a-f]{6})$/i.exec(h || ""); if (!m) return false; const n = parseInt(m[1], 16); return ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10 > 140; };
+export const styleAuto = (cle, def) => { const m = PAR_MATIERE[def?.habillage] || PAR_MATIERE[def?.pages?.panneaux]; if (m) return m; const L = clair(def?.colors?.bg) ? ["tenir", "tirage", "estampe"] : ["origine", "astre", "signal", "console", "eventail", "nexus", "lame"]; return L[[...String(cle || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % L.length]; };
+export const cleStyle = (cle, raw, def) => (STYLES_CARTE[raw?.style] ? raw.style : STYLE_DE[cle] || styleAuto(cle, def));
+export const styleDe = (cle, raw, def) => STYLES_CARTE[cleStyle(cle, raw, def)] || STYLES_CARTE.origine;
 // Le rayon (31 déc., Brichel) : le sien d'origine, exactement comme avant, et ses matières. La planche est une option, avec sa propre matière.
-export const ETAGERES = [["", "D'origine"], ["bois", "Bois"], ["verre", "Verre"], ["metal", "Métal"], ["papier", "Papier"], ["planche", "Planche"], ["aucune", "Aucun"]];
+export const ETAGERES = [["origine", "D'origine"], ["bois", "Bois"], ["verre", "Verre"], ["metal", "Métal"], ["papier", "Papier"], ["planche", "Planche"], ["aucune", "Aucun"]];
 export const PLANCHES = [["", "De la Station"], ["bois", "Bois"], ["verre", "Verre"], ["metal", "Métal"], ["papier", "Papier"]];
 // Le cadre de la Station (toutes les pages)
 export const MENU = {
@@ -117,11 +125,12 @@ export const blocOf = (k) => BLOCS.find((b) => b.key === k);
 
 // ce que l'Explorer, la page d'une œuvre et les sorties posent sur leur racine : tout le style est en CSS
 // les cartes et les objets n'ont pas la même rangée par défaut : les cartes de face, les objets sur la tranche (Brichel, 31 déc.)
-export const lookDe = (look, objets) => (objets ? { ...look, carte: { ...look.carte, pose: look.carte.poseo } } : look);
+// pose : la disposition d'une rangée, choisie dans Composer ; sans elle, celle que le thème avait avant
+export const lookDe = (look, objets, pose) => { const c = objets ? look.objet : look.carte; return { ...look, carte: { ...c, pose: pose || (objets ? c.poseo : c.pose) } }; };
 export const attrsCarte = (r) => ({ "data-sv": r.touche || "leve", "data-ds": r.carte.dessin, "data-mq": r.carte.marque, "data-fo": r.carte.dessin === "nue" ? r.carte.forme : r.carte.dessin === "carte" ? "ronds" : "droits", "data-ma": r.carte.dessin === "nue" ? r.carte.matiere : "nue", "data-ct": r.carte.dessin === "nue" ? r.carte.contour : "aucun", "data-lu": r.carte.lumiere, "data-lc": r.carte.couleur, "data-lf": r.carte.force, "data-im": r.carte.image, "data-ti": r.carte.titre, "data-ar": r.carte.arrivee, "data-an": r.carte.angle, "data-et": ["planche", "aucune"].includes(r.etagere) ? r.etagere : "bac", "data-pm": r.planche || "", "data-rf": r.carte.reflet, "data-ve": r.carte.vedette, "data-po": r.carte.pose, "data-mi": r.carte.miroir, "data-fd": r.carte.fond });
 
 // Réglage complet (avec les valeurs par défaut) à partir de ce qui est stocké dans le thème
-export function resolveBlocs(raw = {}, cle = "") {
+export function resolveBlocs(raw = {}, cle = "", def = null) {
   // 24 déc. (Brichel) : « Dernières sorties » prend la place d'« Accès rapide », qui vit maintenant dans « Ta pile » (onglet En cours).
   // Un thème enregistré avant ne connaît pas la section : elle prend la place de l'autre. Ensuite, ce que l'éditeur choisit est respecté.
   const avant = !(raw.order || []).includes("sorties"); const known = (raw.order || []).filter((k) => blocOf(k));
@@ -132,15 +141,20 @@ export function resolveBlocs(raw = {}, cle = "") {
   // anciens réglages lourds retirés : rideau → glisse, flou → fondu
   const OLD = { rideau: "glisse", flou: "fondu" };
   const hab = Object.fromEntries(BLOCS.map((b) => { const h = { ...(raw.hab?.[b.key] || {}) }; if (OLD[h.entree]) h.entree = OLD[h.entree]; return [b.key, h]; }));
-  const sty = styleDe(cle, raw.carte), choix = Object.fromEntries(Object.entries(CARTE).filter(([k, { o }]) => o.some(([x]) => x === raw.carte?.[k])).map(([k]) => [k, raw.carte[k]]));
+  const sty = styleDe(cle, raw.carte, def), choix = Object.fromEntries(Object.entries(CARTE).filter(([k, { o }]) => o.some(([x]) => x === raw.carte?.[k])).map(([k]) => [k, raw.carte[k]]));
   const carte = Object.fromEntries(Object.entries(CARTE).map(([k, { o, d }]) => [k, choix[k] || sty.c[k] || d || o[0][0]]));
-  return { order, off, v, hab, carte, choix, style: raw.carte?.style || "", touche: raw.carte?.touche ?? sty.sv, toucheMis: raw.carte?.touche, repos: raw.repos || "", survol: raw.survol || "", etagere: ETAGERES.some(([k]) => k === raw.etagere) ? raw.etagere : "", planche: raw.planche || "" };
+  // les objets ont leurs réglages à eux ; avant, ils suivaient les cartes : un choix déjà fait reste
+  const garde = (src) => Object.fromEntries(Object.entries(CARTE).filter(([k, { o }]) => o.some(([x]) => x === src?.[k])).map(([k]) => [k, src[k]]));
+  const choixO = raw.objet ? garde(raw.objet) : Object.fromEntries(Object.entries(choix).filter(([k]) => ["angle", "marque", "reflet", "vedette", "fond", "taille", "arrivee", "pose", "poseo", "lumiere", "couleur", "force"].includes(k)));
+  const objet = Object.fromEntries(Object.entries(CARTE).map(([k, { o, d }]) => [k, choixO[k] || sty.o?.[k] || (k === "dessin" ? "nue" : k === "miroir" ? "non" : k === "taille" ? carte.taille : sty.c[k]) || d || o[0][0]]));
+  const et = ETAGERES.some(([k]) => k === raw.etagere) ? raw.etagere : "";
+  return { order, off, v, hab, carte, objet, choix, choixO, etagereMis: et, style: raw.carte?.style || "", touche: raw.carte?.touche ?? "", toucheMis: raw.carte?.touche, repos: raw.repos || "", survol: raw.survol || "", etagere: (et || sty.et || "").replace("origine", ""), planche: raw.planche || "" };
 }
-export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, etagere: r.etagere, ...(r.planche ? { planche: r.planche } : {}), carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) } });
+export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, etagere: r.etagereMis, ...(r.planche ? { planche: r.planche } : {}), carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) }, objet: r.choixO });
 
 // Les blocs du thème actif
 export function useBlocs() {
   const { theme } = useApp();
   const s = useThemeState();
-  return resolveBlocs(themeDef(theme, s)?.blocs || {}, themeDef(theme, s)?.origine || theme);
+  return useMemo(() => { const def = themeDef(theme, s); return resolveBlocs(def?.blocs || {}, def?.origine || theme, def); }, [s.docs, s.draft, theme]); // eslint-disable-line react-hooks/exhaustive-deps
 }

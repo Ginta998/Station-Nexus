@@ -68,7 +68,8 @@ export function ThemeBtn({ btn: bstyle = btn }) {
           {peut("theme") && <p className="stm-h mono">THÈMES · {THEMES.length}</p>}
           {peut("theme") && <Suspense fallback={null}><ThemeAccordion petit themes={THEMES} theme={theme} isAdmin={false} onPick={(k) => { sfx("select"); setTheme(k); }} fams={st0?.theme_fams || {}} /></Suspense>}
           <div>
-            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Éditeur de thème</span><span className="kj">→</span></button>}
+            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Changer le thème, en grand</span><span className="kj">→</span></button>}
+            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-composer")), 400); }} data-testid="theme-open-composer"><span className="nm">Composer mon accueil</span><span className="kj">→</span></button>}
           </div>
         </div>
       </>, document.body)}
