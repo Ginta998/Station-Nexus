@@ -1,7 +1,7 @@
 // Une affiche composée part en deux temps : ses images tout de suite, puis ses films, fabriqués derrière pendant qu'on continue.
 import { toast } from "sonner";
 import { getAffiche, saveAffiche, uploadVideo } from "@/lib/api";
-import { pret, enFilm, derriere, DEBOUT, UNE, FOND, FOND_V } from "./atelier";
+import { pret, enPaysage, enFilm, derriere, DEBOUT, UNE, FOND, FOND_V } from "./atelier";
 
 const TOURS = new Map(); // une œuvre -> la fabrication en cours (une nouvelle affiche arrête l'ancienne)
 export const enCours = (id) => TOURS.has(id);
@@ -20,7 +20,7 @@ export async function animer(id, affiche, { reglages, sources, oeuvre }, onFini)
   const dire = (k) => { const n = Math.floor(k * 20) * 5; if (n !== dit) { dit = n; toast.loading(`L'affiche s'anime · ${n} %`, { id: tid }); } };
   dire(0); let veille = null; try { veille = await navigator.wakeLock?.request("screen"); } catch (_) { /* rien */ }
   try {
-    const S = await pret(reglages, { ...oeuvre, images: sources }), D = derriere(S), L = [["une", UNE, S], ["affiche", DEBOUT, S], ["fond_v", FOND_V, D], ["fond", FOND, D]], poids = ([, f]) => f.film.w * f.film.h * f.film.tours, tot = L.reduce((n, x) => n + poids(x), 0); let fait = 0;
+    const O = { ...oeuvre, images: sources }, S = await pret(reglages, O), P = await pret(enPaysage(reglages), O), D = derriere(S), L = [["une", UNE, P], ["affiche", DEBOUT, S], ["fond_v", FOND_V, D], ["fond", FOND, derriere(P)]], poids = ([, f]) => f.film.w * f.film.h * f.film.tours, tot = L.reduce((n, x) => n + poids(x), 0); let fait = 0;
     for (const x of L) {
       const [kind, f, Si] = x, a = fait / tot, b = (fait += poids(x)) / tot, film = await enFilm(Si, f.film, (k) => dire(a + (b - a) * k * 0.97), mort); if (!film || mort()) return;
       await uploadVideo(id, kind, new File([film], `${kind}.${film.type.includes("webm") ? "webm" : "mp4"}`, { type: film.type }), null, affiche.v);

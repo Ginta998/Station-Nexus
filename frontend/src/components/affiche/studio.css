@@ -89,3 +89,10 @@
 @media(hover:hover){.afx .porte:hover{transform:translateY(-4px)}}.afx .porte:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 @media(max-width:700px){.afx .portes{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;padding:4px 14px 16px}.afx .pv{padding:14px}.afx .pv img{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){.afx .porte,.afx .pv canvas{transition:none}}
+
+/* 31 déc. : les deux formats de l'affiche. Au téléphone on en voit un à la fois, en grand ; sur ordinateur les deux, celui qu'on règle est net */
+.afx .formats{flex:none!important;width:min(420px,calc(100% - 36px));margin:4px auto 10px}.afx .formats button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px}.afx .formats i{display:block;border:2px solid currentColor;width:13px;height:19px}.afx .formats .fp{width:23px;height:14px}
+.afx .outils .formats{width:100%;margin:0 0 22px;position:sticky;top:0;z-index:2}
+.afx .scene .toile{transition:opacity .3s}.afx .scene:not(.couche) .large,.afx .scene.couche .debout{opacity:.38}
+.afx .salle.couche .vue{height:auto;width:min(86cqw,calc(96cqh*16/9));aspect-ratio:16/9}.afx .salle.couche .fil button{width:80px;height:45px}.afx .e-choix{display:flex;flex-direction:column}
+@media(max-width:820px){.afx .scene.couche{height:calc((100vw - 32px)*9/16 + 18px);padding:4px 0 14px}.afx .scene.couche .debout{display:none}.afx .scene.couche .large{display:block;opacity:1;height:auto;width:min(100cqw,calc((100cqh - 18px)*16/9))}}

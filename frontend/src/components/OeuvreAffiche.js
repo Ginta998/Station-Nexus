@@ -83,7 +83,7 @@ export default function OeuvreAffiche({ c, img, onSaved, onAffiche, sfx, viens =
       </div>
       <Paysage c={c} img={vue} onSaved={onSaved} sfx={sfx} creer={creerLarge} />
       {cherche && <Suspense fallback={<Attente />}><ChoisirImage titre="Son affiche" onPrendre={prendre} onClose={() => setCherche(false)} /></Suspense>}
-      {compose && <Suspense fallback={<Attente />}><ComposerAffiche c={c} onClose={() => setCompose(false)} onFait={faiteIci} /></Suspense>}
+      {compose && <Suspense fallback={<Attente />}><ComposerAffiche c={c} vers={pour.current === "large" ? "large" : "debout"} onClose={() => setCompose(false)} onFait={faiteIci} /></Suspense>}
     </div>
   );
 }
