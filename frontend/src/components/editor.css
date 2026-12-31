@@ -826,3 +826,8 @@ html.eco .rl-only *{animation:none!important}
 .rs-titre small{font-family:var(--font-body,inherit);font-size:15px;line-height:1.45;text-transform:none;letter-spacing:0;font-weight:400}
 @media (max-width:640px){.rs-titre{font-size:clamp(17px,5.1vw,20px)}.rs-titre small{flex-basis:100%;font-size:14px}
  .rl-set .rl-top{flex-wrap:nowrap}.rl-set .rl-top-acts{width:auto;order:0;margin-left:auto}}
+
+/* 31 déc. : les miniatures des mondes ne coûtent rien hors de l'écran, et se figent une fois posées */
+.rl-wsthumb{content-visibility:auto;contain:layout paint style;contain-intrinsic-size:auto 160px}
+.wtp.thumb.fige *,.wtp.thumb.fige *::before,.wtp.thumb.fige *::after{animation-play-state:paused!important;transition:none!important;will-change:auto!important}
+.wtp.thumb *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

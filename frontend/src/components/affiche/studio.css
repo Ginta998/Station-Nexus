@@ -79,3 +79,13 @@
 .afx .img-v{flex:1;min-height:0;position:relative;margin:4px 16px 0;display:grid;place-items:center}.afx .img-v :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.afx .img-v.damier{background:repeating-conic-gradient(#8a8a8a 0 25%,#a2a2a2 0 50%) 0 0/22px 22px}.afx .img-v span{font-size:18px;color:var(--text-secondary)}.afx .img-v:has(>span){background:var(--sur)}
 .afx .img-o{flex:none;padding-top:14px}.afx .img-o .source{padding-bottom:6px}.afx .e-image .bas{padding-top:6px}.afx .e-image .bas .fort{flex:1;max-width:620px}.afx .groupes{margin:0 auto 10px}.afx .nb{font-size:15px;color:var(--text-secondary);padding-right:4px}
 @media(max-width:600px){.afx .pas button{font-size:13.5px}}@media(max-width:350px){.afx .pas button{font-size:12px;padding:0}}
+
+/* le départ : deux portes, rien d'autre */
+.afx .portes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:20px;width:min(1100px,100%);margin:0 auto;padding:8px 20px 24px;box-sizing:border-box}
+.afx .porte{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:0 0 16px;border:0;background:var(--sur);color:var(--text-primary);text-align:left;cursor:pointer;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.afx .porte b{font:700 clamp(19px,2vw,26px)/1.2 var(--font-display,inherit);padding:14px 18px 0}.afx .porte small{font-size:15px;line-height:1.35;color:var(--text-secondary);padding:0 18px}
+.afx .pv{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:22px;overflow:hidden}.afx .pv img{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px);object-fit:contain}.afx .pv svg{width:72px;height:72px;opacity:.8}
+.afx .pv canvas{min-width:0;flex:0 1 auto;height:auto;width:auto;max-width:calc((100% - 20px)/3);max-height:100%;aspect-ratio:2/3;object-fit:contain;opacity:0;transition:opacity .35s}.afx .pv canvas.la{opacity:1}
+@media(hover:hover){.afx .porte:hover{transform:translateY(-4px)}}.afx .porte:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+@media(max-width:700px){.afx .portes{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px;padding:4px 14px 16px}.afx .pv{padding:14px}.afx .pv img{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}}
+@media(prefers-reduced-motion:reduce){.afx .porte,.afx .pv canvas{transition:none}}

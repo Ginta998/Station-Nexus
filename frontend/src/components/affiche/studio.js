@@ -70,13 +70,24 @@ export function ouvrirStudio(racine, { oeuvre, depart, fermer, garder, erreur, c
     ecran("decoupe", "Détourer", revenir, [], ...d.noeuds); pas.hidden = true; quitter = d.fermer; }
   // ---------- 1. l'image : laquelle, et entière ou détourée ----------
   async function lImage() {
-    const moi = ++no; ecran("attente", "L'image", fermer, []); etape("image"); const S = await pret({ modele: "seule", fond: "#2d4a6d", police: "dela", img: a.img, entier: 1, coupe: a.coupe, fondImg: a.fondImg, logo: a.logo }, o); if (mort || moi !== no) return; if (!S.image) a.sans = 1;
+    const moi = ++no; ecran("attente", "L'image", leDepart, []); etape("image"); const S = await pret({ modele: "seule", fond: "#2d4a6d", police: "dela", img: a.img, entier: 1, coupe: a.coupe, fondImg: a.fondImg, logo: a.logo }, o); if (mort || moi !== no) return; if (!S.image) a.sans = 1;
     const g = groupeDe(a), src = o.images[g === "detoure" && o.images[a.coupe] ? a.coupe : S.i0], suite = () => choixModele(), decouper = () => detourer(S, lImage, lImage), propre = g === "detoure" && !o.images[a.coupe] && S.decoupable ? (await lue(src))?.fig : null; if (mort || moi !== no) return;
     const choisirImage = async () => { if (await changerImage()) lImage(); }, vue = el("button", { class: "img-v" + (g === "detoure" ? " damier" : ""), "aria-label": S.image ? "Changer l'image" : "Mettre une image", onclick: choisirImage, "data-testid": "image-vue" }); if (g === "sans") vue.append(el("span", {}, S.image ? "Affiche sans image" : "Mettre une image")); else vue.append(propre ? Object.assign(propre.c.cloneNode(), {}) : el("img", { src, alt: "Ton image" })); if (g !== "sans" && propre) vue.firstChild.getContext("2d").drawImage(propre.c, 0, 0);
     const mettre = (k) => { if (k === g) return; if (k !== "sans" && !S.image) { choisirImage(); return; } if (k === "detoure" && !S.propre) { decouper(); return; } a = { ...a, sans: k === "sans" ? 1 : undefined, entier: k === "entier" ? (S.decoupable ? 1 : 2) : k === "detoure" ? 0 : a.entier }; lImage(); };
-    ecran("image", "L'image", fermer, [el("button", { class: "calme", onclick: ouvrirFichier, "aria-label": "Ouvrir une affiche enregistrée", "data-testid": "affiche-ouvrir" }, "Ouvrir")], vue,
+    ecran("image", "L'image", leDepart, [el("button", { class: "calme", onclick: ouvrirFichier, "aria-label": "Ouvrir une affiche enregistrée", "data-testid": "affiche-ouvrir" }, "Ouvrir")], vue,
       el("div", { class: "img-o" }, el("div", { class: "groupes", role: "group", "aria-label": "Ton image" }, ...GROUPES.map(([k, nom]) => el("button", { "aria-pressed": String(k === g), "data-testid": "groupe-" + k, onclick: () => mettre(k) }, nom))), el("div", { class: "source" }, el("button", { class: "calme", onclick: choisirImage, "data-testid": "affiche-image" }, S.image ? "Changer l'image" : "Mettre une image"), g === "detoure" && S.decoupable && el("button", { class: "calme", onclick: decouper, "data-testid": "affiche-retoucher" }, "Retoucher la découpe"))),
       el("div", { class: "bas" }, el("button", { class: "fort", onclick: suite, "data-testid": "affiche-suite" }, "Choisir un modèle"))); etape("image");
+  }
+  // ---------- 0. le départ (31 déc., Brichel : « un choix clair au départ ») : ton image, ou un modèle ----------
+  async function leDepart() {
+    const moi = ++no; ecran("attente", "L'affiche", fermer, []); etape(""); const S = await pret({ modele: "signe", fond: "#2d4a6d", police: "dela", img: a.img, entier: 1 }, o); if (mort || moi !== no) return; const ai = !!S.image;
+    const M = modeles(S.coul, ai ? "entier" : "sans", S.tous?.length || 1), trois = [0, Math.floor(M.length / 3), Math.floor((2 * M.length) / 3)].map((i) => M[i]).filter(Boolean), cvs = trois.map(() => el("canvas", { width: 300, height: 450, "aria-hidden": "true" }));
+    const porte = (id, vue, t, m, f) => el("button", { class: "porte", onclick: f, "data-testid": "depart-" + id }, el("span", { class: "pv pv-" + id }, ...vue), el("b", {}, t), el("small", {}, m));
+    ecran("depart", "Ton affiche", fermer, [el("button", { class: "calme", onclick: ouvrirFichier, "aria-label": "Ouvrir une affiche enregistrée" }, "Ouvrir")],
+      el("div", { class: "portes" },
+        porte("image", [ai ? el("img", { src: o.images[S.i0], alt: "" }) : ico("image")], ai ? "Partir de mon image" : "Envoyer mon image", ai ? "Celle de l'œuvre, ou une autre" : "Une photo, un dessin, une affiche déjà faite", async () => { if (ai || (await changerImage())) lImage(); }),
+        porte("modele", cvs, "Partir d'un modèle", "Tout est composé, tu changes ce que tu veux", () => { if (!ai) a.sans = 1; choixModele(); }))); etape("");
+    for (let i = 0; i < trois.length; i++) { const X = await pret({ ...a, ...trois[i].a, ...(ai ? {} : { sans: 1 }) }, o); if (mort || moi !== no) return; const av = [CAM.x, CAM.y]; CAM.x = CAM.y = 0; peindre(cvs[i].getContext("2d"), 300, 450, X, FIXE); [CAM.x, CAM.y] = av; cvs[i].classList.add("la"); }
   }
   // ---------- 2. le modèle : tous, avec cette image ----------
   async function choixModele() {
@@ -173,7 +184,7 @@ export function ouvrirStudio(racine, { oeuvre, depart, fermer, garder, erreur, c
 
   (async () => { // une image illisible (un autre site qui refuse) ne reste pas dans la liste
     ecran("attente", "L'affiche", fermer, []); const bons = []; for (const s of o.images) if (await lue(s)) bons.push(s); if (mort) return; if (o.images.length && !bons.length) erreur("Cette image vient d'un site qui ne la prête pas : ajoute-la depuis ton appareil."); o.images = bons;
-    if (depart?.modele && MODELES[depart.modele]) fini(fermer); else lImage();
+    if (depart?.modele && MODELES[depart.modele]) fini(fermer); else leDepart();
   })().catch(() => { if (!mort) { erreur("L'atelier de l'affiche ne s'est pas ouvert."); fermer(); } });
 
   return { retour: () => { if (!feuille.hidden) { plier(); return false; } if (retour === fermer) return true; retour(); return false; }, detruire: () => { mort = true; quitter?.(); if (live) live.mort = true; window.removeEventListener("pointermove", bouge); setTimeout(() => neufs.forEach((u) => URL.revokeObjectURL(u)), 6e4); racine.replaceChildren(); }, get ecran() { return ecr; }, get reglages() { return a; } };
