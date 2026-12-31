@@ -30,6 +30,6 @@ export default function MesOutils({ une, sortie, sortieDit, annoncer, brouillons
         <ul>{brouillons.map((c) => <li key={c.id}><IoDocumentTextOutline size={22} aria-hidden="true" /><span>{c.title || "Sans titre"}</span>
           {sur === c.id ? <div><button type="button" className="non" disabled={!!parti} onClick={async () => { setParti(c.id); await supprimer(c); setParti(""); setSur(""); }} data-testid={`brouillon-oui-${c.id}`}>{parti === c.id ? "Suppression…" : "Supprimer pour de bon"}</button><button type="button" onClick={() => setSur("")}>Garder</button></div>
             : <div><button type="button" onClick={va(() => ouvrir(c))} data-testid={`brouillon-ouvrir-${c.id}`}>Ouvrir</button><button type="button" onClick={() => setSur(c.id)} data-testid={`brouillon-supprimer-${c.id}`}>Supprimer</button></div>}</li>)}</ul>
-        <button type="button" className="tout" disabled={enCours} onClick={va(publier)} data-testid="home-publier-tout">{enCours ? "Mise en ligne…" : n > 1 ? "Tout mettre en ligne" : "Mettre en ligne"}</button></div>}
+        {!sur && <button type="button" className="tout" disabled={enCours} onClick={va(publier)} data-testid="home-publier-tout">{enCours ? "Mise en ligne…" : n > 1 ? "Tout mettre en ligne" : "Mettre en ligne"}</button>}</div>}
     </section></div>, document.body);
 }
