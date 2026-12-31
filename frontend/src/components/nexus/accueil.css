@@ -96,3 +96,6 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 /* grand écran sans grande image : l'affiche entière à droite, devant elle-même en flou */
 .xp-gi .xp-im.deb{object-fit:contain!important;object-position:50% 50%;padding:18px 0}@media(min-width:801px){.xp-gi .xp-im.deb{object-position:82% 50%;padding:3.5% 0;box-sizing:border-box}}
 @media(max-width:800px){.xp-g:not(:has(.xp-ou)){--en:26px}}
+/* au téléphone, la une prend tout le premier écran : « Modifier » se pose dessus, jamais sur un titre */
+@media(max-width:767px){.sx-exp.acx .hero.unp{height:calc(var(--ue,100vh) - 14px)}.acx .hero.unp .unp-tx{padding-bottom:30px;padding-right:20px}}
+.sx-exp.acx .nb .seclabel .lt{flex:0 1 auto;min-width:0}.sx-exp.acx .nb .seclabel h2{white-space:normal;overflow-wrap:break-word;min-width:0}
