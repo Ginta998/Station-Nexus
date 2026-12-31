@@ -106,8 +106,8 @@
 @media (hover:hover){.xp-cs button:not(.on):hover i{background:color-mix(in srgb,var(--brand) 22%,var(--sf,var(--bg-primary)));transform:scale(1.1)}.xp-cs button:hover b{color:var(--ink,var(--text-primary))}}
 .xp-gr .xp-so{margin-top:10px;padding-top:9px}.xp-gr .xp-so i{display:none}.xp-gr .xp-so b{font-size:clamp(14px,.86vw,17px)}
 /* ==== réglages du thème : la forme (rayon ou découpe), la même partout ==== */
-.xp,.po{--rr:min(var(--radius-base,8px),12px);--cp:none;--mg:0px;--lc:var(--brand);--lo:.75}
-:is(.xp,.po)[data-fo=droits]{--rr:0px}:is(.xp,.po)[data-fo=doux]{--rr:9px}:is(.xp,.po)[data-fo=ronds]{--rr:24px}:is(.xp,.po)[data-fo=arche]{--rr:120px 120px 10px 10px}
+.xp,.po{--rr:min(var(--radius-base,8px),3px);--cp:none;--mg:0px;--lc:var(--brand);--lo:.75}
+:is(.xp,.po)[data-fo=droits]{--rr:0px}:is(.xp,.po)[data-fo=doux]{--rr:5px}:is(.xp,.po)[data-fo=ronds]{--rr:14px}:is(.xp,.po)[data-fo=arche]{--rr:120px 120px 10px 10px}
 :is(.xp,.po)[data-fo=coupe]{--rr:0px;--cp:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
 :is(.xp,.po)[data-fo=biseau]{--rr:0px;--cp:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
 :is(.xp,.po)[data-fo=crans]{--rr:0px;--cp:polygon(0 10px,5px 10px,5px 5px,10px 5px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 5px,calc(100% - 5px) 5px,calc(100% - 5px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 5px) calc(100% - 10px),calc(100% - 5px) calc(100% - 5px),calc(100% - 10px) calc(100% - 5px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 5px),5px calc(100% - 5px),5px calc(100% - 10px),0 calc(100% - 10px))}
@@ -147,7 +147,7 @@
 .xp[data-lu=lampe] .xp-v::before{z-index:3;left:-10%;right:-10%;top:-34px;bottom:12%;background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 74%,transparent),color-mix(in srgb,var(--lc) 18%,transparent) 55%,transparent);clip-path:polygon(44% 0,56% 0,96% 100%,4% 100%);mix-blend-mode:screen;opacity:calc(var(--lo)*.62)}
 .xp:not([data-lu=aucune]):not([data-lu=lampe]):not([data-lu=sol]) .xp-v.obj::before{inset:-9% -24%;height:auto;border-radius:0;box-shadow:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--lc) 74%,transparent) 30%,color-mix(in srgb,var(--lc) 30%,transparent) 66%,transparent)}
 .xp[data-lu=respire] .xp-v::before{animation:xpRs 4.6s calc(var(--i,0)*-.7s) ease-in-out infinite alternate}@keyframes xpRs{from{opacity:.16}to{opacity:var(--lo)}}
-@media (max-width:800px){.xp-gi{overflow:hidden;border-radius:min(var(--rr),24px)!important;clip-path:var(--cp)}.xp[data-fo=arche] .xp-gi{border-radius:40px 40px 10px 10px!important}.xp[data-fo=arche]{--rr:70px 70px 8px 8px}.xp[data-fo=ronds]{--rr:20px}.xp:is([data-fo=coupe]){--cp:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}}
+@media (max-width:800px){.xp-gi{overflow:hidden;border-radius:min(var(--rr),24px)!important;clip-path:var(--cp)}.xp[data-fo=arche] .xp-gi{border-radius:40px 40px 10px 10px!important}.xp[data-fo=arche]{--rr:70px 70px 8px 8px}.xp[data-fo=ronds]{--rr:12px}.xp:is([data-fo=coupe]){--cp:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}}
 /* image au repos */
 .xp[data-im=nb] .xp-im{filter:grayscale(1)}.xp[data-im=teinte] .xp-cadre::before{content:"";position:absolute;inset:0;z-index:1;background:var(--brand);mix-blend-mode:color;opacity:.8;transition:opacity .5s}.xp[data-im=nb] .xp-im{transition:transform 1.2s var(--e),filter .5s}.xp-t{z-index:2}
 .xp[data-im=nb] .xp-c:is(:active,:focus-visible) .xp-im{filter:none}.xp[data-im=teinte] .xp-c:is(:active,:focus-visible) .xp-cadre::before{opacity:0}
@@ -226,7 +226,7 @@
 /* ==== le rayon d'origine (.ax-rack, dans alexandrie.css, nexus.css et blocs.css) : seulement la place de la nouvelle rangée ==== */
 .nx-root.xp-nr{padding-inline:0}.xp-bac{display:block!important;padding:0 0 32px!important}.xp-bac::after{bottom:auto!important;top:calc(30px + var(--bh))}
 .xp-bac>.xp-l{position:relative;z-index:1;margin:0!important;padding:30px var(--pad) 10px!important;scroll-padding-inline:var(--pad)!important}
-.xp-bac>.ax-rack-k{font-family:"Shippori Mincho","Noto Serif JP",serif;top:calc(30px + var(--bh)*.5)}.xp-bac>.ax-rack-tag{font-size:12px;letter-spacing:.14em;z-index:1}
+.xp-bac>.ax-rack-k{font-family:"Shippori Mincho","Noto Serif JP",serif;top:calc(30px + var(--bh)*.5)}.xp-bac>.ax-rack-tag{left:var(--bo);right:var(--bo);font-size:12px;letter-spacing:.14em;z-index:1}
 .xp-bac .xp-so{margin-top:20px!important;padding-top:0!important}.xp-bac .xp-so::before,.xp-bac .xp-so::after{display:none!important}
 .xp:is([data-ti=dessus],[data-ti=survol]) .xp-bac .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{margin:0!important;padding:50px 14px 13px!important}.xp:is([data-ti=dessus],[data-ti=survol]) .xp-bac>.xp-l{padding-bottom:30px!important}
 .xp-bac .xp-v:not(.obj)::after{content:"";position:absolute;z-index:-1;left:3%;right:3%;bottom:-6px;height:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent)}.xp-bac .xp-ob::after{bottom:-5px;height:12px}
@@ -255,21 +255,26 @@
 .xp-v.ti{z-index:3;transition:transform .1s linear!important}
 /* l'œuvre choisie */
 .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1),opacity .4s;transform-origin:50% 100%}.xp-l>.xp-c:first-child .xp-v:not(.obj){transform-origin:0 100%}
-.xp:not([data-ve=aucune]) .xp-c.ch{z-index:3}.xp:not([data-ve=aucune]) .xp-l:not(.seul) .xp-c.ch:not(.long) .xp-v{scale:1.045}.xp:not([data-ve=aucune]) .xp-c.ch.long .xp-v{scale:1.015}
+.xp:not([data-ve=aucune]) .xp-c.ch{z-index:3}.xp:not([data-ve=aucune]) .xp-l:not(.seul) .xp-c.ch:not(.long) .xp-v{scale:1.035}.xp:not([data-ve=aucune]) .xp-c.ch.long .xp-v{scale:none}
 .xp-cadre::before{border-radius:inherit}.xp-v:not(.obj) .xp-lu{transition:box-shadow .35s}
-.xp:not([data-ve=aucune]):not([data-rf=aucun]) .xp-c.ch .xp-v:not(.obj) .xp-lu::after{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text-primary) 82%,var(--brand)),inset 0 0 0 3px rgba(0,0,0,.35)}
+.xp:not([data-ve=aucune]):not([data-rf=aucun]) .xp-c.ch .xp-v:not(.obj) .xp-lu::after{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text-primary) 72%,transparent)}
 .xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.52) saturate(.55)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
 @media(hover:hover){.xp[data-sv=leve]:not([data-ve=aucune]) .xp-ray .xp-c:hover .xp-cadre{transform:none}}
 /* leur pose, autour de l'œuvre choisie */
-.xp[data-po=penchees] .xp-l .xp-c .xp-v:not(.ti){transform:skewX(5deg)}.xp[data-po=penchees] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:skewX(-5deg)}.xp[data-po=penchees] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}
-.xp[data-po=eventail] .xp-l .xp-c .xp-v:not(.ti){transform:perspective(700px) rotateY(17deg)}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:perspective(700px) rotateY(-17deg)}.xp[data-po=eventail] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}
+.xp[data-po=eventail] .xp-l .xp-c .xp-v:not(.ti){transform:perspective(700px) rotateY(26deg)}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:perspective(700px) rotateY(-26deg)}.xp[data-po=eventail] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}
 .xp[data-po=eventail] .xp-l .xp-c.long:not(.ch) .xp-v:not(.ti){transform:perspective(1100px) rotateY(8deg)!important}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c.long .xp-v:not(.ti){transform:perspective(1100px) rotateY(-8deg)!important}
 /* leur reflet : une trace sur la tranche, ou un vrai miroir au sol */
-.xp:not([data-rf=aucun]) .xp-ray .xp-rf{display:block;position:absolute;z-index:-1;left:0;right:0;top:100%;height:9px;overflow:hidden;opacity:.5}.xp-rf img{display:block;width:100%;object-fit:cover;transform:scaleY(-1)}
+.xp .xp-ray .xp-rf{position:absolute;z-index:-1;left:0;right:0;top:100%;overflow:hidden}.xp-rf img{display:block;width:100%;object-fit:cover;transform:scaleY(-1)}
 .xp:is([data-fo=coupe],[data-fo=biseau]) .xp-rf{left:22px;right:22px}.xp-ap .xp-rf{display:none!important}
 .xp[data-mi=oui] .xp-ray .xp-rf{display:block;height:58px;opacity:.55;-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,transparent -10%,#000 0,transparent)}.xp[data-mi=oui] .xp-ray .xp-so{margin-top:62px!important}.xp[data-mi=oui]:is([data-ti=dessus],[data-ti=survol]) .xp-ray .xp-c:not(.long) .xp-v:not(.obj)+.xp-so{margin-top:0!important}
 .xp[data-mi=oui] .xp-ray:has(.obj) .xp-so{margin-top:20px!important}
 /* derrière la rangée : l'image de l'œuvre choisie */
-.xp[data-fd=oeuvre] .xp-fd{display:block;position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}.xp-fd img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(26px) saturate(1.25);opacity:.5;animation:xpFo .8s ease backwards}
+.xp[data-fd=oeuvre] .xp-fd{display:block;position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}.xp-fd img{position:absolute;inset:-12%;width:124%;max-width:none;height:124%;object-fit:cover;filter:blur(26px) saturate(1.2);opacity:.4;animation:xpFo .8s ease backwards}
 .xp-ray:not(.xp-nr)>.xp-fd{inset:-20px calc(50% - 50vw)!important;-webkit-mask:linear-gradient(180deg,transparent,#000 25% 55%,transparent)!important;mask:linear-gradient(180deg,transparent,#000 25% 55%,transparent)!important}
 @media(prefers-reduced-motion:reduce){.xp-lu i{display:none!important}}
+/* 31 déc. midi (Brichel : « moins rond, moins gros, le rayon jusqu'au bout de l'écran ») */
+.xp-nr>.xp-bac{border-inline:0!important}.xp-ray .xp-cadre{box-shadow:0 1px 0 rgba(255,255,255,.05),0 10px 20px -10px rgba(0,0,0,.75)}
+.so-xp .xp-v.xp-v.xp-v:not(.ti){transform:none!important}
+.xp-l.mi{scroll-snap-type:x mandatory}.xp-l.mi>.xp-c{scroll-snap-align:center}.xp-l.mi .xp-v{transform-origin:50% 50%!important}.xp-l.mi .xp-c.ch .xp-v{scale:1.09!important}.xp-l.mi .xp-so{justify-content:center;text-align:center}.xp-l.mi .xp-so i{display:none}.xp-l.mi .xp-c:not(.ch) .xp-so{opacity:0}.xp-l.mi .xp-so{transition:opacity .3s}
+html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
+@media(max-width:800px){.xp-ray .xp-so{gap:6px}.xp-ray .xp-so b{font-size:14px;line-height:1.25}.xp-ray .xp-c:not(.long) .xp-so i{display:none}.xp-r h3{font-size:22px}.xp-r header{margin-bottom:8px;min-height:44px}.xp-r .long .xp-t b{font-size:min(21px,calc(var(--tw)/var(--lm)/.62))}}

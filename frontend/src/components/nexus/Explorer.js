@@ -66,40 +66,41 @@ export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, 
 export const Rayon = ({ h, bord = 0 }) => <i className="xp-pl" aria-hidden="true" style={{ top: h + 4, left: -bord - 1, right: -bord - 1 }} />;
 // Le rayon d'origine de Brichel, repris tel quel (.ax-rack : bac fumé, lumière du haut, kanji, tranche, étiquette), avec la nouvelle rangée dedans ; ou la planche ; ou rien.
 export const enBac = (look) => !["planche", "aucune"].includes(look.etagere);
-export const margeBac = (look, tel) => (enBac(look) ? (tel ? 16 : 30) : 0);
 // l'image de l'œuvre choisie, floutée derrière la rangée : les deux dernières se fondent l'une dans l'autre
 function Fond({ src }) {
   const [L, setL] = useState([]);
   useEffect(() => { if (!src) return undefined; let vif = true; const im = new window.Image(); im.onload = () => vif && setL((v) => (v[v.length - 1] === src ? v : [...v.filter((x) => x !== src).slice(-1), src])); im.src = src; return () => { vif = false; }; }, [src]);
   return <span className="xp-fd" aria-hidden="true">{L.map((s) => <img key={s} src={s} alt="" draggable={false} />)}</span>;
 }
-export function Ray({ look, l, h, g, bord, suite, tel, kanji, code, label, compte, onScroll, cle, images = [], children }) {
+export function Ray({ look, l, h, g, bord, suite, kanji, code, label, compte, onScroll, cle, images = [], centre = 0, children }) {
   const [ch, setCh] = useState(0); useLumiere(l, look.carte, look.touche, cle, setCh); const bac = enBac(look);
-  const liste = <div className="xp-l" ref={l} onScroll={onScroll} style={{ gap: g, "--pad": margeBac(look, tel) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
+  const liste = <div className={"xp-l" + (centre ? " mi" : "")} ref={l} onScroll={onScroll} style={{ gap: g, "--pad": (centre || bord) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
   const fond = look.carte.fond === "oeuvre" && <Fond src={images[ch] || images[0]} />;
   if (!bac) return <div className="xp-ray">{fond}{look.etagere === "planche" && <Rayon h={h} bord={bord} />}{liste}</div>;
-  return <div className="xp-ray nx-root xp-nr"><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}><span className="ax-rack-k" lang="ja" aria-hidden="true">{kanji}</span>{fond}{liste}<p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p></div></div>;
+  return <div className="xp-ray nx-root xp-nr" style={{ marginInline: -bord, "--bo": bord + "px" }}><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}><span className="ax-rack-k" lang="ja" aria-hidden="true">{kanji}</span>{fond}{liste}<p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p></div></div>;
 }
-function Rangee({ look, rang, titre, kanji, list, vue, objets, W: W0, bord, covers, onOuvrir, menuFor, onTout, C = 5 }) {
+function Rangee({ look, rang, titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 6 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
-  const tel = W0 <= 760, W = Math.max(0, W0 - (enBac(look) ? 2 * margeBac(look, tel) + 2 : 0)), g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
+  const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, g = Math.round(tel ? 10 : Math.max(14, Math.min(34, W * 0.014))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
-  const col = tel ? (W - g) / (C > 5 ? 2.7 : C < 5 ? 1.6 : 2.12) : (W - (C - 1) * g) / C;
-  const h = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.62 : objets ? 0.72 : 0.5)) : col * 1.5);
+  const tn = (C > 6 ? 3.6 : C < 6 ? 2.2 : 2.95) * (W > 520 ? 1.45 : 1), col = tel ? (W - Math.floor(tn) * g) / tn : (W - (C - 1) * g) / C;
+  const h = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : col * 1.5);
   const de = (i) => {
     if (vue === "paysage") return [L, true];
-    if (tel) return i || (objets && n > 1) ? [col, false] : [n < 2 ? W : n < 3 ? W - col - g : Math.min(300, W - 60), true];
-    const p = n < C ? parts(n, C)[i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
+    if (ev) return [col, false];
+    if (tel) return i || (objets && n > 1) ? [col, false] : [n < 2 ? W : n < 3 ? W - col - g : Math.min(h * 1.95, W - 38), true]; // la première, large comme un bandeau de jeu
+    const p = n < C ? parts(n, C)[i] : i ? 1 : C > 5 ? 3 : 2; return [p * col + (p - 1) * g, p > 1];
   };
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
   useEffect(mesure, [mesure, W, n, vue, objets]);
+  useLayoutEffect(() => { const e = r.current; if (e && W) e.scrollLeft = ev ? Math.min(2, n >> 1) * (Math.floor(col) + g) : 0; }, [ev, W, n, objets]); // eslint-disable-line react-hooks/exhaustive-deps
   const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
   return (
     <section className="xp-r">
       <header><h3>{titre}{kanji && <i lang="ja" aria-hidden="true">{kanji}</i>}</h3>
         {(b[0] || b[1]) && <button type="button" className="xp-tout" onClick={onTout}>Voir tout</button>}
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
-      <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} g={g} bord={bord} suite={suite} tel={tel} onScroll={mesure} cle={W + "|" + n + vue + objets} kanji={kanji} code={`RAYON ${String(rang + 1).padStart(2, "0")}`} label={titre.toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
+      <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} g={g} bord={bord} suite={suite} centre={ev && W ? Math.round((W - col) / 2 + bord) : 0} onScroll={mesure} cle={W + "|" + n + vue + objets + ev} kanji={kanji} code={`RAYON ${String(rang + 1).padStart(2, "0")}`} label={titre.toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
         {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
       </Ray>
     </section>
@@ -189,7 +190,7 @@ export const Pile = memo(function Pile({ onglets, choix, setChoix, list, etat, o
 
 // La grille : toutes les œuvres d'un genre, serrées et régulières, comme une bibliothèque de jeux
 function Grille({ list, W, C, ...p }) {
-  const tel = W <= 760, g = tel ? 12 : Math.max(16, Math.min(34, W * 0.015)), nb = Math.max(2, Math.round(W / (tel ? 128 : 218)) + (C > 5 ? 1 : C < 5 ? -1 : 0)), col = Math.floor((W - (nb - 1) * g) / nb);
+  const tel = W <= 760, g = tel ? 12 : Math.max(16, Math.min(34, W * 0.015)), nb = Math.max(2, Math.round(W / (tel ? 128 : 218)) + (C > 6 ? 1 : C < 6 ? -1 : 0)), col = Math.floor((W - (nb - 1) * g) / nb);
   return <div className="xp-gr" style={{ gap: `${tel ? 20 : g * 1.4}px ${g}px` }}>{W > 0 && list.map((x, i) => <Carte key={x.id} i={i} x={x} w={col} h={Math.round(col * 1.5)} objets={p.objets} cover={p.covers[x.id]} onOuvrir={p.onOuvrir} menuFor={p.menuFor} />)}</div>;
 }
 // La constellation : le genre choisi vient au centre, celui qui y était prend sa place
@@ -210,7 +211,7 @@ function Constellation({ genres, v, set, W }) {
 
 export default memo(function Explorer({ rayons, covers, settings, objets, onOuvrir, onLancer, menuFor }) {
   const [ref, W, bord] = useLargeur(); const [tout, setTout] = useState(null); const [genre, setGenre] = useState("");
-  const vue = vueDe(settings), look = useBlocs(), C = { petites: 6, grandes: 4 }[look.carte.taille] || 5; const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
+  const vue = vueDe(settings), look = useBlocs(), C = { petites: 7, grandes: 5 }[look.carte.taille] || 6; const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
   const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
   const choix = tout !== null ? tout : genre; const liste = useMemo(() => rayons.find((r) => r.key === choix)?.list || toutes, [rayons, choix, toutes]);
   const haut = () => ref.current?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });

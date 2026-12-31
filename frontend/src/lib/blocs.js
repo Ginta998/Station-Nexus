@@ -35,7 +35,7 @@ export const CARTE = {
   contour: { label: "Contour", o: [["filet", "Filet de lumière"], ["trait", "Trait fin"], ["coins", "Coins"], ["aucun", "Aucun"]] },
   reflet: { label: "Lumière sur l'œuvre", o: [["passe", "Elle passe dessus"], ["vif", "La carte bouge dessous"], ["irise", "Irisée"], ["doux", "Légère"], ["aucun", "Aucune"]] },
   vedette: { label: "L'œuvre choisie", o: [["liseree", "Soulignée"], ["sombre", "Les autres s'assombrissent"], ["aucune", "Comme les autres"]] },
-  pose: { label: "Les cartes", o: [["droites", "Droites"], ["penchees", "Penchées"], ["eventail", "Tournées vers elle"]] },
+  pose: { label: "Les cartes", o: [["droites", "Droites"], ["eventail", "Tournées vers elle, au centre"]] },
   miroir: { label: "Leur reflet au sol", o: [["non", "Non"], ["oui", "Oui"]] },
   fond: { label: "Derrière la rangée", o: [["rien", "Rien"], ["oeuvre", "L'image de l'œuvre choisie"]] },
   lumiere: { label: "Lumière derrière", o: [["aucune", "Aucune"], ["lueur", "Lueur"], ["neon", "Néon"], ["contre", "Contre-jour"], ["sol", "Au sol"], ["lampe", "Lampe"], ["respire", "Qui respire"]] },
@@ -49,10 +49,9 @@ export const CARTE = {
 };
 // Des styles entiers : chaque thème de la Station a le sien, et l'éditeur les propose d'un geste. sv : ce qui se passe quand on touche la carte.
 export const STYLES_CARTE = {
-  origine: { nom: "Station", sv: "", c: {} },
+  origine: { nom: "Station", sv: "", c: { contour: "aucun", fond: "oeuvre" } },
   console: { nom: "Console", sv: "", c: { forme: "droits", contour: "aucun", lumiere: "aucune", vedette: "sombre", miroir: "oui", fond: "oeuvre" } },
-  lames: { nom: "Lames", sv: "", c: { forme: "droits", contour: "trait", lumiere: "aucune", pose: "penchees", vedette: "sombre", fond: "oeuvre" } },
-  eventail: { nom: "Éventail", sv: "", c: { forme: "doux", contour: "aucun", lumiere: "aucune", pose: "eventail", vedette: "liseree", miroir: "oui" } },
+  eventail: { nom: "Éventail", sv: "", c: { fond: "oeuvre", forme: "droits", contour: "aucun", lumiere: "aucune", pose: "eventail", vedette: "liseree", miroir: "oui" } },
   nexus: { nom: "Nexus", sv: "reflet", c: { forme: "coupe", contour: "filet", lumiere: "neon", force: "douce" } },
   cristal: { nom: "Cristal", sv: "suit", c: { reflet: "irise", forme: "ronds", matiere: "verre", contour: "filet", lumiere: "lueur" } },
   brume: { nom: "Brume", sv: "", c: { forme: "arche", contour: "aucun", lumiere: "respire", force: "douce" } },

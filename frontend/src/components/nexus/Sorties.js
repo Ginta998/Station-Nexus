@@ -3,7 +3,7 @@ import { IoMegaphoneOutline } from "react-icons/io5";
 import { useQuery } from "@tanstack/react-query";
 import { bgUrl, getSettings, uneUrl } from "@/lib/api";
 import { attrsCarte, useBlocs } from "@/lib/blocs";
-import { Carte, Ray, enBac, margeBac, parts, useLargeur, useObjets } from "@/components/nexus/Explorer";
+import { Carte, Ray, parts, useLargeur, useObjets } from "@/components/nexus/Explorer";
 import { useObjs } from "@/components/nexus/HomeBlocs";
 import Vignette, { useCartes } from "@/components/nexus/Vignette";
 import { quoiSortie, ilYa, ouvrirSortie, cleSortie } from "@/lib/sorties";
@@ -18,11 +18,11 @@ function Chiffre({ n, u }) {
 }
 // 30 déc. (Brichel) : de grands chiffres découpés dans l'image de l'œuvre, puis la carte ou l'objet. Peu de sorties : la rangée est pleine quand même.
 function Rangee({ L, admin, objets }) {
-  const [ref, W0, bord] = useLargeur(); const l = useRef(null); const look = useBlocs(); const tel = W0 <= 760, W = Math.max(0, W0 - (enBac(look) ? 2 * margeBac(look, tel) + 2 : 0)), g = tel ? 18 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 208 : (W - (C - 1) * g) / C;
+  const [ref, W, bord] = useLargeur(); const l = useRef(null); const look = useBlocs(); const tel = W <= 760, g = tel ? 14 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 168 : (W - (C - 1) * g) / C;
   const p = tel ? null : n < C ? parts(n, C) : null, sera = (i) => (tel ? (n === 1 ? W : cel) : p ? p[i] * cel + (p[i] - 1) * g : cel), h = Math.round((cel * 2) / 3 * 1.5), num = Math.round(cel / 3), suite = !tel && n > C;
   return (
     <section className="hb so" data-testid="bloc-sorties"><div className="seclabel hb-head"><div className="lt"><h2>Dernières sorties</h2><span className="kj" aria-hidden="true">新</span></div></div>
-      <div className="xp so-xp" ref={ref} {...attrsCarte(look)}><Ray images={L.map(({ o }) => o.cover)} look={look} l={l} h={h} g={g} bord={bord} suite={suite} tel={tel} cle={W + "|" + n + objets} kanji="新" code="NOUVEAU" label="DERNIÈRES SORTIES" compte={`${n} SORTIE${n > 1 ? "S" : ""}`}>
+      <div className="xp so-xp" ref={ref} {...attrsCarte(look)}><Ray images={L.map(({ o }) => o.cover)} look={look} l={l} h={h} g={g} bord={bord} suite={suite} cle={W + "|" + n + objets} kanji="新" code="NOUVEAU" label="DERNIÈRES SORTIES" compte={`${n} SORTIE${n > 1 ? "S" : ""}`}>
         {W > 0 && L.map(({ x, o }, i) => { const w = Math.floor(sera(i) - num), long = w > h * 0.9; return (
           <article key={cleSortie(x)} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={o.cover} />
             <div><Carte x={o} i={i} w={w} h={h} long={long} objets={objets} cover={o.cover} onOuvrir={() => ouvrirSortie(x)} menuFor={() => () => ({ title: o.title, entries: [{ label: "Ouvrir", onClick: () => ouvrirSortie(x) }, admin && { label: "Annoncer à la une", onClick: () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x })) }] })}
