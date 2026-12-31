@@ -129,3 +129,29 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .xp-c.long:has(.xp-im.deb) .xp-rf img{filter:blur(16px) brightness(.7)}
 /* Carte à tenir : l’affiche entière, sans l’agrandissement qui rognait ses bords (Brichel : une affiche n’est jamais rognée) */
 .xp[data-ds=carte] .xp-l:not(.tr) .xp-cadre>.xp-im{scale:none!important;translate:none!important}
+
+/* ==== 31 déc., 22 h (Brichel : « on ne voit même plus le thème en fond… c'est devenu mort ») : le décor vit de nouveau entre les panneaux ====
+   Le nom de la Station retrouve sa pancarte, chaque bloc et chaque rangée est un panneau à lui, et le décor se voit en entier autour. */
+.sx-exp.acx{--air:clamp(70px,6.4vw,116px)}
+.sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(.nb-entete):not(:has(>.unp-rep)),.sx-exp.acx.solm .nb:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(:has(>.unp-rep)):not(.nb-entete){margin-block:var(--air) 0!important}
+.sx-exp.acx .nb.nb-f-plein{--sol:color-mix(in srgb,var(--bg-primary) var(--so,78%),transparent)}.sx-exp.acx .nb.nb-f-verre{--sol:color-mix(in srgb,var(--bg-primary) var(--so,64%),transparent)}
+/* les rangées : un panneau chacune, pas un voile sur toutes */
+.sx-exp.acx .nb.nb-explorer.nb-explorer.nb-explorer{border-image:none!important;padding-block:0!important}
+.sx-exp.acx .nb-explorer :is(.xp-bl,.acx-tete){position:relative;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw;padding-block:1px}
+.sx-exp.acx .nb-explorer .xp-bl+.xp-bl{margin-top:var(--air)}
+.acx .nb-explorer .xp-r header{margin-top:clamp(26px,2.4vw,42px)}
+/* la pancarte */
+.sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){border-image:none!important;margin:clamp(22px,2.6vw,44px) 16px clamp(22px,2.6vw,44px)!important;padding:clamp(14px,1.5vw,24px) 0!important;background:color-mix(in srgb,var(--bg-primary) 88%,transparent)!important;border:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent)!important;border-radius:min(var(--radius-base,8px),10px)}
+.sx-exp.acx .nb.nb-entete .cinehead{padding-block:0!important}
+/* une affiche debout dans une carte Nexus : son flou reste derrière elle, le bandeau du titre garde sa nuit */
+.xp[data-ds=nexus] .xp-dev{clip-path:inset(60px 60px calc(60px + var(--pl)) 60px);filter:blur(34px) saturate(1.7) brightness(.34)}
+/* le rayon laisse passer le décor */
+.sx-exp.acx .nx-root .ax-rack.xp-bac{background:linear-gradient(180deg,color-mix(in srgb,var(--bg-primary) 20%,transparent),color-mix(in srgb,var(--bg-primary) 58%,transparent))}
+.sx-exp.acx:has(.nb-entete+.nb-une) .hero.unp{height:max(430px,calc(var(--ue,100vh) - var(--ut,120px) - 84px))}
+.sx-exp.acx .nb.nb-explorer:not(.nb-entete){padding-block:0!important}.sx-exp.acx .nb.nb-sorties:not(.nb-entete){padding-block:clamp(26px,2.6vw,46px) 0!important}.sx-exp.acx .nb.nb-sorties .seclabel{margin-top:0!important}
+/* le titre, la recherche et « Voir tout » tiennent aux rangées : ils partagent leur panneau */
+.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep):not(.xps),.sx-exp.acx .nb-explorer .xps>.xp{position:relative;margin-block:0!important;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
+.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep):not(.xps){padding-block:clamp(26px,2.6vw,46px) 0}.sx-exp.acx .nb-explorer .nx-sep{display:none}.sx-exp.acx .nb-explorer .nx-toolbar .seclabel{margin-top:0!important}.sx-exp.acx .nb-explorer .nx-toolbar+.xps{margin-top:0!important}
+.sx-exp.acx .nb-explorer .xps>.xp{padding-block:18px 26px;margin-top:0!important}
+/* « Entrer » : le texte prend le noir quand la couleur du thème est claire */
+@supports(color:oklch(from red l c h)){.acx .unp-b:not(.doux){color:oklch(from var(--brand) calc(clamp(0,(.7 - l)*1000,1)*.86 + .14) 0 h)}}

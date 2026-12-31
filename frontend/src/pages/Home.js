@@ -381,7 +381,7 @@ export default function Home() {
     une: (<>
           {uneOpen && isAdmin && <UneReglages depart={typeof uneOpen === "object" ? uneOpen : null} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
           {/* LA UNE */}
-          {hero && plein && <UnePleine heroes={heroes} idx={heroIdx} sort={tr.current.sort} une={une} video={videoUne || null} doigt={doigt} duree={heroYt?.entier ? 0 : dureeDe(une, hero.id)} enTete={blocs.order.filter((k) => !blocs.off.has(k)).indexOf("une") < 2}
+          {hero && plein && <UnePleine heroes={heroes} idx={heroIdx} sort={tr.current.sort} une={une} video={videoUne || null} doigt={doigt} duree={heroYt?.entier ? 0 : dureeDe(une, hero.id)} enTete={blocs.order.filter((k) => !blocs.off.has(k)).indexOf("une") === 0}
             sur={hero.annonce ? heroCat : catLabelByKey[hero.category] || ""} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} />}
           {hero && !plein && (
             <section className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>

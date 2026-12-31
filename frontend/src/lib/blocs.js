@@ -54,24 +54,24 @@ export const CARTE = {
 // Des styles entiers : chaque thème de la Station a le sien, et l'éditeur les propose d'un geste. sv : ce qui se passe quand on touche la carte.
 // c : les cartes · o : ce que les objets font autrement · et : la matière du rayon. L'éditeur (onglet Cartes) les règle à part ; Composer, lui, ne touche jamais au style.
 export const STYLES_CARTE = {
-  origine: { nom: "Nexus", et: "", c: { dessin: "nexus", marque: "rayon", contour: "aucun", fond: "oeuvre" } },
+  origine: { nom: "Nexus", et: "", c: { dessin: "nexus", marque: "rayon", contour: "aucun" } },
   signal: { nom: "Signal", et: "", c: { dessin: "signal", marque: "trait", contour: "aucun" }, o: { dessin: "signal", marque: "trait" } },
   tenir: { nom: "Carte à tenir", et: "", c: { dessin: "carte", contour: "aucun" }, o: { marque: "halo", reflet: "doux" } },
-  eventail: { nom: "Sceau", et: "", c: { dessin: "sceau", marque: "halo", fond: "oeuvre", contour: "aucun" }, o: { marque: "halo" } },
-  console: { nom: "Console", et: "", c: { forme: "droits", contour: "aucun", vedette: "sombre", miroir: "oui", fond: "oeuvre" }, o: { marque: "rayon", miroir: "non" } },
-  nexus: { nom: "Nexus Apogée", et: "verre", c: { dessin: "nexus", marque: "equerres", reflet: "irise", contour: "aucun", fond: "oeuvre" }, o: { marque: "equerres" } },
-  cristal: { nom: "Cristal", et: "verre", c: { forme: "ronds", matiere: "verre", reflet: "irise", marque: "halo", contour: "aucun", fond: "oeuvre" }, o: { marque: "halo", reflet: "irise" } },
+  eventail: { nom: "Sceau", et: "", c: { dessin: "sceau", marque: "halo", contour: "aucun" }, o: { marque: "halo" } },
+  console: { nom: "Console", et: "", c: { forme: "droits", contour: "aucun", vedette: "sombre", miroir: "oui" }, o: { marque: "rayon", miroir: "non" } },
+  nexus: { nom: "Nexus Apogée", et: "verre", c: { dessin: "nexus", marque: "equerres", reflet: "irise", contour: "aucun" }, o: { marque: "equerres" } },
+  cristal: { nom: "Cristal", et: "verre", c: { forme: "ronds", matiere: "verre", reflet: "irise", marque: "halo", contour: "aucun" }, o: { marque: "halo", reflet: "irise" } },
   brume: { nom: "Brume", et: "verre", c: { dessin: "carte", marque: "halo", reflet: "irise", contour: "aucun" }, o: { marque: "halo", reflet: "doux" } },
-  astre: { nom: "Astre", et: "metal", c: { dessin: "sceau", marque: "halo", reflet: "irise", contour: "aucun", fond: "oeuvre" }, o: { marque: "halo", reflet: "irise" } },
+  astre: { nom: "Astre", et: "metal", c: { dessin: "sceau", marque: "halo", reflet: "irise", contour: "aucun" }, o: { marque: "halo", reflet: "irise" } },
   tirage: { nom: "Tirage papier", et: "papier", c: { reflet: "doux", forme: "droits", matiere: "papier", marque: "trait", contour: "aucun" }, o: { marque: "trait", reflet: "doux" } },
   estampe: { nom: "Estampe", et: "papier", c: { dessin: "sceau", marque: "rayon", reflet: "aucun", contour: "aucun" }, o: { marque: "rayon", reflet: "aucun" } },
   musee: { nom: "Musée", et: "bois", c: { forme: "droits", matiere: "dore", marque: "rayon", reflet: "doux", vedette: "sombre", contour: "aucun" }, o: { marque: "rayon", reflet: "doux", vedette: "sombre" } },
   foyer: { nom: "Foyer", et: "bois", c: { dessin: "carte", reflet: "doux", contour: "aucun" }, o: { marque: "rayon", reflet: "doux" } },
-  grimoire: { nom: "Grimoire", et: "bois", c: { dessin: "sceau", marque: "rayon", reflet: "doux", vedette: "sombre", contour: "aucun", fond: "oeuvre" }, o: { marque: "rayon", reflet: "doux", vedette: "sombre" } },
+  grimoire: { nom: "Grimoire", et: "bois", c: { dessin: "sceau", marque: "rayon", reflet: "doux", vedette: "sombre", contour: "aucun" }, o: { marque: "rayon", reflet: "doux", vedette: "sombre" } },
   borne: { nom: "Borne d'arcade", et: "metal", c: { dessin: "signal", marque: "fleche", contour: "aucun" }, o: { dessin: "signal", marque: "fleche" } },
   terminal: { nom: "Terminal", et: "metal", c: { dessin: "nexus", marque: "equerres", reflet: "doux", contour: "aucun" }, o: { marque: "equerres", reflet: "doux" } },
   seance: { nom: "Salle obscure", et: "metal", c: { dessin: "signal", marque: "fleche", vedette: "sombre", contour: "aucun" }, o: { dessin: "signal", marque: "fleche", vedette: "sombre" } },
-  lame: { nom: "Laque", et: "bois", c: { dessin: "sceau", marque: "rayon", reflet: "doux", contour: "aucun", fond: "oeuvre" }, o: { marque: "rayon", reflet: "doux" } },
+  lame: { nom: "Laque", et: "bois", c: { dessin: "sceau", marque: "rayon", reflet: "doux", contour: "aucun" }, o: { marque: "rayon", reflet: "doux" } },
 };
 const STYLE_DE = { "os-ciel": "tenir", "os-salon": "foyer", "os-brume": "brume", "os-royaume": "estampe", "os-maudites": "lame", "os-veilleurs": "grimoire", "os-samhain": "grimoire", "os-apogee": "nexus", "os-nebuleuse": "cristal", "os-astre": "astre", "os-seance": "seance", "os-tokyo": "origine", "os-foret": "console", "os-labo": "terminal", "os-ocean": "cristal", "os-cozy": "foyer", "os-holo": "nexus", "os-tengoku": "origine", "os-sakura": "brume", "os-pluie": "foyer", "os-clairiere": "tenir", "os-prairie": "tenir", "os-cosmos": "cristal", "os-retro": "borne", "os-jardins": "tirage", "os-belle": "musee", "os-grandtour": "tirage", "os-edo": "estampe", "os-soirs": "eventail", "os-espaces": "tirage", "os-vienne": "musee", "os-hiver-neige": "tenir", "os-hiver-crepuscule": "musee", "os-hiver-lune": "brume", "os-hiver-villes": "musee", "os-terres": "grimoire", "os-brumes": "nexus", "os-neo": "origine", "os-estampe": "estampe", "os-nocturne": "console", "os-nostalgie": "tirage", "os-sanspeur": "grimoire", "os-orbite": "cristal", "os-stx-creme": "tirage", "os-stx-bleu": "origine", "os-stx-anthracite": "console",
   "m-cote": "cristal", "m-col": "tenir", "m-boulevard": "signal", "m-vacances": "tenir", "m-nuages": "brume", "m-lointain": "grimoire", "m-archipel": "cristal", "m-orage": "console", "m-glacier": "nexus", "m-abysse": "cristal", "m-elysium": "musee", "m-supernova": "astre", "m-yorha": "terminal", "m-aincrad": "eventail", "m-frontiere": "lame", "m-helios": "astre", "k-dorm": "foyer", "k-nuit": "signal", "k-ecole": "tirage", "k-rue": "origine", "m-chambre-bleue": "brume", "m-studio-vert": "foyer", abysse: "origine" };
