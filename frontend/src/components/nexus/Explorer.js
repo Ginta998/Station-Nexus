@@ -121,19 +121,21 @@ function Rangee({ look, rang, titre, kanji, list, vue, objets, W, bord, covers, 
   const r = useRef(null); const [b, setB] = useState([false, false]);
   const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, tr = look.carte.pose === "tranches" && vue !== "paysage" && list.length > 2, g = Math.round(tel ? 10 : Math.max(14, Math.min(34, W * 0.014))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const duo = n === 2 && list.every((x) => x.it.has_bg); // deux œuvres : en largeur si elles ont chacune une grande image, sinon leurs deux affiches entières
-  const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
+  const L = vue === "paysage" ? (n < 2 ? W : tel ? Math.round(W * 0.86) : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
   const tn = (C > 6 ? 3.4 : C < 6 ? 2.1 : W < 330 ? 2.15 : 2.6) * (W > 520 ? 1.45 : 1), col = tel ? (W - Math.floor(tn) * g) / tn : (W - (C - 1) * g) / C;
-  const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.54 : Math.min(W * 0.31, 440)) : n === 2 && tel ? (objets ? W * 0.6 : duo ? W * 0.49 : ((W - g) / 2) * 1.5) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
+  const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.54 : Math.min(W * 0.31, 440)) : n === 2 && tel ? (objets ? W * 0.6 : duo ? W * 0.46 : ((W - g) / 2) * 1.5) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
+  // sur ordinateur, peu d'œuvres : la première fait moins de deux affiches, les autres grandissent (avant, elle prenait la moitié de l'écran)
+  const peu = !tel && vue !== "paysage" && !ev && !tr && n > 1 && n < C && W ? Math.floor(Math.min((W - (n - 1) * g) / (n + 0.85), 330)) : 0;
   // Nexus : le bandeau du titre s'ajoute sous l'affiche, il ne la rogne plus
-  const BD = bandeau(look, objets, tel, vue === "paysage" ? L : col);
+  const BD = bandeau(look, objets, tel, vue === "paysage" ? L : peu || col);
   // en éventail avec peu d'œuvres : elles se partagent toute la largeur
-  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? (W - (n - 1) * g) / n : 0, h = T ? T.h : (large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : h0) + BD;
+  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? (W - (n - 1) * g) / n : 0, h = T ? T.h : (large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : peu ? Math.round(peu * 1.5) : h0) + BD;
   const de = (i) => {
     if (vue === "paysage") return [L, true];
     if (T) return [T.f, false];
     if (ev) return [large_ || col, false];
-    if (tel) return n === 2 && !objets ? (duo ? [W - 38, true] : [(W - g) / 2, false]) : i || (objets && n > 1) ? [n === 2 ? (W - g) / 2 : n === 3 ? (W - 2 * g) / 3 : col, false] : n < 2 || list[0].it.has_bg ? [n < 2 ? W : Math.min(h * 1.95, W - 38), true] : [col, false]; // la première, large comme un bandeau de jeu, si l'artiste lui a donné une grande image
-    const p = n < C ? parts(n, C)[i] : i ? 1 : C > 5 ? 3 : 2; return [p * col + (p - 1) * g, p > 1];
+    if (tel) return n === 2 && !objets ? (duo ? [Math.round(W * 0.8), true] : [(W - g) / 2, false]) : i || (objets && n > 1) ? [n === 2 ? (W - g) / 2 : col, false] : n < 2 || list[0].it.has_bg ? [n < 2 ? W : Math.round(W * 0.7), true] : [col, false]; // la première, plus large (sept dixièmes : l'affiche suivante se voit presque entière), si l'artiste lui a donné une grande image
+    if (peu) return i ? [peu, false] : [W - (n - 1) * (peu + g), true]; const p = n < C ? parts(n, C)[i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
   };
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
   useEffect(mesure, [mesure, W, n, vue, objets]);

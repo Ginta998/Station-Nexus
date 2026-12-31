@@ -48,7 +48,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 
 /* ==== Modifier ==== */
 .mo{--z:var(--zp,1);position:relative;z-index:71;font-family:var(--font-body);color:var(--text-primary)}
-.mo-b{zoom:var(--z);position:fixed;z-index:69;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:9px;min-height:50px;padding:0 18px 0 14px;border:0;border-radius:min(var(--radius-base,8px),12px);background:var(--brand);color:var(--on-brand,#fff);font:600 16px var(--font-body);cursor:pointer}
+.mo-b{zoom:var(--z);position:fixed;z-index:69;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border:0;border-radius:min(var(--radius-base,8px),12px);background:var(--brand);color:var(--on-brand,#fff);font:600 16px var(--font-body);cursor:pointer}
 .mo-b i{display:grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:12px;background:var(--bg-primary);color:var(--text-primary);font:600 14px/1 var(--font-body)}
 .mo-v{position:fixed;inset:0;z-index:118;background:rgba(3,4,8,.66);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.mo.on .mo-v{opacity:1;visibility:visible;transition-delay:0s}
 .mo-p{zoom:var(--z);position:fixed;z-index:119;left:0;right:0;bottom:0;max-height:calc(88vh / var(--zp,1) / var(--uiz,1));overflow-y:auto;overscroll-behavior:contain;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--text-primary) 5%,var(--bg-primary));transform:translate3d(0,102%,0);visibility:hidden;transition:transform .4s cubic-bezier(.4,0,.7,.3),visibility 0s .4s}.mo.on .mo-p{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.16,.9,.25,1)}
@@ -60,7 +60,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 @media(prefers-reduced-motion:reduce){.mo-p,.mo-v{transition:none!important}}
 
 /* Nexus : l'affiche garde sa hauteur entière, le bandeau du titre s'ajoute dessous (--pl, donné par la rangée) */
-.xp[data-ds=nexus] .xp-l{--pl:var(--bd,64px)}.xp[data-ds=nexus] .xp-d b{font-family:var(--fontd,var(--font-display));font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 22px)/var(--lm)/.62),calc((100cqw - 22px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px);-webkit-line-clamp:2}
+.xp[data-ds=nexus] .xp-l{--pl:var(--bd,64px)}.xp[data-ds=nexus] .xp-d b{font-family:var(--fontd,var(--font-display));font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 22px)/var(--lm)/.62),calc((100cqw - 22px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px)!important;-webkit-line-clamp:2}
 /* en descendant, « Modifier » se fait petit */
 .mo-b.pt{padding:0 14px;gap:0}.mo-b.pt span{display:none}.mo-b.pt i{position:absolute;left:-7px;top:-7px}
 .mo-b{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}.mo-b.loin:not(:focus-visible){transform:translate3d(0,90px,0);opacity:0;pointer-events:none}
@@ -74,7 +74,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .acx .xp-bac>.ax-rack-tag{justify-content:flex-start}.acx .xp-bac>.ax-rack-tag i{margin-left:0;opacity:.85} /* le compte à côté du numéro : la bulle de l'Équipe ne le cache plus */
 
 /* ==== les grands chiffres : aux couleurs de l'œuvre, toujours entiers ==== */
-.so-ch{background:none!important;padding:0 6px 0 0;overflow:visible;justify-content:flex-end;letter-spacing:0!important;transition:opacity .45s ease,transform .8s cubic-bezier(.16,.9,.25,1)}.so-ch.att{opacity:0;transform:translate3d(18px,0,0)}
+.so-ch{background:none!important;padding:0 26px 0 0;overflow:visible;justify-content:flex-end;letter-spacing:0!important;transition:opacity .45s ease,transform .8s cubic-bezier(.16,.9,.25,1)}.so-ch.att{opacity:0;transform:translate3d(18px,0,0)}
 .so-ch span{display:block;line-height:1.22;margin-bottom:-.2em;padding-inline:.02em;color:transparent;background:var(--brand) center/cover;-webkit-background-clip:text;background-clip:text}
 
 /* ==== l'arrivée d'une rangée ==== */
@@ -99,3 +99,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 /* au téléphone, la une prend tout le premier écran : « Modifier » se pose dessus, jamais sur un titre */
 @media(max-width:767px){.sx-exp.acx .hero.unp{height:calc(var(--ue,100vh) - 14px)}.acx .hero.unp .unp-tx{padding-bottom:30px;padding-right:20px}}
 .sx-exp.acx .nb .seclabel .lt{flex:0 1 auto;min-width:0}.sx-exp.acx .nb .seclabel h2{white-space:normal;overflow-wrap:break-word;min-width:0}
+@media(min-width:801px){.so-ch{padding-right:32px}}
+/* « Modifier » reste discret : la couleur vive est pour les visiteurs (Entrer), pas pour l'outil */
+.mo-b{background:color-mix(in srgb,var(--text-primary) 14%,var(--bg-primary));color:var(--text-primary)}.mo-b i{background:var(--brand);color:var(--on-brand,#fff)}
+.sx-exp.acx .xp .xp-so.so-b b{display:block;overflow:visible}
