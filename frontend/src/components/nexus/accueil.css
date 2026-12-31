@@ -155,3 +155,32 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .sx-exp.acx .nb-explorer .xps>.xp{padding-block:18px 26px;margin-top:0!important}
 /* « Entrer » : le texte prend le noir quand la couleur du thème est claire */
 @supports(color:oklch(from red l c h)){.acx .unp-b:not(.doux){color:oklch(from var(--brand) calc(clamp(0,(.7 - l)*1000,1)*.86 + .14) 0 h)}}
+
+/* ==== 31 déc., 22 h 40 : le reste de l'ancien accueil revient autour des nouvelles cartes (Brichel : « Vas-y lance ») ==== */
+.sx-exp.acx{--air:clamp(52px,4.4vw,84px)}
+/* les textes gardent un panneau presque plein ; les rangées laissent deviner le décor */
+.sx-exp.acx .nb.nb-f-plein:not(.nb-explorer,.nb-sorties){--sol:color-mix(in srgb,var(--bg-primary) var(--so,93%),transparent)}.sx-exp.acx .nb.nb-f-verre:not(.nb-explorer,.nb-sorties){--sol:color-mix(in srgb,var(--bg-primary) var(--so,86%),transparent)}
+/* les grands kanjis en filigrane, derrière les titres */
+.sx-exp.acx .nb .seclabel .lt,.acx .xp-r h3{position:relative;isolation:isolate}
+.sx-exp.acx .nb .seclabel .kj,.acx .xp-r h3>i{position:absolute!important;z-index:-1;left:-.1em;top:50%;transform:translateY(-54%)!important;font:900 clamp(78px,6.4vw,118px)/1 "Noto Serif JP","Shippori Mincho",serif!important;color:var(--brand)!important;opacity:.24!important;white-space:nowrap;pointer-events:none}
+/* moins de vide */
+.acx .nb-explorer .xp-bl .xp-r{margin-bottom:0}.acx .nb-explorer .xp-r header{margin:clamp(20px,1.8vw,32px) 0 16px}.sx-exp.acx .nb .xp-bac>.xp-l{padding-top:26px!important}
+.sx-exp.acx .nb-explorer .xps>.xp{padding-block:4px 14px}
+@media(min-width:801px){
+  /* le décor vit aussi à gauche et à droite : chaque panneau est posé dessus, avec ses bords */
+  .sx-exp.acx{--pan:clamp(18px,1.9vw,40px);--panp:clamp(18px,1.9vw,40px);padding-inline:clamp(10px,1.8vw,40px)}
+  .sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur),.sx-exp.acx.solm .nb,.sx-exp.acx .nb-explorer :is(.xp-bl,.ax-view>:not(.nx-sep):not(.xps),.xps>.xp){border-image:none!important;position:relative;isolation:isolate}
+  .sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(.nb-explorer,.nb-entete):not(:has(>.unp-rep))::before,.sx-exp.acx.solm .nb:not(.nb-explorer,.nb-entete):not(:has(>.unp-rep))::before,.sx-exp.acx .nb-explorer :is(.xp-bl,.ax-view>:not(.nx-sep):not(.xps),.xps>.xp)::before{content:"";position:absolute;z-index:-1;inset:0 calc(var(--pan)*-1);background:var(--sol);border:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent);border-radius:var(--rpa,10px);pointer-events:none}
+  .sx-exp.acx:not(.solm) .nb-explorer:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur) :is(.xp-bl,.ax-view>:not(.nx-sep):not(.xps),.xps>.xp)::before{display:none}
+  /* titre et recherche, première rangée ; dernière rangée et « Voir tout » : un seul panneau */
+  .sx-exp.acx .nb-explorer .ax-view>:has(+.xps)::before{border-bottom:0;border-radius:var(--rpa,10px) var(--rpa,10px) 0 0}.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep)+.xps>.xp-bl:first-child::before{border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+  .sx-exp.acx .nb-explorer .xp-bl:has(+.xp)::before{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.sx-exp.acx .nb-explorer .xp-bl+.xp::before{border-top:0;border-radius:0 0 var(--rpa,10px) var(--rpa,10px)}
+  .sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){margin-inline:calc(var(--pan)*-1)!important}
+  /* « Voir les œuvres » sur la ligne du rayon, à droite */
+  .sx-exp.acx .nb-explorer .xp-bl+.xp{margin-top:-46px!important;padding:0 0 12px;z-index:2}.sx-exp.acx .nb-explorer .xp-bl+.xp::before{display:none}.sx-exp.acx .nb-explorer .xp-bl:has(+.xp)::before{border-bottom:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent);border-radius:var(--rpa,10px)}
+  html:is([data-menu-mat=verre],[data-menu-mat=musee],[data-menu-mat=plein],[data-menu-mat=holo],[data-menu-mat=terminal],[data-menu-mat=borne],[data-menu-mat=grimoire]):not([data-clair]) body:has(.sx-exp.acx) .sx-header{background-color:color-mix(in srgb,var(--bg-primary) 66%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+@property --panp{syntax:"<length>";inherits:true;initial-value:-1px}
+/* tous les panneaux tombent sur la même ligne (hors de l'Explorer, le contenu a déjà 20 px de marge) */
+@media(min-width:801px){.sx-exp.acx .nb:not(.nb-explorer,.nb-entete):not(:has(>.unp-rep))::before{inset-inline:calc(20px - var(--pan))!important}.sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){margin-inline:calc(20px - var(--pan))!important}}
+.sx-exp.acx .nb-embarquement .seclabel{margin-bottom:18px!important}

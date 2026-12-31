@@ -43,7 +43,7 @@ const num = (x) => x.cote.slice(-3);
 
 export function useLargeur() {
   const ref = useRef(null); const [w, setW] = useState(0); const [bord, setBord] = useState(0); // bord : la place jusqu'au bord droit de l'écran
-  useLayoutEffect(() => { const e = ref.current; if (!e) return undefined; const f = () => { setW(e.clientWidth); const q = e.getBoundingClientRect(), z = q.width / (e.offsetWidth || 1) || 1; setBord(Math.max(0, Math.floor((document.documentElement.clientWidth - q.right) / z) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--compo")) || 0))); }; f(); const o = new ResizeObserver(f); o.observe(e); return () => o.disconnect(); }, []);
+  useLayoutEffect(() => { const e = ref.current; if (!e) return undefined; const f = () => { setW(e.clientWidth); const q = e.getBoundingClientRect(), z = q.width / (e.offsetWidth || 1) || 1; const pan = parseFloat(getComputedStyle(e).getPropertyValue("--panp")); const libre = Math.max(0, Math.floor((document.documentElement.clientWidth - q.right) / z) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--compo")) || 0)); setBord(pan >= 0 && window.innerWidth > 800 ? Math.min(libre, pan) : libre); }; f(); const o = new ResizeObserver(f); o.observe(e); return () => o.disconnect(); }, []);
   return [ref, w, bord];
 }
 const Fleche = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d < 0 ? "M15 4 7 12l8 8" : "M9 4l8 8-8 8"} /></svg>;

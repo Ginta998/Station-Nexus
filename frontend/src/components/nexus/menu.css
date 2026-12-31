@@ -201,3 +201,5 @@ html:is([data-menu-mat=verre],[data-menu-mat=washi],[data-menu-mat=musee],[data-
 html:not([data-menu-mat]):not([data-menu-pos]) .sx-header .nx-cadran{background:rgba(0,0,0,.34);border-radius:var(--radius-base)}
 html[data-menu-mat=cozy] .sx-header [data-testid=mobile-menu-btn]{color:#2f1710!important}html[data-menu-mat=cozy] .sx-header [data-testid=mobile-menu-btn] *{color:inherit!important}
 .sx-header [data-testid=profile-btn]>:first-child:not(img){color:var(--on-media)!important}html[data-menu-mat=holo] .sx-header .nx-cadran{background:rgba(4,20,24,.6);border-radius:8px}
+/* 31 déc. : sur tablette, menu en bas, le guide passe au-dessus du bouton Menu */
+@media(min-width:601px) and (max-width:899px){html[data-menu-pos="dock"] body:not(.nxos-on) .eqh:not(.eqa){bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
