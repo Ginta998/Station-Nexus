@@ -526,7 +526,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const checks = [
     ["Titre", !!form.title.trim(), "id"], ["Affiche", !!(form.poster && form.poster.length > 4) || !!form.has_poster, "id"], ["Résumé", !!form.synopsis.trim(), "id"],
     ["Contenu", isAlb ? (form.tracks || []).some((t) => t.audio_id || trackFiles[t.id]) : units ? units.length > 0 : form.launch_type === "film" ? !!(form.film_url || form.has_film || filmFile) : form.launch_type === "link" ? !!form.launch_url : form.launch_type === "reader" ? !!form.launch_content : true, "content"],
-    ["Fond du monde", !!(form.bg_image && form.bg_image.length > 4) || !!form.has_bg, "world"],
+    ["Image paysage", !!(form.bg_image && form.bg_image.length > 4) || !!form.has_bg, "world"],
   ];
   const count = { credits: (form.credits || []).filter((c) => c.name?.trim()).length || null, content: isAlb ? (form.tracks || []).length || null : units ? units.length : null, media: (form.gallery || []).length + (form.embeds || []).length + (form.trailer_url || form.has_trailer || trailerFile ? 1 : 0) };
   const cover = form.poster && form.poster.length > 4 ? form.poster : sansAffiche ? null : isEdit && initial?.has_poster ? posterUrl(initial.id, initial.updated_at) : coverHint || null;
@@ -867,8 +867,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <label className={"rl-sw pick" + (form.accent && !SWATCHES.includes(form.accent) ? " on" : "")}><i style={{ background: form.accent && !SWATCHES.includes(form.accent) ? form.accent : "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" }} /><span>Choisir</span>
             <input type="color" value={form.accent || "#4d8dff"} onChange={(e) => set("accent", e.target.value)} /></label>
         </div>
-        <p className="rl-sub"><b>Fond du monde</b><span>Sans image, l'affiche sert de fond.</span></p>
-        <Drop img={form.bg_image && form.bg_image.length > 4 ? form.bg_image : null} ratio="16/7" label="Image de fond" onFile={(f) => takeImage(f, (d) => set("bg_image", d), 1920)} onClear={() => set("bg_image", "")} onSearch={() => setPick({ label: "Image de fond", wide: true, cur: form.bg_image, put: (u) => set("bg_image", u) })} testid="editor-bg-upload" />
+        <p className="rl-sub"><b>Image paysage</b><span>En premier dans sa rangée, à la une, et en fond de sa page. Sans elle, l'affiche suffit.</span></p>
+        <Drop img={form.bg_image && form.bg_image.length > 4 ? form.bg_image : null} ratio="16/7" label="Image paysage" onFile={(f) => takeImage(f, (d) => set("bg_image", d), 1920)} onClear={() => set("bg_image", "")} onSearch={() => setPick({ label: "Image paysage", wide: true, cur: form.bg_image, put: (u) => set("bg_image", u) })} testid="editor-bg-upload" />
         <p className="rl-sub"><b>Lecture</b><span>Le visiteur peut toujours changer la vue et la taille du texte (bouton Aa).</span></p>
         <div className="rl-row">
           {units && <Field label="Épisodes / chapitres : vue par défaut"><Seg value={form.unit_view || ""} onChange={(v) => set("unit_view", v)} options={[["", "Auto"], ["grid", "Grille"], ["list", "Liste"]]} testid="editor-unit-view" /></Field>}

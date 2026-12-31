@@ -2,7 +2,9 @@ import { openJaquette } from "@/components/nexus/JaquetteHost";
 import { copierTexte } from "@/lib/copier";
 import { useMemo, useState } from "react";
 import { IoPlay, IoArrowForward } from "react-icons/io5";
-import { posterUrl, bgUrl } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { posterUrl, bgUrl, getSettings } from "@/lib/api";
+import { lireUne, largeDe } from "@/lib/une";
 import Vignette, { Carte, useCartes } from "@/components/nexus/Vignette";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
@@ -23,15 +25,17 @@ const FMT = { livre: "Livre", codex: "Codex", vhs: "VHS", vinyle: "Vinyle", bd: 
 export const openUnivers = (name) => window.dispatchEvent(new CustomEvent("nx-univers", { detail: { name } }));
 
 export function useObjs(all, cats) {
-  const jd = useJaqDefault();
+  const jd = useJaqDefault(); const { data: reg } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 });
+  // l'image large, comme le « héros » de Steam : l'affiche composée en paysage, sinon l'image paysage de l'artiste ; sans elle, l'affiche debout sur son flou
   return useMemo(() => {
-    const catOf = Object.fromEntries(cats.map((c) => [c.key, c]));
+    const une = lireUne(reg); const catOf = Object.fromEntries(cats.map((c) => [c.key, c]));
     return [...all].sort((a, b) => (a.order || 0) - (b.order || 0)).map((it, i) => {
       const c = catOf[it.category];
       return { id: it.id, it, title: it.title || "Sans titre", sub: it.tagline || "", format: fmtOfCreation(it, c?.label), emblem: it.kanji || c?.kanji || "核", cote: `SN-${String(i + 1).padStart(3, "0")}`, roomLabel: c?.label || "Station", house: "", up: it.category === "avenir", kind: kindOfCreation(it, fmtOfCreation(it, c?.label)), spine: mergeJaq(jd, it.jaquette), ...edOfIt(it, jd),
-        cover: it.has_poster ? posterUrl(it.id, it.updated_at, 480) : "", bg: it.has_bg ? bgUrl(it.id, it.updated_at) : it.has_poster ? posterUrl(it.id, it.updated_at, 900) : "" };
+        cover: it.has_poster ? posterUrl(it.id, it.updated_at, 480) : "", bg: it.has_bg ? bgUrl(it.id, it.updated_at) : it.has_poster ? posterUrl(it.id, it.updated_at, 900) : "",
+        ...largeDe(it, une) };
     });
-  }, [all, cats, jd]);
+  }, [all, cats, jd, reg]);
 }
 // Où le visiteur en est (chapitre, épisode) et la part déjà vue
 export const progressOf = (it) => {

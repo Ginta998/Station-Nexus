@@ -164,3 +164,5 @@ html.nx-bulle-ouverte .ow-pied{bottom:var(--nx-bulle-h,0px)}
 @media(max-width:560px){.ow-aff.pleine{grid-template-columns:1fr}.ow-aff-v img{max-height:24vh}.ow-aff.pleine{gap:14px;padding-bottom:80px}}
 /* 25 déc. : la barre du bas est pleine (les tuiles passaient au travers) ; un bouton pas encore prêt reste lisible */
 .ow-pied.ow-pied{z-index:5;margin-inline:-14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg-primary)}.ow-pied .ow-go:disabled{opacity:1;background:var(--ow-bg2);color:color-mix(in srgb,var(--text-primary) 62%,transparent)}
+/* le bouton plein reste lisible sur tous les thèmes de l’Atelier */
+.ow .ow-go:not(.creux):not(:disabled){color:#140c06!important}

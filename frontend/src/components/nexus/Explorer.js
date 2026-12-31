@@ -35,7 +35,8 @@ export function useObjets(settings) { const [v, setV] = useState(lu); useEffect(
 export function Bascule({ settings }) { const o = useObjets(settings); const { sfx, isAdmin } = useApp(); if (!permis(settings, "forme") && !isAdmin) return null; const met = (x) => { try { localStorage.setItem(K, x ? "1" : "0"); } catch (_) { /* rien */ } sfx?.("nav"); window.dispatchEvent(new Event(K)); };
   return <div className="xp-bas" role="group" aria-label="Montrer les œuvres en">{[[false, "Cartes"], [true, "Objets"]].map(([x, l]) => <button type="button" key={l} className={o === x ? "on" : ""} aria-pressed={o === x} onClick={() => met(x)} data-testid={x ? "xp-objets" : "xp-cartes"}>{l}</button>)}</div>; }
 const calme = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const large = (x) => (x.it.has_bg ? bgUrl(x.it.id, x.it.updated_at) : x.it.has_poster ? posterUrl(x.it.id, x.it.updated_at, 900) : "");
+const large = (x) => x.large ?? (x.it.has_bg ? bgUrl(x.it.id, x.it.updated_at) : x.it.has_poster ? posterUrl(x.it.id, x.it.updated_at, 900) : "");
+const aLarge = (x) => x.paysage ?? !!x.it.has_bg; // l'artiste a donné (ou composé) une image en paysage
 const flou = (x) => (x.it.rating === "18" && x.it.rating_blur ? " rate-blur-img" : "");
 export const mot = (x) => Math.max(...x.title.split(/[\s-]+/).map((m) => m.length), 1); // le mot le plus long décide de la taille du titre : rien n'est coupé en deux
 const num = (x) => x.cote.slice(-3);
@@ -66,9 +67,9 @@ export function Objet({ x, cover, w, h }) {
 }
 
 // une image debout dans une place en largeur : l'affiche reste entière, posée devant elle-même en flou (jamais de titre ou de visage coupé)
-function Large({ x, src }) {
-  const [deb, setDeb] = useState(!x.it.has_bg);
-  return <>{deb && src && <span className="xp-dev" aria-hidden="true" style={{ backgroundImage: `url("${src}")` }} />}{src ? <img className={"xp-im" + flou(x) + (deb ? " deb" : "")} src={src} alt="" loading="lazy" decoding="async" draggable={false} onLoad={(e) => { const m = e.currentTarget; setDeb(m.naturalWidth / m.naturalHeight < 1.2); }} /> : <Image x={x} />}</>;
+function Large({ x, src, plein }) {
+  const [deb, setDeb] = useState(!aLarge(x));
+  return <>{deb && src && <span className="xp-dev" aria-hidden="true" style={{ backgroundImage: `url("${src}")` }} />}{src ? <img className={"xp-im" + flou(x) + (deb ? " deb" : "")} src={src} alt="" loading="lazy" decoding="async" draggable={false} onLoad={(e) => { const m = e.currentTarget; const r = m.naturalWidth / m.naturalHeight, b = m.clientWidth / (m.clientHeight || 1) || r; setDeb(r < 1.2 || (!plein && 1 - Math.min(r / b, b / r) > 0.18)); }} /> : <Image x={x} />}</>;
 }
 export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas, tranche }) {
   return (
@@ -120,12 +121,13 @@ export const bandeau = (look, objets, tel, w) => (look.carte.dessin === "nexus" 
 function Rangee({ look, rang, titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 6 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
   const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, tr = look.carte.pose === "tranches" && vue !== "paysage" && list.length > 2, g = Math.round(tel ? 10 : Math.max(14, Math.min(34, W * 0.014))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
-  const duo = n === 2 && list.every((x) => x.it.has_bg); // deux œuvres : en largeur si elles ont chacune une grande image, sinon leurs deux affiches entières
+  const duo = n === 2 && list.every(aLarge); // deux œuvres : en largeur si elles ont chacune une grande image, sinon leurs deux affiches entières
   const L = vue === "paysage" ? (n < 2 ? W : tel ? Math.round(W * 0.86) : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
   const tn = (C > 6 ? 3.4 : C < 6 ? 2.1 : W < 330 ? 2.15 : 2.6) * (W > 520 ? 1.45 : 1), col = tel ? (W - Math.floor(tn) * g) / tn : (W - (C - 1) * g) / C;
   const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.54 : Math.min(W * 0.31, 440)) : n === 2 && tel ? (objets ? W * 0.6 : duo ? W * 0.46 : ((W - g) / 2) * 1.5) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
   // sur ordinateur, peu d'œuvres : la première fait moins de deux affiches, les autres grandissent (avant, elle prenait la moitié de l'écran)
-  const peu = !tel && vue !== "paysage" && !ev && !tr && n > 1 && n < C && W ? Math.floor(Math.min((W - (n - 1) * g) / (n + 0.85), 330)) : 0;
+  const hero = !objets && !!list[0] && aLarge(list[0]), LG = hero ? 2.67 : 1.85; // une vraie image paysage est montrée à sa taille, en 16/9
+  const peu = !tel && vue !== "paysage" && !ev && !tr && n > 1 && n < C && W ? Math.floor(Math.min((W - (n - 1) * g) / (n - 1 + LG), hero ? 372 : 330)) : 0;
   // Nexus : le bandeau du titre s'ajoute sous l'affiche, il ne la rogne plus
   const BD = bandeau(look, objets, tel, vue === "paysage" ? L : peu || col);
   // en éventail avec peu d'œuvres : elles se partagent toute la largeur
@@ -134,8 +136,8 @@ function Rangee({ look, rang, titre, kanji, list, vue, objets, W, bord, covers, 
     if (vue === "paysage") return [L, true];
     if (T) return [T.f, false];
     if (ev) return [large_ || col, false];
-    if (tel) return n === 2 && !objets ? (duo ? [Math.round(W * 0.8), true] : [(W - g) / 2, false]) : i || (objets && n > 1) ? [n === 2 ? (W - g) / 2 : col, false] : n < 2 || list[0].it.has_bg ? [n < 2 ? W : Math.round(W * 0.7), true] : [col, false]; // la première, plus large (sept dixièmes : l'affiche suivante se voit presque entière), si l'artiste lui a donné une grande image
-    if (peu) return i ? [peu, false] : [W - (n - 1) * (peu + g), true]; const p = n < C ? parts(n, C)[i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
+    if (tel) return n === 2 && !objets ? (duo ? [Math.round(W * 0.8), true] : [(W - g) / 2, false]) : i || (objets && n > 1) ? [n === 2 ? (W - g) / 2 : col, false] : n < 2 || aLarge(list[0]) ? [n < 2 ? W : Math.round(W * 0.7), true] : [col, false]; // la première, plus large (sept dixièmes : l'affiche suivante se voit presque entière), si l'artiste lui a donné une grande image
+    if (peu) return i ? [peu, false] : [W - (n - 1) * (peu + g), true]; if (hero && !i && n >= C) return [col * 1.5 * (16 / 9), true]; const p = n < C ? parts(n, C)[i] : i ? 1 : 2; return [p * col + (p - 1) * g, p > 1];
   };
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
   useEffect(mesure, [mesure, W, n, vue, objets]);
@@ -207,7 +209,7 @@ function GrandEcran({ list, W: W0, bord, objets, covers, onOuvrir, onLancer, men
         {objets && <Fond src={covers[list[mi]?.id] || large(list[mi] || list[0])} />}
         {vus.map(([x, k]) => (objets
           ? <button type="button" key={"o" + x.id} data-i={k} data-k="ob" className="xp-go" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><Objet x={x} cover={covers[x.id]} w={H} h={H * (tel ? 0.94 : 0.82)} /></button>
-          : <button type="button" key={"i" + x.id} data-i={k} data-k="im" className="xp-gi" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><span><Large x={x} src={large(x)} /></span></button>))}
+          : <button type="button" key={"i" + x.id} data-i={k} data-k="im" className="xp-gi" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><span><Large x={x} src={large(x)} plein /></span></button>))}
         {vus.map(([x, k]) => <div key={"t" + x.id} data-i={k} data-k="tx" className="xp-gt" style={{ "--lm": mot(x) }}>{Texte({ x })}</div>)}
       </div>
       {n > 1 && <div className="xp-ou"><button type="button" onClick={() => aller(i - 1)} aria-label="Œuvre précédente"><Fleche d={-1} /></button><span>{i + 1} / {n}</span><button type="button" onClick={() => aller(i + 1)} aria-label="Œuvre suivante" data-testid="xp-suivante"><Fleche d={1} /></button></div>}
@@ -302,7 +304,7 @@ export default memo(function Explorer({ rayons, covers, settings, objets, onOuvr
 export function Mini({ list, covers, look, objets, v = "face" }) {
   const ref = useRef(null), tr = v === "tranche", ev = v === "eventail", pa = v === "paysage", l2 = useMemo(() => lookDe(look, objets, poseDe(v)), [look, objets, v]), h = pa ? 150 : 190, L = list.slice(0, tr ? 5 : pa ? 2 : 3), c = ev ? 1 : 0;
   useEffect(() => { [...(ref.current?.children || [])].forEach((e, i) => e.classList.toggle("ch", i === c)); }, [c, L.length, v, objets]);
-  if (v === "grand") { const x = L[0]; return x ? <span className="mi-g" inert><Image x={x} src={large(x) || covers[x.id]} />{objets ? <Objet x={x} cover={covers[x.id]} w={92} h={122} /> : null}{(objets || x.it.has_bg) && <b>{x.title}</b>}</span> : null; }
+  if (v === "grand") { const x = L[0]; return x ? <span className="mi-g" inert><Image x={x} src={large(x) || covers[x.id]} />{objets ? <Objet x={x} cover={covers[x.id]} w={92} h={122} /> : null}{(objets || aLarge(x)) && <b>{x.title}</b>}</span> : null; }
   if (v === "constellation") return <span className="mi-c" inert aria-hidden="true"><i /><i /><i /><i /><i /></span>;
   const s = tr ? 34 : 0, w = (i) => (tr ? 128 : pa ? 280 : ev ? 122 : L.length === 1 && !objets ? 270 : !i && !objets ? 236 : 127);
   return <span className="mi-r" inert><span className="xp" data-vue={pa ? "paysage" : "rails"} {...attrsCarte(l2)}><span className={"xp-l" + (tr ? " tr" : ev ? " mi" : "")} ref={ref} style={{ gap: tr ? 4 : 12, "--h": h + "px", "--pe": "700px", "--pad": "14px", ...(tr ? { "--fw": "140px", "--s": s + "px" } : null) }}>

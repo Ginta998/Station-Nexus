@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { IoArrowBack, IoColorWandOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoImageOutline } from "react-icons/io5";
+import { IoArrowBack, IoTabletLandscapeOutline, IoColorWandOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoImageOutline } from "react-icons/io5";
 import { listCreations, listCategories, getCreation, createCreation, posterUrl, getCreationFull, setBrouillon } from "@/lib/api";
 import { confirmer } from "@/components/Engagement";
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
@@ -155,7 +155,7 @@ export function NouvelleCreation({ at, go, univers = "" }) {
   const qc = useQueryClient();
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const [e, setE] = useState(0);
-  const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers, nouvU: "", titre: "", phrase: "", poster: "", visible: "brouillon" });
+  const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers, nouvU: "", titre: "", phrase: "", poster: "", paysage: "", visible: "brouillon" });
   const [busy, setBusy] = useState(false);
   const [cherche, setCherche] = useState(false);
   const [compose, setCompose] = useState(false); const { user } = useAuth();
@@ -170,6 +170,7 @@ export function NouvelleCreation({ at, go, univers = "" }) {
   ];
   useEffect(() => { if (e === 1 && starts.length === 1 && W.start !== starts[0][0]) set("start", starts[0][0]); }, [e, W.type]); // eslint-disable-line react-hooks/exhaustive-deps
   const peut = e === 0 ? !!ty : e === 1 ? !!W.start && (W.start !== "liens" || !!W.liens.trim()) && (W.start !== "drive" || W.docs.length > 0) : e === 2 ? !!W.univers && (W.univers !== "+" || !!W.nouvU.trim()) : !!W.titre.trim();
+  const envoieLarge = async (x) => { const d = await enDonnees(x, 1920); if (!d) { toast.error("Image illisible"); return; } setCherche(false); setW((w) => ({ ...w, paysage: d })); };
   const envoie = async (x) => { const d = await enDonnees(x); if (!d && typeof x !== "string") { toast.error("Image illisible"); return; } setCherche(false); setW((w) => ({ ...w, poster: d || x, affiche: null })); };
 
   const creer = async () => {
@@ -180,7 +181,7 @@ export function NouvelleCreation({ at, go, univers = "" }) {
       else if (W.univers !== "-") u = at.universes.find((x) => x.id === W.univers) || null;
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.affiche?.poster || W.poster || "", univers: u?.name || "", brouillon: true, // elle naît cachée : les deux confirmations la mettent sur la Station
+      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.affiche?.poster || W.poster || "", ...(W.paysage ? { bg_image: W.paysage } : {}), univers: u?.name || "", brouillon: true, // elle naît cachée : les deux confirmations la mettent sur la Station
         sens_lecture: ty.planches ? "rtl" : "", serie_video: ty.launch === "episodes", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
@@ -240,6 +241,8 @@ export function NouvelleCreation({ at, go, univers = "" }) {
             <div className="ow-starts">
               <button className="ow-start" onClick={() => setCompose(true)} data-testid="nouvelle-composer"><i><IoColorWandOutline /></i><span><b>{W.affiche ? "Retoucher l'affiche" : "Composer une affiche"}</b><small>Un modèle, un style. Elle bouge sur sa page et à la une.</small></span></button>
               <button className="ow-start" onClick={() => setCherche(true)} data-testid="nouvelle-image"><i><IoImageOutline /></i><span><b>Mettre une image</b><small>De ton appareil, de ta galerie, de Pinterest, ou cherche-la.</small></span></button>
+              {!W.affiche && <button className="ow-start" onClick={() => setCherche("large")} data-testid="nouvelle-paysage"><i>{W.paysage ? <img src={W.paysage} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6 }} /> : <IoTabletLandscapeOutline />}</i><span><b>{W.paysage ? "Changer l'image paysage" : "Et une image paysage"}</b><small>Pour la première de la rangée et la une. Facultatif.</small></span></button>}
+              {W.paysage && !W.affiche && <button className="ow-aff-x" onClick={() => setW((w) => ({ ...w, paysage: "" }))}>Retirer l'image paysage</button>}
               {W.poster && <button className="ow-aff-x" onClick={() => setW((w) => ({ ...w, poster: "", affiche: null }))}>Retirer</button>}
             </div>
           </div>
@@ -249,10 +252,10 @@ export function NouvelleCreation({ at, go, univers = "" }) {
         <button className="ow-go creux" onClick={() => (e ? setE(e - 1) : go({ name: "creations" }))}>{e ? "Retour" : "Annuler"}</button>
         <button className="ow-go" disabled={!peut || busy} onClick={() => (e < 4 ? setE(e + 1) : creer())} data-testid="nouvelle-suivant">{e === 4 ? (busy ? "Création…" : "Créer l'œuvre ✓") : `Suivant : ${ETAPES[e + 1]}`}</button>
       </div>
-      {cherche && <Suspense fallback={<Attente />}><ChoisirImage titre="Son affiche" onPrendre={envoie} onClose={() => setCherche(false)} /></Suspense>}
+      {cherche && <Suspense fallback={<Attente />}><ChoisirImage titre={cherche === "large" ? "Son image paysage" : "Son affiche"} onPrendre={cherche === "large" ? envoieLarge : envoie} onClose={() => setCherche(false)} /></Suspense>}
       {compose && <Suspense fallback={<Attente />}><AfficheStudio depart={W.affiche?.reglages || null} onClose={() => setCompose(false)}
         oeuvre={W.affiche ? { ...W.affiche.oeuvre, titre: W.titre.trim(), accroche: W.phrase.trim() || W.affiche.oeuvre.accroche, images: W.affiche.sources } : { titre: W.titre.trim(), sous: deAuteur(user?.name), accroche: W.phrase.trim(), genre: ty?.l || "", credits: "", signe: "", images: W.poster ? [imgSrc(W.poster)] : [] }}
-        onGarder={async (r) => { setW((w) => ({ ...w, poster: r.poster, affiche: r })); setCompose(false); }} /></Suspense>}
+        onGarder={async (r) => { setW((w) => ({ ...w, poster: r.poster, affiche: r, paysage: "" })); setCompose(false); }} /></Suspense>}
     </section>
   );
 }

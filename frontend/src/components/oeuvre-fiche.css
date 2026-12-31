@@ -459,3 +459,12 @@ html.of-ouvert .nw:not(.wtp .nw) *{animation-play-state:paused!important}
 .of .of-vp{height:auto;flex:none}.of .of-vp.story{width:29%;max-width:62px}.of .of-vp.post{width:27%;max-width:58px}.of .of-vp.carre{width:23%;max-width:50px}
 @media(max-width:560px){.of .of-vp.story{max-width:52px}.of .of-vp.post{max-width:48px}.of .of-vp.carre{max-width:42px}}
 .of.of .of-date textarea{display:block;width:100%;box-sizing:border-box;margin:6px 0 14px;padding:12px;border:0;border-radius:0;resize:vertical;background:color-mix(in srgb,var(--of-ink) 9%,transparent)!important;color:var(--of-ink)!important;font:500 16px/1.45 var(--of-txt,inherit)}.of-date .prv{margin-bottom:16px;--text-primary:var(--of-ink);--text-secondary:var(--of-mute);--bg-primary:color-mix(in srgb,var(--of-ink) 6%,transparent)}.of .of-date .prv :is([aria-pressed=true],[aria-checked=true] i){color:var(--of-bg,#0b0b0b)!important;box-shadow:none!important}.of-date{scroll-margin-top:84px}
+
+/* 31 déc. : les deux images d'une œuvre, comme sur Steam : debout, et en paysage */
+.of-afs{flex-wrap:wrap}.of-pay{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;margin-top:10px}
+.of .of-pay-i{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16/9;padding:0;border:0;overflow:hidden;background:var(--of-card2);color:var(--of-mute);font:600 14px "Space Grotesk",sans-serif;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.of-pay-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.of-pay-i img.deb{object-fit:contain}.of-pay-i i{position:absolute;inset:-20px;background:center/cover;filter:blur(16px) brightness(.6)}
+@media(max-width:560px){.of-pay{margin-top:4px}.of-pay .of-afs-d{display:grid;grid-template-columns:1fr 1fr}.of-pay .of-afs-d>:is(b,p){grid-column:1/-1}}
+/* au large : le titre d'abord, puis les deux images côte à côte */
+@media(min-width:561px){.of-carte{flex-direction:column;align-items:stretch;gap:26px}.of-carte .of-id{order:-1;flex:none}.of-afs{flex-flow:row nowrap;align-items:flex-start;gap:16px;width:100%}.of-afs .of-aff{flex:none;width:150px}.of-afs>.of-afs-d{flex:1 1 150px}.of-pay{flex:1.7 1 270px;margin-top:10px}.of-pay .of-afs-d{display:grid;grid-template-columns:1fr 1fr}.of-pay .of-afs-d>:is(b,p){grid-column:1/-1}.of-afs .of-afb{padding:8px 10px;font-size:13.5px;gap:7px}}
+@media(min-width:1000px){.of-haut{align-items:start}.of-haut .of-rei{align-self:start;margin-top:clamp(26px,5vw,56px)}}

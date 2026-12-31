@@ -20,3 +20,6 @@ export const dansLesDates = (s, n = new Date()) => !(s?.du && new Date(s.du + "T
 // ce que montre la une : l'affiche composée si l'œuvre en a une, sinon son image (ou si l'artiste préfère l'image)
 export const enAffiche = (it, une) => !!it?.affiche?.une && une?.slides?.[it.id]?.vue !== "image";
 export const imageUne = (it, une, w) => (!it ? "" : it.annonce ? (it.annonce.image ? mediaUrl(it.annonce.image) : it.oeuvre ? imageUne(it.oeuvre, { slides: { [it.oeuvre.id]: { vue: "image" } } }, w) : "") : enAffiche(it, une) ? uneUrl(it.id, it.affiche.v) : it.has_bg ? bgUrl(it.id, it.updated_at) : it.has_poster ? posterUrl(it.id, it.updated_at, w) : "");
+
+// l'image large d'une œuvre, comme le « héros » de Steam : l'affiche composée en paysage, ou l'image paysage de l'artiste ; sans elle, l'affiche debout (posée sur son flou)
+export const largeDe = (it, une) => ({ paysage: enAffiche(it, une) || !!it.has_bg, large: imageUne(it, une, 900) });
