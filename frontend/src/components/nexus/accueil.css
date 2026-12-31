@@ -74,7 +74,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .acx .xp-bac>.ax-rack-tag{justify-content:flex-start}.acx .xp-bac>.ax-rack-tag i{margin-left:0;opacity:.85} /* le compte à côté du numéro : la bulle de l'Équipe ne le cache plus */
 
 /* ==== les grands chiffres : aux couleurs de l'œuvre, toujours entiers ==== */
-.so-ch{background:none!important;padding:0 26px 0 0;overflow:visible;justify-content:flex-end;letter-spacing:0!important;transition:opacity .45s ease,transform .8s cubic-bezier(.16,.9,.25,1)}.so-ch.att{opacity:0;transform:translate3d(18px,0,0)}
+.so-ch{background:none!important;padding:0 24px 0 0!important;overflow:visible;justify-content:flex-end;letter-spacing:0!important;transition:opacity .45s ease,transform .8s cubic-bezier(.16,.9,.25,1)}.so-ch.att{opacity:0;transform:translate3d(18px,0,0)}
 .so-ch span{display:block;line-height:1.22;margin-bottom:-.2em;padding-inline:.02em;color:transparent;background:var(--brand) center/cover;-webkit-background-clip:text;background-clip:text}
 
 /* ==== l'arrivée d'une rangée ==== */
@@ -99,7 +99,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 /* au téléphone, la une prend tout le premier écran : « Modifier » se pose dessus, jamais sur un titre */
 @media(max-width:767px){.sx-exp.acx .hero.unp{height:calc(var(--ue,100vh) - 14px)}.acx .hero.unp .unp-tx{padding-bottom:30px;padding-right:20px}}
 .sx-exp.acx .nb .seclabel .lt{flex:0 1 auto;min-width:0}.sx-exp.acx .nb .seclabel h2{white-space:normal;overflow-wrap:break-word;min-width:0}
-@media(min-width:801px){.so-ch{padding-right:32px}}
+@media(min-width:801px){.so-ch{padding-right:32px!important}}
 /* « Modifier » reste discret : la couleur vive est pour les visiteurs (Entrer), pas pour l'outil */
 .mo-b{background:color-mix(in srgb,var(--text-primary) 14%,var(--bg-primary));color:var(--text-primary)}.mo-b i{background:var(--brand);color:var(--on-brand,#fff)}
 .sx-exp.acx .xp .xp-so.so-b b{display:block;overflow:visible}
