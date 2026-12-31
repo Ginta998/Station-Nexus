@@ -1,0 +1,98 @@
+/* L'accueil, à la hauteur de l'artefact validé (31 déc. 2026, Brichel : « on ne voit plus mes œuvres »).
+   Un seul fond d'un bord à l'autre, une seule marge, aucun cadre, rien d'écrit sur les affiches, les réglages derrière un seul bouton (MesOutils). */
+.acx{--mg-a:20px;--sol:transparent;padding-bottom:40px}@media(min-width:801px){.acx{--mg-a:clamp(24px,3vw,60px)}}
+
+/* ==== le sol : là où le thème pose une surface, elle va d'un bord à l'autre au lieu de faire une boîte ==== */
+.sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur){margin:0!important;padding:6px 0 30px;border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
+.sx-exp.acx .nb.nb-f-plein{--sol:color-mix(in srgb,var(--bg-primary) 90%,transparent)}.sx-exp.acx .nb.nb-f-verre{--sol:color-mix(in srgb,var(--bg-primary) 80%,transparent)}
+.sx-exp.acx .nb.nb-f-papier{--sol:#fbf7ef;--bg-primary:#fbf7ef;--bg-secondary:#efe7d8;--text-primary:#2b241d;--text-secondary:#6b5f52}.sx-exp.acx .nb.nb-f-couleur{--sol:var(--brand)}
+.sx-exp.acx .nb:has(>.unp-rep),.sx-exp.acx:has(.unp.haut) .nb-entete{border-image:none!important}
+.sx-exp.acx .nb:empty{display:none}
+
+/* ==== les titres : un seul dessin, partout ==== */
+.sx-exp.acx .nb .seclabel{position:relative;margin:34px 0 0!important;padding:0 20px!important;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:14px;border:0;background:none;text-align:left}
+.sx-exp.acx .nb .seclabel .lt{display:flex;flex-direction:row;align-items:baseline;gap:12px;flex:none}.sx-exp.acx .nb .seclabel .lt::after{display:none}
+.sx-exp.acx .nb .seclabel h2{position:static;padding:0;margin:0;font:600 clamp(30px,2.1vw,42px)/1.15 var(--fontd)!important;letter-spacing:0;color:var(--ink,var(--text-primary))}
+.sx-exp.acx .nb .seclabel .kj{position:static!important;order:0;transform:none!important;opacity:1!important;font:400 clamp(19px,1.2vw,24px)/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif!important;color:var(--brand)!important;letter-spacing:0;text-shadow:none;background:none;border:0;padding:0}
+.acx .xp-r h3{font-family:var(--fontd,var(--font-display));font-weight:600;font-size:clamp(28px,1.9vw,36px)}
+.acx .xp-r header{margin:clamp(40px,4vw,72px) 0 20px}.acx .xp-tout{font:400 15px "Space Mono",ui-monospace,monospace!important;font-size:calc(14px*var(--rz,1.08))!important;letter-spacing:.06em;text-transform:uppercase;color:var(--ink,var(--text-primary))!important;margin-left:auto}.acx .xp-tout::after{content:"";width:22px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12'%3E%3Cpath d='M0 6h20M15 1l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12'%3E%3Cpath d='M0 6h20M15 1l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ==== la recherche : une ligne calme ==== */
+.sx-exp.acx .sx-search .sx-search-open{height:54px;border:0;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 8%,transparent)}.sx-exp.acx .sx-search .sx-search-open span{font-size:17px}.sx-exp.acx .sx-search .sx-search-open kbd{border:0}
+
+/* ==== les œuvres ==== */
+.xp .xp-t{display:none}
+.xp-dev{position:absolute;inset:-60px;background:center/cover;filter:blur(38px) brightness(.6);z-index:0}.xp .xp-cadre>.xp-im.deb{object-fit:contain!important;scale:none!important}
+.xp:not([data-ds=nexus]) .xp-c .xp-v:not(.obj)+.xp-so:not(.pi-so){position:static!important;opacity:1!important;visibility:visible;height:auto;margin-top:18px!important;padding:0!important;background:none!important;color:var(--ink,var(--text-primary))!important}
+.acx .xp .xp-so b,.acx .xp .xp-c:not(.long) .xp-so b{font:500 clamp(16px,1vw,20px)/1.3 var(--font-body);font-size:max(17px,calc(15px*var(--rz,1)));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xp-l.mi .xp-c .xp-so{opacity:1!important;justify-content:flex-start;text-align:left}
+/* le rayon : son étiquette dit le numéro et le compte ; le nom est déjà au-dessus */
+.acx .xp-bac>.ax-rack-tag span{display:none}
+.sx-exp.acx .xp-bac.ax-rack{border-inline:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Sceau : le liseré ne marque que l'œuvre choisie, les autres restent nues */
+.xp[data-ds=sceau] .xp-c:not(.ch) .xp-cadre::before{opacity:0}
+/* une seule sortie */
+.so-seul{display:flex;align-items:center;gap:clamp(20px,3vw,52px);margin-top:18px}.sx-exp .so-seul .xp-so{display:none}.so-seul>.xp-c>i{display:none}.so-st{flex:1;min-width:0}.so-st small{display:block;font:400 16px/1.35 var(--font-body);color:var(--muted,var(--text-secondary))}.so-st h3{margin:8px 0 0;font:600 clamp(26px,3vw,56px)/1.1 var(--fontd,var(--font-display));color:var(--ink,var(--text-primary));overflow-wrap:break-word;hyphens:auto;text-wrap:balance}.so-st p{margin:12px 0 0;max-width:46ch;font:400 17px/1.45 var(--font-body);color:var(--muted,var(--text-secondary));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.so-st button{margin-top:20px;min-height:50px;padding:0 22px;border:0;border-radius:min(var(--radius-base,8px),10px);background:var(--brand);color:var(--on-brand,#fff);font:600 17px var(--font-body);cursor:pointer}
+
+/* ==== la prochaine sortie : une ligne, comme dans l'artefact ==== */
+.sx-exp.acx .drop{margin:0 20px;padding:20px 0 4px;border:0;border-radius:0;background:none;box-shadow:none;align-items:center;gap:18px;transform:none!important}
+.sx-exp.acx .drop .dpos{border:0;border-radius:min(var(--radius-base,8px),6px);box-shadow:none}.sx-exp.acx .drop .dl{font:400 16px/1.3 var(--font-body);letter-spacing:0;color:var(--muted,var(--text-secondary))}.sx-exp.acx .drop .dt{font-size:clamp(23px,1.7vw,32px);line-height:1.15}.sx-exp.acx .drop .ds{font-size:16px}
+.sx-exp.acx .drop .notify{border:0;border-radius:min(var(--radius-base,8px),10px);min-height:48px;font-size:16px}
+
+/* ==== les autres blocs perdent leur contour ==== */
+.sx-exp.acx .nb :is(.vz-card,.sx-soutien,.sx-embark,.ticket,.jr-card,.uv-card){border-color:transparent}
+
+/* ==== la barre du haut : pleine, sans texte fantôme ni boutons cernés ==== */
+html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.border.border:not([data-testid=mobile-menu-btn]):not([data-testid=x]){border-color:transparent!important;box-shadow:none!important}
+
+/* ==== Modifier ==== */
+.mo{--z:var(--zp,1);position:relative;z-index:71;font-family:var(--font-body);color:var(--text-primary)}
+.mo-b{zoom:var(--z);position:fixed;z-index:69;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:9px;min-height:50px;padding:0 18px 0 14px;border:0;border-radius:min(var(--radius-base,8px),12px);background:var(--brand);color:var(--on-brand,#fff);font:600 16px var(--font-body);cursor:pointer}
+.mo-b i{display:grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:12px;background:var(--bg-primary);color:var(--text-primary);font:600 14px/1 var(--font-body)}
+.mo-v{position:fixed;inset:0;z-index:118;background:rgba(3,4,8,.66);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.mo.on .mo-v{opacity:1;visibility:visible;transition-delay:0s}
+.mo-p{zoom:var(--z);position:fixed;z-index:119;left:0;right:0;bottom:0;max-height:calc(88vh / var(--zp,1) / var(--uiz,1));overflow-y:auto;overscroll-behavior:contain;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--text-primary) 5%,var(--bg-primary));transform:translate3d(0,102%,0);visibility:hidden;transition:transform .4s cubic-bezier(.4,0,.7,.3),visibility 0s .4s}.mo.on .mo-p{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.16,.9,.25,1)}
+.mo-p header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mo-p h2{margin:0;font:600 23px/1.2 var(--font-display,inherit)}.mo-x{display:grid;place-items:center;width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer}
+.mo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mo-g button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:128px;padding:16px 14px;border:0;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:inherit;text-align:left;cursor:pointer;transition:background-color .2s}.mo-g svg{color:var(--brand);margin-bottom:8px}.mo-g b{font:600 17px/1.2 var(--font-body)}.mo-g small{font:400 15px/1.3 var(--font-body);color:var(--text-secondary)}
+@media(hover:hover){.mo-g button:hover{background:color-mix(in srgb,var(--text-primary) 13%,transparent)}}
+.mo-br{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;padding:14px;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 7%,transparent)}.mo-br svg{color:var(--brand);flex:none}.mo-br span{flex:1 1 180px;min-width:0}.mo-br b{display:block;font-size:17px;font-weight:600}.mo-br small{display:block;font-size:15px;color:var(--text-secondary);overflow-wrap:anywhere}.mo-br button{min-height:48px;padding:0 18px;border:0;border-radius:min(var(--radius-base,8px),10px);background:var(--brand);color:var(--on-brand,#fff);font:600 16px var(--font-body);cursor:pointer}
+@media(min-width:801px){.mo-p{right:14px;left:auto;bottom:14px;width:min(620px,calc(100vw - 28px));padding:18px 22px 22px;border-radius:min(var(--radius-base,8px),14px)}.mo-g{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.mo-p,.mo-v{transition:none!important}}
+
+/* Nexus : l'affiche garde sa hauteur entière, le bandeau du titre s'ajoute dessous (--pl, donné par la rangée) */
+.xp[data-ds=nexus] .xp-l{--pl:var(--bd,64px)}.xp[data-ds=nexus] .xp-d b{font-family:var(--fontd,var(--font-display));font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 22px)/var(--lm)/.62),calc((100cqw - 22px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px);-webkit-line-clamp:2}
+/* en descendant, « Modifier » se fait petit */
+.mo-b.pt{padding:0 14px;gap:0}.mo-b.pt span{display:none}.mo-b.pt i{position:absolute;left:-7px;top:-7px}
+.mo-b{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}.mo-b.loin:not(:focus-visible){transform:translate3d(0,90px,0);opacity:0;pointer-events:none}
+/* une seule marge : les titres rangés dans un bloc déjà en retrait n'en ajoutent pas une deuxième, et la une s'aligne dessus */
+.sx-exp.acx .nb :is(.hb,.nx-root) .seclabel,.sx-exp.acx .nb .seclabel.sx-explore-head{padding-inline:0!important}
+.acx .hero.unp .unp-tx{padding-left:calc(var(--ul,0px) + 20px)}
+
+/* ==== de l'air ==== */
+.sx-exp.acx .nb:not(:has(>.unp-rep)):not(.nb-entete){padding-block:clamp(22px,2.6vw,48px)}
+.sx-exp.acx .nb .xp-bac>.xp-l{padding-top:34px!important}.sx-exp.acx .xp-bac .xp-so{margin-bottom:12px}
+.acx .xp-bac>.ax-rack-tag{justify-content:flex-start}.acx .xp-bac>.ax-rack-tag i{margin-left:0;opacity:.85} /* le compte à côté du numéro : la bulle de l'Équipe ne le cache plus */
+
+/* ==== les grands chiffres : aux couleurs de l'œuvre, toujours entiers ==== */
+.so-ch{background:none!important;padding:0 6px 0 0;overflow:visible;justify-content:flex-end;letter-spacing:0!important;transition:opacity .45s ease,transform .8s cubic-bezier(.16,.9,.25,1)}.so-ch.att{opacity:0;transform:translate3d(18px,0,0)}
+.so-ch span{display:block;line-height:1.22;margin-bottom:-.2em;padding-inline:.02em;color:transparent;background:var(--brand) center/cover;-webkit-background-clip:text;background-clip:text}
+
+/* ==== l'arrivée d'une rangée ==== */
+.nb-explorer.vu .acx-x,.sx-exp.acx .xp[data-ar] .xp-ray .xp-c{animation:none!important}
+.xp-ray.arr .xp-c .xp-v{opacity:0;translate:0 54px}.xp-ray.arr .xp-c .xp-so{opacity:0!important;translate:0 14px}.xp-ray.arr .xp-d b{opacity:0;translate:0 100%}.xp-ray.arr .xp-d u{transform:scaleX(0);transform-origin:0 0}.xp-ray.arr .ax-rack-tag{opacity:0}
+.xp-ray.arr>.ax-rack::before{opacity:0}
+.xp-ray.arr.la .xp-c .xp-v{opacity:1;translate:0 0;transition:opacity .7s calc(.08s + var(--i,0)*.075s) ease-out,translate 1.05s calc(.08s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}
+.xp-ray.arr.la .xp-d b{opacity:1;translate:0 0;transition:opacity .5s calc(.42s + var(--i,0)*.075s),translate .8s calc(.42s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}.xp-ray.arr.la .xp-d u{transform:none;transition:transform .9s calc(.36s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}
+.xp-ray.arr.la .xp-c .xp-so{opacity:1!important;translate:0 0;transition:opacity .6s calc(.45s + var(--i,0)*.075s),translate .8s calc(.45s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}
+.xp-ray.arr.la .ax-rack-tag{opacity:1;transition:opacity .9s .5s}.xp-ray.arr.la>.ax-rack::before{opacity:1;transition:opacity 1.4s}
+/* la lumière court sur la tranche du rayon, une fois */
+.acx .xp-bac.ax-rack::after{overflow:hidden}.acx .xp-ray>.xp-bac>.xp-l{position:relative}
+.xp-ray.arr.la>.xp-bac>.ax-rack-k{animation:acxK 1.6s cubic-bezier(.16,.9,.22,1) both}@keyframes acxK{from{opacity:0;transform:translate(30px,-50%)}}
+@media(prefers-reduced-motion:reduce){.xp-ray.arr *{transition:none!important;opacity:1!important;translate:none!important}}
+.sx-exp.acx .nb-sorties .seclabel{margin-bottom:20px!important}
+@media(min-width:801px){.mo-b{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:18px}}
+.sx-exp.acx .boarding{border-color:transparent}
+.acx .so-b small{hyphens:none;-webkit-hyphens:none}@media(min-width:801px){.acx .so-b small{font-size:15px;line-height:1.35}.acx .xp-bac>.ax-rack-tag,.acx .xp-bac>.ax-rack-tag :is(b,i){font-size:13px;letter-spacing:.08em}}
+/* grand écran sans grande image : l'affiche entière à droite, devant elle-même en flou */
+.xp-gi .xp-im.deb{object-fit:contain!important;object-position:50% 50%;padding:18px 0}@media(min-width:801px){.xp-gi .xp-im.deb{object-position:82% 50%;padding:3.5% 0;box-sizing:border-box}}
+@media(max-width:800px){.xp-g:not(:has(.xp-ou)){--en:26px}}

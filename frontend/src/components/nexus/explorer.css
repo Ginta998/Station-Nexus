@@ -48,10 +48,10 @@
 .xp-mes{position:absolute;visibility:hidden;pointer-events:none;left:0;right:0;height:0;overflow:hidden}
 @media (max-width:800px){
   .nx-root .xp .xp-l{margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
-  .xp-g{display:flex;flex-direction:column}.xp-s{height:calc(var(--h) + var(--hc) + 134px);border-radius:0;margin-inline:-20px;background:none}
+  .xp-g{display:flex;flex-direction:column}.xp-s{height:calc(var(--h) + var(--hc) + var(--en,134px));border-radius:0;margin-inline:-20px;background:none}
   .xp-gi{left:34px;right:34px;width:auto;bottom:auto;height:var(--h);border-radius:10px}.xp-gi::after{padding:1px;border-radius:inherit;opacity:.7;background:linear-gradient(142deg,color-mix(in srgb,var(--brand) 72%,#fff),transparent 32%,transparent 74%,color-mix(in srgb,var(--brand) 70%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
   .xp-go{left:0;right:0;width:auto;bottom:auto;height:var(--h)}
-  .xp-gt{left:20px;right:20px;width:auto;padding:0;top:calc(var(--h) + 134px);bottom:auto;height:var(--hc);justify-content:flex-start}.xp-gt h3{font-size:min(36px,calc(var(--tw)/var(--lm)/.78));margin-top:6px}.xp-gt p{margin-top:12px;max-width:none}.xp-gt .xp-act{margin-top:auto;padding-top:22px;flex-wrap:nowrap}.xp-act .xp-bt{flex:1;padding:0 8px!important}
+  .xp-gt{left:20px;right:20px;width:auto;padding:0;top:calc(var(--h) + var(--en,134px));bottom:auto;height:var(--hc);justify-content:flex-start}.xp-gt h3{font-size:min(36px,calc(var(--tw)/var(--lm)/.78));margin-top:6px}.xp-gt p{margin-top:12px;max-width:none}.xp-gt .xp-act{margin-top:auto;padding-top:22px;flex-wrap:nowrap}.xp-act .xp-bt{flex:1;padding:0 8px!important}
   .xp-ge{flex-wrap:wrap;gap:0 22px}.xp-ge button{min-height:44px;font-size:16px}
   .xp-f{position:absolute;left:-20px;right:-20px;top:calc(var(--h) + 12px);padding:0 20px;height:62px;gap:10px}.xp-f button{width:88px}.xp-f b{display:none}
   .xp-ou{position:absolute;right:-12px;left:-12px;justify-content:space-between;top:calc(var(--h) + 78px);margin:0}
@@ -279,7 +279,7 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 @media(max-width:800px){.xp-ray .xp-so{gap:6px}.xp-ray .xp-so b{font-size:14px;line-height:1.25}.xp-ray .xp-c:not(.long) .xp-so i{display:none}.xp-r h3{font-size:22px}.xp-r header{margin-bottom:8px;min-height:44px}.xp-r .long .xp-t b{font-size:min(21px,calc(var(--tw)/var(--lm)/.62))}}
 /* ==== les dessins de cartes (31 déc., choisis par Brichel sur huit) : Nexus, Signal, Sceau. L'image n'est jamais recouverte par la plaque ==== */
 .xp-d{display:none;position:absolute;inset:0;z-index:1;container-type:size;font-family:"Chakra Petch","Rajdhani",var(--ti);color:#eaf1ff;pointer-events:none}.xp-d>*{position:absolute;font-style:normal}
-.xp:not([data-ds=nue]):not([data-ds=carte]) .xp-d{display:block}.xp:not([data-ds=nue]):not([data-ds=carte]) .xp-t{display:none}.xp:not([data-ds=nue]):not([data-ds=carte]) .xp-v:not(.obj)+.xp-so:not(.so-b):not(.pi-so){visibility:hidden;height:0;margin-top:14px!important;padding:0!important}.xp:not([data-ds=nue]):not([data-ds=carte]) .so-n:not(:has(.obj)) .so-ti{display:none}
+.xp[data-ds=nexus] .xp-d{display:block}.xp[data-ds=nexus] .xp-t{display:none}.xp[data-ds=nexus] .xp-v:not(.obj)+.xp-so:not(.so-b):not(.pi-so){visibility:hidden;height:0;margin-top:14px!important;padding:0!important}.xp[data-ds=nexus] .so-n:not(:has(.obj)) .so-ti{display:none}
 .xp-d em,.xp-d i,.xp-d u{display:none}.xp-d b{font-weight:600;line-height:1.12;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;text-transform:none}
 .xp[data-ds=nexus]{--pl:clamp(50px,27%,78px);--cp:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,10px 100%,0 calc(100% - 10px));--cpi:polygon(0 0,calc(100% - 11.6px) 0,100% 11.6px,100% 100%,9.6px 100%,0 calc(100% - 9.6px))}
 .xp[data-ds=nexus] .xp-cadre{background:color-mix(in srgb,var(--brand) 30%,#0b1222);transition:background .3s,transform .5s var(--e)}.xp[data-ds=nexus] .ch .xp-cadre{background:color-mix(in srgb,var(--brand) 82%,#0b1222)}
@@ -334,5 +334,5 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 .xp-l.vu:not(.tr):not(.mi) .xp-v:not(.obj){will-change:transform}
 
 /* téléphone : les textes des rangées gardent leur vraie taille (la page y est réduite, --pz) */
-@media(max-width:800px){.xps,.so-xp,.xp-pi,.xp{--rz:calc(1 / min(1,var(--pz,1)))}
+@media(max-width:800px){.xps,.so-xp,.xp-pi,.xp{--rz:calc(1.08 * var(--zp,1))}
 .xp-ray .xp-so b,.xp-gr .xp-so b{font-size:calc(14px*var(--rz))}.xp-so i{font-size:calc(12px*var(--rz))}.so-b small{font-size:calc(13px*var(--rz))}.xp-bac>.ax-rack-tag{font-size:calc(12px*var(--rz));letter-spacing:.06em}.xp-tout{font-size:calc(15px*var(--rz))!important}.xp-ph{font-size:calc(15px*var(--rz))}.xp-gt p{font-size:calc(16px*var(--rz))}.xp-mt{font-size:calc(14px*var(--rz))}.xp-act .xp-bt{font-size:calc(16px*var(--rz))!important;min-height:calc(48px*var(--rz))}.so-n .so-an{font-size:calc(14px*var(--rz))!important}.xp-ge button{font-size:calc(15px*var(--rz))}}

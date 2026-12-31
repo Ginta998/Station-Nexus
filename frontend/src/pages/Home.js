@@ -21,6 +21,8 @@ import { useThemeList, useThemeState } from "@/lib/themeStore";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import UnePleine from "@/components/nexus/UnePleine";
+import MesOutils from "@/components/nexus/MesOutils";
+import "@/components/nexus/accueil.css";
 import { useEntitlements } from "@/lib/useEntitlements";
 import TopBar from "@/components/TopBar";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
@@ -41,7 +43,7 @@ import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
 import { blocsAccueil, compo, garder, ouvrirCompo, useAccueil, useCompo } from "@/lib/accueil";
-import { allerA, BarreBloc, Entree } from "@/components/nexus/ComposerBarres";
+import { allerA, BarreBloc } from "@/components/nexus/ComposerBarres";
 import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
@@ -332,8 +334,8 @@ export default function Home() {
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
   }, [all]);
 
-  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
-  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein" }[settings?.demarrage?.une_forme || une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin && compose} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
+  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein", ecran: "ecran" }[settings?.demarrage?.une_forme || une.forme || (blocs.v.une === "eventail" ? "eventail" : "plein")] || "plein"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   // 30 déc. (Brichel) : « Écran » est un carrousel plein cadre, le texte sur l'image, des traits sur le côté qui se remplissent jusqu'à la suivante
   const plein = formeUne === "plein" && !uneLarge && !!heroImg; const gd = (formeUne === "ecran" || formeUne === "plein") && !uneLarge && !!heroImg;
@@ -369,14 +371,6 @@ export default function Home() {
 
   // Les blocs de l'accueil (Nexus OS) : chacun est rendu à sa place selon l'ordre du thème
   const heroCat = hero ? hero.annonce ? hero.annonce.sur || "Annonce" : `${catLabelByKey[hero.category] || hero.category || "Station"}${isFeatured(hero.id) ? " · À la une" : ""}` : "";
-  const heroAdmin = hero && (
-              <div className="hero-admin">
-                  {hero.annonce ? <button onClick={(e) => { e.stopPropagation(); setUneOpen({ ecran: hero.id }); }} data-testid="une-annonce-modifier"><IoCreateOutline size={14} /> Modifier l'annonce</button> : <>
-                  <button onClick={(e) => { e.stopPropagation(); setFeaturedItem(hero); }}>{isFeatured(hero.id) ? <IoStar size={14} /> : <IoStarOutline size={14} />} {isFeatured(hero.id) ? "Retirer de la une" : "Mettre à la une"}</button>
-                  <button onClick={(e) => { e.stopPropagation(); openEditItem(hero); }}><IoCreateOutline size={14} /> Modifier</button></>}
-                  <button onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} data-testid="une-regler"><IoOptionsOutline size={14} /> Régler la une</button>
-                </div>
-  );
   const videoUne = heroYt && <div className="vp-yt" key={hero.id + heroYt.v} data-testid="une-video"><iframe title={`Bande-annonce · ${hero.title}`} allow="autoplay; encrypted-media" onLoad={(e) => { try { e.currentTarget.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (_) { /* rien */ } }}
                   src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>;
   const S = {
@@ -386,10 +380,9 @@ export default function Home() {
     </>),
     une: (<>
           {uneOpen && isAdmin && <UneReglages depart={typeof uneOpen === "object" ? uneOpen : null} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
-          {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
           {hero && plein && <UnePleine heroes={heroes} idx={heroIdx} sort={tr.current.sort} une={une} video={videoUne || null} doigt={doigt} duree={heroYt?.entier ? 0 : dureeDe(une, hero.id)} enTete={blocs.order.filter((k) => !blocs.off.has(k)).indexOf("une") < 2}
-            sur={hero.annonce ? heroCat : catLabelByKey[hero.category] || ""} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} admin={isAdmin && heroAdmin} />}
+            sur={hero.annonce ? heroCat : catLabelByKey[hero.category] || ""} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} />}
           {hero && !plein && (
             <section className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
               {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={(h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(h); }}
@@ -436,13 +429,12 @@ export default function Home() {
                     </span>
                   </div>
                 )}
-                {isAdmin && heroAdmin}
               </div>
             </section>
           )}
     </>),
     sortie: compte,
-    sorties: <Sorties v={blocs.v.sorties} list={sorties} all={all} cats={cats} admin={isAdmin} />,
+    sorties: <Sorties v={blocs.v.sorties} list={sorties} all={all} cats={cats} />,
     rapide: <HomeBloc k="rapide" v={blocs.v.rapide} all={all} cats={cats} featured={featuredIds} />,
     explorer: (<>
           {/* REPRENDRE */}
@@ -460,7 +452,6 @@ export default function Home() {
             </section>
           )}
 
-          {isAdmin && aPublier.length > 0 && <div className="sx-brouillons" role="status" data-testid="home-brouillons"><span><b>{aPublier.length} création{aPublier.length > 1 ? "s" : ""} en brouillon</b> : tes visiteurs ne {aPublier.length > 1 ? "les" : "la"} voient pas ({aPublier.slice(0, 3).map((c) => c.title).join(", ")}{aPublier.length > 3 ? "…" : ""}).</span><button type="button" className="btn" disabled={miseEnLigne} onClick={toutEnLigne}>{miseEnLigne ? "Mise en ligne…" : "Tout mettre en ligne"}</button></div>}
           {/* NEXUS : accès rapide + rayons d'objets à la place de l'explorateur classique */}
           {experience === "nexus" && <NexusHome etat={etatListe} all={all} cats={cats} settings={settings} query={query} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
 
@@ -639,8 +630,9 @@ export default function Home() {
   const bougeBloc = (k, d) => { const o = [...blocs.order], vus = o.filter((x) => !blocs.off.has(x)), j = o.indexOf(vus[vus.indexOf(k) + d]), i = o.indexOf(k); [o[i], o[j]] = [o[j], o[i]]; poserBlocs(o, blocs.off); setTimeout(() => { allerA(document.querySelector(`[data-testid="compo-bloc-${k}"]`)); }, 90); };
   const cacheBloc = (k, x) => { const f = new Set(blocs.off); x ? f.add(k) : f.delete(k); poserBlocs(blocs.order, f); };
   const barre = (k) => { const vus = blocs.order.filter((x) => !blocs.off.has(x)), i = vus.indexOf(k); return <BarreBloc k={k} nom={k === "explorer" ? "Mes rangées" : blocOf(k).label} haut={i <= 0} bas={i === vus.length - 1} onMonter={() => bougeBloc(k, -1)} onDescendre={() => bougeBloc(k, 1)} onCacher={k === "explorer" ? null : () => cacheBloc(k, true)} onRegler={k === "une" ? () => setUneOpen(true) : k === "sorties" ? () => compo({ sel: "sorties", et: 0 }) : null} />; };
-  const entree = isAdmin && experience === "nexus" && !compose && <Entree />;
-  const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
+  const outils = isAdmin && experience === "nexus" && !compose && !uneOpen && !regle && !studioOpen && <MesOutils une={() => setUneOpen(true)} sortie={() => setRegle(prochaine ? (prochaine.cachee ? { ...prochaine, montrer: true } : prochaine) : "neuf")} sortieDit={prochaine ? prochaine.titre : "Choisir une date, lancer le compte à rebours"}
+    annoncer={sorties?.[0] ? () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: sorties[0] })) : null} brouillons={aPublier} publier={toutEnLigne} enCours={miseEnLigne} />;
+  const sxCls = "sx-exp" + (experience === "nexus" ? " acx" : "") + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
 
   // 31 déc. (Brichel : « clignotant partout ») : l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
   const attend = (!pret || sortiesQ || !compteLu) && !trop && !failureCount && !isError;
@@ -655,13 +647,13 @@ export default function Home() {
       <div className={sxCls} ref={sxRef}>
         {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
-        {!shownBlocs.includes("une") && entree}
-        {shownBlocs.map((k) => <Fragment key={k}>{compose && barre(k)}<div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}{k === "une" && entree}</Fragment>)}
+        {shownBlocs.map((k) => <Fragment key={k}>{compose && barre(k)}<div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
         {compose && blocs.order.some((k) => blocs.off.has(k)) && <div className="cb-c" data-testid="compo-caches"><b>Les blocs cachés</b>{blocs.order.filter((k) => blocs.off.has(k)).map((k) => <button type="button" key={k} onClick={() => cacheBloc(k, false)} data-testid={`compo-montrer-${k}`}>Montrer {blocOf(k).label}</button>)}</div>}
       </div>
 
       </div>
 
+      {outils}
       {noNexus && <ContextMenuHost />}
       {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />

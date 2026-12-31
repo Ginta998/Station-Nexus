@@ -18,13 +18,14 @@ import "@/components/tour/chronologie.css";
 const cache = new Map();
 function useImage(nom, actif) {
   // l'image suit son nom : dans la visionneuse, passer à la capture suivante doit vraiment changer d'image
-  const [, setPret] = useState(0);
+  // une capture importée (src/assets/chronologie) part avec la version du site : déjà une adresse, rien à demander au serveur
+  const [, setPret] = useState(0); const directe = /[/:]/.test(nom) && !nom.startsWith("/api/");
   useEffect(() => {
-    if (!actif || cache.get(nom)) return undefined; let ok = true;
+    if (!actif || directe || cache.get(nom)) return undefined; let ok = true;
     api.get(nom.startsWith("/api/") ? nom.slice(4) : `/vision/chrono/${nom}`, { responseType: "blob" }).then((r) => { cache.set(nom, URL.createObjectURL(r.data)); if (ok) setPret((n) => n + 1); }).catch(() => {});
     return () => { ok = false; };
-  }, [nom, actif]);
-  return cache.get(nom) || "";
+  }, [nom, actif, directe]);
+  return directe ? (actif ? nom : "") : cache.get(nom) || "";
 }
 
 // une capture posée dans la vitrine : un téléphone ou un écran, avec son reflet

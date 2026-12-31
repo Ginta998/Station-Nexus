@@ -7,7 +7,10 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
-          "Chaque thème a sa propre façon de montrer les œuvres : dessin de carte, objet, marquage, lumière et rayon. Les 68 thèmes et modèles sont tous différents. Ce que tu choisis toi-même reste toujours prioritaire.",
+          "L'accueil refait : tes affiches entières, sans numéro ni titre écrit dessus. Un seul fond d'un bord à l'autre, une seule marge, plus d'air entre les rangées, et chaque rangée arrive en douceur quand on arrive sur elle.",
+          "Un seul bouton « Modifier » sur ton accueil : composer, thème, la une, prochaine sortie, nom de la Station, annonce et brouillons. La page reste celle que voient tes visiteurs.",
+          "La Chronologie a un dixième chapitre, « L'accueil qu'on compose » : les anciens rayons, les essais, le nouvel accueil et les deux menus, avec les captures et le pourquoi.",
+          "Chaque thème a sa propre façon de montrer les œuvres : dessin de carte, objet, marquage et lumière. Ce que tu choisis toi-même reste toujours prioritaire.",
           "La une en plein écran : l'image va d'un bord à l'autre, sous le menu ; le titre arrive mot après mot et prend la police du monde de l'œuvre. Régler la une › Présentation.",
           "Une lumière passe sur les œuvres quand elles arrivent à l'écran, puis sur celle qui est choisie. Les cartes restent droites et l'image intacte. Les objets reçoivent la même lumière.",
           "Composer mon accueil : crée autant de rangées que tu veux. Tu choisis les œuvres (ton choix, tes dernières, un genre), puis cartes ou objets, puis la disposition. Une seule œuvre peut prendre tout l'écran. L'ordre des blocs s'y règle aussi.",
@@ -15,7 +18,7 @@
           "Les rangées se montrent de face, en éventail, ou sur la tranche : les œuvres sont rangées dos à dos, et celle que tu touches se tourne vers toi. Avec peu d'œuvres, tout grandit pour remplir la largeur.",
           "L'œuvre choisie peut avoir un repère : le rayon qui s'éclaire, des équerres, un trait, un halo, une flèche, ou rien.",
           "Accueil : des cartes plus fines, aux angles nets. La première œuvre est large comme un bandeau, et le rayon va d'un bord à l'autre de l'écran.",
-          "Les rayons d'origine portent les rangées de l'accueil, avec leur bois, leur verre, leur métal ou leur papier. La planche est une option : Éditeur de thème › Cartes et objets › Rayon.",
+          "Les rayons d'origine portent les rangées de l'accueil, avec leur bois, leur verre, leur métal ou leur papier. La planche est une option : Éditeur de thème › Cartes › Rayon.",
           "Se détendre : une page de plus dans l'Atelier, pour les films, YouTube, la musique, les jeux et les livres, avec ce que tu avais laissé en route.",
           "Mode simple en images : cinq grandes images, une seule pour tout l'écran, ou aucune. « Modifier » les change. Deux formes au choix : en bandes, ou en carrés (quatre grands blocs et une bande).",
           "Ta pile a le même dessin que l'accueil : de longues images à reprendre, avec où tu en es.",
@@ -546,6 +549,10 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Dernières sorties : les grands chiffres sont toujours entiers, aux couleurs de l'œuvre. Une sortie seule prend toute la place au lieu d'un rayon vide.",
+          "Le bouton aA agrandit vraiment les rangées, Composer et l'éditeur de thème au téléphone (ils restaient à la même taille).",
+          "Le rayon d'origine est revenu sur tous les thèmes. Bois, verre, métal et papier restent au choix dans Éditeur de thème › Cartes › Rayon.",
+          "Éditeur de thème : l'onglet « Cartes et objets » s'écrivait sur trois lignes au téléphone. Il s'appelle « Cartes » et tient sur une ligne.",
           "Lisibilité : la barre du menu, les étiquettes des rayons et les textes des menus se lisent sur tous les thèmes, clairs ou sombres, et gardent leur vraie taille au téléphone.",
           "Au téléphone, les rangées de cartes glissent sans accroc, même sur les thèmes les plus chargés. La page À propos ne bouge plus pendant que Mina parle.",
           "Les pages arrivent d'un bloc : plus de pied de page seul au milieu du vide, ni de blocs qui se poussent (accueil, Planning, Soutien, Paramètres, Voyage).",

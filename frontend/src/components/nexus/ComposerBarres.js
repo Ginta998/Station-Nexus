@@ -36,8 +36,3 @@ export function BarreBloc({ nom, haut, bas, onMonter, onDescendre, onCacher, onR
     {onRegler && <button type="button" className="cbr-m" onClick={onRegler} data-testid={"compo-regler-" + k}>Modifier</button>}</div>);
 }
 // l'entrée, pour l'artiste seulement : deux boutons qui ne se confondent pas
-export function Entree() {
-  return (<div className="cbr-e" data-testid="compo-entree">
-    <button type="button" onClick={ouvrirCompo} data-testid="compo-ouvrir"><IoAlbumsOutline size={30} aria-hidden="true" /><span><b>Composer mon accueil</b><small>Ce que je montre : mes rangées, leur ordre</small></span></button>
-    <button type="button" onClick={() => window.dispatchEvent(new Event("nx-studio"))} data-testid="compo-theme"><IoColorPaletteOutline size={30} aria-hidden="true" /><span><b>Changer le thème</b><small>À quoi ça ressemble : cartes, couleurs, sons</small></span></button></div>);
-}

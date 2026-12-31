@@ -250,10 +250,10 @@ export function AppProvider({ children }) {
       if (small || tablet) {
         const z = zoomOf(textScale, tablet ? "tablet" : true); const land = window.matchMedia?.("(orientation: landscape)").matches;
         const w = (land ? Math.max : Math.min)(s.width, s.height);
-        h.style.setProperty("--uiz", "1"); h.style.setProperty("--pz", String(z)); // --pz : combien le téléphone réduit la page ; les textes à lire de près s'en servent pour garder leur vraie taille
+        h.style.setProperty("--uiz", "1"); h.style.setProperty("--pz", String(z)); h.style.setProperty("--zp", String(Math.round((small ? Math.min(z / 0.76, Math.max(1, w / 290)) / z : 1) * 1000) / 1000)); // --zp : ce qu'il faut aux textes et aux menus de l'artiste pour avoir leur vraie taille ; aA les agrandit avec le reste, sans jamais déborder. // --pz : combien le téléphone réduit la page ; les textes à lire de près s'en servent pour garder leur vraie taille
         mv?.setAttribute("content", z === 1 ? "width=device-width, initial-scale=1, viewport-fit=cover" : `width=${Math.round(w / z)}, initial-scale=${z}, viewport-fit=cover`);
       } else {
-        h.style.setProperty("--uiz", String(zoomOf(textScale, false))); h.style.setProperty("--pz", "1");
+        h.style.setProperty("--uiz", String(zoomOf(textScale, false))); h.style.setProperty("--pz", "1"); h.style.setProperty("--zp", "1");
         mv?.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
       }
       resetUiRatio(); window.dispatchEvent(new Event("resize"));

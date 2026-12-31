@@ -4,7 +4,7 @@
 .sx-exp .hero.unp:not(.haut){margin-top:18px}
 .unp-sc{position:absolute;inset:0;cursor:pointer}.unp-om{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,10,.62),transparent 26%),linear-gradient(0deg,var(--bg-primary),color-mix(in srgb,rgba(4,5,10,.82) 82%,transparent) 14%,rgba(4,5,10,.34) 44%,transparent 66%),linear-gradient(90deg,rgba(4,5,10,.5),transparent 55%)}
 .unp-im{position:absolute;inset:0;opacity:0;visibility:hidden}.unp-im i{position:absolute;inset:-4%;background:center 30%/cover}.unp-im b{position:absolute;right:9%;top:16%;bottom:14%;width:34%;background:100% 50%/contain no-repeat}
-.unp-im.debout i{filter:blur(26px) brightness(.6);inset:-60px}@media(max-width:767px){.unp-im.debout i{filter:none;inset:-4%}.unp-im b{display:none}}
+.unp-im.debout i{filter:blur(26px) brightness(.6);inset:-60px}@media(max-width:767px){.unp-im b{left:12%;right:12%;top:calc(var(--uh,60px) + 56px);bottom:43%;width:auto;background-position:50% 50%}}
 .unp-im.la{visibility:visible;opacity:1;z-index:1;animation:unpLa 1.25s cubic-bezier(.3,.7,.2,1) both}.unp-im.la i{animation:unpVie 16s cubic-bezier(.2,.6,.4,1) both}.unp-im.sort{visibility:visible;opacity:1;z-index:0}.unp-im.sort i{transform:scale(1.05)}
 @keyframes unpLa{from{opacity:0}}@keyframes unpVie{from{transform:scale(1.14) translate3d(1.6%,1%,0)}to{transform:scale(1.01)}}
 .unp-sc iframe{z-index:1}.unp-om{z-index:2}

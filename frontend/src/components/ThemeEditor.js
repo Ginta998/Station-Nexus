@@ -44,7 +44,7 @@ export const SECTIONS = [
   ["look", "Look", IoSparklesOutline, [["matiere", "Matière"], ["fiche", "Nom et accès"]]],
   ["couleurs", "Couleurs", IoColorPaletteOutline, [["couleurs", "Couleurs"], ["police", "Police"], ["formes", "Formes"]]],
   ["fond", "Fond", IoImageOutline, [["fond", "Fond"], ["effets", "Effets"], ["mouvement", "Mouvement"]]],
-  ["cartes", "Cartes et objets", IoAlbumsOutline, [["pret", "Tout prêt"], ["cartes", "Cartes"], ["objets", "Objets"], ["rayon", "Rayon"]]],
+  ["cartes", "Cartes", IoAlbumsOutline, [["pret", "Tout prêt"], ["cartes", "Cartes"], ["objets", "Objets"], ["rayon", "Rayon"]]],
   ["sons", "Sons", IoMusicalNotesOutline, [["album", "Musique"], ["ambiance", "Ambiance"], ["bruitages", "Bruitages"], ["clavier", "Clavier"]]],
   ["pages", "Pages", IoBrowsersOutline, [["accueil", "Accueil"], ["menu", "Menu"], ["fenetres", "Fenêtres"], ["autres", "Les autres"]]],
 ];

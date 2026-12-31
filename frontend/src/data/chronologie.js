@@ -6,6 +6,16 @@
 //   date : ce qu'on affiche ; mois : pour la frise (AAAA-MM) ; son : la bande-son de l'époque, si elle a changé ;
 //   images : [fichier, légende, "tel" ou "pc"].
 
+// les captures du chapitre X partent avec la version du site (src/assets/chronologie) : pas besoin de mettre à jour le serveur
+import cRayonsPc from "@/assets/chronologie/rayons-pc.webp";
+import cRayonsTel from "@/assets/chronologie/rayons-tel.webp";
+import cEssaiPc from "@/assets/chronologie/essai-pc.webp";
+import cUnePc from "@/assets/chronologie/une-pc.webp";
+import cRangeesPc from "@/assets/chronologie/rangees-pc.webp";
+import cRangeesTel from "@/assets/chronologie/rangees-tel.webp";
+import cComposerTel from "@/assets/chronologie/composer-tel.webp";
+import cThemeTel from "@/assets/chronologie/theme-tel.webp";
+
 export const CHAPITRES = [
   { k: "origines", c: "#c9b28f", n: "0", t: "Les années de recherche", d: "Avant 2026", x: "Bien avant la Station, des sites, des bibliothèques, des essais ratés. Un seul rêve qui revient : un lieu où l'on entre dans les œuvres." },
   { k: "rouge", c: "#e2453a", n: "I", t: "La première Station", d: "Été – octobre 2026", x: "Un launcher rouge, une lapine guide, et déjà l'idée fixe : qu'on lance une œuvre comme on lance un jeu." },
@@ -17,6 +27,7 @@ export const CHAPITRES = [
   { k: "equipe", c: "#c0392b", n: "VII", t: "L'Équipe et le monde", d: "Décembre 2026", x: "Cinq femmes, un monde qui efface les noms, et des quêtes pour le défendre." },
   { k: "voix", c: "#9b7bff", n: "VIII", t: "La voix et les gardiennes", d: "Mi-décembre 2026", x: "La Station trouve son son, ses façons de circuler, et ses défenses." },
   { k: "atelieros", c: "#6fd3c8", n: "IX", t: "L'Atelier devient Nexus OS", d: "16 – 18 décembre 2026", x: "Plus de mises en page imposées : un bureau vierge, des widgets, un dock et des fenêtres. Chaque créateur fait de son Atelier son propre ordinateur." },
+  { k: "accueil", c: "#6b8cff", n: "X", t: "L'accueil qu'on compose", d: "30 – 31 décembre 2026", x: "Les rayons des débuts laissent la place à des rangées. Chaque artiste choisit ce qu'il montre, dans l'ordre qu'il veut." },
 ];
 
 export const ETAPES = [
@@ -203,6 +214,33 @@ export const ETAPES = [
     texte: "Nexus Navigateur ouvre Internet dans une fenêtre : onglets, signets, Google, YouTube, Canva, Pinterest. Quand un site refuse de s'ouvrir dans un cadre, il le lit proprement en mode lecture. Ma galerie rassemble ses images, ajoutées par lot, par archive ou depuis SteamGridDB, rangées en collections, et chacune devient un fond d'écran, un diaporama ou un profil tout prêt. Le même jour, Alexandrie accueille des livres-journaux d'artistes du monde entier, de Bashō à Toni Morrison.",
     points: ["Internet dans une fenêtre", "Ma galerie et ses profils", "Les livres-journaux d'Alexandrie"],
     images: [["os-navigateur", "Nexus Navigateur, dans une fenêtre", "pc"]] },
+
+  // ---------- X · L'accueil qu'on compose ----------
+  { id: "accueil-rayons", ch: "accueil", mois: "2026-12", date: "30 décembre 2026", titre: "Les rayons ont vieilli",
+    pourquoi: "J'ai montré la Station à des gens. Sur téléphone, les rayons passaient. Sur ordinateur, ils faisaient vieillot : figés, et très vides dès qu'il y a peu d'œuvres. Je voulais voir les créations de face, plus modernes, sans perdre le charme des objets.",
+    texte: "Jusque-là, chaque genre avait son étagère : une œuvre de face, les autres sur la tranche, et le reste du rayon vide. Le visiteur choisissait entre Rayons, Carte et Vitrine. L'artiste, lui, ne décidait presque rien.",
+    points: ["Une étagère par genre", "Une seule œuvre de face", "Du vide sur grand écran"],
+    images: [[cRayonsPc, "L'ancien accueil : quatre livres, et le vide à côté (œuvres d'essai)", "pc"], [cRayonsTel, "Le même, sur téléphone", "tel"]] },
+  { id: "accueil-essais", ch: "accueil", mois: "2026-12", date: "30 – 31 décembre 2026", titre: "Une Station fictive pour chercher",
+    pourquoi: "Je ne voulais pas casser la vraie Station pour chercher. Et je ne voulais pas non plus que la mise en page change toute seule : la main reste à l'artiste.",
+    texte: "Tout s'essaie dans la Station d'un artiste inventé, avec soixante œuvres. L'accordéon part, trop compliqué. Les cartes se cherchent en plusieurs dessins : cinq restent, dont le tout premier, celui qu'on a envie de tenir. Les grands chiffres des dernières sorties naissent là. Le rayon d'origine, lui, reste.",
+    points: ["Une Station d'essai", "Cinq dessins de cartes", "Le rayon d'origine gardé"],
+    images: [[cEssaiPc, "La Station fictive : les dernières sorties en grands chiffres", "pc"]] },
+  { id: "accueil-une", ch: "accueil", mois: "2026-12", date: "31 décembre 2026", titre: "La une d'un bord à l'autre",
+    pourquoi: "Je voulais qu'on entre dans l'œuvre dès la première seconde, le plus immersif possible.",
+    texte: "L'image de l'œuvre prend tout l'écran, sous le menu, sans cadre ni marge. Le titre arrive mot après mot, dans la police de son monde. L'artiste peut y mettre une création ou une annonce.",
+    points: ["Toute la largeur de l'écran", "Le titre mot après mot"],
+    images: [[cUnePc, "La une, d'un bord à l'autre (œuvre d'essai)", "pc"]] },
+  { id: "accueil-composer", ch: "accueil", mois: "2026-12", date: "31 décembre 2026", titre: "Composer mon accueil",
+    pourquoi: "Je voulais penser l'accueil par blocs. Un livre mis en vente en grand écran, des films en cartes, mes derniers EP en objets : à chacun de raconter sa Station comme il l'entend.",
+    texte: "Sous la une, l'artiste empile ses rangées : il choisit les œuvres, puis cartes ou objets, puis la disposition. Les affiches restent entières, leur titre dessous, jamais dessus. Une seule œuvre peut remplir l'écran. Les objets sont toujours là, les mêmes, dans leur vrai volume.",
+    points: ["Des rangées à soi", "Cartes et objets ensemble", "Plus jamais de rayon vide"],
+    images: [[cRangeesPc, "Des films en cartes, des livres en objets, sur la même page", "pc"], [cRangeesTel, "Les rangées, sur téléphone", "tel"]] },
+  { id: "accueil-deux-menus", ch: "accueil", mois: "2026-12", date: "31 décembre 2026", titre: "Ce que je montre, à quoi ça ressemble",
+    pourquoi: "Plus la Station grandit, plus on peut s'y perdre. Il fallait deux portes bien claires, et chaque réglage à un seul endroit.",
+    texte: "Composer s'occupe de ce qu'on montre. Le Thème s'occupe de l'apparence : l'éditeur passe de treize onglets à six, avec de grandes images et de grands textes. Changer de thème ne déplace jamais une rangée. Et l'artiste n'a plus qu'un seul bouton sur sa page, « Modifier » : tout le reste est ce que voient ses visiteurs.",
+    points: ["Deux menus séparés", "Six onglets au lieu de treize", "Un seul bouton : Modifier"],
+    images: [[cComposerTel, "Composer : la disposition d'une rangée", "tel"], [cThemeTel, "Le thème : le dessin des cartes", "tel"]] },
 ];
 
 // La Chronologie telle que l'admin l'a réécrite (crayon de la page À propos) : textes remplacés, étapes masquées, étapes ajoutées
