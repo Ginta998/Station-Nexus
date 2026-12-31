@@ -138,7 +138,7 @@ const PublierPartager = (P) => (PARTAGE.test(P.etape || "") ? <Partager {...P} /
 export default function Gestes({ g, onClose, depart, onEtape, ...P }) {
   const [etape, setEtape0] = useState(null); const pile = useRef([]); const setEtape = useCallback((x, remplace) => { if (remplace) { setEtape0(x); return; } if (x) pile.current.push(etR.current); else pile.current = []; setEtape0(x); }, []); const recule = () => setEtape0(pile.current.pop() || null); const el = useRef(null); const etR = useRef(null); etR.current = etape;
   useEffect(() => { pile.current = []; setEtape0(depart?.current || null); if (depart) depart.current = null; }, [g, depart?.tour]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { el.current?.scrollTo(0, 0); }, [g, etape]); useEffect(() => { onEtape?.(g === "publier" && PARTAGE.test(etape || "")); }, [g, etape]); // eslint-disable-line react-hooks/exhaustive-deps
+  const deja = useRef(false); useEffect(() => { if (deja.current) el.current?.scrollTo(0, 0); deja.current = true; }, [g, etape]); useEffect(() => { onEtape?.(g === "publier" && PARTAGE.test(etape || "")); }, [g, etape]); // eslint-disable-line react-hooks/exhaustive-deps
   // le retour du téléphone : d'abord l'étape d'avant, puis le bureau (le même fil que toutes les couches de la Station)
   useCouche(true, () => { if (etR.current && etR.current !== "partager") { recule(); return false; } onClose(); return true; });
   const dedans = etape && etape !== "partager"; // Partager est l'autre moitié de la page, pas une étape

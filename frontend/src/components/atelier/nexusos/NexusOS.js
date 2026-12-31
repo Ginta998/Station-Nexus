@@ -53,7 +53,9 @@ const Veille = lazy(() => import("@/components/atelier/navs/Veille"));
 
 const LS = "nx-os-1";
 const uid = () => Math.random().toString(36).slice(2, 9);
-const pc = () => typeof window !== "undefined" && window.innerWidth >= 900;
+// la largeur est gardée en mémoire : la relire à chaque dessin obligeait le navigateur à recalculer toute la page (31 déc.)
+let LARG = typeof window !== "undefined" ? window.innerWidth : 0; if (typeof window !== "undefined") window.addEventListener("resize", () => { LARG = window.innerWidth; }, true);
+const pc = () => LARG >= 900;
 // les pages de base de l'Atelier qui ne sont pas des applis (Rei a sa bulle, le Nexus Shop s'ouvre en grand)
 // les applis ouvertes dernièrement, sur cet appareil
 const lireRecents = () => { try { const L = JSON.parse(localStorage.getItem("nx-os-recents") || "[]"); return Array.isArray(L) ? L : []; } catch (_) { return []; } };

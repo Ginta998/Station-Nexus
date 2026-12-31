@@ -24,7 +24,7 @@ const CATS = [["tout", "Tout"], ["lecture", "Lecture"], ["voyage", "Voyage"], ["
 export default function TourNouveautes({ go }) {
   const nav = useNavigate(); const { setSpectator } = useApp();
   const { data: oeuvres = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
-  const [cat, setCat] = useState("tout"); const [q, setQ] = useState(""); const [ouvert, setOuvert] = useState(null);
+  const [cat, setCat] = useState("tout"); const [q, setQ] = useState(""); const [plus, setPlus] = useState(8); const [ouvert, setOuvert] = useState(null);
   const derniere = CHANGELOG.patches?.[0]?.v;
   // vu : Sayuri ne le propose plus à l'accueil (jusqu'à la prochaine version)
   useEffect(() => { try { localStorage.setItem("nx-tour-vu", CHANGELOG.version); } catch (_) { /* rien */ } }, []);
@@ -114,12 +114,13 @@ export default function TourNouveautes({ go }) {
   return (
     <div className="tn tn2" data-testid="tour-nouveautes">
       <header className="tn2-top">
-        <div><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>Essayer ce qui vient d'arriver</h2></div>
+        <div><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>Les nouveautés</h2></div>
         <div className="tn2-filtres"><input className="tn2-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une nouveauté" aria-label="Chercher une nouveauté" />
           <select className="tn2-in" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Sujet">{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       </header>
+      {(() => { const N = (CHANGELOG.patches?.[0]?.groups?.Nouveau || []).filter((x) => !t || x.toLowerCase().includes(t)); return cat === "tout" && N.length > 0 && <section className="tn2-neuf"><h3 className="tn2-sec">Ce qui vient de changer</h3><ul>{N.slice(0, plus).map((x) => <li key={x}>{x}</li>)}</ul>{N.length > plus && <button type="button" className="tc-btn" onClick={() => setPlus(plus + 20)} data-testid="tn-plus">Voir la suite</button>}</section>; })()}
       {nouvelles.length > 0 && <><h3 className="tn2-sec">Dans la version {derniere}</h3>{nouvelles.map((x) => <Ligne key={x.id} x={x} />)}</>}
-      {autres.length > 0 && <><h3 className="tn2-sec">Avant</h3>{autres.map((x) => <Ligne key={x.id} x={x} />)}</>}
+      {autres.length > 0 && <><h3 className="tn2-sec">À essayer d'un geste</h3>{autres.map((x) => <Ligne key={x.id} x={x} />)}</>}
       {!L.length && <p className="tn-lead">Aucune nouveauté ne répond à cette recherche.</p>}
       <p className="tn2-pied">Pendant un essai, le bouton « Revenir aux Nouveautés » te ramène ici directement. Les notes complètes sont dans l'onglet <button type="button" className="tn2-lien" onClick={() => go?.("dev")}>Dev</button>.</p>
     </div>

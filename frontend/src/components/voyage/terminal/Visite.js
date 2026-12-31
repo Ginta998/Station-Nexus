@@ -68,7 +68,7 @@ export default function Visite({ s, visa, pp, arrive, v: voieDonnee, onRetour, o
     {S.ecran && <Tuile grande t={`Regarder l'écran ${de(S.ecran.nom)}`} im="nocturne-063" onClick={() => cp.maj({ regarde: true })} data-testid="vt-regarder" />}
     <Tuile t="Discuter" im="vienne-033" onClick={() => ouvrirDiscussion()} data-testid="vt-discuter" />
     {Object.entries(VUES).filter(([k]) => la[k]).map(([k, [t, im]]) => <Tuile key={k} t={t} im={im} onClick={() => choisir(k)} data-testid={`vt-og-${k}`} />)}
-    {P.length > 0 && <Tuile t="Regarder une vidéo ensemble" im="nocturne-140" onClick={() => cp.maj({ video: true })} data-testid="vt-video" />}
+    {P.length > 0 && <Tuile t={S.video?.id && P.some((p) => p.ou === "Regarde la vidéo") ? `Rejoindre ${S.video.titre ? `« ${S.video.titre} »` : "la vidéo"}` : "Regarder une vidéo ensemble"} im="nocturne-140" onClick={() => cp.maj({ video: true })} data-testid="vt-video" />}
     {onPlus && r < 3 && <button type="button" className="vh-plus" onClick={() => onPlus(NIV[r + 1])}>Demander plus d'accès</button>}</div>;
   return (
     <>

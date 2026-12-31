@@ -275,20 +275,12 @@ input.in,select.in,textarea.in{border-radius:var(--r);border-color:var(--hair);b
 
 <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><button class="btn" id="garder">Garder dans le Carnet</button><span class="count" style="align-self:center">Personne ne le voit. Tu décides plus tard si tu le publies.</span></div>
 <h2>MON CARNET</h2><div class="carnet" id="carnet"><p class="count">Rien encore. Ce que tu gardes arrive ici, daté. Touche une page pour la rouvrir.</p></div>
-<div class="share">Dans ta Station : ta gribouille du jour se publie d'un geste dans ton journal de bord (« Gribouille du jour · 8 décembre »), et Rei te propose le défi en ouvrant l'Atelier. Tes visiteurs peuvent relever le même défi.</div>
+
 </div>
-<h2 id="aplus">CRÉER À PLUSIEURS</h2>
-<p class="lead2">Invite qui tu veux avec un lien : pas besoin de Station pour jouer. Tout se joue en direct, comme sur Plato.</p>
-<button class="btn gh" id="recu" style="margin:0 0 10px">Voir l'invitation que reçoit un·e ami·e</button>
-<div class="jeux">
-  <button class="jeu" data-j="relais"><b>Le dessin à relais</b><span>Chacun dessine dix secondes, puis passe la main. Personne ne sait où ça va.</span><i>2 à 8 joueurs</i></button>
-  <button class="jeu" data-j="cadavre"><b>Le cadavre exquis</b><span>Un mot chacun, à tour de rôle. La phrase s'écrit toute seule.</span><i>2 à 10 joueurs</i></button>
-  <button class="jeu" data-j="meme"><b>Le même défi</b><span>Tout le monde a le même défi et le même minuteur. À la fin, on se montre tout.</span><i>2 à 20 joueurs</i></button>
-</div>
-<h2>TA RÉGULARITÉ <span style="font-weight:500">· EXEMPLE</span></h2><div class="serie" id="serie"></div>
+<h2>TA RÉGULARITÉ</h2><div class="serie" id="serie"></div>
 <div class="hist" id="hist"></div>
 </div>
-<script>window.NX_MODULE = { id: "grib", cles: ["nx-essai-carnet"] };</script><script src="../_nx/pont.js"></script><script>
+<script>window.NX_MODULE = { id: "grib", cles: ["nx-essai-carnet", "nx-grib-jours"] };</script><script src="../_nx/pont.js"></script><script>
 const DEFIS = {
   photo: ["Photographie une ombre qui ressemble à autre chose.", "Trois photos, une seule couleur.", "Le même objet, de trois points de vue.", "Une photo où l'on n'est pas sûr de l'échelle.", "Ton quartier à l'heure où tout s'éteint."],
   musique: ["Une boucle de huit temps avec ce que tu as sur ta table.", "Fredonne un thème pour un personnage qui ment.", "Quatre accords, une montée, une chute.", "Le bruit de ta cuisine, en rythme.", "Une mélodie qui ne dure que dix secondes."],
@@ -378,7 +370,7 @@ $("#garder").onclick = () => { const d = new Date().toLocaleDateString("fr-FR", 
     x = { d, txt: t.slice(0, 220) || (f ? f.name : "") };
     const im = $("#autre-p img"); if (im && im.complete && im.naturalWidth) { const c = document.createElement("canvas"); const k = 240 / im.naturalWidth; c.width = 240; c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); x.img = c.toDataURL("image/jpeg", 0.7); } }
   else { const t = (S.t === "ecrire" ? $("#ta") : $("#ly")).value.trim(); if (!t) return window.toast?.("Écris quelques mots d'abord."); x = { d, txt: t.slice(0, 220) }; }
-  CARNET.unshift(x); CARNET = CARNET.slice(0, 30); try { localStorage.setItem("nx-essai-carnet", JSON.stringify(CARNET)); } catch (_) { /* rien */ } carnet(); window.toast?.("Gardé dans ton Carnet."); };
+  CARNET.unshift(x); CARNET = CARNET.slice(0, 30); try { localStorage.setItem("nx-essai-carnet", JSON.stringify(CARNET)); } catch (_) { /* rien */ } try { const J = new Set(JSON.parse(localStorage.getItem("nx-grib-jours") || "[]")); J.add(cleJ(new Date())); localStorage.setItem("nx-grib-jours", JSON.stringify([...J].slice(-400))); } catch (_) { /* rien */ } carnet(); regularite(); window.toast?.("Gardé dans ton Carnet."); };
 carnet();
 let k7son = null;
 $("#carnet").addEventListener("click", (e) => { const f = e.target.closest("figure[data-i]"); if (!f) return; const it = CARNET[+f.dataset.i];
@@ -387,65 +379,17 @@ $("#carnet").addEventListener("click", (e) => { const f = e.target.closest("figu
   if (it.img) { const im = new Image(); im.onload = () => { base = im; strokes.length = 0; if (S.t !== "dessin") $(`#tabs button[data-t="dessin"]`)?.click(); redraw(); $("#cv").scrollIntoView({ behavior: "smooth", block: "center" }); window.toast?.("Page rouverte : continue ton croquis."); }; im.src = it.img; }
   else { const tab = it.txt.split("\n").length <= 5 ? "chanson" : "ecrire"; $(`#tabs button[data-t="${tab}"]`)?.click(); setTimeout(() => { const ta = tab === "chanson" ? $("#ly") : $("#ta"); ta.value = it.txt; ta.dispatchEvent(new Event("input")); ta.focus(); }, 50); window.toast?.("Page rouverte."); } });
 
-// la semaine (exemple)
-// v4 : le mois en cases, la série en cours et la meilleure série (exemple)
-const L = ["L", "M", "M", "J", "V", "S", "D"], T = new Date(); T.setHours(0, 0, 0, 0); const d0 = new Date(T); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7) - 28);
-const fait = (d) => { const n = Math.round((T - d) / 864e5); return n > 0 && ![3, 9, 10, 17, 24].includes(n) && !(n > 24 && n % 6 === 0); };
-let cases = L.map((l) => `<div class="hd">${l}</div>`).join(""); for (let i = 0; i < 35; i++) { const d = new Date(d0); d.setDate(d.getDate() + i); const fut = d > T; cases += `<div class="${fait(d) ? "ok" : ""} ${+d === +T ? "today" : ""} ${fut ? "fut" : ""}" title="${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}">${d.getDate()}</div>`; }
-$("#hist").innerHTML = cases;
-let serie = 0; for (let n = 1; n < 60; n++) { const d = new Date(T); d.setDate(d.getDate() - n); if (fait(d)) serie++; else break; } let best = 0, c = 0; for (let n = 60; n > 0; n--) { const d = new Date(T); d.setDate(d.getDate() - n); c = fait(d) ? c + 1 : 0; best = Math.max(best, c); }
-$("#serie").innerHTML = `<span><b>${serie} jour${serie > 1 ? "s" : ""}</b>de suite en ce moment</span><span><b>${best} jours</b>ta meilleure série</span><span><b>${Array.from({ length: 30 }, (_, n) => { const d = new Date(T); d.setDate(d.getDate() - n - 1); return fait(d); }).filter(Boolean).length} / 30</b>ce mois-ci</span>`;
+// la régularité : les jours où tu as vraiment gardé quelque chose (31 déc. : plus d'exemple)
+const cleJ = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function joursFaits() { let J = []; try { J = JSON.parse(localStorage.getItem("nx-grib-jours") || "[]"); } catch (_) { /* rien */ } const now = new Date();
+  CARNET.forEach((x) => { const [n, m] = String(x.d || "").split(" "), k = MOIS.indexOf(m); if (k < 0) return; const d = new Date(now.getFullYear(), k, parseInt(n, 10)); if (d > now) d.setFullYear(d.getFullYear() - 1); J.push(cleJ(d)); }); return new Set(J); }
+function regularite() { const J = joursFaits(), T = new Date(); T.setHours(0, 0, 0, 0); const av = (n) => { const d = new Date(T); d.setDate(d.getDate() - n); return d; }, fait = (d) => J.has(cleJ(d)), d0 = av(((T.getDay() + 6) % 7) + 28);
+  let cases = ["L", "M", "M", "J", "V", "S", "D"].map((l) => `<div class="hd">${l}</div>`).join(""); for (let i = 0; i < 35; i++) { const d = new Date(d0); d.setDate(d.getDate() + i); cases += `<div class="${fait(d) ? "ok" : ""} ${+d === +T ? "today" : ""} ${d > T ? "fut" : ""}" title="${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}">${d.getDate()}</div>`; }
+  $("#hist").innerHTML = cases; let serie = 0; for (let n = fait(T) ? 0 : 1; fait(av(n)); n++) serie++; let best = 0, c = 0; for (let n = 400; n >= 0; n--) { c = fait(av(n)) ? c + 1 : 0; best = Math.max(best, c); } const mois = Array.from({ length: 30 }, (_, n) => fait(av(n))).filter(Boolean).length;
+  $("#serie").innerHTML = J.size ? `<span><b>${serie} jour${serie > 1 ? "s" : ""}</b>de suite en ce moment</span><span><b>${best} jour${best > 1 ? "s" : ""}</b>ta meilleure série</span><span><b>${mois} / 30</b>sur les trente derniers jours</span>` : "<span>Garde une première page : ce jour s'allumera ici.</span>"; }
+regularite();
 render(); tick();
-// ===== v9 : jouer à plusieurs (en direct dans la Station ; ici, les autres joueurs sont simulés) =====
-const AMIS = [["Lou", "#c4553a"], ["Mila", "#6a4c9c"], ["Kader", "#4a6d4f"]];
-// les amis de la Station, comme sur Plato : en ligne, invités, dans la salle
-const AMIS2 = [["Lou", "#c4553a", "en ligne"], ["Mila", "#6a4c9c", "en ligne"], ["Kader", "#4a6d4f", "en ligne"], ["Noé", "#2f6f8f", "il y a 2 h"], ["Sam", "#8a5a3c", "en ligne"]];
-const REG = { sec: 10, tours: 2 };
-const MOTS = { nom: ["un chat", "la lune", "un guichet", "le dernier train", "une sorcière", "mon voisin"], verbe: ["avale", "chante pour", "oublie", "répare", "poursuit", "attend"], fin: ["sous la pluie", "sans le savoir", "depuis mardi", "à l'envers", "en silence", "pour toujours"] };
-document.querySelectorAll(".jeu").forEach((b) => (b.onclick = () => salle(b.dataset.j)));
-function salle(j) { const code = Math.random().toString(36).slice(2, 6).toUpperCase(), titre = { relais: "Le dessin à relais", cadavre: "Le cadavre exquis", meme: "Le même défi" }[j];
-  const o = document.createElement("div"); o.className = "jo"; o.innerHTML = `<div class="jbox"><div class="jh"><b>${titre}</b><button class="btn gh" id="jx">Quitter</button></div>
-    <p class="muted2">Envoie ce lien à qui tu veux. En arrivant, on choisit un nom et un portrait, et on joue. Pas besoin de compte.</p>
-    <div class="lien"><code>stationexus.store/jeu/${code}</code><button class="btn gh" id="jc">Copier</button></div>
-    <div class="jp" id="jp"><span class="jpl" style="--c:#5b6f8f">Toi ✓</span></div><p class="muted2" id="jw">On attend les autres…</p>
-    <div class="jgrid" id="jg"><div><p class="jk">Inviter tes amis</p><div class="amis" id="ja"></div></div><div><p class="jk">La partie</p>${j === "cadavre" ? "" : `<label class="jf">Le temps de chacun<select class="in" id="jsec">${[5, 10, 20, 30, 60].map((x) => `<option value="${x}"${x === REG.sec ? " selected" : ""}>${x} s</option>`).join("")}</select></label>`}<label class="jf">Le nombre de tours<select class="in" id="jtr">${[1, 2, 3].map((x) => `<option value="${x}"${x === REG.tours ? " selected" : ""}>${x} tour${x > 1 ? "s" : ""}</option>`).join("")}</select></label><p class="jk" style="margin-top:8px">En attendant</p><div class="jemo" id="je">${["👋", "😂", "🔥", "🎨", "😱", "❤️"].map((e) => `<button aria-label="Réagir ${e}">${e}</button>`).join("")}</div></div></div>
-    <button class="btn" id="js" disabled>Lancer la partie</button><div id="jz"></div></div>`;
-  document.body.append(o); const P = [["Toi", "#5b6f8f"]];
-  o.querySelector("#jx").onclick = () => { clearTimeout(t1); clearTimeout(t2); t3.forEach(clearTimeout); o.remove(); };
-  o.querySelector("#jc").onclick = () => { try { navigator.clipboard.writeText("https://stationexus.store/jeu/" + code).then(() => window.toast?.("Lien copié."), () => window.toast?.("Ton navigateur refuse la copie ici.")); } catch (_) { window.toast?.("Ton navigateur refuse la copie ici."); } };
-  const arrive = (a) => { if (P.some((x) => x[0] === a[0])) return; P.push(a); o.querySelector("#jp").insertAdjacentHTML("beforeend", `<span class="jpl" style="--c:${a[1]}">${a[0]} ✓</span>`); window.tic?.(880, 0.05); o.querySelectorAll(".ami").forEach((r) => { if (r.querySelector("b").textContent === a[0]) { const bb = r.querySelector("button"); bb.disabled = true; bb.textContent = "Dans la salle"; } }); o.querySelector("#jw").textContent = `${P.length} joueurs dans la salle.`; o.querySelector("#js").disabled = false; };
-  const ja = o.querySelector("#ja"), t3 = [];
-  AMIS2.forEach(([n, c, st]) => { const b = document.createElement("div"); b.className = "ami"; b.innerHTML = `<i style="--c:${c}">${n[0]}</i><span><b>${n}</b><small class="${st === "en ligne" ? "on" : ""}">${st}</small></span><button class="btn gh">Inviter</button>`; const bt = b.querySelector("button");
-    bt.onclick = () => { bt.disabled = true; bt.textContent = "Invité·e…"; window.toast?.(`${n} reçoit ton invitation, comme sur Plato.`); if (st === "en ligne") t3.push(setTimeout(() => { bt.textContent = "Dans la salle"; arrive([n, c]); }, 1600 + Math.random() * 1400)); else t3.push(setTimeout(() => { bt.textContent = "Pas là"; }, 2500)); }; ja.append(b); });
-  const flot = (e, c) => { const f = document.createElement("span"); f.className = "jflot"; f.textContent = e; f.style.left = 10 + Math.random() * 80 + "%"; o.querySelector(".jbox").append(f); setTimeout(() => f.remove(), 1800); };
-  o.querySelectorAll("#je button").forEach((b) => (b.onclick = () => flot(b.textContent)));
-  o.querySelector("#jsec")?.addEventListener("change", (e) => (REG.sec = +e.target.value)); o.querySelector("#jtr").addEventListener("change", (e) => (REG.tours = +e.target.value));
-  const t1 = setTimeout(() => { arrive(AMIS[0]); window.toast?.("Lou est arrivée par le lien."); }, 1300), t2 = setTimeout(() => flot("👋"), 2600);
-  o.querySelector("#js").onclick = () => { o.querySelector("#js").remove(); o.querySelector("#jw").remove(); o.querySelector("#jg").remove(); (j === "relais" ? relais : j === "cadavre" ? cadavre : meme)(o.querySelector("#jz"), P); };
-}
-function relais(Z, P) { Z.innerHTML = `<div class="tour" id="rt"></div><canvas id="rc" width="900" height="600" class="rcv"></canvas><div class="row" id="rb"></div>`; const c = Z.querySelector("#rc"), g = c.getContext("2d"); g.fillStyle = "#fbf7ee"; g.fillRect(0, 0, 900, 600); g.lineCap = g.lineJoin = "round";
-  const ordre = Array.from({ length: REG.tours }, () => P).flat(), tours = ordre.length; let k = 0, moi = false, dern = null;
-  c.onpointerdown = (e) => { if (!moi) return; const r = c.getBoundingClientRect(); dern = [(e.clientX - r.left) * 900 / r.width, (e.clientY - r.top) * 600 / r.height]; c.setPointerCapture(e.pointerId); };
-  c.onpointermove = (e) => { if (!moi || !dern) return; const r = c.getBoundingClientRect(), p = [(e.clientX - r.left) * 900 / r.width, (e.clientY - r.top) * 600 / r.height]; g.strokeStyle = "#1d1a16"; g.lineWidth = 5; g.beginPath(); g.moveTo(...dern); g.lineTo(...p); g.stroke(); dern = p; };
-  c.onpointerup = () => (dern = null);
-  const suivant = () => { if (k >= tours) { Z.querySelector("#rt").innerHTML = "<b>C'est fini !</b> Voilà ce que vous avez dessiné ensemble."; Z.querySelector("#rb").innerHTML = `<button class="btn" id="rg">Garder dans le Carnet</button>`; Z.querySelector("#rg").onclick = () => { const im = new Image(); im.onload = () => { base = im; strokes.length = 0; redraw(); $("#garder").click(); }; im.src = c.toDataURL("image/jpeg", 0.8); }; return; }
-    const [n, col] = ordre[k++]; moi = n === "Toi"; let t = REG.sec; Z.querySelector("#rt").innerHTML = moi ? `<b>À toi !</b> <span id="rs">${REG.sec}</span> secondes` : `<b style="color:${col}">${n}</b> dessine… <span id="rs">${REG.sec}</span> s`;
-    let bot = null; if (!moi) { let p = [150 + Math.random() * 600, 120 + Math.random() * 360]; bot = setInterval(() => { const q = [Math.max(20, Math.min(880, p[0] + (Math.random() - 0.5) * 90)), Math.max(20, Math.min(580, p[1] + (Math.random() - 0.5) * 90))]; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.moveTo(...p); g.quadraticCurveTo(p[0] + 20, q[1] - 20, ...q); g.stroke(); p = q; }, 160); }
-    const iv2 = setInterval(() => { t--; const sp = Z.querySelector("#rs"); if (sp) sp.textContent = t; if (t <= 0) { clearInterval(iv2); clearInterval(bot); if (moi) finBip(); moi = false; suivant(); } }, 1000); };
-  suivant(); }
-function finBip() { try { const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.15); } catch (_) { /* rien */ } }
-function cadavre(Z, P) { const mots = []; let k = 0; const ordre = [...P, ...P, ...P].slice(0, 6), types = ["nom", "verbe", "nom", "fin", "nom", "fin"];
-  Z.innerHTML = `<p class="phrase" id="cp"></p><div class="tour" id="ct"></div><div class="row" id="cb"></div>`;
-  const maj = () => (Z.querySelector("#cp").innerHTML = mots.map((m, i) => `<span style="color:${m[1]}">${i === mots.length - 1 ? m[0] : (k >= ordre.length ? m[0] : "•••")}</span>`).join(" ") || "…");
-  const suivant = () => { maj(); if (k >= ordre.length) { Z.querySelector("#cp").innerHTML = mots.map((m) => `<span style="color:${m[1]}">${m[0]}</span>`).join(" ") + "."; Z.querySelector("#ct").innerHTML = "<b>Voilà votre phrase.</b> Chacun n'a vu que le mot d'avant."; Z.querySelector("#cb").innerHTML = ""; return; }
-    const [n, col] = ordre[k], ty = types[k]; if (n !== "Toi") { Z.querySelector("#ct").innerHTML = `<b style="color:${col}">${n}</b> écrit…`; Z.querySelector("#cb").innerHTML = ""; setTimeout(() => { mots.push([MOTS[ty][Math.floor(Math.random() * MOTS[ty].length)], col]); k++; suivant(); }, 1400); return; }
-    Z.querySelector("#ct").innerHTML = `<b>À toi.</b> Ajoute ${ty === "verbe" ? "une action" : ty === "fin" ? "une fin (où, quand, comment)" : "quelqu'un ou quelque chose"}.`;
-    Z.querySelector("#cb").innerHTML = `<input class="in" id="cw" placeholder="Quelques mots" style="flex:1;min-width:0"><button class="btn" id="cv2">Passer la main</button>`;
-    const go = () => { const v = Z.querySelector("#cw").value.trim(); if (!v) return; mots.push([v, col]); k++; suivant(); }; Z.querySelector("#cv2").onclick = go; Z.querySelector("#cw").onkeydown = (e) => e.key === "Enter" && go(); Z.querySelector("#cw").focus(); };
-  suivant(); }
-function meme(Z, P) { Z.innerHTML = `<div class="tour"><b>Le défi pour tout le monde :</b> ${$("#dp").textContent}</div><p class="muted2">Chacun le fait chez soi, avec le même minuteur. À la fin, la salle montre tout ce que vous avez fait, côte à côte.</p><button class="btn" id="mg">On y va : 1 minute</button>`;
-  Z.querySelector("#mg").onclick = () => { Z.closest(".jo").remove(); S.left = S.total = 60; S.libre = true; tick(); $("#go").click(); window.toast?.(`${P.length} joueurs ont lancé le même minuteur.`); }; }
-
 // ---- le parcours guidé : ce que tu veux faire, combien de temps, puis Rei te donne le défi
 // les icônes de la Station : les mêmes packs d'artistes que Nexus OS › Menu › Icônes, colorées par le thème (jamais multicolores)
 const REI_V = "/portraits/equipe/rei/neutre.png";
@@ -462,8 +406,8 @@ function nxiChoix(onChange) { const s = document.createElement("select"); s.clas
   const QUOI = [["dessin", "c-dessiner", "Dessiner", "Un croquis, au doigt ou au stylet"], ["ecrire", "c-ecrire", "Écrire", "Quelques lignes, sans corriger"], ["chanson", "at-radio", "Une chanson", "Quatre vers, avec des rimes"], ["bd", "at-manuscrit", "Une case de BD", "Une image, une bulle"], ["photo", "voir", "Une photo", "Ton téléphone suffit"], ["collage", "c-inserer", "Un collage", "Des bouts de papier, des formes"], ["musique", "son", "De la musique", "Un rythme, une boucle"], ["mouv", "at-arcade", "Du mouvement", "Danse, geste, mime"]];
   const TEMPS = [[10, "10 s", "Un éclair"], [60, "1 min", "Pour se chauffer"], [300, "5 min", "Le juste milieu"], [600, "10 min", "Le défi du jour"], [900, "15 min", "Prendre son temps"]];
   const etapes = (n) => `<div class="gs"><span>Étape ${n} sur 2</span><i class="${n >= 1 ? "on" : ""}"></i><i class="${n >= 2 ? "on" : ""}"></i></div>`;
-  const un = () => { A.hidden = true; G.hidden = false; G.innerHTML = etapes(1) + `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="gq">Que veux-tu créer ?</h2><span style="display:flex;gap:6px;align-items:center"><span id="nxsel"></span><button class="btn gh" id="vcarnet">Mon carnet</button></span></div><p class="lead2" style="margin:0">Touche une carte, et crée librement. Si tu veux une idée, Rei en a.</p><div class="gcards">${QUOI.map(([k, e, t, d]) => `<button class="gc" data-q="${k}"><span class="em">${SVG(e)}</span><b>${t}</b><small>${d}</small><span class="go">Choisir →</span></button>`).join("")}<button class="gc big" data-q="plus"><span class="em">${SVG("membres")}</span><b>Créer à plusieurs</b><small>Le dessin à relais, le cadavre exquis, le même thème : avec tes amis, en direct.</small><span class="go">Inviter →</span></button></div>`;
-    G.querySelector("#nxsel").append(nxiChoix(() => un())); G.querySelector("#vcarnet").onclick = () => document.getElementById("carnet").scrollIntoView({ behavior: "smooth", block: "center" }); G.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { window.tic?.(660, .04); if (b.dataset.q === "plus") return document.getElementById("aplus").scrollIntoView({ behavior: "smooth" }); quoi = b.dataset.q; deux(); })); };
+  const un = () => { A.hidden = true; G.hidden = false; G.innerHTML = etapes(1) + `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="gq">Que veux-tu créer ?</h2><span style="display:flex;gap:6px;align-items:center"><span id="nxsel"></span><button class="btn gh" id="vcarnet">Mon carnet</button></span></div><p class="lead2" style="margin:0">Touche une carte, et crée librement. Si tu veux une idée, Rei en a.</p><div class="gcards">${QUOI.map(([k, e, t, d]) => `<button class="gc" data-q="${k}"><span class="em">${SVG(e)}</span><b>${t}</b><small>${d}</small><span class="go">Choisir →</span></button>`).join("")}</div>`;
+    G.querySelector("#nxsel").append(nxiChoix(() => un())); G.querySelector("#vcarnet").onclick = () => document.getElementById("carnet").scrollIntoView({ behavior: "smooth", block: "center" }); G.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { window.tic?.(660, .04); quoi = b.dataset.q; deux(); })); };
   const deux = () => { const q = QUOI.find((x) => x[0] === quoi); G.innerHTML = etapes(2) + `<h2 class="gq">Un minuteur ?</h2><p class="lead2" style="margin:0">Facultatif. S'il y en a un, un gong sonne à la fin.</p><div class="gtemps"><button class="gc" data-s="0"><b>Sans</b><small>Je prends mon temps</small></button>${TEMPS.map(([s, t, d]) => `<button class="gc" data-s="${s}"><b>${t}</b><small>${d}</small></button>`).join("")}<label class="gc" style="cursor:text"><small>Mon temps à moi</small><input class="in" id="gt" inputmode="numeric" placeholder="20 s, 1:30…" style="width:100%;margin-top:4px"></label></div><button class="gback" id="gb">← Changer : ${q[2].toLowerCase()}</button>`;
     G.querySelector("#gb").onclick = un; G.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => lance(+b.dataset.s)));
     G.querySelector("#gt").onchange = (e) => lance(null, e.target.value); };
@@ -472,8 +416,6 @@ function nxiChoix(onChange) { const s = document.createElement("select"); s.clas
     A.classList.toggle("sans", !sec && !libre); A.classList.add("sansdefi"); const q = QUOI.find((x) => x[0] === quoi), t = libre || (sec ? TEMPS.find((x) => x[0] === sec)?.[1] : "sans minuteur"); G.innerHTML = `<div class="gchoix"><span>${q[2]}</span><span>${t}</span><button id="gch">Changer</button><button id="gidee" class="idee"><img class="reiv" src="${REI_V}" alt=""> Une idée, Rei ?</button></div>`; G.querySelector("#gch").onclick = un; G.querySelector("#gidee").onclick = (e) => { A.classList.remove("sansdefi"); e.currentTarget.remove(); document.querySelector(".rei")?.scrollIntoView({ behavior: "smooth", block: "center" }); window.tic?.(880, .05); };
     A.hidden = false; window.ding?.(); A.scrollIntoView({ behavior: "smooth", block: "start" }); };
   un(); })();
-document.getElementById("recu")?.addEventListener("click", () => { document.querySelector(".inv")?.remove(); const d = document.createElement("div"); d.className = "inv"; d.setAttribute("role", "alert"); d.innerHTML = `<i style="--c:#c4553a">L</i><div style="flex:1;min-width:0"><b>Lou t'invite à jouer</b><small>Le cadavre exquis · 3 joueurs dans la salle</small><div class="row"><button class="ok">Rejoindre</button><button class="no">Plus tard</button></div></div>`; document.body.append(d); window.tic?.(880, 0.06);
-  d.querySelector(".ok").onclick = () => { d.remove(); document.querySelector('.jeu[data-j="cadavre"]')?.click(); }; d.querySelector(".no").onclick = () => d.remove(); setTimeout(() => d.remove(), 9000); });
 </script>
 <script>// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
 (() => {

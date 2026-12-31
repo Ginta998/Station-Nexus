@@ -1,6 +1,6 @@
 // C.S.C : comptes, services, commandes (25 déc. 2026, Brichel : « simplifier et fusionner au maximum, pour qu'un dyslexique qui déteste la technologie puisse
 // bien se repérer ») : tout l'argent de la Station au même endroit. De grandes portes, un mot d'état sur chacune, une seule chose par écran.
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoAdd, IoArrowForward, IoOpenOutline, IoStorefrontOutline } from "react-icons/io5";
@@ -60,7 +60,7 @@ function Argent() {
 
 export default function MesComptes({ at, apps, ouvrirApp, etape, setEtape, recule }) {
   const { data: s, isError } = useSoutien();
-  useEffect(() => { document.querySelector(".nxo-geste")?.scrollTo?.(0, 0); }, [etape]);
+  const deja = useRef(false); useEffect(() => { if (deja.current) document.querySelector(".nxo-geste")?.scrollTo?.(0, 0); deja.current = true; }, [etape]);
   const e = etape || "";
   if (e.startsWith("soutien")) return <Soutien etape={e} setEtape={setEtape} recule={recule} />;
   if (e === "argent") return <Argent />;

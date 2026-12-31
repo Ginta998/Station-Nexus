@@ -92,7 +92,7 @@ export default function SecuriteView({ onClose, vers = "" }) {
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
   const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const tick = (k, v) => at.saveConfig({ securite: { ...sec, [k]: v } });
-  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(!vers); const quest = useQuest("sayuri", "securite", true, talk); const [open, setOpen] = useState("");
+  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(false); const quest = useQuest("sayuri", "securite", true, talk); const [open, setOpen] = useState("");
   const on = DEFENSES.filter((d) => d.on).length;
   useEffect(() => { if (!vers) return undefined; const t = setTimeout(() => go(vers), 120); return () => clearTimeout(t); }, [vers]); // eslint-disable-line react-hooks/exhaustive-deps
   let n = 0; const num = () => <span className="mono">{String((n += 1)).padStart(2, "0")}</span>;
@@ -113,12 +113,12 @@ export default function SecuriteView({ onClose, vers = "" }) {
             <button onClick={() => go("controle")} className={todo ? "warn" : ""}><b>{todo}</b><span>à régler</span></button>
             <button onClick={() => go("defenses")}><b>{on}</b><span>défenses</span></button>
           </div>
-          {!talk && <button className="at-btn" onClick={() => setTalk(true)} data-testid="sec-talk">Parler à Sayuri</button>}
+          {!talk && <button className="at-btn" onClick={() => setTalk(true)} data-testid="sec-talk">Parler à Sayuri{quest ? " (elle a une quête)" : ""}</button>}
         </div>
       </header>
 
       {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} place="securite" creator onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
-        : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" />{quest && <span className="eq-quest" aria-label="Une quête">!</span>}</button>, document.body)}
+        : null, document.body)}
 
       {pf && <><h2 className="sec-h" id="sec-rapport">{num()}Le rapport<small>Les visites suspectes et tes décisions. Une vraie attaque est bloquée tout de suite ; le reste attend ta décision.</small></h2>
       <Rapport data={data} refetch={refetch} /></>}

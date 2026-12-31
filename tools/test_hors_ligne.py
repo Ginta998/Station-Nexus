@@ -7,7 +7,7 @@ sys.path.insert(0, __import__("os").path.dirname(__file__))
 import test_artefacts as T
 
 HOTE = """<!doctype html><meta charset=utf-8><script>window.__NX_API = "/api";</script>
-<iframe src="/modules/carte/index.html?mode=atelier" style="border:0;width:100%;height:600px"></iframe>"""
+<iframe src="/modules/grib/index.html?mode=atelier" style="border:0;width:100%;height:600px"></iframe>"""
 
 
 async def main():

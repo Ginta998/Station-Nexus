@@ -19,6 +19,7 @@ import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
 import TourARemplir, { useResteARemplir } from "@/pages/TourARemplir";
 import Visage from "@/components/equipe/Visage";
+import CarteNexus from "@/components/tour/CarteNexus";
 import Compte from "@/components/tour/Compte";
 import { DepotDA } from "@/components/tour/MarqueDA";
 import TourFinances from "@/pages/TourFinances";
@@ -117,7 +118,7 @@ function Accueil({ d, go, ctx }) {
     d?.suspects > 0 && { I: IoShieldHalfOutline, t: pl(d.suspects, "visite suspecte", "visites suspectes"), s: "à examiner avec moi", go: "sentinelle", urg: true },
     fAlerte && { I: IoWalletOutline, t: "Un seuil de revenus approche", s: "Finances", go: "finances", urg: true },
     r.prochain && { I: IoCheckboxOutline, t: r.prochain.t, s: `À remplir · encore ${r.reste} sur ${r.total}`, go: "remplir" },
-    nouv > 0 && { I: IoFlashOutline, t: `Version ${CHANGELOG.version} : du neuf à essayer`, s: "Chacune a son bouton « Essayer » : elle t'emmène pile au bon endroit", go: "nouveautes" },
+    nouv > 0 && { I: IoFlashOutline, t: `Version ${CHANGELOG.version} : du neuf`, s: "Ce qui vient de changer, et ce que tu peux essayer", go: "nouveautes" },
   ].filter(Boolean);
   const urg = todo.filter((x) => x.urg).length;
   const phrase = d?.nuke ? "Avant tout le reste : la suppression totale. Je préfère qu'on la regarde ensemble."
@@ -154,18 +155,11 @@ function Accueil({ d, go, ctx }) {
       <div className="tb-chiffres">{chiffres.map(([n, t, g]) => (
         <button key={t} type="button" disabled={!g} onClick={g ? () => go(g) : undefined}><b>{typeof n === "number" ? <Compte v={n} /> : n}</b><span>{t}</span></button>))}</div>
       <section className="tb-carte">
-        <header><h2 className="tc-h">La carte</h2><button type="button" className="tc-btn" onClick={() => go("carte")}>Plein écran</button></header>
-        <CarteTour plan />
+        <header><h2 className="tc-h">La carte</h2></header>
+        <CarteNexus d={d} go={go} />
       </section>
     </div>
   );
-}
-
-// la carte prend sa vraie hauteur : une seule barre de défilement, celle de la page
-function CarteTour({ plan }) {
-  const fr = useRef(null); const [h, setH] = useState(0);
-  useEffect(() => { const f = (e) => { if (e.source === fr.current?.contentWindow && e.origin === window.location.origin && e.data?.nxCarte) setH(Math.min(6000, e.data.nxCarte)); }; window.addEventListener("message", f); return () => window.removeEventListener("message", f); }, []);
-  return <div className="tc-carte"><iframe ref={fr} title="Carte de la Station" scrolling="no" style={h ? { height: h } : undefined} src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier&dans=tour${plan ? "&plan=1" : ""}`} allow="fullscreen" /></div>;
 }
 
 function Comptes() {
@@ -292,7 +286,7 @@ export default function TourControle() {
         {tab === "da" && <DirectionArtistique />}
         {tab === "demarrage" && <div className="tc-dem" data-testid="tour-demarrage"><p className="tc-dem-sub">Le démarrage général de Station Nexus. Chaque créateur choisit l'entrée de sa Station et de son Atelier dans les Réglages de l'Atelier.</p><Demarrage part="nexus" /></div>}
         {tab === "cine" && <Cinematiques />}
-        {tab === "carte" && <CarteTour />}
+        {tab === "carte" && <CarteNexus d={data} go={setTab} />}
       </div>
     </main>
   );

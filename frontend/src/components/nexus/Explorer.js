@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { bgUrl, posterUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { enCartes } from "@/components/nexus/Vignette";
@@ -148,6 +148,25 @@ function GrandEcran({ list, W, bord, objets, covers, onOuvrir, onLancer, menuFor
   );
 }
 
+// Ta pile (31 déc.) : ce qui est à toi, avec le même dessin que l'Explorer. De longues images à reprendre, jamais plus hautes que les rayons.
+export const Pile = memo(function Pile({ onglets, choix, setChoix, list, etat, objets, covers, onOuvrir, menuFor }) {
+  const [ref, W, bord] = useLargeur(); const r = useRef(null); const [b, setB] = useState([false, false]); const look = useBlocs();
+  const tel = W <= 760, g = tel ? 14 : Math.max(16, Math.min(34, W * 0.017)), nb = tel ? 1.22 : W < 1100 ? 3 : 4, n = list.length, suite = n > nb, w = Math.floor((W - (Math.ceil(nb) - 1) * g) / nb), h = Math.round(w * 0.56);
+  const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
+  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]);
+  const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
+  return (
+    <section className="xp xp-pi" ref={ref} data-testid="nx-pile" {...attrsCarte(look)}>
+      <div className="xp-r"><header><h3>Ta pile<i lang="ja" aria-hidden="true">{onglets.find(([k]) => k === choix)?.[2]}</i></h3>
+        {onglets.length > 1 && <div className="xp-bas" role="tablist" aria-label="Ta pile">{onglets.map(([k, l]) => <button type="button" role="tab" key={k} aria-selected={k === choix} className={k === choix ? "on" : ""} onClick={() => setChoix(k)} data-testid={`nx-pile-${k}`}>{l}</button>)}</div>}
+        {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
+        <div className="xp-l" ref={r} onScroll={mesure} style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
+          {W > 0 && list.map((x, i) => { const e = etat(x); return <Carte key={choix + x.id} i={i} x={x} w={w} h={h} long objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} bas={<span className="xp-so pi-so">{e.ratio != null && <span className="pi-ba" aria-hidden="true"><u style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, e.ratio))})` }} /></span>}<b>{objets ? x.title : e.dit}</b>{objets && <i>{e.dit}</i>}</span>} />; })}
+        </div></div>
+    </section>
+  );
+});
+
 // La grille : toutes les œuvres d'un genre, serrées et régulières, comme une bibliothèque de jeux
 function Grille({ list, W, C, ...p }) {
   const tel = W <= 760, g = tel ? 12 : Math.max(16, Math.min(34, W * 0.015)), nb = Math.max(2, Math.round(W / (tel ? 128 : 218)) + (C > 5 ? 1 : C < 5 ? -1 : 0)), col = Math.floor((W - (nb - 1) * g) / nb);
@@ -169,7 +188,7 @@ function Constellation({ genres, v, set, W }) {
   );
 }
 
-export default function Explorer({ rayons, covers, settings, objets, onOuvrir, onLancer, menuFor }) {
+export default memo(function Explorer({ rayons, covers, settings, objets, onOuvrir, onLancer, menuFor }) {
   const [ref, W, bord] = useLargeur(); const [tout, setTout] = useState(null); const [genre, setGenre] = useState("");
   const vue = vueDe(settings), look = useBlocs(), C = { petites: 6, grandes: 4 }[look.carte.taille] || 5; const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
   const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
@@ -192,7 +211,7 @@ export default function Explorer({ rayons, covers, settings, objets, onOuvrir, o
       {tout === null && toutes.length > 3 && (vue === "rails" || vue === "paysage") && <button type="button" className="xp-tout xp-fin" onClick={() => ouvreTout("")} data-testid="xp-tout">Voir les {toutes.length} œuvres</button>}
     </div>
   );
-}
+});
 
 // L'aperçu de l'éditeur de thème : la première œuvre en carte et en objet, avec le vrai rendu
 export function ApercuCartes({ x, cover, look }) {

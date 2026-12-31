@@ -586,3 +586,6 @@
 @media(prefers-reduced-motion:reduce){.vsa-im>i{animation:none}}
 .iv .iv-visa .iv-go{position:sticky;bottom:14px;z-index:3;box-shadow:0 0 0 14px var(--bg-primary)}
 .vsa .dro.non,.vsa .dro.non li,.vsa .dro.non b{opacity:1}.vsa .dro.non li{color:color-mix(in srgb,var(--text-primary) 72%,transparent)}
+
+/* hors de l’écran, le tableau des départs et les affiches ne coûtent rien à l’ouverture */
+.vtm .vue>.depart{content-visibility:auto;contain-intrinsic-size:auto 1300px}.vtm .vue>.rail{content-visibility:auto;contain-intrinsic-size:auto 312px}

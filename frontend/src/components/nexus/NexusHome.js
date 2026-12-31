@@ -1,7 +1,7 @@
 import { openJaquette } from "@/components/nexus/JaquetteHost";
 import { copierTexte } from "@/lib/copier";
 import { editUnivers } from "@/components/nexus/UniversHost";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLaunchSync } from "@/lib/launchSound";
 import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation, FORMAT_KEYS } from "@/lib/jaquette";
 import { useNavigate } from "react-router-dom";
@@ -12,8 +12,7 @@ import { posterUrl, updateCreation, listJournal } from "@/lib/api";
 import EtatListe from "./EtatListe";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
-import Vignette from "./Vignette";
-import Explorer, { useObjets } from "./Explorer";
+import Explorer, { useObjets, Pile } from "./Explorer";
 import PageOeuvre from "./PageOeuvre";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import "@/components/atelier/alexandrie.css";
@@ -28,14 +27,13 @@ export const fmtOfCreation = (it, catLabel = "") => {
   if (["episodes", "film", "game"].includes(it.launch_type)) return "vhs";
   return "livre";
 };
-const FMT_LABEL = { livre: "LIVRE", codex: "CODEX", vhs: "CASSETTE", vinyle: "DISQUE", bd: "BD", manga: "MANGA", tableau: "TABLEAU", cd: "CD" };
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 
 // Où le visiteur en est : chapitre en cours, dernier épisode vu.
 function progressOf(it) {
-  if (it.launch_type === "chapters" && it.chapters?.length) {
+  if (it.launch_type === "chapters" && (it.chapters?.length || it.chapters_count)) { // la liste de l'accueil arrive sans les chapitres, seulement leur nombre
     const p = readJ("sx_progress_" + it.id); if (!p) return null;
-    const n = it.chapters.length; const i = Math.min(p.chapter || 0, n - 1);
+    const n = it.chapters?.length || it.chapters_count; const i = Math.min(p.chapter || 0, n - 1);
     return { label: `Chapitre ${i + 1} / ${n}`, ratio: (i + (p.ratio || 0)) / n, resume: true };
   }
   if (it.launch_type === "episodes" && it.episodes?.length) {
@@ -117,6 +115,14 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", t
     { label: "Copier le lien", icon: <IoLinkOutline size={14} />, onClick: () => { copierTexte(`${urlIci()}/oeuvre/${x.id}`).catch(() => {}); toast.success("Lien copié"); } },
   ] });
 
+  // l'accueil ne se redessine pas quand une page s'ouvre par-dessus : ses gestes gardent la même identité
+  const vif = useRef({}); vif.current = { menuFor, pick, start }; const menuS = useCallback((x) => () => vif.current.menuFor(x)(), []), ouvreS = useCallback((x) => vif.current.pick(x.id), []), lanceS = useCallback((x) => vif.current.start(x), []);
+
+  const tas = useMemo(() => { const D = { cours: quick, wish: wished, favs }, onglets = [["cours", "En cours", "続"], ["wish", "Ma liste", "待"], ["favs", "Coups de cœur", "愛"]].filter(([k]) => D[k].length); if (!onglets.length) return null; const t = D[pile]?.length ? pile : onglets[0][0]; return { onglets, t, list: D[t] }; }, [quick, wished, favs, pile]);
+  const tt = tas?.t;
+  const etatPile = useCallback((x) => { const p = tt === "cours" && progressOf(x.it), nv = tt === "wish" && news[x.id]; return p ? { dit: p.label, ratio: p.ratio } : { dit: nv ? `Nouveau : ${nv.title || "le journal de bord"}` : tt === "cours" ? "Ouvert récemment" : x.roomLabel }; }, [tt, news]);
+  const pileR = useRef(null); pileR.current = (x) => { const nv = tt === "wish" && news[x.id]; if (nv) { markSeen(x.id); nav(`/journal/${nv.id}`); } else start(x, tt === "cours"); }; const ouvrePile = useCallback((x) => pileR.current(x), []);
+
   // Admin : l'œuvre passe en tête de son rayon, donc de face (l'ordre est celui des créations, le même qu'en Classique)
   const toFront = async (x) => {
     const min = Math.min(...all.filter((c) => c.category === x.it.category).map((c) => c.order || 0));
@@ -126,25 +132,13 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", t
   return (
     <div className="nx-root ax-view" data-testid="nexus-home">
       {/* Ta pile : ce qui est à toi. « En cours » a remplacé la section Accès rapide (24 déc.) */}
-      {(quick.length > 0 || wished.length > 0 || favs.length > 0) && !query && (() => { const D = { cours: quick, wish: wished, favs }; const t = D[pile]?.length ? pile : ["cours", "wish", "favs"].find((k) => D[k].length);
-        const ligne = (x, k) => { const p = k === "cours" && progressOf(x.it), nv = k === "wish" && news[x.id]; return (
-          <button key={x.id} className="nx-qcard" onClick={() => { if (nv) { markSeen(x.id); nav(`/journal/${nv.id}`); } else start(x, k === "cours"); }} {...pressMenu(menuFor(x))} data-testid={`nx-${{ cours: "quick", wish: "wish", favs: "fav" }[k]}-${x.id}`}>
-            <span className="nx-qart"><Vignette b={x} cover={covers[x.id]} upcoming={x.up} />{nv ? <i className="nx-wish-new mono">NOUVEAU</i> : <em><IoPlay size={16} /></em>}</span>
-            <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {String(x.roomLabel || "").toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{k === "cours" ? (p ? p.label : "OUVERT RÉCEMMENT") : k === "wish" ? (nv ? `✦ ${nv.title || "JOURNAL DE BORD"}` : "DANS TA LISTE") : "♥ COUP DE CŒUR"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
-          </button>); };
-        return (
-        <section className="nx-quick nx-favs nx-pile" data-testid="nx-pile">
-          <div className="seclabel"><div className="lt"><h2>Ta pile</h2><span className="kj" aria-hidden="true">{{ cours: "続", wish: "待", favs: "愛" }[t]}</span></div>
-            <div className="nx-pile-tabs" role="tablist">{[["cours", "En cours"], ["wish", "Ma liste"], ["favs", "Coups de cœur"]].filter(([k]) => D[k].length).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={t === k} className={t === k ? "on" : ""} onClick={() => setPile(k)} data-testid={`nx-pile-${k}`}>{l} <i>{D[k].length}</i></button>)}</div>
-          </div>
-          <div className="nx-qrow">{D[t].map((x) => ligne(x, t))}</div>
-        </section>); })()}
+      {tas && !query && <Pile onglets={tas.onglets} choix={tas.t} setChoix={setPile} list={tas.list} etat={etatPile} objets={objets} covers={covers} onOuvrir={ouvrePile} menuFor={menuS} />}
 
       <div className="nx-sep" aria-hidden="true" />
       <div className="nx-toolbar">{toolbar}</div>
       {!shown.length && <EtatListe etat={etat} query={query} />}
 
-      {shelves.length > 0 && <Explorer rayons={shelves} covers={covers} settings={settings} objets={objets} onOuvrir={(x) => pick(x.id)} onLancer={(x) => start(x)} menuFor={menuFor} />}
+      {shelves.length > 0 && <Explorer rayons={shelves} covers={covers} settings={settings} objets={objets} onOuvrir={ouvreS} onLancer={lanceS} menuFor={menuS} />}
       {cur && <PageOeuvre key={cur.id} x={cur} cover={covers[cur.id]} objets={objets} progresDe={progressOf} onFermer={() => setSel(null)} onLancer={start} />}
 
       <ContextMenuHost />

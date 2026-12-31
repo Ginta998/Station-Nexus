@@ -11,7 +11,6 @@ import { openReport, ReportFlag } from "@/components/ReportDialog";
 import { creditsOf, CreditLine } from "@/components/nexus/Credits";
 import { Objet } from "@/components/nexus/Explorer";
 import { attrsCarte, useBlocs } from "@/lib/blocs";
-import Phrases from "@/components/Phrases";
 import "@/components/nexus/explorer.css";
 
 // La page d'une œuvre (30 déc. 2026, Brichel) : elle monte par-dessus l'accueil, qui ne bouge pas. « Lancer » reste toujours visible.
@@ -36,6 +35,7 @@ function Mots({ id, list, relire }) {
 export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLancer }) {
   const look = useBlocs();
   const { sfx, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
+  const [pret, setPret] = useState(false); useEffect(() => { const t = setTimeout(() => setPret(true), 900); return () => clearTimeout(t); }, []); // les autres onglets se préparent une fois la page posée
   const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
   const { data: full } = useQuery({ queryKey: ["creation-page", it.id, it.updated_at], queryFn: () => getCreation(it.id), staleTime: 60000 });
   const { data: mots = [], refetch } = useQuery({ queryKey: ["comments", it.id], queryFn: () => listComments(it.id) });
@@ -60,7 +60,7 @@ export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLa
   const aime = isFavorite(it.id), voulu = isWished(it.id), rang = onglets.findIndex(([c]) => c === k);
   const dit = RATINGS.find((r) => r[0] === w.rating), sorti = jour(w.sorti_le);
   const P = {
-    apropos: <>{x.sub && <p className="po-acc">{x.sub}</p>}{w.synopsis ? <Phrases className="po-syn" suite texte={w.synopsis} /> : !x.sub && <p className="po-rien">L'auteur n'a pas encore écrit de résumé.</p>}
+    apropos: <>{x.sub && <p className="po-acc">{x.sub}</p>}{w.synopsis ? <p className="po-syn">{w.synopsis}</p> : !x.sub && <p className="po-rien">L'auteur n'a pas encore écrit de résumé.</p>}
       {unites.length > 0 && <><h3 className="po-h">{unites.length > 1 ? `${unites.length} ${NOM[type][0].toLowerCase()}` : NOM[type][0].slice(0, -1)}</h3><ol className="po-uni">{unites.map((u, i) => <li key={u.id || i}><button type="button" onClick={() => lancer({ index: i, uid: u.id || "", unit: NOM[type][1] })}><i>{i + 1}</i><b>{u.title || `${NOM[type][0].slice(0, -1)} ${i + 1}`}</b></button></li>)}</ol></>}</>,
     video: video && k === "video" && <div className="po-vid">{video.type === "video" ? <video src={video.src} controls playsInline onPlay={() => stopAmbient?.()} /> : <iframe src={video.src} title={`Bande-annonce de ${x.title}`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />}</div>,
     fiche: <dl className="po-dl"><div className="cl">{dit && <RatingBadge r={w.rating} size={44} />}<span><dt>Classification</dt><dd>{dit ? dit[2] : "Non classée"}{(w.rating_topics || []).length > 0 && <small>{w.rating_topics.map((t) => TOPICS.find((y) => y[0] === t)?.[1]).filter(Boolean).join(", ")}</small>}</dd></span></div>
@@ -79,7 +79,7 @@ export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLa
           {progres && <span className="po-av"><i><b style={{ transform: `scaleX(${progres.ratio})` }} /></i>{progres.label}</span>}
           <div className="po-ge"><button type="button" className={aime ? "on" : ""} aria-pressed={aime} onClick={() => { sfx?.("select"); toggleFavorite(it.id); }} data-testid="po-coeur"><Trait d={COEUR} />Coup de cœur</button><button type="button" className={voulu ? "on" : ""} aria-pressed={voulu} onClick={() => { sfx?.("select"); toggleWish(it.id); }} data-testid="po-liste"><Trait d={SIGNET} />Ma liste</button></div></div>
         <div className="po-c"><div className="po-on" role="tablist">{onglets.map(([c, l]) => <button type="button" role="tab" key={c} aria-selected={k === c} className={k === c ? "on" : ""} onClick={() => { sfx?.("nav"); setK(c); }} data-testid={`po-${c}`}>{l}{c === "mots" && mots.length > 0 && <i>{mots.length}</i>}</button>)}</div>
-          <div className="po-pans">{onglets.map(([c], i) => <section key={c} role="tabpanel" className={"po-pan" + (k === c ? " on" : "")} style={{ "--sx": (i < rang ? -1 : 1) * 30 + "px" }} inert={k !== c}>{P[c]}</section>)}</div></div>
+          <div className="po-pans">{onglets.map(([c], i) => <section key={c} role="tabpanel" className={"po-pan" + (k === c ? " on" : "")} style={{ "--sx": (i < rang ? -1 : 1) * 30 + "px" }} inert={k !== c}>{(k === c || pret) && P[c]}</section>)}</div></div>
         <div className="po-la"><button type="button" className="xp-bt" onClick={() => lancer()} data-testid="nx-launch">{x.up ? "Découvrir" : progres ? "Reprendre" : "Lancer"}</button></div>
       </div>
     </div>, document.body);

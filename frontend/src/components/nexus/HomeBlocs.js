@@ -35,7 +35,7 @@ export function useObjs(all, cats) {
 }
 // Où le visiteur en est (chapitre, épisode) et la part déjà vue
 export const progressOf = (it) => {
-  if (it.launch_type === "chapters" && it.chapters?.length) { const p = readJ("sx_progress_" + it.id); if (p) { const n = it.chapters.length; const i = Math.min(p.chapter || 0, n - 1); return { label: `Chapitre ${i + 1} / ${n}`, ratio: (i + (p.ratio || 0)) / n }; } }
+  if (it.launch_type === "chapters" && (it.chapters?.length || it.chapters_count)) { const p = readJ("sx_progress_" + it.id); if (p) { const n = it.chapters?.length || it.chapters_count; const i = Math.min(p.chapter || 0, n - 1); return { label: `Chapitre ${i + 1} / ${n}`, ratio: (i + (p.ratio || 0)) / n }; } }
   if (it.launch_type === "episodes" && it.episodes?.length) { const l = readJ("sx_eplast_" + it.id); if (l != null) { const n = it.episodes.length; return { label: `Épisode ${Math.min(Number(l) + 2, n)} / ${n}`, ratio: (Number(l) + 1) / n }; } }
   return null;
 };
