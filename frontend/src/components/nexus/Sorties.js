@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { IoMegaphoneOutline } from "react-icons/io5";
 import { useQuery } from "@tanstack/react-query";
 import { bgUrl, getSettings, uneUrl } from "@/lib/api";
@@ -7,6 +8,14 @@ import { useObjs } from "@/components/nexus/HomeBlocs";
 import Vignette, { useCartes } from "@/components/nexus/Vignette";
 import { quoiSortie, ilYa, ouvrirSortie, cleSortie } from "@/lib/sorties";
 
+// le chiffre attend sa police et son image, puis paraît : plus de chiffre fin et bleu une seconde avant le vrai
+const PRETS = new Set();
+function Chiffre({ n, u }) {
+  const [ok, setOk] = useState(() => PRETS.has(u || "nu"));
+  useEffect(() => { if (ok) return undefined; let on = true; const img = u ? new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = u; }) : 0; const fin = () => { PRETS.add(u || "nu"); if (on) setOk(true); };
+    Promise.race([Promise.all([document.fonts?.load?.('400 100px "Anton"', "0123456789"), img]), new Promise((r) => setTimeout(r, 3000))]).then(fin, fin); return () => { on = false; }; }, [u]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <b className={"so-ch" + (ok ? "" : " att")} aria-hidden="true" style={u ? { backgroundImage: `linear-gradient(var(--so-v),var(--so-v)),url("${u}")` } : undefined}>{n}</b>;
+}
 // 30 déc. (Brichel) : de grands chiffres découpés dans l'image de l'œuvre, puis la carte ou l'objet. Peu de sorties : la rangée est pleine quand même.
 function Rangee({ L, admin, objets }) {
   const [ref, W, bord] = useLargeur(); const look = useBlocs(); const tel = W <= 760, g = tel ? 18 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 208 : (W - (C - 1) * g) / C;
@@ -15,7 +24,7 @@ function Rangee({ L, admin, objets }) {
     <section className="hb so" data-testid="bloc-sorties"><div className="seclabel hb-head"><div className="lt"><h2>Dernières sorties</h2><span className="kj" aria-hidden="true">新</span></div></div>
       <div className="xp so-xp" ref={ref} {...attrsCarte(look)}><div className="xp-l" style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
         {W > 0 && L.map(({ x, o }, i) => { const w = Math.floor(sera(i) - num), long = w > h * 0.9; return (
-          <article key={cleSortie(x)} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><b className="so-ch" aria-hidden="true" style={o.cover ? { backgroundImage: `url("${o.cover}")` } : undefined}>{i + 1}</b>
+          <article key={cleSortie(x)} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={o.cover} />
             <div><Carte x={o} i={i} w={w} h={h} long={long} objets={objets} cover={o.cover} onOuvrir={() => ouvrirSortie(x)} menuFor={() => () => ({ title: o.title, entries: [{ label: "Ouvrir", onClick: () => ouvrirSortie(x) }, admin && { label: "Annoncer à la une", onClick: () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x })) }] })}
               bas={<span className="xp-so so-b"><b>{o.title}<small>{quoiSortie(x)}, {ilYa(x.at).toLowerCase()}</small></b></span>} />
               {admin && <button type="button" className="so-an" onClick={() => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x }))} data-testid={`sortie-annoncer-${x.id}`}><IoMegaphoneOutline size={15} aria-hidden="true" /> Annoncer à la une</button>}</div></article>); })}

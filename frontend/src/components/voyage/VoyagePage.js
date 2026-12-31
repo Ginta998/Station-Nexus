@@ -95,7 +95,7 @@ export default function VoyagePage({ etape: e0, setEtape: s0 }) {
   const ou = { chez: "partir", metier: "partir" }[vue] || vue;
   const titre = { partir: "Où veux-tu voyager ?", chez: sel?.chez_toi ? "Chez toi" : `Chez ${sel?.artiste || sel?.nom || ""}`, metier: METIERS.find((m) => "metier:" + m[0] === etape)?.[1] || "Services", visiteurs: "Qui vient chez toi ?", passeport: "Mon passeport" }[vue];
   let corps;
-  if (!pp) corps = pq.isError ? <><p className="muted">Le terminal ne répond pas.</p><button type="button" className="btn" onClick={recharger}>Réessayer</button></> : <p className="muted">Ouverture du terminal…</p>;
+  if (!pp || (vue === "partir" && (dq.isLoading || !pret))) corps = pq.isError && !pp ? <><p className="muted">Le terminal ne répond pas.</p><button type="button" className="btn" onClick={recharger}>Réessayer</button></> : <p className="muted">Ouverture du terminal…</p>;
   else if (vue === "chez") corps = !sel ? <p className="muted">{dq.isLoading ? "Un instant…" : "Cette Station n'est plus au départ."}</p> : <Guichet key={sel.slug} s={sel} pp={pp} setPp={setPp} recharger={recharger} onEmbarquer={(st, v, complet) => (!complet && dejaVenu(st.slug) && !st.demo ? partir(st) : setEmb({ s: st, v, complet }))} />;
   else if (vue === "metier") corps = <Metier g={etape.slice(7)} />;
   else if (vue === "visiteurs") corps = <Arrivees ici={ici} dest={dest} dire={dire} />;

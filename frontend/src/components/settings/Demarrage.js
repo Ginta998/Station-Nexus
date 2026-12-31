@@ -27,10 +27,12 @@ const court = (id, scene) => { let t = sonNom(id); const splash = /^Splash · /.
 // la liste complète, construite une seule fois : React la reconnaît d'un rendu à l'autre et ne la refait pas (rapidité)
 let TOUS = null; const tousLesSons = () => TOUS || (TOUS = SON_GROUPES.filter(([, ids]) => ids.length).map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((id) => <option key={g + id} value={id}>{sonNom(id)}</option>)}</optgroup>));
 function ChoixSon({ value, onChange, sug = [], scene, base, label = "Son" }) {
-  return (<label className="dm-sel"><span>{label}</span><select value={value || ""} onChange={(e) => onChange(e.target.value)}>
+  // 31 déc. : 45 listes de 540 sons, soit 24 000 lignes, figeaient la page plus d'une seconde ; la liste entière ne se crée qu'au toucher
+  const [tout, setTout] = useState(false); const ouvre = () => setTout(true);
+  return (<label className="dm-sel" onPointerDown={ouvre} onTouchStart={ouvre} onKeyDown={ouvre}><span>{label}</span><select value={value || ""} onFocus={ouvre} onChange={(e) => onChange(e.target.value)}>
     {base && <option value="">{base}</option>}
-    {sug.length > 0 && <optgroup label="Proposés">{sug.map((id) => <option key={"p" + id} value={id}>{court(id, scene)}</option>)}</optgroup>}
-    {tousLesSons()}
+    {!tout ? value && <option value={value}>{court(value, scene)}</option> : <>{sug.length > 0 && <optgroup label="Proposés">{sug.map((id) => <option key={"p" + id} value={id}>{court(id, scene)}</option>)}</optgroup>}
+    {tousLesSons()}</>}
   </select></label>);
 }
 

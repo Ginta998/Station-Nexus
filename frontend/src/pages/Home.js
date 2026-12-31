@@ -1,3 +1,4 @@
+import AttentePage from "@/components/Attente";
 import { confirmer } from "@/components/Engagement";
 import { Attente } from "@/components/Reponse";
 import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Fragment } from "react";
@@ -147,7 +148,8 @@ export default function Home() {
   const seenRef = useRef(new Set()); const visRef = useRef(new Set());
   // Entrées au défilement : chaque bloc reçoit .vu juste AVANT d'arriver à l'écran (22 déc. : avant, il fallait 5 % de sa hauteur
   // visible, soit ~150 px de vide pour l'Explorer, puis les étagères surgissaient d'un coup)
-  const sorties = useSorties(all);
+  const sorties = useSorties(all); const { isLoading: sortiesQ } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 }); const { ready: compteLu } = useAuth();
+  const [trop, setTrop] = useState(false); useEffect(() => { const t = setTimeout(() => setTrop(true), 5000); return () => clearTimeout(t); }, []); // un serveur lent ne retient jamais l'accueil plus de cinq secondes
   const habKey = JSON.stringify([blocs.order, [...blocs.off], blocs.hab, sorties.length > 0]);
   // (l'accueil peut s'afficher après coup, au retour d'un monde : on attend qu'il soit là, et un filet montre ce qui est déjà à l'écran)
   useEffect(() => {
@@ -627,8 +629,10 @@ export default function Home() {
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
   const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
 
+  // 31 déc. (Brichel : « clignotant partout ») : l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
+  const attend = (!pret || sortiesQ || !compteLu) && !trop && !failureCount && !isError;
   return (
-    <div style={{ minHeight: "calc(100vh / var(--uiz, 1))", background: "transparent", color: "var(--text-primary)", position: "relative" }}>
+    <div className={attend ? "home-attend" : undefined} style={{ minHeight: "calc(100vh / var(--uiz, 1))", background: "transparent", color: "var(--text-primary)", position: "relative" }}>{attend && <AttentePage />}
       <div style={{ position: "relative", zIndex: 1 }}>
       <TopBar onAdd={openCreate} onProfile={requireProfile} />
       {searchOpen && <StationSearch onClose={() => setSearchOpen(false)} />}

@@ -189,7 +189,7 @@
 @media (prefers-reduced-motion:reduce){.xp *{animation:none!important}}
 .xp .long .xp-v.obj::before{left:-6%!important;right:42%!important}
 /* dernières sorties : le chiffre découpé dans l'œuvre */
-.so-n{flex:none;display:grid;grid-template-columns:var(--n) auto;scroll-snap-align:start}.so-ch{align-self:start;height:var(--h);display:flex;align-items:flex-end;justify-content:flex-end;font:400 calc(var(--h)*.66)/.8 "Anton","Bebas Neue",Impact,sans-serif;letter-spacing:-.03em;color:transparent;background:var(--brand) 50% 40%/420% auto;-webkit-background-clip:text;background-clip:text;padding-right:.03em;filter:brightness(1.5)}html[data-clair] .so-ch{filter:none}
+.so-n{flex:none;display:grid;grid-template-columns:var(--n) auto;scroll-snap-align:start}.so-ch{align-self:start;height:var(--h);display:flex;align-items:flex-end;justify-content:flex-end;font:400 calc(var(--h)*.76)/.8 "Anton","Bebas Neue",Impact,sans-serif;letter-spacing:-.03em;color:transparent;background:var(--brand) 50% 40%/420% auto;-webkit-background-clip:text;background-clip:text;padding-right:.03em;--so-v:color-mix(in srgb,var(--text-primary) 48%,transparent)}
 .so-b small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--mu)}.so-n .so-an{margin-top:10px}.so-xp .xp-l{margin-bottom:-14px}
 @media (max-width:800px){.sx-exp .so-xp .xp-l{margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}}
 .xp.xp-ap .xp-v.obj+.xp-so::before{left:-10px!important;width:calc(100% + 20px)!important}
@@ -199,3 +199,5 @@
 .po-pan p.po-syn{white-space:pre-line}
 .xp.xp-pi .xp-t{padding:44px 16px 14px}.xp.xp-pi .xp-t b{font-size:min(23px,calc(var(--tw)/var(--lm)/.62));max-width:none}
 .xp-pi .pi-so:has(.pi-ba){border-top-color:transparent}.xp-pi .pi-so:has(.pi-ba)::before,.xp-pi .pi-so:has(.pi-ba)::after{display:none}.xp-pi .pi-so .pi-ba{position:absolute;left:0;right:0;top:-2px;margin:0}
+
+.so-ch{transition:opacity .35s ease}.so-ch.att{opacity:0}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoAirplaneOutline, IoAdd, IoArrowBack, IoCopyOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
+import { IoAirplaneOutline, IoCafeOutline, IoAdd, IoArrowBack, IoCopyOutline, IoPaperPlaneOutline, IoPersonAddOutline, IoStorefrontOutline, IoWalletOutline, IoCloudUploadOutline, IoMegaphoneOutline, IoCreateOutline, IoTrashOutline } from "react-icons/io5";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import { posterUrl, mediaUrl, shareLink, getSettings } from "@/lib/api";
 import { palOf } from "@/lib/shareCard";
@@ -14,6 +14,7 @@ import { fond, url, Porte, Tuile } from "./gestesCommun";
 import { useCreations, enCours } from "./oeuvres";
 import Publier from "./Publier";
 import MesComptes from "./MesComptes";
+import Detendre from "./Detendre";
 import Envoyer, { Deja } from "./Envoyer";
 import VoyagePage from "@/components/voyage/VoyagePage";
 import { allTemplates, forkBuiltin, hideBuiltin, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";
@@ -25,10 +26,10 @@ import "@/components/atelier/nexusos/gestes.css";
 // 26 déc. (Brichel) : Publier et Promouvoir ne font plus qu'un. « Tu fais la promotion de ce que tu as publié ». Les étapes de partage vivent dans Publier.
 // Créer, Publier, Mes comptes : le chemin d'une œuvre, de l'idée au public. Des pages plein écran, posées par-dessus le bureau (il ne bouge pas).
 // Elles ne refont aucun outil : chaque porte ouvre le vrai artefact, avec son propre parcours. Un artefact installé ajoute sa porte.
-export const GESTES = { creer: "Créer", publier: "Publier", comptes: "Comptes, services, commandes", voyage: "Voyage" };
+export const GESTES = { creer: "Créer", publier: "Publier", comptes: "Comptes, services, commandes", voyage: "Voyage", detendre: "Se détendre" };
 // dans la barre, la place est comptée (Brichel : « abrégé dans la barre avec C.S.C »)
-export const GS_COURT = { comptes: "C.S.C" };
-export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />] };
+export const GS_COURT = { comptes: "C.S.C", detendre: "Détente" };
+export const GS_IC = { creer: ["creer", <IoAdd key="i" size={24} />], publier: ["at-publish", <IoCloudUploadOutline key="i" size={21} />], voyage: ["@voyage", <IoAirplaneOutline key="i" size={21} />], comptes: ["comptes", <IoWalletOutline key="i" size={21} />], detendre: ["@detendre", <IoCafeOutline key="i" size={21} />] };
 
 const quand = (d) => { const s = (Date.now() - new Date(d).getTime()) / 864e5; return s < 1 ? "Aujourd'hui" : s < 2 ? "Hier" : `Il y a ${Math.floor(s)} jours`; };
 
@@ -142,7 +143,7 @@ export default function Gestes({ g, onClose, depart, onEtape, ...P }) {
   // le retour du téléphone : d'abord l'étape d'avant, puis le bureau (le même fil que toutes les couches de la Station)
   useCouche(true, () => { if (etR.current && etR.current !== "partager") { recule(); return false; } onClose(); return true; });
   const dedans = etape && etape !== "partager"; // Partager est l'autre moitié de la page, pas une étape
-  const C = { creer: Creer, publier: PublierPartager, voyage: VoyagePage, comptes: MesComptes }[g];
+  const C = { creer: Creer, publier: PublierPartager, voyage: VoyagePage, comptes: MesComptes, detendre: Detendre }[g];
   return <div className="nxo-geste" ref={el} role="region" aria-label={GESTES[g]} data-testid={`nxos-geste-${g}`}><div className="gs-in" key={g + (etape || "")}>
     <button className="gs-x" onClick={() => (dedans ? recule() : onClose())} aria-label={dedans ? "Retour" : "Revenir au bureau"} data-testid="geste-retour"><IoArrowBack size={20} aria-hidden="true" />{dedans ? "Retour" : "Bureau"}</button>
     <C {...P} onClose={onClose} etape={etape} setEtape={setEtape} recule={recule} versCommande={(id) => window.dispatchEvent(new CustomEvent("nx-etape", { detail: { g: "comptes", etape: "commandes:" + id } }))} /></div></div>;

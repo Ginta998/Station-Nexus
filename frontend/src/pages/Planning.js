@@ -1,5 +1,6 @@
 // Le planning public (refait le 28 déc. 2026, Brichel : « la page planning est vraiment moche et je ne peux rien supprimer »).
 // 29 déc. (« si j'ai dix sorties, comment on fait ? ») : le calendrier en haut, la prochaine et son compte à rebours, puis toutes les suivantes en liste serrée. L'artiste règle et supprime ici même ; ce qui est passé ne se montre qu'à lui, replié.
+import Attente from "@/components/Attente";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -79,6 +80,7 @@ export default function Planning() {
   const ouvrir = (d) => { if (!d.it) return; sfx("select"); window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: d.it.id } })); }; const versPage = (d) => { setRegle(null); getCreation(d.it.id).then((c) => setFiche({ c, sec: d.genre === "suite" ? "content" : "date" })).catch(() => toast.error("Sa page ne s'ouvre pas. Réessaie.")); }; const regler = (d) => { sfx("select"); if (d.page) versPage(d); else setRegle(d); };
   const intro = settings?.planning_intro || "", mienne = intro && !/^Voici la feuille de route de la station/.test(intro); // le texte d'origine disait ce que la page montre déjà
   const liste = (X) => <ul>{X.map((d, n) => <Ligne key={d.cle} n={n} d={d} moi={isAdmin} ouvrir={ouvrir} regler={regler} />)}</ul>;
+  if (isLoading || attente || !settings) return <Attente />; // tout arrive d'un coup : le calendrier ne laisse plus sa place à une liste sous les yeux
   return <div className="plp" data-testid="planning-page"><nav><button type="button" className="plp-ic" onClick={() => { sfx("back"); if (window.history.length > 1) nav(-1); else nav("/"); }} aria-label="Retour" data-testid="planning-back"><IoArrowBack size={23} /></button><MobileMenu /></nav>
     <header><div><h1 data-testid="planning-title">{settings?.planning_title || "Planning des sorties"}</h1>{mienne && <p data-testid="planning-intro">{intro}</p>}</div>{isAdmin && <button type="button" className="plp-b" onClick={() => regler("neuf")} data-testid="planning-programmer"><IoAdd size={22} aria-hidden="true" />Programmer une sortie</button>}</header>
     {vide ? !sans.length && <p className="plp-vide" data-testid="planning-empty">Rien d'annoncé pour l'instant.</p> : <div className="plp-2"><Calendrier dates={dates} k={k} setK={setMois} choisi={j} choisir={setJ} neuf={isAdmin ? (D) => { sfx("select"); setRegle({ neuf: true, le: D }); } : null} />

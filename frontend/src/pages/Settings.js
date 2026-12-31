@@ -1,3 +1,4 @@
+import AttentePage from "@/components/Attente";
 import ThemeAccordion from "@/components/ThemeAccordion";
 import { PERMIS, permis } from "@/lib/permis";
 import { VUES, cleGenre, vueDe } from "@/components/nexus/Explorer";
@@ -696,7 +697,9 @@ function PublicChoix({ fs, sfx }) {
     <button key={k} type="button" role="switch" aria-checked={on} onClick={() => met(k)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)", outline: on ? "2px solid var(--brand)" : "none" }} data-testid={`public-${k}`}><span className="flex items-baseline justify-between gap-3"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><b style={{ color: on ? "var(--brand)" : "var(--text-secondary)" }}>{on ? "Oui" : "Non"}</b></span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{t}</p></button>); })}</div></Section>);
 }
 
-export default function Settings() {
+// les réglages ne s'affichent qu'une fois lus : aucun bloc ne s'ajoute au-dessus de celui qu'on regarde
+export default function Settings() { const { isLoading } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const { ready } = useAuth(); return isLoading || !ready ? <AttentePage /> : <SettingsPage />; }
+function SettingsPage() {
   useEffect(() => { try { playMoment("parametres_ouvrir"); } catch (_) { /* rien */ } }, []);
   const THEMES = useThemeList();
   const nav = useNavigate();

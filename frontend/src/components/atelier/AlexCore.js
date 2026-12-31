@@ -362,6 +362,13 @@ export function CodexCover({ b, cover, em, upcoming, wished }) {
     <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
   </>);
 }
+// 31 déc. : une couverture qui n'est pas encore arrivée laisse une plaque sombre, puis paraît en fondu (avant : un livre violet, puis l'image d'un coup)
+const DEJA = new Set();
+function CouvImg({ u }) {
+  const [p, setP] = useState(() => DEJA.has(u)); const tot = useRef(p);
+  useEffect(() => { if (p) return undefined; let on = true; const i = new Image(); i.onload = () => { DEJA.add(u); if (on) setP(true); }; i.onerror = () => { if (on) setP(true); }; i.src = u; if (i.complete && i.naturalWidth) i.onload(); return () => { on = false; }; }, [u]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <>{!tot.current && <span className={"ax-cover-img ax-cover-att" + (p ? " va" : "")} style={{ background: "#16161b" }} />}{p && <span className="ax-cover-img" style={{ backgroundImage: `url(${u})` }} />}</>;
+}
 function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
   const cv = couvOf(b, fmt); const kb = !cv && fmt !== "vhs" && ((b.kind && b.spine?.bande !== "non") || b.spine?.bande === "oui");
   if (fmt === "codex" && !edOf(b)) return (
@@ -387,7 +394,7 @@ function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
       {!upcoming && b.fresh && <span className="ax-new mono" title="Une version plus récente de ce livre est arrivée" data-testid={`alex-new-${b.id}`}>NOUVELLE VERSION</span>}
       {fmt === "vinyle" && <span className="ax-disc" aria-hidden="true"><i /></span>}
       {cv && <CouvLayout b={b} cover={cover} em={em} c={cv} />}
-      {cover && !cv && <span className="ax-cover-img" style={{ backgroundImage: `url(${cover})` }} />}
+      {cover && !cv && <CouvImg key={cover} u={cover} />}
       <FmtDress b={b} fmt={fmt} cover={cover} em={em} />
       {fmt === "vhs" && b.spine?.bande !== "non" && <span className="ax-cover-band mono" style={b.spine?.bandeC ? { background: b.spine.bandeC, color: inkFor(b.spine.bandeC) } : undefined}><b>VHS</b><span>{(b.kind && b.kind !== "VHS" ? b.kind : b.roomLabel || R?.label || "LORE").toUpperCase()}</span><i>{b.cote || "À PARAÎTRE"}</i></span>}
       {kb && <span className="ax-cover-kind mono" style={b.spine?.bandeC ? { "--kb": b.spine.bandeC, "--kf": inkFor(b.spine.bandeC) } : undefined}><b>{b.kind || "LIVRE"}</b><span>{(() => { const r = (b.roomLabel || R?.label || "").toUpperCase(); return r.startsWith((b.kind || "LIVRE").slice(0, 4)) ? "" : r; })()}</span><i>{b.cote || ""}</i></span>}

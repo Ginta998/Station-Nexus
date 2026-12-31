@@ -1275,3 +1275,5 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 @media(max-width:819px){.ax-pc{display:none!important}.ax-plus.open .ax-tel{display:flex!important}
   .ax-reader.lb .ax-rbar,.ax-rbar{overflow:visible;gap:clamp(4px,1.6vw,8px)}.ax-reader.lb .ax-rbar>.ax-rb,.ax-reader.lb .ax-rbar .ax-aa-b,.ax-reader.lb .ax-rbar .ax-plus-b{width:clamp(38px,10.8vw,44px);height:clamp(38px,10.8vw,44px);padding:0;justify-content:center}
   .ax-reader.lb .ax-rbar .lb-tt{min-width:0}.ax-reader.lb .lb-tt span{display:none!important}.ax-plus.open{max-height:calc(100vh - 90px);overflow-y:auto}.ax-plus.open .ax-rb{min-height:48px}}
+
+.ax-cover-att{pointer-events:none}.ax-cover-att.va{opacity:0;transition:opacity .35s ease}

@@ -140,3 +140,7 @@
 
 /* Publier et Partager : une page, deux mots en haut (26 déc.) */
 .pb-ti{display:flex;gap:clamp(20px,3vw,44px);margin:0 0 24px}.nxo-geste .pb-ti :is(h1,button){display:flex;align-items:center;box-sizing:border-box;margin:0;padding:4px 0 8px;min-height:48px;background:none;text-align:left;font:700 clamp(29px,4.6vw,58px)/1.1 var(--ft);color:var(--text-primary)}.nxo-geste .pb-ti h1{box-shadow:inset 0 -4px 0 var(--acc,var(--brand))}.nxo-geste .pb-ti button{opacity:.62}.nxo-geste .pb-ti button:hover{opacity:1}
+
+/* Se détendre (31 déc.) : les portes, puis ce qu'on avait laissé en route, visible sans descendre */
+.gs-portes.dt{min-height:calc(100dvh - 560px)}@media(min-width:900px){.gs-portes.dt{min-height:calc(100dvh - 640px);grid-auto-rows:minmax(300px,1fr)}}
+.dt-r .gs-t.on .gs-im{box-shadow:0 0 0 3px var(--acc)}

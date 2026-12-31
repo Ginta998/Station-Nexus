@@ -1,4 +1,5 @@
 // Soutenir : une fois, un coupon qu'on écrit et qui se déchire ; chaque mois, la carte d'un palier. Un choix, un montant, un bouton.
+import Attente from "@/components/Attente";
 import { useState } from "react";
 import { versEtape } from "@/lib/versAtelier";
 import { confirmCheckout } from "@/components/CheckoutConfirm";
@@ -24,8 +25,8 @@ import "@/pages/soutien.css";
 const TITRE_ORIGINE = /^L'abonnement Nexus/;
 export default function SupportPage() {
   const nav = useNavigate(); const { isAdmin, sfx } = useApp(); const { user, openAuth } = useAuth();
-  const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
-  const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: plan, isLoading: pl } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
+  const { data: all = [], isLoading: cl } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
   const { data: site } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: lib } = useQuery({ queryKey: ["library"], queryFn: getLibrary, enabled: !!user });
   const { list: merci } = useSupporters();
@@ -46,6 +47,7 @@ export default function SupportPage() {
       if (!parMois) { setDechire(true); playPageTurn("livre"); await new Promise((f) => setTimeout(f, 1150)); } window.location.href = r.checkout_url; } catch (e) { rate(e); }
   };
   const texte = mois ? (plan.page_body || "").split("\n").filter((x) => x.trim()) : [];
+  if (pl || cl || !site) return <Attente />;
   return (
     <main className="stn" data-testid="support-page">
       <header className="stn-h"><button className="stn-ic" data-testid="support-back" aria-label="Retour" onClick={() => { sfx("back"); nav(-1); }}><IoArrowBack size={20} /></button>

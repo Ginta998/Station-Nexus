@@ -1,3 +1,4 @@
+import Attente from "@/components/Attente";
 import Engagement from "@/components/Engagement";
 import "@/App.css";
 import { Garde } from "@/components/garde/Garde";
@@ -111,7 +112,8 @@ function PushClickNav() {
 }
 
 // l'écran d'attente du HTML (index.html) : effacé en fondu
-export const preFin = () => { try { (window.__nxPreFin || (() => { document.getElementById("nx-pre")?.remove(); }))(); } catch (_) { /* rien */ } };
+// 31 déc. (Brichel : « clignotant partout ») : il attend que la page soit là (4 s au plus), sinon on voyait le pied de page seul au milieu du vide
+export const preFin = (n = 0) => { if (n < 80 && document.querySelector(".route-loading")) { setTimeout(() => preFin(n + 1), 50); return; } try { (window.__nxPreFin || (() => { document.getElementById("nx-pre")?.remove(); }))(); } catch (_) { /* rien */ } };
 const apresPeinture = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
 // l'Atelier a son propre splash, qui efface l'écran d'attente en se montrant (adresse /atelier, ou #atelier dans l'aperçu)
 const routeAtelier = () => { const L = window.location; const r = L.pathname === "/" || /index\.html$/.test(L.pathname) ? L.hash.replace(/^#\/?/, "/") : L.pathname; return r.startsWith("/atelier"); };
@@ -131,8 +133,8 @@ function IntroGate() {
   useEffect(() => {
     // Un seul écran d'ouverture par entrée : l'intro ne se joue qu'une fois par visite, seulement sur l'accueil,
     // jamais quand l'Atelier (qui a son splash) ou une entrée de Station (sa matérialisation) prend le relais.
-    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } if (!routeAtelier()) rendreDepart(); markEntered(); if (!routeAtelier()) apresPeinture(preFin); };
-    if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); if (!routeAtelier()) apresPeinture(preFin); return; }
+    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } if (!routeAtelier()) rendreDepart(); markEntered(); if (!routeAtelier()) apresPeinture(() => preFin()); };
+    if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); if (!routeAtelier()) apresPeinture(() => preFin()); return; }
     if (window.location.pathname !== "/") { skip(); return; }
     if (localStorage.getItem("sx_intro_off") === "1") { skip(); return; }
     if (sessionStorage.getItem("nx_entree")) { skip(); return; }
@@ -157,7 +159,7 @@ function IntroGate() {
         setConfig({ video, dem: tirer(dm, "splash") || { tile: "velours", son: "s124" } });
         setShow(true);
       })
-      .catch(() => { rendreDepart(); apresPeinture(preFin); });
+      .catch(() => { rendreDepart(); apresPeinture(() => preFin()); });
     return () => window.removeEventListener("nx-entree", stop);
     // eslint-disable-next-line
   }, []);
@@ -173,9 +175,7 @@ function IntroGate() {
 }
 
 // Les pages autres que l'accueil et l'œuvre se chargent à la demande : la station s'ouvre plus vite
-function RouteLoading() {
-  return <div className="route-loading" role="status" aria-label="Chargement"><span /></div>;
-}
+const RouteLoading = Attente;
 
 // Tes chiffres : une visite par session, avec le site d'où l'on vient (le domaine seulement)
 function VisitHit() {

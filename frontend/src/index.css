@@ -2758,7 +2758,9 @@ html.ax-reading :is(.nw,.cosmic-bg,.nx-tlayer) *{animation-play-state:paused!imp
 .jr-editlayer{position:fixed;inset:0;z-index:1600;overflow-y:auto;background:var(--bg-primary)}
 /* 0.46 · le temps qu'une page se charge (chargement à la demande) */
 .route-loading{min-height:60vh;display:grid;place-items:center}
-.route-loading span{width:34px;height:34px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-top-color:var(--brand);animation:routeSpin .8s linear infinite}
+.App:has(.route-loading) :is(.lg-foot,.sam,.sv-ici){display:none!important}
+.home-attend>:not(.route-loading){visibility:hidden}.home-attend>.route-loading{position:absolute;inset:0 0 auto;min-height:100vh}
+.route-loading span{width:34px;height:34px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-top-color:var(--brand);animation:routeSpin .8s linear infinite,routeVient .3s .35s ease both}@keyframes routeVient{from{opacity:0}}
 @keyframes routeSpin{to{transform:rotate(360deg)}}
 
 /* Version de test (Paramètres › Mises à jour) */
