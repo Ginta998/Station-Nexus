@@ -20,6 +20,13 @@ export const cleGenre = (k) => String(k || "").toLowerCase().replace(/[^a-z0-9_]
 export const genresDe = (s, rayons) => { const L = [1, 2, 3].map((n) => { const v = s?.demarrage?.["explorer_g" + n]; return v && rayons.find((r) => cleGenre(r.key) === v); }).filter(Boolean); return L.length ? L : rayons.slice(0, 3); };
 // moins d'œuvres que de colonnes : la première prend jusqu'à trois places, puis la suivante deux ; la rangée est toujours pleine
 export const parts = (n, C) => { const L = Array(n).fill(1); let q = C - n; if (n === 1) return [C]; for (let i = 0; q > 0; i = (i + 1) % n) { const m = Math.min(q, i ? 1 : 2); L[i] += m; q -= m; } return L; };
+// Sur la tranche, la rangée va toujours d'un bord à l'autre : peu d'œuvres, elles grandissent et la choisie s'ouvre en largeur ; beaucoup, elles se serrent puis défilent.
+export function tranches(n, W, h, tel, objets) {
+  const min = tel ? 30 : 40, R = tel ? 1.25 : 2.4, libre = W - 4 * (n - 1) - 32, H = Math.round(Math.max(h, Math.min(h * 1.35, libre / (R + 0.3 * (n - 1)))));
+  let F = Math.max(H * 0.667, Math.min(R * H, libre - min * (n - 1))), s = Math.max(min, (libre - F) / (n - 1));
+  if (objets && s > H * 0.2) { s = Math.max(min, H * 0.2); F = libre - s * (n - 1); }
+  return { h: H, s: Math.floor(s), f: Math.floor(F) };
+}
 // Cartes ou objets : le réglage de l'artiste, que chaque visiteur peut changer pour lui (gardé sur son appareil)
 const K = "nx-xp-objets", lu = () => { try { return localStorage.getItem(K); } catch (_) { return null; } };
 export function useObjets(settings) { const [v, setV] = useState(lu); useEffect(() => { const f = () => setV(lu()); window.addEventListener(K, f); return () => window.removeEventListener(K, f); }, []); return v && permis(settings, "forme") ? v === "1" : !enCartes(settings); }
@@ -37,25 +44,31 @@ export function useLargeur() {
   return [ref, w, bord];
 }
 const Fleche = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d < 0 ? "M15 4 7 12l8 8" : "M9 4l8 8-8 8"} /></svg>;
-const Image = ({ x, src, className = "" }) => (src ? <img className={"xp-im" + flou(x) + className} src={src} alt="" loading="lazy" draggable={false} /> : <span className="xp-nu" aria-hidden="true">{x.emblem}</span>);
+const Image = ({ x, src, className = "" }) => (src ? <img className={"xp-im" + flou(x) + className} src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : <span className="xp-nu" aria-hidden="true">{x.emblem}</span>);
 const Sous = ({ x, dit }) => <span className="xp-so"><b>{dit || x.title}</b><i>{x.up ? "À paraître" : num(x)}</i></span>;
 // Un objet en volume a six faces : il n'est construit que lorsqu'il approche de l'écran, pour qu'une Station de soixante œuvres reste légère
 let guet = null; const suivis = new WeakMap();
 const guette = (e, f) => { if (!("IntersectionObserver" in window)) { f(); return () => {}; } guet = guet || new IntersectionObserver((L) => L.forEach((q) => { if (!q.isIntersecting) return; guet.unobserve(q.target); suivis.get(q.target)?.(); }), { rootMargin: "500px 700px" }); suivis.set(e, f); guet.observe(e); return () => guet.unobserve(e); };
 // la taille de chaque format quand --z vaut 1 (Box3D) : sert à remplir la place sans jamais déborder
+// Les objets de la Station se construisent un par un, pendant les temps morts : quand on glisse, tout est déjà là (avant : jusqu'à 0,25 s d'arrêt au premier geste)
+const FILE = []; let marche = false;
+const temps = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 90));
+const avance = () => { const f = FILE.shift(); if (!f) { marche = false; return; } f(); temps(avance); };
+const attend = (f) => { FILE.push(f); if (!marche) { marche = true; setTimeout(() => temps(avance), 1200); } return () => { const i = FILE.indexOf(f); if (i >= 0) FILE.splice(i, 1); }; };
 const TAILLE = { vhs: [198, 344], vinyle: [210, 210], codex: [226, 324], bd: [252, 336], manga: [186, 276], tableau: [262, 336], cd: [300, 268] };
+const Marque = () => <span className="xp-mk" aria-hidden="true"><i /></span>;
 export function Objet({ x, cover, w, h }) {
-  const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => guette(ref.current, () => setLa(true)), []);
+  const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => { const ok = () => setLa(true), a = guette(ref.current, ok), b = attend(ok); return () => { a(); b(); }; }, []);
   const [a, b] = TAILLE[x.format] || [226, 344], z = Math.min(w / (a * 1.12), h / (b * 1.04)); const th = Math.round(40 * Math.min(1.1, z));
-  return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}>{la && <Box3D b={x} cover={cover} leger />}</span>;
+  return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}><Marque />{la && <Box3D b={x} cover={cover} leger />}</span>;
 }
 
-export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas }) {
+export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas, tranche }) {
   return (
-    <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--i": Math.min(i, 14), "--lm": mot(x), "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
+    <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--i": Math.min(i, 14), "--lm": mot(x), "--ln": Math.max(9, x.title.length), "--k": [...x.title].reduce((a, c) => a + c.charCodeAt(0), 0) % 5, "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
       <span className={"xp-v" + (objets ? " obj" : "")} style={{ height: h }}>
-        {objets ? <><Objet x={x} cover={cover} w={long ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && x.sub && <span className="xp-ph">{x.sub}</span>}</>
-          : <span className="xp-cadre"><Image x={x} src={long ? large(x) : cover} />{long && <span className="xp-t"><b>{x.title}</b></span>}<Lumiere /></span>}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
+        {objets ? <><Objet x={x} cover={cover} w={long || (tranche && w > 320) ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && !tranche && w <= 640 && x.sub && <span className="xp-ph">{x.sub}</span>}{(tranche ? w > 320 : long && w > 640) && <span className="xp-ph gr"><b>{x.title}</b>{x.sub}</span>}</>
+          : <span className="xp-cadre"><Image x={x} src={long || w > h * 0.9 ? large(x) || cover : cover} />{long && <span className="xp-t"><b>{x.title}</b></span>}<span className="xp-d" aria-hidden="true"><u /><em>{num(x)}</em><i lang="ja">{x.emblem}</i><b>{x.title}</b></span><Lumiere /></span>}{!objets && <Marque />}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
       </span>
       {bas || <Sous x={x} dit={long && !objets && (x.sub || x.roomLabel)} />}
     </button>
@@ -79,9 +92,9 @@ function Fond({ src }) {
   useEffect(() => { if (!src) return undefined; let vif = true; const im = new window.Image(); im.onload = () => { if (!vif) return; const u = brume(im) || src; setL((v) => (v[v.length - 1] === u ? v : [...v.filter((x) => x !== u).slice(-1), u])); }; im.src = src; return () => { vif = false; }; }, [src]);
   return <span className="xp-fd" aria-hidden="true">{L.map((s) => <img key={s} src={s} className={s.startsWith("data:") ? "net" : ""} alt="" draggable={false} />)}</span>;
 }
-export function Ray({ look, l, h, g, bord, suite, kanji, code, label, compte, onScroll, cle, images = [], centre = 0, children }) {
+export function Ray({ look, l, h, g, bord, suite, kanji, code, label, compte, onScroll, cle, images = [], centre = 0, eventail = false, tranche = null, children }) {
   const [ch, setCh] = useState(0); useLumiere(l, look.carte, cle, setCh); const bac = enBac(look);
-  const liste = <div className={"xp-l" + (centre ? " mi" : "")} ref={l} onScroll={onScroll} style={{ gap: g, "--pad": (centre || bord) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
+  const liste = <div className={"xp-l" + (eventail ? " mi" : tranche ? " tr" : "")} ref={l} onScroll={onScroll} style={{ gap: tranche ? 4 : g, ...(tranche ? { "--fw": tranche.f + "px", "--s": tranche.s + "px" } : null), "--h": h + "px", "--pe": Math.round(Math.max(700, h * 3.6)) + "px", "--pad": (centre || bord) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
   // préparées d'avance, quand rien ne bouge : au moment où l'on glisse, il ne reste qu'un fondu
   const veut = look.carte.fond === "oeuvre", lot = images.join("|"); useEffect(() => { if (!veut) return undefined; let vif = true; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 120)); let i = 0; const suite_ = () => { const u = images[i++]; if (!vif || i > images.length) return; if (!u) { suite_(); return; } const im = new window.Image(); im.onload = () => idle(() => { if (vif) { brume(im); suite_(); } }); im.onerror = suite_; im.src = u; }; const t = setTimeout(suite_, 900); return () => { vif = false; clearTimeout(t); }; }, [veut, lot]); // eslint-disable-line react-hooks/exhaustive-deps
   const fond = look.carte.fond === "oeuvre" && <Fond src={images[ch] || images[0]} />;
@@ -90,27 +103,30 @@ export function Ray({ look, l, h, g, bord, suite, kanji, code, label, compte, on
 }
 function Rangee({ look, rang, titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 6 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
-  const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, g = Math.round(tel ? 10 : Math.max(14, Math.min(34, W * 0.014))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
+  const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, tr = look.carte.pose === "tranches" && vue !== "paysage" && list.length > 2, g = Math.round(tel ? 10 : Math.max(14, Math.min(34, W * 0.014))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
   const tn = (C > 6 ? 3.6 : C < 6 ? 2.2 : 2.95) * (W > 520 ? 1.45 : 1), col = tel ? (W - Math.floor(tn) * g) / tn : (W - (C - 1) * g) / C;
-  const h = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : col * 1.5);
+  const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.62 : Math.min(W * 0.34, 480)) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
+  // en éventail avec peu d'œuvres : elles se partagent toute la largeur
+  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? (W - (n - 1) * g) / n : 0, h = T ? T.h : large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : h0;
   const de = (i) => {
     if (vue === "paysage") return [L, true];
-    if (ev) return [col, false];
+    if (T) return [T.f, false];
+    if (ev) return [large_ || col, false];
     if (tel) return i || (objets && n > 1) ? [col, false] : [n < 2 ? W : n < 3 ? W - col - g : Math.min(h * 1.95, W - 38), true]; // la première, large comme un bandeau de jeu
     const p = n < C ? parts(n, C)[i] : i ? 1 : C > 5 ? 3 : 2; return [p * col + (p - 1) * g, p > 1];
   };
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
   useEffect(mesure, [mesure, W, n, vue, objets]);
-  useLayoutEffect(() => { const e = r.current; if (e && W) e.scrollLeft = ev ? Math.min(2, n >> 1) * (Math.floor(col) + g) : 0; }, [ev, W, n, objets]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { const e = r.current; if (e && W) e.scrollLeft = ev ? Math.min(2, n >> 1) * (Math.floor(col) + g) * (large_ ? 0 : 1) : 0; }, [ev, W, n, objets]); // eslint-disable-line react-hooks/exhaustive-deps
   const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
   return (
     <section className="xp-r">
       <header><h3>{titre}{kanji && <i lang="ja" aria-hidden="true">{kanji}</i>}</h3>
         {(b[0] || b[1]) && <button type="button" className="xp-tout" onClick={onTout}>Voir tout</button>}
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
-      <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} g={g} bord={bord} suite={suite} centre={ev && W ? Math.round((W - col) / 2 + bord) : 0} onScroll={mesure} cle={W + "|" + n + vue + objets + ev} kanji={kanji} code={`RAYON ${String(rang + 1).padStart(2, "0")}`} label={titre.toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
-        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
+      <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} g={g} bord={bord} suite={suite} tranche={T} eventail={ev} centre={ev && W && !large_ ? Math.round((W - col) / 2 + bord) : 0} onScroll={mesure} cle={W + "|" + n + vue + objets + ev + tr} kanji={kanji} code={`RAYON ${String(rang + 1).padStart(2, "0")}`} label={titre.toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
+        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} tranche={!!T} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
       </Ray>
     </section>
   );

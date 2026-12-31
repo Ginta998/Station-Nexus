@@ -26,7 +26,7 @@ function Rangee({ L, admin, objets }) {
         {W > 0 && L.map(({ x, o }, i) => { const w = Math.floor(sera(i) - num), long = w > h * 0.9; return (
           <article key={cleSortie(x)} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={o.cover} />
             <div><Carte x={o} i={i} w={w} h={h} long={long} objets={objets} cover={o.cover} onOuvrir={() => ouvrirSortie(x)} menuFor={() => () => ({ title: o.title, entries: [{ label: "Ouvrir", onClick: () => ouvrirSortie(x) }, admin && { label: "Annoncer à la une", onClick: () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x })) }] })}
-              bas={<span className="xp-so so-b"><b>{o.title}<small>{quoiSortie(x)}, {ilYa(x.at).toLowerCase()}</small></b></span>} />
+              bas={<span className="xp-so so-b"><b><span className="so-ti">{o.title}</span><small>{quoiSortie(x)}, {ilYa(x.at).toLowerCase()}</small></b></span>} />
               {admin && <button type="button" className="so-an" onClick={() => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x }))} data-testid={`sortie-annoncer-${x.id}`}><IoMegaphoneOutline size={15} aria-hidden="true" /> Annoncer à la une</button>}</div></article>); })}
       </Ray></div></section>);
 }

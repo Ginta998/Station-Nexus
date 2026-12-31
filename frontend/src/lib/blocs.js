@@ -30,12 +30,14 @@ export const OBJ_REPOS = [["", "Immobile"], ["balance", "Balancement"], ["flotte
 export const OBJ_SURVOL = [["", "Se lève"], ["eclaire", "S'éclaire"], ["reflet", "Un reflet passe"], ["suit", "Suit le doigt"], ["agrandit", "S'agrandit"], ["tourne", "Tourne"], ["bascule", "Bascule"], ["aucun", "Immobile"]];
 // Les cartes et les objets de l'Explorer (30 déc., Brichel : l'éditeur de thème suit les nouvelles vues). "" = d'origine.
 export const CARTE = {
+  dessin: { label: "Dessin de la carte", o: [["nue", "Nue"], ["nexus", "Nexus"], ["signal", "Signal"], ["sceau", "Sceau"]] },
   forme: { label: "Forme", o: [["theme", "Celle du thème"], ["droits", "Nette"], ["doux", "Douce"], ["ronds", "Ronde"], ["arche", "Arche"], ["coupe", "Tranchée"], ["biseau", "Biseautée"], ["crans", "Pixel"]] },
   matiere: { label: "Matière", o: [["nue", "L'image seule"], ["verre", "Verre"], ["papier", "Papier"], ["bois", "Bois"], ["metal", "Métal"], ["dore", "Dorée"], ["cuir", "Cuir"]] },
   contour: { label: "Contour", o: [["filet", "Filet de lumière"], ["trait", "Trait fin"], ["coins", "Coins"], ["aucun", "Aucun"]] },
   reflet: { label: "Lumière qui passe sur l'œuvre", o: [["passe", "Blanche"], ["irise", "Irisée"], ["doux", "Légère"], ["aucun", "Aucune"]] },
   vedette: { label: "L'œuvre choisie", o: [["avance", "Elle avance un peu"], ["sombre", "Les autres s'assombrissent"], ["aucune", "Comme les autres"]] },
-  pose: { label: "Les cartes", o: [["droites", "Droites"], ["eventail", "Tournées vers elle, au centre"]] },
+  marque: { label: "Repère sur l'œuvre choisie", o: [["aucun", "Aucun"], ["rayon", "Le rayon s'éclaire"], ["equerres", "Équerres"], ["trait", "Trait"], ["halo", "Halo"], ["fleche", "Flèche"]] },
+  pose: { label: "Rangées", o: [["droites", "De face"], ["eventail", "En éventail"], ["tranches", "Sur la tranche"]] },
   miroir: { label: "Leur reflet au sol", o: [["non", "Non"], ["oui", "Oui"]] },
   fond: { label: "Derrière la rangée", o: [["rien", "Rien"], ["oeuvre", "L'image de l'œuvre choisie"]] },
   lumiere: { label: "Lumière derrière", o: [["aucune", "Aucune"], ["lueur", "Lueur"], ["neon", "Néon"], ["contre", "Contre-jour"], ["sol", "Au sol"], ["lampe", "Lampe"], ["respire", "Qui respire"]] },
@@ -111,7 +113,7 @@ export const DEFAULT_ORDER = BLOCS.map((b) => b.key);
 export const blocOf = (k) => BLOCS.find((b) => b.key === k);
 
 // ce que l'Explorer, la page d'une œuvre et les sorties posent sur leur racine : tout le style est en CSS
-export const attrsCarte = (r) => ({ "data-sv": r.touche || "leve", "data-fo": r.carte.forme, "data-ma": r.carte.matiere, "data-ct": r.carte.contour, "data-lu": r.carte.lumiere, "data-lc": r.carte.couleur, "data-lf": r.carte.force, "data-im": r.carte.image, "data-ti": r.carte.titre, "data-ar": r.carte.arrivee, "data-an": r.carte.angle, "data-et": ["planche", "aucune"].includes(r.etagere) ? r.etagere : "bac", "data-pm": r.planche || "", "data-rf": r.carte.reflet, "data-ve": r.carte.vedette, "data-po": r.carte.pose, "data-mi": r.carte.miroir, "data-fd": r.carte.fond });
+export const attrsCarte = (r) => ({ "data-sv": r.touche || "leve", "data-ds": r.carte.dessin, "data-mq": r.carte.marque, "data-fo": r.carte.dessin === "nue" ? r.carte.forme : "droits", "data-ma": r.carte.dessin === "nue" ? r.carte.matiere : "nue", "data-ct": r.carte.dessin === "nue" ? r.carte.contour : "aucun", "data-lu": r.carte.lumiere, "data-lc": r.carte.couleur, "data-lf": r.carte.force, "data-im": r.carte.image, "data-ti": r.carte.titre, "data-ar": r.carte.arrivee, "data-an": r.carte.angle, "data-et": ["planche", "aucune"].includes(r.etagere) ? r.etagere : "bac", "data-pm": r.planche || "", "data-rf": r.carte.reflet, "data-ve": r.carte.vedette, "data-po": r.carte.pose, "data-mi": r.carte.miroir, "data-fd": r.carte.fond });
 
 // Réglage complet (avec les valeurs par défaut) à partir de ce qui est stocké dans le thème
 export function resolveBlocs(raw = {}, cle = "") {
