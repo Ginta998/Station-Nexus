@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
+import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline , IoClose } from "react-icons/io5";
 import { IoPlay, IoPause, IoSettingsOutline, IoCreateOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -57,7 +57,7 @@ export function ThemeBtn({ btn: bstyle = btn }) {
       {open && createPortal(<>
         <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} />
         <div className="sx-sound-menu sx-theme-menu" data-testid="theme-menu">
-          <p className="stm-act" data-testid="theme-actuel"><span className="sw" style={{ background: actif ? `linear-gradient(135deg, ${actif.swatch[0]}, ${actif.swatch[1]} 55%, ${actif.swatch[2]})` : "var(--brand)" }} /><span>Ton thème : <b>{actif?.name || d?.name || "Abysse"}</b></span></p>
+          <p className="stm-act" data-testid="theme-actuel"><span className="sw" style={{ background: actif ? `linear-gradient(135deg, ${actif.swatch[0]}, ${actif.swatch[1]} 55%, ${actif.swatch[2]})` : "var(--brand)" }} /><span>Ton thème : <b>{actif?.name || d?.name || "Abysse"}</b></span><button type="button" className="stm-x" onClick={() => setOpen(false)} aria-label="Fermer" data-testid="theme-fermer"><IoClose size={24} /></button></p>
           {decors.length > 1 && <>
             <div className="stm-dec">
               {decors.map((id) => { const x = decorOf(id); return x && <button key={id} type="button" className={picked && id === cur ? "on" : ""} title={x.label} onClick={() => { sfx("select"); setDecorPick(theme, id); }}><img src={x.thumb} alt="" /></button>; })}
