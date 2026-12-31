@@ -9,8 +9,8 @@ import { api } from "@/lib/api";
 import { decorOf } from "@/lib/decors";
 import { urlIci } from "@/lib/station";
 import { dit } from "@/lib/salle";
-import { VisaCodex, Sceau, HoloDefs } from "./Objets";
-import { NOMV, DITV, rg, son, sonScan } from "./base";
+import { VisaCodex, VisaImage, Sceau, HoloDefs } from "./Objets";
+import { NOMV, DITV, phDuree, rg, son, sonScan } from "./base";
 import "@/components/atelier/codex.css";
 import "./terminal.css";
 import "./inviter.css";
@@ -33,7 +33,7 @@ export default function Inviter({ onFermer }) {
   const delivrer = async () => { if (att) return; setAtt(true); const corps = { niveau: c.niveau, duree: c.duree, acces: c.acces, oeuvre: c.oeuvre?.id || "" };
     try { const r = c.sans ? await api.post("/admin/voyage-lien", { ...corps, prenom: c.nom.trim() }) : await api.post("/admin/voyage/inviter", { ...corps, email: c.email.trim() }); sonScan(0.8); setTimeout(() => son("grant", { gain: 1.1 }), 700); setFait(r.data); window.dispatchEvent(new Event("nx-visas")); } catch (x) { toast.error(dit(x, "Le visa n'a pas pu être délivré. Réessaie.")); } setAtt(false); };
   let corps, titre;
-  if (fait) { titre = c.sans ? `Le visa de ${fait.user_name}` : "Le visa est ouvert"; corps = <div className="iv-fait"><div className="iv-sceau"><Sceau st="ta-station" nom="Ta Station" niveau={fait.niveau} date={fait.debut || fait.cree} taille={170} neuf /></div>
+  if (fait) { titre = c.sans ? `Le visa de ${fait.user_name}` : "Le visa est ouvert"; corps = <div className="iv-fait"><VisaImage className="pose" niveau={fait.niveau} oeuvre={c.oeuvre?.t} nom={fait.user_name} dit={phDuree(c.duree)}><span className="vsa-sceau"><Sceau st="ta-station" nom="Ta Station" niveau={fait.niveau} date={fait.debut || fait.cree} taille={132} neuf coul="#fff" /></span></VisaImage>
     {fait.cle ? <><p>Envoie ce lien à {fait.user_name}, et à personne d'autre : il ouvre ton Atelier à qui le possède. Il sert à chaque visite, sans compte.</p><button type="button" className="iv-go" onClick={() => partagerLien(fait.user_name, fait.cle)} data-testid="iv-envoyer"><IoShareOutline size={21} />Envoyer le lien</button><button type="button" className="iv-lien" onClick={() => copier(lienVisa(fait.cle), `Lien de ${fait.user_name} copié`)} data-testid="iv-copier" data-lien={lienVisa(fait.cle)}><IoCopyOutline size={19} />Copier</button></> : <p>{fait.user_name} le trouve dans son passeport, sur sa Station.</p>}
     <button type="button" className="iv-lien" onClick={onFermer}>Terminer</button></div>; }
   else if (e === "qui") { titre = "Qui veux-tu inviter ?"; corps = <Choix id="iv" on={(k) => { setC({ ...c, sans: k === "sans" }); va("nom"); }} L={[["sans", "Sans Station", "Un lien suffit", "nostalgie-008"], ["avec", "Avec une Station", "Vos Stations se relient", "nostalgie-068"]]} />; }

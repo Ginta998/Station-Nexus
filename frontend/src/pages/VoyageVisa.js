@@ -1,11 +1,12 @@
 // L'arrivée d'un invité sans compte : son titre de séjour. La première fois, le tampon ; ensuite, la porte directement.
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { IoCheckmark } from "react-icons/io5";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { voie, garderVisa, oublierVisa } from "@/lib/salle";
 import Visite from "@/components/voyage/terminal/Visite";
-import { HoloDefs, Sceau } from "@/components/voyage/terminal/Objets";
+import { HoloDefs, Sceau, VisaImage } from "@/components/voyage/terminal/Objets";
 import { son, sonScan, quand } from "@/components/voyage/terminal/base";
 import { copier, lienVisa } from "@/components/voyage/terminal/Inviter";
 import { habitPorte, styleLieu } from "@/components/voyage/terminal/lieu";
@@ -29,8 +30,9 @@ export default function VoyageVisa() {
   const s = d.station, qui = s.artiste || s.nom, V = d.visa;
   const tamponner = () => { setE("tampon"); sonScan(0.5); son("grant", { at: 0.1, rate: 0.7, gain: 1.3 }); v.post("/voyage/tampon").catch(() => {}); };
   if (e === "papier" || e === "tampon") return <main className="vtm vv"><HoloDefs /><div className="vv-seuil" style={styleLieu(s)}><article className="vv-papier" data-testid="vv-papier">
-    <p className="haut">{s.nom}</p><h1>{V.user_name},<br />{qui} t'ouvre {V.oeuvre ? "une œuvre" : "son Atelier"}</h1>{V.oeuvre && <p><b>{V.oeuvre.titre}</b></p>}
-    <ul>{(V.oeuvre ? ["La découvrir", ...(V.niveau === "notes" ? ["Laisser des mots"] : [])] : PEUT[V.niveau]).map((x) => <li key={x}>{x}</li>)}</ul><div className="vv-zone"><p>{V.fin ? `Valable jusqu'au ${quand(V.fin)}` : "Valable sans limite"}</p>{e === "tampon" && <div className="vv-tampon pose"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={V.niveau} date={V.debut || V.cree} taille={134} neuf coul={s.couleurs?.[1]} /></div>}</div>{V.message && <p>« {V.message} »</p>}
+    <VisaImage niveau={V.niveau} oeuvre={V.oeuvre?.titre} haut={s.nom} nom={V.user_name} dit={V.fin ? `Valable jusqu'au ${quand(V.fin)}` : "Valable sans limite"}>{e === "tampon" && <span className="vsa-sceau vv-tampon pose"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={V.niveau} date={V.debut || V.cree} taille={132} neuf coul="#fff" /></span>}</VisaImage>
+    <h1>{qui} t'ouvre {V.oeuvre ? "une œuvre" : "son Atelier"}</h1>
+    <ul>{(V.oeuvre ? ["La découvrir", ...(V.niveau === "notes" ? ["Laisser des mots"] : [])] : PEUT[V.niveau]).map((x) => <li key={x}><IoCheckmark aria-hidden="true" />{x}</li>)}</ul>{V.message && <p>« {V.message} »</p>}
     {e === "papier" ? <button className="iv-go" onClick={tamponner} data-testid="vv-tamponner">Faire tamponner mon visa</button> : <button className="iv-go" onClick={() => setE("hall")} data-testid="vv-entrer">Entrer</button>}{e === "tampon" && <button type="button" className="vv-cle" onClick={() => copier(lienVisa(cle), "Lien copié : garde-le")}>Copier mon lien pour revenir</button>}</article></div></main>;
   // le hall : la Station est ouverte à tous, l'Atelier a sa porte
   return createPortal(<main className="hall" data-testid="hall"><h1>Chez {qui}</h1>

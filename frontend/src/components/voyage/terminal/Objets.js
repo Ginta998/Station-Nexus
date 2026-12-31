@@ -2,8 +2,9 @@
 import { IoCheckmark, IoClose } from "react-icons/io5";
 import TamponBunny from "@/components/TamponBunny";
 import { useEffect, useMemo, useState } from "react";
+import { decorOf } from "@/lib/decors";
 import { adapt } from "@/components/equipe/memoire";
-import { NOMV, DITV, droits, PIC, NIV, DUR, COURT, rg, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
+import { NOMV, DITV, droits, NIV, DUR, COURT, rg, phDuree, hash, quand, mot, resteMs, teintes, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
 
 const I = {
   moins: <path d="M5 12h14" />, plus: <path d="M12 5v14M5 12h14" />,
@@ -73,48 +74,44 @@ export function CarteEmb({ s, visa, numero, porte, titre = "Carte d'embarquement
   );
 }
 
+// 31 déc. (Brichel : « le visa n'est pas clair et il est moche ») : l'image d'abord, le nom du visa en grand, la personne ; puis ce qu'il ouvre, en mots simples
+export const IMV = { ensemble: ["nocturne-092", "2% 85%"], coulisses: ["hiver-026", "50% 50%"], notes: ["estampe-008", "50% 84%"], regard: ["vienne-022", "50% 78%"], oeuvre: ["vienne-035", "50% 38%"] };
+const fondV = (k) => { const [id, pos] = IMV[k] || IMV.regard, d = decorOf(id); return d ? { backgroundImage: `url(${d.full || d.thumb})`, backgroundPosition: pos } : undefined; };
+export const VisaImage = ({ niveau, oeuvre, nom, dit, haut, children, className = "" }) => <div className={"vsa-im " + className}><i key={oeuvre ? "o" : niveau} style={fondV(oeuvre ? "oeuvre" : niveau)} aria-hidden="true" />{haut && <small className="vsa-h">{haut}</small>}<div className="vsa-t">{nom && <span>{nom}</span>}<b>{oeuvre || NOMV[niveau]}</b>{dit && <em>{dit}</em>}</div>{children}</div>;
+
 // ce que le visa permet, et ce qu'il ne permet pas : deux listes, en mots simples
 export const Droits = ({ qui, niveau, cote, oeuvre }) => { const d = droits(niveau, cote, oeuvre), tu = qui === "Tu"; const L = (t, x, k) => <div className={"dro " + k}><b>{t}</b><ul>{x.map((y) => <li key={y}>{k === "oui" ? <IoCheckmark aria-hidden="true" /> : <IoClose aria-hidden="true" />}{y}</li>)}</ul></div>;
   return <div className="droits" data-testid="droits">{L(tu ? "Tu peux" : `${qui} peut`, d.oui, "oui")}{L(tu ? "Tu ne peux pas" : `${qui} ne peut pas`, d.non, "non")}</div>; };
 
-// le visa, un Codex : modifiable (on touche une porte, une durée) ou en lecture. React ne change que ce qui bouge.
-export function VisaCodex({ matiere = "lames", cote, titre, champs, niveau, duree, edit, demande, qui, oeuvre, onNiveau, onDuree, children }) {
-  const r = rg(niveau);
-  const P = edit ? "button" : "span";
+// le visa : modifiable (on touche une image, une durée) ou en lecture
+export function VisaCodex({ cote, titre, champs, niveau, duree, edit, demande, qui, oeuvre, onNiveau, onDuree, children }) {
   const toucher = (fn, v) => () => { son("hover", { rate: 1 + NIV.indexOf(v) * 0.15, gain: 0.5 }); fn?.(v); };
+  const [[, nom], ...reste] = champs;
   return (
-    <div className={`cxt-${matiere}`}><div className="lm visa"><div className="coeur">
-      <div className="vt"><h3>{titre}</h3><span className="vnom">{NOMV[niveau]}</span></div>
-      <dl className="vdl">{champs.map(([k, v]) => <FragmentKV key={k} k={k} v={v} />)}</dl>
-      <p className="vdit">{oeuvre ? "Une seule œuvre, rien d'autre" : DITV[cote][niveau]}</p>
-      <div className="portes4" role={edit ? "radiogroup" : "list"} aria-label="Type de visa">
-        {NIV.map((n) => NOMV[n]).map((t, i) => (
-          <P key={t} className={`pa${i <= r ? " ouverte" : ""}`} {...(edit ? { type: "button", role: "radio", "aria-checked": i === r, onClick: toucher(onNiveau, NIV[i]) } : { role: "listitem" })}>
-            <i className="arche" key={i <= r ? "o" : "f"}><Ic k={i <= r ? PIC[i] : "cadenas"} /></i><b>{t}</b>{demande?.niveau === NIV[i] && <em className="dm">demandé</em>}
-          </P>
-        ))}
+    <article className="vsa">
+      <VisaImage niveau={niveau} oeuvre={oeuvre} nom={nom} haut={titre} dit={oeuvre ? "Une seule œuvre, rien d'autre" : DITV[cote][niveau]} />
+      <div className="vsa-c">
+        {edit && !oeuvre && <div className="vsa-n" role="radiogroup" aria-label="Type de visa">{NIV.map((n) => <button type="button" role="radio" key={n} aria-checked={n === niveau} className={n === niveau ? "on" : ""} onClick={toucher(onNiveau, n)} data-testid={`vsa-${n}`}><i style={fondV(n)} aria-hidden="true" /><b>{NOMV[n]}</b>{demande?.niveau === n && <em>demandé</em>}</button>)}</div>}
+        <Droits qui={qui} niveau={niveau} cote={cote} oeuvre={oeuvre} />
+        <div className="vsa-d"><b>Combien de temps</b>{edit ? <div role="radiogroup" aria-label="Durée">{DUR.map(([d]) => <button type="button" role="radio" aria-checked={duree === d} key={d} className={duree === d ? "on" : ""} onClick={toucher(onDuree, d)}>{COURT[d]}{demande?.duree === d && <em>demandé</em>}</button>)}</div> : null}<p>{edit ? phDuree(duree) : `${COURT[duree]}. ${phDuree(duree)}`}</p></div>
+        {reste.length > 0 && <dl className="vsa-k">{reste.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {children}
       </div>
-      <Droits qui={qui} niveau={niveau} cote={cote} oeuvre={oeuvre} />
-      <p className="vlab">Durée</p>
-      {edit ? <div className="vd">{DUR.map(([d]) => <button type="button" key={d} className={`${duree === d ? "on" : ""}${demande?.duree === d ? " dm" : ""}`} title={demande?.duree === d ? "Demandé" : undefined} onClick={toucher(onDuree, d)}>{COURT[d]}</button>)}</div> : <p className="vval">{COURT[duree]}</p>}
-      <p className="vph">{phDuree(duree)}</p>
-      {children}
-    </div></div></div>
+    </article>
   );
 }
-const FragmentKV = ({ k, v }) => <><dt>{k}</dt><dd>{v}</dd></>;
 
 // le résumé du visa du voyageur, à l'arrivée
-export function ResumeVisa({ s, visa, matiere, numero, onPlus, onReplier }) {
-  const r = rg(visa.niveau), fin = visa.fin ? new Date(visa.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+export function ResumeVisa({ s, visa, numero, onPlus, onReplier }) {
+  const r = rg(visa.niveau), fin = visa.fin ? new Date(visa.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "", o = visa.oeuvre?.titre;
   return (
-    <div className={`cxt-${matiere} resume-w`}><div className="lm visa resume"><div className="coeur">
-      <div className="vt"><h3>Ton visa · {s.nom}</h3><span className="vnom">{NOMV[visa.niveau]}</span></div>
-      <div className="portes4 petit" role="list">{NIV.map((n) => NOMV[n]).map((t, i) => <span key={t} className={`pa${i <= r ? " ouverte" : ""}`} role="listitem"><i className="arche"><Ic k={i <= r ? PIC[i] : "cadenas"} /></i><b>{t}</b></span>)}</div>
-      <Droits qui="Tu" niveau={visa.niveau} cote="voy" oeuvre={visa.oeuvre?.titre} />
-      <dl className="vdl" style={{ marginTop: 12 }}><dt>Valable</dt><dd>{visa.fin ? `encore ${mot(resteMs(visa))}, jusqu'au ${fin}` : "sans limite (résident)"}</dd><dt>Délivré par</dt><dd>{s.artiste || s.nom}</dd><dt>Passeport</dt><dd style={{ font: "700 12px JetBrains Mono,monospace" }}>{numero}</dd></dl>
-      <div className="row" style={{ marginTop: 12 }}>{r < 3 && <button type="button" className="btn sm" onClick={onPlus}>Demander plus d'accès</button>}<button type="button" className="btn ghost sm" onClick={onReplier}>Replier</button></div>
-    </div></div></div>
+    <article className="vsa resume">
+      <VisaImage niveau={visa.niveau} oeuvre={o} nom={s.nom} haut="Ton visa" dit={o ? "Une seule œuvre, rien d'autre" : DITV.voy[visa.niveau]} />
+      <div className="vsa-c"><Droits qui="Tu" niveau={visa.niveau} cote="voy" oeuvre={o} />
+        <dl className="vsa-k"><div><dt>Valable</dt><dd>{visa.fin ? `encore ${mot(resteMs(visa))}, jusqu'au ${fin}` : "sans limite"}</dd></div><div><dt>Ouvert par</dt><dd>{s.artiste || s.nom}</dd></div><div><dt>Passeport</dt><dd>{numero}</dd></div></dl>
+        <div className="row">{r < 3 && !o && <button type="button" className="btn sm" onClick={onPlus}>Demander plus d'accès</button>}<button type="button" className="btn ghost sm" onClick={onReplier}>Replier</button></div>
+      </div>
+    </article>
   );
 }
 
