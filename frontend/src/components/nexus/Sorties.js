@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IoMegaphoneOutline } from "react-icons/io5";
 import { useQuery } from "@tanstack/react-query";
 import { bgUrl, getSettings, uneUrl } from "@/lib/api";
@@ -14,11 +14,11 @@ function Chiffre({ n, u }) {
   const [ok, setOk] = useState(() => PRETS.has(u || "nu"));
   useEffect(() => { if (ok) return undefined; let on = true; const img = u ? new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = u; }) : 0; const fin = () => { PRETS.add(u || "nu"); if (on) setOk(true); };
     Promise.race([Promise.all([document.fonts?.load?.('400 100px "Anton"', "0123456789"), img]), new Promise((r) => setTimeout(r, 3000))]).then(fin, fin); return () => { on = false; }; }, [u]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <b className={"so-ch" + (ok ? "" : " att")} aria-hidden="true" style={u ? { backgroundImage: `linear-gradient(var(--so-v),var(--so-v)),url("${u}")` } : undefined}>{n}</b>;
+  return <b className={"so-ch" + (n > 9 ? " deux" : "") + (ok ? "" : " att")} aria-hidden="true" style={u ? { backgroundImage: `linear-gradient(var(--so-v),var(--so-v)),url("${u}")` } : undefined}>{n}</b>;
 }
 // 30 déc. (Brichel) : de grands chiffres découpés dans l'image de l'œuvre, puis la carte ou l'objet. Peu de sorties : la rangée est pleine quand même.
 function Rangee({ L, admin, objets }) {
-  const [ref, W, bord] = useLargeur(); const l = useRef(null); const look = useBlocs(); const tel = W <= 760, g = tel ? 14 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 168 : (W - (C - 1) * g) / C;
+  const [ref, W, bord] = useLargeur(); const l = useRef(null); const look0 = useBlocs(), look = useMemo(() => ({ ...look0, carte: { ...look0.carte, pose: "droites" } }), [look0]); const tel = W <= 760, g = tel ? 14 : Math.max(18, W * 0.018), n = L.length, C = 5, cel = tel ? 168 : (W - (C - 1) * g) / C;
   const p = tel ? null : n < C ? parts(n, C) : null, sera = (i) => (tel ? (n === 1 ? W : cel) : p ? p[i] * cel + (p[i] - 1) * g : cel), h = Math.round((cel * 2) / 3 * 1.5), num = Math.round(cel / 3), suite = !tel && n > C;
   return (
     <section className="hb so" data-testid="bloc-sorties"><div className="seclabel hb-head"><div className="lt"><h2>Dernières sorties</h2><span className="kj" aria-hidden="true">新</span></div></div>

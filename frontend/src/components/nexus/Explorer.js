@@ -3,7 +3,7 @@ import { bgUrl, posterUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { enCartes } from "@/components/nexus/Vignette";
 import Box3D from "@/components/nexus/Box3D";
-import { attrsCarte, useBlocs } from "@/lib/blocs";
+import { attrsCarte, lookDe, useBlocs } from "@/lib/blocs";
 import { permis } from "@/lib/permis";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { Lumiere, useLumiere } from "@/components/nexus/lumiere";
@@ -99,21 +99,21 @@ export function Ray({ look, l, h, g, bord, suite, kanji, code, label, compte, on
   const veut = look.carte.fond === "oeuvre", lot = images.join("|"); useEffect(() => { if (!veut) return undefined; let vif = true; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 120)); let i = 0; const suite_ = () => { const u = images[i++]; if (!vif || i > images.length) return; if (!u) { suite_(); return; } const im = new window.Image(); im.onload = () => idle(() => { if (vif) { brume(im); suite_(); } }); im.onerror = suite_; im.src = u; }; const t = setTimeout(suite_, 900); return () => { vif = false; clearTimeout(t); }; }, [veut, lot]); // eslint-disable-line react-hooks/exhaustive-deps
   const fond = look.carte.fond === "oeuvre" && <Fond src={images[ch] || images[0]} />;
   if (!bac) return <div className="xp-ray">{fond}{look.etagere === "planche" && <Rayon h={h} bord={bord} />}{liste}</div>;
-  return <div className="xp-ray nx-root xp-nr" style={{ marginInline: -bord, "--bo": bord + "px" }}><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}><span className="ax-rack-k" lang="ja" aria-hidden="true">{kanji}</span>{fond}{liste}<p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p></div></div>;
+  return <div className="xp-ray nx-root xp-nr" style={{ marginInline: -bord, "--bo": bord + "px", "--bhx": h + "px" }}><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}><span className="ax-rack-k" lang="ja" aria-hidden="true">{kanji}</span>{fond}{liste}<p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p></div></div>;
 }
 function Rangee({ look, rang, titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 6 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
   const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, tr = look.carte.pose === "tranches" && vue !== "paysage" && list.length > 2, g = Math.round(tel ? 10 : Math.max(14, Math.min(34, W * 0.014))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const L = vue === "paysage" ? (n < 2 ? W : tel ? W - 26 : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24)) : 0;
   const tn = (C > 6 ? 3.6 : C < 6 ? 2.2 : 2.95) * (W > 520 ? 1.45 : 1), col = tel ? (W - Math.floor(tn) * g) / tn : (W - (C - 1) * g) / C;
-  const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.62 : Math.min(W * 0.34, 480)) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
+  const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.54 : Math.min(W * 0.31, 440)) : n === 2 && tel ? (objets ? W * 0.6 : W * 0.49) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
   // en éventail avec peu d'œuvres : elles se partagent toute la largeur
   const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? (W - (n - 1) * g) / n : 0, h = T ? T.h : large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : h0;
   const de = (i) => {
     if (vue === "paysage") return [L, true];
     if (T) return [T.f, false];
     if (ev) return [large_ || col, false];
-    if (tel) return i || (objets && n > 1) ? [col, false] : [n < 2 ? W : n < 3 ? W - col - g : Math.min(h * 1.95, W - 38), true]; // la première, large comme un bandeau de jeu
+    if (tel) return n === 2 && !objets ? [W - 38, true] : i || (objets && n > 1) ? [n === 2 ? (W - g) / 2 : n === 3 ? (W - 2 * g) / 3 : col, false] : [n < 2 ? W : Math.min(h * 1.95, W - 38), true]; // la première, large comme un bandeau de jeu
     const p = n < C ? parts(n, C)[i] : i ? 1 : C > 5 ? 3 : 2; return [p * col + (p - 1) * g, p > 1];
   };
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
@@ -196,7 +196,7 @@ function GrandEcran({ list, W, bord, objets, covers, onOuvrir, onLancer, menuFor
 
 // Ta pile (31 déc.) : ce qui est à toi, avec le même dessin que l'Explorer. De longues images à reprendre, jamais plus hautes que les rayons.
 export const Pile = memo(function Pile({ onglets, choix, setChoix, list, etat, objets, covers, onOuvrir, menuFor }) {
-  const [ref, W, bord] = useLargeur(); const r = useRef(null); const [b, setB] = useState([false, false]); const look = useBlocs();
+  const [ref, W, bord] = useLargeur(); const r = useRef(null); const [b, setB] = useState([false, false]); const look0 = useBlocs(), look = useMemo(() => ({ ...look0, carte: { ...look0.carte, pose: "droites" } }), [look0]);
   const tel = W <= 760, g = tel ? 14 : Math.max(16, Math.min(34, W * 0.017)), nb = tel ? 1.22 : W < 1100 ? 3 : 4, n = list.length, suite = n > nb, w = Math.floor((W - (Math.ceil(nb) - 1) * g) / nb), h = Math.round(w * 0.56);
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
   useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]); useLumiere(r, look.carte, W + "|" + n + choix + objets);
@@ -236,7 +236,7 @@ function Constellation({ genres, v, set, W }) {
 
 export default memo(function Explorer({ rayons, covers, settings, objets, onOuvrir, onLancer, menuFor }) {
   const [ref, W, bord] = useLargeur(); const [tout, setTout] = useState(null); const [genre, setGenre] = useState("");
-  const vue = vueDe(settings), look = useBlocs(), C = { petites: 7, grandes: 5 }[look.carte.taille] || 6; const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
+  const vue = vueDe(settings), look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets), [look0, objets]), C = { petites: 7, grandes: 5 }[look.carte.taille] || 6; const montres = useMemo(() => genresDe(settings, rayons), [settings, rayons]);
   const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
   const choix = tout !== null ? tout : genre; const liste = useMemo(() => rayons.find((r) => r.key === choix)?.list || toutes, [rayons, choix, toutes]);
   const haut = () => ref.current?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });
