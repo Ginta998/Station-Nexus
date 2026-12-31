@@ -7,7 +7,7 @@ import { useThemeState, themeDef } from "@/lib/themeStore";
 // v : [clé, nom, description] ; la première présentation est celle d'origine.
 export const BLOCS = [
   { key: "entete", label: "En-tête", kj: "頭", v: [["titre", "Titre", "Le nom du thème et sa devise"], ["geant", "Géant", "Le nom du thème en très grand, sur toute la largeur"], ["discret", "Discret", "Une ligne fine, alignée à gauche"]] },
-  { key: "une", label: "La une", kj: "一", v: [["ecran", "Écran", "L'image en grand, le texte dessus, des traits sur le côté"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"], ["eventail", "Éventail", "La création en grand, les autres dépassent derrière"]] },
+  { key: "une", label: "La une", kj: "一", v: [["plein", "Plein écran", "L'image d'un bord à l'autre, sous le menu"], ["ecran", "Écran", "L'image en grand, le texte dessus, des traits sur le côté"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"], ["eventail", "Éventail", "La création en grand, les autres dépassent derrière"]] },
   { key: "sortie", label: "Compte à rebours", kj: "次", v: [["carte", "Carte", "L'affiche et le compte à rebours"], ["geant", "Géant", "Les chiffres en très grand, comme au cinéma"], ["bandeau", "Bandeau", "Une ligne fine qui ne prend pas de place"]] },
   { key: "sorties", label: "Dernières sorties", kj: "新", v: [["rangee", "Rangée", "Ce qui vient de sortir, côte à côte"], ["grande", "En grand", "La dernière sortie en grand, les autres dessous"], ["liste", "Liste", "Une ligne par sortie, avec sa date"]] },
   { key: "rapide", label: "Accès rapide", kj: "続", off: true, v: [["cartes", "Cartes", "Les œuvres commencées, en cartes"], ["comptoir", "Comptoir", "Posées comme des objets, avec leur étiquette"], ["vitrines", "Vitrines", "Chaque œuvre tourne sous sa lampe, avec sa fiche"], ["carnet", "Carnet", "Une liste douce, avec la progression de chaque œuvre"]] },
@@ -61,7 +61,9 @@ export const STYLES_CARTE = {
 };
 const STYLE_DE = { "os-ciel": "tirage", "os-salon": "foyer", "os-brume": "brume", "os-royaume": "estampe", "os-maudites": "lame", "os-veilleurs": "lame", "os-samhain": "grimoire", "os-apogee": "nexus", "os-nebuleuse": "cristal", "os-astre": "astre", "os-seance": "seance", "os-tokyo": "nexus", "os-foret": "brume", "os-labo": "terminal", "os-ocean": "cristal", "os-cozy": "foyer", "os-holo": "nexus", "os-tengoku": "lame", "os-sakura": "brume", "os-pluie": "foyer", "os-clairiere": "tirage", "os-prairie": "tirage", "os-cosmos": "cristal", "os-retro": "borne", "os-jardins": "tirage", "os-belle": "musee", "os-grandtour": "tirage", "os-edo": "estampe", "os-soirs": "brume", "os-espaces": "tirage", "os-vienne": "musee", "os-hiver-neige": "tirage", "os-hiver-crepuscule": "musee", "os-hiver-lune": "brume", "os-hiver-villes": "musee", "os-terres": "grimoire", "os-brumes": "nexus", "os-neo": "nexus", "os-estampe": "estampe", "os-nocturne": "astre", "os-nostalgie": "tirage", "os-sanspeur": "grimoire", "os-orbite": "cristal" };
 export const styleDe = (cle, raw) => STYLES_CARTE[raw?.style] || STYLES_CARTE[STYLE_DE[cle]] || STYLES_CARTE.origine;
-export const ETAGERES = [["", "Aucune"], ["bois", "Bois"], ["verre", "Verre"], ["metal", "Métal"], ["papier", "Papier"]];
+export const ETAGERES = [["station", "De la Station"], ["bois", "Bois"], ["verre", "Verre"], ["metal", "Métal"], ["papier", "Papier"], ["aucune", "Aucun"]];
+// 31 déc. (Brichel : « ça donne parfois l'impression que les créations flottent ») : chaque style a son rayon ; « Aucun » reste possible
+const RAYON_DE = { foyer: "bois", grimoire: "bois", cristal: "verre", borne: "metal", tirage: "papier" };
 // Le cadre de la Station (toutes les pages)
 export const MENU = {
   pos: { label: "Position", o: [["", "En haut"], ["fixe", "En haut, fixé"], ["dock", "Dock en bas"]] },
@@ -102,7 +104,7 @@ export const DEFAULT_ORDER = BLOCS.map((b) => b.key);
 export const blocOf = (k) => BLOCS.find((b) => b.key === k);
 
 // ce que l'Explorer, la page d'une œuvre et les sorties posent sur leur racine : tout le style est en CSS
-export const attrsCarte = (r) => ({ "data-sv": r.touche || "leve", "data-fo": r.carte.forme, "data-ma": r.carte.matiere, "data-ct": r.carte.contour, "data-lu": r.carte.lumiere, "data-lc": r.carte.couleur, "data-lf": r.carte.force, "data-im": r.carte.image, "data-ti": r.carte.titre, "data-ar": r.carte.arrivee, "data-an": r.carte.angle, "data-et": r.etagere || "aucune" });
+export const attrsCarte = (r) => ({ "data-sv": r.touche || "leve", "data-fo": r.carte.forme, "data-ma": r.carte.matiere, "data-ct": r.carte.contour, "data-lu": r.carte.lumiere, "data-lc": r.carte.couleur, "data-lf": r.carte.force, "data-im": r.carte.image, "data-ti": r.carte.titre, "data-ar": r.carte.arrivee, "data-an": r.carte.angle, "data-et": r.etagere || "station" });
 
 // Réglage complet (avec les valeurs par défaut) à partir de ce qui est stocké dans le thème
 export function resolveBlocs(raw = {}, cle = "") {
@@ -118,9 +120,9 @@ export function resolveBlocs(raw = {}, cle = "") {
   const hab = Object.fromEntries(BLOCS.map((b) => { const h = { ...(raw.hab?.[b.key] || {}) }; if (OLD[h.entree]) h.entree = OLD[h.entree]; return [b.key, h]; }));
   const sty = styleDe(cle, raw.carte), choix = Object.fromEntries(Object.entries(CARTE).filter(([k, { o }]) => o.some(([x]) => x === raw.carte?.[k])).map(([k]) => [k, raw.carte[k]]));
   const carte = Object.fromEntries(Object.entries(CARTE).map(([k, { o, d }]) => [k, choix[k] || sty.c[k] || d || o[0][0]]));
-  return { order, off, v, hab, carte, choix, style: raw.carte?.style || "", touche: raw.carte?.touche ?? sty.sv, toucheMis: raw.carte?.touche, repos: raw.repos || "", survol: raw.survol || "", etagere: raw.etagere === "aucune" ? "" : raw.etagere || "" };
+  return { order, off, v, hab, carte, choix, style: raw.carte?.style || "", touche: raw.carte?.touche ?? sty.sv, toucheMis: raw.carte?.touche, repos: raw.repos || "", survol: raw.survol || "", etagere: raw.etagere && (raw.etagereMise || raw.etagere !== "aucune") && ETAGERES.some(([k]) => k === raw.etagere) ? raw.etagere : RAYON_DE[Object.keys(STYLES_CARTE).find((k) => STYLES_CARTE[k] === sty)] || "station", etagereMise: raw.etagereMise ? raw.etagere : undefined };
 }
-export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, etagere: r.etagere, carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) } });
+export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, ...(r.etagereMise ? { etagere: r.etagereMise, etagereMise: 1 } : {}), carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) } });
 
 // Les blocs du thème actif
 export function useBlocs() {

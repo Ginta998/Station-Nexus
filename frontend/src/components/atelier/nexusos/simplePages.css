@@ -1,0 +1,21 @@
+/* Le mode simple en images : cinq fenêtres d'un bord à l'autre, derrière la barre du bas */
+.nxos .nxo-simple.im{position:absolute;inset:0 0 calc(-1*(var(--dockh,104px) + env(safe-area-inset-bottom,0px)));width:auto;max-width:none;display:flex;gap:3px;padding:0;overflow:hidden;background:var(--bg-primary)}
+.nxo-simple.im button{position:relative;flex:1 1 0;min-width:0;width:auto;height:auto;max-height:none;aspect-ratio:auto;display:block;padding:0;border-radius:0;overflow:hidden;background:none!important;color:#fff;animation:spVient .95s calc(var(--i)*85ms) cubic-bezier(.16,.84,.24,1) both;transition:flex-grow .75s cubic-bezier(.2,.8,.2,1);transform:none!important}
+@keyframes spVient{from{opacity:0;clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+.sp-im{position:absolute;inset:-5%;background:center/cover;animation:spVie 26s calc(var(--i,0)*-5s) ease-in-out infinite alternate}@keyframes spVie{from{transform:scale(1.02) translate3d(-1.2%,0,0)}to{transform:scale(1.12) translate3d(1.2%,-1.4%,0)}}
+.nxo-simple.im button::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(5,6,10,.86),rgba(5,6,10,.28) 42%,rgba(5,6,10,.1));transition:opacity .5s}.nxo-simple.im.une button::after{background:linear-gradient(0deg,rgba(5,6,10,.8),rgba(5,6,10,.34) 46%,rgba(5,6,10,.2));}
+.nxo-simple.im .sp-t{position:absolute;z-index:2;left:0;right:0;bottom:calc(var(--dockh,104px) + env(safe-area-inset-bottom,0px) + 26px);display:grid;justify-items:start;gap:14px;padding:0 clamp(16px,2vw,38px);text-align:left}
+.nxo-simple.im .sp-t b{font:600 clamp(24px,2.5vw,50px)/1.05 var(--ft,var(--fu));white-space:nowrap}.nxo-simple.im .sp-t svg,.nxo-simple.im .sp-t img{width:clamp(30px,2.5vw,50px)!important;height:clamp(30px,2.5vw,50px)!important}
+.nxo-simple:not(.im) .sp-t{display:grid;justify-items:center;gap:clamp(10px,1.4vw,20px)}
+.sp-t small{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;background:rgba(255,255,255,.94);color:#111;font:600 16px var(--fu)}.sp-t small svg{width:18px!important;height:18px!important}
+.nxo-simple.im button:focus-visible{outline:3px solid #fff;outline-offset:-5px}.nxo-simple.im button:active::after{opacity:.6}
+@media(hover:hover) and (min-width:900px){.nxo-simple.im:not(.une) button:hover{flex-grow:1.55}.nxo-simple.im button:hover::after{opacity:.55}}
+.nxo-simple.im.une{gap:0}.nxo-simple.im.une button+button{box-shadow:inset 1px 0 0 rgba(255,255,255,.16)}
+/* téléphone et tablette debout : cinq bandes, la dernière passe derrière la barre du bas */
+@media(max-width:899px){.nxos .nxo-simple.im{flex-direction:column}.nxo-simple.im button{flex:1 1 0}.nxo-simple.im button:last-child{flex:1 1 calc(var(--dockh,104px)*1)}.nxo-simple.im button:last-of-type{flex:0 0 calc(20% + var(--dockh,104px)*.8 + env(safe-area-inset-bottom,0px))}
+.nxo-simple.im button::after{background:linear-gradient(90deg,rgba(5,6,10,.78),rgba(5,6,10,.3) 58%,rgba(5,6,10,.08))!important}.nxo-simple.im .sp-t{bottom:auto;top:0;height:100%;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 20px}.nxo-simple.im button:last-of-type .sp-t{height:calc(100% - var(--dockh,104px)*.8 - env(safe-area-inset-bottom,0px))}
+.nxo-simple.im .sp-t b{font-size:clamp(25px,7vw,40px)}.sp-t small{margin-left:auto}.nxo-simple.im.une button+button{box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}@keyframes spVient{from{opacity:0;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+.sp-mod{position:absolute;z-index:5;left:50%;top:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:calc(100% - 24px);padding:6px;border-radius:12px;background:color-mix(in srgb,var(--fen) 94%,transparent);color:var(--ink)}
+.sp-mod button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:inherit;font:600 15px var(--fu);cursor:pointer}.sp-mod .on{background:color-mix(in srgb,var(--ink) 16%,transparent)}.sp-mod .fort{background:var(--ink);color:var(--fen)}
+@media(prefers-reduced-motion:reduce){.nxo-simple.im button,.sp-im{animation:none}.nxo-simple.im button{transition:none}}
+@media(max-width:899px){.nxos .nxo-simple.im.mod{top:70px}.nxos .nxo-simple.im.une.mod{top:118px}.sp-mod{top:6px}.sp-mod button{padding:0 11px;font-size:14px}}

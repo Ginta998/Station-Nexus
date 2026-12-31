@@ -3,7 +3,7 @@ import { IoMegaphoneOutline } from "react-icons/io5";
 import { useQuery } from "@tanstack/react-query";
 import { bgUrl, getSettings, uneUrl } from "@/lib/api";
 import { attrsCarte, useBlocs } from "@/lib/blocs";
-import { Carte, parts, useLargeur, useObjets } from "@/components/nexus/Explorer";
+import { Carte, Rayon, parts, useLargeur, useObjets } from "@/components/nexus/Explorer";
 import { useObjs } from "@/components/nexus/HomeBlocs";
 import Vignette, { useCartes } from "@/components/nexus/Vignette";
 import { quoiSortie, ilYa, ouvrirSortie, cleSortie } from "@/lib/sorties";
@@ -22,13 +22,13 @@ function Rangee({ L, admin, objets }) {
   const p = tel ? null : n < C ? parts(n, C) : null, sera = (i) => (tel ? (n === 1 ? W : cel) : p ? p[i] * cel + (p[i] - 1) * g : cel), h = Math.round((cel * 2) / 3 * 1.5), num = Math.round(cel / 3), suite = !tel && n > C;
   return (
     <section className="hb so" data-testid="bloc-sorties"><div className="seclabel hb-head"><div className="lt"><h2>Dernières sorties</h2><span className="kj" aria-hidden="true">新</span></div></div>
-      <div className="xp so-xp" ref={ref} {...attrsCarte(look)}><div className="xp-l" style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
+      <div className="xp so-xp" ref={ref} {...attrsCarte(look)}><div className="xp-ray">{W > 0 && <Rayon h={h} bord={bord} />}<div className="xp-l" style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
         {W > 0 && L.map(({ x, o }, i) => { const w = Math.floor(sera(i) - num), long = w > h * 0.9; return (
           <article key={cleSortie(x)} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={o.cover} />
             <div><Carte x={o} i={i} w={w} h={h} long={long} objets={objets} cover={o.cover} onOuvrir={() => ouvrirSortie(x)} menuFor={() => () => ({ title: o.title, entries: [{ label: "Ouvrir", onClick: () => ouvrirSortie(x) }, admin && { label: "Annoncer à la une", onClick: () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x })) }] })}
               bas={<span className="xp-so so-b"><b>{o.title}<small>{quoiSortie(x)}, {ilYa(x.at).toLowerCase()}</small></b></span>} />
               {admin && <button type="button" className="so-an" onClick={() => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x }))} data-testid={`sortie-annoncer-${x.id}`}><IoMegaphoneOutline size={15} aria-hidden="true" /> Annoncer à la une</button>}</div></article>); })}
-      </div></div></section>);
+      </div></div></div></section>);
 }
 // « Dernières sorties » : ce qui vient de se passer, tout seul. Vide, la section n'existe pas (Home).
 export default function Sorties({ v = "rangee", list = [], all, cats, admin = false }) {

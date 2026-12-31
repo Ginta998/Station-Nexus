@@ -7,6 +7,10 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "La une en plein écran : l'image va d'un bord à l'autre, sous le menu ; le titre arrive mot après mot et prend la police du monde de l'œuvre. Régler la une › Présentation.",
+          "Un vrai rayon sous les créations : à la couleur de la Station, en bois, en verre, en métal ou en papier. Éditeur de thème › Cartes.",
+          "Se détendre : une page de plus dans l'Atelier, pour les films, YouTube, la musique, les jeux et les livres, avec ce que tu avais laissé en route.",
+          "Mode simple en images : cinq grandes images, une seule pour tout l'écran, ou aucune. « Modifier » les change.",
           "Ta pile a le même dessin que l'accueil : de longues images à reprendre, avec où tu en es.",
           "Tour de contrôle : une vraie carte du Nexus. Les Stations du registre et les vrais chiffres, rien d'autre ; toucher un point mène à la bonne page.",
           "Tour, Nouveautés : ce qui vient de changer s'affiche en premier.",
@@ -535,6 +539,12 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Les pages arrivent d'un bloc : plus de pied de page seul au milieu du vide, ni de blocs qui se poussent (accueil, Planning, Soutien, Paramètres, Voyage).",
+          "Paramètres s'ouvre sans se figer.",
+          "Mannequin et autres artefacts : plus d'éclair clair à l'ouverture.",
+          "Éditeur de cartes : le titre sur l'image se voit, chaque lumière est différente sur les objets, et l'arrivée choisie se joue tout de suite.",
+          "Dernières sorties : les grands chiffres sont lisibles sur les images sombres.",
+          "La carte de la tour retrouve son ciel, son radar et ses trajets, avec les vraies Stations.",
           "L'accueil sait enfin où tu en es dans un livre (chapitre et avancée), et « Reprendre » y revient.",
           "Tour de contrôle : pages alignées sur la même colonne, toutes les pages visibles sur téléphone, plus de texte minuscule, Sayuri ne s'ouvre plus par-dessus la page Sécurité.",
           "Gribouille : plus de parties à plusieurs simulées ; ta régularité compte tes vrais jours.",

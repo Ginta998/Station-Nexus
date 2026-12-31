@@ -39,6 +39,7 @@ import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
 import { accorder, activer, brut, premierePage } from "@/components/atelier/nexusos/deuxBureaux";
 import { NIVEAUX, niveauDe } from "@/components/atelier/nexusos/systeme";
+import SimplePages from "@/components/atelier/nexusos/SimplePages";
 import Gestes, { prelirePortes, GESTES, GS_COURT, GS_IC } from "@/components/atelier/nexusos/Gestes";
 import { cp, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
 import { Tete } from "@/components/compagnie/Discussion";
@@ -539,7 +540,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const gesteDepart = useRef(null);
   const versGeste = (g0, e0) => { const etape = g0 === "promouvoir" ? e0 || "partager" : e0; const g = g0 === "promouvoir" ? "publier" : g0; /* d'anciens liens disent encore « promouvoir » */ son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
   versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || new URLSearchParams(window.location.search).get("etape") || ""; sessionStorage.removeItem("nx-at-etape"); const di = new URLSearchParams(window.location.search).get("discussion"); if (di) setTimeout(() => ouvrirDiscussion({ v: "moi", fil: di, plein: true }), 1200); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
-  useEffect(() => { const t = setTimeout(prelirePortes, 3500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(prelirePortes, 6000); return () => clearTimeout(t); }, []);
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise
@@ -851,7 +852,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <span className="nxo-esp" />
         {!gestes && <button className="h-creer" onClick={(e) => { if (window.__nxLong) { window.__nxLong = false; return; } creerMenu(e.currentTarget); }} onPointerDown={() => { clearTimeout(window.__nxLongT); window.__nxLongT = setTimeout(() => { window.__nxLong = true; setCapture(true); }, 550); }} onPointerUp={() => clearTimeout(window.__nxLongT)} onPointerLeave={() => clearTimeout(window.__nxLongT)} aria-haspopup="menu" data-testid="nxos-creer"><IoAdd size={16} /><span>Créer</span></button>}
         <button className="h-rech" onClick={onSearch} data-testid="nxos-recherche"><IoSearch size={15} /><span>Rechercher</span></button>
-        {edit && <button onClick={() => { son("clic"); setGalerie(true); }} data-testid="nxos-ajout-widget">+ Widget</button>}{edit && <button onClick={() => { son("clic"); setHabille(true); }} data-testid="nxos-habiller-btn">Habiller</button>}
+        {edit && !S.simple && <button onClick={() => { son("clic"); setGalerie(true); }} data-testid="nxos-ajout-widget">+ Widget</button>}{edit && !S.simple && <button onClick={() => { son("clic"); setHabille(true); }} data-testid="nxos-habiller-btn">Habiller</button>}
         <button className={"h-mod" + (edit ? " on" : "")} onClick={() => modifier(!edit)} data-testid="nxos-modifier" aria-label={edit ? "Terminé" : "Modifier le bureau"}>{!edit && <IoCreateOutline className="h-mod-ic" size={18} aria-hidden="true" />}<span className="h-mod-t">{edit ? "Terminé" : "Modifier"}</span></button>
         {estPc && fens.filter((f) => !f.min).length > 1 && <button className={"h-ic h-apercu" + (apercu ? " on" : "")} onClick={() => { son("clic"); setApercu((a) => !a); }} title="Toutes les fenêtres" aria-label="Toutes les fenêtres" data-testid="nxos-apercu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" /><rect x="13" y="4" width="8" height="7" /><rect x="3" y="13" width="8" height="7" /><rect x="13" y="13" width="8" height="7" /></svg></button>}
         <span className="h-date"><Montre f="dateCourte" /></span>
@@ -874,7 +875,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         {mise === "grille" && <div className="nxo-grilleapps" data-testid="nxos-grilleapps">{apps.map((k, i) => (
           <Cartouche key={k} k={k} i={i} S={S} pret={pret} onClick={() => { son("clic"); appVue(k); ouvrirApp(k); }} onContextMenu={(e) => cartMenu(e, k)} />))}</div>}
         <MotsBureau S={S} save={save} son={son} />
-        {S.simple && <div className="nxo-simple" data-testid="nxos-simple">{Object.keys(GESTES).map((g, i) => <button key={g} style={{ "--i": i }} onClick={() => ouvrirGeste(g)} data-testid={`nxos-simple-${g}`}><NxIcon name={GS_IC[g][0]}>{GS_IC[g][1]}</NxIcon><b>{g === "voyage" ? "Voyager" : g === "comptes" ? GS_COURT[g] : GESTES[g]}</b></button>)}</div>}
+        {S.simple && <SimplePages S={S} save={save} edit={edit} ouvrir={ouvrirGeste} son={son} />}
         <div className="nxo-plaque" ref={plaqueEl} hidden={S.simple || mise === "epure" || mise === "grille"}>
           {estPc && (S.pcMulti !== false) ? <>
           {/* 19 déc. (Brichel : « des pages comme sur téléphone ») : sur PC aussi, les bureaux glissent d'une page à l'autre ;
@@ -954,7 +955,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
         <span><button onClick={() => setSortie(null)}>Rester</button><button className="on" onClick={() => { const q = sortie; setSortie(null); son("ferme"); if (q === "shop") onShop?.(); else onLeave?.(); }} data-testid="nxos-sortie-ok">{sortie === "shop" ? "Aller au Shop" : "Y aller"}</button></span></div>}
       {reiFs && <div className="nxo-astuce" role="dialog" aria-label="Plein écran" data-testid="nxos-rei-fs"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Ton navigateur ne laisse pas une page passer en plein écran. Ajoute la Station à ton écran d'accueil : touche Partager, puis « Sur l'écran d'accueil ». Ouverte de là, elle prend tout l'écran, sans barre.</p>
         <span><button className="on" onClick={() => setReiFs(false)}>Compris</button></span></div>}
-      {qCalme && !boot && !creerOuv && !sortie && <div className="nxo-astuce calme-q" role="dialog" aria-label="Ton écran" data-testid="nxos-calme-q"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Avant de commencer : tu préfères un écran vivant, calme ou simple ? Calme, rien ne bouge ni ne surgit. Simple, cinq carrés et rien d'autre. Tu pourras changer quand tu veux.</p>
+      {qCalme && !boot && !creerOuv && !sortie && <div className="nxo-astuce calme-q" role="dialog" aria-label="Ton écran" data-testid="nxos-calme-q"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p>Avant de commencer : tu préfères un écran vivant, calme ou simple ? Calme, rien ne bouge ni ne surgit. Simple, cinq grandes images et rien d'autre. Tu pourras changer quand tu veux.</p>
         <span><button onClick={() => repCalme("vivant")} data-testid="nxos-calme-vivant">Vivant</button><button onClick={() => repCalme("calme")} data-testid="nxos-calme-oui">Calme</button><button className="on" onClick={() => repCalme("simple")} data-testid="nxos-calme-simple">Simple</button></span></div>}
       {astuce >= 0 && !qCalme && !creerOuv && !sortie && !fens.length && !plein && <div className="nxo-astuce" role="status" data-testid="nxos-astuce"><img src={faceUrl("rei", "sourire")} alt="" draggable="false" /><p><small>{astuce + 1} / {ASTUCES.length}</small>{ASTUCES[astuce]}</p>
         <span><button onClick={finAstuces}>Compris</button>{astuce < ASTUCES.length - 1 && <button className="on" onClick={() => setAstuce(astuce + 1)}>Suivant</button>}</span></div>}

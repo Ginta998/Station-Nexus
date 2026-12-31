@@ -60,6 +60,8 @@ export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, 
   );
 }
 
+// le rayon où tout est posé : le dessus, la tranche éclairée, l'ombre dessous ; il traverse l'écran et les créations glissent devant
+export const Rayon = ({ h, bord = 0 }) => <i className="xp-pl" aria-hidden="true" style={{ top: h + 4, left: -bord - 1, right: -bord - 1 }} />;
 function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, menuFor, onTout, C = 5 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
   const tel = W <= 760, g = Math.round(tel ? 16 : Math.max(16, Math.min(46, W * 0.019))), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
@@ -79,9 +81,10 @@ function Rangee({ titre, kanji, list, vue, objets, W, bord, covers, onOuvrir, me
       <header><h3>{titre}{kanji && <i lang="ja" aria-hidden="true">{kanji}</i>}</h3>
         {(b[0] || b[1]) && <button type="button" className="xp-tout" onClick={onTout}>Voir tout</button>}
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}</header>
+      <div className="xp-ray"><Rayon h={h} bord={bord} />
       <div className="xp-l" ref={r} onScroll={mesure} style={{ gap: g, ...(suite ? { marginRight: -bord, paddingRight: bord } : null) }}>
         {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} />; })}
-      </div>
+      </div></div>
     </section>
   );
 }

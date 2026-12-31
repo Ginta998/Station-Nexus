@@ -7,7 +7,7 @@ export const url = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } 
 // 31 déc. : l'image d'une porte arrive en fondu (avant : un carré noir, puis l'image d'un coup), et les premières pages l'ont déjà en main
 const LUES = new Set(); const adresse = (im) => (im?.backgroundImage || "").match(/url\("?(.+?)"?\)$/)?.[1] || "";
 const lire = (u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = () => { LUES.add(u); r(); }; i.src = u; });
-export const prelire = (cles) => { if (navigator.connection?.saveData) return; cles.reduce((p, k) => p.then(() => { const u = adresse(fond(k)); return u && !LUES.has(u) ? lire(u) : 0; }), Promise.resolve()); };
+export const prelire = (cles) => { if (navigator.connection?.saveData) return; const calme = () => new Promise((r) => (window.requestIdleCallback ? window.requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 300))); cles.reduce((p, k) => p.then(calme).then(() => { const u = adresse(fond(k)); return u && !LUES.has(u) ? lire(u) : 0; }), Promise.resolve()); };
 export function Porte({ im, t, s, neuf, i, onClick, id, children }) {
   const u = adresse(im); const [ok, setOk] = useState(() => !u || LUES.has(u)); useEffect(() => { if (ok) return undefined; let on = true; lire(u).then(() => on && setOk(true)); return () => { on = false; }; }, [u]); // eslint-disable-line react-hooks/exhaustive-deps
   return <button className={"gs-p" + (neuf ? " neuf" : "") + (ok ? "" : " att")} style={{ ...im, animationDelay: i * 0.05 + "s" }} onClick={onClick} data-testid={id}><span>{neuf && <em>Nouveau</em>}<b>{t}</b>{s && <small>{s}</small>}{children}</span></button>;

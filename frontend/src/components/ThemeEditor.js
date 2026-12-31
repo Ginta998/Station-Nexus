@@ -238,7 +238,7 @@ function CartesTab({ t, set }) {
     <div data-testid="theme-cartes">{[["Lumière et mouvement", ["lumiere", "couleur", "force", "image", "arrivee", "taille"]], ["Les cartes", ["forme", "matiere", "contour", "titre"]], ["Les objets", ["angle"]]].map(([titre, L]) => <div key={titre}><h4 className="ts-sub">{titre}</h4><div className="ts-dt">
       {L.map((ck) => <div key={ck}><span>{CARTE[ck].label}</span><Seg2 o={CARTE[ck].o} value={r.carte[ck]} onPick={(v) => { pose({ choix: { ...r.choix, [ck]: v } }); if (ck === "arrivee") rejouer(); }} tid={`theme-carte-${ck}`} /></div>)}
       {L.includes("arrivee") && <div><span>Quand on la touche</span><Seg2 o={OBJ_SURVOL} value={r.touche} onPick={(v) => pose({ toucheMis: v, survol: v })} tid="theme-survol" /></div>}
-      {L.includes("angle") && <div><span>Planche dessous</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagere: v })} tid="theme-bloc-etagere" /></div>}</div></div>)}</div>
+      {L.includes("arrivee") && <div><span>Le rayon, sous les créations</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => pose({ etagereMise: v })} tid="theme-bloc-etagere" /></div>}</div></div>)}</div>
     <button className="ts-btn ghost ts-reset" onClick={() => pose({ style: "", choix: {}, toucheMis: undefined })} data-testid="theme-cartes-origine">Revenir au style du thème</button>
   </>);
 }
