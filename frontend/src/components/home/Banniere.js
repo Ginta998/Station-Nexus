@@ -38,9 +38,9 @@ export default function Banniere({ isAdmin }) {
   const qc = useQueryClient();
   const { data: s } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const [edit, setEdit] = useState(null); const [busy, setBusy] = useState(false); const fileRef = useRef(null);
-  const imgSrc = useImg(edit ? edit.image : (s && s.banniere_image) || "");
-  // le crayon vit dans « Modifier » (MesOutils) : le titre reste nu
+  // ouvert aussi depuis « Modifier », dans la barre du haut
   useEffect(() => { if (!isAdmin || !s) return undefined; const f = () => { window.scrollTo({ top: 0, behavior: "smooth" }); setEdit({ titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 }); }; window.addEventListener("nx-banniere", f); return () => window.removeEventListener("nx-banniere", f); }, [isAdmin, s]);
+  const imgSrc = useImg(edit ? edit.image : (s && s.banniere_image) || "");
   if (!s) return null;
   const v = edit || { titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 };
   const titre = v.titre || s.name || "Station";
@@ -62,6 +62,7 @@ export default function Banniere({ isAdmin }) {
       <Titre texte={titre.toUpperCase()} t={v.tt} />
       {v.sous && !edit && <span className="ctag" key={v.sous} data-testid="home-banniere-sous">{(() => { let n = 0; return v.sous.split(" ").map((mot, j) => <span key={j} className="ctag-mot">{[...mot].map((c) => { const k = n++; return <span key={k} className="ctag-ch" style={{ animationDelay: `${k * 35}ms` }}>{c}</span>; })}{" "}</span>); })()}</span>}
       {edit && v.sous && <span className="ctag" data-testid="home-banniere-sous-apercu">{v.sous}</span>}
+      {isAdmin && !edit && <button type="button" className="bn-crayon" onClick={() => setEdit({ titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 })} aria-label="Modifier la bannière" title="Modifier la bannière" data-testid="home-banniere-edit"><IoCreateOutline size={15} /></button>}
       {edit && (
         <div className="bn-edit" data-testid="home-banniere-form">
           <label><span>// TITRE</span><input value={edit.titre} onChange={(e) => setEdit({ ...edit, titre: e.target.value })} maxLength={60} placeholder={s.name || "Le nom de ta Station"} data-testid="home-banniere-titre" /></label>

@@ -9,6 +9,7 @@ import { useApp } from "@/context/AppContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { listAnnouncements } from "@/lib/api";
 import StationMenu, { SoundBtn, ThemeBtn } from "@/components/StationMenu";
+import { ModifierBtn } from "@/components/nexus/Modifier";
 import { LiveBunny, StationWord } from "@/components/StationLogo";
 import { bunnyReact } from "@/lib/bunnyMood";
 
@@ -79,6 +80,7 @@ export default function TopBar({ onAdd, onProfile }) {
         <Cadran />
         <SoundBtn btn={btn} />
         <ThemeBtn btn={btn} />
+        <ModifierBtn btn={btn} />
         {/* les Paramètres, à côté des thèmes : un geste, sans ouvrir le menu */}
         <button data-testid="settings-top-btn" onClick={() => { sfx("nav"); nav("/parametres"); }} title="Paramètres" aria-label="Paramètres"
           className="p-2.5 border transition-colors" style={btn}>

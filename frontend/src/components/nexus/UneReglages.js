@@ -35,9 +35,9 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && !composeR.current) { e.stopImmediatePropagation(); retourR.current(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, []);
   useEffect(() => { if (corps.current) corps.current.scrollTop = 0; }, [ecran]);
   const byId = useMemo(() => Object.fromEntries(all.map((h) => [h.id, h])), [all]);
-  const enreg = (nUne, nOrdre = ordre, plus = null) => { setUne(nUne); setOrdre(nOrdre); const { une: _vieux, ...dem } = dernier.current?.demarrage || {}; // eslint-disable-line no-unused-vars
+  const enreg = (nUne, nOrdre = ordre) => { setUne(nUne); setOrdre(nOrdre); const { une: _vieux, ...dem } = dernier.current?.demarrage || {}; // eslint-disable-line no-unused-vars
     const F = nOrdre.filter((x) => !estAnnonce(x)); nUne = { ...nUne, rang: nUne.annonces?.length ? nOrdre : undefined };
-    const neuf = { ...dernier.current, featured_ids: F, featured_creation_id: F[0] || "", demarrage: plus ? { ...dem, ...plus } : dem, une: nUne }; dernier.current = neuf;
+    const neuf = { ...dernier.current, featured_ids: F, featured_creation_id: F[0] || "", demarrage: dem, une: nUne }; dernier.current = neuf;
     onChange(neuf); file.current = file.current.then(() => updateSettings(neuf).then((r) => { if (r && r.une === undefined) toast.info("Les créations sont gardées. Pour garder aussi les réglages de la une, mets à jour le serveur de ta Station.", { id: "une-serveur" }); else if (r && nUne.annonces?.length && !r.une?.annonces) toast.info("Tes annonces s'affichent ici, mais ta Station ne les garde pas encore : mets à jour son serveur dans Emergent.", { id: "une-serveur" }); }).catch(() => toast.error("La une n'a pas pu être enregistrée", { id: "une-ko" }))); };
   const poser = (id, p) => { const s = { ...(une.slides[id] || {}), ...p }; Object.keys(s).forEach((k) => (s[k] === "" || s[k] == null) && delete s[k]); enreg({ ...une, slides: { ...une.slides, [id]: s } }); };
   // les annonces : écrire la sienne, ou partir d'une sortie déjà remplie
@@ -49,7 +49,7 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
   const passer = (x) => enreg({ ...une, vues: [...(une.vues || []), ...x.cles].slice(-60) });
   const fraiches = sorties.filter((x) => !x.cles.every((c) => (une.vues || []).includes(c))).slice(0, 3);
   const fait = useRef(false); useEffect(() => { if (depart?.sortie && !fait.current) { fait.current = true; const deja = depart.sortie.unit === "oeuvre" && une.annonces.find((a) => a.oeuvre === depart.sortie.id && !a.uid); if (deja) setEcran(deja.id); else creerA(depart.sortie); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const general = (p, plus) => enreg({ ...une, ...p }, ordre, plus);
+  const general = (p) => enreg({ ...une, ...p });
   const bouger = (i, d) => { const o = [...ordre]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; enreg(une, o); };
   const retirer = (id) => { const s = { ...une.slides }; delete s[id]; enreg({ ...une, slides: s }, ordre.filter((x) => x !== id)); setEcran((e) => (e === id ? null : e)); };
   const basculer = (id) => { if (ordre.includes(id)) { enreg(une, ordre.filter((x) => x !== id)); return; } if (ordre.filter((x) => !estAnnonce(x)).length >= MAX) { toast.info(`La une tient ${MAX} créations au plus`); return; } enreg(une, [...ordre, id]); };
@@ -80,7 +80,7 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
           <button type="button" className="une-plus" onClick={() => { setQ(""); setEcran("ajout"); }} data-testid="une-ajouter"><IoAdd size={22} /> Ajouter des créations</button>
           <button type="button" className="une-plus deux" onClick={() => creerA()} data-testid="une-ecrire"><IoMegaphoneOutline size={21} /> Écrire une annonce</button>
           <section className="une-g">
-            {seg("Présentation", FORMES, (dernier.current || settings)?.demarrage?.une_forme || (une.forme === "affiche" ? "eventail" : une.forme || ""), (k) => general({ forme: k && k !== "plein" ? k : undefined }, { une_forme: k === "plein" ? k : "" }), "une-forme")}
+            {seg("Présentation", FORMES, une.forme === "affiche" ? "eventail" : une.forme || "", (k) => general({ forme: k || undefined }), "une-forme")}
             {vus.length > 1 && <>
               <label className="une-champ"><span className="une-nom">Temps par écran</span><select value={une.defaut} onChange={(e) => general({ defaut: +e.target.value })} data-testid="une-defaut">{DUREES.map((x) => <option key={x} value={x}>{x} secondes</option>)}</select></label>
               {!["eventail", "affiche"].includes(une.forme) && seg("Passage de l'une à l'autre", PASSAGES, une.passage || "", (k) => general({ passage: k || undefined }), "une-passage")}

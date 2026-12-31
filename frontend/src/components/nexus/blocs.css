@@ -479,3 +479,6 @@ html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel .lt::af
 @media (prefers-reduced-motion:reduce){.sx-exp .nb>*{animation:none}}
 /* les rayons de l'Explorer arrivent en fondu quand les œuvres sont chargées (au lieu de surgir) */
 .sx-exp .nx-root .ax-rack{animation:nbArrive .55s ease backwards}
+/* rayons de bois et de métal, toujours sombres : leurs titres restent clairs, même dans un thème clair */
+.sx-exp:is(.et-bois,.et-metal) .nx-root .ax-rack{--text-primary:#f6ecdc;--text-secondary:#d3c3ab;--ink:#f6ecdc;--muted:#d3c3ab;--brand-t:#f0c58e;color:#f6ecdc}
+.sx-exp:is(.et-bois,.et-metal) .nx-root .ax-rack-tag b{color:#f0c58e!important}

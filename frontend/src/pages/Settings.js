@@ -653,14 +653,14 @@ function ModeEconome({ fs }) {
 
 
 // 19 déc. (Brichel) : chaque créateur choisit ses étagères d'accueil, en objets ou en cartes ; rien d'autre ne change
-const ETAGERES = [["objets", "Objets", "本", "Tes œuvres deviennent des objets : livres, VHS, cassettes, vinyles."], ["cartes", "Cartes", "札", "Tes œuvres s'affichent en cartes : l'affiche de chacune en grand."]];
+const ETAGERES = [["objets", "Objets", "本", "Tes œuvres deviennent des objets : livres, VHS, cassettes, vinyles, rangés sur leurs étagères."], ["cartes", "Cartes", "札", "Tes œuvres s'affichent en cartes : l'affiche de chacune en grand, sur les mêmes étagères."]];
 function EtageresChoix({ fs, sfx }) {
   const [v, setV] = useState(null);
   useEffect(() => { getSettings().then((s) => setV(((s?.demarrage || {}).etageres || s?.etageres) === "cartes" ? "cartes" : "objets")).catch(() => setV("objets")); }, []);
   const choisir = async (k) => { setV(k); sfx?.("select");
     try { const s = await getSettings(); // rangé aussi dans « demarrage » (champ libre) : le serveur Emergent garde ce choix même s'il ne connaît pas encore « etageres »
-      await updateSettings({ ...s, etageres: k, experience: "nexus", demarrage: { ...(s?.demarrage || {}), etageres: k } }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Œuvres en cartes" : "Œuvres en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
-  return (<Section title="Cartes ou objets, en dehors de tes rangées" extra="— « Voir tout », Ta pile et la page d'une œuvre">
+      await updateSettings({ ...s, etageres: k, experience: "nexus", demarrage: { ...(s?.demarrage || {}), etageres: k } }); if (s?.experience !== "nexus") setExperience("nexus"); window.dispatchEvent(new CustomEvent("sx-settings")); toast.success(k === "cartes" ? "Étagères en cartes" : "Étagères en objets"); } catch (_) { toast.error("Le choix n'a pas pu être enregistré."); } };
+  return (<Section title="Les étagères de l'accueil" extra="— pour tous tes visiteurs ; seules les étagères changent">
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="etageres-grid">
       {ETAGERES.map(([k, l, kj, d]) => (
         <button key={k} data-testid={`etageres-${k}`} onClick={() => choisir(k)} className="relative text-left p-4 transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: v === k ? "2px solid var(--brand)" : "none" }}>
@@ -675,13 +675,13 @@ function EtageresChoix({ fs, sfx }) {
 // 31 déc. (Brichel) : l'accueil se règle sur l'accueil, au même endroit pour tout. Ici, seulement le chemin.
 function VersAccueil({ fs, sfx }) {
   const nav = useNavigate(); const va = (e) => { sfx?.("select"); nav("/"); setTimeout(() => window.dispatchEvent(new Event(e)), 500); };
-  return (<Section title="L'accueil de ta Station"><div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="vers-accueil">{[["nx-composer", "Composer mon accueil", "Ce que tu montres : tes rangées, leur ordre, en cartes ou en objets."], ["nx-studio", "Éditeur de thème", "À quoi ça ressemble : le style des cartes, les couleurs, le fond, les sons."]].map(([e, l, d]) => <button key={e} type="button" onClick={() => va(e)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid={"vers-" + e}><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><p className="text-base mt-1" style={{ color: "var(--text-secondary)" }}>{d}</p></button>)}</div></Section>);
+  return (<Section title="L'accueil de ta Station"><div className="grid grid-cols-1 gap-3" data-testid="vers-accueil">{[["nx-studio", "Éditeur de thème", "Les couleurs, le fond, les sons, et l'ordre des blocs de l'accueil."]].map(([e, l, d]) => <button key={e} type="button" onClick={() => va(e)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid={"vers-" + e}><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><p className="text-base mt-1" style={{ color: "var(--text-secondary)" }}>{d}</p></button>)}</div></Section>);
 }
 
 function PublicChoix({ fs, sfx }) {
   const qc = useQueryClient(); const [d, setD] = useState(() => qc.getQueryData(["settings"])?.demarrage || null); useEffect(() => { getSettings().then((s) => setD(s?.demarrage || {})).catch(() => setD({})); }, []); if (!d) return null;
   const met = async (k) => { const v = permis({ demarrage: d }, k) ? "non" : "oui", avant = d; setD({ ...d, ["pub_" + k]: v }); sfx?.("select"); try { const s = await getSettings(); await updateSettings({ ...s, demarrage: { ...(s?.demarrage || {}), ["pub_" + k]: v } }); window.dispatchEvent(new CustomEvent("sx-settings")); } catch (_) { setD(avant); toast.error("Le choix n'a pas pu être enregistré."); } };
-  return (<Section title="Ce que le public peut changer" extra="— pour lui seul, sur son appareil"><div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="public-choix">{PERMIS.map(([k, l, t]) => { const on = permis({ demarrage: d }, k); return (
+  return (<Section title="Ce que le public peut changer" extra="— pour lui seul, sur son appareil"><div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="public-choix">{PERMIS.map(([k, l, t]) => { const on = permis({ demarrage: d }, k); return (
     <button key={k} type="button" role="switch" aria-checked={on} onClick={() => met(k)} className="text-left p-4" style={{ ...fs, background: "var(--bg-secondary)", outline: on ? "2px solid var(--brand)" : "none" }} data-testid={`public-${k}`}><span className="flex items-baseline justify-between gap-3"><span className="font-display text-xl" style={{ color: "var(--text-primary)" }}>{l}</span><b style={{ color: on ? "var(--brand)" : "var(--text-secondary)" }}>{on ? "Oui" : "Non"}</b></span><p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>{t}</p></button>); })}</div></Section>);
 }
 

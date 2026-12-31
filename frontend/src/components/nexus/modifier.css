@@ -1,0 +1,35 @@
+/* Modifier mon accueil : de longues images, un titre dans la police du thème, une ligne de lumière. Rien d'autre. */
+.mdf{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:var(--bg-primary);color:var(--text-primary);outline:0;overflow:hidden;animation:mdfO .4s ease both}@keyframes mdfO{from{opacity:0}}
+.mdf header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 14px}
+.mdf h2{margin:0;font:500 clamp(28px,2.4vw,44px)/1.1 var(--font-display);letter-spacing:var(--display-spacing,0);text-transform:var(--display-transform,none);animation:mdfM .8s .08s cubic-bezier(.16,.9,.22,1) both}@keyframes mdfM{from{opacity:0;transform:translate3d(0,22px,0)}}
+.mdf header button{display:grid;place-items:center;width:48px;height:48px;margin-right:-10px;border:0;background:none;color:inherit;cursor:pointer}
+.mdf-l{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
+.mdf-l>button{--e:cubic-bezier(.16,.9,.22,1);position:relative;flex:1 0 98px;min-height:98px;display:flex;align-items:center;padding:14px 20px;border:0;background:none;color:inherit;text-align:left;cursor:pointer;overflow:hidden;isolation:isolate}
+/* l'image s'ouvre depuis la droite, puis se pose */
+.mdf-im{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,var(--bg-primary),color-mix(in srgb,var(--brand) 34%,var(--bg-primary)));animation:mdfI .95s calc(.1s + var(--i)*.075s) var(--e) both}@keyframes mdfI{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+.mdf-im img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;animation:mdfZ 1.7s calc(.1s + var(--i)*.075s) var(--e) both;transition:transform .8s var(--e)}@keyframes mdfZ{from{transform:scale(1.22)}}
+.mdf-l>button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg-primary) 6%,color-mix(in srgb,var(--bg-primary) 86%,transparent) 42%,color-mix(in srgb,var(--bg-primary) 8%,transparent) 88%);transition:opacity .5s}
+.mdf-l>button>i{position:absolute;right:16px;top:50%;translate:0 -50%;font:300 62px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-style:normal;color:#fff;opacity:.34;mix-blend-mode:overlay;animation:mdfK 1.2s calc(.3s + var(--i)*.075s) var(--e) both}@keyframes mdfK{from{opacity:0;transform:translate3d(26px,0,0)}}
+.mdf-t{display:block;min-width:0;max-width:76%;animation:mdfM .8s calc(.24s + var(--i)*.075s) var(--e) both}
+.mdf-t b{display:block;font:500 clamp(22px,1.7vw,30px)/1.16 var(--font-display);letter-spacing:var(--display-spacing,0);text-transform:var(--display-transform,none)}
+.mdf-t small{display:block;margin-top:5px;font:400 15px/1.35 var(--font-body);color:color-mix(in srgb,var(--text-primary) 76%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* la ligne de lumière, sous chaque image */
+.mdf-l u{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,var(--brand),transparent 78%);opacity:.55;transform-origin:0 0;animation:mdfU 1.1s calc(.2s + var(--i)*.075s) var(--e) both;transition:opacity .4s}@keyframes mdfU{from{transform:scaleX(0)}}
+@media(hover:hover){.mdf-l>button:hover .mdf-im img{transform:scale(1.05)}.mdf-l>button:hover u{opacity:1}.mdf-l>button:hover::before{opacity:.82}}
+.mdf-l>button:focus-visible{outline:2px solid var(--brand);outline-offset:-4px}
+/* le choix : la ligne touchée s'éclaire, les autres s'éteignent */
+.mdf .mdf-l>button{transition:opacity .3s,transform .4s var(--e,ease)}.mdf.part .mdf-l>button:not(.cette){opacity:0;transform:translate3d(-18px,0,0)}.mdf.part .cette .mdf-im img{transform:scale(1.07)}.mdf.part .cette::before{opacity:.5}
+.mdf.ferme{animation:mdfF .26s ease both}@keyframes mdfF{to{opacity:0}}
+/* sur ordinateur : de hautes images côte à côte, comme on choisit un jeu */
+@media(min-width:900px){
+  .mdf header{padding:34px 48px 26px}.mdf-l{flex-direction:row;gap:3px;overflow:hidden;padding:0 48px 48px}
+  .mdf-l>button{flex:1 1 0;min-width:0;align-items:flex-end;padding:26px 24px 30px}
+  .mdf-l>button::before{background:linear-gradient(0deg,var(--bg-primary) 4%,color-mix(in srgb,var(--bg-primary) 82%,transparent) 26%,transparent 66%)}
+  .mdf-im{animation-name:mdfIv}@keyframes mdfIv{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+  .mdf-t{max-width:100%}.mdf-t small{white-space:normal;font-size:16px}.mdf-l>button>i{top:26px;right:22px;translate:none;font-size:clamp(60px,5vw,110px)}
+}
+/* dans la barre du haut, au téléphone : l'heure laisse sa place au bouton */
+@media(max-width:560px){.sx-header:has([data-testid=modifier-btn]) .nx-cadran b{display:none}}
+@media(prefers-reduced-motion:reduce){.mdf,.mdf *{animation:none!important;transition:none!important}}
+/* une affiche debout, sans image paysage : ses couleurs seulement, jamais un titre coupé */
+.mdf-im img.flou{filter:blur(26px) saturate(1.3);scale:1.25}
