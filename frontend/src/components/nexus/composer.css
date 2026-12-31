@@ -50,3 +50,13 @@ html[data-compo] .sx-exp{padding-bottom:140px}
 .cpo,.cpo-bas,.cbr,.cbr-a,.cbr-c,.cbr-e,.cbr-v,.ts-panel,.ts-back{zoom:var(--zp,1)}
 @media(max-width:1100px) and (min-width:761px){.cpo{height:calc(52vh / var(--zp,1) / var(--uiz,1))}}
 @media(max-width:760px){.cpo{height:calc(62vh / var(--zp,1) / var(--uiz,1))}.ts-panel{height:calc(70vh / var(--zp,1) / var(--uiz,1))!important}}
+
+/* Composer s'ouvre aussi sans l'éditeur de thème : les couleurs et l'allure communes sont donc ici ET dans themeStudio.css (lignes « l'allure d'origine revient ») — changer les deux ensemble */
+.ts-panel,.ts-back,.cpo,.cpo-bas,.cbr,.cbr-a,.cbr-c,.cbr-v{--tp:#0d0c10;--t1:#19181d;--t2:#25232a;--t3:#38353e;--tl:var(--brand);--tlo:var(--on-brand,#fff);--tx:#f5f2ee;--tx2:#b9b4b6}
+@supports(color:oklch(from red l c h)){.ts-panel,.ts-back,.cpo,.cpo-bas,.cbr,.cbr-a,.cbr-c,.cbr-v{--tp:oklch(from var(--bg-primary) .145 min(c,.014) h);--t1:oklch(from var(--bg-primary) .205 min(c,.016) h);--t2:oklch(from var(--bg-primary) .27 min(c,.018) h);--t3:oklch(from var(--bg-primary) .36 min(c,.02) h);--tl:oklch(from var(--brand) clamp(.64,l,.84) c h);--tlo:oklch(from var(--brand) calc(clamp(0,(.7 - l)*1000,1)*.87 + .13) 0 h)}}
+.ts-panel{--ti:color-mix(in srgb,var(--tl) 20%,var(--t1))}.cpo{--ti:color-mix(in srgb,var(--tl) 20%,var(--t1))}
+.ts-panel :is(.ts-seg button,.ts-fonts button).on,.ts-panel .ts-bl .ts-seg button.on,.ts-panel .ts-vs .on,.ts-panel .ts-sons button.on:not(.ts-hide),.ts-panel .ts-hab-c.on,.cpo .cpo-t.on,.ts-panel .cpo-t.on,.cpo-g .on,.cpo-s .on{background:var(--ti)!important;color:var(--tx)!important;box-shadow:inset 0 -3px 0 var(--tl)}
+.ts-panel .ts-vs .on small,.ts-panel .ts-hab-c.on small,.cpo-t.on small{color:var(--tx2)!important}.ts-panel .ts-sons .on :is(svg,small){color:inherit}.ts-panel .ts-sons .on svg,.cpo-g .on i{color:var(--tl)}
+.ts-panel .ts-seg button{min-height:46px;border-radius:12px}.ts-panel .ts-alb button.on .ts-alb-c{box-shadow:0 0 0 3px var(--tl)}.tht.on{box-shadow:inset 0 -3px 0 var(--tl)}.tht,.ts-panel .cpo-t,.cpo .cpo-t,.ts-sons button:not(.ts-hide),.ts-panel .ts-hab-c,.ts-panel .ts-bl,.ts-panel .ts-pals button:not(.ts-hide),.ts-panel .ts-fonts button:not(.ts-hide),.cpo-g button{border-radius:12px}
+@media(max-width:760px){.ts-panel{border-radius:20px 20px 0 0}.cpo{border-radius:20px 20px 0 0}.ts-panel .ts-head{padding:12px 12px 4px 10px}.ts-panel .ts-tabs{padding-inline:6px}.ts-panel .ts-tabs button{min-height:62px}.ts-panel .ts-sous{padding:6px 18px 0;gap:20px}.ts-panel .ts-sous button{font-size:16px;padding:0}}
+.cpo footer .fort,.cpo-bas .fort{color:var(--tlo)!important}

@@ -28,7 +28,7 @@ export default function ThemeStudio({ onClose, section }) {
   const file = useRef(null);
   useEffect(() => { const h = document.documentElement; h.dataset.ts = "oui"; return () => { delete h.dataset.ts; }; }, []);
   const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() }), { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories }); const objs = useObjs(all, cats);
-  const L = useMemo(() => [...objs].sort((a, b) => !!b.cover - !!a.cover).slice(0, 3), [objs]), covers = useMemo(() => Object.fromEntries(L.map((x) => [x.id, x.cover])), [L]);
+  const L = useMemo(() => [...objs].sort((a, b) => !!b.cover - !!a.cover).slice(0, 9), [objs]), covers = useMemo(() => Object.fromEntries(L.map((x) => [x.id, x.cover])), [L]);
   const docOf = (k) => s.docs.find((d) => d.key === k);
 
   const open = (t) => { prev.current = theme; setDraft(t); setTheme(t.key, true); setEdit(t); };
@@ -68,14 +68,13 @@ export default function ThemeStudio({ onClose, section }) {
         <button className="ts-x" onClick={onClose} aria-label="Fermer" data-testid="theme-studio-close"><IoClose size={26} /></button>
       </header>
       <div className="ts-scroll">
-        <p className="ts-hint">À quoi ressemble ta Station. Tes rangées ne bougent pas : elles se règlent dans <button type="button" className="ts-lien" onClick={() => { onClose(); window.dispatchEvent(new Event("nx-composer")); }}>Composer</button>.</p>
         <div className="ts-actions">
           <button className="ts-btn" onClick={() => create()} data-testid="theme-new"><IoAdd size={22} /> Nouveau thème</button>
           <button className="ts-btn ghost" onClick={() => file.current?.click()} data-testid="theme-import"><IoCloudUploadOutline size={20} /> Importer</button>
           <input ref={file} hidden type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) imp(f); }} />
         </div>
         <h3>Tes créations</h3>
-        {!customs.length && <p className="ts-empty">Aucun thème perso. Pars de zéro, d'un modèle ou copie un thème d'origine.</p>}
+        {!customs.length && <p className="ts-empty">Aucun pour l'instant.</p>}
         <div className="ths">{customs.map((d) => <Row L={L} covers={covers} key={d.key} t={d} doc={d} on={theme === d.key} acts={{ apply: () => setTheme(d.key), edit: () => open({ ...newTheme(d), ...d }), dup: () => dup(d.key), flag, exp: () => exp(d.key), del: () => del(d.key) }} />)}</div>
         <h3>Les thèmes de la Station</h3>
         <div className="ths">{osList(s).filter((t) => !t.deleted).map((t) => <Row L={L} covers={covers} key={t.key} t={t} doc={docOf(t.key)} on={theme === t.key} os acts={{ drop: () => drop(t.key), apply: () => setTheme(t.key), edit: () => editOs(t.key), dup: () => create({ ...strip(osTheme(t.key)), origine: t.key, key: undefined, name: `${t.name} (copie)` }), flag, exp: () => download({ ...osTheme(t.key), ...(docOf(t.key) || {}) }), del: () => del(t.key) }} />)}</div>
@@ -99,10 +98,11 @@ export default function ThemeStudio({ onClose, section }) {
 export function VueTheme({ cle, def, L, covers }) {
   const ref = useRef(null), [la, setLa] = useState(false);
   useEffect(() => { const e = ref.current; if (!e || !("IntersectionObserver" in window)) { setLa(true); return undefined; } const o = new IntersectionObserver((E) => { if (E.some((x) => x.isIntersecting)) { setLa(true); o.disconnect(); } }, { rootMargin: "300px" }); o.observe(e); return () => o.disconnect(); }, []);
+  const T = useMemo(() => { const n = L.length ? [...String(cle)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % L.length : 0; return [...L.slice(n), ...L.slice(0, n)].slice(0, 3); }, [L, cle]); // chaque thème montre d'autres œuvres
   const look = useMemo(() => resolveBlocs(def?.blocs || {}, def?.origine || cle, def), [def, cle]);
   const b = def?.bg || {}, ly = b.layers || {}, d = b.type === "compose" && decorOf(ly.decor);
   const fond = d ? `url(${JSON.stringify(d.thumb)})` : b.type === "image" && b.url ? `url(${JSON.stringify(imgSrc(b.url))})` : b.type === "gradient" ? `linear-gradient(${b.angle ?? 160}deg,${(b.g || []).join(",")})` : "radial-gradient(120% 90% at 75% 0,color-mix(in srgb,var(--brand) 42%,transparent),transparent),radial-gradient(90% 90% at 0 100%,color-mix(in srgb,var(--brand-2) 26%,transparent),transparent)";
-  return <span className="thv" ref={ref} {...(def?.colors ? {} : { "data-theme": cle })} style={def?.colors ? cssVars(def) : undefined}>{la && <><i style={{ backgroundImage: fond }} />{L.length > 0 && <Mini list={L} covers={covers} look={look} objets={false} />}</>}</span>;
+  return <span className="thv" ref={ref} {...(def?.colors ? {} : { "data-theme": cle })} style={def?.colors ? cssVars(def) : undefined}>{la && <><i style={{ backgroundImage: fond }} />{L.length > 0 && <Mini list={T} covers={covers} look={look} objets={false} />}</>}</span>;
 }
 function Row({ t, doc, on, builtin, os, acts, L, covers }) {
   const enabled = builtin ? (doc ? doc.enabled !== false && (doc.enabled === true || !DEFAULT_MASKED.includes(t.key)) : !DEFAULT_MASKED.includes(t.key)) : doc?.enabled !== false;
