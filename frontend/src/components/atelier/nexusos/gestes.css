@@ -144,3 +144,4 @@
 /* Se détendre (31 déc.) : les portes, puis ce qu'on avait laissé en route, visible sans descendre */
 .gs-portes.dt{min-height:calc(100dvh - 560px)}@media(min-width:900px){.gs-portes.dt{min-height:calc(100dvh - 640px);grid-auto-rows:minmax(300px,1fr)}}
 .dt-r .gs-t.on .gs-im{box-shadow:0 0 0 3px var(--acc)}
+.gs-p::after{content:"";position:absolute;inset:0;z-index:-1;background:#1b1b20;opacity:0;transition:opacity .3s ease;pointer-events:none}.gs-p.att::after{opacity:1}

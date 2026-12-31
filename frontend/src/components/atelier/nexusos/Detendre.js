@@ -9,7 +9,7 @@ import { arcadeApi } from "@/lib/arcade";
 import { imgSrc } from "@/lib/atelier";
 import { vidOf } from "@/lib/une";
 import { vhsCover } from "@/components/atelier/VhsShelf";
-import { fond, url, Porte, Tuile } from "./gestesCommun";
+import { fond, prelire, url, Porte, Tuile } from "./gestesCommun";
 
 const lu = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
 const sec = (k) => { try { return +localStorage.getItem(k) || 0; } catch (_) { return 0; } };
@@ -23,6 +23,8 @@ const PORTES = [
   { k: "alexandrie", t: "Un livre", s: "Ta bibliothèque", im: "nostalgie-012" },
 ];
 
+// une fois le bureau au calme : les images des deux pages qu'on ouvre le plus, l'une après l'autre
+export const prelirePortes = () => prelire([...PORTES.map((x) => x.im), "nostalgie-001", "estampe-018", "nocturne-100", "vienne-013", "nostalgie-030", "licinio-27"]);
 export default function Detendre({ at, apps, nouveaux, radio, ouvrirApp, ouvrirVue }) {
   const a = (k) => apps.includes(k); const P = PORTES.filter((x) => a(x.k));
   const { books } = useAlexCatalog();

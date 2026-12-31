@@ -15,6 +15,7 @@ import { useCreations, enCours } from "./oeuvres";
 import Publier from "./Publier";
 import MesComptes from "./MesComptes";
 import Detendre from "./Detendre";
+export { prelirePortes } from "./Detendre";
 import Envoyer, { Deja } from "./Envoyer";
 import VoyagePage from "@/components/voyage/VoyagePage";
 import { allTemplates, forkBuiltin, hideBuiltin, templateHtml, typeContent, DRIVE_TYPES, TEMPLATE_CATS, CAT_ORDER } from "@/lib/templates";

@@ -80,12 +80,14 @@ export default function ModuleFrame({ page }) {
   useEffect(() => { const m = (e) => { if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow || e.data?.nx !== "module" || e.data.type !== "journal" || !e.data.doc) return;
       window.__nxJournalDoc = { art: e.data.art, doc: e.data.doc, titre: e.data.titre, couv: e.data.couv }; window.__nxos?.ouvrirApp?.("journal", { name: "journal", edit: "", n: Date.now() }); };
     window.addEventListener("message", m); return () => window.removeEventListener("message", m); }, []);
+  // 31 déc. (Brichel : « clignotant partout ») : la page se montre une fois à ses couleurs, jamais claire un instant avant
+  const [vu, setVu] = useState(false); useEffect(() => { if (!pret.data) return undefined; const t = setTimeout(() => setVu(true), 2500); return () => clearTimeout(t); }, [!!pret.data]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!P) return null;
   if (etat) return <ArtefactEnPause nom={P.n} etat={etat} />;
   if (!pret.data) return <section className="at-view at-module" data-testid={`atelier-${page}`}><div style={{ padding: "clamp(20px,4vw,48px)" }}>{pret.isError ? <div role="alert"><h1>{P.n} n'arrive pas</h1><p>La Station n'a pas répondu. Rien n'est perdu.</p><button className="at-btn" onClick={() => pret.refetch()} data-testid="module-reessayer">Réessayer</button></div> : <p role="status">{P.n} s'ouvre…</p>}</div></section>;
   return (
     <section className="at-view at-module" data-testid={`atelier-${page}`}>
-      <iframe ref={ref} title={P.n} src={`${process.env.PUBLIC_URL || ""}/modules/${P.dossier}/index.html?mode=atelier`} style={{ height: h }} allow="fullscreen" />
+      <iframe ref={ref} title={P.n} src={`${process.env.PUBLIC_URL || ""}/modules/${P.dossier}/index.html?mode=atelier`} style={{ height: h, animation: "none", opacity: vu ? 1 : 0, transition: "opacity .22s ease" }} onLoad={() => requestAnimationFrame(() => setVu(true))} allow="fullscreen" />
     </section>
   );
 }

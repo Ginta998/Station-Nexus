@@ -39,7 +39,7 @@ import FondVideo from "@/components/atelier/nexusos/FondVideo";
 import { NxIcon } from "@/lib/icons";
 import { accorder, activer, brut, premierePage } from "@/components/atelier/nexusos/deuxBureaux";
 import { NIVEAUX, niveauDe } from "@/components/atelier/nexusos/systeme";
-import Gestes, { GESTES, GS_COURT, GS_IC } from "@/components/atelier/nexusos/Gestes";
+import Gestes, { prelirePortes, GESTES, GS_COURT, GS_IC } from "@/components/atelier/nexusos/Gestes";
 import { cp, ouvrirDiscussion, useAvant, useCp } from "@/components/compagnie/etat";
 import { Tete } from "@/components/compagnie/Discussion";
 import "./voyage.css";
@@ -539,6 +539,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   const gesteDepart = useRef(null);
   const versGeste = (g0, e0) => { const etape = g0 === "promouvoir" ? e0 || "partager" : e0; const g = g0 === "promouvoir" ? "publier" : g0; /* d'anciens liens disent encore « promouvoir » */ son("ouvre"); setTout(false); setPlein(null); gesteDepart.current = etape || null; gesteDepart.tour = (gesteDepart.tour || 0) + 1; setGeste(g); majGeste((x) => x + 1); };
   versR.current = versGeste; useEffect(() => { const f = (e) => versR.current(e.detail?.g, e.detail?.etape); window.addEventListener("nx-etape", f); let x = ""; try { x = sessionStorage.getItem("nx-at-etape") || new URLSearchParams(window.location.search).get("etape") || ""; sessionStorage.removeItem("nx-at-etape"); const di = new URLSearchParams(window.location.search).get("discussion"); if (di) setTimeout(() => ouvrirDiscussion({ v: "moi", fil: di, plein: true }), 1200); } catch (_) { /* rien */ } const t = x ? setTimeout(() => versR.current(...x.split("/")), 60) : 0; return () => { window.removeEventListener("nx-etape", f); clearTimeout(t); }; }, []);
+  useEffect(() => { const t = setTimeout(prelirePortes, 3500); return () => clearTimeout(t); }, []);
   const ouvrirGeste = (g) => { son(geste === g ? "ferme" : "ouvre"); setTout(false); setCreerOuv(null); setPlein(null); setGeste((x) => (x === g ? null : g)); };
   const deGeste = (f) => (...a) => { setGeste(null); f?.(...a); };
   // quitter Nexus OS (ta Station, le Nexus Shop) : Rei demande d'abord, jamais de sortie surprise

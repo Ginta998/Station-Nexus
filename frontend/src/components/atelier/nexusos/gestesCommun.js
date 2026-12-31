@@ -1,10 +1,16 @@
 // Les pièces communes des pages du dock : une porte (grande image), une tuile (une affiche).
+import { useEffect, useState } from "react";
 import { IoArrowForward, IoCheckmark, IoOptionsOutline } from "react-icons/io5";
 import { decorOf } from "@/lib/decors";
 export const fond = (k) => { const d = decorOf(k); return d ? { backgroundImage: `url(${d.full || d.thumb})` } : undefined; };
 export const url = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
+// 31 déc. : l'image d'une porte arrive en fondu (avant : un carré noir, puis l'image d'un coup), et les premières pages l'ont déjà en main
+const LUES = new Set(); const adresse = (im) => (im?.backgroundImage || "").match(/url\("?(.+?)"?\)$/)?.[1] || "";
+const lire = (u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = () => { LUES.add(u); r(); }; i.src = u; });
+export const prelire = (cles) => { if (navigator.connection?.saveData) return; cles.reduce((p, k) => p.then(() => { const u = adresse(fond(k)); return u && !LUES.has(u) ? lire(u) : 0; }), Promise.resolve()); };
 export function Porte({ im, t, s, neuf, i, onClick, id, children }) {
-  return <button className={"gs-p" + (neuf ? " neuf" : "")} style={{ ...im, animationDelay: i * 0.05 + "s" }} onClick={onClick} data-testid={id}><span>{neuf && <em>Nouveau</em>}<b>{t}</b>{s && <small>{s}</small>}{children}</span></button>;
+  const u = adresse(im); const [ok, setOk] = useState(() => !u || LUES.has(u)); useEffect(() => { if (ok) return undefined; let on = true; lire(u).then(() => on && setOk(true)); return () => { on = false; }; }, [u]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <button className={"gs-p" + (neuf ? " neuf" : "") + (ok ? "" : " att")} style={{ ...im, animationDelay: i * 0.05 + "s" }} onClick={onClick} data-testid={id}><span>{neuf && <em>Nouveau</em>}<b>{t}</b>{s && <small>{s}</small>}{children}</span></button>;
 }
 export function Tuile({ im, t, s, onClick, id, on }) {
   return <button className={"gs-t" + (on ? " on" : "")} onClick={onClick} data-testid={id}><span className="gs-im" style={im}>{!im && <i>{(t || "?")[0]}</i>}</span><b>{t}</b>{s && <small>{s}</small>}</button>;
