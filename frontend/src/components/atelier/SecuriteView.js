@@ -99,7 +99,7 @@ export default function SecuriteView({ onClose, vers = "" }) {
   return (
     <section className="at-view sec" data-testid="atelier-securite">
       <header className={"sec-hero s-" + state}>
-        <div className="sec-por"><img src={m.portrait} alt={m.nom} draggable="false" /><span className="sec-ring" aria-hidden="true" /><span className="sec-tag mono">{m.nom.toUpperCase()} · {m.role.toUpperCase()}</span></div>
+        <div className="sec-por"><img src={m.portrait} alt={m.nom} draggable="false" /><span className="sec-ring" aria-hidden="true" /><span className="sec-tag mono">{m.nom.toUpperCase()}</span></div>
         <div className="sec-console">
           <p className="at-eyebrow mono">// SÉCURITÉ · TOI SEUL VOIS CETTE PAGE</p>
           {onClose && <button className="sec-close" onClick={onClose} aria-label="Fermer la page Sécurité" data-testid="sec-close">✕</button>}
