@@ -302,7 +302,7 @@ export default memo(function Explorer({ rayons, covers, settings, objets, onOuvr
 export function Mini({ list, covers, look, objets, v = "face" }) {
   const ref = useRef(null), tr = v === "tranche", ev = v === "eventail", pa = v === "paysage", l2 = useMemo(() => lookDe(look, objets, poseDe(v)), [look, objets, v]), h = pa ? 150 : 190, L = list.slice(0, tr ? 5 : pa ? 2 : 3), c = ev ? 1 : 0;
   useEffect(() => { [...(ref.current?.children || [])].forEach((e, i) => e.classList.toggle("ch", i === c)); }, [c, L.length, v, objets]);
-  if (v === "grand") { const x = L[0]; return x ? <span className="mi-g" inert><Image x={x} src={large(x) || covers[x.id]} />{objets ? <Objet x={x} cover={covers[x.id]} w={92} h={122} /> : null}<b>{x.title}</b></span> : null; }
+  if (v === "grand") { const x = L[0]; return x ? <span className="mi-g" inert><Image x={x} src={large(x) || covers[x.id]} />{objets ? <Objet x={x} cover={covers[x.id]} w={92} h={122} /> : null}{(objets || x.it.has_bg) && <b>{x.title}</b>}</span> : null; }
   if (v === "constellation") return <span className="mi-c" inert aria-hidden="true"><i /><i /><i /><i /><i /></span>;
   const s = tr ? 34 : 0, w = (i) => (tr ? 128 : pa ? 280 : ev ? 122 : L.length === 1 && !objets ? 270 : !i && !objets ? 236 : 127);
   return <span className="mi-r" inert><span className="xp" data-vue={pa ? "paysage" : "rails"} {...attrsCarte(l2)}><span className={"xp-l" + (tr ? " tr" : ev ? " mi" : "")} ref={ref} style={{ gap: tr ? 4 : 12, "--h": h + "px", "--pe": "700px", "--pad": "14px", ...(tr ? { "--fw": "140px", "--s": s + "px" } : null) }}>

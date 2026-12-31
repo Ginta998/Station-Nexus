@@ -52,7 +52,7 @@ const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["bran
 
 export default function ThemeEditor({ initial, onCancel, onSaved, section }) {
   const [t, setT] = useState(initial);
-  const dep = SECTIONS.find(([k]) => k === section) || SECTIONS[3]; const [tab, setTab] = useState(dep[0]), [sous, setSous] = useState(dep[3][0][0]);
+  const dep = SECTIONS.find(([k]) => k === section) || SECTIONS[0]; const [tab, setTab] = useState(dep[0]), [sous, setSous] = useState(dep[3][0][0]);
   useEffect(() => { setDraft(t); }, [t]);
   const set = (patch) => setT((o) => ({ ...o, ...patch }));
   const sub = (k, patch) => setT((o) => ({ ...o, [k]: { ...(o[k] || {}), ...patch } }));
