@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { IoShuffle, IoStar, IoStarOutline } from "react-icons/io5";
 import { themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
@@ -6,7 +7,7 @@ import Accordeon from "@/components/atelier/nexusos/Accordeon";
 // Les thèmes en accordéon : une rangée par famille, avec le même accordéon que « Habiller » (rien ne change de taille, ça glisse).
 function lameTheme(t) {
   const d = themeDef(t.key) || {}; const c = d.colors || {}; const b = d.bg || {}; const dec = b.type === "compose" ? decorOf(b.layers?.decor) : null;
-  return { id: t.key, img: dec?.full || (b.type === "image" && b.url) || "", nom: t.name, sous: t.tagline, kanji: t.kanji, coul: [c.bg || t.swatch?.[0], c.brand || t.swatch?.[1]], testid: `theme-${t.key}`,
+  return { id: t.key, vig: dec?.thumb || "", img: dec?.full || (b.type === "image" && b.url) || "", nom: t.name, sous: t.tagline, kanji: t.kanji, coul: [c.bg || t.swatch?.[0], c.brand || t.swatch?.[1]], testid: `theme-${t.key}`,
     police: d.font_display ? `"${d.font_display}", var(--font-display)` : "var(--font-display)" };
 }
 // Quatre familles au plus : la nature en pixel, la ville et les néons, les tableaux, et les thèmes à toi
@@ -23,8 +24,19 @@ function themeFam(k, over = {}) {
   if (b?.type === "scene" || /cosmos|espace|space|star|galax/i.test(b?.layers?.decor || "")) return "espace";
   return "nature";
 }
-export default function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard = [], onPick, onDefault, onHasard, fams = {}, onFam, petit }) {
+// Le choix rapide, dans la barre du haut (31 déc., Brichel : « beaucoup trop énorme ») : une famille à la fois, de petites vignettes avec leur nom. L'accordéon en grand reste dans Paramètres et dans l'éditeur.
+function Grille({ rows, theme, onPick }) {
+  const [f, setF] = useState(() => rows.find((r) => r.list.some((t) => t.key === theme))?.k || rows[0]?.k); const r = rows.find((x) => x.k === f) || rows[0];
+  const l = useRef(null); useEffect(() => { const e = l.current, b = e?.querySelector(".on"); if (b) e.scrollLeft = b.offsetLeft - e.clientWidth / 2 + b.offsetWidth / 2; }, [f]); // le thème choisi est tout de suite sous les yeux
+  if (!r) return null;
+  return (<div className="thg" data-testid="theme-grid">
+    {rows.length > 1 && <div className="thg-f" role="tablist" aria-label="Familles de thèmes">{rows.map((x) => <button type="button" role="tab" key={x.k} aria-selected={x === r} className={x === r ? "on" : ""} onClick={() => setF(x.k)} data-testid={`theme-fam-${x.k}`}>{x.label}</button>)}</div>}
+    <div className="thg-l" key={r.k} ref={l}>{r.list.map(lameTheme).map((x) => <button type="button" key={x.id} className={x.id === theme ? "on" : ""} aria-pressed={x.id === theme} onClick={() => onPick(x.id, x.nom)} data-testid={x.testid}><span style={{ background: `linear-gradient(135deg, ${x.coul[0]}, ${x.coul[1]})` }}>{x.img && <img src={x.vig || x.img} alt="" loading="lazy" decoding="async" />}</span><b>{x.nom}</b></button>)}</div>
+  </div>);
+}
+export default function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard = [], onPick, onDefault, onHasard, fams = {}, onFam, petit, grille }) {
   const rows = THEME_FAMS.map(([k, label]) => ({ k, label, list: themes.filter((t) => themeFam(t.key, fams) === k) })).filter((r) => r.list.length);
+  if (grille) return <Grille rows={rows} theme={theme} onPick={onPick} />;
   // les deux réglages de l'artiste : au hasard, par défaut ; et la famille où ranger le thème
   const reglages = (x, on) => (<>
     <span className={"tha-chips" + (on ? " on" : "")}>

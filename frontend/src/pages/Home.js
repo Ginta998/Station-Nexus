@@ -631,8 +631,9 @@ export default function Home() {
   const cacheBloc = (k, x) => { const f = new Set(blocs.off); x ? f.add(k) : f.delete(k); poserBlocs(blocs.order, f); };
   const barre = (k) => { const vus = blocs.order.filter((x) => !blocs.off.has(x)), i = vus.indexOf(k); return <BarreBloc k={k} nom={k === "explorer" ? "Mes rangées" : blocOf(k).label} haut={i <= 0} bas={i === vus.length - 1} onMonter={() => bougeBloc(k, -1)} onDescendre={() => bougeBloc(k, 1)} onCacher={k === "explorer" ? null : () => cacheBloc(k, true)} onRegler={k === "une" ? () => setUneOpen(true) : k === "sorties" ? () => compo({ sel: "sorties", et: 0 }) : null} />; };
   const outils = isAdmin && experience === "nexus" && !compose && !uneOpen && !regle && !studioOpen && <MesOutils une={() => setUneOpen(true)} sortie={() => setRegle(prochaine ? (prochaine.cachee ? { ...prochaine, montrer: true } : prochaine) : "neuf")} sortieDit={prochaine ? prochaine.titre : "Choisir une date, lancer le compte à rebours"}
-    annoncer={sorties?.[0] ? () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: sorties[0] })) : null} brouillons={aPublier} publier={toutEnLigne} enCours={miseEnLigne} />;
-  const sxCls = "sx-exp" + (experience === "nexus" ? " acx" : "") + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
+    annoncer={sorties?.[0] ? () => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: sorties[0] })) : null} brouillons={aPublier} publier={toutEnLigne} enCours={miseEnLigne} ouvrir={openEditItem}
+    supprimer={async (it) => { try { await deleteCreation(it.id); toast.success(`« ${it.title} » est supprimé`); refetch(); } catch (e) { toast.error("Ce brouillon n'a pas pu être supprimé. Réessaie dans un instant."); } }} />;
+  const sxCls = "sx-exp" + (experience === "nexus" ? " acx" + (blocs.sol != null ? " solm" + (blocs.sol < 60 ? " solb" : "") : "") : "") + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
 
   // 31 déc. (Brichel : « clignotant partout ») : l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
   const attend = (!pret || sortiesQ || !compteLu) && !trop && !failureCount && !isError;
@@ -644,7 +645,7 @@ export default function Home() {
       {tapeId && <JournalOverlay id={tapeId} onClose={() => setTapeId("")} />}
       {regle && <ReglerSortie d={regle === "neuf" ? null : regle} creations={toutes} onClose={() => setRegle(null)} versPage={(d) => openEditItem(d.it, d.genre === "suite" ? "content" : "date")} />}
 
-      <div className={sxCls} ref={sxRef}>
+      <div className={sxCls} ref={sxRef} style={blocs.sol != null ? { "--so": blocs.sol + "%" } : undefined}>
         {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
         {shownBlocs.map((k) => <Fragment key={k}>{compose && barre(k)}<div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}

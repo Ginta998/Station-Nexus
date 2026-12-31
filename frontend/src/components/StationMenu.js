@@ -59,17 +59,14 @@ export function ThemeBtn({ btn: bstyle = btn }) {
         <div className="sx-sound-menu sx-theme-menu" data-testid="theme-menu">
           <p className="stm-act" data-testid="theme-actuel"><span className="sw" style={{ background: actif ? `linear-gradient(135deg, ${actif.swatch[0]}, ${actif.swatch[1]} 55%, ${actif.swatch[2]})` : "var(--brand)" }} /><span>Ton thème : <b>{actif?.name || d?.name || "Abysse"}</b></span></p>
           {decors.length > 1 && <>
-            <p className="stm-h mono">DÉCOR</p>
             <div className="stm-dec">
               {decors.map((id) => { const x = decorOf(id); return x && <button key={id} type="button" className={picked && id === cur ? "on" : ""} title={x.label} onClick={() => { sfx("select"); setDecorPick(theme, id); }}><img src={x.thumb} alt="" /></button>; })}
               <button type="button" className={"auto" + (!picked ? " on" : "")} onClick={() => { sfx("select"); setDecorPick(theme, ""); }}>Auto</button>
             </div>
           </>}
-          {peut("theme") && <p className="stm-h mono">THÈMES · {THEMES.length}</p>}
-          {peut("theme") && <Suspense fallback={null}><ThemeAccordion petit themes={THEMES} theme={theme} isAdmin={false} onPick={(k) => { sfx("select"); setTheme(k); }} fams={st0?.theme_fams || {}} /></Suspense>}
+          {peut("theme") && <Suspense fallback={null}><ThemeAccordion grille themes={THEMES} theme={theme} isAdmin={false} onPick={(k) => { sfx("select"); setTheme(k); }} fams={st0?.theme_fams || {}} /></Suspense>}
           <div>
             {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Changer le thème, en grand</span><span className="kj">→</span></button>}
-            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-composer")), 400); }} data-testid="theme-open-composer"><span className="nm">Composer mon accueil</span><span className="kj">→</span></button>}
           </div>
         </div>
       </>, document.body)}

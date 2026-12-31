@@ -307,8 +307,10 @@ function ComposeEditor({ L, put }) {
 }
 
 function BgTab({ t, sub, set }) {
-  const b = t.bg || {};
+  const b = t.bg || {}, r = resolveBlocs(t.blocs, t.origine || t.key, t), pose = Object.values(r.hab).some((h) => ["plein", "verre", "papier", "couleur"].includes(h.fond)), so = r.sol ?? (pose ? (r.hab.explorer?.fond === "verre" ? 80 : 90) : 0);
   return (<>
+    {/* la dalle (31 déc., Brichel) : ce qui sépare le décor des rangées, de rien du tout à un fond plein */}
+    <div data-testid="theme-dalle"><Range label="Opacité de la dalle" value={so} max={100} step={5} unit=" %" onChange={(v) => set({ blocs: toRaw({ ...r, sol: v }) })} /><p className="ts-hint">La dalle, c'est le fond posé derrière tes rangées. Plus elle est légère, plus ton décor se voit.</p></div>
     <div className="ts-seg ts-wrap">{[["scene", "Scène"], ["compose", "Décor"], ["gradient", "Dégradé"], ["image", "Image"], ["video", "Vidéo"]].map(([v, l]) => <button key={v} className={b.type === v ? "on" : ""} onClick={() => sub("bg", v === "compose" && !b.layers ? { type: v, layers: DEFAULT_LAYERS } : { type: v })} data-testid={`theme-bg-${v}`}>{l}</button>)}</div>
     {b.type === "scene" && <>
       <Field label="Scène animée d'un thème d'origine"><select value={b.scene || t.base} onChange={(e) => sub("bg", { scene: e.target.value })} data-testid="theme-scene">{THEMES.map((x) => <option key={x.key} value={x.key}>{x.kanji} {x.name}</option>)}</select></Field>

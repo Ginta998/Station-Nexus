@@ -153,9 +153,9 @@ export function resolveBlocs(raw = {}, cle = "", def = null) {
   const choixO = raw.objet ? garde(raw.objet) : Object.fromEntries(Object.entries(choix).filter(([k]) => ["angle", "marque", "reflet", "vedette", "fond", "taille", "arrivee", "pose", "poseo", "lumiere", "couleur", "force"].includes(k)));
   const objet = Object.fromEntries(Object.entries(CARTE).map(([k, { o, d }]) => [k, choixO[k] || sty.o?.[k] || (k === "dessin" ? "nue" : k === "miroir" ? "non" : k === "taille" ? carte.taille : sty.c[k]) || d || o[0][0]]));
   const et = ETAGERES.some(([k]) => k === raw.etagere) ? raw.etagere : "";
-  return { order, off, v, hab, carte, objet, choix, choixO, etagereMis: et, style: raw.carte?.style || "", touche: raw.carte?.touche ?? "", toucheMis: raw.carte?.touche, repos: raw.repos || "", survol: raw.survol || "", etagere: (et || (sty.et === "papier" && def?.colors && !clair(def.colors.bg) ? "" : sty.et) || "").replace("origine", ""), planche: raw.planche || "" };
+  return { order, off, v, hab, carte, objet, choix, choixO, etagereMis: et, style: raw.carte?.style || "", touche: raw.carte?.touche ?? "", toucheMis: raw.carte?.touche, repos: raw.repos || "", survol: raw.survol || "", etagere: (et || (sty.et === "papier" && def?.colors && !clair(def.colors.bg) ? "" : sty.et) || "").replace("origine", ""), planche: raw.planche || "", sol: Number.isFinite(raw.sol) ? Math.max(0, Math.min(100, raw.sol)) : null };
 }
-export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, etagere: r.etagereMis, ...(r.planche ? { planche: r.planche } : {}), carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) }, objet: r.choixO });
+export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, etagere: r.etagereMis, ...(r.planche ? { planche: r.planche } : {}), ...(r.sol != null ? { sol: r.sol } : {}), carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) }, objet: r.choixO });
 
 // Les blocs du thème actif
 export function useBlocs() {
