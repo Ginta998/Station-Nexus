@@ -41,7 +41,7 @@ import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
 import { blocsAccueil, compo, garder, ouvrirCompo, useAccueil, useCompo } from "@/lib/accueil";
-import { BarreBloc, Entree } from "@/components/nexus/ComposerBarres";
+import { allerA, BarreBloc, Entree } from "@/components/nexus/ComposerBarres";
 import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
@@ -636,7 +636,7 @@ export default function Home() {
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
   // Composer : l'ordre et les blocs montrés appartiennent à l'accueil, plus au thème
   const poserBlocs = (order, off) => garder({ blocs: { order, off: [...off] } });
-  const bougeBloc = (k, d) => { const o = [...blocs.order], vus = o.filter((x) => !blocs.off.has(x)), j = o.indexOf(vus[vus.indexOf(k) + d]), i = o.indexOf(k); [o[i], o[j]] = [o[j], o[i]]; poserBlocs(o, blocs.off); setTimeout(() => { const e = document.querySelector(`[data-testid="compo-bloc-${k}"]`); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 84, behavior: "smooth" }); }, 90); };
+  const bougeBloc = (k, d) => { const o = [...blocs.order], vus = o.filter((x) => !blocs.off.has(x)), j = o.indexOf(vus[vus.indexOf(k) + d]), i = o.indexOf(k); [o[i], o[j]] = [o[j], o[i]]; poserBlocs(o, blocs.off); setTimeout(() => { allerA(document.querySelector(`[data-testid="compo-bloc-${k}"]`)); }, 90); };
   const cacheBloc = (k, x) => { const f = new Set(blocs.off); x ? f.add(k) : f.delete(k); poserBlocs(blocs.order, f); };
   const barre = (k) => { const vus = blocs.order.filter((x) => !blocs.off.has(x)), i = vus.indexOf(k); return <BarreBloc k={k} nom={k === "explorer" ? "Mes rangées" : blocOf(k).label} haut={i <= 0} bas={i === vus.length - 1} onMonter={() => bougeBloc(k, -1)} onDescendre={() => bougeBloc(k, 1)} onCacher={k === "explorer" ? null : () => cacheBloc(k, true)} onRegler={k === "une" ? () => setUneOpen(true) : k === "sorties" ? () => compo({ sel: "sorties", et: 0 }) : null} />; };
   const entree = isAdmin && experience === "nexus" && !compose && <Entree />;

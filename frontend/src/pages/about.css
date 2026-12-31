@@ -51,7 +51,8 @@ body.mna-ouvert{overflow:hidden}
 .mna-rep p::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mina)}
 .mna-rep small{display:block;font-size:10px;letter-spacing:.2em;color:var(--mina);margin-bottom:5px}
 .mna-rep.grand p{font-size:clamp(17px,2.1vw,20px)}
-.mna-curseur{display:inline-block;width:8px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--mina);animation:mna-clign 1s steps(1) infinite}
+.mna-reste{visibility:hidden;font-style:inherit}
+.mna-curseur{display:inline-block;width:8px;height:1em;margin:0 -10px 0 2px;vertical-align:-2px;background:var(--mina);animation:mna-clign 1s steps(1) infinite}
 .mna-curseur.fin{opacity:0}
 @keyframes mna-clign{50%{opacity:0}}
 

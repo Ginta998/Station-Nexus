@@ -4,7 +4,9 @@ import { IoAdd, IoChevronDown, IoChevronUp, IoClose, IoAlbumsOutline, IoColorPal
 import { compo, dispoDe, garder, ouvrirCompo, vraieDispo } from "@/lib/accueil";
 import "@/components/nexus/composer.css";
 
-export const versRangee = (id) => setTimeout(() => { const e = document.getElementById("rg-" + id); if (e) window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + window.scrollY - (window.innerWidth > 900 ? 90 : 66)), behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }, 90);
+// sous la barre du menu quand elle reste en haut de l'écran
+export const allerA = (e) => { if (!e) return; const h = document.querySelector(".sx-header"), c = h && getComputedStyle(h), b = c?.position === "sticky" ? h.offsetHeight : 0; window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + window.scrollY - b - 14), behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+export const versRangee = (id) => setTimeout(() => allerA(document.getElementById("rg-" + id)), 90);
 export const regler = (id, et = 0) => { compo({ sel: id, et }); versRangee(id); };
 const bouge = (L, i, d) => { const N = [...L]; [N[i], N[i + d]] = [N[i + d], N[i]]; return N; };
 const oter = (R, r, i, titre) => { garder({ rangees: R.filter((x) => x.id !== r.id) }); compo({ sel: "" });

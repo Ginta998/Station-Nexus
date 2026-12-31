@@ -23,7 +23,7 @@
 .xp-t b{display:block;font:600 min(clamp(27px,2.5vw,58px),calc(var(--tw)/var(--lm)/.78))/1.06 var(--ti);max-width:max(16ch,calc(var(--lm)*.8em));overflow-wrap:break-word;text-transform:var(--display-transform,none);text-wrap:balance}
 [data-vue=paysage] .xp-t b{font-size:min(clamp(29px,2.9vw,70px),calc(var(--tw)/var(--lm)/.78))}
 .xp-v.obj{display:flex;align-items:center;justify-content:center;gap:clamp(20px,2.4vw,50px)}.xp-v.obj{align-items:flex-end}.xp-v.obj .xp-ph{align-self:center}
-.xp-ob{display:block;position:relative;flex:none;transition:transform .5s var(--e)}.xp-ph{font:400 clamp(17px,1.25vw,25px)/1.45 var(--font-body);max-width:18ch;color:var(--mu)}
+.xp-ob{display:block;position:relative;flex:none;transition:transform .5s var(--e)}.xp-ph{font:400 clamp(17px,1.25vw,25px)/1.45 var(--font-body);max-width:18ch;color:color-mix(in srgb,var(--ink,var(--text-primary)) 82%,var(--mu))}
 .xp-so{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;padding-top:11px}
 .xp-so::before,.xp-so::after{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:var(--fil)}.xp-so::after{background:var(--acc);transform:scaleX(.14);transform-origin:0 0;transition:transform .7s var(--e)}
 .xp-so b{font-weight:500;font-size:clamp(15px,.95vw,20px);line-height:1.3;min-width:0;overflow-wrap:break-word}.xp-so i{font:400 13px "Space Mono",monospace;color:var(--mu);white-space:nowrap}
@@ -235,6 +235,7 @@
 .et-papier .xp-bac :is(.xp-so,.xp-ph){--text-primary:#2b241b;--mu:#66594a;color:#2b241b!important}
 /* sur le bois et le métal, toujours sombres, les textes sont clairs, même avec un thème clair */
 :is(.et-bois,.et-metal) .xp-bac{--text-primary:#f6ecdd;--text-secondary:#d9cab4;--ink:#f6ecdd;--muted:#d9cab4}:is(.et-bois,.et-metal) .xp-bac :is(.xp-so,.xp-ph){--mu:#d9cab4;color:#f6ecdd!important}:is(.et-bois,.et-metal) .xp-bac .xp-ph b{color:#fff}:is(.et-bois,.et-metal) .xp-bac>.ax-rack-tag{color:#d9cab4}
+.xp-bac>.ax-rack-tag b{color:color-mix(in srgb,var(--brand) 42%,var(--text-primary))}.et-papier .xp-bac>.ax-rack-tag b{color:color-mix(in srgb,var(--brand) 34%,#2b241b)}.xp-bac>.ax-rack-tag{font-size:13px;color:color-mix(in srgb,var(--text-primary) 86%,transparent)}
 /* ==== la lumière sur l'œuvre (lumiere.js) ==== */
 .xp-lu,.xp-rf,.xp-fd{display:none}
 .xp:not([data-rf=aucun]) .xp-lu{display:block;position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;clip-path:var(--cp,none);pointer-events:none}.xp-t{z-index:3!important}
@@ -255,7 +256,7 @@
 .xp:not([data-ve=aucune]) .xp-c.ch{z-index:3}.xp:not([data-ve=aucune]) .xp-l:not(.seul) .xp-c.ch:not(.long) .xp-v{scale:1.035}.xp:not([data-ve=aucune]) .xp-c.ch.long .xp-v{scale:none}
 .xp-cadre::before{border-radius:inherit}.xp-v:not(.obj) .xp-lu{transition:box-shadow .35s}
 
-.xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.52) saturate(.55)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
+.xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.7) saturate(.55)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
 @media(hover:hover){.xp[data-sv=leve]:not([data-ve=aucune]) .xp-ray .xp-c:hover .xp-cadre{transform:none}}
 /* leur pose, autour de l'œuvre choisie */
 .xp[data-po=eventail] .xp-l .xp-c .xp-v:not(.ti){transform:perspective(var(--pe,700px)) rotateY(26deg)}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:perspective(var(--pe,700px)) rotateY(-26deg)}.xp[data-po=eventail] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}
@@ -316,7 +317,7 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 .xp:not([data-sv=tourne]):not([data-sv=suit]) .xp-ob :is(.nx-box-edge,.nx-box-bot){display:none}.xp-l.gl .xp-lu i{animation-play-state:paused!important}
 .xp-l.tr :is(.xp-ob,.xp-ob *,.xp-cadre){pointer-events:none!important}
 .xp[data-ds=signal] .xp-l.tr .xp-im{filter:none!important}.xp-l.tr .xp-d b{overflow-wrap:normal}
-.xp-ph.gr{display:block;flex:0 1 46%;max-width:46%;color:var(--mu)}.xp-ph.gr b{display:block;margin-bottom:10px;font:600 min(clamp(22px,2.3vw,40px),calc(var(--tw)*.44/var(--lm)/.6))/1.08 var(--ti);color:var(--text-primary);text-wrap:balance;overflow-wrap:break-word}.xp-l.tr>.xp-c:not(.ch) .xp-ph{display:none}.xp-l.tr>.xp-c.ch .xp-ph{animation:xpFo .45s .12s ease backwards}.xp-l.tr .xp-c.ch:has(.xp-ph) .xp-so{visibility:hidden!important;height:0!important;margin-top:14px!important}
+.xp-ph.gr{display:block;flex:0 1 46%;max-width:46%}.xp-ph.gr b{display:block;margin-bottom:10px;font:600 min(clamp(22px,2.3vw,40px),calc(var(--tw)*.44/var(--lm)/.6))/1.08 var(--ti);color:var(--text-primary);text-wrap:balance;overflow-wrap:break-word}.xp-l.tr>.xp-c:not(.ch) .xp-ph{display:none}.xp-l.tr>.xp-c.ch .xp-ph{animation:xpFo .45s .12s ease backwards}.xp-l.tr .xp-c.ch:has(.xp-ph) .xp-so{visibility:hidden!important;height:0!important;margin-top:14px!important}
 .et-papier .xp-bac .xp-ph b{color:#2b241b}
 /* la carte ouverte en largeur montre son titre */
 .xp .xp-l.tr .xp-cadre>.xp-im{object-position:50% 40%}
@@ -331,3 +332,7 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 /* un rayon hors de l'écran n'est ni calculé ni peint ; sa hauteur est connue d'avance, rien ne saute */
 .xp-nr{content-visibility:auto;contain-intrinsic-size:auto calc(var(--bhx,240px) + 110px)}.ax-rack-tag b,.ax-rack-tag i{white-space:nowrap}
 .xp-l.vu:not(.tr):not(.mi) .xp-v:not(.obj){will-change:transform}
+
+/* téléphone : les textes des rangées gardent leur vraie taille (la page y est réduite, --pz) */
+@media(max-width:800px){.xps,.so-xp,.xp-pi,.xp{--rz:calc(1 / min(1,var(--pz,1)))}
+.xp-ray .xp-so b,.xp-gr .xp-so b{font-size:calc(14px*var(--rz))}.xp-so i{font-size:calc(12px*var(--rz))}.so-b small{font-size:calc(13px*var(--rz))}.xp-bac>.ax-rack-tag{font-size:calc(12px*var(--rz));letter-spacing:.06em}.xp-tout{font-size:calc(15px*var(--rz))!important}.xp-ph{font-size:calc(15px*var(--rz))}.xp-gt p{font-size:calc(16px*var(--rz))}.xp-mt{font-size:calc(14px*var(--rz))}.xp-act .xp-bt{font-size:calc(16px*var(--rz))!important;min-height:calc(48px*var(--rz))}.so-n .so-an{font-size:calc(14px*var(--rz))!important}.xp-ge button{font-size:calc(15px*var(--rz))}}

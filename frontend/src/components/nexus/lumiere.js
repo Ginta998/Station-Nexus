@@ -43,7 +43,8 @@ export function useLumiere(ref, carte, cle, onChoix) {
     const incline = (e) => { const c = e.target.closest?.(".xp-c"); if (!c) return; const v = c.querySelector(".xp-v:not(.obj)"); if (tenu && tenu !== c) lache();
       const q = c.getBoundingClientRect(), h = (v || c).offsetHeight || q.height, x = Math.max(-1, Math.min(1, ((e.clientX - q.left) / q.width - 0.5) * 2)), y = Math.max(-1, Math.min(1, ((e.clientY - q.top) / h - 0.5) * 2)), k = e.pointerType === "mouse" ? 0.7 : 1;
       tenu = c; c._g = x * 0.8; if (v) { v.classList.add("ti"); v.style.transform = `perspective(900px) rotateX(${(-y * 9 * k).toFixed(2)}deg) rotateY(${(x * 13 * k).toFixed(2)}deg)`; } lance(); };
-    if (tient) { pose_(l, "scroll", lance); pose_(window, "resize", lance); pose_(l, "pointerdown", (e) => { if (e.pointerType !== "mouse") incline(e); }); ["pointerup", "pointercancel", "pointerleave"].forEach((k) => pose_(l, k, lache)); lance();
+    const souris = window.matchMedia?.("(hover:hover) and (pointer:fine)").matches; // au doigt, la rangée glisse seule : la lumière ne bouge que sous le doigt posé (25 à 40 images par seconde sinon)
+    if (tient) { if (souris) pose_(l, "scroll", lance); pose_(window, "resize", lance); pose_(l, "pointerdown", (e) => { if (e.pointerType !== "mouse") incline(e); }); ["pointerup", "pointercancel", "pointerleave"].forEach((k) => pose_(l, k, lache)); lance();
       pose_(l, "pointermove", (e) => { if (e.pointerType === "mouse") { mx = (e.clientX / window.innerWidth - 0.5) * 2; if (e.target.closest?.(".xp-c")) incline(e); else { lache(); lance(); } } else if (tenu) incline(e); }); }
     // pendant qu'on glisse, la lumière attend : toute la place au geste
     let gl = 0; pose_(l, "scroll", () => { if (!gl) l.classList.add("gl"); clearTimeout(gl); gl = setTimeout(() => { gl = 0; l.classList.remove("gl"); }, 140); });

@@ -7,6 +7,7 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Chaque thème a sa propre façon de montrer les œuvres : dessin de carte, objet, marquage, lumière et rayon. Les 68 thèmes et modèles sont tous différents. Ce que tu choisis toi-même reste toujours prioritaire.",
           "La une en plein écran : l'image va d'un bord à l'autre, sous le menu ; le titre arrive mot après mot et prend la police du monde de l'œuvre. Régler la une › Présentation.",
           "Une lumière passe sur les œuvres quand elles arrivent à l'écran, puis sur celle qui est choisie. Les cartes restent droites et l'image intacte. Les objets reçoivent la même lumière.",
           "Composer mon accueil : crée autant de rangées que tu veux. Tu choisis les œuvres (ton choix, tes dernières, un genre), puis cartes ou objets, puis la disposition. Une seule œuvre peut prendre tout l'écran. L'ordre des blocs s'y règle aussi.",
@@ -545,6 +546,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Lisibilité : la barre du menu, les étiquettes des rayons et les textes des menus se lisent sur tous les thèmes, clairs ou sombres, et gardent leur vraie taille au téléphone.",
+          "Au téléphone, les rangées de cartes glissent sans accroc, même sur les thèmes les plus chargés. La page À propos ne bouge plus pendant que Mina parle.",
           "Les pages arrivent d'un bloc : plus de pied de page seul au milieu du vide, ni de blocs qui se poussent (accueil, Planning, Soutien, Paramètres, Voyage).",
           "Paramètres s'ouvre sans se figer.",
           "Mannequin et autres artefacts : plus d'éclair clair à l'ouverture.",

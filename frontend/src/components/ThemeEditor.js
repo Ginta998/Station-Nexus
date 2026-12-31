@@ -1,4 +1,5 @@
 import { Mini } from "@/components/nexus/Explorer";
+import { allerA } from "@/components/nexus/ComposerBarres";
 import { useObjs } from "@/components/nexus/HomeBlocs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronDown as IoPlusBas, IoColorPaletteOutline, IoSparklesOutline, IoImageOutline, IoAlbumsOutline, IoMusicalNotesOutline, IoBrowsersOutline, IoVolumeHighOutline } from "react-icons/io5";
@@ -60,7 +61,7 @@ export default function ThemeEditor({ initial, onCancel, onSaved, section }) {
   useEffect(() => { defil.current?.scrollTo(0, 0); }, [tab, sous]);
   useEffect(() => { if (peek || full) document.documentElement.dataset.ts = "non"; else document.documentElement.dataset.ts = "oui"; }, [peek, full]);
   // la page derrière montre ce qu'on règle : une rangée de cartes, ou une rangée d'objets
-  useEffect(() => { if (tab !== "cartes") return; const B = [...document.querySelectorAll(".xp-bl")], e = B.find((x) => !!x.querySelector(".xp-l .xp-ob") === (sous === "objets") && x.querySelector(".xp-l")) || B[0]; if (e) window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }, [tab, sous]);
+  useEffect(() => { if (tab !== "cartes") return; const B = [...document.querySelectorAll(".xp-bl")], e = B.find((x) => !!x.querySelector(".xp-l .xp-ob") === (sous === "objets") && x.querySelector(".xp-l")) || B[0]; allerA(e); }, [tab, sous]);
   if (peek) return <button className="ts-back" onClick={() => setPeek(false)} data-testid="theme-peek-back"><IoArrowBack size={20} /> Retour à l'éditeur</button>;
   const S = SECTIONS.find(([k]) => k === tab);
   const P = {

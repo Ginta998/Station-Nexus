@@ -58,7 +58,7 @@ function Replique({ texte, expr = "sourire", grand = false }) {
   return (
     <div ref={ref} className={"mna-rep" + (grand ? " grand" : "") + (go ? " vu" : "")}>
       <span className="mna-face"><Visage who="mina" expr={expr} talking={parle} alt="Mina" /></span>
-      <p><small className="mono">MINA · LA GUIDE</small><span aria-hidden="true">{texte.slice(0, n)}<i className={parle ? "mna-curseur" : "mna-curseur fin"} /></span><span className="sr-only">{texte}</span></p>
+      <p><small className="mono">MINA · LA GUIDE</small><span aria-hidden="true">{texte.slice(0, n)}<i className={parle ? "mna-curseur" : "mna-curseur fin"} />{n < texte.length && <i className="mna-reste">{texte.slice(n)}</i>}</span><span className="sr-only">{texte}</span></p>
     </div>
   );
 }
@@ -78,7 +78,7 @@ function Apparait({ children, className = "", delai = 0, as: T = "div" }) {
 export default function About() {
   const nav = useNavigate();
   const { isAdmin, sfx } = useApp();
-  const { data, refetch } = useQuery({ queryKey: ["about"], queryFn: getAboutPage });
+  const { data, refetch, isPending } = useQuery({ queryKey: ["about"], queryFn: getAboutPage });
   const [onglet, setOnglet] = useState(() => (typeof window !== "undefined" && window.location.hash === "#chronologie" ? "chronologie" : "vision"));
   const [parler, setParler] = useState(false); const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(null); const [volet, setVolet] = useState("vision");
   const page = useRef(null);
@@ -134,6 +134,8 @@ export default function About() {
             </div>
           </section>
 
+          {/* la suite attend les textes : rien ne se décale pendant la lecture */}
+          {!isPending && <>
           <section className="mna-sec" id="mna-envie">
             <Replique texte={DIT.envie} />
             <div className="mna-manifeste">
@@ -176,6 +178,7 @@ export default function About() {
               <button className="mna-go doux" onClick={() => { try { sfx("select"); } catch (_) { /* rien */ } nav("/soutien"); }}><IoHeartOutline /> Faire partie de l'aventure</button>
             </Apparait>
           </section>
+          </>}
         </main>
       ) : (
         <main className="mna-chrono">
