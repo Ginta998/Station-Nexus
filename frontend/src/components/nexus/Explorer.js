@@ -67,14 +67,23 @@ export const Rayon = ({ h, bord = 0 }) => <i className="xp-pl" aria-hidden="true
 // Le rayon d'origine de Brichel, repris tel quel (.ax-rack : bac fumé, lumière du haut, kanji, tranche, étiquette), avec la nouvelle rangée dedans ; ou la planche ; ou rien.
 export const enBac = (look) => !["planche", "aucune"].includes(look.etagere);
 // l'image de l'œuvre choisie, floutée derrière la rangée : les deux dernières se fondent l'une dans l'autre
+// l'image réduite à quelques points puis agrandie : déjà floue, sans flou à recalculer pendant qu'on glisse
+const BRUMES = new Map();
+function brume(im) {
+  if (BRUMES.has(im.src)) return BRUMES.get(im.src);
+  let u = ""; try { let de = im; for (const [w, h] of [[96, 32], [24, 8], [12, 4], [36, 12], [108, 36], [240, 80]]) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; const W = de.naturalWidth || de.width, H = de.naturalHeight || de.height, k = de === im ? Math.min(H, W / 3) : H; x.drawImage(de, 0, (H - k) / 2, W, k, 0, 0, w, h); de = c; } u = de.toDataURL("image/jpeg", 0.8); } catch (_) { u = ""; }
+  BRUMES.set(im.src, u); return u;
+}
 function Fond({ src }) {
   const [L, setL] = useState([]);
-  useEffect(() => { if (!src) return undefined; let vif = true; const im = new window.Image(); im.onload = () => vif && setL((v) => (v[v.length - 1] === src ? v : [...v.filter((x) => x !== src).slice(-1), src])); im.src = src; return () => { vif = false; }; }, [src]);
-  return <span className="xp-fd" aria-hidden="true">{L.map((s) => <img key={s} src={s} alt="" draggable={false} />)}</span>;
+  useEffect(() => { if (!src) return undefined; let vif = true; const im = new window.Image(); im.onload = () => { if (!vif) return; const u = brume(im) || src; setL((v) => (v[v.length - 1] === u ? v : [...v.filter((x) => x !== u).slice(-1), u])); }; im.src = src; return () => { vif = false; }; }, [src]);
+  return <span className="xp-fd" aria-hidden="true">{L.map((s) => <img key={s} src={s} className={s.startsWith("data:") ? "net" : ""} alt="" draggable={false} />)}</span>;
 }
 export function Ray({ look, l, h, g, bord, suite, kanji, code, label, compte, onScroll, cle, images = [], centre = 0, children }) {
-  const [ch, setCh] = useState(0); useLumiere(l, look.carte, look.touche, cle, setCh); const bac = enBac(look);
+  const [ch, setCh] = useState(0); useLumiere(l, look.carte, cle, setCh); const bac = enBac(look);
   const liste = <div className={"xp-l" + (centre ? " mi" : "")} ref={l} onScroll={onScroll} style={{ gap: g, "--pad": (centre || bord) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
+  // préparées d'avance, quand rien ne bouge : au moment où l'on glisse, il ne reste qu'un fondu
+  const veut = look.carte.fond === "oeuvre", lot = images.join("|"); useEffect(() => { if (!veut) return undefined; let vif = true; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 120)); let i = 0; const suite_ = () => { const u = images[i++]; if (!vif || i > images.length) return; if (!u) { suite_(); return; } const im = new window.Image(); im.onload = () => idle(() => { if (vif) { brume(im); suite_(); } }); im.onerror = suite_; im.src = u; }; const t = setTimeout(suite_, 900); return () => { vif = false; clearTimeout(t); }; }, [veut, lot]); // eslint-disable-line react-hooks/exhaustive-deps
   const fond = look.carte.fond === "oeuvre" && <Fond src={images[ch] || images[0]} />;
   if (!bac) return <div className="xp-ray">{fond}{look.etagere === "planche" && <Rayon h={h} bord={bord} />}{liste}</div>;
   return <div className="xp-ray nx-root xp-nr" style={{ marginInline: -bord, "--bo": bord + "px" }}><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}><span className="ax-rack-k" lang="ja" aria-hidden="true">{kanji}</span>{fond}{liste}<p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p></div></div>;
@@ -174,7 +183,7 @@ export const Pile = memo(function Pile({ onglets, choix, setChoix, list, etat, o
   const [ref, W, bord] = useLargeur(); const r = useRef(null); const [b, setB] = useState([false, false]); const look = useBlocs();
   const tel = W <= 760, g = tel ? 14 : Math.max(16, Math.min(34, W * 0.017)), nb = tel ? 1.22 : W < 1100 ? 3 : 4, n = list.length, suite = n > nb, w = Math.floor((W - (Math.ceil(nb) - 1) * g) / nb), h = Math.round(w * 0.56);
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
-  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]); useLumiere(r, look.carte, look.touche, W + "|" + n + choix + objets);
+  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]); useLumiere(r, look.carte, W + "|" + n + choix + objets);
   const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
   return (
     <section className="xp xp-pi" ref={ref} data-testid="nx-pile" {...attrsCarte(look)}>

@@ -237,27 +237,22 @@
 .xp-lu,.xp-rf,.xp-fd{display:none}
 .xp:not([data-rf=aucun]) .xp-lu{display:block;position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;clip-path:var(--cp,none);pointer-events:none}.xp-t{z-index:3!important}
 .xp:not([data-rf=aucun]) .xp-ob .xp-lu{border-radius:3px;clip-path:none}
-.xp-lu i{position:absolute;display:block}.xp-lu::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.42),inset 1px 0 0 rgba(255,255,255,.12)}
+.xp-lu i{position:absolute;display:block}
 .xp:not([data-rf=aucun])[data-sv=reflet] .xp-v::after{animation:none!important}
 /* 1. elle passe : la carte reste droite, un faisceau la traverse, son bord s'allume au passage */
-.xp-lu i:nth-child(2){inset:-12% auto -12% 0;width:120%;transform:translate3d(-130%,0,0) skewX(-18deg);background:linear-gradient(90deg,transparent 8%,color-mix(in srgb,var(--brand) 34%,transparent) 30%,rgba(255,255,255,.2) 42%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.24) 54%,rgba(255,255,255,.1) 60%,rgba(255,255,255,.3) 63%,transparent 68%)}
-.xp-lu u{display:none}.xp[data-rf=passe] .xp-lu i:nth-child(1){display:none}
-.xp[data-rf=passe] .xp-l.vague .xp-lu i:nth-child(2){animation:xpVague 1.5s calc(.25s + var(--i,0)*.13s) cubic-bezier(.4,.1,.25,1) both}
-.xp[data-rf=passe] .xp-l:not(.vague) .xp-c.ch .xp-lu i:nth-child(2),.xp-ap[data-rf=passe] .xp-lu i:nth-child(2){animation:xpPasse 7s cubic-bezier(.4,.1,.25,1) infinite}
+.xp-lu i{inset:-12% auto -12% 0;width:120%;transform:translate3d(-130%,0,0) skewX(-18deg);background:linear-gradient(90deg,transparent 8%,color-mix(in srgb,var(--brand) 34%,transparent) 30%,rgba(255,255,255,.2) 42%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.24) 54%,rgba(255,255,255,.1) 60%,rgba(255,255,255,.3) 63%,transparent 68%)}
+
+.xp .xp-l.vague .xp-lu i{animation:xpVague 1.5s calc(.25s + var(--i,0)*.13s) cubic-bezier(.4,.1,.25,1) both}
+.xp .xp-l:not(.vague) .xp-c.ch .xp-lu i,.xp-ap .xp-lu i{animation:xpPasse 7s cubic-bezier(.4,.1,.25,1) infinite}
 @keyframes xpVague{to{transform:translate3d(115%,0,0) skewX(-18deg)}}@keyframes xpPasse{18%,to{transform:translate3d(115%,0,0) skewX(-18deg)}}
-.xp[data-rf=passe] .xp-gr .xp-c:is(:focus-visible,:active) .xp-lu i:nth-child(2){animation:xpVague 1s cubic-bezier(.4,.1,.25,1)}@media(hover:hover){.xp[data-rf=passe] .xp-gr .xp-c:hover .xp-lu i:nth-child(2){animation:xpVague 1s cubic-bezier(.4,.1,.25,1)}}
-/* 2. la carte bouge sous la lampe */
-.xp:not([data-rf=passe]) .xp-lu i:nth-child(1){inset:-30% -70%;background:radial-gradient(22% 44% at 36% 34%,color-mix(in srgb,var(--brand) 30%,rgba(255,255,255,.22)),transparent 74%),linear-gradient(108deg,transparent 33%,rgba(255,255,255,.07) 40%,rgba(255,255,255,.4) 48%,rgba(255,255,255,.52) 50%,rgba(255,255,255,.13) 52.5%,color-mix(in srgb,var(--brand) 40%,transparent) 57%,transparent 64%)}
-.xp:not([data-rf=passe]) .xp-l.vu .xp-lu i:nth-child(1){will-change:transform}.xp:not([data-rf=passe]) .xp-lu i:nth-child(2){display:none}
-.xp[data-rf=doux] .xp-lu i:nth-child(1){opacity:.42}
-.xp[data-rf=irise] .xp-lu i:nth-child(1){background:linear-gradient(112deg,transparent 26%,rgba(255,150,205,.24) 35%,rgba(255,226,160,.3) 43%,rgba(255,255,255,.5) 50%,rgba(150,245,225,.28) 57%,rgba(150,180,255,.3) 65%,transparent 74%)}
-.xp[data-ma=nue]:is([data-rf=vif],[data-rf=irise],[data-rf=doux]) .xp-cadre>.xp-im{scale:1.075}.xp[data-ma=nue]:is([data-rf=vif],[data-rf=irise],[data-rf=doux]) .xp-l.vu .xp-cadre>.xp-im{will-change:translate}.xp:not([data-ma=nue]) .xp-cadre>.xp-im{translate:none!important}
-.xp-v.ti{z-index:3;transition:transform .1s linear!important}
+.xp .xp-gr .xp-c:is(:focus-visible,:active) .xp-lu i{animation:xpVague 1s cubic-bezier(.4,.1,.25,1)}@media(hover:hover){.xp .xp-gr .xp-c:hover .xp-lu i{animation:xpVague 1s cubic-bezier(.4,.1,.25,1)}}
+.xp[data-rf=doux] .xp-lu i{opacity:.4}
+.xp[data-rf=irise] .xp-lu i{background:linear-gradient(90deg,transparent 10%,rgba(255,150,205,.34) 28%,rgba(255,226,160,.4) 38%,rgba(255,255,255,.55) 47%,rgba(150,245,225,.4) 56%,rgba(150,180,255,.36) 66%,transparent 80%)}
 /* l'œuvre choisie */
 .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1),opacity .4s;transform-origin:50% 100%}.xp-l>.xp-c:first-child .xp-v:not(.obj){transform-origin:0 100%}
 .xp:not([data-ve=aucune]) .xp-c.ch{z-index:3}.xp:not([data-ve=aucune]) .xp-l:not(.seul) .xp-c.ch:not(.long) .xp-v{scale:1.035}.xp:not([data-ve=aucune]) .xp-c.ch.long .xp-v{scale:none}
 .xp-cadre::before{border-radius:inherit}.xp-v:not(.obj) .xp-lu{transition:box-shadow .35s}
-.xp:not([data-ve=aucune]):not([data-rf=aucun]) .xp-c.ch .xp-v:not(.obj) .xp-lu::after{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text-primary) 72%,transparent)}
+
 .xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.52) saturate(.55)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
 @media(hover:hover){.xp[data-sv=leve]:not([data-ve=aucune]) .xp-ray .xp-c:hover .xp-cadre{transform:none}}
 /* leur pose, autour de l'œuvre choisie */
@@ -270,6 +265,7 @@
 .xp[data-mi=oui] .xp-ray:has(.obj) .xp-so{margin-top:20px!important}
 /* derrière la rangée : l'image de l'œuvre choisie */
 .xp[data-fd=oeuvre] .xp-fd{display:block;position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}.xp-fd img{position:absolute;inset:-12%;width:124%;max-width:none;height:124%;object-fit:cover;filter:blur(26px) saturate(1.2);opacity:.4;animation:xpFo .8s ease backwards}
+.xp-fd img.net{filter:saturate(1.2)}
 .xp-ray:not(.xp-nr)>.xp-fd{inset:-20px calc(50% - 50vw)!important;-webkit-mask:linear-gradient(180deg,transparent,#000 25% 55%,transparent)!important;mask:linear-gradient(180deg,transparent,#000 25% 55%,transparent)!important}
 @media(prefers-reduced-motion:reduce){.xp-lu i{display:none!important}}
 /* 31 déc. midi (Brichel : « moins rond, moins gros, le rayon jusqu'au bout de l'écran ») */
