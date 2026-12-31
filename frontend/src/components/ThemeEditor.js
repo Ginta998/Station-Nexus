@@ -44,7 +44,7 @@ export const SECTIONS = [
   ["look", "Matière", IoSparklesOutline, [["matiere", "Habillage"], ["fiche", "Nom et accès"]]],
   ["couleurs", "Couleurs", IoColorPaletteOutline, [["couleurs", "Couleurs"], ["police", "Police"], ["formes", "Formes"]]],
   ["fond", "Fond", IoImageOutline, [["fond", "Fond"], ["effets", "Effets"], ["mouvement", "Mouvement"]]],
-  ["cartes", "Cartes", IoAlbumsOutline, [["pret", "Styles"], ["cartes", "Cartes"], ["objets", "Objets"], ["rayon", "Rayon"]]],
+  ["cartes", "Rangées", IoAlbumsOutline, [["pret", "Styles"], ["cartes", "Cartes"], ["objets", "Objets"], ["rayon", "Rayon"]]],
   ["sons", "Sons", IoMusicalNotesOutline, [["album", "Musique"], ["ambiance", "Ambiance"], ["bruitages", "Bruitages"], ["clavier", "Clavier"]]],
   ["pages", "Blocs", IoBrowsersOutline, [["accueil", "Accueil"], ["menu", "Menu"], ["fenetres", "Fenêtres"], ["autres", "Les autres"]]],
 ];
@@ -82,7 +82,7 @@ export default function ThemeEditor({ initial, onCancel, onSaved, section }) {
         <button className="ts-x" onClick={onCancel} title="Annuler" aria-label="Annuler et revenir aux thèmes" data-testid="theme-editor-cancel"><IoArrowBack size={24} /></button>
         <div className="ts-title">
           <input className="ts-kanji" value={t.kanji || ""} aria-label="Kanji du thème" onChange={(e) => set({ kanji: e.target.value.slice(0, 3) })} />
-          <input className="ts-name" value={t.name || ""} aria-label="Nom du thème" onChange={(e) => set({ name: e.target.value })} data-testid="theme-editor-name" />
+          <input className={"ts-name" + ((t.name || "").length > 13 ? " long" : "")} value={t.name || ""} aria-label="Nom du thème" onChange={(e) => set({ name: e.target.value })} data-testid="theme-editor-name" />
         </div>
         <button className="ts-x ts-pc" onClick={() => setFull(!full)} title={full ? "Réduire" : "Pleine page"} aria-label={full ? "Réduire" : "Pleine page"} data-testid="theme-editor-full">{full ? <IoContractOutline size={22} /> : <IoExpandOutline size={22} />}</button>
         <button className="ts-btn" onClick={() => onSaved(t)} data-testid="theme-editor-save">Enregistrer</button>

@@ -3,7 +3,7 @@
 .acx{--mg-a:20px;--sol:transparent;padding-bottom:40px}@media(min-width:801px){.acx{--mg-a:clamp(24px,3vw,60px)}}
 
 /* ==== le sol : là où le thème pose une surface, elle va d'un bord à l'autre au lieu de faire une boîte ==== */
-.sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur){margin:0!important;padding:6px 0 30px;border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
+.sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur){margin:0!important;padding:6px 0 30px;border:0;border-radius:0;box-shadow:none;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
 .sx-exp.acx .nb.nb-f-plein{--sol:color-mix(in srgb,var(--bg-primary) var(--so,90%),transparent)}.sx-exp.acx .nb.nb-f-verre{--sol:color-mix(in srgb,var(--bg-primary) var(--so,80%),transparent)}
 .sx-exp.acx .nb.nb-f-papier{--sol:color-mix(in srgb,#fbf7ef var(--so,100%),transparent);--bg-primary:#fbf7ef;--bg-secondary:#efe7d8;--text-primary:#2b241d;--text-secondary:#6b5f52}.sx-exp.acx .nb.nb-f-couleur{--sol:color-mix(in srgb,var(--brand) var(--so,100%),transparent)}
 /* la dalle réglée par l'artiste (éditeur de thème › Fond) : elle vaut aussi pour un thème qui n'en avait pas ; très légère, les titres gardent une ombre pour se lire */
@@ -113,3 +113,19 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 /* aux grandes tailles, « Modifier » n'est plus qu'une icône : il ne touche pas les boutons de la une */
 @media(max-width:430px){.mo-b{padding:0 13px;gap:0}.mo-b span{display:none}.mo-b i{position:absolute;left:-7px;top:-7px}}
 .mo-br{position:relative}.mo-br .mo-cx{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:46px;min-height:46px;padding:0;background:none}.mo-br p{padding-right:44px!important}.mo-ra{display:block;margin-top:8px;min-height:46px;padding:0 14px;border:0;background:none;color:var(--text-secondary);font:500 16px var(--font-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* 31 déc. (Brichel : rien n'est écrit sur l'affiche) : le petit kanji descend dans le bandeau du titre ; sur une carte étroite du téléphone, il laisse toute la place au titre */
+.xp[data-ds=nexus] .xp-l:not(.tr) .xp-d i{top:auto;left:auto;right:5px;bottom:4px;width:22px;height:22px;font-size:15px;clip-path:none;background:none!important;color:color-mix(in srgb,var(--brand) 72%,#fff)!important}.xp[data-ds=nexus] .xp-l:not(.tr) .xp-d b{right:30px}
+.xp[data-ds=nexus] .xp-l:not(.tr) .xp-d b{font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 42px)/var(--lm)/.62),calc((100cqw - 42px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px)!important}
+@media(max-width:760px){.xp[data-ds=nexus] .xp-l:not(.tr) .xp-c:not(.long) .xp-d i{display:none}.xp[data-ds=nexus] .xp-l:not(.tr) .xp-c:not(.long) .xp-d b{right:9px;font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 22px)/var(--lm)/.62),calc((100cqw - 22px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px)!important}}
+/* un bloc posé à même le décor (sans fond) : une lune ou un reflet peut passer derrière le titre, il doit rester lisible */
+.sx-exp.acx:not(.solm) .nb:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur) :is(.seclabel h2,.xp-r h3,.xp-tout){text-shadow:0 0 2px var(--bg-primary),0 0 4px var(--bg-primary),0 0 8px var(--bg-primary),0 0 14px var(--bg-primary),0 0 22px var(--bg-primary)!important}
+/* fond papier dans un thème sombre : le flou de l’œuvre reste léger, comme sur les thèmes clairs, pour que les titres sous les cartes se lisent */
+.nb.nb-f-papier .xp-fd img{opacity:.16}.nb.nb-f-papier .xp-c .xp-so{position:relative;z-index:2}
+/* Sceau laisse dépasser son deuxième feuillet : le flou derrière une affiche debout, lui, s’arrête au bord de la carte */
+.xp[data-ds=sceau] .xp-dev{clip-path:inset(60px 64px 64px 60px round 3px)}
+/* reflet sous les cartes : le titre passe sous le reflet, et une affiche debout ne montre plus ses lettres en géant à l’envers */
+.acx .xp[data-mi=oui]:not([data-ds=nexus]) .xp-ray .xp-c .xp-v:not(.obj)+.xp-so:not(.pi-so){margin-top:68px!important}
+.xp-c.long:has(.xp-im.deb) .xp-rf img{filter:blur(16px) brightness(.7)}
+/* Carte à tenir : l’affiche entière, sans l’agrandissement qui rognait ses bords (Brichel : une affiche n’est jamais rognée) */
+.xp[data-ds=carte] .xp-l:not(.tr) .xp-cadre>.xp-im{scale:none!important;translate:none!important}
