@@ -17,7 +17,7 @@ export default function MesOutils({ une, sortie, sortieDit, annoncer, brouillons
   const n = brouillons.length, va = (f) => () => { setOn(false); f(); };
   const T = [
     ["compo-ouvrir", IoAlbumsOutline, "Composer mon accueil", "Ce que je montre : mes rangées, leur ordre", ouvrirCompo],
-    ["compo-theme", IoColorPaletteOutline, "Changer le thème", "À quoi ça ressemble : cartes, couleurs, sons", () => window.dispatchEvent(new Event("nx-studio"))],
+    ["compo-theme", IoColorPaletteOutline, "Éditeur de thème", "Couleurs, cartes, fond, sons : créer ou modifier", () => window.dispatchEvent(new Event("nx-studio"))],
     ["une-regler", IoImageOutline, "La une", "L'œuvre ou l'annonce en plein écran", une],
     ["outil-sortie", IoCalendarOutline, "La prochaine sortie", sortieDit, sortie],
     ["outil-nom", IoTextOutline, "Le nom de la Station", "Le titre, la phrase, leur taille", () => window.dispatchEvent(new Event("nx-banniere"))],

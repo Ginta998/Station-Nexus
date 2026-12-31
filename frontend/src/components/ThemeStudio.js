@@ -54,13 +54,17 @@ export default function ThemeStudio({ onClose, section }) {
   const isGone = (k) => !!docOf(k)?.deleted;
   const del = async (k) => { if (!window.confirm(isCustomKey(k) ? "Supprimer définitivement ce thème ?" : "Revenir à la version d'origine ?")) return; if (theme === k && isCustomKey(k)) setTheme("abysse"); await deleteTheme(k); };
 
-  if (edit) return <ThemeEditor section={section} initial={edit} onCancel={() => close(false)} onSaved={async (t) => { await upsert(t); toast.success("Thème enregistré"); close(true); }} />;
+  // « Modifier Tengoku », depuis la barre du haut : le thème en cours s'ouvre tout de suite, et l'on revient à la Station en sortant
+  const direct = section === "editer", ouvert = useRef(false);
+  useEffect(() => { if (!direct || ouvert.current) return; ouvert.current = true; const d = docOf(theme); if (isCustomKey(theme) && d) open({ ...newTheme(d), ...d }); else if (osList(s).some((t) => t.key === theme)) editOs(theme); else editBuiltin(theme); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (edit) return <ThemeEditor section={direct ? undefined : section} initial={edit} onCancel={() => { close(false); if (direct) onClose(); }} onSaved={async (t) => { await upsert(t); toast.success("Thème enregistré"); close(true); if (direct) onClose(); }} />;
 
   const customs = s.docs.filter((d) => isCustomKey(d.key));
   return (
     <aside className="ts-panel" data-testid="theme-studio">
       <header className="ts-head">
-        <h2>Changer le thème</h2>
+        <h2>Éditeur de thème</h2>
         <button className="ts-x" onClick={onClose} aria-label="Fermer" data-testid="theme-studio-close"><IoClose size={26} /></button>
       </header>
       <div className="ts-scroll">

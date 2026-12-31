@@ -43,7 +43,8 @@ export function ThemeBtn({ btn: bstyle = btn }) {
   const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
   const { data: st0 } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }); const peut = (k) => isAdmin || dansAtelier() || permis(st0, k);
   const decors = L && L.decorPublic !== false && peut("decor") ? decorList(L) : [];
-  const actif = THEMES.find((t) => t.key === theme);
+  const actif = THEMES.find((t) => t.key === theme), maison = THEMES.find((t) => t.key === st0?.default_theme); // le thème choisi par l'artiste : un visiteur peut toujours y revenir
+  const versEditeur = (detail) => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-studio", { detail })), 250); };
   const [open, setOpen] = useState(false);
   useFermeSeul(open, setOpen);
   useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
@@ -66,7 +67,8 @@ export function ThemeBtn({ btn: bstyle = btn }) {
           </>}
           {peut("theme") && <Suspense fallback={null}><ThemeAccordion grille themes={THEMES} theme={theme} isAdmin={false} onPick={(k) => { sfx("select"); setTheme(k); }} fams={st0?.theme_fams || {}} /></Suspense>}
           <div>
-            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Changer le thème, en grand</span><span className="kj">→</span></button>}
+            {isAdmin ? <div className="stm-b"><button type="button" className="fort" onClick={() => versEditeur("editer")} data-testid="theme-modifier-actuel"><IoCreateOutline size={20} aria-hidden="true" /> Modifier {actif?.name || d?.name || "ce thème"}</button><button type="button" onClick={() => versEditeur()} data-testid="theme-open-nexus-os">Éditeur de thème</button></div>
+              : peut("theme") && maison && maison.key !== theme && <div className="stm-b"><button type="button" onClick={() => { sfx("select"); setTheme(maison.key); }} data-testid="theme-maison">Revenir au thème de la Station</button></div>}
           </div>
         </div>
       </>, document.body)}

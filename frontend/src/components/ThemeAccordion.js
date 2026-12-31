@@ -30,7 +30,7 @@ function Grille({ rows, theme, onPick }) {
   const l = useRef(null); useEffect(() => { const e = l.current, b = e?.querySelector(".on"); if (b) e.scrollLeft = b.offsetLeft - e.clientWidth / 2 + b.offsetWidth / 2; }, [f]); // le thème choisi est tout de suite sous les yeux
   if (!r) return null;
   return (<div className="thg" data-testid="theme-grid">
-    {rows.length > 1 && <div className="thg-f" role="tablist" aria-label="Familles de thèmes">{rows.map((x) => <button type="button" role="tab" key={x.k} aria-selected={x === r} className={x === r ? "on" : ""} onClick={() => setF(x.k)} data-testid={`theme-fam-${x.k}`}>{x.label}</button>)}</div>}
+    {rows.length > 1 && <div className="thg-f" role="tablist" aria-label="Familles de thèmes">{rows.map((x) => <button type="button" role="tab" key={x.k} aria-selected={x === r} className={x === r ? "on" : ""} onClick={() => setF(x.k)} data-testid={`theme-fam-${x.k}`}>{{ nature: "Nature", ville: "Ville" }[x.k] || x.label}</button>)}</div>}
     <div className="thg-l" key={r.k} ref={l}>{r.list.map(lameTheme).map((x) => <button type="button" key={x.id} className={x.id === theme ? "on" : ""} aria-pressed={x.id === theme} onClick={() => onPick(x.id, x.nom)} data-testid={x.testid}><span style={{ background: `linear-gradient(135deg, ${x.coul[0]}, ${x.coul[1]})` }}>{x.img && <img src={x.vig || x.img} alt="" loading="lazy" decoding="async" />}</span><b>{x.nom}</b></button>)}</div>
   </div>);
 }
