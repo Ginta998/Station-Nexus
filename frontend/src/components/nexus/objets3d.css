@@ -2,7 +2,6 @@
    Une seule taille pour toutes les faces : la tranche et la couverture se rejoignent à l'arête. L'artwork reste propre : ni rayure, ni pli dessus. */
 .nx-box{--hl:var(--h)}.nx-box.nx-box.f-livre{--h:calc(336px*var(--z))}.nx-box.nx-box .nx-box-front .ax-face{--fh:var(--h)}
 .nx-box.nx-box .nx-box-front .ax-cover{border-top-left-radius:0;border-bottom-left-radius:0}
-.nx-box .ax-cover.img .ax-wear::before,.nx-box .ax-cover.img .ax-wear::after{display:none}
 .nx-box.nx-box:not(.et3) .nx-box-front{filter:none}
 /* la pochette d'un disque tourne le coin */
 .nx-box .nx-box-side.imp>i{position:absolute;inset:0;background:left center/var(--w) 100% no-repeat;transform:scaleX(-1)}
@@ -20,7 +19,13 @@
 .et3.sort .et3-s3{width:calc(var(--ou) + 1px);height:var(--bd);margin:calc(var(--bd)/-2) 0 0 calc(var(--ew)/-2 - var(--ou));transform:rotateX(90deg) translateZ(calc(var(--bh)/2));background:var(--ed-base,#23395b)}
 .et3.sort .et3-s3>i{position:absolute;inset:calc(var(--bd)*.07) 0 calc(var(--bd)*.07) 22%;background:repeating-linear-gradient(180deg,#efe6d1 0 1px,#d3c6a8 1px 2px)}
 /* l'image d'une couverture ne porte aucun pli ; le titre de la tranche tient toujours en entier (--n : nombre de lettres) */
-.nx-box .ax-cover.img .ax-wear{background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 2px),linear-gradient(270deg,rgba(0,0,0,.16),transparent 2px)}
+/* la matière : un objet qu'on a tenu en main. Papier, petites marques, arêtes et coins frottés, un pli à peine visible (1er janv. 2027, Brichel : « mieux matérialisé, avec leurs imperfections ») */
+.nx-box .ax-cover.img .ax-wear{opacity:.8;background:
+  linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 1.5px,transparent 3px),linear-gradient(270deg,rgba(255,255,255,.34),transparent 2px),linear-gradient(180deg,rgba(255,255,255,.4),transparent 2px),linear-gradient(0deg,rgba(0,0,0,.34),transparent 3px),
+  radial-gradient(circle at 100% 0,rgba(255,255,255,.55),transparent 9px),radial-gradient(circle at 100% 100%,rgba(255,255,255,.5),transparent 10px),radial-gradient(circle at 0 100%,rgba(255,255,255,.4),transparent 10px),
+  linear-gradient(180deg,transparent calc(var(--c)*1%),rgba(255,255,255,.14) calc(var(--c)*1% + 1px),rgba(0,0,0,.16) calc(var(--c)*1% + 2px),transparent calc(var(--c)*1% + 3px)),
+  linear-gradient(90deg,rgba(0,0,0,.22),transparent 7px,rgba(0,0,0,.2) 10px,rgba(255,255,255,.14) 12px,transparent 18px)}
+.nx-box .ax-cover.img .ax-wear::before{filter:none;mix-blend-mode:normal;opacity:.2}.nx-box .ax-cover.img .ax-wear::after{opacity:.1}
 .nx-box .nx-box-side:where(:not(.vrai))>span:not(.ed-sp){font-size:min(calc(var(--th)*.44),calc(var(--h)*1.18/var(--n,12)))!important;max-height:82%}
 .nx-box .nx-box-side.cx-side>span{font-size:min(calc(var(--th)*.4),calc(var(--h)*.78/var(--n,12)))!important;max-height:66%;letter-spacing:.1em}.nx-box .nx-box-side.cx-side.cx-img span{background:none;text-shadow:0 0 3px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9)}
 .nx-box .nx-box-side.cx-side.cx-img .cx-side-art{transform:scaleX(-1);background:left center/var(--w) 100% no-repeat}
