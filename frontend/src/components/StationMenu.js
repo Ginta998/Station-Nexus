@@ -1,3 +1,4 @@
+import { mettreALaStation } from "@/components/nexus/ChoixPage";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { StationWord, LiveBunny } from "@/components/StationLogo";
@@ -69,6 +70,7 @@ export function ThemeBtn({ btn: bstyle = btn }) {
           <div className="stm-tt"><p className="stm-h mono">THÈMES · {THEMES.length}</p>
             {isAdmin ? <button type="button" onClick={() => versEditeur()} data-testid="theme-open-nexus-os"><IoPencil size={15} aria-hidden="true" /> Éditeur</button>
               : maison && maison.key !== theme && <button type="button" onClick={() => { sfx("select"); setTheme(maison.key); }} data-testid="theme-maison">Thème de la Station</button>}</div>
+          {isAdmin && !dansAtelier() && actif && actif.key !== st0?.default_theme && <button type="button" className="stm-maison" onClick={() => { sfx("select"); setOpen(false); mettreALaStation(actif.key, actif.name); }} data-testid="theme-pour-tous">Toi seul vois « {actif.name} ». <b>En faire le thème de la Station</b></button>}
           <div className="sx-themepick stm-list">
             {THEMES.map((t) => (
               <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} aria-pressed={t.key === theme} onClick={() => { sfx("select"); setTheme(t.key); }}>

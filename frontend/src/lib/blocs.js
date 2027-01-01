@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { useThemeState, themeDef } from "@/lib/themeStore";
 
@@ -185,8 +187,22 @@ export function resolveBlocs(raw = {}, cle = "", def = null) {
 export const toRaw = (r) => ({ order: r.order, off: [...r.off], v: r.v, hab: r.hab, repos: r.repos, survol: r.survol, etagere: r.etagereMis, ...(r.planche ? { planche: r.planche } : {}), ...(r.sol != null ? { sol: r.sol } : {}), carte: { ...r.choix, ...(r.style ? { style: r.style } : {}), ...(r.toucheMis !== undefined ? { touche: r.toucheMis } : {}) }, objet: r.choixO });
 
 // Les blocs du thème actif
+// La mise en page n'appartient pas au thème qu'on regarde (1er janv. 2027, Brichel : « tu changes de thème et tout s'envole »).
+// Elle vient de ce que l'artiste a gardé, sinon du thème de sa Station. Un visiteur qui change de thème change l'ambiance : la page reste.
+// Dans l'éditeur, le thème qu'on retouche montre sa page à lui.
+const defautLu = () => { try { return JSON.parse(localStorage.getItem("sx_theme_srv") || "{}").def || ""; } catch (_) { return ""; } };
+export function sourcePage(s, theme, defaut) {
+  const g = s.docs.find((x) => x.key === "accueil")?.garde, ici = s.draft && s.draft.key === theme;
+  if (!ici && g?.b) return resolveBlocs(g.b, g.cle || "", themeDef(g.cle, s));
+  const k = ici || !defaut ? theme : defaut, def = themeDef(k, s); return resolveBlocs(def?.blocs || {}, def?.origine || k, def);
+}
+// la page telle qu'elle est, avec tout ce que le thème lui donnait
+export const figee = (r, cle) => ({ cle, b: { ...toRaw(r), etagere: r.etagere || "origine", carte: { ...r.carte, touche: r.touche }, objet: { ...r.objet } } });
 export function useBlocs() {
   const { theme } = useApp();
-  const s = useThemeState();
-  return useMemo(() => { const def = themeDef(theme, s); return resolveBlocs(def?.blocs || {}, def?.origine || theme, def); }, [s.docs, s.draft, theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  const s = useThemeState(), { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }), defaut = st ? st.default_theme || "" : defautLu();
+  return useMemo(() => { const r = sourcePage(s, theme, defaut), ici = themeDef(theme, s), sol = ici?.blocs?.sol, t = resolveBlocs(ici?.blocs || {}, ici?.origine || theme, ici);
+    // la bande derrière un bloc rend le texte lisible sur le décor : elle suit le décor (celle que l'artiste a choisie dans Composer passe avant)
+    const hab = Object.fromEntries(Object.entries(r.hab).map(([k, h]) => [k, { ...h, fond: t.hab[k]?.fond }]));
+    return { ...r, hab, sol: Number.isFinite(sol) ? Math.max(0, Math.min(100, sol)) : null, etagere: r.etagere === "papier" && !r.etagereMis && ici?.colors && !clair(ici.colors.bg) ? "" : r.etagere }; }, [s.docs, s.draft, theme, defaut]); // eslint-disable-line react-hooks/exhaustive-deps
 }

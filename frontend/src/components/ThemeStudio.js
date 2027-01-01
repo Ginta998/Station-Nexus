@@ -1,9 +1,12 @@
+import { getSettings } from "@/lib/api";
+import { mettreALaStation } from "@/components/nexus/ChoixPage";
+import { garder } from "@/lib/accueil";
 import { useEffect, useRef, useState } from "react";
 import { IoClose, IoAdd, IoCloudUploadOutline, IoDownloadOutline, IoCopyOutline, IoPencil, IoTrashOutline, IoEyeOutline, IoEyeOffOutline, IoGlobeOutline, IoLockClosedOutline, IoRefresh, IoCheckmark } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { THEMES } from "@/lib/themes";
-import { useThemeState, saveTheme, deleteTheme, setDraft, isCustomKey, newTheme, MODELES, osList, osTheme, DEFAULT_MASKED } from "@/lib/themeStore";
+import { docDe, useThemeState, saveTheme, deleteTheme, setDraft, isCustomKey, newTheme, MODELES, osList, osTheme, DEFAULT_MASKED } from "@/lib/themeStore";
 import ThemeEditor, { readBuiltin } from "@/components/ThemeEditor";
 import { decorOf } from "@/lib/decors";
 import "@/components/themeStudio.css";
@@ -25,7 +28,10 @@ export default function ThemeStudio({ onClose, section }) {
   const open = (t) => { prev.current = theme; setDraft(t); setTheme(t.key, true); setEdit(t); };
   const create = (over = {}) => open(newTheme({ ...over, key: newKey(), public: false, enabled: true }));
   const editBuiltin = (k) => { const d = docOf(k); open(d?.colors ? { ...newTheme(d), ...d } : { ...newTheme(readBuiltin(k)), public: true, ...(d || {}), key: k, base: k }); };
-  const close = (saved) => { setDraft(null); if (!saved) setTheme(prev.current, true); else if (edit?.key) setTheme(edit.key); setEdit(null); };
+  const close = (saved) => { setDraft(null); if (!saved) setTheme(prev.current, true); else if (edit?.key) { setTheme(edit.key); apres(edit); } setEdit(null); };
+  // ses cartes ou ses rayons ont changé : si c'est le thème de la Station, la page les prend ; sinon, on dit comment
+  const apres = async (e) => { const n = docDe(e.key); if (JSON.stringify(n?.blocs || {}) === JSON.stringify(e.blocs || {})) return; const st = await getSettings().catch(() => null); if (!st?.default_theme) return;
+    if (st.default_theme === e.key) { if (docDe("accueil")?.garde) garder({ garde: null }); } else toast(`Ta page suit le thème de ta Station. Pour lui donner celle de « ${n?.name || e.name} », mets-le sur ta Station.`, { duration: 12000, action: { label: "Le mettre", onClick: () => mettreALaStation(e.key, n?.name || e.name) } }); };
   const upsert = async (t) => { try { await saveTheme(t); } catch (_) { toast.error("Enregistrement impossible"); } };
   const flag = (k, patch) => upsert({ ...(docOf(k) || { key: k }), ...patch });
   const dup = (k) => { const d = docOf(k); const src = d?.colors ? d : { ...readBuiltin(k), base: k }; const t = isCustomKey(k) ? d : THEMES.find((x) => x.key === k); create({ ...strip(src), name: `${(d || t).name} (copie)`, kanji: d?.kanji || t?.kanji }); };

@@ -1,0 +1,8 @@
+.chp{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.66);animation:chpA .25s ease}
+.chp>div{position:relative;width:min(460px,100%);max-height:100%;overflow:auto;padding:30px 26px 18px;background:var(--bg-primary);color:var(--text-primary);box-shadow:inset 0 2px 0 var(--brand)}
+.chp small{display:block;padding-right:44px;font:400 15px/1.4 var(--font-body);color:var(--text-secondary)}.chp h2{margin:6px 0 18px;font:600 28px/1.1 var(--font-display)}
+.chp button:not(.chp-x){position:relative;display:block;width:100%;padding:18px 0;border:0;border-top:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent);background:none;color:inherit;text-align:left;cursor:pointer}
+.chp button:not(.chp-x)::before{content:"";position:absolute;left:0;top:-1px;width:100%;height:2px;background:linear-gradient(90deg,var(--brand),transparent);transform:scaleX(0);transform-origin:0 0;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.chp button:is(:hover,:focus-visible,:active)::before{transform:none}.chp button:focus-visible{outline:0}.chp button:disabled{opacity:.5}
+.chp b{display:block;font:600 19px/1.25 var(--font-display)}.chp button span{display:block;margin-top:5px;font:400 15.5px/1.45 var(--font-body);color:var(--text-secondary)}
+.chp-x{position:absolute;right:10px;top:12px;width:46px;height:46px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}@keyframes chpA{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.chp{animation:none}}

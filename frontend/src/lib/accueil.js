@@ -4,7 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { poserDoc, docDe, useThemeState } from "@/lib/themeStore";
-import { BLOCS, blocOf } from "@/lib/blocs";
+import { BLOCS, blocOf, figee } from "@/lib/blocs";
 import { cleSortie, quoiSortie } from "@/lib/sorties";
 
 const CLE = "accueil";
@@ -50,11 +50,15 @@ export function rangeesDepart({ vue, montres, objets, look }) {
 // Les types de fiche (1er janv. 2027, Brichel : « il y en a qui ne sont pas du tout kanji »)
 export const FICHES = [["origine", "Nexus", "Son image en fond, son kanji en filigrane"], ["cinema", "Cinéma", "L'image remplit tout, le titre dessus"], ["affiche", "Affiche", "L'affiche, l'œuvre en fond"], ["image", "Grande image", "Son image en haut, d'un bord à l'autre"], ["sobre", "Sobre", "Le fond du thème, rien derrière"], ["objet", "Objet", "L'œuvre en volume, à tourner du doigt"], ["vitrine", "Vitrine", "Elle tourne seule sur son socle"], ["kanji", "Kanji", "Son kanji plein, en couleur"], ["papier", "Papier", "Une page claire, à l'encre"]];
 const propre = (L) => (Array.isArray(L) ? L.filter((r) => r && r.id && r.s && typeof r.s === "object").slice(0, 40) : null);
-export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page", ftype: FICHES.some(([k]) => k === d.ftype) ? d.ftype : "origine", hab: d.hab || {}, mod: d.mod || {}, style: d.style || null, notes: d.notes || {}, sout: d.sout || {}, ombre: !!d.ombre }; }, [docs]); }
+export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page", ftype: FICHES.some(([k]) => k === d.ftype) ? d.ftype : "origine", hab: d.hab || {}, mod: d.mod || {}, style: d.style || null, notes: d.notes || {}, sout: d.sout || {}, ombre: !!d.ombre, avantT: !!d.avantT }; }, [docs]); }
 // le bloc lui-même (fond, titre, place…) : ce que l'artiste a réglé pour tous, puis pour celui-ci ; sans rien, celui du thème
 export const habDe = (acc, k) => ({ ...(acc.hab.tous || {}), ...(acc.hab[k] || {}) });
 export const regleBloc = (k, p) => { const H = docDe(CLE)?.hab || {}; garder({ page: VU.page, rangees: VU.rangees, hab: k === "tous" ? Object.fromEntries([["tous", { ...H.tous, ...p }], ...Object.entries(H).filter(([x]) => x !== "tous").map(([x, h]) => [x, Object.fromEntries(Object.entries(h).filter(([y]) => !(y in p)))])]) : { ...H, [k]: { ...H[k], ...p } } }); };
-export const depuisLeTheme = () => garder({ rangees: null, blocs: null, sorties: null, page: null, mod: {}, style: null, hab: {} });
+const PAGE = { rangees: null, blocs: null, sorties: null, page: null, mod: {}, style: null, hab: {}, garde: null };
+// « Garder ma page » : elle reste telle quelle sous un autre thème. « Celle du thème » : la tienne est mise de côté, on y revient quand on veut.
+export const garderMaPage = (look, cle) => garder({ garde: docDe(CLE)?.garde || figee(look, cle) });
+export const depuisLeTheme = (look, cle) => { const d = docDe(CLE) || {}; garder({ ...PAGE, avantT: { ...Object.fromEntries(Object.entries(PAGE).map(([k, v]) => [k, d[k] ?? v])), garde: d.garde || (look ? figee(look, cle) : null) } }); };
+export const revenirAMaPage = () => { const a = docDe(CLE)?.avantT; if (a) garder({ ...a, avantT: null }); };
 // Texte et image, et les mots du soutien (1er janv. 2027, Brichel)
 // un texte écrit prend le fond des autres blocs du thème : il se lit sur n'importe quel décor
 export const fondNote = (b) => { const fond = b.hab.vision?.fond || b.hab.explorer?.fond; return fond ? { fond } : {}; };
@@ -100,5 +104,5 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => { i
 let C = { on: false, sel: "", et: 0, avant: null, otee: null }; const S = new Set();
 export const useCompo = () => useSyncExternalStore((f) => { S.add(f); return () => S.delete(f); }, () => C);
 export const compo = (p) => { C = { ...C, ...p }; const h = document.documentElement; if (p.sel !== undefined && p.sel !== "b:une") C.depart = null; if (C.on) h.dataset.compo = C.sel ? "panneau" : "oui"; else delete h.dataset.compo; S.forEach((f) => f()); };
-export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null, ftype: d.ftype || null, hab: d.hab || null, mod: d.mod || null, style: d.style || null, notes: d.notes || null, sout: d.sout || null, ombre: d.ombre ? 1 : 0 } }); };
+export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null, ftype: d.ftype || null, hab: d.hab || null, mod: d.mod || null, style: d.style || null, notes: d.notes || null, sout: d.sout || null, ombre: d.ombre ? 1 : 0, garde: d.garde || null, avantT: d.avantT || null } }); };
 export const annulerCompo = () => { if (C.avant) garder(C.avant); compo({ on: false, sel: "", otee: null }); };

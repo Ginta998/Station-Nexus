@@ -54,6 +54,7 @@ import SecuriteHost from "@/components/SecuriteHost";
 import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
+const ChoixPage = lazy(() => import("@/components/nexus/ChoixPage"));
 const CompagnieHost = lazy(() => import("@/components/compagnie/CompagnieHost"));
 import PortalListener from "@/components/atelier/PortalListener";
 const Atelier = lazy(() => import("@/pages/Atelier"));
@@ -295,7 +296,7 @@ function App() {
           <CheckoutConfirmHost />
           <AgeGate />
           <ReportHost />
-          <Suspense fallback={null}><EquipeHost /></Suspense>
+          <Suspense fallback={null}><EquipeHost /></Suspense><Suspense fallback={null}><ChoixPage /></Suspense>
           <NotifsCreateur />
           <SecuriteHost />
           <Suspense fallback={null}><CompagnieHost /></Suspense><Engagement />

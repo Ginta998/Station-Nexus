@@ -1,3 +1,4 @@
+import { mettreALaStation } from "@/components/nexus/ChoixPage";
 import AttentePage from "@/components/Attente";
 import ThemeAccordion from "@/components/ThemeAccordion";
 import { PERMIS, permis } from "@/lib/permis";
@@ -697,7 +698,7 @@ function SettingsPage() {
   const defTheme = siteSettings?.default_theme || "abysse";
   const hasard = siteSettings?.theme_hasard || [];
   const toggleHasard = async (k) => { const n = hasard.includes(k) ? hasard.filter((x) => x !== k) : [...hasard, k]; await updateSettings({ ...siteSettings, theme_hasard: n }); toast.success(n.includes(k) ? "Ajouté au tirage au hasard" : "Retiré du tirage au hasard"); refetchSite(); };
-  const setDefaultTheme = async (k) => { await updateSettings({ ...siteSettings, default_theme: k }); toast.success("Thème par défaut défini"); refetchSite(); };
+  const setDefaultTheme = (k) => { if (k !== siteSettings?.default_theme) mettreALaStation(k, THEMES.find((t) => t.key === k)?.name || "Ce thème"); };
   const setDefaultPoster = async (phone, v) => { await updateSettings({ ...siteSettings, [phone ? "default_poster_mobile" : "default_poster_desktop"]: v }); toast.success("Taille d'affiche par défaut mise à jour ✓"); refetchSite(); };
 
 
