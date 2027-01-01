@@ -236,3 +236,11 @@ body:has(.nx-launchfx) :is(.cb-root,.nx-tools,.bn-fab){display:none}
 @media (max-width:760px){.nx-arc-obj{display:grid;place-items:end center;min-height:calc(344px * var(--zv,.42) + 90px)}.nx-arc-info{min-height:268px;width:100%;display:flex;flex-direction:column}.nx-arc-info .ax-acts{margin-top:auto;padding-top:16px}
   .nx-notice .ax-acts{display:grid;grid-template-columns:1fr 1fr}.nx-notice .ax-acts>:first-child{grid-column:1/-1}
   .ax-notice.nx-notice .ab{display:-webkit-box!important;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}}
+
+/* la fiche d'une œuvre : elle glisse sous son rayon, sans éclair noir ni texte qui arrive après */
+.nx-glisse{display:grid;grid-template-rows:1fr;animation:nxGlisse .42s cubic-bezier(.2,.8,.2,1)}@keyframes nxGlisse{from{grid-template-rows:0fr}}
+.nx-glisse>div{min-height:0;min-width:0;overflow:hidden}.nx-glisse .nx-notice{animation:none}.nx-shelf{overflow-anchor:none}
+.nx-carte .nx-carte-tx{padding-top:9px}.nx-lf-glow{transition:opacity .3s ease-in}
+@media(prefers-reduced-motion:reduce){.nx-glisse{animation:none}}
+/* Reprendre et Lancer côte à côte, puis Ambiance et Fermer */
+@media (max-width:760px){.nx-notice .ax-acts.deux>:first-child{grid-column:auto}.nx-notice .ax-acts.deux>*{min-height:46px}}

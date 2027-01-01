@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoCheckmarkCircle, IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
+import { IoCheckmarkCircle, IoPencil, IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
 import { IoPlay, IoPause, IoSettingsOutline, IoCreateOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -66,7 +66,9 @@ export function ThemeBtn({ btn: bstyle = btn }) {
             </div>
           </>}
           {peut("theme") && <>
-          <p className="stm-h mono">THÈMES · {THEMES.length}</p>
+          <div className="stm-tt"><p className="stm-h mono">THÈMES · {THEMES.length}</p>
+            {isAdmin ? <button type="button" onClick={() => versEditeur()} data-testid="theme-open-nexus-os"><IoPencil size={15} aria-hidden="true" /> Éditeur</button>
+              : maison && maison.key !== theme && <button type="button" onClick={() => { sfx("select"); setTheme(maison.key); }} data-testid="theme-maison">Thème de la Station</button>}</div>
           <div className="sx-themepick stm-list">
             {THEMES.map((t) => (
               <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} aria-pressed={t.key === theme} onClick={() => { sfx("select"); setTheme(t.key); }}>
@@ -74,8 +76,6 @@ export function ThemeBtn({ btn: bstyle = btn }) {
                 <span className="nm">{t.name}</span>{t.key === theme ? <IoCheckmarkCircle className="ok" size={20} aria-hidden="true" /> : <span className="kj">{t.kanji}</span>}
               </button>))}
           </div>
-          {isAdmin ? <div className="stm-ed"><button type="button" className="sx-tpk" onClick={() => versEditeur()} data-testid="theme-open-nexus-os"><span className="nm">Éditeur de thème</span><span className="kj">→</span></button></div>
-            : maison && maison.key !== theme && <div className="stm-ed"><button type="button" className="sx-tpk" onClick={() => { sfx("select"); setTheme(maison.key); }} data-testid="theme-maison"><span className="nm">Revenir au thème de la Station</span></button></div>}
           </>}
         </div>
       </>, document.body)}

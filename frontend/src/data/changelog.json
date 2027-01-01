@@ -8,6 +8,7 @@
       "groups": {
         "Nouveau": [
           "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
+          "Une œuvre commencée propose deux boutons : Reprendre, là où tu t'étais arrêté, et Lancer.",
           "Chaque œuvre a deux images : son affiche debout, et une image paysage pour la une. Mets la tienne ou crée-la avec l'affiche. Sans elle, l'affiche se pose sur son flou.",
           "L'éditeur d'affiche montre les deux formats, debout et en paysage. Le modèle, les couleurs et le texte sont communs. En paysage, tu peux mettre une autre image et la cadrer à part.",
           "Se détendre : une page de plus dans l'Atelier, pour les films, YouTube, la musique, les jeux et les livres, avec ce que tu avais laissé en route.",
@@ -534,6 +535,7 @@
         ],
         "Corrigé": [
           "L'accueil et l'éditeur de thème d'origine sont de retour : la pancarte et son crayon, « À la une » et ses réglages, Rayons, Carte et Vitrine, le sélecteur de thème et son bouton vers l'éditeur.",
+          "La fiche d'une œuvre glisse sous son rayon, sans clignoter, et la page ne saute plus quand on passe d'un rayon à l'autre.",
           "Affiches en paysage : les petits textes se lisent, « Le refrain » écrit le titre en entier, et l'image se choisit dès la première étape.",
           "Lisibilité : la barre du menu, les étiquettes des rayons et les textes des menus se lisent sur tous les thèmes, clairs ou sombres, et gardent leur vraie taille au téléphone.",
           "Au téléphone, les rangées de cartes glissent sans accroc, même sur les thèmes les plus chargés. La page À propos ne bouge plus pendant que Mina parle.",

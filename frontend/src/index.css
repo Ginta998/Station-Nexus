@@ -3458,5 +3458,6 @@ html:has(.nxos) .saison-guirlande{top:var(--nx-haut-h,36px);height:clamp(44px,5v
 /* « Lire la suite » d'un résumé (Phrases.js) */
 .nx-suite{align-self:flex-start;justify-self:start;margin:2px 0 0;padding:8px 0;min-height:40px;border:0;background:none;color:inherit;font:600 14px/1.2 var(--font-body,inherit);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .sx-theme-menu .stm-act>span:not(.sw){flex:1;min-width:0}.sx-theme-menu .stm-x{flex:none;display:grid;place-items:center;width:46px;height:46px;margin:-8px -8px -8px 0;padding:0;border:0;background:none;color:var(--text-primary);cursor:pointer}
-/* le bouton de l'éditeur reste en bas du sélecteur, sur un fond plein : la liste passe derrière */
-.stm-ed{position:sticky;bottom:-12px;z-index:3;margin:8px -12px -12px;padding:8px 12px 12px;background:var(--bg-primary);border-top:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent)}.stm-ed .sx-tpk{width:100%;min-height:50px;justify-content:space-between;text-align:left;font-weight:600}.stm-ed .sx-tpk .nm{flex:1;text-align:left}
+/* le sélecteur de thème : le nombre de thèmes à gauche, l'éditeur à droite, sur la même ligne */
+.stm-tt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 6px}.sx-theme-menu .stm-tt .stm-h{margin:0}
+.stm-tt button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--text-primary);font:600 15px var(--font-body);cursor:pointer}.stm-tt button:hover{color:var(--brand)}.stm-tt svg{flex:none;color:var(--brand)}

@@ -3,7 +3,7 @@ import { openJaquette } from "@/components/nexus/JaquetteHost";
 import { copierTexte } from "@/lib/copier";
 import { CreditLine } from "@/components/nexus/Credits";
 import { editUnivers } from "@/components/nexus/UniversHost";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLaunchSync } from "@/lib/launchSound";
 import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation, FORMAT_KEYS } from "@/lib/jaquette";
 import { useNavigate } from "react-router-dom";
@@ -34,10 +34,12 @@ const UNIT = { chapters: "chapitre", episodes: "épisode" };
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 
 // Où le visiteur en est : chapitre en cours, dernier épisode vu.
+// Peut-on reprendre là où l'on s'est arrêté ?
+const reprenable = (it) => (it.launch_type === "chapters" && !!readJ("sx_progress_" + it.id)) || (it.launch_type === "episodes" && readJ("sx_eplast_" + it.id) != null);
 function progressOf(it) {
-  if (it.launch_type === "chapters" && it.chapters?.length) {
+  if (it.launch_type === "chapters" && (it.chapters?.length || it.chapters_count)) {
     const p = readJ("sx_progress_" + it.id); if (!p) return null;
-    const n = it.chapters.length; const i = Math.min(p.chapter || 0, n - 1);
+    const n = it.chapters?.length || it.chapters_count; const i = Math.min(p.chapter || 0, n - 1);
     return { label: `Chapitre ${i + 1} / ${n}`, ratio: (i + (p.ratio || 0)) / n, resume: true };
   }
   if (it.launch_type === "episodes" && it.episodes?.length) {
@@ -128,13 +130,17 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   const markSeen = (id) => { try { const seen = JSON.parse(localStorage.getItem("sx_wish_seen") || "{}"); seen[id] = new Date().toISOString(); localStorage.setItem("sx_wish_seen", JSON.stringify(seen)); } catch (_) { /* rien */ } setNews((n) => { const m = { ...n }; delete m[id]; return m; }); };
   const cur = sel && books.find((x) => x.id === sel);
   const arcCur = (cur && arcList.includes(cur) && cur) || arcList[0];
-  const pick = (id) => { sfx?.("nav"); setSel(id); };
+  // la fiche d'un autre rayon se referme : celui qu'on vient de toucher reste exactement où il est, sous le doigt
+  const tenir = useRef(null); const rayonDe = (id) => { const x = books.find((b) => b.id === id); return x ? document.querySelector(`[data-testid="nx-shelf-${x.it.category}"]`) : null; };
+  const pick = (id) => { sfx?.("nav"); const e = rayonDe(id); tenir.current = e ? [id, e.getBoundingClientRect().top] : null; setSel(id); };
+  useLayoutEffect(() => { const t = tenir.current; tenir.current = null; if (!t || t[0] !== sel) return; const e = rayonDe(sel); const d = e ? e.getBoundingClientRect().top - t[1] : 0; if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" }); }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
   // Seul l'accès rapide reprend la lecture ; partout ailleurs (rayons, carte, arcade) on entre dans l'univers, sur son accueil.
   // Le lancement (l'objet qui s'ouvre, puis l'entrée dans le monde) est celui de toute la Station : LaunchHost.
   const start = useCallback((x, quick = false) => { if (!x) return; window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: x.id, quick } })); }, []);
   useEffect(() => { setSel(null); }, [view]);
 
   const menuFor = (x) => () => ({ title: x.title, entries: [
+    !x.up && reprenable(x.it) && { label: "Reprendre", icon: <IoPlay size={14} />, onClick: () => start(x, true) },
     { label: "Lancer", icon: <IoPlay size={14} />, onClick: () => start(x) },
     { label: "Voir la notice", icon: <IoDocumentTextOutline size={14} />, onClick: () => pick(x.id) },
     toggleWish && (x.up || isWished?.(x.id)) && { label: isWished?.(x.id) ? "Retirer de ma liste" : "Ajouter à ma liste", icon: isWished?.(x.id) ? <IoBookmark size={14} /> : <IoBookmarkOutline size={14} />, onClick: () => { toggleWish(x.id); toast.success(isWished?.(x.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu des nouvelles du journal de bord"); } },
@@ -187,8 +193,12 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   });
 
   // La notice de l'œuvre choisie (sous son rayon, ou au-dessus de la grille de la carte)
+  // Elle glisse, contenu déjà là ; d'une œuvre à l'autre du même rayon, elle reste ouverte et change de texte
+  const boutons = (x, tid) => { const ou = !x.up && reprenable(x.it) && progressOf(x.it); return <>
+    {ou && <button className="at-btn" onClick={() => start(x, true)} data-testid={tid + "-reprendre"}><IoPlay size={14} /> Reprendre</button>}
+    <button className={ou ? "ax-ghost" : "at-btn"} onClick={() => start(x)} data-testid={tid}>{ou ? null : <IoPlay size={14} />} {x.up ? "Découvrir" : "Lancer"}</button></>; };
   const notice = (x, withCover) => (
-    <div className={"ax-notice nx-notice" + (withCover ? " avec-cv" : "")} key={x.id} data-testid="nx-sheet">
+    <div className="nx-glisse" key="fiche"><div><div className={"ax-notice nx-notice" + (withCover ? " avec-cv" : "")} data-testid="nx-sheet">
       {withCover && <span className="ax-notice-cv"><Vignette b={x} cover={covers[x.id]} upcoming={x.up} /></span>}
       <p className="mono meta">{x.cote} · {String(x.roomLabel || "").toUpperCase()} · {FMT_LABEL[x.format]}{UNIT[x.it.launch_type] && x.it[x.it.launch_type]?.length ? ` · ${x.it[x.it.launch_type].length} ${UNIT[x.it.launch_type].toUpperCase()}${x.it[x.it.launch_type].length > 1 ? "S" : ""}` : ""}</p>
       <h3>{x.title}</h3>
@@ -196,12 +206,12 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
       {x.it.synopsis && <Phrases className="ab" suite texte={x.it.synopsis} />}
       <CreditLine it={x.it} />
       {progressOf(x.it) && <p className="mono nx-prog">{progressOf(x.it).label}<span className="nx-qbar"><i style={{ width: `${Math.round(progressOf(x.it).ratio * 100)}%` }} /></span></p>}
-      <div className="ax-acts">
-        <button className="at-btn" onClick={() => start(x)} data-testid="nx-launch"><IoPlay size={14} /> {x.up ? "Découvrir" : "Lancer"}</button>
+      <div className={"ax-acts" + (!x.up && reprenable(x.it) && progressOf(x.it) ? " deux" : "")}>
+        {boutons(x, "nx-launch")}
         {playAmbient && <button className="ax-ghost" onClick={() => playAmbient(x.id)}><IoMusicalNotes size={15} /> Ambiance</button>}
         <button className="ax-ghost" onClick={() => setSel(null)}><IoClose size={15} /> Fermer</button>
       </div>
-    </div>
+    </div></div></div>
   );
   const objGrid = (list) => (
     <div className="ax-grid nx-xgrid">
@@ -290,7 +300,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
                 {arcCur.sub && <p className="sub">{arcCur.sub}</p>}
                 {arcCur.it.synopsis && <Phrases className="ab" suite texte={arcCur.it.synopsis} />}
                 {progressOf(arcCur.it) && <p className="mono nx-prog">{progressOf(arcCur.it).label}<span className="nx-qbar"><i style={{ width: `${Math.round(progressOf(arcCur.it).ratio * 100)}%` }} /></span></p>}
-                <div className="ax-acts"><button className="at-btn" onClick={() => start(arcCur)} data-testid="nx-arc-launch"><IoPlay size={14} /> Lancer</button>{playAmbient && <button className="ax-ghost" onClick={() => playAmbient(arcCur.id)}><IoMusicalNotes size={15} /> Ambiance</button>}</div>
+                <div className="ax-acts">{boutons(arcCur, "nx-arc-launch")}{playAmbient && <button className="ax-ghost" onClick={() => playAmbient(arcCur.id)}><IoMusicalNotes size={15} /> Ambiance</button>}</div>
               </div>
             </div>
           )}
