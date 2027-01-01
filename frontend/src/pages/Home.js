@@ -240,6 +240,8 @@ export default function Home() {
   useEffect(() => { if (!isAdmin) return undefined; const f = () => { try { if (sessionStorage.getItem("nx-une") !== "1") return; sessionStorage.removeItem("nx-une"); } catch (_) { return; } setUneOpen(true); }; window.addEventListener("nx-une", f); return () => window.removeEventListener("nx-une", f); }, [isAdmin]); // Mina y emmène, déjà sur l'accueil (lib/agirEquipe.js) ; d'ailleurs, l'effet suivant s'en charge
   // arrivé depuis « Promouvoir » : le réglage de la une s'ouvre tout seul, sur l'annonce de l'œuvre choisie
   useEffect(() => { if (!isAdmin || !settings || isLoading) return; try { const v = sessionStorage.getItem("nx-une"); if (!v) return; sessionStorage.removeItem("nx-une"); setUneOpen(v === "1" ? true : { sortie: JSON.parse(v) }); } catch (_) { /* rien */ } }, [isAdmin, !!settings, isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+  // « Modifier » pendant qu'on compose : on termine (tout est déjà gardé) et la liste s'ouvre, le bouton ne reste jamais muet
+  useEffect(() => { if (!compose) return undefined; const f = () => { compo({ on: false, sel: "" }); setTimeout(() => window.dispatchEvent(new Event("nx-modifier")), 120); }; window.addEventListener("nx-modifier", f); return () => window.removeEventListener("nx-modifier", f); }, [compose]);
   useEffect(() => { const f = (e) => setUneOpen({ sortie: e.detail }); window.addEventListener("nx-annoncer", f); return () => window.removeEventListener("nx-annoncer", f); }, [setUneOpen]);
   const ytDe = (h) => { const s = h && une.slides[h.id]; const v = s && vidOf(s.yt); return v && !window.__NX_PREVIEW ? { v, entier: s.mode === "entier", debut: +s.debut || 0, d: dureeDe(une, h.id) } : null; };
   const heroYt = ytDe(heroes[heroIdx]);
