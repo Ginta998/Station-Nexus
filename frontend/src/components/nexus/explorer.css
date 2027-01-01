@@ -406,3 +406,4 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 @container po (min-width:700px){.po.f-cinema .po-p{padding-top:min(40cqh,max(96px,calc(min(92cqh,760px) - 480px)),330px)!important}.po.f-cinema.gr .po-p{padding-top:min(44cqh,max(110px,calc(100cqh - 500px)),460px)!important}.po.f-cinema .po-fo img.net{z-index:2;inset:60px 72px auto auto;width:auto;height:calc(100% - 124px);max-width:min(380px,34cqw)}.po.f-cinema .po-fo:has(.net)~.po-t{padding-right:min(400px,36cqw)}}
 .po-fo::after{inset:-1px -1px -2px!important}
 @container po (max-width:699px){.po.f-cinema .po-fo:has(.net)~.po-t{--net:1}.po.f-cinema .po-fo:has(.net)~.po-t .po-av{white-space:nowrap;gap:10px}.po.f-cinema .po-fo:has(.net)~.po-t .po-av i{width:44px;min-width:0}}
+.po:is(.f-cinema,.f-image) .po-fo{-webkit-mask:linear-gradient(#000 86%,transparent 98%);mask:linear-gradient(#000 86%,transparent 98%)}
