@@ -26,7 +26,7 @@ const tresser = (L) => { const out = [], n = Math.max(0, ...L.map((x) => x.lengt
 export default function ChoisirImage({ titre = "Choisir une image", depart = "", station = "", onPrendre, onClose }) {
   const { isAdmin: moi } = useApp();
   const S = useMemo(() => (station === "fond" ? fondsStation(moi) : station === "image" ? [...fondsStation(moi), ...portraitsStation(moi)] : []), [station, moi]); const [fam, setFam] = useState(""); const Fam = S.find((g) => g.k === fam) || S[0];
-  const G = useGalerie(); const [vue, setVue] = useState(depart ? "tout" : "galerie"); const [q, setQ] = useState(depart);
+  const G = useGalerie(); const [vue, setVue] = useState(depart ? "tout" : !G.length && S.length ? "station" : "galerie"); const [q, setQ] = useState(depart);
   const [res, setRes] = useState(null); const [occupe, setOccupe] = useState(false); const [vise, setVise] = useState(null); const [prend, setPrend] = useState(false);
   const [lien, setLien] = useState(""); const [pins, setPins] = useState(null); const [tab, setTab] = useState(lireTab); const [mot, setMot] = useState(""); const [n, setN] = useState(60);
   // une image de la Station se montre telle qu'elle arrivera sur l'affiche : pixels nets, personnage détouré

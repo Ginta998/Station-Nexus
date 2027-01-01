@@ -3,18 +3,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose } from "react-icons/io5";
 import { bgUrl, posterUrl } from "@/lib/api";
-import { avecStyle, lookDe, BLOCS, blocOf, CARTE, ETAGERES, HAB, OBJ_SURVOL, STYLES_CARTE, useBlocs } from "@/lib/blocs";
+import { avecStyle, lookDe, BLOCS, blocOf, CARTE, ETAGERES, HAB, OBJ_SURVOL, STYLES_CARTE, TEXTE, useBlocs } from "@/lib/blocs";
 import { toast } from "sonner";
-import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, dispoDe, enleve, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, PERSO, regleBloc, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
+import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, dispoDe, enleve, estNote, fondNote, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, PERSO, regleBloc, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
 import { progressOf, useObjs } from "@/components/nexus/HomeBlocs";
 import { Effet, Mini } from "@/components/nexus/Explorer";
 import { FicheMini } from "@/components/nexus/PageOeuvre";
 import { Tailles } from "@/components/TextSizeButton";
 import MiniBloc from "@/components/nexus/MiniBlocs";
+import { Ecrire } from "@/components/nexus/BlocsLibres";
 import { regler, versItem, versRangee } from "@/components/nexus/ComposerBarres";
 
 const ETAPES = ["Œuvres", "Présentoir", "Style", "Bloc"], RANG = [1, 0, 2, 3]; // on choisit d'abord cartes ou objets
-const SECTIONS = ["Œuvres", "Visiteur", "Station"];
+const SECTIONS = ["Œuvres", "Visiteur", "Station", "Texte"]; const ECRITS = (k) => k === "soutien" || estNote(k);
 // une image qu'on touche : elle ne se dessine que lorsqu'elle approche, pour que le menu reste léger
 const Tuile = ({ on, off, titre, dit, onClick, tid, children }) => { const ref = useRef(null), [la, setLa] = useState(false);
   useEffect(() => { if (!("IntersectionObserver" in window)) { setLa(true); return undefined; } const o = new IntersectionObserver(([x]) => { if (x.isIntersecting) { setLa(true); o.disconnect(); } }, { rootMargin: "260px" }); o.observe(ref.current); return () => o.disconnect(); }, []);
@@ -55,8 +56,8 @@ function LeBloc({ k, r, look, im, cartes, auto = true, theme }) {
       <h4>Entre les œuvres</h4><Mots o={[["serre", "Serré"], ["", "Normal"], ["large", "Aéré"]]} v={h.air} onPick={(v) => pose({ air: v })} tid="compo-air" /></>}
     <h4>Le fond, d'un bord à l'autre</h4>{T(HAB.fond.o, h.fond, "fond", "compo-fond", (x) => <span className={"cpo-fo f-" + (x || "nu")} style={{ backgroundImage: `url("${im.large || ""}")` }}><i /></span>)}
     {r && <><h4>Le rayon</h4><Mots o={ETAGERES} v={look.etagere || "origine"} onPick={(v) => { const s = { ...st, et: v === "origine" ? "" : v }; changeRangee(r.id, { st: s }); }} tid="compo-etagere" /></>}
-    <h4>Le titre</h4><Mots o={[["", "Montré"], ["non", "Caché"]]} v={h.nom} onPick={(v) => pose({ nom: v })} tid="compo-titre" />
-    {!r && h.nom !== "non" && <><h4>Son allure</h4><Mots o={HAB.titre.o.filter(([x]) => x !== "kanji")} v={h.titre} onPick={(v) => pose({ titre: v })} tid="compo-allure" /></>}
+    {!estNote(k) && k !== "soutien" && <><h4>Le titre</h4><Mots o={[["", "Montré"], ["non", "Caché"]]} v={h.nom} onPick={(v) => pose({ nom: v })} tid="compo-titre" /></>}
+    {!r && !estNote(k) && k !== "soutien" && h.nom !== "non" && <><h4>Son allure</h4><Mots o={HAB.titre.o.filter(([x]) => x !== "kanji")} v={h.titre} onPick={(v) => pose({ titre: v })} tid="compo-allure" /></>}
     <h4>Son arrivée</h4><Mots o={HAB.entree.o} v={h.entree} onPick={(v) => pose({ entree: v })} tid="compo-entree" />
     <button type="button" className="cpo-plus" onClick={() => { regleBloc("tous", habDe(acc, k)); toast.success("Toute la page a ces réglages"); }} data-testid="compo-bloc-partout">Mettre ces réglages sur toute la page</button></>;
 }
@@ -66,7 +67,7 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
   const covers = useMemo(() => Object.fromEntries(all.filter((x) => x.has_poster).map((x) => [x.id, posterUrl(x.id, x.updated_at, 480)])), [all]);
   const rayons = useMemo(() => [...cats].sort((a, b) => (a.order || 0) - (b.order || 0)).map((c) => ({ ...c, list: objs.filter((x) => x.it.category === c.key) })).filter((c) => c.list.length), [cats, objs]);
   const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
-  const r = plan.rangees.find((x) => x.id === sel), perso = !!r?.s.r, modF = toutes.find((x) => x.paysage && covers[x.id]) || toutes[0], im = { debout: toutes.map((x) => covers[x.id]).filter(Boolean), large: modF?.it.has_bg ? bgUrl(modF.id, modF.it.updated_at) : modF?.large || "" }, ajout = sel[0] === "+" ? +sel.slice(1) : -1, bk = sel.startsWith("b:") ? sel.slice(2) : ""; const lookTous = useMemo(() => avecStyle(lookT, acc.style), [lookT, acc.style]), look = useMemo(() => avecStyle(lookTous, r?.st), [lookTous, r]);
+  const r = plan.rangees.find((x) => x.id === sel), perso = !!r?.s.r, modF = toutes.find((x) => x.paysage && covers[x.id]) || toutes[0], im = { debout: toutes.map((x) => covers[x.id]).filter(Boolean), large: modF?.it.has_bg ? bgUrl(modF.id, modF.it.updated_at) : modF?.large || "" }, ajout = sel[0] === "+" ? +sel.slice(1) : -1, bk = sel.startsWith("b:") ? sel.slice(2) : ""; const lookTous = useMemo(() => avecStyle(lookT, acc.style), [lookT, acc.style]), look = useMemo(() => (r?.st ? avecStyle(lookT, r.st) : lookTous), [lookT, lookTous, r]);
   useEffect(() => { corps.current?.scrollTo(0, 0); }, [sel, et]);
   useEffect(() => () => compo({ on: false, sel: "", otee: null }), []);
   const fermer = () => { if (r && !perso && !oeuvresDe(r, rayons, toutes).length) enleve("r:" + r.id); compo({ sel: "" }); };
@@ -75,7 +76,7 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
   if (!on) return null;
   const pose = (p) => changeRangee(r.id, p);
   // ce qu'on peut glisser ici : une rangée à soi, une rangée du visiteur, un bloc rangé
-  const met = (k, x) => { glisse(ajout, k, x); if (x) regler(x.id, 1); else { compo({ sel: "b:" + k, et: 0 }); versItem(k); } toast.success(`« ${x ? nomDe(x, rayons, 2) : blocOf(k).label} » est sur la page`); };
+  const met = (k, x) => { glisse(ajout, k, x); if (x) regler(x.id, 1); else { compo({ sel: "b:" + k, et: estNote(k) ? 1 : 0 }); versItem(k); } toast.success(`« ${x ? nomDe(x, rayons, 2) : blocOf(k).label} » est sur la page`); };
   const etat = { reprendre: (x) => progressOf(x.it) ? { dit: progressOf(x.it).label, ratio: progressOf(x.it).ratio } : { dit: "En cours", ratio: 0.4 }, coeurs: (x) => ({ dit: x.roomLabel }), nouveautes: () => ({ dit: "Aujourd'hui" }) };
   const libre = rayons.find((g) => !plan.rangees.some((y) => y.s.g === g.key)); const neuve = (o, v) => { const id = "r" + Date.now().toString(36); met("r:" + id, { id, s: v === "constellation" ? {} : libre ? { g: libre.key } : { d: 6, g: "" }, o, v }); };
   const perso_ = (k, o, v) => { const x = plan.rangees.find((y) => y.s.r === k); met("r:" + (x?.id || "p_" + k), { ...x, id: x?.id || "p_" + k, s: { r: k }, o, v }); };
@@ -103,12 +104,13 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
         {sec < 2 && <Genre o={ao} onPick={setAo} list={belles} covers={covers} look={lookTous} />}
         {sec === 0 && <><h4>Comment les poser</h4><div className="cpo-ts">{DISPO[ao ? "objets" : "cartes"].filter((x) => toutes.length >= x[2]).map(([k, nom]) => <Tuile key={k} titre={nom} onClick={() => neuve(ao, k)} tid={`compo-met-${ao ? "o" : "c"}-${k}`}><Mini list={belles} covers={covers} look={lookTous} objets={!!ao} v={k} /></Tuile>)}</div></>}
         {sec === 1 && Object.entries(PERSO).map(([k, [nom, , dit]]) => <div key={k}><h3>{nom}</h3><p>{dit}</p><div className="cpo-ts">{dispoDe({ o: ao, s: { r: k } }).filter((x) => toutes.length >= x[2]).map(([v, l]) => <Tuile key={v} titre={l} onClick={() => perso_(k, ao, v)} tid={`compo-met-p_${k}-${ao ? "o" : "c"}-${v}`}><Mini list={belles} covers={covers} look={lookTous} objets={!!ao} etat={etat[k]} v={v} /></Tuile>)}</div></div>)}
+        {sec === 3 && <><p>Un message de bienvenue, une annonce, qui tu es. Autant de fois que tu veux.</p><div className="cpo-ts">{TEXTE.v.map(([v, nom, dit]) => <Tuile key={v} titre={nom} dit={dit} onClick={() => { const k = "t:" + Date.now().toString(36); modele(k, v); met(k); }} tid={"compo-met-texte-" + v}><MiniBloc k="t:" v={v} list={toutes} covers={covers} /></Tuile>)}</div></>}
         {sec === 2 && BLOCS.filter((b) => !["explorer", "sorties", "rapide"].includes(b.key)).map((b) => <div key={b.key}><h3>{b.label}</h3>{plan.page.includes(b.key) && <p>Déjà sur la page : il viendra ici.</p>}<div className="cpo-ts">{b.v.map(([v, nom]) => <Tuile key={v} titre={nom} onClick={() => { modele(b.key, v); met(b.key); }} tid={`compo-met-${b.key}-${v}`}><MiniBloc k={b.key} v={v} list={toutes} covers={covers} /></Tuile>)}</div></div>)}
         {sec === 2 && <button type="button" className="cpo-plus" onClick={() => { depuisLeTheme(); compo({ sel: "" }); toast.success("Ton accueil est celui du thème. « Annuler » te rend le tien."); }} data-testid="compo-origine">Repartir de l'accueil du thème</button>}</div></aside>}
     {bk && <aside className="cpo" aria-label={"Régler " + blocOf(bk).label} data-testid="compo-panneau"><header><strong>{blocOf(bk).label}</strong><Tailles /><button type="button" className="cpo-x" onClick={fermer} aria-label="Fermer"><IoClose size={20} /></button></header>
-      <nav>{[bk === "une" ? "Sa forme" : "Présentation", ...(bk === "une" ? ["Ses images"] : ["entete", "vision"].includes(bk) ? ["Son texte"] : []), "Bloc"].map((l, i) => <button type="button" key={l} className={et === i ? "on" : ""} onClick={() => compo({ et: i })} data-testid={"compo-etape-" + i}>{l}</button>)}</nav>
-      <div className="cpo-c" ref={corps}>{et === 1 && bk === "une" ? reglerUne(depart, () => compo({ et: 0 })) : et === 1 && ["entete", "vision"].includes(bk) ? <SonTexte k={bk} /> : et ? <LeBloc k={bk} look={lookT} im={im} theme={lookT.hab[bk]} />
-        : <div className="cpo-ts">{blocOf(bk).v.map(([v, nom, dit]) => <Tuile key={v} on={(bk === "une" ? forme : blocs.v[bk]) === v} titre={nom} dit={dit} onClick={() => { modele(bk, v); versItem(bk); }} tid={`compo-modele-${v}`}><MiniBloc k={bk} v={v} list={toutes} covers={covers} /></Tuile>)}</div>}</div></aside>}
+      <nav>{[bk === "une" ? "Sa forme" : "Présentation", ...(bk === "une" ? ["Ses images"] : ["entete", "vision"].includes(bk) || ECRITS(bk) ? ["Son texte"] : []), "Bloc"].map((l, i) => <button type="button" key={l} className={et === i ? "on" : ""} onClick={() => compo({ et: i })} data-testid={"compo-etape-" + i}>{l}</button>)}</nav>
+      <div className="cpo-c" ref={corps}>{et === 1 && bk === "une" ? reglerUne(depart, () => compo({ et: 0 })) : et === 1 && ["entete", "vision"].includes(bk) ? <SonTexte k={bk} /> : et === 1 && ECRITS(bk) ? <Ecrire k={bk} /> : et ? <LeBloc k={bk} look={lookT} im={im} theme={estNote(bk) ? fondNote(lookT) : lookT.hab[bk]} />
+        : <div className="cpo-ts">{blocOf(bk).v.map(([v, nom, dit]) => <Tuile key={v} on={(bk === "une" ? forme : blocs.v[bk]) === v} titre={nom} dit={dit} onClick={() => { modele(bk, v); versItem(bk); }} tid={`compo-modele-${v}`}><MiniBloc k={blocOf(bk).key} v={v} list={toutes} covers={covers} /></Tuile>)}</div>}</div></aside>}
     {sel === "fiche" && <aside className="cpo" aria-label="La fiche d'une œuvre" data-testid="compo-panneau"><header><strong>La fiche d'une œuvre</strong><Tailles /><button type="button" className="cpo-x" onClick={finir} aria-label="Fermer"><IoClose size={20} /></button></header>
       <div className="cpo-c" ref={corps}><Mots o={[["page", "En panneau"], ["plein", "En plein écran"]]} v={acc.fiche} onPick={(k) => garder({ fiche: k })} tid="compo-fiche" />
         <div className="cpo-ts cpo-sty">{FICHES.map(([k, nom, dit]) => <Tuile key={k} on={acc.ftype === k} titre={nom} dit={dit} onClick={() => garder({ ftype: k })} tid={"compo-ftype-" + k}><FicheMini k={k} x={modF} cover={covers[modF?.id]} /></Tuile>)}</div>

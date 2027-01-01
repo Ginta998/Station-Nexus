@@ -276,7 +276,7 @@ const Bloc = memo(function Bloc({ h, outils, etat, r, rang, titre, list, astres,
 export const Nexus = createContext(null);
 // Une rangée de la page, à sa place dans la liste. Vide, elle n'existe pas (sauf quand on compose).
 export const RangeeDePage = memo(function RangeeDePage({ r, rang, premiere }) {
-  const [ref, W, bord] = useLargeur(), lookT = useBlocs(), acc = useAccueil(), look0 = useMemo(() => avecStyle(lookT, acc.style), [lookT, acc.style]), { on, sel } = useCompo(), C = useContext(Nexus);
+  const [ref, W, bord] = useLargeur(), lookT = useBlocs(), acc = useAccueil(), look0 = useMemo(() => (r.st ? lookT : avecStyle(lookT, acc.style)), [lookT, acc.style, r.st]), { on, sel } = useCompo(), C = useContext(Nexus);
   const list = useMemo(() => oeuvresDe(r, C.rayons, C.toutes, C.perso), [r, C.rayons, C.toutes, C.perso]), titre = nomDe(r, C.rayons, list.length), h = useMemo(() => habDe(acc, "r:" + r.id), [acc, r.id]);
   const astres = useMemo(() => [{ key: "", label: "Tout", kanji: "全", n: C.toutes.length }, ...C.rayons.map((x) => ({ key: x.key, label: x.label, kanji: x.kanji, n: x.list.length }))], [C.rayons, C.toutes]);
   const etat = useMemo(() => (r.s.r ? (x) => C.etat(x, r.s.r) : null), [r.s.r, C]);

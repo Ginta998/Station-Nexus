@@ -17,8 +17,10 @@ export const BLOCS = [
   { key: "journal", label: "Journal de bord", kj: "録", v: [["cartes", "Cartes", "Les derniers billets en cartes"], ["liste", "Liste", "Une ligne par billet, avec sa date"], ["polaroids", "Polaroïds", "Des photos posées de travers, comme sur un bureau"]] },
   { key: "vision", label: "La vision", kj: "志", v: [["manifeste", "Manifeste", "Le texte dans sa carte"], ["citation", "Citation", "Le titre en très grand, centré, sans cadre"], ["lettre", "Lettre", "Une feuille de papier posée sur la page"]] },
   { key: "embarquement", label: "Carte d'embarquement", kj: "搭乗", v: [["billet", "Billet", "Le profil du visiteur en billet"], ["membre", "Carte de membre", "Une carte plastifiée, plus sobre"]] },
-  { key: "soutien", label: "Soutien", kj: "援", v: [["appel", "Appel", "Grand titre et bouton"], ["lettre", "Lettre", "Un mot sur papier, plus doux"], ["bandeau", "Bandeau", "Une ligne discrète avec le bouton"]] },
+  { key: "soutien", label: "Soutien", kj: "援", v: [["appel", "Appel", "Grand titre et bouton"], ["lettre", "Lettre", "Un mot sur papier, plus doux"], ["bandeau", "Bandeau", "Une ligne discrète avec le bouton"], ["cartes", "Tes cartes", "Toutes tes cartes de soutien, à faire glisser"], ["main", "En main", "Tes cartes tenues en éventail"], ["seule", "Une carte", "Ta première carte en grand, à côté du texte"], ["coupon", "Le coupon", "Le coupon du soutien une seule fois"]] },
 ];
+// Le bloc que l'artiste écrit, autant de fois qu'il veut : sa clé commence par « t: »
+export const TEXTE = { key: "t:", label: "Texte et image", kj: "文", v: [["cote", "Image à gauche", "Le texte à côté"], ["droite", "Image à droite", "Le texte à côté"], ["dessus", "Image au-dessus", "En grand, le texte dessous"], ["fond", "Sur l'image", "Le texte posé dessus"], ["mot", "Un mot", "Centré, pour dire bienvenue"], ["papier", "Sur papier", "Une feuille avec sa photo"]] };
 // Habillage commun à tous les blocs ("" = comme à l'origine)
 export const HAB = {
   largeur: { label: "Largeur", o: [["", "Colonne"], ["plein", "Plein écran"]] },
@@ -126,7 +128,7 @@ export const ANIM = {
   lancement: { label: "Entrée dans une œuvre (toujours autour de l'objet)", o: [["", "Il s'ouvre"], ["tour", "Il tourne, puis s'ouvre"], ["plongee", "On entre dedans"], ["envol", "Il vient vers toi"], ["feuillette", "On le feuillette"], ["ejecte", "Il s'éjecte"]] },
 };
 export const DEFAULT_ORDER = BLOCS.map((b) => b.key);
-export const blocOf = (k) => BLOCS.find((b) => b.key === k);
+export const blocOf = (k) => (k?.startsWith?.("t:") ? TEXTE : BLOCS.find((b) => b.key === k));
 
 // ce que l'Explorer, la page d'une œuvre et les sorties posent sur leur racine : tout le style est en CSS
 // les cartes et les objets n'ont pas la même rangée par défaut : les cartes de face, les objets sur la tranche (Brichel, 31 déc.)

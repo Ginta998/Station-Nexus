@@ -56,3 +56,5 @@
 .rtn-d p{margin:0;font-size:18px;line-height:1.35}.rtn-d p b{display:block;font-size:24px;line-height:1.15}.rtn-b{display:flex;gap:10px}.rtn-b button{flex:1;min-height:52px;padding:0 10px;border:0;border-radius:6px;font:700 17px/1.15 var(--font-body,inherit);background:#ffffff24;color:#fff;cursor:pointer}.rtn-b button.p{background:#fff;color:#0b0d14}.rtn-b button:disabled{opacity:.6}
 @media(max-width:720px){.rtn-d p{font-size:22px}.rtn-d p b{font-size:29px}.rtn-b button{min-height:64px;font-size:21px}}
 @media(max-width:470px){.rtn-b{gap:7px}.rtn-b button{min-width:0;padding:0 4px;font-size:18px}}
+/* beaucoup de polices de titre n'ont pas le signe euro */
+.cpn-d strong em{font-family:var(--font-body,inherit);font-style:normal}

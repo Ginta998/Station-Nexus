@@ -242,3 +242,6 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .sx-exp.acx .nb.nb-nu :is(.seclabel h2,.xp-r h3,.xp-so b,.xp-eq em){text-shadow:0 0 3px var(--bg-primary),0 0 8px var(--bg-primary),0 0 18px var(--bg-primary)}
 .sx-exp.acx .nb-st .seclabel .lt{display:none!important}
 .acx .xp-r header:empty{display:none}.acx .xp-r header:not(:has(h3)){justify-content:flex-end}
+/* ==== 1er janvier, midi : rien sous 12 px à l'écran, quelle que soit la taille choisie avec aA ==== */
+.sx-exp.acx :is(.bp-k,.bp-subline,.bp-c span,.seclabel .all,.hmeta .cat,.hmeta .cat b,.btc .tag,.btc .bs,.vz-eyebrow,.eyebrow,.cinehead .ck){font-size:max(12.5px,calc(12.2px/var(--pz,1)))!important}
+.sx-exp.acx :is(.bp-k,.bp-subline,.seclabel .all,.vz-eyebrow){letter-spacing:.06em!important}.sx-exp.acx .bp-c span{letter-spacing:.02em!important}

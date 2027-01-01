@@ -78,7 +78,7 @@ export default function PageOeuvre({ x, cover, objets: objets0, type: genreFiche
     <div className={"po" + (on ? " on" : "") + (grand ? " gr" : "") + " f-" + genreFiche} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
       <div className="po-voile" onClick={fermer} />
       <div className="po-p" ref={pan} tabIndex={-1} onTouchStart={pose} onTouchMove={glisse} onTouchEnd={lache} onTouchCancel={lache}>
-        {!["sobre", "kanji", "objet", "papier"].includes(genreFiche) && (x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={it.has_bg ? bgUrl(it.id, it.updated_at) : x.paysage ? x.large : cover} alt="" className={it.has_bg || x.paysage ? "" : "deb"} draggable={false} /></span>}
+        {!["sobre", "kanji", "objet", "papier"].includes(genreFiche) && (x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={it.has_bg ? bgUrl(it.id, it.updated_at) : x.paysage ? x.large : cover} alt="" className={it.has_bg || x.paysage ? "" : "deb"} draggable={false} />{genreFiche === "cinema" && !it.has_bg && !x.paysage && <img src={cover || x.large} alt="" className="net" draggable={false} />}</span>}
         {["kanji", "origine"].includes(genreFiche) && <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>}
         <span className="po-aa"><Tailles /></span>
         {isAdmin && <button type="button" className={"po-x po-cr" + (choix ? " on" : "")} onClick={() => { sfx?.("nav"); setChoix((v) => !v); }} aria-expanded={choix} aria-label="Changer le style des fiches" title="Changer le style des fiches" data-testid="po-style"><Trait d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19Z" /></button>}
