@@ -22,7 +22,8 @@ import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/com
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
-import { SpineDialog, JaquetteFields, JaqPreview } from "@/components/atelier/AlexCore";
+import { SpineDialog } from "@/components/atelier/AlexCore";
+import ObjetStudio from "@/components/atelier/ObjetStudio";
 import { kindOfCreation, mergeJaq, useJaqDefault, readFmtOf } from "@/lib/jaquette";
 import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
 import { atelierApi } from "@/lib/atelier";
@@ -994,22 +995,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       const sp = { ...(form.jaquette || {}) };
       const setSp = (fn) => { const n = typeof fn === "function" ? fn(sp) : fn; const { inkSet, ...v } = n; set("jaquette", v); if (v.format) set("object_format", v.format); };
       return (
-        <div className="rl-objet">
-          <div className="rl-objet-prev">
-            <JaqPreview b={{ ...jb, kind: kindOfCreation(form, sp.format || jb.format) }} sp={sp} cover={cover} big />
-            <div className="rl-objet-acts">
-              <button type="button" className="rl-btn" onClick={() => window.dispatchEvent(new CustomEvent("nx-objet", { detail: { b: { ...jaqPreviewB(jb, sp), it: form }, cover } }))} data-testid="editor-objet-3d">Voir en 3D</button>
-              {isEdit && <button type="button" className="rl-btn" onClick={() => setComposer(true)} data-testid="editor-objet-affiche">Changer l'affiche</button>}
-              {form.jaquette && Object.keys(form.jaquette).length > 0 && <button type="button" className="rl-btn ghost" onClick={() => set("jaquette", {})}>Revenir au style de la Station</button>}
-            </div>
-            <p className="rl-hint">Ne vaut que pour cette œuvre ; les autres suivent le style commun de la Station (Paramètres › Jaquettes).</p>
-          </div>
-          <div className="rl-objet-f">
-            <JaquetteFields b={jb} sp={sp} setSp={setSp} cover={cover} />
-            <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un livre comme un Codex."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format-2" /></Field>
-            {lesPages}
-          </div>
-        </div>
+        <ObjetStudio b={{ ...jb, kind: kindOfCreation(form, sp.format || jb.format) }} sp={sp} setSp={setSp} cover={cover}
+          actions={<div className="ob-act">{isEdit && <button type="button" onClick={() => setComposer(true)} data-testid="editor-objet-affiche">Changer l'affiche</button>}{form.jaquette && Object.keys(form.jaquette).length > 0 && <button type="button" onClick={() => set("jaquette", {})}>Revenir au style de la Station</button>}<p>Ces réglages ne valent que pour cette œuvre.</p></div>}
+          plus={[["lecture", "Lecture", <div key="l" className="rl-objet-f"><Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un livre comme un Codex."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format-2" /></Field>{lesPages}</div>]]} />
       );
     })(),
     credits: (

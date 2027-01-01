@@ -1,0 +1,38 @@
+/* ==== Les objets en volume, finis (1er janv. 2027, Brichel : « beaucoup d'objets ne sont pas terminés, très grossiers ») ====
+   Une seule taille pour toutes les faces : la tranche et la couverture se rejoignent à l'arête. L'artwork reste propre : ni rayure, ni pli dessus. */
+.nx-box{--hl:var(--h)}.nx-box.nx-box.f-livre{--h:calc(336px*var(--z))}.nx-box.nx-box .nx-box-front .ax-face{--fh:var(--h)}
+.nx-box.nx-box .nx-box-front .ax-cover{border-top-left-radius:0;border-bottom-left-radius:0}
+.nx-box .ax-cover.img .ax-wear::before,.nx-box .ax-cover.img .ax-wear::after{display:none}
+.nx-box.nx-box:not(.et3) .nx-box-front{filter:none}
+/* la pochette d'un disque tourne le coin */
+.nx-box .nx-box-side.imp>i{position:absolute;inset:0;background:left center/var(--w) 100% no-repeat;transform:scaleX(-1)}
+/* la vraie tranche, celle de l'étagère, mise à la taille de l'objet */
+.nx-box.nx-box .nx-box-side.vrai{background:none!important;box-shadow:none!important;display:block}.nx-box .nx-box-side.vrai::before{z-index:5;background:linear-gradient(90deg,rgba(0,0,0,.34),transparent 24%,rgba(255,255,255,.07) 50%,transparent 76%,rgba(0,0,0,.26))!important}
+.nx-box .vrai>.ax-vol.ax-vol{position:absolute;left:0;top:0;width:calc(var(--th)/var(--z))!important;height:calc(var(--hl)/var(--z))!important;margin:0!important;transform:scale(var(--z))!important;transform-origin:0 0!important;border-radius:0!important;animation:none!important;transition:none!important;cursor:inherit}
+.nx-box .nx-box-side{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
+/* dans son étui : le coffret, et le livre qui dépasse */
+.et3.sort{--ou:calc(var(--ew)*.085);--bd:calc(var(--ed)*.84);--bh:calc(var(--eh)*.95)}
+.et3.sort .et3-l{background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.65))!important}.et3.sort .et3-l::before{content:"";position:absolute;inset:0;border:calc(var(--ed)*.06) solid var(--et-c,#20242c);box-shadow:inset 0 0 calc(var(--ed)*.2) #000}.et3.sort .et3-l>*{display:none}
+.et3.sort .et3-s1{--th:var(--bd);left:50%;top:50%;width:var(--bd);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bd)/-2);transform-origin:center;transform:rotateY(-90deg) translateZ(calc(var(--ew)/2 + var(--ou)))}
+.et3.sort .et3-s2{width:calc(var(--ou) + 1px);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--ew)/-2 - var(--ou));transform:translateZ(calc(var(--bd)/2));background:var(--ed-base,#23395b);overflow:hidden}
+.et3.sort .et3-s2>i{position:absolute;inset:0;background:left center/calc(var(--ew)*.97) 100% no-repeat}
+.et3.sort .et3-s2::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.14),transparent 20%,rgba(0,0,0,.28) 38%,transparent 52%,rgba(0,0,0,.6))}
+.et3.sort .et3-s3{width:calc(var(--ou) + 1px);height:var(--bd);margin:calc(var(--bd)/-2) 0 0 calc(var(--ew)/-2 - var(--ou));transform:rotateX(90deg) translateZ(calc(var(--bh)/2));background:var(--ed-base,#23395b)}
+.et3.sort .et3-s3>i{position:absolute;inset:calc(var(--bd)*.07) 0 calc(var(--bd)*.07) 22%;background:repeating-linear-gradient(180deg,#efe6d1 0 1px,#d3c6a8 1px 2px)}
+/* l'image d'une couverture ne porte aucun pli ; le titre de la tranche tient toujours en entier (--n : nombre de lettres) */
+.nx-box .ax-cover.img .ax-wear{background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 2px),linear-gradient(270deg,rgba(0,0,0,.16),transparent 2px)}
+.nx-box .nx-box-side:where(:not(.vrai))>span:not(.ed-sp){font-size:min(calc(var(--th)*.44),calc(var(--h)*1.18/var(--n,12)))!important;max-height:82%}
+.nx-box .nx-box-side.cx-side>span{font-size:min(calc(var(--th)*.4),calc(var(--h)*.78/var(--n,12)))!important;max-height:66%;letter-spacing:.1em}.nx-box .nx-box-side.cx-side.cx-img span{background:none;text-shadow:0 0 3px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9)}
+.nx-box .nx-box-side.cx-side.cx-img .cx-side-art{transform:scaleX(-1);background:left center/var(--w) 100% no-repeat}
+.nx-box .nx-box-side.ed-side span.ed-lbl{font-size:min(calc(var(--th)*.42),calc(var(--h)*.64/var(--n,12)))}
+.et3.sort .et3-s1{--h:var(--bh)}
+/* ==== Grand écran : l'œuvre et son bloc se règlent à part ; derrière elle, le thème ou son image ==== */
+.xp-g.sa .xp-s{opacity:0}
+@media(max-width:800px){.acx .xp-g .xp-gi{top:calc((var(--h) - var(--hk,var(--h)))/2);height:var(--hk,var(--h))}}
+.xp-fg{position:absolute;z-index:0;left:calc(-1*var(--bo));right:calc(-1*var(--bo));top:-58px;height:calc(var(--h) + 118px);overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(180deg,transparent,rgba(0,0,0,.3) 58px,#000 130px calc(100% - 170px),rgba(0,0,0,.25) calc(100% - 52px),transparent);mask:linear-gradient(180deg,transparent,rgba(0,0,0,.3) 58px,#000 130px calc(100% - 170px),rgba(0,0,0,.25) calc(100% - 52px),transparent)}
+.xp-fg>span{position:absolute;inset:0;will-change:opacity}.xp-fg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.xp-fg img.fl{left:-10%;top:-10%;width:120%;height:120%;filter:blur(26px) saturate(1.15)}.xp-fg img.br{filter:saturate(1.15)}
+.xp-r:has(>.xp-g.fo)>header{position:relative;z-index:2}.xp-g.fo .xp-s{background:none!important;z-index:1}.xp-g.fo .xp-gi{background:none!important}
+@media(min-width:801px){.xp-fg>span{-webkit-mask:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,.2) 34%,#000 62%);mask:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,.2) 34%,#000 62%)}}
+.cpo-gf{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--bg-primary)}.cpo-gf i{display:block;background:center/cover no-repeat}.cpo-gf i:first-child{position:absolute;inset:0}.cpo-gf i:last-child{position:relative;height:74%;aspect-ratio:2/3;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.xp-fg img{max-width:none!important}
+@media(max-width:800px){.acx .xp-g.fo .xp-ou{mix-blend-mode:difference}.acx .xp-g.fo .xp-ou :is(button,span){color:#fff!important}}

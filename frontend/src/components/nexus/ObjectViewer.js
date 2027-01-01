@@ -21,7 +21,7 @@ export default function ObjectViewer() {
   return createPortal(
     <div className="nx-ov" role="dialog" aria-label={`L'objet de ${o.b.title}`} data-testid="object-viewer" onClick={() => setO(null)}>
       <div className="nx-ov-stage" onClick={(e) => e.stopPropagation()} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <div className="nx-ov-obj" style={{ "--rx": rot.x + "deg", "--ry": rot.y + "deg" }}>{showEtui ? <Etui3D b={o.b} cover={o.cover} /> : <Box3D b={o.b} cover={o.cover} full />}</div>
+        <div className="nx-ov-obj" style={{ "--rx": rot.x + "deg", "--ry": rot.y + "deg" }}>{showEtui ? <Etui3D b={o.b} cover={o.cover} sort /> : <Box3D b={o.b} cover={o.cover} full />}</div>
       </div>
       <p className="nx-ov-t" onClick={(e) => e.stopPropagation()}><b>{o.b.title}</b><small className="mono">FAIS-LE TOURNER DU DOIGT OU À LA SOURIS</small></p>
       <div className="nx-ov-acts" onClick={(e) => e.stopPropagation()}>

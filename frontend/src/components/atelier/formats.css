@@ -124,12 +124,12 @@
 .nx-box.f-cd{--th:14px;--w:calc(300px * var(--z));--h:calc(268px * var(--z))}
 .nx-box:is(.f-bd,.f-manga,.f-tableau,.f-cd) .nx-box-front .ax-face{--fh:var(--h)}
 .nx-box.f-tableau .nx-box-side{background:linear-gradient(90deg,#5a3c10,#d8b45c 40%,#8a5f1c)!important}
-.nx-box.f-tableau .nx-box-side span{display:none}
+.nx-box.f-tableau .nx-box-side:where(:not(.vrai)) span{display:none}
 .nx-box.f-cd .nx-box-side{background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,rgba(0,0,0,.2) 1px 3px),#141418!important}
-.nx-box.f-cd .nx-box-side span{font-family:"Space Grotesk",sans-serif;font-size:calc(var(--th) * .5);letter-spacing:.14em;text-transform:uppercase}
+.nx-box.f-cd .nx-box-side:where(:not(.vrai)) span{font-family:"Space Grotesk",sans-serif;font-size:calc(var(--th) * .5);letter-spacing:.14em;text-transform:uppercase}
 .nx-box.f-manga .nx-box-side{background:#f6f3ec!important;box-shadow:inset 0 14px 0 hsl(var(--h,0) 70% 44%)}
 .nx-box.f-manga .nx-box-side::before{display:none}
-.nx-box.f-manga .nx-box-side span{color:#16130f;text-shadow:none;font-family:"Anton",sans-serif}
+.nx-box.f-manga .nx-box-side:where(:not(.vrai)) span{color:#16130f;text-shadow:none;font-family:"Anton",sans-serif}
 
 /* Le CD s'ouvre : le livret pivote, le disque est dans son plateau, il se soulève et tourne */
 .nx-box-inner.in-cd{background:#0f0f12;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 0 30px rgba(0,0,0,.9)}

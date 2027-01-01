@@ -34,10 +34,13 @@ function SonTexte({ k }) {
 // Cartes ou objets : le premier choix, celui qui décide de la suite
 const Genre = ({ o, onPick, list, covers, look }) => <div className="cpo-ts cpo-ge">{[[0, "Cartes", "Les affiches"], [1, "Objets", "Livres, cassettes, vinyles"]].map(([x, l, dit]) => <Tuile key={x} on={!!o === !!x} titre={l} dit={dit} onClick={() => onPick(x)} tid={"compo-genre-" + (x ? "objets" : "cartes")}><Mini list={list} covers={covers} look={look} objets={!!x} /></Tuile>)}</div>;
 // La taille et les espaces, qu'on fait glisser : la rangée change au-dessus, tout de suite
-function Mesures({ k, h }) {
+// Les œuvres d'un côté, le bloc de l'autre
+function Mesures({ k, h, r }) {
+  const o = r.o ? "objets" : "cartes", ecran = r.v === "grand", L = [["tz", `Taille des ${o}`, 50, 160, 5, 100, "%"], ...(ecran ? [] : [["ec", `Espace entre les ${o}`, 0, 300, 10, { serre: 50, large: 170 }[h.air] || 100, "%"]]), ...(ecran ? [["hb", "Hauteur du bloc", 50, 180, 5, 100, "%"]] : []), ["hv", "Vide au-dessus et au-dessous du bloc", 0, 120, 4, null, ""]];
   const t = useRef(0), pose = (p) => { cancelAnimationFrame(t.current); t.current = requestAnimationFrame(() => regleBloc(k, p)); };
-  return <div className="cpo-me">{[["tz", "Taille des œuvres", 50, 160, 5, 100, "%"], ["ec", "Espace entre elles", 0, 300, 10, { serre: 50, large: 170 }[h.air] || 100, "%"], ["hv", "Espace au-dessus et au-dessous", 0, 120, 4, null, ""]].map(([c, nom, a, b, pas, d, u]) => { const v = h[c] ?? d; return <label key={c}><span>{nom}<i>{v == null ? "Du thème" : v + u}</i></span><input type="range" min={a} max={b} step={pas} value={v ?? 20} onChange={(e) => pose({ [c]: +e.target.value })} style={{ "--p": ((v ?? 20) - a) / (b - a) }} data-testid={"compo-mesure-" + c} /></label>; })}
-    {["tz", "ec", "hv"].some((c) => h[c] != null) && <button type="button" onClick={() => pose({ tz: undefined, ec: undefined, hv: undefined })} data-testid="compo-mesure-origine">Remettre comme au départ</button>}</div>;
+  return <div className="cpo-me">{L.map(([c, nom, a, b, pas, d, u]) => { const v = h[c] ?? d; return <label key={c}><span>{nom}<i>{v == null ? "Du thème" : v + u}</i></span><input type="range" min={a} max={b} step={pas} value={v ?? 20} onChange={(e) => pose({ [c]: +e.target.value })} style={{ "--p": ((v ?? 20) - a) / (b - a) }} data-testid={"compo-mesure-" + c} /></label>; })}
+    {r.v === "paysage" && (h.tz || 100) > 100 && <p className="cpo-p">Sur un téléphone, une carte en paysage prend déjà toute la largeur : elle grandit surtout sur un grand écran.</p>}
+    {["tz", "ec", "hv", "hb"].some((c) => h[c] != null) && <button type="button" onClick={() => pose({ tz: undefined, ec: undefined, hv: undefined, hb: undefined })} data-testid="compo-mesure-origine">Remettre comme au départ</button>}</div>;
 }
 // Ce qu'on montre : la même question pour ajouter une rangée et pour la changer ; rien ici ne touche au présentoir
 function Quoi({ s, pose, rayons, toutes, covers, list }) {
@@ -75,8 +78,7 @@ function LeBloc({ k, r, look, im, theme }) {
   const acc = useAccueil(), h = { ...theme, ...habDe(acc, k) }, pose = (p) => regleBloc(k, p), st = r && (r.st || acc.style);
   const T = (o, v, c, tid, f) => <div className="cpo-ts trois">{o.map(([x, l]) => <Tuile key={x} on={(v ?? "") === x} titre={l} onClick={() => pose({ [c]: x })} tid={`${tid}-${x || "rien"}`}>{f(x)}</Tuile>)}</div>;
   return <>
-    {r && <><h4>Sous les œuvres</h4>{T([["", "Rien"], ["titre", "Leur titre"], ["etiq", "Étiquettes"], ["deux", "Les deux"]], h.sous ?? "", "sous", "compo-sous", (x) => <Dessin im={im} sous={x} />)}
-      <h4>Entre les œuvres</h4><Mots o={[["serre", "Serré"], ["", "Normal"], ["large", "Aéré"]]} v={h.air} onPick={(v) => pose({ air: v })} tid="compo-air" /></>}
+    {r && <><h4>Sous les œuvres</h4>{T([["", "Rien"], ["titre", "Leur titre"], ["etiq", "Étiquettes"], ["deux", "Les deux"]], h.sous ?? "", "sous", "compo-sous", (x) => <Dessin im={im} sous={x} />)}</>}
     <h4>Le fond, d'un bord à l'autre</h4>{T(HAB.fond.o, h.fond, "fond", "compo-fond", (x) => <span className={"cpo-fo f-" + (x || "nu")} style={{ backgroundImage: `url("${im.large || ""}")` }}><i /></span>)}{h.fond === "image" && <ReglerFond h={h} pose={pose} />}
     {r && <><h4>Le rayon</h4><div className="cpo-ts trois">{ETAGERES.map(([v, nom]) => <Tuile key={v} on={(look.etagere || "origine") === v} titre={nom} onClick={() => changeRangee(r.id, { st: { ...st, et: v === "origine" ? "" : v } })} tid={"compo-etagere-" + v}><span className="cpo-ra" data-et={v}><i /><i /><i /><i style={{ backgroundImage: `url("${im.debout[0] || ""}")` }} /><u /></span></Tuile>)}</div></>}
     {!estNote(k) && k !== "soutien" && <><h4>Le titre</h4><Mots o={[["", "Montré"], ["non", "Caché"]]} v={h.nom} onPick={(v) => pose({ nom: v })} tid="compo-titre" /></>}
@@ -109,7 +111,7 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
     () => <><Genre o={r.o} onPick={(o) => !!o !== !!r.o && pose({ o, v: DISPO[o ? "objets" : "cartes"].some(([k]) => k === r.v) ? r.v : "face", neuf: 0 })} list={vu} covers={covers} look={look} />
       <h4>Comment les poser</h4><div className="cpo-ts">{posesDe(r).map(([k, nom, m]) => <Tuile key={k} on={vraieDispo(r, n) === k || (!r.o && k === "face" && r.v === "paysage")} off={n < m} titre={nom} dit={n < m ? `À partir de ${m} œuvres` : ""} onClick={() => { pose({ v: k, neuf: 0 }); versRangee(r.id); }} tid={`compo-dispo-${r.o ? "o" : "c"}-${k}`}><Mini list={vu} covers={covers} look={look} objets={!!r.o} etat={etat[r.s.r]} v={n < m ? "face" : k} /></Tuile>)}</div>
       {!r.o && ["face", "paysage"].includes(vraieDispo(r, n)) && <Format r={r} h={habDe(acc, "r:" + r.id)} im={im} tete={!!list[0]?.paysage && n > 1} />}
-      <h4>Leur taille, leur espace</h4><Mesures k={"r:" + r.id} h={habDe(acc, "r:" + r.id)} /></>,
+      <h4>Leur taille, leur espace</h4><Mesures k={"r:" + r.id} h={habDe(acc, "r:" + r.id)} r={r} />{r.v === "grand" && <><h4>Derrière l'œuvre</h4><div className="cpo-ts">{[["", "Le thème"], ["oeuvre", "L'image de l'œuvre"]].map(([v, nom]) => <Tuile key={v} on={(habDe(acc, "r:" + r.id).gf || "") === v} titre={nom} dit={v ? "Elle change avec chaque œuvre" : "Le fond de ta page"} onClick={() => regleBloc("r:" + r.id, { gf: v })} tid={"compo-grand-fond-" + (v || "theme")}><span className={"cpo-gf" + (v ? " im" : "")}><i style={v ? { backgroundImage: `url("${im.large || im.debout[0] || ""}")` } : undefined} /><i style={{ backgroundImage: `url("${im.debout[0] || ""}")` }} /></span></Tuile>)}</div></>}</>,
     () => <Style r={r} look={lookT} list={vu} covers={covers} o={!!r.o} />,
     () => <LeBloc k={"r:" + r.id} r={r} look={look} im={im} theme={lookT.hab.explorer} />,
   ][et];

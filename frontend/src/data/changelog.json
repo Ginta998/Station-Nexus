@@ -7,6 +7,8 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Créer un objet tient sur un seul écran : l'objet reste en haut, tel qu'il sera sur ta Station, et tu passes d'une section à l'autre (Objet, Reliure, Étui, Couleurs, Titre).",
+          "Grand écran : derrière l'œuvre, le fond du thème ou l'image de l'œuvre, qui change avec elle. Sans image de fond, c'est sa couverture, floue.",
           "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix entre cartes et objets. Pour un visiteur aussi.",
           "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
           "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus en sorte (pellicule ou points d'imprimerie) et en taille.",
@@ -348,6 +350,9 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "Un livre en étui se présente dans son étui partout, le livre à moitié sorti.",
+          "Livres, cassettes, BD et mangas ont en volume la même tranche que sur l'étagère. Plus de pli ni de rayure sur l'image.",
+          "La taille des cartes ou des objets et la hauteur du bloc se règlent séparément en grand écran. Sur téléphone, agrandir une rangée agrandit vraiment ses cartes.",
           "Sayuri et Rei ont un nouveau nom de famille : Kurogane, « le fer noir ».",
           "« Sur la tranche » montre tes objets comme dans Alexandrie : les vrais volumes côte à côte, et celui qu'on touche sort pour montrer sa couverture.",
           "« Modifier mon accueil » est plus court : la prochaine sortie et l'annonce ne font plus qu'un, le nom et la fiche d'une œuvre se règlent dans « Composer la page ».",

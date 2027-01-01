@@ -84,7 +84,7 @@ export function EditionCover({ b, cover, em }) {
   else if (st === "japonaise") inner = (<>
     <span className="ed-stitch" />
     <span className="ed-frame jp">{win}</span>
-    <span className="ed-daisen"><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>
+    <span className="ed-daisen"><b style={{ fontSize: Math.max(8, Math.min(15, 280 / (b.title || "").length)) }}>{b.title}</b>{b.sub && b.sub.length < 34 && <small>{b.sub}</small>}</span>
   </>);
   else if (st === "deco") inner = (<><span className="ed-fan" />{title("spaced")}<span className="ed-frame step">{win}</span>{sub}<span className="ed-emb">{em}</span></>);
   else if (st === "ornement") inner = (<>
@@ -256,15 +256,22 @@ export function EtuiLaunch({ b, em, cover, children }) {
 }
 
 // L'étui en volume : un vrai coffret, avec sa tranche fermée (le titre), son côté ouvert (le dos du livre qui dépasse à peine), son dessus et son dessous
-export function Etui3D({ b, em, cover, fill = false, tilt = false }) {
+// Le livre qui dépasse de son étui (1er janv. 2027, Brichel : « j'ai mis un livre avec étui, mais quand il est présenté il n'y a pas d'étui ») :
+// le coffret en volume, et le vrai livre à moitié sorti, avec sa tranche, son plat et ses pages.
+const Sorti = ({ b, em, cover }) => <>
+  <div className={"et3-face et3-s1 nx-box-side ed-side" + edCls(b)}><EditionSpine b={b} em={em || "書"} cover={cover}>{b.title}</EditionSpine></div>
+  <div className={"et3-face et3-s2" + edCls(b)} style={edVars(b.spine || {})}>{cover && estArt(b) && <i style={{ backgroundImage: `url(${cover})` }} />}</div>
+  <div className={"et3-face et3-s3" + edCls(b)} style={edVars(b.spine || {})}><i /></div></>;
+export function Etui3D({ b, em, cover, fill = false, tilt = false, sort = false, className = "", children }) {
   const sp = b.spine || {}; const st = sp.etuiS || ""; const m = mxCls(sp.relX) + (st.startsWith("m-") ? " et-m" : "");
   const art = ["image", "cristal", "demi", "fenetre"].includes(st);
   const side = "et3-f ed-etui et-" + (st || "rayons") + m + (art ? " ea-c ea-c-" + st : "");
   const bord = art && cover && !sp.etuiC && st !== "fenetre" ? <i className="ea-bord" style={{ backgroundImage: `url(${cover})` }} /> : null;
   return (
-    <div className={"nx-box et3" + (fill ? " fill" : "") + (tilt ? " tilt" : "")} style={etuiVars(sp)} aria-hidden="true">
+    <div className={"nx-box et3" + (fill ? " fill" : "") + (tilt ? " tilt" : "") + (sort ? " sort" : "") + (className ? " " + className : "")} style={{ ...etuiVars(sp), "--n": Math.max(6, (b.title || "").length) }} aria-hidden="true">
       <div className="nx-box-in et3-in">
-        <div className="et3-face et3-front"><Etui b={b} em={em} cover={cover} /></div>
+        {sort && <Sorti b={b} em={em} cover={cover} />}
+        <div className="et3-face et3-front"><Etui b={b} em={em} cover={cover} />{children}</div>
         <div className={"et3-face et3-back " + side}>{bord}<Matiere sp={sp} /></div>
         {/* côté ouvert (à gauche, comme on le voit de trois quarts) : le dos du livre dans le coffret, l'auteur, un filet, le titre, la marque */}
         <div className={"et3-face et3-l " + side}><span className={"et3-open et3-book" + (estArt(b) ? " ed-" + edOf(b).style : "")} style={edVars(sp)}>{estArt(b) && cover && !sp.color && <i className="ea-bord" style={{ backgroundImage: `url(${cover})` }} />}<Matiere sp={sp} />{b.author && <span className="et3-ba">{b.author}</span>}<i className="et3-br" /><span className="et3-bt">{b.title}</span><small className="et3-bm">STATION</small></span></div>

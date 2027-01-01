@@ -37,8 +37,8 @@ export default function JaquetteHost() {
   const fmt = b?.format || "livre";
   return (
     <SpineDialog b={{ ...(b || {}), id: "jaq-" + it.id, title: it.title, sub: it.tagline || "", format: fmt, kind: kindOfCreation(it, fmt), spine: mergeJaq(def, it.jaquette) }}
-      cover={cover} current={it.jaquette && Object.keys(it.jaquette).length ? legacyRel(it.jaquette) : null} heading="JAQUETTE ET RELIURE DE L'ŒUVRE"
-      note="Ne vaut que pour cette œuvre ; le reste suit le style commun de la Station (Paramètres › Jaquettes)." resetLabel="Revenir au style de la Station"
+      cover={cover} current={it.jaquette && Object.keys(it.jaquette).length ? legacyRel(it.jaquette) : null} heading="L'OBJET"
+      note="Ces réglages ne valent que pour cette œuvre." resetLabel="Revenir au style de la Station"
       onSave={save} onClose={() => setCur(null)} />
   );
 }

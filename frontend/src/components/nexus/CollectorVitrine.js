@@ -59,7 +59,7 @@ export default function CollectorVitrine({ b, cover, onSupport, units = [], onOp
       {view === "coffret" ? <div className="cv-stage cf-stage"><Coffret b={b} cover={cover} units={units} onOpen={onOpenUnit} /></div> :
       <div className="cv-stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {ed?.etui && <div className="cv-etui"><Etui b={b} em={b.emblem} cover={cover} /></div>}
-        <div className="cv-obj nx-ov-obj" ref={obj}><Box3D b={b} cover={cover} full /></div>
+        <div className="cv-obj nx-ov-obj" ref={obj}><Box3D b={b} cover={cover} full etui /></div>
         <i className="cv-floor" aria-hidden="true" />
       </div>}
       <div className="cv-txt">

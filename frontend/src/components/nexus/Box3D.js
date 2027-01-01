@@ -1,8 +1,9 @@
 import { Lumiere } from "@/components/nexus/lumiere";
 import Phrases, { jusqua } from "@/components/Phrases";
-import { Face, cxCls, sizeOf } from "@/components/atelier/AlexCore";
+import { Face, Volume, hue, cxCls, sizeOf } from "@/components/atelier/AlexCore";
 import { cxTex, CODEX_TEX, modOf } from "@/lib/jaquette";
-import { Dos, EditionSpine, edOf, edCls, edVars, estArt } from "@/components/atelier/AlexEdition";
+import { Dos, EditionSpine, Etui3D, edOf, edCls, edVars, estArt } from "@/components/atelier/AlexEdition";
+import "@/components/nexus/objets3d.css";
 
 // L'objet en volume : la couverture d'Alexandrie devant, une vraie tranche sur le côté et un dos derrière.
 // On le voit de trois quarts, il a une épaisseur : un livre relié, un boîtier VHS, une pochette de disque.
@@ -183,14 +184,19 @@ function Back({ b, cover }) {
 
 // Le tableau : support, châssis, bord et cadre deviennent des classes ; l'image sert aussi aux bords d'une toile nue
 const tbCls = (b) => { if (b.format !== "tableau") return ""; const sp = b.spine || {}; const sup = TB_TECH[sp.support || ""] !== undefined ? (sp.support || "toile") : "toile"; return ` tbs-${sup} tb-${sp.cadre || "dore"} tbc-${sp.chassis === "4" ? 4 : 2} tbb-${sp.bord || "plie"}`; };
-const hueOf = (t = "") => [...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+const hueOf = (t = "") => hue(String(t)); // la même teinte que sur l'étagère
 
-export default function Box3D({ b, cover, className = "", open = false, full = false, leger = false }) {
+// la tranche est la même que sur l'étagère : même matière, même titre, même couleur ; pour un disque, la pochette qui tourne le coin
+const Tranche = ({ b, cover }) => (b.format === "vinyle" ? <div className="nx-box-side imp">{cover && <i style={{ backgroundImage: `url(${cover})` }} />}</div>
+  : <div className="nx-box-side vrai" aria-hidden="true"><Volume b={b} cover={cover} muet /></div>);
+export default function Box3D({ b, cover, className = "", open = false, full = false, leger = false, etui = !full }) {
+  // rangé dans un étui, il se présente dans son étui, partout
+  if (etui && !open && edOf(b)?.etui) return <Etui3D b={b} em={b.emblem || "書"} cover={cover} sort className={className}>{leger && <Lumiere />}</Etui3D>;
   const front = <div className="nx-box-front"><Face b={b} cover={cover} />{leger && <Lumiere />}</div>;
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
     <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" + (estArt(b) ? " is-art is-" + edOf(b).style : "") : ""}${modOf(b.spine, b.format) ? " mod-" + modOf(b.spine, b.format) : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} sz-${sizeOf(b)} ${open ? "opening" : ""} ${className}`}
-      style={{ "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}), ...(b.dim ? { "--w": `calc(${b.dim.w}px * var(--z))`, "--h": `calc(${b.dim.h}px * var(--z))`, ...(b.dim.th ? { "--th": b.dim.th + "px" } : {}) } : {}) }}>
+      style={{ "--n": Math.max(6, (b.title || "").length), "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}), ...(b.dim ? { "--w": `calc(${b.dim.w}px * var(--z))`, "--h": `calc(${b.dim.h}px * var(--z))`, ...(b.dim.th ? { "--th": b.dim.th + "px" } : {}) } : {}) }}>
       <div className="nx-box-in">
         {open && <Inside b={b} cover={cover} />}
         {lid ? <div className="nx-box-lid">{front}<div className="nx-lid-in" /></div> : front}
@@ -198,15 +204,13 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
           ? <div className={"nx-box-side ed-side" + edCls(b)}><EditionSpine b={b} em={b.emblem || "書"} cover={cover}>{b.title}</EditionSpine></div>
           : b.format === "codex"
             ? <div className={"nx-box-side cx-side" + (cover ? " cx-img" : "")}>{cover && <i className="cx-side-art" style={{ backgroundImage: `url(${cover})` }} />}<u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /><span>{b.title}</span><small>{b.cote || "SN"}</small></div>
-            : <div className="nx-box-side" style={cover && b.format !== "tableau" ? { backgroundImage: `url(${cover})` } : undefined}>
-              <span>{b.title}</span>
-            </div>}
+            : ["livre", "vhs", "vinyle", "bd", "manga"].includes(b.format) ? <Tranche b={b} cover={cover} /> : <div className="nx-box-side"><span>{b.title}</span></div>}
         {!leger && <Back b={b} cover={cover} />}
         {/* les autres faces, toujours : sans elles, l'objet a l'air d'une feuille de papier quand il tourne */}
         {b.format === "codex"
           ? <><div className="nx-box-edge"><u className="lm" /><u className="lg" /><u className="jt" /></div><div className="nx-box-top"><u className="lm" /></div><div className="nx-box-bot" /></>
           : <><div className="nx-box-edge" /><div className="nx-box-top" /><div className="nx-box-bot" /></>}
-        {edOf(b) && !estArt(b) && <i className="nx-ribbon" style={b.spine?.bandeC ? { "--rib": b.spine.bandeC } : undefined} aria-hidden="true" />}
+        {edOf(b) && !estArt(b) && !leger && <i className="nx-ribbon" style={b.spine?.bandeC ? { "--rib": b.spine.bandeC } : undefined} aria-hidden="true" />}
       </div>
     </div>
   );

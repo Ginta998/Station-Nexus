@@ -3,6 +3,7 @@ import { bgUrl, posterUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { enCartes } from "@/components/nexus/Vignette";
 import Box3D from "@/components/nexus/Box3D";
+import { edOf } from "@/components/atelier/AlexEdition";
 import { Volume } from "@/components/atelier/AlexCore";
 import { attrsCarte, avecStyle, lookDe, useBlocs } from "@/lib/blocs";
 import { IoPencil, IoSearch } from "react-icons/io5";
@@ -65,14 +66,14 @@ const FILE = []; let marche = false;
 const temps = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 90));
 const avance = () => { const f = FILE.shift(); if (!f) { marche = false; return; } f(); temps(avance); };
 const attend = (f) => { FILE.push(f); if (!marche) { marche = true; setTimeout(() => temps(avance), 1200); } return () => { const i = FILE.indexOf(f); if (i >= 0) FILE.splice(i, 1); }; };
-const TAILLE = { vhs: [198, 344], vinyle: [210, 210], codex: [226, 324], bd: [252, 336], manga: [186, 276], tableau: [262, 336], cd: [300, 268] };
+const TAILLE = { etui: [238, 330], vhs: [198, 344], vinyle: [210, 210], codex: [226, 324], bd: [252, 336], manga: [186, 276], tableau: [262, 336], cd: [300, 268] };
 const Marque = () => <span className="xp-mk" aria-hidden="true"><i /></span>;
 // ce que l'artiste règle lui-même (1er janv. 2027, Brichel) : la taille des œuvres et l'espace entre elles, en pour cent
 export const tailleDe = (h) => Math.max(0.5, Math.min(1.6, (h?.tz || 100) / 100));
 export const ecartDe = (h) => (h?.ec != null ? h.ec / 100 : { serre: 0.5, large: 1.7 }[h?.air] || 1);
 export function Objet({ x, cover, w, h, tour }) {
   const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => { const ok = () => setLa(true), a = guette(ref.current, ok), b = attend(ok); return () => { a(); b(); }; }, []);
-  const [a, b] = TAILLE[x.format] || [226, 344], z = Math.min(w / (a * 1.12), h / (b * 1.04)); const th = Math.round(40 * Math.min(1.1, z));
+  const [a, b] = TAILLE[edOf(x)?.etui ? "etui" : x.format] || [226, 336], z = Math.min(w / (a * 1.12), h / (b * 1.04)); const th = Math.round(40 * Math.min(1.1, z));
   return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}><Marque />{la && <Box3D b={x} cover={cover} leger={!tour} />}</span>;
 }
 
@@ -150,13 +151,13 @@ function Rangee({ h: hab, outils, etat, look, rang, titre, list, vue, objets, W,
   // une affiche garde toujours son format : jamais de grand panneau à côté pour remplir la place (1er janv. 2027, Brichel : « format très curieux, trop long »)
   const h0 = Math.round(seul ? (tel ? W * 0.82 : Math.min(W * 0.31, 440)) * K * (carre ? 0.76 : 1) : vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (objets ? (tel ? 0.54 : 0.72) : 0.5625)) : n === 1 ? (tel ? W * 0.5625 * Math.min(1, K) : Math.min(W * 0.31, 440) * K) : n === 2 && tel ? K * (objets ? W * 0.6 : duo ? W * 0.45 : ((W - g) / 2) * Q) : col * Q * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
   // sur ordinateur, peu d'œuvres : la première fait moins de deux affiches, les autres grandissent (avant, elle prenait la moitié de l'écran)
-  const tete = plat && !carre && n > 1 && hab.prem !== "non" && !!list[0] && aLarge(list[0]); // la première en paysage, puis des affiches
+  const tete = plat && !carre && n > 1 && hab.prem !== "non" && !(tel && n > 2 && K > 1) && !!list[0] && aLarge(list[0]); // la première en paysage, puis des affiches
   const hero = tete, LG = hero ? 2.67 : carre || (plat && debout(list[0])) ? 1 : 1.85; // une vraie image paysage est montrée à sa taille, en 16/9
   const peu = !tel && vue !== "paysage" && !ev && !tr && n > 1 && n < C && W ? Math.floor(Math.min((W - (n - 1) * g) / (n - 1 + LG), hero || LG === 1 ? 372 : 330) * K) : 0;
   // Nexus : le bandeau du titre s'ajoute sous l'affiche, il ne la rogne plus
   const BD = bandeau(look, objets, tel, vue === "paysage" ? L : peu || col, hab.sous), HT = tel && tete ? Math.round((n === 2 ? W * 0.8 : Math.min(W * 0.94, K > 1 ? W * 0.86 * K : col * 1.5 * (16 / 9))) * 0.5625 * (n === 2 ? Math.min(1.15, K) : 1)) : 0;
   // en éventail avec peu d'œuvres : elles se partagent toute la largeur
-  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? Math.min(1, K) * (W - (n - 1) * g) / n : 0, h = T ? T.h : (large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : peu ? Math.round(peu * Q) : HT || h0) + BD;
+  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? K * (W - (n - 1) * g) / n : 0, h = T ? T.h : (large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : peu ? Math.round(peu * Q) : HT || h0) + BD;
   const de = (i) => { const q = de0(i), x = list[i], w = (h - BD) / Q; return carre || (!T && !ev && debout(x) && q[0] > w * 1.03) ? [Math.round(w), false] : q; };
   const de0 = (i) => {
     if (vue === "paysage") return [L, true];
@@ -199,10 +200,18 @@ function EnTranches({ h: hab, outils, etat, look, rang, titre, list, W, bord, co
 }
 
 // Grand écran : un seul nombre (pos) place toutes les images ; le doigt le pousse, un ressort le pose.
+// derrière l'œuvre, son image de fond ; sans image, sa couverture, bien plus floue
+function FondOeuvre({ x, cover }) {
+  const net = aLarge(x), src = (net ? large(x) : cover || large(x)) || "", [u, setU] = useState("");
+  useEffect(() => { if (!src) return undefined; let vif = true; const im = new window.Image(); im.onload = () => { if (vif) setU(net ? src : brume(im) || src); }; im.src = src; return () => { vif = false; }; }, [src, net]);
+  return u ? <img src={u} className={(net ? "" : "fl") + (u.startsWith("data:") ? " br" : "")} alt="" draggable={false} /> : null;
+}
 function GrandEcran({ hab, list, W: W0, bord, objets, covers, onOuvrir, onLancer, menuFor, sur }) {
   const W = W0 > 760 ? W0 + 2 * bord : W0;
   const [i, setI] = useState(0), [mi, setMi] = useState(0);
-  const K = tailleDe(hab), n = list.length, tel = W <= 760, H0 = Math.round(K * (tel ? Math.round(objets ? Math.min(270, W * 0.72) : Math.min(330, W * 0.82)) : Math.round(Math.max(440, Math.min(880, W * 0.4))))), H = tel || objets ? H0 : Math.round(Math.min(H0, W * 0.35));
+  const K = tailleDe(hab), n = list.length, tel = W <= 760, base = Math.round((tel ? Math.round(objets ? Math.min(270, W * 0.72) : Math.min(330, W * 0.82)) : Math.round(Math.max(440, Math.min(880, W * 0.4))))), H0 = Math.round(K * base), H = tel || objets ? H0 : Math.round(Math.min(H0, W * 0.35));
+  // le bloc et l'œuvre se règlent à part (1er janv. 2027, Brichel : « je change la taille des blocs, pas celle des cartes dans le bloc »)
+  const HS = Math.max(H, Math.round((tel || objets ? base : Math.min(base, W * 0.35)) * Math.max(0.5, Math.min(1.8, (hab?.hb || 100) / 100)))), fondO = hab?.gf === "oeuvre";
   const cw = Math.round((H * 2) / 3); const scene = useRef(null), fil = useRef(null), mes = useRef(null); const [hc, setHc] = useState(0);
   const P = useRef({ pos: 0, v: 0, raf: 0, cible: 0, doigt: null, fin: -1e4 }).current;
   const peindre = useCallback(() => {
@@ -212,7 +221,7 @@ function GrandEcran({ hab, list, W: W0, bord, objets, covers, onOuvrir, onLancer
       if (k === "im") {
         if (tel) { s.transform = `translate3d(${d * (cw + 4)}px,0,0) scale(${1 - 0.14 * B(a)})`; s.opacity = 1 - 0.6 * B(a); } else { const f = B(1 - d); s.opacity = d > 0 ? f * f * (3 - 2 * f) : 1; s.zIndex = el.dataset.i; }
         el.firstElementChild.style.transform = `translate3d(${d * (tel ? 0 : 80)}px,0,0) scale(${tel ? 1 : 1 + 0.12 * B(a)})`; s.visibility = a < (tel ? 1.7 : 1) ? "" : "hidden";
-      } else if (k === "ob") { s.transform = `translate3d(${d * W * (tel ? 0.5 : 0.3)}px,0,0) scale(${1 - 0.36 * B(a)}) perspective(1200px) rotateY(${-d * 34}deg)`; s.opacity = B(1 - 0.68 * B(a) - (d < 0 && !tel ? a * 1.3 : 0) - B(a - 1)); s.zIndex = 10 - Math.round(a * 2); s.visibility = a < 1.9 ? "" : "hidden"; } else { s.opacity = B(1 - a * 2.3); s.transform = `translate3d(${d * (tel ? 70 : 110)}px,0,0)`; s.visibility = a < 0.45 ? "" : "hidden"; }
+      } else if (k === "fg") { s.opacity = B(1 - a); s.visibility = a < 1 ? "" : "hidden"; } else if (k === "ob") { s.transform = `translate3d(${d * W * (tel ? 0.5 : 0.3)}px,0,0) scale(${1 - 0.36 * B(a)}) perspective(1200px) rotateY(${-d * 34}deg)`; s.opacity = B(1 - 0.68 * B(a) - (d < 0 && !tel ? a * 1.3 : 0) - B(a - 1)); s.zIndex = 10 - Math.round(a * 2); s.visibility = a < 1.9 ? "" : "hidden"; } else { s.opacity = B(1 - a * 2.3); s.transform = `translate3d(${d * (tel ? 70 : 110)}px,0,0)`; s.visibility = a < 0.45 ? "" : "hidden"; }
     });
     const m = Math.round(P.pos); if (m !== P.mi) { P.mi = m; setMi(m); }
   }, [P, W, tel, cw]);
@@ -229,7 +238,7 @@ function GrandEcran({ hab, list, W: W0, bord, objets, covers, onOuvrir, onLancer
     const e = scene.current; e.classList.add("sa"); cancelAnimationFrame(P.raf); // de loin : on fond, puis on arrive
     setTimeout(() => { P.pos = c - Math.sign(c - P.pos) * 0.22; P.v = 0; peindre(); requestAnimationFrame(() => { scene.current?.classList.remove("sa"); ressort(); }); }, calme() ? 0 : 190);
   }, [P, n, peindre, ressort]);
-  useLayoutEffect(peindre, [peindre, mi, objets, list]);
+  useLayoutEffect(peindre, [peindre, mi, objets, list, fondO]);
   useEffect(() => { P.pos = 0; P.cible = 0; P.v = 0; cancelAnimationFrame(P.raf); setI(0); setMi(0); peindre(); }, [list]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => cancelAnimationFrame(P.raf), [P]);
   // la place du texte : celle du plus long, pour que les boutons ne soient jamais coupés ni ne bougent
@@ -247,8 +256,9 @@ function GrandEcran({ hab, list, W: W0, bord, objets, covers, onOuvrir, onLancer
   const Texte = ({ x, muet }) => <><span className="xp-mt">{sur || `${num(x)} · ${x.roomLabel}`}</span><h3>{x.title}</h3>{x.sub && <p>{x.sub}</p>}<div className="xp-act">{muet ? <span className="xp-bt">x</span> : <><button type="button" className="xp-bt" onClick={() => onLancer(x)}>{x.up ? "Découvrir" : "Lancer"}</button><button type="button" className="xp-bt sec" onClick={(e) => onOuvrir(x, e.currentTarget)}>En savoir plus</button></>}</div></>;
   const vus = list.map((x, k) => [x, k]).filter(([, k]) => Math.abs(k - mi) <= 2);
   return (
-    <div className={"xp-g" + (objets ? " obj" : "")} style={{ "--h": H + "px", "--cw": cw + "px", "--hc": hc + "px", "--bo": (tel ? 20 : bord) + "px", "--tw": Math.floor(tel ? W : W * 0.42 - bord - 20) + "px" }}>
-      <div className="xp-s" ref={scene} onPointerDown={bas} onPointerMove={bouge} onPointerUp={leve} onPointerCancel={leve} data-testid="xp-ecran">
+    <div className={"xp-g" + (objets ? " obj" : "") + (fondO ? " fo" : "")} ref={scene} style={{ "--h": HS + "px", "--hk": (tel && !objets ? H : HS) + "px", "--cw": cw + "px", "--hc": hc + "px", "--bo": (tel ? 20 : bord) + "px", "--tw": Math.floor(tel ? W : W * 0.42 - bord - 20) + "px" }}>
+      {fondO && <div className="xp-fg" aria-hidden="true">{vus.map(([x, k]) => <span key={"f" + (x.cle || x.id)} data-i={k} data-k="fg"><FondOeuvre x={x} cover={covers[x.id]} /></span>)}</div>}
+      <div className="xp-s" onPointerDown={bas} onPointerMove={bouge} onPointerUp={leve} onPointerCancel={leve} data-testid="xp-ecran">
         {vus.map(([x, k]) => (objets
           ? <button type="button" key={"o" + (x.cle || x.id)} data-i={k} data-k="ob" className="xp-go" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><Objet x={x} cover={covers[x.id]} w={H} h={H * (tel ? 0.94 : 0.82)} /></button>
           : <button type="button" key={"i" + (x.cle || x.id)} data-i={k} data-k="im" className="xp-gi" onClick={touche(x, k)} aria-label={x.title} {...pressMenu(menuFor(x))}><span>{tel && covers[x.id] ? <Image x={x} src={covers[x.id]} /> : <Large x={x} src={large(x)} plein />}</span></button>))}
