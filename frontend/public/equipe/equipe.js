@@ -238,7 +238,7 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
       if (lastSpk && lastSpk !== spk && !backing) { var nc = function (k) { return ((EQ[k] || m).nom || "").split(" ")[0]; }, rad = spk !== who && !N.ici && spk !== "punk";
         var sy = document.createElement("p"); sy.className = "nxq-sys"; sy.textContent = spk !== who ? (rad ? nc(spk) + " prend l'oreillette" : nc(spk) + " entre dans la conversation") : nc(lastSpk) + " repart"; log.appendChild(sy); }
       lastSpk = spk; speaker(spk);
-      var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key];
+      var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key] && OVER[key].replace(/\bTesla\b/g, "Kurogane");
       var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk]; line = adapt(line, spk); // tu ou vous, et le genre : après avoir choisi la réplique (avant, il n'y avait encore rien à adapter)
       if (spk !== who && log.lastElementChild) { /* rien */ }
       var p = document.createElement("p"); p.className = "nxq-say"; log.appendChild(p); trim(); ch.innerHTML = "";

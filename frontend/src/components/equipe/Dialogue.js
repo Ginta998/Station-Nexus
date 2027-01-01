@@ -90,7 +90,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const [me, setMe] = useState(null); // ta réponse, qui s'écrit avant qu'elle reprenne
   const N = script.nodes[node] || {};
   const key = N._k || (script.id ? `${script.id}.${node}` : "");
-  const line = useMemo(() => adapt(over[key] ? pickSans(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx, dejaDit.current, node) : pickSans(N.say, ctx, dejaDit.current, node), (typeof N.who === "function" ? N.who(ctx) : N.who) || who), [node, tick, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const line = useMemo(() => adapt(over[key] ? pickSans(over[key].replace(/\bTesla\b/g, "Kurogane").split("|").map((x) => x.trim()).filter(Boolean), ctx, dejaDit.current, node) : pickSans(N.say, ctx, dejaDit.current, node), (typeof N.who === "function" ? N.who(ctx) : N.who) || who), [node, tick, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)

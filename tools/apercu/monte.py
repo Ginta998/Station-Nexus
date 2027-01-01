@@ -70,6 +70,7 @@ IMG=json.load(open(E+'im.json')); REG={'a19096de-7bf8-4710-8ac6-93c586863754':di
 for i,r in REG.items():
     if i in AFF: DD[f'/creations/{i}/affiche']={'creation_id':i,'v':'1','reglages':{**r,'decor':'','entier':1,'fixe':1},'sources':['data:image/webp;base64,'+IMG[i+'/bg']]}
 [DD.pop(k,0) for k in ('/admin/backup','/admin/journal')]
+DD=json.loads(json.dumps(DD,ensure_ascii=False).replace(' Tesla',' Kurogane'))
 D2={k:DD.pop(k) for k in list(DD) if k.startswith('/admin/vision') or k.endswith('/affiche')}
 BB='d6feb459-4a35-4b8f-926b-16d0b30afe68'; CR=[{'name':'Brichel Louzala','role':'Histoire'},{'name':'Camila Ramos','role':'Illustrations'}]; DD['/creations/'+BB]['credits']=CR  # pour voir les crédits défiler
 for x in DD['/creations']:
