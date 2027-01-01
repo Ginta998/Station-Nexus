@@ -100,10 +100,10 @@
 /* ==== la carte des genres ==== */
 .xp-cs{position:relative;margin:0 0 34px}.xp-cs svg{position:absolute;inset:0;width:100%;height:100%;stroke:color-mix(in srgb,var(--brand) 34%,transparent);stroke-width:1;fill:none}.xp-cs line{stroke:color-mix(in srgb,var(--ink,var(--text-primary)) 14%,transparent)}
 .xp-cs button{position:absolute;left:50%;width:112px;margin:-29px 0 0 -56px;display:grid!important;justify-items:center;text-align:center!important;transition:transform .85s cubic-bezier(.3,.9,.25,1);will-change:transform}
-.xp-cs i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font:400 24px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;color:var(--brand);background:var(--sf,var(--bg-primary));border:1px solid color-mix(in srgb,var(--brand) 60%,transparent);transition:transform .85s cubic-bezier(.3,.9,.25,1),background .5s,color .5s}
-.xp-cs b{margin-top:9px;font-weight:500;font-size:15px;line-height:1.2;color:var(--mu);transition:color .4s,transform .85s cubic-bezier(.3,.9,.25,1)}.xp-cs small{font-size:14px;color:var(--mu);transform:translateY(16px);animation:xpOb .5s .35s ease both}
-.xp-cs .on{z-index:2}.xp-cs .on i{transform:scale(1.5);background:var(--brand);color:var(--on-brand,var(--sf,var(--bg-primary)))}.xp-cs .on b{color:var(--ink,var(--text-primary));font-weight:600;transform:translateY(16px) scale(1.12)}
-@media (hover:hover){.xp-cs button:not(.on):hover i{background:color-mix(in srgb,var(--brand) 22%,var(--sf,var(--bg-primary)));transform:scale(1.1)}.xp-cs button:hover b{color:var(--ink,var(--text-primary))}}
+.xp-cs>button>i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font:400 24px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;color:var(--brand);background:var(--sf,var(--bg-primary));border:1px solid color-mix(in srgb,var(--brand) 60%,transparent);transition:transform .85s cubic-bezier(.3,.9,.25,1),background .5s,color .5s}
+.xp-cs>button>b{margin-top:9px;font-weight:500;font-size:15px;line-height:1.2;color:var(--mu);transition:color .4s,transform .85s cubic-bezier(.3,.9,.25,1)}.xp-cs>button>small{font-size:14px;color:var(--mu);transform:translateY(16px);animation:xpOb .5s .35s ease both}
+.xp-cs .on{z-index:2}.xp-cs>.on>i{transform:scale(1.5);background:var(--brand);color:var(--on-brand,var(--sf,var(--bg-primary)))}.xp-cs>.on>b{color:var(--ink,var(--text-primary));font-weight:600;transform:translateY(16px) scale(1.12)}
+@media (hover:hover){.xp-cs button:not(.on):hover>i{background:color-mix(in srgb,var(--brand) 22%,var(--sf,var(--bg-primary)));transform:scale(1.1)}.xp-cs button:hover>b{color:var(--ink,var(--text-primary))}}
 .xp-gr .xp-so{margin-top:10px;padding-top:9px}.xp-gr .xp-so i{display:none}.xp-gr .xp-so b{font-size:clamp(14px,.86vw,17px)}
 /* ==== réglages du thème : la forme (rayon ou découpe), la même partout ==== */
 .xp,.po{--rr:min(var(--radius-base,8px),3px);--cp:none;--mg:0px;--lc:var(--brand);--lo:.75}
@@ -114,7 +114,7 @@
 .xp .xp-cadre{border-radius:var(--rr);clip-path:var(--cp)}.xp .long .xp-cadre,.xp[data-vue=paysage] .xp-cadre{--rr2:var(--rr)}.xp[data-fo=arche] .long .xp-cadre{border-radius:28px 28px 10px 10px}
 .po-cv img{border-radius:var(--rr)!important;clip-path:var(--cp)}.po[data-fo=arche] .po-cv img{border-radius:60px 60px 8px 8px!important}
 .xp-f button>span{border-radius:min(var(--rr),8px)}.xp:is([data-fo=coupe],[data-fo=biseau]) .xp-f button>span{border-radius:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
-.xp:is([data-fo=coupe],[data-fo=biseau]) .xp-cs i{border-radius:0;border:0;background:color-mix(in srgb,var(--brand) 20%,var(--sf,var(--bg-primary)));clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}.xp:is([data-fo=coupe],[data-fo=biseau]) .xp-cs .on i{background:var(--brand)}.xp:is([data-fo=droits],[data-fo=crans]) .xp-cs i{border-radius:0}
+.xp:is([data-fo=coupe],[data-fo=biseau]) .xp-cs>button>i{border-radius:0;border:0;background:color-mix(in srgb,var(--brand) 20%,var(--sf,var(--bg-primary)));clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}.xp:is([data-fo=coupe],[data-fo=biseau]) .xp-cs>.on>i{background:var(--brand)}.xp:is([data-fo=droits],[data-fo=crans]) .xp-cs>button>i{border-radius:0}
 .xp-act .xp-bt,.po-la .xp-bt{border-radius:min(var(--rr),14px)}:is(.xp,.po):is([data-fo=coupe],[data-fo=biseau]) .xp-bt:not(.sec){border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
 .xp-s{border-radius:min(var(--rr),24px)}.xp[data-fo=arche] .xp-s{border-radius:28px 28px 10px 10px}
 /* une carte découpée : la lumière suit sa découpe */

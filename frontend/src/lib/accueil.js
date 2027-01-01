@@ -7,12 +7,13 @@ import { poserDoc, docDe, useThemeState } from "@/lib/themeStore";
 import { BLOCS, blocOf } from "@/lib/blocs";
 
 const CLE = "accueil";
-// ce qui existe pour chaque type, et à partir de combien d'œuvres ; ce qui ne va pas ensemble n'est jamais proposé
-export const DISPO = {
-  cartes: [["face", "De face", 1], ["paysage", "Paysage", 1], ["eventail", "En éventail", 3], ["grand", "Grand écran", 1], ["constellation", "Constellation", 4], ["numeros", "Les chiffres", 2], ["liste", "La liste", 1]],
-  objets: [["tranche", "Sur la tranche", 3], ["face", "De face", 1], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1], ["comptoir", "Le comptoir", 1], ["vitrine", "Les vitrines", 1], ["numeros", "Les chiffres", 2]],
-};
-export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"].filter(([k]) => k !== "constellation" || (!r.s.w && !r.s.g && !r.s.d && !r.s.r));
+// Ce qu'on montre et la manière de le montrer ne dépendent plus l'un de l'autre (1er janv. 2027, Brichel) : tout présentoir va avec n'importe quelles œuvres, en cartes ou en objets. Seule la tranche demande un objet.
+const COMMUNS = [["face", "De face", 1], ["numeros", "Les chiffres", 2], ["comptoir", "Sur l'estrade", 1], ["vitrine", "Les vitrines", 1], ["constellation", "Constellation", 3], ["eventail", "En éventail", 3], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1], ["liste", "La liste", 1]];
+export const DISPO = { cartes: COMMUNS, objets: [COMMUNS[0], ["tranche", "Sur la tranche", 3], ...COMMUNS.slice(1)] };
+export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"];
+// ce qu'une rangée montre : la question, séparée du reste
+export const SOURCES = [["tout", "Mes œuvres", "Toutes, dans ton ordre"], ["g", "Un genre", "Films, livres, séries…"], ["w", "Mon choix", "Celles que tu choisis"], ["d", "Dernières sorties", "Les plus récentes"], ["reprendre", "Reprendre", "Là où le visiteur s'est arrêté"], ["coeurs", "Coups de cœur", "Ce que le visiteur a aimé"]];
+export const sourceDe = (s = {}) => (s.r === "nouveautes" ? "d" : s.r || (s.w ? "w" : s.d ? "d" : s.g ? "g" : "tout"));
 // les rangées du visiteur (1er janv. 2027, Brichel) : reprendre, ses coups de cœur, ce qui vient de sortir. Elles remplacent « Ta pile » et les chiffres.
 export const PERSO = { reprendre: ["Reprendre", "続", "Là où le visiteur s'est arrêté"], coeurs: ["Coups de cœur", "愛", "Ce qu'il a aimé ou mis de côté"], nouveautes: ["Nouveautés", "新", "Ce qui vient de sortir, tout seul"] };
 // chacune son présentoir : elles ne se confondent jamais avec les étagères

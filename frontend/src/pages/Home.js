@@ -420,7 +420,7 @@ export default function Home() {
                 <span className="tick t1" /><span className="tick t2" />
                 {!heroImg && <div className="ring" />}
                 {!heroImg && <div className="k2">{hero.kanji || themeMeta.kanji}</div>}
-                <div className="scan" />
+                <div className="film" aria-hidden="true" /><div className="scan" />
                 {heroes.length > 1 && <div className="hdots">{heroes.map((h, i) => <i key={h.id} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}</>}
               </div>}
               <div className="hmeta herofade" key={hero.id}>

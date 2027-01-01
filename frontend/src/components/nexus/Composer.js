@@ -5,7 +5,7 @@ import { IoClose } from "react-icons/io5";
 import { bgUrl, posterUrl } from "@/lib/api";
 import { avecStyle, lookDe, BLOCS, blocOf, CARTE, ETAGERES, HAB, OBJ_SURVOL, STYLES_CARTE, TEXTE, useBlocs } from "@/lib/blocs";
 import { toast } from "sonner";
-import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, dispoDe, enleve, estNote, fondNote, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, PERSO, regleBloc, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
+import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, dispoDe, enleve, estNote, fondNote, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, regleBloc, SOURCES, sourceDe, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
 import { progressOf, useObjs } from "@/components/nexus/HomeBlocs";
 import { Effet, Mini } from "@/components/nexus/Explorer";
 import { FicheMini } from "@/components/nexus/PageOeuvre";
@@ -14,8 +14,8 @@ import MiniBloc from "@/components/nexus/MiniBlocs";
 import { Ecrire } from "@/components/nexus/BlocsLibres";
 import { regler, versItem, versRangee } from "@/components/nexus/ComposerBarres";
 
-const ETAPES = ["Œuvres", "Présentoir", "Style", "Bloc"], RANG = [1, 0, 2, 3]; // on choisit d'abord cartes ou objets
-const SECTIONS = ["Œuvres", "Visiteur", "Station", "Texte"]; const ECRITS = (k) => k === "soutien" || estNote(k);
+const ETAPES = ["Quoi", "Comment", "Style", "Bloc"]; // ce qu'on montre, puis la manière de le montrer
+const SECTIONS = [[0, "Des œuvres"], [3, "Un texte"], [2, "Un bloc"]]; const ECRITS = (k) => k === "soutien" || estNote(k);
 // une image qu'on touche : elle ne se dessine que lorsqu'elle approche, pour que le menu reste léger
 const Tuile = ({ on, off, titre, dit, onClick, tid, children }) => { const ref = useRef(null), [la, setLa] = useState(false);
   useEffect(() => { if (!("IntersectionObserver" in window)) { setLa(true); return undefined; } const o = new IntersectionObserver(([x]) => { if (x.isIntersecting) { setLa(true); o.disconnect(); } }, { rootMargin: "260px" }); o.observe(ref.current); return () => o.disconnect(); }, []);
@@ -31,6 +31,15 @@ function SonTexte({ k }) {
 }
 // Cartes ou objets : le premier choix, celui qui décide de la suite
 const Genre = ({ o, onPick, list, covers, look }) => <div className="cpo-ts cpo-ge">{[[0, "Cartes", "Les affiches"], [1, "Objets", "Livres, cassettes, vinyles"]].map(([x, l, dit]) => <Tuile key={x} on={!!o === !!x} titre={l} dit={dit} onClick={() => onPick(x)} tid={"compo-genre-" + (x ? "objets" : "cartes")}><Mini list={list} covers={covers} look={look} objets={!!x} /></Tuile>)}</div>;
+// Ce qu'on montre : la même question pour ajouter une rangée et pour la changer ; rien ici ne touche au présentoir
+function Quoi({ s, pose, rayons, toutes, covers, list }) {
+  const k = sourceDe(s), B = ({ v, on, onClick, tid, children }) => <button type="button" className={on ? "on" : ""} aria-pressed={on} onClick={onClick} data-testid={tid} key={v}>{children}</button>;
+  const va = (x) => x !== k && pose(x === "tout" ? {} : x === "g" ? { g: s.g || rayons[0]?.key || "" } : x === "w" ? { w: list ? list.slice(0, 12).map((y) => y.id) : toutes.slice(0, 4).map((y) => y.id) } : x === "d" ? { d: 6, g: "" } : { r: x });
+  return <><div className="cpo-q">{SOURCES.map(([x, l, dit]) => <button type="button" key={x} className={k === x ? "on" : ""} aria-pressed={k === x} onClick={() => va(x)} data-testid={"compo-src-" + x}><b>{l}</b><small>{dit}</small></button>)}</div>
+    {k === "g" && <><h4>Quel genre ?</h4><div className="cpo-g">{rayons.map((c) => B({ v: c.key, on: s.g === c.key, onClick: () => pose({ g: c.key }), tid: "compo-genre-" + c.key, children: c.label }))}</div></>}
+    {k === "d" && <><h4>Lesquelles ?</h4><div className="cpo-g">{[[0, "Le récent", ], [1, "La dernière"], [3, "Les 3 dernières"], [6, "Les 6 dernières"], [10, "Les 10 dernières"]].map(([d, l]) => B({ v: d, on: d ? s.d === d : s.r === "nouveautes", onClick: () => pose(d ? { d, g: s.g || "" } : { r: "nouveautes" }), tid: "compo-nb-" + d, children: l }))}</div>{s.r === "nouveautes" ? <p className="cpo-p">Tout ce qui vient de paraître, nouveaux chapitres compris.</p> : <><h4>De quel genre ?</h4><div className="cpo-g">{[{ key: "", label: "Tous les genres" }, ...rayons].map((c) => B({ v: c.key, on: (s.g || "") === c.key, onClick: () => pose({ ...s, g: c.key }), tid: "compo-genre-" + (c.key || "tous"), children: c.label }))}</div></>}</>}
+    {k === "w" && <><h4>Touche tes œuvres, dans l'ordre</h4><div className="cpo-o">{toutes.map((x) => { const i = s.w.indexOf(x.id); return <button type="button" key={x.id} className={i >= 0 ? "on" : ""} aria-pressed={i >= 0} onClick={() => pose({ w: i >= 0 ? s.w.filter((y) => y !== x.id) : [...s.w, x.id] })} data-testid={"compo-oeuvre-" + x.id}><span>{covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" /> : <i lang="ja">{x.emblem}</i>}{i >= 0 && <u>{i + 1}</u>}</span><b>{x.title}</b></button>; })}</div></>}</>;
+}
 // Le style de la rangée : des modèles entiers d'abord, puis chaque effet, montré sur une œuvre
 const PAGES = (o, T) => [["Modèles", null], o ? ["Objet", ["angle", "taille"]] : ["Carte", ["dessin", ...(T.dessin === "nue" ? ["forme", "matiere", "contour"] : []), "taille"]], ["Lumière", ["reflet", "lumiere", ...(T.lumiere !== "aucune" ? ["couleur", "force"] : []), ...(o ? [] : ["miroir", "fond"])]], ["Choisie", ["marque", "vedette", "touche"]], ["Arrivée", ["arrivee"]]];
 function Style({ r, look, list, covers, o }) {
@@ -63,7 +72,7 @@ function LeBloc({ k, r, look, im, cartes, auto = true, theme }) {
 }
 
 export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
-  const { on, sel, et, depart } = useCompo(), acc = useAccueil(), lookT = useBlocs(), objs = useObjs(all, cats), corps = useRef(null), [sec, setSec] = useState(0), [ao, setAo] = useState(0);
+  const { on, sel, et, depart } = useCompo(), acc = useAccueil(), lookT = useBlocs(), objs = useObjs(all, cats), corps = useRef(null), [sec, setSec] = useState(0), [ao, setAo] = useState(0), [qs, setQs] = useState({});
   const covers = useMemo(() => Object.fromEntries(all.filter((x) => x.has_poster).map((x) => [x.id, posterUrl(x.id, x.updated_at, 480)])), [all]);
   const rayons = useMemo(() => [...cats].sort((a, b) => (a.order || 0) - (b.order || 0)).map((c) => ({ ...c, list: objs.filter((x) => x.it.category === c.key) })).filter((c) => c.list.length), [cats, objs]);
   const toutes = useMemo(() => rayons.flatMap((r) => r.list), [rayons]);
@@ -78,19 +87,11 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
   // ce qu'on peut glisser ici : une rangée à soi, une rangée du visiteur, un bloc rangé
   const met = (k, x) => { glisse(ajout, k, x); if (x) regler(x.id, 1); else { compo({ sel: "b:" + k, et: estNote(k) ? 1 : 0 }); versItem(k); } toast.success(`« ${x ? nomDe(x, rayons, 2) : blocOf(k).label} » est sur la page`); };
   const etat = { reprendre: (x) => progressOf(x.it) ? { dit: progressOf(x.it).label, ratio: progressOf(x.it).ratio } : { dit: "En cours", ratio: 0.4 }, coeurs: (x) => ({ dit: x.roomLabel }), nouveautes: () => ({ dit: "Aujourd'hui" }) };
-  const libre = rayons.find((g) => !plan.rangees.some((y) => y.s.g === g.key)); const neuve = (o, v) => { const id = "r" + Date.now().toString(36); met("r:" + id, { id, s: v === "constellation" ? {} : libre ? { g: libre.key } : { d: 6, g: "" }, o, v }); };
-  const perso_ = (k, o, v) => { const x = plan.rangees.find((y) => y.s.r === k); met("r:" + (x?.id || "p_" + k), { ...x, id: x?.id || "p_" + k, s: { r: k }, o, v }); };
+  const neuve = (o, v) => { const id = "r" + Date.now().toString(36); met("r:" + id, { id, s: qs, o, v }); };
   const list = r ? (perso ? toutes.slice(0, 4) : oeuvresDe(r, rayons, toutes)) : [], n = perso ? 9 : list.length, belles = [...toutes].sort((a, b) => !!b.paysage - !!a.paysage), vu = list.length ? [...list].sort((a, b) => !!b.paysage - !!a.paysage) : belles;
-  // une rangée neuve d'une seule œuvre : en grand, avec son objet ; dès que l'artiste choisit lui-même, on n'y touche plus
-  const oeuvre = (id) => { const w = r.s.w.includes(id) ? r.s.w.filter((x) => x !== id) : [...r.s.w, id]; pose({ s: { w }, ...(r.neuf ? (w.length === 1 ? { o: 1, v: "grand" } : { o: 0, v: "face" }) : null) }); };
-  const src = r && (r.s.w ? "w" : r.s.d ? "d" : "g"), tout_ = [["", "Tous les genres", "全"], ...rayons.map((c) => [c.key, c.label, c.kanji])];
+  const lA = qs.r ? toutes : oeuvresDe({ s: qs }, rayons, toutes), nA = qs.r ? 9 : lA.length, vuA = lA.length ? lA : belles;
   const E = r && [
-    () => <>
-      <div className="cpo-s" role="group" aria-label="Quelles œuvres">{[["w", "Mon choix"], ["d", "Dernières"], ["g", "Un genre"]].map(([k, l]) => <button type="button" key={k} className={src === k ? "on" : ""} aria-pressed={src === k} onClick={() => src !== k && pose({ s: k === "w" ? { w: list.slice(0, r.neuf ? 0 : 12).map((x) => x.id) } : k === "d" ? { d: 3, g: r.s.g || "" } : { g: r.s.g || "" } })} data-testid={"compo-src-" + k}>{l}</button>)}</div>
-      {src === "w" ? <div className="cpo-o">{toutes.map((x) => { const i = r.s.w.indexOf(x.id); return <button type="button" key={x.id} className={i >= 0 ? "on" : ""} aria-pressed={i >= 0} onClick={() => oeuvre(x.id)} data-testid={"compo-oeuvre-" + x.id}><span>{covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" /> : <i lang="ja">{x.emblem}</i>}{i >= 0 && <u>{i + 1}</u>}</span><b>{x.title}</b></button>; })}</div>
-        : <>{src === "d" && <><h4>Combien ?</h4><div className="cpo-s">{[1, 3, 6, 10].map((k) => <button type="button" key={k} className={r.s.d === k ? "on" : ""} aria-pressed={r.s.d === k} onClick={() => pose({ s: { ...r.s, d: k } })}>{k}</button>)}</div></>}
-          <h4>{src === "d" ? "De quel genre ?" : "Quel genre ?"}</h4><div className="cpo-g">{tout_.map(([k, l]) => <button type="button" key={k} className={(r.s.g || "") === k ? "on" : ""} aria-pressed={(r.s.g || "") === k} onClick={() => pose({ s: { ...r.s, g: k } })} data-testid={"compo-genre-" + (k || "tous")}>{l}</button>)}</div></>}
-    </>,
+    () => <Quoi s={r.s} pose={(x) => pose({ s: x })} rayons={rayons} toutes={toutes} covers={covers} list={perso ? null : list} />,
     () => <><Genre o={r.o} onPick={(o) => !!o !== !!r.o && pose({ o, v: DISPO[o ? "objets" : "cartes"].some(([k]) => k === r.v) ? r.v : "face", neuf: 0 })} list={vu} covers={covers} look={look} />
       <h4>Comment les poser</h4><div className="cpo-ts">{dispoDe(r).map(([k, nom, m]) => <Tuile key={k} on={vraieDispo(r, n) === k} off={n < m} titre={nom} dit={n < m ? `À partir de ${m} œuvres` : ""} onClick={() => { pose({ v: k, neuf: 0 }); versRangee(r.id); }} tid={`compo-dispo-${r.o ? "o" : "c"}-${k}`}><Mini list={vu} covers={covers} look={look} objets={!!r.o} etat={etat[r.s.r]} v={n < m ? "face" : k} /></Tuile>)}</div></>,
     () => <Style r={r} look={lookT} list={vu} covers={covers} o={!!r.o} />,
@@ -99,11 +100,11 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
   return createPortal(<>
     <div className="cpo-bas" data-testid="compo-bas"><button type="button" onClick={annulerCompo} data-testid="compo-annuler">Annuler</button><span>Compose ton accueil</span><button type="button" className="fort" onClick={finir} data-testid="compo-terminer">Terminer</button></div>
     {ajout >= 0 && <aside className="cpo cpo-gr" aria-label="Ajouter ici" data-testid="compo-panneau"><header><strong>Ajouter ici</strong><Tailles /><button type="button" className="cpo-x" onClick={fermer} aria-label="Fermer"><IoClose size={20} /></button></header>
-      <nav>{SECTIONS.map((l, i) => <button type="button" key={l} className={sec === i ? "on" : ""} onClick={() => { setSec(i); corps.current?.scrollTo(0, 0); }} data-testid={"compo-section-" + i}>{l}</button>)}</nav>
+      <nav>{SECTIONS.map(([i, l]) => <button type="button" key={l} className={sec === i ? "on" : ""} onClick={() => { setSec(i); corps.current?.scrollTo(0, 0); }} data-testid={"compo-section-" + i}>{l}</button>)}</nav>
       <div className="cpo-c" ref={corps}>
-        {sec < 2 && <Genre o={ao} onPick={setAo} list={belles} covers={covers} look={lookTous} />}
-        {sec === 0 && <><h4>Comment les poser</h4><div className="cpo-ts">{DISPO[ao ? "objets" : "cartes"].filter((x) => toutes.length >= x[2]).map(([k, nom]) => <Tuile key={k} titre={nom} onClick={() => neuve(ao, k)} tid={`compo-met-${ao ? "o" : "c"}-${k}`}><Mini list={belles} covers={covers} look={lookTous} objets={!!ao} v={k} /></Tuile>)}</div></>}
-        {sec === 1 && Object.entries(PERSO).map(([k, [nom, , dit]]) => <div key={k}><h3>{nom}</h3><p>{dit}</p><div className="cpo-ts">{dispoDe({ o: ao, s: { r: k } }).filter((x) => toutes.length >= x[2]).map(([v, l]) => <Tuile key={v} titre={l} onClick={() => perso_(k, ao, v)} tid={`compo-met-p_${k}-${ao ? "o" : "c"}-${v}`}><Mini list={belles} covers={covers} look={lookTous} objets={!!ao} etat={etat[k]} v={v} /></Tuile>)}</div></div>)}
+        {sec === 0 && <><h3><i>1</i>Que veux-tu montrer ?</h3><Quoi s={qs} pose={setQs} rayons={rayons} toutes={toutes} covers={covers} />
+          <h3><i>2</i>En cartes ou en objets ?</h3><Genre o={ao} onPick={setAo} list={vuA} covers={covers} look={lookTous} />
+          <h3><i>3</i>Comment les poser ?</h3><p>Touche un présentoir : la rangée se pose sur la page.</p><div className="cpo-ts">{dispoDe({ o: ao }).map(([k, nom, m]) => <Tuile key={k} off={nA < m} titre={nom} dit={nA < m ? `À partir de ${m} œuvres` : ""} onClick={() => neuve(ao, k)} tid={`compo-met-${ao ? "o" : "c"}-${k}`}><Mini list={vuA} covers={covers} look={lookTous} objets={!!ao} etat={etat[qs.r]} v={nA < m ? "face" : k} /></Tuile>)}</div></>}
         {sec === 3 && <><p>Un message de bienvenue, une annonce, qui tu es. Autant de fois que tu veux.</p><div className="cpo-ts">{TEXTE.v.map(([v, nom, dit]) => <Tuile key={v} titre={nom} dit={dit} onClick={() => { const k = "t:" + Date.now().toString(36); modele(k, v); met(k); }} tid={"compo-met-texte-" + v}><MiniBloc k="t:" v={v} list={toutes} covers={covers} /></Tuile>)}</div></>}
         {sec === 2 && BLOCS.filter((b) => !["explorer", "sorties", "rapide"].includes(b.key)).map((b) => <div key={b.key}><h3>{b.label}</h3>{plan.page.includes(b.key) && <p>Déjà sur la page : il viendra ici.</p>}<div className="cpo-ts">{b.v.map(([v, nom]) => <Tuile key={v} titre={nom} onClick={() => { modele(b.key, v); met(b.key); }} tid={`compo-met-${b.key}-${v}`}><MiniBloc k={b.key} v={v} list={toutes} covers={covers} /></Tuile>)}</div></div>)}
         {sec === 2 && <button type="button" className="cpo-plus" onClick={() => { depuisLeTheme(); compo({ sel: "" }); toast.success("Ton accueil est celui du thème. « Annuler » te rend le tien."); }} data-testid="compo-origine">Repartir de l'accueil du thème</button>}</div></aside>}
@@ -117,7 +118,7 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
         <button type="button" className="cpo-plus" onClick={() => { finir(); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-fiche", { detail: { id: modF?.id } })), 80); }} data-testid="compo-voir-fiche">Ouvrir une fiche pour voir</button></div></aside>}
     {r && <aside className="cpo" aria-label="Régler la rangée" data-testid="compo-panneau">
       <header><label><input value={r.t || ""} placeholder={nomDe({ ...r, t: "" }, rayons, n)} maxLength={48} onChange={(e) => pose({ t: e.target.value.replace(/[<>]/g, "") })} aria-label="Nom de la rangée" data-testid="compo-nom" /></label><Tailles /><button type="button" className="cpo-x" onClick={fermer} aria-label="Fermer"><IoClose size={20} /></button></header>
-      <nav>{RANG.map((i) => [ETAPES[i], i]).map(([l, i]) => (perso && !i ? null : <button type="button" key={l} className={et === i ? "on" : ""} aria-current={et === i ? "step" : undefined} disabled={i > 1 && !n} onClick={() => compo({ et: i })} data-testid={"compo-etape-" + i}>{l}</button>))}</nav>
+      <nav>{ETAPES.map((l, i) => (<button type="button" key={l} className={et === i ? "on" : ""} aria-current={et === i ? "step" : undefined} disabled={i > 1 && !n} onClick={() => compo({ et: i })} data-testid={"compo-etape-" + i}>{l}</button>))}</nav>
       <div className="cpo-c" ref={corps}>{E()}</div>
     </aside>}</>, document.body);
 }

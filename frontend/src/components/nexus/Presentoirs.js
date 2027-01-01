@@ -10,17 +10,19 @@ export const PRES = ["comptoir", "vitrine", "numeros", "liste"];
 const rien = { dit: "" };
 // sous l'œuvre : son nom, où il en est, et reprendre tout de suite
 const Nom = ({ x, e, sous }) => <Etat x={x} e={e} sous={sous} />;
+// la même place pour une affiche ou un objet
+const Corps = ({ x, objets, cover, w, h }) => (objets ? <Objet x={x} cover={cover} w={w} h={h} /> : <span className={"pr-af" + (x.it?.rating === "18" && x.it.rating_blur ? " rate-blur-img" : "")} style={{ width: Math.floor(Math.min(w, h / 1.5)), height: Math.floor(Math.min(h, w * 1.5)) }}>{cover ? <img src={cover} alt="" loading="lazy" draggable={false} /> : <i lang="ja">{x.emblem}</i>}</span>);
 const Bouton = ({ x, onOuvrir, menuFor, className, style, children }) => <button type="button" className={className} style={style} onClick={(ev) => onOuvrir(x, ev.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>{children}</button>;
 
 // Le comptoir : les objets debout sur un même meuble éclairé, leur étiquette posée devant
-function Comptoir({ list, W, bord, covers, etat, sous, ...p }) {
+function Comptoir({ list, W, bord, covers, etat, sous, objets, ...p }) {
   const tel = W <= 760, n = list.length, g = tel ? 16 : 34, w = Math.floor(tel ? (n === 1 ? W : (W - g) / (n === 2 ? 2 : 2.25)) : Math.max(170, Math.min(n < 4 ? 340 : 260, (W - g * (Math.min(n, 6) - 1)) / Math.min(n, 6)))), h = Math.round(Math.min(tel ? 250 : 330, w * 1.5));
-  return <div className="pr-co" style={{ "--h": h + "px", "--bo": bord + "px" }}><i className="pr-me" aria-hidden="true" /><div className={"pr-l" + (n < 4 && !tel ? " peu" : "")} style={{ gap: g }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-o" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ob"><Objet x={x} cover={covers[x.id]} w={w * 0.92} h={h} /></span><Nom x={x} e={etat(x)} sous={sous} /></Bouton>)}</div></div>;
+  return <div className="pr-co" style={{ "--h": h + "px", "--bo": bord + "px" }}><i className="pr-me" aria-hidden="true" /><div className={"pr-l" + (n < 4 && !tel ? " peu" : "")} style={{ gap: g }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-o" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ob"><Corps x={x} objets={objets} cover={covers[x.id]} w={w * (objets ? 0.92 : 0.86)} h={h} /></span><Nom x={x} e={etat(x)} sous={sous} /></Bouton>)}</div></div>;
 }
 // Les vitrines : une niche par œuvre, sa lampe, son socle
-function Vitrines({ list, W, bord, covers, etat, sous, ...p }) {
+function Vitrines({ list, W, bord, covers, etat, sous, objets, ...p }) {
   const tel = W <= 760, n = list.length, k = Math.min(n, W > 1500 ? 5 : 4), w = Math.floor(tel ? (n === 1 ? W : W * 0.66) : (W - 3 * (k - 1)) / k), h = tel ? 236 : 300;
-  return <div className="pr-vi" style={{ "--h": h + "px", "--bo": bord + "px" }}><div className="pr-l" style={{ gap: 3 }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-n" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ni"><i className="pr-la" /><span className="pr-ob"><Objet x={x} cover={covers[x.id]} w={w * 0.7} h={h - 44} /></span><i className="pr-so" /></span><Nom x={x} e={etat(x)} sous={sous} /></Bouton>)}</div></div>;
+  return <div className="pr-vi" style={{ "--h": h + "px", "--bo": bord + "px" }}><div className="pr-l" style={{ gap: 3 }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-n" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ni"><i className="pr-la" /><span className="pr-ob"><Corps x={x} objets={objets} cover={covers[x.id]} w={w * 0.7} h={h - 44} /></span><i className="pr-so" /></span><Nom x={x} e={etat(x)} sous={sous} /></Bouton>)}</div></div>;
 }
 // Les grands chiffres : ils prennent les couleurs de l'œuvre, jamais ses lettres, et ne se montrent que lorsqu'ils tiennent entiers
 const PRETS = new Map();
@@ -37,7 +39,7 @@ function Numeros({ list, W, bord, covers, etat, look, objets, sous, ...p }) {
     {L.map((x, i) => <article key={x.id} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={covers[x.id]} w={num} h={h} tel={tel} /><div><Carte x={x} i={i} w={w} h={h} objets={objets} cover={covers[x.id]} {...p} bas={<Nom x={x} e={etat(x)} sous={sous} />} /></div></article>)}</Ray>;
 }
 // La liste : une ligne fine par œuvre
-const Liste = ({ list, covers, etat, sous: _s, ...p }) => <div className="pr-li">{list.slice(0, 8).map((x, i) => <Bouton key={x.id} x={x} className="pr-li-o" style={{ "--i": i }} {...p}><span className="pr-li-i">{covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" draggable={false} /> : <i lang="ja">{x.emblem}</i>}</span><Nom x={x} e={etat(x)} sous="deux" /></Bouton>)}</div>;
+const Liste = ({ list, covers, etat, sous: _s, objets, ...p }) => <div className="pr-li">{list.slice(0, 8).map((x, i) => <Bouton key={x.id} x={x} className="pr-li-o" style={{ "--i": i }} {...p}><span className={"pr-li-i" + (objets ? " ob" : "")}>{objets ? <Objet x={x} cover={covers[x.id]} w={54} h={76} /> : covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" draggable={false} /> : <i lang="ja">{x.emblem}</i>}</span><Nom x={x} e={etat(x)} sous="deux" /></Bouton>)}</div>;
 
 const VUES = { comptoir: Comptoir, vitrine: Vitrines, numeros: Numeros, liste: Liste };
 export default function Presentoir({ v, etat, W, outils, titre, look, ...p }) {

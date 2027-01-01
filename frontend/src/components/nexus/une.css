@@ -48,7 +48,7 @@
 .sx-exp .p-coupe .vp-slot,.sx-exp .p-coupe .vp-slot.sort{transition:none}
 @media(prefers-reduced-motion:reduce){.sx-exp .viewport .vp-slot,.sx-exp .viewport .vp-slot.sort,.sx-exp .viewport .vp-slot.la{transition:none}}
 /* sur une affiche composée, rien ne se pose : ni numéro, ni points, ni lampe */
-.sx-exp .hero .hdots-aff{display:none}.sx-exp .hero.une-aff .hdots-aff{display:flex}.sx-exp .hero.une-aff .viewport :is(.idx,.hdots,.tick,.scan){display:none}
+.sx-exp .hero .hdots-aff{display:none}.sx-exp .hero.une-aff .hdots-aff{display:flex}.sx-exp .hero.une-aff .viewport :is(.idx,.hdots,.tick){display:none}
 /* la lampe du cadre est la même pour toutes les œuvres (1er janv. 2027) */
 .sx-exp .hdots-yt i{position:relative}.sx-exp .hdots-yt i::after{content:"";position:absolute;inset:-14px -4px}
 .sx-exp .viewport{touch-action:pan-y}
@@ -113,7 +113,7 @@
 
 /* ==== 1er janvier 2027 (Brichel : « juste comme c'était avant sur la vraie Station ») : le tirage sur le décor, le texte dans sa carte. Les repères de la Station, toujours au même endroit ==== */
 .sx-exp .hero.une-cadre .viewport{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 9px var(--surface),0 0 0 10px color-mix(in srgb,var(--accent) 70%,transparent),0 0 0 13px color-mix(in srgb,var(--surface) 60%,#000)!important}
-.sx-exp .hero.une-large .viewport :is(.idx,.hdots,.tick,.scan){display:none}.sx-exp .hero .hdots-une{display:none!important}.sx-exp .hero.une-large .hdots-une{display:flex!important;margin-bottom:14px}
+.sx-exp .hero.une-large .viewport :is(.idx,.hdots,.tick){display:none}.sx-exp .hero .hdots-une{display:none!important}.sx-exp .hero.une-large .hdots-une{display:flex!important;margin-bottom:14px}
 .sx-exp .hero:not(.unp,.une-ev) .hmeta{min-height:var(--hm,0);box-sizing:border-box;justify-content:flex-start}
 .une-pts i{outline:1px solid rgba(4,6,13,.34)}
 /* la une garde le panneau de la Station, avec ses bords et son air ; l'encadrée se pose à même le décor */
@@ -123,3 +123,9 @@
 /* ses images se règlent dans le panneau de Composer */
 .une-p.dans{width:auto;height:auto;padding:0;overflow:visible;background:none;box-shadow:none;animation:none}.une-p.dans .une-h{margin-bottom:10px}.une-p.dans .une-h h2{font-size:17px}.une-p.dans .une-ti b,.une-p.dans :is(.une-plus,.une-lien){font-size:15px!important}.une-p.dans :is(.une-plus,.une-lien){min-height:46px}.une-p.dans .une-seg button{font-size:14.5px;min-height:38px}.une-p.dans .une-th{width:72px;height:41px}.une-p.dans .une-frais div>button:first-child{padding-left:0;min-height:48px}.une-p.dans .une-frais b{font-size:15px}
 .bn-dans.bn-dans{display:block;padding:0!important;margin:0!important;text-align:left;background:none;border:0}.bn-dans .bn-edit{margin:0;width:100%;max-width:none}
+/* L'écran (1er janv. 2027, Brichel) : un grain de pellicule très léger et la lumière qui balaie, comme avant. L'image, elle, ne glisse plus dans son cadre quand on descend. */
+.sx-exp .viewport .film{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}.sx-exp .viewport .scan{z-index:3}.sx-exp .hero.une-cadre .film{display:none}
+.sx-exp .film::before{content:"";position:absolute;inset:-60px;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.5 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px;animation:unFilm .9s steps(1) infinite}
+.sx-exp .film::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+@keyframes unFilm{0%{transform:translate(0,0)}20%{transform:translate(-31px,22px)}40%{transform:translate(18px,-40px)}60%{transform:translate(44px,13px)}80%{transform:translate(-17px,-29px)}}
+@media(prefers-reduced-motion:reduce){.sx-exp .film::before{animation:none}}

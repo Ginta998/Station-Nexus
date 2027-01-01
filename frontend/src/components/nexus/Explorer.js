@@ -245,10 +245,10 @@ function Grille({ list, W, C, ...p }) {
 }
 // La constellation : le genre choisi vient au centre, celui qui y était prend sa place
 function Constellation({ genres, v, set, W }) {
-  const [place, setPlace] = useState(() => genres.map((x) => x.key)); const n = genres.length, m = n - 1, tel = W <= 760, H = tel ? (m > 5 ? 370 : 310) : 400;
+  const [place, setPlace] = useState(() => genres.map((x) => x.key)); const n = genres.length, m = n - 1, tel = W <= 760;
   const P = useMemo(() => { const L = place.filter((k) => genres.some((x) => x.key === k)); genres.forEach((x) => { if (!L.includes(x.key)) L.push(x.key); }); const i = L.indexOf(v); if (i > 0) { [L[0], L[i]] = [L[i], L[0]]; } return L; }, [place, genres, v]);
-  const rx = Math.min(W / 2 - 50, 560), ry = H / 2 - 56, a0 = -90 + (m % 2 ? 0 : 180 / Math.max(1, m));
-  const S = [[0, 0], ...Array.from({ length: m }, (_, i) => { const a = ((a0 + (i * 360) / m) * Math.PI) / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; })], cy = H / 2 - 14;
+  const rx = Math.min(W / 2 - 50, 560), ry = tel ? 164 : 184, a0 = -90 + (m % 2 ? 0 : 180 / Math.max(1, m));
+  const S = [[0, 0], ...Array.from({ length: m }, (_, i) => { const a = ((a0 + (i * 360) / m) * Math.PI) / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; })], Y = S.map((q) => q[1]), cy = Math.round(44 - Math.min(-20, ...Y)), H = cy + Math.round(Math.max(40, ...Y)) + 84; // la place qu'il faut : ni contact entre deux étoiles, ni vide autour
   return (
     <div className="xp-cs" style={{ height: H }} role="tablist" aria-label="Genres">
       <svg viewBox={`${-W / 2} ${-cy} ${W} ${H}`} width={W} height={H} aria-hidden="true">{S.slice(1).map(([x, y], i) => <line key={i} x2={x} y2={y} />)}</svg>
@@ -259,6 +259,16 @@ function Constellation({ genres, v, set, W }) {
   );
 }
 
+// La constellation de n'importe quelles œuvres : celle qu'on touche vient au centre, la toucher encore l'ouvre
+function Etoiles({ list, W, objets, covers, onOuvrir, menuFor }) {
+  const tel = W <= 760, L = useMemo(() => list.slice(0, tel ? 7 : 9), [list, tel]), [P, setP] = useState(() => L.map((x) => x.id)); useEffect(() => setP(L.map((x) => x.id)), [L]);
+  const n = P.length, m = n - 1, cw = tel ? 74 : 104, rx = Math.min(W / 2 - cw / 2, 560), ry = tel ? 198 : 244, a0 = -90 + (m % 2 ? 0 : 180 / Math.max(1, m)), par = Object.fromEntries(L.map((x) => [x.id, x]));
+  const S = [[0, 0], ...Array.from({ length: m }, (_, i) => { const a = ((a0 + (i * 360) / m) * Math.PI) / 180; return [Math.cos(a) * rx, Math.sin(a) * ry]; })], Y = S.map((q) => q[1]), cy = Math.round(cw * 0.75 + 16 - Math.min(-cw * 0.5, ...Y)), H = cy + Math.round(Math.max(cw * 0.5, ...Y) + cw * 0.75) + 66, c = par[P[0]];
+  return <div className="xp-cs oe" style={{ height: H, "--cw": cw + "px" }}><svg viewBox={`${-W / 2} ${-cy} ${W} ${H}`} width={W} height={H} aria-hidden="true">{S.slice(1).map(([x, y], i) => <line key={i} x2={x} y2={y} />)}</svg>
+    {L.map((x) => { const i = P.indexOf(x.id), [px, py] = S[i] || [0, 0]; return <button type="button" key={x.id} className={i ? "" : "on"} style={{ transform: `translate3d(${px}px,${py}px,0)`, top: cy }} aria-label={i ? `Mettre ${x.title} au centre` : `Ouvrir ${x.title}`} onClick={(e) => { if (!i) onOuvrir(x, e.currentTarget); else setP((q) => { const r = [...q]; [r[0], r[i]] = [r[i], r[0]]; return r; }); }} {...pressMenu(menuFor(x))} data-testid={`xp-${x.id}`}><span className="co-o">{objets ? <Objet x={x} cover={covers[x.id]} w={cw} h={cw * 1.5} /> : <span className="pr-af" style={{ width: cw, height: cw * 1.5 }}>{covers[x.id] ? <img src={covers[x.id]} alt="" draggable={false} /> : <i lang="ja">{x.emblem}</i>}</span>}</span></button>; })}
+    {c && <span className="co-t">{c.title}</span>}</div>;
+}
+
 // une rangée de Composer : ses œuvres, cartes ou objets, sa disposition. Le style est celui du thème pour ce type.
 const penche_ = (e) => { const c = e.target.closest?.(".xp-c"); if (!c) return; const v = c.querySelector(".xp-v"), q = v.getBoundingClientRect(); v.style.setProperty("--mx", ((e.clientX - q.left) / q.width - 0.5).toFixed(3)); v.style.setProperty("--my", ((e.clientY - q.top) / q.height - 0.5).toFixed(3)); };
 const Bloc = memo(function Bloc({ h, outils, etat, r, rang, titre, list, astres, rayons, look0, W, bord, covers, onOuvrir, onLancer, menuFor }) {
@@ -266,7 +276,8 @@ const Bloc = memo(function Bloc({ h, outils, etat, r, rang, titre, list, astres,
   return (
     <div className="xp" data-so={h.sous ?? "theme"} data-vue={v === "paysage" ? "paysage" : v === "grand" ? "ecran" : "rails"} {...attrsCarte(look)} onPointerMove={look.touche === "suit" ? penche_ : undefined}>
       {PRES.includes(v) ? <Presentoir v={v} sous={h.sous} titre={titre} outils={outils} etat={etat} list={list} W={W} bord={bord} look={look} objets={o} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} /> : v === "grand" ? <section className="xp-r"><header>{titre && <h3>{titre}</h3>}{outils}</header>{W > 0 && <GrandEcran sur="" list={list} W={W} bord={bord} objets={o} covers={covers} onOuvrir={onOuvrir} onLancer={onLancer} menuFor={menuFor} />}</section>
-        : v === "constellation" ? <><header className="xp-hd">{titre && <h3>{titre}</h3>}{outils}</header>{rayons.length > 1 && W > 0 && <Constellation genres={astres} v={genre} set={setGenre} W={W} />}<Grille key={"c" + genre} list={rayons.find((x) => x.key === genre)?.list || list} {...p} /></>
+        : v === "constellation" && (rayons.length < 2 || Object.keys(r.s).some((k) => r.s[k])) ? <section className="xp-r"><header>{titre && <h3>{titre}</h3>}{outils}</header>{W > 0 && <Etoiles list={list} W={W} objets={o} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} />}</section>
+          : v === "constellation" ? <><header className="xp-hd">{titre && <h3>{titre}</h3>}{outils}</header>{rayons.length > 1 && W > 0 && <Constellation genres={astres} v={genre} set={setGenre} W={W} />}<Grille key={"c" + genre} list={rayons.find((x) => x.key === genre)?.list || list} {...p} /></>
           : <Rangee h={h} outils={outils} etat={etat} titre={titre} list={list} C={C} vue={v === "paysage" ? "paysage" : "rails"} look={look} rang={rang} objets={o} W={W} bord={bord} covers={covers} onOuvrir={onOuvrir} menuFor={menuFor} />}
     </div>
   );

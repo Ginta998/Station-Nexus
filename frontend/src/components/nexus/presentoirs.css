@@ -27,3 +27,9 @@
 @media(min-width:761px){.mi-x{height:176px}.mi-x>.acx{transform:scale(.48)}}
 .pr :is(.pr-co,.pr-vi) .pr-l{scroll-padding-inline:var(--bo)}
 .acx .pr .so-n .et-so b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* une affiche sur l'estrade ou dans une vitrine : debout, entière */
+.pr-af{display:block;position:relative;flex:none;background:color-mix(in srgb,var(--brand) 18%,var(--bg-primary));box-shadow:0 1px 0 color-mix(in srgb,#fff 26%,transparent) inset}.pr-af img{display:block;width:100%;height:100%;object-fit:cover}.pr-af i{display:grid;place-items:center;height:100%;font:400 48px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;color:var(--brand)}
+.pr-af::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-6px;height:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent)}.pr-li-i.ob{background:none;overflow:visible}
+/* la constellation d'œuvres : chacune est une étoile, celle qu'on touche vient au centre */
+.xp-cs.oe button{width:var(--cw);margin:calc(var(--cw)*-.75) 0 0 calc(var(--cw)/-2)}.xp-cs.oe .co-o{display:block;transition:transform .85s cubic-bezier(.3,.9,.25,1)}.xp-cs.oe .co-o .pr-af{margin:auto}.xp-cs.oe .on .co-o{transform:scale(1.58)}.xp-cs.oe button:not(.on) .co-o{opacity:.82}
+.xp-cs.oe .co-t{position:absolute;left:0;right:0;bottom:0;text-align:center;font:600 calc(20px*var(--rz,1))/1.2 var(--font-display);color:var(--text-primary)}
