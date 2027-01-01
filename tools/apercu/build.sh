@@ -1,0 +1,15 @@
+set -e
+A=/home/claude/essai/app; R=/home/claude/station-nexus/frontend
+mkdir -p $A; [ -e $A/node_modules ] || ln -s /tmp/dep/node_modules $A/node_modules
+rm -rf $A/src; cp -r $R/src $A/src; [ -e $A/public ] || ln -s $R/public $A/public; cp $R/{package.json,craco.config.js,tailwind.config.js,postcss.config.js,jsconfig.json} $A/
+python3 - <<'P'
+import re
+p='/home/claude/essai/app/src/'
+s=open(p+'lib/api.js').read()
+for n in ('posterUrl','bgUrl','uneUrl','derriereUrl'):
+    s,k=re.subn(r'export const %s = .*;'%n,{'posterUrl':'export const posterUrl = (id) => window.__IM(id, "poster");','bgUrl':'export const bgUrl = (id) => window.__IM(id, "bg");','uneUrl':'export const uneUrl = (id) => window.__IM(id, "une");','derriereUrl':'export const derriereUrl = (id) => window.__IM(id, "une");'}[n],s); assert k==1,n
+open(p+'lib/api.js','w').write(s)
+open(p+'publicPath.js','w').write('/* eslint-disable no-undef, camelcase */\n__webpack_public_path__ = window.__R;\n')
+P
+cd $A; GENERATE_SOURCEMAP=false DISABLE_ESLINT_PLUGIN=true PUBLIC_URL= REACT_APP_BACKEND_URL= NODE_OPTIONS=--max-old-space-size=6144 npx craco build > /tmp/essai.log 2>&1 || { tail -30 /tmp/essai.log; exit 1; }
+du -sh build
