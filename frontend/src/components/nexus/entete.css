@@ -5,7 +5,8 @@
 /* d'un bord à l'autre : le nom prend toute la largeur (la taille s'arrête au mot le plus long, voir Titre) */
 .sx-exp.acx .nb.nb-v-bord .cinehead:not(.bn-img){padding-inline:14px!important;text-align:left}.sx-exp.acx .nb.nb-v-bord .cinehead .ct-title{font-size:calc(min(420px,46vw)*var(--nx-titre,1))!important;line-height:.86!important;letter-spacing:-.03em!important;text-align:left;text-wrap:initial}
 .sx-exp.acx .nb.nb-v-bord .cinehead .ctag{display:block;margin-top:14px!important;text-align:left}
-.sx-exp.acx .nb.nb-v-bord .cinehead.bn:has(.bn-crayon){padding-right:14px!important}
+.sx-exp.acx .nb.nb-v-bord .cinehead.bn:has(.bn-crayon){padding-right:14px!important}.sx-exp.acx .nb.nb-v-bord .cinehead.bn .bn-crayon{display:none} /* il se posait sur le nom : « Modifier », en haut, fait la même chose */
+.sx-exp.acx .nb.nb-v-bord .cinehead:not(.bn-img):not(:has(.ctag)){padding-bottom:4px!important}
 /* magazine : le nom à gauche, un trait, la phrase */
 .sx-exp.acx .nb.nb-v-magazine .cinehead:not(.bn-img){display:grid!important;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:end;justify-items:start;gap:0 20px;text-align:left}
 .sx-exp.acx .nb.nb-v-magazine .cinehead .ct-title{font-size:calc(clamp(34px,calc(7.4*var(--vw,1vw)),104px)*var(--nx-titre,1))!important;line-height:.92!important;text-align:left}
@@ -16,7 +17,7 @@
 .sx-exp.acx .nb.nb-v-generique .cinehead .ctag{display:block;margin-top:16px!important}
 /* vertical : le nom debout, comme sur la tranche d'un livre */
 .sx-exp.acx .nb.nb-v-vertical .cinehead:not(.bn-img){display:flex!important;align-items:flex-end;justify-content:flex-start;gap:20px;text-align:left}
-.sx-exp.acx .nb.nb-v-vertical .cinehead .ct-title{flex:none;max-height:min(64vh,520px);writing-mode:vertical-rl;font-size:calc(clamp(44px,calc(3.6*var(--vw,1vw)),64px)*var(--nx-titre,1))!important;line-height:1!important;text-align:left;white-space:nowrap}
+.sx-exp.acx .nb.nb-v-vertical .cinehead .ct-title{flex:none;max-height:min(46vh,230px);writing-mode:vertical-lr;font-size:calc(clamp(40px,calc(3.6*var(--vw,1vw)),60px)*var(--nx-titre,1))!important;line-height:1.04!important;text-align:left}
 .sx-exp.acx .nb.nb-v-vertical .cinehead .ctag{flex:1;min-width:0;padding-bottom:6px!important;text-align:left;text-transform:none!important;letter-spacing:0!important;font-family:var(--font-body)!important;max-width:30ch}
 .sx-exp.acx .nb:is(.nb-v-magazine,.nb-v-vertical) .cinehead .ctag{font-size:calc(max(15px,15px/min(1,var(--pz,1)))*var(--nx-sous,1))!important;line-height:1.35}.sx-exp.acx .nb:is(.nb-v-magazine,.nb-v-vertical) .ctag-mot:not(:last-child){margin-right:.28em}
 /* en petit, dans Mon accueil */
@@ -24,3 +25,4 @@
 .mb-entete.v-magazine{flex-direction:row!important;align-items:flex-end;justify-content:center;gap:9px}.mb-entete.v-magazine b{text-align:left}.mb-entete.v-magazine small{margin:0!important;padding-left:8px;border-left:2px solid var(--brand);text-align:left}
 .mb-entete.v-generique b{letter-spacing:.24em;text-indent:.24em;font-weight:500;padding:9px 6px;border-block:1px solid var(--brand);font-size:min(13px,calc(100px/var(--w,8)/1.1))!important}
 .mb-entete.v-vertical{flex-direction:row!important;align-items:flex-end;justify-content:center;gap:9px}.mb-entete.v-vertical b{writing-mode:vertical-rl;max-height:100px;font-size:min(20px,calc(100px/var(--w,8)/.68))!important}
+.bn-edit input::placeholder{color:currentColor;opacity:.45;font-weight:400}
