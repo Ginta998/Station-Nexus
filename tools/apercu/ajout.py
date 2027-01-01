@@ -8,6 +8,6 @@ with sync_playwright() as pw:
     g.locator('[data-testid^=rangee-crayon]').first.tap(); g.wait_for_timeout(1500); g.locator('.cpo-x').first.tap(); g.wait_for_timeout(600); print(len(page()),page())
     for (i,sec,t) in [(2,0,'compo-met-o-vitrine'),(1,1,'compo-met-p_reprendre'),(4,2,'compo-met-soutien-'),(3,2,'compo-met-univers-'),(5,0,'compo-met-c-constellation')]:
         try:
-            q=g.locator(f'[data-testid=compo-ajouter-{i}]'); q.scroll_into_view_if_needed(); q.tap(); g.wait_for_timeout(700); g.locator(f'[data-testid=compo-section-{sec}]').tap(); g.wait_for_timeout(600); g.locator(f'[data-testid^="{t}"]').first.tap(); g.wait_for_timeout(1300); print(t,len(page()),page()[max(0,i-1):i+2], g.evaluate("[scrollY,!!document.querySelector('.cpo')]")); g.screenshot(path=f'/tmp/aj{sec}{i}.png')
+            q=g.locator(f'[data-testid=compo-ajouter-{i}]'); q.scroll_into_view_if_needed(); q.tap(); g.wait_for_timeout(700); g.locator(f'[data-testid=compo-section-{sec}]').tap(); g.wait_for_timeout(600); sec<2 and (g.locator('[data-testid=compo-genre-'+('objets' if '-o-' in t else 'cartes')+']').tap(),g.wait_for_timeout(500)); g.locator(f'[data-testid^="{t}"]').first.tap(); g.wait_for_timeout(1300); print(t,len(page()),page()[max(0,i-1):i+2], g.evaluate("[scrollY,!!document.querySelector('.cpo')]")); g.screenshot(path=f'/tmp/aj{sec}{i}.png')
             x=g.locator('.cpo-x'); x.count() and x.first.tap(); g.wait_for_timeout(500)
         except Exception as e: print('RATÉ',t,str(e)[:500]); g.screenshot(path='/tmp/ajr.png'); break
