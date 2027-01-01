@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { posterUrl } from "@/lib/api";
 import { imageUne } from "@/lib/une";
-import { creditsOf } from "@/components/nexus/Credits";
 import "@/components/nexus/anime.css";
 
 const calme = () => window.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
@@ -18,13 +17,10 @@ export function UneDeborde({ heroes, idx, une, doigt, onAller, onOuvrir }) {
     {heroes.length > 1 && <div className="hdots">{heroes.map((x, i) => <i key={x.id} className={i === idx ? "on" : ""} onClick={(e) => { e.stopPropagation(); onAller(i); }} />)}</div>}</div>;
 }
 
-// Le générique : les vrais crédits des œuvres, puis les œuvres elles-mêmes
-export function Generique({ v, nom, all, genres }) {
-  const ref = useRef(null), [vu, setVu] = useState(false); useEffect(() => { const e = ref.current; if (!e || !("IntersectionObserver" in window)) { setVu(true); return undefined; } const o = new IntersectionObserver(([x]) => setVu(x.isIntersecting)); o.observe(e); return () => o.disconnect(); }, []);
-  const G = new Map(); all.forEach((it) => creditsOf(it).forEach((c) => { const r = (c.role || "").trim() || "Avec"; if (!G.has(r)) G.set(r, new Set()); G.get(r).add(c.name.trim()); }));
-  const L = [...G.entries()].map(([r, s]) => [r, [...s]]); genres.forEach((g) => { const T = all.filter((x) => x.category === g.key && !x.coming_soon).map((x) => x.title); if (T.length) L.push([g.label, T]); });
-  const lignes = L.reduce((n, [, x]) => n + x.length + 1.6, 6);
-  return <section ref={ref} className={"gnq v-" + v + (vu ? " vu" : "")} style={{ "--gd": Math.max(16, lignes * 1.5).toFixed(0) + "s" }} aria-label="Générique" data-testid="generique"><div className="gnq-d"><h2>{nom}</h2><dl>{L.map(([r, N]) => <div key={r}><dt>{r}</dt><dd>{N.map((n) => <span key={n}>{n}<br /></span>)}</dd></div>)}</dl><p className="gnq-f">{v === "carton" ? "Fin" : "À bientôt"}</p></div></section>;
+// Les crédits en défilement, sur un ciel du soir ; le doigt posé les arrête
+export function Defile({ titre, lignes, children }) {
+  const n = lignes.reduce((a, [, x]) => a + x.length + 1.6, 6);
+  return <div className="gnq" style={{ "--gd": Math.max(14, n * 1.5).toFixed(0) + "s" }} data-testid="credits-defile"><div className="gnq-d"><h2>{titre}</h2><dl>{lignes.map(([r, N]) => <div key={r}><dt>{r}</dt><dd>{N.map(children)}</dd></div>)}</dl><p className="gnq-f">Fin</p></div></div>;
 }
 
 // Le carton : en entrant dans un chapitre, son numéro et son titre ; en passant au suivant, « À suivre » d'abord. Un geste le passe.

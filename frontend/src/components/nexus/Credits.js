@@ -1,4 +1,6 @@
+import { useState } from "react";
 import "@/components/nexus/nexus.css";
+import { Defile } from "@/components/nexus/Anime";
 import { licenseOf, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingNote } from "@/components/Classement";
 // Les crédits d'une œuvre : qui a travaillé dessus, ou l'artiste dont elle utilise le travail.
@@ -23,14 +25,16 @@ export function CreditLine({ it, max = 2, className = "" }) {
 
 // Le générique complet (monde de l'œuvre)
 export function CreditsRoll({ it }) {
-  const g = groups(creditsOf(it));
+  const g = groups(creditsOf(it)), [vue, setVue] = useState(() => { try { return localStorage.getItem("nx_credits") === "defile" ? "defile" : "liste"; } catch (_) { return "liste"; } });
+  const choisir = (v) => { setVue(v); try { localStorage.setItem("nx_credits", v); } catch (_) { /* rien */ } };
   return (
     <div className="nx-roll" data-testid="credits-roll">
       <p className="mono nx-roll-k">GÉNÉRIQUE</p>
-      <h2>{it.title}</h2>
-      {g.map(([r, cs]) => (
-        <div key={r} className="nx-roll-g"><p className="mono">{r}</p>{cs.map((c, j) => <b key={j}><Name c={c} /></b>)}</div>
-      ))}
+      {g.length > 0 && <div className="nx-roll-v" role="group" aria-label="Voir les crédits">{[["liste", "En liste"], ["defile", "En défilement"]].map(([k, n]) => <button type="button" key={k} aria-pressed={vue === k} onClick={() => choisir(k)} data-testid={"credits-" + k}>{n}</button>)}</div>}
+      {vue === "defile" && g.length ? <Defile titre={it.title} lignes={g}>{(c, j) => <span key={j}><Name c={c} /><br /></span>}</Defile> : <><h2>{it.title}</h2>
+        {g.map(([r, cs]) => (
+          <div key={r} className="nx-roll-g"><p className="mono">{r}</p>{cs.map((c, j) => <b key={j}><Name c={c} /></b>)}</div>
+        ))}</>}
       <LicenseBox it={it} />
       {it?.id && <RatingNote it={it} />}
     </div>

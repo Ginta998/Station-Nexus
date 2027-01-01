@@ -11,6 +11,7 @@ import { Effet, Mini } from "@/components/nexus/Explorer";
 import { FicheMini } from "@/components/nexus/PageOeuvre";
 import { Tailles } from "@/components/TextSizeButton";
 import MiniBloc from "@/components/nexus/MiniBlocs";
+import { ReglerFond } from "@/components/nexus/FondBloc";
 import { Ecrire } from "@/components/nexus/BlocsLibres";
 import { regler, versItem, versRangee } from "@/components/nexus/ComposerBarres";
 
@@ -69,7 +70,7 @@ function LeBloc({ k, r, look, im, cartes, auto = true, theme }) {
     {r && <><h4>Sous les œuvres</h4>{T([["", "Rien"], ["titre", "Leur titre"], ["etiq", "Étiquettes"], ["deux", "Les deux"]], h.sous ?? (look.carte.dessin === "nexus" && !r?.o ? "titre" : ""), "sous", "compo-sous", (x) => <Dessin im={im} sous={x} />)}
       {cartes && <><h4>La première œuvre</h4>{T([["oui", "En paysage"], ["non", "Comme les autres"]], h.prem || (auto ? "oui" : "non"), "prem", "compo-prem", (x) => <Dessin im={im} prem={x === "oui"} />)}</>}
       <h4>Entre les œuvres</h4><Mots o={[["serre", "Serré"], ["", "Normal"], ["large", "Aéré"]]} v={h.air} onPick={(v) => pose({ air: v })} tid="compo-air" /></>}
-    <h4>Le fond, d'un bord à l'autre</h4>{T(HAB.fond.o, h.fond, "fond", "compo-fond", (x) => <span className={"cpo-fo f-" + (x || "nu")} style={{ backgroundImage: `url("${im.large || ""}")` }}><i /></span>)}
+    <h4>Le fond, d'un bord à l'autre</h4>{T(HAB.fond.o, h.fond, "fond", "compo-fond", (x) => <span className={"cpo-fo f-" + (x || "nu")} style={{ backgroundImage: `url("${im.large || ""}")` }}><i /></span>)}{h.fond === "image" && <ReglerFond h={h} pose={pose} />}
     {r && <><h4>Le rayon</h4><Mots o={ETAGERES} v={look.etagere || "origine"} onPick={(v) => { const s = { ...st, et: v === "origine" ? "" : v }; changeRangee(r.id, { st: s }); }} tid="compo-etagere" /></>}
     {!estNote(k) && k !== "soutien" && <><h4>Le titre</h4><Mots o={[["", "Montré"], ["non", "Caché"]]} v={h.nom} onPick={(v) => pose({ nom: v })} tid="compo-titre" /></>}
     {!r && !estNote(k) && k !== "soutien" && h.nom !== "non" && <><h4>Son allure</h4><Mots o={HAB.titre.o.filter(([x]) => x !== "kanji")} v={h.titre} onPick={(v) => pose({ titre: v })} tid="compo-allure" /></>}

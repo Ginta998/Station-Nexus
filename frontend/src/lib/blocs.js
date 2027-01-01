@@ -18,14 +18,13 @@ export const BLOCS = [
   { key: "vision", label: "La vision", kj: "志", v: [["manifeste", "Manifeste", "Le texte dans sa carte"], ["citation", "Citation", "Le titre en très grand, centré, sans cadre"], ["lettre", "Lettre", "Une feuille de papier posée sur la page"]] },
   { key: "embarquement", label: "Carte d'embarquement", kj: "搭乗", v: [["billet", "Billet", "Le profil du visiteur en billet"], ["membre", "Carte de membre", "Une carte plastifiée, plus sobre"]] },
   { key: "soutien", label: "Soutien", kj: "援", v: [["appel", "Appel", "Grand titre et bouton"], ["lettre", "Lettre", "Un mot sur papier, plus doux"], ["bandeau", "Bandeau", "Une ligne discrète avec le bouton"], ["cartes", "Tes cartes", "Toutes tes cartes de soutien, à faire glisser"], ["main", "En main", "Tes cartes tenues en éventail"], ["seule", "Une carte", "Ta première carte en grand, à côté du texte"], ["coupon", "Le coupon", "Le coupon du soutien une seule fois"]] },
-  { key: "generique", label: "Générique", kj: "終", off: true, v: [["defile", "Qui défile", "Ceux qui ont aidé, puis tes œuvres, sur un ciel du soir"], ["carton", "Carton de fin", "Le nom de ta Station, et le mot « Fin »"]] },
 ];
 // Le bloc que l'artiste écrit, autant de fois qu'il veut : sa clé commence par « t: »
 export const TEXTE = { key: "t:", label: "Texte et image", kj: "文", v: [["cote", "Image à gauche", "Le texte à côté"], ["droite", "Image à droite", "Le texte à côté"], ["dessus", "Image au-dessus", "En grand, le texte dessous"], ["fond", "Sur l'image", "Le texte posé dessus"], ["mot", "Un mot", "Centré, pour dire bienvenue"], ["papier", "Sur papier", "Une feuille avec sa photo"], ["deborde", "Qui déborde", "L'image sort du cadre"]] };
 // Habillage commun à tous les blocs ("" = comme à l'origine)
 export const HAB = {
   largeur: { label: "Largeur", o: [["", "Colonne"], ["plein", "Plein écran"]] },
-  fond: { label: "Fond", o: [["", "Aucun"], ["verre", "Verre"], ["plein", "Surface"], ["couleur", "Couleur"], ["papier", "Papier"]] },
+  fond: { label: "Fond", o: [["", "Aucun"], ["verre", "Verre"], ["plein", "Surface"], ["couleur", "Couleur"], ["papier", "Papier"], ["image", "Une image"]] },
   titre: { label: "Titre", o: [["", "Discret"], ["geant", "Géant"], ["kanji", "Kanji"], ["barre", "Barré"], ["centre", "Centré"]] },
   entree: { label: "Entrée", o: [["", "Aucune"], ["fondu", "Fondu"], ["glisse", "Glisse"], ["zoom", "Zoom"]] },
   espace: { label: "Espace", o: [["serre", "Serré"], ["", "Normal"], ["aere", "Aéré"]] },
@@ -92,9 +91,6 @@ export const AMBIANCES = {
   arcade: A("Arcade", "arcade", "aucune", { forme: "crans", contour: "trait", marque: "fleche", reflet: "aucun" }, { marque: "fleche", reflet: "aucun" }),
   miroir: A("Miroir noir", "miroir", "aucune", { miroir: "oui", marque: "aucun" }, { miroir: "oui" }),
   argent: A("Noir et blanc", "argent", "aucune", { image: "nb", marque: "aucun", reflet: "aucun" }, { image: "nb", reflet: "aucun" }),
-  nuit95: A("Nuit 95", "nuit95", "aucune", { marque: "aucun", reflet: "aucun" }, { reflet: "aucun" }),
-  chapitre: A("Couverture de chapitre", "chapitre", "aucune", { marque: "aucun", reflet: "aucun" }, { reflet: "aucun" }),
-  ete: A("Plein été", "ete", "aucune", { matiere: "papier", marque: "aucun", reflet: "aucun" }, { reflet: "aucun" }),
   estampe: A("Estampe", "estampe", "aucune", { forme: "arche", marque: "aucun", reflet: "aucun" }, { reflet: "aucun" }),
 };
 const STYLE_DE = { "os-ciel": "tenir", "os-salon": "foyer", "os-brume": "brume", "os-royaume": "estampe", "os-maudites": "lame", "os-veilleurs": "grimoire", "os-samhain": "grimoire", "os-apogee": "nexus", "os-nebuleuse": "cristal", "os-astre": "astre", "os-seance": "seance", "os-tokyo": "origine", "os-foret": "console", "os-labo": "terminal", "os-ocean": "cristal", "os-cozy": "foyer", "os-holo": "nexus", "os-tengoku": "origine", "os-sakura": "brume", "os-pluie": "foyer", "os-clairiere": "tenir", "os-prairie": "tenir", "os-cosmos": "cristal", "os-retro": "borne", "os-jardins": "tirage", "os-belle": "musee", "os-grandtour": "tirage", "os-edo": "estampe", "os-soirs": "eventail", "os-espaces": "tirage", "os-vienne": "musee", "os-hiver-neige": "tenir", "os-hiver-crepuscule": "musee", "os-hiver-lune": "brume", "os-hiver-villes": "musee", "os-terres": "grimoire", "os-brumes": "nexus", "os-neo": "origine", "os-estampe": "estampe", "os-nocturne": "console", "os-nostalgie": "tirage", "os-sanspeur": "grimoire", "os-orbite": "cristal", "os-stx-creme": "tirage", "os-stx-bleu": "origine", "os-stx-anthracite": "console",
@@ -152,11 +148,12 @@ export const ANIM = {
 // Le côté anime des années 80 et 90 : chaque effet s'allume à part
 export const ANIME = {
   ombre: { label: "Ombres de cellulo, sur les boutons et les objets", o: [["", "Non"], ["cellulo", "Oui"]] },
-  trame: { label: "Trame d'imprimerie, très légère, sur le décor seulement", o: [["", "Non"], ["oui", "Oui"]] },
   cadence: { label: "Mouvement de dessin animé, douze images par seconde", o: [["", "Non"], ["oui", "Oui"]] },
-  ecrans: { label: "Les autres écrans aussi : menu, fiches et cartes en aplats, trait franc", o: [["", "Non"], ["oui", "Oui"]] },
   carton: { label: "Titre du chapitre en grand, et « À suivre »", o: [["", "Non"], ["oui", "Oui"]] },
 };
+// Le grain du décor (1er janv. 2027, Brichel : « il faut pouvoir le régler ») : sa sorte, sa force et sa taille ; 0 : aucun. Avant, c'était « oui » ou rien.
+export const GRAINS = [["points", "Points d'imprimerie"], ["film", "Pellicule"]];
+export const grainDe = (a = {}) => ({ sorte: a.grain_s === "film" ? "film" : "points", force: a.trame === "oui" ? 25 : Math.max(0, Math.min(100, +a.trame || 0)), taille: Math.max(1, Math.min(5, +a.grain_t || 2)) });
 export const DEFAULT_ORDER = BLOCS.map((b) => b.key);
 export const blocOf = (k) => (k?.startsWith?.("t:") ? TEXTE : BLOCS.find((b) => b.key === k));
 
@@ -176,7 +173,7 @@ export function resolveBlocs(raw = {}, cle = "", def = null) {
   const avant = !(raw.order || []).includes("sorties"); const known = (raw.order || []).filter((k) => blocOf(k));
   if (avant && known.length) { const i = known.indexOf("rapide"); known.splice(i < 0 ? Math.min(known.length, known.indexOf("une") + 1) : i, 0, "sorties"); }
   const order = [...known, ...DEFAULT_ORDER.filter((k) => !known.includes(k))];
-  const off = new Set((raw.off || BLOCS.filter((b) => b.off).map((b) => b.key)).filter((k) => blocOf(k))); if (avant) off.add("rapide"); if (!(raw.order || []).includes("generique")) off.add("generique");
+  const off = new Set((raw.off || BLOCS.filter((b) => b.off).map((b) => b.key)).filter((k) => blocOf(k))); if (avant) off.add("rapide");
   const v = Object.fromEntries(BLOCS.map((b) => [b.key, b.v.some(([k]) => k === raw.v?.[b.key]) ? raw.v[b.key] : b.v[0][0]]));
   // anciens réglages lourds retirés : rideau → glisse, flou → fondu
   const OLD = { rideau: "glisse", flou: "fondu" };

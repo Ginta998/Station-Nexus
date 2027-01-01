@@ -70,7 +70,11 @@ IMG=json.load(open(E+'im.json')); REG={'a19096de-7bf8-4710-8ac6-93c586863754':di
 for i,r in REG.items():
     if i in AFF: DD[f'/creations/{i}/affiche']={'creation_id':i,'v':'1','reglages':{**r,'decor':'','entier':1,'fixe':1},'sources':['data:image/webp;base64,'+IMG[i+'/bg']]}
 [DD.pop(k,0) for k in ('/admin/backup','/admin/journal')]
-D2={k:DD.pop(k) for k in list(DD) if k.startswith('/admin/vision') or k.endswith('/affiche')}; json.dump(DD,open(O+'donnees.json','w'),ensure_ascii=False); json.dump(D2,open(O+'donnees2.json','w'),ensure_ascii=False); 
+D2={k:DD.pop(k) for k in list(DD) if k.startswith('/admin/vision') or k.endswith('/affiche')}
+BB='d6feb459-4a35-4b8f-926b-16d0b30afe68'; CR=[{'name':'Brichel Louzala','role':'Histoire'},{'name':'Camila Ramos','role':'Illustrations'}]; DD['/creations/'+BB]['credits']=CR  # pour voir les crédits défiler
+for x in DD['/creations']:
+    if x['id']==BB: x['credits']=CR
+json.dump(DD,open(O+'donnees.json','w'),ensure_ascii=False); json.dump(D2,open(O+'donnees2.json','w'),ensure_ascii=False); 
 VU=set(json.load(open(E+'vus.json'))) if os.path.exists(E+'vus.json') else None
 if VU:
     I2=json.load(open(O+'images2.json')); tard={k:v for k,v in P.items() if k in TT and k not in VU}; I2.update(tard); json.dump(I2,open(O+'images2.json','w')); P={k:v for k,v in P.items() if k not in tard}
@@ -86,7 +90,7 @@ for k,v in list(I2.items()):
     n=len(v)*3//4
     if k.startswith('thumb'): VG[k]=I2.pop(k); DP[k]='vignettes'
     elif n<7000: I1[k]=I2.pop(k)
-    elif n>24000 and not k.endswith('woff2') and '/' not in k and k not in enCss: LD.append((n,k))
+    elif n>7000 and not k.endswith('woff2') and '/' not in k and k not in enCss: LD.append((n,k))
 json.dump(VG,open(O+'vignettes.json','w')); NP=44; PP=[{} for _ in range(NP)]
 for n,k in sorted(LD,reverse=True): i=min(range(NP),key=lambda j:sum(map(len,PP[j].values()))); PP[i][k]=I2.pop(k); DP[k]=f'p{i}'
 for i,d in enumerate(PP): json.dump(d,open(O+f'p{i}.json','w'))

@@ -26,21 +26,19 @@ def nuage(x,y,k):
 ciel='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300">'+nuage(90,210,1.15)+nuage(470,250,.95)+nuage(740,190,.8)+''.join(f'<path d="M{x} {y}l{w} -{h} {w*.5:.0f} {h+5}-{w*.7:.0f} {h*.6:.0f}z" fill="#8fd6e6" opacity=".8"/>' for x,y,w,h in ((60,60,80,12),(330,40,110,15),(620,80,90,12),(830,50,70,10)))+'</svg>'
 T=''.join(f'<path d="M{r.randint(0,590)} {r.randint(26,76)}h{r.randint(22,70)}l{r.randint(4,9)} 3h-{r.randint(20,50)}z" fill="{r.choice(("#1f7a45","#8fd05a","#17603a","#c9e27a"))}" opacity=".75"/>' for _ in range(60))
 herbe='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="80" viewBox="0 0 640 80"><path d="M0 16c80-14 160-14 320-2s240 12 320 2v64H0z" fill="#3ba455"/>'+T+'</svg>'
+film='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept="1"/><feFuncR type="linear" slope="2.4" intercept="-.7"/><feFuncG type="linear" slope="2.4" intercept="-.7"/><feFuncB type="linear" slope="2.4" intercept="-.7"/></feComponentTransfer></filter><path d="M0 0h256v256H0z" filter="url(#n)"/></svg>'.replace('#','#')
 css=f'''/* Le côté anime des années 80 et 90 (1er janv. 2027, Brichel) : aplats, ombres nettes, peu de couleurs. Décors dessinés pour la Station, en vecteurs. */
-/* Nuit 95 : la ville en bleu-vert, ses voyants rouges, le liseré rose */
-.xp[data-sc=nuit95]{{--bg-primary:#06182a;--bg-secondary:#04101c;--text-primary:#e6fbf3;--text-secondary:#8fc9c6;--brand:#ff5a73;padding-bottom:92px!important}}
-.xp[data-sc=nuit95]::before{{background:{uri(ville)} 50% 100%/auto max(84%,300px) repeat-x,linear-gradient(180deg,#05101f,#0a2f4a 46%,#1c7480 88%)}}
-.xp[data-sc=nuit95]::after{{content:"";position:absolute;z-index:-1;inset:0 -100vw;pointer-events:none;background:{uri(feux)} 50% 100%/auto 84% repeat-x;animation:scVeille 3.6s steps(1) infinite}}@keyframes scVeille{{0%,54%{{opacity:1}}55%,100%{{opacity:.18}}}}
-.xp[data-sc=nuit95] :is(.xp-cadre,.pr-af){{outline:2px solid #ff9db0;outline-offset:0}}
-/* Couverture de chapitre */
-.xp[data-sc=chapitre]{{--bg-primary:#a9dcc9;--bg-secondary:#8fcbb5;--text-primary:#1b1a20;--text-secondary:#3e4a48;--brand:#e0482f;padding-bottom:64px!important}}.xp:is([data-sc=chapitre],[data-sc=ete],[data-sc=nuit95]) :is(h3,.xp-so b){{text-shadow:none!important}}
-.xp[data-sc=chapitre]::before{{background:{uri(form)} 50% 100%/auto 78% no-repeat,#a9dcc9}}
-.xp[data-sc=chapitre] :is(.xp-cadre,.pr-af){{outline:3px solid #1b1a20}}
-@media(min-width:900px){{.xp[data-sc=chapitre]::before{{background-position:calc(50% + min(36vw,560px)) 100%,0 0}}}}
-/* Plein été */
-.xp[data-sc=ete]{{--bg-primary:#1766c4;--bg-secondary:#0f4f9e;--text-primary:#fff;--text-secondary:#d6ecff;padding-bottom:112px!important}}
-.xp[data-sc=ete]::before{{background:{uri(ciel)} 50% 100%/auto 300px repeat-x,linear-gradient(180deg,#0f4fb0 0 34%,#1f7ad6 34% 66%,#58aee6 66%)}}
-.xp[data-sc=ete]::after{{content:"";position:absolute;z-index:-1;inset:auto -100vw 0;height:74px;pointer-events:none;background:{uri(herbe)} 50% 100%/auto 100% repeat-x}}
+/* ---- Une image derrière une rangée ou un bloc ---- */
+.fdb{{position:absolute;z-index:0;inset:0 calc(50% - 50vw);pointer-events:none;background:center/cover no-repeat}}.fdb>i{{position:absolute;inset:0;background:var(--bg-primary)}}
+.sx-exp.acx .nb.nb-f-image.nb-f-image.nb-f-image.nb-f-image{{position:relative;margin-block:0!important;padding-block:18px 40px!important;border-image:none!important;background:none!important;--sol:transparent}}.sx-exp.acx .nb.nb-f-image.nb-f-image.nb-f-image.nb-f-image>:not(.fdb){{position:relative;z-index:1}}.sx-exp.acx .nb.nb-f-image.nb-f-image.nb-f-image.nb-f-image .xp::before{{content:none}}.sx-exp.acx .nb.nb-f-image.nb-f-image.nb-f-image.nb-f-image .xps>.xp{{border-image:none!important}}
+.sx-exp.acx .nb.nb-d.nb-d.nb-d.nb-d.nb-d{{padding-bottom:96px!important}}.sx-exp.acx .nb.nb-d.nb-d.nb-d.nb-d.nb-d :is(h2,h3){{text-shadow:none!important;color:var(--text-primary)!important}}
+.nb-d-ville{{--bg-primary:#06182a;--bg-secondary:#04101c;--text-primary:#e6fbf3;--text-secondary:#8fc9c6;--brand:#ff5a73}}.nb-d-formes{{--bg-primary:#a9dcc9;--bg-secondary:#8fcbb5;--text-primary:#1b1a20;--text-secondary:#3e4a48;--brand:#c9371f}}.nb-d-ete{{--bg-primary:#1766c4;--bg-secondary:#0f4f9e;--text-primary:#fff;--text-secondary:#d6ecff}}
+.fd-ville{{background:{uri(feux)} 50% 100%/auto max(84%,300px) repeat-x,{uri(ville)} 50% 100%/auto max(84%,300px) repeat-x,linear-gradient(180deg,#05101f,#0a2f4a 46%,#1c7480 88%)}}
+.fd-formes{{background:{uri(form)} 50% 100%/auto 78% no-repeat,#a9dcc9}}
+.fd-ete{{background:{uri(herbe)} 50% 100%/auto 74px repeat-x,{uri(ciel)} 50% 100%/auto 300px repeat-x,linear-gradient(180deg,#0f4fb0 0 34%,#1f7ad6 34% 66%,#58aee6 66%)}}
+@media(min-width:900px){{.fdb.fd-formes{{background-position:calc(50% + min(36vw,560px)) 100%,0 0}}}}
+.fdb-r{{display:grid;gap:14px;margin-top:12px}}.fdb-g{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}.fdb-g button{{display:grid;gap:6px;padding:0;border:0;background:none;color:var(--text-secondary);font:inherit;text-align:left;cursor:pointer}}.fdb-g button[aria-pressed=true]{{color:var(--text-primary)}}.fdb-g b{{font-weight:500}}.fdb-g button[aria-pressed=true] b{{box-shadow:0 2px 0 var(--brand);justify-self:start}}
+.fdb-v{{display:block;height:84px;background-color:color-mix(in srgb,var(--text-primary) 10%,transparent)}}.fdb-v:not([class*=" fd-"]){{background-position:center;background-size:cover}}.fdb-v.fd-formes{{background-color:#a9dcc9}}.fdb-v.fd-ville{{background-size:auto 84%,auto 84%,auto}}.fdb-v.fd-ete{{background-size:auto 26px,auto 74px,auto}}
 /* ---- Ombres de cellulo : trois tons francs, sans dégradé ---- */
 html[data-ombre=cellulo]{{--ce-h:color-mix(in srgb,var(--brand) 52%,#fff);--ce-o:color-mix(in srgb,var(--brand) 66%,#14091f)}}
 html[data-ombre=cellulo] :is(.sx-exp .btn.p,.xp-bt:not(.sec),.po .xp-bt:not(.sec),.sx-soutien:not(.stc) .s-cta,[data-testid=mobile-menu-btn],.wr-btn:not(.ghost)){{background:linear-gradient(180deg,var(--ce-h) 0 9%,var(--brand) 9% 84%,var(--ce-o) 84%)!important;border:2px solid #15121b!important;box-shadow:none!important}}
@@ -50,8 +48,9 @@ html[data-ombre=cellulo] .xp-ob .nx-box-side::before{{background:linear-gradient
 html[data-ombre=cellulo] :is(.xp-cadre,.pr-af,.xp-ob .nx-box-front){{outline:2px solid #15121b}}
 html[data-ombre=cellulo] .xp-ob::after{{background:#0a0418!important;opacity:.45;border-radius:50%;height:9px!important}}
 html[data-ombre=cellulo] .pr-me{{background:linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 24%,var(--bg-primary)) 0 30px,color-mix(in srgb,var(--text-primary) 9%,var(--bg-primary)) 30px 44px,transparent 44px),linear-gradient(180deg,transparent 46px,color-mix(in srgb,var(--bg-primary) 82%,#000) 46px)}}
-/* ---- La trame d'imprimerie : sur le décor seulement, jamais sur une œuvre ni sous un texte ---- */
-html[data-trame] .nx-tlayer::after{{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(20,8,40,.5) .8px,transparent 1.15px) 0 0/4px 4px,radial-gradient(circle,rgba(20,8,40,.5) .8px,transparent 1.15px) 2px 2px/4px 4px;opacity:.13}}
+/* ---- Le grain du décor : sur le décor seulement, jamais sur une œuvre ni sous un texte ---- */
+html[data-trame] .nx-tlayer::after{{content:"";position:absolute;inset:0;pointer-events:none;opacity:calc(var(--grf,.25)*.55);--p:calc(var(--grt,2)*2px);background:radial-gradient(circle,rgba(20,8,40,.9) 20%,transparent 29%) 0 0/var(--p) var(--p),radial-gradient(circle,rgba(20,8,40,.9) 20%,transparent 29%) calc(var(--p)/2) calc(var(--p)/2)/var(--p) var(--p)}}
+html[data-trame=film] .nx-tlayer::after{{background:{uri(film)} 0 0/calc(var(--grt,2)*128px) auto;opacity:calc(var(--grf,.25)*.8);mix-blend-mode:overlay}}
 /* ---- Cadence de dessin animé : les mouvements d'ambiance passent à douze images ---- */
 html[data-cadence] :is(.xp-lu i,.pr-o,.pr-n,.crt-lum,.cpn-f i){{animation-timing-function:steps(12)!important}}html[data-cadence] :is(.xp-c .xp-v,.xp-ob,.pr-ob){{transition-timing-function:steps(4)!important}}
 /* ---- La une qui déborde ---- */
@@ -64,31 +63,21 @@ html[data-cadence] :is(.xp-lu i,.pr-o,.pr-n,.crt-lum,.cpn-f i){{animation-timing
 .txb.v-deborde.im{{margin-top:54px;gap:0}}.txb.v-deborde .txb-t{{position:relative;padding:22px 20px 26px;border:3px solid #1b1a20;background:#f6c244;color:#1b1a20}}.txb.v-deborde .txb-t :is(h2,p,.txb-b){{color:#1b1a20}}.txb.v-deborde .txb-b{{border-color:#1b1a20}}
 .txb.v-deborde.im .txb-t{{padding-top:64px}}.txb.v-deborde .txb-i{{position:relative;z-index:2;width:min(78%,460px);margin:0 0 -44px 22px;rotate:-1.6deg}}.txb.v-deborde .txb-i img{{outline:3px solid #1b1a20;outline-offset:-1px}}
 @media(min-width:900px){{.txb.v-deborde.im:not(.seule){{grid-template-columns:40% 1fr;align-items:center}}.txb.v-deborde.im .txb-i{{width:auto;margin:-46px -70px -46px 40px}}.txb.v-deborde.im .txb-t{{padding:50px 50px 54px 110px}}}}
-/* ---- Le générique ---- */
+/* ---- Les crédits en défilement ---- */
+.nx-roll .gnq{{width:100%}}.gnq a{{color:inherit}}.nx-roll-v{{display:flex;gap:24px}}.nx-roll-v button{{min-height:44px;padding:0;border:0;background:none;color:inherit;font:500 16px/1 var(--font-body);opacity:.6;cursor:pointer}}.nx-roll-v button[aria-pressed=true]{{opacity:1;box-shadow:inset 0 -2px 0 currentColor}}
 .gnq{{position:relative;height:min(92vw,420px);overflow:hidden;color:#fff4df;text-align:center;background:linear-gradient(180deg,#2a1f5c 0 22%,#6b3577 22% 44%,#c5536b 44% 66%,#f08a55 66% 84%,#f9c16b 84%)}}
 .gnq::after{{content:"";position:absolute;inset:auto 0 -2px;height:66px;background:{uri(herbe.replace('#3ba455','#1c1433').replace('#1f7a45','#241a42').replace('#8fd05a','#31245a').replace('#17603a','#160f2a').replace('#c9e27a','#3a2b66'))} 50% 100%/auto 100% repeat-x}}
-.gnq-d{{position:absolute;left:20px;right:20px;top:100%;animation:gnqM var(--gd,30s) -5s linear infinite}}@keyframes gnqM{{to{{transform:translate3d(0,calc(-100% - min(92vw,420px)),0)}}}}.gnq:active .gnq-d{{animation-play-state:paused}}.gnq:not(.vu) .gnq-d{{animation-play-state:paused}}
+.gnq-d{{position:absolute;left:20px;right:20px;top:100%;animation:gnqM var(--gd,30s) -5s linear infinite}}@keyframes gnqM{{to{{transform:translate3d(0,calc(-100% - min(92vw,420px)),0)}}}}.gnq:active .gnq-d{{animation-play-state:paused}}
 .gnq h2{{margin:0 0 40px;font:600 clamp(25px,7vw,40px)/1.1 var(--font-display);color:#fff4df}}.gnq-d{{text-shadow:1.5px 1.5px 0 #2a1f5c}}.gnq dt{{font:500 15px/1.3 var(--font-body);color:#ffdcae}}.gnq dd{{margin:3px 0 24px;font:600 20px/1.35 var(--font-body);color:#fff}}.gnq-f{{margin:30px 0 0;font:600 30px/1 var(--font-display)}}
-.gnq.v-carton{{display:grid;place-content:center;padding:20px}}.gnq.v-carton .gnq-d{{position:static;animation:none}}.gnq.v-carton dl{{display:none}}
 @media(prefers-reduced-motion:reduce){{.gnq-d{{position:static;animation:none;padding:40px 0 80px}}.gnq{{height:auto}}}}
 /* ---- Le carton d'épisode et « À suivre » ---- */
 .crt-ep{{position:fixed;inset:0;z-index:5000;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;border:0;text-align:center;color:#fff;background:#0b0a12;cursor:pointer;animation:cepF .3s ease-out both}}.crt-ep.part{{animation:cepP .32s ease-in both}}@keyframes cepF{{from{{opacity:0}}}}@keyframes cepP{{to{{opacity:0}}}}
 .crt-ep i{{position:absolute;inset:0;background-size:cover;background-position:50% 24%;opacity:.55;filter:url(#nx-cel)}}.crt-ep.suivre i{{opacity:1}}.crt-ep i.aff{{background-size:auto 240%;background-position:50% 14%}}.crt-ep>:not(i,svg){{position:relative}}
 .crt-ep small{{font:600 19px/1 var(--font-body);letter-spacing:.04em}}.crt-ep b{{max-width:16ch;font:700 clamp(32px,9vw,76px)/1.05 var(--font-display);text-wrap:balance;text-shadow:3px 3px 0 #0b0a12,-1px -1px 0 #0b0a12,1px -1px 0 #0b0a12,-1px 1px 0 #0b0a12}}.crt-ep small{{text-shadow:2px 2px 0 #0b0a12}}.crt-ep.suivre{{place-content:end;justify-items:end;padding:0 26px max(60px,env(safe-area-inset-bottom))}}.crt-ep.suivre b{{font-size:clamp(38px,11vw,84px)}}
 .crt-ep::after{{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:#e0482f;transform-origin:0 50%;animation:cepT var(--ct,1.9s) linear both}}@keyframes cepT{{from{{transform:scaleX(0)}}}}
-/* ---- Les autres écrans : aplats, trait franc, ombre décalée ---- */
-html[data-ecrans]{{--an-t:color-mix(in srgb,var(--text-primary) 88%,var(--bg-primary));--an-o:color-mix(in srgb,var(--brand) 78%,var(--bg-primary))}}
-html[data-ecrans] :is(div,section,article,li)[style*="background: var(--bg-secondary)"],html[data-ecrans] .jr-card{{background:linear-gradient(180deg,color-mix(in srgb,var(--bg-secondary) 90%,var(--text-primary)) 0 7px,var(--bg-secondary) 7px)!important;border:2px solid var(--an-t)!important;border-radius:3px!important;box-shadow:5px 5px 0 var(--an-o)!important;backdrop-filter:none!important}}
-html[data-ecrans] main h1{{text-shadow:2px 2px 0 var(--an-o)}}
-html[data-ecrans] .po-voile{{background:linear-gradient(180deg,transparent 0 30%,color-mix(in srgb,var(--bg-primary) 45%,transparent) 30% 46%,color-mix(in srgb,var(--bg-primary) 78%,transparent) 46% 62%,var(--bg-primary) 62%)!important}}
-html[data-ecrans] .po :is(.po-t,h1){{text-shadow:3px 3px 0 var(--an-o)}}html[data-ecrans] .po .po-c img{{outline:3px solid var(--an-t);outline-offset:-1px}}
-html[data-ecrans] .sx-header{{border-bottom:3px solid var(--an-o)!important;box-shadow:none!important}}
-html[data-ecrans] .sx-menu{{border-left:3px solid var(--an-t)!important;box-shadow:-7px 0 0 var(--an-o)!important}}
-html[data-ecrans] .sx-menu :is(.sx-menu-card,.sx-menu-profile,.sx-menu-list>*,.sx-menu-foot button){{border:2px solid color-mix(in srgb,var(--an-t) 70%,transparent)!important;border-radius:3px!important;box-shadow:none!important;background:linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 11%,var(--bg-primary)) 0 88%,var(--an-o) 88%)!important}}
 /* les modèles en petit */
 .mb-une.v-deborde .im{{inset:20px 14px 14px;outline:2px solid #1b1a20}}.mb-une.v-deborde::after{{display:none}}.mb-une.v-deborde{{background:#a9dcc9}}.mb-une.v-deborde .im{{inset:8px auto 8px 50%;width:64px;margin-left:-32px;rotate:-4deg;z-index:2}}.mb-une.v-deborde::before{{content:"";position:absolute;z-index:1;inset:30px 16px 18px;background:#f6c244;border:2px solid #1b1a20}}.mb-une.v-deborde .tx{{display:none}}
 .mb-texte.v-deborde{{position:relative;padding:14px}}.mb-texte.v-deborde .im{{flex:0 0 46px;z-index:2;align-self:center;height:72px;outline:2px solid #1b1a20;rotate:-3deg;margin-right:-22px}}.mb-texte.v-deborde .tx{{padding:12px 8px 12px 24px;background:#f6c244;color:#1b1a20;border:2px solid #1b1a20}}
-.mb-generique{{display:block!important;text-align:center;color:#fff4df;background:linear-gradient(180deg,#2a1f5c 0 22%,#6b3577 22% 44%,#c5536b 44% 66%,#f08a55 66% 84%,#f9c16b 84%)}}.mb-generique b{{margin-top:22px;color:#fff4df!important}}.mb-generique .mb-li{{justify-items:center}}
 .ts-anime{{display:grid;gap:6px;margin:0 0 20px}}.ts-anime p{{margin:0}}
 '''
 open('/home/claude/station-nexus/frontend/src/components/nexus/anime.css','w').write(css); print(len(css))

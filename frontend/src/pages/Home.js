@@ -48,7 +48,8 @@ import { liberer } from "@/lib/verrou";
 import { Barre, CrayonBloc, dispoDit, Glisser, regler, versItem } from "@/components/nexus/ComposerBarres";
 import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
-import { Generique, UneDeborde } from "@/components/nexus/Anime";
+import { clsFond, FondBloc } from "@/components/nexus/FondBloc";
+import { UneDeborde } from "@/components/nexus/Anime";
 import { Soutien, TexteImage } from "@/components/nexus/BlocsLibres";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
@@ -607,7 +608,6 @@ export default function Home() {
             </div>
           </section>
     </>),
-    generique: <Generique v={blocs.v.generique} nom={settings?.banniere_titre || settings?.name || "Station"} all={all} genres={[...cats].sort((a, b) => (a.order || 0) - (b.order || 0))} />,
     soutien: (<>
           {/* ---------- SOUTIEN À LA STATION ---------- */}
           <Soutien v={blocs.v.soutien} kanji={themeMeta.kanji} all={all} nom={settings?.name || "cette Station"} compose={compose} />
@@ -635,8 +635,8 @@ export default function Home() {
   }, [pret, habKey, ecranT]);
   const garde = (k) => { const h = !pret && hRef.current?.[ecranT]?.[k]; return h ? { minHeight: h } : undefined; };
   // Habillage du bloc : présentation, largeur, fond, titre, entrée, espace
-  const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + (estNote(k) ? "texte" : k), "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, acc.hab[k]?.fond === "" || (acc.hab[k]?.fond === undefined && acc.hab.tous?.fond === "") ? "nb-nu" : "", h.nom === "non" && "nb-st", seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
-  const nbClsR = (k) => { const e = blocs.hab.explorer || {}, h = { ...e, ...habDe(acc, k) }, nu = habDe(acc, k).fond === ""; return ["nb nb-explorer nb-v-rayons", h.fond && "nb-f-" + h.fond, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, nu && "nb-nu"].filter(Boolean).join(" ") + " nb-rangee" + (seenRef.current.has(k) ? " vu" : "") + (visRef.current.has(k) ? " ecran" : ""); };
+  const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + (estNote(k) ? "texte" : k), "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, acc.hab[k]?.fond === "" || (acc.hab[k]?.fond === undefined && acc.hab.tous?.fond === "") ? "nb-nu" : "", h.nom === "non" && "nb-st", clsFond(h).trim(), seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
+  const nbClsR = (k) => { const e = blocs.hab.explorer || {}, h = { ...e, ...habDe(acc, k) }, nu = habDe(acc, k).fond === ""; return ["nb nb-explorer nb-v-rayons", h.fond && "nb-f-" + h.fond, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, nu && "nb-nu"].filter(Boolean).join(" ") + " nb-rangee" + clsFond(h) + (seenRef.current.has(k) ? " vu" : "") + (visRef.current.has(k) ? " ecran" : ""); };
   const objR = (r) => oeuvresDe(r, rayonsL, rayonsL.flatMap((x) => x.list), { reprendre: [], coeurs: [], nouveautes: [] });
   const barre = (k, i) => { const r = estRangee(k) && parId[idDe(k)], n = shownBlocs.length; return r ? <Barre k={k} nom={nomDe(r, rayonsL, objR(r).length)} dit={dispoDit(r, r.s.r ? 9 : objR(r).length)} haut={!i} bas={i === n - 1} onRegler={() => regler(r.id)} /> : <Barre k={k} nom={(estNote(k) && acc.notes[k]?.t) || blocOf(k).label} haut={!i} bas={i === n - 1} dit={blocOf(k).v.find(([x]) => x === blocs.v[k])?.[1]} onRegler={() => { compo({ sel: "b:" + k, et: 0 }); versItem(k); }} />; };
   // « Modifier » : chaque réglage de l'accueil avec l'image de ce qu'il montre aujourd'hui, jamais deux fois la même
@@ -674,8 +674,8 @@ export default function Home() {
         {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
         {(() => { let rang = -1; const corps = shownBlocs.map((k, i) => { const r = estRangee(k) && parId[idDe(k)]; if (estRangee(k) && !r) return null; if (r && !r.s.r) rang++; return <Fragment key={k}>{compose && <><Glisser i={i} /><div className="cbr-w" data-item={k}>{barre(k, i)}</div></>}{r
-          ? <div className={nbClsR(k)} data-bloc={k} data-item={compose ? undefined : k} data-label={nomDe(r, rayonsL, 2)} style={garde(k)}><div className="nx-root ax-view"><RangeeDePage r={r} rang={r.s.r ? -1 : rang} premiere={k === premiereR} /></div></div>
-          : <div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{estNote(k) ? <TexteImage k={k} v={blocs.v[k] || "cote"} compose={compose} /> : S[k]}{isAdmin && nexusOn && !compose && !["une", "entete"].includes(k) && <CrayonBloc nom={blocOf(k).label} k={k} v={blocs.v[k]} />}</div>}{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>; });
+          ? <div className={nbClsR(k)} data-bloc={k} data-item={compose ? undefined : k} data-label={nomDe(r, rayonsL, 2)} style={garde(k)}><FondBloc h={{ ...blocs.hab.explorer, ...habDe(acc, k) }} /><div className="nx-root ax-view"><RangeeDePage r={r} rang={r.s.r ? -1 : rang} premiere={k === premiereR} /></div></div>
+          : <div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}><FondBloc h={blocs.hab[k]} />{estNote(k) ? <TexteImage k={k} v={blocs.v[k] || "cote"} compose={compose} /> : S[k]}{isAdmin && nexusOn && !compose && !["une", "entete"].includes(k) && <CrayonBloc nom={blocOf(k).label} k={k} v={blocs.v[k]} />}</div>}{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>; });
           const bout = compose && <Glisser i={shownBlocs.length} />, rien = !all.length && <EtatListe etat={etatListe} query="" />;
           return nexusOn ? <NexusHome all={all} cats={cats} settings={settings} sorties={sorties} fiche={acc.fiche} ftype={acc.ftype} onChercher={() => { sfx("nav"); setSearchOpen(true); }} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured}>{corps}{bout}{rien}</NexusHome> : corps; })()}
       </div>
