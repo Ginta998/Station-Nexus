@@ -1,4 +1,3 @@
-import { grainDe } from "@/lib/blocs";
 import { albumForTheme, albumOf, playable, isAlbumId, syncAlbumsMeta } from "@/lib/albums";
 import { useHiddenAlbums } from "@/components/AlbumBrowser";
 import { useEffect, useRef, useState } from "react";
@@ -89,12 +88,11 @@ export default function ThemeRuntime() {
   // Nexus OS : le cadre (menu) et le mouvement de la page, posés en attributs sur <html> pour toute l'app
   const loc = useLocation();
   const pages = d?.pages || {};
-  const menu = d?.menu || {}; const fen = d?.fenetres || {}; const anim = d?.anim || {}, grain = grainDe(anim); const tune = d?.bg?.type === "scene" ? d?.bg?.tune || {} : {};
+  const menu = d?.menu || {}; const fen = d?.fenetres || {}; const anim = d?.anim || {}; const tune = d?.bg?.type === "scene" ? d?.bg?.tune || {} : {};
   useEffect(() => {
     const el = document.documentElement;
-    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement, "data-ombre": anim.ombre, "data-trame": grain.force ? grain.sorte : "", "data-cadence": anim.cadence, "data-carton": anim.carton };
+    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement, "data-ombre": anim.ombre, "data-carton": anim.carton };
     if (!d) return; // thème pas encore connu : on garde l'apparence posée au démarrage (rien ne saute)
-    el.style.setProperty("--grf", grain.force / 100); el.style.setProperty("--grt", grain.taille);
     Object.entries(attrs).forEach(([k, v]) => (v ? el.setAttribute(k, v) : el.removeAttribute(k)));
     // 22 déc. : retenus pour la prochaine ouverture (posés avant même le chargement : la barre du haut a tout de suite sa hauteur)
     try { localStorage.setItem("nx_html_attrs", JSON.stringify(Object.fromEntries(Object.entries(attrs).filter(([, v]) => v && typeof v === "string" && v.length < 40)))); } catch (_) { /* rien */ }
@@ -102,7 +100,7 @@ export default function ThemeRuntime() {
     const f = [tune.teinte ? `hue-rotate(${tune.teinte}deg)` : "", tune.sat != null && tune.sat !== 100 ? `saturate(${tune.sat}%)` : "", tune.lum != null && tune.lum !== 100 ? `brightness(${tune.lum}%)` : ""].filter(Boolean).join(" ");
     if (f) el.style.setProperty("--scene-f", f); else el.style.removeProperty("--scene-f");
     if (tune.op != null && tune.op !== 100) el.style.setProperty("--scene-o", tune.op / 100); else el.style.removeProperty("--scene-o");
-  }, [!!d, pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, anim.ombre, grain.force, grain.sorte, grain.taille, anim.cadence, anim.carton, tune.teinte, tune.sat, tune.lum, tune.op]);
+  }, [!!d, pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, anim.ombre, anim.carton, tune.teinte, tune.sat, tune.lum, tune.op]);
   // Taille du titre du thème en haut de l'accueil (bloc En-tête), en % : réglable dans Nexus OS › Blocs
   const tt = d?.titre_taille;
   useEffect(() => { const el = document.documentElement; if (tt && tt !== 100) el.style.setProperty("--nx-titre", tt / 100); else el.style.removeProperty("--nx-titre"); }, [tt]);
@@ -196,7 +194,7 @@ export default function ThemeRuntime() {
     : pages.transition && pages.transition !== "fondu" ? <div className={"nx-pt-ov pt-" + pages.transition} aria-hidden="true" /> : null;
   const b = d.bg || {};
   const cfx = d.cursor_fx && d.cursor_fx !== "none" ? <CursorFx type={d.cursor_fx} color={d.colors?.brand} layer="station" /> : null;
-  if (!b.type && !d.fx && !d.souris && !grain.force) return <>{cfx}{pt}</>;
+  if (!b.type && !d.fx && !d.souris) return <>{cfx}{pt}</>;
   const yt = b.type === "video" && ytId(b.url || "");
   return (<>
     <div className="nx-tlayer" aria-hidden="true" data-testid="theme-runtime-layer">
@@ -235,7 +233,7 @@ export function ThemeFx({ fx, color }) {
     if (!P.length) return () => window.removeEventListener("resize", size);
     let last = 0;
     const draw = (t) => {
-      if (t - last < (document.documentElement.hasAttribute("data-cadence") ? 82 : coarse ? 30 : 0)) { raf = requestAnimationFrame(draw); return; } const avant = last || t; last = t;
+      if (t - last < (coarse ? 30 : 0)) { raf = requestAnimationFrame(draw); return; } const avant = last || t; last = t;
       if (document.hidden) { raf = requestAnimationFrame(draw); return; }
       g.clearRect(0, 0, W, H);
       for (const q of P) {

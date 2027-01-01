@@ -46,10 +46,10 @@ export default function ThemeStudio({ onClose, section }) {
   const del = async (k) => { if (!window.confirm(isCustomKey(k) ? "Supprimer définitivement ce thème ?" : "Revenir à la version d'origine ?")) return; if (theme === k && isCustomKey(k)) setTheme("abysse"); await deleteTheme(k); };
 
   // « Modifier ce thème », depuis la barre du haut : le thème en cours s'ouvre tout de suite, et l'on revient à la Station en sortant
-  const direct = section === "editer" || section === "effets", ouvert = useRef(false);
+  const direct = section === "editer", ouvert = useRef(false);
   useEffect(() => { if (!direct || ouvert.current) return; ouvert.current = true; const d = docOf(theme); if (isCustomKey(theme) && d) open({ ...newTheme(d), ...d }); else if (osList(s).some((t) => t.key === theme)) editOs(theme); else editBuiltin(theme); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (edit) return <ThemeEditor initial={edit} onglet={section === "effets" ? "fx" : undefined} onCancel={() => { close(false); if (direct) onClose(); }} onSaved={async (t) => { await upsert(t); toast.success("Thème enregistré"); close(true); if (direct) onClose(); }} />;
+  if (edit) return <ThemeEditor initial={edit} onCancel={() => { close(false); if (direct) onClose(); }} onSaved={async (t) => { await upsert(t); toast.success("Thème enregistré"); close(true); if (direct) onClose(); }} />;
 
   const customs = s.docs.filter((d) => isCustomKey(d.key));
   return (

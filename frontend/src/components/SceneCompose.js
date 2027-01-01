@@ -72,7 +72,7 @@ export default function SceneCompose({ layers, mouse = false, vivant = false }) 
       {L.nuages > 0 && <div className="scx-clouds" style={{ opacity: L.nuages / 100 }}>{[0, 1, 2, 3, 4].map((i) => <span key={i} className={"c" + i} />)}</div>}
       {L.brume > 0 && <div className="scx-mist" style={{ opacity: L.brume / 100 }}><i /><i /></div>}
       {L.vignette > 0 && <div className="scx-vig" style={{ opacity: L.vignette / 100 }} />}
-      {L.grain > 0 && <div className="scx-grain" style={{ opacity: L.grain / 100 }} />}
+      {L.grain > 0 && <div className={"scx-grain" + (L.grain_s === "points" ? " points" : "")} style={{ opacity: L.grain / 100, "--gt": (L.grain_t ?? 100) / 100 }} />}
     </div>
   );
 }

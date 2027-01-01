@@ -26,7 +26,6 @@ def nuage(x,y,k):
 ciel='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300">'+nuage(90,210,1.15)+nuage(470,250,.95)+nuage(740,190,.8)+''.join(f'<path d="M{x} {y}l{w} -{h} {w*.5:.0f} {h+5}-{w*.7:.0f} {h*.6:.0f}z" fill="#8fd6e6" opacity=".8"/>' for x,y,w,h in ((60,60,80,12),(330,40,110,15),(620,80,90,12),(830,50,70,10)))+'</svg>'
 T=''.join(f'<path d="M{r.randint(0,590)} {r.randint(26,76)}h{r.randint(22,70)}l{r.randint(4,9)} 3h-{r.randint(20,50)}z" fill="{r.choice(("#1f7a45","#8fd05a","#17603a","#c9e27a"))}" opacity=".75"/>' for _ in range(60))
 herbe='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="80" viewBox="0 0 640 80"><path d="M0 16c80-14 160-14 320-2s240 12 320 2v64H0z" fill="#3ba455"/>'+T+'</svg>'
-film='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept="1"/><feFuncR type="linear" slope="2.4" intercept="-.7"/><feFuncG type="linear" slope="2.4" intercept="-.7"/><feFuncB type="linear" slope="2.4" intercept="-.7"/></feComponentTransfer></filter><path d="M0 0h256v256H0z" filter="url(#n)"/></svg>'.replace('#','#')
 css=f'''html{{--im-ville:{uri(ville)};--im-form:{uri(form)};--im-ciel:{uri(ciel)}}}
 /* Le côté anime des années 80 et 90 (1er janv. 2027, Brichel) : aplats, ombres nettes, peu de couleurs. Décors dessinés pour la Station, en vecteurs. */
 /* ---- Une image derrière une rangée ou un bloc ---- */
@@ -49,17 +48,6 @@ html[data-ombre=cellulo] .xp-ob .nx-box-side::before{{background:linear-gradient
 html[data-ombre=cellulo] :is(.xp-cadre,.pr-af,.xp-ob .nx-box-front){{outline:2px solid #15121b}}
 html[data-ombre=cellulo] .xp-ob::after{{background:#0a0418!important;opacity:.45;border-radius:50%;height:9px!important}}
 html[data-ombre=cellulo] .pr-me{{background:linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 24%,var(--bg-primary)) 0 30px,color-mix(in srgb,var(--text-primary) 9%,var(--bg-primary)) 30px 44px,transparent 44px),linear-gradient(180deg,transparent 46px,color-mix(in srgb,var(--bg-primary) 82%,#000) 46px)}}
-/* ---- Le grain du décor : sur le décor seulement, jamais sur une œuvre ni sous un texte ---- */
-html[data-trame] .nx-tlayer::after{{content:"";position:absolute;inset:0;pointer-events:none;opacity:calc(var(--grf,.25)*.55);--p:calc(var(--grt,2)*2px);background:radial-gradient(circle,rgba(20,8,40,.9) 20%,transparent 29%) 0 0/var(--p) var(--p),radial-gradient(circle,rgba(20,8,40,.9) 20%,transparent 29%) calc(var(--p)/2) calc(var(--p)/2)/var(--p) var(--p)}}
-html[data-trame=film] .nx-tlayer::after{{background:{uri(film)} 0 0/calc(var(--grt,2)*128px) auto;opacity:calc(var(--grf,.25)*.8);mix-blend-mode:overlay}}
-/* ---- Cadence de dessin animé : les mouvements d'ambiance passent à douze images ---- */
-html[data-cadence] :is(.xp-lu i,.pr-o,.pr-n,.crt-lum,.cpn-f i){{animation-timing-function:steps(12)!important}}html[data-cadence] :is(.xp-c .xp-v,.xp-ob,.pr-ob){{transition-timing-function:steps(4)!important}}
-/* ---- La une qui déborde ---- */
-.sx-exp .viewport.udb{{aspect-ratio:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;background:none!important;display:grid;justify-items:center;padding:34px 0 14px;touch-action:pan-y}}.sx-exp .hero:has(.udb){{overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important}}
-.udb-c{{position:absolute;inset:74px 14px 34px;overflow:hidden;border:3px solid #1b1a20;background:var(--im-form) 50% 50%/cover no-repeat,#a9dcc9}}.udb.t1 .udb-c{{background:var(--im-ciel) 50% 80%/auto 90% repeat-x,linear-gradient(180deg,#0f4fb0 0 40%,#1f7ad6 40% 70%,#58aee6 70%)}}.udb.t2 .udb-c{{background:var(--im-ville) 50% 100%/auto 92% repeat-x,linear-gradient(180deg,#05101f,#0a2f4a 46%,#1c7480 88%)}}
-.udb-i{{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;rotate:-2.2deg;animation:udbA .7s cubic-bezier(.2,1.3,.4,1) backwards}}.udb.t1 .udb-i{{rotate:2deg}}@keyframes udbA{{from{{opacity:0;transform:translate3d(0,46px,0) scale(.9)}}}}
-.udb-i img{{display:block;max-width:min(62vw,420px);max-height:min(58vh,560px);width:auto;height:auto}}.udb-i.pl img{{outline:3px solid #1b1a20;outline-offset:-1px}}.udb-i.pl::after{{content:"";position:absolute;z-index:-1;inset:9px -9px -9px 9px;background:#1b1a20}}.udb .hdots{{z-index:4}}
-@media(min-width:768px){{.sx-exp .viewport.udb{{padding:30px 0 20px}}.udb-c{{inset:96px 30px 54px}}.udb-i img{{max-width:380px;max-height:min(50vh,500px)}}}}
 /* ---- Texte et image : l'image sort du cadre ---- */
 .txb.v-deborde.im{{margin-top:54px;gap:0}}.txb.v-deborde .txb-t{{position:relative;padding:22px 20px 26px;border:3px solid #1b1a20;background:#f6c244;color:#1b1a20}}.txb.v-deborde .txb-t :is(h2,p,.txb-b){{color:#1b1a20}}.txb.v-deborde .txb-b{{border-color:#1b1a20}}
 .txb.v-deborde.im .txb-t{{padding-top:64px}}.txb.v-deborde .txb-i{{position:relative;z-index:2;width:min(78%,460px);margin:0 0 -44px 22px;rotate:-1.6deg}}.txb.v-deborde .txb-i img{{outline:3px solid #1b1a20;outline-offset:-1px}}
@@ -77,8 +65,6 @@ html[data-cadence] :is(.xp-lu i,.pr-o,.pr-n,.crt-lum,.cpn-f i){{animation-timing
 .crt-ep small{{font:600 19px/1 var(--font-body);letter-spacing:.04em}}.crt-ep b{{max-width:16ch;font:700 clamp(32px,9vw,76px)/1.05 var(--font-display);text-wrap:balance;text-shadow:3px 3px 0 #0b0a12,-1px -1px 0 #0b0a12,1px -1px 0 #0b0a12,-1px 1px 0 #0b0a12}}.crt-ep small{{text-shadow:2px 2px 0 #0b0a12}}.crt-ep.suivre{{place-content:end;justify-items:end;padding:0 26px max(60px,env(safe-area-inset-bottom))}}.crt-ep.suivre b{{font-size:clamp(38px,11vw,84px)}}
 .crt-ep::after{{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:#e0482f;transform-origin:0 50%;animation:cepT var(--ct,1.9s) linear both}}@keyframes cepT{{from{{transform:scaleX(0)}}}}
 /* les modèles en petit */
-.mb-une.v-deborde .im{{inset:20px 14px 14px;outline:2px solid #1b1a20}}.mb-une.v-deborde::after{{display:none}}.mb-une.v-deborde{{background:#a9dcc9}}.mb-une.v-deborde .im{{inset:8px auto 8px 50%;width:64px;margin-left:-32px;rotate:-4deg;z-index:2}}.mb-une.v-deborde::before{{content:"";position:absolute;z-index:1;inset:30px 16px 18px;background:#f6c244;border:2px solid #1b1a20}}.mb-une.v-deborde .tx{{display:none}}
 .mb-texte.v-deborde{{position:relative;padding:14px}}.mb-texte.v-deborde .im{{flex:0 0 46px;z-index:2;align-self:center;height:72px;outline:2px solid #1b1a20;rotate:-3deg;margin-right:-22px}}.mb-texte.v-deborde .tx{{padding:12px 8px 12px 24px;background:#f6c244;color:#1b1a20;border:2px solid #1b1a20}}
-.ts-anime{{display:grid;gap:6px;margin:0 0 20px}}.ts-anime p{{margin:0}}
 '''
 open('/home/claude/station-nexus/frontend/src/components/nexus/anime.css','w').write(css); print(len(css))

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline } from "react-icons/io5";
-import { OBJ_REPOS, MENU, FENETRES, ANIM, ANIME, GRAINS, grainDe, PAGES, resolveBlocs, toRaw } from "@/lib/blocs";
+import { OBJ_REPOS, MENU, FENETRES, ANIM, ANIME, PAGES, resolveBlocs, toRaw } from "@/lib/blocs";
 import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
@@ -41,9 +41,9 @@ const TABS = [["habillage", "Habillage"], ["type", "Typo"], ["bg", "Fond et déc
 const sauf = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([x]) => !k.includes(x))), que = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([x]) => k.includes(x)));
 const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["brand2", "Accent 2"], ["text", "Texte"], ["text2", "Texte doux"], ["border", "Bordures"]];
 
-export default function ThemeEditor({ initial, onglet, onCancel, onSaved }) {
+export default function ThemeEditor({ initial, onCancel, onSaved }) {
   const [t, setT] = useState(initial);
-  const [tab, setTab] = useState(onglet || "habillage");
+  const [tab, setTab] = useState("habillage");
   useEffect(() => { setDraft(t); }, [t]);
   const set = (patch) => setT((o) => ({ ...o, ...patch }));
   const sub = (k, patch) => setT((o) => ({ ...o, [k]: { ...(o[k] || {}), ...patch } }));
@@ -79,7 +79,7 @@ export default function ThemeEditor({ initial, onglet, onCancel, onSaved }) {
         {tab === "colors" && <ColorsTab t={t} sub={sub} />}
         {tab === "type" && <TypeTab t={t} set={set} />}
         {tab === "bg" && <BgTab t={t} sub={sub} set={set} />}
-        {tab === "fx" && <><h4 className="ts-sub">Anime, années 80 et 90</h4><div className="ts-anime"><p className="ts-hint">Chaque effet s'allume à part.</p><Seg2 o={[["tout", "Tout allumer"], ["rien", "Tout éteindre"]]} value={Object.keys(ANIME).every((k) => t.anim?.[k]) ? "tout" : Object.keys(ANIME).some((k) => t.anim?.[k]) ? "-" : "rien"} onPick={(v) => set({ anim: { ...t.anim, ...Object.fromEntries(Object.entries(ANIME).map(([k, x]) => [k, v === "tout" ? x.o[1][0] : ""])) } })} tid="theme-anime" /></div><OptsTab t={t} set={set} k="anim" opts={ANIME} /><h4 className="ts-sub">Le grain du décor</h4><Grain t={t} set={set} /><h4 className="ts-sub">Particules</h4><FxTab t={t} set={set} sub={sub} />
+        {tab === "fx" && <><h4 className="ts-sub">Particules</h4><FxTab t={t} set={set} sub={sub} /><h4 className="ts-sub">Dessin animé</h4><OptsTab t={t} set={set} k="anim" opts={ANIME} />
           <h4 className="ts-sub">Mouvement</h4><OptsTab t={t} set={set} k="anim" opts={ANIM} /><OptsTab t={t} set={set} k="pages" opts={que(PAGES, "transition")} /><OptsTab t={t} set={set} k="fenetres" opts={que(FENETRES, "anim")} />
           <Field label="Les objets au repos"><Seg2 o={OBJ_REPOS} value={t.blocs?.repos} onPick={(v) => set({ blocs: toRaw({ ...resolveBlocs(t.blocs || {}, t.origine || t.key || "", t), repos: v }) })} tid="theme-repos" /></Field>
           <h4 className="ts-sub">Souris</h4><Souris t={t} set={set} /></>}
@@ -183,11 +183,6 @@ function Souris({ t, set }) {
 // Nexus OS : l'accueil en blocs. Ordre, blocs affichés, présentation et habillage de chacun, comportement des objets.
 const Seg2 = ({ o, value, onPick, tid }) => <div className="ts-seg ts-wrap">{o.map(([v, l]) => <button key={v} className={(value || "") === v ? "on" : ""} onClick={() => onPick(v)} data-testid={tid ? `${tid}-${v || "def"}` : undefined}>{l}</button>)}</div>;
 // Menu et Mouvement : une liste de réglages à choix
-function Grain({ t, set }) {
-  const g = grainDe(t.anim), pose = (p) => set({ anim: { ...t.anim, ...p } });
-  return <><Seg2 o={GRAINS} value={g.sorte} onPick={(v) => pose({ grain_s: v })} tid="theme-grain" />
-    <Range label="Force" min={0} max={100} step={1} value={g.force} unit=" %" onChange={(v) => pose({ trame: v })} /><Range label="Taille" min={1} max={5} step={0.5} value={g.taille} unit="" onChange={(v) => pose({ grain_t: v })} /></>;
-}
 function OptsTab({ t, set, k, opts, hint }) {
   const cur = t[k] || {};
   return (<>
@@ -254,6 +249,7 @@ function ComposeEditor({ L, put }) {
     <h4 className="ts-sub">Atmosphère</h4>
     {[L.decor, ...(L.decors || [])].some(vieDe) && <Range label="Mouvement du décor" value={L.vie ?? 100} onChange={(v) => put({ vie: v })} unit="%" />}
     {[["nuages", "Nuages qui passent"], ["brume", "Brume"], ["rayons", "Rayons de lumière"], ["grain", "Grain"], ["vignette", "Vignette"]].map(([k, l]) => <Range key={k} label={l} value={L[k] ?? 0} onChange={(v) => put({ [k]: v })} unit="%" />)}
+    {L.grain > 0 && <><h4 className="ts-sub">La sorte de grain</h4><Seg2 o={[["", "Pellicule"], ["points", "Points d'imprimerie"]]} value={L.grain_s} onPick={(v) => put({ grain_s: v })} tid="theme-grain" /><Range label="Taille du grain" min={50} max={300} step={10} value={L.grain_t ?? 100} onChange={(v) => put({ grain_t: v })} unit="%" /></>}
   </>);
 }
 

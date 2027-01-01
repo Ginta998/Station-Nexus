@@ -8,7 +8,7 @@ import { useThemeState, themeDef } from "@/lib/themeStore";
 // v : [clé, nom, description] ; la première présentation est celle d'origine.
 export const BLOCS = [
   { key: "entete", label: "En-tête", kj: "頭", v: [["titre", "Titre", "Le nom du thème et sa devise"], ["geant", "Géant", "Le nom du thème en très grand, sur toute la largeur"], ["discret", "Discret", "Une ligne fine, alignée à gauche"]] },
-  { key: "une", label: "La une", kj: "一", v: [["plein", "Plein écran", "L'image d'un bord à l'autre, sous le menu"], ["ecran", "Écran", "L'image en haut, le texte dessous, dans une même carte"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"], ["eventail", "Éventail", "La création en grand, les autres dépassent derrière"], ["deborde", "Qui déborde", "L'affiche sort de son cadre, comme une couverture de manga"]] },
+  { key: "une", label: "La une", kj: "一", v: [["plein", "Plein écran", "L'image d'un bord à l'autre, sous le menu"], ["ecran", "Écran", "L'image en haut, le texte dessous, dans une même carte"], ["cadre", "Encadrée", "Tirage encadré sous une lampe à tableau"], ["eventail", "Éventail", "La création en grand, les autres dépassent derrière"]] },
   { key: "sortie", label: "Compte à rebours", kj: "次", v: [["carte", "Carte", "L'affiche et le compte à rebours"], ["geant", "Géant", "Les chiffres en très grand, comme au cinéma"], ["bandeau", "Bandeau", "Une ligne fine qui ne prend pas de place"]] },
   { key: "sorties", label: "Dernières sorties", kj: "新", v: [["rangee", "Rangée", "Ce qui vient de sortir, côte à côte"], ["grande", "En grand", "La dernière sortie en grand, les autres dessous"], ["liste", "Liste", "Une ligne par sortie, avec sa date"]] },
   { key: "rapide", label: "Accès rapide", kj: "続", off: true, v: [["cartes", "Cartes", "Les œuvres commencées, en cartes"], ["comptoir", "Comptoir", "Posées comme des objets, avec leur étiquette"], ["vitrines", "Vitrines", "Chaque œuvre tourne sous sa lampe, avec sa fiche"], ["carnet", "Carnet", "Une liste douce, avec la progression de chaque œuvre"]] },
@@ -148,12 +148,8 @@ export const ANIM = {
 // Le côté anime des années 80 et 90 : chaque effet s'allume à part
 export const ANIME = {
   ombre: { label: "Ombres de cellulo, sur les boutons et les objets", o: [["", "Non"], ["cellulo", "Oui"]] },
-  cadence: { label: "Mouvement de dessin animé, douze images par seconde", o: [["", "Non"], ["oui", "Oui"]] },
   carton: { label: "Titre du chapitre en grand, et « À suivre »", o: [["", "Non"], ["oui", "Oui"]] },
 };
-// Le grain du décor (1er janv. 2027, Brichel : « il faut pouvoir le régler ») : sa sorte, sa force et sa taille ; 0 : aucun. Avant, c'était « oui » ou rien.
-export const GRAINS = [["points", "Points d'imprimerie"], ["film", "Pellicule"]];
-export const grainDe = (a = {}) => ({ sorte: a.grain_s === "film" ? "film" : "points", force: a.trame === "oui" ? 25 : Math.max(0, Math.min(100, +a.trame || 0)), taille: Math.max(1, Math.min(5, +a.grain_t || 2)) });
 export const DEFAULT_ORDER = BLOCS.map((b) => b.key);
 export const blocOf = (k) => (k?.startsWith?.("t:") ? TEXTE : BLOCS.find((b) => b.key === k));
 

@@ -13,7 +13,7 @@ export default function Tourne({ seul, titre, children }) {
         else if (Math.abs(s.v) > 0.04) { s.y += s.v * d; s.v *= 0.955 ** d; s.repos = n; }
         else if (seul && !calme && s.t && n - s.repos > 1400) s.y += 0.34 * d;
       }
-      if (document.documentElement.hasAttribute("data-cadence") && !s.main && n - (s.im || 0) < 82) return; s.im = n; const e = ref.current?.querySelector(".xp-ob"), k = s.y.toFixed(1) + "/" + s.x.toFixed(1); if (e && k !== s.vu) { s.vu = k; e.style.setProperty("--ry", s.y.toFixed(1) + "deg"); e.style.setProperty("--rx", s.x.toFixed(1) + "deg"); } };
+      const e = ref.current?.querySelector(".xp-ob"), k = s.y.toFixed(1) + "/" + s.x.toFixed(1); if (e && k !== s.vu) { s.vu = k; e.style.setProperty("--ry", s.y.toFixed(1) + "deg"); e.style.setProperty("--rx", s.x.toFixed(1) + "deg"); } };
     r = requestAnimationFrame(pas); return () => cancelAnimationFrame(r);
   }, [seul]);
   const prend = (e) => { const s = m.current; s.t = 1; s.v = 0; s.main = { x: e.clientX, y: e.clientY, n: performance.now() }; e.currentTarget.setPointerCapture?.(e.pointerId); };

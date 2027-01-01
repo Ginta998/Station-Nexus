@@ -1,21 +1,10 @@
-// Le côté anime des années 80 et 90 (1er janv. 2027, Brichel) : la une qui déborde, le générique de la Station, le carton d'épisode et « À suivre ».
+// Le côté anime des années 80 et 90 (1er janv. 2027, Brichel) : le générique de la Station, le carton d'épisode et « À suivre ».
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { posterUrl } from "@/lib/api";
-import { imageUne } from "@/lib/une";
 import "@/components/nexus/anime.css";
 
 const calme = () => window.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
 export const animeOn = (k) => document.documentElement.hasAttribute("data-" + k);
-
-// L'œuvre est plus grande que son cadre. Une image détourée (PNG transparent) en sort pour de vrai ; une affiche y est posée, entière.
-export function UneDeborde({ heroes, idx, une, doigt, onAller, onOuvrir }) {
-  const h = heroes[idx] || heroes[0], src = h.annonce ? imageUne(h, une, 900) : h.has_poster ? posterUrl(h.id, h.updated_at, 900) : imageUne(h, une, 900), [plein, setPlein] = useState(true);
-  const voir = (e) => { try { const c = document.createElement("canvas"); c.width = c.height = 12; const x = c.getContext("2d"); x.drawImage(e.currentTarget, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; setPlein([0, 11, 132, 143].every((i) => d[i * 4 + 3] > 200)); } catch (_) { setPlein(true); } };
-  return <div className={"viewport udb t" + (idx % 3)} {...doigt} data-testid="une-deborde"><span className="udb-c" aria-hidden="true" />
-    {src && <button type="button" key={h.id} className={"udb-i" + (plein ? " pl" : "")} onClick={() => onOuvrir(h)} aria-label={`Ouvrir ${h.title}`}><img src={src} alt="" draggable={false} onLoad={voir} /></button>}
-    {heroes.length > 1 && <div className="hdots">{heroes.map((x, i) => <i key={x.id} className={i === idx ? "on" : ""} onClick={(e) => { e.stopPropagation(); onAller(i); }} />)}</div>}</div>;
-}
 
 // Les crédits en défilement, sur un ciel du soir ; le doigt posé les arrête
 export function Defile({ titre, lignes, children }) {
