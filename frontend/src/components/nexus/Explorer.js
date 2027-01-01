@@ -71,12 +71,15 @@ function Large({ x, src, plein }) {
   const [deb, setDeb] = useState(!aLarge(x));
   return <>{deb && src && <span className="xp-dev" aria-hidden="true" style={{ backgroundImage: `url("${src}")` }} />}{src ? <img className={"xp-im" + flou(x) + (deb ? " deb" : "")} src={src} alt="" loading="lazy" decoding="async" draggable={false} onLoad={(e) => { const m = e.currentTarget; const r = m.naturalWidth / m.naturalHeight, b = m.clientWidth / (m.clientHeight || 1) || r; setDeb(r < 1.2 || (!plein && 1 - Math.min(r / b, b / r) > 0.18)); }} /> : <Image x={x} />}</>;
 }
+// 1er janvier : une affiche debout dans une place en largeur. L'affiche entière à gauche, l'œuvre se présente à droite (avant : deux bandes floues)
+const large_ = (x, c, w, h) => !!c && !aLarge(x) && w > h * 1.08;
+const Presente = ({ x, src, etat }) => { const t = x.sub || x.it?.synopsis || x.it?.description || ""; return <span className="xp-af"><span className="xp-dev" aria-hidden="true" style={{ backgroundImage: `url("${src}")` }} /><img className="xp-im" src={src} alt="" loading="lazy" decoding="async" draggable={false} /><i className="xp-ak" lang="ja" aria-hidden="true">{x.emblem}</i><span className="xp-at"><small>{etat || x.roomLabel}</small><b>{x.title}</b>{t && <span>{t}</span>}</span></span>; };
 export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas, tranche }) {
   return (
     <button type="button" className={"xp-c" + (long ? " long" : "")} style={{ width: w, "--i": Math.min(i, 14), "--lm": mot(x), "--ln": Math.max(9, x.title.length), "--k": [...x.title].reduce((a, c) => a + c.charCodeAt(0), 0) % 5, "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
       <span className={"xp-v" + (objets ? " obj" : "")} style={{ height: h }}>
         {objets ? <><Objet x={x} cover={cover} w={long || (tranche && w > 320) ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && !tranche && w <= 640 && x.sub && <span className="xp-ph">{x.sub}</span>}{(tranche ? w > 320 : long && w > 640) && <span className="xp-ph gr"><b>{x.title}</b>{x.sub}</span>}</>
-          : <span className="xp-cadre">{long || w > h * 0.9 ? <Large x={x} src={large(x) || cover} /> : <Image x={x} src={cover} />}<span className="xp-d" aria-hidden="true"><u /><em>{num(x)}</em><i lang="ja">{x.emblem}</i><b>{x.title}</b></span><Lumiere /></span>}{!objets && <Marque />}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
+          : <span className="xp-cadre">{large_(x, cover, w, h) ? <Presente x={x} src={cover} /> : long || w > h * 0.9 ? <Large x={x} src={large(x) || cover} /> : <Image x={x} src={cover} />}<span className="xp-d" aria-hidden="true"><u /><em>{num(x)}</em><i lang="ja">{x.emblem}</i><b>{x.title}</b></span><Lumiere /></span>}{!objets && <Marque />}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
       </span>
       {bas || <Sous x={x} />}
     </button>
@@ -107,8 +110,16 @@ function useArrivee() {
     let t = 0; const o = new IntersectionObserver((L) => { if (!L.some((x) => x.isIntersecting)) return; o.disconnect(); e.classList.add("la"); t = setTimeout(() => e.classList.remove("arr", "la"), 2600); }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" }); o.observe(e); return () => { o.disconnect(); clearTimeout(t); }; }, []);
   return ref;
 }
+// le titre du bandeau tient toujours entier : on mesure, puis on réduit ce qu'il faut (les polices larges dépassaient et se coupaient)
+const depasse = (b) => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), q = b.getBoundingClientRect(); return q.width > 0 && (t.height > q.height + 1 || t.width > q.width + 1); };
+function useTitres(l, cle) {
+  useLayoutEffect(() => { let on = true; const f = () => { const e = l.current; if (!on || !e) return; if (!parseFloat(getComputedStyle(e).getPropertyValue("--bd"))) return;
+    const T = [...e.querySelectorAll(".xp-d b")]; T.forEach((b) => { b.style.removeProperty("font-size"); }); const M = T.map((b) => [b, parseFloat(getComputedStyle(b).fontSize)]);
+    for (let k = 0; k < 14; k++) { const R = M.filter(([b, t]) => t > 11 && depasse(b)); if (!R.length) break; R.forEach((m) => { m[1] *= 0.93; }); R.forEach(([b, t]) => b.style.setProperty("font-size", t.toFixed(1) + "px", "important")); } };
+    f(); document.fonts?.ready.then(f); const t = setTimeout(f, 900); return () => { on = false; clearTimeout(t); }; }, [l, cle]);
+}
 export function Ray({ look, l, h, bd = 0, g, bord, suite, kanji, code, label, compte, onScroll, cle, images = [], centre = 0, eventail = false, tranche = null, children }) {
-  const [ch, setCh] = useState(0), arr = useArrivee(); useLumiere(l, look.carte, cle, setCh); const bac = enBac(look);
+  const [ch, setCh] = useState(0), arr = useArrivee(); useLumiere(l, look.carte, cle, setCh); useTitres(l, cle + look.carte.dessin); const bac = enBac(look);
   const liste = <div className={"xp-l" + (eventail ? " mi" : tranche ? " tr" : "")} ref={l} onScroll={onScroll} style={{ gap: tranche ? 4 : g, ...(tranche ? { "--fw": tranche.f + "px", "--s": tranche.s + "px" } : null), "--h": h + "px", ...(bd ? { "--bd": bd + "px" } : null), "--pe": Math.round(Math.max(700, h * 3.6)) + "px", "--pad": (centre || bord) + "px", ...(suite && !bac ? { marginRight: -bord, paddingRight: bord } : null) }}>{children}</div>;
   // préparées d'avance, quand rien ne bouge : au moment où l'on glisse, il ne reste qu'un fondu
   const veut = look.carte.fond === "oeuvre", lot = images.join("|"); useEffect(() => { if (!veut) return undefined; let vif = true; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 120)); let i = 0; const suite_ = () => { const u = images[i++]; if (!vif || i > images.length) return; if (!u) { suite_(); return; } const im = new window.Image(); im.onload = () => idle(() => { if (vif) { brume(im); suite_(); } }); im.onerror = suite_; im.src = u; }; const t = setTimeout(suite_, 900); return () => { vif = false; clearTimeout(t); }; }, [veut, lot]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -223,7 +234,7 @@ export const Pile = memo(function Pile({ onglets, choix, setChoix, list, etat, o
   const [ref, W, bord] = useLargeur(); const r = useRef(null); const [b, setB] = useState([false, false]); const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets, "droites"), [look0, objets]);
   const tel = W <= 760, g = tel ? 14 : Math.max(16, Math.min(34, W * 0.017)), nb = tel ? 1.22 : W < 1100 ? 3 : 4, n = list.length, suite = n > nb, w = Math.floor((W - (Math.ceil(nb) - 1) * g) / nb), bd = bandeau(look, objets, tel, w * 0.6), h = Math.round(w * 0.56) + bd;
   const mesure = useCallback(() => { const e = r.current; if (e) setB([e.scrollLeft > 4, e.scrollLeft < e.scrollWidth - e.clientWidth - 4]); }, []);
-  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]); useLumiere(r, look.carte, W + "|" + n + choix + objets);
+  useEffect(() => { if (r.current) r.current.scrollLeft = 0; mesure(); }, [mesure, W, n, choix]); useLumiere(r, look.carte, W + "|" + n + choix + objets); useTitres(r, W + "|" + n + choix + objets + look.carte.dessin);
   const page = (d) => r.current?.scrollBy({ left: d * (W + g), behavior: calme() ? "auto" : "smooth" });
   return (
     <section className="xp xp-pi" ref={ref} data-testid="nx-pile" {...attrsCarte(look)}>

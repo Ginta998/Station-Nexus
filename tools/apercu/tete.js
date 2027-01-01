@@ -15,7 +15,7 @@
   const lien = (k) => faits[k] || (B[k] ? (faits[k] = url64(B[k], typ(k))) : "");
   const GROS = new Set(window.__GROS || []);
   window.__M = (n) => (GROS.has(n) ? R + "m/" + n : lien(n) || (B2 ? vide : "nxm:" + n));
-  window.__LIEN = lien;
+  window.__LIEN = lien; window.__FAITS = faits;
   window.__IM = (id, q) => lien(id + "/" + q + ".webp") || vide;
   // les images rangées à la racine du site (portraits…)
   const loin = /^\/(nexus-shop|marketplace|modules|demarrage|equipe|vitrine|alexandrie|essai)\//, O = location.origin + "/", court = (v) => (typeof v === "string" && v.startsWith(O) && !v.startsWith(R) ? v.slice(O.length - 1) : v), racine = (v) => { const c = court(v); return typeof c === "string" && loin.test(c) ? R + c.slice(1) : v; };
@@ -25,7 +25,8 @@
   function poseIm(e, v, f) { if (typeof v === "string" && v.startsWith("nxm:")) { e.__nxm = v; f(vide); PLUS.then(() => { if (e.__nxm === v) f(att(v.slice(4))); }); } else { e.__nxm = 0; f(racine(im(v))); } }
   for (const [C, k] of [[HTMLIFrameElement, "src"], [HTMLScriptElement, "src"], [HTMLLinkElement, "href"]]) { const q = Object.getOwnPropertyDescriptor(C.prototype, k); Object.defineProperty(C.prototype, k, { configurable: true, enumerable: true, get: q.get, set(v) { q.set.call(this, racine(v)); } }); }
   const styl = (e) => { const c = e.getAttribute && e.getAttribute("style"); if (c && c.includes("nxm:")) PLUS.then(() => { const z = e.getAttribute("style") || ""; if (z.includes("nxm:")) sa.call(e, "style", z.replace(/nxm:([\w.-]+)/g, (_, n) => att(n))); }); };
-  new MutationObserver((L) => { for (const m of L) { if (m.type === "attributes") styl(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1) { styl(n); if (n.firstElementChild) n.querySelectorAll('[style*="nxm:"]').forEach(styl); } } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+  const feuille = (e) => { if (e.textContent.includes("nxm:")) PLUS.then(() => { if (e.textContent.includes("nxm:")) e.textContent = e.textContent.replace(/nxm:([\w.-]+)/g, (_, n) => att(n)); }); };
+  new MutationObserver((L) => { for (const m of L) { if (m.type === "attributes") styl(m.target); else if (m.target.tagName === "STYLE") feuille(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1) { styl(n); if (n.tagName === "STYLE") feuille(n); if (n.firstElementChild) n.querySelectorAll('[style*="nxm:"]').forEach(styl); } } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
   const sa = Element.prototype.setAttribute; Element.prototype.setAttribute = function (k, v) { const t = this.tagName; if (k === "src" && t === "IMG") return poseIm(this, v, (x) => sa.call(this, k, x)); return sa.call(this, k, k === "src" || k === "href" && t === "LINK" ? racine(v) : v); };
   const vrai = window.fetch.bind(window), rep = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "Content-Type": "application/json" } });
   const themes = () => { const l = [...(D["/admin/themes"] || [])]; Object.values(fait.themes || {}).forEach((t) => { const i = l.findIndex((x) => x.key === t.key); if (i < 0) l.push(t); else l[i] = t; }); return l.filter((t) => !t._non); };
@@ -78,7 +79,7 @@
   (async () => {
     const [i, j, c] = await Promise.all([lit("images.json", 1), lit("donnees.json", 1), lit("station.css", 1)]);
     B = JSON.parse(i); D = JSON.parse(j); Object.assign(D["/auth/me"].user.preferences, { sx_theme: localStorage.getItem("sx_theme") || "os-terres", sx_textscale_mobile: localStorage.getItem("sx_textscale_mobile") || "xl" });
-    const st = document.createElement("style"); st.textContent = c.replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${window.__M(n)}")`); document.head.append(st);
+    const st = document.createElement("style"); const mise = () => { st.textContent = c.replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${B[n] || GROS.has(n) ? window.__M(n) : vide}")`); }; mise(); document.head.append(st); if (/url\(M:/.test(c)) PLUS.then(mise);
     try { history.replaceState(null, "", "/"); } catch (_) { /* rien */ }
     const js = document.createElement("script"); js.src = R + "station.js"; document.body.append(js);
     js.onload = () => { const z = document.createElement("script"); z.src = R + "suite.js"; lit("images2.json").then((t) => { Object.assign(B, JSON.parse(t)); }).catch(() => {}).then(() => { B2 = true; PRET(); document.body.append(z); }); lit("suite.json").then((t) => { CSS2 = JSON.parse(t); }).catch(() => {}); SONS = lit("sons.json").then((t) => { Object.assign(B, JSON.parse(t)); }).catch(() => {}); setTimeout(() => { const p = document.getElementById("nx-pre"); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 500); } }, 1800); };

@@ -9,7 +9,7 @@ for d in ('portraits','marque','navigation','equipe','cosmic-bunny'):
         for n in f:
             if n.endswith(('png','webp','jpg','svg')) and os.path.getsize(r+'/'+n)<150e3: P[os.path.relpath(r+'/'+n,B)]=b64(r+'/'+n)
 TS={n for n in os.listdir(M) if n.endswith(('webp','png','jpg','svg')) and n not in T}
-g2=[n for n in TS if os.path.getsize(M+n)>150e3]; json.dump({n:b64(M+n) for n in TS if n not in g2},open(O+'images2.json','w')); [shutil.copy(M+n,O+'m/'+n) for n in g2]; gros+=g2; T|=TS
+g2=[n for n in TS if os.path.getsize(M+n)>150e3]; json.dump({n:b64(M+n) for n in TS if n not in g2},open(O+'images2.json','w')); [shutil.copy(M+n,O+'m/'+n) for n in g2]; gros+=g2; TT=set(T)|TS; T|=TS
 PUB=B
 for d in ('nexus-shop','marketplace','modules','demarrage','equipe','vitrine','alexandrie','essai'):
     for r,_,f in os.walk(PUB+d):
@@ -37,7 +37,11 @@ DD={}
 for n in '0123': DD.update(json.load(open(E+f'v3_o{n}.json'))[1])
 DD={k:v for k,v in DD.items() if not k.startswith('/creations')}; DD.update(json.load(open(E+'sortie_d.json'))['d']); DD['/admin/themes']=[]
 [DD.pop(k,0) for k in ('/admin/backup','/admin/journal')]
-json.dump(DD,open(O+'donnees.json','w'),ensure_ascii=False); json.dump(P,open(O+'images.json','w'))
+json.dump(DD,open(O+'donnees.json','w'),ensure_ascii=False); 
+VU=set(json.load(open(E+'vus.json'))) if os.path.exists(E+'vus.json') else None
+if VU:
+    I2=json.load(open(O+'images2.json')); tard={k:v for k,v in P.items() if k in TT and k not in VU}; I2.update(tard); json.dump(I2,open(O+'images2.json','w')); P={k:v for k,v in P.items() if k not in tard}
+json.dump(P,open(O+'images.json','w'))
 S={x[1:]:b64(B+x[1:]) for x in V if x.startswith('/sons/') and x.endswith('mp3') and os.path.exists(B+x[1:])}; S.update({n:b64(M+n) for n in os.listdir(M) if n.endswith('mp3')}); json.dump(S,open(O+'sons.json','w'))
 W=sum(os.path.getsize(O+f) for f in ('images.json','donnees.json','station.css'))
 liens=''.join(f'<link rel="stylesheet" data-href="/static/css/{os.path.basename(c)}"><link rel="stylesheet" data-href="__R/static/css/{os.path.basename(c)}">' for c in C[1:])

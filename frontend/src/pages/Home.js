@@ -13,7 +13,7 @@ import AfficheVive from "@/components/affiche/AfficheVive";
 import UneReglages from "@/components/nexus/UneReglages";
 import { lireUne, dureeDe, vidOf, enAffiche, imageUne, dansLesDates, rangUne, estAnnonce, annonceDe, reglageDe, heroAnnonce, versAnnonce } from "@/lib/une";
 import { toast } from "sonner";
-import { api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
+import { bgUrl, api, listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
 import Banniere from "@/components/home/Banniere";
 import HomeVision from "@/components/HomeVision";
@@ -374,6 +374,8 @@ export default function Home() {
   const heroCat = hero ? hero.annonce ? hero.annonce.sur || "Annonce" : `${catLabelByKey[hero.category] || hero.category || "Station"}${isFeatured(hero.id) ? " · À la une" : ""}` : "";
   const videoUne = heroYt && <div className="vp-yt" key={hero.id + heroYt.v} data-testid="une-video"><iframe title={`Bande-annonce · ${hero.title}`} allow="autoplay; encrypted-media" onLoad={(e) => { try { e.currentTarget.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (_) { /* rien */ } }}
                   src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>;
+  // le journal encore vide montre les images de la Station (ses œuvres, puis les décors de son thème), jamais un carré de couleur
+  const calJ = themeDef(theme)?.bg?.layers || {}, tuiles = [...new Set([...all.filter((x) => x.has_bg && !x.coming_soon).slice(0, 2).map((x) => bgUrl(x.id, x.updated_at)), ...[calJ.decor, ...(calJ.decors || [])].map(decorOf).filter(Boolean).map((d) => d.thumb || d.full)])].slice(0, 4);
   const S = {
     entete: (<>
           {/* LA BANNIÈRE : le nom de la Station, un sous-titre, une image ou non (à la place du nom et de la phrase du thème) */}
@@ -564,9 +566,9 @@ export default function Home() {
                     <div className="bi"><div className="bt">{e.title}</div><div className="bs">{fmtJournalDate(e.date).toUpperCase()}</div></div>
                   </article>
                 );
-              }) : JOURNAL_SECTIONS.map((s) => (
+              }) : JOURNAL_SECTIONS.map((s, i) => (
                 <article key={s.title} className="btc" onClick={() => { sfx("select"); nav(s.route); }}>
-                  <div className="bv" style={{ "--c1": s.c1, "--c2": s.c2 }}><span className="tag">{s.tag}</span></div>
+                  <div className={"bv" + (tuiles[i] ? " bimg" : "")} style={tuiles[i] ? { backgroundImage: `url("${tuiles[i]}")`, backgroundSize: "cover", backgroundPosition: "center" } : { "--c1": s.c1, "--c2": s.c2 }}><span className="tag">{s.tag}</span></div>
                   <div className="bi"><div className="bt">{s.title}</div><div className="bs">{s.sub}</div></div>
                 </article>
               ))}

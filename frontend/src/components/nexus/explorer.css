@@ -256,7 +256,7 @@
 .xp:not([data-ve=aucune]) .xp-c.ch{z-index:3}.xp:not([data-ve=aucune]) .xp-l:not(.seul) .xp-c.ch:not(.long) .xp-v{scale:1.035}.xp:not([data-ve=aucune]) .xp-c.ch.long .xp-v{scale:none}
 .xp-cadre::before{border-radius:inherit}.xp-v:not(.obj) .xp-lu{transition:box-shadow .35s}
 
-.xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.7) saturate(.55)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
+.xp[data-ve=sombre] .xp-l .xp-v{transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.16,.86,.3,1)}.xp[data-ve=sombre] :is(.xp-cadre,.xp-ob){transition:filter .4s,transform .5s cubic-bezier(.2,.8,.2,1)}.xp[data-ve=sombre] .xp-l:has(.ch) .xp-c:not(.ch) .xp-v :is(.xp-cadre,.xp-ob){filter:brightness(.86) saturate(.88)}.xp[data-fd=oeuvre] .xp-ph{color:var(--text-primary)}
 @media(hover:hover){.xp[data-sv=leve]:not([data-ve=aucune]) .xp-ray .xp-c:hover .xp-cadre{transform:none}}
 /* leur pose, autour de l'œuvre choisie */
 .xp[data-po=eventail] .xp-l .xp-c .xp-v:not(.ti){transform:perspective(var(--pe,700px)) rotateY(26deg)}.xp[data-po=eventail] .xp-l .xp-c.ch~.xp-c .xp-v:not(.ti){transform:perspective(var(--pe,700px)) rotateY(-26deg)}.xp[data-po=eventail] .xp-l .xp-c.ch .xp-v:not(.ti){transform:none}

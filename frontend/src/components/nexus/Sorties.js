@@ -40,7 +40,7 @@ function Rangee({ L, admin, objets }) {
 }
 // « Dernières sorties » : ce qui vient de se passer, tout seul. Vide, la section n'existe pas (Home).
 export default function Sorties({ v = "rangee", list = [], all, cats, admin = false }) {
-  const objs = useObjs(all, cats); const cartes = useCartes(); const { data: reg } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }); const acc = useAccueil(), objets = acc.sorties === null ? !enCartes(reg) : !!acc.sorties; const L = list.slice(0, v === "liste" ? 6 : 10).map((x) => ({ x, o: objs.find((o) => o.id === x.id) })).filter((y) => y.o);
+  const objs = useObjs(all, cats); const cartes = useCartes(); const { data: reg } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }); const acc = useAccueil(), objets = acc.sorties === null ? !enCartes(reg) : !!acc.sorties; const L = list.slice(0, v === "liste" ? 6 : 10).map((x) => ({ x, o: objs.find((o) => o.id === x.id) })).filter((y, i, T) => y.o && T.findIndex((z) => z.o === y.o) === i); // une œuvre, une place
   if (!L.length) return null;
   if (v === "rangee") return <Rangee L={L} admin={admin} objets={objets} />;
   const annoncer = (x) => admin && <button type="button" className="so-an" onClick={() => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: x }))} data-testid={`sortie-annoncer-${x.id}`}><IoMegaphoneOutline size={15} aria-hidden="true" /> Annoncer à la une</button>;

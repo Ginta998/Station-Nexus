@@ -27,8 +27,7 @@ export default function UnePleine({ heroes, idx, sort, une, video, doigt, duree,
         {sur && <small>{sur}</small>}
         {s.titre !== "non" && <h1 style={{ fontFamily: policeDe(h), "--lm": Math.max(...mots.map((m) => m.length), 6) }} aria-label={h.title}>{mots.map((m, i) => <span key={i} aria-hidden="true"><span style={{ "--k": i }}>{m}</span> </span>)}</h1>}
         {phrase && <p>{phrase}</p>}
-        <div className="unp-bt">{bouton && <button type="button" className="unp-b" onClick={onOuvrir} data-testid="une-entrer">{bouton}</button>}{onAmbiance && <button type="button" className="unp-b doux" onClick={onAmbiance}>Ambiance</button>}</div>
-        {admin}</div></div>
+        <div className="unp-bt">{bouton && <button type="button" className="unp-b" onClick={onOuvrir} data-testid="une-entrer">{bouton}</button>}{onAmbiance && <button type="button" className="unp-b doux" onClick={onAmbiance}>Ambiance</button>}{admin}</div></div></div>
       {heroes.length > 1 && <div className="une-pts" role="tablist" aria-label="À la une" style={{ "--dur": duree + "s" }}>{heroes.map((x, i) => <button type="button" role="tab" key={x.id} aria-selected={i === idx} aria-label={x.title} className={i === idx ? "on" : i < idx ? "vu" : ""} onClick={() => onAller(i)}><i /></button>)}</div>}
     </section></>);
 }

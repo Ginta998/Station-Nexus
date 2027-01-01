@@ -7,6 +7,8 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Composer ton accueil : tes rangées en cartes ou en objets, dans l'ordre que tu veux, et les blocs que tu montres ou que tu caches.",
+          "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
           "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
           "Une œuvre commencée propose deux boutons : Reprendre, là où tu t'étais arrêté, et Lancer.",
           "Chaque œuvre a deux images : son affiche debout, et une image paysage pour la une. Mets la tienne ou crée-la avec l'affiche. Sans elle, l'affiche se pose sur son flou.",
@@ -534,8 +536,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
-          "L'accueil et l'éditeur de thème d'origine sont de retour : la pancarte et son crayon, « À la une » et ses réglages, Rayons, Carte et Vitrine, le sélecteur de thème et son bouton vers l'éditeur.",
-          "La fiche d'une œuvre glisse sous son rayon, sans clignoter, et la page ne saute plus quand on passe d'un rayon à l'autre.",
+          "L'accueil : les affiches gardent toutes leurs couleurs, les panneaux laissent voir le décor, une œuvre n'apparaît qu'une fois dans les Dernières sorties, et les titres ne sont plus coupés.",
+          "L'éditeur de thème d'origine est de retour et tient dans l'écran du téléphone, même en grands textes.",
           "Affiches en paysage : les petits textes se lisent, « Le refrain » écrit le titre en entier, et l'image se choisit dès la première étape.",
           "Lisibilité : la barre du menu, les étiquettes des rayons et les textes des menus se lisent sur tous les thèmes, clairs ou sombres, et gardent leur vraie taille au téléphone.",
           "Au téléphone, les rangées de cartes glissent sans accroc, même sur les thèmes les plus chargés. La page À propos ne bouge plus pendant que Mina parle.",
