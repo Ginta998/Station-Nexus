@@ -26,7 +26,7 @@ async function changerSuite(d, iso) {
   try { const items = (await bootstrapAvecAttente())?.items || []; for (const it of items) { const M = it.fields?.manuscrit; if (M?.creation_id === d.it.id && (M.plan || []).some((x) => x.published?.chapter_id === uid)) await atelierApi.updateItem(it.id, pickItem({ ...it, fields: { ...it.fields, manuscrit: { ...M, plan: M.plan.map((x) => (x.published?.chapter_id === uid ? { ...x, published: { ...x.published, release_at: iso } } : x)) } } })); } } catch (_) { /* la Station fait foi */ }
 }
 
-export default function ReglerSortie({ d = null, le = null, creations = [], onClose, versPage }) {
+export default function ReglerSortie({ d = null, le = null, creations = [], onClose, versPage, prochaine = null, neuve = null, annoncer }) {
   const qc = useQueryClient(); const [x, setX] = useState(d); const [sort, setSort] = useState(false); const R = useRef(null);
   const fermer = () => { setSort(true); setTimeout(onClose, 180); };
   const retour = () => { if (!d && x) { setX(null); return false; } fermer(); return true; }; const rr = useRef(retour); rr.current = retour;
@@ -35,8 +35,11 @@ export default function ReglerSortie({ d = null, le = null, creations = [], onCl
   const relire = () => Promise.all(["creations", "sorties", "roadmap", "admin-calendrier", "creation"].map((k) => qc.invalidateQueries({ queryKey: [k] })));
   const P = creations.filter((c) => c.brouillon || aVenir(c));
   return createPortal(<div className={"rgs-v" + (sort ? " sort" : "")} onPointerDown={(e) => { if (e.target === e.currentTarget) fermer(); }}><div className="rgs" role="dialog" aria-modal="true" aria-label="La date de sortie" ref={R} data-testid="regler-sortie">
-    <header><button type="button" onClick={() => rr.current()} aria-label={!d && x ? "Revenir" : "Fermer"} data-testid="rgs-fermer">{!d && x ? <IoArrowBack size={22} /> : <IoClose size={24} />}</button><h2>{x ? x.titre || "Un évènement" : "Qu'est-ce qui sort ?"}</h2></header>
+    <header><button type="button" onClick={() => rr.current()} aria-label={!d && x ? "Revenir" : "Fermer"} data-testid="rgs-fermer">{!d && x ? <IoArrowBack size={22} /> : <IoClose size={24} />}</button><h2>{x ? x.titre || "Un évènement" : (prochaine || neuve ? "Les sorties" : "Qu'est-ce qui sort ?")}</h2></header>
     {x ? <Fiche key={x.cle} d={x} jourVoulu={le} fini={async () => { await relire(); fermer(); }} versPage={versPage} /> : <div className="rgs-c">
+      {prochaine && <button type="button" className="rgs-l" onClick={() => setX(prochaine.cachee ? { ...prochaine, montrer: true } : prochaine)} data-testid="rgs-prochaine"><span><b>{prochaine.titre}</b><small>La prochaine sortie{prochaine.at ? `, ${new Date(prochaine.at).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}` : ""}</small></span></button>}
+      {neuve?.it && annoncer && <button type="button" className="rgs-l" onClick={() => { fermer(); setTimeout(annoncer, 200); }} data-testid="rgs-annoncer"><span><b>Annoncer {neuve.it.title}</b><small>Ta dernière sortie, montrée à la une</small></span></button>}
+      {(prochaine || neuve) && P.length > 0 && <p className="rgs-p">Donner une date à une œuvre</p>}
       {P.length > 0 && <div className="rgs-g">{P.map((c) => <button type="button" key={c.id} onClick={() => setX({ cle: "o" + c.id, genre: "oeuvre", it: c, at: c.sort_le || "", titre: c.title, cachee: !aVenir(c) })} data-testid={`rgs-o-${c.id}`}><span style={c.has_poster ? { backgroundImage: `url(${posterUrl(c.id, c.updated_at, 300)})` } : undefined}>{!c.has_poster && (c.title || "?")[0]}</span><b>{c.title}</b></button>)}</div>}
       <button type="button" className="rgs-l" onClick={() => setX({ cle: "neuf", genre: "event", e: VIDE, titre: "" })} data-testid="rgs-autre"><IoAdd size={24} aria-hidden="true" /><span><b>Autre chose</b><small>Un salon, un concert, une annonce</small></span></button>
     </div>}</div></div>, document.body);

@@ -171,3 +171,7 @@ html[data-compo] :is(.eq-chip,.eq-float,.eqh){display:none!important}
 .cpo .cpo-me input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;min-height:0;margin:0;padding:0;border:0;background:linear-gradient(90deg,var(--tl) calc(var(--p)*100%),var(--t3) 0) 50% 50%/100% 2px no-repeat;cursor:pointer;touch-action:pan-y}
 .cpo-me input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:26px;border:0;border-radius:2px;background:var(--tl)}.cpo-me input::-moz-range-thumb{width:10px;height:26px;border:0;border-radius:2px;background:var(--tl)}.cpo .cpo-me input:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
 .cpo-me button{justify-self:start;min-height:44px;padding:0;background:none;border:0;color:var(--tx2);font:500 15px var(--font-body);text-decoration:underline;text-underline-offset:4px}
+
+/* Les ombres, en petit : une affiche et un bouton (1er janv. 2027, Brichel) */
+.cpo-om{display:flex;align-items:center;justify-content:center;gap:14px;background:color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary))}.cpo-om i{width:42px;height:60px;background:var(--brand) center/cover;box-shadow:0 8px 14px -6px rgba(0,0,0,.6)}.cpo-om u{width:56px;height:24px;border-radius:5px;background:var(--brand)}
+.cpo-om.c i{box-shadow:none;outline:2px solid #15121b}.cpo-om.c u{border:2px solid #15121b;box-sizing:border-box;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 52%,#fff) 0 14%,var(--brand) 14% 74%,color-mix(in srgb,var(--brand) 66%,#14091f) 74%)}

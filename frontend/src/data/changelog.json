@@ -7,7 +7,7 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
-          "Le côté anime, en options : les ombres de dessin animé s'allument d'un bouton dans « Modifier mon accueil » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus en sorte (pellicule ou points d'imprimerie) et en taille.",
+          "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus en sorte (pellicule ou points d'imprimerie) et en taille.",
           "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
           "Les crédits d'une œuvre se lisent en liste ou en défilement.",
           "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
@@ -345,6 +345,7 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "« Modifier mon accueil » est plus court : la prochaine sortie et l'annonce ne font plus qu'un, le nom et la fiche d'une œuvre se règlent dans « Composer la page ».",
           "Braises, lucioles et particules ne se ressemblent plus : les braises montent et finissent en cendre, les lucioles s'éteignent et se rallument, les particules flottent comme de la poussière.",
           "Le style Signal garde les vraies couleurs de tes œuvres.",
           "La une retrouve ses formes de la Station, et ses images se règlent dans le même panneau que le reste.",

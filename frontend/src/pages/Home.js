@@ -42,7 +42,7 @@ import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
 import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
-import { blocsAccueil, compo, garder, estNote, estRangee, FICHES, glisse, habDe, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
+import { blocsAccueil, compo, estNote, estRangee, FICHES, glisse, habDe, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
 import { genresDe, RangeeDePage, vueDe } from "@/components/nexus/Explorer";
 import { liberer } from "@/lib/verrou";
 import { Barre, CrayonBloc, dispoDit, Glisser, regler, versItem } from "@/components/nexus/ComposerBarres";
@@ -645,15 +645,11 @@ export default function Home() {
     const def = themeDef(theme), cal = def?.bg?.layers || {}, decors = [cal.decor, ...(cal.decors || [])].map(decorOf).filter(Boolean).map((d) => d.full || d.thumb), neuve = sorties?.[0];
     const jour = (d) => new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), va = (n, detail) => () => window.dispatchEvent(new CustomEvent(n, { detail }));
     const n = aPublier.length; return [
-      { id: "composer", nom: "Composer la page", kanji: "列", image: prend(...decors, ...autres()), dit: "L'ordre, les rangées, ce que je glisse entre", f: ouvrirCompo },
+      { id: "composer", nom: "Composer la page", kanji: "列", image: prend(...decors, ...autres()), dit: "Les rangées, les blocs, les ombres", f: ouvrirCompo },
       { id: "une", nom: "La une", kanji: "表", image: prend(heroImg, oeuvre(hero), ...autres()), flou: debout(hero), dit: hero ? hero.title : "Rien à la une", f: () => setUneOpen(true) },
-      { id: "sortie", nom: "La prochaine sortie", kanji: "来", image: prend(oeuvre(prochaine?.it), ...decors, ...autres()), flou: debout(prochaine?.it), dit: prochaine ? [prochaine.titre, prochaine.at && jour(prochaine.at)].filter(Boolean).join(", ") : "Aucune date", f: () => setRegle(prochaine || "neuf") },
+      { id: "sortie", nom: "Les sorties", kanji: "来", image: prend(oeuvre(prochaine?.it), oeuvre(neuve?.it), ...decors, ...autres()), flou: debout(prochaine?.it || neuve?.it), dit: prochaine ? [prochaine.titre, prochaine.at && jour(prochaine.at)].filter(Boolean).join(", ") : "Une date, une annonce", f: () => setRegle("neuf") },
       { id: "theme", nom: "Le thème", kanji: "彩", image: prend(...decors), dit: themeMeta.name, f: va("nx-studio") },
 
-      { id: "ombres", nom: "Les ombres", kanji: "影", image: "", dit: acc.ombre ? "Comme un dessin animé" : "Celles du thème", oui: acc.ombre, f: () => garder({ ombre: acc.ombre ? 0 : 1 }) },
-      { id: "nom", nom: "Le nom de la Station", kanji: "名", image: prend(...decors, ...autres()), dit: settings?.banniere_titre || settings?.name || "Station", f: reglerNom },
-      { id: "fiche", nom: "La fiche d'une œuvre", kanji: "頁", image: prend(...autres(), ...decors), dit: `${FICHES.find(([k]) => k === acc.ftype)[1]}, ${acc.fiche === "plein" ? "en plein écran" : "en panneau"}`, f: () => { ouvrirCompo(); setTimeout(() => compo({ sel: "fiche" }), 60); } },
-      neuve && { id: "annonce", nom: "Annoncer une sortie", kanji: "報", image: prend(oeuvre(neuve.it), ...autres()), flou: debout(neuve.it), dit: neuve.it?.title || "Ta dernière sortie", f: va("nx-annoncer", neuve) },
       n > 0 && { id: "brouillons", nom: n > 1 ? `Mes ${n} brouillons` : "Mon brouillon", kanji: "稿", image: prend(...aPublier.map((x) => oeuvre(x)), ...autres()), flou: debout(aPublier[0]), dit: n > 1 ? "Tout mettre en ligne" : aPublier[0].title, f: () => (n > 1 ? toutEnLigne() : openEditItem(aPublier[0])) },
     ].filter(Boolean);
   };
@@ -668,7 +664,7 @@ export default function Home() {
       <TopBar onAdd={openCreate} onProfile={requireProfile} />
       {searchOpen && <StationSearch onClose={() => setSearchOpen(false)} />}
       {tapeId && <JournalOverlay id={tapeId} onClose={() => setTapeId("")} />}
-      {regle && <ReglerSortie d={regle === "neuf" ? null : regle} creations={toutes} onClose={() => setRegle(null)} versPage={(d) => openEditItem(d.it, d.genre === "suite" ? "content" : "date")} />}
+      {regle && <ReglerSortie d={regle === "neuf" ? null : regle} prochaine={prochaine} neuve={sorties?.[0]} annoncer={() => window.dispatchEvent(new CustomEvent("nx-annoncer", { detail: sorties[0] }))} creations={toutes} onClose={() => setRegle(null)} versPage={(d) => openEditItem(d.it, d.genre === "suite" ? "content" : "date")} />}
 
       <div className={sxCls} ref={sxRef} style={blocs.sol != null ? { "--so": blocs.sol + "%" } : undefined}>
         {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
