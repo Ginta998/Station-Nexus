@@ -9,6 +9,7 @@ import { useApp } from "@/context/AppContext";
 import { useThemeState } from "@/lib/themeStore";
 import { sourcePage } from "@/lib/blocs";
 import { depuisLeTheme, garderMaPage, revenirAMaPage } from "@/lib/accueil";
+import DeuxPages from "@/components/nexus/PageMini";
 import { IoClose } from "react-icons/io5";
 import "@/components/nexus/choixPage.css";
 
@@ -33,6 +34,6 @@ export default function ChoixPage() {
   return createPortal(<div className="chp" role="dialog" aria-modal="true" aria-labelledby="chp-t" onClick={(e) => e.target === e.currentTarget && setQ(null)} data-testid="choix-page">
     <div><button type="button" className="chp-x" onClick={() => setQ(null)} aria-label="Ne rien changer"><IoClose size={22} /></button>
       <small>« {q.nom} » sur ta Station</small><h2 id="chp-t">Et ta page ?</h2>
-      <button type="button" disabled={att} onClick={() => va(true)} data-testid="choix-garder" autoFocus><b>Garder ma page</b><span>Tes rangées, tes formats, cartes ou objets : rien ne bouge. Le thème change le style, les couleurs, les polices, le décor et les sons.</span></button>
-      <button type="button" disabled={att} onClick={() => va(false)} data-testid="choix-theme"><b>Prendre celle du thème</b><span>Sa mise en page remplace la tienne, qui est mise de côté. Tu y reviens quand tu veux, dans Composer.</span></button></div></div>, document.body);
+      <DeuxPages k={q.k} theme={theme} s={s}>{([mienne, sienne]) => <div className="chp-d"><button type="button" disabled={att} onClick={() => va(true)} data-testid="choix-garder" autoFocus>{mienne}<b>Garder ma page</b><span>Rien ne bouge, seul le style change.</span></button>
+      <button type="button" disabled={att} onClick={() => va(false)} data-testid="choix-theme">{sienne}<b>Prendre celle du thème</b><span>La tienne est mise de côté, tu peux y revenir.</span></button></div>}</DeuxPages></div></div>, document.body);
 }

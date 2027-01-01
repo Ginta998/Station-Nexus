@@ -198,12 +198,15 @@ export function sourcePage(s, theme, defaut) {
 }
 // la page telle qu'elle est, avec tout ce que le thème lui donnait
 export const figee = (r, cle) => ({ cle, b: { ...toRaw(r), etagere: r.etagere || "origine", carte: { ...r.carte, touche: r.touche }, objet: { ...r.objet } } });
+// Le thème habille (1er janv. 2027, Brichel : « le thème peut changer le type, mais jamais les objets ni la mise en page ») : dessin des cartes, rayon, bande, titres.
+// La place de chaque chose vient de la page de l'artiste (r) : ses blocs, leur modèle, leur largeur, la pose et la taille des œuvres.
+export function habille(r, theme, s) {
+  const ici = themeDef(theme, s), sol = ici?.blocs?.sol, t = resolveBlocs(ici?.blocs || {}, ici?.origine || theme, ici);
+  const hab = Object.fromEntries(Object.entries(r.hab).map(([k, h]) => [k, { ...t.hab[k], largeur: h.largeur, espace: h.espace }])), place = (a, b) => ({ ...a, pose: b.pose, poseo: b.poseo, taille: b.taille });
+  return { ...t, order: r.order, off: r.off, v: r.v, hab, carte: place(t.carte, r.carte), objet: place(t.objet, r.objet), sol: Number.isFinite(sol) ? Math.max(0, Math.min(100, sol)) : null };
+}
 export function useBlocs() {
   const { theme } = useApp();
   const s = useThemeState(), { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }), defaut = st ? st.default_theme || "" : defautLu();
-  return useMemo(() => { const r = sourcePage(s, theme, defaut), ici = themeDef(theme, s), sol = ici?.blocs?.sol, t = resolveBlocs(ici?.blocs || {}, ici?.origine || theme, ici);
-    // Le thème habille (1er janv. 2027, Brichel : « le thème peut changer le type, mais jamais les objets ni la mise en page ») : dessin des cartes, rayon, bande, titres.
-    // La place de chaque chose vient de la page de l'artiste : ses blocs, leur modèle, leur largeur, la pose et la taille des œuvres.
-    const hab = Object.fromEntries(Object.entries(r.hab).map(([k, h]) => [k, { ...t.hab[k], largeur: h.largeur, espace: h.espace }])), place = (a, b) => ({ ...a, pose: b.pose, poseo: b.poseo, taille: b.taille });
-    return { ...t, order: r.order, off: r.off, v: r.v, hab, carte: place(t.carte, r.carte), objet: place(t.objet, r.objet), sol: Number.isFinite(sol) ? Math.max(0, Math.min(100, sol)) : null }; }, [s.docs, s.draft, theme, defaut]); // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo(() => habille(sourcePage(s, theme, defaut), theme, s), [s.docs, s.draft, theme, defaut]); // eslint-disable-line react-hooks/exhaustive-deps
 }
