@@ -33,6 +33,6 @@ export default function ChoixPage() {
   return createPortal(<div className="chp" role="dialog" aria-modal="true" aria-labelledby="chp-t" onClick={(e) => e.target === e.currentTarget && setQ(null)} data-testid="choix-page">
     <div><button type="button" className="chp-x" onClick={() => setQ(null)} aria-label="Ne rien changer"><IoClose size={22} /></button>
       <small>« {q.nom} » sur ta Station</small><h2 id="chp-t">Et ta page ?</h2>
-      <button type="button" disabled={att} onClick={() => va(true)} data-testid="choix-garder" autoFocus><b>Garder ma page</b><span>Tes rangées, tes cartes et tes rayons restent. Couleurs, polices, décor et sons changent.</span></button>
-      <button type="button" disabled={att} onClick={() => va(false)} data-testid="choix-theme"><b>Prendre celle du thème</b><span>La tienne est mise de côté. Tu y reviens quand tu veux, dans Composer.</span></button></div></div>, document.body);
+      <button type="button" disabled={att} onClick={() => va(true)} data-testid="choix-garder" autoFocus><b>Garder ma page</b><span>Tes rangées, tes formats, cartes ou objets : rien ne bouge. Le thème change le style, les couleurs, les polices, le décor et les sons.</span></button>
+      <button type="button" disabled={att} onClick={() => va(false)} data-testid="choix-theme"><b>Prendre celle du thème</b><span>Sa mise en page remplace la tienne, qui est mise de côté. Tu y reviens quand tu veux, dans Composer.</span></button></div></div>, document.body);
 }

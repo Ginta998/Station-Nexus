@@ -29,8 +29,8 @@ export default function ThemeStudio({ onClose, section }) {
   const create = (over = {}) => open(newTheme({ ...over, key: newKey(), public: false, enabled: true }));
   const editBuiltin = (k) => { const d = docOf(k); open(d?.colors ? { ...newTheme(d), ...d } : { ...newTheme(readBuiltin(k)), public: true, ...(d || {}), key: k, base: k }); };
   const close = (saved) => { setDraft(null); if (!saved) setTheme(prev.current, true); else if (edit?.key) { setTheme(edit.key); apres(edit); } setEdit(null); };
-  // ses cartes ou ses rayons ont changé : si c'est le thème de la Station, la page les prend ; sinon, on dit comment
-  const apres = async (e) => { const n = docDe(e.key); if (JSON.stringify(n?.blocs || {}) === JSON.stringify(e.blocs || {})) return; const st = await getSettings().catch(() => null); if (!st?.default_theme) return;
+  // sa mise en page a changé : si c'est le thème de la Station, la page les prend ; sinon, on dit comment
+  const apres = async (e) => { const n = docDe(e.key), p = (b) => JSON.stringify([b?.order, b?.off, b?.v, b?.carte?.pose, b?.carte?.taille]); if (p(n?.blocs) === p(e.blocs)) return; const st = await getSettings().catch(() => null); if (!st?.default_theme) return;
     if (st.default_theme === e.key) { if (docDe("accueil")?.garde) garder({ garde: null }); } else toast(`Ta page suit le thème de ta Station. Pour lui donner celle de « ${n?.name || e.name} », mets-le sur ta Station.`, { duration: 12000, action: { label: "Le mettre", onClick: () => mettreALaStation(e.key, n?.name || e.name) } }); };
   const upsert = async (t) => { try { await saveTheme(t); } catch (_) { toast.error("Enregistrement impossible"); } };
   const flag = (k, patch) => upsert({ ...(docOf(k) || { key: k }), ...patch });

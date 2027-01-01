@@ -7,7 +7,7 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
-          "Changer le thème de ta Station ne défait plus ta page : tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un visiteur qui change de thème ne change que l'ambiance.",
+          "Changer le thème de ta Station ne défait plus ta page : tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix entre cartes et objets. Pour un visiteur aussi.",
           "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
           "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus en sorte (pellicule ou points d'imprimerie) et en taille.",
           "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
@@ -566,6 +566,7 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "La carte « Nexus » a le format d'une affiche, comme les autres : son titre passe dessous.",
           "Une affiche n'est plus accolée à un grand panneau vide pour remplir la largeur : elle garde son format, et la taille réglée s'applique.",
           "Le rayon choisi pour une rangée (bois, verre, métal, papier) s'applique enfin à elle, avec des matières refaites qu'on voit avant de choisir.",
           "Dans Composer, « Ajouter » se lit sur un décor clair : plus d'ombre floue.",

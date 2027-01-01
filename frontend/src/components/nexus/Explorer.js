@@ -91,7 +91,7 @@ export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, 
         {objets ? <><Objet x={x} cover={cover} w={long || (tranche && w > 320) ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && !tranche && w <= 640 && x.sub && <span className="xp-ph">{x.sub}</span>}{(tranche ? w > 320 : long && w > 640) && <span className="xp-ph gr"><b>{x.title}</b>{x.sub}</span>}</>
           : <span className="xp-cadre">{long && aLarge(x) && w > h * 2.15 ? <Presente x={x} src={large(x)} pays /> : large_(x, cover, w, h) ? <Presente x={x} src={cover} /> : carre ? <Image x={x} src={cover || large(x)} /> : long || w > h * 0.9 ? <Large x={x} src={large(x) || cover} /> : <Image x={x} src={cover} />}<span className="xp-d" aria-hidden="true"><u /><em>{num(x)}</em><i lang="ja">{x.emblem}</i><b>{x.title}</b></span><Lumiere /></span>}{!objets && <Marque />}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
       </span>
-      {bas || <Sous x={x} sous={sous} />}
+      {bas || <Sous x={x} sous={sous ?? (cover || objets ? "" : "titre")} />}
     </button>
   );
 }
@@ -137,8 +137,8 @@ export function Ray({ look, l, h, bd = 0, g, bord, suite, tag, code, label, comp
   if (!bac) return <div className="xp-ray" ref={arr}>{fond}{look.etagere === "planche" && <Rayon h={h} bord={bord} />}{liste}</div>;
   return <div className="xp-ray nx-root xp-nr" ref={arr} style={{ marginInline: -bord, "--bo": bord + "px", "--bhx": h + "px" }}><div className="ax-rack xp-bac" style={{ "--bh": h + "px" }}>{fond}{liste}{tag && <p className="ax-rack-tag mono"><b>{code}</b><span>{label}</span><i>{compte}</i></p>}</div></div>;
 }
-// la hauteur du bandeau, en suivant la taille choisie avec aA
-export const bandeau = (look, objets, tel, w, sous) => (sous !== "" && sous !== "etiq" && look.carte.dessin === "nexus" && !objets ? Math.round(tel ? 50 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--zp")) || 1) : Math.max(56, Math.min(84, w * 0.27))) : 0);
+// une carte fait toujours la taille de son affiche : plus de bandeau ajouté dessous (elle paraissait étroite)
+export const bandeau = () => 0;
 // sous une œuvre des rangées du visiteur : où il en est, ou ce qui est nouveau
 export const Etat = ({ x, e, sous }) => <span className="xp-so et-so">{e.ratio != null && <span className="pi-ba" aria-hidden="true"><u style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, e.ratio))})` }} /></span>}{(sous === "titre" || sous === "deux") && <b>{x.title}</b>}{e.dit && !(e.genre && sous !== "etiq" && sous !== "deux") && <i>{e.dit}</i>}{e.va && <span role="button" tabIndex={0} className="et-va" aria-label={`${e.mot || "Reprendre"} ${x.title}`} title={e.mot || "Reprendre"} onClick={(v) => { v.stopPropagation(); v.preventDefault(); e.va(); }} onKeyDown={(v) => { if (v.key === "Enter" || v.key === " ") { v.stopPropagation(); v.preventDefault(); e.va(); } }} data-testid="reprendre-vite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.500Z" /></svg></span>}</span>;
 function Rangee({ h: hab, outils, etat, look, rang, titre, list, vue, objets, W, bord, covers, onOuvrir, menuFor, C = 6 }) {
@@ -176,7 +176,7 @@ function Rangee({ h: hab, outils, etat, look, rang, titre, list, vue, objets, W,
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}{outils}</header>
       <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} bd={BD} g={g} bord={bord} suite={suite} tranche={T} eventail={ev} centre={0} onScroll={mesure} cle={W + "|" + n + vue + objets + ev + tr} tag={hab.sous === "etiq" || hab.sous === "deux"} code={rang < 0 ? "" : `RAYON ${String(rang + 1).padStart(2, "0")}`} label={(titre || "").toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
         {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.cle || x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} tranche={!!T} carre={carre} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} sous={hab.sous} bas={etat ? <Etat x={x} e={etat(x)} sous={hab.sous} /> : undefined} />; })}
-        {W > 0 && seul && !["titre", "deux"].includes(hab.sous) && look.carte.dessin !== "nexus" && <span className="xp-seul"><b>{list[0].title}</b>{list[0].sub && <span>{list[0].sub}</span>}</span>}
+        {W > 0 && seul && !["titre", "deux"].includes(hab.sous) && <span className="xp-seul"><b>{list[0].title}</b>{list[0].sub && <span>{list[0].sub}</span>}</span>}
       </Ray>
     </section>
   );

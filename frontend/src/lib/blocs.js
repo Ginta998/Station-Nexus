@@ -202,7 +202,8 @@ export function useBlocs() {
   const { theme } = useApp();
   const s = useThemeState(), { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 }), defaut = st ? st.default_theme || "" : defautLu();
   return useMemo(() => { const r = sourcePage(s, theme, defaut), ici = themeDef(theme, s), sol = ici?.blocs?.sol, t = resolveBlocs(ici?.blocs || {}, ici?.origine || theme, ici);
-    // la bande derrière un bloc rend le texte lisible sur le décor : elle suit le décor (celle que l'artiste a choisie dans Composer passe avant)
-    const hab = Object.fromEntries(Object.entries(r.hab).map(([k, h]) => [k, { ...h, fond: t.hab[k]?.fond }]));
-    return { ...r, hab, sol: Number.isFinite(sol) ? Math.max(0, Math.min(100, sol)) : null, etagere: r.etagere === "papier" && !r.etagereMis && ici?.colors && !clair(ici.colors.bg) ? "" : r.etagere }; }, [s.docs, s.draft, theme, defaut]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Le thème habille (1er janv. 2027, Brichel : « le thème peut changer le type, mais jamais les objets ni la mise en page ») : dessin des cartes, rayon, bande, titres.
+    // La place de chaque chose vient de la page de l'artiste : ses blocs, leur modèle, leur largeur, la pose et la taille des œuvres.
+    const hab = Object.fromEntries(Object.entries(r.hab).map(([k, h]) => [k, { ...t.hab[k], largeur: h.largeur, espace: h.espace }])), place = (a, b) => ({ ...a, pose: b.pose, poseo: b.poseo, taille: b.taille });
+    return { ...t, order: r.order, off: r.off, v: r.v, hab, carte: place(t.carte, r.carte), objet: place(t.objet, r.objet), sol: Number.isFinite(sol) ? Math.max(0, Math.min(100, sol)) : null }; }, [s.docs, s.draft, theme, defaut]); // eslint-disable-line react-hooks/exhaustive-deps
 }
