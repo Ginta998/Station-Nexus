@@ -140,7 +140,7 @@ function Accueil({ d, go, ctx }) {
           <Visage who="sayuri" expr={d?.nuke ? "inquiete" : urg ? "serieuse" : "neutre"} />
         </button>
         <div className="tb-dit">
-          <small>SAYURI TESLA · SENTINELLE</small>
+          <small>SAYURI KUROGANE · SENTINELLE</small>
           <p>{d ? phrase : "J'allume les écrans…"}</p>
           <ol className="tb-todo">
             {todo.map((x, i) => (
@@ -258,7 +258,7 @@ export default function TourControle() {
     <main className={`tc pal-${app.pal || "rouge"}${app.clair ? " clair" : ""}`} data-testid="tour-controle">
       <header className="tc-top">
         <button className="tc-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack /></button>
-        <div><h1>Tour<i>/</i>de contrôle</h1><p className="tc-eyebrow">{String(data?.station || "Station Nexus").toUpperCase()} · <b>SALLE DE COMMANDE</b> · SAYURI TESLA</p></div>
+        <div><h1>Tour<i>/</i>de contrôle</h1><p className="tc-eyebrow">{String(data?.station || "Station Nexus").toUpperCase()} · <b>SALLE DE COMMANDE</b> · SAYURI KUROGANE</p></div>
         <Apparence app={app} setApp={setApp} />
       </header>
       <nav className="tc-tabs tc-groupes" role="tablist">{GROUPES.map(({ k, t, I, p }, n) => <button key={k} role="tab" aria-selected={groupeDe(tab).k === k} className={groupeDe(tab).k === k ? "on" : ""} onClick={() => setTab(p[0])} data-testid={`tc-g-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} /><span>{t}</span></button>)}</nav>

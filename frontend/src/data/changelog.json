@@ -348,6 +348,7 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "Sayuri et Rei ont un nouveau nom de famille : Kurogane, « le fer noir ».",
           "« Sur la tranche » montre tes objets comme dans Alexandrie : les vrais volumes côte à côte, et celui qu'on touche sort pour montrer sa couverture.",
           "« Modifier mon accueil » est plus court : la prochaine sortie et l'annonce ne font plus qu'un, le nom et la fiche d'une œuvre se règlent dans « Composer la page ».",
           "Braises, lucioles et particules ne se ressemblent plus : les braises montent et finissent en cendre, les lucioles s'éteignent et se rallument, les particules flottent comme de la poussière.",
@@ -2186,7 +2187,7 @@
           "Les quêtes se proposent et s'acceptent : une carte montre le titre, le résumé et la récompense ; « Quête acceptée » s'affiche avec un petit accord, « Quête terminée » montre la récompense. Le journal des quêtes (menu) suit celles en cours : trois au plus, pause et reprise quand tu veux.",
           "Une récompense par quête (un artefact, un thème, un fond animé ou un album), réglable dans la tour de contrôle › Équipe. Tant qu'elle n'est pas gagnée, elle reste cachée, et un artefact promis n'est plus en vente au Nexus Shop (un compteur veille à ne pas vider le Shop).",
           "Le vaisseau en espaces : chacune reste à son poste pendant le service et parle à l'oreillette (la bulle l'indique, la voix passe par une petite radio). Rei et Sayuri se déplacent. Punk, le robot de Sayuri, porte les objets d'un secteur à l'autre.",
-          "Les Effaceurs du lore entrent en scène : des Vidés qui ont eu faim d'un nom et grattent ceux des autres. Chacun est lié à une personne de l'Équipe. Visages 1-bit qui respirent ; ils viennent en personne. Trois quêtes : « La collectionneuse », « L'Archiviste » (le passé d'Élise, et un secret sur Tesla), « Le garçon sans couleur ».",
+          "Les Effaceurs du lore entrent en scène : des Vidés qui ont eu faim d'un nom et grattent ceux des autres. Chacun est lié à une personne de l'Équipe. Visages 1-bit qui respirent ; ils viennent en personne. Trois quêtes : « La collectionneuse », « L'Archiviste » (le passé d'Élise, et un secret sur Kurogane), « Le garçon sans couleur ».",
           "Les secrets s'ouvrent avec les quêtes, et ce sont désormais des confidences à la première personne.",
           "Punk vérifie que tu n'es pas un robot : une garde invisible (petite preuve de calcul, délai, champ piège) protège l'inscription, la connexion, les commentaires, la newsletter et les signalements. Rien à cocher, rien de pisté.",
           "Tour de contrôle › Fonctionnement : Rei explique comment la Station tourne (guide à jour, patch notes, backlog, carte)."
@@ -2405,7 +2406,7 @@
       "title": "L'Équipe remplace Bunny ; la page Sécurité s'ouvre de partout ; le Marketplace prend le menu de la Station",
       "groups": {
         "Nouveau": [
-          "L'Équipe Nexus remplace Bunny dans son icône, en bas à droite : on la touche, elle parle. Rei Tesla, l'ingénieure de bord, accueille sur la Station ; Inès Kjoran, la conservatrice, sur la fiche d'une œuvre et pendant la lecture.",
+          "L'Équipe Nexus remplace Bunny dans son icône, en bas à droite : on la touche, elle parle. Rei Kurogane, l'ingénieure de bord, accueille sur la Station ; Inès Kjoran, la conservatrice, sur la fiche d'une œuvre et pendant la lecture.",
           "Deux façons de parler : au visiteur, elles accueillent et guident (comment ça marche, quel public, reprendre plus tard), sans jamais un reproche. Au créateur, Rei fait le contrôle technique de la Station (œuvres sans affiche, sans résumé, sans classification) et Inès vérifie la fiche de l'œuvre.",
           "La page Sécurité s'ouvre de partout, comme le Nexus Shop : depuis le menu de la Station, l'onglet Sécurité des Paramètres (bouton et Sayuri), et le menu du Marketplace."
         ],

@@ -34,13 +34,15 @@ La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvée
 
 ## 2. Les cinq
 
-### Sayuri Tesla — la Sentinelle (Sécurité, tour de contrôle)
+*Sayuri et Rei portent le nom de leur père : Kurogane (黒鉄), « le fer noir ». Choisi par Brichel le 1er janvier 2027, à la place de Tesla.*
+
+### Sayuri Kurogane — la Sentinelle (Sécurité, tour de contrôle)
 **Ce qu'on voit** : l'armure rouge, trop lourde pour elle, qui grince à l'épaule gauche. Des lunettes qu'elle remonte du majeur. Elle ne s'assoit jamais dos à une porte.
 **La blessure** : sa mère était Sentinelle. Pendant le Grand Noir, elle a tenu une porte seule, trois jours. Elle n'est pas revenue. L'armure est la sienne. Une amie, Nao, dessinait ; Nao s'est fait effacer et est devenue une Vidée. Sayuri lui rend visite.
 **Ce qu'elle fait** : elle garde les portes. Elle note, elle signale, elle ne bloque personne sans qu'on décide.
 **La voix** : phrases courtes. Tutoie. Dit toujours bonjour d'abord. Jamais de point d'exclamation.
 
-### Rei Tesla — l'ingénieure de bord (l'Atelier)
+### Rei Kurogane — l'ingénieure de bord (l'Atelier)
 **Ce qu'on voit** : la combinaison tachée, une clé à molette, les cheveux verts attachés n'importe comment.
 **La blessure** : dans les Soutes, elle a ouvert une Station éteinte couverte de dessins. Dans un coin, le nom à moitié gratté de leur père. Elle ne l'a jamais dit à Sayuri. Elle a gardé la clé, avec un ruban rouge.
 **Ce qu'elle fait** : elle garde les Stations allumées, installe les artefacts d'Élise, répare ce qui casse.
@@ -55,7 +57,7 @@ La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvée
 ### Inès Kjoran — la guide du Marketplace (les prix, les ventes, les comptes)
 *25 décembre 2026 : Inès et Mina ont échangé leurs places. Aucune des deux n'est conservatrice ; les deux sont guides. Inès a été archiviste, avant. Son histoire ne change pas.*
 **Ce qu'on voit** : les lunettes fines, le registre ouvert, la plume.
-**La blessure** : dix ans à Alexandrie. Neuf œuvres sur dix restent anonymes. Dans la reliure d'un carnet, elle a retrouvé le nom du père des Tesla. Elle se tait.
+**La blessure** : dix ans à Alexandrie. Neuf œuvres sur dix restent anonymes. Dans la reliure d'un carnet, elle a retrouvé le nom du père des Kurogane. Elle se tait.
 **Ce qu'elle fait** : elle veille sur les œuvres des vivants. Du côté des artistes, toujours.
 **Le défaut** : rude, franche, abrupte. La manie de Mina de tout diriger l'agace.
 **Le tempérament** (12 décembre 2026) : dans l'action. Faire, même si on se trompe, et corriger en marchant. Exigeante, mais jamais psychorigide ni à cheval sur chaque détail.

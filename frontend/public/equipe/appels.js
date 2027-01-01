@@ -67,7 +67,7 @@ var APPELLE = {
 };
 // celle qui décroche
 var DECROCHE = {
-  sayuri: ["Tesla. J'écoute.", "*Un souffle.* Sayuri. Vite."],
+  sayuri: ["Kurogane. J'écoute.", "*Un souffle.* Sayuri. Vite."],
   rei: ["*Un fracas métallique dans l'oreillette.* C'est rien ! C'est voulu ! Rei, j'écoute !", "*La voix arrive la bouche pleine.* Mmh. Rei. Pardon. J'écoute."],
   elise: ["*Un bruit de tasse posée.* Élise. Je t'écoute, prends ton temps.", "Oui ? *On entend un petit moteur qui ronronne, puis qui s'arrête.* Je suis toute à toi."],
   ines: ["*Une page qu'on tourne trop fort.* Inès. Quoi ?", "*Un grognement.* Oui. Inès. J'écoute."],

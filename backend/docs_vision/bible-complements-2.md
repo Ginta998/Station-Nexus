@@ -34,10 +34,10 @@ Un « ! » apparaît sur celle qui a besoin de toi. Une seule quête à la fois,
 | Le nom gratté | Kaito, un Vidé qui signe tout pour exister. Tout dire, rendre les noms en silence, ou laisser Lou décider. |
 | L'inspection | Mina ou Inès, ou une salle des esquisses. |
 | La Station Opale | Le ticket noir de Mina devient « OPALE — PAS TROP TARD ». |
-| Rallumer la Station du père | La porte ronde, le nom de Tesla qui réapparaît. |
+| Rallumer la Station du père | La porte ronde, le nom de Kurogane qui réapparaît. |
 | Le colis sans adresse | Un colis pour Élise, vingt minutes de pause avec Sayuri. |
 | Les masques blancs | Les « anonymiseurs » des anciens réseaux ; qui garde la clé. |
-| Les Héritiers de la Station | Chacune pose un objet sur la carte de Tesla. Titre : Héritier·e de la Station. |
+| Les Héritiers de la Station | Chacune pose un objet sur la carte de Kurogane. Titre : Héritier·e de la Station. |
 
 **Les récompenses** : un ticket dans l'album des quêtes, parfois un titre ou un thème d'origine (Glacier, Néant, Elysium, Singularité, Neptune, Monolithe, Tengoku).
 

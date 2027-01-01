@@ -2487,7 +2487,7 @@ if(window.NXSplash&&!NXSplash._snd){const _m=NXSplash.mount.bind(NXSplash);NXSpl
 /* --- Sayuri, de l'Équipe Nexus : comment la Station protège (même texte que dans les Paramètres d'une Station, sans IA) --- */
 const SHIELD8='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 const SAY8={
- bonjour:{say:h=>h<6?["Bonsoir… ou bonjour, à cette heure-ci. Je suis Sayuri. Je veille sur la Station.","Tu ne dors pas ? Moi non plus. Je suis Sayuri, je garde la Station."]:["Bonjour. Je suis Sayuri Tesla. Je veille sur la Station : sur les œuvres, et sur toi.","Salut. Sayuri, de l'Équipe Nexus. C'est moi qui garde les portes."],ch:[["Comment tu protèges les créateurs ?","createurs"],["Et mes achats, mon compte ?","compte"],["Comment je te reconnais, toi ?","reconnaitre"],["Merci, c'est tout.","fin"]]},
+ bonjour:{say:h=>h<6?["Bonsoir… ou bonjour, à cette heure-ci. Je suis Sayuri. Je veille sur la Station.","Tu ne dors pas ? Moi non plus. Je suis Sayuri, je garde la Station."]:["Bonjour. Je suis Sayuri Kurogane. Je veille sur la Station : sur les œuvres, et sur toi.","Salut. Sayuri, de l'Équipe Nexus. C'est moi qui garde les portes."],ch:[["Comment tu protèges les créateurs ?","createurs"],["Et mes achats, mon compte ?","compte"],["Comment je te reconnais, toi ?","reconnaitre"],["Merci, c'est tout.","fin"]]},
  createurs:{say:["Une œuvre ne sort jamais du coffre sans y avoir droit. Chaque chapitre, chaque film, chaque accès est vérifié à chaque fois. Pas par la page : par le serveur."],next:"createurs2"},
  createurs2:{say:["Et je garde les portes. Ceux qui cherchent les failles, je les vois passer. Je ne t'en dirai pas plus : un garde qui raconte ses rondes n'est plus un garde."],next:"menu"},
  compte:{say:["Ce que tu achètes reste à toi, dans ta bibliothèque. Ton mot de passe ne voyage jamais en clair, et trop de tentatives ralentissent ceux qui essaient de deviner."],next:"compte2"},
@@ -2496,8 +2496,8 @@ const SAY8={
  menu:{say:["Autre chose ?","Je t'écoute."],ch:[["Les créateurs, comment ils sont protégés ?","createurs"],["Et mon compte ?","compte"],["Comment je te reconnais ?","reconnaitre"],["C'est tout, merci.","fin"]]},
  fin:{say:["Bonne visite. Je reste là.","À bientôt. Les portes sont fermées."],ch:[["Une question encore…","menu"]]}};
 function sayuri8(){let el=$("#eq8");if(el){el.remove();return}
- el=document.createElement("div");el.id="eq8";el.className="eq8";el.setAttribute("role","dialog");el.setAttribute("aria-label","Sayuri Tesla, la Sentinelle");
- el.innerHTML=`<div class="eq8-h"><img src="/portraits/retro/s-sayuri-tesla.png" alt=""><div><b>Sayuri Tesla</b><small>LA SENTINELLE · <i>ÉQUIPE NEXUS</i></small></div><button class="eq8-x" aria-label="Fermer">✕</button></div><div class="eq8-log"></div><div class="eq8-ch"></div>`;
+ el=document.createElement("div");el.id="eq8";el.className="eq8";el.setAttribute("role","dialog");el.setAttribute("aria-label","Sayuri Kurogane, la Sentinelle");
+ el.innerHTML=`<div class="eq8-h"><img src="/portraits/retro/s-sayuri-tesla.png" alt=""><div><b>Sayuri Kurogane</b><small>LA SENTINELLE · <i>ÉQUIPE NEXUS</i></small></div><button class="eq8-x" aria-label="Fermer">✕</button></div><div class="eq8-log"></div><div class="eq8-ch"></div>`;
  document.body.appendChild(el);$(".eq8-x",el).onclick=()=>el.remove();
  const log=$(".eq8-log",el),ch=$(".eq8-ch",el),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const type=(p,t,cb)=>{if(calm){p.textContent=t;cb();return}let i=0;const k=setInterval(()=>{p.textContent=t.slice(0,++i);log.scrollTop=1e6;if(i>=t.length){clearInterval(k);cb()}},16);p.onclick=()=>{clearInterval(k);p.textContent=t;cb()}};

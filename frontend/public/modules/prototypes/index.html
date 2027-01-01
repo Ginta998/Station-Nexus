@@ -2008,8 +2008,8 @@ const B = (c = "currentColor", v = "#000") => bunnySvg({ body: c, inner: "rgba(0
 const img = (n) => `img/${n}`;
 // des lignes de niveau (topographie), dessinées une fois
 const topo = (() => { let s = ""; for (let i = 0; i < 14; i++) { const r = 30 + i * 22; s += `<ellipse cx="${300 + Math.sin(i) * 30}" cy="${260 + Math.cos(i * .7) * 20}" rx="${r * 1.25}" ry="${r}" fill="none" stroke="#9c9a95" stroke-width="1"/>`; } return `<svg class="topo" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice">${s}</svg>`; })();
-const GARD = [["Sayuri", "Tesla", "#c0302f", "SÉCURITÉ ET TOUR DE CONTRÔLE", "Brève, précise, protectrice. Elle dit toujours bonjour d'abord, et vérifie tout le reste.", "s-sayuri-tesla.png"],
-  ["Rei", "Tesla", "#22a7a0", "L'ATELIER", "La sœur cadette. Un peu gauche, très compétente : elle installe chaque artefact à la main.", "s-rei-tesla.png"],
+const GARD = [["Sayuri", "Kurogane", "#c0302f", "SÉCURITÉ ET TOUR DE CONTRÔLE", "Brève, précise, protectrice. Elle dit toujours bonjour d'abord, et vérifie tout le reste.", "s-sayuri-tesla.png"],
+  ["Rei", "Kurogane", "#22a7a0", "L'ATELIER", "La sœur cadette. Un peu gauche, très compétente : elle installe chaque artefact à la main.", "s-rei-tesla.png"],
   ["Élise", "Maren", "#e07a2c", "LE NEXUS SHOP", "Douce, patiente, elle ne presse jamais. Ses machines ont une histoire qu'elle ne raconte pas.", "s-elise-maren.png"],
   ["Inès", "Kjoran", "#7a4fc4", "LE MARKETPLACE", "La guide du Marketplace. Franche, du côté des artistes. Elle garde les tickets de Mina dans une boîte.", "s-ines-kjoran.png"],
   ["Mina", "Akami", "#3f9a3a", "LE MARKETPLACE", "Pétillante, taquine. Elle ralentit quand elle parle du Grand Noir.", "s-mina-akami.png"]];

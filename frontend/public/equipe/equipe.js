@@ -6,8 +6,8 @@
   if (window.NXEq) return;
   var BASE = window.NX_EQ_BASE || "../";
   var EQ = {
-    sayuri: { nom: "Sayuri Tesla", role: "La Sentinelle", c: "#c0392b" },
-    rei: { nom: "Rei Tesla", role: "L'ingénieure de bord", c: "#2bb3a3" },
+    sayuri: { nom: "Sayuri Kurogane", role: "La Sentinelle", c: "#c0392b" },
+    rei: { nom: "Rei Kurogane", role: "L'ingénieure de bord", c: "#2bb3a3" },
     elise: { nom: "Élise Maren", role: "La chercheuse", c: "#e2574c" },
     ines: { nom: "Inès Kjoran", role: "La guide du Marketplace", c: "#e8892f" },
     mina: { nom: "Mina Akami", role: "La guide", c: "#5aa83a" },

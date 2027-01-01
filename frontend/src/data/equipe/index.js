@@ -5,9 +5,9 @@ import { portraitUrl } from "@/lib/portraits";
 // Leurs portraits leur sont réservés (personne d'autre ne peut les choisir, le serveur le refuse aussi).
 // Elles ne demandent jamais de mot de passe ni de code, et ne font jamais payer dans une conversation (on ne paie que sur la page de paiement).
 export const EQUIPE = {
-  sayuri: { id: "sayuri", nom: "Sayuri Tesla", role: "La Sentinelle", section: "Sécurité", couleur: "#c0392b", portrait: portraitUrl("retro", "s-sayuri-tesla"),
+  sayuri: { id: "sayuri", nom: "Sayuri Kurogane", role: "La Sentinelle", section: "Sécurité", couleur: "#c0392b", portrait: portraitUrl("retro", "s-sayuri-tesla"),
     voix: "Brève, précise, protectrice. Des phrases courtes, des rapports. Sa chaleur passe par les actes." },
-  rei: { id: "rei", nom: "Rei Tesla", role: "L'ingénieure de bord", section: "L'Atelier", couleur: "#2bb3a3", portrait: portraitUrl("retro", "s-rei-tesla"),
+  rei: { id: "rei", nom: "Rei Kurogane", role: "L'ingénieure de bord", section: "L'Atelier", couleur: "#2bb3a3", portrait: portraitUrl("retro", "s-rei-tesla"),
     voix: "La petite sœur mécano : maladroite, sincère, très compétente ; elle parle de la Station comme d'un vaisseau." },
   elise: { id: "elise", nom: "Élise Maren", role: "La chercheuse", section: "Nexus Shop", couleur: "#e2574c", portrait: portraitUrl("retro", "s-elise-maren"),
     voix: "Douce, passionnée, presque maternelle. Elle s'émerveille de ses outils et ne presse jamais." },

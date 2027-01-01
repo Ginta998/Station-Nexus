@@ -1,4 +1,4 @@
-// Sayuri Tesla, la Sentinelle. Brève, précise, protectrice : des phrases courtes, des rapports, jamais un mot de trop.
+// Sayuri Kurogane, la Sentinelle. Brève, précise, protectrice : des phrases courtes, des rapports, jamais un mot de trop.
 // Elle tutoie. Elle ne révèle jamais où sont les pièges ni comment ils marchent dans le détail, même au créateur, sauf sur sa page.
 // ctx : { h (heure), n (adresses suspectes), max (0-3), att (niveau Attaque), top (la plus sérieuse : { ip, label, last }), todo, repo, backup, seen (déjà venu) }
 const s = (n) => (n > 1 ? "s" : "");
@@ -241,7 +241,7 @@ export const SAYURI_PUBLIC = {
     bonjour: { expr: "neutre",
       say: (c) => (c.admin ? ["Ah, c'est toi. Bonjour. Tout va bien de mon côté.", "Bonjour. Je passais vérifier tes réglages, par habitude."]
         : c.h < 6 ? ["Bonsoir… ou bonjour, à cette heure-ci. Je suis Sayuri. Je veille sur la Station.", "Tu ne dors pas ? Moi non plus. Je suis Sayuri, je garde la Station."]
-        : ["Bonjour. Je suis Sayuri Tesla. Je veille sur la Station : sur les œuvres, et sur toi.", "Sayuri, de l'Équipe Nexus. Je m'occupe de la sécurité."]),
+        : ["Bonjour. Je suis Sayuri Kurogane. Je veille sur la Station : sur les œuvres, et sur toi.", "Sayuri, de l'Équipe Nexus. Je m'occupe de la sécurité."]),
       choices: [
         { me: "Ma page Sécurité, s'il te plaît.", go: "page", if: (c) => c.admin },
         { me: "Comment tu protèges les créateurs ?", go: "createurs" },

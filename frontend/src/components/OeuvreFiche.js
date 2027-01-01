@@ -266,7 +266,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
 
         {/* Rei à son poste (comme Sayuri dans la tour) : sa console, ses voyants, ce qui manque ; repliée sur téléphone */}
         <section className={"of-rei" + (reiOuvert ? " open" : "")} data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
-          <header className="of-rei-h"><span>Rei Tesla</span><i className={"of-led" + (manque.length ? " att" : " ok")} /><i className="of-led" /><i className="of-led" /></header>
+          <header className="of-rei-h"><span>Rei Kurogane</span><i className={"of-led" + (manque.length ? " att" : " ok")} /><i className="of-led" /><i className="of-led" /></header>
           <button type="button" className="of-rei-f" onClick={() => setReiOuvert((v) => !v)} aria-expanded={reiOuvert} aria-label="Ouvrir le poste de Rei" data-testid="fiche-rei-face"><Visage who="rei" expr={manque.length ? "neutre" : "heureuse"} /><i className="of-gr" aria-hidden="true" /></button>
           <div className="of-rei-d">
             <button type="button" className="of-rei-p" onClick={() => setReiOuvert((v) => !v)} aria-expanded={reiOuvert} data-testid="fiche-rei-phrase">{phrase}<IoChevronForward className="ch" size={16} /></button>

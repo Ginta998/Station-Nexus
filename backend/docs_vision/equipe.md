@@ -5,8 +5,8 @@ Portraits : The Spec-Tacular Pack (Fritzenko), licence « usage personnel et com
 
 | Membre | Domaine | Voix |
 |---|---|---|
-| Sayuri Tesla (armure rouge) | Sécurité et tour de contrôle | Brève, précise, protectrice. Tutoie. Dit toujours bonjour d'abord. |
-| Rei Tesla (mécano, sa sœur cadette) | L'Atelier | Un peu gauche, sincère, très compétente ; connaît le pseudo du créateur ; gestes entre astérisques. |
+| Sayuri Kurogane (armure rouge) | Sécurité et tour de contrôle | Brève, précise, protectrice. Tutoie. Dit toujours bonjour d'abord. |
+| Rei Kurogane (mécano, sa sœur cadette) | L'Atelier | Un peu gauche, sincère, très compétente ; connaît le pseudo du créateur ; gestes entre astérisques. |
 | Élise Maren (blouse) | Nexus Shop (créateurs) | Douce, maternelle ; ne presse jamais. |
 | Inès Kjoran | Le Marketplace, les prix, les ventes, les comptes (depuis le 25 décembre) | Guide du Marketplace, rude, du côté des artistes ; dans l'action (faire, quitte à se tromper), exigeante sans être psychorigide ; vouvoie par défaut. |
 | Mina Akami (rousse) | L'accueil, les Stations, le Voyage (depuis le 25 décembre) | La cheffe et la guide, pétillante à l'accueil, extrêmement exigeante avec elle-même et les autres (tout doit être parfait) ; vouvoie ; ralentit quand elle parle du Grand Noir. |

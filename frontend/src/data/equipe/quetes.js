@@ -287,7 +287,7 @@ export const QUETES = [
           sayuri: "*Sayuri pose la lampe. Elle appuie, d'un seul geste, comme on ouvre une porte qu'on a gardée fermée trop longtemps. Les lumières montent, une salle après l'autre.*",
           ensemble: "*Deux mains sur le même levier. Une main tachée d'huile, une main gantée. Elles appuient. Les lumières montent, une salle après l'autre.*",
         }[qc(m, "rallumer_main")] || "*Les lumières montent.*"), next: "e" },
-        e: { expr: "sourire", say: "*Sur tous les murs, du sol au plafond, des Stations dessinées. Des centaines. Dans chaque coin, le boîtier d'Élise fait réapparaître, trait par trait, ce que quelqu'un avait gratté :*\nun nom. Le même partout. Tesla. Leur père.", next: "f" },
+        e: { expr: "sourire", say: "*Sur tous les murs, du sol au plafond, des Stations dessinées. Des centaines. Dans chaque coin, le boîtier d'Élise fait réapparaître, trait par trait, ce que quelqu'un avait gratté :*\nun nom. Le même partout. Kurogane. Leur père.", next: "f" },
         f: { expr: "heureuse", say: "*Sayuri rit. Pas dans son poing. Fort. Si fort que l'écho fait le tour des salles.*\nRei la regarde comme on regarde une Station se rallumer.\n*Rei, à ⟨toi¦vous⟩, sans quitter sa sœur des yeux :* « Elle riait comme ça. Avant. »", next: "g" },
         g: { fin: true, expr: "rougit", say: "*Rei sort de sa poche de poitrine la clé au ruban rouge, celle qu'elle ne met jamais sur le trousseau. Elle la pose dans la serrure de la porte ronde, et elle la laisse là.*\nElle a plus besoin d'être dans ma poche. La porte reste ouverte, maintenant.", next: "@start" },
       } },
@@ -379,7 +379,7 @@ export const QUETES = [
         c: { fin: true, who: "mina", expr: "heureuse", say: "Rei a la clé de la salle. Elle vous attend à l'Atelier. *Un temps.* Et si elle fait tomber quelque chose ce soir, personne ne le note. C'est un ordre.", next: "@start" },
       } },
       { ensemble: true, who: "rei", where: ["atelier"], nodes: {
-        a: { expr: "neutre", say: "*La salle des cartes. Une grande table ronde, couverte d'une carte du Nexus dessinée à la main. Celle de Tesla. Cinq chaises, et une sixième, ajoutée ce soir.*\nChacune pose quelque chose sur la carte. Sans discours. Rei a dit « sans discours » trois fois.", next: "b" },
+        a: { expr: "neutre", say: "*La salle des cartes. Une grande table ronde, couverte d'une carte du Nexus dessinée à la main. Celle de Kurogane. Cinq chaises, et une sixième, ajoutée ce soir.*\nChacune pose quelque chose sur la carte. Sans discours. Rei a dit « sans discours » trois fois.", next: "b" },
         b: { expr: "inquiete", say: "*Sayuri pose ses lunettes. Rei, la clé au ruban rouge. Élise, un pinceau sec, qui ne l'est plus tout à fait. Inès, une fiche « Anonyme », barrée, avec un nom écrit dessus. Mina, son nouveau ticket, de travers.*\nElles ⟨te¦vous⟩ regardent.", choices: [
           { me: "Je pose ma première œuvre.", act: "eq:q:heritiers:oeuvre", go: "c" },
           { me: "Je pose mon nom, écrit à la main.", act: "eq:q:heritiers:nom", go: "c" },
@@ -432,9 +432,9 @@ export const QUETES = [
       } },
     ] },
 
-  // ================= 13. L'Archiviste (le passé d'Élise, et un rebondissement sur Tesla) =================
+  // ================= 13. L'Archiviste (le passé d'Élise, et un rebondissement sur Kurogane) =================
   { id: "archiviste", type: "histoire", quand: "Après « La collectionneuse » et « Rallumer la Station du père »", recompense: { type: "theme", id: "blackhole", souvenir: "La liste des noms" },
-    titre: "L'Archiviste", offre: "*Elle a une lettre à la main, et elle la tient comme quelque chose de sale.* L'ancien patron d'Élise propose un marché. Des milliers de noms rendus, contre les dessins de mon père. Je peux pas décider seule.", rappel: "Le marché de l'Archiviste n'a toujours pas de réponse.", resume: "L'ancien patron d'Élise propose un marché : rendre des milliers de noms effacés, en échange des dessins de Tesla. Les plans de toutes les portes du Nexus.", need: (m) => fini(m, "collectionneuse") && fini(m, "rallumer"),
+    titre: "L'Archiviste", offre: "*Elle a une lettre à la main, et elle la tient comme quelque chose de sale.* L'ancien patron d'Élise propose un marché. Des milliers de noms rendus, contre les dessins de mon père. Je peux pas décider seule.", rappel: "Le marché de l'Archiviste n'a toujours pas de réponse.", resume: "L'ancien patron d'Élise propose un marché : rendre des milliers de noms effacés, en échange des dessins de Kurogane. Les plans de toutes les portes du Nexus.", need: (m) => fini(m, "collectionneuse") && fini(m, "rallumer"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { who: "elise", expr: "inquiete", say: "*L'oreillette de Rei grésille. La voix d'Élise, qui tremble, ce qui n'arrive jamais.*\nRei. J'ai reçu un message. De mon ancien directeur, aux réseaux. Il se fait appeler l'Archiviste, maintenant. Il est avec eux, maintenant. Les Effaceurs.", next: "b" },
@@ -452,7 +452,7 @@ export const QUETES = [
         c: { fin: true, expr: "neutre", say: "*Elle éteint la liste.*\nIl veut un rendez-vous. À l'Atelier. Ce soir, après la fermeture. Rei sera là. Moi aussi. Toi aussi, si tu veux.", next: "@start" },
       } },
       { ensemble: true, who: "rei", where: ["atelier"], nodes: {
-        a: { who: "archiviste", expr: "neutre", say: "*Le soir. Il est déjà dans l'Atelier quand vous arrivez. Personne ne l'a vu passer. Un vieil homme, en noir et blanc, une clé à la main. Une clé avec un ruban. Gris.*\nBonsoir, mesdemoiselles Tesla.", next: "b" },
+        a: { who: "archiviste", expr: "neutre", say: "*Le soir. Il est déjà dans l'Atelier quand vous arrivez. Personne ne l'a vu passer. Un vieil homme, en noir et blanc, une clé à la main. Une clé avec un ruban. Gris.*\nBonsoir, mesdemoiselles Kurogane.", next: "b" },
         b: { who: "sayuri", expr: "serieuse", say: "*Sayuri est entre lui et Rei avant que quiconque ait bougé.*\nComment vous êtes entré ?", next: "c" },
         c: { who: "archiviste", expr: "neutre", say: "Avec la clé que votre père m'a donnée. *un temps* C'est moi qui ai avalé son nom. Il me l'a demandé. *Sa voix se casse, rit, se recolle.* Il avait bon goût. Les chasseurs du Flux cherchaient l'homme qui dessinait les portes. Sans nom, il devenait introuvable. Et ses filles aussi.", next: "d" },
         d: { expr: "surprise", say: "*Rei recule. Une boîte d'outils tombe. Personne ne la ramasse.*\n…Il a voulu disparaître ? Pour nous ?", next: "e" },

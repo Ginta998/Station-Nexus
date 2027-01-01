@@ -1,7 +1,7 @@
 import { tirerDefi } from "@/data/equipe/defis";
-// Rei Tesla, l'ingénieure de bord : l'Atelier, l'espace privé du créateur (et la mécanique de la Station).
+// Rei Kurogane, l'ingénieure de bord : l'Atelier, l'espace privé du créateur (et la mécanique de la Station).
 // Un peu gauche, sincère, très compétente : elle se détend en tête-à-tête. Elle ne parle qu'au créateur. Tutoie. Gestes entre astérisques.
-// Lore : la cadette des Tesla. Elle a grandi dans les salles des machines du Nexus, en l'an 4026, à réparer ce que les autres jetaient.
+// Lore : la cadette des Kurogane. Elle a grandi dans les salles des machines du Nexus, en l'an 4026, à réparer ce que les autres jetaient.
 // Elle collectionne les vieilles clés (une par Station réparée), chante faux en travaillant, frappe deux coups avant d'entrer.
 // Sa sœur Sayuri garde les portes ; Élise invente les artefacts, Rei les installe. Elle relit les œuvres en cachette (« ne le dis pas à Inès »).
 // ctx : { h, pseudo, taches, inbox, ms (dernier manuscrit) }
