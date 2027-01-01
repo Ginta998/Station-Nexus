@@ -234,7 +234,7 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .acx .xp .xp-c:not(.long) .xp-so b{-webkit-line-clamp:3!important}
 
 /* ==== 1er janvier, 11 h (Brichel) : plus de kanji géant derrière les titres ; un fond va d'un bord à l'autre de l'écran, ou il n'y en a pas ==== */
-.sx-exp.acx :is(.seclabel .kj,.sx-soutien .sk){display:none!important}
+.sx-exp.acx :is(.seclabel .kj,.sx-soutien .sk,.vz-k){display:none!important}
 .sx-exp.acx{--panp:-1px}
 .sx-exp.acx .nb.nb.nb:not(.nb-entete):not(:has(>.unp-rep))::before,.sx-exp.acx .nb-rangee.nb-rangee.nb-rangee .xp-bl.xp-bl::before{inset-inline:-100vw!important;border-inline:0!important;border-radius:0!important}
 .sx-exp.acx .nb.nb.nb.nb-nu::before,.sx-exp.acx .nb-rangee.nb-rangee.nb-nu .xp-bl.xp-bl::before{display:none!important}

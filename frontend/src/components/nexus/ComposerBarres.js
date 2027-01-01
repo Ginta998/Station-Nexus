@@ -16,7 +16,7 @@ export const crayon = (r) => { ouvrirCompo(); setTimeout(() => regler(r.id), 60)
 
 // le crayon d'un bloc : sur la ligne de son titre, comme celui d'une rangée ; sans titre, en haut à droite
 export function CrayonBloc({ k, v, nom }) {
-  const ref = useRef(null), [ou, setOu] = useState(null); useLayoutEffect(() => { setOu(ref.current?.parentElement?.querySelector(".seclabel") || null); }, [v]);
+  const ref = useRef(null), [ou, setOu] = useState(null); useLayoutEffect(() => { const n = ref.current?.parentElement; if (!n) return undefined; const f = () => setOu(n.querySelector(".seclabel") || null); f(); const o = new MutationObserver(f); o.observe(n, { childList: true, subtree: true }); return () => o.disconnect(); }, [v]); // le titre peut arriver après
   const b = <button type="button" className={"nb-cr" + (ou ? " la" : "")} onClick={(e) => { e.stopPropagation(); ouvrirCompo(); setTimeout(() => { compo({ sel: "b:" + k, et: 0 }); versItem(k); }, 60); }} aria-label={`Modifier ${nom}`} title="Modifier ce bloc" data-testid={"bloc-crayon-" + k}><IoPencil size={17} /></button>;
   return <><i ref={ref} hidden />{ou ? createPortal(b, ou) : b}</>;
 }
