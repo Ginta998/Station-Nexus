@@ -103,7 +103,11 @@
     const k = n.tagName === "LINK" && String(n.href).split("/static/css/")[1]; if (!k) return pose(n);
     STYLES.then((T) => { if (T[k]) { const e = document.createElement("style"); e.textContent = T[k].replace(/url\(M:([^)]+)\)/g, (_, x) => `url("${window.__M(x)}")`); pose(e); } setTimeout(() => n.onload && n.onload({ type: "load" })); }); return n; };
   const barre = document.getElementById("barre"); let eu = 0;
-  const lit = async (f, n) => { const r = await vrai(R + f), l = r.body.getReader(), c = []; for (;;) { const { done, value } = await l.read(); if (done) break; c.push(value); eu += value.length; if (n) barre.style.transform = `scaleX(${Math.min(1, eu / window.__POIDS)})`; } return new Blob(c); };
+  // un fichier qui ne vient pas est redemandé, jusqu'à cinq fois ; rien reçu pendant douze secondes compte comme une panne (1er janv., « la station ne s'ouvre pas »)
+  const montre = () => { barre.style.transform = `scaleX(${Math.min(1, eu / window.__POIDS)})`; window.__RECU = Date.now(); }, pause = (t) => new Promise((r) => setTimeout(r, t));
+  const lit = async (f, n) => { for (let k = 0; ; k++) { let ici = 0, garde; const A = new AbortController(), veille = () => { clearTimeout(garde); garde = setTimeout(() => A.abort(), 12000); };
+    try { veille(); const r = await vrai(R + f, { signal: A.signal, ...(k ? { cache: "reload" } : {}) }); if (!r.ok) throw new Error(f + " " + r.status); const l = r.body.getReader(), c = []; for (;;) { const { done, value } = await l.read(); if (done) break; veille(); c.push(value); if (n) { ici += value.length; eu += value.length; montre(); } } clearTimeout(garde); return new Blob(c); }
+    catch (e) { clearTimeout(garde); eu -= ici; if (k >= 4) { if (n) window.__PANNE && window.__PANNE(String(e.message || e)); throw e; } await pause(500 + k * 900); } } };
   const texte = (f, n) => lit(f, n).then((b) => b.text());
   // un paquet d'images : un sommaire, puis les images bout à bout. Rien n'est lu avant qu'on la regarde, le téléphone garde sa mémoire
   const paquet = async (f, n) => { const b = await lit(f + ".bin", n), d = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), s = JSON.parse(await b.slice(4, 4 + d).text()); for (const k in s) B[k] = [b, 4 + d + s[k][0], s[k][1]]; };
@@ -119,7 +123,7 @@
     PLUS.then(() => { const f = document.createElement("style"); f.textContent = POLI.join("").replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${window.__M(n)}")`); document.head.append(f);
       const va = (L) => { for (const r of L) { if (r.cssRules?.length && !r.style) va(r.cssRules); else if (r.style && r.cssText.includes("#M:")) for (const p of [...r.style]) { const v = r.style.getPropertyValue(p); if (v.includes("#M:")) r.style.setProperty(p, v.replace(/url\("[^"]*#M:([^"]+)"\)/g, (_, n) => `url("${att(n)}")`), r.style.getPropertyPriority(p)); } } }; try { va(st.sheet.cssRules); } catch (_) { /* rien */ } });
     texte("suite.json").then((t) => CSS2(JSON.parse(t))).catch(() => CSS2({}));
-    const js = document.createElement("script"); js.src = R + "station.js"; document.body.append(js);
+    const js = {}, lance = (k) => { const z = document.createElement("script"); z.src = R + "station.js"; z.onload = () => js.onload(); z.onerror = () => { z.remove(); if (k < 4) setTimeout(lance, 700, k + 1); else window.__PANNE && window.__PANNE("station.js"); }; document.body.append(z); }; lance(0);
     js.onload = () => { setTimeout(() => (DL.vignettes = DL.vignettes || paquet("vignettes").catch(() => { delete DL.vignettes; })), 200); const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
       Promise.all([paquet("images2").catch(() => {}), paquet("polices").catch(() => {})]).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); });
 const p = document.getElementById("nx-pre"), t0 = Date.now(), la = setInterval(() => { if (!document.querySelector(".hero,[data-bloc]") && Date.now() - t0 < 6000) return; clearInterval(la); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 450); } }, 60); };
