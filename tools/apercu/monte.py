@@ -80,15 +80,17 @@ S={x[1:]:b64(B+x[1:]) for x in V if x.startswith('/sons/') and x.endswith('mp3')
 I2=json.load(open(O+'images2.json')); I1=json.load(open(O+'images.json'))
 APRES=[k for k in I1 if k.startswith(('portraits/','cosmic-bunny/','equipe/'))]
 for k in APRES: I2[k]=I1.pop(k)
-DP={}; PK=[{} for _ in range(8)]; enCss=css+open(O+'suite.json').read()
+# chaque décor est un fichier à lui, demandé par le navigateur quand on le montre ; les vignettes des décors ont leur paquet, qui part tout de suite
+DP={}; VG={}; enCss=css+open(O+'suite.json').read()
 for k,v in list(I2.items()):
     n=len(v)*3//4
-    if n<7000 and not k.startswith('thumb'): I1[k]=I2.pop(k)
-    elif n>32000 and not k.endswith('woff2') and '/' not in k and k not in enCss: i=min(range(8),key=lambda j:sum(map(len,PK[j].values()))); PK[i][k]=I2.pop(k); DP[k]=i
-for i,d in enumerate(PK): json.dump(d,open(O+f'd{i}.json','w'))
+    if k.startswith('thumb'): VG[k]=I2.pop(k); DP[k]='vignettes'
+    elif n<7000: I1[k]=I2.pop(k)
+    elif n>24000 and not k.endswith('woff2') and '/' not in k: open(O+'m/'+k,'wb').write(base64.b64decode(I2.pop(k))); gros.append(k)
+json.dump(VG,open(O+'vignettes.json','w'))
 json.dump(I2,open(O+'images2.json','w')); json.dump(I1,open(O+'images.json','w')); print('à part',len(os.listdir(O+'m')))
 import struct
-for f in ['images','images2','polices','sons']+POLF+[f'd{i}' for i in range(8)]: # un seul fichier par paquet : sommaire, puis les octets
+for f in ['images','images2','polices','sons']+POLF+['vignettes']: # un seul fichier par paquet : sommaire, puis les octets
     d=json.load(open(O+f+'.json')); s={}; c=[]; o=0
     for k,v in d.items(): x=base64.b64decode(v); s[k]=[o,len(x)]; c.append(x); o+=len(x)
     t=json.dumps(s,separators=(',',':')).encode(); open(O+f+'.bin','wb').write(struct.pack('<I',len(t))+t+b''.join(c)); os.remove(O+f+'.json')

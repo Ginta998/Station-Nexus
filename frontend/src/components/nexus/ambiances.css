@@ -1,0 +1,52 @@
+/* Les ambiances d'une rangée : un lieu entier, d'un bord à l'autre. Dégradés seulement ; rien ne bouge, sauf la bougie du grimoire. */
+.xp[data-sc]{position:relative;isolation:isolate;padding-block:20px 26px;color:var(--text-primary)}
+.xp[data-sc]::before{content:"";position:absolute;z-index:-1;inset:0 -100vw;pointer-events:none;background:var(--bg-primary)}
+.xp[data-sc]{--ink:var(--text-primary);--mu:var(--text-secondary);--sf:var(--bg-primary)}.xp[data-sc] :is(h3,.xp-so b){color:var(--text-primary)!important;text-shadow:none!important}.xp[data-sc] .xp-so i{color:var(--text-secondary)!important}
+.acx .xp[data-sc] .xp-r>header{margin-top:0}
+/* Musée : un mur de velours, chaque œuvre sous sa lampe */
+.xp[data-sc=musee]{--bg-primary:#3d1419;--bg-secondary:#2c0d12;--text-primary:#f8ead2;--text-secondary:#d3b58f}
+.xp[data-sc=musee]::before{background:radial-gradient(60% 34% at 50% 0,rgba(255,214,140,.3),transparent),repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 1px,transparent 1px 34px),linear-gradient(180deg,#571d25,#3d1419 60%,#260a0e)}
+.xp[data-sc=musee] .xp-v::after{content:"";position:absolute;z-index:4;left:50%;top:-13px;width:42%;height:6px;margin-left:-21%;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#f3d78c,#8f6420)}
+.xp[data-sc=musee] .xp-l{padding-top:20px!important}
+/* Bibliothèque : des boiseries et une planche */
+.xp[data-sc=bibli]{--bg-primary:#3a2213;--bg-secondary:#2a170b;--text-primary:#fbeed7;--text-secondary:#d9b78c}
+.xp[data-sc=bibli]::before{background:radial-gradient(70% 60% at 50% 0,rgba(255,196,112,.26),transparent),repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0 2px,rgba(255,220,170,.09) 2px 3px,transparent 3px 92px),repeating-linear-gradient(91deg,rgba(0,0,0,.13) 0 1px,transparent 1px 7px),linear-gradient(180deg,#6b4226,#45290f 70%,#2a170b)}
+/* Grimoire : le cuir, la pénombre et une bougie */
+.xp[data-sc=grimoire]{--bg-primary:#150d08;--bg-secondary:#0e0805;--text-primary:#f0dcb4;--text-secondary:#b9966a}
+.xp[data-sc=grimoire]::before{background:radial-gradient(rgba(0,0,0,.34) 1px,transparent 1.4px) 0 0/6px 6px,radial-gradient(54% 80% at 50% 56%,#6b3a17,#2b160a 58%,#120a06)}
+.xp[data-sc=grimoire]::after{content:"";position:absolute;z-index:-1;inset:0 -100vw;pointer-events:none;background:linear-gradient(180deg,#b98a42 0 1px,transparent 1px 4px,rgba(185,138,66,.5) 4px 5px,transparent 5px calc(100% - 5px),rgba(185,138,66,.5) calc(100% - 5px) calc(100% - 4px),transparent calc(100% - 4px) calc(100% - 1px),#b98a42 calc(100% - 1px))}
+/* Tirages : une table claire, des photos au bord blanc */
+.xp[data-sc=tirage]{--bg-primary:#d9cfbc;--bg-secondary:#c9bda6;--text-primary:#2b241b;--text-secondary:#66594a}
+.xp[data-sc=tirage]::before{background:repeating-linear-gradient(0deg,rgba(90,70,40,.05) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(90,70,40,.05) 0 1px,transparent 1px 4px),linear-gradient(180deg,#e4dbc9,#cfc3ac)}
+.xp[data-sc=tirage] .xp-c:nth-child(odd) .xp-v{rotate:-1.3deg}.xp[data-sc=tirage] .xp-c:nth-child(even) .xp-v{rotate:1.1deg}
+/* Salle obscure : le faisceau du projecteur et les fauteuils */
+.xp[data-sc=salle]{--bg-primary:#050507;--bg-secondary:#0b0b10;--text-primary:#f1f1f4;--text-secondary:#9b9ba8;padding-bottom:62px}
+.xp[data-sc=salle]::before{background:conic-gradient(from 154deg at 50% -6%,transparent,rgba(226,234,255,.34) 20deg,rgba(226,234,255,.34) 32deg,transparent 52deg),#050507}
+.xp[data-sc=salle]::after{content:"";position:absolute;inset:auto -100vw 0;height:40px;pointer-events:none;background:radial-gradient(21px 30px at 50% 100%,#571019 97%,transparent) 50% 100%/50px 40px repeat-x,linear-gradient(0deg,#2b070c 9px,transparent 9px)}
+/* Néon : la grille qui file vers l'horizon */
+.xp[data-sc=neon]{--bg-primary:#080612;--bg-secondary:#0d0a1c;--text-primary:#f4f1ff;--text-secondary:#a79fce}
+.xp[data-sc=neon]::before{background:linear-gradient(0deg,transparent calc(42% - 1px),color-mix(in srgb,var(--brand) 90%,#fff) calc(42% - 1px) calc(42% + 1px),transparent calc(42% + 1px)),linear-gradient(180deg,#080612 58%,transparent 58% 62%,transparent),repeating-linear-gradient(90deg,color-mix(in srgb,var(--brand) 46%,transparent) 0 1px,transparent 1px 38px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--brand) 46%,transparent) 0 1px,transparent 1px 20px),linear-gradient(180deg,#080612 50%,color-mix(in srgb,var(--brand) 26%,#080612))}
+/* Cristal : du verre et de la lumière qui se décompose */
+.xp[data-sc=cristal]{--bg-primary:#14304a;--bg-secondary:#0f2438;--text-primary:#f5fbff;--text-secondary:#b4d2e4}
+.xp[data-sc=cristal]::before{background:linear-gradient(118deg,transparent 20%,rgba(255,255,255,.16) 20% 29%,transparent 29% 52%,rgba(255,255,255,.1) 52% 56%,transparent 56% 74%,rgba(255,190,240,.16) 74% 88%,transparent 88%),linear-gradient(135deg,#2b6d8d,#274a7c 45%,#54407f 80%,#2f6f83)}
+/* Arcade : les bandes de la borne */
+.xp[data-sc=arcade]{--bg-primary:#120c2b;--bg-secondary:#0d081f;--text-primary:#fff6d6;--text-secondary:#b9a9ef}
+.xp[data-sc=arcade]::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 4px),linear-gradient(0deg,#ff3d81 0 7px,#120c2b 7px 11px,#ffb52e 11px 18px,#120c2b 18px 22px,#27d3e0 22px 29px,transparent 29px),radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px) 0 0/46px 38px,linear-gradient(180deg,#2c1a63,#120c2b)}
+.xp[data-sc=arcade]{padding-bottom:50px}.xp[data-sc=arcade]{--brand:#ffb52e}
+/* Miroir noir : une laque où tout se reflète */
+.xp[data-sc=miroir]{--bg-primary:#0c0d11;--bg-secondary:#08090c;--text-primary:#f4f5f7;--text-secondary:#9ba0ab}
+.xp[data-sc=miroir]::before{background:radial-gradient(70% 60% at 50% 20%,#4b515e,transparent),linear-gradient(180deg,#1f222a,#0c0d11 64%,#25282f 74%,#08090c)}
+/* Noir et blanc : une galerie blanche, la couleur revient quand on touche */
+.xp[data-sc=argent]{--bg-primary:#e9e9e7;--bg-secondary:#dcdcd9;--text-primary:#161616;--text-secondary:#5d5d5d}
+.xp[data-sc=argent]::before{background:linear-gradient(180deg,#f6f6f4,#e6e6e3 78%,#bdbdb9 78.5%,#d4d4d0)}
+/* Estampe : le grand soleil et les vagues */
+.xp[data-sc=estampe]{--bg-primary:#ead9b6;--bg-secondary:#dcc79d;--text-primary:#25324a;--text-secondary:#6b5f4b;padding-bottom:52px}
+.xp[data-sc=estampe]::before{background:radial-gradient(circle min(44vw,210px) at 50% 46%,#c9402c 99%,transparent),linear-gradient(180deg,#f1e3c6,#e3cda0)}
+.xp[data-sc=estampe]::after{content:"";position:absolute;inset:auto -100vw 0;height:36px;pointer-events:none;background:radial-gradient(circle at 50% 100%,#ead9b6 0 4px,#27476b 4px 8px,#ead9b6 8px 12px,#27476b 12px 16px,#ead9b6 16px 18px,transparent 18px) 50% 100%/36px 18px repeat-x,radial-gradient(circle at 50% 100%,#ead9b6 0 4px,#27476b 4px 8px,#ead9b6 8px 12px,#27476b 12px 16px,#ead9b6 16px 18px,transparent 18px) calc(50% + 18px) 0/36px 18px repeat-x,linear-gradient(0deg,#27476b 9px,transparent 9px)}
+/* en petit : le même lieu, à la taille de l'image */
+.mi-r .xp[data-sc],.mi-x .xp[data-sc]{height:100%;padding-block:14px 30px;box-sizing:border-box}
+/* Grand écran : de l'air au-dessus de l'affiche */
+@media(max-width:800px){.acx .xp[data-vue=ecran] .xp-s{margin-top:26px}}
+@media(max-width:800px){.acx .xp[data-vue=ecran] .xp-g .xp-ou{top:calc(var(--h)/2)}.acx .xp[data-vue=ecran] .xp-g .xp-ou span{top:calc(var(--h)/2 + 36px)}}
+/* sur ordinateur : l'image entière à droite, jamais coupée ni sous le texte */
+@media(min-width:801px){.acx .xp[data-vue=ecran] .xp-gi:not(:has(.deb)){width:min(62%,calc(var(--h)*16/9))}.acx .xp[data-vue=ecran] .xp-gi:not(:has(.deb))::after{background:linear-gradient(90deg,var(--g),transparent 9%)}}

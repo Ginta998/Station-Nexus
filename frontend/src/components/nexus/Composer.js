@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose } from "react-icons/io5";
 import { bgUrl, posterUrl } from "@/lib/api";
-import { avecStyle, lookDe, BLOCS, blocOf, CARTE, ETAGERES, HAB, OBJ_SURVOL, STYLES_CARTE, TEXTE, useBlocs } from "@/lib/blocs";
+import { avecStyle, lookDe, BLOCS, blocOf, CARTE, ETAGERES, HAB, OBJ_SURVOL, AMBIANCES, TEXTE, useBlocs } from "@/lib/blocs";
 import { toast } from "sonner";
 import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, dispoDe, enleve, estNote, fondNote, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, regleBloc, SOURCES, sourceDe, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
 import { progressOf, useObjs } from "@/components/nexus/HomeBlocs";
@@ -31,6 +31,12 @@ function SonTexte({ k }) {
 }
 // Cartes ou objets : le premier choix, celui qui décide de la suite
 const Genre = ({ o, onPick, list, covers, look }) => <div className="cpo-ts cpo-ge">{[[0, "Cartes", "Les affiches"], [1, "Objets", "Livres, cassettes, vinyles"]].map(([x, l, dit]) => <Tuile key={x} on={!!o === !!x} titre={l} dit={dit} onClick={() => onPick(x)} tid={"compo-genre-" + (x ? "objets" : "cartes")}><Mini list={list} covers={covers} look={look} objets={!!x} /></Tuile>)}</div>;
+// La taille et les espaces, qu'on fait glisser : la rangée change au-dessus, tout de suite
+function Mesures({ k, h }) {
+  const t = useRef(0), pose = (p) => { cancelAnimationFrame(t.current); t.current = requestAnimationFrame(() => regleBloc(k, p)); };
+  return <div className="cpo-me">{[["tz", "Taille des œuvres", 50, 160, 5, 100, "%"], ["ec", "Espace entre elles", 0, 300, 10, { serre: 50, large: 170 }[h.air] || 100, "%"], ["hv", "Espace au-dessus et au-dessous", 0, 120, 4, null, ""]].map(([c, nom, a, b, pas, d, u]) => { const v = h[c] ?? d; return <label key={c}><span>{nom}<i>{v == null ? "Du thème" : v + u}</i></span><input type="range" min={a} max={b} step={pas} value={v ?? 20} onChange={(e) => pose({ [c]: +e.target.value })} style={{ "--p": ((v ?? 20) - a) / (b - a) }} data-testid={"compo-mesure-" + c} /></label>; })}
+    {["tz", "ec", "hv"].some((c) => h[c] != null) && <button type="button" onClick={() => pose({ tz: undefined, ec: undefined, hv: undefined })} data-testid="compo-mesure-origine">Remettre comme au départ</button>}</div>;
+}
 // Ce qu'on montre : la même question pour ajouter une rangée et pour la changer ; rien ici ne touche au présentoir
 function Quoi({ s, pose, rayons, toutes, covers, list }) {
   const k = sourceDe(s), B = ({ v, on, onClick, tid, children }) => <button type="button" className={on ? "on" : ""} aria-pressed={on} onClick={onClick} data-testid={tid} key={v}>{children}</button>;
@@ -41,14 +47,14 @@ function Quoi({ s, pose, rayons, toutes, covers, list }) {
     {k === "w" && <><h4>Touche tes œuvres, dans l'ordre</h4><div className="cpo-o">{toutes.map((x) => { const i = s.w.indexOf(x.id); return <button type="button" key={x.id} className={i >= 0 ? "on" : ""} aria-pressed={i >= 0} onClick={() => pose({ w: i >= 0 ? s.w.filter((y) => y !== x.id) : [...s.w, x.id] })} data-testid={"compo-oeuvre-" + x.id}><span>{covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" /> : <i lang="ja">{x.emblem}</i>}{i >= 0 && <u>{i + 1}</u>}</span><b>{x.title}</b></button>; })}</div></>}</>;
 }
 // Le style de la rangée : des modèles entiers d'abord, puis chaque effet, montré sur une œuvre
-const PAGES = (o, T) => [["Modèles", null], o ? ["Objet", ["angle", "taille"]] : ["Carte", ["dessin", ...(T.dessin === "nue" ? ["forme", "matiere", "contour"] : []), "taille"]], ["Lumière", ["reflet", "lumiere", ...(T.lumiere !== "aucune" ? ["couleur", "force"] : []), ...(o ? [] : ["miroir", "fond"])]], ["Choisie", ["marque", "vedette", "touche"]], ["Arrivée", ["arrivee"]]];
+const PAGES = (o, T) => [["Ambiances", null], o ? ["Objet", ["angle", "taille"]] : ["Carte", ["dessin", ...(T.dessin === "nue" ? ["forme", "matiere", "contour"] : []), "taille"]], ["Lumière", ["reflet", "lumiere", ...(T.lumiere !== "aucune" ? ["couleur", "force"] : []), ...(o ? [] : ["miroir", "fond"])]], ["Choisie", ["marque", "vedette", "touche"]], ["Arrivée", ["arrivee"]]];
 function Style({ r, look, list, covers, o }) {
   const acc = useAccueil(), [pg, setPg] = useState(0); const st0 = r.st || acc.style, st = st0 && Object.keys(st0).length ? st0 : null, l = lookDe(avecStyle(look, st), o), T = o ? l.objet : l.carte, l2 = { ...l, carte: T }, c = o ? "o" : "c";
   const pose = (x) => changeRangee(r.id, { st: x || {} }), un = (k, v) => { pose(k === "touche" ? { ...st, touche: v } : { ...st, [c]: { ...st?.[c], [k]: v } }); if (k === "arrivee") rejouer(); };
   const petit = list.slice(0, 2), P = PAGES(o, T), n = Math.min(pg, P.length - 1);
   return <><div className="cpo-s cpo-sn">{P.map(([nom], i) => <button type="button" key={nom} className={n === i ? "on" : ""} aria-pressed={n === i} onClick={() => setPg(i)} data-testid={"compo-style-page-" + i}>{nom}</button>)}</div>
     {!n && <div className="cpo-ts cpo-sty"><Tuile on={!st} titre="Comme le thème" onClick={() => pose(null)} tid="compo-style-theme"><Mini list={petit} covers={covers} look={look} objets={o} /></Tuile>
-      {Object.entries(STYLES_CARTE).map(([k, v]) => <Tuile key={k} on={st?.style === k} titre={v.nom} onClick={() => pose({ style: k })} tid={"compo-style-" + k}><Mini list={petit} covers={covers} look={avecStyle(look, { style: k })} objets={o} /></Tuile>)}</div>}
+      {Object.entries(AMBIANCES).map(([k, v]) => <Tuile key={k} on={st?.sk === k} titre={v.nom} onClick={() => pose({ ...v.st, sk: k })} tid={"compo-style-" + k}><Mini list={petit} covers={covers} look={avecStyle(look, v.st)} objets={o} /></Tuile>)}</div>}
     {n > 0 && P[n][1].map((k) => { const O = k === "touche" ? OBJ_SURVOL : CARTE[k].o, v0 = k === "touche" ? l.touche || "" : T[k]; return <div key={k}><h4>{k === "touche" ? "Quand on la touche" : CARTE[k].label}</h4><div className="cpo-ts trois">{O.map(([v, nom]) => <Tuile key={v} on={v0 === v} titre={nom} onClick={() => un(k, v)} tid={`compo-${k}-${v || "origine"}`}><Effet list={list} covers={covers} look={l2} objets={o} k={k} v={v} /></Tuile>)}</div></div>; })}
     <button type="button" className="cpo-plus" onClick={() => { stylePartout(st); toast.success("Toutes les rangées ont ce style"); }} data-testid="compo-style-partout">Mettre ce style à toutes les rangées</button></>;
 }
@@ -93,7 +99,8 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
   const E = r && [
     () => <Quoi s={r.s} pose={(x) => pose({ s: x })} rayons={rayons} toutes={toutes} covers={covers} list={perso ? null : list} />,
     () => <><Genre o={r.o} onPick={(o) => !!o !== !!r.o && pose({ o, v: DISPO[o ? "objets" : "cartes"].some(([k]) => k === r.v) ? r.v : "face", neuf: 0 })} list={vu} covers={covers} look={look} />
-      <h4>Comment les poser</h4><div className="cpo-ts">{dispoDe(r).map(([k, nom, m]) => <Tuile key={k} on={vraieDispo(r, n) === k} off={n < m} titre={nom} dit={n < m ? `À partir de ${m} œuvres` : ""} onClick={() => { pose({ v: k, neuf: 0 }); versRangee(r.id); }} tid={`compo-dispo-${r.o ? "o" : "c"}-${k}`}><Mini list={vu} covers={covers} look={look} objets={!!r.o} etat={etat[r.s.r]} v={n < m ? "face" : k} /></Tuile>)}</div></>,
+      <h4>Comment les poser</h4><div className="cpo-ts">{dispoDe(r).map(([k, nom, m]) => <Tuile key={k} on={vraieDispo(r, n) === k} off={n < m} titre={nom} dit={n < m ? `À partir de ${m} œuvres` : ""} onClick={() => { pose({ v: k, neuf: 0 }); versRangee(r.id); }} tid={`compo-dispo-${r.o ? "o" : "c"}-${k}`}><Mini list={vu} covers={covers} look={look} objets={!!r.o} etat={etat[r.s.r]} v={n < m ? "face" : k} /></Tuile>)}</div>
+      <h4>Leur taille, leur espace</h4><Mesures k={"r:" + r.id} h={habDe(acc, "r:" + r.id)} /></>,
     () => <Style r={r} look={lookT} list={vu} covers={covers} o={!!r.o} />,
     () => <LeBloc k={"r:" + r.id} r={r} look={look} im={im} cartes={!r.o && vraieDispo(r, n) === "face"} auto={!list[0] || !!list[0].paysage} theme={lookT.hab.explorer} />,
   ][et];

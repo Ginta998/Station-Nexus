@@ -24,7 +24,7 @@
   const vide = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", faits = {};
   const lien = (k) => faits[k] || (B[k] ? (faits[k] = Array.isArray(B[k]) ? URL.createObjectURL(B[k][0].slice(B[k][1], B[k][1] + B[k][2], typ(k))) : url64(B[k], typ(k))) : "");
   const GROS = new Set(window.__GROS || []), DP = window.__DP || {}, DL = {}; // les grands décors : huit paquets, chacun demandé seulement quand on montre l'une de ses images
-  const besoin = (n) => (B[n] || B[(window.__SEC || {})[n]] ? Promise.resolve() : n in DP ? (DL[DP[n]] = DL[DP[n]] || paquet("d" + DP[n]).catch(() => { delete DL[DP[n]]; })) : PLUS), besoins = (c) => Promise.all([...c.matchAll(/nxm:([\w.-]+)/g)].map((m) => besoin(m[1])));
+  const besoin = (n) => (B[n] || B[(window.__SEC || {})[n]] ? Promise.resolve() : n in DP ? (DL[DP[n]] = DL[DP[n]] || paquet(DP[n]).catch(() => { delete DL[DP[n]]; })) : PLUS), besoins = (c) => Promise.all([...c.matchAll(/nxm:([\w.-]+)/g)].map((m) => besoin(m[1])));
   window.__M = (n) => (GROS.has(n) ? R + "m/" + n : lien(n) || (B2 && !(n in DP) ? vide : "nxm:" + n));
   window.__LIEN = lien; window.__FAITS = faits;
   window.__IM = (id, q) => lien(id + "/" + q + ".webp") || vide;
@@ -114,10 +114,13 @@
     setInterval(() => { try { const v = [...new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "")))].filter((f) => FAM[f]); if (v.length) localStorage.setItem("nx_polices", JSON.stringify(v.slice(0, 12))); } catch (_) { /* rien */ } }, 6000);
     const [, j, c] = await Promise.all([paquet("images", 1), texte("donnees.json", 1), texte("station.css", 1), pol]);
     D = JSON.parse(j); Object.assign(D["/auth/me"].user.preferences, { sx_theme: localStorage.getItem("sx_theme") || "os-terres", sx_textscale_mobile: localStorage.getItem("sx_textscale_mobile") || "xl" });
-    const st = document.createElement("style"); const mise = () => { st.textContent = c.replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${B[n] || GROS.has(n) ? window.__M(n) : vide}")`); }; mise(); document.head.append(st); if (/url\(M:/.test(c)) PLUS.then(mise);
+// la feuille de style n'est écrite qu'une fois : ce qui arrive après se pose règle par règle (la réécrire faisait clignoter la page)
+    const st = document.createElement("style"), POLI = []; st.textContent = c.replace(/@font-face\s*{[^}]*}/g, (f) => { if (/url\(M:/.test(f) && ![...f.matchAll(/url\(M:([^)]+)\)/g)].every((m) => B[m[1]])) { POLI.push(f); return ""; } return f; }).replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${B[n] || GROS.has(n) ? window.__M(n) : vide + "#M:" + n}")`); document.head.append(st);
+    PLUS.then(() => { const f = document.createElement("style"); f.textContent = POLI.join("").replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${window.__M(n)}")`); document.head.append(f);
+      const va = (L) => { for (const r of L) { if (r.cssRules?.length && !r.style) va(r.cssRules); else if (r.style && r.cssText.includes("#M:")) for (const p of [...r.style]) { const v = r.style.getPropertyValue(p); if (v.includes("#M:")) r.style.setProperty(p, v.replace(/url\("[^"]*#M:([^"]+)"\)/g, (_, n) => `url("${att(n)}")`), r.style.getPropertyPriority(p)); } } }; try { va(st.sheet.cssRules); } catch (_) { /* rien */ } });
     texte("suite.json").then((t) => CSS2(JSON.parse(t))).catch(() => CSS2({}));
     const js = document.createElement("script"); js.src = R + "station.js"; document.body.append(js);
-    js.onload = () => { const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
+    js.onload = () => { setTimeout(() => besoin(Object.keys(DP)[0] || ""), 200); const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
       Promise.all([paquet("images2").catch(() => {}), paquet("polices").catch(() => {})]).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); });
 const p = document.getElementById("nx-pre"), t0 = Date.now(), la = setInterval(() => { if (!document.querySelector(".hero,[data-bloc]") && Date.now() - t0 < 6000) return; clearInterval(la); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 450); } }, 60); };
   })();
