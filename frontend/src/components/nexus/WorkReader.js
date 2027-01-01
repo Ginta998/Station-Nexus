@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Cartons } from "@/components/nexus/Anime";
 import { createPortal } from "react-dom";
 import { IoArrowForward, IoChatbubbleEllipsesOutline, IoClose } from "react-icons/io5";
 import { Reader, htmlToAlexBlocks } from "@/components/atelier/AlexCore";
 import { useApp } from "@/context/AppContext";
-import { chapterAudioUrl, readingAudioUrl, mediaUrl, hit } from "@/lib/api";
+import { bgUrl, chapterAudioUrl, readingAudioUrl, mediaUrl, hit } from "@/lib/api";
 import { markDone } from "@/lib/shelf";
 import PassageLayer from "@/components/nexus/PassageLayer";
 import PlancheReader, { aPlanches } from "@/components/nexus/PlancheReader";
@@ -235,6 +236,7 @@ function WorkReaderLivre({ item: oeuvre, entry, unitKey = "chapters", catLabel, 
     <div className={"wr-wm" + (extrait ? " ex" : "")} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i}>{extrait ? "EXTRAIT · STATION NEXUS" : `${filigraneName()} · STATION NEXUS`}</span>)}</div>, document.body);
   return (<>
     {endCard}{wm}
+    {curUnit && <Cartons ci={ci} affiche={!oeuvre?.has_bg} titre={curUnit.title || ""} numero={map[ci] + 1} mot={unitKey === "episodes" ? "Épisode" : "Chapitre"} image={oeuvre?.has_bg ? bgUrl(oeuvre.id, oeuvre.updated_at) : cover} />}
     {essai && <LesPages v={essai} set={setEssai} codex={format === "codex"} fermer={() => setEssai(null)} garder={async () => { const ok = await onPages(essai); if (ok) setEssai(null); return ok; }} />}
     <RadioEngine radio={radio} />
     {curUnit && <PassageLayer item={item} unit={curUnit} unitIndex={map[ci]} unitLabel={`${unitKey === "episodes" ? "Épisode" : "Chapitre"} ${map[ci] + 1}`} />}

@@ -91,7 +91,7 @@ export default function ThemeRuntime() {
   const menu = d?.menu || {}; const fen = d?.fenetres || {}; const anim = d?.anim || {}; const tune = d?.bg?.type === "scene" ? d?.bg?.tune || {} : {};
   useEffect(() => {
     const el = document.documentElement;
-    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement };
+    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement, "data-ombre": anim.ombre, "data-trame": anim.trame, "data-cadence": anim.cadence, "data-carton": anim.carton, "data-ecrans": anim.ecrans };
     if (!d) return; // thème pas encore connu : on garde l'apparence posée au démarrage (rien ne saute)
     Object.entries(attrs).forEach(([k, v]) => (v ? el.setAttribute(k, v) : el.removeAttribute(k)));
     // 22 déc. : retenus pour la prochaine ouverture (posés avant même le chargement : la barre du haut a tout de suite sa hauteur)
@@ -100,7 +100,7 @@ export default function ThemeRuntime() {
     const f = [tune.teinte ? `hue-rotate(${tune.teinte}deg)` : "", tune.sat != null && tune.sat !== 100 ? `saturate(${tune.sat}%)` : "", tune.lum != null && tune.lum !== 100 ? `brightness(${tune.lum}%)` : ""].filter(Boolean).join(" ");
     if (f) el.style.setProperty("--scene-f", f); else el.style.removeProperty("--scene-f");
     if (tune.op != null && tune.op !== 100) el.style.setProperty("--scene-o", tune.op / 100); else el.style.removeProperty("--scene-o");
-  }, [!!d, pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, tune.teinte, tune.sat, tune.lum, tune.op]);
+  }, [!!d, pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, anim.ombre, anim.trame, anim.cadence, anim.carton, anim.ecrans, tune.teinte, tune.sat, tune.lum, tune.op]);
   // Taille du titre du thème en haut de l'accueil (bloc En-tête), en % : réglable dans Nexus OS › Blocs
   const tt = d?.titre_taille;
   useEffect(() => { const el = document.documentElement; if (tt && tt !== 100) el.style.setProperty("--nx-titre", tt / 100); else el.style.removeProperty("--nx-titre"); }, [tt]);
@@ -194,7 +194,7 @@ export default function ThemeRuntime() {
     : pages.transition && pages.transition !== "fondu" ? <div className={"nx-pt-ov pt-" + pages.transition} aria-hidden="true" /> : null;
   const b = d.bg || {};
   const cfx = d.cursor_fx && d.cursor_fx !== "none" ? <CursorFx type={d.cursor_fx} color={d.colors?.brand} layer="station" /> : null;
-  if (!b.type && !d.fx && !d.souris) return <>{cfx}{pt}</>;
+  if (!b.type && !d.fx && !d.souris && !anim.trame) return <>{cfx}{pt}</>;
   const yt = b.type === "video" && ytId(b.url || "");
   return (<>
     <div className="nx-tlayer" aria-hidden="true" data-testid="theme-runtime-layer">
@@ -227,12 +227,13 @@ export function ThemeFx({ fx, color }) {
     const coarse = window.matchMedia("(pointer:coarse)").matches; const dens = coarse ? 0.5 : 1;
     // une lueur dessinée une fois, réutilisée pour chaque particule (bien plus léger qu'un dégradé par particule)
     const spr = document.createElement("canvas"); spr.width = spr.height = 64; { const x = spr.getContext("2d"); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, color); gr.addColorStop(1, "transparent"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+    const luc = document.createElement("canvas"); luc.width = luc.height = 64; { const x = luc.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(214,255,120,.95)"); gr.addColorStop(0.3, "rgba(150,232,70,.42)"); gr.addColorStop(1, "transparent"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
     const add = (type, n) => { for (let i = 0; i < n; i++) P.push({ type, x: R() * W, y: R() * H, r: R(), v: R(), p: R() * 6.28 }); };
-    Object.entries(fx).forEach(([k, v]) => { if (k !== "fog" && v > 0) add(k, Math.round(dens * v * ({ stars: 2, rain: 2.4, snow: 1.4, particles: 0.8, petals: 0.5, embers: 0.8, fireflies: 0.5 }[k] || 1))); });
+    Object.entries(fx).forEach(([k, v]) => { if (k !== "fog" && v > 0) add(k, Math.round(dens * v * ({ stars: 2, rain: 2.4, snow: 1.4, particles: 0.8, petals: 0.5, embers: 0.7, fireflies: 0.22 }[k] || 1))); });
     if (!P.length) return () => window.removeEventListener("resize", size);
     let last = 0;
     const draw = (t) => {
-      if (coarse && t - last < 30) { raf = requestAnimationFrame(draw); return; } last = t;
+      if (t - last < (document.documentElement.hasAttribute("data-cadence") ? 82 : coarse ? 30 : 0)) { raf = requestAnimationFrame(draw); return; } const avant = last || t; last = t;
       if (document.hidden) { raf = requestAnimationFrame(draw); return; }
       g.clearRect(0, 0, W, H);
       for (const q of P) {
@@ -241,7 +242,19 @@ export function ThemeFx({ fx, color }) {
         if (k === "rain") { q.y += 9 + q.v * 9; q.x -= 1.5; if (q.y > H) { q.y = -20; q.x = R() * W * 1.1; } g.globalAlpha = 0.25 + q.r * 0.35; g.strokeStyle = color; g.lineWidth = 1; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - 2, q.y + 12 + q.r * 10); g.stroke(); continue; }
         if (k === "snow") { q.y += 0.4 + q.v * 1.2; q.x += Math.sin(t / 1500 + q.p) * 0.4; if (q.y > H) { q.y = -5; q.x = R() * W; } g.globalAlpha = 0.5 + q.r * 0.5; g.fillStyle = color; g.beginPath(); g.arc(q.x, q.y, 1 + q.r * 2.4, 0, 6.28); g.fill(); continue; }
         if (k === "petals") { q.y += 0.6 + q.v; q.x += Math.sin(t / 1200 + q.p) * 1.1 + 0.3; if (q.y > H) { q.y = -10; q.x = R() * W; } g.save(); g.translate(q.x, q.y); g.rotate(t / 900 + q.p); g.globalAlpha = 0.75; g.fillStyle = color; g.beginPath(); g.ellipse(0, 0, 5 + q.r * 4, 2.5 + q.r * 2, 0, 0, 6.28); g.fill(); g.restore(); continue; }
-        const up = k === "embers" || k === "particles";
+        // 1er janv. 2027 (Brichel) : trois effets qui se ressemblaient, trois vies différentes
+        const pas = Math.min(6, Math.max(1, (t - avant) / 16.7));
+        if (k === "embers") { // elle monte vite, tourne, laisse un trait, et finit en cendre grise
+          q.a = (q.a ?? q.r) + (0.0045 + q.v * 0.005) * pas; if (q.a >= 1) { q.a = 0; q.x = R() * W; q.y = H * (0.72 + R() * 0.3); q.v = R(); }
+          const vx = Math.sin(t / 340 + q.p) * 1.5 + 0.4, vy = -(1.5 + q.v * 2.6) * (1 - q.a * 0.6); q.x += vx * pas; q.y += vy * pas; const cendre = q.a > 0.72;
+          g.globalAlpha = cendre ? (1 - q.a) * 2 : Math.min(1, q.a * 8); g.strokeStyle = cendre ? "#8d8783" : q.a < 0.3 ? "#ffe08a" : "#ff7a2c"; g.lineWidth = (cendre ? 1.2 : 1.6) + q.r * 1.4; g.lineCap = "round"; const l = cendre ? 0.6 : 3.4; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - vx * l, q.y - vy * l); g.stroke(); continue; }
+        if (k === "fireflies") { // rare : elle erre, s'éteint, et se rallume ailleurs
+          q.d = (q.d ?? q.p) + Math.sin(t / 1700 + q.p * 3) * 0.045 * pas; q.x += Math.cos(q.d) * (0.5 + q.v * 0.7) * pas; q.y += Math.sin(q.d) * (0.4 + q.v * 0.5) * pas; if (q.x < -20) q.x = W + 10; if (q.x > W + 20) q.x = -10; if (q.y < H * 0.18) q.y = H; if (q.y > H + 20) q.y = H * 0.3;
+          const c = (t / (2600 + q.r * 2200) + q.p) % 1, a = c < 0.5 ? Math.sin(c * 2 * Math.PI) ** 2 : 0; if (a < 0.02) continue; const s = 15 + q.r * 11;
+          g.globalAlpha = a * 0.75; g.drawImage(luc, q.x - s, q.y - s, s * 2, s * 2); g.globalAlpha = a; g.fillStyle = "#f7ffd0"; g.beginPath(); g.arc(q.x, q.y, 1.7 + q.r * 0.9, 0, 6.28); g.fill(); continue; }
+        if (k === "particles") { // de la poussière dans un rayon de lumière : pâle, presque immobile
+          q.x += (Math.sin(t / 5200 + q.p) * 0.1 + 0.05) * pas; q.y += Math.cos(t / 6100 + q.p * 2) * 0.09 * pas; if (q.x > W + 4) q.x = -4; g.globalAlpha = (0.16 + q.r * 0.34) * (0.6 + 0.4 * Math.sin(t / 2600 + q.p)); g.fillStyle = color; g.beginPath(); g.arc(q.x, q.y, 0.6 + q.r * 1.3, 0, 6.28); g.fill(); continue; }
+        const up = false;
         if (up) { q.y -= 0.3 + q.v * (k === "embers" ? 1.4 : 0.6); q.x += Math.sin(t / 1300 + q.p) * 0.5; if (q.y < -10) { q.y = H + 10; q.x = R() * W; } }
         else { q.x += Math.sin(t / 2000 + q.p) * 0.6; q.y += Math.cos(t / 2400 + q.p) * 0.5; }
         const a = k === "fireflies" ? Math.max(0, Math.sin(t / 900 + q.p)) : 0.4 + q.r * 0.6;

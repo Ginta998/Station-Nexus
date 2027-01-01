@@ -2,6 +2,7 @@
 import { bgUrl } from "@/lib/api";
 import "@/components/nexus/miniBlocs.css";
 import "@/components/nexus/blocsLibres.css";
+import "@/components/nexus/anime.css";
 const nomStation = () => document.querySelector(".ct-title")?.textContent?.trim() || "Station";
 const L = ({ n = 3 }) => <span className="mb-li">{Array.from({ length: n }, (_, i) => <i key={i} />)}</span>;
 export default function MiniBloc({ k, v, list, covers }) {
@@ -14,6 +15,7 @@ export default function MiniBloc({ k, v, list, covers }) {
     journal: () => <>{[0, 1, 2].map((n) => <span key={n} className="ca"><span className="im" style={i(n)} /><L n={2} /></span>)}</>,
     vision: () => <><b>Ce que je crée</b>{v !== "citation" && <L />}</>,
     embarquement: () => <><span className="bi"><b>Visiteur</b><L n={2} /></span></>,
+    generique: () => <><b>{v === "carton" ? "Fin" : nomStation()}</b><L n={3} /></>,
     "t:": () => <><span className="im" style={i(0)} /><span className="tx"><b>{v === "mot" ? "Bienvenue" : "Ton titre"}</b><L n={2} /></span></>,
     soutien: () => ["cartes", "main", "seule", "coupon"].includes(v) ? <><b>{v === "main" ? "" : "Soutenir"}</b><span className="cts">{(v === "main" || v === "cartes" ? ["#7a5cff", "#e5484d", "#4089ff"] : ["#4089ff"]).map((c) => <span key={c} className="ct" style={{ "--c": c }} />)}</span></> : <><b>{v === "lettre" ? "Merci à toi" : "Fais vivre la Station"}</b>{v === "lettre" ? <L /> : <u />}</>,
   }[k];

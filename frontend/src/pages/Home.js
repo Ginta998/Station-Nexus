@@ -48,6 +48,7 @@ import { liberer } from "@/lib/verrou";
 import { Barre, CrayonBloc, dispoDit, Glisser, regler, versItem } from "@/components/nexus/ComposerBarres";
 import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
+import { Generique, UneDeborde } from "@/components/nexus/Anime";
 import { Soutien, TexteImage } from "@/components/nexus/BlocsLibres";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
@@ -343,7 +344,7 @@ export default function Home() {
   }, [all]);
 
   const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin && compose} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
-  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein", ecran: "ecran" }[acc.mod.une || settings?.demarrage?.une_forme || une.forme || blocs.v.une] || "plein"; /* sans choix de l'artiste, chaque thème a la sienne ; l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein", ecran: "ecran", deborde: "deborde" }[acc.mod.une || settings?.demarrage?.une_forme || une.forme || blocs.v.une] || "plein"; /* sans choix de l'artiste, chaque thème a la sienne ; l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   // 30 déc. (Brichel) : « Écran » est un carrousel plein cadre, le texte sur l'image, des traits sur le côté qui se remplissent jusqu'à la suivante
   const plein = formeUne === "plein" && !!heroImg;
@@ -404,7 +405,7 @@ export default function Home() {
           {hero && !plein && (
             <section ref={uneR} className={"hero p-" + (une.passage || "fondu") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
               {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={ficheUne}
-                surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> :
+                surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> : formeUne === "deborde" ? <UneDeborde heroes={heroes} idx={heroIdx} une={une} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={ficheUne} /> :
               <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => ficheUne(hero)}
                 style={{ background: `radial-gradient(85% 120% at 74% 6%, var(--glow), transparent 55%), linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))` }}>
                 {heroes.map((h, i) => {
@@ -606,6 +607,7 @@ export default function Home() {
             </div>
           </section>
     </>),
+    generique: <Generique v={blocs.v.generique} nom={settings?.banniere_titre || settings?.name || "Station"} all={all} genres={[...cats].sort((a, b) => (a.order || 0) - (b.order || 0))} />,
     soutien: (<>
           {/* ---------- SOUTIEN À LA STATION ---------- */}
           <Soutien v={blocs.v.soutien} kanji={themeMeta.kanji} all={all} nom={settings?.name || "cette Station"} compose={compose} />

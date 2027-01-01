@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline } from "react-icons/io5";
-import { OBJ_REPOS, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw } from "@/lib/blocs";
+import { OBJ_REPOS, MENU, FENETRES, ANIM, ANIME, PAGES, resolveBlocs, toRaw } from "@/lib/blocs";
 import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
@@ -79,7 +79,7 @@ export default function ThemeEditor({ initial, onCancel, onSaved }) {
         {tab === "colors" && <ColorsTab t={t} sub={sub} />}
         {tab === "type" && <TypeTab t={t} set={set} />}
         {tab === "bg" && <BgTab t={t} sub={sub} set={set} />}
-        {tab === "fx" && <><FxTab t={t} set={set} sub={sub} />
+        {tab === "fx" && <><h4 className="ts-sub">Anime, années 80 et 90</h4><div className="ts-anime"><p className="ts-hint">Chaque effet s'allume à part.</p><Seg2 o={[["tout", "Tout allumer"], ["rien", "Tout éteindre"]]} value={Object.keys(ANIME).every((k) => t.anim?.[k]) ? "tout" : Object.keys(ANIME).some((k) => t.anim?.[k]) ? "-" : "rien"} onPick={(v) => set({ anim: { ...t.anim, ...Object.fromEntries(Object.entries(ANIME).map(([k, x]) => [k, v === "tout" ? x.o[1][0] : ""])) } })} tid="theme-anime" /></div><OptsTab t={t} set={set} k="anim" opts={ANIME} /><h4 className="ts-sub">Particules</h4><FxTab t={t} set={set} sub={sub} />
           <h4 className="ts-sub">Mouvement</h4><OptsTab t={t} set={set} k="anim" opts={ANIM} /><OptsTab t={t} set={set} k="pages" opts={que(PAGES, "transition")} /><OptsTab t={t} set={set} k="fenetres" opts={que(FENETRES, "anim")} />
           <Field label="Les objets au repos"><Seg2 o={OBJ_REPOS} value={t.blocs?.repos} onPick={(v) => set({ blocs: toRaw({ ...resolveBlocs(t.blocs || {}, t.origine || t.key || "", t), repos: v }) })} tid="theme-repos" /></Field>
           <h4 className="ts-sub">Souris</h4><Souris t={t} set={set} /></>}

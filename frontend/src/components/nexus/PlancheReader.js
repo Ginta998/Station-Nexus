@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoChevronBack, IoClose, IoLockClosedOutline, IoChatbubbleEllipsesOutline, IoArrowForward } from "react-icons/io5";
-import { plancheLinks, mediaUrl, hit } from "@/lib/api";
+import { plancheLinks, mediaUrl, hit, posterUrl, bgUrl } from "@/lib/api";
+import { Cartons } from "@/components/nexus/Anime";
 import { markDone } from "@/lib/shelf";
 import "@/components/nexus/planches.css";
 
@@ -142,6 +143,7 @@ export default function PlancheReader({ item, startUnit = null, resume = false, 
 
   return createPortal(
     <section className={"plr" + (ui ? "" : " cache")} role="dialog" aria-label={`Lecture : ${item.title}`} data-testid="planche-reader">
+      {unit && <Cartons ci={ci} affiche={!item.has_bg} titre={unit.c.title || `Chapitre ${unit.i + 1}`} numero={unit.i + 1} image={item.has_bg ? bgUrl(item.id, item.updated_at) : item.has_poster ? posterUrl(item.id, item.updated_at, 900) : ""} />}
       {!vertical && (
         <div className="plr-scene" ref={scene} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={(e) => { ptrs.current.delete(e.pointerId); pinch.current = null; dep.current = null; }}
           onWheel={(e) => { if (!e.ctrlKey) return; const s = Math.min(4, Math.max(1, zoom.s * (e.deltaY < 0 ? 1.1 : 0.9))); setZoom(s === 1 ? { s: 1, x: 0, y: 0 } : borner({ ...zoom, s })); }}>
