@@ -439,3 +439,5 @@ html[data-clair] .xp-fd img,.xp[data-et=papier] .xp-fd img{opacity:.16}
 .mi-al{display:block;position:relative;width:100%;overflow:hidden}.mi-al>span{position:absolute;left:0;bottom:3px;width:300%;display:flex;align-items:flex-end;gap:4px;transform:scale(.31);transform-origin:0 100%;padding-left:24px;box-sizing:border-box}.mi-al::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--brand) 60%,var(--text-primary))}.mi-al :is(.ax-vol,.ax-cover){animation:none}.mi-al .ax-cover{transform:none;margin:0 14px}
 /* un objet posé sur un rayon : son signet ne pend pas sous la planche */
 .xp-ray .xp-ob .nx-ribbon,.mi-r .xp-ob .nx-ribbon{display:none}
+/* une seule œuvre : son affiche à sa taille, son titre à côté */
+.xp-seul{align-self:center;margin-left:8px;flex:1 1 0;min-width:0;max-width:520px;color:var(--text-primary)}.xp-seul b{display:block;font:600 clamp(22px,2.4vw,38px)/1.1 var(--font-display);text-wrap:balance;overflow-wrap:break-word}.xp-seul span{display:block;margin-top:10px;font:400 clamp(16px,1.2vw,19px)/1.45 var(--font-body);color:var(--text-secondary)}

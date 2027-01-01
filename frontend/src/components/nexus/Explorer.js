@@ -84,12 +84,12 @@ function Large({ x, src, plein }) {
 // 1er janvier : une affiche debout dans une place en largeur. L'affiche entière à gauche, l'œuvre se présente à droite (avant : deux bandes floues)
 const large_ = (x, c, w, h) => !!c && !aLarge(x) && w > h * 1.08;
 const Presente = ({ x, src, etat, pays }) => { const t = x.sub || x.it?.synopsis || x.it?.description || ""; return <span className={"xp-af" + (pays ? " pays" : "")}><span className="xp-dev" aria-hidden="true" style={{ backgroundImage: `url("${src}")` }} /><img className="xp-im" src={src} alt="" loading="lazy" decoding="async" draggable={false} /><span className="xp-at"><small>{etat || x.roomLabel}</small><b>{x.title}</b>{t && <span>{t}</span>}</span></span>; };
-export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas, tranche, sous, choisie }) {
+export function Carte({ x, i = 0, long, w, h, objets, cover, onOuvrir, menuFor, bas, tranche, sous, choisie, carre }) {
   return (
     <button type="button" className={"xp-c" + (long ? " long" : "") + (choisie ? " ch" : "")} style={{ width: w, "--i": Math.min(i, 14), "--lm": mot(x), "--ln": Math.max(9, x.title.length), "--k": [...x.title].reduce((a, c) => a + c.charCodeAt(0), 0) % 5, "--tw": Math.floor(w - 44) + "px" }} onClick={(e) => onOuvrir(x, e.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>
       <span className={"xp-v" + (objets ? " obj" : "")} style={{ height: h }}>
         {objets ? <><Objet x={x} cover={cover} w={long || (tranche && w > 320) ? Math.min(w * 0.46, h * 0.8) : w * 0.94} h={h * 0.94} />{long && !tranche && w <= 640 && x.sub && <span className="xp-ph">{x.sub}</span>}{(tranche ? w > 320 : long && w > 640) && <span className="xp-ph gr"><b>{x.title}</b>{x.sub}</span>}</>
-          : <span className="xp-cadre">{long && aLarge(x) && w > h * 2.15 ? <Presente x={x} src={large(x)} pays /> : large_(x, cover, w, h) ? <Presente x={x} src={cover} /> : long || w > h * 0.9 ? <Large x={x} src={large(x) || cover} /> : <Image x={x} src={cover} />}<span className="xp-d" aria-hidden="true"><u /><em>{num(x)}</em><i lang="ja">{x.emblem}</i><b>{x.title}</b></span><Lumiere /></span>}{!objets && <Marque />}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
+          : <span className="xp-cadre">{long && aLarge(x) && w > h * 2.15 ? <Presente x={x} src={large(x)} pays /> : large_(x, cover, w, h) ? <Presente x={x} src={cover} /> : carre ? <Image x={x} src={cover || large(x)} /> : long || w > h * 0.9 ? <Large x={x} src={large(x) || cover} /> : <Image x={x} src={cover} />}<span className="xp-d" aria-hidden="true"><u /><em>{num(x)}</em><i lang="ja">{x.emblem}</i><b>{x.title}</b></span><Lumiere /></span>}{!objets && <Marque />}{!objets && cover && <span className="xp-rf" aria-hidden="true"><img src={long ? large(x) : cover} alt="" loading="lazy" draggable={false} style={{ height: h }} /></span>}
       </span>
       {bas || <Sous x={x} sous={sous} />}
     </button>
@@ -143,20 +143,22 @@ export const bandeau = (look, objets, tel, w, sous) => (sous !== "" && sous !== 
 export const Etat = ({ x, e, sous }) => <span className="xp-so et-so">{e.ratio != null && <span className="pi-ba" aria-hidden="true"><u style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, e.ratio))})` }} /></span>}{(sous === "titre" || sous === "deux") && <b>{x.title}</b>}{e.dit && !(e.genre && sous !== "etiq" && sous !== "deux") && <i>{e.dit}</i>}{e.va && <span role="button" tabIndex={0} className="et-va" aria-label={`${e.mot || "Reprendre"} ${x.title}`} title={e.mot || "Reprendre"} onClick={(v) => { v.stopPropagation(); v.preventDefault(); e.va(); }} onKeyDown={(v) => { if (v.key === "Enter" || v.key === " ") { v.stopPropagation(); v.preventDefault(); e.va(); } }} data-testid="reprendre-vite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.500Z" /></svg></span>}</span>;
 function Rangee({ h: hab, outils, etat, look, rang, titre, list, vue, objets, W, bord, covers, onOuvrir, menuFor, C = 6 }) {
   const r = useRef(null); const [b, setB] = useState([false, false]);
-  const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, tr = look.carte.pose === "tranches" && vue !== "paysage" && list.length > 2, K = tailleDe(hab), g = Math.round((tel ? 16 : Math.max(20, Math.min(38, W * 0.017))) * ecartDe(hab)), n = list.length, suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
+  const tel = W <= 760, ev = look.carte.pose === "eventail" && vue !== "paysage" && list.length > 2, tr = look.carte.pose === "tranches" && vue !== "paysage" && list.length > 2, K = tailleDe(hab), g = Math.round((tel ? 16 : Math.max(20, Math.min(38, W * 0.017))) * ecartDe(hab)), n = list.length, plat = !objets && !ev && !tr && vue !== "paysage", carre = plat && hab.fo === "carre", Q = carre ? 1 : 1.5, debout = (x) => !objets && !aLarge(x), seul = plat && n === 1 && (carre || debout(list[0])), suite = !tel && n > (vue === "paysage" ? 2 : C - 1); // une rangée qui continue file jusqu'au bord de l'écran
   const duo = n === 2 && list.every(aLarge); // deux œuvres : en largeur si elles ont chacune une grande image, sinon leurs deux affiches entières
   const L = vue === "paysage" ? Math.min(W, K * (n < 2 ? W : tel ? Math.round(W * 0.86) : n < 3 ? (W - g) / 2 : (W - 2.24 * g) / (objets ? 2.9 : 2.24))) : 0;
   const tn = (C > 6 ? 3.4 : C < 6 || etat ? 2.1 : W < 330 ? 2.15 : 2.6) * (W > 520 ? 1.45 : 1), col = Math.min(W, K * (tel ? (W - Math.floor(tn) * g) / tn : (W - (C - 1) * g) / C));
-  const h0 = Math.round(vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (tel ? 0.54 : objets ? 0.72 : 0.5)) : n === 1 ? (tel ? W * 0.5625 * Math.min(1, K) : Math.min(W * 0.31, 440) * K) : n === 2 && tel ? K * (objets ? W * 0.6 : duo ? W * 0.45 : ((W - g) / 2) * 1.5) : col * 1.5 * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
+  // une affiche garde toujours son format : jamais de grand panneau à côté pour remplir la place (1er janv. 2027, Brichel : « format très curieux, trop long »)
+  const h0 = Math.round(seul ? (tel ? W * 0.82 : Math.min(W * 0.31, 440)) * K * (carre ? 0.76 : 1) : vue === "paysage" ? (n < 2 && !tel ? W * 0.27 : L * (objets ? (tel ? 0.54 : 0.72) : 0.5625)) : n === 1 ? (tel ? W * 0.5625 * Math.min(1, K) : Math.min(W * 0.31, 440) * K) : n === 2 && tel ? K * (objets ? W * 0.6 : duo ? W * 0.45 : ((W - g) / 2) * Q) : col * Q * (n === 2 ? 1.3 : n === 3 && !tel ? 1.15 : 1));
   // sur ordinateur, peu d'œuvres : la première fait moins de deux affiches, les autres grandissent (avant, elle prenait la moitié de l'écran)
-  const tete = !objets && !ev && !tr && vue !== "paysage" && n > 1 && hab.prem !== "non" && !!list[0] && (aLarge(list[0]) || (hab.prem === "oui" && !!covers[list[0].id])); // la première en paysage, puis des affiches
-  const hero = tete, LG = hero ? 2.67 : 1.85; // une vraie image paysage est montrée à sa taille, en 16/9
-  const peu = !tel && vue !== "paysage" && !ev && !tr && n > 1 && n < C && W ? Math.floor(Math.min((W - (n - 1) * g) / (n - 1 + LG), hero ? 372 : 330) * K) : 0;
+  const tete = plat && !carre && n > 1 && hab.prem !== "non" && !!list[0] && aLarge(list[0]); // la première en paysage, puis des affiches
+  const hero = tete, LG = hero ? 2.67 : carre || (plat && debout(list[0])) ? 1 : 1.85; // une vraie image paysage est montrée à sa taille, en 16/9
+  const peu = !tel && vue !== "paysage" && !ev && !tr && n > 1 && n < C && W ? Math.floor(Math.min((W - (n - 1) * g) / (n - 1 + LG), hero || LG === 1 ? 372 : 330) * K) : 0;
   // Nexus : le bandeau du titre s'ajoute sous l'affiche, il ne la rogne plus
   const BD = bandeau(look, objets, tel, vue === "paysage" ? L : peu || col, hab.sous), HT = tel && tete ? Math.round((n === 2 ? W * 0.8 : Math.min(W * 0.94, K > 1 ? W * 0.86 * K : col * 1.5 * (16 / 9))) * 0.5625 * (n === 2 ? Math.min(1.15, K) : 1)) : 0;
   // en éventail avec peu d'œuvres : elles se partagent toute la largeur
-  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? Math.min(1, K) * (W - (n - 1) * g) / n : 0, h = T ? T.h : (large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : peu ? Math.round(peu * 1.5) : HT || h0) + BD;
-  const de = (i) => {
+  const T = tr && W ? tranches(n, W, h0, tel, objets) : null, large_ = ev && !tel && n <= C ? Math.min(1, K) * (W - (n - 1) * g) / n : 0, h = T ? T.h : (large_ ? Math.round(Math.min(large_ * 1.5, h0 * 1.35)) : peu ? Math.round(peu * Q) : HT || h0) + BD;
+  const de = (i) => { const q = de0(i), x = list[i], w = (h - BD) / Q; return carre || (!T && !ev && debout(x) && q[0] > w * 1.03) ? [Math.round(w), false] : q; };
+  const de0 = (i) => {
     if (vue === "paysage") return [L, true];
     if (T) return [T.f, false];
     if (ev) return [large_ || col, false];
@@ -173,7 +175,8 @@ function Rangee({ h: hab, outils, etat, look, rang, titre, list, vue, objets, W,
       <header>{titre && <h3>{titre}</h3>}
         {!tel && (b[0] || b[1]) && <span className="xp-fl"><button type="button" disabled={!b[0]} onClick={() => page(-1)} aria-label="Précédentes"><Fleche d={-1} /></button><button type="button" disabled={!b[1]} onClick={() => page(1)} aria-label="Suivantes"><Fleche d={1} /></button></span>}{outils}</header>
       <Ray images={list.map((x) => covers[x.id])} look={look} l={r} h={h} bd={BD} g={g} bord={bord} suite={suite} tranche={T} eventail={ev} centre={0} onScroll={mesure} cle={W + "|" + n + vue + objets + ev + tr} tag={hab.sous === "etiq" || hab.sous === "deux"} code={rang < 0 ? "" : `RAYON ${String(rang + 1).padStart(2, "0")}`} label={(titre || "").toUpperCase()} compte={`${n} VOLUME${n > 1 ? "S" : ""}`}>
-        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.cle || x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} tranche={!!T} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} sous={hab.sous} bas={etat ? <Etat x={x} e={etat(x)} sous={hab.sous} /> : undefined} />; })}
+        {W > 0 && list.map((x, i) => { const [w, long] = de(i); return <Carte key={x.cle || x.id} i={i} x={x} w={Math.floor(w)} h={h} long={long} tranche={!!T} carre={carre} objets={objets} cover={covers[x.id]} onOuvrir={onOuvrir} menuFor={menuFor} sous={hab.sous} bas={etat ? <Etat x={x} e={etat(x)} sous={hab.sous} /> : undefined} />; })}
+        {W > 0 && seul && !["titre", "deux"].includes(hab.sous) && look.carte.dessin !== "nexus" && <span className="xp-seul"><b>{list[0].title}</b>{list[0].sub && <span>{list[0].sub}</span>}</span>}
       </Ray>
     </section>
   );
@@ -327,9 +330,9 @@ export function Mini({ list, covers, look, objets, etat, v = "face" }) {
   if (v === "grand") { const x = list.find((y) => y.it.has_bg) || L[0]; return x ? <span className="mi-g" inert><Image x={x} src={x.it.has_bg ? bgUrl(x.it.id, x.it.updated_at) : large(x) || covers[x.id]} />{objets ? <Objet x={x} cover={covers[x.id]} w={92} h={122} /> : null}{(objets || aLarge(x)) && <b>{x.title}</b>}</span> : null; }
   if (v === "constellation") return <span className="mi-c" inert aria-hidden="true"><i /><i /><i /><i /><i /></span>;
   if (tr && objets) return <span className="mi-al" inert><span>{L.slice(0, 5).map((x, i) => <Volume key={x.id + i} b={x} sel={i === 1 || (L.length === 1 && !i)} cover={covers[x.id]} upcoming={!!x.up} st={null} />)}</span></span>;
-  const s = tr ? 34 : 0, w = (i) => (tr ? 128 : pa ? 280 : ev ? 122 : L.length === 1 && !objets ? 270 : !i && !objets ? 236 : 127);
+  const s = tr ? 34 : 0, w = (i) => { const la = aLarge(L[i]); return tr ? 128 : pa ? (objets || la ? 280 : 100) : ev ? 122 : !i && !objets && la ? 236 : 127; };
   return <span className="mi-r" inert><span className="xp" data-vue={pa ? "paysage" : "rails"} {...attrsCarte(l2)}><span className={"xp-l" + (tr ? " tr" : ev ? " mi" : "")} ref={ref} style={{ gap: tr ? 4 : 12, "--h": h + "px", "--pe": "700px", "--pad": "14px", ...(tr ? { "--fw": "140px", "--s": s + "px" } : null) }}>
-    {L.map((x, i) => <Carte key={x.id + i} i={i} x={x} w={w(i)} h={h} long={pa || (!objets && !tr && !ev && !i)} tranche={tr} objets={objets} cover={covers[x.id]} onOuvrir={rien} menuFor={sansMenu} />)}</span></span></span>;
+    {L.map((x, i) => <Carte key={x.id + i} i={i} x={x} w={w(i)} h={h} long={w(i) > 200} tranche={tr} objets={objets} cover={covers[x.id]} onOuvrir={rien} menuFor={sansMenu} />)}</span></span></span>;
 }
 // Un effet, montré sur une vraie œuvre : ce que chaque choix change, et lui seul (1er janv. 2027, Brichel : « trop brouillon et pas visuel »)
 export function Effet({ list, covers, look, objets, k, v }) {

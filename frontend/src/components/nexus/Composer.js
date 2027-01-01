@@ -5,7 +5,7 @@ import { IoClose } from "react-icons/io5";
 import { bgUrl, posterUrl } from "@/lib/api";
 import { avecStyle, lookDe, BLOCS, blocOf, CARTE, ETAGERES, HAB, OBJ_SURVOL, AMBIANCES, TEXTE, useBlocs } from "@/lib/blocs";
 import { toast } from "sonner";
-import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, dispoDe, enleve, estNote, fondNote, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, regleBloc, SOURCES, sourceDe, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
+import { annulerCompo, changeRangee, compo, depuisLeTheme, DISPO, enleve, formatRangee, posesDe, estNote, fondNote, FICHES, garder, glisse, habDe, modele, nomDe, oeuvresDe, regleBloc, SOURCES, sourceDe, stylePartout, useAccueil, useCompo, vraieDispo } from "@/lib/accueil";
 import { progressOf, useObjs } from "@/components/nexus/HomeBlocs";
 import { Effet, Mini } from "@/components/nexus/Explorer";
 import { FicheMini } from "@/components/nexus/PageOeuvre";
@@ -63,13 +63,19 @@ function Style({ r, look, list, covers, o }) {
 
 // Ce qu'on choisit se voit : une petite rangée dessinée avec ses propres images
 const Dessin = ({ im, prem, sous, n = 3 }) => <span className={"cpo-d" + (prem ? " p" : "")}>{Array.from({ length: n }, (_, i) => <span key={i}><i style={{ backgroundImage: `url("${(prem && !i ? im.large : im.debout[i % Math.max(1, im.debout.length)]) || ""}")` }} />{sous && <>{sous !== "etiq" && <u />}{sous !== "titre" && <em />}</>}</span>)}</span>;
+// Le format des cartes (1er janv. 2027, Brichel : « il faut pouvoir choisir le format de la carte »)
+function Format({ r, h, im, tete }) {
+  const f = r.v === "paysage" ? "paysage" : h.fo === "carre" ? "carre" : "debout";
+  return <><h4>Le format des cartes</h4><div className="cpo-ts trois">{[["debout", "Debout", im.debout[0]], ["carre", "Carré", im.debout[0]], ["paysage", "Paysage", im.large]].map(([k, nom, src]) => <Tuile key={k} on={f === k} titre={nom} onClick={() => { formatRangee(r.id, k); versRangee(r.id); }} tid={"compo-format-" + k}><span className={"cpo-fm " + k}><i style={{ backgroundImage: `url("${src || ""}")` }} /></span></Tuile>)}</div>
+    {f === "paysage" && <p className="cpo-p">Une œuvre sans image en paysage garde son affiche debout.</p>}{f === "carre" && <p className="cpo-p">Le haut et le bas des affiches sont coupés. Parfait pour des pochettes.</p>}
+    {f === "debout" && tete && <><h4>La première</h4><Mots o={[["", "En paysage"], ["non", "Comme les autres"]]} v={h.prem === "non" ? "non" : ""} onPick={(v) => regleBloc("r:" + r.id, { prem: v || "oui" })} tid="compo-prem" /></>}</>;
+}
 // Le bloc lui-même : son fond, son titre, ce qu'on écrit sous les œuvres (avant : dans l'éditeur de thème)
-function LeBloc({ k, r, look, im, cartes, auto = true, theme }) {
+function LeBloc({ k, r, look, im, theme }) {
   const acc = useAccueil(), h = { ...theme, ...habDe(acc, k) }, pose = (p) => regleBloc(k, p), st = r && (r.st || acc.style);
   const T = (o, v, c, tid, f) => <div className="cpo-ts trois">{o.map(([x, l]) => <Tuile key={x} on={(v ?? "") === x} titre={l} onClick={() => pose({ [c]: x })} tid={`${tid}-${x || "rien"}`}>{f(x)}</Tuile>)}</div>;
   return <>
     {r && <><h4>Sous les œuvres</h4>{T([["", "Rien"], ["titre", "Leur titre"], ["etiq", "Étiquettes"], ["deux", "Les deux"]], h.sous ?? (look.carte.dessin === "nexus" && !r?.o ? "titre" : ""), "sous", "compo-sous", (x) => <Dessin im={im} sous={x} />)}
-      {cartes && <><h4>La première œuvre</h4>{T([["oui", "En paysage"], ["non", "Comme les autres"]], h.prem || (auto ? "oui" : "non"), "prem", "compo-prem", (x) => <Dessin im={im} prem={x === "oui"} />)}</>}
       <h4>Entre les œuvres</h4><Mots o={[["serre", "Serré"], ["", "Normal"], ["large", "Aéré"]]} v={h.air} onPick={(v) => pose({ air: v })} tid="compo-air" /></>}
     <h4>Le fond, d'un bord à l'autre</h4>{T(HAB.fond.o, h.fond, "fond", "compo-fond", (x) => <span className={"cpo-fo f-" + (x || "nu")} style={{ backgroundImage: `url("${im.large || ""}")` }}><i /></span>)}{h.fond === "image" && <ReglerFond h={h} pose={pose} />}
     {r && <><h4>Le rayon</h4><div className="cpo-ts trois">{ETAGERES.map(([v, nom]) => <Tuile key={v} on={(look.etagere || "origine") === v} titre={nom} onClick={() => changeRangee(r.id, { st: { ...st, et: v === "origine" ? "" : v } })} tid={"compo-etagere-" + v}><span className="cpo-ra" data-et={v}><i /><i /><i /><i style={{ backgroundImage: `url("${im.debout[0] || ""}")` }} /><u /></span></Tuile>)}</div></>}
@@ -101,10 +107,11 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
   const E = r && [
     () => <Quoi s={r.s} pose={(x) => pose({ s: x })} rayons={rayons} toutes={toutes} covers={covers} list={perso ? null : list} />,
     () => <><Genre o={r.o} onPick={(o) => !!o !== !!r.o && pose({ o, v: DISPO[o ? "objets" : "cartes"].some(([k]) => k === r.v) ? r.v : "face", neuf: 0 })} list={vu} covers={covers} look={look} />
-      <h4>Comment les poser</h4><div className="cpo-ts">{dispoDe(r).map(([k, nom, m]) => <Tuile key={k} on={vraieDispo(r, n) === k} off={n < m} titre={nom} dit={n < m ? `À partir de ${m} œuvres` : ""} onClick={() => { pose({ v: k, neuf: 0 }); versRangee(r.id); }} tid={`compo-dispo-${r.o ? "o" : "c"}-${k}`}><Mini list={vu} covers={covers} look={look} objets={!!r.o} etat={etat[r.s.r]} v={n < m ? "face" : k} /></Tuile>)}</div>
+      <h4>Comment les poser</h4><div className="cpo-ts">{posesDe(r).map(([k, nom, m]) => <Tuile key={k} on={vraieDispo(r, n) === k || (!r.o && k === "face" && r.v === "paysage")} off={n < m} titre={nom} dit={n < m ? `À partir de ${m} œuvres` : ""} onClick={() => { pose({ v: k, neuf: 0 }); versRangee(r.id); }} tid={`compo-dispo-${r.o ? "o" : "c"}-${k}`}><Mini list={vu} covers={covers} look={look} objets={!!r.o} etat={etat[r.s.r]} v={n < m ? "face" : k} /></Tuile>)}</div>
+      {!r.o && ["face", "paysage"].includes(vraieDispo(r, n)) && <Format r={r} h={habDe(acc, "r:" + r.id)} im={im} tete={!!list[0]?.paysage && n > 1} />}
       <h4>Leur taille, leur espace</h4><Mesures k={"r:" + r.id} h={habDe(acc, "r:" + r.id)} /></>,
     () => <Style r={r} look={lookT} list={vu} covers={covers} o={!!r.o} />,
-    () => <LeBloc k={"r:" + r.id} r={r} look={look} im={im} cartes={!r.o && vraieDispo(r, n) === "face"} auto={!list[0] || !!list[0].paysage} theme={lookT.hab.explorer} />,
+    () => <LeBloc k={"r:" + r.id} r={r} look={look} im={im} theme={lookT.hab.explorer} />,
   ][et];
   return createPortal(<>
     <div className="cpo-bas" data-testid="compo-bas"><button type="button" onClick={annulerCompo} data-testid="compo-annuler">Annuler</button><button type="button" onClick={() => compo({ sel: "page", et: 0 })} data-testid="compo-page">Toute la page</button><button type="button" className="fort" onClick={finir} data-testid="compo-terminer">Terminer</button></div>
@@ -113,7 +120,7 @@ export default function Composer({ all, cats, plan, blocs, forme, reglerUne }) {
       <div className="cpo-c" ref={corps}>
         {sec === 0 && <><h3><i>1</i>Que veux-tu montrer ?</h3><Quoi s={qs} pose={setQs} rayons={rayons} toutes={toutes} covers={covers} />
           <h3><i>2</i>En cartes ou en objets ?</h3><Genre o={ao} onPick={setAo} list={vuA} covers={covers} look={lookTous} />
-          <h3><i>3</i>Comment les poser ?</h3><p>Touche un présentoir : la rangée se pose sur la page.</p><div className="cpo-ts">{dispoDe({ o: ao }).map(([k, nom, m]) => <Tuile key={k} off={nA < m} titre={nom} dit={nA < m ? `À partir de ${m} œuvres` : ""} onClick={() => neuve(ao, k)} tid={`compo-met-${ao ? "o" : "c"}-${k}`}><Mini list={vuA} covers={covers} look={lookTous} objets={!!ao} etat={etat[qs.r]} v={nA < m ? "face" : k} /></Tuile>)}</div></>}
+          <h3><i>3</i>Comment les poser ?</h3><p>Touche un présentoir : la rangée se pose sur la page.</p><div className="cpo-ts">{posesDe({ o: ao }).map(([k, nom, m]) => <Tuile key={k} off={nA < m} titre={nom} dit={nA < m ? `À partir de ${m} œuvres` : ""} onClick={() => neuve(ao, k)} tid={`compo-met-${ao ? "o" : "c"}-${k}`}><Mini list={vuA} covers={covers} look={lookTous} objets={!!ao} etat={etat[qs.r]} v={nA < m ? "face" : k} /></Tuile>)}</div></>}
         {sec === 3 && <><p>Un message de bienvenue, une annonce, qui tu es. Autant de fois que tu veux.</p><div className="cpo-ts">{TEXTE.v.map(([v, nom, dit]) => <Tuile key={v} titre={nom} dit={dit} onClick={() => { const k = "t:" + Date.now().toString(36); modele(k, v); met(k); }} tid={"compo-met-texte-" + v}><MiniBloc k="t:" v={v} list={toutes} covers={covers} /></Tuile>)}</div></>}
         {sec === 2 && BLOCS.filter((b) => !["explorer", "sorties", "rapide"].includes(b.key)).map((b) => <div key={b.key}><h3>{b.label}</h3>{plan.page.includes(b.key) && <p>Déjà sur la page : il viendra ici.</p>}<div className="cpo-ts">{b.v.map(([v, nom]) => <Tuile key={v} titre={nom} onClick={() => { modele(b.key, v); met(b.key); }} tid={`compo-met-${b.key}-${v}`}><MiniBloc k={b.key} v={v} list={toutes} covers={covers} /></Tuile>)}</div></div>)}
         {sec === 2 && <button type="button" className="cpo-plus" onClick={() => { depuisLeTheme(); compo({ sel: "" }); toast.success("Ton accueil est celui du thème. « Annuler » te rend le tien."); }} data-testid="compo-origine">Repartir de l'accueil du thème</button>}</div></aside>}

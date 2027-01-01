@@ -12,6 +12,8 @@ const CLE = "accueil";
 const COMMUNS = [["face", "De face", 1], ["numeros", "Les chiffres", 2], ["comptoir", "Sur l'estrade", 1], ["vitrine", "Les vitrines", 1], ["constellation", "Constellation", 3], ["eventail", "En éventail", 3], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1], ["liste", "La liste", 1]];
 export const DISPO = { cartes: COMMUNS, objets: [COMMUNS[0], ["tranche", "Sur la tranche", 3], ...COMMUNS.slice(1)] };
 export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"];
+// « Paysage » est un format de carte, pas une façon de poser : il se choisit dans « Le format »
+export const posesDe = (r) => dispoDe(r).filter(([k]) => r.o || k !== "paysage");
 // ce qu'une rangée montre : la question, séparée du reste
 export const SOURCES = [["tout", "Mes œuvres", "Toutes, dans ton ordre"], ["g", "Un genre", "Films, livres, séries…"], ["w", "Mon choix", "Celles que tu choisis"], ["d", "Dernières sorties", "Les plus récentes"], ["reprendre", "Reprendre", "Là où le visiteur s'est arrêté"], ["coeurs", "Coups de cœur", "Ce que le visiteur a aimé"]];
 export const sourceDe = (s = {}) => (s.r === "nouveautes" || s.u ? "d" : s.r || (s.w ? "w" : s.d ? "d" : s.g ? "g" : "tout"));
@@ -83,6 +85,8 @@ export const glisse = (i, k, r) => { const j = VU.page.indexOf(k), P = VU.page.f
 export const changeRangee = (id, p) => garder({ page: VU.page, rangees: VU.rangees.map((r) => (r.id === id ? { ...r, ...p } : r)) });
 
 // le modèle d'un bloc (sans choix : celui du thème), et le style des rangées
+// le format des cartes d'une rangée : debout, carré ou paysage
+export const formatRangee = (id, f) => { const H = docDe(CLE)?.hab || {}, k = "r:" + id; garder({ page: VU.page, rangees: VU.rangees.map((r) => (r.id === id ? { ...r, v: f === "paysage" ? "paysage" : "face" } : r)), hab: { ...H, [k]: { ...H[k], fo: f === "carre" ? "carre" : "" } } }); };
 export const modele = (k, v) => garder({ mod: { ...(docDe(CLE)?.mod || {}), [k]: v } });
 export const stylePartout = (st) => garder({ style: st, page: VU.page, rangees: VU.rangees.map(({ st: _, ...r }) => r) });
 

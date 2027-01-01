@@ -183,3 +183,5 @@ html[data-compo] :is(.eq-chip,.eq-float,.eqh){display:none!important}
 .chs-r{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:14px;padding:0;border:0;background:none;color:var(--brand);font:500 17px/1 var(--font-body);cursor:pointer}.chs-re{border:0;background:none;padding:0;color:var(--brand);font:inherit;cursor:pointer}
 /* « Ajouter » se lit sur n'importe quel décor : la couleur des barres derrière, aucune ombre (1er janv. 2027, Brichel) */
 .cbr-a{gap:0!important}.cbr-a i{height:2px!important;background:var(--bg-primary)!important;opacity:.8!important;transform:none!important}.cbr-a span{min-height:40px!important;padding:0 18px 0 14px!important;gap:6px!important;background:var(--bg-primary)!important;color:var(--text-primary)!important;font-size:16px!important;text-shadow:none!important}
+/* le format des cartes, en vrai */
+.cpo-fm{display:flex;align-items:center;justify-content:center}.cpo-fm i{display:block;height:94px;aspect-ratio:2/3;background:center/cover color-mix(in srgb,var(--tx) 16%,transparent)}.cpo-fm.carre i{height:78px;aspect-ratio:1}.cpo-fm.paysage i{height:auto;width:96%;aspect-ratio:16/9}
