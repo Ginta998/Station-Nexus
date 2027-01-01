@@ -47,7 +47,7 @@ export default function ThemeRuntime() {
   const hiddenAlbums = useHiddenAlbums();
   const { data: siteSt } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); syncAlbumsMeta(siteSt?.albums_meta);
   const s = useThemeState();
-  const d = themeDef(theme, s);
+  const d = themeDef(theme, s), ombre = s.docs.find((x) => x.key === "accueil")?.ombre ? "cellulo" : ""; // les ombres se règlent dans « Modifier mon accueil »
   const applied = useRef([]);
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function ThemeRuntime() {
   const menu = d?.menu || {}; const fen = d?.fenetres || {}; const anim = d?.anim || {}; const tune = d?.bg?.type === "scene" ? d?.bg?.tune || {} : {};
   useEffect(() => {
     const el = document.documentElement;
-    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement, "data-ombre": anim.ombre, "data-carton": anim.carton };
+    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos === "cote" ? "" : menu.pos, /* le menu sur le côté n'existe plus (25 déc.) */ "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement, "data-ombre": ombre, "data-carton": anim.carton };
     if (!d) return; // thème pas encore connu : on garde l'apparence posée au démarrage (rien ne saute)
     Object.entries(attrs).forEach(([k, v]) => (v ? el.setAttribute(k, v) : el.removeAttribute(k)));
     // 22 déc. : retenus pour la prochaine ouverture (posés avant même le chargement : la barre du haut a tout de suite sa hauteur)
@@ -100,7 +100,7 @@ export default function ThemeRuntime() {
     const f = [tune.teinte ? `hue-rotate(${tune.teinte}deg)` : "", tune.sat != null && tune.sat !== 100 ? `saturate(${tune.sat}%)` : "", tune.lum != null && tune.lum !== 100 ? `brightness(${tune.lum}%)` : ""].filter(Boolean).join(" ");
     if (f) el.style.setProperty("--scene-f", f); else el.style.removeProperty("--scene-f");
     if (tune.op != null && tune.op !== 100) el.style.setProperty("--scene-o", tune.op / 100); else el.style.removeProperty("--scene-o");
-  }, [!!d, pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, anim.ombre, anim.carton, tune.teinte, tune.sat, tune.lum, tune.op]);
+  }, [!!d, pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, ombre, anim.carton, tune.teinte, tune.sat, tune.lum, tune.op]);
   // Taille du titre du thème en haut de l'accueil (bloc En-tête), en % : réglable dans Nexus OS › Blocs
   const tt = d?.titre_taille;
   useEffect(() => { const el = document.documentElement; if (tt && tt !== 100) el.style.setProperty("--nx-titre", tt / 100); else el.style.removeProperty("--nx-titre"); }, [tt]);

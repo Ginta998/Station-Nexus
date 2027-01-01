@@ -42,7 +42,7 @@ import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
 import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
-import { blocsAccueil, compo, estNote, estRangee, FICHES, glisse, habDe, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
+import { blocsAccueil, compo, garder, estNote, estRangee, FICHES, glisse, habDe, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
 import { genresDe, RangeeDePage, vueDe } from "@/components/nexus/Explorer";
 import { liberer } from "@/lib/verrou";
 import { Barre, CrayonBloc, dispoDit, Glisser, regler, versItem } from "@/components/nexus/ComposerBarres";
@@ -650,6 +650,7 @@ export default function Home() {
       { id: "sortie", nom: "La prochaine sortie", kanji: "来", image: prend(oeuvre(prochaine?.it), ...decors, ...autres()), flou: debout(prochaine?.it), dit: prochaine ? [prochaine.titre, prochaine.at && jour(prochaine.at)].filter(Boolean).join(", ") : "Aucune date", f: () => setRegle(prochaine || "neuf") },
       { id: "theme", nom: "Le thème", kanji: "彩", image: prend(...decors), dit: themeMeta.name, f: va("nx-studio") },
 
+      { id: "ombres", nom: "Les ombres", kanji: "影", image: "", dit: acc.ombre ? "Comme un dessin animé" : "Celles du thème", oui: acc.ombre, f: () => garder({ ombre: acc.ombre ? 0 : 1 }) },
       { id: "nom", nom: "Le nom de la Station", kanji: "名", image: prend(...decors, ...autres()), dit: settings?.banniere_titre || settings?.name || "Station", f: reglerNom },
       { id: "fiche", nom: "La fiche d'une œuvre", kanji: "頁", image: prend(...autres(), ...decors), dit: `${FICHES.find(([k]) => k === acc.ftype)[1]}, ${acc.fiche === "plein" ? "en plein écran" : "en panneau"}`, f: () => { ouvrirCompo(); setTimeout(() => compo({ sel: "fiche" }), 60); } },
       neuve && { id: "annonce", nom: "Annoncer une sortie", kanji: "報", image: prend(oeuvre(neuve.it), ...autres()), flou: debout(neuve.it), dit: neuve.it?.title || "Ta dernière sortie", f: va("nx-annoncer", neuve) },

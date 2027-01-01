@@ -147,7 +147,6 @@ export const ANIM = {
 };
 // Le côté anime des années 80 et 90 : chaque effet s'allume à part
 export const ANIME = {
-  ombre: { label: "Ombres de cellulo, sur les boutons et les objets", o: [["", "Non"], ["cellulo", "Oui"]] },
   carton: { label: "Titre du chapitre en grand, et « À suivre »", o: [["", "Non"], ["oui", "Oui"]] },
 };
 export const DEFAULT_ORDER = BLOCS.map((b) => b.key);
