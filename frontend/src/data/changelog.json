@@ -7,6 +7,10 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Dans Mon accueil, chaque rangée a quatre pages : ses œuvres, son présentoir, son style et son bloc. Tous les présentoirs vont avec toutes les rangées.",
+          "Sous les œuvres : rien, leur titre, des étiquettes, ou les deux. La première œuvre d'une rangée peut être en paysage ou comme les autres.",
+          "La fiche d'une œuvre a cinq types : affiche, grande image, sobre, objet et kanji.",
+          "Le crayon de la une permet aussi de changer sa forme.",
           "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » montre tous les modèles en images, en trois sections : tes œuvres, le visiteur, ta Station.",
           "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
           "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
@@ -329,6 +333,9 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "L'éditeur de thème tient en sept onglets : habillage, typo, fond et décors, son, couleurs, icônes et effets. Le reste se règle sur la page.",
+          "Le fond d'un bloc va d'un bord à l'autre de l'écran, ou disparaît. Les kanjis géants derrière les titres sont partis.",
+          "Les menus de Mon accueil sont plus fins, et le texte aA ne les gonfle plus.",
           "Ma galerie : importer une archive de profils ne remet plus en double les images que tu as déjà.",
           "Journal : un livret ou une présentation que tu n'as pas encore s'ouvre droit sur sa fiche du Nexus Shop. À ton retour, ton entrée en cours est toujours là.",
           "Accueil : la page s'ouvre directement sur le bon thème et dans le bon ordre, chaque bloc garde sa place pendant le chargement, et les étagères sont prêtes avant d'arriver à l'écran.",
@@ -539,6 +546,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "À la une, les repères de la Station gardent leur place et leur dessin d'une œuvre à l'autre, et l'ombre noire sous l'image encadrée est partie.",
+          "Le bouton aA agrandit aussi la Station quand elle est ouverte dans une autre appli.",
           "Grand écran n'a plus de plaque derrière l'objet et prend moins de place. Au téléphone, une affiche n'a plus de vide au-dessus et au-dessous.",
           "La une reprend la forme de chaque thème, avec un titre à sa taille. L'accueil ne se bloque plus au retour d'une page.",
           "L'accueil : les affiches gardent toutes leurs couleurs, les panneaux laissent voir le décor, une œuvre n'apparaît qu'une fois dans les Dernières sorties, et les titres ne sont plus coupés.",

@@ -106,3 +106,30 @@ html[data-compo] .sx-exp{padding-bottom:140px}
 @media(max-width:760px){.cpo .cpo-v,.cpo .cpo-v>*{height:122px!important}.cpo .mi-r::after{top:110px!important}.cpo .cpo-v:has(>.mi-g),.cpo .cpo-v>.mi-g,.cpo .cpo-v:has(>.mi-c),.cpo .cpo-v>.mi-c{height:122px!important}}
 @media(min-width:761px){.cpo .cpo-v,.cpo .cpo-v>*{height:156px!important}}
 .cbr{--tp:var(--bg-primary)!important;--tx:var(--text-primary)!important;--tx2:var(--text-secondary,color-mix(in srgb,var(--text-primary) 72%,transparent))!important;--tl:var(--brand)!important}
+
+/* ==== 1er janvier, 11 h (Brichel : « pourquoi t'es si gros et grossier tout le temps ») : fin. Ces menus gardent une taille fixe, celle d'aA ne les gonfle plus ==== */
+.cpo,.cpo-bas,.cbr-w,.cbr-a,.cbr-v{--zc:calc(1/var(--pz,1))!important}
+.cpo header{padding:6px 6px 0 18px!important;gap:4px}.cpo header strong,.cpo header input{font:600 18px/42px var(--font-display)!important;height:42px!important}.cpo-x{width:44px!important;height:44px!important}
+.cpo nav{gap:22px!important;padding:0 18px!important;overflow-x:auto;scrollbar-width:none}.cpo nav::-webkit-scrollbar{display:none}.cpo nav button{font-size:14.5px!important;min-height:40px!important}
+.cpo-c{padding:14px 18px 26px!important;scrollbar-width:none}.cpo-c::-webkit-scrollbar{display:none}
+.cpo h4{margin:22px 0 8px!important;font-size:13px!important}.cpo-c h3{margin:26px 0 0!important;font-size:16.5px!important}.cpo-c h3+p{margin:2px 0 10px!important;font-size:13px!important}
+.cpo-s{gap:0 20px!important;flex-wrap:wrap}.cpo-s button{min-height:38px!important;font-size:14.5px!important}
+.cpo-g{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0 18px!important}.cpo-g button{min-height:42px!important;font-size:14.5px!important}
+.cpo-ts{gap:14px 12px!important}.cpo .cpo-t.cpo-t>b{font-size:13.5px!important;padding:7px 0 6px!important}.cpo .cpo-t small{font-size:12.5px!important;margin:-4px 0 6px!important}
+.cpo .cpo-ts.trois{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))!important}.cpo .trois .cpo-v,.cpo .trois .cpo-v>*{height:74px!important;min-height:0!important}
+.cpo-o{gap:12px 10px!important;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important}.cpo-o b{font-size:12.5px!important;margin-top:6px!important}.cpo-o u{min-width:22px!important;height:22px!important;font-size:13px!important;line-height:22px!important}
+.cpo-plus{min-height:44px!important;margin:12px 0!important;font-size:14.5px!important}
+.cpo-bas{padding:0 18px env(safe-area-inset-bottom,0px)!important}.cpo-bas button{font-size:14.5px!important;line-height:44px!important;min-height:44px!important}.cpo-bas span{font-size:13px;color:var(--tx2)}
+@media(max-width:760px){.cpo{height:calc(56vh / var(--zc,1) / var(--uiz,1))!important}.cpo.cpo-gr{height:calc(80vh / var(--zc,1) / var(--uiz,1))!important}}
+/* ce que montrent les petits dessins */
+.cpo-d{display:flex;gap:5px;align-items:flex-start;padding-top:6px;overflow:hidden}.cpo-d>span{flex:1;min-width:0;display:grid;gap:4px}.cpo-d i{display:block;height:46px;background:color-mix(in srgb,var(--text-primary) 14%,transparent) center/cover}.cpo-d:not(:has(u,em)) i{height:58px}.cpo-d.p>span:first-child{flex:2.7}.cpo-d u{display:block;height:3px;background:var(--text-primary);opacity:.8}.cpo-d em{display:block;width:60%;height:3px;background:var(--brand)}
+.cpo-fo{display:block;position:relative;background:center/cover}.cpo-fo i{position:absolute;left:0;right:0;top:22%;bottom:22%}.cpo-fo.f-verre i{background:color-mix(in srgb,var(--bg-primary) 58%,transparent)}.cpo-fo.f-plein i{background:var(--bg-primary)}.cpo-fo.f-couleur i{background:color-mix(in srgb,var(--brand) 60%,var(--bg-primary))}.cpo-fo.f-papier i{background:#f1eadc}
+.cpo-fi{display:block;position:relative;overflow:hidden;background:color-mix(in srgb,var(--text-primary) 6%,var(--bg-primary))}.cpo-fi>*{position:absolute}.cpo-fi>s{inset:0;background:center/cover;opacity:.3}.cpo-fi.f-image>s{bottom:45%;opacity:1}.cpo-fi>i{left:12px;top:22px;width:46px;height:69px;background:center/cover}.cpo-fi.f-image>i{top:44px}.cpo-fi>span{left:70px;right:8px;top:28px}.cpo-fi.f-image>span{top:72px}.cpo-fi b{display:block;font:600 13px/1.15 var(--font-display)!important;padding:0!important;color:var(--tx)!important}.cpo-fi u{display:block;height:2px;margin-top:8px;background:color-mix(in srgb,var(--text-primary) 34%,transparent)}.cpo-fi u+u{width:60%;margin-top:5px}
+.cpo-fi.f-objet>i{left:50%;top:10px;transform:translateX(-50%) perspective(200px) rotateY(24deg);box-shadow:-5px 0 0 color-mix(in srgb,var(--brand) 50%,#000)}.cpo-fi.f-objet>span{left:12px;right:12px;top:88px;text-align:center}.cpo-fi.f-objet u{display:none}.cpo-fi>em{right:-6px;top:-14px;font:400 104px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-style:normal;color:var(--brand);opacity:.4}
+/* sur la page : une ligne par bloc, posée sur lui ; entre deux, un fil et un plus */
+.cbr-w{margin:0!important}.cbr{min-height:42px!important;padding:0 4px 0 18px!important;background:var(--bg-primary)!important}.cbr::after{opacity:.6}.cbr-n{flex-direction:row!important;align-items:baseline;gap:10px}.cbr-n b{font-size:15.5px!important;flex:none}.cbr-n small{font-size:12.5px!important;min-width:0}.cbr button{width:38px!important;height:42px!important}
+.cbr-a{min-height:44px!important;margin:10px 18px!important;width:calc(100% - 36px)!important;gap:10px!important}.cbr-a span{min-height:0!important;padding:0!important;gap:4px!important;background:none!important;-webkit-mask:none!important;mask:none!important;font-size:13.5px!important;color:var(--text-primary);text-shadow:0 0 3px var(--bg-primary),0 0 8px var(--bg-primary),0 0 16px var(--bg-primary)}
+html[data-compo] .sx-exp.acx .nb-rangee .xp-r header{display:none}html[data-compo] .acx .xp-r .ax-rack.xp-bac{margin-top:0}
+/* pendant qu'on compose, l'Équipe s'efface */
+html[data-compo] :is(.eq-chip,.eq-float,.eqh){display:none!important}
+@media(max-width:760px){.cpo .cpo-ts:not(.trois) .cpo-v:has(>.cpo-fi),.cpo .cpo-v>.cpo-fi{height:122px!important}}

@@ -17,13 +17,13 @@ export function Barre({ k, nom, dit, haut, bas, onRegler }) {
   const oter = () => { const remettre = enleve(k); compo({ sel: "" }); toast(`« ${nom} » est retiré`, { duration: 9000, action: { label: "Remettre", onClick: () => { remettre(); versItem(k); } } }); };
   const va = (d) => { deplace(k, d); versItem(k); };
   return (<div className="cbr" data-testid={"compo-bloc-" + k}><span className="cbr-n"><b>{nom}</b>{dit && <small>{dit}</small>}</span>
-    <button type="button" disabled={haut} onClick={() => va(-1)} aria-label={`Monter ${nom}`}><IoChevronUp size={20} /></button>
-    <button type="button" disabled={bas} onClick={() => va(1)} aria-label={`Descendre ${nom}`}><IoChevronDown size={20} /></button>
-    <button type="button" onClick={oter} aria-label={`Retirer ${nom}`} data-testid={"compo-oter-" + k}><IoClose size={20} /></button>
-    {onRegler && <button type="button" className="fort" onClick={onRegler} aria-label={`Modifier ${nom}`} data-testid={"compo-regler-" + k}><IoPencil size={17} /></button>}</div>);
+    <button type="button" disabled={haut} onClick={() => va(-1)} aria-label={`Monter ${nom}`}><IoChevronUp size={17} /></button>
+    <button type="button" disabled={bas} onClick={() => va(1)} aria-label={`Descendre ${nom}`}><IoChevronDown size={17} /></button>
+    <button type="button" onClick={oter} aria-label={`Retirer ${nom}`} data-testid={"compo-oter-" + k}><IoClose size={17} /></button>
+    {onRegler && <button type="button" className="fort" onClick={onRegler} aria-label={`Modifier ${nom}`} data-testid={"compo-regler-" + k}><IoPencil size={15} /></button>}</div>);
 }
 export const dispoDit = (r, n) => (dispoDe(r).find(([k]) => k === vraieDispo(r, n)) || [])[1] || "";
 // entre deux blocs, n'importe où
-export const Glisser = ({ i }) => <button type="button" className="cbr-a" onClick={() => compo({ sel: "+" + i, et: 0 })} aria-label="Ajouter ici" data-testid={"compo-ajouter-" + i}><i /><span><IoAdd size={20} />Ajouter ici</span><i /></button>;
+export const Glisser = ({ i }) => <button type="button" className="cbr-a" onClick={() => compo({ sel: "+" + i, et: 0 })} aria-label="Ajouter ici" data-testid={"compo-ajouter-" + i}><i /><span><IoAdd size={17} />Ajouter</span><i /></button>;
 export const Vide = ({ r }) => <p className="cbr-v">{r?.s?.r === "reprendre" ? "Cette rangée paraît dès qu'un visiteur commence une œuvre." : r?.s?.r === "coeurs" ? "Cette rangée paraît dès qu'un visiteur aime une œuvre." : r?.s?.r ? "Cette rangée paraît dès qu'une œuvre sort." : "Choisis des œuvres : la rangée se remplit ici."}</p>;
 export const nomPerso = (k) => PERSO[k];

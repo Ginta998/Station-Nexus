@@ -1,7 +1,7 @@
 import AttentePage from "@/components/Attente";
 import { confirmer } from "@/components/Engagement";
 import { Attente } from "@/components/Reponse";
-import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Fragment } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Fragment } from "react";
 import PorteAtelier from "@/components/compagnie/Chez";
 import { useNavigate, useLocation } from "react-router-dom";
 import { versAtelier } from "@/lib/versAtelier";
@@ -42,7 +42,7 @@ import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
 import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
-import { blocsAccueil, compo, estRangee, garder, glisse, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
+import { blocsAccueil, compo, estRangee, FICHES, glisse, habDe, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
 import { genresDe, RangeeDePage, vueDe } from "@/components/nexus/Explorer";
 import { liberer } from "@/lib/verrou";
 import { Barre, dispoDit, Glisser, regler, versItem } from "@/components/nexus/ComposerBarres";
@@ -380,7 +380,11 @@ export default function Home() {
   const calJ = themeDef(theme)?.bg?.layers || {}, tuiles = [...new Set([...all.filter((x) => x.has_bg && !x.coming_soon).slice(0, 2).map((x) => bgUrl(x.id, x.updated_at)), ...[calJ.decor, ...(calJ.decors || [])].map(decorOf).filter(Boolean).map((d) => d.thumb || d.full)])].slice(0, 4);
   // toucher l'image de la une ouvre la fiche de l'œuvre, comme partout ; « Entrer » y va tout de suite
   const ficheUne = (h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } if (experience === "nexus" && !h.annonce) window.dispatchEvent(new CustomEvent("nx-fiche", { detail: { id: h.id } })); else ouvrirUne(h); };
-  const crayonUne = (th) => isAdmin && !compose && <button type="button" className={"unp-cr" + (th ? " th" : "")} onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} aria-label="Régler la une" title="Régler la une" data-testid="une-regler"><IoCreateOutline size={20} /></button>;
+  const crayonUne = (th) => isAdmin && !compose && <button type="button" className={"unp-cr" + (th ? " th" : "")} onClick={(e) => { e.stopPropagation(); ouvrirCompo(); setTimeout(() => { compo({ sel: "b:une", et: 0 }); versItem("une"); }, 60); }} aria-label="Modifier la une" title="Modifier la une" data-testid="une-regler"><IoCreateOutline size={20} /></button>;
+  // la une garde la même hauteur d'une œuvre à l'autre : la plus longue décide, et la page dessous ne bouge plus
+  const uneR = useRef(null), hautR = useRef({ c: "", h: 0 }); const heroCle = `${formeUne}|${experience}|${theme}`;
+  useLayoutEffect(() => { const e = uneR.current, m = e?.querySelector(".hmeta"); if (!m || gd || evt) { e?.style.removeProperty("--hm"); return; } const M = hautR.current, c = heroCle + "|" + window.innerWidth; if (M.c !== c) { M.c = c; M.h = 0;
+      const k = m.cloneNode(true), t = k.querySelector("h1"), p = k.querySelector("p"); k.style.cssText = `position:absolute;visibility:hidden;min-height:0;left:0;top:0;width:${m.offsetWidth}px`; e.append(k); heroes.forEach((h) => { if (t) t.textContent = h.title; if (p) p.textContent = reglageDe(une, h.id).phrase || h.tagline || h.synopsis || ""; M.h = Math.max(M.h, k.offsetHeight); }); k.remove(); } e.style.setProperty("--hm", "0px"); M.h = Math.max(M.h, m.offsetHeight); e.style.setProperty("--hm", M.h + "px"); }, [hero?.id, heroCle, gd, evt, hero?.title, uneS.phrase, window.innerWidth]); // eslint-disable-line react-hooks/exhaustive-deps
   const S = {
     entete: (<>
           {/* LA BANNIÈRE : le nom de la Station, un sous-titre, une image ou non (à la place du nom et de la phrase du thème) */}
@@ -392,7 +396,7 @@ export default function Home() {
           {hero && plein && <UnePleine heroes={heroes} idx={heroIdx} sort={tr.current.sort} une={une} video={videoUne || null} doigt={doigt} duree={heroYt?.entier ? 0 : dureeDe(une, hero.id)} enTete={(acc.page || blocs.order.filter((k) => !blocs.off.has(k))).indexOf("une") === 0}
             sur={hero.annonce ? heroCat : `${catLabelByKey[hero.category] || "Station"} · À la une`} admin={crayonUne()} onFiche={() => ficheUne(hero)} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} />}
           {hero && !plein && (
-            <section className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
+            <section ref={uneR} className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
               {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={ficheUne}
                 surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> :
               <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => ficheUne(hero)}
@@ -413,16 +417,11 @@ export default function Home() {
                 <span className="tick t1" /><span className="tick t2" />
                 {!heroImg && <div className="ring" />}
                 {!heroImg && <div className="k2">{hero.kanji || themeMeta.kanji}</div>}
-                <div className="scan" />
-                <div className="hdots">
-                  {heroes.map((_, i) => (
-                    <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />
-                  ))}
-                </div></>}
+                <div className="scan" /></>}
               </div>}
-              {gd && heroes.length > 1 && <div className="une-pts" role="tablist" aria-label="À la une" style={{ "--dur": `${heroYt?.entier ? 0 : dureeDe(une, hero.id)}s` }}>{heroes.map((h, i) => <button type="button" role="tab" key={h.id} aria-selected={i === heroIdx} aria-label={h.title} className={i === heroIdx ? "on" : i < heroIdx ? "vu" : ""} onClick={() => { sfx("nav"); setHeroIdx(i); }}><i /></button>)}</div>}
+              {heroes.length > 1 && (gd || evt) && <div className={"une-pts" + (gd ? "" : " plat")} role="tablist" aria-label="À la une" style={{ "--dur": `${heroYt?.entier ? 0 : dureeDe(une, hero.id)}s` }}>{heroes.map((h, i) => <button type="button" role="tab" key={h.id} aria-selected={i === heroIdx} aria-label={h.title} className={i === heroIdx ? "on" : i < heroIdx ? "vu" : ""} onClick={() => { sfx("nav"); setHeroIdx(i); }}><i /></button>)}</div>}
               <div className="hmeta herofade" key={hero.id}>
-                {heroes.length > 1 && !evt && <div className={"hdots hdots-yt" + (heroYt ? "" : " hdots-aff")}>{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
+                {heroes.length > 1 && !gd && !evt && <div className="hdots hdots-yt hdots-une">{heroes.map((h, i) => <i key={h.id} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
                 {!evt && <div className="cat mono"><b>{hero.annonce ? heroCat : catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>}
                 {uneS.titre !== "non" && !evt && <h1>{hero.title}</h1>}
                 <p>{uneS.phrase || hero.tagline || hero.synopsis || ""}</p>
@@ -635,8 +634,8 @@ export default function Home() {
   }, [pret, habKey, ecranT]);
   const garde = (k) => { const h = !pret && hRef.current?.[ecranT]?.[k]; return h ? { minHeight: h } : undefined; };
   // Habillage du bloc : présentation, largeur, fond, titre, entrée, espace
-  const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
-  const nbClsR = (k) => nbCls("explorer").replace(/ (vu|ecran)\b/g, "") + " nb-rangee" + (seenRef.current.has(k) ? " vu" : "") + (visRef.current.has(k) ? " ecran" : "");
+  const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, acc.hab[k]?.fond === "" || (acc.hab[k]?.fond === undefined && acc.hab.tous?.fond === "") ? "nb-nu" : "", h.nom === "non" && "nb-st", seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
+  const nbClsR = (k) => { const e = blocs.hab.explorer || {}, h = { ...e, ...habDe(acc, k) }, nu = habDe(acc, k).fond === ""; return ["nb nb-explorer nb-v-rayons", h.fond && "nb-f-" + h.fond, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, nu && "nb-nu"].filter(Boolean).join(" ") + " nb-rangee" + (seenRef.current.has(k) ? " vu" : "") + (visRef.current.has(k) ? " ecran" : ""); };
   const objR = (r) => oeuvresDe(r, rayonsL, rayonsL.flatMap((x) => x.list), { reprendre: [], coeurs: [], nouveautes: [] });
   const barre = (k, i) => { const r = estRangee(k) && parId[idDe(k)], n = shownBlocs.length; return r ? <Barre k={k} nom={nomDe(r, rayonsL, objR(r).length)} dit={dispoDit(r, r.s.r ? 9 : objR(r).length)} haut={!i} bas={i === n - 1} onRegler={() => regler(r.id, r.s.r ? 1 : 0)} /> : <Barre k={k} nom={blocOf(k).label} haut={!i} bas={i === n - 1} dit={blocOf(k).v.find(([x]) => x === blocs.v[k])?.[1]} onRegler={() => { compo({ sel: "b:" + k, et: 0 }); versItem(k); }} />; };
   // « Modifier » : chaque réglage de l'accueil avec l'image de ce qu'il montre aujourd'hui, jamais deux fois la même
@@ -652,7 +651,7 @@ export default function Home() {
       { id: "theme", nom: "Le thème", kanji: "彩", image: prend(...decors), dit: themeMeta.name, f: va("nx-studio") },
 
       { id: "nom", nom: "Le nom de la Station", kanji: "名", image: prend(...decors, ...autres()), dit: settings?.banniere_titre || settings?.name || "Station", f: () => { if (!shownBlocs.includes("entete")) glisse(0, "entete"); setTimeout(va("nx-banniere"), 250); } },
-      { id: "fiche", nom: "La fiche d'une œuvre", kanji: "頁", image: prend(...autres(), ...decors), dit: acc.fiche === "plein" ? "S'ouvre en plein écran" : "S'ouvre en panneau", f: () => { const plein_ = acc.fiche !== "plein"; garder({ fiche: plein_ ? "plein" : "page" }); toast.success(plein_ ? "Les fiches s'ouvrent en plein écran" : "Les fiches s'ouvrent en panneau"); } },
+      { id: "fiche", nom: "La fiche d'une œuvre", kanji: "頁", image: prend(...autres(), ...decors), dit: `${FICHES.find(([k]) => k === acc.ftype)[1]}, ${acc.fiche === "plein" ? "en plein écran" : "en panneau"}`, f: () => { ouvrirCompo(); setTimeout(() => compo({ sel: "fiche" }), 60); } },
       neuve && { id: "annonce", nom: "Annoncer une sortie", kanji: "報", image: prend(oeuvre(neuve.it), ...autres()), flou: debout(neuve.it), dit: neuve.it?.title || "Ta dernière sortie", f: va("nx-annoncer", neuve) },
       n > 0 && { id: "brouillons", nom: n > 1 ? `Mes ${n} brouillons` : "Mon brouillon", kanji: "稿", image: prend(...aPublier.map((x) => oeuvre(x)), ...autres()), flou: debout(aPublier[0]), dit: n > 1 ? "Tout mettre en ligne" : aPublier[0].title, f: () => (n > 1 ? toutEnLigne() : openEditItem(aPublier[0])) },
     ].filter(Boolean);
@@ -677,7 +676,7 @@ export default function Home() {
           ? <div className={nbClsR(k)} data-bloc={k} data-item={compose ? undefined : k} data-label={nomDe(r, rayonsL, 2)} style={garde(k)}><div className="nx-root ax-view"><RangeeDePage r={r} rang={r.s.r ? -1 : rang} premiere={k === premiereR} /></div></div>
           : <div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>}{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>; });
           const bout = compose && <Glisser i={shownBlocs.length} />, rien = !all.length && <EtatListe etat={etatListe} query="" />;
-          return nexusOn ? <NexusHome all={all} cats={cats} settings={settings} sorties={sorties} fiche={acc.fiche} onChercher={() => { sfx("nav"); setSearchOpen(true); }} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured}>{corps}{bout}{rien}</NexusHome> : corps; })()}
+          return nexusOn ? <NexusHome all={all} cats={cats} settings={settings} sorties={sorties} fiche={acc.fiche} ftype={acc.ftype} onChercher={() => { sfx("nav"); setSearchOpen(true); }} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured}>{corps}{bout}{rien}</NexusHome> : corps; })()}
       </div>
 
       </div>
@@ -687,7 +686,7 @@ export default function Home() {
       {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
-      {compose && <Suspense fallback={null}><Composer all={all} cats={cats} plan={plan} blocs={blocs} onUne={() => setUneOpen(true)} /></Suspense>}
+      {compose && <Suspense fallback={null}><Composer all={all} cats={cats} plan={plan} blocs={blocs} forme={formeUne} onUne={() => setUneOpen(true)} /></Suspense>}
       {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio section={studioOpen} onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
       <HomeCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} isAdmin={isAdmin} onSaveDefault={() => {}} saving={false} />
     </div>

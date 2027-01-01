@@ -41,11 +41,17 @@ export function rangeesDepart({ vue, montres, objets, look }) {
   const v = vue === "paysage" ? "paysage" : o ? (p === "tranches" ? "tranche" : "face") : p === "eventail" ? "eventail" : "face";
   return montres.map((g) => ({ id: "g_" + g.key, s: { g: g.key }, o, v }));
 }
+// Les types de fiche (1er janv. 2027, Brichel : « il y en a qui ne sont pas du tout kanji »)
+export const FICHES = [["affiche", "Affiche", "L'affiche, l'œuvre en fond"], ["image", "Grande image", "Son image en haut, d'un bord à l'autre"], ["sobre", "Sobre", "Le fond du thème, rien derrière"], ["objet", "Objet", "L'œuvre en volume, éclairée"], ["kanji", "Kanji", "Son kanji en grand derrière le titre"]];
 const propre = (L) => (Array.isArray(L) ? L.filter((r) => r && r.id && r.s && typeof r.s === "object").slice(0, 40) : null);
-export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page", mod: d.mod || {}, style: d.style || null }; }, [docs]); }
+export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page", ftype: FICHES.some(([k]) => k === d.ftype) ? d.ftype : "affiche", hab: d.hab || {}, mod: d.mod || {}, style: d.style || null }; }, [docs]); }
+// le bloc lui-même (fond, titre, place…) : ce que l'artiste a réglé pour tous, puis pour celui-ci ; sans rien, celui du thème
+export const habDe = (acc, k) => ({ ...(acc.hab.tous || {}), ...(acc.hab[k] || {}) });
+export const regleBloc = (k, p) => { const H = docDe(CLE)?.hab || {}; garder({ page: VU.page, rangees: VU.rangees, hab: k === "tous" ? Object.fromEntries([["tous", { ...H.tous, ...p }], ...Object.entries(H).filter(([x]) => x !== "tous").map(([x, h]) => [x, Object.fromEntries(Object.entries(h).filter(([y]) => !(y in p)))])]) : { ...H, [k]: { ...H[k], ...p } } }); };
+export const depuisLeTheme = () => garder({ rangees: null, blocs: null, sorties: null, page: null, mod: {}, style: null, hab: {} });
 // l'ordre des blocs : celui de Composer s'il existe, sinon celui du thème
 export function blocsAccueil(blocs0, acc) {
-  const blocs = { ...blocs0, v: { ...blocs0.v, ...Object.fromEntries(Object.entries(acc.mod).filter(([k, v]) => blocOf(k)?.v.some(([x]) => x === v))) } };
+  const blocs = { ...blocs0, hab: Object.fromEntries(Object.entries(blocs0.hab).map(([k, h]) => [k, { ...h, ...habDe(acc, k) }])), v: { ...blocs0.v, ...Object.fromEntries(Object.entries(acc.mod).filter(([k, v]) => blocOf(k)?.v.some(([x]) => x === v))) } };
   if (!acc.blocs) return blocs; const connus = acc.blocs.order.filter((k) => blocOf(k)), neufs = BLOCS.filter((b) => !connus.includes(b.key));
   return { ...blocs, order: [...connus, ...neufs.map((b) => b.key)], off: new Set([...(acc.blocs.off || []), ...neufs.filter((b) => b.off).map((b) => b.key)]) };
 }
@@ -78,5 +84,5 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => { i
 let C = { on: false, sel: "", et: 0, avant: null, otee: null }; const S = new Set();
 export const useCompo = () => useSyncExternalStore((f) => { S.add(f); return () => S.delete(f); }, () => C);
 export const compo = (p) => { C = { ...C, ...p }; const h = document.documentElement; if (C.on) h.dataset.compo = C.sel ? "panneau" : "oui"; else delete h.dataset.compo; S.forEach((f) => f()); };
-export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null, mod: d.mod || null, style: d.style || null } }); };
+export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null, ftype: d.ftype || null, hab: d.hab || null, mod: d.mod || null, style: d.style || null } }); };
 export const annulerCompo = () => { if (C.avant) garder(C.avant); compo({ on: false, sel: "", otee: null }); };

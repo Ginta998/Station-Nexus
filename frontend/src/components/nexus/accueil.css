@@ -233,3 +233,13 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 @media(max-width:800px){.acx .xp-bac>.ax-rack-tag{margin-top:22px!important}}
 @media(max-width:800px){.sx-exp.acx .cinehead.bn:has(.bn-crayon){padding-right:54px!important}}
 .acx .xp .xp-c:not(.long) .xp-so b{-webkit-line-clamp:3!important}
+
+/* ==== 1er janvier, 11 h (Brichel) : plus de kanji géant derrière les titres ; un fond va d'un bord à l'autre de l'écran, ou il n'y en a pas ==== */
+.sx-exp.acx :is(.seclabel .kj,.sx-soutien .sk){display:none!important}
+.sx-exp.acx{--panp:-1px}
+.sx-exp.acx .nb.nb.nb:not(.nb-entete):not(:has(>.unp-rep))::before,.sx-exp.acx .nb-rangee.nb-rangee.nb-rangee .xp-bl.xp-bl::before{inset-inline:-100vw!important;border-inline:0!important;border-radius:0!important}
+.sx-exp.acx .nb.nb.nb.nb-nu::before,.sx-exp.acx .nb-rangee.nb-rangee.nb-nu .xp-bl.xp-bl::before{display:none!important}
+.sx-exp.acx .nb.nb-nu{--sol:transparent}.sx-exp.acx .nb.nb-entete.nb-entete.nb-nu:not(:empty){background:none!important;border-color:transparent!important}
+.sx-exp.acx .nb.nb-nu :is(.seclabel h2,.xp-r h3,.xp-so b,.xp-eq em){text-shadow:0 0 3px var(--bg-primary),0 0 8px var(--bg-primary),0 0 18px var(--bg-primary)}
+.sx-exp.acx .nb-st .seclabel .lt{display:none!important}
+.acx .xp-r header:empty{display:none}.acx .xp-r header:not(:has(h3)){justify-content:flex-end}

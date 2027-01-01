@@ -9,6 +9,12 @@ s=open(p+'lib/api.js').read()
 for n in ('posterUrl','bgUrl','uneUrl','derriereUrl'):
     s,k=re.subn(r'export const %s = .*;'%n,{'posterUrl':'export const posterUrl = (id) => window.__IM(id, "poster");','bgUrl':'export const bgUrl = (id) => window.__IM(id, "bg");','uneUrl':'export const uneUrl = (id) => window.__IM(id, "une");','derriereUrl':'export const derriereUrl = (id) => window.__IM(id, "une");'}[n],s); assert k==1,n
 open(p+'lib/api.js','w').write(s)
+# l'adresse de l'artefact ne change jamais (un rechargement du téléphone tombait sur « not found ») : les pages vivent dans une adresse à elles, window.__L
+import glob
+for f in glob.glob(p+'**/*.js',recursive=True):
+    t=open(f).read(); n=re.sub(r'\bwindow\.location\b','window.__L',t)
+    if n!=t: open(f,'w').write(n)
+s=open(p+'App.js').read(); a='<BrowserRouter basename={BASE || undefined}>'; assert s.count(a)==1; open(p+'App.js','w').write(s.replace(a,'<BrowserRouter basename={BASE || undefined} window={window.__W}>'))
 open(p+'publicPath.js','w').write('/* eslint-disable no-undef, camelcase */\n__webpack_public_path__ = window.__R;\n')
 P
 [ -z "$NX_AF" ] || echo 'window.__AFL = () => import("@/lib/affiche/atelier").then((m) => { window.__AF = m; });' >> $A/src/index.js

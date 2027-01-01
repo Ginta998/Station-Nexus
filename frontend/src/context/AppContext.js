@@ -9,6 +9,8 @@ import { audioUrl, ambienceUrl, readingAudioUrl, getSettings, upsertProfile, lis
 import { zoomOf, resetUiRatio } from "@/lib/uiScale";
 import { configureSound, playUiSound, primeAudioCtx, isValidPack, setBranchements, prechargerSons, prechargerSon } from "@/lib/sound";
 
+// Une page ouverte dans une autre (une appli, un cadre) ne peut pas changer sa largeur : aA n'y faisait rien. La taille passe alors par le zoom, comme sur ordinateur.
+let sansMeta = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
@@ -250,8 +252,8 @@ export function AppProvider({ children }) {
       if (small || tablet) {
         const z = zoomOf(textScale, tablet ? "tablet" : true); const land = window.matchMedia?.("(orientation: landscape)").matches;
         const w = (land ? Math.max : Math.min)(s.width, s.height);
-        h.style.setProperty("--uiz", "1"); h.style.setProperty("--pz", String(z)); h.style.setProperty("--zp", String(Math.round((small ? Math.min(z / 0.76, Math.max(1, w / 290)) / z : 1) * 1000) / 1000)); // --zp : ce qu'il faut aux textes et aux menus de l'artiste pour avoir leur vraie taille ; aA les agrandit avec le reste, sans jamais déborder. // --pz : combien le téléphone réduit la page ; les textes à lire de près s'en servent pour garder leur vraie taille
-        mv?.setAttribute("content", z === 1 ? "width=device-width, initial-scale=1, viewport-fit=cover" : `width=${Math.round(w / z)}, initial-scale=${z}, viewport-fit=cover`);
+        h.style.setProperty("--uiz", sansMeta ? String(z) : "1"); h.style.setProperty("--pz", String(z)); h.toggleAttribute("data-etroit", sansMeta && window.innerWidth / z < 352); h.style.setProperty("--zp", String(Math.round((small ? Math.min(z / 0.76, Math.max(1, w / 290)) / z : 1) * 1000) / 1000)); // --zp : ce qu'il faut aux textes et aux menus de l'artiste pour avoir leur vraie taille ; aA les agrandit avec le reste, sans jamais déborder. // --pz : combien le téléphone réduit la page ; les textes à lire de près s'en servent pour garder leur vraie taille
+        mv?.setAttribute("content", z === 1 || sansMeta ? "width=device-width, initial-scale=1, viewport-fit=cover" : `width=${Math.round(w / z)}, initial-scale=${z}, viewport-fit=cover`);
       } else {
         h.style.setProperty("--uiz", String(zoomOf(textScale, false))); h.style.setProperty("--pz", "1"); h.style.setProperty("--zp", "1");
         mv?.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
@@ -259,8 +261,9 @@ export function AppProvider({ children }) {
       resetUiRatio(); window.dispatchEvent(new Event("resize"));
     };
     apply();
+    const voir = setTimeout(() => { const s = window.screen || {}, side = Math.min(s.width || 9999, s.height || 9999); if (sansMeta || side >= 768 || !window.matchMedia?.("(pointer:coarse)").matches) return; const w = window.matchMedia("(orientation: landscape)").matches ? Math.max(s.width, s.height) : side, z = zoomOf(textScale, true), i = window.innerWidth; if (z !== 1 && Math.abs(i - w) < Math.abs(i - w / z)) { sansMeta = true; apply(); } }, 450);
     const o = () => setTimeout(apply, 250); window.addEventListener("orientationchange", o);
-    return () => window.removeEventListener("orientationchange", o);
+    return () => { clearTimeout(voir); window.removeEventListener("orientationchange", o); };
   }, [textScale]); // eslint-disable-line react-hooks/exhaustive-deps
   // switch to the device's own remembered size when crossing the phone/desktop breakpoint
   useEffect(() => {

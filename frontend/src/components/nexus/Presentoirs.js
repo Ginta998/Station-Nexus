@@ -9,18 +9,18 @@ import "@/components/nexus/presentoirs.css";
 export const PRES = ["comptoir", "vitrine", "numeros", "liste"];
 const rien = { dit: "" };
 // sous l'œuvre : son nom, où il en est, et reprendre tout de suite
-const Nom = ({ x, e }) => <Etat x={x} e={e} />;
+const Nom = ({ x, e, sous }) => <Etat x={x} e={e} sous={sous} />;
 const Bouton = ({ x, onOuvrir, menuFor, className, style, children }) => <button type="button" className={className} style={style} onClick={(ev) => onOuvrir(x, ev.currentTarget)} {...pressMenu(menuFor(x))} aria-label={x.title} data-testid={`xp-${x.id}`}>{children}</button>;
 
 // Le comptoir : les objets debout sur un même meuble éclairé, leur étiquette posée devant
-function Comptoir({ list, W, bord, covers, etat, ...p }) {
+function Comptoir({ list, W, bord, covers, etat, sous, ...p }) {
   const tel = W <= 760, n = list.length, g = tel ? 16 : 34, w = Math.floor(tel ? (n === 1 ? W : (W - g) / (n === 2 ? 2 : 2.25)) : Math.max(170, Math.min(n < 4 ? 340 : 260, (W - g * (Math.min(n, 6) - 1)) / Math.min(n, 6)))), h = Math.round(Math.min(tel ? 250 : 330, w * 1.5));
-  return <div className="pr-co" style={{ "--h": h + "px", "--bo": bord + "px" }}><i className="pr-me" aria-hidden="true" /><div className={"pr-l" + (n < 4 && !tel ? " peu" : "")} style={{ gap: g }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-o" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ob"><Objet x={x} cover={covers[x.id]} w={w * 0.92} h={h} /></span><Nom x={x} e={etat(x)} /></Bouton>)}</div></div>;
+  return <div className="pr-co" style={{ "--h": h + "px", "--bo": bord + "px" }}><i className="pr-me" aria-hidden="true" /><div className={"pr-l" + (n < 4 && !tel ? " peu" : "")} style={{ gap: g }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-o" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ob"><Objet x={x} cover={covers[x.id]} w={w * 0.92} h={h} /></span><Nom x={x} e={etat(x)} sous={sous} /></Bouton>)}</div></div>;
 }
 // Les vitrines : une niche par œuvre, sa lampe, son socle
-function Vitrines({ list, W, bord, covers, etat, ...p }) {
+function Vitrines({ list, W, bord, covers, etat, sous, ...p }) {
   const tel = W <= 760, n = list.length, k = Math.min(n, W > 1500 ? 5 : 4), w = Math.floor(tel ? (n === 1 ? W : W * 0.66) : (W - 3 * (k - 1)) / k), h = tel ? 236 : 300;
-  return <div className="pr-vi" style={{ "--h": h + "px", "--bo": bord + "px" }}><div className="pr-l" style={{ gap: 3 }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-n" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ni"><i className="pr-la" /><span className="pr-ob"><Objet x={x} cover={covers[x.id]} w={w * 0.7} h={h - 44} /></span><i className="pr-so" /></span><Nom x={x} e={etat(x)} /></Bouton>)}</div></div>;
+  return <div className="pr-vi" style={{ "--h": h + "px", "--bo": bord + "px" }}><div className="pr-l" style={{ gap: 3 }}>{list.map((x, i) => <Bouton key={x.id} x={x} className="pr-n" style={{ width: w, "--i": Math.min(i, 9) }} {...p}><span className="pr-ni"><i className="pr-la" /><span className="pr-ob"><Objet x={x} cover={covers[x.id]} w={w * 0.7} h={h - 44} /></span><i className="pr-so" /></span><Nom x={x} e={etat(x)} sous={sous} /></Bouton>)}</div></div>;
 }
 // Les grands chiffres : ils prennent les couleurs de l'œuvre, jamais ses lettres, et ne se montrent que lorsqu'ils tiennent entiers
 const PRETS = new Map();
@@ -31,16 +31,16 @@ function Chiffre({ n, u, w, h, tel }) {
   useEffect(() => { const e = ref.current; if (!e || !("IntersectionObserver" in window)) { setLa(true); return undefined; } const o = new IntersectionObserver(([x]) => setLa(x.intersectionRect.width >= x.boundingClientRect.width - 1 && x.isIntersecting), { threshold: [0, 0.5, 0.9, 0.97, 1] }); o.observe(e); return () => o.disconnect(); }, []);
   return <b ref={ref} className={"so-ch" + (n > 9 ? " deux" : "") + (f === undefined || !la ? " att" : "")} aria-hidden="true" style={{ fontSize: Math.floor(Math.min(h * 0.74, (w - (tel ? 20 : 28)) / (n > 9 ? 0.93 : 0.475))) + "px" }}><span style={f ? { backgroundImage: `linear-gradient(var(--so-v),var(--so-v)),url("${f}")` } : undefined}>{n}</span></b>;
 }
-function Numeros({ list, W, bord, covers, etat, look, objets, kanji, ...p }) {
-  const l = useRef(null), L = list.slice(0, 10), tel = W <= 760, g = tel ? 20 : Math.max(18, W * 0.018), C = W > 1900 ? 5 : 4, cel = tel ? (W - g) / 1.72 : (W - (Math.min(C, L.length) - 1) * g) / Math.min(C, L.length), num = Math.round(Math.min(cel * 0.37, 170)), w = Math.floor(Math.min(cel - num, 300)), bd = bandeau(look, objets, tel, w), h = Math.round(w * 1.5) + bd;
-  return <Ray images={L.map((x) => covers[x.id])} look={look} l={l} h={h} bd={bd} g={g} bord={bord} suite={!tel && L.length > C} cle={W + "|" + L.length + objets} kanji={kanji} code="" label="" compte="">
-    {L.map((x, i) => <article key={x.id} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={covers[x.id]} w={num} h={h} tel={tel} /><div><Carte x={x} i={i} w={w} h={h} objets={objets} cover={covers[x.id]} {...p} bas={<Nom x={x} e={etat(x)} />} /></div></article>)}</Ray>;
+function Numeros({ list, W, bord, covers, etat, look, objets, sous, ...p }) {
+  const l = useRef(null), L = list.slice(0, 10), tel = W <= 760, g = tel ? 20 : Math.max(18, W * 0.018), C = W > 1900 ? 5 : 4, cel = tel ? (W - g) / 1.72 : (W - (Math.min(C, L.length) - 1) * g) / Math.min(C, L.length), num = Math.round(Math.min(cel * 0.37, 170)), w = Math.floor(Math.min(cel - num, 300)), bd = bandeau(look, objets, tel, w, sous), h = Math.round(w * 1.5) + bd;
+  return <Ray images={L.map((x) => covers[x.id])} look={look} l={l} h={h} bd={bd} g={g} bord={bord} suite={!tel && L.length > C} cle={W + "|" + L.length + objets} code="" label="" compte="">
+    {L.map((x, i) => <article key={x.id} className="so-n" style={{ "--n": num + "px", "--h": h + "px" }}><Chiffre n={i + 1} u={covers[x.id]} w={num} h={h} tel={tel} /><div><Carte x={x} i={i} w={w} h={h} objets={objets} cover={covers[x.id]} {...p} bas={<Nom x={x} e={etat(x)} sous={sous} />} /></div></article>)}</Ray>;
 }
 // La liste : une ligne fine par œuvre
-const Liste = ({ list, covers, etat, ...p }) => <div className="pr-li">{list.slice(0, 8).map((x, i) => <Bouton key={x.id} x={x} className="pr-li-o" style={{ "--i": i }} {...p}><span className="pr-li-i">{covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" draggable={false} /> : <i lang="ja">{x.emblem}</i>}</span><Nom x={x} e={etat(x)} /></Bouton>)}</div>;
+const Liste = ({ list, covers, etat, sous: _s, ...p }) => <div className="pr-li">{list.slice(0, 8).map((x, i) => <Bouton key={x.id} x={x} className="pr-li-o" style={{ "--i": i }} {...p}><span className="pr-li-i">{covers[x.id] ? <img src={covers[x.id]} alt="" loading="lazy" draggable={false} /> : <i lang="ja">{x.emblem}</i>}</span><Nom x={x} e={etat(x)} sous="deux" /></Bouton>)}</div>;
 
 const VUES = { comptoir: Comptoir, vitrine: Vitrines, numeros: Numeros, liste: Liste };
-export default function Presentoir({ v, etat, W, outils, titre, kanji, look, ...p }) {
-  const V = VUES[v], e = etat || ((x) => ({ ...rien, dit: x.roomLabel }));
-  return <section className="xp-r pr" data-pr={v} {...(v === "numeros" ? {} : attrsCarte(look))}>{titre && <header><h3>{titre}{kanji && <i lang="ja" aria-hidden="true">{kanji}</i>}</h3>{outils}</header>}{W > 0 && <V {...p} W={W} etat={e} look={look} kanji={kanji} />}</section>;
+export default function Presentoir({ v, etat, W, outils, titre, look, ...p }) {
+  const V = VUES[v], e = etat || ((x) => ({ ...rien, dit: x.roomLabel, genre: 1 }));
+  return <section className="xp-r pr" data-pr={v} {...(v === "numeros" ? {} : attrsCarte(look))}>{(titre || outils) && <header>{titre && <h3>{titre}</h3>}{outils}</header>}{W > 0 && <V {...p} W={W} etat={e} look={look} />}</section>;
 }

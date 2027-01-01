@@ -47,7 +47,7 @@ function progressOf(it) {
 
 // Ce que l'accueil Nexus partage avec ses rangées (1er janv. 2027) : les œuvres, leurs images, où en est le visiteur, et la fiche qui s'ouvre par-dessus.
 // Toucher une œuvre ouvre toujours sa fiche ; c'est elle qui propose Reprendre et Lancer.
-export default function NexusHome({ all = [], cats = [], settings, sorties = [], fiche = "page", onChercher, onEditItem, onFeature, isFeatured, children }) {
+export default function NexusHome({ all = [], cats = [], settings, sorties = [], fiche = "page", ftype = "affiche", onChercher, onEditItem, onFeature, isFeatured, children }) {
   useLaunchSync();
   const nav = useNavigate();
   const { sfx, playAmbient, isAdmin, favorites = [], wishlist = [], toggleWish, isWished } = useApp();
@@ -119,7 +119,7 @@ export default function NexusHome({ all = [], cats = [], settings, sorties = [],
   // Reprendre, Coups de cœur (avec Ma liste), Nouveautés
   const neuves = useMemo(() => { const m = new Map(); sorties.forEach((x) => { if (!m.has(x.id)) m.set(x.id, x); }); return m; }, [sorties]);
   const perso = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return { reprendre: quick, coeurs: [...favs, ...wished.filter((x) => !favs.includes(x))], nouveautes: [...neuves.keys()].map((id) => byId[id]).filter(Boolean).slice(0, 10) }; }, [books, quick, favs, wished, neuves]);
-  const etat = useCallback((x, k) => { if (k === "reprendre") { const p = progressOf(x.it); return p ? { dit: p.label, ratio: p.ratio, va: () => lanceS(x, true) } : { dit: "" }; } if (k === "nouveautes") { const n = neuves.get(x.id); return { dit: !n ? "" : n.unit === "oeuvre" ? ilYa(n.at) : quoiSortie(n) }; } const nv = news[x.id]; return { dit: nv ? `Nouveau : ${nv.title || "le journal de bord"}` : favorites.includes(x.id) ? x.roomLabel : "Dans ta liste" }; }, [neuves, news, favorites, lanceS]);
+  const etat = useCallback((x, k) => { if (k === "reprendre") { const p = progressOf(x.it); return p ? { dit: p.label, ratio: p.ratio, va: () => lanceS(x, true) } : { dit: "" }; } if (k === "nouveautes") { const n = neuves.get(x.id); return { dit: !n ? "" : n.unit === "oeuvre" ? ilYa(n.at) : quoiSortie(n) }; } const nv = news[x.id]; return { dit: nv ? `Nouveau : ${nv.title || "le journal de bord"}` : favorites.includes(x.id) ? x.roomLabel : "Dans ta liste", genre: !nv }; }, [neuves, news, favorites, lanceS]);
 
   // Admin : l'œuvre passe en tête de son rayon, donc de face (l'ordre est celui des créations, le même qu'en Classique)
   const toFront = async (x) => {
@@ -131,6 +131,6 @@ export default function NexusHome({ all = [], cats = [], settings, sorties = [],
   const partage = useMemo(() => ({ rayons: shelves, toutes, perso, covers, objets, etat, admin: !!isAdmin, chercher, onOuvrir: ouvreS, onLancer: lanceS, menuFor: menuS }), [shelves, toutes, perso, covers, objets, etat, isAdmin, chercher, ouvreS, lanceS, menuS]);
   useEffect(() => { const f = (e) => { if (e.detail?.id) setSel(e.detail.id); }; window.addEventListener("nx-fiche", f); return () => window.removeEventListener("nx-fiche", f); }, []);
   return (<Nexus.Provider value={partage}>{children}
-    {cur && <PageOeuvre key={cur.id} x={cur} cover={covers[cur.id]} plein={fiche === "plein"} objets={objets} progresDe={progressOf} onFermer={() => setSel(null)} onLancer={start} />}
+    {cur && <PageOeuvre key={cur.id} x={cur} cover={covers[cur.id]} plein={fiche === "plein"} type={ftype} objets={objets} progresDe={progressOf} onFermer={() => setSel(null)} onLancer={start} />}
     <ContextMenuHost /></Nexus.Provider>);
 }

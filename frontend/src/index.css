@@ -2893,6 +2893,7 @@ img:is([src*="portraits/aventure/"],[src*="portraits/bestiaire/"],[src*="portrai
   .sx-header [data-testid="mobile-menu-btn"] .sx-menu-lbl{display:none}
 }
 @media (max-width:350px){ .sx-header .nx-cadran b, .sx-header .nx-cadran .h{display:none} }
+html[data-etroit] .sx-header{zoom:.9}
 /* Pont : à très petite largeur, l'heure et la météo passent sous le titre au lieu de déborder */
 @media (max-width:420px){ .at-hero-top{flex-wrap:wrap} .at-hero-top > *{min-width:0} .at-hero-content :is(a,button){max-width:100%} .at-hero-content :is(a,button) span{overflow:hidden;text-overflow:ellipsis} }
 /* Images du texte : leur mise en page à la lecture, visible dans l'éditeur */

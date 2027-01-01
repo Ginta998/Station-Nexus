@@ -33,8 +33,8 @@ function Mots({ id, list, relire }) {
   </>);
 }
 
-export default function PageOeuvre({ x, cover, objets, plein = false, progresDe, onFermer, onLancer }) {
-  const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets), [look0, objets]);
+export default function PageOeuvre({ x, cover, objets: objets0, type: genreFiche = "affiche", plein = false, progresDe, onFermer, onLancer }) {
+  const objets = objets0 || genreFiche === "objet"; const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets), [look0, objets]);
   const { sfx, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
   const [pret, setPret] = useState(false); useEffect(() => { const t = setTimeout(() => setPret(true), 900); return () => clearTimeout(t); }, []); // les autres onglets se préparent une fois la page posée
   const [grand, setGrand] = useState(plein); const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
@@ -70,14 +70,14 @@ export default function PageOeuvre({ x, cover, objets, plein = false, progresDe,
     mots: <Mots id={it.id} list={mots} relire={refetch} />,
   };
   return createPortal(
-    <div className={"po" + (on ? " on" : "") + (grand ? " gr" : "")} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
+    <div className={"po" + (on ? " on" : "") + (grand ? " gr" : "") + " f-" + genreFiche} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
       <div className="po-voile" onClick={fermer} />
       <div className="po-p" ref={pan} tabIndex={-1} onTouchStart={pose} onTouchMove={glisse} onTouchEnd={lache} onTouchCancel={lache}>
-        {(x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={x.paysage ? x.large : cover} alt="" className={x.paysage ? "" : "deb"} draggable={false} /></span>}
-        <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>
+        {genreFiche !== "sobre" && genreFiche !== "kanji" && genreFiche !== "objet" && (x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={x.paysage ? x.large : cover} alt="" className={x.paysage ? "" : "deb"} draggable={false} /></span>}
+        {genreFiche === "kanji" && <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>}
         <button type="button" className="po-x po-ag" onClick={() => { sfx?.("nav"); setGrand((v) => !v); }} aria-label={grand ? "Réduire la fiche" : "Agrandir la fiche"} title={grand ? "Réduire" : "Plein écran"} data-testid="po-agrandir"><Trait d={grand ? "M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" : "M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"} /></button>
         <button type="button" className="po-x" onClick={fermer} aria-label="Fermer" data-testid="po-fermer"><Trait d={CROIX} /></button>
-        <div className={"po-cv" + (objets || !cover ? " obj" : "")}>{objets || !cover ? <Objet x={x} cover={cover} w={large ? 270 : 110} h={large ? 400 : 168} /> : <img src={cover} alt="" className={it.rating === "18" && it.rating_blur ? "rate-blur-img" : ""} />}</div>
+        <div className={"po-cv" + (objets || !cover ? " obj" : "")}>{objets || !cover ? <Objet x={x} cover={cover} w={large ? 270 : genreFiche === "objet" ? 170 : 110} h={large ? 400 : genreFiche === "objet" ? 200 : 168} /> : <img src={cover} alt="" className={it.rating === "18" && it.rating_blur ? "rate-blur-img" : ""} />}</div>
         <div className="po-t"><span className="xp-mt">{x.cote.slice(-3)} · {x.roomLabel}</span><h2 ref={T}>{x.title}</h2>
           {progres && <span className="po-av"><i><b style={{ transform: `scaleX(${progres.ratio})` }} /></i>{progres.label}</span>}
           <div className="po-ge"><button type="button" className={aime ? "on" : ""} aria-pressed={aime} onClick={() => { sfx?.("select"); toggleFavorite(it.id); }} data-testid="po-coeur"><Trait d={COEUR} />Coup de cœur</button><button type="button" className={voulu ? "on" : ""} aria-pressed={voulu} onClick={() => { sfx?.("select"); toggleWish(it.id); }} data-testid="po-liste"><Trait d={SIGNET} />Ma liste</button></div></div>

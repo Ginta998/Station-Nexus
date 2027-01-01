@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
-import { OBJ_REPOS, HAB, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw, blocOf } from "@/lib/blocs";
+import { IoArrowBack, IoCloudUploadOutline, IoExpandOutline, IoContractOutline } from "react-icons/io5";
+import { OBJ_REPOS, MENU, FENETRES, ANIM, PAGES, resolveBlocs, toRaw } from "@/lib/blocs";
 import { vieDe } from "@/lib/decorsVivants";
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
@@ -36,12 +36,14 @@ export function readBuiltin(key) {
   return out;
 }
 
-const TABS = [["habillage", "Habillage"], ["blocs", "Blocs"], ["pages", "Pages"], ["menu", "Menu"], ["mouv", "Mouvement"], ["colors", "Couleurs"], ["type", "Typo"], ["shape", "Formes"], ["bg", "Fond"], ["fx", "Effets"], ["sound", "Sons"], ["info", "Réglages"]];
+// 1er janv. 2027 (Brichel) : le thème, c'est l'habillage, les lettres, le décor, le son, les couleurs, les icônes et les effets. L'accueil (blocs, rangées, cartes) se règle sur la page.
+const TABS = [["habillage", "Habillage"], ["type", "Typo"], ["bg", "Fond et décors"], ["sound", "Son"], ["colors", "Couleurs"], ["icones", "Icônes"], ["fx", "Effets"]];
+const sauf = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([x]) => !k.includes(x))), que = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([x]) => k.includes(x)));
 const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["brand2", "Accent 2"], ["text", "Texte"], ["text2", "Texte doux"], ["border", "Bordures"]];
 
 export default function ThemeEditor({ initial, onCancel, onSaved }) {
   const [t, setT] = useState(initial);
-  const [tab, setTab] = useState("blocs");
+  const [tab, setTab] = useState("habillage");
   useEffect(() => { setDraft(t); }, [t]);
   const set = (patch) => setT((o) => ({ ...o, ...patch }));
   const sub = (k, patch) => setT((o) => ({ ...o, [k]: { ...(o[k] || {}), ...patch } }));
@@ -66,23 +68,22 @@ export default function ThemeEditor({ initial, onCancel, onSaved }) {
         {tab === "habillage" && <div className="ts-hab" data-testid="theme-habillage">
           <p className="ts-hint">L'habillage change la matière de toute la Station d'un coup : les panneaux des pages, la barre du menu, les fenêtres et le curseur. Il se combine avec n'importe quel décor et n'importe quelles couleurs.</p>
           <div className="ts-hab-grid">{HABILLAGES.map((h) => <button key={h.key} type="button" className={"ts-hab-c h-" + (h.key || "aucun") + ((t.habillage || "") === h.key ? " on" : "")} onClick={() => setT((o) => applyHabillage(o, h.key))} data-testid={`theme-hab-${h.key || "aucun"}`}><i aria-hidden="true" /><b>{h.label}</b><small>{h.hint}</small></button>)}</div>
-        </div>}
-        {tab === "blocs" && <BlocsTab t={t} set={set} />}
-        {tab === "pages" && <OptsTab t={t} set={set} k="pages" opts={PAGES} hint="Les autres pages de la Station : Journal, Planning, Soutien, À propos, univers. Les pages des œuvres gardent leur propre monde." />}
-        {tab === "menu" && <>
-          <OptsTab t={t} set={set} k="menu" opts={MENU} hint="Le cadre de la Station, sur toutes les pages : la barre (place, matière, icônes, boutons) et le tiroir qui s'ouvre avec le bouton Menu (matière, apparition, voile)." />
+          <h4 className="ts-sub">Formes</h4><ShapeTab t={t} set={set} />
+          <h4 className="ts-sub">Le menu</h4><OptsTab t={t} set={set} k="menu" opts={sauf(MENU, "icones", "cadre")} />
           <button className="ts-btn ghost" onClick={() => window.dispatchEvent(new CustomEvent("nx-open-menu"))} data-testid="theme-menu-try">Ouvrir le menu pour voir</button>
-          <h4 className="ts-sub">Fenêtres</h4>
-          <OptsTab t={t} set={set} k="fenetres" opts={FENETRES} hint="Les fenêtres qui s'ouvrent par-dessus la Station : profil, connexion, partage, lecture, planning." />
-        </>}
-        {tab === "mouv" && <OptsTab t={t} set={set} k="anim" opts={ANIM} hint="Comment la page bouge : le défilement, la profondeur, et l'entrée dans une œuvre. Les entrées de chaque bloc se règlent dans l'onglet Blocs." />}
+          <h4 className="ts-sub">Les fenêtres</h4><OptsTab t={t} set={set} k="fenetres" opts={sauf(FENETRES, "anim")} />
+          <h4 className="ts-sub">Les autres pages</h4><OptsTab t={t} set={set} k="pages" opts={sauf(PAGES, "transition")} />
+          <h4 className="ts-sub">Ce thème</h4><InfoTab t={t} set={set} />
+        </div>}
+        {tab === "icones" && <OptsTab t={t} set={set} k="menu" opts={que(MENU, "icones", "cadre")} hint="Les icônes de la barre et du menu, et leurs boutons." />}
         {tab === "colors" && <ColorsTab t={t} sub={sub} />}
         {tab === "type" && <TypeTab t={t} set={set} />}
-        {tab === "shape" && <ShapeTab t={t} set={set} />}
         {tab === "bg" && <BgTab t={t} sub={sub} set={set} />}
-        {tab === "fx" && <FxTab t={t} set={set} sub={sub} />}
+        {tab === "fx" && <><FxTab t={t} set={set} sub={sub} />
+          <h4 className="ts-sub">Mouvement</h4><OptsTab t={t} set={set} k="anim" opts={ANIM} /><OptsTab t={t} set={set} k="pages" opts={que(PAGES, "transition")} /><OptsTab t={t} set={set} k="fenetres" opts={que(FENETRES, "anim")} />
+          <Field label="Les objets au repos"><Seg2 o={OBJ_REPOS} value={t.blocs?.repos} onPick={(v) => set({ blocs: toRaw({ ...resolveBlocs(t.blocs || {}, t.origine || t.key || "", t), repos: v }) })} tid="theme-repos" /></Field>
+          <h4 className="ts-sub">Souris</h4><Souris t={t} set={set} /></>}
         {tab === "sound" && <SoundTab t={t} set={set} />}
-        {tab === "info" && <InfoTab t={t} set={set} />}
       </div>
       </div>
       {full && <ThemePreview t={t} onOpen={() => setPeek(true)} />}
@@ -169,64 +170,23 @@ function ShapeTab({ t, set }) {
     <Range label="Épaisseur des bordures" value={t.border_w ?? 1} max={4} unit="px" onChange={(v) => set({ border_w: v })} />
     <Range label="Flou des panneaux (verre)" value={t.blur ?? 12} max={40} unit="px" onChange={(v) => set({ blur: v })} />
     <Range label="Ombres et halo" value={t.shadow ?? 40} onChange={(v) => set({ shadow: v })} />
+    <div className="ts-demo"><div className="ts-demo-card">Aperçu d'une carte</div><button className="ts-btn">Bouton</button></div>
+  </>);
+}
+function Souris({ t, set }) {
+  return (<>
     <Field label="Effet de souris"><div className="ts-seg ts-cursors">{WT_CURSORS.map(([k, l, dsc]) => <button key={k} title={dsc} className={(t.cursor_fx || "none") === k ? "on" : ""} onClick={() => set({ cursor_fx: k })} data-testid={`theme-cfx-${k}`}>{l}</button>)}</div></Field>
     <Field label="Curseur"><div className="ts-seg ts-cursors">{CURSORS.map(([k, l]) => <button key={k} className={(t.cursor || "default") === k ? "on" : ""} onClick={() => set({ cursor: k })} data-testid={`theme-cursor-${k}`}>{l}</button>)}</div></Field>
-    <div className="ts-demo"><div className="ts-demo-card">Aperçu d'une carte</div><button className="ts-btn">Bouton</button></div>
   </>);
 }
 
 // Nexus OS : l'accueil en blocs. Ordre, blocs affichés, présentation et habillage de chacun, comportement des objets.
 const Seg2 = ({ o, value, onPick, tid }) => <div className="ts-seg ts-wrap">{o.map(([v, l]) => <button key={v} className={(value || "") === v ? "on" : ""} onClick={() => onPick(v)} data-testid={tid ? `${tid}-${v || "def"}` : undefined}>{l}</button>)}</div>;
-function BlocsTab({ t, set }) {
-  const r = resolveBlocs(t.blocs || {}, t.origine || t.key || "", t);
-  const [open, setOpen] = useState(null);
-  const save = (p) => set({ blocs: toRaw({ ...r, ...p }) });
-  const move = (k, d) => { const o = [...r.order]; const i = o.indexOf(k); const j = d === "first" ? 0 : d === "last" ? o.length - 1 : i + d; if (j < 0 || j >= o.length || j === i) return; o.splice(i, 1); o.splice(j, 0, k); save({ order: o }); };
-  const toggle = (k) => { const off = new Set(r.off); off.has(k) ? off.delete(k) : off.add(k); save({ off }); };
-  const pick = (k, v) => save({ v: { ...r.v, [k]: v } });
-  const hab = (k, h, v) => save({ hab: { ...r.hab, [k]: { ...r.hab[k], [h]: v } } });
-  const habAll = (h, v) => save({ hab: Object.fromEntries(r.order.map((k) => [k, { ...r.hab[k], [h]: v }])) });
-  const menu = (k) => () => { const b = blocOf(k); const hidden = r.off.has(k); return { title: b.label, entries: [
-    { label: "Monter", onClick: () => move(k, -1) }, { label: "Descendre", onClick: () => move(k, 1) },
-    { label: "Mettre en premier", onClick: () => move(k, "first") }, { label: "Mettre en dernier", onClick: () => move(k, "last") }, "-",
-    { label: hidden ? "Afficher ce bloc" : "Masquer ce bloc", onClick: () => toggle(k) },
-    { label: open === k ? "Fermer l'habillage" : "Habillage du bloc…", onClick: () => setOpen(open === k ? null : k) },
-    ...(b.v.length > 1 ? ["-", ...b.v.map(([v, l]) => ({ label: (r.v[k] === v ? "● " : "") + l, onClick: () => pick(k, v) }))] : []),
-  ] }; };
-  return (<>
-    <p className="ts-hint">L'accueil de la Station, bloc par bloc. Change l'ordre, masque ce qui ne sert pas, choisis la présentation de chaque bloc et son habillage. Clic droit sur un bloc pour plus d'actions.</p>
-    <div className="ts-bls">{r.order.map((k, i) => { const b = blocOf(k); const hidden = r.off.has(k); const cur = b.v.find(([v]) => v === r.v[k]) || b.v[0]; const h = r.hab[k] || {}; const nh = Object.values(h).filter(Boolean).length; return (
-      <div key={k} className={"ts-bl" + (hidden ? " off" : "")} {...pressMenu(menu(k))} data-testid={`theme-bloc-${k}`}>
-        <div className="ts-bl-h">
-          <span className="ts-bl-k">{b.kj}</span><b>{b.label}</b>
-          <button onClick={() => move(k, -1)} disabled={i === 0} title="Monter"><IoChevronUp size={15} /></button>
-          <button onClick={() => move(k, 1)} disabled={i === r.order.length - 1} title="Descendre"><IoChevronDown size={15} /></button>
-          <button onClick={() => toggle(k)} title={hidden ? "Afficher" : "Masquer"} data-testid={`theme-bloc-toggle-${k}`}>{hidden ? <IoEyeOffOutline size={15} /> : <IoEyeOutline size={15} />}</button>
-        </div>
-        {!hidden && <>
-          {b.v.length > 1 && <><div className="ts-seg ts-bl-v ts-wrap">{b.v.map(([v, l]) => <button key={v} className={r.v[k] === v ? "on" : ""} onClick={() => pick(k, v)} data-testid={`theme-bloc-${k}-${v}`}>{l}</button>)}</div>
-            <small className="ts-bl-d">{cur[2]}</small></>}
-          {k === "entete" && <small className="ts-bl-d">Le titre, le sous-titre et leur taille : avec le crayon, sur l'accueil.</small>}
-          {k === "explorer" && <small className="ts-bl-d">Les rangées, leurs cartes et leurs effets : avec le crayon, sur l'accueil.</small>}
-          <button className="ts-bl-more" onClick={() => setOpen(open === k ? null : k)} data-testid={`theme-bloc-hab-${k}`}>{open === k ? "Fermer l'habillage" : `Habillage${nh ? ` · ${nh} réglage${nh > 1 ? "s" : ""}` : ""}`}</button>
-          {open === k && <div className="ts-hab">{Object.entries(HAB).map(([hk, { label, o }]) => (
-            <div key={hk} className="ts-hab-r"><span>{label}</span><Seg2 o={o} value={h[hk]} onPick={(v) => hab(k, hk, v)} tid={`theme-hab-${k}-${hk}`} /></div>))}
-          </div>}
-        </>}
-      </div>); })}
-    </div>
-    <h4 className="ts-sub">Pour tous les blocs d'un coup</h4>
-    <div className="ts-hab">{["fond", "titre", "entree"].map((hk) => <div key={hk} className="ts-hab-r"><span>{HAB[hk].label}</span><Seg2 o={HAB[hk].o} value={r.order.every((k) => (r.hab[k]?.[hk] || "") === (r.hab[r.order[0]]?.[hk] || "")) ? r.hab[r.order[0]]?.[hk] : "~"} onPick={(v) => habAll(hk, v)} /></div>)}</div>
-    <h4 className="ts-sub">Objets d'Accès rapide et de la une</h4>
-    <Field label="Au repos"><Seg2 o={OBJ_REPOS} value={r.repos} onPick={(v) => save({ repos: v })} tid="theme-repos" /></Field>
-    <button className="ts-btn ghost ts-reset" onClick={() => set({ blocs: undefined })}>Revenir à l'accueil d'origine</button>
-  </>);
-}
 // Menu et Mouvement : une liste de réglages à choix
 function OptsTab({ t, set, k, opts, hint }) {
   const cur = t[k] || {};
   return (<>
-    <p className="ts-hint">{hint}</p>
+    {hint && <p className="ts-hint">{hint}</p>}
     {Object.entries(opts).map(([ok, { label, o }]) => <Field key={ok} label={label}><Seg2 o={o} value={cur[ok]} onPick={(v) => set({ [k]: { ...cur, [ok]: v } })} tid={`theme-${k}-${ok}`} /></Field>)}
   </>);
 }

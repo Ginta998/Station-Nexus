@@ -2,6 +2,14 @@
 (function () {
   const R = window.__R = new URL(".", document.baseURI).href, S = "https://station.essai";
   window.__NX_BACKEND = S; window.__NX_ROOT = R;
+  // l'adresse : les pages de la Station changent ici, jamais dans la vraie barre ; recharger rouvre toujours l'artefact
+  const H = window.history, O0 = location.origin + "/"; let V = new URL(O0);
+  for (const k of ["pushState", "replaceState"]) { const f = H[k].bind(H); H[k] = (s, t, u) => { if (u !== undefined && u !== null) V = new URL(String(u), V); f({ ...(s || {}), __v: V.href }, ""); }; }
+  window.addEventListener("popstate", (e) => { V = new URL(e.state?.__v || O0); }, true);
+  const aller = (u) => { const x = new URL(String(u), V); if (/^(mailto|sms|tel):/.test(x.protocol)) location.href = x.href; else if (x.origin !== V.origin) window.open(x.href, "_blank"); else { H.pushState({}, "", x.href); window.dispatchEvent(new PopStateEvent("popstate", { state: H.state })); } };
+  window.__L = { assign: aller, replace: (u) => (new URL(String(u), V).pathname === "/" ? location.reload() : aller(u)), reload: () => location.reload(), toString: () => V.href, get href() { return V.href; }, set href(u) { aller(u); } };
+  for (const k of ["pathname", "search", "hash", "origin", "host", "hostname", "protocol", "port"]) Object.defineProperty(window.__L, k, { get: () => V[k], set: (x) => { if (k === "hash") H.pushState(H.state, "", x || V.pathname + V.search); } });
+  window.__W = { location: window.__L, history: H, document, addEventListener: window.addEventListener.bind(window), removeEventListener: window.removeEventListener.bind(window) };
   const met = (o) => { try { for (const k in o) if (localStorage.getItem(k) === null) localStorage.setItem(k, o[k]); } catch (_) { /* rien */ } };
   met({ sx_token: "essai", sx_theme: "os-terres", sx_textscale_mobile: "xl", sx_tour_done: "1", sx_intro_off: "1", sx_eq_auto: "off", "nx-os-astuces": "1", "nx-bulle-mode": "messages",
     // un visiteur qui a déjà lu et aimé : les rangées du haut se voient remplies
@@ -11,10 +19,10 @@
   try { fait = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (_) { /* rien */ }
   const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(fait)); } catch (_) { /* trop gros : gardé pour cette visite */ } };
   const url64 = (s, t) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: t })); };
-  const typ = (n) => ({ webp: "image/webp", png: "image/png", jpg: "image/jpeg", svg: "image/svg+xml", mp3: "audio/mpeg" })[n.split(".").pop()] || "image/webp";
+  const typ = (n) => ({ webp: "image/webp", png: "image/png", jpg: "image/jpeg", svg: "image/svg+xml", mp3: "audio/mpeg", woff2: "font/woff2" })[n.split(".").pop()] || "image/webp";
   let B2 = false, PRET; const PLUS = new Promise((r) => { PRET = r; });
   const vide = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", faits = {};
-  const lien = (k) => faits[k] || (B[k] ? (faits[k] = url64(B[k], typ(k))) : "");
+  const lien = (k) => faits[k] || (B[k] ? (faits[k] = Array.isArray(B[k]) ? URL.createObjectURL(B[k][0].slice(B[k][1], B[k][1] + B[k][2], typ(k))) : url64(B[k], typ(k))) : "");
   const GROS = new Set(window.__GROS || []);
   window.__M = (n) => (GROS.has(n) ? R + "m/" + n : lien(n) || (B2 ? vide : "nxm:" + n));
   window.__LIEN = lien; window.__FAITS = faits;
@@ -76,17 +84,26 @@
   };
   try { window.XMLHttpRequest = undefined; navigator.sendBeacon = () => true; } catch (_) { /* rien */ }
   // le style d'une autre page arrive avec elle, depuis un seul fichier
-  let CSS2 = {}; const pose = document.head.appendChild.bind(document.head);
-  document.head.appendChild = (n) => { const k = n.tagName === "LINK" && String(n.href).split("/static/css/")[1]; if (!k || !CSS2[k]) return pose(n); const e = document.createElement("style"); e.textContent = CSS2[k].replace(/url\(M:([^)]+)\)/g, (_, x) => `url("${window.__M(x)}")`); pose(e); setTimeout(() => n.onload && n.onload({ type: "load" })); return n; };
+  // une page ouverte avant la fin du chargement attend ses morceaux, au lieu d'échouer et de recharger
+  let PAGES, SON, SONS_; const SUITE = new Promise((r) => { PAGES = r; }), SONS = new Promise((r) => { SON = r; });
+  let CSS2; const STYLES = new Promise((r) => { CSS2 = r; }); const pose = document.head.appendChild.bind(document.head);
+  document.head.appendChild = (n) => {
+    if (n.tagName === "SCRIPT" && /\/static\/js\//.test(n.src)) { SUITE.then(() => setTimeout(() => n.onload && n.onload({ type: "load", target: n }))); return n; }
+    const k = n.tagName === "LINK" && String(n.href).split("/static/css/")[1]; if (!k) return pose(n);
+    STYLES.then((T) => { if (T[k]) { const e = document.createElement("style"); e.textContent = T[k].replace(/url\(M:([^)]+)\)/g, (_, x) => `url("${window.__M(x)}")`); pose(e); } setTimeout(() => n.onload && n.onload({ type: "load" })); }); return n; };
   const barre = document.getElementById("barre"); let eu = 0;
-  const lit = async (f, n) => { const r = await vrai(R + f), l = r.body.getReader(), c = []; for (;;) { const { done, value } = await l.read(); if (done) break; c.push(value); eu += value.length; if (n) barre.style.transform = `scaleX(${Math.min(1, eu / window.__POIDS)})`; } return new Blob(c).text(); };
-  let SONS = new Promise(() => {});
+  const lit = async (f, n) => { const r = await vrai(R + f), l = r.body.getReader(), c = []; for (;;) { const { done, value } = await l.read(); if (done) break; c.push(value); eu += value.length; if (n) barre.style.transform = `scaleX(${Math.min(1, eu / window.__POIDS)})`; } return new Blob(c); };
+  const texte = (f, n) => lit(f, n).then((b) => b.text());
+  // un paquet d'images : un sommaire, puis les images bout à bout. Rien n'est lu avant qu'on la regarde, le téléphone garde sa mémoire
+  const paquet = async (f, n) => { const b = await lit(f + ".bin", n), d = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), s = JSON.parse(await b.slice(4, 4 + d).text()); for (const k in s) B[k] = [b, 4 + d + s[k][0], s[k][1]]; };
   (async () => {
-    const [i, j, c] = await Promise.all([lit("images.json", 1), lit("donnees.json", 1), lit("station.css", 1)]);
-    B = JSON.parse(i); D = JSON.parse(j); Object.assign(D["/auth/me"].user.preferences, { sx_theme: localStorage.getItem("sx_theme") || "os-terres", sx_textscale_mobile: localStorage.getItem("sx_textscale_mobile") || "xl" });
+    const [, j, c] = await Promise.all([paquet("images", 1), texte("donnees.json", 1), texte("station.css", 1)]);
+    D = JSON.parse(j); Object.assign(D["/auth/me"].user.preferences, { sx_theme: localStorage.getItem("sx_theme") || "os-terres", sx_textscale_mobile: localStorage.getItem("sx_textscale_mobile") || "xl" });
     const st = document.createElement("style"); const mise = () => { st.textContent = c.replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${B[n] || GROS.has(n) ? window.__M(n) : vide}")`); }; mise(); document.head.append(st); if (/url\(M:/.test(c)) PLUS.then(mise);
-    try { history.replaceState(null, "", "/"); } catch (_) { /* rien */ }
+    texte("suite.json").then((t) => CSS2(JSON.parse(t))).catch(() => CSS2({}));
     const js = document.createElement("script"); js.src = R + "station.js"; document.body.append(js);
-    js.onload = () => { const z = document.createElement("script"); z.src = R + "suite.js"; lit("images2.json").then((t) => { Object.assign(B, JSON.parse(t)); }).catch(() => {}).then(() => { B2 = true; PRET(); document.body.append(z); }); lit("suite.json").then((t) => { CSS2 = JSON.parse(t); }).catch(() => {}); SONS = lit("sons.json").then((t) => { Object.assign(B, JSON.parse(t)); }).catch(() => {}); setTimeout(() => { const p = document.getElementById("nx-pre"); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 500); } }, 1800); };
+    js.onload = () => { const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
+      paquet("images2").catch(() => {}).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); });
+      setTimeout(() => { const p = document.getElementById("nx-pre"); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 500); } }, 1800); };
   })();
 })();

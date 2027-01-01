@@ -59,7 +59,19 @@ if VU:
     I2=json.load(open(O+'images2.json')); tard={k:v for k,v in P.items() if k in TT and k not in VU}; I2.update(tard); json.dump(I2,open(O+'images2.json','w')); P={k:v for k,v in P.items() if k not in tard}
 I2=json.load(open(O+'images2.json')); I2.update(LT); json.dump(I2,open(O+'images2.json','w')); json.dump(P,open(O+'images.json','w'))
 S={x[1:]:b64(B+x[1:]) for x in V if x.startswith('/sons/') and x.endswith('mp3') and os.path.exists(B+x[1:])}; S.update({n:b64(M+n) for n in os.listdir(M) if n.endswith('mp3')}); json.dump(S,open(O+'sons.json','w'))
-W=sum(os.path.getsize(O+f) for f in ('images.json','donnees.json','station.css'))
+# les petites images (icônes des thèmes) arrivent avec la page ; les grands décors sont des fichiers à part, demandés seulement quand on les montre
+I2=json.load(open(O+'images2.json')); I1=json.load(open(O+'images.json'))
+for k,v in list(I2.items()):
+    n=len(v)*3//4
+    if n<7000 and not k.startswith('thumb'): I1[k]=I2.pop(k)
+    elif n>42000 and not k.endswith('woff2') and '/' not in k: open(O+'m/'+k,'wb').write(base64.b64decode(I2.pop(k))); gros.append(k)
+json.dump(I2,open(O+'images2.json','w')); json.dump(I1,open(O+'images.json','w')); print('à part',len(os.listdir(O+'m')))
+import struct
+for f in ('images','images2','sons'): # un seul fichier par paquet : sommaire, puis les octets
+    d=json.load(open(O+f+'.json')); s={}; c=[]; o=0
+    for k,v in d.items(): x=base64.b64decode(v); s[k]=[o,len(x)]; c.append(x); o+=len(x)
+    t=json.dumps(s,separators=(',',':')).encode(); open(O+f+'.bin','wb').write(struct.pack('<I',len(t))+t+b''.join(c)); os.remove(O+f+'.json')
+W=sum(os.path.getsize(O+f) for f in ('images.bin','donnees.json','station.css'))
 liens=''.join(f'<link rel="stylesheet" data-href="/static/css/{os.path.basename(c)}"><link rel="stylesheet" data-href="__R/static/css/{os.path.basename(c)}">' for c in C[1:])
 open(O+'index.html','w').write(f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Station Nexus</title>
 <meta name="claude:search" content="Station Nexus, la Station d'un artiste : ses œuvres, ses thèmes, son Atelier, le Nexus Shop et Alexandrie. On visite, on compose l'accueil, on change de thème et on crée ; tout reste dans ce navigateur.">
