@@ -32,8 +32,9 @@ css='\n'.join(open(c).read() for c in C)
 def u(m):
     n=m[1]; return f'url(data:font/woff2;base64,{b64(M+n)})' if n.endswith('woff2') and n in T else f'url(M:{n})' if n in T else 'url(data:,)'
 RX=r'url\(["\']?/static/media/([^)"\']+)["\']?\)'
-def loin(n): # les lettrages des pages ouvertes plus tard (l'atelier d'affiches…) : des fichiers à part
-    if n.endswith('woff2') and os.path.exists(M+n): shutil.copy(M+n,O+'m/'+n); gros.append(n) if n not in gros else 0; return f'url(M:{n})'
+LT={}
+def loin(n): # les lettrages des pages ouvertes plus tard (l'atelier d'affiches…) : rangés avec les images qui arrivent après
+    if n.endswith('woff2') and os.path.exists(M+n): LT[n]=b64(M+n); return f'url(M:{n})'
     return f'url(M:{n})' if n in T else 'url(data:,)'
 json.dump({os.path.basename(c):re.sub(RX,lambda m:loin(m[1]),open(c).read()) for c in glob.glob(B+'static/css/*.css') if c not in C},open(O+'suite.json','w'))
 css=re.sub(r'url\(["\']?/static/media/([^)"\']+)["\']?\)',u,css); open(O+'station.css','w').write(css)
@@ -46,12 +47,16 @@ CH=DD['/creations/d6feb459-4a35-4b8f-926b-16d0b30afe68']['chapters']; AFF=json.l
 for o in DD['/creations']+[DD[k] for k in DD if k.startswith('/creations/')]:
     if o['id'] in ('28d5fefc-58f0-4a61-8fc2-b022f6537689','a19096de-7bf8-4710-8ac6-93c586863754'): n=3 if o['id']=='28d5fefc-58f0-4a61-8fc2-b022f6537689' else 6; o['chapters_count']=n; (o.update(chapters=[dict(CH[i%len(CH)],id=f'c{i}',title=f'Chapitre {i+1}') for i in range(n)]) if 'chapters' in o else 0)
     if o['id'] in AFF: o['affiche']={'v':'1','titre':o['title'],'fond':AFF[o['id']]['fond'],'une':True,'fond_im':False}; o['has_poster']=True
+# leurs réglages, pour que « Retoucher son affiche » reparte de la bonne image
+IMG=json.load(open(E+'im.json')); REG={'a19096de-7bf8-4710-8ac6-93c586863754':dict(modele='cinema',fond='#101116',vif='#c8872e',police='league'),'4a017a42-28e7-4c7a-ab4d-dba98ea88daf':dict(modele='bandeau',fond='#efe8da',vif='#c8872e',police='bodoni'),'33de734b-5ba8-4870-8f0e-d5ef3d1677aa':dict(modele='relief',fond='#f2ede3',vif='#c8872e',police='cormorant')}
+for i,r in REG.items():
+    if i in AFF: DD[f'/creations/{i}/affiche']={'creation_id':i,'v':'1','reglages':{**r,'decor':'','entier':1,'fixe':1},'sources':['data:image/webp;base64,'+IMG[i+'/bg']]}
 [DD.pop(k,0) for k in ('/admin/backup','/admin/journal')]
 json.dump(DD,open(O+'donnees.json','w'),ensure_ascii=False); 
 VU=set(json.load(open(E+'vus.json'))) if os.path.exists(E+'vus.json') else None
 if VU:
     I2=json.load(open(O+'images2.json')); tard={k:v for k,v in P.items() if k in TT and k not in VU}; I2.update(tard); json.dump(I2,open(O+'images2.json','w')); P={k:v for k,v in P.items() if k not in tard}
-json.dump(P,open(O+'images.json','w'))
+I2=json.load(open(O+'images2.json')); I2.update(LT); json.dump(I2,open(O+'images2.json','w')); json.dump(P,open(O+'images.json','w'))
 S={x[1:]:b64(B+x[1:]) for x in V if x.startswith('/sons/') and x.endswith('mp3') and os.path.exists(B+x[1:])}; S.update({n:b64(M+n) for n in os.listdir(M) if n.endswith('mp3')}); json.dump(S,open(O+'sons.json','w'))
 W=sum(os.path.getsize(O+f) for f in ('images.json','donnees.json','station.css'))
 liens=''.join(f'<link rel="stylesheet" data-href="/static/css/{os.path.basename(c)}"><link rel="stylesheet" data-href="__R/static/css/{os.path.basename(c)}">' for c in C[1:])

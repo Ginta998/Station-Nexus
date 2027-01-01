@@ -8,7 +8,7 @@ import "@/components/nexus/unePleine.css";
 const POLICE = { brume: "EB Garamond", dossier: "Archivo Black", eclats: "Anton", escadre: "Chakra Petch", fresque: "Bodoni Moda", grimoire: "Cinzel", lacere: "IM Fell English", manifeste: "Anton", manoir: "Special Elite", odyssee: "Outfit", reliques: "Cinzel", selection: "Unbounded", veillee: "Cinzel", arcade: "Press Start 2P", cathedrale: "Cormorant Garamond", cinema: "Bebas Neue", couronne: "Cinzel", cristal: "Marcellus", dock: "Unbounded", hero: "Anton", sengoku: "Shippori Mincho", sommaire: "Playfair Display", trait: "Anton", vhs: "VT323", cozy: "Fredoka", panorama: "Rajdhani" };
 export const policeDe = (h) => { const f = h?.world_look?.font_t || POLICE[h?.world_style || h?.monde || h?.world]; return f ? `"${f}",var(--fontd)` : undefined; };
 
-export default function UnePleine({ heroes, idx, sort, une, video, doigt, duree, sur, bouton, onAller, onOuvrir, onAmbiance, admin, enTete }) {
+export default function UnePleine({ heroes, idx, sort, une, video, doigt, duree, sur, bouton, onAller, onOuvrir, onFiche, onAmbiance, admin, enTete }) {
   const rep = useRef(null), sec = useRef(null); const h = heroes[idx], s = reglageDe(une, h.id);
   // une affiche composée : debout au téléphone, en largeur sur grand écran ; rien ne s'écrit dessus
   const [tel, setTel] = useState(() => window.innerWidth < 768); useEffect(() => { const f = () => setTel(window.innerWidth < 768); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
@@ -24,7 +24,7 @@ export default function UnePleine({ heroes, idx, sort, une, video, doigt, duree,
   const mots = h.title.split(/\s+/); const phrase = s.phrase || h.tagline || h.synopsis || "";
   return (<><i ref={rep} className="unp-rep" aria-hidden="true" />
     <section className={"hero unp" + (enTete ? " haut" : "") + (af ? " af" : "") + (heroes.some(aff) ? " afs" : "")} ref={sec} data-testid="une-pleine" {...doigt}>
-      <div className="unp-sc" ref={sc} onClick={onOuvrir}>
+      <div className="unp-sc" ref={sc} onClick={onFiche}>
         {heroes.map((x, i) => { const la = i === idx, im = la || i === sort || i === (idx + 1) % heroes.length ? img(x) : ""; const A = aff(x), debout = A || (!x.annonce && !x.has_bg); return im ? <div key={x.id} className={"unp-im" + (la ? " la" : i === sort ? " sort" : "") + (A ? " aff" : debout ? " debout" : "")}><i style={{ backgroundImage: `url("${im}")` }} />{debout && <b style={{ backgroundImage: `url("${im}")` }} />}</div> : null; })}
         {video}<span className="unp-om" /></div>
       <div className="unp-tw" ref={tx}><div className="unp-tx" key={h.id}>

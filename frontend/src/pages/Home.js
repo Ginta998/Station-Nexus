@@ -378,6 +378,9 @@ export default function Home() {
                   src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>;
   // le journal encore vide montre les images de la Station (ses œuvres, puis les décors de son thème), jamais un carré de couleur
   const calJ = themeDef(theme)?.bg?.layers || {}, tuiles = [...new Set([...all.filter((x) => x.has_bg && !x.coming_soon).slice(0, 2).map((x) => bgUrl(x.id, x.updated_at)), ...[calJ.decor, ...(calJ.decors || [])].map(decorOf).filter(Boolean).map((d) => d.thumb || d.full)])].slice(0, 4);
+  // toucher l'image de la une ouvre la fiche de l'œuvre, comme partout ; « Entrer » y va tout de suite
+  const ficheUne = (h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } if (experience === "nexus" && !h.annonce) window.dispatchEvent(new CustomEvent("nx-fiche", { detail: { id: h.id } })); else ouvrirUne(h); };
+  const crayonUne = (th) => isAdmin && !compose && <button type="button" className={"unp-cr" + (th ? " th" : "")} onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} aria-label="Régler la une" title="Régler la une" data-testid="une-regler"><IoCreateOutline size={20} /></button>;
   const S = {
     entete: (<>
           {/* LA BANNIÈRE : le nom de la Station, un sous-titre, une image ou non (à la place du nom et de la phrase du thème) */}
@@ -387,12 +390,12 @@ export default function Home() {
           {uneOpen && isAdmin && <UneReglages depart={typeof uneOpen === "object" ? uneOpen : null} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
           {/* LA UNE */}
           {hero && plein && <UnePleine heroes={heroes} idx={heroIdx} sort={tr.current.sort} une={une} video={videoUne || null} doigt={doigt} duree={heroYt?.entier ? 0 : dureeDe(une, hero.id)} enTete={(acc.page || blocs.order.filter((k) => !blocs.off.has(k))).indexOf("une") === 0}
-            sur={hero.annonce ? heroCat : `${catLabelByKey[hero.category] || "Station"} · À la une`} admin={isAdmin && !compose && <button type="button" className="unp-cr" onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} aria-label="Régler la une" title="Régler la une" data-testid="une-regler"><IoCreateOutline size={20} /></button>} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} />}
+            sur={hero.annonce ? heroCat : `${catLabelByKey[hero.category] || "Station"} · À la une`} admin={crayonUne()} onFiche={() => ficheUne(hero)} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} />}
           {hero && !plein && (
             <section className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
-              {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={(h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(h); }}
+              {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={ficheUne}
                 surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> :
-              <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }}
+              <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => ficheUne(hero)}
                 style={{ background: `radial-gradient(85% 120% at 74% 6%, var(--glow), transparent 55%), linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))` }}>
                 {heroes.map((h, i) => {
                   const im = imageUne(h, une, 900);
@@ -425,7 +428,7 @@ export default function Home() {
                 <p>{uneS.phrase || hero.tagline || hero.synopsis || ""}</p>
                 <div className="herobtns">
                   {uneVa && <span className="btn p" onClick={() => ouvrirUne(hero)}>{uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer dans l'univers")} <span className="ar">→</span></span>}
-                  {!hero.annonce && <span className="btn s" onClick={() => ambiance(hero)}><span className="ar">▷</span> Ambiance</span>}
+                  {!hero.annonce && <span className="btn s" onClick={() => ambiance(hero)}><span className="ar">▷</span> Ambiance</span>}{experience === "nexus" && crayonUne(true)}
                 </div>
                 {memberPlan?.enabled && !membershipActive && (
                   <div className="herobtns">

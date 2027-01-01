@@ -47,7 +47,7 @@
       if (m === "DELETE") { A[k] = l.filter((z) => z.id !== at[2]); garde(); return rep({ ok: true }); }
       const o = { ...(at[2] ? l.find((z) => z.id === at[2]) : { id: "a" + Date.now().toString(36) + l.length, created_at: new Date().toISOString() }), ...b, updated_at: new Date().toISOString() };
       A[k] = at[2] ? l.map((z) => (z.id === at[2] ? o : z)) : [...l, o]; garde(); return rep(o); }
-    if ((x = p.match(/^\/creations\/([^/]+)\/affiche$/))) { const id = x[1]; if (m === "GET") return rep(AF[id] ? { creation_id: id, v: AF[id].v, reglages: AF[id].reglages, sources: AF[id].sources } : { creation_id: id, reglages: null, sources: [] });
+    if ((x = p.match(/^\/creations\/([^/]+)\/affiche$/))) { const id = x[1]; if (m === "GET") return rep(AF[id] ? { creation_id: id, v: AF[id].v, reglages: AF[id].reglages, sources: AF[id].sources } : D[p] || { creation_id: id, reglages: null, sources: [] });
       const v = new Date().toISOString(), affiche = { v, titre: "", fond: b.reglages?.fond || "", une: true, fond_im: false }; AF[id] = { v, affiche, reglages: b.reglages, sources: b.sources }; faits[id + "/poster.webp"] = b.poster; faits[id + "/une.webp"] = b.une; return rep({ ok: true, affiche, updated_at: v }); }
     if (m === "GET") {
       if (p === "/settings") return rep({ ...D[p], ...fait.settings });
