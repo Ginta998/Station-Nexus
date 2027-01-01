@@ -33,7 +33,8 @@
   const att = (n) => lien(n) || lien((window.__SEC || {})[n]) || vide;
   const im = (v0) => { const v = court(v0), m = typeof v === "string" && v.startsWith("/") && v.split("?")[0].slice(1); return (m && lien(m)) || (typeof v === "string" && v.startsWith(S) ? vide : v); };
   const P = HTMLImageElement.prototype, d = Object.getOwnPropertyDescriptor(P, "src"); Object.defineProperty(P, "src", { configurable: true, enumerable: true, get: d.get, set(v) { poseIm(this, v, (x) => d.set.call(this, x)); } });
-  function poseIm(e, v, f) { if (typeof v === "string" && v.startsWith("nxm:")) { e.__nxm = v; f(vide); besoin(v.slice(4)).then(() => { if (e.__nxm === v) f(att(v.slice(4))); }); } else { e.__nxm = 0; f(racine(im(v))); } }
+  const APRES = new Set(window.__APRES || []); // les portraits arrivent juste après la page
+  function poseIm(e, v, f) { const k0 = typeof v === "string" ? court(v) : "", k1 = typeof k0 === "string" && k0[0] === "/" ? k0.split("?")[0].slice(1) : ""; if (k1 && APRES.has(k1) && !lien(k1)) v = "nxm:" + k1; if (typeof v === "string" && v.startsWith("nxm:")) { e.__nxm = v; f(vide); besoin(v.slice(4)).then(() => { if (e.__nxm === v) f(att(v.slice(4))); }); } else { e.__nxm = 0; f(racine(im(v))); } }
   for (const [C, k] of [[HTMLIFrameElement, "src"], [HTMLScriptElement, "src"], [HTMLLinkElement, "href"]]) { const q = Object.getOwnPropertyDescriptor(C.prototype, k); Object.defineProperty(C.prototype, k, { configurable: true, enumerable: true, get: q.get, set(v) { q.set.call(this, racine(v)); } }); }
   const styl = (e) => { const c = e.getAttribute && e.getAttribute("style"); if (c && c.includes("nxm:")) besoins(c).then(() => { const z = e.getAttribute("style") || ""; if (z.includes("nxm:")) sa.call(e, "style", z.replace(/nxm:([\w.-]+)/g, (_, n) => att(n))); }); };
   const feuille = (e) => { if (e.textContent.includes("nxm:")) besoins(e.textContent).then(() => { if (e.textContent.includes("nxm:")) e.textContent = e.textContent.replace(/nxm:([\w.-]+)/g, (_, n) => att(n)); }); };
@@ -43,7 +44,10 @@
   const themes = () => { const l = [...(D["/admin/themes"] || [])]; Object.values(fait.themes || {}).forEach((t) => { const i = l.findIndex((x) => x.key === t.key); if (i < 0) l.push(t); else l[i] = t; }); return l.filter((t) => !t._non); };
   const AF = {}; // les affiches composées ici : gardées le temps de la visite (trop lourdes pour le navigateur)
   const oeuvre = (o) => ({ ...o, ...((fait.oeuvres || {})[o.id] || {}), ...(AF[o.id] ? { affiche: AF[o.id].affiche, updated_at: AF[o.id].v, has_poster: true } : {}) });
+  let D2; const TARD = (k) => /^\/admin\/vision|\/affiche$/.test(k); // de longues listes que l'accueil n'utilise pas
   function api(m, p, b) {
+    if (m === "GET" && TARD(p) && !(p in D)) return (D2 = D2 || vrai(R + "donnees2.json").then((r) => r.json()).then((x) => { for (const k in x) if (!(k in D)) D[k] = x[k]; }).catch(() => { D2 = null; })).then(() => api2(m, p, b)); return api2(m, p, b); }
+  function api2(m, p, b) {
     let x;
     const at = p.match(/^\/atelier\/(universes|items|tasks|links|records)(?:\/([^/]+))?$/), md = p.match(/^\/atelier\/modules-data\/(.+)$/);
     if (p === "/atelier/bootstrap" && m === "GET") return rep({ ...D[p], ...fait.atelier, config: { ...D[p].config, ...fait.config } });
@@ -77,6 +81,9 @@
     if (a.startsWith("nxm:")) { await (a.slice(4) in DP ? besoin(a.slice(4)) : SONS.then(() => PLUS)); const l = lien(a.slice(4)); return l ? vrai(l) : rep({}, 404); }
     if (a.startsWith(S + "/api")) {
       const m = String(o?.method || q?.method || "GET").toUpperCase(), p = a.slice(S.length + 4).split("?")[0]; let b = {};
+      // une image envoyée : réduite, gardée dans ce navigateur
+      const im = m === "POST" && p === "/journal-files" && (o?.body?.get ? o.body : await q?.formData?.().catch(() => null))?.get?.("file");
+      if (im) { try { const c = await createImageBitmap(im), z = Math.min(1, 1100 / Math.max(c.width, c.height)), k = Object.assign(document.createElement("canvas"), { width: Math.round(c.width * z), height: Math.round(c.height * z) }); k.getContext("2d").drawImage(c, 0, 0, k.width, k.height); return rep({ url: k.toDataURL("image/webp", 0.8) }); } catch (_) { return rep({ detail: "Image illisible" }, 400); } }
       if (m !== "GET") { try { b = JSON.parse(typeof o?.body === "string" ? o.body : q ? await q.text() : "{}"); } catch (_) { b = {}; } }
       return api(m, p, b);
     }
@@ -88,8 +95,11 @@
   // une page ouverte avant la fin du chargement attend ses morceaux, au lieu d'échouer et de recharger
   let PAGES, SON, SONS_; const SUITE = new Promise((r) => { PAGES = r; }), SONS = new Promise((r) => { SON = r; });
   let CSS2; const STYLES = new Promise((r) => { CSS2 = r; }); const pose = document.head.appendChild.bind(document.head);
+  const CK = {}; // les gros morceaux, chacun demandé une seule fois
   document.head.appendChild = (n) => {
-    if (n.tagName === "SCRIPT" && /\/static\/js\//.test(n.src)) { SUITE.then(() => setTimeout(() => n.onload && n.onload({ type: "load", target: n }))); return n; }
+    if (n.tagName === "SCRIPT" && /\/static\/js\//.test(n.src)) { const c = (n.src.split("/static/js/")[1] || "").split(".")[0], f = (window.__CK || {})[c]; (window.__DEM = window.__DEM || []).push(c);
+      const ok = () => setTimeout(() => n.onload && n.onload({ type: "load", target: n }));
+      if (f) (CK[f] = CK[f] || new Promise((r) => { const z = document.createElement("script"); z.src = R + f; z.onload = () => r(1); z.onerror = () => { delete CK[f]; r(0); }; document.body.append(z); })).then((v) => (v ? ok() : n.onerror && n.onerror({ type: "error", target: n }))); else SUITE.then(ok); return n; }
     const k = n.tagName === "LINK" && String(n.href).split("/static/css/")[1]; if (!k) return pose(n);
     STYLES.then((T) => { if (T[k]) { const e = document.createElement("style"); e.textContent = T[k].replace(/url\(M:([^)]+)\)/g, (_, x) => `url("${window.__M(x)}")`); pose(e); } setTimeout(() => n.onload && n.onload({ type: "load" })); }); return n; };
   const barre = document.getElementById("barre"); let eu = 0;
@@ -98,13 +108,17 @@
   // un paquet d'images : un sommaire, puis les images bout à bout. Rien n'est lu avant qu'on la regarde, le téléphone garde sa mémoire
   const paquet = async (f, n) => { const b = await lit(f + ".bin", n), d = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true), s = JSON.parse(await b.slice(4, 4 + d).text()); for (const k in s) B[k] = [b, 4 + d + s[k][0], s[k][1]]; };
   (async () => {
-    const [, j, c] = await Promise.all([paquet("images", 1), texte("donnees.json", 1), texte("station.css", 1)]);
+    // les lettrages : d'abord ceux du thème qu'on avait, les autres suivent
+    const FAM = window.__FAM || {}; let mes = ["Cinzel", "Lexend", "Anton", "Bebas Neue", "Cormorant Garamond", "JetBrains Mono"]; try { mes = JSON.parse(localStorage.getItem("nx_polices")) || mes; } catch (_) { /* rien */ }
+    const pol = Promise.all(mes.filter((f) => FAM[f]).map((f) => paquet(FAM[f]).catch(() => {})));
+    setInterval(() => { try { const v = [...new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, "")))].filter((f) => FAM[f]); if (v.length) localStorage.setItem("nx_polices", JSON.stringify(v.slice(0, 12))); } catch (_) { /* rien */ } }, 6000);
+    const [, j, c] = await Promise.all([paquet("images", 1), texte("donnees.json", 1), texte("station.css", 1), pol]);
     D = JSON.parse(j); Object.assign(D["/auth/me"].user.preferences, { sx_theme: localStorage.getItem("sx_theme") || "os-terres", sx_textscale_mobile: localStorage.getItem("sx_textscale_mobile") || "xl" });
     const st = document.createElement("style"); const mise = () => { st.textContent = c.replace(/url\(M:([^)]+)\)/g, (_, n) => `url("${B[n] || GROS.has(n) ? window.__M(n) : vide}")`); }; mise(); document.head.append(st); if (/url\(M:/.test(c)) PLUS.then(mise);
     texte("suite.json").then((t) => CSS2(JSON.parse(t))).catch(() => CSS2({}));
     const js = document.createElement("script"); js.src = R + "station.js"; document.body.append(js);
     js.onload = () => { const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
-      paquet("images2").catch(() => {}).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); });
-      setTimeout(() => { const p = document.getElementById("nx-pre"); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 500); } }, 1800); };
+      Promise.all([paquet("images2").catch(() => {}), paquet("polices").catch(() => {})]).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); });
+const p = document.getElementById("nx-pre"), t0 = Date.now(), la = setInterval(() => { if (!document.querySelector(".hero,[data-bloc]") && Date.now() - t0 < 6000) return; clearInterval(la); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 450); } }, 60); };
   })();
 })();

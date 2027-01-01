@@ -340,6 +340,7 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "Le style Signal garde les vraies couleurs de tes œuvres.",
           "La une retrouve ses formes de la Station, et ses images se règlent dans le même panneau que le reste.",
           "L'éditeur de thème tient en sept onglets : habillage, typo, fond et décors, son, couleurs, icônes et effets. Le reste se règle sur la page.",
           "Le fond d'un bloc va d'un bord à l'autre de l'écran, ou disparaît. Les kanjis géants derrière les titres sont partis.",
@@ -554,6 +555,7 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "« Ajouter » répond tout de suite, même quand la page vient de s'ouvrir.",
           "Dans la constellation, le centre et les étoiles ne se touchent plus.",
           "À la une, en forme Écran, l'image ne descend plus dans son cadre quand on fait défiler la page. Le grain de pellicule et la lumière qui balaie sont là.",
           "Le bandeau « LIVRE » ne cache plus le haut des couvertures, et l'affiche tient entière sur une cassette.",
