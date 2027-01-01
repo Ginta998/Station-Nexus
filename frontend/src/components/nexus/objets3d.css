@@ -41,3 +41,6 @@
 .cpo-gf{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--bg-primary)}.cpo-gf i{display:block;background:center/cover no-repeat}.cpo-gf i:first-child{position:absolute;inset:0}.cpo-gf i:last-child{position:relative;height:74%;aspect-ratio:2/3;box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .xp-fg img{max-width:none!important}
 @media(max-width:800px){.acx .xp-g.fo .xp-ou{mix-blend-mode:difference}.acx .xp-g.fo .xp-ou :is(button,span){color:#fff!important}}
+/* ce qu'on ne voit pas n'est pas dessiné */
+.xp-ob[data-loin]>*,.xp-ob[data-loin]>* *{visibility:hidden!important}.xp-ob .nx-box-in{will-change:auto}
+.sx-exp .nb:not(.ecran) .xp-lu>i{display:none}

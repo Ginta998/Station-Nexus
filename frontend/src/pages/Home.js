@@ -50,11 +50,10 @@ import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { clsFond, FondBloc } from "@/components/nexus/FondBloc";
 import { Soutien, TexteImage } from "@/components/nexus/BlocsLibres";
+import Composer from "@/components/nexus/Composer";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
-// le panneau de Mon accueil : demandé d'avance pour l'artiste, et redemandé si le réseau a lâché (1er janv. 2027 : « Ajouter » ne répondait pas tant qu'il n'était pas arrivé)
-const prendsCompo = () => import("@/components/nexus/Composer").catch(() => new Promise((r) => setTimeout(r, 1200)).then(() => import("@/components/nexus/Composer")));
-const Composer = lazy(prendsCompo);
+// le panneau de Mon accueil vient avec la page : demandé à part, il restait sur « Un instant… » quand le serveur tardait (1er janv. 2027)
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const JOURNAL_SECTIONS = [
@@ -147,7 +146,6 @@ export default function Home() {
   const [arcSel, setArcSel] = useState(0);
   const [studioOpen, setStudioOpen] = useState(false); // true, ou la section de l'éditeur où arriver
   useEffect(() => { const h = (e) => { compo({ on: false, sel: "" }); setStudioOpen(typeof e.detail === "string" && e.detail ? e.detail : true); }; window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
-  useEffect(() => { if (!isAdmin) return undefined; const t = setTimeout(() => prendsCompo().catch(() => {}), 1500); return () => clearTimeout(t); }, [isAdmin]);
   useEffect(() => { if (!isAdmin) return undefined; const h = () => { setStudioOpen(false); ouvrirCompo(); }; window.addEventListener("nx-composer", h); return () => window.removeEventListener("nx-composer", h); }, [isAdmin]);
   const [univOpen, setUnivOpen] = useState(""); // fenêtre d'un univers
   useEffect(() => { const h = (e) => { sfx("select"); setUnivOpen(e.detail?.name || ""); }; window.addEventListener("nx-univers", h); return () => window.removeEventListener("nx-univers", h); }, []); // eslint-disable-line -- Nexus OS (admin) ouvert par-dessus l'accueil
@@ -685,7 +683,7 @@ export default function Home() {
       {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
-      {compose && <Suspense fallback={createPortal(<><div className="cpo-bas"><span>Mon accueil arrive…</span></div>{compoSel && <aside className="cpo" aria-busy="true"><header><strong>Un instant…</strong></header></aside>}</>, document.body)}><Composer all={all} cats={cats} plan={plan} blocs={blocs} forme={formeUne} reglerUne={(depart, fermer) => <UneReglages dans depart={depart} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={fermer} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />} /></Suspense>}
+      {compose && <Composer all={all} cats={cats} plan={plan} blocs={blocs} forme={formeUne} reglerUne={(depart, fermer) => <UneReglages dans depart={depart} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={fermer} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />} />}
       {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio section={studioOpen} onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
       <HomeCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} isAdmin={isAdmin} onSaveDefault={() => {}} saving={false} />
     </div>

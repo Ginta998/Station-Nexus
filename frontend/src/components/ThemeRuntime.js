@@ -156,7 +156,7 @@ export default function ThemeRuntime() {
   useEffect(() => {
     if (!anim.parallaxe) return undefined;
     const pf = anim.parallaxe === "forte" ? 0.4 : 0.18;
-    const T = [[".sx-exp .hb-cinema .cn-media", 1], [".sx-exp .cinehead .ct-title", 0.5], [".sx-exp .sx-soutien .sk", -0.15], [".nx-univ-page .uv-bg", 0.5]];
+    const T = [[".sx-exp .hb-cinema .cn-media", 1], [".sx-exp .sx-soutien .sk", -0.15], [".nx-univ-page .uv-bg", 0.5]];
     let raf = 0;
     const paint = () => { raf = 0; const y = Math.min(window.scrollY, 2400); T.forEach(([q, k]) => document.querySelectorAll(q).forEach((n) => { n.style.translate = `0 ${(y * pf * k).toFixed(1)}px`; })); };
     const on = () => { if (!raf) raf = requestAnimationFrame(paint); };

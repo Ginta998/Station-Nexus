@@ -4,7 +4,7 @@
   background:radial-gradient(70% 60% at 30% 40%,#2a2118,#120e0b 70%),#0d0a08;animation:tpIn .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes tpIn{from{opacity:0}}
 .tp::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  background-image:url("../../assets/matieres/m-70432d3c.webp")}
 .tp-x{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:3;display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(236,228,212,.25);background:rgba(0,0,0,.3);color:inherit;cursor:pointer}
 .tp-deck{display:flex;flex-direction:column;align-items:center;gap:22px}
 /* la cassette */
@@ -82,7 +82,7 @@
     repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);
   box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.35),inset 0 -1.2cqw 2cqw rgba(0,0,0,.25),0 0 0 .3cqw rgba(30,35,40,.55);backdrop-filter:blur(1px)}
 .cs-shell::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.35;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+  background-image:url("../../assets/matieres/m-9c87dc93.webp")}
 /* la mécanique qu'on voit par transparence */
 .cs-gear{position:absolute;bottom:10%;width:9cqw;height:9cqw;border-radius:50%;background:repeating-conic-gradient(rgba(240,240,235,.55) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,transparent 35%,#000 37%);mask:radial-gradient(circle,transparent 35%,#000 37%);opacity:.6}
 .cs-gear.l{left:7%}.cs-gear.r{right:7%}
@@ -93,7 +93,7 @@
 .cs-label{position:absolute;left:6%;right:6%;top:7%;height:66%;border-radius:1.2cqw;overflow:hidden;background:#f1ece2;color:#1d1d1f;
   box-shadow:inset 0 0 0 .3cqw rgba(0,0,0,.08),0 .2cqw .4cqw rgba(0,0,0,.25)}
 .cs-label::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+  background-image:url("../../assets/matieres/m-bec253a2.webp")}
 .cs-disc{position:absolute;left:-14%;top:12%;width:46%;aspect-ratio:1;border-radius:50%;
   background:conic-gradient(from 180deg,#e8902a 0 25%,#2f7fd0 25% 75%,#e8902a 75%);box-shadow:0 0 0 1.6cqw #f1ece2,0 0 0 2cqw #1d1d1f}
 .cs-brand{position:absolute;left:4%;top:5%;display:flex;align-items:center;gap:1.4cqw;font:800 3.4cqw/1 "Archivo Black","Anton",sans-serif;letter-spacing:.04em}
@@ -139,9 +139,9 @@
 /* =====================================================================
    0.29 · La cassette comme les VHS d'Alexandrie : plastique noir mat, étiquette usée, rayures, grain
    ===================================================================== */
-.cs{--ax-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ax-grain-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 .5 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ax-scuff:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .012' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -6.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cs{--ax-grain:url("../../assets/matieres/m-9e5c4463.webp");
+  --ax-grain-soft:url("../../assets/matieres/m-5f43b17d.webp");
+  --ax-scuff:url("../../assets/matieres/m-ba377fcb.webp")}
 .cs-shell{background:radial-gradient(120% 70% at 25% 0%,rgba(255,255,255,.08),transparent 55%),linear-gradient(180deg,#24211e,#171513 60%,#100f0e)!important;
   box-shadow:inset 0 0 0 .4cqw rgba(255,255,255,.06),inset 0 .5cqw 0 rgba(255,255,255,.07),inset 0 -1.2cqw 2cqw rgba(0,0,0,.5),0 0 0 .3cqw #0a0908!important;backdrop-filter:none!important}
 .cs-shell::after{background-image:var(--ax-grain)!important;opacity:.55!important;mix-blend-mode:soft-light!important}

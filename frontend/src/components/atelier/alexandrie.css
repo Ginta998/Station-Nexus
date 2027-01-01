@@ -72,9 +72,9 @@
 .ax-step:hover{border-color:var(--lab-acc);color:var(--lab-acc)}
 /* Matières : grain, usure, éraflures (dessinées, aucune image) */
 .ax-view{
-  --ax-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ax-grain-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 .5 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ax-scuff:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .012' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -6.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  --ax-grain:url("../../assets/matieres/m-9e5c4463.webp");
+  --ax-grain-soft:url("../../assets/matieres/m-5f43b17d.webp");
+  --ax-scuff:url("../../assets/matieres/m-ba377fcb.webp")}
 .t-ink{--bg:#161412;--fg:#e9dcc2;--art:hsl(var(--h) 66% 60%)}
 .t-color{--bg:hsl(var(--h) 48% 26%);--fg:#f4ecdb;--art:#f4ecdb}
 .t-paper{--bg:#d6c8aa;--fg:hsl(var(--h) 56% 21%);--art:hsl(var(--h) 58% 32%)}

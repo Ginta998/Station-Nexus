@@ -43,7 +43,7 @@
         window.__nxPreFin = function () { var e = document.getElementById("nx-pre"); if (!e || e.dataset.fin) return; e.dataset.fin = "1"; e.style.opacity = "0"; setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 480); };
         /* 24 déc. : rien ne le retire tant que la Station n'est pas montée (avant, il partait à 9 s et laissait un écran noir) */
         (function () { var t0 = Date.now(), i = setInterval(function () { var s = (Date.now() - t0) / 1000, r = document.getElementById("root"), m = document.getElementById("nx-pre-mot"); if (!document.getElementById("nx-pre")) { clearInterval(i); return; }
-          if (r && r.childElementCount && s > 9) { clearInterval(i); window.__nxPreFin(); return; } if (m && s > 7 && !m.textContent) m.textContent = "Ton réseau est lent, ça arrive\u2026";
+          if (r && r.childElementCount && s > 9) { clearInterval(i); window.__nxPreFin(); return; } if (m && s > 7 && !m.textContent) m.textContent = "La Station met du temps à répondre, ça arrive\u2026";
           if (m && s > 30 && !m.dataset.b) { m.dataset.b = "1"; m.innerHTML = ""; var b = document.createElement("button"); b.textContent = "Réessayer"; b.style.cssText = "min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#eef2f8;color:#04060d;font:700 17px system-ui"; b.onclick = function () { location.reload(); }; m.appendChild(b); } }, 500); })();
         /* 20 déc. (fluidité) : pendant qu'on fait défiler, les animations décoratives en boucle (fonds, étoiles, voyants) se mettent en pause
            sans toucher aux styles, et repartent dès que le doigt s'arrête : le défilement garde toute la puissance du téléphone */
@@ -90,7 +90,7 @@
               if (e) t.onerror = function () { fail(e); };
               document.head.appendChild(t);
             });
-            if (e) setTimeout(function () { if (!window.__NX_BOOTED) fail(e); }, 20000);
+            if (e) setTimeout(function () { if (!window.__NX_BOOTED) fail(e); }, 45000);
           }
           if (forceSocle) return boot(null);
           // une mise à jour faite sur Emergent passe toujours devant : une version GitHub construite avant elle est ignorée

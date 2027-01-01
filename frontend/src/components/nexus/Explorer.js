@@ -71,10 +71,18 @@ const Marque = () => <span className="xp-mk" aria-hidden="true"><i /></span>;
 // ce que l'artiste règle lui-même (1er janv. 2027, Brichel) : la taille des œuvres et l'espace entre elles, en pour cent
 export const tailleDe = (h) => Math.max(0.5, Math.min(1.6, (h?.tz || 100) / 100));
 export const ecartDe = (h) => (h?.ec != null ? h.ec / 100 : { serre: 0.5, large: 1.7 }[h?.air] || 1);
+// Un objet en volume, c'est quatre à huit calques sur la carte graphique. Tous gardés, l'accueil demandait plus de 600 Mo à un téléphone : il ralentissait
+// et des couvertures disparaissaient (1er janv. 2027, Brichel). Seuls ceux qu'on voit, et leurs voisins, sont dessinés.
+const VUS = new Set(); let plan = 0; const RAILS = new Set();
+const trie = () => { plan = 0; RAILS.forEach((r) => { const L = [...r.querySelectorAll(".xp-ob")], v = L.map((e) => VUS.has(e)); L.forEach((e, i) => { const loin = !(v[i] || v[i - 1] || v[i + 1]); if (loin !== e.hasAttribute("data-loin")) e.toggleAttribute("data-loin", loin); }); }); RAILS.clear(); };
+let oeil = null; const railDe = (e) => e.closest(".xp-l,.xp-s,.xp-r,.xp") || e.parentElement || e;
+const regarde = (e) => { if (!("IntersectionObserver" in window)) { e.removeAttribute("data-loin"); return () => {}; }
+  oeil = oeil || new IntersectionObserver((L) => { L.forEach((q) => { if (q.isIntersecting) VUS.add(q.target); else VUS.delete(q.target); if (q.target.isConnected) RAILS.add(railDe(q.target)); }); if (!plan) plan = requestAnimationFrame(trie); }, { rootMargin: "260px 60px" });
+  oeil.observe(e); return () => { oeil.unobserve(e); VUS.delete(e); }; };
 export function Objet({ x, cover, w, h, tour }) {
-  const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => { const ok = () => setLa(true), a = guette(ref.current, ok), b = attend(ok); return () => { a(); b(); }; }, []);
+  const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => regarde(ref.current), []); useEffect(() => { const ok = () => setLa(true), a = guette(ref.current, ok), b = attend(ok); return () => { a(); b(); }; }, []);
   const [a, b] = TAILLE[edOf(x)?.etui ? "etui" : x.format] || [226, 336], z = Math.min(w / (a * 1.12), h / (b * 1.04)); const th = Math.round(40 * Math.min(1.1, z));
-  return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}><Marque />{la && <Box3D b={x} cover={cover} leger={!tour} />}</span>;
+  return <span ref={ref} data-loin="" className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}><Marque />{la && <Box3D b={x} cover={cover} leger={!tour} />}</span>;
 }
 
 // une image debout dans une place en largeur : l'affiche reste entière, posée devant elle-même en flou (jamais de titre ou de visage coupé)

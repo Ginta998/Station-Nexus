@@ -7,6 +7,7 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
+          "Le nom de ta Station a sept présentations : Titre, Géant, Discret, D'un bord à l'autre, Magazine, Générique et Vertical.",
           "Créer un objet tient sur un seul écran : l'objet reste en haut, tel qu'il sera sur ta Station, et tu passes d'une section à l'autre (Objet, Reliure, Étui, Couleurs, Titre).",
           "Grand écran : derrière l'œuvre, le fond du thème ou l'image de l'œuvre, qui change avec elle. Sans image de fond, c'est sa couverture, floue.",
           "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix entre cartes et objets. Pour un visiteur aussi.",
@@ -350,6 +351,7 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "Accueil plus léger au téléphone : seuls les objets que tu vois sont dessinés, et Mon accueil s'ouvre tout de suite.",
           "Un livre en étui se présente dans son étui partout, le livre à moitié sorti.",
           "Livres, cassettes, BD et mangas ont en volume la même tranche que sur l'étagère. Leur couverture a la matière d'un objet qu'on a tenu : arêtes frottées, grain du papier, un pli à peine visible.",
           "La taille des cartes ou des objets et la hauteur du bloc se règlent séparément en grand écran. Sur téléphone, agrandir une rangée agrandit vraiment ses cartes.",
@@ -572,6 +574,7 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Le nom de la Station ne descend plus hors de son cadre quand on fait défiler la page. Les couvertures qui disparaissaient, ne laissant que la tranche, restent là.",
           "La carte « Nexus » a le format d'une affiche, comme les autres : son titre passe dessous.",
           "Une affiche n'est plus accolée à un grand panneau vide pour remplir la largeur : elle garde son format, et la taille réglée s'applique.",
           "Le rayon choisi pour une rangée (bois, verre, métal, papier) s'applique enfin à elle, avec des matières refaites qu'on voit avant de choisir.",

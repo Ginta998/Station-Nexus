@@ -1,0 +1,26 @@
+/* Le nom de la Station : quatre présentations de plus (1er janv. 2027, Brichel : « pas l'impression qu'il y ait plusieurs manières de présenter le titre ») */
+.sx-exp.acx .nb:is(.nb-v-bord,.nb-v-magazine,.nb-v-generique,.nb-v-vertical) .cinehead:not(.bn-img){padding:18px 20px!important;box-sizing:border-box}
+.sx-exp.acx .nb:is(.nb-v-bord,.nb-v-magazine,.nb-v-generique,.nb-v-vertical) .cinehead .ck{display:none!important}
+.sx-exp.acx .nb:is(.nb-v-bord,.nb-v-magazine,.nb-v-generique,.nb-v-vertical) .cinehead .ctag{border:0!important;padding:0!important;margin:0}
+/* d'un bord à l'autre : le nom prend toute la largeur (la taille s'arrête au mot le plus long, voir Titre) */
+.sx-exp.acx .nb.nb-v-bord .cinehead:not(.bn-img){padding-inline:14px!important;text-align:left}.sx-exp.acx .nb.nb-v-bord .cinehead .ct-title{font-size:calc(min(420px,46vw)*var(--nx-titre,1))!important;line-height:.86!important;letter-spacing:-.03em!important;text-align:left;text-wrap:initial}
+.sx-exp.acx .nb.nb-v-bord .cinehead .ctag{display:block;margin-top:14px!important;text-align:left}
+.sx-exp.acx .nb.nb-v-bord .cinehead.bn:has(.bn-crayon){padding-right:14px!important}
+/* magazine : le nom à gauche, un trait, la phrase */
+.sx-exp.acx .nb.nb-v-magazine .cinehead:not(.bn-img){display:grid!important;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:end;justify-items:start;gap:0 20px;text-align:left}
+.sx-exp.acx .nb.nb-v-magazine .cinehead .ct-title{font-size:calc(clamp(34px,calc(7.4*var(--vw,1vw)),104px)*var(--nx-titre,1))!important;line-height:.92!important;text-align:left}
+.sx-exp.acx .nb.nb-v-magazine .cinehead .ctag{display:block!important;min-width:0;padding-left:16px!important;border-left:2px solid var(--brand)!important;text-align:left;text-transform:none!important;letter-spacing:0!important;font-family:var(--font-body)!important;max-width:34ch;padding-block:3px!important}
+/* générique : espacé, entre deux traits de lumière */
+.sx-exp.acx .nb.nb-v-generique .cinehead:not(.bn-img){text-align:center;padding-block:30px!important}
+.sx-exp.acx .nb.nb-v-generique .cinehead .ct-title{display:block;padding:20px 0;font-size:calc(clamp(20px,calc(3.2*var(--vw,1vw)),46px)*var(--nx-titre,1))!important;line-height:1.2!important;letter-spacing:.34em!important;text-indent:.34em;font-weight:500!important;background:linear-gradient(90deg,transparent,var(--brand) 30% 70%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--brand) 30% 70%,transparent) bottom/100% 1px no-repeat}
+.sx-exp.acx .nb.nb-v-generique .cinehead .ctag{display:block;margin-top:16px!important}
+/* vertical : le nom debout, comme sur la tranche d'un livre */
+.sx-exp.acx .nb.nb-v-vertical .cinehead:not(.bn-img){display:flex!important;align-items:flex-end;justify-content:flex-start;gap:20px;text-align:left}
+.sx-exp.acx .nb.nb-v-vertical .cinehead .ct-title{flex:none;max-height:min(64vh,520px);writing-mode:vertical-rl;font-size:calc(clamp(44px,calc(3.6*var(--vw,1vw)),64px)*var(--nx-titre,1))!important;line-height:1!important;text-align:left;white-space:nowrap}
+.sx-exp.acx .nb.nb-v-vertical .cinehead .ctag{flex:1;min-width:0;padding-bottom:6px!important;text-align:left;text-transform:none!important;letter-spacing:0!important;font-family:var(--font-body)!important;max-width:30ch}
+.sx-exp.acx .nb:is(.nb-v-magazine,.nb-v-vertical) .cinehead .ctag{font-size:calc(max(15px,15px/min(1,var(--pz,1)))*var(--nx-sous,1))!important;line-height:1.35}.sx-exp.acx .nb:is(.nb-v-magazine,.nb-v-vertical) .ctag-mot:not(:last-child){margin-right:.28em}
+/* en petit, dans Mon accueil */
+.mb-entete.v-bord{align-items:stretch}.mb-entete.v-bord b{font-size:min(44px,calc(150px/var(--w,8)/.62))!important;line-height:.9!important;text-align:left}.mb-entete.v-bord small{text-align:left}
+.mb-entete.v-magazine{flex-direction:row!important;align-items:flex-end;justify-content:center;gap:9px}.mb-entete.v-magazine b{text-align:left}.mb-entete.v-magazine small{margin:0!important;padding-left:8px;border-left:2px solid var(--brand);text-align:left}
+.mb-entete.v-generique b{letter-spacing:.24em;text-indent:.24em;font-weight:500;padding:9px 6px;border-block:1px solid var(--brand);font-size:min(13px,calc(100px/var(--w,8)/1.1))!important}
+.mb-entete.v-vertical{flex-direction:row!important;align-items:flex-end;justify-content:center;gap:9px}.mb-entete.v-vertical b{writing-mode:vertical-rl;max-height:100px;font-size:min(20px,calc(100px/var(--w,8)/.68))!important}
