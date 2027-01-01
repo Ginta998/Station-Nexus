@@ -47,7 +47,7 @@ function progressOf(it) {
 
 // Ce que l'accueil Nexus partage avec ses rangées (1er janv. 2027) : les œuvres, leurs images, où en est le visiteur, et la fiche qui s'ouvre par-dessus.
 // Toucher une œuvre ouvre toujours sa fiche ; c'est elle qui propose Reprendre et Lancer.
-export default function NexusHome({ all = [], cats = [], settings, sorties = [], fiche = "page", ftype = "affiche", onChercher, onEditItem, onFeature, isFeatured, children }) {
+export default function NexusHome({ all = [], cats = [], settings, sorties = [], fiche = "page", ftype = "origine", onChercher, onEditItem, onFeature, isFeatured, children }) {
   useLaunchSync();
   const nav = useNavigate();
   const { sfx, playAmbient, isAdmin, favorites = [], wishlist = [], toggleWish, isWished } = useApp();

@@ -18,3 +18,4 @@
 .mb-sortie.v-carte b{font-size:12.5px!important}.mb-sortie.v-carte{padding:10px 8px;gap:8px}.mb-sortie.v-carte .im{flex-basis:50px}.mb-entete small{margin-top:9px!important}
 
 .mb-une .tx s{display:block;height:5px;width:58%;margin-bottom:5px;background:currentColor}.mb-une .tx s+s{width:36%;height:3px;opacity:.7}.mb-une.v-cadre .tx s{width:90%}
+.mb-une.v-ecran::before,.mb-une.v-ecran::after{display:none}.mb-une.v-ecran .im{inset:0 0 46%}.mb-une.v-ecran .tx{bottom:9px;color:var(--text-primary)}

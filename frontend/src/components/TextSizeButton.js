@@ -49,3 +49,10 @@ export function TextSizeButton({ btnStyle, dropUp, className = "", align = "righ
     </div>
   );
 }
+
+// La même taille, en une ligne fine : dans la fiche d'une œuvre et dans les menus de Mon accueil (1er janv. 2027, Brichel : « il faut le aA aussi pour l'accessibilité »)
+export function Tailles() {
+  const { textScale, setTextScale, sfx } = useApp(), [on, setOn] = useState(false);
+  return <span className={"tls" + (on ? " on" : "")}><button type="button" className="tls-b" aria-expanded={on} onClick={() => { sfx?.("nav"); setOn((v) => !v); }} aria-label="Taille du texte" title="Taille du texte" data-testid="tailles"><span style={{ fontSize: 14 }}>a</span>A</button>
+    {on && <span className="tls-l" role="group" aria-label="Taille du texte">{SCALES.map((s, i) => <button type="button" key={s.v} className={(textScale || "normal") === s.v ? "on" : ""} aria-pressed={(textScale || "normal") === s.v} aria-label={s.label} title={s.label} onClick={() => { setTextScale(s.v); sfx?.("select"); }} style={{ fontSize: 13 + i * 2.6 }} data-testid={"tailles-" + s.v}>A</button>)}</span>}</span>;
+}

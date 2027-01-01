@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoCreateOutline, IoImageOutline, IoTrashOutline, IoCheckmark, IoClose } from "react-icons/io5";
@@ -34,12 +35,12 @@ function Titre({ texte, t }) {
   return <h2 ref={h} className="ct-title">{texte.split(/\s+/).filter(Boolean).flatMap((m, i) => [i ? " " : null, <span key={i} className="ct-mot">{m}</span>])}</h2>;
 }
 
-export default function Banniere({ isAdmin }) {
+export default function Banniere({ isAdmin, onCrayon }) {
   const qc = useQueryClient();
   const { data: s } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const [edit, setEdit] = useState(null); const [busy, setBusy] = useState(false); const fileRef = useRef(null);
+  const [edit, setEdit] = useState(null), [dans, setDans] = useState(null); const fini = () => { setEdit(null); dans?.fini(); }; const [busy, setBusy] = useState(false); const fileRef = useRef(null);
   // ouvert aussi depuis « Modifier », dans la barre du haut
-  useEffect(() => { if (!isAdmin || !s) return undefined; const f = () => { window.scrollTo({ top: 0, behavior: "smooth" }); setEdit({ titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 }); }; window.addEventListener("nx-banniere", f); return () => window.removeEventListener("nx-banniere", f); }, [isAdmin, s]);
+  useEffect(() => { if (!isAdmin || !s) return undefined; const f = (e) => { const d = e.detail || {}; if (d.ferme) { setDans(null); setEdit(null); return; } setDans(d.dans ? d : null); if (!d.dans) window.scrollTo({ top: 0, behavior: "smooth" }); setEdit({ titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 }); }; window.addEventListener("nx-banniere", f); return () => window.removeEventListener("nx-banniere", f); }, [isAdmin, s]);
   const imgSrc = useImg(edit ? edit.image : (s && s.banniere_image) || "");
   if (!s) return null;
   const v = edit || { titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 };
@@ -52,22 +53,14 @@ export default function Banniere({ isAdmin }) {
   };
   const save = async () => {
     setBusy(true);
-    try { await updateSettings({ ...s, banniere_titre: edit.titre.trim(), banniere_sous: edit.sous.trim(), banniere_image: edit.image || "", banniere_titre_t: edit.tt, banniere_sous_t: edit.ts }); await qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Bannière enregistrée"); setEdit(null); }
+    try { await updateSettings({ ...s, banniere_titre: edit.titre.trim(), banniere_sous: edit.sous.trim(), banniere_image: edit.image || "", banniere_titre_t: edit.tt, banniere_sous_t: edit.ts }); await qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Bannière enregistrée"); fini(); }
     catch (e) { toast.error("Enregistrement impossible : " + raison(e)); } finally { setBusy(false); }
   };
-  return (
-    <div className={"cinehead bn" + (img ? " bn-img" : "")} style={{ ...(v.tt ? { "--nx-titre": v.tt / 100 } : {}), ...(v.ts ? { "--nx-sous": v.ts / 100 } : {}) }} data-testid="home-banniere">
-      {img && <span className="bn-bg" aria-hidden="true" style={imgSrc ? { backgroundImage: `url(${imgSrc})` } : undefined} />}
-      <span className="ck">// STATION NEXUS</span>
-      <Titre texte={titre.toUpperCase()} t={v.tt} />
-      {v.sous && !edit && <span className="ctag" key={v.sous} data-testid="home-banniere-sous">{(() => { let n = 0; return v.sous.split(" ").map((mot, j) => <span key={j} className="ctag-mot">{[...mot].map((c) => { const k = n++; return <span key={k} className="ctag-ch" style={{ animationDelay: `${k * 35}ms` }}>{c}</span>; })}{" "}</span>); })()}</span>}
-      {edit && v.sous && <span className="ctag" data-testid="home-banniere-sous-apercu">{v.sous}</span>}
-      {isAdmin && !edit && <button type="button" className="bn-crayon" onClick={() => setEdit({ titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 })} aria-label="Modifier la bannière" title="Modifier la bannière" data-testid="home-banniere-edit"><IoCreateOutline size={15} /></button>}
-      {edit && (
+  const formulaire = edit && (
         <div className="bn-edit" data-testid="home-banniere-form">
-          <label><span>// TITRE</span><input value={edit.titre} onChange={(e) => setEdit({ ...edit, titre: e.target.value })} maxLength={60} placeholder={s.name || "Le nom de ta Station"} data-testid="home-banniere-titre" /></label>
+          <label><span>Le nom</span><input value={edit.titre} onChange={(e) => setEdit({ ...edit, titre: e.target.value })} maxLength={60} placeholder={s.name || "Le nom de ta Station"} data-testid="home-banniere-titre" /></label>
           <Taille nom="Taille du titre" v={edit.tt} base={tailleTheme()} onV={(x) => setEdit((e) => ({ ...e, tt: x }))} tid="home-banniere-titre-taille" />
-          <label><span>// SOUS-TITRE</span><input value={edit.sous} onChange={(e) => setEdit({ ...edit, sous: e.target.value })} maxLength={140} placeholder="Une phrase sous le titre (facultatif)" data-testid="home-banniere-soustitre" /></label>
+          <label><span>La phrase dessous</span><input value={edit.sous} onChange={(e) => setEdit({ ...edit, sous: e.target.value })} maxLength={140} placeholder="Une phrase sous le titre (facultatif)" data-testid="home-banniere-soustitre" /></label>
           {edit.sous && <Taille nom="Taille du sous-titre" v={edit.ts} onV={(x) => setEdit((e) => ({ ...e, ts: x }))} tid="home-banniere-sous-taille" />}
           <div className="bn-acts">
             <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} data-testid="home-banniere-image"><IoImageOutline size={15} /> {busy ? "Envoi…" : img ? "Changer l'image" : "Ajouter une image"}</button>
@@ -76,10 +69,19 @@ export default function Banniere({ isAdmin }) {
           </div>
           <div className="bn-acts">
             <button type="button" className="go" onClick={save} disabled={busy} data-testid="home-banniere-save"><IoCheckmark size={15} /> Enregistrer</button>
-            <button type="button" onClick={() => setEdit(null)} disabled={busy}><IoClose size={15} /> Annuler</button>
+            <button type="button" onClick={fini} disabled={busy}><IoClose size={15} /> Annuler</button>
           </div>
         </div>
-      )}
+  );
+  return (
+    <div className={"cinehead bn" + (img ? " bn-img" : "")} style={{ ...(v.tt ? { "--nx-titre": v.tt / 100 } : {}), ...(v.ts ? { "--nx-sous": v.ts / 100 } : {}) }} data-testid="home-banniere">
+      {img && <span className="bn-bg" aria-hidden="true" style={imgSrc ? { backgroundImage: `url(${imgSrc})` } : undefined} />}
+      <span className="ck">// STATION NEXUS</span>
+      <Titre texte={titre.toUpperCase()} t={v.tt} />
+      {v.sous && !edit && <span className="ctag" key={v.sous} data-testid="home-banniere-sous">{(() => { let n = 0; return v.sous.split(" ").map((mot, j) => <span key={j} className="ctag-mot">{[...mot].map((c) => { const k = n++; return <span key={k} className="ctag-ch" style={{ animationDelay: `${k * 35}ms` }}>{c}</span>; })}{" "}</span>); })()}</span>}
+      {edit && v.sous && <span className="ctag" data-testid="home-banniere-sous-apercu">{v.sous}</span>}
+      {isAdmin && !edit && <button type="button" className="bn-crayon" onClick={() => onCrayon ? onCrayon() : setEdit({ titre: s.banniere_titre || "", sous: s.banniere_sous || "", image: s.banniere_image || "", tt: s.banniere_titre_t || 0, ts: s.banniere_sous_t || 0 })} aria-label="Modifier la bannière" title="Modifier la bannière" data-testid="home-banniere-edit"><IoCreateOutline size={15} /></button>}
+      {edit && (dans ? createPortal(formulaire, dans.dans) : formulaire)}
     </div>
   );
 }

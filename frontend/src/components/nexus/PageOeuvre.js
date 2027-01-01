@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { addComment, getCreation, listComments, videoUrl } from "@/lib/api";
+import { addComment, getCreation, bgUrl, listComments, videoUrl } from "@/lib/api";
 import { resolveVideoEmbed } from "@/lib/video";
 import { retenir } from "@/lib/verrou";
 import { useCouche } from "@/lib/couches";
@@ -11,6 +11,8 @@ import { RatingBadge, RATINGS, TOPICS } from "@/components/Classement";
 import { openReport, ReportFlag } from "@/components/ReportDialog";
 import { creditsOf, CreditLine } from "@/components/nexus/Credits";
 import { Objet } from "@/components/nexus/Explorer";
+import { FICHES, garder } from "@/lib/accueil";
+import { Tailles } from "@/components/TextSizeButton";
 import { attrsCarte, lookDe, useBlocs } from "@/lib/blocs";
 import "@/components/nexus/explorer.css";
 
@@ -19,6 +21,9 @@ const NOM = { chapters: ["Chapitres", "chapter"], episodes: ["Épisodes", "episo
 const jour = (d) => { const x = new Date(d); return !d || Number.isNaN(+x) ? "" : x.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); };
 const Trait = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const COEUR = "M12 20.5S3.5 15.4 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.500 2.900C20.500 15.400 12 20.500 12 20.500Z", SIGNET = "M6 3.500h12v17l-6-4.600-6 4.600Z", CROIX = "M5 5l14 14M19 5 5 19";
+
+// Un type de fiche en petit, avec l'œuvre ; sert ici et dans Composer
+export const FicheMini = ({ k, x, cover }) => { const im = x?.it?.has_bg ? bgUrl(x.it.id, x.it.updated_at) : x?.large || cover || ""; return <span className={"cpo-fi f-" + k}>{["origine", "affiche", "image", "cinema"].includes(k) && <s style={{ backgroundImage: `url("${im}")` }} />}{["kanji", "origine"].includes(k) && <em lang="ja">{x?.emblem}</em>}{k !== "cinema" && <i style={{ backgroundImage: `url("${cover || ""}")` }} />}<span><b>{x?.title}</b><u /><u /></span></span>; };
 
 function Mots({ id, list, relire }) {
   const { profile, sfx } = useApp(); const [nom, setNom] = useState(() => { try { return localStorage.getItem("sx_cname") || profile?.name || ""; } catch (_) { return profile?.name || ""; } });
@@ -33,11 +38,11 @@ function Mots({ id, list, relire }) {
   </>);
 }
 
-export default function PageOeuvre({ x, cover, objets: objets0, type: genreFiche = "affiche", plein = false, progresDe, onFermer, onLancer }) {
+export default function PageOeuvre({ x, cover, objets: objets0, type: genreFiche = "origine", plein = false, progresDe, onFermer, onLancer }) {
   const objets = objets0 || genreFiche === "objet"; const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets), [look0, objets]);
-  const { sfx, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
+  const { sfx, isAdmin, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
   const [pret, setPret] = useState(false); useEffect(() => { const t = setTimeout(() => setPret(true), 900); return () => clearTimeout(t); }, []); // les autres onglets se préparent une fois la page posée
-  const [grand, setGrand] = useState(plein); const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
+  const [grand, setGrand] = useState(plein), [choix, setChoix] = useState(false); useEffect(() => setGrand(plein), [plein]); const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
   const { data: full } = useQuery({ queryKey: ["creation-page", it.id, it.updated_at], queryFn: () => getCreation(it.id), staleTime: 60000 });
   const { data: mots = [], refetch } = useQuery({ queryKey: ["comments", it.id], queryFn: () => listComments(it.id) });
   const w = full || it, progres = progresDe?.(w), type = NOM[w.launch_type] ? w.launch_type : "", unites = (type && w[type]) || [], nb = unites.length || (type === "chapters" ? it.chapters_count || 0 : 0);
@@ -73,8 +78,10 @@ export default function PageOeuvre({ x, cover, objets: objets0, type: genreFiche
     <div className={"po" + (on ? " on" : "") + (grand ? " gr" : "") + " f-" + genreFiche} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
       <div className="po-voile" onClick={fermer} />
       <div className="po-p" ref={pan} tabIndex={-1} onTouchStart={pose} onTouchMove={glisse} onTouchEnd={lache} onTouchCancel={lache}>
-        {genreFiche !== "sobre" && genreFiche !== "kanji" && genreFiche !== "objet" && (x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={x.paysage ? x.large : cover} alt="" className={x.paysage ? "" : "deb"} draggable={false} /></span>}
-        {genreFiche === "kanji" && <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>}
+        {!["sobre", "kanji", "objet", "papier"].includes(genreFiche) && (x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={it.has_bg ? bgUrl(it.id, it.updated_at) : x.paysage ? x.large : cover} alt="" className={it.has_bg || x.paysage ? "" : "deb"} draggable={false} /></span>}
+        {["kanji", "origine"].includes(genreFiche) && <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>}
+        <span className="po-aa"><Tailles /></span>
+        {isAdmin && <button type="button" className={"po-x po-cr" + (choix ? " on" : "")} onClick={() => { sfx?.("nav"); setChoix((v) => !v); }} aria-expanded={choix} aria-label="Changer le style des fiches" title="Changer le style des fiches" data-testid="po-style"><Trait d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19Z" /></button>}
         <button type="button" className="po-x po-ag" onClick={() => { sfx?.("nav"); setGrand((v) => !v); }} aria-label={grand ? "Réduire la fiche" : "Agrandir la fiche"} title={grand ? "Réduire" : "Plein écran"} data-testid="po-agrandir"><Trait d={grand ? "M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" : "M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"} /></button>
         <button type="button" className="po-x" onClick={fermer} aria-label="Fermer" data-testid="po-fermer"><Trait d={CROIX} /></button>
         <div className={"po-cv" + (objets || !cover ? " obj" : "")}>{objets || !cover ? <Objet x={x} cover={cover} w={large ? 270 : genreFiche === "objet" ? 170 : 110} h={large ? 400 : genreFiche === "objet" ? 200 : 168} /> : <img src={cover} alt="" className={it.rating === "18" && it.rating_blur ? "rate-blur-img" : ""} />}</div>
@@ -84,6 +91,8 @@ export default function PageOeuvre({ x, cover, objets: objets0, type: genreFiche
         <div className="po-c"><div className="po-on" role="tablist">{onglets.map(([c, l]) => <button type="button" role="tab" key={c} aria-selected={k === c} className={k === c ? "on" : ""} onClick={() => { sfx?.("nav"); setK(c); }} data-testid={`po-${c}`}>{l}{c === "mots" && mots.length > 0 && <i>{mots.length}</i>}</button>)}</div>
           <div className="po-pans">{onglets.map(([c], i) => <section key={c} role="tabpanel" className={"po-pan" + (k === c ? " on" : "")} style={{ "--sx": (i < rang ? -1 : 1) * 30 + "px" }} inert={k !== c}>{(k === c || pret) && P[c]}</section>)}</div></div>
         <div className={"po-la" + (progres && !x.up ? " deux" : "")}>{progres && !x.up && <button type="button" className="xp-bt" onClick={() => lancer()} data-testid="nx-launch-reprendre">Reprendre</button>}<button type="button" className={"xp-bt" + (progres && !x.up ? " sec" : "")} onClick={() => lancer(null, true)} data-testid="nx-launch">{x.up ? "Découvrir" : "Lancer"}</button></div>
+        {choix && <div className="po-sty" data-testid="po-styles"><div className="po-sm">{[["page", "En panneau"], ["plein", "En plein écran"]].map(([k, l]) => <button type="button" key={k} className={(plein ? "plein" : "page") === k ? "on" : ""} onClick={() => garder({ fiche: k })} data-testid={"po-mode-" + k}>{l}</button>)}<button type="button" className="fin" onClick={() => setChoix(false)}>Terminer</button></div>
+          <div className="po-sl">{FICHES.map(([k, nom]) => <button type="button" key={k} className={genreFiche === k ? "on" : ""} aria-pressed={genreFiche === k} onClick={() => { sfx?.("select"); garder({ ftype: k }); }} data-testid={"po-type-" + k}><FicheMini k={k} x={x} cover={cover} /><b>{nom}</b></button>)}</div></div>}
       </div>
     </div>, document.body);
 }

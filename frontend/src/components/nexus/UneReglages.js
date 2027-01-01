@@ -25,7 +25,7 @@ const jour = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day:
 const ID = () => "an-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const dansJours = (n) => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const nette = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v != null));
-export default function UneReglages({ depart = null, sorties = [], settings, all = [], featured = [], onClose, onChange, onOuvrir, onFait }) {
+export default function UneReglages({ dans = false, depart = null, sorties = [], settings, all = [], featured = [], onClose, onChange, onOuvrir, onFait }) {
   const [une, setUne] = useState(() => lireUne(settings));
   const [ordre, setOrdre] = useState(() => rangUne(lireUne(settings), featured)); // les œuvres et les annonces, mêlées
   const [ecran, setEcran] = useState(depart?.ecran || null); // null : la liste ; "ajout" ; sinon l'identifiant d'une œuvre
@@ -34,7 +34,7 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
   const retour = () => { if (ecran) { setEcran(null); return false; } onClose(); return true; }; const retourR = useRef(retour); retourR.current = retour;
   useCouche(true, () => retourR.current());
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && !composeR.current) { e.stopImmediatePropagation(); retourR.current(); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, []);
-  useEffect(() => { if (corps.current) corps.current.scrollTop = 0; }, [ecran]);
+  useEffect(() => { const e = dans ? corps.current?.closest(".cpo-c") : corps.current; if (e) e.scrollTop = 0; }, [ecran, dans]);
   const byId = useMemo(() => Object.fromEntries(all.map((h) => [h.id, h])), [all]);
   const enreg = (nUne, nOrdre = ordre, plus = null) => { setUne(nUne); setOrdre(nOrdre); const { une: _vieux, ...dem } = dernier.current?.demarrage || {}; // eslint-disable-line no-unused-vars
     const F = nOrdre.filter((x) => !estAnnonce(x)); nUne = { ...nUne, rang: nUne.annonces?.length ? nOrdre : undefined };
@@ -64,11 +64,9 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
   const texte = (nom, k, def, max) => <label className="une-champ"><span className="une-nom">{nom}</span><input key={h.id + k} defaultValue={s[k] || ""} placeholder={def} maxLength={max} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (s[k] || "")) poser(h.id, { [k]: v }); }} data-testid={`une-${k}`} /></label>;
   const cherche = q.trim().toLowerCase(); const liste = all.filter((x) => !cherche || x.title.toLowerCase().includes(cherche) || (x.univers || "").toLowerCase().includes(cherche));
 
-  return createPortal(<>
-    <div className="une-r" role="dialog" aria-label="Régler la une" data-testid="une-reglages" onClick={onClose}>
-      <aside className="une-p" onClick={(e) => e.stopPropagation()} ref={corps}>
-        <header className="une-h">{ecran && <button type="button" className="une-x" onClick={() => setEcran(null)} aria-label="Revenir à la liste" data-testid="une-retour"><IoArrowBack size={20} /></button>}
-          <h2>{an ? "Ton annonce" : h ? h.title : ecran === "ajout" ? "Mettre à la une" : "La une"}</h2><button type="button" className="une-x" onClick={onClose} aria-label="Fermer" data-testid="une-fermer"><IoClose size={20} /></button></header>
+  const corps_ = <>
+        {(!dans || ecran) && <header className="une-h">{ecran && <button type="button" className="une-x" onClick={() => setEcran(null)} aria-label="Revenir à la liste" data-testid="une-retour"><IoArrowBack size={20} /></button>}
+          <h2>{an ? "Ton annonce" : h ? h.title : ecran === "ajout" ? "Mettre à la une" : "La une"}</h2>{!dans && <button type="button" className="une-x" onClick={onClose} aria-label="Fermer" data-testid="une-fermer"><IoClose size={20} /></button>}</header>}
 
         {!ecran && <>
           {fraiches.length > 0 && <section className="une-frais" data-testid="une-fraiches"><h3>Vient de sortir : l'annoncer ?</h3>{fraiches.map((x) => <div key={x.cles[0]}><button type="button" onClick={() => creerA(x)} data-testid={`une-annoncer-${x.id}`}><b>{x.titre}</b><small>{quoiSortie(x)} · {ilYa(x.at).toLowerCase()}</small></button><button type="button" onClick={() => passer(x)} aria-label={`Ne pas annoncer ${x.titre}`}><IoClose size={18} /></button></div>)}</section>}
@@ -81,7 +79,7 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
           <button type="button" className="une-plus" onClick={() => { setQ(""); setEcran("ajout"); }} data-testid="une-ajouter"><IoAdd size={22} /> Ajouter des créations</button>
           <button type="button" className="une-plus deux" onClick={() => creerA()} data-testid="une-ecrire"><IoMegaphoneOutline size={21} /> Écrire une annonce</button>
           <section className="une-g">
-            {seg("Présentation", FORMES, (dernier.current || settings)?.demarrage?.une_forme || (une.forme === "affiche" ? "eventail" : une.forme || ""), (k) => { modele("une", undefined); general({ forme: k && k !== "plein" ? k : undefined }, { une_forme: k === "plein" ? k : "" }); }, "une-forme")}
+            {!dans && seg("Présentation", FORMES, (dernier.current || settings)?.demarrage?.une_forme || (une.forme === "affiche" ? "eventail" : une.forme || ""), (k) => { modele("une", undefined); general({ forme: k && k !== "plein" ? k : undefined }, { une_forme: k === "plein" ? k : "" }); }, "une-forme")}
             {vus.length > 1 && <>
               <label className="une-champ"><span className="une-nom">Temps par écran</span><select value={une.defaut} onChange={(e) => general({ defaut: +e.target.value })} data-testid="une-defaut">{DUREES.map((x) => <option key={x} value={x}>{x} secondes</option>)}</select></label>
               {!["eventail", "affiche"].includes(une.forme) && seg("Passage de l'une à l'autre", PASSAGES, une.passage || "", (k) => general({ passage: k || undefined }), "une-passage")}
@@ -117,8 +115,12 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
           <button type="button" className="une-lien" onClick={() => { onClose(); onOuvrir?.(h); }} data-testid="une-page"><IoOpenOutline size={20} /> Ouvrir la page de l'œuvre</button>
           <button type="button" className="une-lien fin" onClick={() => retirer(h.id)} data-testid="une-retirer"><IoTrashOutline size={20} /> Retirer de la une</button>
         </>}
-      </aside>
-    </div>
+  </>;
+  const affiche_ = <>
     {compose && h && <Suspense fallback={<Attente />}><ComposerAffiche c={h} onClose={() => setCompose(false)} onFait={(a) => { if (a) poser(h.id, { yt: "", mode: "", debut: "", vue: "" }); onFait?.(); }} /></Suspense>}
+  </>;
+  if (dans) return <><div className="une-p dans" ref={corps} data-testid="une-reglages">{corps_}</div>{createPortal(affiche_, document.body)}</>;
+  return createPortal(<>
+    <div className="une-r" role="dialog" aria-label="Régler la une" data-testid="une-reglages" onClick={onClose}><aside className="une-p" onClick={(e) => e.stopPropagation()} ref={corps}>{corps_}</aside></div>{affiche_}
   </>, document.body);
 }

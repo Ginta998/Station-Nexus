@@ -1,4 +1,6 @@
 // Les repères de Composer dans la page : au-dessus de chaque bloc et de chaque rangée, et l'endroit où glisser autre chose entre deux.
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoPencil, IoChevronDown, IoChevronUp, IoClose } from "react-icons/io5";
 import { compo, deplace, dispoDe, enleve, ouvrirCompo, PERSO, vraieDispo } from "@/lib/accueil";
@@ -8,9 +10,16 @@ import "@/components/nexus/composer.css";
 export const allerA = (e) => { if (!e) return; const h = document.querySelector(".sx-header"), c = h && getComputedStyle(h), b = c?.position === "sticky" ? h.offsetHeight : 0; window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + window.scrollY - b - 14), behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 export const versItem = (k) => setTimeout(() => allerA(document.querySelector(`[data-item="${k}"]`)), 110);
 export const versRangee = (id) => versItem("r:" + id);
-export const regler = (id, et = 0) => { compo({ sel: id, et }); versRangee(id); };
+export const regler = (id, et = 1) => { compo({ sel: id, et }); versRangee(id); };
 // le crayon d'une rangée : Composer s'ouvre, déjà sur elle
-export const crayon = (r) => { ouvrirCompo(); setTimeout(() => regler(r.id, r.s.r ? 1 : 0), 60); };
+export const crayon = (r) => { ouvrirCompo(); setTimeout(() => regler(r.id), 60); };
+
+// le crayon d'un bloc : sur la ligne de son titre, comme celui d'une rangée ; sans titre, en haut à droite
+export function CrayonBloc({ k, v, nom }) {
+  const ref = useRef(null), [ou, setOu] = useState(null); useLayoutEffect(() => { setOu(ref.current?.parentElement?.querySelector(".seclabel") || null); }, [v]);
+  const b = <button type="button" className={"nb-cr" + (ou ? " la" : "")} onClick={(e) => { e.stopPropagation(); ouvrirCompo(); setTimeout(() => { compo({ sel: "b:" + k, et: 0 }); versItem(k); }, 60); }} aria-label={`Modifier ${nom}`} title="Modifier ce bloc" data-testid={"bloc-crayon-" + k}><IoPencil size={17} /></button>;
+  return <><i ref={ref} hidden />{ou ? createPortal(b, ou) : b}</>;
+}
 
 // une ligne fine au-dessus de chaque bloc et de chaque rangée : monter, descendre, retirer, régler
 export function Barre({ k, nom, dit, haut, bas, onRegler }) {
