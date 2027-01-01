@@ -66,10 +66,10 @@ const avance = () => { const f = FILE.shift(); if (!f) { marche = false; return;
 const attend = (f) => { FILE.push(f); if (!marche) { marche = true; setTimeout(() => temps(avance), 1200); } return () => { const i = FILE.indexOf(f); if (i >= 0) FILE.splice(i, 1); }; };
 const TAILLE = { vhs: [198, 344], vinyle: [210, 210], codex: [226, 324], bd: [252, 336], manga: [186, 276], tableau: [262, 336], cd: [300, 268] };
 const Marque = () => <span className="xp-mk" aria-hidden="true"><i /></span>;
-export function Objet({ x, cover, w, h }) {
+export function Objet({ x, cover, w, h, tour }) {
   const ref = useRef(null); const [la, setLa] = useState(false); useEffect(() => { const ok = () => setLa(true), a = guette(ref.current, ok), b = attend(ok); return () => { a(); b(); }; }, []);
   const [a, b] = TAILLE[x.format] || [226, 344], z = Math.min(w / (a * 1.12), h / (b * 1.04)); const th = Math.round(40 * Math.min(1.1, z));
-  return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}><Marque />{la && <Box3D b={x} cover={cover} leger />}</span>;
+  return <span ref={ref} className={"xp-ob o-" + x.format} style={{ "--z": z, "--zv": z * 0.66, "--ep": th + "px", width: a * z, height: b * z }}><Marque />{la && <Box3D b={x} cover={cover} leger={!tour} />}</span>;
 }
 
 // une image debout dans une place en largeur : l'affiche reste entière, posée devant elle-même en flou (jamais de titre ou de visage coupé)

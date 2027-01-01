@@ -407,3 +407,11 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 .po-fo::after{inset:-1px -1px -2px!important}
 @container po (max-width:699px){.po.f-cinema .po-fo:has(.net)~.po-t{--net:1}.po.f-cinema .po-fo:has(.net)~.po-t .po-av{white-space:nowrap;gap:10px}.po.f-cinema .po-fo:has(.net)~.po-t .po-av i{width:44px;min-width:0}}
 .po:is(.f-cinema,.f-image) .po-fo{-webkit-mask:linear-gradient(#000 86%,transparent 98%);mask:linear-gradient(#000 86%,transparent 98%)}
+/* l'objet qu'on prend en main */
+.po-tour{position:relative;display:grid;justify-items:center;align-items:end;width:100%;padding:0 30px;box-sizing:border-box;touch-action:none;cursor:grab;outline:0;user-select:none;-webkit-user-select:none}.po-tour:active{cursor:grabbing}.po-tour:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+.po-tour .xp-ob .nx-box-in{transition:none!important;will-change:transform}.po-tour .nx-box :is(.nx-box-front,.nx-box-side,.nx-box-back){backface-visibility:hidden;-webkit-backface-visibility:hidden}.po-tour .xp-ob *{pointer-events:none}
+@container po (max-width:699px){.po.f-objet .po-cv{width:100%}}
+.po-tour.seul{padding-bottom:26px}.po-tour.seul::before{content:"";position:absolute;left:50%;bottom:4px;width:min(250px,76%);height:36px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--brand) 60%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 15%,var(--bg-primary)),color-mix(in srgb,var(--text-primary) 5%,var(--bg-primary)));box-shadow:0 5px 0 color-mix(in srgb,var(--text-primary) 9%,var(--bg-primary)),0 6px 0 var(--brand)}
+.po-tour.seul .xp-ob::after{display:none}
+.cpo-fi.f-vitrine::after{content:"";position:absolute;left:50%;top:76px;width:84px;height:13px;margin-left:-42px;border-radius:50%;background:color-mix(in srgb,var(--brand) 46%,var(--bg-primary));box-shadow:0 2px 0 var(--brand)}.cpo-fi.f-vitrine>i{z-index:1}
+@container po (max-width:699px){.po.f-objet .po-p{padding-top:54px!important;gap:10px!important}}.po.gr .po-tour.seul::before{bottom:-4px;height:44px}
