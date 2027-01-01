@@ -9,6 +9,7 @@ import AfficheVive from "@/components/affiche/AfficheVive";
 import { vidOf, lireUne, dureeDe, enAffiche, imageUne, dansLesDates, rangUne, estAnnonce, annonceDe, reglageDe, heroAnnonce, PASSAGES, FORMES } from "@/lib/une";
 import { surSortie, quoiSortie, ilYa } from "@/lib/sorties";
 import AnnonceForm from "@/components/nexus/AnnonceForm";
+import { modele } from "@/lib/accueil";
 import "@/components/nexus/une.css";
 
 const ComposerAffiche = lazy(() => import("@/components/affiche/ComposerAffiche"));
@@ -80,7 +81,7 @@ export default function UneReglages({ depart = null, sorties = [], settings, all
           <button type="button" className="une-plus" onClick={() => { setQ(""); setEcran("ajout"); }} data-testid="une-ajouter"><IoAdd size={22} /> Ajouter des créations</button>
           <button type="button" className="une-plus deux" onClick={() => creerA()} data-testid="une-ecrire"><IoMegaphoneOutline size={21} /> Écrire une annonce</button>
           <section className="une-g">
-            {seg("Présentation", FORMES, (dernier.current || settings)?.demarrage?.une_forme || (une.forme === "affiche" ? "eventail" : une.forme || ""), (k) => general({ forme: k && k !== "plein" ? k : undefined }, { une_forme: k === "plein" ? k : "" }), "une-forme")}
+            {seg("Présentation", FORMES, (dernier.current || settings)?.demarrage?.une_forme || (une.forme === "affiche" ? "eventail" : une.forme || ""), (k) => { modele("une", undefined); general({ forme: k && k !== "plein" ? k : undefined }, { une_forme: k === "plein" ? k : "" }); }, "une-forme")}
             {vus.length > 1 && <>
               <label className="une-champ"><span className="une-nom">Temps par écran</span><select value={une.defaut} onChange={(e) => general({ defaut: +e.target.value })} data-testid="une-defaut">{DUREES.map((x) => <option key={x} value={x}>{x} secondes</option>)}</select></label>
               {!["eventail", "affiche"].includes(une.forme) && seg("Passage de l'une à l'autre", PASSAGES, une.passage || "", (k) => general({ passage: k || undefined }), "une-passage")}

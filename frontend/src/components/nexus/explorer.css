@@ -357,3 +357,12 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 .et-so .et-va{position:absolute;right:0;bottom:0;width:40px;height:40px;display:grid;place-items:center end;color:var(--brand)}.xp .et-so .et-va svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:fill .3s}.xp .et-so .et-va:is(:hover,:active) svg{fill:currentColor}.et-so:has(.et-va) i{padding-right:46px}.et-so:has(.et-va){padding-bottom:12px!important}.xp[data-ds=nexus] .xp-c .et-so b{display:none!important}.xp[data-ds=nexus] .et-so:has(.et-va){min-height:52px}
 .acx .xp .xp-so.et-so:has(.et-va) i{font-size:min(calc(13.5px*var(--rz,1)),calc(var(--tw)/6.4))}.acx .xp .xp-so.et-so:not(:has(.et-va)) i{white-space:normal}.et-so .et-va{bottom:-8px}
 .po-p{border-radius:0!important}.xp[data-ds=nexus] .et-so:has(.et-va){min-height:30px;padding-bottom:0!important}.xp[data-ds=nexus] .et-so .et-va{bottom:-4px}
+
+/* ==== 1er janvier, 5 h : Grand écran sans plaque, serré sur l'œuvre ; une image paysage garde sa forme ==== */
+.xp-g{margin-bottom:14px!important}.xp-g.obj .xp-s{background:none!important}.xp-f button{width:clamp(84px,6vw,120px)!important}.xp-f button>span{aspect-ratio:2/3!important}.xp-f button b{font-size:13.5px!important}
+.xp-af.pays>.xp-im{aspect-ratio:16/9!important;max-width:66%!important}
+@media(max-width:800px){.xp-g{--en:34px!important}.xp-g:not(:has(.xp-ou)){--en:14px!important}.xp-g .xp-gi{left:calc(50% - var(--cw)/2)!important;right:auto!important;width:var(--cw)!important}
+ .xp-g .xp-ou{left:-12px;right:-12px;top:calc(var(--h)/2 - 26px);z-index:30;pointer-events:none}.xp-g .xp-ou button{pointer-events:auto;width:44px}.xp-g .xp-ou span{position:absolute;left:0;right:0;top:calc(var(--h)/2 + 30px);font:400 14px/1 var(--font-body);color:var(--mu)}
+ .xp-gt .xp-act{padding-top:16px!important}.acx .xp-gt .xp-act .xp-bt{min-height:46px!important;font-size:min(calc(15px*var(--rz)),calc(19px/var(--pz,1)))!important}}
+/* une affiche debout en grand écran : elle seule, sans pavé noir autour */
+@media(min-width:801px){.xp-g:has(.xp-gi .deb) .xp-s,.xp-gi:has(.deb){background:none!important}.xp-gi:has(.deb)::after,.xp-gi:has(.deb) .xp-dev{display:none!important}}

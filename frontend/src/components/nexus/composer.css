@@ -93,3 +93,16 @@ html[data-compo] .sx-exp{padding-bottom:140px}
 .cbr-a i{background:linear-gradient(90deg,transparent,var(--brand))!important;opacity:.7}.cbr-a i:last-child{transform:scaleX(-1)}.cbr-a span{border-radius:0!important;padding:0 14px!important;background:color-mix(in srgb,var(--bg-primary) 86%,transparent)!important;-webkit-mask:linear-gradient(90deg,transparent,#000 12px calc(100% - 12px),transparent);mask:linear-gradient(90deg,transparent,#000 12px calc(100% - 12px),transparent)}
 .cbr-v{border-radius:0!important;background:none!important}
 .cpo header strong,.cpo header input,.cpo-g button,.cpo .cpo-t.cpo-t>b,.cpo-aj b,.cbr-n b{font-weight:600!important}
+
+/* ==== 1er janvier, 5 h : on ajoute ce qu'on voit, section par section ==== */
+.cpo-v{display:block;min-height:128px;overflow:hidden}.cpo .cpo-t{content-visibility:auto;contain-intrinsic-size:160px 200px}
+.cpo-c h3{display:flex;align-items:center;gap:12px;margin:30px 0 2px;font:600 21px/1.2 var(--font-display);color:var(--tx)}.cpo-c>div:first-child>:is(h3,h4){margin-top:4px!important}.cpo-c h3 i{font:400 20px/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif;color:var(--brand)}.cpo-c h3+p,.cpo-c h3+p+p{margin:0 0 14px;font-size:14.5px;line-height:1.35;color:var(--tx2)}.cpo-c h3+.cpo-ts{margin-top:14px}
+.cpo-plus{display:block;width:100%;min-height:52px;margin:18px 0;padding:0;background:none;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent)!important;font:600 17px/1.2 var(--font-display)!important;color:var(--brand)!important;text-align:left}.cpo-c>.cpo-plus:first-child{margin-top:0}
+.cpo-sty{margin-top:22px}.cpo-ef .cpo-s{flex-wrap:wrap;gap:0 22px!important}.cpo-ef h4{margin-top:20px!important;margin-bottom:0!important}
+@media(max-width:760px){.cpo.cpo-gr{height:calc(84vh / var(--zc,1) / var(--uiz,1))!important}.cpo .mi-r,.cpo .mi-g,.cpo .mi-c{height:156px}}
+.cpo .cpo-ts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cpo-gr .cpo-t :is(.mi-r,.mi-g,.mi-c,.mi-x,.mb){opacity:1!important}.cpo .cpo-v{min-height:0;height:148px}.cpo .cpo-v>*{height:148px!important}.cpo .cpo-v>.mb{height:128px!important}.cpo .cpo-v:has(>.mb){height:128px}.cpo .cpo-v>.mb.v-lettre{height:112px!important}
+.cpo .cpo-t.cpo-t>b{padding:8px 0 7px!important}.cpo-ts{gap:16px 16px!important}
+@media(min-width:761px){.cpo .cpo-v,.cpo .cpo-v>*{height:172px!important}.cpo .cpo-v:has(>.mb),.cpo .cpo-v>.mb{height:150px!important}.cpo .cpo-v>.mb.v-lettre{height:134px!important}}
+@media(max-width:760px){.cpo .cpo-v,.cpo .cpo-v>*{height:122px!important}.cpo .mi-r::after{top:110px!important}.cpo .cpo-v:has(>.mi-g),.cpo .cpo-v>.mi-g,.cpo .cpo-v:has(>.mi-c),.cpo .cpo-v>.mi-c{height:122px!important}}
+@media(min-width:761px){.cpo .cpo-v,.cpo .cpo-v>*{height:156px!important}}
+.cbr{--tp:var(--bg-primary)!important;--tx:var(--text-primary)!important;--tx2:var(--text-secondary,color-mix(in srgb,var(--text-primary) 72%,transparent))!important;--tl:var(--brand)!important}

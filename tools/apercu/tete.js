@@ -7,7 +7,7 @@
     // un visiteur qui a déjà lu et aimé : les rangées du haut se voient remplies
     "sx_progress_d6feb459-4a35-4b8f-926b-16d0b30afe68": '{"chapter":1,"ratio":0.4}', "sx_progress_28d5fefc-58f0-4a61-8fc2-b022f6537689": '{"chapter":0,"ratio":0.7}', "sx_progress_a19096de-7bf8-4710-8ac6-93c586863754": '{"chapter":3,"ratio":0.2}', sx_recent: '["d6feb459-4a35-4b8f-926b-16d0b30afe68","28d5fefc-58f0-4a61-8fc2-b022f6537689","a19096de-7bf8-4710-8ac6-93c586863754"]', sx_favorites: '["f323f5f9-5b64-4659-9c1d-50bc92b29a4b","1d36d842-3b20-48fb-a204-bcabc40ee900"]', sx_wishlist: '["47d45577-c742-4f24-8275-ea0291c18cee"]' });
   try { sessionStorage.setItem("sx_entered", "1"); sessionStorage.setItem("nx-eq-hello", "1"); } catch (_) { /* rien */ }
-  let B = {}, D = {}, fait = {}; const CLE = "nx_apercu_v1";
+  let B = {}, D = {}, fait = {}; const CLE = "nx_apercu_v2";
   try { fait = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (_) { /* rien */ }
   const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(fait)); } catch (_) { /* trop gros : gardé pour cette visite */ } };
   const url64 = (s, t) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: t })); };

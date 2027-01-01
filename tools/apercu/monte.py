@@ -22,9 +22,9 @@ for d in ('nexus-shop','marketplace','modules','demarrage','equipe','vitrine','a
 P.update({k+'.webp':v for k,v in json.load(open(E+'im.json')).items()})
 for i,x in (json.load(open(E+'affiches.json')) if os.path.exists(E+'affiches.json') else {}).items(): P[i+'/poster.webp']=x['poster']; P[i+'/une.webp']=x['une']
 def der(x): # le même morceau, dans la construction du jour
-    d,n=os.path.split(x); g=glob.glob(f"{B}{d[1:]}/{n.split('.')[0]}.*"+('.js' if '/js/' in x else '.css')); return g[0] if g else None
+    d,n=os.path.split(x); g=glob.glob(f"{B}{d[1:]}/{n.split('.')[0]}.*"+('.js' if '/js/' in x else '.css')); return g[0] if g else print('disparu',x)
 J=[der(x) for x in V if x.startswith('/static/js/') and x.endswith('.js')]; C=[der(x) for x in V if x.startswith('/static/css/')]
-main=[j for j in J if '/main.' in j]; J=[j for j in dict.fromkeys(J) if j and j not in main]; cm=[c for c in C if '/main.' in c]; C=cm[:1]+[c for c in dict.fromkeys(C) if c and c not in cm]
+J=[j for j in J if j]; C=[c for c in C if c]; main=[j for j in J if '/main.' in j]; J=[j for j in dict.fromkeys(J) if j and j not in main]; cm=[c for c in C if '/main.' in c]; C=cm[:1]+[c for c in dict.fromkeys(C) if c and c not in cm]
 lis=lambda p:re.sub(r'\b[\w$]+\.p\+"static/media/([^"]+)"',r'__M("\1")',open(p).read())
 open(O+'station.js','w').write('\n;'.join(lis(j) for j in J+main[:1]))
 tous=[j for j in glob.glob(B+'static/js/*.chunk.js') if j not in J and 1]; open(O+'suite.js','w').write('\n;'.join(lis(j) for j in tous))
@@ -43,9 +43,10 @@ for n in '0123': DD.update(json.load(open(E+f'v3_o{n}.json'))[1])
 DD={k:v for k,v in DD.items() if not k.startswith('/creations')}; DD.update(json.load(open(E+'sortie_d.json'))['d']); DD['/admin/themes']=[]
 # la vitrine : quatre œuvres à la une, des chapitres à lire, des goûts déjà dits, et les affiches faites avec l'atelier d'affiches
 DD['/settings']['featured_ids']=['a19096de-7bf8-4710-8ac6-93c586863754','1d36d842-3b20-48fb-a204-bcabc40ee900','4a017a42-28e7-4c7a-ab4d-dba98ea88daf','33de734b-5ba8-4870-8f0e-d5ef3d1677aa']; DD['/auth/me']['user']['favorites']=['f323f5f9-5b64-4659-9c1d-50bc92b29a4b','1d36d842-3b20-48fb-a204-bcabc40ee900']
-CH=DD['/creations/d6feb459-4a35-4b8f-926b-16d0b30afe68']['chapters']; AFF=json.load(open(E+'affiches.json')) if os.path.exists(E+'affiches.json') else {}
+IMS=json.load(open(E+'im.json')); CH=DD['/creations/d6feb459-4a35-4b8f-926b-16d0b30afe68']['chapters']; AFF=json.load(open(E+'affiches.json')) if os.path.exists(E+'affiches.json') else {}
 for o in DD['/creations']+[DD[k] for k in DD if k.startswith('/creations/')]:
     if o['id'] in ('28d5fefc-58f0-4a61-8fc2-b022f6537689','a19096de-7bf8-4710-8ac6-93c586863754'): n=3 if o['id']=='28d5fefc-58f0-4a61-8fc2-b022f6537689' else 6; o['chapters_count']=n; (o.update(chapters=[dict(CH[i%len(CH)],id=f'c{i}',title=f'Chapitre {i+1}') for i in range(n)]) if 'chapters' in o else 0)
+    o['has_bg']=bool(o.get('has_bg')) and o['id']+'/bg' in IMS
     if o['id'] in AFF: o['affiche']={'v':'1','titre':o['title'],'fond':AFF[o['id']]['fond'],'une':True,'fond_im':False}; o['has_poster']=True
 # leurs réglages, pour que « Retoucher son affiche » reparte de la bonne image
 IMG=json.load(open(E+'im.json')); REG={'a19096de-7bf8-4710-8ac6-93c586863754':dict(modele='cinema',fond='#101116',vif='#c8872e',police='league'),'4a017a42-28e7-4c7a-ab4d-dba98ea88daf':dict(modele='bandeau',fond='#efe8da',vif='#c8872e',police='bodoni'),'33de734b-5ba8-4870-8f0e-d5ef3d1677aa':dict(modele='relief',fond='#f2ede3',vif='#c8872e',police='cormorant')}

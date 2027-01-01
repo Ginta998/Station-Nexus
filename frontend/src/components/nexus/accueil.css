@@ -232,3 +232,4 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 .sx-exp.acx .nb.nb-une.nb-une.nb-une:not(:has(>.unp-rep)){padding-block:0!important}.sx-exp.acx .nb-une .hero:not(.unp){margin-top:0!important;padding-top:0!important}
 @media(max-width:800px){.acx .xp-bac>.ax-rack-tag{margin-top:22px!important}}
 @media(max-width:800px){.sx-exp.acx .cinehead.bn:has(.bn-crayon){padding-right:54px!important}}
+.acx .xp .xp-c:not(.long) .xp-so b{-webkit-line-clamp:3!important}

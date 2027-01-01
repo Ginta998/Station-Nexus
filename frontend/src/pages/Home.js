@@ -45,7 +45,7 @@ import UneEventail from "@/components/nexus/UneEventail";
 import { blocsAccueil, compo, estRangee, garder, glisse, idDe, kanjiDe, nomDe, oeuvresDe, ouvrirCompo, pageDe, pageVue, rangeesDepart, useAccueil, useCompo } from "@/lib/accueil";
 import { genresDe, RangeeDePage, vueDe } from "@/components/nexus/Explorer";
 import { liberer } from "@/lib/verrou";
-import { Barre, dispoDit, Glisser, regler } from "@/components/nexus/ComposerBarres";
+import { Barre, dispoDit, Glisser, regler, versItem } from "@/components/nexus/ComposerBarres";
 import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
@@ -338,7 +338,7 @@ export default function Home() {
   }, [all]);
 
   const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin && compose} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
-  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein", ecran: "ecran" }[settings?.demarrage?.une_forme || une.forme || blocs.v.une] || "plein"; /* sans choix de l'artiste, chaque thème a la sienne ; l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein", ecran: "ecran" }[acc.mod.une || settings?.demarrage?.une_forme || une.forme || blocs.v.une] || "plein"; /* sans choix de l'artiste, chaque thème a la sienne ; l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
 
   // 30 déc. (Brichel) : « Écran » est un carrousel plein cadre, le texte sur l'image, des traits sur le côté qui se remplissent jusqu'à la suivante
   const plein = formeUne === "plein" && !!heroImg; const gd = (formeUne === "ecran" || formeUne === "plein") && !uneLarge && !!heroImg;
@@ -638,7 +638,7 @@ export default function Home() {
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
   const nbClsR = (k) => nbCls("explorer").replace(/ (vu|ecran)\b/g, "") + " nb-rangee" + (seenRef.current.has(k) ? " vu" : "") + (visRef.current.has(k) ? " ecran" : "");
   const objR = (r) => oeuvresDe(r, rayonsL, rayonsL.flatMap((x) => x.list), { reprendre: [], coeurs: [], nouveautes: [] });
-  const barre = (k, i) => { const r = estRangee(k) && parId[idDe(k)], n = shownBlocs.length; return r ? <Barre k={k} nom={nomDe(r, rayonsL, objR(r).length)} dit={dispoDit(r, r.s.r ? 9 : objR(r).length)} haut={!i} bas={i === n - 1} onRegler={() => regler(r.id, r.s.r ? 1 : 0)} /> : <Barre k={k} nom={blocOf(k).label} haut={!i} bas={i === n - 1} onRegler={k === "une" ? () => setUneOpen(true) : k === "entete" ? () => window.dispatchEvent(new CustomEvent("nx-banniere")) : null} />; };
+  const barre = (k, i) => { const r = estRangee(k) && parId[idDe(k)], n = shownBlocs.length; return r ? <Barre k={k} nom={nomDe(r, rayonsL, objR(r).length)} dit={dispoDit(r, r.s.r ? 9 : objR(r).length)} haut={!i} bas={i === n - 1} onRegler={() => regler(r.id, r.s.r ? 1 : 0)} /> : <Barre k={k} nom={blocOf(k).label} haut={!i} bas={i === n - 1} dit={blocOf(k).v.find(([x]) => x === blocs.v[k])?.[1]} onRegler={() => { compo({ sel: "b:" + k, et: 0 }); versItem(k); }} />; };
   // « Modifier » : chaque réglage de l'accueil avec l'image de ce qu'il montre aujourd'hui, jamais deux fois la même
   const lignesModifier = () => {
     const prises = new Set(), prend = (...L) => { const u = L.filter(Boolean).find((x) => !prises.has(x)); if (u) prises.add(u); return u || ""; };
@@ -687,7 +687,7 @@ export default function Home() {
       {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
-      {compose && <Suspense fallback={null}><Composer all={all} cats={cats} plan={plan} /></Suspense>}
+      {compose && <Suspense fallback={null}><Composer all={all} cats={cats} plan={plan} blocs={blocs} onUne={() => setUneOpen(true)} /></Suspense>}
       {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio section={studioOpen} onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
       <HomeCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} isAdmin={isAdmin} onSaveDefault={() => {}} saving={false} />
     </div>

@@ -9,13 +9,15 @@ import { BLOCS, blocOf } from "@/lib/blocs";
 const CLE = "accueil";
 // ce qui existe pour chaque type, et à partir de combien d'œuvres ; ce qui ne va pas ensemble n'est jamais proposé
 export const DISPO = {
-  cartes: [["face", "De face", 1], ["paysage", "Paysage", 1], ["eventail", "En éventail", 3], ["grand", "Grand écran", 1], ["constellation", "Constellation", 4]],
-  objets: [["tranche", "Sur la tranche", 3], ["face", "De face", 1], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1]],
+  cartes: [["face", "De face", 1], ["paysage", "Paysage", 1], ["eventail", "En éventail", 3], ["grand", "Grand écran", 1], ["constellation", "Constellation", 4], ["numeros", "Les chiffres", 2], ["liste", "La liste", 1]],
+  objets: [["tranche", "Sur la tranche", 3], ["face", "De face", 1], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1], ["comptoir", "Le comptoir", 1], ["vitrine", "Les vitrines", 1], ["numeros", "Les chiffres", 2]],
 };
 export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"].filter(([k]) => k !== "constellation" || (!r.s.w && !r.s.g && !r.s.d && !r.s.r));
 // les rangées du visiteur (1er janv. 2027, Brichel) : reprendre, ses coups de cœur, ce qui vient de sortir. Elles remplacent « Ta pile » et les chiffres.
 export const PERSO = { reprendre: ["Reprendre", "続", "Là où le visiteur s'est arrêté"], coeurs: ["Coups de cœur", "愛", "Ce qu'il a aimé ou mis de côté"], nouveautes: ["Nouveautés", "新", "Ce qui vient de sortir, tout seul"] };
-const DES_PERSO = Object.keys(PERSO).map((k) => ({ id: "p_" + k, s: { r: k }, o: 0, v: "face" }));
+// chacune son présentoir : elles ne se confondent jamais avec les étagères
+export const MODELE_PERSO = { reprendre: { o: 1, v: "comptoir" }, coeurs: { o: 1, v: "vitrine" }, nouveautes: { o: 0, v: "numeros" } };
+const DES_PERSO = Object.keys(PERSO).map((k) => ({ id: "p_" + k, s: { r: k }, ...MODELE_PERSO[k] }));
 export const poseDe = (v) => ({ eventail: "eventail", tranche: "tranches" })[v] || "droites";
 export const vraieDispo = (r, n) => { const x = dispoDe(r).find(([k]) => k === r.v); return x && n >= x[2] ? r.v : "face"; };
 
@@ -40,9 +42,10 @@ export function rangeesDepart({ vue, montres, objets, look }) {
   return montres.map((g) => ({ id: "g_" + g.key, s: { g: g.key }, o, v }));
 }
 const propre = (L) => (Array.isArray(L) ? L.filter((r) => r && r.id && r.s && typeof r.s === "object").slice(0, 40) : null);
-export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page" }; }, [docs]); }
+export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page", mod: d.mod || {}, style: d.style || null }; }, [docs]); }
 // l'ordre des blocs : celui de Composer s'il existe, sinon celui du thème
-export function blocsAccueil(blocs, acc) {
+export function blocsAccueil(blocs0, acc) {
+  const blocs = { ...blocs0, v: { ...blocs0.v, ...Object.fromEntries(Object.entries(acc.mod).filter(([k, v]) => blocOf(k)?.v.some(([x]) => x === v))) } };
   if (!acc.blocs) return blocs; const connus = acc.blocs.order.filter((k) => blocOf(k)), neufs = BLOCS.filter((b) => !connus.includes(b.key));
   return { ...blocs, order: [...connus, ...neufs.map((b) => b.key)], off: new Set([...(acc.blocs.off || []), ...neufs.filter((b) => b.off).map((b) => b.key)]) };
 }
@@ -61,6 +64,10 @@ export const enleve = (k) => { const { page, rangees } = VU; ecris(page.filter((
 export const glisse = (i, k, r) => { const j = VU.page.indexOf(k), P = VU.page.filter((x) => x !== k); P.splice(Math.min(j >= 0 && j < i ? i - 1 : i, P.length), 0, k); ecris(P, r ? [...VU.rangees.filter((x) => x.id !== r.id), r] : VU.rangees); };
 export const changeRangee = (id, p) => garder({ page: VU.page, rangees: VU.rangees.map((r) => (r.id === id ? { ...r, ...p } : r)) });
 
+// le modèle d'un bloc (sans choix : celui du thème), et le style des rangées
+export const modele = (k, v) => garder({ mod: { ...(docDe(CLE)?.mod || {}), [k]: v } });
+export const stylePartout = (st) => garder({ style: st, page: VU.page, rangees: VU.rangees.map(({ st: _, ...r }) => r) });
+
 // écrire : tout de suite à l'écran, puis au serveur dès que la main s'arrête
 let attente = 0, enCours = Promise.resolve();
 const envoyer = () => { attente = 0; const d = docDe(CLE); enCours = enCours.then(() => api.put(`/admin/themes/${CLE}`, d)).catch(() => { toast.error("Ton accueil n'a pas pu être gardé. Vérifie ta connexion, puis touche à nouveau un réglage."); }); };
@@ -71,5 +78,5 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => { i
 let C = { on: false, sel: "", et: 0, avant: null, otee: null }; const S = new Set();
 export const useCompo = () => useSyncExternalStore((f) => { S.add(f); return () => S.delete(f); }, () => C);
 export const compo = (p) => { C = { ...C, ...p }; const h = document.documentElement; if (C.on) h.dataset.compo = C.sel ? "panneau" : "oui"; else delete h.dataset.compo; S.forEach((f) => f()); };
-export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null } }); };
+export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null, mod: d.mod || null, style: d.style || null } }); };
 export const annulerCompo = () => { if (C.avant) garder(C.avant); compo({ on: false, sel: "", otee: null }); };
