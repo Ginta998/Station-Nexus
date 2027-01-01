@@ -80,17 +80,19 @@ S={x[1:]:b64(B+x[1:]) for x in V if x.startswith('/sons/') and x.endswith('mp3')
 I2=json.load(open(O+'images2.json')); I1=json.load(open(O+'images.json'))
 APRES=[k for k in I1 if k.startswith(('portraits/','cosmic-bunny/','equipe/'))]
 for k in APRES: I2[k]=I1.pop(k)
-# chaque décor est un fichier à lui, demandé par le navigateur quand on le montre ; les vignettes des décors ont leur paquet, qui part tout de suite
-DP={}; VG={}; enCss=css+open(O+'suite.json').read()
+# les décors : de petits paquets de 300 Ko, demandés quand on en montre un ; les vignettes des décors ont leur paquet, qui part tout de suite
+DP={}; VG={}; LD=[]; enCss=css+open(O+'suite.json').read()
 for k,v in list(I2.items()):
     n=len(v)*3//4
     if k.startswith('thumb'): VG[k]=I2.pop(k); DP[k]='vignettes'
     elif n<7000: I1[k]=I2.pop(k)
-    elif n>24000 and not k.endswith('woff2') and '/' not in k: open(O+'m/'+k,'wb').write(base64.b64decode(I2.pop(k))); gros.append(k)
-json.dump(VG,open(O+'vignettes.json','w'))
+    elif n>24000 and not k.endswith('woff2') and '/' not in k and k not in enCss: LD.append((n,k))
+json.dump(VG,open(O+'vignettes.json','w')); NP=44; PP=[{} for _ in range(NP)]
+for n,k in sorted(LD,reverse=True): i=min(range(NP),key=lambda j:sum(map(len,PP[j].values()))); PP[i][k]=I2.pop(k); DP[k]=f'p{i}'
+for i,d in enumerate(PP): json.dump(d,open(O+f'p{i}.json','w'))
 json.dump(I2,open(O+'images2.json','w')); json.dump(I1,open(O+'images.json','w')); print('à part',len(os.listdir(O+'m')))
 import struct
-for f in ['images','images2','polices','sons']+POLF+['vignettes']: # un seul fichier par paquet : sommaire, puis les octets
+for f in ['images','images2','polices','sons']+POLF+['vignettes']+[f'p{i}' for i in range(NP)]: # un seul fichier par paquet : sommaire, puis les octets
     d=json.load(open(O+f+'.json')); s={}; c=[]; o=0
     for k,v in d.items(): x=base64.b64decode(v); s[k]=[o,len(x)]; c.append(x); o+=len(x)
     t=json.dumps(s,separators=(',',':')).encode(); open(O+f+'.bin','wb').write(struct.pack('<I',len(t))+t+b''.join(c)); os.remove(O+f+'.json')

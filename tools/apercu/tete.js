@@ -120,7 +120,7 @@
       const va = (L) => { for (const r of L) { if (r.cssRules?.length && !r.style) va(r.cssRules); else if (r.style && r.cssText.includes("#M:")) for (const p of [...r.style]) { const v = r.style.getPropertyValue(p); if (v.includes("#M:")) r.style.setProperty(p, v.replace(/url\("[^"]*#M:([^"]+)"\)/g, (_, n) => `url("${att(n)}")`), r.style.getPropertyPriority(p)); } } }; try { va(st.sheet.cssRules); } catch (_) { /* rien */ } });
     texte("suite.json").then((t) => CSS2(JSON.parse(t))).catch(() => CSS2({}));
     const js = document.createElement("script"); js.src = R + "station.js"; document.body.append(js);
-    js.onload = () => { setTimeout(() => besoin(Object.keys(DP)[0] || ""), 200); const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
+    js.onload = () => { setTimeout(() => (DL.vignettes = DL.vignettes || paquet("vignettes").catch(() => { delete DL.vignettes; })), 200); const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; document.body.append(z);
       Promise.all([paquet("images2").catch(() => {}), paquet("polices").catch(() => {})]).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); });
 const p = document.getElementById("nx-pre"), t0 = Date.now(), la = setInterval(() => { if (!document.querySelector(".hero,[data-bloc]") && Date.now() - t0 < 6000) return; clearInterval(la); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 450); } }, 60); };
   })();
