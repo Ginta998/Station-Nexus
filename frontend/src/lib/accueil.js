@@ -1,0 +1,58 @@
+// L'accueil composé par l'artiste (31 déc. 2026, Brichel) : ce qu'il montre, dans quel ordre, en cartes ou en objets. Le style, lui, vient toujours du thème.
+// Rangé à côté des thèmes, sous la clé « accueil » : lu en même temps qu'eux, gardé sur l'appareil, donc là dès le premier affichage ; le serveur ne change pas.
+import { useMemo, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { poserDoc, docDe, useThemeState } from "@/lib/themeStore";
+import { BLOCS, blocOf } from "@/lib/blocs";
+
+const CLE = "accueil";
+// ce qui existe pour chaque type, et à partir de combien d'œuvres ; ce qui ne va pas ensemble n'est jamais proposé
+export const DISPO = {
+  cartes: [["face", "De face", 1], ["paysage", "Paysage", 1], ["eventail", "En éventail", 3], ["grand", "Grand écran", 1], ["constellation", "Constellation", 4]],
+  objets: [["tranche", "Sur la tranche", 3], ["face", "De face", 1], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1]],
+};
+export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"].filter(([k]) => k !== "constellation" || (!r.s.w && !r.s.g && !r.s.d));
+export const poseDe = (v) => ({ eventail: "eventail", tranche: "tranches" })[v] || "droites";
+export const vraieDispo = (r, n) => { const x = dispoDe(r).find(([k]) => k === r.v); return x && n >= x[2] ? r.v : "face"; };
+
+// les œuvres d'une rangée : un choix à soi, les dernières, un genre, ou tout
+const quand = (x) => x.it.sorti_le || x.it.created_at || "";
+export function oeuvresDe(r, rayons, toutes) {
+  const s = r.s || {}; if (s.w) return s.w.map((id) => toutes.find((x) => x.id === id)).filter(Boolean);
+  const L = s.g ? rayons.find((k) => k.key === s.g)?.list || [] : toutes; return s.d ? [...L].sort((a, b) => (quand(a) < quand(b) ? 1 : -1)).slice(0, s.d) : L;
+}
+export function nomDe(r, rayons, n) {
+  if (r.t) return r.t; const s = r.s || {}, g = s.g && rayons.find((k) => k.key === s.g)?.label;
+  if (s.d) return s.d === 1 ? (g ? `${g}, ma dernière sortie` : "Vient de sortir") : g ? `${g}, mes dernières sorties` : "Mes dernières sorties";
+  if (s.w) return n === 1 ? "À l'affiche" : "Mon choix"; return g || "Toutes mes œuvres";
+}
+export const kanjiDe = (r, rayons) => (r.s?.g ? rayons.find((k) => k.key === r.s.g)?.kanji : r.s?.d ? "新" : r.s?.w ? "選" : "全") || "全";
+
+// tant que l'artiste n'a rien composé, l'accueil reste celui qu'il avait : sa vue de l'Explorer et ses trois genres
+export function rangeesDepart({ vue, montres, objets, look }) {
+  const o = objets ? 1 : 0, p = objets ? look.objet.poseo : look.carte.pose;
+  if (vue === "ecran") return [{ id: "tout", s: {}, o, v: "grand" }]; if (vue === "carte") return [{ id: "tout", s: {}, o: 0, v: "constellation" }];
+  const v = vue === "paysage" ? "paysage" : o ? (p === "tranches" ? "tranche" : "face") : p === "eventail" ? "eventail" : "face";
+  return montres.map((g) => ({ id: "g_" + g.key, s: { g: g.key }, o, v }));
+}
+const propre = (L) => (Array.isArray(L) ? L.filter((r) => r && r.id && r.s && typeof r.s === "object").slice(0, 40) : null);
+export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null }; }, [docs]); }
+// l'ordre des blocs : celui de Composer s'il existe, sinon celui du thème
+export function blocsAccueil(blocs, acc) {
+  if (!acc.blocs) return blocs; const connus = acc.blocs.order.filter((k) => blocOf(k)), neufs = BLOCS.filter((b) => !connus.includes(b.key));
+  return { ...blocs, order: [...connus, ...neufs.map((b) => b.key)], off: new Set([...(acc.blocs.off || []), ...neufs.filter((b) => b.off).map((b) => b.key)]) };
+}
+
+// écrire : tout de suite à l'écran, puis au serveur dès que la main s'arrête
+let attente = 0, enCours = Promise.resolve();
+const envoyer = () => { attente = 0; const d = docDe(CLE); enCours = enCours.then(() => api.put(`/admin/themes/${CLE}`, d)).catch(() => { toast.error("Ton accueil n'a pas pu être gardé. Vérifie ta connexion, puis touche à nouveau un réglage."); }); };
+export function garder(p) { poserDoc({ rangees: null, blocs: null, sorties: null, ...(docDe(CLE) || {}), ...p, key: CLE, enabled: true, public: true }); clearTimeout(attente); attente = setTimeout(envoyer, 600); }
+if (typeof window !== "undefined") window.addEventListener("pagehide", () => { if (attente) { clearTimeout(attente); envoyer(); } });
+
+// l'état de Composer : ouvert ou non, la rangée qu'on règle et l'étape
+let C = { on: false, sel: "", et: 0, avant: null, otee: null }; const S = new Set();
+export const useCompo = () => useSyncExternalStore((f) => { S.add(f); return () => S.delete(f); }, () => C);
+export const compo = (p) => { C = { ...C, ...p }; const h = document.documentElement; if (C.on) h.dataset.compo = C.sel ? "panneau" : "oui"; else delete h.dataset.compo; S.forEach((f) => f()); };
+export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null } }); };
+export const annulerCompo = () => { if (C.avant) garder(C.avant); compo({ on: false, sel: "", otee: null }); };

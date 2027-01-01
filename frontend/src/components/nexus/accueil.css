@@ -1,0 +1,205 @@
+/* L'accueil, à la hauteur de l'artefact validé (31 déc. 2026, Brichel : « on ne voit plus mes œuvres »).
+   Un seul fond d'un bord à l'autre, une seule marge, aucun cadre, rien d'écrit sur les affiches, les réglages derrière un seul bouton (MesOutils). */
+.acx{--mg-a:20px;--sol:transparent;padding-bottom:40px}@media(min-width:801px){.acx{--mg-a:clamp(24px,3vw,60px)}}
+
+/* ==== le sol : là où le thème pose une surface, elle va d'un bord à l'autre au lieu de faire une boîte ==== */
+.sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur){margin:0!important;padding:6px 0 30px;border:0;border-radius:0;box-shadow:none;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
+.sx-exp.acx .nb.nb-f-plein{--sol:color-mix(in srgb,var(--bg-primary) var(--so,90%),transparent)}.sx-exp.acx .nb.nb-f-verre{--sol:color-mix(in srgb,var(--bg-primary) var(--so,80%),transparent)}
+.sx-exp.acx .nb.nb-f-papier{--sol:color-mix(in srgb,#fbf7ef var(--so,100%),transparent);--bg-primary:#fbf7ef;--bg-secondary:#efe7d8;--text-primary:#2b241d;--text-secondary:#6b5f52}.sx-exp.acx .nb.nb-f-couleur{--sol:color-mix(in srgb,var(--brand) var(--so,100%),transparent)}
+/* la dalle réglée par l'artiste (éditeur de thème › Fond) : elle vaut aussi pour un thème qui n'en avait pas ; très légère, les titres gardent une ombre pour se lire */
+.sx-exp.acx.solm .nb:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(:has(>.unp-rep)):not(.nb-entete){--sol:color-mix(in srgb,var(--bg-primary) var(--so),transparent);margin-block:0!important;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
+.sx-exp.acx.solb :is(.seclabel h2,.xp-r h3,.xp-tout,.drop .dt,.drop .dl){text-shadow:0 0 14px var(--bg-primary),0 1px 5px var(--bg-primary),0 0 2px var(--bg-primary)!important}
+.sx-exp.acx .nb:has(>.unp-rep),.sx-exp.acx:has(.unp.haut) .nb-entete{border-image:none!important}
+.sx-exp.acx .nb:empty{display:none}
+
+/* ==== les titres : un seul dessin, partout ==== */
+.sx-exp.acx .nb .seclabel{position:relative;margin:34px 0 0!important;padding:0 20px!important;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:14px;border:0;background:none;text-align:left}
+.sx-exp.acx .nb .seclabel .lt{display:flex;flex-direction:row;align-items:baseline;gap:12px;flex:none}.sx-exp.acx .nb .seclabel .lt::after{display:none}
+.sx-exp.acx .nb .seclabel h2{position:static;padding:0;margin:0;font:600 clamp(30px,2.1vw,42px)/1.15 var(--fontd)!important;letter-spacing:0;color:var(--ink,var(--text-primary))}
+.sx-exp.acx .nb .seclabel .kj{position:static!important;order:0;transform:none!important;opacity:1!important;font:400 clamp(19px,1.2vw,24px)/1 "Zen Kaku Gothic New","Noto Sans JP",sans-serif!important;color:var(--brand)!important;letter-spacing:0;text-shadow:none;background:none;border:0;padding:0}
+.acx .xp-r h3{font-family:var(--fontd,var(--font-display));font-weight:600;font-size:clamp(28px,1.9vw,36px)}
+.acx .xp-r header{margin:clamp(40px,4vw,72px) 0 20px}.acx .xp-tout{font:400 15px "Space Mono",ui-monospace,monospace!important;font-size:calc(14px*var(--rz,1.08))!important;letter-spacing:.06em;text-transform:uppercase;color:var(--ink,var(--text-primary))!important;margin-left:auto}.acx .xp-tout::after{content:"";width:22px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12'%3E%3Cpath d='M0 6h20M15 1l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12'%3E%3Cpath d='M0 6h20M15 1l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ==== la recherche : une ligne calme ==== */
+.sx-exp.acx .sx-search .sx-search-open{height:54px;border:0;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 8%,transparent)}.sx-exp.acx .sx-search .sx-search-open span{font-size:17px}.sx-exp.acx .sx-search .sx-search-open kbd{border:0}
+
+/* ==== les œuvres ==== */
+.xp .xp-t{display:none}
+.xp-dev{position:absolute;inset:-60px;background:center/cover;filter:blur(38px) brightness(.6);z-index:0}.xp .xp-cadre>.xp-im.deb{object-fit:contain!important;scale:none!important}
+.xp:not([data-ds=nexus]) .xp-c .xp-v:not(.obj)+.xp-so:not(.pi-so){position:static!important;opacity:1!important;visibility:visible;height:auto;margin-top:18px!important;padding:0!important;background:none!important;color:var(--ink,var(--text-primary))!important}
+.acx .xp .xp-so b,.acx .xp .xp-c:not(.long) .xp-so b{font:500 clamp(16px,1vw,20px)/1.3 var(--font-body);font-size:max(17px,calc(15px*var(--rz,1)));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xp-l.mi .xp-c .xp-so{opacity:1!important;justify-content:flex-start;text-align:left}
+/* le rayon : son étiquette dit le numéro et le compte ; le nom est déjà au-dessus */
+.acx .xp-bac>.ax-rack-tag span{display:none}
+.sx-exp.acx .xp-bac.ax-rack{border-inline:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Sceau : le liseré ne marque que l'œuvre choisie, les autres restent nues */
+.xp[data-ds=sceau] .xp-c:not(.ch) .xp-cadre::before{opacity:0}
+/* une seule sortie */
+.so-seul{display:flex;align-items:center;gap:clamp(20px,3vw,52px);margin-top:18px}.sx-exp .so-seul .xp-so{display:none}.so-seul>.xp-c>i{display:none}.so-st{flex:1;min-width:0}.so-st small{display:block;font:400 16px/1.35 var(--font-body);color:var(--muted,var(--text-secondary))}.so-st h3{margin:8px 0 0;font:600 clamp(26px,3vw,56px)/1.1 var(--fontd,var(--font-display));color:var(--ink,var(--text-primary));overflow-wrap:break-word;hyphens:auto;text-wrap:balance}.so-st p{margin:12px 0 0;max-width:46ch;font:400 17px/1.45 var(--font-body);color:var(--muted,var(--text-secondary));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.so-st button{margin-top:20px;min-height:50px;padding:0 22px;border:0;border-radius:min(var(--radius-base,8px),10px);background:var(--brand);color:var(--on-brand,#fff);font:600 17px var(--font-body);cursor:pointer}
+
+/* ==== la prochaine sortie : une ligne, comme dans l'artefact ==== */
+.sx-exp.acx .drop{margin:0 20px;padding:20px 0 4px;border:0;border-radius:0;background:none;box-shadow:none;align-items:center;gap:18px;transform:none!important}
+.sx-exp.acx .drop .dpos{border:0;border-radius:min(var(--radius-base,8px),6px);box-shadow:none}.sx-exp.acx .drop .dl{font:400 16px/1.3 var(--font-body);letter-spacing:0;color:var(--muted,var(--text-secondary))}.sx-exp.acx .drop .dt{font-size:clamp(23px,1.7vw,32px);line-height:1.15}.sx-exp.acx .drop .ds{font-size:16px}
+.sx-exp.acx .drop .notify{border:0;border-radius:min(var(--radius-base,8px),10px);min-height:48px;font-size:16px}
+
+/* ==== les autres blocs perdent leur contour ==== */
+.sx-exp.acx .nb :is(.vz-card,.sx-soutien,.sx-embark,.ticket,.jr-card,.uv-card){border-color:transparent}
+
+/* ==== la barre du haut : pleine, sans texte fantôme ni boutons cernés ==== */
+html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.border.border:not([data-testid=mobile-menu-btn]):not([data-testid=x]){border-color:transparent!important;box-shadow:none!important}
+
+/* ==== Modifier ==== */
+.mo{--z:var(--zp,1);position:relative;z-index:71;font-family:var(--font-body);color:var(--text-primary)}
+.mo-b{zoom:var(--z);position:fixed;z-index:69;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border:0;border-radius:min(var(--radius-base,8px),12px);background:var(--brand);color:var(--on-brand,#fff);font:600 16px var(--font-body);cursor:pointer}
+.mo-b i{display:grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:12px;background:var(--bg-primary);color:var(--text-primary);font:600 14px/1 var(--font-body)}
+.mo-v{position:fixed;inset:0;z-index:118;background:rgba(3,4,8,.66);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.mo.on .mo-v{opacity:1;visibility:visible;transition-delay:0s}
+.mo-p{zoom:var(--z);position:fixed;z-index:119;left:0;right:0;bottom:0;max-height:calc(88vh / var(--zp,1) / var(--uiz,1));overflow-y:auto;overscroll-behavior:contain;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--text-primary) 5%,var(--bg-primary));transform:translate3d(0,102%,0);visibility:hidden;transition:transform .4s cubic-bezier(.4,0,.7,.3),visibility 0s .4s}.mo.on .mo-p{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.16,.9,.25,1)}
+.mo-p header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mo-p h2{margin:0;font:600 23px/1.2 var(--font-display,inherit)}.mo-x{display:grid;place-items:center;width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer}
+.mo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mo-g button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:128px;padding:16px 14px;border:0;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:inherit;text-align:left;cursor:pointer;transition:background-color .2s}.mo-g svg{color:var(--brand);margin-bottom:8px}.mo-g b{font:600 17px/1.2 var(--font-body)}.mo-g small{font:400 15px/1.3 var(--font-body);color:var(--text-secondary)}
+@media(hover:hover){.mo-g button:hover{background:color-mix(in srgb,var(--text-primary) 13%,transparent)}}
+.mo-br{margin-top:8px;padding:16px 14px;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 7%,transparent)}.mo-br p{margin:0}.mo-br b{display:block;font-size:17px;font-weight:600}.mo-br small{display:block;font-size:15px;color:var(--text-secondary)}
+.mo-br ul{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px}.mo-br li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.mo-br li svg{flex:none;color:var(--brand)}.mo-br li>span{flex:1 1 120px;min-width:0;font-size:17px;overflow-wrap:anywhere}.mo-br li>div{display:flex;flex-wrap:wrap;gap:8px}
+.mo-br button{min-height:46px;padding:0 16px;border:0;border-radius:min(var(--radius-base,8px),10px);background:color-mix(in srgb,var(--text-primary) 13%,transparent);color:inherit;font:600 16px var(--font-body);cursor:pointer}.mo-br .non{background:#c8322f;color:#fff}.mo-br .tout{width:100%;background:var(--brand);color:var(--on-brand,#fff)}
+@media(min-width:801px){.mo-p{right:14px;left:auto;bottom:14px;width:min(620px,calc(100vw - 28px));padding:18px 22px 22px;border-radius:min(var(--radius-base,8px),14px)}.mo-g{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.mo-p,.mo-v{transition:none!important}}
+
+/* Nexus : l'affiche garde sa hauteur entière, le bandeau du titre s'ajoute dessous (--pl, donné par la rangée) */
+.xp[data-ds=nexus] .xp-l{--pl:var(--bd,64px)}.xp[data-ds=nexus] .xp-d b{font-family:var(--fontd,var(--font-display));font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 22px)/var(--lm)/.62),calc((100cqw - 22px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px)!important;-webkit-line-clamp:2}
+/* en descendant, « Modifier » se fait petit */
+.mo-b.pt{padding:0 14px;gap:0}.mo-b.pt span{display:none}.mo-b.pt i{position:absolute;left:-7px;top:-7px}
+.mo-b{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}.mo-b.loin:not(:focus-visible){transform:translate3d(0,90px,0);opacity:0;pointer-events:none}
+/* une seule marge : les titres rangés dans un bloc déjà en retrait n'en ajoutent pas une deuxième, et la une s'aligne dessus */
+.sx-exp.acx .nb :is(.hb,.nx-root) .seclabel,.sx-exp.acx .nb .seclabel.sx-explore-head{padding-inline:0!important}
+.acx .hero.unp .unp-tx{padding-left:calc(var(--ul,0px) + 20px)}
+
+/* ==== de l'air ==== */
+.sx-exp.acx .nb:not(:has(>.unp-rep)):not(.nb-entete){padding-block:clamp(22px,2.6vw,48px)}
+.sx-exp.acx .nb .xp-bac>.xp-l{padding-top:34px!important}.sx-exp.acx .xp-bac .xp-so{margin-bottom:12px}
+.acx .xp-bac>.ax-rack-tag{justify-content:flex-start}.acx .xp-bac>.ax-rack-tag i{margin-left:0;opacity:.85} /* le compte à côté du numéro : la bulle de l'Équipe ne le cache plus */
+
+/* ==== les grands chiffres : aux couleurs de l'œuvre, toujours entiers ==== */
+.so-ch{background:none!important;padding:0 24px 0 0!important;overflow:visible;justify-content:flex-end;letter-spacing:0!important;transition:opacity .45s ease,transform .8s cubic-bezier(.16,.9,.25,1)}.so-ch.att{opacity:0;transform:translate3d(18px,0,0)}
+.so-ch span{display:block;line-height:1.22;margin-bottom:-.2em;padding-inline:.02em;color:transparent;background:var(--brand) center/cover;-webkit-background-clip:text;background-clip:text}
+
+/* ==== l'arrivée d'une rangée ==== */
+.nb-explorer.vu .acx-x,.sx-exp.acx .xp[data-ar] .xp-ray .xp-c{animation:none!important}
+.xp-ray.arr .xp-c .xp-v{opacity:0;translate:0 54px}.xp-ray.arr .xp-c .xp-so{opacity:0!important;translate:0 14px}.xp-ray.arr .xp-d b{opacity:0;translate:0 100%}.xp-ray.arr .xp-d u{transform:scaleX(0);transform-origin:0 0}.xp-ray.arr .ax-rack-tag{opacity:0}
+.xp-ray.arr>.ax-rack::before{opacity:0}
+.xp-ray.arr.la .xp-c .xp-v{opacity:1;translate:0 0;transition:opacity .7s calc(.08s + var(--i,0)*.075s) ease-out,translate 1.05s calc(.08s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}
+.xp-ray.arr.la .xp-d b{opacity:1;translate:0 0;transition:opacity .5s calc(.42s + var(--i,0)*.075s),translate .8s calc(.42s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}.xp-ray.arr.la .xp-d u{transform:none;transition:transform .9s calc(.36s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}
+.xp-ray.arr.la .xp-c .xp-so{opacity:1!important;translate:0 0;transition:opacity .6s calc(.45s + var(--i,0)*.075s),translate .8s calc(.45s + var(--i,0)*.075s) cubic-bezier(.16,.9,.22,1)}
+.xp-ray.arr.la .ax-rack-tag{opacity:1;transition:opacity .9s .5s}.xp-ray.arr.la>.ax-rack::before{opacity:1;transition:opacity 1.4s}
+/* la lumière court sur la tranche du rayon, une fois */
+.acx .xp-bac.ax-rack::after{overflow:hidden}.acx .xp-ray>.xp-bac>.xp-l{position:relative}
+.xp-ray.arr.la>.xp-bac>.ax-rack-k{animation:acxK 1.6s cubic-bezier(.16,.9,.22,1) both}@keyframes acxK{from{opacity:0;transform:translate(30px,-50%)}}
+@media(prefers-reduced-motion:reduce){.xp-ray.arr *{transition:none!important;opacity:1!important;translate:none!important}}
+.sx-exp.acx .nb-sorties .seclabel{margin-bottom:20px!important}
+@media(min-width:801px){.mo-b{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:18px}}
+.sx-exp.acx .boarding{border-color:transparent}
+.acx .so-b small{hyphens:none;-webkit-hyphens:none}@media(min-width:801px){.acx .so-b small{font-size:15px;line-height:1.35}.acx .xp-bac>.ax-rack-tag,.acx .xp-bac>.ax-rack-tag :is(b,i){font-size:13px;letter-spacing:.08em}}
+/* grand écran sans grande image : l'affiche entière à droite, devant elle-même en flou */
+.xp-gi .xp-im.deb{object-fit:contain!important;object-position:50% 50%;padding:18px 0}@media(min-width:801px){.xp-gi .xp-im.deb{object-position:82% 50%;padding:3.5% 0;box-sizing:border-box}}
+@media(max-width:800px){.xp-g:not(:has(.xp-ou)){--en:26px}}
+/* au téléphone, la une prend tout le premier écran : « Modifier » se pose dessus, jamais sur un titre */
+@media(max-width:767px){.sx-exp.acx .hero.unp{height:calc(var(--ue,100vh) - 14px)}.acx .hero.unp .unp-tx{padding-bottom:30px;padding-right:20px}}
+.sx-exp.acx .nb .seclabel .lt{flex:0 1 auto;min-width:0}.sx-exp.acx .nb .seclabel h2{white-space:normal;overflow-wrap:break-word;min-width:0}
+@media(min-width:801px){.so-ch{padding-right:32px!important}}
+/* « Modifier » reste discret : la couleur vive est pour les visiteurs (Entrer), pas pour l'outil */
+.mo-b{background:color-mix(in srgb,var(--text-primary) 14%,var(--bg-primary));color:var(--text-primary)}.mo-b i{background:var(--brand);color:var(--on-brand,#fff)}
+.sx-exp.acx .xp .xp-so.so-b b{display:block;overflow:visible}
+/* un seul dessin de titre, même pour les thèmes qui les centraient */
+.sx-exp.acx .nb .seclabel{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;text-align:left!important}.sx-exp.acx .nb .seclabel .lt{flex-direction:row!important;align-items:baseline!important;text-align:left}.sx-exp.acx .nb .seclabel .kj{order:0!important}
+/* aux grandes tailles, « Modifier » n'est plus qu'une icône : il ne touche pas les boutons de la une */
+@media(max-width:430px){.mo-b{padding:0 13px;gap:0}.mo-b span{display:none}.mo-b i{position:absolute;left:-7px;top:-7px}}
+.mo-br{position:relative}.mo-br .mo-cx{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:46px;min-height:46px;padding:0;background:none}.mo-br p{padding-right:44px!important}.mo-ra{display:block;margin-top:8px;min-height:46px;padding:0 14px;border:0;background:none;color:var(--text-secondary);font:500 16px var(--font-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* 31 déc. (Brichel : rien n'est écrit sur l'affiche) : le petit kanji descend dans le bandeau du titre ; sur une carte étroite du téléphone, il laisse toute la place au titre */
+.xp[data-ds=nexus] .xp-l:not(.tr) .xp-d i{top:auto;left:auto;right:5px;bottom:4px;width:22px;height:22px;font-size:15px;clip-path:none;background:none!important;color:color-mix(in srgb,var(--brand) 72%,#fff)!important}.xp[data-ds=nexus] .xp-l:not(.tr) .xp-d b{right:30px}
+.xp[data-ds=nexus] .xp-l:not(.tr) .xp-d b{font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 42px)/var(--lm)/.62),calc((100cqw - 42px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px)!important}
+@media(max-width:760px){.xp[data-ds=nexus] .xp-l:not(.tr) .xp-c:not(.long) .xp-d i{display:none}.xp[data-ds=nexus] .xp-l:not(.tr) .xp-c:not(.long) .xp-d b{right:9px;font-size:clamp(calc(12px*var(--rz,1.08)),min(calc((100cqw - 22px)/var(--lm)/.62),calc((100cqw - 22px)*1.36/var(--ln)/.56),calc(var(--pl)*.36)),30px)!important}}
+/* un bloc posé à même le décor (sans fond) : une lune ou un reflet peut passer derrière le titre, il doit rester lisible */
+.sx-exp.acx:not(.solm) .nb:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur) :is(.seclabel h2,.xp-r h3,.xp-tout){text-shadow:0 0 2px var(--bg-primary),0 0 4px var(--bg-primary),0 0 8px var(--bg-primary),0 0 14px var(--bg-primary),0 0 22px var(--bg-primary)!important}
+/* fond papier dans un thème sombre : le flou de l’œuvre reste léger, comme sur les thèmes clairs, pour que les titres sous les cartes se lisent */
+.nb.nb-f-papier .xp-fd img{opacity:.16}.nb.nb-f-papier .xp-c .xp-so{position:relative;z-index:2}
+/* Sceau laisse dépasser son deuxième feuillet : le flou derrière une affiche debout, lui, s’arrête au bord de la carte */
+.xp[data-ds=sceau] .xp-dev{clip-path:inset(60px 64px 64px 60px round 3px)}
+/* reflet sous les cartes : le titre passe sous le reflet, et une affiche debout ne montre plus ses lettres en géant à l’envers */
+.acx .xp[data-mi=oui]:not([data-ds=nexus]) .xp-ray .xp-c .xp-v:not(.obj)+.xp-so:not(.pi-so){margin-top:68px!important}
+.xp-c.long:has(.xp-im.deb) .xp-rf img{filter:blur(16px) brightness(.7)}
+/* Carte à tenir : l’affiche entière, sans l’agrandissement qui rognait ses bords (Brichel : une affiche n’est jamais rognée) */
+.xp[data-ds=carte] .xp-l:not(.tr) .xp-cadre>.xp-im{scale:none!important;translate:none!important}
+
+/* ==== 31 déc., 22 h (Brichel : « on ne voit même plus le thème en fond… c'est devenu mort ») : le décor vit de nouveau entre les panneaux ====
+   Le nom de la Station retrouve sa pancarte, chaque bloc et chaque rangée est un panneau à lui, et le décor se voit en entier autour. */
+.sx-exp.acx{--air:clamp(70px,6.4vw,116px)}
+.sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(.nb-entete):not(:has(>.unp-rep)),.sx-exp.acx.solm .nb:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(:has(>.unp-rep)):not(.nb-entete){margin-block:var(--air) 0!important}
+.sx-exp.acx .nb.nb-f-plein{--sol:color-mix(in srgb,var(--bg-primary) var(--so,78%),transparent)}.sx-exp.acx .nb.nb-f-verre{--sol:color-mix(in srgb,var(--bg-primary) var(--so,64%),transparent)}
+/* les rangées : un panneau chacune, pas un voile sur toutes */
+.sx-exp.acx .nb.nb-explorer.nb-explorer.nb-explorer{border-image:none!important;padding-block:0!important}
+.sx-exp.acx .nb-explorer :is(.xp-bl,.acx-tete){position:relative;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw;padding-block:1px}
+.sx-exp.acx .nb-explorer .xp-bl+.xp-bl{margin-top:var(--air)}
+.acx .nb-explorer .xp-r header{margin-top:clamp(26px,2.4vw,42px)}
+/* la pancarte */
+.sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){border-image:none!important;margin:clamp(22px,2.6vw,44px) 16px clamp(22px,2.6vw,44px)!important;padding:clamp(14px,1.5vw,24px) 0!important;background:color-mix(in srgb,var(--bg-primary) 88%,transparent)!important;border:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent)!important;border-radius:min(var(--radius-base,8px),10px)}
+.sx-exp.acx .nb.nb-entete .cinehead{padding-block:0!important}
+/* une affiche debout dans une carte Nexus : son flou reste derrière elle, le bandeau du titre garde sa nuit */
+.xp[data-ds=nexus] .xp-dev{clip-path:inset(60px 60px calc(60px + var(--pl)) 60px);filter:blur(34px) saturate(1.7) brightness(.34)}
+/* le rayon laisse passer le décor */
+.sx-exp.acx .nx-root .ax-rack.xp-bac{background:linear-gradient(180deg,color-mix(in srgb,var(--bg-primary) 20%,transparent),color-mix(in srgb,var(--bg-primary) 58%,transparent))}
+.sx-exp.acx:has(.nb-entete+.nb-une) .hero.unp{height:max(430px,calc(var(--ue,100vh) - var(--ut,120px) - 84px))}
+.sx-exp.acx .nb.nb-explorer:not(.nb-entete){padding-block:0!important}.sx-exp.acx .nb.nb-sorties:not(.nb-entete){padding-block:clamp(26px,2.6vw,46px) 0!important}.sx-exp.acx .nb.nb-sorties .seclabel{margin-top:0!important}
+/* le titre, la recherche et « Voir tout » tiennent aux rangées : ils partagent leur panneau */
+.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep):not(.xps),.sx-exp.acx .nb-explorer .xps>.xp{position:relative;margin-block:0!important;border-image:linear-gradient(var(--sol),var(--sol)) fill 0/0/0 50vw}
+.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep):not(.xps){padding-block:clamp(26px,2.6vw,46px) 0}.sx-exp.acx .nb-explorer .nx-sep{display:none}.sx-exp.acx .nb-explorer .nx-toolbar .seclabel{margin-top:0!important}.sx-exp.acx .nb-explorer .nx-toolbar+.xps{margin-top:0!important}
+.sx-exp.acx .nb-explorer .xps>.xp{padding-block:18px 26px;margin-top:0!important}
+/* « Entrer » : le texte prend le noir quand la couleur du thème est claire */
+@supports(color:oklch(from red l c h)){.acx .unp-b:not(.doux){color:oklch(from var(--brand) calc(clamp(0,(.7 - l)*1000,1)*.86 + .14) 0 h)}}
+
+/* ==== 31 déc., 22 h 40 : le reste de l'ancien accueil revient autour des nouvelles cartes (Brichel : « Vas-y lance ») ==== */
+.sx-exp.acx{--air:clamp(52px,4.4vw,84px)}
+/* les textes gardent un panneau presque plein ; les rangées laissent deviner le décor */
+.sx-exp.acx .nb.nb-f-plein:not(.nb-explorer,.nb-sorties){--sol:color-mix(in srgb,var(--bg-primary) var(--so,93%),transparent)}.sx-exp.acx .nb.nb-f-verre:not(.nb-explorer,.nb-sorties){--sol:color-mix(in srgb,var(--bg-primary) var(--so,86%),transparent)}
+/* les grands kanjis en filigrane, derrière les titres */
+.sx-exp.acx .nb .seclabel .lt,.acx .xp-r h3{position:relative;isolation:isolate}
+.sx-exp.acx .nb .seclabel .kj,.acx .xp-r h3>i{position:absolute!important;z-index:-1;left:-.1em;top:50%;transform:translateY(-54%)!important;font:900 clamp(78px,6.4vw,118px)/1 "Noto Serif JP","Shippori Mincho",serif!important;color:var(--brand)!important;opacity:.24!important;white-space:nowrap;pointer-events:none}
+/* moins de vide */
+.acx .nb-explorer .xp-bl .xp-r{margin-bottom:0}.acx .nb-explorer .xp-r header{margin:clamp(20px,1.8vw,32px) 0 16px}.sx-exp.acx .nb .xp-bac>.xp-l{padding-top:26px!important}
+.sx-exp.acx .nb-explorer .xps>.xp{padding-block:4px 14px}
+/* le décor vit aussi à gauche et à droite : chaque panneau est posé dessus, avec ses bords (au téléphone aussi, 1er janvier) */
+.sx-exp.acx{--pan:10px;--panp:10px;--rpa:min(var(--radius-base,8px),12px)}
+@media(min-width:801px){.sx-exp.acx{--pan:clamp(18px,1.9vw,40px);--panp:clamp(18px,1.9vw,40px);padding-inline:clamp(10px,1.8vw,40px)}}
+@media(min-width:1px){
+  .sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur),.sx-exp.acx.solm .nb,.sx-exp.acx .nb-explorer :is(.xp-bl,.ax-view>:not(.nx-sep):not(.xps),.xps>.xp){border-image:none!important;position:relative;isolation:isolate}
+  .sx-exp.acx .nb:is(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur):not(.nb-explorer,.nb-entete):not(:has(>.unp-rep))::before,.sx-exp.acx.solm .nb:not(.nb-explorer,.nb-entete):not(:has(>.unp-rep))::before,.sx-exp.acx .nb-explorer :is(.xp-bl,.ax-view>:not(.nx-sep):not(.xps),.xps>.xp)::before{content:"";position:absolute;z-index:-1;inset:0 calc(var(--pan)*-1);background:var(--sol);border:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent);border-radius:var(--rpa,10px);pointer-events:none}
+  .sx-exp.acx:not(.solm) .nb-explorer:not(.nb-f-verre,.nb-f-plein,.nb-f-papier,.nb-f-couleur) :is(.xp-bl,.ax-view>:not(.nx-sep):not(.xps),.xps>.xp)::before{display:none}
+  /* titre et recherche, première rangée ; dernière rangée et « Voir tout » : un seul panneau */
+  .sx-exp.acx .nb-explorer .ax-view>:has(+.xps)::before{border-bottom:0;border-radius:var(--rpa,10px) var(--rpa,10px) 0 0}.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep)+.xps>.xp-bl:first-child::before{border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+  .sx-exp.acx .nb-explorer .xp-bl:has(+.xp)::before{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.sx-exp.acx .nb-explorer .xp-bl+.xp::before{border-top:0;border-radius:0 0 var(--rpa,10px) var(--rpa,10px)}
+  .sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){margin-inline:calc(var(--pan)*-1)!important}
+  /* « Voir les œuvres » sur la ligne du rayon, à droite */
+  .sx-exp.acx .nb-explorer .xp-bl+.xp{margin-top:-46px!important;padding:0 0 12px;z-index:2}.sx-exp.acx .nb-explorer .xp-bl+.xp::before{display:none}.sx-exp.acx .nb-explorer .xp-bl:has(+.xp)::before{border-bottom:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent);border-radius:var(--rpa,10px)}
+}
+@media(min-width:801px){
+  html:is([data-menu-mat=verre],[data-menu-mat=musee],[data-menu-mat=plein],[data-menu-mat=holo],[data-menu-mat=terminal],[data-menu-mat=borne],[data-menu-mat=grimoire]):not([data-clair]) body:has(.sx-exp.acx) .sx-header{background-color:color-mix(in srgb,var(--bg-primary) 66%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+@property --panp{syntax:"<length>";inherits:true;initial-value:-1px}
+/* tous les panneaux tombent sur la même ligne (hors de l'Explorer, le contenu a déjà 20 px de marge) */
+@media(min-width:1px){.sx-exp.acx .nb:not(.nb-explorer,.nb-entete):not(:has(>.unp-rep))::before{inset-inline:calc(20px - var(--pan))!important}.sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){margin-inline:calc(20px - var(--pan))!important}}
+.sx-exp.acx .nb-embarquement .seclabel{margin-bottom:18px!important}
+
+.xp-apx{display:flex;justify-content:center;gap:6px}.xp-apx .xp-l{padding-inline:12px!important}
+
+/* ==== 1er janvier 2027 : la finition (Brichel : « trop grossier ») ==== */
+/* Ta pile, puis Explorer : deux panneaux, avec le décor entre eux */
+.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep):not(.nx-toolbar):not(.xps)+.nx-sep+.nx-toolbar{margin-top:var(--air)!important}.sx-exp.acx .nb-explorer .ax-view>:not(.nx-sep):not(.nx-toolbar):not(.xps){padding-bottom:22px!important}
+/* un titre ne se coupe jamais en deux mots : il rapetisse */
+.acx .xp-d b,.acx .xp-so b,.so-st h3{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal!important}
+/* l'étiquette du rayon reste une étiquette */
+.acx .xp-bac>.ax-rack-tag,.acx .xp-bac>.ax-rack-tag :is(b,i){font-size:12.5px!important;letter-spacing:.1em}
+/* les crayons de l'artiste */
+.sx-exp.acx .cinehead.bn .bn-crayon{top:50%;right:10px;width:40px;height:40px;transform:translateY(-50%)}.sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){position:relative}
+.unp-cr{position:absolute;right:20px;top:-16px;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:min(var(--radius-base,8px),10px);background:rgba(8,8,12,.5);color:#fff;cursor:pointer}
+/* le dernier bloc d'un panneau respire : rien de collé au bord du bas */
+.sx-exp.acx .nb.nb-sorties:not(.nb-entete){padding-bottom:20px!important}
+@media(max-width:800px){.acx .xp-so.so-b small,.acx .xp-so.pi-so{font-size:15px}.sx-exp.acx .nb .seclabel h2,.acx .xp-r h3{font-size:clamp(24px,6.4vw,30px)!important}}

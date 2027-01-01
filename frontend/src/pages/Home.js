@@ -1,5 +1,4 @@
 import AttentePage from "@/components/Attente";
-import Modifier from "@/components/nexus/Modifier";
 import { confirmer } from "@/components/Engagement";
 import { Attente } from "@/components/Reponse";
 import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense, Fragment } from "react";
@@ -22,6 +21,9 @@ import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
+import UnePleine from "@/components/nexus/UnePleine";
+import Modifier from "@/components/nexus/Modifier";
+import "@/components/nexus/accueil.css";
 import { useEntitlements } from "@/lib/useEntitlements";
 import TopBar from "@/components/TopBar";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
@@ -41,10 +43,14 @@ import { aVenir, useProchaine, useSorties } from "@/lib/sorties";
 import ProchaineSortie from "@/components/nexus/ProchaineSortie";
 import ReglerSortie from "@/components/nexus/ReglerSortie";
 import UneEventail from "@/components/nexus/UneEventail";
+import { blocsAccueil, compo, garder, ouvrirCompo, useAccueil, useCompo } from "@/lib/accueil";
+import { allerA, BarreBloc } from "@/components/nexus/ComposerBarres";
+import { enCartes } from "@/components/nexus/Vignette";
 import HomeBloc, { setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
+const Composer = lazy(() => import("@/components/nexus/Composer"));
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const JOURNAL_SECTIONS = [
@@ -102,7 +108,7 @@ export default function Home() {
   const [tapeId, setTapeId] = useState(""); // une cassette du journal s'écoute sur place
   const nexus = useExperience() === "nexus"; // en Nexus, une entrée se lit directement (livre, VHS, vinyle, cassette)
   const openJournal = (e) => { sfx("select"); if (e.format === "cassette" || nexus) setTapeId(e.id); else nav(`/journal/${e.id}`); };
-  const { user, openAuth, ready: compteLu } = useAuth();
+  const { user, openAuth } = useAuth();
   const { membershipActive } = useEntitlements();
 
   const { data: all = [], refetch, isLoading, isError, failureCount } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon, refetchInterval: (q) => (q.state.status === "error" ? 8000 : false) });
@@ -135,13 +141,14 @@ export default function Home() {
   const [mapCat, setMapCat] = useState("__all__");
   const [arcCat, setArcCat] = useState("__all__");
   const [arcSel, setArcSel] = useState(0);
-  const [studioOpen, setStudioOpen] = useState(false); // true, ou « editer » : le thème en cours s'ouvre tout de suite
-  useEffect(() => { const h = (e) => setStudioOpen(e.detail || true); window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
+  const [studioOpen, setStudioOpen] = useState(false); // true, ou la section de l'éditeur où arriver
+  useEffect(() => { const h = (e) => { compo({ on: false, sel: "" }); setStudioOpen(typeof e.detail === "string" && e.detail ? e.detail : true); }; window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
+  useEffect(() => { if (!isAdmin) return undefined; const h = () => { setStudioOpen(false); ouvrirCompo(); }; window.addEventListener("nx-composer", h); return () => window.removeEventListener("nx-composer", h); }, [isAdmin]);
   const [univOpen, setUnivOpen] = useState(""); // fenêtre d'un univers
   useEffect(() => { const h = (e) => { sfx("select"); setUnivOpen(e.detail?.name || ""); }; window.addEventListener("nx-univers", h); return () => window.removeEventListener("nx-univers", h); }, []); // eslint-disable-line -- Nexus OS (admin) ouvert par-dessus l'accueil
   const experience = useExperience();
   // Nexus OS : le thème choisit l'ordre des blocs de l'accueil, ceux qu'il montre et leur présentation
-  const blocs = useBlocs();
+  const blocsT = useBlocs(), acc = useAccueil(), { on: compose_ } = useCompo(), compose = compose_ && isAdmin && experience === "nexus"; const blocs = useMemo(() => blocsAccueil(blocsT, acc), [blocsT, acc]);
   // Sans les rayons Nexus à l'écran (accueil classique, ou bloc Explorer masqué), les objets des blocs ouvrent l'œuvre ici
   const noNexus = experience !== "nexus" || blocs.off.has("explorer");
   const sxRef = useRef(null);
@@ -149,7 +156,7 @@ export default function Home() {
   const seenRef = useRef(new Set()); const visRef = useRef(new Set());
   // Entrées au défilement : chaque bloc reçoit .vu juste AVANT d'arriver à l'écran (22 déc. : avant, il fallait 5 % de sa hauteur
   // visible, soit ~150 px de vide pour l'Explorer, puis les étagères surgissaient d'un coup)
-  const sorties = useSorties(all); const { isLoading: sortiesQ } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 });
+  const sorties = useSorties(all); const { isLoading: sortiesQ } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 1 }); const { ready: compteLu } = useAuth();
   const [trop, setTrop] = useState(false); useEffect(() => { const t = setTimeout(() => setTrop(true), 5000); return () => clearTimeout(t); }, []); // un serveur lent ne retient jamais l'accueil plus de cinq secondes
   const habKey = JSON.stringify([blocs.order, [...blocs.off], blocs.hab, sorties.length > 0]);
   // (l'accueil peut s'afficher après coup, au retour d'un monde : on attend qu'il soit là, et un filet montre ce qui est déjà à l'écran)
@@ -328,8 +335,11 @@ export default function Home() {
     return ids.map((id) => all.find((x) => x.id === id)).filter(Boolean).slice(0, 6);
   }, [all]);
 
-  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
-  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail" }[une.forme || blocs.v.une] || "ecran"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+  const compte = <ProchaineSortie s={prochaine} kanji={themeMeta.kanji} admin={isAdmin && compose} ouvrir={open} planning={() => nav("/planning")} relire={() => { refetch(); ["sorties", "roadmap"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} programmer={() => setRegle("neuf")} regler={(x) => setRegle(x.cachee ? { ...x, montrer: true } : x)} />;
+  const formeUne = { cadre: "cadre", eventail: "eventail", affiche: "eventail", plein: "plein", ecran: "ecran" }[settings?.demarrage?.une_forme || une.forme || (blocs.v.une === "eventail" ? "eventail" : "plein")] || "plein"; /* l'ancienne « Affiche » est devenue l'éventail */ const evt = formeUne === "eventail"; const debout = (h) => h && !h.annonce && !h.has_bg && !enAffiche(h, une); const heroImg = imageUne(hero, une) || null; const uneLarge = heroes.some((h) => enAffiche(h, une)); // une affiche composée : l'écran passe en 16/9, rien n'est coupé
+
+  // 30 déc. (Brichel) : « Écran » est un carrousel plein cadre, le texte sur l'image, des traits sur le côté qui se remplissent jusqu'à la suivante
+  const plein = formeUne === "plein" && !uneLarge && !!heroImg; const gd = (formeUne === "ecran" || formeUne === "plein") && !uneLarge && !!heroImg;
 
   let gi = 0; // compteur d'index global pour les affiches
 
@@ -338,7 +348,7 @@ export default function Home() {
         {/* EXPLORER */}
         <div className="seclabel sx-explore-head">
           <div className="lt"><h2>Explorer</h2><span className="kj">探</span></div>
-          <span className="all mono">{experience === "nexus" ? "RAYONS" : "RAILS"} · CARTE · ARCADE</span>
+          {experience === "nexus" ? null : <span className="all mono">RAILS · CARTE · ARCADE</span>}
         </div>
 
         {/* RECHERCHE */}
@@ -351,25 +361,17 @@ export default function Home() {
         </div>
 
         {/* VIEW TOGGLE */}
-        <div className="vtog">
-          {[["rails", experience === "nexus" ? "⊞ Rayons" : "⊞ Rails"], ["map", "✦ Carte"], ["arcade", "▶ Vitrine"]].map(([v, label]) => (
+        {experience !== "nexus" && <div className="vtog">
+          {[["rails", "⊞ Rails"], ["map", "✦ Carte"], ["arcade", "▶ Vitrine"]].map(([v, label]) => (
             <button key={v} aria-pressed={view === v} onClick={() => { sfx("nav"); setView(v); }}>{label}</button>
           ))}
-        </div>
+        </div>}
 
   </>);
 
 
   // Les blocs de l'accueil (Nexus OS) : chacun est rendu à sa place selon l'ordre du thème
   const heroCat = hero ? hero.annonce ? hero.annonce.sur || "Annonce" : `${catLabelByKey[hero.category] || hero.category || "Station"}${isFeatured(hero.id) ? " · À la une" : ""}` : "";
-  const heroAdmin = hero && (
-              <div className="hero-admin">
-                  {hero.annonce ? <button onClick={(e) => { e.stopPropagation(); setUneOpen({ ecran: hero.id }); }} data-testid="une-annonce-modifier"><IoCreateOutline size={14} /> Modifier l'annonce</button> : <>
-                  <button onClick={(e) => { e.stopPropagation(); setFeaturedItem(hero); }}>{isFeatured(hero.id) ? <IoStar size={14} /> : <IoStarOutline size={14} />} {isFeatured(hero.id) ? "Retirer de la une" : "Mettre à la une"}</button>
-                  <button onClick={(e) => { e.stopPropagation(); openEditItem(hero); }}><IoCreateOutline size={14} /> Modifier</button></>}
-                  <button onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} data-testid="une-regler"><IoOptionsOutline size={14} /> Régler la une</button>
-                </div>
-  );
   const videoUne = heroYt && <div className="vp-yt" key={hero.id + heroYt.v} data-testid="une-video"><iframe title={`Bande-annonce · ${hero.title}`} allow="autoplay; encrypted-media" onLoad={(e) => { try { e.currentTarget.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); } catch (_) { /* rien */ } }}
                   src={`https://www.youtube-nocookie.com/embed/${heroYt.v}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${heroYt.debut ? `&start=${heroYt.debut}` : ""}${!heroYt.entier ? `&end=${heroYt.debut + heroYt.d + 1}` : ""}`} /></div>;
   const S = {
@@ -379,10 +381,11 @@ export default function Home() {
     </>),
     une: (<>
           {uneOpen && isAdmin && <UneReglages depart={typeof uneOpen === "object" ? uneOpen : null} sorties={sorties} settings={settings} all={all} featured={featuredIds} onClose={() => setUneOpen(false)} onChange={(n) => qc.setQueryData(["settings"], n)} onOuvrir={openEditItem} onFait={() => refetch()} />}
-          {!hero && isAdmin && !isLoading && settings && all.length > 0 && <button type="button" className="une-rien" onClick={() => setUneOpen(true)} data-testid="une-regler"><IoOptionsOutline size={18} /> {featuredIds.length ? "Régler la une" : "Mettre des créations à la une"}</button>}
           {/* LA UNE */}
-          {hero && (
-            <section className={"hero p-" + (une.passage || "fondu") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
+          {hero && plein && <UnePleine heroes={heroes} idx={heroIdx} sort={tr.current.sort} une={une} video={videoUne || null} doigt={doigt} duree={heroYt?.entier ? 0 : dureeDe(une, hero.id)} enTete={blocs.order.filter((k) => !blocs.off.has(k)).indexOf("une") === 0}
+            sur={hero.annonce ? heroCat : `${catLabelByKey[hero.category] || "Station"} · À la une`} admin={isAdmin && !compose && <button type="button" className="unp-cr" onClick={(e) => { e.stopPropagation(); setUneOpen(true); }} aria-label="Régler la une" title="Régler la une" data-testid="une-regler"><IoCreateOutline size={20} /></button>} bouton={uneVa ? uneS.bouton || (hero.annonce ? "Découvrir" : "Entrer") : ""} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }} onAmbiance={hero.annonce ? null : () => ambiance(hero)} />}
+          {hero && !plein && (
+            <section className={"hero p-" + (une.passage || "fondu") + (gd ? " une-gd" + (debout(hero) ? " une-debout" : "") : "") + (evt ? " une-ev" : (formeUne === "cadre" ? " une-cadre" : "") + (uneLarge ? " une-large" : "") + (enAffiche(hero, une) && !heroYt ? " une-aff" : "")) + (uneS.titre === "non" ? " sans-titre" : "")}>
               {evt ? <UneEventail heroes={heroes} idx={heroIdx} une={une} video={videoUne || null} doigt={doigt} onAller={(i) => { sfx("nav"); setHeroIdx(i); }} onOuvrir={(h) => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(h); }}
                 surMot={(h) => (h.annonce ? h.annonce.sur || "Annonce" : catLabelByKey[h.category] || "")} /> :
               <div className={"viewport" + (heroImg ? " himg" : "")} {...doigt} onClick={() => { if (glisseR.current?.fait) { glisseR.current = null; return; } ouvrirUne(hero); }}
@@ -410,6 +413,7 @@ export default function Home() {
                   ))}
                 </div></>}
               </div>}
+              {gd && heroes.length > 1 && <div className="une-pts" role="tablist" aria-label="À la une" style={{ "--dur": `${heroYt?.entier ? 0 : dureeDe(une, hero.id)}s` }}>{heroes.map((h, i) => <button type="button" role="tab" key={h.id} aria-selected={i === heroIdx} aria-label={h.title} className={i === heroIdx ? "on" : i < heroIdx ? "vu" : ""} onClick={() => { sfx("nav"); setHeroIdx(i); }}><i /></button>)}</div>}
               <div className="hmeta herofade" key={hero.id}>
                 {heroes.length > 1 && !evt && <div className={"hdots hdots-yt" + (heroYt ? "" : " hdots-aff")}>{heroes.map((_, i) => <i key={i} className={i === heroIdx ? "on" : ""} onClick={(e) => { e.stopPropagation(); sfx("nav"); setHeroIdx(i); }} />)}</div>}
                 {!evt && <div className="cat mono"><b>{hero.annonce ? heroCat : catLabelByKey[hero.category] || hero.category || "STATION"}</b>{isFeatured(hero.id) ? " · À LA UNE" : ""}</div>}
@@ -426,13 +430,12 @@ export default function Home() {
                     </span>
                   </div>
                 )}
-                {isAdmin && heroAdmin}
               </div>
             </section>
           )}
     </>),
     sortie: compte,
-    sorties: <Sorties v={blocs.v.sorties} list={sorties} all={all} cats={cats} admin={isAdmin} />,
+    sorties: <Sorties v={blocs.v.sorties} list={sorties} all={all} cats={cats} />,
     rapide: <HomeBloc k="rapide" v={blocs.v.rapide} all={all} cats={cats} featured={featuredIds} />,
     explorer: (<>
           {/* REPRENDRE */}
@@ -450,9 +453,8 @@ export default function Home() {
             </section>
           )}
 
-          {isAdmin && aPublier.length > 0 && <div className="sx-brouillons" role="status" data-testid="home-brouillons"><span><b>{aPublier.length} création{aPublier.length > 1 ? "s" : ""} en brouillon</b> : tes visiteurs ne {aPublier.length > 1 ? "les" : "la"} voient pas ({aPublier.slice(0, 3).map((c) => c.title).join(", ")}{aPublier.length > 3 ? "…" : ""}).</span><button type="button" className="btn" disabled={miseEnLigne} onClick={toutEnLigne}>{miseEnLigne ? "Mise en ligne…" : "Tout mettre en ligne"}</button></div>}
           {/* NEXUS : accès rapide + rayons d'objets à la place de l'explorateur classique */}
-          {experience === "nexus" && <NexusHome etat={etatListe} all={all} cats={cats} settings={settings} query={query} view={view} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
+          {experience === "nexus" && <NexusHome etat={etatListe} all={all} cats={cats} settings={settings} query={query} toolbar={explorerBar} onEditItem={isAdmin ? openEditItem : undefined} onFeature={isAdmin ? setFeaturedItem : undefined} isFeatured={isFeatured} />}
 
           {experience !== "nexus" && (<>
           {explorerBar}
@@ -624,46 +626,56 @@ export default function Home() {
   const garde = (k) => { const h = !pret && hRef.current?.[ecranT]?.[k]; return h ? { minHeight: h } : undefined; };
   // Habillage du bloc : présentation, largeur, fond, titre, entrée, espace
   const nbCls = (k) => { const h = blocs.hab[k] || {}; return ["nb", "nb-" + k, "nb-v-" + blocs.v[k], h.largeur && "nb-w-" + h.largeur, h.fond && "nb-f-" + h.fond, h.titre && "nb-t-" + h.titre, h.entree && "nb-in-" + h.entree, h.espace && "nb-s-" + h.espace, seenRef.current.has(k) && "vu", visRef.current.has(k) && "ecran"].filter(Boolean).join(" "); };
-  // l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
-  const attend = (!pret || sortiesQ || !compteLu) && !trop && !failureCount && !isError;
+  // Composer : l'ordre et les blocs montrés appartiennent à l'accueil, plus au thème
+  const poserBlocs = (order, off) => garder({ blocs: { order, off: [...off] } });
+  const bougeBloc = (k, d) => { const o = [...blocs.order], vus = o.filter((x) => !blocs.off.has(x)), j = o.indexOf(vus[vus.indexOf(k) + d]), i = o.indexOf(k); [o[i], o[j]] = [o[j], o[i]]; poserBlocs(o, blocs.off); setTimeout(() => { allerA(document.querySelector(`[data-testid="compo-bloc-${k}"]`)); }, 90); };
+  const cacheBloc = (k, x) => { const f = new Set(blocs.off); x ? f.add(k) : f.delete(k); poserBlocs(blocs.order, f); };
+  const barre = (k) => { const vus = blocs.order.filter((x) => !blocs.off.has(x)), i = vus.indexOf(k); return <BarreBloc k={k} nom={k === "explorer" ? "Mes rangées" : blocOf(k).label} haut={i <= 0} bas={i === vus.length - 1} onMonter={() => bougeBloc(k, -1)} onDescendre={() => bougeBloc(k, 1)} onCacher={k === "explorer" ? null : () => cacheBloc(k, true)} onRegler={k === "une" ? () => setUneOpen(true) : k === "sorties" ? () => compo({ sel: "sorties", et: 0 }) : null} />; };
   // « Modifier » : chaque réglage de l'accueil avec l'image de ce qu'il montre aujourd'hui, jamais deux fois la même
   const lignesModifier = () => {
     const prises = new Set(), prend = (...L) => { const u = L.filter(Boolean).find((x) => !prises.has(x)); if (u) prises.add(u); return u || ""; };
     const oeuvre = (it, w = 900) => (!it ? "" : it.has_bg || it.has_poster ? imageUne(it, une, w) : ""), autres = () => all.filter((x) => x.has_bg).map((x) => oeuvre(x)), debout = (it) => !!it && !it.has_bg && !enAffiche(it, une);
     const def = themeDef(theme), cal = def?.bg?.layers || {}, decors = [cal.decor, ...(cal.decors || [])].map(decorOf).filter(Boolean).map((d) => d.full || d.thumb), neuve = sorties?.[0];
     const jour = (d) => new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), va = (n, detail) => () => window.dispatchEvent(new CustomEvent(n, { detail }));
-    return [
+    const n = aPublier.length; return [
+      { id: "composer", nom: "Composer la page", kanji: "列", image: prend(...decors, ...autres()), dit: "Mes rangées, en cartes ou en objets", f: ouvrirCompo },
       { id: "une", nom: "La une", kanji: "表", image: prend(heroImg, oeuvre(hero), ...autres()), flou: debout(hero), dit: hero ? hero.title : "Rien à la une", f: () => setUneOpen(true) },
       { id: "sortie", nom: "La prochaine sortie", kanji: "来", image: prend(oeuvre(prochaine?.it), ...decors, ...autres()), flou: debout(prochaine?.it), dit: prochaine ? [prochaine.titre, prochaine.at && jour(prochaine.at)].filter(Boolean).join(", ") : "Aucune date", f: () => setRegle(prochaine || "neuf") },
       { id: "theme", nom: "Le thème", kanji: "彩", image: prend(...decors), dit: themeMeta.name, f: va("nx-studio") },
-      { id: "blocs", nom: "L'ordre de la page", kanji: "列", image: prend(...decors, ...autres()), dit: `${shownBlocs.length} blocs montrés`, f: va("nx-studio", "editer") },
-      { id: "nom", nom: "Le nom de la Station", kanji: "名", image: prend(...decors, ...autres()), dit: settings?.banniere_titre || settings?.name || "Station", f: va("nx-banniere") },
+
+      { id: "nom", nom: "Le nom de la Station", kanji: "名", image: prend(...decors, ...autres()), dit: settings?.banniere_titre || settings?.name || "Station", f: () => { if (blocs.off.has("entete")) cacheBloc("entete", false); setTimeout(va("nx-banniere"), 250); } },
       neuve && { id: "annonce", nom: "Annoncer une sortie", kanji: "報", image: prend(oeuvre(neuve.it), ...autres()), flou: debout(neuve.it), dit: neuve.it?.title || "Ta dernière sortie", f: va("nx-annoncer", neuve) },
+      n > 0 && { id: "brouillons", nom: n > 1 ? `Mes ${n} brouillons` : "Mon brouillon", kanji: "稿", image: prend(...aPublier.map((x) => oeuvre(x)), ...autres()), flou: debout(aPublier[0]), dit: n > 1 ? "Tout mettre en ligne" : aPublier[0].title, f: () => (n > 1 ? toutEnLigne() : openEditItem(aPublier[0])) },
     ].filter(Boolean);
   };
-  const sxCls = "sx-exp" + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
+  const outils = isAdmin && experience === "nexus" && !compose && <Modifier lignes={lignesModifier()} />;
+  const sxCls = "sx-exp" + (experience === "nexus" ? " acx" + (blocs.sol != null ? " solm" + (blocs.sol < 60 ? " solb" : "") : "") : "") + (blocs.repos ? " ob-r-" + blocs.repos : "") + (blocs.survol ? " ob-h-" + blocs.survol : "") + (blocs.etagere ? " et-" + blocs.etagere : "");
 
+  // 31 déc. (Brichel : « clignotant partout ») : l'accueil paraît d'un bloc, une fois ses œuvres et ses réglages lus ; en panne, il se montre et le dit
+  const attend = (!pret || sortiesQ || !compteLu) && !trop && !failureCount && !isError;
   return (
     <div className={attend ? "home-attend" : undefined} style={{ minHeight: "calc(100vh / var(--uiz, 1))", background: "transparent", color: "var(--text-primary)", position: "relative" }}>{attend && <AttentePage />}
-      <div style={{ position: "relative", zIndex: 1 }}>
+      <div style={{ position: "relative", zIndex: 1, overflowX: "clip" }}>{/* la une et le rayon vont d'un bord à l'autre : rien ne doit élargir la page d'un téléphone */}
       <TopBar onAdd={openCreate} onProfile={requireProfile} />
       {searchOpen && <StationSearch onClose={() => setSearchOpen(false)} />}
       {tapeId && <JournalOverlay id={tapeId} onClose={() => setTapeId("")} />}
       {regle && <ReglerSortie d={regle === "neuf" ? null : regle} creations={toutes} onClose={() => setRegle(null)} versPage={(d) => openEditItem(d.it, d.genre === "suite" ? "content" : "date")} />}
 
-      <div className={sxCls} ref={sxRef}>
+      <div className={sxCls} ref={sxRef} style={blocs.sol != null ? { "--so": blocs.sol + "%" } : undefined}>
         {!shownBlocs.includes("sortie") && settings?.home_countdown_enabled !== false && prochaine?.at && !prochaine.cachee && <div className={nbCls("sortie")}>{compte}</div>}
         {!isAdmin && !shownBlocs.includes("une") && <PorteAtelier />}
-        {shownBlocs.map((k) => <Fragment key={k}><div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
+        {shownBlocs.map((k) => <Fragment key={k}>{compose && barre(k)}<div className={nbCls(k)} data-bloc={k} data-label={blocOf(k).label} style={garde(k)}>{S[k]}</div>{k === "une" && !isAdmin && <PorteAtelier />}</Fragment>)}
+        {compose && blocs.order.some((k) => blocs.off.has(k)) && <div className="cb-c" data-testid="compo-caches"><b>Les blocs cachés</b>{blocs.order.filter((k) => blocs.off.has(k)).map((k) => <button type="button" key={k} onClick={() => cacheBloc(k, false)} data-testid={`compo-montrer-${k}`}>Montrer {blocOf(k).label}</button>)}</div>}
       </div>
 
       </div>
 
+      {outils}
       {noNexus && <ContextMenuHost />}
       {editorOpen && editing && <Suspense fallback={<Attente />}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
-      {isAdmin && <Modifier lignes={lignesModifier()} />}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
+      {compose && <Suspense fallback={null}><Composer all={all} cats={cats} sortiesObjets={acc.sorties === null ? !enCartes(settings) : !!acc.sorties} /></Suspense>}
       {studioOpen && createPortal(<Suspense fallback={<Attente />}><ThemeStudio section={studioOpen} onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
       <HomeCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} isAdmin={isAdmin} onSaveDefault={() => {}} saving={false} />
     </div>
