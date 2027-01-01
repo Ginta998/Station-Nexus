@@ -24,7 +24,7 @@ export default function ThemeStudio({ onClose, section }) {
 
   const open = (t) => { prev.current = theme; setDraft(t); setTheme(t.key, true); setEdit(t); };
   const create = (over = {}) => open(newTheme({ ...over, key: newKey(), public: false, enabled: true }));
-  const editBuiltin = (k) => { const d = docOf(k); open(d?.colors ? { ...newTheme(d), ...d } : { ...newTheme(readBuiltin(k)), ...(d || {}), key: k, base: k }); };
+  const editBuiltin = (k) => { const d = docOf(k); open(d?.colors ? { ...newTheme(d), ...d } : { ...newTheme(readBuiltin(k)), public: true, ...(d || {}), key: k, base: k }); };
   const close = (saved) => { setDraft(null); if (!saved) setTheme(prev.current, true); else if (edit?.key) setTheme(edit.key); setEdit(null); };
   const upsert = async (t) => { try { await saveTheme(t); } catch (_) { toast.error("Enregistrement impossible"); } };
   const flag = (k, patch) => upsert({ ...(docOf(k) || { key: k }), ...patch });
@@ -34,7 +34,7 @@ export default function ThemeStudio({ onClose, section }) {
     try { const t = JSON.parse(await f.text()); if (!t.colors) throw new Error(); await saveTheme({ ...newTheme(t), ...t, key: newKey(), public: false }); toast.success(`Thème « ${t.name} » importé`); }
     catch (_) { toast.error("Fichier de thème invalide"); }
   };
-  const editOs = (k) => { const d = docOf(k); open({ ...newTheme(osTheme(k)), ...osTheme(k), ...(d || {}), key: k }); };
+  const editOs = (k) => { const d = docOf(k); open({ ...newTheme(osTheme(k)), ...osTheme(k), public: true, ...(d || {}), key: k }); };
   // Supprimer un thème d'origine (Nexus OS ou classique) : il quitte toutes les listes, la Corbeille le garde pour le remettre
   const nameOf = (k) => docOf(k)?.name || osList(s).find((t) => t.key === k)?.name || THEMES.find((t) => t.key === k)?.name || k;
   const drop = async (k) => { if (!window.confirm(`Supprimer « ${nameOf(k)} » ? Il disparaît des listes de la Station. Tu pourras le remettre depuis la Corbeille, en bas de Nexus OS.`)) return;
@@ -46,10 +46,10 @@ export default function ThemeStudio({ onClose, section }) {
   const del = async (k) => { if (!window.confirm(isCustomKey(k) ? "Supprimer définitivement ce thème ?" : "Revenir à la version d'origine ?")) return; if (theme === k && isCustomKey(k)) setTheme("abysse"); await deleteTheme(k); };
 
   // « Modifier ce thème », depuis la barre du haut : le thème en cours s'ouvre tout de suite, et l'on revient à la Station en sortant
-  const direct = section === "editer", ouvert = useRef(false);
+  const direct = section === "editer" || section === "effets", ouvert = useRef(false);
   useEffect(() => { if (!direct || ouvert.current) return; ouvert.current = true; const d = docOf(theme); if (isCustomKey(theme) && d) open({ ...newTheme(d), ...d }); else if (osList(s).some((t) => t.key === theme)) editOs(theme); else editBuiltin(theme); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (edit) return <ThemeEditor initial={edit} onCancel={() => { close(false); if (direct) onClose(); }} onSaved={async (t) => { await upsert(t); toast.success("Thème enregistré"); close(true); if (direct) onClose(); }} />;
+  if (edit) return <ThemeEditor initial={edit} onglet={section === "effets" ? "fx" : undefined} onCancel={() => { close(false); if (direct) onClose(); }} onSaved={async (t) => { await upsert(t); toast.success("Thème enregistré"); close(true); if (direct) onClose(); }} />;
 
   const customs = s.docs.filter((d) => isCustomKey(d.key));
   return (

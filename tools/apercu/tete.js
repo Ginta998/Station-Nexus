@@ -95,11 +95,13 @@
   // une page ouverte avant la fin du chargement attend ses morceaux, au lieu d'échouer et de recharger
   let PAGES, SON, SONS_; const SUITE = new Promise((r) => { PAGES = r; }), SONS = new Promise((r) => { SON = r; });
   let CSS2; const STYLES = new Promise((r) => { CSS2 = r; }); const pose = document.head.appendChild.bind(document.head);
+  // un morceau de page qui ne vient pas est redemandé, cinq fois
+  const script = (f, k = 0) => new Promise((r) => { const z = document.createElement("script"); z.src = R + f; z.onload = () => r(1); z.onerror = () => { z.remove(); if (k < 4) setTimeout(() => script(f, k + 1).then(r), 500 + k * 900); else r(0); }; document.body.append(z); });
   const CK = {}; // les gros morceaux, chacun demandé une seule fois
   document.head.appendChild = (n) => {
     if (n.tagName === "SCRIPT" && /\/static\/js\//.test(n.src)) { const c = (n.src.split("/static/js/")[1] || "").split(".")[0], f = (window.__CK || {})[c]; (window.__DEM = window.__DEM || []).push(c);
       const ok = () => setTimeout(() => n.onload && n.onload({ type: "load", target: n }));
-      if (f) (CK[f] = CK[f] || new Promise((r) => { const z = document.createElement("script"); z.src = R + f; z.onload = () => r(1); z.onerror = () => { delete CK[f]; r(0); }; document.body.append(z); })).then((v) => (v ? ok() : n.onerror && n.onerror({ type: "error", target: n }))); else SUITE.then(ok); return n; }
+      if (f) (CK[f] = CK[f] || script(f).then((v) => { if (!v) delete CK[f]; return v; })).then((v) => (v ? ok() : n.onerror && n.onerror({ type: "error", target: n }))); else SUITE.then(ok); return n; }
     const k = n.tagName === "LINK" && String(n.href).split("/static/css/")[1]; if (!k) return pose(n);
     STYLES.then((T) => { if (T[k]) { const e = document.createElement("style"); e.textContent = T[k].replace(/url\(M:([^)]+)\)/g, (_, x) => `url("${window.__M(x)}")`); pose(e); } setTimeout(() => n.onload && n.onload({ type: "load" })); }); return n; };
   const barre = document.getElementById("barre"); let eu = 0;
@@ -128,7 +130,7 @@
     const js = {}, lance = (k) => { const z = document.createElement("script"); z.src = R + "station.js"; z.onload = () => js.onload(); z.onerror = () => { z.remove(); if (k < 4) setTimeout(lance, 700, k + 1); else window.__PANNE && window.__PANNE("station.js"); }; document.body.append(z); }; lance(0);
     // le fond passe avant tout le reste (1er janv., « le fond prend énormément de temps ») : les vignettes et le décor du thème d'abord, puis les autres pages, puis les images de ces pages, puis les sons
     js.onload = () => { setTimeout(() => { const la = () => Promise.all(Object.values(DL)), fini = Promise.race([la().then(() => pause(60)).then(la), pause(6000)]);
-      fini.then(() => { const z = document.createElement("script"); z.src = R + "suite.js"; z.onload = PAGES; z.onerror = PAGES; document.body.append(z); return paquet("polices").catch(() => {}); }).then(() => paquet("images2").catch(() => {})).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); }); }, 120);
+      fini.then(() => { script("suite.js").then(PAGES); return paquet("polices").catch(() => {}); }).then(() => paquet("images2").catch(() => {})).then(() => { B2 = true; PRET(); }).then(() => { SONS_ = paquet("sons").catch(() => {}); SONS_.then(SON); }); }, 120);
 const p = document.getElementById("nx-pre"), t0 = Date.now(), la = setInterval(() => { if (!document.querySelector(".hero,[data-bloc]") && Date.now() - t0 < 6000) return; clearInterval(la); if (p) { p.style.opacity = 0; setTimeout(() => p.remove(), 450); } }, 60); };
   })();
   // L'interrupteur « Normal / 90 » (prototype seulement, 1er janv. 2027, Brichel) : deux accueils, chacun gardé et modifiable, et tous les effets d'un coup

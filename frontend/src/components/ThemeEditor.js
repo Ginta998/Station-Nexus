@@ -41,9 +41,9 @@ const TABS = [["habillage", "Habillage"], ["type", "Typo"], ["bg", "Fond et déc
 const sauf = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([x]) => !k.includes(x))), que = (o, ...k) => Object.fromEntries(Object.entries(o).filter(([x]) => k.includes(x)));
 const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["brand2", "Accent 2"], ["text", "Texte"], ["text2", "Texte doux"], ["border", "Bordures"]];
 
-export default function ThemeEditor({ initial, onCancel, onSaved }) {
+export default function ThemeEditor({ initial, onglet, onCancel, onSaved }) {
   const [t, setT] = useState(initial);
-  const [tab, setTab] = useState("habillage");
+  const [tab, setTab] = useState(onglet || "habillage");
   useEffect(() => { setDraft(t); }, [t]);
   const set = (patch) => setT((o) => ({ ...o, ...patch }));
   const sub = (k, patch) => setT((o) => ({ ...o, [k]: { ...(o[k] || {}), ...patch } }));

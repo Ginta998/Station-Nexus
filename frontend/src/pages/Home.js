@@ -650,6 +650,7 @@ export default function Home() {
       { id: "une", nom: "La une", kanji: "表", image: prend(heroImg, oeuvre(hero), ...autres()), flou: debout(hero), dit: hero ? hero.title : "Rien à la une", f: () => setUneOpen(true) },
       { id: "sortie", nom: "La prochaine sortie", kanji: "来", image: prend(oeuvre(prochaine?.it), ...decors, ...autres()), flou: debout(prochaine?.it), dit: prochaine ? [prochaine.titre, prochaine.at && jour(prochaine.at)].filter(Boolean).join(", ") : "Aucune date", f: () => setRegle(prochaine || "neuf") },
       { id: "theme", nom: "Le thème", kanji: "彩", image: prend(...decors), dit: themeMeta.name, f: va("nx-studio") },
+      { id: "effets", nom: "Les effets", kanji: "効", image: prend(...autres(), ...decors), dit: "Ombres, grain, lucioles, braises, titres de chapitre", f: va("nx-studio", "effets") },
 
       { id: "nom", nom: "Le nom de la Station", kanji: "名", image: prend(...decors, ...autres()), dit: settings?.banniere_titre || settings?.name || "Station", f: reglerNom },
       { id: "fiche", nom: "La fiche d'une œuvre", kanji: "頁", image: prend(...autres(), ...decors), dit: `${FICHES.find(([k]) => k === acc.ftype)[1]}, ${acc.fiche === "plein" ? "en plein écran" : "en panneau"}`, f: () => { ouvrirCompo(); setTimeout(() => compo({ sel: "fiche" }), 60); } },
