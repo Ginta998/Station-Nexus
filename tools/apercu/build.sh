@@ -11,5 +11,6 @@ for n in ('posterUrl','bgUrl','uneUrl','derriereUrl'):
 open(p+'lib/api.js','w').write(s)
 open(p+'publicPath.js','w').write('/* eslint-disable no-undef, camelcase */\n__webpack_public_path__ = window.__R;\n')
 P
+[ -z "$NX_AF" ] || echo 'window.__AFL = () => import("@/lib/affiche/atelier").then((m) => { window.__AF = m; });' >> $A/src/index.js
 cd $A; GENERATE_SOURCEMAP=false DISABLE_ESLINT_PLUGIN=true PUBLIC_URL= REACT_APP_BACKEND_URL= NODE_OPTIONS=--max-old-space-size=6144 npx craco build > /tmp/essai.log 2>&1 || { tail -30 /tmp/essai.log; exit 1; }
 du -sh build

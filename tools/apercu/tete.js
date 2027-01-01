@@ -3,7 +3,9 @@
   const R = window.__R = new URL(".", document.baseURI).href, S = "https://station.essai";
   window.__NX_BACKEND = S; window.__NX_ROOT = R;
   const met = (o) => { try { for (const k in o) if (localStorage.getItem(k) === null) localStorage.setItem(k, o[k]); } catch (_) { /* rien */ } };
-  met({ sx_token: "essai", sx_theme: "os-terres", sx_textscale_mobile: "xl", sx_tour_done: "1", sx_intro_off: "1", sx_eq_auto: "off", "nx-os-astuces": "1", "nx-bulle-mode": "messages" });
+  met({ sx_token: "essai", sx_theme: "os-terres", sx_textscale_mobile: "xl", sx_tour_done: "1", sx_intro_off: "1", sx_eq_auto: "off", "nx-os-astuces": "1", "nx-bulle-mode": "messages",
+    // un visiteur qui a déjà lu et aimé : les rangées du haut se voient remplies
+    "sx_progress_d6feb459-4a35-4b8f-926b-16d0b30afe68": '{"chapter":1,"ratio":0.4}', "sx_progress_28d5fefc-58f0-4a61-8fc2-b022f6537689": '{"chapter":0,"ratio":0.7}', "sx_progress_a19096de-7bf8-4710-8ac6-93c586863754": '{"chapter":3,"ratio":0.2}', sx_recent: '["d6feb459-4a35-4b8f-926b-16d0b30afe68","28d5fefc-58f0-4a61-8fc2-b022f6537689","a19096de-7bf8-4710-8ac6-93c586863754"]', sx_favorites: '["f323f5f9-5b64-4659-9c1d-50bc92b29a4b","1d36d842-3b20-48fb-a204-bcabc40ee900"]', sx_wishlist: '["47d45577-c742-4f24-8275-ea0291c18cee"]' });
   try { sessionStorage.setItem("sx_entered", "1"); sessionStorage.setItem("nx-eq-hello", "1"); } catch (_) { /* rien */ }
   let B = {}, D = {}, fait = {}; const CLE = "nx_apercu_v1";
   try { fait = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (_) { /* rien */ }
@@ -30,7 +32,8 @@
   const sa = Element.prototype.setAttribute; Element.prototype.setAttribute = function (k, v) { const t = this.tagName; if (k === "src" && t === "IMG") return poseIm(this, v, (x) => sa.call(this, k, x)); return sa.call(this, k, k === "src" || k === "href" && t === "LINK" ? racine(v) : v); };
   const vrai = window.fetch.bind(window), rep = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "Content-Type": "application/json" } });
   const themes = () => { const l = [...(D["/admin/themes"] || [])]; Object.values(fait.themes || {}).forEach((t) => { const i = l.findIndex((x) => x.key === t.key); if (i < 0) l.push(t); else l[i] = t; }); return l.filter((t) => !t._non); };
-  const oeuvre = (o) => ({ ...o, ...((fait.oeuvres || {})[o.id] || {}) });
+  const AF = {}; // les affiches composées ici : gardées le temps de la visite (trop lourdes pour le navigateur)
+  const oeuvre = (o) => ({ ...o, ...((fait.oeuvres || {})[o.id] || {}), ...(AF[o.id] ? { affiche: AF[o.id].affiche, updated_at: AF[o.id].v, has_poster: true } : {}) });
   function api(m, p, b) {
     let x;
     const at = p.match(/^\/atelier\/(universes|items|tasks|links|records)(?:\/([^/]+))?$/), md = p.match(/^\/atelier\/modules-data\/(.+)$/);
@@ -44,6 +47,8 @@
       if (m === "DELETE") { A[k] = l.filter((z) => z.id !== at[2]); garde(); return rep({ ok: true }); }
       const o = { ...(at[2] ? l.find((z) => z.id === at[2]) : { id: "a" + Date.now().toString(36) + l.length, created_at: new Date().toISOString() }), ...b, updated_at: new Date().toISOString() };
       A[k] = at[2] ? l.map((z) => (z.id === at[2] ? o : z)) : [...l, o]; garde(); return rep(o); }
+    if ((x = p.match(/^\/creations\/([^/]+)\/affiche$/))) { const id = x[1]; if (m === "GET") return rep(AF[id] ? { creation_id: id, v: AF[id].v, reglages: AF[id].reglages, sources: AF[id].sources } : { creation_id: id, reglages: null, sources: [] });
+      const v = new Date().toISOString(), affiche = { v, titre: "", fond: b.reglages?.fond || "", une: true, fond_im: false }; AF[id] = { v, affiche, reglages: b.reglages, sources: b.sources }; faits[id + "/poster.webp"] = b.poster; faits[id + "/une.webp"] = b.une; return rep({ ok: true, affiche, updated_at: v }); }
     if (m === "GET") {
       if (p === "/settings") return rep({ ...D[p], ...fait.settings });
       if (p === "/admin/themes") return rep(themes());

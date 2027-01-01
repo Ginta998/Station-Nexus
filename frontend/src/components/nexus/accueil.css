@@ -223,3 +223,12 @@ html .sx-header{--plein:var(--bg-primary)}html body:has(.acx) .sx-header button.
 
 .xp-at{container-type:inline-size}.xp-at b{font-size:clamp(17px,11cqw,46px)!important}.xp[data-ds=nexus] .xp-at b{display:none}
 .sx-exp.acx .xp-pi header{padding-top:24px!important}
+
+/* ==== 1er janvier, le soir : chaque rangée est un élément de la page, à sa place ==== */
+.sx-exp.acx .nb.nb-rangee.nb-rangee.nb-rangee:not(.nb-entete){margin-block:var(--air) 0!important;padding-block:0!important}.sx-exp.acx .nb-rangee .ax-view{margin:0;padding-block:0!important}.sx-exp.acx .nb-rangee .xps{margin:0!important}
+.sx-exp.acx .nb-rangee .xp-bl::before{border:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent)!important;border-radius:var(--rpa,10px)!important}
+.sx-exp.acx .nb-rangee:not(:has(.xps)){display:none}html[data-compo] .sx-exp.acx .nb.nb.nb.nb:not(.nb-entete){margin-top:0!important}html[data-compo] .sx-exp.acx .nb.nb-entete.nb-entete:not(:empty){margin-block:0!important}
+.acx .nb-rangee .xp-r header{margin:14px 0 12px}
+.sx-exp.acx .nb.nb-une.nb-une.nb-une:not(:has(>.unp-rep)){padding-block:0!important}.sx-exp.acx .nb-une .hero:not(.unp){margin-top:0!important;padding-top:0!important}
+@media(max-width:800px){.acx .xp-bac>.ax-rack-tag{margin-top:22px!important}}
+@media(max-width:800px){.sx-exp.acx .cinehead.bn:has(.bn-crayon){padding-right:54px!important}}

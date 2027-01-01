@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { addComment, getCreation, listComments, videoUrl } from "@/lib/api";
 import { resolveVideoEmbed } from "@/lib/video";
+import { retenir } from "@/lib/verrou";
 import { useCouche } from "@/lib/couches";
 import { useApp } from "@/context/AppContext";
 import { RatingBadge, RATINGS, TOPICS } from "@/components/Classement";
@@ -32,11 +33,11 @@ function Mots({ id, list, relire }) {
   </>);
 }
 
-export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLancer }) {
+export default function PageOeuvre({ x, cover, objets, plein = false, progresDe, onFermer, onLancer }) {
   const look0 = useBlocs(), look = useMemo(() => lookDe(look0, objets), [look0, objets]);
   const { sfx, isFavorite, toggleFavorite, isWished, toggleWish, stopAmbient } = useApp(); const it = x.it;
   const [pret, setPret] = useState(false); useEffect(() => { const t = setTimeout(() => setPret(true), 900); return () => clearTimeout(t); }, []); // les autres onglets se préparent une fois la page posée
-  const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
+  const [grand, setGrand] = useState(plein); const [on, setOn] = useState(false), [k, setK] = useState("apropos"); const large = typeof window !== "undefined" && window.innerWidth >= 700; const pan = useRef(null), T = useRef(null), tire = useRef(null), sort = useRef(0);
   const { data: full } = useQuery({ queryKey: ["creation-page", it.id, it.updated_at], queryFn: () => getCreation(it.id), staleTime: 60000 });
   const { data: mots = [], refetch } = useQuery({ queryKey: ["comments", it.id], queryFn: () => listComments(it.id) });
   const w = full || it, progres = progresDe?.(w), type = NOM[w.launch_type] ? w.launch_type : "", unites = (type && w[type]) || [], nb = unites.length || (type === "chapters" ? it.chapters_count || 0 : 0);
@@ -46,8 +47,8 @@ export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLa
   useCouche(true, fermer);
   useEffect(() => {
     const avant = document.activeElement, r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); pan.current?.focus({ preventScroll: true });
-    const h = document.documentElement, o = h.style.overflow; h.style.overflow = "hidden";
-    return () => { cancelAnimationFrame(r); clearTimeout(sort.current); h.style.overflow = o; if (avant?.isConnected) avant.focus?.({ preventScroll: true }); };
+    const rends = retenir();
+    return () => { cancelAnimationFrame(r); clearTimeout(sort.current); rends(); if (avant?.isConnected) avant.focus?.({ preventScroll: true }); };
   }, []);
   useEffect(() => { const f = (e) => { if (document.querySelector(".cl-gate,.rp-wrap,.at-ctx-wrap")) return; if (e.key === "Escape") { e.preventDefault(); fermer(); } if (e.key === "Tab") { const L = [...pan.current.querySelectorAll("button:not([disabled]),input,a[href],iframe,video")].filter((e2) => e2.offsetParent && !e2.closest("[inert]")), a = L[0], z = L[L.length - 1]; if (!L.length) return; if (e.shiftKey && (document.activeElement === a || document.activeElement === pan.current)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); });
   // le titre tient toujours en entier : un mot trop long rapetisse au lieu d'être coupé
@@ -69,10 +70,12 @@ export default function PageOeuvre({ x, cover, objets, progresDe, onFermer, onLa
     mots: <Mots id={it.id} list={mots} relire={refetch} />,
   };
   return createPortal(
-    <div className={"po" + (on ? " on" : "")} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
+    <div className={"po" + (on ? " on" : "") + (grand ? " gr" : "")} {...attrsCarte(look)} role="dialog" aria-modal="true" aria-label={x.title} data-testid="nx-sheet">
       <div className="po-voile" onClick={fermer} />
       <div className="po-p" ref={pan} tabIndex={-1} onTouchStart={pose} onTouchMove={glisse} onTouchEnd={lache} onTouchCancel={lache}>
+        {(x.large || cover) && <span className="po-fo" aria-hidden="true"><img src={x.paysage ? x.large : cover} alt="" className={x.paysage ? "" : "deb"} draggable={false} /></span>}
         <span className="po-k" lang="ja" aria-hidden="true">{x.emblem}</span>
+        <button type="button" className="po-x po-ag" onClick={() => { sfx?.("nav"); setGrand((v) => !v); }} aria-label={grand ? "Réduire la fiche" : "Agrandir la fiche"} title={grand ? "Réduire" : "Plein écran"} data-testid="po-agrandir"><Trait d={grand ? "M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" : "M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"} /></button>
         <button type="button" className="po-x" onClick={fermer} aria-label="Fermer" data-testid="po-fermer"><Trait d={CROIX} /></button>
         <div className={"po-cv" + (objets || !cover ? " obj" : "")}>{objets || !cover ? <Objet x={x} cover={cover} w={large ? 270 : 110} h={large ? 400 : 168} /> : <img src={cover} alt="" className={it.rating === "18" && it.rating_blur ? "rate-blur-img" : ""} />}</div>
         <div className="po-t"><span className="xp-mt">{x.cote.slice(-3)} · {x.roomLabel}</span><h2 ref={T}>{x.title}</h2>

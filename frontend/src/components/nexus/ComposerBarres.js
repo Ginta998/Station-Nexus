@@ -1,38 +1,29 @@
-// Les repères de Composer dans la page : au-dessus de chaque bloc et de chaque rangée, et l'endroit où en ajouter une.
+// Les repères de Composer dans la page : au-dessus de chaque bloc et de chaque rangée, et l'endroit où glisser autre chose entre deux.
 import { toast } from "sonner";
-import { IoAdd, IoPencil, IoEyeOffOutline, IoChevronDown, IoChevronUp, IoClose, IoAlbumsOutline, IoColorPaletteOutline } from "react-icons/io5";
-import { compo, dispoDe, garder, ouvrirCompo, vraieDispo } from "@/lib/accueil";
+import { IoAdd, IoPencil, IoChevronDown, IoChevronUp, IoClose } from "react-icons/io5";
+import { compo, deplace, dispoDe, enleve, ouvrirCompo, PERSO, vraieDispo } from "@/lib/accueil";
 import "@/components/nexus/composer.css";
 
 // sous la barre du menu quand elle reste en haut de l'écran
 export const allerA = (e) => { if (!e) return; const h = document.querySelector(".sx-header"), c = h && getComputedStyle(h), b = c?.position === "sticky" ? h.offsetHeight : 0; window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + window.scrollY - b - 14), behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
-export const versRangee = (id) => setTimeout(() => allerA(document.getElementById("rg-" + id)), 90);
+export const versItem = (k) => setTimeout(() => allerA(document.querySelector(`[data-item="${k}"]`)), 110);
+export const versRangee = (id) => versItem("r:" + id);
 export const regler = (id, et = 0) => { compo({ sel: id, et }); versRangee(id); };
-const bouge = (L, i, d) => { const N = [...L]; [N[i], N[i + d]] = [N[i + d], N[i]]; return N; };
-const oter = (R, r, i, titre) => { garder({ rangees: R.filter((x) => x.id !== r.id) }); compo({ sel: "" });
-  toast(`« ${titre} » est retirée`, { duration: 9000, action: { label: "Remettre", onClick: () => { const N = R.filter((x) => x.id !== r.id); N.splice(i, 0, r); garder({ rangees: N }); versRangee(r.id); } } }); };
+// le crayon d'une rangée : Composer s'ouvre, déjà sur elle
+export const crayon = (r) => { ouvrirCompo(); setTimeout(() => regler(r.id, r.s.r ? 1 : 0), 60); };
 
-export function BarreRangee({ r, i, R, n, titre }) {
-  const d = dispoDe(r).find(([k]) => k === vraieDispo(r, n));
-  return (<div className="cbr cbr-r" data-testid={"compo-barre-" + i}>
-    <span className="cbr-n"><b>{titre}</b><small>{d?.[1] || (r.o ? "Objets" : "Cartes")}</small></span>
-    <button type="button" className="cbr-i" disabled={!i} onClick={() => { garder({ rangees: bouge(R, i, -1) }); versRangee(r.id); }} aria-label={`Monter ${titre}`}><IoChevronUp size={22} /></button>
-    <button type="button" className="cbr-i" disabled={i === R.length - 1} onClick={() => { garder({ rangees: bouge(R, i, 1) }); versRangee(r.id); }} aria-label={`Descendre ${titre}`}><IoChevronDown size={22} /></button>
-    <button type="button" className="cbr-i" onClick={() => oter(R, r, i, titre)} aria-label={`Retirer ${titre}`} data-testid={"compo-oter-" + i}><IoClose size={22} /></button>
-    <button type="button" className="cbr-m" onClick={() => { garder({ rangees: R }); regler(r.id); }} aria-label={`Modifier ${titre}`} title="Modifier" data-testid={"compo-modifier-" + i}><IoPencil size={19} /></button></div>);
+// une ligne fine au-dessus de chaque bloc et de chaque rangée : monter, descendre, retirer, régler
+export function Barre({ k, nom, dit, haut, bas, onRegler }) {
+  const oter = () => { const remettre = enleve(k); compo({ sel: "" }); toast(`« ${nom} » est retiré`, { duration: 9000, action: { label: "Remettre", onClick: () => { remettre(); versItem(k); } } }); };
+  const va = (d) => { deplace(k, d); versItem(k); };
+  return (<div className="cbr" data-testid={"compo-bloc-" + k}><span className="cbr-n"><b>{nom}</b>{dit && <small>{dit}</small>}</span>
+    <button type="button" disabled={haut} onClick={() => va(-1)} aria-label={`Monter ${nom}`}><IoChevronUp size={20} /></button>
+    <button type="button" disabled={bas} onClick={() => va(1)} aria-label={`Descendre ${nom}`}><IoChevronDown size={20} /></button>
+    <button type="button" onClick={oter} aria-label={`Retirer ${nom}`} data-testid={"compo-oter-" + k}><IoClose size={20} /></button>
+    {onRegler && <button type="button" className="fort" onClick={onRegler} aria-label={`Modifier ${nom}`} data-testid={"compo-regler-" + k}><IoPencil size={17} /></button>}</div>);
 }
-export function Ajouter({ i, R }) {
-  const neuve = () => { const r = { id: "r" + Date.now().toString(36), s: { w: [] }, o: 0, v: "face", neuf: 1 }; const N = [...R]; N.splice(i, 0, r); garder({ rangees: N }); regler(r.id); };
-  return <button type="button" className="cbr-a" onClick={neuve} data-testid={"compo-ajouter-" + i}><IoAdd size={24} />Ajouter une rangée</button>;
-}
-export const Vide = () => <p className="cbr-v">Choisis des œuvres : la rangée se remplit ici.</p>;
-
-// au-dessus de chaque bloc de l'accueil
-export function BarreBloc({ nom, haut, bas, onMonter, onDescendre, onCacher, onRegler, k }) {
-  return (<div className="cbr cbr-b" data-testid={"compo-bloc-" + k}><span className="cbr-n"><b>{nom}</b></span>
-    <button type="button" className="cbr-i" disabled={haut} onClick={onMonter} aria-label={`Monter ${nom}`}><IoChevronUp size={22} /></button>
-    <button type="button" className="cbr-i" disabled={bas} onClick={onDescendre} aria-label={`Descendre ${nom}`}><IoChevronDown size={22} /></button>
-    {onCacher && <button type="button" className="cbr-m doux" onClick={onCacher} aria-label={`Cacher ${nom}`} title="Cacher" data-testid={"compo-cacher-" + k}><IoEyeOffOutline size={21} /></button>}
-    {onRegler && <button type="button" className="cbr-m" onClick={onRegler} aria-label={`Modifier ${nom}`} title="Modifier" data-testid={"compo-regler-" + k}><IoPencil size={19} /></button>}</div>);
-}
-// l'entrée, pour l'artiste seulement : deux boutons qui ne se confondent pas
+export const dispoDit = (r, n) => (dispoDe(r).find(([k]) => k === vraieDispo(r, n)) || [])[1] || "";
+// entre deux blocs, n'importe où
+export const Glisser = ({ i }) => <button type="button" className="cbr-a" onClick={() => compo({ sel: "+" + i, et: 0 })} aria-label="Ajouter ici" data-testid={"compo-ajouter-" + i}><i /><span><IoAdd size={20} />Ajouter ici</span><i /></button>;
+export const Vide = ({ r }) => <p className="cbr-v">{r?.s?.r === "reprendre" ? "Cette rangée paraît dès qu'un visiteur commence une œuvre." : r?.s?.r === "coeurs" ? "Cette rangée paraît dès qu'un visiteur aime une œuvre." : r?.s?.r ? "Cette rangée paraît dès qu'une œuvre sort." : "Choisis des œuvres : la rangée se remplit ici."}</p>;
+export const nomPerso = (k) => PERSO[k];

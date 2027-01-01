@@ -7,10 +7,12 @@
       "title": "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
       "groups": {
         "Nouveau": [
-          "Composer ton accueil : tes rangées en cartes ou en objets, dans l'ordre que tu veux, et les blocs que tu montres ou que tu caches.",
+          "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » glisse une rangée ou un bloc. Le crayon d'une rangée l'ouvre directement.",
+          "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
+          "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
           "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
           "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
-          "Une œuvre commencée propose deux boutons : Reprendre, là où tu t'étais arrêté, et Lancer.",
+          "En haut de l'accueil : Reprendre, Coups de cœur et Nouveautés. Le bouton ▶ reprend tout de suite, là où tu t'étais arrêté.",
           "Chaque œuvre a deux images : son affiche debout, et une image paysage pour la une. Mets la tienne ou crée-la avec l'affiche. Sans elle, l'affiche se pose sur son flou.",
           "L'éditeur d'affiche montre les deux formats, debout et en paysage. Le modèle, les couleurs et le texte sont communs. En paysage, tu peux mettre une autre image et la cadrer à part.",
           "Se détendre : une page de plus dans l'Atelier, pour les films, YouTube, la musique, les jeux et les livres, avec ce que tu avais laissé en route.",
@@ -536,6 +538,7 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "La une reprend la forme de chaque thème, avec un titre à sa taille. L'accueil ne se bloque plus au retour d'une page.",
           "L'accueil : les affiches gardent toutes leurs couleurs, les panneaux laissent voir le décor, une œuvre n'apparaît qu'une fois dans les Dernières sorties, et les titres ne sont plus coupés.",
           "L'éditeur de thème d'origine est de retour et tient dans l'écran du téléphone, même en grands textes.",
           "Affiches en paysage : les petits textes se lisent, « Le refrain » écrit le titre en entier, et l'image se choisit dès la première étape.",

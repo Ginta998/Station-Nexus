@@ -10,7 +10,7 @@
 .unp-sc iframe{z-index:1}.unp-om{z-index:2}
 .unp-tx{position:absolute;z-index:4;left:0;bottom:0;box-sizing:border-box;width:min(100%,1180px);padding:0 clamp(70px,9vw,200px) clamp(30px,5vh,70px) clamp(20px,5vw,110px);pointer-events:none}.unp-tx :is(button,a){pointer-events:auto}
 .unp-tx small{display:block;margin-bottom:10px;font:400 clamp(16px,1.15vw,22px)/1.3 var(--font-body);color:rgba(255,255,255,.9)}
-.sx-exp .unp-tx h1{margin:0;font-weight:500;font-size:clamp(38px,min(7vw,calc(92vw/var(--lm)*1.35)),132px);line-height:1.04;letter-spacing:-.012em;color:#fff;text-wrap:balance;text-transform:none;text-shadow:none}
+.sx-exp .unp-tx h1{margin:0;font-weight:500;font-size:clamp(34px,min(4.2vw,calc(56vw/var(--lm)*1.35)),76px);line-height:1.06;letter-spacing:-.012em;color:#fff;text-wrap:balance;text-transform:none;text-shadow:none}
 .unp-tx h1>span{display:inline-block;overflow:hidden;padding:.08em .04em .16em 0;margin-bottom:-.2em;vertical-align:top;white-space:pre}.unp-tx h1>span>span{display:inline-block;animation:unpMot 1.05s calc(.18s + var(--k)*.085s) cubic-bezier(.16,.84,.24,1) both}@keyframes unpMot{from{transform:translateY(112%) rotate(5deg)}}
 .unp-tx p{margin:clamp(12px,1.4vh,22px) 0 0;max-width:40ch;font:400 clamp(18px,1.4vw,28px)/1.42 var(--font-body);color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .unp-bt{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(18px,2.6vh,34px)}.unp-b{min-height:52px;padding:0 24px;border:0;border-radius:min(var(--radius-base,8px),12px);background:var(--brand);color:var(--on-brand,#fff);font:600 clamp(17px,1.05vw,20px) var(--font-body);cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .3s}.unp-b.doux{background:rgba(255,255,255,.14);color:#fff}.unp-b:active{transform:scale(.96)}@media(hover:hover){.unp-b:hover{transform:translateY(-2px)}}
@@ -19,10 +19,17 @@
 .unp-tw{position:absolute;inset:0;z-index:4;pointer-events:none}
 /* le menu et le nom de la Station passent devant l'image */
 .sx-exp:has(.unp.haut) .nb-une{z-index:0}.sx-exp:has(.unp.haut) .nb-entete{z-index:2;--ink:#fff;--text-primary:#fff;--muted:rgba(255,255,255,.88);--text-secondary:rgba(255,255,255,.88);pointer-events:none}.sx-exp:has(.unp.haut) .nb-entete :is(button,a){pointer-events:auto}
-@media(max-width:767px){.sx-exp .hero.unp{height:calc(var(--ue,100vh) - 118px)}.unp-tx{padding:0 46px 26px 20px}.sx-exp .unp-tx h1{font-size:clamp(34px,min(12.4vw,calc(86vw/var(--lm)*1.5)),62px)}}
+@media(max-width:767px){.sx-exp .hero.unp{height:calc(var(--ue,100vh) - 118px)}.unp-tx{padding:0 46px 26px 20px}.sx-exp .unp-tx h1{font-size:min(calc(34px/var(--pz,1)*(.7 + .3*var(--zp,1)*var(--pz,1))),calc(78vw/var(--lm)*1.35/var(--pz,1)))}}
 @media(prefers-reduced-motion:reduce){.unp *,.unp-sc,.unp-tx{animation:none!important}}
 /* thème clair ou décor chargé : le nom reste posé sur l'image, sans plaque ; le bas de l'image s'éteint au lieu de se voiler de blanc */
 .sx-exp:has(.unp.haut) :is(.nb-entete,.nb-entete .cinehead,.nb-une),.nb:has(>.unp-rep){background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .nb:has(>.unp-rep){padding:0!important}.sx-exp:has(.unp.haut) .nb-entete .ct-title{color:#fff!important;text-shadow:0 2px 24px rgba(0,0,0,.45)!important}
 html:is([data-clair],[data-bg-busy]) .unp-om{background:linear-gradient(180deg,rgba(4,5,10,.62),transparent 26%),linear-gradient(0deg,rgba(4,5,10,.84),rgba(4,5,10,.36) 44%,transparent 66%),linear-gradient(90deg,rgba(4,5,10,.5),transparent 55%)}
 @media(min-width:2000px){.unp-tx{width:62%}}
+
+/* ==== 1er janvier 2027 : l'affiche composée à la une. Elle se voit entière, sans rien d'écrit par-dessus ; son flou fait le décor ==== */
+.unp-im.aff i{filter:blur(30px) brightness(.5) saturate(1.2);inset:-60px;animation:none!important}.unp-im.aff b{inset:0 0 var(--bb,92px);width:auto;background-position:50% 50%;background-size:contain}.unp-im.aff .afv{position:absolute;inset:0 0 var(--bb,92px)}
+.unp.af .unp-om{background:linear-gradient(0deg,var(--bg-primary),transparent 26%)}.unp.af .unp-tx{width:100%;padding-bottom:22px}.unp.af .unp-bt{margin:0;justify-content:center}.unp.af .unp-tx{padding-inline:20px}
+@media(max-width:767px){.unp-im.aff b{top:0}.sx-exp.sx-exp:has(.nb-une) .hero.unp.afs{height:calc(var(--uw)*1.5 + 92px)}.unp.af .unp-bt{justify-content:flex-start}}
+/* au téléphone, des textes et des boutons à leur vraie taille */
+@media(max-width:767px){.unp-tx small{font-size:calc(14px*var(--zp,1)*.84)}.unp-tx p{font-size:calc(16px*var(--zp,1)*.84);-webkit-line-clamp:3}.unp-b{min-height:48px;padding:0 20px;font-size:calc(16px*var(--zp,1)*.84)}.unp-cr{width:46px;min-height:48px}}

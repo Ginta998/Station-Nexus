@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { IoClose, IoCreateOutline } from "react-icons/io5";
+import { retenir } from "@/lib/verrou";
 import { useApp } from "@/context/AppContext";
 import "@/components/nexus/modifier.css";
 
@@ -15,8 +16,8 @@ export default function Modifier({ lignes }) {
   const [on, setOn] = useState(false), [part, setPart] = useState(""); const ref = useRef(null), avant = useRef(null); const { sfx } = useApp();
   useEffect(() => { const f = () => { avant.current = document.activeElement; setPart(""); setOn(true); }; window.addEventListener("nx-modifier", f); return () => window.removeEventListener("nx-modifier", f); }, []);
   const ferme = () => { setPart("ferme"); setTimeout(() => { setOn(false); setPart(""); avant.current?.focus?.({ preventScroll: true }); }, 260); };
-  useEffect(() => { if (!on) return undefined; const h = document.documentElement, o = h.style.overflow; h.style.overflow = "hidden"; ref.current?.focus({ preventScroll: true });
-    const k = (e) => { if (e.key === "Escape") ferme(); }; window.addEventListener("keydown", k); return () => { h.style.overflow = o; window.removeEventListener("keydown", k); }; }, [on]);
+  useEffect(() => { if (!on) return undefined; const rends = retenir(); ref.current?.focus({ preventScroll: true });
+    const k = (e) => { if (e.key === "Escape") ferme(); }; window.addEventListener("keydown", k); return () => { rends(); window.removeEventListener("keydown", k); }; }, [on]);
   if (!on) return null;
   // la ligne choisie s'avance, les autres s'éteignent, puis son réglage s'ouvre
   const va = (l) => { if (part) return; sfx("select"); setPart(l.id); setTimeout(() => { setOn(false); setPart(""); l.f(); }, 380); };

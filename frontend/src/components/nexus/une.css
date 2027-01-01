@@ -38,7 +38,7 @@
 
 /* 24 déc. : une affiche composée est en 16/9 ; l'écran prend sa forme, rien n'est coupé */
 .sx-exp .hero.une-large .viewport{aspect-ratio:16/9;height:auto;min-height:0;align-self:center}
-.sx-exp .hero.une-large .viewport .vp-img{background-size:contain}
+.sx-exp .hero.une-large.une-aff .viewport .vp-img{background-size:contain}
 .sx-exp .hero.une-large .viewport .vp-shade{background:none}
 @media(min-width:768px){.sx-exp .hero.une-large{grid-template-columns:minmax(0,2fr) minmax(240px,.8fr)}}
 /* le passage d'une création à l'autre ; seule celle qui part et celle qui arrive sont là */

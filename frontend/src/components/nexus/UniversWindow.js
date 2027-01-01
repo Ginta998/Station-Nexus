@@ -1,3 +1,4 @@
+import { retenir } from "@/lib/verrou";
 import Phrases from "@/components/Phrases";
 import { editUnivers } from "@/components/nexus/UniversHost";
 import { useEffect, useMemo, useState } from "react";
@@ -21,7 +22,7 @@ export default function UniversWindow({ name, all = [], cats = [], onClose, page
   const bg = (list.find((o) => o.it.has_bg) || list[0] || {}).bg;
   const kj = info.kj || list[0]?.emblem || "界";
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && !edit) onClose?.(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose, edit]);
-  useEffect(() => { if (page) return undefined; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [page]);
+  useEffect(() => { if (page) return undefined; return retenir(); }, [page]);
   const go = (id, quick) => { onClose?.(); setTimeout(() => window.dispatchEvent(new CustomEvent("nx-start", { detail: { id, quick } })), 60); };
   const save = async () => {
     try {

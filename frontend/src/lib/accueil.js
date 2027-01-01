@@ -12,22 +12,25 @@ export const DISPO = {
   cartes: [["face", "De face", 1], ["paysage", "Paysage", 1], ["eventail", "En éventail", 3], ["grand", "Grand écran", 1], ["constellation", "Constellation", 4]],
   objets: [["tranche", "Sur la tranche", 3], ["face", "De face", 1], ["paysage", "Paysage", 1], ["grand", "Grand écran", 1]],
 };
-export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"].filter(([k]) => k !== "constellation" || (!r.s.w && !r.s.g && !r.s.d));
+export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"].filter(([k]) => k !== "constellation" || (!r.s.w && !r.s.g && !r.s.d && !r.s.r));
+// les rangées du visiteur (1er janv. 2027, Brichel) : reprendre, ses coups de cœur, ce qui vient de sortir. Elles remplacent « Ta pile » et les chiffres.
+export const PERSO = { reprendre: ["Reprendre", "続", "Là où le visiteur s'est arrêté"], coeurs: ["Coups de cœur", "愛", "Ce qu'il a aimé ou mis de côté"], nouveautes: ["Nouveautés", "新", "Ce qui vient de sortir, tout seul"] };
+const DES_PERSO = Object.keys(PERSO).map((k) => ({ id: "p_" + k, s: { r: k }, o: 0, v: "face" }));
 export const poseDe = (v) => ({ eventail: "eventail", tranche: "tranches" })[v] || "droites";
 export const vraieDispo = (r, n) => { const x = dispoDe(r).find(([k]) => k === r.v); return x && n >= x[2] ? r.v : "face"; };
 
 // les œuvres d'une rangée : un choix à soi, les dernières, un genre, ou tout
 const quand = (x) => x.it.sorti_le || x.it.created_at || "";
-export function oeuvresDe(r, rayons, toutes) {
-  const s = r.s || {}; if (s.w) return s.w.map((id) => toutes.find((x) => x.id === id)).filter(Boolean);
+export function oeuvresDe(r, rayons, toutes, perso) {
+  const s = r.s || {}; if (s.r) return perso?.[s.r] || []; if (s.w) return s.w.map((id) => toutes.find((x) => x.id === id)).filter(Boolean);
   const L = s.g ? rayons.find((k) => k.key === s.g)?.list || [] : toutes; return s.d ? [...L].sort((a, b) => (quand(a) < quand(b) ? 1 : -1)).slice(0, s.d) : L;
 }
 export function nomDe(r, rayons, n) {
-  if (r.t) return r.t; const s = r.s || {}, g = s.g && rayons.find((k) => k.key === s.g)?.label;
+  if (r.t) return r.t; if (PERSO[r.s?.r]) return PERSO[r.s.r][0]; const s = r.s || {}, g = s.g && rayons.find((k) => k.key === s.g)?.label;
   if (s.d) return s.d === 1 ? (g ? `${g}, ma dernière sortie` : "Vient de sortir") : g ? `${g}, mes dernières sorties` : "Mes dernières sorties";
   if (s.w) return n === 1 ? "À l'affiche" : "Mon choix"; return g || "Toutes mes œuvres";
 }
-export const kanjiDe = (r, rayons) => (r.s?.g ? rayons.find((k) => k.key === r.s.g)?.kanji : r.s?.d ? "新" : r.s?.w ? "選" : "全") || "全";
+export const kanjiDe = (r, rayons) => (PERSO[r.s?.r] ? PERSO[r.s.r][1] : r.s?.g ? rayons.find((k) => k.key === r.s.g)?.kanji : r.s?.d ? "新" : r.s?.w ? "選" : "全") || "全";
 
 // tant que l'artiste n'a rien composé, l'accueil reste celui qu'il avait : sa vue de l'Explorer et ses trois genres
 export function rangeesDepart({ vue, montres, objets, look }) {
@@ -37,12 +40,26 @@ export function rangeesDepart({ vue, montres, objets, look }) {
   return montres.map((g) => ({ id: "g_" + g.key, s: { g: g.key }, o, v }));
 }
 const propre = (L) => (Array.isArray(L) ? L.filter((r) => r && r.id && r.s && typeof r.s === "object").slice(0, 40) : null);
-export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null }; }, [docs]); }
+export function useAccueil() { const { docs } = useThemeState(); return useMemo(() => { const d = docs.find((x) => x.key === CLE) || {}; return { rangees: propre(d.rangees), blocs: d.blocs?.order ? d.blocs : null, sorties: d.sorties === 0 || d.sorties === 1 ? d.sorties : null, page: Array.isArray(d.page) ? d.page.filter((k) => typeof k === "string").slice(0, 80) : null, fiche: d.fiche === "plein" ? "plein" : "page" }; }, [docs]); }
 // l'ordre des blocs : celui de Composer s'il existe, sinon celui du thème
 export function blocsAccueil(blocs, acc) {
   if (!acc.blocs) return blocs; const connus = acc.blocs.order.filter((k) => blocOf(k)), neufs = BLOCS.filter((b) => !connus.includes(b.key));
   return { ...blocs, order: [...connus, ...neufs.map((b) => b.key)], off: new Set([...(acc.blocs.off || []), ...neufs.filter((b) => b.off).map((b) => b.key)]) };
 }
+
+// Une seule liste pour toute la page : les blocs et les rangées (« r:… ») à la suite, pour glisser n'importe quoi entre deux rangées.
+export const estRangee = (k) => k.startsWith("r:"), idDe = (k) => k.slice(2);
+export function pageDe(blocs, acc, depart) {
+  const genres = acc.rangees || depart, R = acc.page ? genres : [...DES_PERSO.filter((p) => !genres.some((r) => r.s.r === p.s.r)), ...genres], rang = R.map((r) => "r:" + r.id);
+  if (acc.page) { const P = [...new Set(acc.page)].filter((k) => (estRangee(k) ? R.some((r) => r.id === idDe(k)) : blocOf(k))); const perdues = rang.filter((k) => !P.includes(k)); return { page: [...P, ...perdues], rangees: R }; }
+  const P = blocs.order.filter((k) => k !== "sorties" && k !== "rapide" && (k === "explorer" || !blocs.off.has(k))), i = P.indexOf("explorer"); P.splice(i < 0 ? P.length : i, i < 0 ? 0 : 1, ...rang); return { page: P, rangees: R };
+}
+let VU = { page: [], rangees: [] }; export const pageVue = (p) => { VU = p; }; // ce que l'accueil montre : le départ de toute modification
+const ecris = (page, rangees = VU.rangees) => garder({ page, rangees: rangees.filter((r) => page.includes("r:" + r.id)) });
+export const deplace = (k, d) => { const P = [...VU.page], i = P.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= P.length) return; [P[i], P[j]] = [P[j], P[i]]; ecris(P); };
+export const enleve = (k) => { const { page, rangees } = VU; ecris(page.filter((x) => x !== k)); return () => garder({ page, rangees }); };
+export const glisse = (i, k, r) => { const j = VU.page.indexOf(k), P = VU.page.filter((x) => x !== k); P.splice(Math.min(j >= 0 && j < i ? i - 1 : i, P.length), 0, k); ecris(P, r ? [...VU.rangees.filter((x) => x.id !== r.id), r] : VU.rangees); };
+export const changeRangee = (id, p) => garder({ page: VU.page, rangees: VU.rangees.map((r) => (r.id === id ? { ...r, ...p } : r)) });
 
 // écrire : tout de suite à l'écran, puis au serveur dès que la main s'arrête
 let attente = 0, enCours = Promise.resolve();
@@ -54,5 +71,5 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => { i
 let C = { on: false, sel: "", et: 0, avant: null, otee: null }; const S = new Set();
 export const useCompo = () => useSyncExternalStore((f) => { S.add(f); return () => S.delete(f); }, () => C);
 export const compo = (p) => { C = { ...C, ...p }; const h = document.documentElement; if (C.on) h.dataset.compo = C.sel ? "panneau" : "oui"; else delete h.dataset.compo; S.forEach((f) => f()); };
-export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null } }); };
+export const ouvrirCompo = () => { const d = docDe(CLE) || {}; compo({ on: true, sel: "", et: 0, otee: null, avant: { rangees: d.rangees || null, blocs: d.blocs || null, sorties: d.sorties ?? null, page: d.page || null, fiche: d.fiche || null } }); };
 export const annulerCompo = () => { if (C.avant) garder(C.avant); compo({ on: false, sel: "", otee: null }); };

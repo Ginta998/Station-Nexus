@@ -20,6 +20,7 @@ for d in ('nexus-shop','marketplace','modules','demarrage','equipe','vitrine','a
                 h=open(q,errors='surrogateescape').read(); pont=open(E+'pont.html').read()
                 h=re.sub(r'url\((fonts/[a-z0-9-]+\.woff2)\)',lambda m:f'url(data:font/woff2;base64,{b64(r+"/"+m[1])})' if 'modules/' in r else m[0],h); i=h.lower().find('<head>'); h=h[:i+6]+pont+h[i+6:] if i>=0 else pont+h; open(q,'w',errors='surrogateescape').write(h)
 P.update({k+'.webp':v for k,v in json.load(open(E+'im.json')).items()})
+for i,x in (json.load(open(E+'affiches.json')) if os.path.exists(E+'affiches.json') else {}).items(): P[i+'/poster.webp']=x['poster']; P[i+'/une.webp']=x['une']
 def der(x): # le même morceau, dans la construction du jour
     d,n=os.path.split(x); g=glob.glob(f"{B}{d[1:]}/{n.split('.')[0]}.*"+('.js' if '/js/' in x else '.css')); return g[0] if g else None
 J=[der(x) for x in V if x.startswith('/static/js/') and x.endswith('.js')]; C=[der(x) for x in V if x.startswith('/static/css/')]
@@ -31,11 +32,20 @@ css='\n'.join(open(c).read() for c in C)
 def u(m):
     n=m[1]; return f'url(data:font/woff2;base64,{b64(M+n)})' if n.endswith('woff2') and n in T else f'url(M:{n})' if n in T else 'url(data:,)'
 RX=r'url\(["\']?/static/media/([^)"\']+)["\']?\)'
-json.dump({os.path.basename(c):re.sub(RX,lambda m:f'url(M:{m[1]})' if m[1] in T and not m[1].endswith('woff2') else 'url(data:,)',open(c).read()) for c in glob.glob(B+'static/css/*.css') if c not in C},open(O+'suite.json','w'))
+def loin(n): # les lettrages des pages ouvertes plus tard (l'atelier d'affiches…) : des fichiers à part
+    if n.endswith('woff2') and os.path.exists(M+n): shutil.copy(M+n,O+'m/'+n); gros.append(n) if n not in gros else 0; return f'url(M:{n})'
+    return f'url(M:{n})' if n in T else 'url(data:,)'
+json.dump({os.path.basename(c):re.sub(RX,lambda m:loin(m[1]),open(c).read()) for c in glob.glob(B+'static/css/*.css') if c not in C},open(O+'suite.json','w'))
 css=re.sub(r'url\(["\']?/static/media/([^)"\']+)["\']?\)',u,css); open(O+'station.css','w').write(css)
 DD={}
 for n in '0123': DD.update(json.load(open(E+f'v3_o{n}.json'))[1])
 DD={k:v for k,v in DD.items() if not k.startswith('/creations')}; DD.update(json.load(open(E+'sortie_d.json'))['d']); DD['/admin/themes']=[]
+# la vitrine : quatre œuvres à la une, des chapitres à lire, des goûts déjà dits, et les affiches faites avec l'atelier d'affiches
+DD['/settings']['featured_ids']=['a19096de-7bf8-4710-8ac6-93c586863754','1d36d842-3b20-48fb-a204-bcabc40ee900','4a017a42-28e7-4c7a-ab4d-dba98ea88daf','33de734b-5ba8-4870-8f0e-d5ef3d1677aa']; DD['/auth/me']['user']['favorites']=['f323f5f9-5b64-4659-9c1d-50bc92b29a4b','1d36d842-3b20-48fb-a204-bcabc40ee900']
+CH=DD['/creations/d6feb459-4a35-4b8f-926b-16d0b30afe68']['chapters']; AFF=json.load(open(E+'affiches.json')) if os.path.exists(E+'affiches.json') else {}
+for o in DD['/creations']+[DD[k] for k in DD if k.startswith('/creations/')]:
+    if o['id'] in ('28d5fefc-58f0-4a61-8fc2-b022f6537689','a19096de-7bf8-4710-8ac6-93c586863754'): n=3 if o['id']=='28d5fefc-58f0-4a61-8fc2-b022f6537689' else 6; o['chapters_count']=n; (o.update(chapters=[dict(CH[i%len(CH)],id=f'c{i}',title=f'Chapitre {i+1}') for i in range(n)]) if 'chapters' in o else 0)
+    if o['id'] in AFF: o['affiche']={'v':'1','titre':o['title'],'fond':AFF[o['id']]['fond'],'une':True,'fond_im':False}; o['has_poster']=True
 [DD.pop(k,0) for k in ('/admin/backup','/admin/journal')]
 json.dump(DD,open(O+'donnees.json','w'),ensure_ascii=False); 
 VU=set(json.load(open(E+'vus.json'))) if os.path.exists(E+'vus.json') else None
