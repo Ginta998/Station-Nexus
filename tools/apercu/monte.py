@@ -61,13 +61,15 @@ I2=json.load(open(O+'images2.json')); I2.update(LT); json.dump(I2,open(O+'images
 S={x[1:]:b64(B+x[1:]) for x in V if x.startswith('/sons/') and x.endswith('mp3') and os.path.exists(B+x[1:])}; S.update({n:b64(M+n) for n in os.listdir(M) if n.endswith('mp3')}); json.dump(S,open(O+'sons.json','w'))
 # les petites images (icônes des thèmes) arrivent avec la page ; les grands décors sont des fichiers à part, demandés seulement quand on les montre
 I2=json.load(open(O+'images2.json')); I1=json.load(open(O+'images.json'))
+DP={}; PK=[{} for _ in range(8)]; enCss=css+open(O+'suite.json').read()
 for k,v in list(I2.items()):
     n=len(v)*3//4
     if n<7000 and not k.startswith('thumb'): I1[k]=I2.pop(k)
-    elif n>42000 and not k.endswith('woff2') and '/' not in k: open(O+'m/'+k,'wb').write(base64.b64decode(I2.pop(k))); gros.append(k)
+    elif n>32000 and not k.endswith('woff2') and '/' not in k and k not in enCss: i=min(range(8),key=lambda j:sum(map(len,PK[j].values()))); PK[i][k]=I2.pop(k); DP[k]=i
+for i,d in enumerate(PK): json.dump(d,open(O+f'd{i}.json','w'))
 json.dump(I2,open(O+'images2.json','w')); json.dump(I1,open(O+'images.json','w')); print('à part',len(os.listdir(O+'m')))
 import struct
-for f in ('images','images2','sons'): # un seul fichier par paquet : sommaire, puis les octets
+for f in ['images','images2','sons']+[f'd{i}' for i in range(8)]: # un seul fichier par paquet : sommaire, puis les octets
     d=json.load(open(O+f+'.json')); s={}; c=[]; o=0
     for k,v in d.items(): x=base64.b64decode(v); s[k]=[o,len(x)]; c.append(x); o+=len(x)
     t=json.dumps(s,separators=(',',':')).encode(); open(O+f+'.bin','wb').write(struct.pack('<I',len(t))+t+b''.join(c)); os.remove(O+f+'.json')
@@ -78,7 +80,7 @@ open(O+'index.html','w').write(f'''<!DOCTYPE html><html lang="fr"><head><meta ch
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{{background:#04060d}}</style></head><body>
 <div id="nx-pre" style="position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;justify-items:center;gap:22px;background:#04060d;color:#eef2f8;font:600 20px/1.3 system-ui,sans-serif;text-align:center;transition:opacity .45s"><span>La Station arrive</span><i style="display:block;width:200px;height:3px;background:rgba(238,242,248,.18)"><i id="barre" style="display:block;height:100%;background:#eef2f8;transform:scaleX(0);transform-origin:left"></i></i></div>
 <div id="root"></div>
-<script>window.__GROS={json.dumps(gros)};window.__SEC={open(E+'secours.json').read()};window.__POIDS={W};</script><script src="tete.js"></script></body></html>''')
+<script>window.__DP={json.dumps(DP)};window.__GROS={json.dumps(gros)};window.__SEC={open(E+'secours.json').read()};window.__POIDS={W};</script><script src="tete.js"></script></body></html>''')
 t=open(E+'tete.js').read().replace('window.__NX_BACKEND = S;','window.__NX_BACKEND = S; '+f'''{json.dumps([os.path.basename(c) for c in C[1:]])}.forEach((n) => {{ const l = document.createElement("link"); l.rel = "stylesheet"; l.setAttribute("data-href", R + "static/css/" + n); document.head.append(l); }});'''); open(O+'tete.js','w').write(t)
 for f in sorted(os.listdir(O)): print(f,os.path.getsize(O+f) if os.path.isfile(O+f) else len(os.listdir(O+f)))
 print(len(J),len(C),len(set(re.findall(r'__M\("([^"]+)"\)',open(O+'station.js').read()))-T))

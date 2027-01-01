@@ -23,8 +23,9 @@
   let B2 = false, PRET; const PLUS = new Promise((r) => { PRET = r; });
   const vide = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", faits = {};
   const lien = (k) => faits[k] || (B[k] ? (faits[k] = Array.isArray(B[k]) ? URL.createObjectURL(B[k][0].slice(B[k][1], B[k][1] + B[k][2], typ(k))) : url64(B[k], typ(k))) : "");
-  const GROS = new Set(window.__GROS || []);
-  window.__M = (n) => (GROS.has(n) ? R + "m/" + n : lien(n) || (B2 ? vide : "nxm:" + n));
+  const GROS = new Set(window.__GROS || []), DP = window.__DP || {}, DL = {}; // les grands décors : huit paquets, chacun demandé seulement quand on montre l'une de ses images
+  const besoin = (n) => (B[n] || B[(window.__SEC || {})[n]] ? Promise.resolve() : n in DP ? (DL[DP[n]] = DL[DP[n]] || paquet("d" + DP[n]).catch(() => { delete DL[DP[n]]; })) : PLUS), besoins = (c) => Promise.all([...c.matchAll(/nxm:([\w.-]+)/g)].map((m) => besoin(m[1])));
+  window.__M = (n) => (GROS.has(n) ? R + "m/" + n : lien(n) || (B2 && !(n in DP) ? vide : "nxm:" + n));
   window.__LIEN = lien; window.__FAITS = faits;
   window.__IM = (id, q) => lien(id + "/" + q + ".webp") || vide;
   // les images rangées à la racine du site (portraits…)
@@ -32,10 +33,10 @@
   const att = (n) => lien(n) || lien((window.__SEC || {})[n]) || vide;
   const im = (v0) => { const v = court(v0), m = typeof v === "string" && v.startsWith("/") && v.split("?")[0].slice(1); return (m && lien(m)) || (typeof v === "string" && v.startsWith(S) ? vide : v); };
   const P = HTMLImageElement.prototype, d = Object.getOwnPropertyDescriptor(P, "src"); Object.defineProperty(P, "src", { configurable: true, enumerable: true, get: d.get, set(v) { poseIm(this, v, (x) => d.set.call(this, x)); } });
-  function poseIm(e, v, f) { if (typeof v === "string" && v.startsWith("nxm:")) { e.__nxm = v; f(vide); PLUS.then(() => { if (e.__nxm === v) f(att(v.slice(4))); }); } else { e.__nxm = 0; f(racine(im(v))); } }
+  function poseIm(e, v, f) { if (typeof v === "string" && v.startsWith("nxm:")) { e.__nxm = v; f(vide); besoin(v.slice(4)).then(() => { if (e.__nxm === v) f(att(v.slice(4))); }); } else { e.__nxm = 0; f(racine(im(v))); } }
   for (const [C, k] of [[HTMLIFrameElement, "src"], [HTMLScriptElement, "src"], [HTMLLinkElement, "href"]]) { const q = Object.getOwnPropertyDescriptor(C.prototype, k); Object.defineProperty(C.prototype, k, { configurable: true, enumerable: true, get: q.get, set(v) { q.set.call(this, racine(v)); } }); }
-  const styl = (e) => { const c = e.getAttribute && e.getAttribute("style"); if (c && c.includes("nxm:")) PLUS.then(() => { const z = e.getAttribute("style") || ""; if (z.includes("nxm:")) sa.call(e, "style", z.replace(/nxm:([\w.-]+)/g, (_, n) => att(n))); }); };
-  const feuille = (e) => { if (e.textContent.includes("nxm:")) PLUS.then(() => { if (e.textContent.includes("nxm:")) e.textContent = e.textContent.replace(/nxm:([\w.-]+)/g, (_, n) => att(n)); }); };
+  const styl = (e) => { const c = e.getAttribute && e.getAttribute("style"); if (c && c.includes("nxm:")) besoins(c).then(() => { const z = e.getAttribute("style") || ""; if (z.includes("nxm:")) sa.call(e, "style", z.replace(/nxm:([\w.-]+)/g, (_, n) => att(n))); }); };
+  const feuille = (e) => { if (e.textContent.includes("nxm:")) besoins(e.textContent).then(() => { if (e.textContent.includes("nxm:")) e.textContent = e.textContent.replace(/nxm:([\w.-]+)/g, (_, n) => att(n)); }); };
   new MutationObserver((L) => { for (const m of L) { if (m.type === "attributes") styl(m.target); else if (m.target.tagName === "STYLE") feuille(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1) { styl(n); if (n.tagName === "STYLE") feuille(n); if (n.firstElementChild) n.querySelectorAll('[style*="nxm:"]').forEach(styl); } } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
   const sa = Element.prototype.setAttribute; Element.prototype.setAttribute = function (k, v) { const t = this.tagName; if (k === "src" && t === "IMG") return poseIm(this, v, (x) => sa.call(this, k, x)); return sa.call(this, k, k === "src" || k === "href" && t === "LINK" ? racine(v) : v); };
   const vrai = window.fetch.bind(window), rep = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "Content-Type": "application/json" } });
@@ -73,7 +74,7 @@
   }
   window.fetch = async (u, o) => {
     const q = typeof u === "string" || u instanceof URL ? null : u; let a = String(q?.url || u); const k = court(a); if (/^\/api\//.test(k)) a = S + k;
-    if (a.startsWith("nxm:")) { await SONS; await PLUS; const l = lien(a.slice(4)); return l ? vrai(l) : rep({}, 404); }
+    if (a.startsWith("nxm:")) { await (a.slice(4) in DP ? besoin(a.slice(4)) : SONS.then(() => PLUS)); const l = lien(a.slice(4)); return l ? vrai(l) : rep({}, 404); }
     if (a.startsWith(S + "/api")) {
       const m = String(o?.method || q?.method || "GET").toUpperCase(), p = a.slice(S.length + 4).split("?")[0]; let b = {};
       if (m !== "GET") { try { b = JSON.parse(typeof o?.body === "string" ? o.body : q ? await q.text() : "{}"); } catch (_) { b = {}; } }
