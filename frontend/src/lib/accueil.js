@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { poserDoc, docDe, useThemeState } from "@/lib/themeStore";
 import { BLOCS, blocOf } from "@/lib/blocs";
+import { cleSortie, quoiSortie } from "@/lib/sorties";
 
 const CLE = "accueil";
 // Ce qu'on montre et la manière de le montrer ne dépendent plus l'un de l'autre (1er janv. 2027, Brichel) : tout présentoir va avec n'importe quelles œuvres, en cartes ou en objets. Seule la tranche demande un objet.
@@ -13,7 +14,7 @@ export const DISPO = { cartes: COMMUNS, objets: [COMMUNS[0], ["tranche", "Sur la
 export const dispoDe = (r) => DISPO[r.o ? "objets" : "cartes"];
 // ce qu'une rangée montre : la question, séparée du reste
 export const SOURCES = [["tout", "Mes œuvres", "Toutes, dans ton ordre"], ["g", "Un genre", "Films, livres, séries…"], ["w", "Mon choix", "Celles que tu choisis"], ["d", "Dernières sorties", "Les plus récentes"], ["reprendre", "Reprendre", "Là où le visiteur s'est arrêté"], ["coeurs", "Coups de cœur", "Ce que le visiteur a aimé"]];
-export const sourceDe = (s = {}) => (s.r === "nouveautes" ? "d" : s.r || (s.w ? "w" : s.d ? "d" : s.g ? "g" : "tout"));
+export const sourceDe = (s = {}) => (s.r === "nouveautes" || s.u ? "d" : s.r || (s.w ? "w" : s.d ? "d" : s.g ? "g" : "tout"));
 // les rangées du visiteur (1er janv. 2027, Brichel) : reprendre, ses coups de cœur, ce qui vient de sortir. Elles remplacent « Ta pile » et les chiffres.
 export const PERSO = { reprendre: ["Reprendre", "続", "Là où le visiteur s'est arrêté"], coeurs: ["Coups de cœur", "愛", "Ce qu'il a aimé ou mis de côté"], nouveautes: ["Nouveautés", "新", "Ce qui vient de sortir, tout seul"] };
 // chacune son présentoir : elles ne se confondent jamais avec les étagères
@@ -26,14 +27,16 @@ export const vraieDispo = (r, n) => { const x = dispoDe(r).find(([k]) => k === r
 const quand = (x) => x.it.sorti_le || x.it.created_at || "";
 export function oeuvresDe(r, rayons, toutes, perso) {
   const s = r.s || {}; if (s.r) return perso?.[s.r] || []; if (s.w) return s.w.map((id) => toutes.find((x) => x.id === id)).filter(Boolean);
+  if (s.u) return s.u.map((u) => { const x = toutes.find((y) => y.id === u.id); return x && { ...x, u, cle: cleSortie(u), sub: u.unit === "oeuvre" ? x.sub : quoiSortie({ ...u, n: 1 }) }; }).filter(Boolean); // des sorties choisies une par une : une œuvre, un chapitre, un épisode, un titre
   const L = s.g ? rayons.find((k) => k.key === s.g)?.list || [] : toutes; return s.d ? [...L].sort((a, b) => (quand(a) < quand(b) ? 1 : -1)).slice(0, s.d) : L;
 }
 export function nomDe(r, rayons, n) {
   if (r.t) return r.t; if (PERSO[r.s?.r]) return PERSO[r.s.r][0]; const s = r.s || {}, g = s.g && rayons.find((k) => k.key === s.g)?.label;
+  if (s.u) return n === 1 ? "Vient de sortir" : "Mes dernières sorties";
   if (s.d) return s.d === 1 ? (g ? `${g}, ma dernière sortie` : "Vient de sortir") : g ? `${g}, mes dernières sorties` : "Mes dernières sorties";
   if (s.w) return n === 1 ? "À l'affiche" : "Mon choix"; return g || "Toutes mes œuvres";
 }
-export const kanjiDe = (r, rayons) => (PERSO[r.s?.r] ? PERSO[r.s.r][1] : r.s?.g ? rayons.find((k) => k.key === r.s.g)?.kanji : r.s?.d ? "新" : r.s?.w ? "選" : "全") || "全";
+export const kanjiDe = (r, rayons) => (PERSO[r.s?.r] ? PERSO[r.s.r][1] : r.s?.g ? rayons.find((k) => k.key === r.s.g)?.kanji : r.s?.d || r.s?.u ? "新" : r.s?.w ? "選" : "全") || "全";
 
 // tant que l'artiste n'a rien composé, l'accueil reste celui qu'il avait : sa vue de l'Explorer et ses trois genres
 export function rangeesDepart({ vue, montres, objets, look }) {

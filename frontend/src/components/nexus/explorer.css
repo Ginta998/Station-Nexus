@@ -1,6 +1,6 @@
 /* Explorer et page d'une œuvre (30 déc. 2026). Couleurs et polices : celles du thème. */
 .xp{--e:cubic-bezier(.16,.84,.3,1);--mu:var(--muted,var(--text-secondary));--sf:var(--bg,var(--bg-primary));--acc:var(--brand);--fil:color-mix(in srgb,var(--ink,var(--text-primary)) 15%,transparent);--ti:var(--font-display,serif);position:relative;scroll-margin-top:90px;color:var(--ink,var(--text-primary));font-family:var(--font-body)}
-.xp button,.po button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.xp button:where(:not(.ax-vol,.ax-cover)),.po button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
 .xp :focus-visible,.po :focus-visible{outline:2px solid var(--brand);outline-offset:4px}
 .xp svg,.po svg:not(.nx-rate svg,svg.nx-rate){width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;flex:none}
 .xp-mt{font-size:14px;letter-spacing:.02em;color:var(--mu,var(--text-secondary));font-variant-numeric:tabular-nums}
@@ -159,7 +159,7 @@
 /* la planche : sous les objets seulement, une carte ne se pose pas */
 .xp:not([data-et=aucune]) .xp-v.obj+.xp-so{padding-top:24px;margin-top:0}.xp:not([data-et=aucune]) .xp-v.obj+.xp-so::after{display:none}
 .xp:not([data-et=aucune]) .xp-v.obj+.xp-so::before{left:-60px;width:calc(100% + 120px);height:10px}.xp:not([data-et=aucune]) .xp-gr .xp-v.obj+.xp-so::before{left:-24px;width:calc(100% + 48px)}
-:is(.et-bois) .xp .obj+.xp-so::before{background:linear-gradient(180deg,#8a5a32,#5a3a1f 45%,#3a2413)}.et-metal .xp .obj+.xp-so::before{height:7px!important;background:linear-gradient(180deg,#c9ced3,#7d848b 45%,#4a5056)}.et-verre .xp .obj+.xp-so::before{height:5px!important;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(160,190,220,.25))}.et-papier .xp .obj+.xp-so::before{height:3px!important;background:color-mix(in srgb,var(--ink,var(--text-primary)) 60%,transparent)}
+.xp[data-et=bois] .obj+.xp-so::before{background:linear-gradient(180deg,#8a5a32,#5a3a1f 45%,#3a2413)}.xp[data-et=metal] .obj+.xp-so::before{height:7px!important;background:linear-gradient(180deg,#c9ced3,#7d848b 45%,#4a5056)}.xp[data-et=verre] .obj+.xp-so::before{height:5px!important;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(160,190,220,.25))}.xp[data-et=papier] .obj+.xp-so::before{height:3px!important;background:color-mix(in srgb,var(--ink,var(--text-primary)) 60%,transparent)}
 /* ==== quand on touche une œuvre ==== */
 .xp[data-sv=suit] .xp-cadre,.xp[data-sv=suit] .xp-ob{transition:transform .25s ease-out}
 .xp[data-sv=reflet] .xp-v::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%) 130% 0/260% 100% no-repeat;border-radius:min(var(--radius-base,8px),10px)}.xp[data-sv=reflet] .xp-v.obj::after{display:none}
@@ -232,10 +232,10 @@
 .xp-bac .xp-v:not(.obj)::after{content:"";position:absolute;z-index:-1;left:3%;right:3%;bottom:-6px;height:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent)}.xp-bac .xp-ob::after{bottom:-5px;height:12px}
 .so-xp .xp-bac .so-n{padding-bottom:4px}
 /* sur le papier, les textes sont à l'encre */
-.et-papier .xp-bac :is(.xp-so,.xp-ph){--text-primary:#2b241b;--mu:#66594a;color:#2b241b!important}
+.xp[data-et=papier] .xp-bac :is(.xp-so,.xp-ph){--text-primary:#2b241b;--mu:#66594a;color:#2b241b!important}
 /* sur le bois et le métal, toujours sombres, les textes sont clairs, même avec un thème clair */
-:is(.et-bois,.et-metal) .xp-bac{--text-primary:#f6ecdd;--text-secondary:#d9cab4;--ink:#f6ecdd;--muted:#d9cab4}:is(.et-bois,.et-metal) .xp-bac :is(.xp-so,.xp-ph){--mu:#d9cab4;color:#f6ecdd!important}:is(.et-bois,.et-metal) .xp-bac .xp-ph b{color:#fff}:is(.et-bois,.et-metal) .xp-bac>.ax-rack-tag{color:#d9cab4}
-.xp-bac>.ax-rack-tag b{color:color-mix(in srgb,var(--brand) 42%,var(--text-primary))}.et-papier .xp-bac>.ax-rack-tag b{color:color-mix(in srgb,var(--brand) 34%,#2b241b)}.xp-bac>.ax-rack-tag{font-size:13px;color:color-mix(in srgb,var(--text-primary) 86%,transparent)}
+.xp:is([data-et=bois],[data-et=metal]) .xp-bac{--text-primary:#f6ecdd;--text-secondary:#d9cab4;--ink:#f6ecdd;--muted:#d9cab4}.xp:is([data-et=bois],[data-et=metal]) .xp-bac :is(.xp-so,.xp-ph){--mu:#d9cab4;color:#f6ecdd!important}.xp:is([data-et=bois],[data-et=metal]) .xp-bac .xp-ph b{color:#fff}.xp:is([data-et=bois],[data-et=metal]) .xp-bac>.ax-rack-tag{color:#d9cab4}
+.xp-bac>.ax-rack-tag b{color:color-mix(in srgb,var(--brand) 42%,var(--text-primary))}.xp[data-et=papier] .xp-bac>.ax-rack-tag b{color:color-mix(in srgb,var(--brand) 34%,#2b241b)}.xp-bac>.ax-rack-tag{font-size:13px;color:color-mix(in srgb,var(--text-primary) 86%,transparent)}
 /* ==== la lumière sur l'œuvre (lumiere.js) ==== */
 .xp-lu,.xp-rf,.xp-fd{display:none}
 .xp:not([data-rf=aucun]) .xp-lu{display:block;position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;clip-path:var(--cp,none);pointer-events:none}.xp-t{z-index:3!important}
@@ -275,7 +275,7 @@
 .xp-nr>.xp-bac{border-inline:0!important}.xp-ray .xp-cadre{box-shadow:0 1px 0 rgba(255,255,255,.05),0 10px 20px -10px rgba(0,0,0,.75)}
 .so-xp .xp-v.xp-v.xp-v:not(.ti){transform:none!important}
 .xp-l.mi{scroll-snap-type:x mandatory}.xp-l.mi>.xp-c{scroll-snap-align:center}.xp-l.mi .xp-v{transform-origin:50% 50%!important}.xp-l.mi .xp-c.ch .xp-v{scale:1.09!important}.xp-l.mi .xp-so{justify-content:center;text-align:center}.xp-l.mi .xp-so i{display:none}.xp-l.mi .xp-c:not(.ch) .xp-so{opacity:0}.xp-l.mi .xp-so{transition:opacity .3s}
-html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
+html[data-clair] .xp-fd img,.xp[data-et=papier] .xp-fd img{opacity:.16}
 @media(max-width:800px){.xp-ray .xp-so{gap:6px}.xp-ray .xp-so b{font-size:14px;line-height:1.25}.xp-ray .xp-c:not(.long) .xp-so i{display:none}.xp-r h3{font-size:22px}.xp-r header{margin-bottom:8px;min-height:44px}.xp-r .long .xp-t b{font-size:min(21px,calc(var(--tw)/var(--lm)/.62))}}
 /* ==== les dessins de cartes (31 déc., choisis par Brichel sur huit) : Nexus, Signal, Sceau. L'image n'est jamais recouverte par la plaque ==== */
 .xp-d{display:none;position:absolute;inset:0;z-index:1;container-type:size;font-family:"Chakra Petch","Rajdhani",var(--ti);color:#eaf1ff;pointer-events:none}.xp-d>*{position:absolute;font-style:normal}
@@ -318,7 +318,7 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 .xp-l.tr :is(.xp-ob,.xp-ob *,.xp-cadre){pointer-events:none!important}
 .xp[data-ds=signal] .xp-l.tr .xp-im{filter:none!important}.xp-l.tr .xp-d b{overflow-wrap:normal}
 .xp-ph.gr{display:block;flex:0 1 46%;max-width:46%}.xp-ph.gr b{display:block;margin-bottom:10px;font:600 min(clamp(22px,2.3vw,40px),calc(var(--tw)*.44/var(--lm)/.6))/1.08 var(--ti);color:var(--text-primary);text-wrap:balance;overflow-wrap:break-word}.xp-l.tr>.xp-c:not(.ch) .xp-ph{display:none}.xp-l.tr>.xp-c.ch .xp-ph{animation:xpFo .45s .12s ease backwards}.xp-l.tr .xp-c.ch:has(.xp-ph) .xp-so{visibility:hidden!important;height:0!important;margin-top:14px!important}
-.et-papier .xp-bac .xp-ph b{color:#2b241b}
+.xp[data-et=papier] .xp-bac .xp-ph b{color:#2b241b}
 /* la carte ouverte en largeur montre son titre */
 .xp .xp-l.tr .xp-cadre>.xp-im{object-position:50% 40%}
 .so-ch.deux{font-size:calc(var(--h)*.42);letter-spacing:-.05em}
@@ -415,3 +415,27 @@ html[data-clair] .xp-fd img,.et-papier .xp-fd img{opacity:.16}
 .po-tour.seul .xp-ob::after{display:none}
 .cpo-fi.f-vitrine::after{content:"";position:absolute;left:50%;top:76px;width:84px;height:13px;margin-left:-42px;border-radius:50%;background:color-mix(in srgb,var(--brand) 46%,var(--bg-primary));box-shadow:0 2px 0 var(--brand)}.cpo-fi.f-vitrine>i{z-index:1}
 @container po (max-width:699px){.po.f-objet .po-p{padding-top:54px!important;gap:10px!important}}.po.gr .po-tour.seul::before{bottom:-4px;height:44px}
+
+.co-t small{display:block;font:400 15px/1.3 var(--font-body);opacity:.8}
+
+/* ==== le rayon de chaque rangée (1er janv. 2027, Brichel : « je change le rayon mais ça ne fait rien et c'est moche ») : un fond, une planche, sa tranche éclairée ==== */
+[data-et=bois]{--rf:radial-gradient(90% 70% at 50% 0,rgba(255,196,128,.2),transparent 70%),repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 1px,transparent 1px 148px),repeating-linear-gradient(90.4deg,rgba(255,220,180,.022) 0 2px,transparent 2px 9px),linear-gradient(180deg,#2c1b10,#1d110a);--r2:repeating-linear-gradient(90.6deg,rgba(0,0,0,.14) 0 1px,transparent 1px 11px),linear-gradient(180deg,#a87146,#7c4e2c 46%,#4a2c18);--r3:#e0ab74;--rh:17px;--rl:#4a2c18}
+[data-et=verre]{--rf:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.055) 30% 36%,transparent 36% 41%,rgba(255,255,255,.03) 41% 43%,transparent 43%),linear-gradient(180deg,rgba(190,220,240,.1),rgba(190,220,240,.03));--r2:linear-gradient(180deg,rgba(236,248,255,.75),rgba(168,206,226,.34) 30%,rgba(120,170,196,.42));--r3:rgba(255,255,255,.95);--rh:10px;--rl:rgba(210,232,246,.35)}
+[data-et=metal]{--rf:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),radial-gradient(80% 70% at 50% 0,rgba(210,226,240,.13),transparent 70%),linear-gradient(180deg,#22262a,#14171a);--r2:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),linear-gradient(180deg,#d5dbe0,#8d959d 40%,#525960);--r3:#fff;--rh:12px;--rl:#3c4248}
+[data-et=papier]{--rf:radial-gradient(rgba(43,36,29,.05) 1px,transparent 1.2px) 0 0/4px 4px,linear-gradient(180deg,#f7f1e4,#ebe1cd);--r2:linear-gradient(180deg,#fffaf0,#dccfb6);--r3:#fff;--rh:9px;--rl:rgba(43,36,29,.22)}
+.sx-exp.acx .xp:is([data-et=bois],[data-et=verre],[data-et=metal],[data-et=papier]) .nx-root .ax-rack.xp-bac{background:var(--rf);border-color:var(--rl);box-shadow:none}
+.xp:is([data-et=bois],[data-et=verre],[data-et=metal],[data-et=papier]) .ax-rack.xp-bac::before{display:none}
+.sx-exp .xp:is([data-et=bois],[data-et=verre],[data-et=metal],[data-et=papier]) .nx-root .ax-rack.xp-bac::after{height:var(--rh);background:var(--r2);box-shadow:inset 0 1px 0 var(--r3),0 14px 18px -8px rgba(0,0,0,.55)}
+.sx-exp .xp[data-et=papier] .nx-root .ax-rack.xp-bac::after{box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(43,36,29,.4),0 8px 12px -6px rgba(43,36,29,.35)}
+.xp[data-et=papier] .xp-bac{--text-primary:#2b241b;--text-secondary:#66594a;color:#2b241b}
+/* ce qu'on choisit, en petit */
+.cpo-ra{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:0 0 26px;background:var(--rf,linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 5%,var(--bg-primary)),color-mix(in srgb,var(--text-primary) 13%,var(--bg-primary))));overflow:hidden}.cpo-ra i{width:11px;height:44px;background:linear-gradient(90deg,rgba(255,255,255,.2),transparent 30% 70%,rgba(0,0,0,.4)),#7c2f2b}.cpo-ra i:nth-child(2){height:49px;background-color:#274a63}.cpo-ra i:nth-child(3){height:41px;background-color:#c39a4b}.cpo-ra i:nth-child(4){width:30px;height:46px;margin-left:5px;background:center/cover #3b3550}
+.cpo-ra u{position:absolute;left:0;right:0;bottom:26px;height:var(--rh,9px);translate:0 100%;background:var(--r2,linear-gradient(180deg,color-mix(in srgb,var(--brand) 40%,var(--text-primary)),color-mix(in srgb,var(--text-primary) 24%,var(--bg-primary))));box-shadow:inset 0 1px 0 var(--r3,var(--brand))}.cpo-ra[data-et=aucune]{background:none}.cpo-ra[data-et=aucune] u{display:none}.cpo-ra[data-et=planche]{background:none}
+/* ==== sur la tranche, les objets : les vrais volumes d'Alexandrie, côte à côte ; celui qu'on touche se présente de face ==== */
+.xp-al{position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:calc(30px/var(--za)) var(--pad) 0;height:calc((30px + var(--bhx))/var(--za));zoom:var(--za);box-sizing:border-box;outline:0}.xp-al::-webkit-scrollbar{display:none}
+.xp-pl~.xp-al{margin-bottom:calc((var(--rh) + 24px)/var(--za))}.xp-pl~.xp-al-s{margin-top:0!important}.xp-al .ax-cover{margin:0 18px 0 16px}.xp-al .ax-cover:first-child{margin-left:2px}.xp-al .ax-cover:focus-visible,.xp-al .ax-vol:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.xp-al-t{align-self:center;flex:0 1 420px;min-width:220px;margin-left:34px;color:var(--text-primary)}.xp-al-t b{display:block;font:600 34px/1.1 var(--font-display);text-wrap:balance}.xp-al-t span{display:block;margin-top:10px;font:400 18px/1.45 var(--font-body);color:var(--text-secondary)}
+.xp-al-s{margin:calc(var(--rh,12px) + 14px) var(--bo) 0!important;position:relative;z-index:1}.xp-al-s .xp-so{margin:0!important;padding:0!important}
+.mi-al{display:block;position:relative;width:100%;overflow:hidden}.mi-al>span{position:absolute;left:0;bottom:3px;width:300%;display:flex;align-items:flex-end;gap:4px;transform:scale(.31);transform-origin:0 100%;padding-left:24px;box-sizing:border-box}.mi-al::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--brand) 60%,var(--text-primary))}.mi-al :is(.ax-vol,.ax-cover){animation:none}.mi-al .ax-cover{transform:none;margin:0 14px}
+/* un objet posé sur un rayon : son signet ne pend pas sous la planche */
+.xp-ray .xp-ob .nx-ribbon,.mi-r .xp-ob .nx-ribbon{display:none}

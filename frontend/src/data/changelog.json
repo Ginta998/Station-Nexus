@@ -8,6 +8,7 @@
       "groups": {
         "Nouveau": [
           "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus en sorte (pellicule ou points d'imprimerie) et en taille.",
+          "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
           "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
           "Les crédits d'une œuvre se lisent en liste ou en défilement.",
           "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
@@ -345,6 +346,7 @@
           "Widget « Mes vinyles » : tes albums préférés, un vinyle à la fois, avec sa pochette. Trois styles : en carte, posé sur un petit socle sans aucun fond, ou le disque seul. Le socle se choisit : bois, verre, métal, marbre, béton, la couleur du thème, ou rien."
         ],
         "Amélioré": [
+          "« Sur la tranche » montre tes objets comme dans Alexandrie : les vrais volumes côte à côte, et celui qu'on touche sort pour montrer sa couverture.",
           "« Modifier mon accueil » est plus court : la prochaine sortie et l'annonce ne font plus qu'un, le nom et la fiche d'une œuvre se règlent dans « Composer la page ».",
           "Braises, lucioles et particules ne se ressemblent plus : les braises montent et finissent en cendre, les lucioles s'éteignent et se rallument, les particules flottent comme de la poussière.",
           "Le style Signal garde les vraies couleurs de tes œuvres.",
@@ -562,6 +564,8 @@
           "YouTube : accès en lecture seule, clé chiffrée, et tout s'efface quand tu débranches ton compte."
         ],
         "Corrigé": [
+          "Le rayon choisi pour une rangée (bois, verre, métal, papier) s'applique enfin à elle, avec des matières refaites qu'on voit avant de choisir.",
+          "Dans Composer, « Ajouter » se lit sur un décor clair : plus d'ombre floue.",
           "Un thème de la Station que tu retouches reste visible de tes visiteurs : il passait en privé sans prévenir.",
           "En grand écran, l'affiche est plus petite et respire au-dessus. Le grain de l'écran est plus calme.",
           "« Ajouter » répond tout de suite, même quand la page vient de s'ouvrir.",

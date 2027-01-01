@@ -277,18 +277,6 @@ html,body{overflow-x:clip}
 .sx-exp .nb:empty{display:none}
 
 /* =================== Rayons : étagères et objets (réglages du thème) =================== */
-.sx-exp.et-bois .nx-root .ax-rack{background:linear-gradient(180deg,rgba(40,24,12,.55),rgba(26,15,8,.85));border-color:#4a2f1a;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sx-exp.et-bois .nx-root .ax-rack::before{background:radial-gradient(60% 90% at 50% 0%,rgba(255,190,120,.16),transparent 72%)}
-.sx-exp.et-bois .nx-root .ax-rack::after{height:14px;bottom:24px;background:linear-gradient(180deg,#8a5a32,#5a3a1f 40%,#3a2413);box-shadow:0 10px 18px -6px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,210,160,.4)}
-.sx-exp.et-verre .nx-root .ax-rack{background:color-mix(in srgb,var(--bg-primary) 30%,transparent);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
-.sx-exp.et-verre .nx-root .ax-rack::after{height:6px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12));box-shadow:0 8px 20px rgba(255,255,255,.08)}
-.sx-exp.et-metal .nx-root .ax-rack{background:linear-gradient(180deg,#1c1f22,#121416);border-color:#3a3f44;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sx-exp.et-metal .nx-root .ax-rack::after{height:10px;background:linear-gradient(180deg,#c9ced3,#7d848b 45%,#4a5056);box-shadow:0 8px 16px -6px #000}
-.sx-exp.et-papier .nx-root .ax-rack{background:radial-gradient(rgba(43,36,29,.05) 1px,transparent 1.2px) 0 0/4px 4px,#f1e9da;border-color:rgba(43,36,29,.2);-webkit-backdrop-filter:none;backdrop-filter:none}
-.sx-exp.et-papier .nx-root .ax-rack::after{height:3px;background:#2b241d;box-shadow:none}
-.sx-exp.et-papier .nx-root .ax-rack :is(.ax-rack-tag,.ax-rack-k){color:#2b241d}
-.sx-exp.et-aucune .nx-root .ax-rack{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sx-exp.et-aucune .nx-root .ax-rack::before,.sx-exp.et-aucune .nx-root .ax-rack::after{display:none}
 /* les rayons ne bougent pas au repos : des dizaines d'objets animés en continu, c'était ce qui alourdissait tout */
 .sx-exp.ob-h-eclaire .nx-shelf .ax-rail>:hover{filter:drop-shadow(0 0 20px color-mix(in srgb,var(--brand) 70%,transparent))}
 .sx-exp.ob-h-tourne .nx-shelf .ax-rail>:hover{transform:perspective(700px) translateY(-14px) rotateY(-24deg)}
@@ -480,5 +468,3 @@ html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel .lt::af
 /* les rayons de l'Explorer arrivent en fondu quand les œuvres sont chargées (au lieu de surgir) */
 .sx-exp .nx-root .ax-rack{animation:nbArrive .55s ease backwards}
 /* rayons de bois et de métal, toujours sombres : leurs titres restent clairs, même dans un thème clair */
-.sx-exp:is(.et-bois,.et-metal) .nx-root .ax-rack{--text-primary:#f6ecdc;--text-secondary:#d3c3ab;--ink:#f6ecdc;--muted:#d3c3ab;--brand-t:#f0c58e;color:#f6ecdc}
-.sx-exp:is(.et-bois,.et-metal) .nx-root .ax-rack-tag b{color:#f0c58e!important}

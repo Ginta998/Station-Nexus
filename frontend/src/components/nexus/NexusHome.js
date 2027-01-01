@@ -13,7 +13,7 @@ import { posterUrl, updateCreation, listJournal } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
 import { Nexus, useObjets } from "./Explorer";
-import { quoiSortie, ilYa } from "@/lib/sorties";
+import { quoiSortie, ilYa, ouvrirSortie } from "@/lib/sorties";
 import PageOeuvre from "./PageOeuvre";
 import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import "@/components/atelier/alexandrie.css";
@@ -52,6 +52,7 @@ export default function NexusHome({ all = [], cats = [], settings, sorties = [],
   const nav = useNavigate();
   const { sfx, playAmbient, isAdmin, favorites = [], wishlist = [], toggleWish, isWished } = useApp();
   const qc = useQueryClient();
+  const [vise, setVise] = useState(null); // le chapitre ou l'épisode que la rangée montrait
   const [sel, setSel] = useState(null);       // œuvre choisie : sa notice est ouverte
   const catOf = useMemo(() => Object.fromEntries(cats.map((c) => [c.key, c])), [cats]);
   const sortedCats = useMemo(() => [...cats].sort((a, b) => (a.order || 0) - (b.order || 0)), [cats]);
@@ -92,7 +93,7 @@ export default function NexusHome({ all = [], cats = [], settings, sorties = [],
   const markSeen = (id) => { try { const seen = JSON.parse(localStorage.getItem("sx_wish_seen") || "{}"); seen[id] = new Date().toISOString(); localStorage.setItem("sx_wish_seen", JSON.stringify(seen)); } catch (_) { /* rien */ } setNews((n) => { const m = { ...n }; delete m[id]; return m; }); };
   const cur = sel && books.find((x) => x.id === sel);
   const objets = useObjets(settings);
-  const pick = (id) => { sfx?.("nav"); setSel(id); if (news[id]) markSeen(id); };
+  const pick = (id, u) => { sfx?.("nav"); setVise(u && u.unit !== "oeuvre" ? u : null); setSel(id); if (news[id]) markSeen(id); };
   // Seul l'accès rapide reprend la lecture ; partout ailleurs (rayons, carte, arcade) on entre dans l'univers, sur son accueil.
   // Le lancement (l'objet qui s'ouvre, puis l'entrée dans le monde) est celui de toute la Station : LaunchHost.
   const start = useCallback((x, quick = false) => { if (!x) return; window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: x.id, quick } })); }, []);
@@ -114,7 +115,7 @@ export default function NexusHome({ all = [], cats = [], settings, sorties = [],
   ] });
 
   // l'accueil ne se redessine pas quand une page s'ouvre par-dessus : ses gestes gardent la même identité
-  const vif = useRef({}); vif.current = { menuFor, pick, start }; const menuS = useCallback((x) => () => vif.current.menuFor(x)(), []), ouvreS = useCallback((x) => vif.current.pick(x.id), []), lanceS = useCallback((x, vite) => vif.current.start(x, vite === true), []);
+  const vif = useRef({}); vif.current = { menuFor, pick, start }; const menuS = useCallback((x) => () => vif.current.menuFor(x)(), []), ouvreS = useCallback((x) => vif.current.pick(x.id, x.u), []), sortieS = useCallback((x) => ouvrirSortie({ ...x.u, id: x.id }), []), lanceS = useCallback((x, vite) => vif.current.start(x, vite === true), []);
 
   // Reprendre, Coups de cœur (avec Ma liste), Nouveautés
   const neuves = useMemo(() => { const m = new Map(); sorties.forEach((x) => { if (!m.has(x.id)) m.set(x.id, x); }); return m; }, [sorties]);
@@ -128,9 +129,9 @@ export default function NexusHome({ all = [], cats = [], settings, sorties = [],
   };
 
   const toutes = useMemo(() => shelves.flatMap((r) => r.list), [shelves]), chR = useRef(null); chR.current = onChercher; const chercher = useCallback(() => chR.current?.(), []);
-  const partage = useMemo(() => ({ rayons: shelves, toutes, perso, covers, objets, etat, admin: !!isAdmin, chercher, onOuvrir: ouvreS, onLancer: lanceS, menuFor: menuS }), [shelves, toutes, perso, covers, objets, etat, isAdmin, chercher, ouvreS, lanceS, menuS]);
-  useEffect(() => { const f = (e) => { if (e.detail?.id) setSel(e.detail.id); }; window.addEventListener("nx-fiche", f); return () => window.removeEventListener("nx-fiche", f); }, []);
+  const partage = useMemo(() => ({ rayons: shelves, toutes, perso, covers, objets, etat, admin: !!isAdmin, chercher, onOuvrir: ouvreS, onLancer: lanceS, onSortie: sortieS, menuFor: menuS }), [shelves, toutes, perso, covers, objets, etat, isAdmin, chercher, ouvreS, lanceS, menuS]);
+  useEffect(() => { const f = (e) => { if (e.detail?.id) { setVise(null); setSel(e.detail.id); } }; window.addEventListener("nx-fiche", f); return () => window.removeEventListener("nx-fiche", f); }, []);
   return (<Nexus.Provider value={partage}>{children}
-    {cur && <PageOeuvre key={cur.id} x={cur} cover={covers[cur.id]} plein={fiche === "plein"} type={ftype} objets={objets} progresDe={progressOf} onFermer={() => setSel(null)} onLancer={start} />}
+    {cur && <PageOeuvre key={cur.id} x={cur} vise={vise} cover={covers[cur.id]} plein={fiche === "plein"} type={ftype} objets={objets} progresDe={progressOf} onFermer={() => setSel(null)} onLancer={start} />}
     <ContextMenuHost /></Nexus.Provider>);
 }
