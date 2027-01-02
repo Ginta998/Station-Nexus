@@ -1,0 +1,224 @@
+{
+ "versions": [
+  {
+   "version": "1.47.0-20270102-0101",
+   "built_at": "2027-01-02T01:02:45.431460+00:00",
+   "base_commit": "6e47959f",
+   "requires_api": 14,
+   "js": [
+    "static/js/main.c79215e6.js"
+   ],
+   "css": [
+    "static/css/main.217a9ed2.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Le nom de ta Station a sept présentations : Titre, Géant, Discret, D'un bord à l'autre, Magazine, Générique et Vertical.",
+    "Créer un objet tient sur un seul écran : l'objet reste en haut, tel qu'il sera sur ta Station, et tu passes d'une section à l'autre (Objet, Reliure, Étui, Couleurs, Titre).",
+    "Grand écran : derrière l'œuvre, le fond du thème ou l'image de l'œuvre, qui change avec elle. Sans image de fond, c'est sa couverture, floue.",
+    "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix en",
+    "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
+    "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus",
+    "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
+    "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
+    "Les crédits d'une œuvre se lisent en liste ou en défilement.",
+    "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
+    "La taille des œuvres et leurs espaces se règlent en glissant, pour chaque rangée.",
+    "Ce que tu montres et la manière de le montrer sont séparés : tes œuvres, un genre, ton choix, les dernières sorties ou ce que le visiteur a commencé, en chiffres, sur l'estrade, en vitrine, en constellation ou autrement, en cartes comme en objets.",
+    "La fiche Objet se prend en main : tourne l'œuvre du doigt pour voir sa tranche et son dos. Une nouvelle fiche, Vitrine, la fait tourner seule sur son socle.",
+    "Texte et image : un bloc à toi sur l'accueil, pour dire bienvenue, annoncer ou te présenter. Six modèles, autant de fois que tu veux, avec un bouton si tu en veux un.",
+    "Le soutien a quatre modèles de plus : toutes tes cartes, tes cartes en main, une carte en grand, le coupon. Son titre, son texte et son bouton se changent dans Mon accueil.",
+    "Une rangée se règle dans l'ordre : cartes ou objets, comment les poser, puis son style. Chaque effet se voit sur une vraie œuvre.",
+    "Chaque bloc de l'accueil a son crayon : journal de bord, vision, univers, embarquement, soutien.",
+    "aA est aussi dans la fiche d'une œuvre et dans les menus de Mon accueil.",
+    "Dans Mon accueil, chaque rangée a quatre pages : ses œuvres, son présentoir, son style et son bloc. Tous les présentoirs vont avec toutes les rangées.",
+    "Sous les œuvres : rien, leur titre, des étiquettes, ou les deux. La première œuvre d'une rangée peut être en paysage ou comme les autres.",
+    "La fiche d'une œuvre a huit types, choisis avec le crayon de la fiche, et s'ouvre en panneau ou en plein écran.",
+    "Le crayon de la une permet aussi de changer sa forme.",
+    "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » montre tous les modèles en images, en trois sections : tes œuvres, le visiteur, ta Station.",
+    "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
+    "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
+    "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
+    "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
+    "Les présentoirs reviennent : Reprendre sur son comptoir, Coups de cœur en vitrines, Nouveautés avec ses grands chiffres. Chaque rangée peut les prendre, ou devenir une liste.",
+    "Le style et les effets des cartes et des objets se règlent avec le crayon d'une rangée, pour elle seule ou pour toutes. Ils ne sont plus dans l'éditeur de thème."
+   ]
+  },
+  {
+   "version": "1.47.0-20270101-2354",
+   "built_at": "2027-01-01T23:55:14.314210+00:00",
+   "base_commit": "716ab952",
+   "requires_api": 14,
+   "js": [
+    "static/js/main.185b414f.js"
+   ],
+   "css": [
+    "static/css/main.d19efecd.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Le nom de ta Station a sept présentations : Titre, Géant, Discret, D'un bord à l'autre, Magazine, Générique et Vertical.",
+    "Créer un objet tient sur un seul écran : l'objet reste en haut, tel qu'il sera sur ta Station, et tu passes d'une section à l'autre (Objet, Reliure, Étui, Couleurs, Titre).",
+    "Grand écran : derrière l'œuvre, le fond du thème ou l'image de l'œuvre, qui change avec elle. Sans image de fond, c'est sa couverture, floue.",
+    "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix en",
+    "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
+    "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus",
+    "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
+    "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
+    "Les crédits d'une œuvre se lisent en liste ou en défilement.",
+    "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
+    "La taille des œuvres et leurs espaces se règlent en glissant, pour chaque rangée.",
+    "Ce que tu montres et la manière de le montrer sont séparés : tes œuvres, un genre, ton choix, les dernières sorties ou ce que le visiteur a commencé, en chiffres, sur l'estrade, en vitrine, en constellation ou autrement, en cartes comme en objets.",
+    "La fiche Objet se prend en main : tourne l'œuvre du doigt pour voir sa tranche et son dos. Une nouvelle fiche, Vitrine, la fait tourner seule sur son socle.",
+    "Texte et image : un bloc à toi sur l'accueil, pour dire bienvenue, annoncer ou te présenter. Six modèles, autant de fois que tu veux, avec un bouton si tu en veux un.",
+    "Le soutien a quatre modèles de plus : toutes tes cartes, tes cartes en main, une carte en grand, le coupon. Son titre, son texte et son bouton se changent dans Mon accueil.",
+    "Une rangée se règle dans l'ordre : cartes ou objets, comment les poser, puis son style. Chaque effet se voit sur une vraie œuvre.",
+    "Chaque bloc de l'accueil a son crayon : journal de bord, vision, univers, embarquement, soutien.",
+    "aA est aussi dans la fiche d'une œuvre et dans les menus de Mon accueil.",
+    "Dans Mon accueil, chaque rangée a quatre pages : ses œuvres, son présentoir, son style et son bloc. Tous les présentoirs vont avec toutes les rangées.",
+    "Sous les œuvres : rien, leur titre, des étiquettes, ou les deux. La première œuvre d'une rangée peut être en paysage ou comme les autres.",
+    "La fiche d'une œuvre a huit types, choisis avec le crayon de la fiche, et s'ouvre en panneau ou en plein écran.",
+    "Le crayon de la une permet aussi de changer sa forme.",
+    "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » montre tous les modèles en images, en trois sections : tes œuvres, le visiteur, ta Station.",
+    "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
+    "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
+    "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
+    "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
+    "Les présentoirs reviennent : Reprendre sur son comptoir, Coups de cœur en vitrines, Nouveautés avec ses grands chiffres. Chaque rangée peut les prendre, ou devenir une liste.",
+    "Le style et les effets des cartes et des objets se règlent avec le crayon d'une rangée, pour elle seule ou pour toutes. Ils ne sont plus dans l'éditeur de thème."
+   ]
+  },
+  {
+   "version": "1.47.0-20270101-2204",
+   "built_at": "2027-01-01T22:05:32.026223+00:00",
+   "base_commit": "b80e465b",
+   "requires_api": 14,
+   "js": [
+    "static/js/main.27a38624.js"
+   ],
+   "css": [
+    "static/css/main.cd7500fe.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Créer un objet tient sur un seul écran : l'objet reste en haut, tel qu'il sera sur ta Station, et tu passes d'une section à l'autre (Objet, Reliure, Étui, Couleurs, Titre).",
+    "Grand écran : derrière l'œuvre, le fond du thème ou l'image de l'œuvre, qui change avec elle. Sans image de fond, c'est sa couverture, floue.",
+    "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix en",
+    "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
+    "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus",
+    "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
+    "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
+    "Les crédits d'une œuvre se lisent en liste ou en défilement.",
+    "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
+    "La taille des œuvres et leurs espaces se règlent en glissant, pour chaque rangée.",
+    "Ce que tu montres et la manière de le montrer sont séparés : tes œuvres, un genre, ton choix, les dernières sorties ou ce que le visiteur a commencé, en chiffres, sur l'estrade, en vitrine, en constellation ou autrement, en cartes comme en objets.",
+    "La fiche Objet se prend en main : tourne l'œuvre du doigt pour voir sa tranche et son dos. Une nouvelle fiche, Vitrine, la fait tourner seule sur son socle.",
+    "Texte et image : un bloc à toi sur l'accueil, pour dire bienvenue, annoncer ou te présenter. Six modèles, autant de fois que tu veux, avec un bouton si tu en veux un.",
+    "Le soutien a quatre modèles de plus : toutes tes cartes, tes cartes en main, une carte en grand, le coupon. Son titre, son texte et son bouton se changent dans Mon accueil.",
+    "Une rangée se règle dans l'ordre : cartes ou objets, comment les poser, puis son style. Chaque effet se voit sur une vraie œuvre.",
+    "Chaque bloc de l'accueil a son crayon : journal de bord, vision, univers, embarquement, soutien.",
+    "aA est aussi dans la fiche d'une œuvre et dans les menus de Mon accueil.",
+    "Dans Mon accueil, chaque rangée a quatre pages : ses œuvres, son présentoir, son style et son bloc. Tous les présentoirs vont avec toutes les rangées.",
+    "Sous les œuvres : rien, leur titre, des étiquettes, ou les deux. La première œuvre d'une rangée peut être en paysage ou comme les autres.",
+    "La fiche d'une œuvre a huit types, choisis avec le crayon de la fiche, et s'ouvre en panneau ou en plein écran.",
+    "Le crayon de la une permet aussi de changer sa forme.",
+    "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » montre tous les modèles en images, en trois sections : tes œuvres, le visiteur, ta Station.",
+    "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
+    "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
+    "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
+    "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
+    "Les présentoirs reviennent : Reprendre sur son comptoir, Coups de cœur en vitrines, Nouveautés avec ses grands chiffres. Chaque rangée peut les prendre, ou devenir une liste.",
+    "Le style et les effets des cartes et des objets se règlent avec le crayon d'une rangée, pour elle seule ou pour toutes. Ils ne sont plus dans l'éditeur de thème.",
+    "Chaque œuvre a deux images : son affiche debout, et une image paysage pour la une. Mets la tienne ou crée-la avec l'affiche. Sans elle, l'affiche se pose sur son flou."
+   ]
+  },
+  {
+   "version": "1.47.0-20270101-2134",
+   "built_at": "2027-01-01T21:35:42.514511+00:00",
+   "base_commit": "ead6b293",
+   "requires_api": 14,
+   "js": [
+    "static/js/main.d3ceafd2.js"
+   ],
+   "css": [
+    "static/css/main.fcde900f.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Créer un objet tient sur un seul écran : l'objet reste en haut, tel qu'il sera sur ta Station, et tu passes d'une section à l'autre (Objet, Reliure, Étui, Couleurs, Titre).",
+    "Grand écran : derrière l'œuvre, le fond du thème ou l'image de l'œuvre, qui change avec elle. Sans image de fond, c'est sa couverture, floue.",
+    "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix en",
+    "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
+    "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus",
+    "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
+    "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
+    "Les crédits d'une œuvre se lisent en liste ou en défilement.",
+    "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
+    "La taille des œuvres et leurs espaces se règlent en glissant, pour chaque rangée.",
+    "Ce que tu montres et la manière de le montrer sont séparés : tes œuvres, un genre, ton choix, les dernières sorties ou ce que le visiteur a commencé, en chiffres, sur l'estrade, en vitrine, en constellation ou autrement, en cartes comme en objets.",
+    "La fiche Objet se prend en main : tourne l'œuvre du doigt pour voir sa tranche et son dos. Une nouvelle fiche, Vitrine, la fait tourner seule sur son socle.",
+    "Texte et image : un bloc à toi sur l'accueil, pour dire bienvenue, annoncer ou te présenter. Six modèles, autant de fois que tu veux, avec un bouton si tu en veux un.",
+    "Le soutien a quatre modèles de plus : toutes tes cartes, tes cartes en main, une carte en grand, le coupon. Son titre, son texte et son bouton se changent dans Mon accueil.",
+    "Une rangée se règle dans l'ordre : cartes ou objets, comment les poser, puis son style. Chaque effet se voit sur une vraie œuvre.",
+    "Chaque bloc de l'accueil a son crayon : journal de bord, vision, univers, embarquement, soutien.",
+    "aA est aussi dans la fiche d'une œuvre et dans les menus de Mon accueil.",
+    "Dans Mon accueil, chaque rangée a quatre pages : ses œuvres, son présentoir, son style et son bloc. Tous les présentoirs vont avec toutes les rangées.",
+    "Sous les œuvres : rien, leur titre, des étiquettes, ou les deux. La première œuvre d'une rangée peut être en paysage ou comme les autres.",
+    "La fiche d'une œuvre a huit types, choisis avec le crayon de la fiche, et s'ouvre en panneau ou en plein écran.",
+    "Le crayon de la une permet aussi de changer sa forme.",
+    "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » montre tous les modèles en images, en trois sections : tes œuvres, le visiteur, ta Station.",
+    "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
+    "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
+    "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
+    "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
+    "Les présentoirs reviennent : Reprendre sur son comptoir, Coups de cœur en vitrines, Nouveautés avec ses grands chiffres. Chaque rangée peut les prendre, ou devenir une liste.",
+    "Le style et les effets des cartes et des objets se règlent avec le crayon d'une rangée, pour elle seule ou pour toutes. Ils ne sont plus dans l'éditeur de thème.",
+    "Chaque œuvre a deux images : son affiche debout, et une image paysage pour la une. Mets la tienne ou crée-la avec l'affiche. Sans elle, l'affiche se pose sur son flou."
+   ]
+  },
+  {
+   "version": "1.47.0-20270101-2004",
+   "built_at": "2027-01-01T20:05:33.070103+00:00",
+   "base_commit": "96e6aced",
+   "requires_api": 14,
+   "js": [
+    "static/js/main.c1a25bec.js"
+   ],
+   "css": [
+    "static/css/main.05bfb16d.css"
+   ],
+   "notes": [
+    "Tes sons de jeux, les claviers enregistrés, la gamme Hiver",
+    "Changer le thème de ta Station ne défait plus ta page : tu vois les deux pages en petit et tu choisis « Garder ma page » ou « Prendre celle du thème », et tu peux revenir à la tienne. Un thème change le style, les couleurs, les polices, le décor et les sons, jamais la place des choses ni le choix en",
+    "Composer › Comment : le format des cartes d'une rangée se choisit, debout, carré ou paysage.",
+    "Le côté anime, en options : les ombres de dessin animé se choisissent dans « Composer la page », « Toute la page » ; dans un texte, l'image peut déborder de son cadre ; dans l'éditeur de thème, onglet Effets, le titre de chapitre en grand. Le grain de chaque décor garde sa force, et se règle en plus",
+    "Une rangée de dernières sorties peut montrer exactement ce que tu choisis : une œuvre, un chapitre, un épisode ou un titre, dans ton ordre. Le visiteur l'ouvre directement.",
+    "Une image derrière une rangée ou un bloc de l'accueil : une image à toi, une de la Station, ou l'un de trois dessins. On règle combien elle s'efface.",
+    "Les crédits d'une œuvre se lisent en liste ou en défilement.",
+    "Treize ambiances de rangée qu'on reconnaît d'un coup d'œil : musée, bibliothèque, grimoire, tirages, salle obscure, néon, cristal, arcade, miroir noir, noir et blanc, estampe…",
+    "La taille des œuvres et leurs espaces se règlent en glissant, pour chaque rangée.",
+    "Ce que tu montres et la manière de le montrer sont séparés : tes œuvres, un genre, ton choix, les dernières sorties ou ce que le visiteur a commencé, en chiffres, sur l'estrade, en vitrine, en constellation ou autrement, en cartes comme en objets.",
+    "La fiche Objet se prend en main : tourne l'œuvre du doigt pour voir sa tranche et son dos. Une nouvelle fiche, Vitrine, la fait tourner seule sur son socle.",
+    "Texte et image : un bloc à toi sur l'accueil, pour dire bienvenue, annoncer ou te présenter. Six modèles, autant de fois que tu veux, avec un bouton si tu en veux un.",
+    "Le soutien a quatre modèles de plus : toutes tes cartes, tes cartes en main, une carte en grand, le coupon. Son titre, son texte et son bouton se changent dans Mon accueil.",
+    "Une rangée se règle dans l'ordre : cartes ou objets, comment les poser, puis son style. Chaque effet se voit sur une vraie œuvre.",
+    "Chaque bloc de l'accueil a son crayon : journal de bord, vision, univers, embarquement, soutien.",
+    "aA est aussi dans la fiche d'une œuvre et dans les menus de Mon accueil.",
+    "Dans Mon accueil, chaque rangée a quatre pages : ses œuvres, son présentoir, son style et son bloc. Tous les présentoirs vont avec toutes les rangées.",
+    "Sous les œuvres : rien, leur titre, des étiquettes, ou les deux. La première œuvre d'une rangée peut être en paysage ou comme les autres.",
+    "La fiche d'une œuvre a huit types, choisis avec le crayon de la fiche, et s'ouvre en panneau ou en plein écran.",
+    "Le crayon de la une permet aussi de changer sa forme.",
+    "Composer ton accueil : toute la page est une seule liste. Entre deux éléments, « Ajouter ici » montre tous les modèles en images, en trois sections : tes œuvres, le visiteur, ta Station.",
+    "Toucher une œuvre ouvre toujours sa fiche, en panneau ou en plein écran. Modifier choisit comment elle s'ouvre.",
+    "À la une, une affiche composée se voit entière, debout au téléphone et en largeur sur ordinateur, sans titre par-dessus.",
+    "Une affiche debout dans une grande place se présente : elle entière, avec son titre et son résumé à côté, sans bandes floues.",
+    "Modifier mon accueil : un bouton dans la barre du haut, à côté du thème. Il ouvre une page faite de tes images : la une, la prochaine sortie, le thème, l'ordre de la page, le nom de la Station, une annonce.",
+    "Les présentoirs reviennent : Reprendre sur son comptoir, Coups de cœur en vitrines, Nouveautés avec ses grands chiffres. Chaque rangée peut les prendre, ou devenir une liste.",
+    "Le style et les effets des cartes et des objets se règlent avec le crayon d'une rangée, pour elle seule ou pour toutes. Ils ne sont plus dans l'éditeur de thème.",
+    "Chaque œuvre a deux images : son affiche debout, et une image paysage pour la une. Mets la tienne ou crée-la avec l'affiche. Sans elle, l'affiche se pose sur son flou.",
+    "L'éditeur d'affiche montre les deux formats, debout et en paysage. Le modèle, les couleurs et le texte sont communs. En paysage, tu peux mettre une autre image et la cadrer à part.",
+    "Se détendre : une page de plus dans l'Atelier, pour les films, YouTube, la musique, les jeux et les livres, avec ce que tu avais laissé en route."
+   ]
+  }
+ ]
+}
