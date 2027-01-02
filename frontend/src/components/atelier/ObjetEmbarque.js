@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useAtelier } from "@/lib/atelier";
 import { useAtelierStore, BookAtelier } from "@/components/atelier/Manuscrit";
+import { Attente } from "@/components/Reponse";
 import { useCouche } from "@/lib/couches";
 
 // L'objet d'une œuvre écrite (reliure, couverture, papier, codex), ouvert directement depuis la page de l'œuvre :
@@ -11,6 +12,6 @@ export default function ObjetEmbarque({ msId, onClose }) {
   const store = useAtelierStore(at);
   const ms = store.list.find((m) => m.id === msId);
   useCouche(true, () => onClose());
-  if (!ms) return null;
+  if (!ms) return <Attente />; // le Manuscrit arrive : on le montre
   return <BookAtelier store={store} ms={ms} onClose={onClose} onDone={onClose} />;
 }

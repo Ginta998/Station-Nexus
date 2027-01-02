@@ -124,4 +124,4 @@ html[data-lancement="ejecte"] .nx-lf-obj .nx-box.opening .ax-disc{animation:lfDi
 .nx-box.f-vinyle :is(.nx-box-edge,.nx-box-top,.nx-box-bot){background:#d8d0bf}
 
 .nx-ov-acts button.on{background:rgba(255,255,255,.22)}
-.nx-ov-obj .et3{--z:1.25}
+.nx-ov-stage .nx-ov-obj .et3{--z:1.25}

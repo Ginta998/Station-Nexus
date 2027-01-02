@@ -94,11 +94,36 @@ export const formatRangee = (id, f) => { const H = docDe(CLE)?.hab || {}, k = "r
 export const modele = (k, v) => garder({ mod: { ...(docDe(CLE)?.mod || {}), [k]: v } });
 export const stylePartout = (st) => garder({ style: st, page: VU.page, rangees: VU.rangees.map(({ st: _, ...r }) => r) });
 
-// écrire : tout de suite à l'écran, puis au serveur dès que la main s'arrête
-let attente = 0, enCours = Promise.resolve();
-const envoyer = () => { attente = 0; const d = docDe(CLE); enCours = enCours.then(() => api.put(`/admin/themes/${CLE}`, d)).catch(() => { toast.error("Ton accueil n'a pas pu être gardé. Vérifie ta connexion, puis touche à nouveau un réglage."); }); };
-export function garder(p) { poserDoc({ rangees: null, blocs: null, sorties: null, ...(docDe(CLE) || {}), ...p, key: CLE, enabled: true, public: true }); clearTimeout(attente); attente = setTimeout(envoyer, 600); }
-if (typeof window !== "undefined") window.addEventListener("pagehide", () => { if (attente) { clearTimeout(attente); envoyer(); } });
+// écrire : tout de suite à l'écran, puis au serveur dès que la main s'arrête.
+// Un serveur qui tarde ne fait plus rien perdre (2 janv. 2027, Brichel : « j'ai souvent le même message ») : ce qui n'est pas parti reste sur l'appareil
+// et repart tout seul, jusqu'à ce qu'il soit reçu. On ne le dit que si ça dure, une fois, et on dit quand c'est gardé.
+const AGARDER = "nx-accueil-a-garder"; let attente = 0, envoi = false, rate = 0, dit = false;
+let partis = []; // les versions déjà parties : si l'une est arrivée sans qu'on le sache, on la reconnaît
+const retenir = (d) => { try { if (d) localStorage.setItem(AGARDER, JSON.stringify({ d, partis })); else localStorage.removeItem(AGARDER); } catch (_) { /* appareil plein : l'envoi suffit */ } };
+const plusTard = (ms) => { clearTimeout(attente); attente = setTimeout(envoyer, ms); };
+async function envoyer() {
+  clearTimeout(attente); attente = 0; if (envoi) return; const d = docDe(CLE); if (!d) return; envoi = true;
+  if (d.rev && !partis.includes(d.rev)) { partis = [...partis, d.rev].slice(-12); retenir(d); }
+  try {
+    const r = (await api.put(`/admin/themes/${CLE}`, d, { timeout: 45000 })).data; rate = 0; envoi = false;
+    const n = docDe(CLE), suite = n && n.rev !== d.rev; if (n && r?.updated_at) { const m = { ...n, updated_at: r.updated_at }; poserDoc(m); if (suite) retenir(m); }
+    if (suite) { plusTard(50); return; } // on a continué à régler pendant l'envoi
+    partis = []; retenir(null); if (dit) { dit = false; toast.success("Ton accueil est gardé.", { id: "nx-accueil" }); }
+  } catch (e) {
+    envoi = false; rate += 1; const st = e?.response?.status;
+    if (st === 401 || st === 403) { if (!dit) { dit = true; toast.error("Ta session est fermée : reconnecte-toi, tes réglages t'attendent sur cet appareil.", { id: "nx-accueil" }); } return; }
+    if (rate >= 3 && !dit) { dit = true; toast("Ta Station tarde à répondre. Tes réglages sont sur cet appareil et partiront tout seuls.", { id: "nx-accueil", duration: 6000 }); }
+    plusTard(Math.min(60000, 2000 * 2 ** (rate - 1)));
+  }
+}
+export function garder(p) { const d = { rangees: null, blocs: null, sorties: null, ...(docDe(CLE) || {}), ...p, key: CLE, enabled: true, public: true, rev: Math.random().toString(36).slice(2, 10) }; poserDoc(d); retenir(d); if (!envoi) plusTard(600); }
+// l'artiste rouvre sa Station : ce qui n'était pas parti repart. Les thèmes viennent d'être lus (loadThemes) ; le brouillon de cet appareil passe devant s'il est parti de la même version.
+export function reprendreAccueil() {
+  let g = null; try { g = JSON.parse(localStorage.getItem(AGARDER)); } catch (_) { /* rien */ } const d = g?.d; if (!d) return; partis = g.partis || [];
+  const s = docDe(CLE); if (s && s.updated_at && d.updated_at !== s.updated_at && !partis.includes(s.rev)) { retenir(null); return; } // modifié ailleurs depuis : la version du serveur gagne
+  poserDoc(d); plusTard(300);
+}
+if (typeof window !== "undefined") { window.addEventListener("pagehide", () => { if (attente) envoyer(); }); window.addEventListener("online", () => { if (attente) envoyer(); }); }
 
 // l'état de Composer : ouvert ou non, la rangée qu'on règle et l'étape
 let C = { on: false, sel: "", et: 0, avant: null, otee: null }; const S = new Set();
