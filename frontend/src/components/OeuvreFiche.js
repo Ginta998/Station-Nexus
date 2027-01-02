@@ -77,14 +77,14 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   useEffect(() => { const f = () => setSombre(ficheSombre()); window.addEventListener("nx-fiche-theme", f); return () => window.removeEventListener("nx-fiche-theme", f); }, []);
   // la fiche couvre tout l'écran : le monde de l'œuvre, dessous, cesse d'être peint (ses animations ne coûtent plus rien)
   useEffect(() => { const h = document.documentElement; h.classList.add("of-ouvert"); try { playMoment("fiche_ouvrir"); } catch (_) { /* rien */ } return () => h.classList.remove("of-ouvert"); }, []);
-  // les écrans de la page sont demandés d'avance : sur un serveur lent, une case touchée semblait ne rien faire (2 janv. 2027)
-  useEffect(() => { const t = setTimeout(() => { import("@/components/EditorDialog").catch(() => {}); if (ms) import("@/components/atelier/ObjetEmbarque").catch(() => {}); }, 900); return () => clearTimeout(t); }, [!!ms]); // eslint-disable-line react-hooks/exhaustive-deps
   const ouvre = (o) => { if (!o) return; tap(); setSub({ ...o, c }); }; // l'écran garde la version du moment où il s'ouvre
   const loc = useLocation(); const p0 = useState(loc.pathname)[0];
   useEffect(() => { if (loc.pathname !== p0) onClose(); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data: boot } = useQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity, enabled: !at });
   const items = at ? at.allItems || at.items : boot?.items || [];
   const ms = c ? manuscritDe(items, c.id) : null;
+  // les écrans de la page sont demandés d'avance : sur un serveur lent, une case touchée semblait ne rien faire (2 janv. 2027)
+  useEffect(() => { const t = setTimeout(() => { import("@/components/EditorDialog").catch(() => {}); if (ms) import("@/components/atelier/ObjetEmbarque").catch(() => {}); }, 900); return () => clearTimeout(t); }, [!!ms]); // eslint-disable-line react-hooks/exhaustive-deps
   const texte = estTexte(c); const video = estSerieVideo(c); const aDemander = naturePasDite(c);
   const feuilleton = texte && /pisode/i.test(c?.unit_label || ""); // un feuilleton garde ses « épisodes »
   const mot = feuilleton ? "épisode" : "chapitre";

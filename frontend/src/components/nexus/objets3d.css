@@ -10,12 +10,12 @@
 .nx-box .vrai>.ax-vol.ax-vol{position:absolute;left:0;top:0;width:calc(var(--th)/var(--z))!important;height:calc(var(--hl)/var(--z))!important;margin:0!important;transform:scale(var(--z))!important;transform-origin:0 0!important;border-radius:0!important;animation:none!important;transition:none!important;cursor:inherit}
 .nx-box .nx-box-side{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35)}
 /* dans son étui : le coffret, et le livre qui dépasse */
-.et3.sort{--ou:calc(var(--ew)*.085);--bd:calc(var(--ed)*.84);--bh:calc(var(--eh)*.95)}
+.et3.sort{--ou:calc(var(--ew)*.085);--bd:calc(var(--ed)*.9);--bh:calc(var(--eh)*.965)}
 .et3.sort .et3-l{background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.65))!important}.et3.sort .et3-l::before{content:"";position:absolute;inset:0;border:calc(var(--ed)*.06) solid var(--et-c,#20242c);box-shadow:inset 0 0 calc(var(--ed)*.2) #000}.et3.sort .et3-l>*{display:none}
 .et3.sort .et3-s1{--th:var(--bd);left:50%;top:50%;width:var(--bd);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bd)/-2);transform-origin:center;transform:rotateY(-90deg) translateZ(calc(var(--ew)/2 + var(--ou)))}
 .et3.sort .et3-s2{width:calc(var(--ou) + 1px);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--ew)/-2 - var(--ou));transform:translateZ(calc(var(--bd)/2));background:var(--ed-base,#23395b);overflow:hidden}
 .et3.sort .et3-s2>i{position:absolute;inset:0;background:left center/calc(var(--ew)*.97) 100% no-repeat}
-.et3.sort .et3-s2::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.14),transparent 20%,rgba(0,0,0,.28) 38%,transparent 52%,rgba(0,0,0,.6))}
+.et3.sort .et3-s2::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.14),transparent 20%,rgba(0,0,0,.14) 38%,transparent 52%,rgba(0,0,0,.34))}
 .et3.sort .et3-s3{width:calc(var(--ou) + 1px);height:var(--bd);margin:calc(var(--bd)/-2) 0 0 calc(var(--ew)/-2 - var(--ou));transform:rotateX(90deg) translateZ(calc(var(--bh)/2));background:var(--ed-base,#23395b)}
 .et3.sort .et3-s3>i{position:absolute;inset:calc(var(--bd)*.07) 0 calc(var(--bd)*.07) 22%;background:repeating-linear-gradient(180deg,#efe6d1 0 1px,#d3c6a8 1px 2px)}
 /* l'image d'une couverture ne porte aucun pli ; le titre de la tranche tient toujours en entier (--n : nombre de lettres) */
@@ -24,7 +24,8 @@
   linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 1.5px,transparent 3px),linear-gradient(270deg,rgba(255,255,255,.34),transparent 2px),linear-gradient(180deg,rgba(255,255,255,.4),transparent 2px),linear-gradient(0deg,rgba(0,0,0,.34),transparent 3px),
   radial-gradient(circle at 100% 0,rgba(255,255,255,.55),transparent 9px),radial-gradient(circle at 100% 100%,rgba(255,255,255,.5),transparent 10px),radial-gradient(circle at 0 100%,rgba(255,255,255,.4),transparent 10px),
   linear-gradient(180deg,transparent calc(var(--c)*1%),rgba(255,255,255,.14) calc(var(--c)*1% + 1px),rgba(0,0,0,.16) calc(var(--c)*1% + 2px),transparent calc(var(--c)*1% + 3px)),
-  linear-gradient(90deg,rgba(0,0,0,.22),transparent 7px,rgba(0,0,0,.2) 10px,rgba(255,255,255,.14) 12px,transparent 18px)}
+  linear-gradient(90deg,transparent 6px,rgba(0,0,0,.13) 9px,rgba(255,255,255,.1) 11px,transparent 15px)}
+.nx-box .ax-cover.img:is(.f-vhs,.f-manga) .ax-wear{background:linear-gradient(90deg,rgba(255,255,255,.42),transparent 2px),linear-gradient(180deg,rgba(255,255,255,.34),transparent 2px),linear-gradient(0deg,rgba(0,0,0,.3),transparent 3px)}
 .nx-box .ax-cover.img .ax-wear::before{filter:none;mix-blend-mode:normal;opacity:.2}.nx-box .ax-cover.img .ax-wear::after{opacity:.1}
 .nx-box .nx-box-side:where(:not(.vrai))>span:not(.ed-sp){font-size:min(calc(var(--th)*.44),calc(var(--h)*1.18/var(--n,12)))!important;max-height:82%}
 .nx-box .nx-box-side.cx-side>span{font-size:min(calc(var(--th)*.4),calc(var(--h)*.78/var(--n,12)))!important;max-height:66%;letter-spacing:.1em}.nx-box .nx-box-side.cx-side.cx-img span{background:none;text-shadow:0 0 3px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9)}
@@ -44,3 +45,13 @@
 /* ce qu'on ne voit pas n'est pas dessiné */
 .xp-ob[data-loin]>*,.xp-ob[data-loin]>* *{visibility:hidden!important}.xp-ob .nx-box-in{will-change:auto}
 .sx-exp .nb:not(.ecran) .xp-lu>i{display:none}
+/* ==== La tranche n'est plus creusée (2 janv. 2027, Brichel : « j'ai l'impression que la tranche est creusée ») ====
+   Une seule lumière, comme sur un vrai dos : il s'arrondit dans l'ombre au fond, et reste clair là où il rejoint la couverture. Avant, il était assombri des deux côtés : une gouttière. */
+.nx-box{--dos-l:linear-gradient(90deg,rgba(0,0,0,.46),rgba(0,0,0,.2) 16%,rgba(0,0,0,.05) 38%,rgba(255,255,255,.13) 66%,rgba(255,255,255,.08) 88%,rgba(255,255,255,.26) 98%,rgba(255,255,255,.3))}
+.nx-box.nx-box:not(.f-tableau,.f-cd) .nx-box-side.nx-box-side::before{content:"";display:block;position:absolute;inset:0;z-index:5;pointer-events:none;background:var(--dos-l)!important}
+.nx-box .vrai>.ax-vol.ax-vol:not(.f-manga){box-shadow:none!important}.nx-box .vrai>.ax-vol.f-manga{box-shadow:inset 0 14px 0 var(--spc,hsl(var(--h) 70% 44%))!important}.nx-box .vrai>.ax-vol.f-manga:is(.mod-image,.mod-deluxe,.mod-vertical){box-shadow:none!important}
+.nx-box .vrai>.ax-vol.ax-vol::before,.nx-box .vrai>.ax-vol>.ax-wear,.nx-box .vrai>.ax-vol>.ax-joint{display:none!important}
+/* un liseré presque invisible autour de chaque face : sans lui, le bord se décrochait par endroits sur un téléphone */
+.nx-box.nx-box :is(.nx-box-side,.nx-box-side.vrai,.nx-box-front){box-shadow:0 0 0 2px rgba(0,0,0,.012)!important}
+.nx-box .nx-box-side :is(.ra-plein,.ra-tissu,.ra-tranchor) .ra-dos::after{display:none}.nx-box .nx-box-side.ed-side:not(.ed-dore) .ed-sp:not(.ra-sp){background:var(--ed-base)}
+.nx-box .nx-box-front .ra-pli{opacity:.55}
